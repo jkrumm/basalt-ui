@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
+import { usePopupLandmark } from '../core/popup-landmark'
 import { ListSheet } from './list-sheet'
 import {
   OverlayProvider,
@@ -216,6 +217,7 @@ export function MenuContent({
   ...props
 }: MenuContentProps): ReactElement {
   const overlay = useOverlay()
+  const landmark = usePopupLandmark('base.popup.menu')
   // Base UI may name a menu by its trigger; the sheet around it then takes the same name
   const [labelledBy, setLabelledBy] = useState<string | null>(null)
   if (overlay?.sheet === true) {
@@ -246,7 +248,7 @@ export function MenuContent({
   }
   return (
     <ControlScopeProvider value={null}>
-      <BaseMenu.Portal {...(container !== undefined && { container })}>
+      <BaseMenu.Portal {...landmark} {...(container !== undefined && { container })}>
         <BaseMenu.Positioner
           {...(anchor !== undefined && { anchor })}
           {...(side !== undefined && { side })}

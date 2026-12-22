@@ -37,6 +37,13 @@ const items = (): string[] =>
   [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
 
 describe('context-menu module', () => {
+  test('the portal is a named landmark', () => {
+    const { getByTestId } = render(<Fixture />)
+    fireEvent.contextMenu(getByTestId('label'))
+    const region = document.querySelector('[role="region"][aria-label="Menu popup"]')
+    expect(region?.querySelector('[role="menu"]')).not.toBeNull()
+  })
+
   test('closed, it renders its trigger element and no popup', () => {
     render(<Fixture />)
     const trigger = document.querySelector('[data-slot="context-menu-trigger"]')

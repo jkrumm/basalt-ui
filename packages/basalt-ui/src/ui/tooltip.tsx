@@ -3,6 +3,7 @@ import { cva } from 'class-variance-authority'
 import { useContext, useEffect, useRef, useState } from 'react'
 import type { MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { usePopupLandmark } from '../core/popup-landmark'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
 import { TipClockContext } from '../core/rich-tooltip'
 
@@ -86,6 +87,7 @@ export function Tooltip({
   const [pressed, setPressed] = useState(false)
   // A tip inside a TooltipGroup opens at once and records its close for the group's rich tips.
   const clock = useContext(TipClockContext)
+  const landmark = usePopupLandmark('base.popup.tooltip')
   const press = useLongPress(() => setPressed(true))
   useEffect(() => {
     if (!pressed) return undefined
@@ -109,7 +111,7 @@ export function Tooltip({
         {...(closeDelay !== undefined && { closeDelay })}
         {...press}
       />
-      <BaseTooltip.Portal>
+      <BaseTooltip.Portal {...landmark}>
         <BaseTooltip.Positioner
           {...(side !== undefined && { side })}
           {...(align !== undefined && { align })}

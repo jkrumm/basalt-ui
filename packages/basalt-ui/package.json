@@ -293,6 +293,11 @@
       "import": "./dist/core/phase-boundary.js",
       "default": "./dist/core/phase-boundary.js"
     },
+    "./core/popup-landmark": {
+      "types": "./dist/core/popup-landmark.d.ts",
+      "import": "./dist/core/popup-landmark.js",
+      "default": "./dist/core/popup-landmark.js"
+    },
     "./core/popup-position": {
       "types": "./dist/core/popup-position.d.ts",
       "import": "./dist/core/popup-position.js",

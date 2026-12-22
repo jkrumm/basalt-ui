@@ -108,6 +108,8 @@ export const fr: BasaltMessages = {
   'base.infoHint.label': (_f, term) => `Que signifie «\u00a0${term}\u00a0»\u00a0?`,
   'base.otp.character': (_f, index, length) => `Caractère ${index} sur ${length}`,
   'base.matrix.all': 'Tout',
+  'base.popup.menu': 'Menu contextuel',
+  'base.popup.tooltip': 'Infobulle',
   'base.matrix.allForRow': (_f, row) => `Tout pour ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} pour toutes les lignes`,
 

@@ -103,6 +103,8 @@ export const zhHans: BasaltMessages = {
   'base.infoHint.label': (_f, term) => `“${term}”的含义`,
   'base.otp.character': (_f, index, length) => `第 ${index} 个字符，共 ${length} 个`,
   'base.matrix.all': '全部',
+  'base.popup.menu': '弹出菜单',
+  'base.popup.tooltip': '工具提示',
   'base.matrix.allForRow': (_f, row) => `“${row}”的全部项`,
   'base.matrix.allForColumn': (_f, column) => `所有行的“${column}”`,
 

@@ -5,6 +5,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { useContextTrigger } from '../core/context-trigger'
+import { usePopupLandmark } from '../core/popup-landmark'
 import type { ContextHit, ContextPoint } from '../core/context-trigger'
 import { menuContentVariants } from './menu'
 import type { MenuContentProps } from './menu'
@@ -174,12 +175,13 @@ export function ContextMenuContent({
   ...props
 }: ContextMenuContentProps): ReactElement | null {
   const state = useContextMenuState('ContextMenuContent')
+  const landmark = usePopupLandmark('base.popup.menu')
   const anchor = useVirtualAnchor(state.at)
   if (state.at === null) return null
   return (
     <BaseMenu.Root open={state.open} onOpenChange={state.setOpen}>
       <ControlScopeProvider value={null}>
-        <BaseMenu.Portal>
+        <BaseMenu.Portal {...landmark}>
           <BaseMenu.Positioner
             anchor={anchor}
             side={side}

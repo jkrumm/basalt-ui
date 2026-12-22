@@ -104,6 +104,8 @@ export const es: BasaltMessages = {
   'base.infoHint.label': (_f, term) => `Qué significa “${term}”`,
   'base.otp.character': (_f, index, length) => `Carácter ${index} de ${length}`,
   'base.matrix.all': 'Todo',
+  'base.popup.menu': 'Menú emergente',
+  'base.popup.tooltip': 'Información emergente',
   'base.matrix.allForRow': (_f, row) => `Todo para ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} en todas las filas`,
 

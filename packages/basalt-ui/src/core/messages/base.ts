@@ -6,11 +6,17 @@ import type { Format } from '../format'
  * names a `Spinner`, `base.infoHint.label` names an `InfoHint` glyph after its word,
  * `base.password.show` and `base.password.hide` name a `PasswordInput`'s reveal button,
  * `base.otp.character` one box of a `OneTimeCode`, `base.matrix.all`, `base.matrix.allForRow` and
- * `base.matrix.allForColumn` the toggles of a `CheckboxMatrix`. A `CopyButton`, a chip's remove
+ * `base.matrix.allForColumn` the toggles of a `CheckboxMatrix`,
+ * `base.popup.menu` and `base.popup.tooltip` the landmark around an open menu or tooltip. A `CopyButton`, a chip's remove
  * button and the `SwatchPicker` panel read `common.*`.
  */
 export type BaseMessages = Record<
-  'base.spinner.loading' | 'base.password.show' | 'base.password.hide' | 'base.matrix.all',
+  | 'base.spinner.loading'
+  | 'base.password.show'
+  | 'base.password.hide'
+  | 'base.matrix.all'
+  | 'base.popup.menu'
+  | 'base.popup.tooltip',
   string
 > &
   Record<
@@ -26,6 +32,8 @@ export const base = {
   'base.infoHint.label': (_f, term) => `What ${term} means`,
   'base.otp.character': (_f, index, length) => `Character ${index} of ${length}`,
   'base.matrix.all': 'All',
+  'base.popup.menu': 'Menu popup',
+  'base.popup.tooltip': 'Tooltip',
   'base.matrix.allForRow': (_f, row) => `All for ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} for every row`,
 } satisfies Partial<BasaltMessages>

@@ -104,6 +104,8 @@ export const ptBR: BasaltMessages = {
   'base.infoHint.label': (_f, term) => `O que significa “${term}”`,
   'base.otp.character': (_f, index, length) => `Caractere ${index} de ${length}`,
   'base.matrix.all': 'Tudo',
+  'base.popup.menu': 'Menu suspenso',
+  'base.popup.tooltip': 'Dica',
   'base.matrix.allForRow': (_f, row) => `Tudo em ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} em todas as linhas`,
 

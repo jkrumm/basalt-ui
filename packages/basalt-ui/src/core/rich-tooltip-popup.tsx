@@ -10,6 +10,7 @@ import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { tooltipVariants } from '../ui/tooltip'
 import { ChordKeys } from './chord-keys'
 import { cn } from './cn'
+import { usePopupLandmark } from './popup-landmark'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from './popup-position'
 
 export type RichTooltipPopupProps = Pick<
@@ -44,6 +45,7 @@ export function RichTooltipPopup({
 }: RichTooltipPopupProps): ReactElement {
   // A chunk that arrives after the delay mounts closed first, so the popup still enters as always.
   const [mounted, setMounted] = useState(false)
+  const landmark = usePopupLandmark('base.popup.tooltip')
   useIsomorphicLayoutEffect(() => setMounted(true), [])
   return (
     <BaseTooltip.Root
@@ -53,7 +55,7 @@ export function RichTooltipPopup({
         if (!next) onClose()
       }}
     >
-      <BaseTooltip.Portal>
+      <BaseTooltip.Portal {...landmark}>
         <BaseTooltip.Positioner
           anchor={anchor}
           {...(side !== undefined && { side })}
