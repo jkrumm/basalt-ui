@@ -31,7 +31,8 @@ export const progressVariants = cva(
 
 /**
  * The `Ring` cva table: a 48 px circular gauge with the percentage in its middle. `tone` colors
- * the arc, default `accent`; `current` takes the surrounding ink, for a bare arc on a brand fill.
+ * the arc, default `accent`; `current` draws arc and track in the surrounding ink, for a bare arc on
+ * a brand fill.
  * No `RingProgress` options: thickness is the table's, and so is size except for the bare arc
  * (`label={false}`).
  *
@@ -205,10 +206,15 @@ export function Ring({
       )}
     >
       {label === false ? (
-        <RingArc fraction={fraction} stroke={SMALL_STROKE} className="size-full" />
+        <RingArc fraction={fraction} stroke={SMALL_STROKE} tone={tone} className="size-full" />
       ) : beside === undefined ? (
         <>
-          <RingArc fraction={fraction} stroke={STROKE} className="absolute inset-0 size-full" />
+          <RingArc
+            fraction={fraction}
+            stroke={STROKE}
+            tone={tone}
+            className="absolute inset-0 size-full"
+          />
           <span
             aria-hidden="true"
             className="relative text-micro font-medium tabular-nums text-foreground"
@@ -218,7 +224,12 @@ export function Ring({
         </>
       ) : (
         <>
-          <RingArc fraction={fraction} stroke={SMALL_STROKE} className="size-5 shrink-0" />
+          <RingArc
+            fraction={fraction}
+            stroke={SMALL_STROKE}
+            tone={tone}
+            className="size-5 shrink-0"
+          />
           <span aria-hidden="true" className="text-sm font-semibold tabular-nums text-foreground">
             {beside.value}
           </span>
@@ -234,8 +245,13 @@ export function Ring({
 }
 
 /** The track and the arc, in the 48-unit box. */
-function RingArc(props: { fraction: number; stroke: number; className: string }): ReactElement {
-  const { fraction, stroke, className } = props
+function RingArc(props: {
+  fraction: number
+  stroke: number
+  tone: RingProps['tone']
+  className: string
+}): ReactElement {
+  const { fraction, stroke, tone, className } = props
   return (
     <svg viewBox="0 0 48 48" className={cn('-rotate-90', className)} aria-hidden="true">
       <circle
@@ -244,7 +260,7 @@ function RingArc(props: { fraction: number; stroke: number; className: string })
         r={RADIUS}
         fill="none"
         strokeWidth={stroke}
-        className="stroke-selected"
+        className={tone === 'current' ? 'stroke-current opacity-30' : 'stroke-selected'}
       />
       <circle
         cx="24"

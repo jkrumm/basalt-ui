@@ -106,7 +106,7 @@ describe('Ring', () => {
     expect(ring.querySelectorAll('circle')).toHaveLength(2)
   })
 
-  test('tone current draws the arc in the surrounding ink', () => {
+  test('tone current draws arc and track in the surrounding ink', () => {
     const { container } = render(
       <button type="button">
         <Ring value={60} sentence="Reveal in 6 seconds" tone="current" label={false} />
@@ -115,6 +115,13 @@ describe('Ring', () => {
     const arc = container.querySelector('[data-slot="ring"] circle:last-child')
     expect(container.querySelector('[data-slot="ring"]')?.className).toContain('text-current')
     expect(arc?.getAttribute('class')).toContain('stroke-current')
+    const track = container.querySelector('[data-slot="ring"] circle:first-child')
+    expect(track?.getAttribute('class')).toBe('stroke-current opacity-30')
+  })
+
+  test('another tone keeps the neutral track', () => {
+    const { container } = render(<Ring value={60} sentence="x" label={false} />)
+    expect(container.querySelector('circle')?.getAttribute('class')).toBe('stroke-selected')
   })
 
   test('the arc is clamped to the scale', () => {
