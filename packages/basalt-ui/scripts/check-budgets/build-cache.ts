@@ -200,6 +200,9 @@ export function toolchainKey(
   )
 }
 
+/** The toolchain as this process loaded it: a script edited after the load does not change the key of the code that runs. */
+const TOOLCHAIN = toolchainKey()
+
 export const stats = { hit: 0, built: 0 }
 let pruned = false
 
@@ -214,7 +217,7 @@ function recordsIn(dir: string): string[] {
 function readRecord(path: string): Record_ | null {
   try {
     const text = new TextDecoder().decode(Bun.zstdDecompressSync(readFileSync(path)))
-    return JSON.parse(text.replaceAll(ROOT_TOKEN, REPO_ROOT)) as Record_
+    return JSON.parse(text.replaceAll(ROOT_TOKEN, () => REPO_ROOT)) as Record_
   } catch {
     return null
   }
@@ -226,7 +229,7 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
   if (root === null) return build()
   hashes.clear()
   listings.clear()
-  const dir = join(root, sha(`${toolchainKey()}\n${entry.replaceAll(REPO_ROOT, ROOT_TOKEN)}`))
+  const dir = join(root, sha(`${TOOLCHAIN}\n${entry.replaceAll(REPO_ROOT, ROOT_TOKEN)}`))
   for (const name of recordsIn(dir)) {
     const path = join(dir, name)
     const record = readRecord(path)
