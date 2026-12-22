@@ -71,6 +71,11 @@ describe('toSubmitErrors', () => {
     })
   })
 
+  test('serialized JSON never reaches a field', async () => {
+    const fieldErrors = { email: '{"code":7}', name: ['{"code":7}', 'Taken'] }
+    expect(await errorsOf(eden(422, { fieldErrors }))).toEqual({ fields: { name: 'Taken' } })
+  })
+
   test('an Error and a network failure become the form message', async () => {
     expect(await toSubmitErrors(() => Promise.reject(new Error('Boom')))({ value: 1 })).toEqual({
       form: 'Boom',
