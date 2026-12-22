@@ -1926,15 +1926,23 @@ describe('column menu', () => {
         columns={[
           { id: 'todo', label: 'To do', menu: [{ id: 'sort', label: 'Sort by estimate', run }] },
           { id: 'doing', label: 'Doing', menu: [] },
-          { id: 'done', label: 'Done' },
+          {
+            id: 'done',
+            label: 'Done',
+            disabled: true,
+            menu: [{ id: 'clear', label: 'Clear', run }],
+          },
         ]}
         items={{ todo: cards('t', 1), doing: [], done: [] }}
         card={(item, move) => <KanbanCard {...item} move={move} />}
       />,
     )
     const buttons = document.querySelectorAll('[data-menu-host] [data-slot="stat-menu"]')
-    expect(buttons).toHaveLength(1)
-    expect(buttons[0]!.getAttribute('aria-label')).toBe('Actions for To do')
+    // A disabled column takes no card and keeps its menu.
+    expect([...buttons].map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Actions for To do',
+      'Actions for Done',
+    ])
     const item = [...document.querySelectorAll('[popover] button')].find(
       (b) => b.textContent === 'Sort by estimate',
     )!
