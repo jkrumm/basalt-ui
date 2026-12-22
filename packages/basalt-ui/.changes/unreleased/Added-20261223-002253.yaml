@@ -1,5 +1,5 @@
 kind: Added
-body: 'useDataTable takes columnMenu: false (plain headers, no column menu) and onRowActivate: false (rows open nothing and take no tab stop), so a read-only result list holds no tab stop of its own.'
+body: 'useDataTable takes columnMenu: false (plain headers, no column menu) and onRowActivate: false (rows open nothing), so a read-only result list without ticks, nesting or the grid look holds no tab stop of its own unless it scrolls or a cell has its own control.'
 time: 2026-12-23T00:22:53.650134+01:00
 custom:
     Issues: "9771"
