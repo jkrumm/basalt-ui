@@ -11,6 +11,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { stoodOnProof } from './ci-proven'
 
 export interface JobStep {
   name: string
@@ -186,7 +187,9 @@ if (import.meta.main) {
   ).find(
     (run) =>
       provesAsMuch(process.env['GITHUB_EVENT_NAME'] ?? 'push', run.event) &&
-      String(run.databaseId) !== runId,
+      String(run.databaseId) !== runId &&
+      // a push that stood on its pull request's run proved only that selection
+      (run.event !== 'push' || stoodOnProof(repo, run.databaseId) === false),
   )
   const green = greenRun ? { headSha: fullRunHead(greenRun) } : null
   const commits = green
