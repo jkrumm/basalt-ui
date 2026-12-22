@@ -602,9 +602,9 @@ describe('a whole release run', () => {
   it('refuses a half release whose commit was reverted', () => {
     const box = releaseSandbox()
     box.git('merge -q --ff-only origin/master')
-    box.git(
-      'commit -q --allow-empty -m "chore: release 3.1.0 [skip ci]" && git push -q origin master',
-    )
+    writeFileSync(join(box.root, 'checkout/packages/basalt-ui/.changes/3.1.0.md'), '## [3.1.0]\n')
+    box.git('add -A && git commit -qm "chore: release 3.1.0 [skip ci]"')
+    box.git('revert --no-edit HEAD && git push -q origin master')
     writeFileSync(join(box.root, 'no-release'), '')
     const result = box.release()
     expect(result.out).toContain('was reverted')
