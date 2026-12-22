@@ -34,12 +34,13 @@ function plot(lines: number[][]): PlotContext<number> {
 
 describe('an end label moved off its line end is joined to it by a leader', () => {
   test('a cluster of lines ending near the baseline gets leaders, a line ending high none', () => {
+    // The cluster ends a point before the chart's last x, which the high line reaches.
     const lines = [
       Array.from({ length: POINTS }, (_, i) => 40 + i * 4),
-      Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? 3 : 50)),
-      Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? 2 : 40)),
-      Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? 4 : 30)),
-      Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? 1.5 : 20)),
+      Array.from({ length: POINTS - 1 }, (_, i) => (i === POINTS - 2 ? 3 : 50)),
+      Array.from({ length: POINTS - 1 }, (_, i) => (i === POINTS - 2 ? 2 : 40)),
+      Array.from({ length: POINTS - 1 }, (_, i) => (i === POINTS - 2 ? 4 : 30)),
+      Array.from({ length: POINTS - 1 }, (_, i) => (i === POINTS - 2 ? 1.5 : 20)),
     ]
     const ctx = plot(lines)
     const plan = endLabelPlan(ctx, ctx.visible as ChartSeries<number>[], 'endLabels', [])
@@ -52,7 +53,7 @@ describe('an end label moved off its line end is joined to it by a leader', () =
     })
     expect(leaders.length).toBeGreaterThanOrEqual(2)
     for (const { key, leader } of leaders) {
-      expect(leader.fraction).toBe(1)
+      expect(leader.fraction).toBe((POINTS - 2) / (POINTS - 1))
       expect(leader.from).toBe(lines[Number(key)]?.at(-1) as number)
     }
   })
@@ -62,8 +63,8 @@ describe('a displaced end label has a stalk and no stub against its last glyph',
   test('the leader draws one hairline, never a stub that reads as a dash after the name', () => {
     const lines = [
       Array.from({ length: POINTS }, (_, i) => 40 + i * 4),
-      Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? 3 : 50)),
-      Array.from({ length: POINTS }, (_, i) => (i === POINTS - 1 ? 2 : 40)),
+      Array.from({ length: POINTS - 1 }, (_, i) => (i === POINTS - 2 ? 3 : 50)),
+      Array.from({ length: POINTS - 1 }, (_, i) => (i === POINTS - 2 ? 2 : 40)),
     ]
     const ctx = plot(lines)
     const plan = endLabelPlan(ctx, ctx.visible as ChartSeries<number>[], 'endLabels', [])

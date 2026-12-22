@@ -1,0 +1,5 @@
+kind: Fixed
+body: Line charts name their lines in the order the lines end, draw no leader on the last day, and on a narrow chart keep the y labels in their own column when a line or dot would run under them.
+time: 2026-12-22T22:04:15.883917+01:00
+custom:
+    Issues: "9725"

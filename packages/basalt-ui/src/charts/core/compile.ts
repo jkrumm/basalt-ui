@@ -199,7 +199,7 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   yGutter?: number
   /**
    * The narrow class draws the y tick labels inside the plot, above their grid line, and reserves no axis column
-   * (the plot is the frame). Set by a chart that owns its y axis; a pane of stacked charts (they share one gutter),
+   * (the plot is the frame) while no line or dot runs under them. Set by a chart that owns its y axis; a pane of stacked charts (they share one gutter),
    * a fixed `y.gutter` and a right axis keep the labels in the gutter.
    */
   yInside?: boolean
@@ -295,10 +295,7 @@ function insideTickBoxes<T, X extends ChartX>(
   })
 }
 
-/**
- * A narrow chart under this width, px, is a phone's: it spends no axis column on any data, the plot takes
- * the frame. From here up the column costs a tenth of it at most, so data under a label keeps the column.
- */
+/** A narrow chart under this width, px, is a phone's: its x domain may grow to keep a first dot clear of an inside y label. */
 const INSIDE_PHONE_WIDTH = 400
 
 /**
@@ -2691,7 +2688,7 @@ export function compileCartesian<T, X extends ChartX>(
     cls: ContainerClass,
   ): number => {
     const axes = axesAt(cls)
-    // Wider than a phone, data under a label moves the labels out instead (`insideLabelsStruck`).
+    // Wider than a phone, data under a label moves the labels out instead of the domain growing.
     if (frameWidth >= INSIDE_PHONE_WIDTH || !yInsideOf(input, cls, axes.right !== null)) return 0
     if (axes.left.log === true) return 0
     const height = access.size()?.height ?? Math.max(frameHeight - X_AXIS_PX, 1)
@@ -2862,10 +2859,9 @@ export function compileCartesian<T, X extends ChartX>(
         },
         access,
       )
-      // A narrow chart stands its y labels inside the plot; one wider than a phone's does so only while no
-      // data runs under them.
-      const mayStandInside =
-        width >= INSIDE_PHONE_WIDTH && yInsideOf(input, cls, axes.right !== null)
+      // A narrow chart stands its y labels inside the plot only while no data runs under them: a line
+      // through `100` is read neither as the label nor as the data.
+      const mayStandInside = yInsideOf(input, cls, axes.right !== null)
       if (mayStandInside) access.read()
       const laid =
         mayStandInside &&

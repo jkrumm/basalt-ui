@@ -234,7 +234,7 @@ export function spreadLabels(ys: readonly number[], plotHeight: number): number[
  * dropped: a label no height clears of the other series' lines stays where the spread left it, because
  * the legend may be hidden (`endLabels` draws none) and the label is then the only name. The text mark has no
  * stroke, so a label another line runs through gets a card-colored `backing` box under its glyphs. A label the
- * spread moves off its line's end gets a `leader` back to it. A series whose last point the plot's own x scale cannot place, or places outside the plot
+ * spread moves off its line's end gets a `leader` back to it, unless that end is the chart's last x. A series whose last point the plot's own x scale cannot place, or places outside the plot
  * (`plot.xFraction` outside [0, 1]: clipped by a narrower `xDomain`), has no label.
  */
 export function endLabelPlan<T, X extends ChartX>(
@@ -309,7 +309,7 @@ function endLabelPlanIn<T, X extends ChartX>(
     const fraction = plot.xFraction(l.row.x)
     const room = END_LABEL_DX + l.series.label.length * BASALT.text.micro * RETRY_GLYPH_EM
     return l.anchor === 'end' &&
-      l.leader !== undefined &&
+      Math.abs(l.nudge) > LEADER_AFTER_PX &&
       fraction !== null &&
       (1 - fraction) * plotW >= room
       ? [l.series.key]
@@ -510,12 +510,64 @@ function planEndLabels<T, X extends ChartX>(
     }
     return out
   }
+  /**
+   * Puts an inverted pair (`low`'s line ends under `high`'s) in order by moving one label alone to the
+   * nearest height clear of the lines and the other labels; false when neither has one.
+   */
+  const moveClear = (out: number[], low: number, high: number): boolean => {
+    let best: { i: number; c: number; dist: number } | undefined
+    for (const [i, other, down] of [
+      [low, high, true],
+      [high, low, false],
+    ] as const) {
+      const limit = (out[other] as number) + (down ? -gap : gap)
+      for (let c = END_LABEL_EDGE; c <= plot.plotHeight - END_LABEL_EDGE; c++) {
+        const dist = Math.abs(c - (out[i] as number))
+        if (
+          (down ? c <= limit : c >= limit) &&
+          dist < (best?.dist ?? Number.POSITIVE_INFINITY) &&
+          airOf(i, c) >= MIN_AIR &&
+          out.every((o, k) => k === i || !shareX(i, k) || Math.abs(c - o) >= gap)
+        )
+          best = { i, c, dist }
+      }
+    }
+    if (best === undefined) return false
+    out[best.i] = best.c
+    return true
+  }
+  /**
+   * The sides and the air from the lines move each label on its own and can swap a close pair: labels
+   * at one x, or across it, go back to the order of their lines' ends, by trading heights where both stay
+   * clear, else by moving one alone. Where neither works they still trade right of their ends and for ends
+   * within a label height (a struck label is drawn on its backing).
+   */
+  const inOrder = (centres: readonly number[]): number[] => {
+    const out = [...centres]
+    for (let i = 0; i < out.length; i++)
+      for (let j = 0; j < out.length; j++) {
+        const low = out[i] as number
+        const high = out[j] as number
+        if (lineY(i) >= lineY(j) || low <= high) continue
+        const [fi, fj] = [i, j].map((k) => (last[k] as LastPoint<T, X>).fraction)
+        if (!shareX(i, j) && Math.abs((fi as number) - (fj as number)) * plotW >= 1) continue
+        const clear = airOf(i, high) >= MIN_AIR && airOf(j, low) >= MIN_AIR
+        if (!clear && moveClear(out, i, j)) continue
+        // Lines ending within a label height read as one spot: the order is all that tells them apart.
+        const beside = anchors[i] === 'start' && anchors[j] === 'start'
+        const close = toPx(lineY(j)) - toPx(lineY(i)) < END_LABEL_MIN_GAP
+        if (!clear && !beside && !close) continue
+        out[i] = high
+        out[j] = low
+      }
+    return out
+  }
   const place = (sides: readonly EndLabelSide[]) => {
     const start = last.map((_, i) =>
       cleared(i, sides[i] as EndLabelSide, nominal(i, sides[i] as EndLabelSide)),
     )
     const shifts = spreadLabels(start, plot.plotHeight)
-    const centres = unstruck(start.map((c, i) => c + (shifts[i] as number)))
+    const centres = inOrder(unstruck(start.map((c, i) => c + (shifts[i] as number))))
     // A label across a reference rule from its own line's end reads as the rule's label: worse
     // than any amount of lost air.
     const crossed = centres.filter((c, i) => {
@@ -542,6 +594,12 @@ function planEndLabels<T, X extends ChartX>(
     const trial = place(sides)
     if (trial.score > best.score + 0.01) best = trial
   }
+  // A stalk on the chart's last x reads as a spike of the line there: only a line that ends earlier gets one.
+  const lastX = Math.max(
+    ...obstacles
+      .slice(0, plot.visible.length)
+      .flatMap((pts) => pts.flatMap(({ fx }) => (fx <= 1 ? [fx] : []))),
+  )
   return last.map(({ series, row }, i) => {
     const side = best.sides[i] as EndLabelSide
     const centre = best.centres[i] as number
@@ -553,7 +611,7 @@ function planEndLabels<T, X extends ChartX>(
       ([a, b]) => b > centre - half && a < centre + half,
     )
     const leader =
-      Math.abs(nominal(i, side) - centre) > LEADER_AFTER_PX
+      Math.abs(nominal(i, side) - centre) > LEADER_AFTER_PX && (lastX - fraction) * plotW > 1
         ? {
             fraction,
             from: lineY(i),
@@ -640,24 +698,15 @@ function backingMarks(key: string, box: LabelBox): ChartMarks {
   ]
 }
 
-/**
- * The hairline of a displaced end label as a box: its two plot fractions and its two values. A line that
- * ends on the plot's right edge has its stalk just inside it: past the edge the plot clips it away.
- */
-export function leaderStalk(leader: EndLabelLeader): {
-  f0: number
-  f1: number
-  y0: number
-  y1: number
-} {
-  const { fraction, from, to, thinX } = leader
-  const f0 = Math.min(fraction, 1 - thinX)
-  return { f0, f1: f0 + thinX, y0: Math.min(from, to), y1: Math.max(from, to) }
-}
-
 /** The leader of a displaced end label: a hairline stalk from its line's end up (or down) to the label's height. */
 function leaderMarks(key: string, leader: EndLabelLeader, fill: string): ChartMarks {
-  const stalk = leaderStalk(leader)
+  const { fraction, from, to, thinX } = leader
+  const stalk = {
+    f0: fraction,
+    f1: fraction + thinX,
+    y0: Math.min(from, to),
+    y1: Math.max(from, to),
+  }
   const channels = {
     x1: 'f0',
     x2: 'f1',

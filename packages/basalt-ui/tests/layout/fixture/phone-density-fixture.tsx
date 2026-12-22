@@ -5,22 +5,25 @@
  * a no-op `window.basaltMountFixture`.
  *
  * Probes, each in a `data-testid` box: `pd-card`, `pd-stat`, `pd-chart`, `pd-bleed` (two lines that end
- * together, so a legend), `pd-names` (two lines that end apart), `pd-near` (two lines that end together), `pd-cat` (a line over weekday names), `pd-wrap` (five lines whose legend wraps).
+ * together, so a legend), `pd-names` (two lines that end apart), `pd-near` (two lines that end together), `pd-cat` (a line over weekday names), `pd-wrap` (five lines whose legend wraps),
+ * `pd-year` (two lines over 365 days that end in a drop).
  */
 import { createRoot } from 'react-dom/client'
 import { StatCell } from '../../../src/cards/stat-cell'
 import { StatGroup } from '../../../src/cards/stat-group'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
+import { CartesianChart } from '../../../src/charts/parts/cartesian'
 import { Lines } from '../../../src/charts/parts/lines'
 import type { BoxSlot } from '../../../src/core/ports'
 import { Card } from '../../../src/ui/card'
 
 type Row = { day: Date; a: number; b: number; c: number }
+// The first days run between two y ticks, so the labels stand inside the plot (Issue 9725).
 const rows: Row[] = Array.from({ length: 30 }, (_, i) => ({
   day: new Date(Date.UTC(2026, 8, i + 1)),
-  a: 400 + Math.round(Math.sin(i / 3) * 200) + i * 10,
+  a: 300 + Math.round(Math.sin(i / 3) * 60) + i * 15,
   b: 120 + Math.round(Math.cos(i / 4) * 60),
-  c: 410 + Math.round(Math.sin(i / 3) * 200) + i * 10,
+  c: 310 + Math.round(Math.sin(i / 3) * 60) + i * 15,
 }))
 const x = { value: (d: Row): Date => d.day }
 const blue = { light: '#0b6bcb', dark: '#5aa9f0' }
@@ -60,6 +63,16 @@ const lines =
     series: readonly (typeof lineA | typeof lineB | typeof lineC | (typeof MANY)[number])[],
   ): BoxSlot =>
   (box) => <Lines label="Requests per day" data={rows} x={x} series={series} height={box.height} />
+
+/** A year of days that ends in a drop: the line ends low, under the label pushed above it (Issue 9725). */
+const YEAR: Row[] = Array.from({ length: 365 }, (_, i) => {
+  const a = i > 360 ? 80 : Math.round(90 + Math.sin(i / 5) * 40 + (i % 7) * 6)
+  return { day: new Date(Date.UTC(2026, 0, i + 1)), a, b: Math.round(a * 0.92), c: 0 }
+})
+const YEAR_SERIES = [
+  { mark: 'line', key: 'a', label: 'Page views', color: blue, y: (d: Row) => d.a },
+  { mark: 'line', key: 'b', label: 'Visits', color: amber, y: (d: Row) => d.b },
+] as const
 
 type Day = { day: string; v: number }
 const WEEK: Day[] = [
@@ -111,6 +124,22 @@ function Fixture() {
                 { mark: 'line', key: 'v', label: 'Orders', color: blue, y: (d: Day) => d.v },
               ]}
               height={box.height}
+            />
+          )}
+        />
+      </div>
+      <div data-testid="pd-year">
+        <ChartCard
+          {...FRAME}
+          phase="ready"
+          chart={(box) => (
+            <CartesianChart
+              label="Visitors per day"
+              height={box.height}
+              data={YEAR}
+              x={x}
+              y={{ domain: { floor: 0 } }}
+              series={YEAR_SERIES}
             />
           )}
         />
