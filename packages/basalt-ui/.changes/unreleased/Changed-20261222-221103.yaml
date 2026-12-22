@@ -1,0 +1,5 @@
+kind: Changed
+body: A Ring with tone current draws its track in the surrounding ink at low opacity, so arc and track both belong to the button or fill around it.
+time: 2026-12-22T22:11:03.708446+01:00
+custom:
+    Issues: "9740"
