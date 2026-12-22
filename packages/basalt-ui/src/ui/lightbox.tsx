@@ -218,7 +218,12 @@ export function Lightbox({
   if (scrolled.at !== at || (!(open && showStrip) && scrolled.middle !== at)) {
     setScrolled({ at, middle: at })
   }
-  const middle = scrolled.at === at ? scrolled.middle : at
+  // Clamped, as the list may have shrunk under a window that was scrolled away.
+  const middle = scrolled.at === at ? clamp(scrolled.middle, last) : at
+  // A thumbnail that leaves the window while focused hands the focus to the viewer, so its keys still page.
+  const [keepFocus] = useState(() => (node: HTMLButtonElement) => () => {
+    if (node === document.activeElement) popupRef.current?.focus()
+  })
   const scrub = useRef<{ x: number; id: number; from: number; moved: boolean } | null>(null)
 
   // Fetch the neighbours ahead, so a page turn shows a picture instead of waiting for one.
@@ -495,6 +500,7 @@ export function Lightbox({
                         className="shrink-0"
                       >
                         <button
+                          ref={keepFocus}
                           type="button"
                           aria-label={thumb.alt}
                           aria-current={i === at}
