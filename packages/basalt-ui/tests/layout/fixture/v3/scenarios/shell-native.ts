@@ -14,6 +14,8 @@ export type ShellNativeSpec = FixtureSpec & {
     chrome?: 'web' | 'native-overlay'
     /** The shell's `material` (default `solid`). */
     material?: 'solid' | 'glass'
+    /** A second nav section, so the phone bar draws the first as a slot that opens the tray. */
+    groups?: boolean
     /** A dialog already open under the palette, for the Escape-closes-the-top-layer case. */
     dialogUnder?: boolean
     /** The persisted rail state to start from. */

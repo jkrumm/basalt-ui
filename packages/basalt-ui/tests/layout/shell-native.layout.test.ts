@@ -294,7 +294,7 @@ layout('material glass', () => {
   })
 
   test('the phone section tray is translucent, and solid under reduced transparency', async () => {
-    const p = await open(specOf({ chrome: 'web', material: 'glass' }), PHONE)
+    const p = await open(specOf({ chrome: 'web', material: 'glass', groups: true }), PHONE)
     const SHEET = '[data-slot="shell-phone-sheet"]'
     await p.raw.click('[data-slot="shell-phone-bar"] button[aria-expanded]')
     await p.raw.waitForSelector(SHEET)
