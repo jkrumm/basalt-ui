@@ -57,6 +57,7 @@ const digits = faces.find((f) => f.family === 'Head Digits')?.url
 if (digits === undefined) fail('the page declares no Head Digits face')
 if (!faces.some((f) => f.family?.startsWith('Nunito Sans-') && f.url === digits))
   fail('Head Digits loads ' + digits + ', not the body face file')
+// Astro's Fonts API writes under `_astro/fonts/`; a face file beside it is Vite's second copy of one.
 const copies = readdirSync(join(dist, '_astro')).filter((f) =>
   /^nunito-sans-latin-wght.*woff2$/.test(f),
 )
