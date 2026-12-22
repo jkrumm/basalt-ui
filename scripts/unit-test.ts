@@ -36,7 +36,7 @@ import { join, resolve } from 'node:path'
 import { BUILD_GATE_MIB } from './build-gate'
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
-import { changedSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
+import { changedSince, fieldsSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
 /**
@@ -120,6 +120,7 @@ if (changedFlag > -1) {
         changed: since.changed,
         tests: all,
         read: (test) => readFileSync(test, 'utf8'),
+        fields: fieldsSince(since.mergeBase),
       })
     : { mode: 'all' as const, always: [], reasons: [`no merge base with ${base}: the whole suite`] }
   say(selection.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))

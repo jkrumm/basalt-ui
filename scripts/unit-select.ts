@@ -24,23 +24,53 @@
  * they spawn are not imports.
  *
  * A change the graph cannot place (a dependency bump, the compiler config, the test preload, the unit scripts)
- * selects the whole suite. A test that covers code the branch did not touch fails in the pull request's whole unit run, not here: that is
+ * selects the whole suite. A `package.json` does so only through `INSTALL_FIELDS`; any other field selects like any
+ * other file, and `exports` also like a source change of the package. A test that covers code the branch did not touch fails in the pull request's whole unit run, not here: that is
  * the price of the speed.
  *
  * Usage: 'bun scripts/unit-select.ts [--base <ref>]' prints the always-on files one per line on stdout, or 'all',
  * and the reasons on stderr. 'scripts/unit-test.ts --changed' is the caller.
  */
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 import { BUILD_GATE_MIB } from './build-gate'
+
+/** A `package.json` edit reaches every test only through one of these: they decide what is installed, and with which bun. */
+const INSTALL_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'overrides',
+  'packageManager',
+]
+
+const PACKAGE_JSON = /(^|\/)package\.json$/
+
+/** The top-level fields that differ between two texts of a `package.json`; null when one is missing or no JSON object. */
+export function manifestFields(before: string | null, after: string | null): string[] | null {
+  const parse = (text: string | null): Record<string, unknown> | null => {
+    if (text === null) return null
+    try {
+      const value: unknown = JSON.parse(text)
+      return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
+    } catch {
+      return null
+    }
+  }
+  const a = parse(before)
+  const b = parse(after)
+  if (!a || !b) return null
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
+    (key) => JSON.stringify(a[key]) !== JSON.stringify(b[key]),
+  )
+}
 
 const PACKAGE = 'packages/basalt-ui/'
 const SRC = PACKAGE + 'src/'
 
 /** A change to any of these reaches every test: the whole suite runs. */
 const EVERYTHING: readonly RegExp[] = [
-  /(^|\/)package\.json$/,
   /^bun\.lock$/,
   /(^|\/)bunfig\.toml$/,
   /(^|\/)tsconfig[^/]*\.json$/,
@@ -95,13 +125,31 @@ export interface SelectInput {
   tests: readonly string[]
   /** reads a test's text; called only for tests outside the always-on set, and only when a changed file needs it */
   read: (test: string) => string
+  /** `manifestFields` of a changed `package.json` against the merge base */
+  fields: (file: string) => string[] | null
 }
 
 const isTest = (file: string): boolean => /\.(test|spec)\.[cm]?[jt]sx?$/.test(file)
 
-export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection {
+const whole = (why: string): UnitSelection => ({
+  mode: 'all',
+  always: [],
+  reasons: ['whole suite: ' + why],
+})
+
+export function selectUnit({ changed, tests, read, fields }: SelectInput): UnitSelection {
   const trigger = changed.find((file) => EVERYTHING.some((re) => re.test(file)))
-  if (trigger) return { mode: 'all', always: [], reasons: ['whole suite: ' + trigger + ' changed'] }
+  if (trigger) return whole(trigger + ' changed')
+  // an `exports` edit moves what an import by package name resolves to, which no graph edge shows
+  let surface = false
+  for (const file of changed) {
+    if (!PACKAGE_JSON.test(file)) continue
+    const differ = fields(file)
+    if (!differ) return whole(file + ' is new, gone or unreadable')
+    const install = differ.find((field) => INSTALL_FIELDS.includes(field))
+    if (install) return whole(file + ' changed its ' + install)
+    surface ||= differ.includes('exports')
+  }
 
   const why = new Map<string, string>()
   for (const test of tests) if (isAlwaysOn(test)) why.set(test, '')
@@ -130,7 +178,8 @@ export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection
     }
   }
   // a src folder test that lists a directory reads source no graph edge or file name leads to
-  const packageChanged = changed.some((file) => file.startsWith(PACKAGE) && !isTest(file))
+  const packageChanged =
+    surface || changed.some((file) => file.startsWith(PACKAGE) && !isTest(file))
   if (packageChanged) {
     for (const test of tests) {
       if (test.startsWith(SRC) && !why.has(test) && SWEEPS.test(read(test)))
@@ -138,7 +187,7 @@ export function selectUnit({ changed, tests, read }: SelectInput): UnitSelection
     }
   }
   // any module of the package can grow a bundle a byte test measures, so a source change runs them all (a few seconds)
-  if (changed.some((file) => file.startsWith(SRC) && !isTest(file))) {
+  if (surface || changed.some((file) => file.startsWith(SRC) && !isTest(file))) {
     for (const test of tests) {
       if (BYTES.test(test) && !why.has(test)) why.set(test, 'measures a bundle of the package')
     }
@@ -205,6 +254,15 @@ function git(args: string[]): string | null {
   return r.status === 0 ? r.stdout.trim() : null
 }
 
+/** `SelectInput.fields` for a working tree: the file at `mergeBase` against the file on disk. */
+export const fieldsSince =
+  (mergeBase: string) =>
+  (file: string): string[] | null =>
+    manifestFields(
+      git(['show', `${mergeBase}:${file}`]),
+      existsSync(file) ? readFileSync(file, 'utf8') : null,
+    )
+
 /** The merge base with 'base' and the paths changed since it, working tree and untracked files included. */
 export function changedSince(base: string): { mergeBase: string; changed: string[] } | null {
   const mergeBase = git(['merge-base', base, 'HEAD'])
@@ -243,6 +301,7 @@ if (import.meta.main) {
         changed: since.changed,
         tests,
         read: (t) => readFileSync(t, 'utf8'),
+        fields: fieldsSince(since.mergeBase),
       })
     : { mode: 'all', always: [], reasons: ['no merge base with ' + base] }
   console.error(selection.reasons.map((r) => 'unit-select: ' + r).join('\n'))
