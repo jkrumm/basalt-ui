@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -219,6 +220,19 @@ describe('bundle cache: failures and writers', () => {
     expect(builds).toBe(2)
   })
 
+  test('an entry folder that cannot be read costs a miss, not a failed build', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a])
+    const folder = join(cacheDir, records()[0]!.split('/')[0]!)
+    chmodSync(folder, 0o000)
+    try {
+      await bundle([a])
+    } finally {
+      chmodSync(folder, 0o755)
+    }
+    expect(builds).toBe(2)
+  })
+
   test('bundleApp and bundleSource store their builds', async () => {
     await bundleSource(`export const probe = ${Math.random()}`)
     await bundleApp(put('probe/entry.ts', `export const probe = ${Math.random()}`))
@@ -254,6 +268,18 @@ await cached(${JSON.stringify(ENTRY)}, async () => ({ chunks: [], graph: [${JSON
 })
 
 describe('bundle cache: pruning and switches', () => {
+  test('a hit counts as use: a record read today is not pruned for its age at store', async () => {
+    const a = put('src/a.ts', 'export const a = 1')
+    await bundle([a])
+    const [record] = records()
+    const old = (Date.now() - 20 * DAY_MS) / 1000
+    utimesSync(join(cacheDir, record!), old, old)
+    await bundle([a])
+    expect(builds).toBe(1)
+    pruneCache(cacheDir)
+    expect(records()).toEqual([record])
+  })
+
   test('records unused past the age limit are pruned, fresh ones kept', () => {
     const folder = join(cacheDir, ENTRY_DIR)
     mkdirSync(folder, { recursive: true })
