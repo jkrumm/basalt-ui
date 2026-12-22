@@ -163,6 +163,12 @@ describe('bundle cache: what a record must notice', () => {
     expect(builds).toBe(2)
   })
 
+  test('a build that read only virtual modules is not recorded', async () => {
+    await bundle(['\0virtual:entry'])
+    await bundle(['\0virtual:entry'])
+    expect(builds).toBe(2)
+  })
+
   test('a build that read a file outside the repo is not recorded', async () => {
     const a = put('src/a.ts', 'export const a = 1')
     const outside = join(mkdtempSync(join(tmpdir(), 'outside-')), 'linked.ts')
@@ -218,6 +224,7 @@ describe('bundle cache: failures and writers', () => {
       '/linked/checkout/src/a.ts',
     )
     expect(inRoot('/elsewhere/a.ts', '/linked/checkout', '/real/checkout')).toBeNull()
+    expect(inRoot('/real/checkout-fork/src/a.ts', '/linked/checkout', '/real/checkout')).toBeNull()
   })
 
   test('an unwritable cache root costs a miss, never a failed build', async () => {
