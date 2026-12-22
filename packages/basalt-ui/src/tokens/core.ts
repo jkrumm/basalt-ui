@@ -999,7 +999,8 @@ const FONT_VAR_NAMES = {
 } as const satisfies Record<keyof BasaltFontsConfig, string>
 
 /**
- * Build the `:root` block of `--basalt-font-*` declarations for a resolved `basaltFonts` config —
+ * Build the `--basalt-font-*` declarations for a resolved `basaltFonts` config, on `:root:root` so an
+ * app's own faces also win over `BasaltFonts.astro`'s `html:root` mapping —
  * only for the keys the consumer actually set; an
  * omitted key keeps the shipped `tokens.css` fallback chain untouched. Empty string when `fonts` is
  * absent or every key is omitted, so callers can unconditionally concatenate the result. Internal
@@ -1022,7 +1023,7 @@ export function buildFontsCss(fonts: BasaltFontsConfig | undefined): string {
       return `  ${FONT_VAR_NAMES[key]}: ${value};`
     })
   if (decls.length === 0) return ''
-  return `:root {\n${decls.join('\n')}\n}`
+  return `:root:root {\n${decls.join('\n')}\n}`
 }
 
 /**
