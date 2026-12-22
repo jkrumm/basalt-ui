@@ -251,7 +251,8 @@ export function PanelRail({
         {!sheet && (
           // Before the panel in the page, so Tab goes from a button into the panel it opened, and
           // drawn after it, at the edge.
-          <div
+          <nav
+            aria-label={name}
             data-slot="panel-rail-strip"
             className="relative z-chrome order-last w-14 shrink-0 border-s border-border bg-background"
           >
@@ -266,7 +267,7 @@ export function PanelRail({
                 />
               )}
             </div>
-          </div>
+          </nav>
         )}
         {!sheet && active !== undefined && (
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape bubbles from the controls inside; the landmark itself takes no input

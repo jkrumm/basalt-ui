@@ -127,6 +127,13 @@ const shown = () =>
 const press = (element: Element, key: string) => fireEvent.keyDown(element, { key })
 
 describe('PanelRail: one panel at a time', () => {
+  test('the strip is a navigation landmark named by the rail, so a page with a rail has no region finding', () => {
+    render(<Harness state={store()} />)
+    const nav = screen.getByRole('navigation', { name: 'Panels' })
+    expect(nav.getAttribute('data-slot')).toBe('panel-rail-strip')
+    expect(nav.contains(rail())).toBe(true)
+  })
+
   test('a device starts with none open; opening one swaps, never stacks; the open one closes', () => {
     render(<Harness state={store()} />)
     expect(shown()).toEqual([])
