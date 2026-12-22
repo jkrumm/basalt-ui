@@ -115,6 +115,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-legend-text',
   '--basalt-light-x',
   '--basalt-light-y',
+  '--basalt-lightbox-thumb',
   '--basalt-line',
   '--basalt-line2',
   '--basalt-measure',

@@ -12,10 +12,12 @@ slots: [lightbox]
 
 A full-screen picture viewer: one picture at a time with its caption, a "3 of 12" counter,
 previous and next buttons, a strip of thumbnails, and Escape or the corner close to leave. It
-pages by the arrow keys (Home and End jump to the ends) and by a sideways swipe, in reading
-direction, and it stops at the first and last picture. The caller holds `open` and `index`, so
-a grid of thumbnails opens it on the one that was tapped. Built on `Dialog`: focus is trapped,
-the page behind is inert, and the neighbours of the shown picture are fetched ahead.
+pages by the arrow keys (Home and End jump to the ends), by a sideways swipe and by a drag along
+the strip (one picture per thumbnail travelled), in reading direction, and it stops at the first
+and last picture. The caller holds `open` and `index`, so a grid of thumbnails opens it on the
+one that was tapped. Built on `Dialog`: focus is trapped,
+the page behind is inert, and the neighbours of the shown picture are fetched ahead. The strip
+draws only the thumbnails around its middle, so a gallery of thousands opens like a small one.
 
 ## Props
 

@@ -38,6 +38,7 @@ export const BASALT_FAMILIES: readonly string[] = [
   'input',
   'inset',
   'legend',
+  'lightbox',
   'line',
   'measure',
   'muted',

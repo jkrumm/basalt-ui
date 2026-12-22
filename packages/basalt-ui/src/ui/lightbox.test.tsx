@@ -457,3 +457,68 @@ describe('lightbox: what a public photo viewer adds', () => {
     }
   })
 })
+
+const images = (): number => document.querySelectorAll('[data-slot="lightbox"] img').length
+const strip = (): HTMLElement => document.querySelector('ul[aria-label="Pictures"]') as HTMLElement
+const pointer = (clientX: number, buttons = 1) => ({
+  clientX,
+  pointerId: 1,
+  isPrimary: true,
+  button: 0,
+  buttons,
+})
+
+describe('lightbox: a large gallery', () => {
+  const many: LightboxItem[] = Array.from({ length: 10_000 }, (_, i) => ({
+    src: `${i}.jpg`,
+    alt: `Picture ${i + 1}`,
+  }))
+  test('the strip draws only the thumbnails around the shown one', () => {
+    render(<Viewer items={many} start={5000} />)
+    expect(images()).toBeLessThan(300)
+    expect(position()).toBe('5,001 of 10,000')
+    expect(button('Picture 5001').getAttribute('aria-current')).toBe('true')
+    fireEvent.keyDown(popup(), { key: 'End' })
+    expect(images()).toBeLessThan(300)
+    expect(button('Picture 10000').getAttribute('aria-current')).toBe('true')
+  })
+
+  test('a scroll of the strip draws the thumbnails it arrives at', () => {
+    render(<Viewer items={many} />)
+    Object.defineProperty(strip(), 'clientWidth', { value: 640 })
+    strip().scrollLeft = 64 * 3000
+    fireEvent.scroll(strip())
+    expect(button('Picture 3000').getAttribute('aria-current')).toBe('false')
+    expect(images()).toBeLessThan(300)
+  })
+
+  test('a drag along the strip changes the picture and its closing click does not', () => {
+    render(<Viewer items={many} start={100} />)
+    const start = button('Picture 101')
+    fireEvent.pointerDown(start, pointer(400))
+    fireEvent.pointerMove(start, pointer(395))
+    expect(stageImg().getAttribute('src')).toBe('100.jpg')
+    fireEvent.pointerMove(start, pointer(400 - 64 * 5))
+    expect(stageImg().getAttribute('src')).toBe('105.jpg')
+    fireEvent.pointerMove(start, pointer(400 + 64 * 2))
+    expect(stageImg().getAttribute('src')).toBe('98.jpg')
+    fireEvent.click(button('Picture 104'))
+    expect(stageImg().getAttribute('src')).toBe('98.jpg')
+    fireEvent.click(button('Picture 104'))
+    expect(stageImg().getAttribute('src')).toBe('103.jpg')
+    // A touch drag ends without a click: the next key press on a thumbnail still counts.
+    fireEvent.pointerDown(strip(), pointer(400))
+    fireEvent.pointerMove(strip(), pointer(400 - 64))
+    fireEvent.keyDown(button('Picture 101'), { key: 'Enter' })
+    fireEvent.click(button('Picture 101'))
+    expect(stageImg().getAttribute('src')).toBe('100.jpg')
+  })
+
+  test('a drag released outside the strip ends; a plain move does not page', () => {
+    render(<Viewer items={many} start={100} />)
+    fireEvent.pointerDown(strip(), pointer(400))
+    fireEvent.pointerMove(strip(), pointer(200, 0))
+    fireEvent.pointerMove(strip(), pointer(100))
+    expect(stageImg().getAttribute('src')).toBe('100.jpg')
+  })
+})
