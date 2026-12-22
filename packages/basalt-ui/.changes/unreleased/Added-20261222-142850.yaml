@@ -1,5 +1,0 @@
-kind: Added
-body: KanbanCard takes renaming and onRenamingChange, so an app command or a double click opens the same title field as the card menu.
-time: 2026-12-22T14:28:50.479984+01:00
-custom:
-    Issues: "9594"

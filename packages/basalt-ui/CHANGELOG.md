@@ -2,6 +2,19 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.44.0](https://github.com/jkrumm/basalt-ui/compare/v3.43.0...v3.44.0) (2026-12-22)
+KanbanCard can be renamed from outside the card: pass `renaming` and `onRenamingChange` to open and close its title field from an app command or a double click. Turning `renaming` off saves the title, as leaving the field does.
+
+
+### Added
+
+* KanbanCard takes renaming and onRenamingChange, so an app command or a double click opens the same title field as the card menu. <!-- upstream: 9594 -->
+* Board columns take a menu of actions, drawn behind a button in the column head and on a right click there. <!-- upstream: 9577 -->
+* defineCommands takes a second argument, { singleKeys: false }, that leaves the shell's "?" shortcut list and the record j and k unbound, so an app can own those keys (WCAG 2.1.4). The entries stay listed and Mod+K and Mod+B still bind. <!-- upstream: 9626 -->
+
+### Fixed
+
+* The icon strip of a PanelRail is a navigation landmark named by the rail's aria-label, so a page with a rail passes axe's region rule. <!-- upstream: 9624 -->
 ## [3.43.0](https://github.com/jkrumm/basalt-ui/compare/v3.42.0...v3.43.0) (2026-12-22)
 A figure in `StatCard`, `StatCell` or a `SiteFacts` fact can now wear the color of its chart series and stay readable. With your own series colors, run your `tokens:css --extra` command again.
 
