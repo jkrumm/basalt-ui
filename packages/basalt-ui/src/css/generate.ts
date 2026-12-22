@@ -591,7 +591,8 @@ function siteBand(): string {
     Object.entries(BAND_PATTERNS)
       .map(([name, body]) => `  &[data-backdrop='${name}']::before {\n${body}  }\n`)
       .join('') +
-    // A dark `raised` surface leaves the faint ink little room over 4.5:1.
+    // A dark `raised` surface leaves the faint ink no room over 4.5:1 under a pattern: it reads muted there.
+    "  &[data-tone='raised']:not([data-backdrop='none']) {\n    --basalt-ink-faint: var(--basalt-ink-muted);\n  }\n" +
     "  &[data-backdrop='mesh'][data-tone='raised']::before {\n    opacity: 0.5;\n  }\n" +
     motionGuard(MESH_FEATURE, `&[data-backdrop='mesh']::before {\n  ${MESH_DRIFT}}\n`) +
     '  @media print, (forced-colors: active) {\n    &::before {\n      display: none;\n    }\n  }\n' +
