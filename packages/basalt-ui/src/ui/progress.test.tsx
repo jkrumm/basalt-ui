@@ -116,7 +116,8 @@ describe('Ring', () => {
     expect(container.querySelector('[data-slot="ring"]')?.className).toContain('text-current')
     expect(arc?.getAttribute('class')).toContain('stroke-current')
     const track = container.querySelector('[data-slot="ring"] circle:first-child')
-    expect(track?.getAttribute('class')).toBe('stroke-current opacity-30')
+    expect(track?.getAttribute('class')).toBe('stroke-current')
+    expect(track?.getAttribute('stroke-opacity')).toBe('0.3')
   })
 
   test('another tone keeps the neutral track', () => {

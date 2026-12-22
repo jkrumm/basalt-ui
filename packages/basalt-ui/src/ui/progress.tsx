@@ -260,7 +260,8 @@ function RingArc(props: {
         r={RADIUS}
         fill="none"
         strokeWidth={stroke}
-        className={tone === 'current' ? 'stroke-current opacity-30' : 'stroke-selected'}
+        strokeOpacity={tone === 'current' ? 0.3 : undefined}
+        className={tone === 'current' ? 'stroke-current' : 'stroke-selected'}
       />
       <circle
         cx="24"
