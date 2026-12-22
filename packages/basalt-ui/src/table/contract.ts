@@ -562,6 +562,11 @@ export type UseDataTable<
      * reader who shows or hides it from the columns menu decides.
      */
     fold?: boolean
+    /**
+     * Every group starts closed, whichever column the rows are grouped by. The groups a reader
+     * opens are kept in the display state, so a saved state still wins.
+     */
+    startClosed?: boolean
   }
   /**
    * Nested rows (client mode only, never with `group`): each row is drawn under the row
@@ -569,7 +574,8 @@ export type UseDataTable<
    * first column; a row whose parent is absent, itself or below it is a root. Sort orders the rows
    * within each level, a search or filter keeps every match with the rows above it, and the table
    * becomes a tree grid (Right opens a row or steps into it, Left closes it or steps to its parent).
-   * A closed row's id is kept in the display state, so it survives a reload and a saved view. A
+   * A closed row's id is kept in the display state, so it survives a reload and a saved view. With
+   * `startClosed` every row starts closed and the ids kept are the opened ones. A
    * nested table shows every row: it never pages.
    *
    * @example
@@ -581,7 +587,11 @@ export type UseDataTable<
    * @example
    * nested: { parentOf: (vote) => vote.parent, blank: true }
    */
-  nested?: { parentOf: (row: T) => string | null | undefined; blank?: boolean }
+  nested?: {
+    parentOf: (row: T) => string | null | undefined
+    blank?: boolean
+    startClosed?: boolean
+  }
   /**
    * A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an
    * optional `text` that replaces its value cells (spoken once, wrapped, in a narrow tier). Return
