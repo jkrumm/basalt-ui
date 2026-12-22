@@ -177,6 +177,13 @@ describe('the hint comes before the first edit', () => {
     expect(await claude(root)(PAGE)).toContain(SELLS)
   })
 
+  it('allows the edit with no install and leaves the hint to post-edit', async () => {
+    const root = install()
+    rmSync(join(root, 'node_modules'), { recursive: true })
+    expect(pre(root, 'src/page.tsx').status).toBe(0)
+    expect(await claude(root)('src/page.tsx')).toContain(ROUTE)
+  })
+
   it('allows the edit with no session id', () => {
     expect(pre(install(), 'src/page.tsx', {}, '').status).toBe(0)
   })
