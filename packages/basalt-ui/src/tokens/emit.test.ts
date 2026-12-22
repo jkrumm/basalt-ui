@@ -196,10 +196,10 @@ describe('tenant sheets', () => {
   })
 
   test("the system block yields to any explicit data-contrast value, the tenant's own included", () => {
-    expect(tenant).toContain(":root[data-tenant='t2']:not([data-contrast]):not([data-theme]) {")
-    expect(tenant).not.toMatch(
-      /@media \(prefers-contrast: more\) \{\n\s*:root\[data-tenant='t2'\]\[/,
-    )
+    const at = tenant.indexOf('@media (prefers-contrast: more)')
+    const system = tenant.slice(at, tenant.indexOf(":root[data-tenant='t2'][data-contrast='more']"))
+    expect(system).toContain(":root[data-tenant='t2']:not([data-contrast]):not([data-theme]) {")
+    expect(system).not.toContain(":root[data-tenant='t2']:not([data-theme])")
   })
 
   test('the default config as a tenant is a header and nothing else', () => {
