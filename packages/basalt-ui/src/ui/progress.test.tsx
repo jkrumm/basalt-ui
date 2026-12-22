@@ -120,7 +120,7 @@ describe('Ring', () => {
   })
 
   test('another tone keeps the neutral track', () => {
-    const { container } = render(<Ring value={60} sentence="x" label={false} />)
+    const { container } = render(<Ring value={60} sentence="x" tone="good" label={false} />)
     expect(container.querySelector('circle')?.getAttribute('class')).toBe('stroke-selected')
   })
 
