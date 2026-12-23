@@ -54,10 +54,11 @@ make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" 
 ```
 
 `make proofs` and `make release` start from the main checkout on `master` or detached, so a worktree that holds the
-branch does not stop them; `make proofs` leaves it detached at `origin/master`.
+branch does not stop them.
 
 Like a release it checks the starting checkout and, on a throwaway one, whether anything is stale before it asks for
-the merge lock. In the window it pulls `master`, retakes the stale pictures and lands them by a pull request (opened
+the merge lock. In the window it retakes the stale pictures in a second throwaway worktree of `origin/master`, so the checkout it started
+from never moves and another session may move it, and lands them by a pull request (opened
 again for up to a minute while GitHub answers "No commits between"), waiting for its CI (`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it. It is a local
 command because those builds need the sibling checkouts, which a CI job does not have.
 

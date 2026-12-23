@@ -8,7 +8,9 @@
 # Usage:  scripts/proofs.sh   (`make proofs`, from the main checkout: docs/release.md)
 #         scripts/proofs.sh preflight — print the stale pictures of the checked-out tree; changes nothing
 #
-# It refuses what it can before it stands in the merge line, then runs itself again under the merge lock.
+# It refuses what it can before it stands in the merge line, then runs itself again under the merge lock. The retake,
+# its commit and its push happen in a worktree it creates and removes itself: another session that moves the checkout
+# it was started from changes nothing, and it moves that checkout itself never.
 
 # ── Library half: what scripts/release.sh shares ───────────────────
 BRANCH="master"
@@ -65,18 +67,24 @@ before_merge_line() {
   command -v factory >/dev/null 2>&1 && ! under_merge_lock
 }
 
-# preflight <script>
-# Runs `<script> preflight` of origin's master in a throwaway checkout of it, so the checkout the run holder may be
-# working in never moves. Its stdout is the script's verdict.
-preflight() (
-  dir=$(mktemp -d) || die "cannot make a directory for the preflight"
+# in_tree <script> <arg>
+# Runs `<script> <arg>` of origin's master in a throwaway checkout of it, so the checkout the run holder may be
+# working in never moves, and nothing another session does to that checkout reaches the run.
+in_tree() (
+  dir=$(mktemp -d) || die "cannot make a temporary directory"
   trap 'git worktree remove --force "$dir/tree" >/dev/null 2>&1; rm -rf "$dir"' EXIT
-  echo "▸ preflight on origin/$BRANCH, before the merge line…" >&2
   git worktree add --quiet --detach "$dir/tree" "origin/$BRANCH" >&2 || die "cannot check out origin/$BRANCH"
   cd "$dir/tree" || exit 1
   bun install --frozen-lockfile --ignore-scripts >&2 || die "bun install --frozen-lockfile failed (above)."
-  "$1" preflight
+  "$1" "$2"
 )
+
+# preflight <script>
+# The stdout is the script's verdict.
+preflight() {
+  echo "▸ preflight on origin/$BRANCH, before the merge line…" >&2
+  in_tree "$1" preflight
+}
 
 # in_merge_window <args…>
 # Runs the calling script again under the merge lock, in place of this process.
@@ -126,13 +134,10 @@ slotted() {
   fi
 }
 
-# A failed retake or landing leaves the checkout as the next run needs it: detached at origin's master, with no
-# half-written picture and no local branch.
+# A failed retake or landing leaves no local branch behind; the worktree itself goes with `in_tree`.
 # Its pull request is closed too, or every new run would leave another one open.
-restore_checkout() {
-  git restore --staged --worktree -- "${PICTURES[@]}"
-  git clean -fdq -- apps/marketing/src/assets/proof
-  git switch --quiet --detach "origin/$BRANCH"
+drop_retake() {
+  git switch --quiet --force --detach "origin/$BRANCH"
   [ -z "$retake" ] || git branch --quiet -D "$retake"
   [ -z "$pushed" ] || gh pr close "$pushed" --delete-branch >&2 || echo "close by hand: $pushed" >&2
 }
@@ -157,7 +162,7 @@ land_pictures() {
   local branch left
   branch="chore/proofs-$(date +%Y%m%d-%H%M%S)"
   echo "▸ retaking the stale proof pictures…" >&2
-  trap restore_checkout EXIT
+  trap drop_retake EXIT
   git switch --quiet -c "$branch"
   retake=$branch
   make browser-shell >&2
@@ -194,8 +199,19 @@ case "$#:${1:-}" in
     stale_pictures || die "the committed proof no longer matches the package (above) — fix master first."
     exit 0
     ;;
+  1:retake)
+    # inside `in_tree`: the only place a picture is retaken
+    stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master first."
+    if [ -z "$stale" ]; then
+      echo "All proof pictures are fresh: nothing to retake."
+      exit 0
+    fi
+    land_pictures
+    echo "✔ the stale proof pictures are retaken and on $BRANCH"
+    exit 0
+    ;;
   *)
-    echo "usage: $0 [preflight]" >&2
+    echo "usage: $0 [preflight|retake]" >&2
     exit 2
     ;;
 esac
@@ -210,11 +226,5 @@ if before_merge_line; then
   in_merge_window "$@"
 fi
 
-sync_master full "$@"
-stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master first."
-if [ -z "$stale" ]; then
-  echo "All proof pictures are fresh: nothing to retake."
-  exit 0
-fi
-land_pictures
-echo "✔ the stale proof pictures are retaken and on $BRANCH"
+git fetch origin --quiet
+in_tree scripts/proofs.sh retake
