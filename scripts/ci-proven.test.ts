@@ -139,7 +139,7 @@ describe('runsOfPull', () => {
       listed({ id: 2, head_repository: { full_name: 'fork/r' } }),
       listed({ id: 3, created_at: '2025-12-31T00:00:00Z' }),
     ]
-    expect(runsOfPull(runs, pull)?.map((found) => found.id)).toEqual([1])
+    expect(runsOfPull(runs, pull)).toMatchObject([{ id: 1, headSha: 'earlier', tree: 'tree' }])
   })
 
   it('reads nothing when a run names no tree or the head repository is gone', () => {

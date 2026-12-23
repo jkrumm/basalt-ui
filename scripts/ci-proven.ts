@@ -188,10 +188,6 @@ function listRuns(repo: string, filter: string[]): Run[] | null {
   }))
 }
 
-/**
- * A run's `pull_requests` is empty once the pull request is merged, so its runs are those of its head branch since it was
- * opened (a branch has one open pull request at a time). One page: an older run than that is not found, and nothing stands.
- */
 interface ListedRun {
   id: number
   status: string
@@ -225,6 +221,10 @@ export function runsOfPull(listed: ListedRun[], pull: PullRef): PullRun[] | null
   }))
 }
 
+/**
+ * A run's `pull_requests` is empty once the pull request is merged, so its runs are those of its head branch since it was
+ * opened (a branch has one open pull request at a time). One page: an older run than that is not found, and nothing stands.
+ */
 function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
   const branch = encodeURIComponent(pull.headRef)
   const found = gh([
