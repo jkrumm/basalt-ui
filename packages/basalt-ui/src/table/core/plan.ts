@@ -18,7 +18,8 @@
  * threshold still counts the content width. No other column gives: a link cut short cannot be read, and
  * a column a tier may hide is drawn at its full width.
  * The exception is a `short` column with no loaded value (loading, empty, error): it counts at its
- * header floor, so those heads keep the columns the ready table shows.
+ * header floor, and is drawn there where a tier may hide it or the room is tight, so those heads keep
+ * the columns the ready table shows.
  *
  * Tier rules: `fullAt` is the smallest of `FULL_AT_STEPS` (40 px apart up to 800, with 700 between 680 and 720,
  * then 100 to 200 px apart) the visible widths fit and never below the card threshold; a sum above 1800 stays
