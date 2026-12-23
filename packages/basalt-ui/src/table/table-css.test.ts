@@ -127,7 +127,8 @@ describe('table.css', () => {
   // pair for the virtual window (Issue 6592).
   // 11,759 with a second meta value that keeps its change whole, seven rules in each of the four card tiers (Issue 7635).
   // 11,818 with a grid override for a row whose second value carries a change, one rule in each of the four card tiers (Issue 7815).
-  test('stays small: under 11,830 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(11_830)
+  // 11,972 with a two-line cell's inset and the tagged title's phone placement (Issue 9658).
+  test('stays small: under 11,990 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(11_990)
   })
 })

@@ -82,6 +82,34 @@ layout('entity name with wrap: false', () => {
     expect(new Set(m.heights).size).toBe(1)
   })
 
+  for (const viewport of WIDTHS) {
+    test(`a tagged two-line title holds one line with its inset at ${viewport.width} px`, async () => {
+      const page = await open(viewport)
+      const m = await page.raw.evaluate(() => {
+        const row = document.querySelector('[data-testid="tagged"] tbody tr')!
+        const box = (slot: string) =>
+          row.querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect()
+        const name = box('table-entity-name')
+        const tag = box('table-tag')
+        const sub = box('table-entity-sub')
+        const entity = box('table-entity')
+        const outer = row.getBoundingClientRect()
+        const link = row.querySelector<HTMLElement>('[data-slot="table-entity-name"] a')!
+        return {
+          lines: Math.round(link.offsetHeight / parseFloat(getComputedStyle(link).lineHeight)),
+          tagBesideName: tag.top < name.bottom,
+          tagBesideSub: tag.top < sub.bottom && tag.bottom > sub.top && tag.left >= sub.right,
+          inset: Math.min(entity.top - outer.top, outer.bottom - entity.bottom),
+        }
+      })
+      expect(m.lines).toBe(1)
+      expect(m.inset).toBeGreaterThanOrEqual(6)
+      // the phone gives the title its whole line; a table keeps the tag beside it
+      if (viewport === PHONE) expect(m.tagBesideSub).toBe(true)
+      else expect(m.tagBesideName).toBe(true)
+    })
+  }
+
   test('without the option the name still wraps in a narrower table', async () => {
     const m = await measure(await open(WIDTHS[2]!), 'wraps')
     expect(m.lines).toBeGreaterThan(1)
