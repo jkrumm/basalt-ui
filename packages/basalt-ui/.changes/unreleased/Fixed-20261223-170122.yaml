@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Stacked ChartCard panes no longer clip y tick labels that get wider after the first layout: the shared gutter follows the widest current label, wider or narrower.'
-time: 2026-12-23T17:01:22.260846+01:00
-custom:
-    Issues: "9528"

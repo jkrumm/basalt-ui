@@ -1,5 +1,0 @@
-kind: Added
-body: SiteDiagram draws a diagram that changes from scene to scene while the page scrolls, and basalt-ui diagram writes the same scenes as light and dark SVG files for a README.
-time: 2026-12-23T16:57:19.141443+01:00
-custom:
-    Issues: "9547"
