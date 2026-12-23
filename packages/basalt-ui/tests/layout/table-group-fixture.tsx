@@ -27,6 +27,60 @@ const ROWS: Row[] = Array.from({ length: 12 }, (_, i) => ({
 
 const c = col<Row>()
 
+type Bill = { id: string; name: string; amount: number | null; category: string | null }
+
+const BILLS: Bill[] = [
+  { id: 'b1', name: 'Train ticket', amount: 1234.5, category: 'Travel' },
+  { id: 'b2', name: 'Hotel', amount: 489, category: 'Travel' },
+  {
+    id: 'b3',
+    name: 'Laptop',
+    amount: 2199,
+    category: 'Work equipment and other long deductible things',
+  },
+  { id: 'b4', name: 'Donation', amount: null, category: null },
+]
+
+const b = col<Bill>()
+
+/** A grouped table with selection and a money reduce, closed, as a phone reads it. */
+function Bills(): ReactElement {
+  const t = useDataTable<Bill>({
+    id: 'tg-phone',
+    label: 'Bills',
+    columns: [
+      b.cell('name', { value: (r) => r.name, text: (v) => v, render: (v) => v }),
+      b.money('amount', { currency: 'EUR', footer: 'sum' }),
+      b.text('category'),
+    ],
+    data: BILLS.slice(0, 3),
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    group: { by: 'category', fold: true, startClosed: true },
+    selection: { bulk: [{ id: 'a', label: 'A', run() {} }] },
+  })
+  return <DataTable table={t} />
+}
+
+/** A `fields` card with a row that has no amount and no category. */
+function Fields(): ReactElement {
+  const t = useDataTable<Bill>({
+    id: 'tg-fields',
+    label: 'Receipts',
+    columns: [
+      b.entity('name'),
+      b.money('amount', { currency: 'EUR' }),
+      b.text('category', { header: 'Category' }),
+    ],
+    data: BILLS.slice(3),
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phone: 'fields',
+    phoneBlank: true,
+  })
+  return <DataTable table={t} />
+}
+
 function Fixture(): ReactElement {
   const t = useDataTable<Row>({
     id: 'tg-main',
@@ -60,6 +114,12 @@ function Fixture(): ReactElement {
     <main lang="en" className="flex flex-col gap-8 p-4 text-foreground">
       <div data-testid="tg-main" className="min-w-0">
         <DataTable table={t} />
+      </div>
+      <div data-testid="tg-phone" className="min-w-0">
+        <Bills />
+      </div>
+      <div data-testid="tg-fields" className="min-w-0">
+        <Fields />
       </div>
     </main>
   )
