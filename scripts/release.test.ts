@@ -17,7 +17,13 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { analyzeCommits, generateNotes, prepare, renderNotes } from './release-plugin.ts'
+import {
+  analyzeCommits,
+  generateNotes,
+  nextRelease,
+  prepare,
+  renderNotes,
+} from './release-plugin.ts'
 
 /** Every scratch dir this file makes; removed once its tests have run. */
 const scratchDirs: string[] = []
@@ -910,6 +916,25 @@ describe('release plugin — analyzeCommits', () => {
     repo.commit('fix: in the package', `${pkg}/b.ts`)
     repo.commit('feat: a root feature', 'root.txt')
     expect(await analyzeCommits({}, releaseContext(repo))).toBe('patch')
+  })
+})
+
+describe('release plugin — nextRelease', () => {
+  it.each<[string, string, string]>([
+    ['fix: a fix', 'patch', '1.0.1'],
+    ['feat: a feature', 'minor', '1.1.0'],
+    ['fix: a break\n\nBREAKING CHANGE: gone', 'major', '2.0.0'],
+  ])('computes %s as a %s from the last tag', async (message, bump, version) => {
+    const repo = released()
+    repo.commit(message, `${pkg}/b.ts`)
+    expect(await nextRelease(repo.dir)).toEqual({ bump, version })
+  })
+
+  it('is nothing when no package commit bumps the version', async () => {
+    const repo = released()
+    repo.commit('feat: a root feature', 'root.txt')
+    repo.commit('chore: a chore', `${pkg}/b.ts`)
+    expect(await nextRelease(repo.dir)).toBeUndefined()
   })
 })
 
