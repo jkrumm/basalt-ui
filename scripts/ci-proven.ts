@@ -192,26 +192,22 @@ function listRuns(repo: string, filter: string[]): Run[] | null {
  * A run's `pull_requests` is empty once the pull request is merged, so its runs are those of its head branch since it was
  * opened (a branch has one open pull request at a time). One page: an older run than that is not found, and nothing stands.
  */
-function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
-  const branch = encodeURIComponent(pull.headRef)
-  const found = gh([
-    'api',
-    `repos/${repo}/actions/workflows/${WORKFLOW}/runs?event=pull_request&branch=${branch}&per_page=100`,
-  ]) as {
-    workflow_runs?: {
-      id: number
-      status: string
-      conclusion: string | null
-      html_url: string
-      event: string
-      created_at: string
-      head_sha: string
-      head_commit: { tree_id?: string } | null
-      head_repository: { full_name: string } | null
-    }[]
-  } | null
-  if (!found?.workflow_runs || pull.headRepo === null) return null
-  const own = found.workflow_runs.filter(
+interface ListedRun {
+  id: number
+  status: string
+  conclusion: string | null
+  html_url: string
+  event: string
+  created_at: string
+  head_sha: string
+  head_commit: { tree_id?: string } | null
+  head_repository: { full_name: string } | null
+}
+
+/** The runs of a head branch that are this pull request's; null when one of them names no tree. */
+export function runsOfPull(listed: ListedRun[], pull: PullRef): PullRun[] | null {
+  if (pull.headRepo === null) return null
+  const own = listed.filter(
     (run) =>
       run.head_repository?.full_name === pull.headRepo &&
       Date.parse(run.created_at) >= Date.parse(pull.createdAt),
@@ -227,6 +223,15 @@ function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
     headSha: run.head_sha,
     tree: run.head_commit?.tree_id ?? '',
   }))
+}
+
+function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
+  const branch = encodeURIComponent(pull.headRef)
+  const found = gh([
+    'api',
+    `repos/${repo}/actions/workflows/${WORKFLOW}/runs?event=pull_request&branch=${branch}&per_page=100`,
+  ]) as { workflow_runs?: ListedRun[] } | null
+  return found?.workflow_runs ? runsOfPull(found.workflow_runs, pull) : null
 }
 
 /** Whether a run of this workflow skipped its jobs on a proof; null when they cannot be read. */
