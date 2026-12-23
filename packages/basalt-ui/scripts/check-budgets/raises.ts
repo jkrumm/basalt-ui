@@ -98,19 +98,24 @@ export function parseRaise(text: string): Raise | string {
   return { by, reason, repo, row }
 }
 
+/** A file `--write` left behind: its `reason` is still empty. */
+function awaitsReason(text: string): boolean {
+  try {
+    return (JSON.parse(text) as { reason?: unknown }).reason === ''
+  } catch {
+    return false
+  }
+}
+
 /**
  * Write the raise file of a breach, its `reason` left for the author, and return its path. A file of
- * this name still waiting for its reason is replaced; a filled one gets a numbered sibling.
+ * this name still waiting for its reason is replaced; any other gets a numbered sibling.
  */
 export function writeRaiseFile(dir: string, id: string, name: string, by: number): string {
   const group = join(dir, id)
   mkdirSync(group, { recursive: true })
   let path = join(group, `${name}.json`)
-  for (
-    let n = 2;
-    existsSync(path) && typeof parseRaise(readFileSync(path, 'utf8')) !== 'string';
-    n++
-  )
+  for (let n = 2; existsSync(path) && !awaitsReason(readFileSync(path, 'utf8')); n++)
     path = join(group, `${name}-${n}.json`)
   writeFileSync(path, `${JSON.stringify({ by, reason: '', repo: 'basalt-ui' }, null, 2)}\n`)
   return path
@@ -124,7 +129,8 @@ export function raiseName(root: string = REPO_ROOT): string {
   const branch = run.exitCode === 0 ? run.stdout.toString().trim() : ''
   const issue = /^factory\/(\d+)/.exec(branch)?.[1]
   if (issue !== undefined) return `issue-${issue}`
-  return branch.replaceAll(/[^a-zA-Z0-9]+/g, '-') || 'raise'
+  if (branch === '' || branch === 'HEAD') return 'raise'
+  return branch.replaceAll(/[^a-zA-Z0-9]+/g, '-')
 }
 
 /** The valid entries of one row's raise files, by file name; an invalid file adds nothing. */
