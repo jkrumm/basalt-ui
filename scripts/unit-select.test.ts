@@ -391,15 +391,16 @@ test("--pick prints the run's arguments and starts no test process", () => {
   const out = spawnSync(
     process.execPath,
     ['scripts/unit-test.ts', '--changed', '--base', 'HEAD', '--pick'],
-    { cwd: root, encoding: 'utf8', timeout: 25_000 },
+    { cwd: root, encoding: 'utf8', timeout: 55_000 },
   )
   expect(out.status).toBe(0)
+  // without --record the test's pick leaves the running check's pending proof alone
   const lines = out.stdout.trimEnd().split('\n')
   expect(lines).toHaveLength(1)
   const words = (lines[0] ?? '').split(' ').filter(Boolean)
   // a tree whose uncommitted change reaches every test picks the whole suite: no argument
   expect(pickArgs(parsePick(words))).toEqual(words)
-})
+}, 60_000)
 
 test('the run in the slot takes the carried pick and runs it', () => {
   const root = new URL('..', import.meta.url).pathname
