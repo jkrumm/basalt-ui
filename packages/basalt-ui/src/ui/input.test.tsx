@@ -78,6 +78,23 @@ describe('input module', () => {
     expect(getByLabelText('Timeout').className).toContain('pe-8')
   })
 
+  test('the measured end padding goes away with the end slot', () => {
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get: () => 60,
+    })
+    try {
+      const { getByLabelText, rerender } = render(<Input aria-label="Q" start={Mark} end="ms" />)
+      expect(getByLabelText('Q').style.paddingInlineEnd).toBe('60px')
+      rerender(<Input aria-label="Q" start={Mark} />)
+      expect(getByLabelText('Q').style.paddingInlineEnd).toBe('')
+    } finally {
+      if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width)
+      else Reflect.deleteProperty(HTMLElement.prototype, 'offsetWidth')
+    }
+  })
+
   test('with an adornment the className moves to the wrapper, not the input', () => {
     const { container, getByLabelText } = render(
       <Input aria-label="Search" start={Mark} className="max-w-xs" />,

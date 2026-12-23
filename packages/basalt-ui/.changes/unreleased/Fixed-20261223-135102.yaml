@@ -1,0 +1,5 @@
+kind: Fixed
+body: An Input with an end slot pads for the slot's own width, so a long value no longer runs under it and ends in an ellipsis until the field is focused.
+time: 2026-12-23T13:51:02.698789+01:00
+custom:
+    Issues: "9426"
