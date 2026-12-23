@@ -95,8 +95,10 @@ layout('entity name with wrap: false', () => {
         const entity = box('table-entity')
         const outer = row.getBoundingClientRect()
         const link = row.querySelector<HTMLElement>('[data-slot="table-entity-name"] a')!
+        const lines = box('table-entity-lines')
         return {
           lines: Math.round(link.offsetHeight / parseFloat(getComputedStyle(link).lineHeight)),
+          nameShare: name.width / lines.width,
           tagBesideName: tag.top < name.bottom,
           tagBesideSub: tag.top < sub.bottom && tag.bottom > sub.top && tag.left >= sub.right,
           inset: Math.min(entity.top - outer.top, outer.bottom - entity.bottom),
@@ -105,8 +107,11 @@ layout('entity name with wrap: false', () => {
       expect(m.lines).toBe(1)
       expect(m.inset).toBeGreaterThanOrEqual(6)
       // the phone gives the title its whole line; a table keeps the tag beside it
-      if (viewport === PHONE) expect(m.tagBesideSub).toBe(true)
-      else expect(m.tagBesideName).toBe(true)
+      if (viewport === PHONE) {
+        expect(m.tagBesideSub).toBe(true)
+        // the ref id must not take the title's width
+        expect(m.nameShare).toBeGreaterThan(0.95)
+      } else expect(m.tagBesideName).toBe(true)
     })
   }
 

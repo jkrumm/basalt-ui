@@ -3175,18 +3175,21 @@
   /* a tagged two-line title on a phone: the name takes the first line, the tag ends the sub's */
   @container table (max-width: 479.9px) {
     [data-tagged] [data-slot='table-entity-lines'] {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto auto;
       column-gap: calc(var(--basalt-space) * 2);
       align-items: center;
     }
     [data-tagged] [data-slot='table-entity-head'] {
       display: contents !important;
     }
-    [data-tagged] [data-slot='table-entity-name']:has(+ [data-slot='table-tag']) {
+    [data-tagged] [data-slot='table-entity-name'] {
       grid-column: 1 / -1;
     }
-    [data-tagged] [data-slot='table-tag'] {
+    [data-tagged] [data-slot='table-entity-id'] {
       grid-area: 2 / 2;
+    }
+    [data-tagged] [data-slot='table-tag'] {
+      grid-area: 2 / 3;
     }
     [data-tagged] [data-slot='table-entity-sub'] {
       grid-area: 2 / 1;

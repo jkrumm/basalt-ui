@@ -102,6 +102,7 @@ function Tagged(): ReactElement {
         stacked: true,
         sub: (r) => r.issuer,
         href: () => '#doc' as const,
+        ref: (r) => (r.flag === null ? null : '#8614'),
         tag: (r) => (r.flag === null ? null : { label: r.flag, tone: 'warn' }),
       }),
       d.text('kind', { header: 'Kind', priority: 2, card: 'meta' }),
