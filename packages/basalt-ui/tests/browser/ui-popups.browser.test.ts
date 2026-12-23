@@ -165,13 +165,13 @@ describe('list popups', () => {
   }
 })
 
-describe('list popups over the page', () => {
-  const hidden = (page: LayoutPage, selector: string): Promise<boolean> =>
-    page.raw.evaluate(
-      (sel) => document.querySelector(sel)!.closest('[aria-hidden="true"]') !== null,
-      selector,
-    )
+const hidden = (page: LayoutPage, selector: string): Promise<boolean> =>
+  page.raw.evaluate(
+    (sel) => document.querySelector(sel)!.closest('[aria-hidden="true"]') !== null,
+    selector,
+  )
 
+describe('list popups over the page', () => {
   test('a combobox in a dialog leaves the page behind the dialog hidden', async () => {
     const page = await open(DESKTOP_1440)
     await page.raw.click(byId('up-open-dialog'))
