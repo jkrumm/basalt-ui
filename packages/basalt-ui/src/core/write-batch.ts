@@ -25,6 +25,8 @@ export function onBatchEnd(flush: () => void): void {
  * one history entry if any write is a push write and otherwise replaces; a `useReset()` callback
  * by itself replaces, even for push fields. `run` is synchronous, so writes after an `await` miss
  * the batch. Device and memory fields are written at once.
+ * A field a write names keeps that value even when another write in the batch `resets` it, in either
+ * order.
  *
  * @useWhen one click sets or clears several control fields
  * @neverWhen the click writes one field (call its setter), or it moves to another page (`navTarget`, a typed `Link`)

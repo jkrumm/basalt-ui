@@ -123,6 +123,19 @@ describe('batchWrites', () => {
     expect(router.state.location.href).toBe('/p')
   })
 
+  test('one push write among replace writes pushes the batch', async () => {
+    const { router, set, history, run } = await open(make('batch-mixed'), '/p')
+    const before = history.length
+    await run(() =>
+      batchWrites(() => {
+        set.tab('b')
+        set.page(2)
+      }),
+    )
+    expect(history.length).toBe(before + 1)
+    expect(router.state.location.href).toBe('/p?tab=b&page=2')
+  })
+
   test('a named field beats a later write’s resets, and a set back inside the batch lands', async () => {
     const { router, set, run } = await open(make('batch-order'), '/p?tab=b')
     await run(() =>

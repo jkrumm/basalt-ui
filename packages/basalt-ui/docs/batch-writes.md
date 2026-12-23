@@ -16,6 +16,8 @@ callback, of any store) leaves as one navigate per router when the outermost bat
 one history entry if any write is a push write and otherwise replaces; a `useReset()` callback
 by itself replaces, even for push fields. `run` is synchronous, so writes after an `await` miss
 the batch. Device and memory fields are written at once.
+A field a write names keeps that value even when another write in the batch `resets` it, in either
+order.
 
 ## Signature
 
