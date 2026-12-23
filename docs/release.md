@@ -31,7 +31,7 @@ Run it in the background with its output in a log: the whole run takes 30 to 60 
 2. the same checks, the version read from a dry run and confirmed, then the build, the export surface and the grace gate;
 3. a green full CI run on that head. When `master` moved in the line and the new head has none, the run leaves the window
    at once, waits for the run outside it and joins again; the third time it waits inside, so a release always ends;
-4. waits for the publish run of the release before to end, then runs `Make Release` to its end: release commit, tag, GitHub release and app stamps are on `origin`.
+4. waits for the publish run of the release before to end, then runs `Make Release` to its end: release commit (with the apps' stamps in it), tag and GitHub release are on `origin`.
 
 **After the window**, with the lock given back: the publish workflow, the wait for npm to serve the version, the signal
 for stale proof pictures and the bump Issues. A failure here comes after the publish: do not release again.
@@ -39,7 +39,7 @@ for stale proof pictures and the bump Issues. A failure here comes after the pub
 A failed step before the publish publishes nothing: fix its cause and run the command again. semantic-release pushes
 the release commit before the tag, so a refused tag push leaves a half release: the commit on `master`, no tag, no
 GitHub release, nothing on npm. The next run finds it, creates both from the commit's own notes (which publishes) and
-cuts nothing new; the app stamps the workflow skipped are then landed by hand (`make sync-self`). A release commit that was reverted
+cuts nothing new. A release commit that was reverted
 since is refused until its revert is reverted. A proof mismatch on `master` only warns here: the release commit was
 judged when it was cut. A merge by someone who holds
 no lock, during the window, ends the run before the publish.
@@ -164,8 +164,7 @@ app the release is relevant to, and prints one line per app with the verdict and
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**
 (`workflow_dispatch`) runs semantic-release — it computes the version from the commits, tags, and
 creates the GitHub release, using a PAT that bypasses branch protection. Its release commit holds
-`packages/basalt-ui`, the refreshed workspace `bun.lock` and the landing page's `apps/marketing/src/data/proof.json` (it names the release), which the `isolated-basalt-ui` hook permits; the apps' stamps follow in a `chore: sync the app stamps`
-commit after the publish. **Publish to npm** fires on `release: published` and is the one holding
+`packages/basalt-ui`, the refreshed workspace `bun.lock` and the landing page's `apps/marketing/src/data/proof.json` (it names the release), and the apps' stamps (`prepare` ends in `make sync-self`; the workflow skips `isolated-basalt-ui` (`LEFTHOOK_EXCLUDE`), which refuses the mix). It carries no `[skip ci]`: the push runs CI on it and deploys the site. **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
 The wrapper adds what a bare dispatch can't: a preflight (on `master` or detached, clean tree, pulled, the release notes, a proof

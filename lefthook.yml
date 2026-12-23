@@ -11,7 +11,8 @@ pre-commit:
     # devDependencies it needs — happy-dom, @testing-library/*, react/react-dom — since Bun
     # workspaces put those at the repo root, not per-package) — all allowed alongside it for the
     # same reason tests/ is. apps/marketing/src/data/proof.json is generated from the package
-    # (apps/marketing/scripts/proof.ts), so the commit that changes a count, the release commit included, carries it.
+    # (apps/marketing/scripts/proof.ts), so the commit that changes a count carries it. The release commit also holds the apps'
+    # stamps: release.yml excludes this hook by name for it.
     isolated-basalt-ui:
       run: |
         STAGED=$(git diff --cached --name-only)
