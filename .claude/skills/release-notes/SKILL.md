@@ -40,8 +40,8 @@ bun scripts/release-plugin.ts notes <next version>                       # what 
 
 ## Releasing
 
-One command, and the merge lock is taken once around it. Do not dispatch CI or take the lock yourself: the run does it in that window (`docs/release.md` § One run, one merge window). A release retakes no proof pictures: `make proofs` does (§ Proof pictures).
+One command. Do not dispatch CI or take the merge lock yourself: the run waits for CI before the merge line and takes the lock (`docs/release.md` § One run, one merge window). A release retakes no proof pictures: `make proofs` does (§ Proof pictures).
 
 ```bash
-factory merge-lock --project basalt-ui -- env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
+env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
 ```

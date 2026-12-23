@@ -47,6 +47,8 @@ checkout_state() {
 # True when a `factory merge-lock` of this project is an ancestor: the lock is not re-entrant, so a run a caller
 # already wrapped must not ask for it again.
 under_merge_lock() {
+  # set by in_merge_window: however the process table shows the holder, the run inside it asks for no second lock
+  [ -z "${BASALT_IN_MERGE_WINDOW:-}" ] || return 0
   local pid=$PPID row command
   local holder='^(bash )?([^ ]*/)?factory merge-lock --project[ =]basalt-ui( |$)'
   while [ "$pid" -gt 1 ]; do
@@ -80,7 +82,7 @@ preflight() (
 # Runs the calling script again under the merge lock, in place of this process.
 in_merge_window() {
   echo "▸ asking for the merge lock…" >&2
-  exec factory merge-lock --project basalt-ui -- "$0" "$@"
+  BASALT_IN_MERGE_WINDOW=1 exec factory merge-lock --project basalt-ui -- "$0" "$@"
 }
 
 # sync_master <mode> <args…>
