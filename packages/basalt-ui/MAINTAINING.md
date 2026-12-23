@@ -309,7 +309,7 @@ basalt that can hard-fail their build.
   ledger (`scripts/release.sh` runs it against the version the dry run COMPUTED). The release gate
   exists because the test-time half reads the version already PUBLISHED, so it can only go red on the
   first push AFTER the release that shipped a due entry (`release.yml` runs no tests and the
-  `chore: release … [skip ci]` commit skips CI). Restore a ledger from git when the first entry needs one.
+  `chore: release …` commit only gets CI after the publish). Restore a ledger from git when the first entry needs one.
 - **A rule the current minor WIDENS does not promote in that minor** — widening restarts the grace.
   Narrowing restarts nothing.
 - **Catching a new FORM means a new rule id.** A level is per-id, so widening an existing `error`
