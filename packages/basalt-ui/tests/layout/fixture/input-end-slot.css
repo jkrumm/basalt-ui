@@ -1,0 +1,7 @@
+/*
+ * The `input-end-slot` fixture's Tailwind v4 entry: the sheet an app loads, compiled with the input and
+ * its slot's button. `input-end-slot.layout.test.ts` compiles it into a temp directory.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './input-end-slot-fixture.tsx';
+@source '../../../src/ui/{input,button,copy-button}.tsx';

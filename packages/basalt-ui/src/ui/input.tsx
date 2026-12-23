@@ -30,6 +30,23 @@ export const inputVariants = cva(
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const inputParts = ['input'] as const
 
+/** Pads the input by the end slot's own width, so the value stops before the slot. */
+function followEndWidth(slot: HTMLSpanElement | null): (() => void) | undefined {
+  const input = slot?.parentElement?.querySelector('input')
+  if (!slot || !input || typeof ResizeObserver === 'undefined') return undefined
+  const write = (): void => {
+    // A hidden field measures 0: keep the class's padding until the slot has a box.
+    if (slot.offsetWidth > 0) input.style.paddingInlineEnd = `${slot.offsetWidth}px`
+  }
+  write()
+  const observer = new ResizeObserver(write)
+  observer.observe(slot)
+  return () => {
+    observer.disconnect()
+    input.style.paddingInlineEnd = ''
+  }
+}
+
 export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
   VariantProps<typeof inputVariants> & {
     /** Layout only (`w-full`, `max-w-xs`, `flex-1`). Height belongs to `size`. With `start` or `end` it sits on the wrapper. */
@@ -72,7 +89,11 @@ export function Input({ size, className, start: Start, end, ...props }: InputPro
       <BaseInput
         {...props}
         data-slot="input"
-        className={cn(table, Start !== undefined && 'ps-8', end !== undefined && 'pe-8')}
+        className={cn(
+          table,
+          Start !== undefined && 'ps-8',
+          end !== undefined && 'pe-8 text-ellipsis focus:text-clip',
+        )}
       />
       {Start !== undefined && (
         <span className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-2.5 text-muted-foreground">
@@ -81,8 +102,9 @@ export function Input({ size, className, start: Start, end, ...props }: InputPro
       )}
       {end !== undefined && (
         <span
+          ref={followEndWidth}
           className={cn(
-            'absolute inset-y-0 end-0 flex items-center gap-1 pe-2.5 text-muted-foreground',
+            'absolute inset-y-0 end-0 flex items-center gap-1 ps-1.5 pe-2.5 text-muted-foreground',
             unitSize,
           )}
         >
