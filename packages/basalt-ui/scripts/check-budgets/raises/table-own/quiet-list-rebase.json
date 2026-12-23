@@ -1,0 +1,5 @@
+{
+  "by": 40,
+  "consumer": "rebased onto master 1cdeead: CI measures table own code at 300620 B against 300589 (Issue 9771, the quiet list rows); +31 B gz, margin 9 B, master's table commits moved it",
+  "repo": "basalt-ui"
+}
