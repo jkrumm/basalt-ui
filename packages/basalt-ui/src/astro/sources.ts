@@ -19,7 +19,7 @@ import {
   workspaceLibraries,
 } from '../vite/graph'
 import { PRESET_FILES, renderSources } from '../vite/sources'
-import { reachedModules, statements } from './reach'
+import { codeRoot, reachedModules, statements } from './reach'
 import type { ModuleImport } from './reach'
 
 /** What an import of an MDX island tag reaches: the subpath its island imports. */
@@ -37,6 +37,8 @@ const COMPONENT_REACHES: Readonly<Record<string, string>> = {
 
 /** Subpaths whose classes `static.css` already carries, or that draw nothing. */
 const COVERED = new Set(['static', 'astro', 'theme-script', 'tokens', 'lint', 'stylelint', 'vite'])
+/** What `static.css` sources whole, as modules under the package's code root: a build keeps the reached ones. */
+const STATIC_SOURCED = ['static', 'page/prose', 'ui/alert', 'ui/table'] as const
 /** Primitives `static.css` sources itself: never excluded, whatever the closure says. */
 const STATIC_PRIMITIVES = new Set(['alert', 'table'])
 
@@ -79,8 +81,7 @@ export function siteImports(srcDir: string): {
     if (/\.mdx?$/.test(file)) text = text.replace(FENCE, '')
     for (const { specifier: spec, names } of statements(text)) {
       if (spec !== 'basalt-ui' && !spec.startsWith('basalt-ui/')) continue
-      // `static.css` carries the static parts' own classes.
-      if (spec !== 'basalt-ui/static') modules.push({ specifier: spec, names })
+      modules.push({ specifier: spec, names })
       const rest = spec.slice('basalt-ui/'.length)
       const tag = TAG_REACHES[rest]
       if (tag !== undefined) {
@@ -124,11 +125,23 @@ export function tokenSheets(root: string): string[] {
   )
 }
 
+/** The modules `static.css` sources that the site's imports never run. */
+function unreachedStatic(pkgRoot: string, reached: ReadonlySet<string>): string[] {
+  const root = codeRoot(pkgRoot)
+  return STATIC_SOURCED.flatMap((entry) => {
+    const dir = join(root, entry)
+    return existsSync(dir)
+      ? sourceFiles(dir)
+      : ['.js', '.tsx'].map((ext) => dir + ext).filter((file) => existsSync(file))
+  }).filter((file) => !reached.has(file))
+}
+
 /**
  * The sheet: `static.css`, the recorded token sheets, then the `@source` lines the Vite plugin's
  * renderer writes for the same closure (`renderSources`), less what `static.css` already sources.
  * A build passes `modules` and sources the files those imports run instead: a directory line would
- * ship the utilities of every part in it. The dev server keeps the directories, so a part added from
+ * ship the utilities of every part in it. The same files cut down what `static.css` sources itself,
+ * the static parts included. The dev server keeps the directories, so a part added from
  * a subpath already in use is styled without a restart. `outFile` is where it lands.
  */
 export function renderSiteSources(input: {
@@ -146,10 +159,12 @@ export function renderSiteSources(input: {
     ...input.tokenSheets.map((sheet) => `@import "${posix(relative(from, sheet))}";`),
   ]
   if (input.modules !== undefined) {
+    const reached = reachedModules(input.pkgRoot, input.modules)
     return [
       ...head,
-      ...reachedModules(input.pkgRoot, input.modules).map(
-        (file) => `@source "${posix(relative(from, file))}";`,
+      ...reached.map((file) => `@source "${posix(relative(from, file))}";`),
+      ...unreachedStatic(input.pkgRoot, new Set(reached)).map(
+        (file) => `@source not "${posix(relative(from, file))}";`,
       ),
       ...PRESET_FILES.map((file) => `@source not "../${file}";`),
       '',

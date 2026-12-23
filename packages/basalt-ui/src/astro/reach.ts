@@ -77,13 +77,18 @@ function fileAt(path: string): string | null {
   return null
 }
 
+/** Where the package's modules are: `dist`, or `src` in a checkout with no build. */
+export function codeRoot(pkgRoot: string): string {
+  const dist = join(pkgRoot, 'dist')
+  return existsSync(dist) ? dist : join(pkgRoot, 'src')
+}
+
 /** The file a specifier written in `from` names inside the package; null outside it or for a sheet. */
 function fileOf(pkgRoot: string, from: string, specifier: string): string | null {
   if (specifier.startsWith('.')) return fileAt(resolve(dirname(from), specifier))
   if (specifier !== 'basalt-ui' && !specifier.startsWith('basalt-ui/')) return null
   const rest = specifier.slice('basalt-ui/'.length) || 'index'
-  const dist = join(pkgRoot, 'dist')
-  return fileAt(join(existsSync(dist) ? dist : join(pkgRoot, 'src'), rest))
+  return fileAt(join(codeRoot(pkgRoot), rest))
 }
 
 /** The files, sorted, that the `basalt-ui` imports run. */

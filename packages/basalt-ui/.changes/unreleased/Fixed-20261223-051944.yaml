@@ -1,0 +1,5 @@
+kind: Fixed
+body: A built Astro site's stylesheet now leaves out styling for static parts your site never imports.
+time: 2026-12-23T05:19:44.596179+01:00
+custom:
+    Issues: "9853"
