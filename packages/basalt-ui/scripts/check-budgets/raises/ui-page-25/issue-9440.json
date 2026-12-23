@@ -1,0 +1,5 @@
+{
+  "by": 70,
+  "consumer": "A query that never loaded keeps its error on every frame while it retries (the dashboard over a server that is down)",
+  "repo": "rollhook"
+}
