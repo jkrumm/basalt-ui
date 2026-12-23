@@ -1,0 +1,5 @@
+kind: Added
+body: batchWrites from basalt-ui/router writes several control fields, sets and clears, in one navigation with one history entry.
+time: 2026-12-23T17:25:42.478733+01:00
+custom:
+    Issues: "9566"

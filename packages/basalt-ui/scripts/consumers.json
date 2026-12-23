@@ -1,4 +1,5 @@
 {
+  "batchWrites": "basalt-ui:apps/playground/src/routes/kit/reach/job-tiles.tsx (the job table's Clear filters writes the status and the search in one navigate; issue_9566)",
   "toggleSlot": "free-planning-poker:apps/site/src/components/stats/history.tsx (two chart cards hold a segmented view and a switch through filterSlot, which loads every input; issue_7571)",
   "SIZE_CLASSES": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel copies the viewport thresholds; basalt-ui#5809)",
   "asideDockQuery": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel copies the 720 px main floor it docks by; basalt-ui#5809)",

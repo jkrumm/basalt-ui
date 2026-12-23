@@ -1,0 +1,5 @@
+{
+  "by": 260,
+  "consumer": "batchWrites (Issue 9566): the job table's Clear filters on reach/job-tiles writes two fields in one navigate; sets and chosen marks queue beside clears (17209 B gzip measured)",
+  "repo": "basalt-ui"
+}
