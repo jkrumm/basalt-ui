@@ -98,6 +98,10 @@ steps:
     platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist, apps/playground-astro/dist, apps/playground-astro/dist-site]
 
+# the daily readme probe asks for a picture before the first command
+hygiene:
+  readme: sells
+
 # The about record: the one home for the line and the facts the site, the README and the GitHub About share.
 about:
   title: 'Basalt UI'
