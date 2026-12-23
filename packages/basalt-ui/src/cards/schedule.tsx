@@ -1,7 +1,7 @@
 /**
  * `Schedule`: events on a calendar in three views. Week and day are a time grid (an hour gutter,
  * an all-day row, events placed by start and end, overlapping events side by side, the now line on
- * today's column); month is a 7 by 6 grid of days with one row per event and "+N more" past three.
+ * today's column); month is a 7 by 6 grid of days with one row per event that fits the day's cell and "+N more" for the rest.
  * A header holds the date stepper (`DateStepper`: previous, Today, next, a calendar), the range and the view switch; a rail beside it (from the
  * wide container tier) holds the mini month and the next events. Below the regular tier the week is
  * its anchor day under a week strip. The view and the day are URL fields; an event is a record link
@@ -19,6 +19,7 @@ import type {
   RefObject,
 } from 'react'
 import { useCoarsePointer } from '../common/use-media-query'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { DateStepper } from '../core/date-stepper'
 import { cn } from '../core/cn'
 import type { CalendarDate } from '../core/format'
@@ -1021,6 +1022,121 @@ function WeekStrip<E extends ScheduleEvent>({
   )
 }
 
+/** A month row's height, px, when no row is drawn yet to measure. */
+const MONTH_ROW_PX = 24
+/** The same row on a coarse pointer: its 44 px touch target. */
+const MONTH_ROW_PX_COARSE = 44
+
+/** A day's event box: its height, a row's height and the gap between rows, px. */
+type MonthRoom = { box: number; row: number; gap: number }
+
+/**
+ * How many of a day's events draw: all when they fit the box, else as many as leave a row for
+ * `+n more`. With no row of room the line alone draws, clipped by the cell (`tight`). Before the
+ * first layout, or with no box, it draws up to MONTH_ROWS.
+ */
+function monthFit(
+  count: number,
+  room: MonthRoom | null,
+): { drawn: number; more: boolean; tight: boolean } {
+  if (room === null || room.box <= 0 || room.row <= 0) {
+    const drawn = Math.min(count, MONTH_ROWS)
+    return { drawn, more: count > drawn, tight: false }
+  }
+  const fit = Math.floor((room.box + room.gap) / (room.row + room.gap))
+  if (count <= fit) return { drawn: count, more: false, tight: false }
+  return { drawn: Math.max(fit - 1, 0), more: true, tight: fit < 1 }
+}
+
+/**
+ * A month day's events, as many as its cell holds beside the day number, then "+N more" for the
+ * rest. The box is measured as the grid lays it out, so a short cell draws fewer events.
+ */
+function MonthDayEvents<E extends ScheduleEvent>({
+  list,
+  activate,
+  now,
+  onMore,
+}: {
+  list: readonly E[]
+  activate: Activate<E>
+  now: number
+  onMore: () => void
+}): ReactElement {
+  const t = useMessages(scheduleMessages, common)
+  const f = useFormat()
+  const ref = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState<MonthRoom | null>(null)
+  const coarse = useCoarsePointer()
+  const count = list.length
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current
+    if (el === null) return undefined
+    const fallback = coarse ? MONTH_ROW_PX_COARSE : MONTH_ROW_PX
+    const measure = (): void => {
+      const first = el.firstElementChild
+      const rowPx = first === null ? 0 : first.getBoundingClientRect().height
+      setRoom({
+        box: el.getBoundingClientRect().height,
+        row: rowPx > 0 ? rowPx : fallback,
+        gap: parseFloat(getComputedStyle(el).rowGap) || 0,
+      })
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [coarse])
+  const { drawn, more, tight } = monthFit(count, room)
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        'hidden min-h-0 min-w-0 flex-1 flex-col gap-0.5 @regular:flex',
+        tight && 'overflow-hidden',
+      )}
+    >
+      {list.slice(0, drawn).map((e) => (
+        <EventTarget
+          key={e.id}
+          event={e}
+          activate={activate}
+          slot="schedule-event"
+          label={
+            e.allDay === true
+              ? `${e.title}, ${t('schedule.allDay')}`
+              : `${e.title}, ${f.time(msOf(e.start))}`
+          }
+          className={cn(
+            'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11 [[data-focused]>&]:bg-accent',
+            isOutline(e) && MARK_OUTLINE[e.tone ?? 'neutral'],
+            dimmedClass(isPast(e, now)),
+          )}
+        >
+          <ToneDot tone={e.tone ?? 'neutral'} />
+          {e.allDay !== true && (
+            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              {f.time(msOf(e.start))}
+            </span>
+          )}
+          <span className="truncate">{e.title}</span>
+        </EventTarget>
+      ))}
+      {more && (
+        <button
+          type="button"
+          data-slot="schedule-more"
+          onClick={onMore}
+          className="h-6 self-start rounded-chip px-1 text-xs text-muted-foreground hover:bg-accent focus-ring pointer-coarse:h-11"
+        >
+          {t('schedule.more', list.length - drawn)}
+        </button>
+      )}
+    </div>
+  )
+}
+
 function MonthGrid<E extends ScheduleEvent>({
   anchor,
   today,
@@ -1040,8 +1156,6 @@ function MonthGrid<E extends ScheduleEvent>({
   activate: Activate<E>
   onDay: (day: CalendarDate) => void
 }): ReactElement {
-  const t = useMessages(scheduleMessages, common)
-  const f = useFormat()
   const cells = monthGridOf(anchor, weekStart)
   const month = startOfMonth(anchor).slice(0, 7)
   const head = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' })
@@ -1066,8 +1180,6 @@ function MonthGrid<E extends ScheduleEvent>({
       <div className="grid min-h-0 flex-1 grid-cols-7 grid-rows-6">
         {cells.map((d, i) => {
           const list = eventsOn(events, d, timeZone)
-          const rows = list.slice(0, MONTH_ROWS)
-          const more = list.length - rows.length
           const outside = d.slice(0, 7) !== month
           return (
             <div
@@ -1097,44 +1209,7 @@ function MonthGrid<E extends ScheduleEvent>({
               >
                 {Number(d.slice(8))}
               </button>
-              <div className="hidden min-w-0 flex-col gap-0.5 @regular:flex">
-                {rows.map((e) => (
-                  <EventTarget
-                    key={e.id}
-                    event={e}
-                    activate={activate}
-                    slot="schedule-event"
-                    label={
-                      e.allDay === true
-                        ? `${e.title}, ${t('schedule.allDay')}`
-                        : `${e.title}, ${f.time(msOf(e.start))}`
-                    }
-                    className={cn(
-                      'flex h-6 min-w-0 items-center gap-1.5 rounded-chip px-1 text-xs text-foreground hover:bg-accent focus-ring pointer-coarse:h-11 [[data-focused]>&]:bg-accent',
-                      isOutline(e) && MARK_OUTLINE[e.tone ?? 'neutral'],
-                      dimmedClass(isPast(e, now)),
-                    )}
-                  >
-                    <ToneDot tone={e.tone ?? 'neutral'} />
-                    {e.allDay !== true && (
-                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                        {f.time(msOf(e.start))}
-                      </span>
-                    )}
-                    <span className="truncate">{e.title}</span>
-                  </EventTarget>
-                ))}
-                {more > 0 && (
-                  <button
-                    type="button"
-                    data-slot="schedule-more"
-                    onClick={() => onDay(d)}
-                    className="h-6 self-start rounded-chip px-1 text-xs text-muted-foreground hover:bg-accent focus-ring pointer-coarse:h-11"
-                  >
-                    {t('schedule.more', more)}
-                  </button>
-                )}
-              </div>
+              <MonthDayEvents list={list} activate={activate} now={now} onMore={() => onDay(d)} />
               {list.length > 0 && (
                 <div aria-hidden="true" className="flex gap-0.5 @regular:hidden">
                   {list.slice(0, MONTH_ROWS).map((e) => (
