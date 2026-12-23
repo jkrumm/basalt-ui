@@ -1,0 +1,251 @@
+{
+  "src/scenarios/expr/c10/ExprC10.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/c11/ExprC11.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/c12/ExprC12.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/c14/ExprC14.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/c15/ExprC15.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/c16/ExprC16.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n02/ExprN02.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n04/ExprN04.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n07/ExprN07.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n08/ExprN08.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n09/ExprN09.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n12/ExprN12.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n13/ExprN13.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n14/ExprN14.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n15/ExprN15.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n16/ExprN16.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n17/ExprN17.tsx": {
+    "basalt/app-copy": 4
+  },
+  "src/scenarios/expr/n18/ExprN18.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n19/ExprN19.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n20/ExprN20.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n22/ExprN22.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n23/ExprN23.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n25/ExprN25.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n26/ExprN26.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n27/ExprN27.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n30/ExprN30.tsx": {
+    "basalt/app-copy": 4
+  },
+  "src/scenarios/expr/n32/ExprN32.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n34/ExprN34.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n35/ExprN35.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n38/ExprN38.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n39/ExprN39.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n39/figure.ts": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n40/ExprN40.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n41/ExprN41.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n42/ExprN42.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n43/ExprN43.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n44/ExprN44.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n45/ExprN45.tsx": {
+    "basalt/app-copy": 4
+  },
+  "src/scenarios/expr/n46/DaysPanel.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n46/DirectionCard.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n47/ExprN47.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n48/ExprN48.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n49/ExprN49.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n50/ExprN50.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n51/ExprN51.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n53/ExprN53.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n54/ExprN54.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n55/ExprN55.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n57/SitesPanel.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n58/ExprN58.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n59/ExprN59.tsx": {
+    "basalt/app-copy": 5
+  },
+  "src/scenarios/expr/n60/ExprN60.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n61/ExprN61.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n62/ExprN62.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n63/StressCard.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n64/ExprN64.tsx": {
+    "basalt/app-copy": 4
+  },
+  "src/scenarios/expr/n65/week-cards.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n67/ExprN67.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n68/MonthsCard.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n68/RidgeCard.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n69/ExprN69.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n71/ExprN71.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n72/AgreementCard.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n74/ExprN74.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n75/ExprN75.tsx": {
+    "basalt/app-copy": 4
+  },
+  "src/scenarios/expr/n77/ExprN77.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n78/ExprN78.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n80/ExprN80.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n81/ExprN81.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n82/ExprN82.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n83/ExprN83.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n84/ExprN84.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n85/ExprN85.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n87/WaitingPanel.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n88/ExprN88.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n89/ExprN89.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n90/ExprN90.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n91/ExprN91.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/scenarios/expr/n91/fixture.ts": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n92/ExprN92.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n93/ExprN93.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/scenarios/expr/n94/ExprN94.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/scenarios/expr/n98/ExprN98.tsx": {
+    "basalt/app-copy": 2
+  }
+}

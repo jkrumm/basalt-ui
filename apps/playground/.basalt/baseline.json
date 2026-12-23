@@ -1,0 +1,53 @@
+{
+  "src/cycle/dogfood-5/Overview.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/demo/charts/band-strip.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/demo/charts/bars-by-series.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/demo/charts/dense.tsx": {
+    "basalt/app-copy": 2
+  },
+  "src/routes/charts.tsx": {
+    "basalt/app-copy": 11
+  },
+  "src/routes/kit/dashboard.tsx": {
+    "basalt/app-copy": 6
+  },
+  "src/routes/kit/forms/-steps-form.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/forms/buttons.tsx": {
+    "basalt/app-copy": 3
+  },
+  "src/routes/kit/peek.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/reach/inbound-leads.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/reach/job-tiles.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/reach/product-kpis.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/reach/prospects.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/series-figures.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/states.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/tree-record.tsx": {
+    "basalt/app-copy": 1
+  },
+  "src/routes/kit/tree.tsx": {
+    "basalt/app-copy": 1
+  }
+}
