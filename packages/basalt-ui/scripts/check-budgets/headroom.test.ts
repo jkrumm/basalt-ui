@@ -69,6 +69,17 @@ describe('byte headroom', () => {
     expect((await gate(dirs)).code).toBe(0)
   })
 
+  test('--write keeps a file whose reason is filled, valid or not', async () => {
+    const dirs = fixture(1200, 'bytes')
+    await gate(dirs, true)
+    const path = fileIn(dirs.raisesDir)
+    const filled = JSON.stringify({ by: 328, reason: 'a screen needs it', repo: 'argo' })
+    writeFileSync(path, filled)
+    await gate(dirs, true)
+    expect(readFileSync(path, 'utf8')).toBe(filled)
+    expect(readdirSync(join(dirs.raisesDir, 'r'))).toContain('issue-1-2.json')
+  })
+
   test('a count raise carries no headroom', async () => {
     const dirs = fixture(1003, 'count')
     await gate(dirs, true)
