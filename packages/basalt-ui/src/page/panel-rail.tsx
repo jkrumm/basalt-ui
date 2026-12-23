@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import type { DataAttributes } from '../common/props'
@@ -191,17 +191,16 @@ export function PanelRail({
   const open = active?.id ?? ''
   const chrome = useChunk(RAIL_CHROME, !sheet)
   const bottom = useChunk(RAIL_SHEET, sheet)
-  // The latest one, so a callback written in line never asks again.
-  const failed = useRef(onPartFailure)
-  useEffect(() => {
-    failed.current = onPartFailure
+  // The handler of the moment the fetch fails; with none the rejection stays unhandled.
+  const fail = useEffectEvent((error: unknown): void => {
+    if (onPartFailure === undefined) throw error
+    onPartFailure(error)
   })
   // `load` hands back the ask `useChunk` just made, so this adds no request.
   useEffect(() => {
-    if (failed.current === undefined) return undefined
     let mounted = true
     ;(sheet ? RAIL_SHEET : RAIL_CHROME).load().catch((error: unknown) => {
-      if (mounted) failed.current?.(error)
+      if (mounted) fail(error)
     })
     return () => {
       mounted = false
