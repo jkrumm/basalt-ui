@@ -39,7 +39,7 @@ const COMPONENT_REACHES: Readonly<Record<string, string>> = {
 const COVERED = new Set(['static', 'astro', 'theme-script', 'tokens', 'lint', 'stylelint', 'vite'])
 /** What `static.css` sources whole, as modules under the package's code root: a build keeps the reached ones. */
 const STATIC_SOURCED = ['static', 'page/prose', 'ui/alert', 'ui/table'] as const
-/** Primitives `static.css` sources itself: never excluded, whatever the closure says. */
+/** Primitives `static.css` sources itself: the dev server never excludes them, whatever the closure says. */
 const STATIC_PRIMITIVES = new Set(['alert', 'table'])
 
 const SOURCE = /\.(?:astro|mdx|md|[cm]?[jt]sx?)$/
