@@ -1324,7 +1324,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "5a115d7ee",
+      "source": "06bdfc0a8",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "console",
-      "source": "5367bcabd",
+      "source": "67c3ad8cd",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1435,7 +1435,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 85462
+          "bytes": 84851
         },
         {
           "viewport": "desktop",
@@ -1444,7 +1444,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 92934
+          "bytes": 92086
         },
         {
           "viewport": "phone",
@@ -1471,7 +1471,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 32453
+          "bytes": 32150
         },
         {
           "viewport": "phone",
@@ -1480,13 +1480,13 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 30448
+          "bytes": 30070
         }
       ]
     },
     {
       "id": "obsidian",
-      "source": "3f40976",
+      "source": "a86cb7b",
       "route": "/Garden/Planting%20plan",
       "alt": "The basalt-ui-obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1516,7 +1516,7 @@
           "file": "obsidian-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 90299
+          "bytes": 89591
         },
         {
           "viewport": "desktop",
@@ -1525,7 +1525,7 @@
           "file": "obsidian-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 74462
+          "bytes": 73746
         },
         {
           "viewport": "phone",
@@ -1552,7 +1552,7 @@
           "file": "obsidian-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 39874
+          "bytes": 39208
         },
         {
           "viewport": "phone",
@@ -1561,7 +1561,7 @@
           "file": "obsidian-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 34144
+          "bytes": 33512
         }
       ]
     },
