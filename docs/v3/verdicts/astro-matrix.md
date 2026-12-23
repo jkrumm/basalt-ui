@@ -46,7 +46,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 48.4 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
 | avatar | Avatar, AvatarStack | clean | no directive | 82.3 kB | 11.0 kB | 49.1 kB | The static HTML is the whole part, 0 bytes of JavaScript: initials or an image in a fixed box; the page passes the people. |
 | stat-card | StatCard | clean | no directive | 114.3 kB | 43.0 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
-| stat-group | StatGroup, StatCell | clean | no directive | 118.4 kB | 47.1 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
+| stat-group | StatGroup, StatCell | clean | no directive | 118.4 kB | 47.2 kB | 50.8 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
 | bar-list | BarList | clean | no directive | 113.3 kB | 42.0 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the ranked bars are the picture; rows are plain text without a link. |
 | chain-view | ChainView | clean | client:visible | 100.2 kB | 29.0 kB | 48.4 kB | Static picture first, the island adds behaviour: pan, zoom and trace focus need JS; the laid-out graph is the static picture. client:visible, up to 29.0 kB further (client:idle above the fold). |
 | data-panel | DataPanel | clean | no directive | 111.7 kB | 40.4 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the card frame and its body list are drawn at rest. |
@@ -125,7 +125,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 145.2 kB | 269.4 kB | 269.3 kB | 269.3 kB |
-| cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
+| cards | 9 | 0 | 149.5 kB | 175.9 kB | 175.9 kB | 175.9 kB |
 | table | 4 | 0 | 379.1 kB | 397.1 kB | 397.0 kB | 397.0 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
@@ -177,7 +177,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - virtual-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - avatar: RowList status column alignment adds a shared grid rule to the card CSS
 - stat-card: Issue 8422: the default mark.noData reads Nothing measured, +9 B gzip in the pack of every part that draws a Sparkline; set to the CI measure plus BYTE_SLACK, as select is
-- stat-group: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- stat-group: A failed query keeps its error while it retries (Issue 9440): the phase resolver grows about 120 B
 - bar-list: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - chain-view: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - data-panel: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -249,7 +249,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - one-time-code: RowList status column alignment adds a shared grid rule to the card CSS
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
 - family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
-- family cards: KanbanCard inline title rename (Issue 9476)
+- family cards: A failed query keeps its error while it retries (Issue 9440): the phase resolver grows about 120 B
 - family table: Issue 9641: named menu and tooltip landmarks load the message hook
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
