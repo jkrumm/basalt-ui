@@ -8,7 +8,7 @@
 import { headerDay, readoutClock } from '../chart-dates'
 import { dateTickFormat, utcAxisDate } from '../date-tick-format'
 import { crosshair } from '@tanstack/charts/crosshair'
-import { yChipAtPoint, yPinOn } from './right-pin'
+import { yChipAtPoint, yChipOfColumn, yPinOn } from './right-pin'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { dot } from '@tanstack/charts/dot'
 import { rect } from '@tanstack/charts/rect'
@@ -2482,6 +2482,12 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
   return { x, y }
 }
 
+/** Whether a column is two or more bar segments, which one y value cannot name. */
+const stacksBars = <T, X extends ChartX>(
+  input: CartesianInput<T, X>,
+  visible: readonly ChartSeries<T>[],
+): boolean => input.stack !== undefined && visible.filter(isBar).length > 1
+
 export function compileCartesian<T, X extends ChartX>(
   given: CartesianInput<T, X>,
 ): CartesianDefinition {
@@ -3342,7 +3348,12 @@ export function compileCartesian<T, X extends ChartX>(
           ...valueLabels.marks,
           ...(guide === null
             ? []
-            : [yPinOn(rightAlone(input, axes), yChipAtPoint(crosshair(guide)))]),
+            : [
+                yPinOn(
+                  rightAlone(input, axes),
+                  yChipOfColumn(stacksBars(input, visible), yChipAtPoint(crosshair(guide))),
+                ),
+              ]),
         ],
         scales: buildScales({
           input: laid,
