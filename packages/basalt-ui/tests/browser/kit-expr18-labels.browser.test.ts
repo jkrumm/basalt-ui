@@ -3,7 +3,7 @@
  * Fixture: `../layout/fixture/kit-expr18-labels-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
-import { PHONE } from './shared'
+import { DESKTOP_1440, PHONE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
@@ -123,3 +123,39 @@ for (const viewport of [WIDE, PHONE]) {
     })
   })
 }
+
+const growth = (page: LayoutPage) =>
+  page.raw.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="k18-grow"] [data-slot="chart-pane"]')].map((p) => {
+      const svg = p.querySelector('svg.ts-chart')!
+      const o = svg.getBoundingClientRect()
+      const lefts = [...svg.querySelectorAll('text[data-ts-key^="y-tick-label"]')].map(
+        (t) => t.getBoundingClientRect().left - o.left,
+      )
+      return {
+        x: Number(svg.querySelector('clipPath rect')!.getAttribute('x')),
+        left: Math.min(...lefts),
+      }
+    }),
+  )
+
+describe('the shared pane gutter after first layout', () => {
+  for (const viewport of [PHONE, DESKTOP_1440]) {
+    test(`${viewport.name}: ticks that get wider are not clipped, and the gutter narrows again`, async () => {
+      const page = await open(viewport)
+      const first = await growth(page)
+      await page.raw.click('[data-testid="k18-grow-wide"]')
+      await page.settle()
+      const wide = await growth(page)
+      for (const pane of wide) {
+        expect(pane.left).toBeGreaterThanOrEqual(0)
+        expect(Math.abs(pane.x - wide[0]!.x)).toBeLessThanOrEqual(0.5)
+      }
+      expect(wide[0]!.x).toBeGreaterThan(first[0]!.x)
+      await page.raw.click('[data-testid="k18-grow-narrow"]')
+      await page.settle()
+      const narrow = await growth(page)
+      expect(Math.abs(narrow[0]!.x - first[0]!.x)).toBeLessThanOrEqual(0.5)
+    })
+  }
+})

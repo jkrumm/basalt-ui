@@ -16,7 +16,7 @@ import { whenSelected } from '@tanstack/charts/selection'
 import { areaY } from '@tanstack/charts/area'
 import { dot } from '@tanstack/charts/dot'
 import { decorative } from '@tanstack/charts/mark/decorative'
-import { useCallback, useContext, useId, useMemo, useState } from 'react'
+import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { useIntl } from '../../core/provider-props'
 import type { Verdict } from '../../core/ports'
@@ -341,7 +341,24 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     () => (sharedGutter === undefined ? props.y : { ...props.y, gutter: sharedGutter }),
     [props.y, sharedGutter],
   )
-  const reportLeft = ownGutter ? undefined : pane?.report
+  const report = ownGutter ? undefined : pane?.report
+  const need = useRef<number | undefined>(undefined)
+  const reportLeft = useMemo(
+    () =>
+      report &&
+      ((left: number) => {
+        need.current = left
+        report(chartId, left)
+      }),
+    [report, chartId],
+  )
+  // A pane that leaves, or takes its own `y.gutter`, stops widening the others. The setup reports the
+  // last need again, so a re-run effect (Strict Mode) loses nothing.
+  useEffect(() => {
+    if (report === undefined) return undefined
+    if (need.current !== undefined) report(chartId, need.current)
+    return () => report(chartId, undefined)
+  }, [report, chartId])
   const custom = props.marks
   const hostFocus = useCursorFocus(focus, { group: cursor, x: x.value, label: ariaLabel })
   const ownsKeys = hostFocus !== undefined

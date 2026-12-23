@@ -21,7 +21,7 @@ import type { CSSProperties, ReactElement } from 'react'
 import type { CartesianDefinition } from './core/compile'
 import {
   measuredPlots,
-  plotLeftOf,
+  naturalLeftOf,
   plotSizesOf,
   readsPlot,
   recordPlots,
@@ -53,7 +53,7 @@ export type ChartEngineProps = {
   /** The laid-out plot area of every pane after each layout, in px; fires only for a definition
    * whose `marks` read it (and once more for a read that comes after the measurement). */
   onPlot?: (sizes: PlotSizes) => void
-  /** Told where the plot starts from the chart's left edge (the y axis' margin), px, after every layout. */
+  /** Told the left margin the chart's own tick labels need, px (not a locked one), after every layout. */
   onPlotLeft?: ((left: number) => void) | undefined
   /** The engine's focused point (pointer or arrow keys) as its datum; `null` when it leaves. */
   onFocusDatum?: ((datum: unknown) => void) | undefined
@@ -152,7 +152,7 @@ export function ChartEngine({
         const sizes = plotSizesOf(context.scene)
         recordPlots(definition, sizes)
         if (readsPlot(definition)) onPlot(sizes)
-        const left = plotLeftOf(context.scene)
+        const left = naturalLeftOf(context.scene)
         if (left !== undefined) onPlotLeft?.(left)
       }),
     [onPlot, onPlotLeft, definition],

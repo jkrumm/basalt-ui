@@ -4,6 +4,7 @@
  * `kit-expr18-labels.browser.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { CartesianChart } from '../../../src/charts/parts/cartesian'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
@@ -22,6 +23,47 @@ const DAYS: readonly Day[] = SPEND.map((spend, i) => ({
 const INK = { light: 'var(--basalt-chart-1)', dark: 'var(--basalt-chart-1)' }
 const usd = (v: number): string => `US$${v.toFixed(2)}`
 const pct = (v: number): string => `${Math.round(v * 100)}%`
+
+/** n9528: three panes whose middle one's ticks get wider after first layout (a second query landing). */
+function GrowingPanes(): ReactElement {
+  const [top, setTop] = useState(10)
+  const pane = (label: string, scale: number) => ({
+    chart: (box: { height: number | 'fill' }) => (
+      <CartesianChart<Day>
+        label={label}
+        data={DAYS}
+        height={box.height}
+        tooltip={false}
+        x={{ value: (d) => d.at }}
+        series={[
+          {
+            mark: 'line',
+            key: 'value',
+            label,
+            color: INK,
+            y: (d) => d.spend * scale,
+          },
+        ]}
+      />
+    ),
+  })
+  return (
+    <div data-testid="k18-grow">
+      <button type="button" data-testid="k18-grow-wide" onClick={() => setTop(100_000)}>
+        Grow
+      </button>
+      <button type="button" data-testid="k18-grow-narrow" onClick={() => setTop(10)}>
+        Shrink
+      </button>
+      <ChartCard
+        title="Load, volume and ratio"
+        subtitle="Each day"
+        height="tall"
+        panes={[pane('Load', 100), pane('Volume', top), pane('Ratio', 1)]}
+      />
+    </div>
+  )
+}
 
 function Fixture(): ReactElement {
   return (
@@ -83,6 +125,7 @@ function Fixture(): ReactElement {
           ]}
         />
       </div>
+      <GrowingPanes />
     </main>
   )
 }
