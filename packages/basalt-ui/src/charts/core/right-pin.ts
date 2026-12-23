@@ -93,6 +93,20 @@ export function atOwnEnd(context: ResolveContext): ResolveContext {
   return { ...context, focus: { ...focus, primary: { ...point, y2Value: point.y1Value } } }
 }
 
+/**
+ * `mark` with no y chip and no y rule over a stacked column: the chip would print where one segment ends,
+ * unnamed (the tooltip names each). A column of zeros keeps both, its `0` naming every segment.
+ */
+export function yChipOfColumn(stacked: boolean, mark: Mark): Mark {
+  if (!stacked) return mark
+  return wrapResolve(mark, (resolve) => (context) => {
+    const zero = context.focus?.group.every((point) => Number(point.yValue) === 0) ?? true
+    if (zero) return resolve(context)
+    const { y: _y, ...guide } = context.guide
+    return resolve({ ...context, guide })
+  })
+}
+
 /** `mark` with its y chip reading the value at the height it stands at. */
 export function yChipAtPoint(mark: Mark): Mark {
   return wrapResolve(mark, (resolve) => (context) => resolve(atOwnEnd(context)))

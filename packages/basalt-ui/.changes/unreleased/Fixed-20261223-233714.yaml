@@ -1,0 +1,5 @@
+kind: Fixed
+body: A column stacked from two or more bar series no longer prints one unnamed segment's value on the y axis while hovered.
+time: 2026-12-23T23:37:14.333627+01:00
+custom:
+    Issues: "9680"

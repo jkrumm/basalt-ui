@@ -93,7 +93,18 @@ describe('a focused negative bar reads its own value on the y chip', () => {
     expect(await chipAt(<SignedBars reach={10_000} />, 2)).toBe('-4')
   })
 
-  test('a stack below zero reads where the focused segment ends', async () => {
-    expect(await chipAt(<SignedBars series={STACKED} />, 2)).toBe('-1')
+  test('a column of two bar series prints no unnamed segment on the y axis', async () => {
+    expect(await chipAt(<SignedBars series={STACKED} />, 2)).toBeUndefined()
+    act(() => root?.unmount())
+    expect(await chipAt(<SignedBars series={STACKED} />, 1)).toBeUndefined()
+  })
+
+  test('a column of zeros keeps the chip: 0 names every segment', async () => {
+    const zero = STACKED.map((s) => ({ ...s, y: () => 0 }))
+    expect(await chipAt(<SignedBars series={zero} />, 2)).toBe('0')
+  })
+
+  test('two grouped bar series keep the chip: each bar stands alone', async () => {
+    expect(await chipAt(<SignedBars series={STACKED} layout="grouped" />, 2)).toBe('-1')
   })
 })
