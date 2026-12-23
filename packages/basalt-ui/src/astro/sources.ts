@@ -1,10 +1,10 @@
 /**
  * `<root>/.basalt/sources.css` for an Astro site: `basalt-ui/static.css`, the token sheets the manifest
  * records, and the `@source` lines of everything the site's own imports and those of its workspace libraries reach in the installed
- * package: the subpath directories, and the `ui` directory less each primitive nothing reaches. The
- * reach is the closure `basalt()` computes for a Vite app (`closureOf` over the package graph), so a
- * dialog island brings the button it draws. Paths resolve from the installed package, so a hoisted
- * workspace install works the same. Written each run, only when the bytes change; `basaltAstro()`
+ * package, so a dialog island brings the button it draws. A build lists the files those imports run
+ * (`reach.ts`). The dev server lists the subpath directories of the closure `basalt()` computes for a
+ * Vite app, and the `ui` directory less each primitive nothing reaches. Paths resolve from the installed
+ * package, so a hoisted workspace install works the same. Written each run, only when the bytes change; `basaltAstro()`
  * injects it on every page.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'

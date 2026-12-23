@@ -7,8 +7,8 @@
  * need `<BasaltFonts />` from `basalt-ui/astro/BasaltFonts.astro` in the layout's head: Astro emits a
  * face only where its font component renders. The parts themselves are `basalt-ui/static`.
  *
- * It also writes `.basalt/sources.css` (the sheet with the `@source` lines of the closure the site's and its workspace libraries'
- * basalt imports reach, as the Vite plugin computes it) and, when the build is done, fails it on a part that needs JavaScript rendered
+ * It also writes `.basalt/sources.css` (the sheet with the `@source` lines of what the site's and its workspace libraries'
+ * basalt imports reach: files in a build, folders in the dev server) and, when the build is done, fails it on a part that needs JavaScript rendered
  * outside an island (`ASTRO_PARTS`, `interaction: 'required'`). It also drops the client bundles no built
  * page reaches (Astro writes its client runtime even for a site with no island), and, when asked,
  * draws each page's share image (`share-image.ts`).
