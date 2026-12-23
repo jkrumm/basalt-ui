@@ -1,0 +1,1 @@
+Form fields take a label that is there for a screen reader only and takes no room, for a control whose value already names it. Month views draw only the events that fit a day's cell, and the landing skill ports a page you name value by value.
