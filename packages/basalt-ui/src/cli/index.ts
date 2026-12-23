@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { parse as parseYaml } from 'yaml'
 
 import { RULE_NAMES, SKILL_NAMES } from '../surfaces'
+import { diagram } from './diagram'
 import { docs, parts } from './docs'
 import { doctor } from './doctor'
 import { add } from './add'
@@ -471,6 +472,8 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
       return tokensCss(flags, cwd)
     case 'fonts:css':
       return fontsCss(flags, cwd)
+    case 'diagram':
+      return diagram(flags, cwd)
     case 'shot':
       return shot(flags, cwd)
     case 'migrate':

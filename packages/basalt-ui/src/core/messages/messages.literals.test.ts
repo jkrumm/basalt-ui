@@ -197,6 +197,8 @@ const EXEMPT: Exemption[] = [
   { file: 'table/parts/group-row.tsx', text: 'client', reason: 'a value kind' },
   { file: 'static/article-layout.tsx', text: 'prev', reason: 'a pager cell kind' },
   { file: 'static/article-layout.tsx', text: 'next', reason: 'a pager cell kind' },
+  { file: 'static/diagram-model.ts', text: 'M C', reason: 'an SVG path command' },
+  { file: 'static/diagram.tsx', text: ' svg', reason: "a CSS selector of the part's own sheet" },
   {
     file: 'cards/data-panel.tsx',
     why: 'template fragment',
