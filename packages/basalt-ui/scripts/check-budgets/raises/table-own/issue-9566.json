@@ -1,0 +1,5 @@
+{
+  "by": 80,
+  "consumer": "batchWrites (Issue 9566): the reset counter in core/write-batch that keeps a table's clear a replace (301213 B gzip measured in CI)",
+  "repo": "basalt-ui"
+}
