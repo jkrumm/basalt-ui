@@ -77,7 +77,7 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-unwrapped
 	@$(MAKE) --no-print-directory check-fragment
 	@$(MAKE) --no-print-directory check-cheap
-	@$(call slot,build) $(MAKE) --no-print-directory check-build
+	@bun scripts/build-stamp.ts --fresh || $(call slot,build) $(MAKE) --no-print-directory check-build
 	@$(MAKE) --no-print-directory check-lint-types
 	@rm -rf apps/playground/dist apps/expression/dist
 	@$(call slot,static) $(MAKE) --no-print-directory check-static
@@ -95,6 +95,7 @@ check-unwrapped:
 check-cheap:
 	@rc=0; \
 	bun run fmt:check || rc=1; \
+	bun scripts/check-legacy-names.ts || rc=1; \
 	bun run check-literals || rc=1; \
 	bun packages/basalt-ui/scripts/check-coverage.ts --check || rc=1; \
 	bun packages/basalt-ui/scripts/check-contract-frozen.ts || rc=1; \
@@ -128,6 +129,7 @@ ci-gate:
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 
 check-pre:
+	@bun scripts/check-legacy-names.ts
 	@$(call slot,build) $(MAKE) --no-print-directory check-build check-pre-static
 	@$(MAKE) --no-print-directory test
 	@$(MAKE) --no-print-directory test-build
@@ -152,11 +154,13 @@ check-playground-builds:
 	@bun --filter @basalt-ui/playground build
 	@bun --filter @basalt-ui/expression build
 
+# check-fast skips it when scripts/build-stamp.ts finds its inputs and its dist as the last green one left them.
 check-build:
+	@bun scripts/build-stamp.ts --begin
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts --check
 	@$(MAKE) --no-print-directory gen-check GEN_CHECK_FLAGS=--write-llms
-	@bun scripts/check-legacy-names.ts
 	@cd packages/basalt-ui && bun run build:dist
+	@bun scripts/build-stamp.ts --commit
 
 # The gates that read the built package and the tree, not a browser or the unit suite: `check-fast` runs them before its
 # unit step, `check` after its suites.
