@@ -31,7 +31,9 @@
 #
 # The whole release is this one run (docs/release.md). Before it stands in the merge line it refuses what it can
 # (the preflight, on a throwaway checkout of origin's master) and gets the full CI run of that head green. It then
-# runs itself again under the merge lock: pull master, the same checks, a CI run only for a moved head, publish.
+# runs itself again under the merge lock: pull master, the same checks, publish. A head that moved in the line has no
+# full run yet: it leaves the window, waits outside and joins again (the third time it waits inside). Once the release
+# run is done the lock is given back; the npm publish, the registry and the bump Issues are followed without it.
 # Stale proof pictures are not retaken here (`make proofs`).
 #
 # Usage:  scripts/release.sh dry     — dry run only, print the verdict and what a release would do first, change nothing
@@ -246,6 +248,8 @@ START_TIMEOUT=180 # 3m for a dispatched/triggered run to appear.
 # 60m for the published version to be readable — a hang guard, not a budget: 1.32.0 took ~7.5m
 # and 2.24.0 ~25m to be served, and the old 20m gave up on a release that had in fact succeeded.
 REGISTRY_TIMEOUT=3600
+LEFT_WINDOW=10 # the window's exit code for "the head has no green full run"
+WAIT_INSIDE=3  # the first round that waits for that run inside the window
 
 # ── Run helpers ──────────────────────────────────────────────────────────────
 # latest_run <workflow> [sha] — with a sha, the newest full CI run of that commit.
@@ -314,6 +318,11 @@ await_registry() {
   while :; do
     got=$(npm view --prefer-online basalt-ui version 2>/dev/null || echo '')
     [ "$got" = "$want" ] && return 0
+    # The lock is free by now: a later release may already hold `latest`.
+    if [ -n "$got" ] && [ "$got" != "$prev" ] &&
+      [ "$(npm view --prefer-online "basalt-ui@$want" version 2>/dev/null)" = "$want" ]; then
+      return 0
+    fi
     if [ "$SECONDS" -ge "$deadline" ]; then
       # Still the previous version: the publish run succeeded, the registry is just slow — not a failure.
       if [ -n "$got" ] && [ "$got" = "$prev" ]; then
@@ -422,9 +431,28 @@ finish_release() {
   publish_before=$(latest_run "$PUBLISH_WORKFLOW")
   gh release create "v$version" --target "$sha" --title "${title:-v$version}" --notes "$notes" >&2 ||
     die "cannot create the GitHub release v$version (above) — run the command again."
+  released "$publish_before" "$version" 1
+}
+
+# released <publish run before> <version> <half 0|1>
+# The last step that needs master to stand still is done. In a window this run asked for, what follows goes back to the
+# outer run, which does it with the lock given back; a run the caller wrapped follows through itself.
+released() {
+  publish_before="$1" version="$2" half_done="$3"
+  if [ -n "${BASALT_HANDOFF:-}" ]; then
+    declare -p publish_before version half_done last_tag stale >"$BASALT_HANDOFF"
+  else
+    follow_through
+  fi
+}
+
+# follow_through — reads what `released` set.
+follow_through() {
   after_publish "$publish_before" "$version"
-  echo
-  echo "The workflow never synced the app stamps: run \`make sync-self\` and land apps/ by a pull request."
+  [ "$half_done" = 0 ] || {
+    echo
+    echo "The workflow never synced the app stamps: run \`make sync-self\` and land apps/ by a pull request."
+  }
 }
 
 # ── Preflight ────────────────────────────────────────────────────────────────
@@ -459,10 +487,27 @@ if [ "$MODE" = "full" ] && before_merge_line; then
     echo "No release: nothing since the last tag bumps the version."
     exit 0
   fi
-  # A half release publishes its own commit and waits for no run.
-  half=$(unfinished_release "$BRANCH") || die "cannot tell whether the last release was finished (reason above)."
-  [ -n "$half" ] || await_full_ci
-  in_merge_window "$@"
+  handoff=$(mktemp) || die "cannot make a temporary file"
+  trap 'rm -f "$handoff"' EXIT
+  round=1
+  while :; do
+    git fetch origin --quiet
+    # A half release publishes its own commit and waits for no run.
+    half=$(unfinished_release "$BRANCH") || die "cannot tell whether the last release was finished (reason above)."
+    [ -n "$half" ] || await_full_ci
+    status=0
+    echo "▸ asking for the merge lock…" >&2
+    BASALT_IN_MERGE_WINDOW=1 BASALT_HANDOFF="$handoff" BASALT_ROUND="$round" \
+      factory merge-lock --project basalt-ui -- "$0" "$@" || status=$?
+    [ "$status" = "$LEFT_WINDOW" ] || break
+    round=$((round + 1))
+  done
+  # A handoff means it is published, whatever the lock command said after.
+  [ -s "$handoff" ] || exit "$status"
+  # shellcheck disable=SC1090
+  source "$handoff"
+  follow_through
+  exit 0
 fi
 
 sync_master "$MODE" "$@"
@@ -475,6 +520,16 @@ if [ -n "$half" ]; then
   stale=$(stale_pictures) || echo "warning: the committed proof no longer matches the package: run \`make proofs\`" >&2
   finish_release "$half_version" "$half_sha"
   exit 0
+fi
+
+# Master usually moved while this run stood in the line. A full run of the new head is waited for outside it, so other
+# merges go on; from round WAIT_INSIDE on it is waited for here, so a release always ends.
+if [ -n "${BASALT_HANDOFF:-}" ] && [ "$BASALT_ROUND" -lt "$WAIT_INSIDE" ]; then
+  head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
+  if [ "$(full_run_state "$BRANCH" "$head")" != "completed/success" ]; then
+    echo "▸ no green full CI run on ${head:0:8}: leaving the merge line to wait for one." >&2
+    exit "$LEFT_WINDOW"
+  fi
 fi
 
 notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
@@ -595,4 +650,4 @@ publish_before=$(latest_run "$PUBLISH_WORKFLOW")
 echo "▸ releasing…" >&2
 release_run false >/dev/null
 
-after_publish "$publish_before" "$version"
+released "$publish_before" "$version" 0
