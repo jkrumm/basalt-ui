@@ -25,7 +25,7 @@ never lies under it. Open panels from elsewhere through the same handle (`useCon
 What loads before the first paint is the frame: the bar, the screen, the strip's column and the
 panel's box. The buttons, the panel's header, handle and body and the phone's sheet are chunks that
 follow it, so `panels` may be `[]` first: a remembered panel does not slide in when the list
-arrives. The row around the screen sets `--basalt-rail-top` (the bar's height) and
+arrives. A chunk that does not arrive leaves its place empty and reaches `onPartFailure`. The row around the screen sets `--basalt-rail-top` (the bar's height) and
 `--basalt-rail-h` (the window less the bar), so `children` never measures the bar again. Stable
 hooks: `RailPanel.buttonAttributes` and the `data-slot`s `panel-rail-strip`, `panel-rail-panel`,
 `panel-rail-title`, `panel-rail-close` and `panel-rail-badge`.
@@ -34,7 +34,7 @@ Its named consumer is the free-planning-poker room.
 ## Signature
 
 ```ts
-PanelRail({ panels, state, header, children, present, onEscape, "aria-label": name, }: PanelRailProps): ReactElement
+PanelRail({ panels, state, header, children, present, onEscape, onPartFailure, "aria-label": name, }: PanelRailProps): ReactElement
   panels: readonly RailPanel[]
   state: PanelRailState
   aria-label: string
@@ -42,6 +42,7 @@ PanelRail({ panels, state, header, children, present, onEscape, "aria-label": na
   children: ReactNode  // The screen beside the rail: a centred surface (a table, a canvas), which slides as a panel pushes it
   present?: OverlayPresent  // `auto` draws no rail below the `medium` size class and hands the open panel to a bottom sheet (the app brings the phone's own controls); `popup` (the rail) and `sheet` force one, for an app with its own break
   onEscape?: () => void  // Escape inside the panel calls this and the panel stays; without it Escape closes the panel
+  onPartFailure?: (error: unknown) => void  // A chunk the rail needs did not arrive (the strip's buttons, the panel's content or the phone's sheet), so its place stays empty: say so and offer a reload, which a browser may need before it fetches the file again
 ```
 
 `PanelRailProps`, `PanelRailState`, `RailPanel` import from `basalt-ui/page`: `import type { PanelRailProps, PanelRailState, RailPanel } from 'basalt-ui/page'`.

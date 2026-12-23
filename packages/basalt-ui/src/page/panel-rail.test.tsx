@@ -505,3 +505,38 @@ describe('PanelRail: what loads before the first paint', () => {
       expect(names).not.toContain(later)
   })
 })
+
+describe('PanelRail: a part that did not arrive', () => {
+  test.each([
+    ['popup', RAIL_CHROME],
+    ['sheet', RAIL_SHEET],
+  ] as const)('the app hears of a failed %s chunk, once per ask', async (present, part) => {
+    const { load } = part
+    const error = new Error('connection reset')
+    // One rejection for every caller, as `chunk` hands back.
+    let asked: Promise<void> | undefined
+    part.load = () => (asked ??= Promise.reject(error))
+    try {
+      const heard = mock((failure: unknown) => void failure)
+      const state: PanelRailState = { useValue: () => ['', () => {}] }
+      const draw = () => (
+        <PanelRail
+          aria-label="Panels"
+          panels={PANELS}
+          state={state}
+          present={present}
+          onPartFailure={(failure) => heard(failure)}
+        >
+          the table
+        </PanelRail>
+      )
+      const { rerender } = render(draw())
+      await act(async () => {})
+      rerender(draw())
+      await act(async () => {})
+      expect(heard.mock.calls).toEqual([[error]])
+    } finally {
+      part.load = load
+    }
+  })
+})
