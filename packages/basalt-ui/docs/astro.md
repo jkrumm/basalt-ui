@@ -152,7 +152,7 @@ part in it, for its islands.
 
 ## Diagrams that change with the scroll
 
-`SiteDiagram` draws one picture that changes scene by scene as the page scrolls. You hand-write its `story`: the nodes and, per scene, each node's position on a 480-wide canvas and the arrows joining them. A node present in two scenes travels between its positions; under reduced motion, the picture cuts. The example, [`docs/examples/factory-diagram.ts`](./examples/factory-diagram.ts), follows one change through a software factory. Two of its parts follow.
+`SiteDiagram` draws one picture that changes scene by scene as the page scrolls. You hand-write its `story`: the nodes and, per scene, each node's position on a 480-wide canvas and the arrows joining them. A node present in two scenes travels between its positions; under reduced motion, the picture cuts. The example, `docs/examples/factory-diagram.ts` in the package, follows one change through a software factory. Two of its parts follow.
 
 ```ts
 import type { DiagramStory } from 'basalt-ui/static'

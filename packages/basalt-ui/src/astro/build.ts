@@ -22,15 +22,20 @@ const MARKERS: readonly (readonly [SiteScriptPart, readonly string[]])[] = [
   ['diagram', ['data-basalt-diagram']],
 ]
 
-const ALL: readonly SiteScriptPart[] = MARKERS.map(([part]) => part)
+// The diagram duty reads its picture once the page is parsed, so a client-only island, which draws
+// later, gets nothing from it.
+const ALL: readonly SiteScriptPart[] = MARKERS.map(([part]) => part).filter((p) => p !== 'diagram')
 
 /** An island that renders on the client only leaves no markup behind: any part may sit in it. */
 const CLIENT_ONLY = /<astro-island\b[^>]*\sclient="only"/
 
 /** The duties of `siteScript()` the page's markup needs; every duty when a client-only island may draw one. */
 export function partsOf(html: string): SiteScriptPart[] {
-  if (CLIENT_ONLY.test(html)) return [...ALL]
-  return MARKERS.flatMap(([part, names]) => (names.some((n) => html.includes(n)) ? [part] : []))
+  const has = (names: readonly string[]): boolean => names.some((n) => html.includes(n))
+  const any = CLIENT_ONLY.test(html)
+  return MARKERS.flatMap(([part, names]) =>
+    (any && ALL.includes(part)) || has(names) ? [part] : [],
+  )
 }
 
 /**
