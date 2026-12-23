@@ -12,7 +12,7 @@ import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect
 import { useRouter, useRouterState, useSearch } from '@tanstack/react-router'
 import { persisted } from '../../core/persisted'
 import type { ControlHandle, ControlsSlot } from '../../core/ports'
-import { batching, clearTogether, onBatchEnd } from '../../core/write-batch'
+import { batching, clearTogether, resettingBatch } from '../../core/write-batch'
 import { brandOf, brandedValidator, extendValidator } from './brand'
 import type { ControlsValidator, Scope, StandardSchemaV1 } from './brand'
 import { writableRange } from './codec'
@@ -30,6 +30,7 @@ import { labelOf, optionsOf } from './field'
 import { hrefHook } from './href'
 import type { ValuesOf, WindowOf } from './values'
 import { KEEP_KEY, chosenStrip, orderMiddlewares } from './middleware'
+import { asRecord, liveSearch, queueWrite, report } from './write-queue'
 import { assertNoConflict, assertNoUrlThunk, claimParams } from './ownership'
 import { attachWidgets, ownsHandle } from './widgets'
 import type {
@@ -247,44 +248,6 @@ const useLooseRouter = useRouter as unknown as () => LooseRouter
 
 const ROOT_ROUTE_ID = '__root__'
 
-const asRecord = (value: unknown): Raw =>
-  typeof value === 'object' && value !== null ? (value as Raw) : {}
-
-/** A failed navigate is reported, never swallowed and never an unhandled rejection. */
-function report(error: unknown): void {
-  if (typeof reportError === 'function') reportError(error)
-  else
-    queueMicrotask(() => {
-      throw error
-    })
-}
-
-/**
- * The unsets `clear()` queues inside a `batchWrites` (a `Reset all` presses `clear()` once per field),
- * per router; they leave together as ONE replace when the batch ends. Outside a batch `clear()`
- * navigates at once. Every value is `undefined`, so merging is order-free. Any other write flushes
- * the queue first, so a `set` after a `clear` in the same batch still lands last.
- */
-const pendingClears = new Map<LooseRouter, Raw>()
-
-function flushClears(): void {
-  for (const [router, patch] of pendingClears) {
-    pendingClears.delete(router)
-    // One router's failure must not strand the clears queued for the next.
-    try {
-      const result = router.navigate({
-        to: '.',
-        search: (prev) => ({ ...prev, ...patch }),
-        replace: true,
-        resetScroll: false,
-      })
-      if (result !== undefined) result.catch(report)
-    } catch (error) {
-      report(error)
-    }
-  }
-}
-
 /** Dev: a global store's validator on any route but the root is a mounting mistake. */
 function assertGlobalsOnRoot(router: LooseRouter): void {
   if (process.env.NODE_ENV === 'production') return
@@ -397,7 +360,7 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * `{ url: false, persist }` for a device (`basalt:<id>`) or memory field, the only ones with a thunk.
  * Mount `validateSearch` (or `extend(schema)` for foreign params; never a hand wrapper, which loses
  * the brand) with `search: { middlewares }`. A handle's `useValue()` gives `[value, set]`, `clear()`
- * unsets (explicit `undefined`; a push field unsets as a push, `clear({ replace: true })` or a `batchWrites` reset replaces), `link(v)` spreads into a typed `Link`; `resets` unsets sibling
+ * unsets (explicit `undefined`; a push field unsets as a push, `clear({ replace: true })` or a reset replaces), `link(v)` spreads into a typed `Link`; `batchWrites(run)` writes several fields in one navigation; `resets` unsets sibling
  * params in the same navigate. Defaults stay out of the URL while the validated search is
  * complete. A global's params are exclusive (a second store naming one throws at definition), a
  * page store refuses a write from a route that does not run it, and a global mounted below the
@@ -528,7 +491,6 @@ export function defineControls<
     patch: Raw,
     history: History,
     resets: Raw = resetPatch,
-    batch = false,
   ): void => {
     assertGlobalsOnRoot(router)
     if (scope === 'page' && !runsStore(router, id)) {
@@ -537,12 +499,10 @@ export function defineControls<
           `${id}.validateSearch (or ${id}.extend(...)) on this route or a parent layout route.`,
       )
     }
-    if (batch && batching()) {
-      onBatchEnd(flushClears)
-      pendingClears.set(router, { ...pendingClears.get(router), ...resets, ...patch })
+    if (batching()) {
+      queueWrite(router, resets, patch, history === 'push')
       return
     }
-    flushClears()
     const result = router.navigate({
       to: '.',
       search: (prev) => ({ ...prev, ...resets, ...patch }),
@@ -580,7 +540,7 @@ export function defineControls<
         (next) => {
           if (spec.kind === 'range' && !writableRange(next as RangeValue)) return
           // A write of the live value is a no-op: it must not fire `resets` (page back to 1).
-          if (codec.equals(next, readUrl(entry, asRecord(router.state.location.search)))) return
+          if (codec.equals(next, readUrl(entry, liveSearch(router)))) return
           // A push enum back on its fallback unsets its key (`ViewTabs` on its default), still as a push.
           const patch = choice && atFallback(next) ? unsetPatch(entry) : codec.encode(name, next)
           commit(router, patch, history)
@@ -623,8 +583,9 @@ export function defineControls<
         for (const router of mounts.keys()) {
           // Judged where the reader is now: a router whose matches do not run a page store is left alone.
           if (scope === 'page' && !runsStore(router, id)) continue
-          const lane = options?.replace === true ? 'replace' : history // a push field closes as a push
-          commit(router, unsetPatch(entry), lane, resetPatch, true)
+          // A push field closes as a push; a reset replaces.
+          const lane = options?.replace === true || resettingBatch() ? 'replace' : history
+          commit(router, unsetPatch(entry), lane)
         }
       },
       get isDefault() {
@@ -638,7 +599,7 @@ export function defineControls<
         }
         for (const router of mounts.keys()) {
           if (scope === 'page' && !runsStore(router, id)) continue
-          const search = asRecord(router.state.location.search)
+          const search = liveSearch(router)
           if (codec.equals(value, readUrl(entry, search)) && (!choice || inUrl(search))) continue
           commit(router, encodeWrite(value), history)
         }
@@ -742,14 +703,14 @@ export function defineControls<
         // Judged where the reader is now: a router that does not run this page store is left alone.
         if (!runsStore(router, id)) continue
         const patch = Object.fromEntries(names.map((name) => [name, undefined]))
-        commit(router, patch, 'replace', {}, true) // joins a `useReset`'s one navigate
+        commit(router, patch, 'replace', {})
       }
     },
     currentSearch: () => {
       const [router] = mounts.keys()
       return router ? asRecord(router.state.location.search) : {}
     },
-    liveSearch: (router) => asRecord(router.state.location.search),
+    liveSearch,
   }
   const ctx: SeamContext = {
     id,
