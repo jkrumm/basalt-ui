@@ -32,7 +32,7 @@ export default defineConfig({ integrations: [react(), basaltAstro()] })
 ```
 
 `basaltAstro()` does these things in `astro:config:setup`: it adds `@tailwindcss/vite` (never add it to
-`vite.plugins` as well; its one transform appends `import 'basalt-ui/table.css'`, the table tiers, to a site module that imports `basalt-ui/table`, as `basalt()` does for an app), writes `.basalt/sources.css` and injects it on every page, registers the three
+`vite.plugins` as well; its one transform appends `import 'basalt-ui/table.css'`, the table tiers, to a site module that imports `basalt-ui/table`, as `basalt()` does for an app), writes `.basalt/sources.css` (a build lists only the package files your named imports run, so unused parts of a subpath add no CSS; the dev server still lists whole folders) and injects it on every page, registers the three
 faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme boot, in every head, and registers the `client:interaction` directive (the hydration ladder below names when to use it).
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
