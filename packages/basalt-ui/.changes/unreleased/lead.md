@@ -1,0 +1,1 @@
+`batchWrites`, exported from `basalt-ui/router`, lets you set and clear several control fields in one navigation with one history entry, so one Back undoes the whole batch. Stacked ChartCard panes no longer clip y tick labels that get wider after the first layout.
