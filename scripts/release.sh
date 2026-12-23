@@ -352,7 +352,11 @@ release_run() {
 # waits for that run to end, however it ends.
 await_prior_publish() {
   local id status deadline=$((SECONDS + RUN_TIMEOUT))
-  id=$(latest_run "$PUBLISH_WORKFLOW")
+  # not latest_run: a listing that failed must not read as "no run yet"
+  until id=$(gh run list --workflow "$PUBLISH_WORKFLOW" --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null); do
+    [ "$SECONDS" -lt "$deadline" ] || die "cannot list the '$PUBLISH_WORKFLOW' runs — $REPO_URL/actions"
+    sleep 5
+  done
   [ -n "$id" ] || return 0
   until status=$(gh run view "$id" --json status --jq .status 2>/dev/null) && [ "$status" = completed ]; do
     [ "$SECONDS" -lt "$deadline" ] ||

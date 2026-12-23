@@ -517,7 +517,7 @@ case "$1 $2" in
     case "$4" in
       CI) cat "$ROOT/ci.json" 2>/dev/null || echo "[]" ;;
       "Make Release") count release ;;
-      *) count publish ;;
+      *) if [ -e "$ROOT/publish-unlisted" ]; then rm "$ROOT/publish-unlisted"; exit 1; fi; count publish ;;
     esac ;;
   "run view")
     case "$*" in
@@ -821,6 +821,8 @@ describe('before the merge line', () => {
     const box = releaseSandbox()
     writeFileSync(join(box.root, 'publish'), '4')
     writeFileSync(join(box.root, 'publish-busy'), '')
+    // a listing that fails once is asked again, never read as "no run yet"
+    writeFileSync(join(box.root, 'publish-unlisted'), '')
     expect(box.release().exitCode).toBe(0)
     inOrder(box, ['gh run view 4 --json status', 'dry_run=false'])
     expect(box.calls().filter((call) => call.startsWith('gh run view 4 '))).toHaveLength(2)
