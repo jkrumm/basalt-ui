@@ -247,6 +247,7 @@ function roomOf(phaseBox: HTMLElement | null, asked: number): number {
  * list ends at its last card. The measure reads the rows against the declared height, or the taller
  * box a stretched grid row gives the panel, so it holds under a resize and a refetch. Bodies that draw no table rows get no cut.
  * A table with its own pager is not cut: its page size decides its rows, and the box ends under the pager.
+ * A table with a footer is not cut either: the box ends under the footer, unless the table scrolls in a port of its own.
  */
 function useWholeRows(
   size: DataPanelProps['bodySize'],
@@ -300,6 +301,30 @@ function useWholeRows(
           was.cards === cards && was.fit === bottom && was.measured && !was.fills
             ? was
             : { fit: bottom, cards, measured: true, fills: false },
+        )
+        return
+      }
+      // A footer sits under every row, so a cut at the rows would hide it: the table is left uncut, as a paged one is.
+      // A table that scrolls in a port of its own (`height="fill"`, windowed) keeps the box it is given.
+      const foot = box.querySelector('[data-slot="table-footer"]')
+      if (scroller !== null && foot !== null && foot.getClientRects().length > 0) {
+        const bounded = scroller.hasAttribute('data-bounded')
+        const end = Math.ceil(
+          bounded
+            ? foot.getBoundingClientRect().bottom - top
+            : scroller.getBoundingClientRect().bottom - box.getBoundingClientRect().top,
+        )
+        const asked = Math.max(MIN_BODY, bounded ? Math.min(declared, end) : end)
+        const room = roomOf(box.parentElement, asked)
+        const grown = room > asked + 0.5
+        const next = bounded ? Math.min(end, grown ? Math.max(declared, room) : declared) : end
+        const fills = grown && room > end + 1
+        if (fills) box.setAttribute('data-fill', '')
+        const cards = getComputedStyle(first).display === 'grid'
+        setSnapped((was) =>
+          was.cards === cards && was.fit === next && was.measured && was.fills === fills
+            ? was
+            : { fit: next, cards, measured: true, fills },
         )
         return
       }
@@ -424,7 +449,9 @@ function PanelSkeleton({
  * height until then), so no blank row is left under the last, or the whole stretched box when a grid row grew the panel; a table
  * with more rows than the box shows whole rows, cut after the last that fits. A table with its own pager is
  * never cut: the box shows its whole page and ends under the pager, so `bodySize` does not bound it (a page
- * size of 50 is 50 rows tall, and a Load more table grows with each batch). Where the table folds to phone
+ * size of 50 is 50 rows tall, and a Load more table grows with each batch). A table with a footer row is not
+ * cut either: the box shows every row and ends under the footer (`height="fill"` keeps the declared box and
+ * scrolls). Where the table folds to phone
  * cards the rows are taller than a table row (66 px, 74 px with a Details door), so the box is as tall as
  * the N data rows and a shorter list ends at its last row: every row is whole at 390 px. A loading
  * frame has no cards to measure: until a list has been measured it gives each data row one row (74 px, or `bodySize.cardHeight`),

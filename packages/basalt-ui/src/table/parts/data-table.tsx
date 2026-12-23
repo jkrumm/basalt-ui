@@ -406,6 +406,7 @@ export function DataTable<T, I = unknown>({
           <BulkBar table={table} />
           <div
             data-slot="table-scroller"
+            data-bounded={height === 'fill' ? '' : undefined}
             {...bodyDensity(model)}
             ref={warnWithoutTierSheet}
             style={{ ...scrollportStyle(height), ...scrollMinWidth(model) }}
@@ -457,6 +458,7 @@ export function DataTable<T, I = unknown>({
         <BulkBar table={table} />
         <div
           data-slot="table-scroller"
+          data-bounded={height === 'fill' ? '' : undefined}
           {...bodyDensity(model)}
           ref={warnWithoutTierSheet}
           role="region"
