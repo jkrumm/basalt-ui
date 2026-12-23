@@ -448,6 +448,7 @@ function releaseSandbox() {
     `${note('factory')}
 case "$1" in
   signal) [ ! -e "$ROOT/break-signal" ] ;;
+  merge-lock) shift 4; "$@" ;;
   *) shift 5; exec "$@" ;;
 esac`,
   )
@@ -461,6 +462,7 @@ case "$*" in
   *"proof.ts --stale") echo fresh > ${proof}; [ ! -e "$ROOT/break-retake" ] ;;
   *merge-guard.ts*) [ ! -e "$ROOT/break-guard" ] ;;
   *"release-plugin.ts notes"*) [ ! -e "$ROOT/break-notes" ] ;;
+  *"release-plugin.ts next") [ -e "$ROOT/nothing-next" ] || echo "minor 3.1.0" ;;
 esac`,
   )
   stub(
@@ -474,6 +476,7 @@ case "$1 $2" in
       ci.yml)
         # a merge by someone who holds no lock, while the full run is on its way
         if [ -e "$ROOT/foreign-merge" ]; then
+          rm "$ROOT/foreign-merge"
           git clone --quiet "$ROOT/origin.git" "$ROOT/other" && (cd "$ROOT/other" && echo x > foreign.txt &&
             git add -A && git commit -qm "feat: unread" && git push --quiet origin master)
         fi
@@ -492,6 +495,9 @@ case "$1 $2" in
       *conclusion*) echo success ;;
       *) echo completed ;;
     esac ;;
+  "pr create")
+    if [ -e "$ROOT/pr-lag" ]; then rm "$ROOT/pr-lag"; echo "GraphQL: No commits between master and x (createPullRequest)" >&2; exit 1; fi
+    [ ! -e "$ROOT/pr-broken" ] || { echo "GraphQL: something else" >&2; exit 1; } ;;
   "pr merge") git push --quiet origin "$3:master" ;;
   "release view") [ ! -e "$ROOT/no-release" ] || { echo "release not found" >&2; exit 1; } ;;
   "release create") bump publish ;;
@@ -528,6 +534,8 @@ esac`,
     git: (command: string) => sh(checkout, `git ${command}`),
     release: (...args: string[]) => exec(['scripts/release.sh', ...args]),
     proofs: () => exec(['scripts/proofs.sh']),
+    wrapped: (path: string) =>
+      exec(['factory', 'merge-lock', '--project', 'basalt-ui', '--', path]),
     calls: () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []),
   }
 }
@@ -573,8 +581,8 @@ describe('a whole release run', () => {
     expect(landing(box)).toEqual([])
     inOrder(box, [
       'bun install --frozen-lockfile',
-      'dry_run=true',
       `workflow run ci.yml --ref master -f sha=${head}`,
+      'dry_run=true',
       'dry_run=false',
       'factory signal file --from agent:basalt-ui --repo basalt-ui',
       'bump-issues.ts',
@@ -671,14 +679,124 @@ describe('a whole release run', () => {
   it('publishes nothing when a merge it never judged lands on master during the run', () => {
     const box = releaseSandbox()
     writeFileSync(join(box.root, 'foreign-merge'), '')
-    const result = box.release()
+    // wrapped by the caller: the full run is waited for inside the window
+    const result = box.wrapped('scripts/release.sh')
     expect(result.exitCode).toBe(1)
     expect(result.out).toContain('moved during the release')
     expect(published(box)).toEqual([])
   }, 60_000)
 })
 
+describe('before the merge line', () => {
+  const asked = (box: Sandbox): string[] =>
+    box.calls().filter((call) => call.startsWith('factory merge-lock'))
+  const dispatched = (box: Sandbox): string[] =>
+    box.calls().filter((call) => call.startsWith('gh workflow run ci.yml'))
+
+  it.each<[string, string]>([
+    ['break-notes', 'cannot render the release notes'],
+    ['break-proof', 'no longer matches the package'],
+  ])(
+    'refuses %s without asking for the lock',
+    (flag, message) => {
+      const box = releaseSandbox()
+      writeFileSync(join(box.root, flag), '')
+      const result = box.release()
+      expect(result.exitCode).toBe(1)
+      expect(result.out).toContain(message)
+      expect(asked(box)).toEqual([])
+      expect(dispatched(box)).toEqual([])
+    },
+    60_000,
+  )
+
+  it('ends with nothing to release without asking for the lock, leaving the checkout', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'nothing-next'), '')
+    const head = box.git('rev-parse HEAD')
+    const result = box.release()
+    expect(result.exitCode).toBe(0)
+    expect(result.out).toContain('No release')
+    expect(asked(box)).toEqual([])
+    expect(box.git('rev-parse HEAD')).toBe(head)
+    expect(box.git('worktree list').split('\n')).toHaveLength(1)
+  }, 60_000)
+
+  it('waits for the full run before the lock and starts no second one inside', () => {
+    const box = releaseSandbox()
+    expect(box.release().exitCode).toBe(0)
+    expect(asked(box)).toHaveLength(1)
+    expect(dispatched(box)).toHaveLength(1)
+    inOrder(box, ['gh workflow run ci.yml', 'factory merge-lock', 'dry_run=true', 'dry_run=false'])
+  }, 60_000)
+
+  it('costs a new full run when master moved during the wait before the line', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'foreign-merge'), '')
+    expect(box.release().exitCode).toBe(0)
+    expect(dispatched(box)).toHaveLength(2)
+    expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('starts no full run for a head that has a passed one', () => {
+    const box = releaseSandbox()
+    const head = box.git('rev-parse origin/master')
+    writeFileSync(
+      join(box.root, 'ci.json'),
+      JSON.stringify([
+        {
+          databaseId: 7,
+          event: 'schedule',
+          status: 'completed',
+          conclusion: 'success',
+          displayTitle: `CI full run of ${head}`,
+        },
+      ]),
+    )
+    expect(box.release().exitCode).toBe(0)
+    expect(dispatched(box)).toEqual([])
+    expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('asks for no second lock in a run the caller wrapped', () => {
+    const box = releaseSandbox()
+    const result = box.wrapped('scripts/release.sh')
+    expect(result.exitCode).toBe(0)
+    expect(asked(box)).toHaveLength(1)
+    expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('proofs: nothing stale asks for no lock', () => {
+    const box = releaseSandbox()
+    box.git('merge -q --ff-only origin/master')
+    writeFileSync(join(box.root, 'checkout', box.proof), 'fresh\n')
+    box.git('commit -qam "chore: fresh" && git push -q origin master')
+    const result = box.proofs()
+    expect(result.exitCode).toBe(0)
+    expect(result.out).toContain('nothing to retake')
+    expect(asked(box)).toEqual([])
+  }, 60_000)
+})
+
 describe('make proofs', () => {
+  it('opens the pull request again while GitHub sees no commit', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'pr-lag'), '')
+    expect(box.proofs().exitCode).toBe(0)
+    expect(box.calls().filter((call) => call.startsWith('gh pr create'))).toHaveLength(2)
+    expectRestored(box)
+  }, 60_000)
+
+  it('fails on any other pull request error, at once', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'pr-broken'), '')
+    const result = box.proofs()
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain('something else')
+    expect(box.calls().filter((call) => call.startsWith('gh pr create'))).toHaveLength(1)
+    expectRestored(box)
+  }, 60_000)
+
   it('pulls, retakes the stale pictures and lands them by a pull request', () => {
     const box = releaseSandbox()
     const result = box.proofs()
