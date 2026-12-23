@@ -2,6 +2,11 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.51.1](https://github.com/jkrumm/basalt-ui/compare/v3.51.0...v3.51.1) (2026-12-23)
+
+### Fixed
+
+* A query that never loaded keeps its error on every frame while it refetches, and no longer flips back to the loading state until data arrives. <!-- upstream: 9440 -->
 ## [3.51.0](https://github.com/jkrumm/basalt-ui/compare/v3.50.0...v3.51.0) (2026-12-23)
 Bar series can now be drawn as blocks of a unit: a count per category shows one block per unit, and `enterDelay` arrives once per block. A series past the unit limit falls back to a solid bar, so a large count stays readable.
 
