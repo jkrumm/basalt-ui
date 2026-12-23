@@ -417,7 +417,7 @@ describe('stale_pictures', () => {
  * `make`, `node` and `factory` write what they were asked into one log. `proof.json` holding "stale" is a stale proof,
  * and origin's master is one commit ahead of the checkout.
  */
-function releaseSandbox() {
+function releaseSandbox({ registryTimeout }: { registryTimeout?: number } = {}) {
   const root = scratchDir('release-run-')
   const origin = join(root, 'origin.git')
   const checkout = join(root, 'checkout')
@@ -448,7 +448,7 @@ function releaseSandbox() {
 
   stub('make', note('make'))
   stub('node', 'exit 0')
-  stub('npm', 'echo 3.1.0')
+  stub('npm', `${note('npm')}\ncat "$ROOT/served" 2>/dev/null || echo 3.1.0`)
   stub(
     'factory',
     `${note('factory')}
@@ -461,7 +461,9 @@ case "$1" in
       touch "$ROOT/asked"
       shift 4; exec "$@"
     fi
-    shift 4; "$@" ;;
+    status=0; shift 4; "$@" || status=$?
+    echo "lock released" >> "$ROOT/log"
+    exit "$status" ;;
   *) shift 5; exec "$@" ;;
 esac`,
   )
@@ -492,9 +494,12 @@ case "$1 $2" in
     case "$3" in
       ci.yml)
         # a merge by someone who holds no lock, while the full run is on its way
+        # The flag file holds how many dispatches bring one, nothing for one.
         if [ -e "$ROOT/foreign-merge" ]; then
-          rm "$ROOT/foreign-merge"
-          git clone --quiet "$ROOT/origin.git" "$ROOT/other" && (cd "$ROOT/other" && echo x > foreign.txt &&
+          left=$(count foreign-merge); left=\${left:-1}
+          if [ "$left" -gt 1 ]; then echo $((left - 1)) > "$ROOT/foreign-merge"; else rm "$ROOT/foreign-merge"; fi
+          [ -d "$ROOT/other" ] || git clone --quiet "$ROOT/origin.git" "$ROOT/other"
+          (cd "$ROOT/other" && git pull --quiet && echo "$left" > foreign.txt &&
             git add -A && git commit -qm "feat: unread" && git push --quiet origin master)
         fi
         sha=\${7#sha=}; echo "[{\\"databaseId\\":7,\\"event\\":\\"workflow_dispatch\\",\\"status\\":\\"completed\\",\\"conclusion\\":\\"success\\",\\"displayTitle\\":\\"CI full run of $sha\\"}]" > "$ROOT/ci.json" ;;
@@ -528,7 +533,13 @@ esac`,
     [proof, 'stale\n'],
     ['apps/marketing/src/assets/proof/dashboard.avif', 'picture\n'],
     ['packages/basalt-ui/.changes/unreleased/Fixed-1.yaml', 'kind: Fixed\n'],
-    ['scripts/release.sh', readFileSync(script, 'utf8')],
+    [
+      'scripts/release.sh',
+      readFileSync(script, 'utf8').replace(
+        /^REGISTRY_TIMEOUT=3600$/m,
+        `REGISTRY_TIMEOUT=${registryTimeout ?? 3600}`,
+      ),
+    ],
     ['scripts/proofs.sh', readFileSync(join(import.meta.dirname, 'proofs.sh'), 'utf8')],
   ] as const) {
     mkdirSync(dirname(join(checkout, path)), { recursive: true })
@@ -626,8 +637,11 @@ describe('a whole release run', () => {
     expect(result.out).toContain('registry serves 3.1.0')
     expect(result.exitCode).toBe(0)
     expect(box.calls().filter((call) => call.startsWith('gh workflow run'))).toEqual([])
+    expect(result.out).toContain('never synced the app stamps')
     inOrder(box, [
       `gh release create v3.1.0 --target ${sha}`,
+      'lock released',
+      'npm view',
       'bump-issues.ts --from v3.0.0 --to v3.1.0',
     ])
   }, 60_000)
@@ -747,12 +761,55 @@ describe('before the merge line', () => {
     inOrder(box, ['gh workflow run ci.yml', 'factory merge-lock', 'dry_run=true', 'dry_run=false'])
   }, 60_000)
 
-  it('costs a new full run when master moved during the wait before the line', () => {
+  /** The dispatches of the full run and the asks and releases of the lock, in order. */
+  const line = (box: Sandbox): string[] =>
+    box.calls().flatMap((call) => {
+      if (call.startsWith('gh workflow run ci.yml')) return ['ci']
+      if (call.startsWith('factory merge-lock')) return ['lock']
+      return call === 'lock released' ? ['free'] : []
+    })
+
+  it('leaves the window when master moved, waits outside and joins again', () => {
     const box = releaseSandbox()
     writeFileSync(join(box.root, 'foreign-merge'), '')
     expect(box.release().exitCode).toBe(0)
-    expect(dispatched(box)).toHaveLength(2)
+    expect(line(box)).toEqual(['ci', 'lock', 'free', 'ci', 'lock', 'free'])
     expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('waits for the full run inside the window the third time', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'foreign-merge'), '3')
+    expect(box.release().exitCode).toBe(0)
+    expect(line(box)).toEqual([
+      'ci',
+      'lock',
+      'free',
+      'ci',
+      'lock',
+      'free',
+      'ci',
+      'lock',
+      'ci',
+      'free',
+    ])
+    expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('follows the publish with the lock released', () => {
+    const box = releaseSandbox()
+    expect(box.release().exitCode).toBe(0)
+    inOrder(box, ['dry_run=false', 'lock released', 'npm view', 'bump-issues.ts'])
+  }, 60_000)
+
+  it('exits 3 on a registry still serving the last version, naming the bump-Issue command', () => {
+    const box = releaseSandbox({ registryTimeout: 0 })
+    writeFileSync(join(box.root, 'served'), '3.0.0\n')
+    const result = box.release()
+    expect(result.exitCode).toBe(3)
+    expect(result.out).toContain('still propagating')
+    expect(result.out).toContain('bun scripts/bump-issues.ts --from v3.0.0 --to v3.1.0')
+    expect(box.calls()).toContain('lock released')
   }, 60_000)
 
   it('starts no full run for a head that has a passed one', () => {

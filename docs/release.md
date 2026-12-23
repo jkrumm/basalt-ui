@@ -10,13 +10,13 @@ make proofs        # retake the stale proof pictures: see § Proof pictures
 
 A lead releases with this one command, from any worktree of the repo. It runs in the main checkout (a release cuts
 from `master` only) and takes the merge lock itself, so do not wrap it in `factory merge-lock` (a wrapped run still
-works, and waits for CI inside the window):
+works, but waits for CI and for npm inside the window):
 
 ```bash
 env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
 ```
 
-Run it in the background with its output in a log: CI and the window take 30 to 60 minutes.
+Run it in the background with its output in a log: the whole run takes 30 to 60 minutes, the window a few of them.
 
 **Before the merge line**, on a throwaway checkout of `origin/master`, nothing moved:
 
@@ -25,12 +25,16 @@ Run it in the background with its output in a log: CI and the window take 30 to 
    (computed from the commits, no workflow run) and the version gate. Nothing to release ends here;
 3. a green full CI run on that head, dispatched unless one is green or running.
 
-**Inside the window**, since `master` may have moved:
+**Inside the window**, which holds only what needs `master` to stand still:
 
 1. pulls `master` and runs the frozen install;
 2. the same checks, the version read from a dry run and confirmed, then the build, the export surface and the grace gate;
-3. a green full CI run on that head: the one from before the line when the head is the same, else a new one;
-4. publishes, waits for npm to serve the version and files the bump Issues.
+3. a green full CI run on that head. When `master` moved in the line and the new head has none, the run leaves the window
+   at once, waits for the run outside it and joins again; the third time it waits inside, so a release always ends;
+4. runs `Make Release` to its end: release commit, tag, GitHub release and app stamps are on `origin`.
+
+**After the window**, with the lock given back: the publish workflow, the wait for npm to serve the version, the signal
+for stale proof pictures and the bump Issues. A failure here comes after the publish: do not release again.
 
 A failed step before the publish publishes nothing: fix its cause and run the command again. semantic-release pushes
 the release commit before the tag, so a refused tag push leaves a half release: the commit on `master`, no tag, no
@@ -38,7 +42,7 @@ GitHub release, nothing on npm. The next run finds it, creates both from the com
 cuts nothing new; the app stamps the workflow skipped are then landed by hand (`make sync-self`). A release commit that was reverted
 since is refused until its revert is reverted. A proof mismatch on `master` only warns here: the release commit was
 judged when it was cut. A merge by someone who holds
-no lock, during the window's CI run, ends the run before the publish.
+no lock, during the window, ends the run before the publish.
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no
 release config.
