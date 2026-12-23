@@ -1,0 +1,5 @@
+kind: Fixed
+body: A Kanban card's rename field takes focus when it opens, not a frame later.
+time: 2026-12-24T00:13:14.669822+01:00
+custom:
+    Issues: "9689"

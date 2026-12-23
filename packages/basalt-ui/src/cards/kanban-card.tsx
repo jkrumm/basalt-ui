@@ -1,4 +1,4 @@
-import { use, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentType, KeyboardEvent, ReactElement, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { CardEditing } from '../core/card-editing'
@@ -413,7 +413,8 @@ function TitleField({
   const [draft, setDraft] = useState(title)
   const input = useRef<HTMLInputElement>(null)
   const ended = useRef(false)
-  useEffect(() => {
+  // Layout phase: the focus lands in the commit that inserts the field, not in a later passive effect.
+  useLayoutEffect(() => {
     input.current?.focus()
     input.current?.select()
   }, [])
