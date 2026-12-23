@@ -1247,7 +1247,7 @@ describe('the release commit in CI', () => {
       .stdout.toString()
       .split('\n')
       .filter((path) =>
-        /(\.basalt\/manifest\.json|^apps\/[^/]+\/AGENTS\.md|src\/(accents|basalt\.tokens|tokens)\.css|lib\/tokens\.json|data\/proof\.json)$/.test(
+        /(\.basalt\/(budget|manifest)\.json|\.(oxlintrc|stylelintrc)\.basalt\.json|^apps\/[^/]+\/AGENTS\.md|src\/(accents|basalt\.tokens|tokens)\.css|lib\/tokens\.json|data\/proof\.json)$/.test(
           path,
         ),
       )
