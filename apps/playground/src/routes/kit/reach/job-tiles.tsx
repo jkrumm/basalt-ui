@@ -15,7 +15,7 @@ import type { MiniBarPoint } from 'basalt-ui/charts'
 import { facetCounts, filterSlot, spec } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { CardGrid, Page } from 'basalt-ui/page'
-import { defineControls, field } from 'basalt-ui/router'
+import { batchWrites, defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, tableCodec, useDataTable } from 'basalt-ui/table'
 import { Meter } from 'basalt-ui/ui/meter'
 import { Progress } from 'basalt-ui/ui/progress'
@@ -193,10 +193,11 @@ function JobTilesRoute(): ReactElement {
         : {
             cause: t`No job matches this status and search.`,
             filtered: {
-              reset: () => {
-                setStatus('all')
-                setQ('')
-              },
+              reset: () =>
+                batchWrites(() => {
+                  setStatus('all')
+                  setQ('')
+                }),
             },
           }
   const table = useDataTable({
