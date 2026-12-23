@@ -18,14 +18,14 @@
  * fails and still exits 1: the newest-peers job, whose red run is the report, so it names every break at once.
  *
  * 'bun scripts/unit-test.ts --changed [--base <ref>]' (`make test-fast`, the unit step of `make check-fast`) runs the
- * files the branch's changes reach instead of the suite: the always-on files of scripts/unit-select.ts whole, every
- * other file through `bun test --changed=<merge base>`, bun's module graph. A pull request's CI run and master's run the whole suite, as does
+ * files scripts/unit-select.ts picks instead of the suite: what the changes since the last green run of this worktree
+ * reach, else what the branch's changes reach. A pull request's CI run and master's run the whole suite, as does
  * `make check`.
  *
  * `make test-fast` splits that in two, because its run may leave the mini (project.yaml `steps.unit-fast`): `--changed
  * --pick` runs in front of the slot, on the working tree the lead has, and prints the arguments of the run
- * (`--since <merge base sha> <always-on file>...`, or nothing for the whole suite); the run in the slot takes them and
- * picks nothing. The step host's copy is a commit of that tree, so the diff against the sha is the same there.
+ * (`--picked <test file>...`, or nothing for the whole suite); the run in the slot takes them and picks nothing, so a
+ * step host needs no proof and no history. `bun scripts/unit-proof.ts` records the pick after a green run.
  *
  * The file list is bun's own rule (`*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*`, no dot directories, no
  * node_modules) minus the bunfig's `pathIgnorePatterns`, so a new test file is picked up without a list to edit.
@@ -36,7 +36,8 @@ import { join, resolve } from 'node:path'
 import { BUILD_GATE_MIB } from './build-gate'
 import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
-import { changedSince, fieldsSince, parsePick, pathArgs, pickArgs, selectUnit } from './unit-select'
+import { writePending } from './unit-proof'
+import { parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
 /**
@@ -107,27 +108,21 @@ const wanted = underPaths(all, paths)
 all.length = 0
 all.push(...wanted)
 
-/** --changed: the always-on files run whole, the others through `bun test --changed`; otherwise every file runs whole. */
+/** --changed picks the files; a carried pick names them; otherwise every file runs. */
 const base = baseFlag > -1 ? (process.argv[baseFlag + 1] ?? 'origin/master') : 'origin/master'
 const pickOnly = process.argv.includes('--pick')
 let picked: UnitPick | null = parsePick(process.argv.slice(2))
 if (changedFlag > -1) {
   // with --pick, stdout carries the arguments and nothing else
   const say = pickOnly ? console.error : console.log
-  const since = changedSince(base)
-  const selection = since
-    ? selectUnit({
-        changed: since.changed,
-        tests: all,
-        read: (test) => readFileSync(test, 'utf8'),
-        fields: fieldsSince(since.mergeBase),
-      })
-    : { mode: 'all' as const, always: [], reasons: [`no merge base with ${base}: the whole suite`] }
-  say(selection.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
-  if (since && selection.mode === 'changed') {
-    picked = { mergeBase: since.mergeBase, always: selection.always }
+  const chosen = pickUnit('.', base, all)
+  picked = chosen.pick
+  // a narrowed run proves nothing
+  writePending('.', paths.length > 0 ? null : chosen.pending)
+  say(chosen.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
+  if (picked) {
     say(
-      `unit-select: ${picked.always.length} of ${all.length} files run whole, the rest through bun test --changed (the pull request's CI run runs the full suite)`,
+      `unit-select: ${picked.tests.length} of ${all.length} files run (the pull request's CI run runs the full suite)`,
     )
   }
 }
@@ -135,33 +130,22 @@ if (pickOnly) {
   console.log(pickArgs(picked).join(' '))
   process.exit(0)
 }
-const mergeBase = picked?.mergeBase ?? null
-const always: ReadonlySet<string> = new Set(picked?.always ?? all)
-
-/** The groups that run through `--changed`; every other group runs its files whole. */
-const viaChanged = new Set<string[]>()
-const ordered: string[][] = []
-function partition(files: string[], changed: boolean): void {
-  const heavy = HEAVY.filter((file) => files.includes(file))
-  const rest = files.filter((file) => !HEAVY.includes(file))
-  const groups: string[][] = heavy.map((file) => [file])
-  const chunks = Math.ceil(rest.length / CHUNK)
-  const size = Math.ceil(rest.length / Math.max(chunks, 1))
-  for (let i = 0; i < rest.length; i += size) groups.push(rest.slice(i, i + size))
-  if (changed) for (const group of groups) viaChanged.add(group)
-  ordered.push(...groups)
+if (picked) {
+  const chosen = new Set(picked.tests)
+  const kept = all.filter((file) => chosen.has(file))
+  all.length = 0
+  all.push(...kept)
 }
-partition(
-  all.filter((file) => always.has(file)),
-  false,
-)
-partition(
-  all.filter((file) => !always.has(file)),
-  true,
-)
+
+const ordered: string[][] = []
+const heavy = HEAVY.filter((file) => all.includes(file))
+const rest = all.filter((file) => !HEAVY.includes(file))
+ordered.push(...heavy.map((file) => [file]))
+const size = Math.ceil(rest.length / Math.max(Math.ceil(rest.length / CHUNK), 1))
+for (let i = 0; i < rest.length; i += size) ordered.push(rest.slice(i, i + size))
 
 // a narrowed run has its own memory: its green run must not clear what a whole-suite run remembers
-const MEMORY = `node_modules/.cache/unit-test-failed${mergeBase ? '-changed' : ''}${paths.length ? '-paths' : ''}${buildGate ? '-build-gate' : ''}.json`
+const MEMORY = `node_modules/.cache/unit-test-failed${picked ? '-changed' : ''}${paths.length ? '-paths' : ''}${buildGate ? '-build-gate' : ''}.json`
 const weights = (
   JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as { unit?: Record<string, number> }
 ).unit
@@ -249,7 +233,6 @@ async function run(index: number, group: string[]): Promise<boolean> {
       ...(junitDir
         ? ['--reporter=junit', `--reporter-outfile=${junitDir}/unit-${index + 1}.xml`]
         : []),
-      ...(mergeBase && viaChanged.has(group) ? [`--changed=${mergeBase}`] : []),
       ...group.map((file) => `./${file}`),
     ],
     serial ? { stdio: ['inherit', 'inherit', 'inherit'] } : { stdio: ['ignore', 'pipe', 'pipe'] },
