@@ -365,11 +365,37 @@ export type ResolvedPhase =
     }
 
 /**
- * A TanStack query result also carries `fetchStatus`, which `QueryStateLike` does not name (the
- * port is frozen), so it is read here as an optional extra: a `paused` fetch with no data waits for
- * the connection, not for the server.
+ * A TanStack query result also carries fields `QueryStateLike` does not name (the port is frozen),
+ * read here as optional extras. A `paused` fetch with no data waits for the connection, not for the
+ * server. A query that never loaded drops its `error` and goes back to pending on every refetch;
+ * `errorUpdatedAt` alone still says it failed.
  */
-type QueryResultLike = QueryStateLike & { fetchStatus?: 'fetching' | 'paused' | 'idle' }
+type QueryResultLike = QueryStateLike & {
+  fetchStatus?: 'fetching' | 'paused' | 'idle'
+  errorUpdatedAt?: number
+}
+
+/**
+ * The last failure of each query observer, by its stable `refetch`: the retry drops the error from
+ * the result, and the frame has to go on printing it. `at` keeps one query key's error off the next.
+ */
+const lastFailure = new WeakMap<() => unknown, { at: number; error: unknown }>()
+
+/** A never-loaded query that is retrying, read as the failure it still is. Any other input is as given. */
+function held(phase: QueryResultLike): QueryResultLike {
+  const at = phase.errorUpdatedAt ?? 0
+  if (at === 0) return phase
+  const { refetch } = phase
+  if (phase.isError) {
+    if (refetch !== undefined) lastFailure.set(refetch, { at, error: phase.error })
+    return phase
+  }
+  if (!phase.isPending) return phase
+  const last = refetch === undefined ? undefined : lastFailure.get(refetch)
+  // A frame that mounted during the retry never saw the error: it says it failed, with no message.
+  const error = last?.at === at ? last.error : null
+  return { ...phase, isPending: false, isError: true, isRefetchError: false, error }
+}
 
 const isQueryState = (phase: Phase | QueryStateLike): phase is QueryStateLike =>
   typeof phase === 'object' && 'isPending' in phase
@@ -407,8 +433,12 @@ function resolveInput(phase: Phase | QueryStateLike | undefined): Base {
   if (!isQueryState(phase)) {
     return { tag: 'error', body: false, ...errorFields(phase) }
   }
+  return resolveQuery(held(phase as QueryResultLike))
+}
+
+function resolveQuery(phase: QueryResultLike): Base {
   if (phase.isPending) {
-    return (phase as QueryResultLike).fetchStatus === 'paused'
+    return phase.fetchStatus === 'paused'
       ? { tag: 'offline', body: false }
       : { tag: 'loading', body: false }
   }

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A query that never loaded keeps its error on every frame while it refetches, and no longer flips back to the loading state until data arrives.
+time: 2026-12-23T16:40:27.597076+01:00
+custom:
+    Issues: "9440"
