@@ -1,0 +1,5 @@
+{
+  "by": 263,
+  "consumer": "free-planning-poker's interface tests run axe with open popups: an open combobox hid the page while leaving it focusable, and the searchable select and model picker dialogs had no name (Issue 9847)",
+  "repo": "free-planning-poker"
+}
