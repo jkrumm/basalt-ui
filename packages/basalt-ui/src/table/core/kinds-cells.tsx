@@ -241,6 +241,8 @@ export function EntityCell({
   /** The name never wraps, whatever the sheet's tier says. */
   oneLine?: boolean
 }): ReactNode {
+  // a tagged two-line record keeps its title on one line: the chip never squeezes it into more
+  const single = oneLine || (stacked && tag !== undefined)
   // a one-line name's link is clipped to the name's box, so its own box ends where the ellipsis does;
   // the link and the clip around it both carry the block padding the 24 px hit floor (44 px on touch) asks, taken back by a negative margin
   const reach = '-my-0.5 py-0.5 pointer-coarse:-my-3 pointer-coarse:py-3'
@@ -248,7 +250,7 @@ export function EntityCell({
     href === undefined ? (
       value
     ) : (
-      <AppLink href={href} {...(oneLine && { className: cn('block min-w-0 truncate', reach) })}>
+      <AppLink href={href} {...(single && { className: cn('block min-w-0 truncate', reach) })}>
         {value}
       </AppLink>
     )
@@ -281,10 +283,10 @@ export function EntityCell({
       <span
         data-slot="table-entity-name"
         data-monospace={mono ? '' : undefined}
-        data-one-line={oneLine ? '' : undefined}
+        data-one-line={single ? '' : undefined}
         className={cn(
           'min-w-0 truncate',
-          oneLine && href !== undefined && reach,
+          single && href !== undefined && reach,
           mono && 'font-mono tabular-nums',
         )}
       >
@@ -323,6 +325,7 @@ export function EntityCell({
       data-slot="table-entity"
       data-lead={face === undefined ? undefined : ''}
       data-stacked={stacked ? '' : undefined}
+      data-tagged={stacked && tag !== undefined ? '' : undefined}
       data-sub-lines={subLines === undefined ? undefined : ''}
       className={cn('flex min-w-0 items-center', stacked ? 'gap-2.5' : 'gap-2')}
     >

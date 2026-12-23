@@ -3165,6 +3165,34 @@
     }
   }
 
+  /* a two-line cell keeps the inset a one-line row has; the card tiers set their own padding, and a
+     virtual table draws the two lines as one */
+  [data-slot='table-row']:not([data-virtual] *)
+    > [data-slot='table-cell']:has([data-stacked], [data-slot='table-cell-stack']) {
+    padding-block: calc(var(--basalt-space) * 1.5);
+  }
+
+  /* a tagged two-line title on a phone: the name takes the first line, the tag ends the sub's */
+  @container table (max-width: 479.9px) {
+    [data-tagged] [data-slot='table-entity-lines'] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: calc(var(--basalt-space) * 2);
+      align-items: center;
+    }
+    [data-tagged] [data-slot='table-entity-head'] {
+      display: contents !important;
+    }
+    [data-tagged] [data-slot='table-entity-name']:has(+ [data-slot='table-tag']) {
+      grid-column: 1 / -1;
+    }
+    [data-tagged] [data-slot='table-tag'] {
+      grid-area: 2 / 2;
+    }
+    [data-tagged] [data-slot='table-entity-sub'] {
+      grid-area: 2 / 1;
+    }
+  }
+
   @media print {
     [data-slot='table-scroller'] {
       overflow: visible;

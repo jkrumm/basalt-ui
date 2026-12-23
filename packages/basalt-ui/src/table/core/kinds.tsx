@@ -155,7 +155,7 @@ export type EntityOptions<T> = CommonOptions & {
   sub?: (row: T) => string | null | undefined
   /** Two lines: the sub under the name, and the `image` or `icon` as a 28 px tile beside both. */
   stacked?: boolean | undefined
-  /** A state of the record as a chip beside the name (`Paused`); nothing when absent. */
+  /** A state of the record as a chip beside the name (`Paused`); nothing when absent. With `stacked` the name stays one line, and on a phone the chip ends the sub's line. */
   tag?: (row: T) => EntityTag | null | undefined
   /** The name is a time or an id: drawn in the mono face with tabular numerals. */
   mono?: boolean | undefined
