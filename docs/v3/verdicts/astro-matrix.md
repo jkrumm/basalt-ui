@@ -249,8 +249,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - one-time-code: RowList status column alignment adds a shared grid rule to the card CSS
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
 - family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
-- family cards: A failed query keeps its error while it retries (Issue 9440): the phase resolver grows about 120 B
-- family table: Issue 9658: a tagged two-line title stays on one line (CI measured 388241 B gzip visible)
+- family cards: Issue 9689: the KanbanCard rename field takes focus in a layout effect, +3 B gzip in the cards family and +1 B in the table family (CI measured)
+- family table: Issue 9689: the KanbanCard rename field takes focus in a layout effect, +3 B gzip in the cards family and +1 B in the table family (CI measured)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
 - family forms: record one-time-code and tag-input so a site may import them
