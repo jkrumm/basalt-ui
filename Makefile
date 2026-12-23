@@ -22,11 +22,9 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(S
 # (scripts/unit-test.ts). CI has no `factory` and runs the same files through its own steps: a master run reports every job's failures,
 # a pull-request run cancels its other jobs at the first red one.
 bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
-# The browser tier (Vitest Browser Mode) as consecutive shards, each its own vitest, vite and browser: one run held a single
-# renderer of 5.3 GiB and peaked at 6.4 GiB (2026-12-17), against 1.95 GiB for a 26-file shard, and the layout steps' budget is 2048 MiB.
-# CI's `browser` jobs split the same files with `--shard` themselves.
-BROWSER_SHARDS ?= 6
-browser-tier = { n=1; while [ $$n -le $(BROWSER_SHARDS) ]; do bun run test:browser --shard=$$n/$(BROWSER_SHARDS) $(if $(bail),--bail=1,) || exit $$?; n=$$((n+1)); done; }
+# The browser tier (Vitest Browser Mode). The script runs it as consecutive shards to hold the layout steps' 2048 MiB budget
+# (packages/basalt-ui/scripts/test-browser.ts); CI's `browser` jobs pass their own `--shard`.
+browser-tier = bun run test:browser $(if $(bail),--bail=1,)
 
 # A lead's slot lasts 30 minutes (project.yaml `slots.run`) and the whole layout suite takes 18 to 53 (docs/validation.md): a
 # whole run in a slot ends at the timeout, exit 124, with nothing proven (2 308 slot-minutes of failed runs in 7 days, the
