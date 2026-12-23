@@ -1,6 +1,6 @@
 ---
 title: What a static page costs in JavaScript
-description: A page with no island ships 0 bytes of module JavaScript. The first island costs 72.3 kB, a sortable table 307.4 kB more.
+description: A page with no island ships 0 bytes of module JavaScript. The first island costs 72.3 kB, a sortable table 307.6 kB more.
 date: 2026-12-11
 updated: 2026-12-15
 cover: charts
@@ -9,7 +9,7 @@ tags: [performance, astro]
 
 import { CHART_ROWS, PART_ROWS } from '../lib/matrix'
 
-A page with no island ships 0 bytes of module JavaScript, and 33 of basalt-ui's 100 parts keep it that way. The first island on a page costs 72.3 kB of gzip before any part runs. Each part after it adds its own share, from 5.5 kB for the prose part to 307.4 kB for a sortable table. Pay for an island only where the reader acts.
+A page with no island ships 0 bytes of module JavaScript, and 33 of basalt-ui's 100 parts keep it that way. The first island on a page costs 72.3 kB of gzip before any part runs. Each part after it adds its own share, from 5.5 kB for the prose part to 307.6 kB for a sortable table. Pay for an island only where the reader acts.
 
 Every size here is a gzip ceiling from the Astro matrix's committed record, `docs/v3/verdicts/astro-matrix.json`. The matrix sets each ceiling at the size it measured plus 1 kB, so a number is at most 1 kB above the measurement. A kB is 1,024 bytes.
 
@@ -47,13 +47,13 @@ A dialog adds 47.8 kB. The chart below shows eight of them across the range.
 ## What each part adds
 
 <Figure
-  caption="Further island cost in kB of gzip JavaScript, per part: scroll area 6.3, sparkline 18.4, accordion 19.2, tabs 34.8, dialog 47.8, menu 77.9, lines 140.2, data table 307.4. The same numbers sit in the table below."
+  caption="Further island cost in kB of gzip JavaScript, per part: scroll area 6.3, sparkline 18.4, accordion 19.2, tabs 34.8, dialog 47.8, menu 77.9, lines 140.2, data table 307.6. The same numbers sit in the table below."
 >
   <Chart
     kind="bars"
     title="Further island cost"
     label="Further island cost per part, in kB of gzip JavaScript"
-    figure="307.4 kB"
+    figure="307.6 kB"
     period="data table, the most of 100"
     x="part"
     series={[{ key: 'kb', label: 'kB gzip' }]}
@@ -99,7 +99,7 @@ The table is itself an island, and the most expensive one of the page: it hydrat
   jq '[.parts[] | select(.best == "visible")] | length' docs/v3/verdicts/astro-matrix.json
   # 61
   ```
-- **Leave a table static unless readers sort it.** A static table is 0 bytes. The sortable one adds 307.4 kB, and a page whose only island is that table loads 378.8 kB in total, runtime included:
+- **Leave a table static unless readers sort it.** A static table is 0 bytes. The sortable one adds 307.6 kB, and a page whose only island is that table loads 378.8 kB in total, runtime included:
 
   ```bash
   jq '.parts[] | select(.id == "data-table") | .budget.js' docs/v3/verdicts/astro-matrix.json
