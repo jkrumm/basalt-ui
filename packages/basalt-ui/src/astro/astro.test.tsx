@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../ui/menu'
 import { MATRIX, partsSource } from '../../scripts/gen-astro-parts'
 import { basaltAstro } from './index'
+import type { BasaltAstroOptions } from './index'
 import { deadIslandMessage, deadIslands, deadSlots, requiredPartOf } from './islands'
 import { ASTRO_PARTS } from './parts'
 import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './speculation'
@@ -370,15 +371,18 @@ describe('the speculation rules at astro:build:done', () => {
   })
 })
 
-const writtenSheet = async (command: string) => {
+const writtenSheet = async (command: string, options: BasaltAstroOptions = {}) => {
   const root = tmp()
   mkdirSync(join(root, 'src'), { recursive: true })
   writeFileSync(join(root, 'src/island.tsx'), "import { Facts } from 'basalt-ui/page'\n")
   // The hook resolves the site's own Tailwind plugin from its root.
   symlinkSync(join(PKG, '../../apps/playground-astro/node_modules'), join(root, 'node_modules'))
-  await basaltAstro({ fonts: false }).hooks['astro:config:setup']({
+  await basaltAstro({ ...options, fonts: false }).hooks['astro:config:setup']({
     command,
-    config: { root: new URL(`file://${root}/`) },
+    config: {
+      root: new URL(`file://${root}/`),
+      markdown: { processor: { name: 'satteri' } },
+    },
     updateConfig: () => {},
     injectScript: () => {},
     addClientDirective: () => {},
@@ -390,6 +394,16 @@ describe('the sources sheet a command writes', () => {
   it('lists files for a build and folders for the dev server', async () => {
     expect(await writtenSheet('build')).toMatch(/@source "[^"]*\/page\/facts\.(?:js|tsx)";/)
     expect(await writtenSheet('dev')).toMatch(/@source "[^"]*\/page";/)
+  })
+
+  it('lists the files the Markdown parts run, which no import of the site names', async () => {
+    const notes = /@source "[^"]*\/astro\/notes\.(?:js|ts)";/
+    const markup = /@source "[^"]*\/static\/markup\.(?:js|ts)";/
+    const labels = { copyLabel: 'Copy', copiedLabel: 'Copied' }
+    const sheet = await writtenSheet('build', { markdown: labels })
+    expect(sheet).toMatch(notes)
+    expect(sheet).toMatch(markup)
+    expect(await writtenSheet('build')).not.toMatch(notes)
   })
 })
 
