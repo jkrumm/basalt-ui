@@ -8,7 +8,8 @@ import type { Format } from '../format'
  * `base.otp.character` one box of a `OneTimeCode`, `base.matrix.all`, `base.matrix.allForRow` and
  * `base.matrix.allForColumn` the toggles of a `CheckboxMatrix`,
  * `base.popup.menu`, `base.popup.tooltip` and `base.popup.list` the landmark around an open menu,
- * tooltip or option list. A `CopyButton`, a chip's remove
+ * tooltip or option list, and `base.popup.list` also names the dialog a searchable `Select` or a
+ * `ModelPicker` opens. A `CopyButton`, a chip's remove
  * button and the `SwatchPicker` panel read `common.*`.
  */
 export type BaseMessages = Record<

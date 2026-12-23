@@ -54,7 +54,8 @@ const AREAS = [
  * searchable submenu.
  * `base.popup.menu` and `base.popup.tooltip` the landmark of a `Menu` and a `ContextMenu`, and of a
  * `Tooltip` and a `RichTooltip`.
- * `base.popup.list` the landmark of a `Select` and of a `Combobox` or `Autocomplete` popup.
+ * `base.popup.list` the landmark of a `Select` and of a `Combobox` or `Autocomplete` popup, and the
+ * dialog name of a searchable `Select` and a `ModelPicker`.
  */
 const SHARED = [
   'common.',
