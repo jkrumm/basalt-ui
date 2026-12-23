@@ -460,3 +460,30 @@
     stroke-linejoin: round;
   }
 }
+
+/*
+ * A bar that arrives on the app's own clock (`parts/bar-arrival.ts`): it grows from its baseline over
+ * the base step, after the delay its rect carries. Reduced motion draws it at once (`data-motion`
+ * stops every animation by the sheet's own rule).
+ */
+.arrive {
+  animation: bar-arrive var(--basalt-dur-base) var(--basalt-ease-enter) both;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.arriveDown {
+  transform-origin: top;
+}
+
+@keyframes bar-arrive {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive {
+    animation: none;
+  }
+}

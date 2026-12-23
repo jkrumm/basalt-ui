@@ -46,7 +46,11 @@ beforeAll(async () => {
   })
   if (!build.success)
     throw new Error(`motion-still: the fixture did not build:\n${build.logs.join('\n')}`)
-  css = readFileSync(cssOut, 'utf8')
+  // The chart's own CSS module (the bar arrival) comes out of the bundle, beside the script.
+  const modules = await Promise.all(
+    build.outputs.filter((output) => output.path.endsWith('.css')).map((output) => output.text()),
+  )
+  css = [readFileSync(cssOut, 'utf8'), ...modules].join('\n')
   js = (await build.outputs[0]!.text()).replaceAll('</script', '<\\/script')
 })
 
@@ -80,6 +84,14 @@ const animations = (page: LayoutPage): Promise<string[]> =>
     })
   })
 
+/** The drawn blocks' heights, the unpainted bar under them left out. */
+const blockHeights = (page: LayoutPage): Promise<number[]> =>
+  page.raw.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="ms-units"] .ts-chart__bar-y rect')]
+      .filter((bar) => bar.getAttribute('fill') !== 'transparent')
+      .map((bar) => Math.round(bar.getBoundingClientRect().height)),
+  )
+
 const barHeights = (page: LayoutPage, id: string): Promise<number[]> =>
   page.raw.evaluate(
     (testid) =>
@@ -109,6 +121,26 @@ layout('data-motion="reduced" with the system setting off', () => {
   test('without the attribute the same page animates', async () => {
     const page = await open('off')
     expect((await change(page, true)).length).toBeGreaterThan(0)
+  })
+
+  test('a delayed block is held back past every later draw, hover included', async () => {
+    const page = await open('off')
+    await page.settle()
+    await new Promise((done) => setTimeout(done, 800))
+    // 4 + 5 + 6 + 7 blocks; the first of each bar arrived, the others wait 60 s.
+    const arrived = async (): Promise<number> =>
+      (await blockHeights(page)).filter((h) => h > 1).length
+    expect((await blockHeights(page)).length).toBe(22)
+    expect(await arrived()).toBe(4)
+    await page.raw.hover('[data-testid="ms-units"] svg')
+    await page.settle()
+    expect(await arrived()).toBe(4)
+  })
+
+  test('under data-motion="reduced" every block is there at once', async () => {
+    const page = await open('html')
+    await page.settle()
+    expect((await blockHeights(page)).filter((h) => h > 1).length).toBe(22)
   })
 
   test('on <html>, nothing is in getAnimations() and the bars are drawn at once', async () => {

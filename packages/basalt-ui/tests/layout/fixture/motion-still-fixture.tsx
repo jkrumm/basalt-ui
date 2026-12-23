@@ -55,6 +55,15 @@ function Fixture() {
           series={[{ ...series, enterDelay: () => 2000 }]}
         />
       </section>
+      <section data-testid="ms-units">
+        <Bars
+          label="Rounds by block"
+          height={160}
+          data={data}
+          x={{ value: (d) => d.week }}
+          series={[{ ...series, unit: 1, enterDelay: (_, block) => (block === 0 ? 0 : 60_000) }]}
+        />
+      </section>
     </main>
   )
 }

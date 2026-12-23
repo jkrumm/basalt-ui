@@ -41,7 +41,8 @@ export const MAX_PROSE_LINES = 15
 // 50: stacked-scales, series on three or more magnitudes as one pane per scale (a third y axis is not drawn).
 // 52: area-fill and entry-sweep, the dotted or hatched area and the draw-in from the left as recipes on the site kit's masks.
 // 54: context-meter (a Waffle of one cell per thousand tokens) and horizon (a series folded into three bands).
-export const MAX_RECIPES = 54
+// 55: unit-bars, one block per counted thing, each on its own delay.
+export const MAX_RECIPES = 55
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/

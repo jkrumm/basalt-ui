@@ -1,0 +1,5 @@
+kind: Added
+body: 'A bar series takes unit and unitMax: a bar is drawn as whole blocks of that size, and enterDelay is asked once per block.'
+time: 2026-12-23T13:40:58.591622+01:00
+custom:
+    Issues: "9423"

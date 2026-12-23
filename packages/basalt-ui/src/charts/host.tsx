@@ -12,11 +12,11 @@
  * so nothing is ever scaled; once hydrated the engine measures the box again. Text is measured from
  * basalt's label widths on both sides ({@link measureChartText}), so the gutters agree.
  */
-import { Chart, RendererChart } from '@tanstack/charts/react/tooltip'
-import type { ChartProps, RendererChartProps } from '@tanstack/charts/react/tooltip'
+import { Chart } from '@tanstack/charts/react/tooltip'
+import type { ChartProps } from '@tanstack/charts/react/tooltip'
 import type { ChartValue } from '@tanstack/charts/types/core'
 import { renderChartSvg } from '@tanstack/charts/svg'
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { CartesianDefinition } from './core/compile'
 import {
@@ -29,10 +29,10 @@ import {
 } from './core/plot-context'
 import type { PlotSizes } from './core/plot-context'
 import { boxHeightAt, ChartBox } from './box'
+import { withBarDelays } from './parts/bar-arrival'
 import type { ChartBoxHeight } from './box'
 import { useServerFrame } from './sizing'
 import type { ServerFrame } from './sizing'
-import { inStillSubtree } from '../common/motion-still'
 import { measureChartText } from './text-measure'
 import { isRich } from './core/rich-tooltip'
 import { RichTooltipBody } from './tooltip-body'
@@ -50,12 +50,6 @@ export type ChartEngineProps = {
   idPrefix: string
   /** `touch-action: pan-y`: a vertical swipe across the chart still scrolls the page. */
   coarse: boolean
-  /**
-   * A mark of the definition times its own arrival (`motion` on the mark): the chart draws through the
-   * engine's motion renderer, which loads on first use and is no part of any other chart's bundle.
-   * Until it has loaded the box stays empty, so the final picture never shows before the enter.
-   */
-  enters?: boolean
   /** The laid-out plot area of every pane after each layout, in px; fires only for a definition
    * whose `marks` read it (and once more for a read that comes after the measurement). */
   onPlot?: (sizes: PlotSizes) => void
@@ -68,9 +62,7 @@ export type ChartEngineProps = {
 /** The engine props of a basalt definition (`CartesianDefinition`'s datum and value types). */
 type EngineProps = ChartProps<unknown, ChartValue, number>
 
-type MotionRenderer = RendererChartProps<unknown, ChartValue, number>['renderer']
-
-/** What the static and the motion chart take alike: `onRender` reads the scene only. */
+/** The chart's props, `onRender` typed for the scene it reads. */
 type ChartCommon = Omit<EngineProps, 'onRender'> & {
   onRender?: (context: {
     scene: Parameters<NonNullable<EngineProps['onRender']>>[0]['scene']
@@ -106,40 +98,7 @@ function parkedUnless(width: number | undefined): CSSProperties {
   return { translate: `0 clamp(-100000px, (${DRAWN_SLACK}px - ${off}) * 100000, 0px)` }
 }
 
-/** The engine's motion renderer, loaded once, when a chart times its own arrival; `null` until then. */
-function useMotionRenderer(wanted: boolean): MotionRenderer | null {
-  const [renderer, setRenderer] = useState<MotionRenderer | null>(null)
-  useEffect(() => {
-    if (!wanted || renderer !== null) return
-    let live = true
-    void import('@tanstack/charts/motion').then(({ motion }) => {
-      if (live) setRenderer(motion<unknown, ChartValue, number>())
-    })
-    return () => {
-      live = false
-    }
-  }, [wanted, renderer])
-  return renderer
-}
-
 const subscribeNever = (): (() => void) => () => {}
-/** Tells when the app sets or lifts `data-motion` anywhere in the document. */
-function subscribeStill(onChange: () => void): () => void {
-  const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { subtree: true, attributeFilter: ['data-motion'] })
-  return () => observer.disconnect()
-}
-/**
- * Whether the app stilled the subtree this chart sits in. The engine's motion renderer reads only the
- * media query, so a stilled chart is drawn by the static one. Watches only for a chart that `enters`.
- */
-function useStillBox(box: HTMLElement | null, enters: boolean): boolean {
-  return useSyncExternalStore(
-    enters ? subscribeStill : subscribeNever,
-    () => inStillSubtree(box),
-    () => false,
-  )
-}
 /** `true` on the server and through the hydration pass, `false` from the first client render on. */
 const useServerPass = (): boolean =>
   useSyncExternalStore(
@@ -158,32 +117,9 @@ const quoted = (text: string): string =>
 function localizedSvg(role: string): NonNullable<EngineProps['renderSvg']> {
   const next = `aria-roledescription="${quoted(role)}"`
   return (scene, options) =>
-    renderChartSvg(scene, options).replace(`aria-roledescription="${ENGINE_ROLE}"`, () => next)
-}
-
-/**
- * A motion chart draws its svg again on every frame, and each draw writes the engine's English role
- * description: the root keeps the app's words, put back whenever the engine writes its own.
- */
-function useRoleOnRoot(box: HTMLElement | null, role: string): void {
-  useEffect(() => {
-    if (box === null) return
-    const put = (): void => {
-      for (const root of box.querySelectorAll('.ts-chart')) {
-        if (root.getAttribute('aria-roledescription') !== role) {
-          root.setAttribute('aria-roledescription', role)
-        }
-      }
-    }
-    put()
-    const observer = new MutationObserver(put)
-    observer.observe(box, {
-      subtree: true,
-      childList: true,
-      attributeFilter: ['aria-roledescription'],
-    })
-    return () => observer.disconnect()
-  }, [box, role])
+    withBarDelays(
+      renderChartSvg(scene, options).replace(`aria-roledescription="${ENGINE_ROLE}"`, () => next),
+    )
 }
 
 export function ChartEngine({
@@ -192,7 +128,6 @@ export function ChartEngine({
   height,
   idPrefix,
   coarse,
-  enters = false,
   onPlot,
   onPlotLeft,
   onFocusDatum,
@@ -226,15 +161,8 @@ export function ChartEngine({
   const frame = stated ?? enclosing
   const serverPass = useServerPass()
   const serverHeight = serverPass ? (boxHeightAt(height, frame.width) ?? frame.height) : undefined
-  // The server and the hydration pass draw the final picture; the client takes the motion renderer,
-  // once the box is mounted and unless the app stilled it.
-  const [box, setBox] = useState<HTMLDivElement | null>(null)
-  const still = useStillBox(box, enters)
-  const animates = enters && !serverPass && !still
-  const motionRenderer = useMotionRenderer(animates && box !== null)
   const role = useText(mark)('mark.chartRole')
   const renderSvg = useMemo(() => localizedSvg(role), [role])
-  useRoleOnRoot(box, role)
   const props: ChartCommon = {
     definition,
     ariaLabel,
@@ -255,12 +183,8 @@ export function ChartEngine({
     },
   }
   return (
-    <ChartBox height={height} ref={setBox}>
-      {animates ? (
-        motionRenderer !== null && <RendererChart {...props} renderer={motionRenderer} />
-      ) : (
-        <Chart {...props} />
-      )}
+    <ChartBox height={height}>
+      <Chart {...props} />
     </ChartBox>
   )
 }

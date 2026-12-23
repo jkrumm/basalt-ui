@@ -115,6 +115,10 @@ export type ChartSeries<T> = {
   extremes?: boolean | undefined
   /** Bars: the bar floats from this value instead of zero (a waterfall step). */
   base?: ((d: T) => number) | undefined
+  /** Bars: the size of one drawn block (`Series.unit`); absent, a solid bar. */
+  unit?: number | undefined
+  /** Bars: the most blocks one bar draws before the series draws solid. */
+  unitMax?: number | undefined
   /** Bars: a fill per datum (a waterfall's rise, fall and total), instead of the series color. */
   fillOf?: ((d: T) => string) | undefined
 }
