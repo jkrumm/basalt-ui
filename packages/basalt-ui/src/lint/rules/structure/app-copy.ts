@@ -186,7 +186,6 @@ export const appCopyRules = defineRules({
     family: 'structure',
     profiles: ['app'],
     zonesOff: ['vendored'],
-    grace: true,
     defect:
       'lens W06 counted 63 info texts in Argo at 30.5 words on average and up to 82, against 3.4 words for the five tooltips of the Planning Poker room; no check read an app text, so the filler the two removed rules made came back',
     forms: [label, subtitle, tooltip, info],

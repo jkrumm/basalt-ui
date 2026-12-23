@@ -69,6 +69,17 @@
       "verify": "basalt-ui lint prints no app-copy warning"
     },
     {
+      "id": "lint-app-copy-error",
+      "since": "3.48.0",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/app-copy at error",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the level. An app label over 4 words, a subtitle or caption over 5, a tooltip over 8 or an info text over 25 now fails basalt-ui lint and is refused by the edit hook: cut the text to the cap. A line that has to stay is waived with // oxlint-disable-next-line basalt/app-copy -- <why>",
+      "verify": "basalt-ui lint prints no app-copy finding"
+    },
+    {
       "id": "lint-bun-engine",
       "since": "3.37.0",
       "kind": "manual",

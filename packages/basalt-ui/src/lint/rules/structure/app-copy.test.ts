@@ -43,8 +43,8 @@ describe('ESLint RuleTester', () => {
 })
 
 describe('contract', () => {
-  it('ships four forms at warn, in the app profile only', () => {
-    expect(ENTRY.grace).toBe(true)
+  it('ships four forms at error, in the app profile only', () => {
+    expect(ENTRY).not.toHaveProperty('grace')
     expect(ENTRY.forms.map((form) => form.id)).toEqual(['label', 'subtitle', 'tooltip', 'info'])
     expect(ENTRY.profiles).toEqual(['app'])
   })
