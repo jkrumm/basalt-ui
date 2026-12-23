@@ -539,4 +539,32 @@ describe('PanelRail: a part that did not arrive', () => {
       part.load = load
     }
   })
+
+  test('a handler wired after the mount still hears it', async () => {
+    const { load } = RAIL_CHROME
+    const error = new Error('connection reset')
+    const { promise, reject } = Promise.withResolvers<void>()
+    RAIL_CHROME.load = () => promise
+    try {
+      const heard = mock((failure: unknown) => void failure)
+      const state: PanelRailState = { useValue: () => ['', () => {}] }
+      const draw = (onPartFailure?: (failure: unknown) => void) => (
+        <PanelRail
+          aria-label="Panels"
+          panels={PANELS}
+          state={state}
+          present="popup"
+          {...(onPartFailure !== undefined && { onPartFailure })}
+        >
+          the table
+        </PanelRail>
+      )
+      const { rerender } = render(draw())
+      rerender(draw(heard))
+      await act(async () => reject(error))
+      expect(heard.mock.calls).toEqual([[error]])
+    } finally {
+      RAIL_CHROME.load = load
+    }
+  })
 })
