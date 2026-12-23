@@ -1324,7 +1324,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "56aea8c49",
+      "source": "625803d2e",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
