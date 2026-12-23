@@ -116,9 +116,9 @@ const FRAGMENT = /(^|\/)\.changes\//
 const MIN_NAME = 6
 
 export interface UnitSelection {
-  /** 'all': run the whole suite. 'changed': the always-on files run whole, the rest through 'bun test --changed'. */
+  /** 'all': run the whole suite. 'changed': the always-on files, beside what the import graph reaches. */
   mode: 'all' | 'changed'
-  /** test files that run whole in 'changed' mode, repo-relative, sorted */
+  /** the files the rules pick in 'changed' mode, repo-relative, sorted */
   always: string[]
   /** one line per decision, for the lead to read */
   reasons: string[]

@@ -140,7 +140,7 @@ through any chain, a changed file (`scripts/import-graph.ts`), and the always-on
 green run of the worktree: after a green run `scripts/unit-proof.ts` records the git tree that was picked and the tests
 proved on it (untracked, in the worktree's git directory), and the next pick takes the diff to that tree, a rebase's foreign
 changes included, when the proof and that diff cover the whole merge base selection; else it takes the diff to the merge
-base. A red run records nothing. A `.changes/` fragment, a budget raise and Markdown are no change of the package. That set is the tests an import graph cannot see because they
+base. A red run leaves the proof as it was. A `.changes/` fragment, a budget raise and Markdown are no change of the package. That set is the tests an import graph cannot see because they
 read files or spawn tools: every test outside `apps/` and the `packages/basalt-ui/src/<folder>/` folders (`apps/` runs whole once a file of the package changed: it imports the package by name, which resolves to `dist`, never to the changed `src`; so does a `src/<folder>/` test that lists a directory, since it sweeps files it never imports, and every byte test (`bytes.test.ts`, `*.bytes.test.ts`) once a source file changed, since it bundles its probe with its own build) (the root `tests/`,
 `scripts/`, `packages/basalt-ui/{scripts,tests}`, `tools/`, the files directly in `src/`; the build gate's files, `scripts/build-gate.ts`, are no unit tests), minus the `SLOW` list (8 to 90 s
 each, covered by a script gate of `check-fast` or reached by the graph), plus any test whose text names a changed file by
