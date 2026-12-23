@@ -112,7 +112,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 156.3 kB | 86.2 kB | 48.4 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | file-upload | FileUpload | clean | client:visible | 89.3 kB | 18.1 kB | 48.4 kB | Needs the island to work: the picker and drop zone need JS. client:idle above the fold, client:visible below, up to 18.1 kB further. |
 | field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 48.4 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
-| form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 48.4 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
+| form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 46.3 kB | 48.4 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 46.3 kB further (client:idle above the fold). |
 | stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
 | calendar | Calendar | clean | client:visible | 102.2 kB | 30.9 kB | 49.1 kB | Static picture first, the island adds behaviour: the month is static; moving the month and picking a day need JS. client:visible, up to 30.9 kB further (client:idle above the fold). |
 | one-time-code | OneTimeCode | clean | client:visible | 93.4 kB | 22.1 kB | 49.1 kB | Needs the island to work: typing, paste and the arrow keys move between the boxes; the static boxes only show the code. client:idle above the fold, client:visible below, up to 22.1 kB further. |
@@ -128,7 +128,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
 | table | 4 | 0 | 379.1 kB | 397.1 kB | 397.0 kB | 397.0 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 419.5 kB |
+| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
 | charts | 8 | 0 | 238.1 kB | 259.3 kB | 259.3 kB | 259.3 kB |
 
@@ -243,7 +243,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - autocomplete: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - file-upload: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- form-layout: Input pads its value for the end slot's measured width (Issue 9426)
 - stepper: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - calendar: RowList status column alignment adds a shared grid rule to the card CSS
 - one-time-code: RowList status column alignment adds a shared grid rule to the card CSS
@@ -252,7 +252,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family cards: KanbanCard inline title rename (Issue 9476)
 - family table: Issue 9641: named menu and tooltip landmarks load the message hook
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: StatCard and StatCell take series (Issue 9332): the page island bundles the stat parts, +94 B gzip over the ceiling; 428584 B measured
+- family page: Input pads its value for the end slot's measured width (Issue 9426)
 - family forms: record one-time-code and tag-input so a site may import them
 - family charts: A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip
 
