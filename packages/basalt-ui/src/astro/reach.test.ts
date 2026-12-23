@@ -21,6 +21,8 @@ const files: Record<string, string> = {
   'dist/core/cn.js': 'import { clsx } from "clsx";\nexport const cn = clsx;\n',
   'dist/ui/menu.js': 'export const Menu = 1;\n',
   'dist/ui/sheet.js': 'export const Sheet = 1;\n',
+  'dist/search/frame.astro': "import { open } from './open.js'\n",
+  'dist/search/open.tsx': 'export const open = 1;\n',
 }
 for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -53,6 +55,13 @@ describe('reachedModules', () => {
     expect(reached({ specifier: 'basalt-ui/page', names: ['PageMenu', 'Starred'] })).toEqual([
       'page/star.js',
       'ui/menu.js',
+    ])
+  })
+
+  it('finds the source a .js specifier is built from', () => {
+    expect(reached({ specifier: 'basalt-ui/search/frame.astro', names: ['default'] })).toEqual([
+      'search/frame.astro',
+      'search/open.tsx',
     ])
   })
 
