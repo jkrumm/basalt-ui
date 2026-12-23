@@ -1,7 +1,7 @@
 # Generated files — owned by their generator, not by oxfmt.
 # semantic-release rewrites CHANGELOG.md on every release; formatting it here
 # means the formatter and the generator fight, and the gate goes red on every
-# release commit (which carries [skip ci], so it surfaces on the next PR instead).
+# release commit (whose CI only runs after the publish).
 **/CHANGELOG.md
 # changie writes the fragments and renders each .changes/<version>.md (it is also what CHANGELOG.md is merged from);
 # a formatter pass would make the merged file differ from the entries it is built of.

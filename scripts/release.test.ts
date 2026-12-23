@@ -1240,7 +1240,22 @@ describe('the release commit in CI', () => {
   it("carries the apps' stamps and gets CI on its own head", () => {
     const config = read('.releaserc.json')
     expect(config).toContain('&& make sync-self"')
-    expect(config).toMatch(/"assets": \[\s*"apps",/)
+    const { plugins } = JSON.parse(config) as { plugins: [string, { assets?: string[] }][] }
+    const assets = plugins.find((plugin) => plugin[0] === '@semantic-release/git')?.[1].assets ?? []
+    const committed = (path: string) => assets.some((asset) => new Bun.Glob(asset).match(path))
+    const stamps = Bun.spawnSync(['git', 'ls-files', 'apps'], { cwd: root })
+      .stdout.toString()
+      .split('\n')
+      .filter((path) =>
+        /(\.basalt\/manifest\.json|^apps\/[^/]+\/AGENTS\.md|src\/(accents|basalt\.tokens|tokens)\.css|lib\/tokens\.json|data\/proof\.json)$/.test(
+          path,
+        ),
+      )
+    expect(stamps.length).toBeGreaterThan(10)
+    expect(stamps.filter((path) => !committed(path))).toEqual([])
+    // the git plugin force-adds what an asset matches, ignored files too
+    expect(committed('apps/playground/node_modules/a/AGENTS.md')).toBe(false)
+    expect(committed('apps/playground/.basalt/sources.css')).toBe(false)
     expect(config).not.toContain('[skip ci]')
   })
 
