@@ -17,7 +17,7 @@ import type { CommonMessages } from '../../core/messages/common'
 import { Pressable } from '../../ui/button'
 import { TableCell, TableRow } from '../../ui/table'
 import type { DataTableInstance } from '../contract'
-import { Absent, cellAttributes } from '../core/kinds-cells'
+import { Absent, cellAttributes, WithUnit } from '../core/kinds-cells'
 import type { Aggregate, CellEnv, KindSpec } from '../core/kinds-spec'
 import { modelOf } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
@@ -49,7 +49,12 @@ export function drawAggregate<T>(
   if (value.kind === 'text') return value.value
   if (fn === undefined || fn === 'count') return env.format.number(value.value)
   const draw = spec.footer?.draw ?? spec.drawTotal
-  return draw === undefined ? env.format.number(value.value) : draw(value.value, env)
+  // the card tiers hide the head, so the figure carries the column's unit as a data cell's does
+  return (
+    <WithUnit unit={spec.unit}>
+      {draw === undefined ? env.format.number(value.value) : draw(value.value, env)}
+    </WithUnit>
+  )
 }
 
 /** The aggregate's name (`Sum`, `Average`, ..., `None`). */

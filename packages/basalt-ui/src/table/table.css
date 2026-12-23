@@ -463,6 +463,52 @@
       position: static;
     }
 
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+    }
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group]
+      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
+      flex: 1 1 0;
+      min-width: calc(var(--basalt-space) * 32);
+    }
+    /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
+       an empty pick is a hover door, which a phone has no way to show */
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer'] {
+      display: block;
+    }
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
+    }
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:is(:empty, :has(> [data-quiet])) {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:not(:has([data-slot='table-footer-item'])) {
+      margin-inline-end: auto;
+    }
+    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer-item'] {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--basalt-space) * 1.5);
+    }
     /* fields: every value is a line of its own, named by its column header */
     [data-slot='table-root'][data-below='480'][data-phone='fields'] [data-slot='table-row'] {
       display: grid;
@@ -1008,6 +1054,52 @@
       position: static;
     }
 
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+    }
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group]
+      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
+      flex: 1 1 0;
+      min-width: calc(var(--basalt-space) * 32);
+    }
+    /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
+       an empty pick is a hover door, which a phone has no way to show */
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer'] {
+      display: block;
+    }
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
+    }
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:is(:empty, :has(> [data-quiet])) {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:not(:has([data-slot='table-footer-item'])) {
+      margin-inline-end: auto;
+    }
+    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer-item'] {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--basalt-space) * 1.5);
+    }
     /* fields: every value is a line of its own, named by its column header */
     [data-slot='table-root'][data-below='800'][data-phone='fields'] [data-slot='table-row'] {
       display: grid;
@@ -1554,6 +1646,52 @@
       position: static;
     }
 
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+    }
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group]
+      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
+      flex: 1 1 0;
+      min-width: calc(var(--basalt-space) * 32);
+    }
+    /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
+       an empty pick is a hover door, which a phone has no way to show */
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer'] {
+      display: block;
+    }
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
+    }
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:is(:empty, :has(> [data-quiet])) {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:not(:has([data-slot='table-footer-item'])) {
+      margin-inline-end: auto;
+    }
+    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer-item'] {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--basalt-space) * 1.5);
+    }
     /* fields: every value is a line of its own, named by its column header */
     [data-slot='table-root'][data-below='700'][data-phone='fields'] [data-slot='table-row'] {
       display: grid;
@@ -2099,6 +2237,52 @@
       position: static;
     }
 
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+    }
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-group]
+      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
+      flex: 1 1 0;
+      min-width: calc(var(--basalt-space) * 32);
+    }
+    /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
+       an empty pick is a hover door, which a phone has no way to show */
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer'] {
+      display: block;
+    }
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer] {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--basalt-space) calc(var(--basalt-space) * 3);
+      padding: calc(var(--basalt-space) * 3)
+        var(--basalt-table-row-inset, calc(var(--basalt-space) * 4));
+    }
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:is(:empty, :has(> [data-quiet])) {
+      display: none;
+    }
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-row'][data-footer]
+      > [data-slot='table-cell']:not(:has([data-slot='table-footer-item'])) {
+      margin-inline-end: auto;
+    }
+    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
+      [data-slot='table-footer-item'] {
+      display: flex;
+      align-items: baseline;
+      gap: calc(var(--basalt-space) * 1.5);
+    }
     /* fields: every value is a line of its own, named by its column header */
     [data-slot='table-root'][data-below='always'][data-phone='fields'] [data-slot='table-row'] {
       display: grid;

@@ -179,3 +179,52 @@ layout('DataTable group', () => {
     })
   }
 })
+
+layout('DataTable group and fields cards', () => {
+  test('at 390 a closed group is one line with a currency, and the summary ends where the sums do', async () => {
+    const page = await open(PHONE)
+    const m = await page.raw.evaluate(() => {
+      const root = document.querySelector('[data-testid="tg-phone"]')!
+      const box = (el: Element): DOMRect => el.getBoundingClientRect()
+      const groups = [...root.querySelectorAll('tr[data-group]')].map((row) => {
+        const parts = [
+          row.querySelector('[data-slot="table-select"]')!,
+          row.querySelector('[data-slot="table-group"] button')!,
+          row.querySelector('[data-slot="table-group-reduce"]')!,
+        ].map(box)
+        const unit = row.querySelector('[data-figure-unit]')!
+        return {
+          // one line: every part crosses one horizontal line, left to right without overlap
+          oneLine:
+            Math.max(...parts.map((r) => r.top)) < Math.min(...parts.map((r) => r.bottom)) &&
+            parts.every((r, i) => i === 0 || r.left >= parts[i - 1]!.right - 0.5),
+          currency: getComputedStyle(unit, '::after').content,
+          end: box(row.querySelector('[data-slot="table-group-reduce"]')!).right,
+          inside: box(row.querySelector('[data-slot="table-group-reduce"]')!).right <= innerWidth,
+        }
+      })
+      const item = root.querySelector('tfoot [data-slot="table-footer-item"]')!
+      return { groups, footerEnd: box(item).right, footerHeight: box(item.closest('tr')!).height }
+    })
+    expect(m.groups.length).toBe(2)
+    for (const group of m.groups) {
+      expect(group.oneLine).toBe(true)
+      expect(group.inside).toBe(true)
+      expect(group.currency).toContain('EUR')
+      expect(Math.abs(group.end - m.footerEnd)).toBeLessThanOrEqual(1)
+    }
+    expect(m.footerHeight).toBeLessThan(70)
+  })
+
+  for (const viewport of [PHONE, DESKTOP_1440]) {
+    test(`at ${viewport.width} an absent field is ${viewport === PHONE ? 'left out' : 'a dash'}`, async () => {
+      const page = await open(viewport)
+      const shown = await page.raw.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="tg-fields"] tbody [data-slot="table-cell"]')]
+          .filter((cell) => cell.getClientRects().length > 0)
+          .map((cell) => cell.getAttribute('data-col')),
+      )
+      expect(shown).toEqual(viewport === PHONE ? ['name'] : ['name', 'amount', 'category'])
+    })
+  }
+})
