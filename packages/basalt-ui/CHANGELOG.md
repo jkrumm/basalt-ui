@@ -2,6 +2,22 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.49.0](https://github.com/jkrumm/basalt-ui/compare/v3.48.0...v3.49.0) (2026-12-23)
+Basalt UI now enforces the copy caps on app text: an app label over 4 words, a subtitle or caption over 5, a tooltip over 8 or an info text over 25 fails `basalt-ui lint` and the edit hook refuses it. Cut such text before you upgrade, then run `basalt-ui sync` to take the error level.
+
+The release also fixes legend swatches and the frame checkbox so they use the chip radius, keeps the shown document tab in view on narrow screens, and leaves unused static styling out of built Astro sites.
+
+
+### Changed
+
+* The edit hook now refuses an app label, subtitle, tooltip or info over its word cap: basalt/app-copy moved from warn to error. <!-- upstream: 9357 -->
+
+### Fixed
+
+* Core legend swatches and the frame checkbox use the chip radius; rounded-xs wrote no rule, so they drew square. <!-- upstream: 9830 -->
+* Open combobox and autocomplete lists no longer hide the rest of the page from assistive technology, and the searchable Select and ModelPicker popups have an accessible name. <!-- upstream: 9847 -->
+* DocumentTabs brings the shown tab into view when it becomes shown from outside the strip, such as by a route, so a narrow screen no longer shows another document's tab. <!-- upstream: 9243 -->
+* A built Astro site's stylesheet now leaves out styling for static parts your site never imports. <!-- upstream: 9853 -->
 ## [3.48.0](https://github.com/jkrumm/basalt-ui/compare/v3.47.1...v3.48.0) (2026-12-23)
 A read-only result list can now drop its column menus and its row tab stop, so a page with a list of results no longer adds keyboard stops that do nothing. The focus ring on links, headings and sort heads in the static, page and table parts draws again, after a radius name the theme never declared had left it unstyled.
 

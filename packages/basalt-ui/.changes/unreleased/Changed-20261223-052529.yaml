@@ -1,5 +1,0 @@
-kind: Changed
-body: 'The edit hook now refuses an app label, subtitle, tooltip or info over its word cap: basalt/app-copy moved from warn to error.'
-time: 2026-12-23T05:25:29.272247+01:00
-custom:
-    Issues: "9357"

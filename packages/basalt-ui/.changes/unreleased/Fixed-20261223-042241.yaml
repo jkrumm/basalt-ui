@@ -1,5 +1,0 @@
-kind: Fixed
-body: Core legend swatches and the frame checkbox use the chip radius; rounded-xs wrote no rule, so they drew square.
-time: 2026-12-23T04:22:41.697051+01:00
-custom:
-    Issues: "9830"

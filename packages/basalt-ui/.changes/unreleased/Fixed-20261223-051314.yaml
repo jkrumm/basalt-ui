@@ -1,5 +1,0 @@
-kind: Fixed
-body: DocumentTabs brings the shown tab into view when it becomes shown from outside the strip, such as by a route, so a narrow screen no longer shows another document's tab.
-time: 2026-12-23T05:13:14.316983+01:00
-custom:
-    Issues: "9243"
