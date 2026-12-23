@@ -9,7 +9,7 @@
  * type (an overload pair resolves to `unknown` there).
  */
 
-import { bodySentence, hasBody, statusSentence } from '../core/server-error'
+import { bodySentence, hasBody, statusSentence } from '../common/server-error'
 
 /** The marker for a network failure: a `fetch` `TypeError`, kept as `cause`. Carries no `status`. */
 export class NetworkError extends Error {

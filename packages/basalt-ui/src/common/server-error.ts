@@ -1,7 +1,7 @@
 /**
- * The sentence of a server's error body, shared by `unwrap` and `toSubmitErrors`. Pure. Eden
- * Treaty's error holds the body in `value` and sets `message` to its JSON, which no reader is
- * ever shown.
+ * The sentence of a server's error body, shared by `unwrap`, `toSubmitErrors` and `toErrorMessage`.
+ * Pure. Eden Treaty's error holds the body in `value` and sets `message` to its JSON, which no
+ * reader is ever shown.
  */
 
 export const isObject = (value: unknown): value is object =>

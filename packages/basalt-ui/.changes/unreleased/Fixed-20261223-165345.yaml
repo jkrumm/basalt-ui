@@ -1,0 +1,5 @@
+kind: Fixed
+body: toErrorMessage reads an error body's sentence (detail, message or error) instead of its JSON, so a server 422 with a detail reads as that detail
+time: 2026-12-23T16:53:45.987185+01:00
+custom:
+    Issues: "9554"
