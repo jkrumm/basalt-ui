@@ -29,7 +29,7 @@ const ALL: readonly SiteScriptPart[] = MARKERS.map(([part]) => part).filter((p) 
 /** An island that renders on the client only leaves no markup behind: any part may sit in it. */
 const CLIENT_ONLY = /<astro-island\b[^>]*\sclient="only"/
 
-/** The duties of `siteScript()` the page's markup needs; every duty when a client-only island may draw one. */
+/** The duties of `siteScript()` the page's markup needs; every duty but the diagram's when a client-only island may draw one. */
 export function partsOf(html: string): SiteScriptPart[] {
   const has = (names: readonly string[]): boolean => names.some((n) => html.includes(n))
   const any = CLIENT_ONLY.test(html)

@@ -37,9 +37,9 @@ faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
 - **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `AccentSwitch`, `SiteCodeBlock`,
-  `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default) or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
-  asks for (scheme switch, accent switch, copy, tabs, menu keys, eager pictures, the following light); a page with none ships the boot alone, 0.8 kB (0.5 kB
-  gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read.
+  `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default), a `SiteDiagram` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
+  asks for (scheme switch, accent switch, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes); a page with none ships the boot alone, 0.8 kB (0.5 kB
+  gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read, except the diagram's: it reads its picture once the page is parsed, so a `SiteDiagram` belongs outside such an island.
   The dev server and a site with an adapter (pages rendered on demand, which no build pass sees) inline
   all of them in every head.
 - **No unused bundle.** Astro writes its client runtime (`_astro/client.*.js`, the React runtime, about
@@ -52,7 +52,7 @@ What a page ships:
 |-|-|-|
 | prose, no part from the list above | the boot, 0.8 kB | none |
 | `ThemeSwitch` only | the boot, the scheme switch (0.9 kB) | none |
-| header with menus, a theme switch, code blocks, tabs, an eager picture | the boot, every duty (5.9 kB, 2.3 kB gzip with the boot) | none |
+| header with menus, a theme switch, code blocks, tabs, an eager picture | the boot, their duties (5.9 kB, 2.3 kB gzip with the boot) | none |
 | an island | as above | React and Astro's runtime (71.5 kB gzip), then the island |
 
 The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records (a css row with `"scope": "page"` is left out: a sheet for one page, such as the accents of a campaign page, which that page imports itself, `import '../accents.css'` in its frontmatter, so its rules ship in that page's css only), then the
@@ -712,6 +712,6 @@ Named gaps: the charts draw left to right, and the app parts behind an island ar
 The parts are the same imports and render anywhere, server components included: import
 `basalt-ui/static.css` from your sheet, then put `themeScript()` and `siteScript()` from `basalt-ui/static`,
 with the same scheme options, in an inline script in the head. The menu needs no script; `ThemeSwitch`,
-`AccentSwitch`, the copy button, the tabs, `SiteBento`'s default following light and `SitePicture`'s `loading="eager"` need `siteScript()`: all seven duties by default, or the ones the page renders
+`AccentSwitch`, the copy button, the tabs, `SiteBento`'s default following light and `SitePicture`'s `loading="eager"` and `SiteDiagram`'s scenes need `siteScript()`: every duty by default, or the ones the page renders
 (`siteScript(options, ['scheme', 'tabs'])`), as `basaltAstro()` does per page. A page with none needs
 `themeScript()` alone.
