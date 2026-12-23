@@ -12,7 +12,11 @@
       "@semantic-release/git",
       {
         "assets": [
-          "apps",
+          "apps/*/.basalt/manifest.json",
+          "apps/*/AGENTS.md",
+          "apps/{expression,playground}/src/{accents,basalt.tokens,tokens}.css",
+          "apps/marketing/src/data/proof.json",
+          "apps/marketing/src/lib/tokens.json",
           "bun.lock",
           "packages/basalt-ui/.changes",
           "packages/basalt-ui/CHANGELOG.md",
