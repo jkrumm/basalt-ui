@@ -62,7 +62,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 50.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 378.8 kB | 308.6 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 308.6 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 379.8 kB | 308.6 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 308.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 48.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 366.1 kB | 296.0 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 296.0 kB further (client:idle above the fold). |
@@ -193,7 +193,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sparkline: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - band-strip: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table: Issue 9847: the open list fixes add to the data table (CI measured data-table 314995 B and data-table-body 302048 B gzip on 17c3ca6; master then raised the chip radius by 1 B)
+- data-table: Issue 9658: a tagged two-line title stays on one line (CI measured 387851 B gzip)
 - static-table: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - table-toolbar: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - data-table-body: Issue 9847: the open list fixes add to the data table (CI measured data-table 314995 B and data-table-body 302048 B gzip on 17c3ca6; master then raised the chip radius by 1 B)
@@ -250,7 +250,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
 - family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - family cards: A failed query keeps its error while it retries (Issue 9440): the phase resolver grows about 120 B
-- family table: Issue 9566: the batch reset counter in core/write-batch ships with a table clear
+- family table: Issue 9658: a tagged two-line title stays on one line (CI measured 388241 B gzip visible)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
 - family forms: record one-time-code and tag-input so a site may import them
