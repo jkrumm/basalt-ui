@@ -117,8 +117,8 @@ if (changedFlag > -1) {
   const say = pickOnly ? console.error : console.log
   const chosen = pickUnit('.', base, all)
   picked = chosen.pick
-  // a narrowed run proves nothing
-  writePending('.', paths.length > 0 ? null : chosen.pending)
+  // only `make test-fast` records: a pick a test or a hand makes must not stand in for its pending one. A narrowed run proves nothing
+  if (process.argv.includes('--record')) writePending('.', paths.length > 0 ? null : chosen.pending)
   say(chosen.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
   if (picked) {
     say(

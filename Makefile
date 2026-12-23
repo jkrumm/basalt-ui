@@ -275,7 +275,7 @@ UNIT_FAST_PEAK_MIB = 1792
 UNIT_FAST_WIDTH = 3
 UNIT_FAST_WIDTH_PEAK_MIB = 2048
 test-fast: ## Run only the unit tests the branch's changes reach (BASE=<ref>, default origin/master)
-	@set -f; pick="$$(bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master) --pick)" || exit $$?; \
+	@set -f; pick="$$(bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master) --pick --record)" || exit $$?; \
 	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) UNIT_WIDTH=$(UNIT_FAST_WIDTH) UNIT_WIDTH_PEAK_MIB=$(UNIT_FAST_WIDTH_PEAK_MIB) bun scripts/unit-test.ts $$pick && bun scripts/unit-proof.ts
 
 build: ## Build the published package (dist-first tsup + declarations)
