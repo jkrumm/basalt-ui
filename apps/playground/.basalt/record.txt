@@ -140,6 +140,7 @@ waiver basalt/label-literal src/recipes/trend-line.tsx -- recipe code the packag
 waiver basalt/label-literal src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/two-pane.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/two-pane.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
+waiver basalt/label-literal src/recipes/unit-bars.tsx -- recipe code the package docs print; it binds no catalogue: no basalt-ui gap
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
@@ -227,5 +228,6 @@ waiver react/jsx-no-literals src/recipes/trend-line.tsx -- recipe code the packa
 waiver react/jsx-no-literals src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/two-pane.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/unit-bars.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
