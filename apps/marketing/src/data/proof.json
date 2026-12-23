@@ -1324,7 +1324,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "28c7e2aba",
+      "source": "a4977612e",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "console",
-      "source": "d7605e8c5",
+      "source": "f3a5c2a04",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
