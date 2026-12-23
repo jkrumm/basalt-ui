@@ -8,7 +8,9 @@
  *   - its tree equals the tree of that pull request's head (never "close enough"),
  *   - the head contains the commit master was at before the push (`before`, not the first parent: a rebase merge
  *     rewrites the pull request's own commits), so the head was proven on top of what master was,
- *   - the head's newest `pull_request` run of this workflow (cancelled ones aside) is a completed `success`,
+ *   - the head's newest `pull_request` run of this workflow (cancelled ones aside) is a completed `success`; a head with
+ *     no finished run of its own (`factory land` merges a rebase that proved its tree on an earlier head) takes the newest
+ *     finished `pull_request` run on another head of the same pull request whose tree is exactly the pushed commit's,
  *   - master's last push run that ran the jobs is a success. A run that stood on a proof is passed over and an unfinished
  *     one that may run the jobs is a doubt, so a late red is not hidden, and on a red master everything runs.
  * Any doubt, a failed lookup included, runs the jobs. The script never fails the run: it writes `run=<id>` (empty: run
@@ -35,9 +37,19 @@ export interface Run {
 export interface PullRef {
   number: number
   headSha: string
+  headRef: string
+  /** `owner/name` of the repository the head branch is in, null when it is gone */
+  headRepo: string | null
+  createdAt: string
   /** the pull request's merge commit, null while open */
   mergeSha: string | null
   merged: boolean
+}
+
+/** A run of the pull request, with the head it ran on and that head's tree. */
+export interface PullRun extends Run {
+  headSha: string
+  tree: string
 }
 
 export interface ProvenPorts {
@@ -53,6 +65,8 @@ export interface ProvenPorts {
   contains(head: string, ancestor: string): boolean | null
   /** the workflow's runs on a commit, newest first; null when they cannot be read */
   runsOn(sha: string): Run[] | null
+  /** the workflow's `pull_request` runs on every head the pull request had, newest first; null when they cannot be read */
+  pullRuns(pull: PullRef): PullRun[] | null
 }
 
 export type Verdict =
@@ -78,6 +92,8 @@ function masterDoubt(ports: ProvenPorts): string | null {
   }
   return 'no recent run of master ran the jobs'
 }
+
+const green = (run: Run): boolean => run.status === 'completed' && run.conclusion === 'success'
 
 /** Whether a green run of the head's pull request stands for the push of `sha` over `before`. The first doubt wins. */
 export function judge({
@@ -112,10 +128,24 @@ export function judge({
 
   const runs = ports.runsOn(pull.headSha)
   if (runs === null) return full("the head's runs cannot be read")
-  const last = runs.find((run) => run.event === 'pull_request' && run.conclusion !== 'cancelled')
-  if (last?.status !== 'completed' || last.conclusion !== 'success')
-    return full(`the newest pull_request run on the head of #${pull.number} is not green`)
-  return { stands: true, run: last, head: pull.headSha, pull: pull.number }
+  const own = runs.filter((run) => run.event === 'pull_request' && run.conclusion !== 'cancelled')
+  const notGreen = full(`the newest pull_request run on the head of #${pull.number} is not green`)
+  if (own.some((run) => run.status === 'completed')) {
+    const [last] = own
+    return last && green(last)
+      ? { stands: true, run: last, head: pull.headSha, pull: pull.number }
+      : notGreen
+  }
+
+  const earlier = ports.pullRuns(pull)
+  if (earlier === null) return full(`the runs of #${pull.number} cannot be read`)
+  const judged = earlier.find(
+    (run) => run.tree === tree && run.status === 'completed' && run.conclusion !== 'cancelled',
+  )
+  if (!judged) return notGreen
+  if (!green(judged))
+    return full(`the newest finished run of #${pull.number} on this tree is not green`)
+  return { stands: true, run: judged, head: judged.headSha, pull: pull.number }
 }
 
 /** The text of the job summary and the `run` output for a verdict. */
@@ -123,7 +153,7 @@ export function report(verdict: Verdict): { output: string; summary: string } {
   if (!verdict.stands) return { output: 'run=\n', summary: `Every job runs: ${verdict.reason}.\n` }
   return {
     output: `run=${verdict.run.id}\n`,
-    summary: `Stands on the green run of #${verdict.pull}'s head \`${verdict.head}\`: the trees are identical. ${verdict.run.url}\n`,
+    summary: `Stands on the green run of #${verdict.pull} on head \`${verdict.head}\`: the trees are identical. ${verdict.run.url}\n`,
   }
 }
 
@@ -158,6 +188,47 @@ function listRuns(repo: string, filter: string[]): Run[] | null {
   }))
 }
 
+/**
+ * A run's `pull_requests` is empty once the pull request is merged, so its runs are those of its head branch since it was
+ * opened (a branch has one open pull request at a time). One page: an older run than that is not found, and nothing stands.
+ */
+function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
+  const branch = encodeURIComponent(pull.headRef)
+  const found = gh([
+    'api',
+    `repos/${repo}/actions/workflows/${WORKFLOW}/runs?event=pull_request&branch=${branch}&per_page=100`,
+  ]) as {
+    workflow_runs?: {
+      id: number
+      status: string
+      conclusion: string | null
+      html_url: string
+      event: string
+      created_at: string
+      head_sha: string
+      head_commit: { tree_id?: string } | null
+      head_repository: { full_name: string } | null
+    }[]
+  } | null
+  if (!found?.workflow_runs || pull.headRepo === null) return null
+  const own = found.workflow_runs.filter(
+    (run) =>
+      run.head_repository?.full_name === pull.headRepo &&
+      Date.parse(run.created_at) >= Date.parse(pull.createdAt),
+  )
+  // A run of unknown tree could be the red one on this tree.
+  if (own.some((run) => !run.head_commit?.tree_id)) return null
+  return own.map((run) => ({
+    id: run.id,
+    status: run.status,
+    conclusion: run.conclusion ?? '',
+    url: run.html_url,
+    event: run.event,
+    headSha: run.head_sha,
+    tree: run.head_commit?.tree_id ?? '',
+  }))
+}
+
 /** Whether a run of this workflow skipped its jobs on a proof; null when they cannot be read. */
 export function stoodOnProof(repo: string, runId: number): boolean | null {
   const found = gh(['api', `repos/${repo}/actions/runs/${runId}/jobs?per_page=100`]) as {
@@ -186,13 +257,17 @@ export function ghPorts({
       return (
         pulls as {
           number: number
-          head: { sha: string }
+          head: { sha: string; ref: string; repo: { full_name: string } | null }
+          created_at: string
           merge_commit_sha: string | null
           merged_at: string | null
         }[]
       ).map((pull) => ({
         number: pull.number,
         headSha: pull.head.sha,
+        headRef: pull.head.ref,
+        headRepo: pull.head.repo?.full_name ?? null,
+        createdAt: pull.created_at,
         mergeSha: pull.merge_commit_sha,
         merged: pull.merged_at !== null,
       }))
@@ -210,6 +285,7 @@ export function ghPorts({
       return found?.status ? found.status === 'ahead' || found.status === 'identical' : null
     },
     runsOn: (sha) => listRuns(repo, ['--commit', sha]),
+    pullRuns: (pull) => listPullRuns(repo, pull),
   }
 }
 

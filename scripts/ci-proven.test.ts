@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { judge, report } from './ci-proven'
-import type { ProvenPorts, Run } from './ci-proven'
+import type { ProvenPorts, PullRun, Run } from './ci-proven'
 
 const run = (over: Partial<Run> = {}): Run => ({
   id: 1,
@@ -13,13 +13,31 @@ const run = (over: Partial<Run> = {}): Run => ({
   ...over,
 })
 
+const earlierRun = (over: Partial<PullRun> = {}): PullRun => ({
+  ...run({ id: 9, event: 'pull_request' }),
+  headSha: 'earlier',
+  tree: 'tree',
+  ...over,
+})
+
 const ports = (over: Partial<ProvenPorts> = {}): ProvenPorts => ({
   branchRuns: () => [run()],
   stoodOnProof: () => false,
-  pullsOf: () => [{ number: 7, headSha: 'head', mergeSha: 'sha', merged: true }],
+  pullsOf: () => [
+    {
+      number: 7,
+      headSha: 'head',
+      headRef: 'branch',
+      headRepo: 'o/r',
+      createdAt: '2026-01-01T00:00:00Z',
+      mergeSha: 'sha',
+      merged: true,
+    },
+  ],
   treeOf: () => 'tree',
   contains: () => true,
   runsOn: () => [run({ id: 2, event: 'pull_request' })],
+  pullRuns: () => [],
   ...over,
 })
 
@@ -63,6 +81,35 @@ describe('judge', () => {
       run({ event: 'pull_request' }),
     ]
     expect(verdict({ runsOn }).stands).toBe(false)
+  })
+
+  const unfinished = () => [run({ event: 'pull_request', status: 'in_progress', conclusion: '' })]
+
+  it.each<[string, ProvenPorts['runsOn']]>([
+    ['no run', () => []],
+    ['an unfinished run', unfinished],
+    ['a cancelled run', () => [run({ event: 'pull_request', conclusion: 'cancelled' })]],
+  ])('stands on an earlier head of the same tree when the merged head has %s', (_, runsOn) => {
+    const found = verdict({ runsOn, pullRuns: () => [earlierRun()] })
+    expect(found).toMatchObject({ stands: true, head: 'earlier', run: { id: 9 } })
+    expect(report(found).summary).toContain('earlier')
+  })
+
+  it.each<[string, Partial<ProvenPorts>]>([
+    ['another tree', { pullRuns: () => [earlierRun({ tree: 'other' })] }],
+    ['a red run', { pullRuns: () => [earlierRun({ conclusion: 'failure' })] }],
+    [
+      'a red run newer than the green one',
+      { pullRuns: () => [earlierRun({ conclusion: 'failure' }), earlierRun()] },
+    ],
+    ['an unreadable lookup', { pullRuns: () => null }],
+  ])('runs every job on %s on the earlier head', (_, over) => {
+    expect(verdict({ runsOn: unfinished, ...over }).stands).toBe(false)
+  })
+
+  it('never passes over a red run of the merged head for an earlier green one', () => {
+    const runsOn = () => [run({ event: 'pull_request', conclusion: 'failure' })]
+    expect(verdict({ runsOn, pullRuns: () => [earlierRun()] }).stands).toBe(false)
   })
 
   it('sees a red run behind a newer one that stood on a proof', () => {
