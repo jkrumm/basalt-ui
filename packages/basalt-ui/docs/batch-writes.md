@@ -10,11 +10,12 @@ slots: []
 
 # batchWrites
 
-Writes several control fields in one navigation: every URL write made inside `run` (a
-`useValue()` setter, `choose()`, `clear()`, a `useReset()` callback, of any store) leaves as one
-navigate per router when the outermost batch ends, with one history entry if any of them is a
-push write, so one Back undoes them all; otherwise it replaces. `run` is synchronous: a write
-after an `await` is outside the batch. Device and memory fields are written at once.
+`batchWrites(run)` writes several control fields in one navigation, so one Back undoes them all.
+Every URL write made inside `run` (a `useValue()` setter, `choose()`, `clear()` or `useReset()`
+callback, of any store) leaves as one navigate per router when the outermost batch ends. It adds
+one history entry if any write is a push write and otherwise replaces; a `useReset()` callback
+by itself replaces, even for push fields. `run` is synchronous, so writes after an `await` miss
+the batch. Device and memory fields are written at once.
 
 ## Signature
 
