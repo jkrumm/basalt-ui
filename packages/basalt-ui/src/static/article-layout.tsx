@@ -96,7 +96,7 @@ function Breadcrumb({ label, links }: { label: string; links: readonly SiteLink[
             <a
               href={link.href}
               aria-current={link.current === true ? 'page' : undefined}
-              className="focus-ring inline-block min-h-6 rounded-sm leading-6 text-inherit no-underline hover:underline aria-[current=page]:text-foreground"
+              className="focus-ring inline-block min-h-6 rounded-chip leading-6 text-inherit no-underline hover:underline aria-[current=page]:text-foreground"
             >
               {link.label}
             </a>
@@ -214,7 +214,7 @@ export function SiteArticle({
                   <a
                     href={author.href}
                     rel="author"
-                    className="focus-ring inline-block min-h-6 rounded-sm font-medium leading-6 text-foreground underline"
+                    className="focus-ring inline-block min-h-6 rounded-chip font-medium leading-6 text-foreground underline"
                   >
                     {author.name}
                   </a>

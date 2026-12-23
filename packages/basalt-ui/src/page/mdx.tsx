@@ -26,7 +26,7 @@ function heading(Tag: 'h2' | 'h3' | 'h4') {
       <Tag {...rest} id={slug}>
         <a
           href={`#${slug}`}
-          className="text-inherit no-underline hover:underline focus-ring rounded-sm"
+          className="text-inherit no-underline hover:underline focus-ring rounded-chip"
         >
           {children}
         </a>

@@ -52,7 +52,7 @@ export type SiteCell = {
 /** A row of the static table: a `SiteRow` whose values may also be linked or sourced cells. */
 type SiteDataRow = Readonly<Record<string, string | number | SiteCell>>
 
-const LINK = 'focus-ring rounded-sm underline underline-offset-2'
+const LINK = 'focus-ring rounded-chip underline underline-offset-2'
 
 // A sideways cue with no script. The covers are the canvas and stay at the content's edges (`local`), so a
 // shadow (`scroll`, at the box's edges) shows only while the table runs past that side of the box.

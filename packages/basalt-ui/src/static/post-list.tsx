@@ -228,7 +228,7 @@ export function SitePostList({
           <Heading className="m-0 font-head text-lg font-semibold text-balance text-foreground">
             <a
               href={post.href}
-              className="focus-ring rounded-sm text-inherit no-underline hover:underline"
+              className="focus-ring rounded-chip text-inherit no-underline hover:underline"
             >
               {post.title}
             </a>

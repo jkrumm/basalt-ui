@@ -9,7 +9,7 @@
 export const BLOCK = 'in-[.basalt-prose]:mt-(--basalt-rhythm-2)'
 
 /** The link inside a heading that makes its anchor. */
-export const HEADING_LINK = 'focus-ring rounded-sm text-inherit no-underline hover:underline'
+export const HEADING_LINK = 'focus-ring rounded-chip text-inherit no-underline hover:underline'
 
 /** The box a table scrolls sideways in. */
 export const TABLE_SCROLLER = `${BLOCK} overflow-x-auto`
