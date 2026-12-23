@@ -58,6 +58,17 @@ describe('label, description, accessible name', () => {
     )
   })
 
+  test('`labelHidden` keeps the label as the name and never draws a row', () => {
+    const handle = memoryHandle('ff.lang', 'en', { kind: 'string' })
+    const { getByLabelText, container } = render(
+      <FormField label="Language" labelHidden layout="row" control={handle}>
+        {(bind) => <Input {...bind} />}
+      </FormField>,
+    )
+    expect(getByLabelText('Language').tagName).toBe('INPUT')
+    expect(container.querySelector('[data-slot="form-field-row"]')).toBeNull()
+  })
+
   test('a `field` wires value, change and blur into the child', () => {
     const f = fieldLike('x')
     const { getByLabelText } = render(

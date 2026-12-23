@@ -1,0 +1,5 @@
+kind: Added
+body: 'FormField takes labelHidden: the label is for a screen reader only and takes no room, for a control whose value names it.'
+time: 2026-12-23T08:03:58.855928+01:00
+custom:
+    Issues: "9405"
