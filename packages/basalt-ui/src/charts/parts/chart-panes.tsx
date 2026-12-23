@@ -81,11 +81,21 @@ export function ChartPanes({
   panes: readonly ChartPane[]
 }): ReactElement {
   const frame = useServerFrame()
-  // The widest plot start any pane reports: a pane with no `y.gutter` of its own locks it, so one x is one column.
-  const [gutter, setGutter] = useState<number | undefined>(undefined)
-  const report = useCallback((left: number) => {
-    setGutter((was) => (was !== undefined && was >= left - 0.01 ? was : left))
+  // What each pane's labels need now; the widest is the gutter a pane with no `y.gutter` of its own locks,
+  // so one x is one column. Held per pane, so it follows the labels when data or the window changes.
+  const [needs, setNeeds] = useState<ReadonlyMap<string, number>>(() => new Map())
+  const report = useCallback((pane: string, left: number | undefined) => {
+    setNeeds((was) => {
+      const before = was.get(pane)
+      if (left === undefined ? before === undefined : Math.abs((before ?? -1) - left) < 0.01)
+        return was
+      const next = new Map(was)
+      if (left === undefined) next.delete(pane)
+      else next.set(pane, left)
+      return next
+    })
   }, [])
+  const gutter = needs.size === 0 ? undefined : Math.max(...needs.values())
   const shared = useMemo(() => ({ gutter, report }), [gutter, report])
   // The end of each pane's legend row, by pane: a navigator draws its presets in the one above it.
   const [ends, setEnds] = useState<readonly (HTMLElement | null)[]>([])

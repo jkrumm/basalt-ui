@@ -1,0 +1,6 @@
+{
+  "by": 20,
+  "consumer": "argo's stacked strength and Garmin panes (Issue 9528): each pane reports the margin its own tick labels need, which moves a few bytes of shared chart code into what a Treemap adds",
+  "repo": "argo",
+  "row": "argo:ab-gym-charts"
+}

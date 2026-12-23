@@ -22,6 +22,7 @@ export {
   samePlots,
   watchPlotReads,
 } from '../plot-context'
+import { measureChartText } from '../text-measure'
 export type { PlotAccess, PlotBase, PlotSize, PlotSizes } from '../plot-context'
 
 type Group = Extract<SceneNode, { kind: 'group' }>
@@ -59,11 +60,39 @@ export function plotSizesOf(scene: Pick<ChartScene, 'chart' | 'nodes'>): PlotSiz
 
 const size = (width: number, height: number): PlotSize => ({ width, height })
 
+/** The engine's room outside its outermost tick label (`scene.js` `automaticGuideInset`), px. */
+const GUIDE_INSET = 4
+const TICK_LABEL = /(^|:)(x|y|y2)-tick-label:/
+
+/** The leftmost edge of any tick label under `nodes`, in the scene's px; `Infinity` with none. */
+function labelsLeft(nodes: readonly SceneNode[], shift: number): number {
+  let left = Number.POSITIVE_INFINITY
+  for (const node of nodes) {
+    if (node.kind === 'group')
+      left = Math.min(left, labelsLeft(node.children, shift + (node.translateX ?? 0)))
+    else if (node.kind === 'label' && node.text !== '' && TICK_LABEL.test(node.key)) {
+      const { x } = measureChartText(node.text, {
+        fontSize: node.fontSize ?? 16,
+        fontWeight: node.fontWeight,
+        anchor: node.anchor ?? 'start',
+        fontScale: 1,
+        letterSpacing: 0,
+        direction: 'inherit',
+      } as Parameters<typeof measureChartText>[1])
+      left = Math.min(left, shift + node.x + x)
+    }
+  }
+  return left
+}
+
 /**
- * Where the first plot starts from the chart's left edge, px: the left margin the y axis took (its tick
- * labels), read off the same clip the plot size is. `undefined` before the engine has laid the plot out.
+ * The left margin the first plot would take from its own tick labels, px, whatever margin is locked: the
+ * room from the leftmost label to the plot's edge, as the engine measures it. A pane that locked a
+ * shared gutter still reports what its labels need now, so the shared one follows them both ways.
+ * `undefined` before the engine has laid the plot out.
  */
-export function plotLeftOf(scene: Pick<ChartScene, 'nodes'>): number | undefined {
+export function naturalLeftOf(scene: Pick<ChartScene, 'nodes'>): number | undefined {
   const [marks] = find(scene.nodes, (g) => g.key.endsWith('marks') && g.clip !== undefined)
-  return marks?.clip?.x
+  if (marks?.clip === undefined) return undefined
+  return Math.max(GUIDE_INSET, marks.clip.x - labelsLeft(scene.nodes, 0) + GUIDE_INSET)
 }
