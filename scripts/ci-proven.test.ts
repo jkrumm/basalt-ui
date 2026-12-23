@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { judge, report } from './ci-proven'
+import { judge, report, runsOfPull } from './ci-proven'
 import type { ProvenPorts, PullRun, Run } from './ci-proven'
 
 const run = (over: Partial<Run> = {}): Run => ({
@@ -115,6 +115,36 @@ describe('judge', () => {
   it('sees a red run behind a newer one that stood on a proof', () => {
     const branchRuns = () => [run({ id: 3 }), run({ id: 4, conclusion: 'failure' })]
     expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 }).stands).toBe(false)
+  })
+})
+
+describe('runsOfPull', () => {
+  const pull = ports().pullsOf('sha')![0]!
+  const listed = (over: Partial<Parameters<typeof runsOfPull>[0][number]> = {}) => ({
+    id: 1,
+    status: 'completed',
+    conclusion: 'success',
+    html_url: 'u',
+    event: 'pull_request',
+    created_at: '2026-01-02T00:00:00Z',
+    head_sha: 'earlier',
+    head_commit: { tree_id: 'tree' },
+    head_repository: { full_name: 'o/r' },
+    ...over,
+  })
+
+  it('leaves out a fork and a run from before the pull request', () => {
+    const runs = [
+      listed(),
+      listed({ id: 2, head_repository: { full_name: 'fork/r' } }),
+      listed({ id: 3, created_at: '2025-12-31T00:00:00Z' }),
+    ]
+    expect(runsOfPull(runs, pull)?.map((found) => found.id)).toEqual([1])
+  })
+
+  it('reads nothing when a run names no tree or the head repository is gone', () => {
+    expect(runsOfPull([listed({ head_commit: null })], pull)).toBeNull()
+    expect(runsOfPull([listed()], { ...pull, headRepo: null })).toBeNull()
   })
 })
 
