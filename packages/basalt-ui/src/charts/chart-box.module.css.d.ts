@@ -4,6 +4,8 @@
  */
 declare const classes: {
   readonly frame: string
+  readonly arrive: string
+  readonly arriveDown: string
   readonly box: string
   readonly fillFrame: string
   readonly fill: string

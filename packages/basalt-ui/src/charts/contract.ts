@@ -233,7 +233,7 @@ export type Series<D> = SeriesBase<D> &
          */
         colorOf?: (d: D) => SeriesColor | undefined
         /**
-         * When each bar arrives, in ms after the chart mounts: a bar grows from its baseline over the
+         * When each bar arrives (a `unit` series: each block), in ms after the chart mounts: a bar grows from its baseline over the
          * base step of the motion scale at the delay you return for its datum, so a chart can build in
          * step with something else on the page. `undefined` draws that bar at once. The chart's other
          * parts (axes, lines, labels) take no enter, and reduced motion (the system's, or `data-motion="reduced"`
@@ -241,10 +241,27 @@ export type Series<D> = SeriesBase<D> &
          * that sets it loads the engine's motion renderer, so the chart's first paint waits one module
          * load. Bars drawn on the canvas (`renderer: 'canvas'`) are drawn at once.
          *
+         * A series drawn as blocks calls it once per block with the block's index, 0 at the baseline;
+         * a solid bar passes no index.
+         *
          * @example
          * { key: 'votes', label: 'Votes', color: SERIES.votes, y: (v) => v.count, enterDelay: (v) => wave.delayOf(v.value) }
+         * { key: 'votes', label: 'Votes', color: SERIES.votes, y: (v) => v.count, unit: 1, enterDelay: (v, i = 0) => wave.delayOfVoter(v.voters[i]) }
          */
-        enterDelay?: (d: D) => number | undefined
+        enterDelay?: (d: D, block?: number) => number | undefined
+        /**
+         * Draws each bar as whole blocks of this size with a gap between them (`1` for one block a
+         * vote), on the same scale, baseline, paint and focus as the solid bar. The series draws solid
+         * where a bar would need more than `unitMax` blocks, a value is no whole number of blocks, a
+         * block would be under 4 px tall, a stack is fitted to a bounded domain, or the layout is
+         * `'normalized'`.
+         *
+         * @example
+         * { key: 'votes', label: 'Votes', color: SERIES.votes, y: (v) => v.count, unit: 1, unitMax: 8 }
+         */
+        unit?: number
+        /** The most blocks one bar of a `unit` series draws. Default 20. */
+        unitMax?: number
       })
     | (Y<D> & {
         mark: 'dot'

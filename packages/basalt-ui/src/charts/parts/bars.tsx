@@ -29,7 +29,8 @@ export type BarsProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks' | 'y' 
  * engine's 320 px fallback. A server render measures nothing and draws 640 wide, shown only in a box
  * that wide, so a chart in static HTML takes `initialSize`, its box in px. A chart's first mount makes the browser restyle and lay out the page, a
  * long task on a slow CPU; inside a staged reveal that has a frame budget, mount it at rest with
- * every `y` returning `null` and give it values when the stage opens.
+ * every `y` returning `null` and give it values when the stage opens. A series with `unit` draws each
+ * bar as whole blocks of that size (one block a vote), and its `enterDelay` times each block.
  *
  * @useWhen values are counts or amounts per category or per period, or parts of a whole stack
  * @neverWhen the trend is the point (use Lines), or a custom mark is needed (compose CartesianChart: Bars takes none)

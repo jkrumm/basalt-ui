@@ -8,7 +8,6 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { RowList } from '../cards/row-list'
-import { barMotion } from '../charts/parts/bars-marks'
 import { Bars } from '../charts/parts/bars'
 import { MiniBars } from './spark/mini-bars'
 import { enterOf } from './enter'
@@ -106,32 +105,6 @@ describe('DataTable', () => {
   })
 })
 
-describe('barMotion', () => {
-  const delayOf = (d: { n: number }, key: string): number | undefined =>
-    key === 'a' ? d.n * 10 : undefined
-  const motion = barMotion<{ n: number }>(delayOf).motion
-  const row = (n: number, series: string) => ({ datum: { n }, series }) as never
-
-  test('a chart whose series set no enterDelay gets no motion option', () => {
-    expect(barMotion(undefined)).toEqual({})
-  })
-  test('the enter waits the delay the app gave, over the base step, easing out', () => {
-    expect(motion?.({ phase: 'enter', datum: row(3, 'a') })).toEqual({
-      delay: 30,
-      transition: { type: 'tween', duration: 250, easing: 'ease-out' },
-    })
-  })
-  test("a datum with no delay is drawn at once; update and exit take the chart's own (off)", () => {
-    expect(motion?.({ phase: 'enter', datum: row(3, 'b') })).toBe(false)
-    expect(motion?.({ phase: 'update', datum: row(3, 'a') })).toBeUndefined()
-    expect(motion?.({ phase: 'exit', datum: row(3, 'a') })).toBeUndefined()
-  })
-  test('a bad delay is drawn at once', () => {
-    const bad = barMotion<{ n: number }>(() => -5).motion
-    expect(bad?.({ phase: 'enter', datum: row(1, 'a') })).toBe(false)
-  })
-})
-
 describe('Bars with enterDelay', () => {
   let root: ReturnType<typeof createRoot> | undefined
   afterEach(() => {
@@ -142,7 +115,7 @@ describe('Bars with enterDelay', () => {
   const data = [1, 2, 3].map((n) => ({ bin: String(n), n }))
   const color = { light: 'var(--basalt-accent)', dark: 'var(--basalt-accent)' }
 
-  test('the chart draws once the motion renderer has loaded, one bar per datum', async () => {
+  test('each bar carries its delay; one with none, or a bad one, is there at once', async () => {
     const el = document.createElement('div')
     document.body.append(el)
     root = createRoot(el)
@@ -160,12 +133,16 @@ describe('Bars with enterDelay', () => {
               label: 'Votes',
               color,
               y: (d) => d.n,
-              enterDelay: (d) => d.n * 100,
+              enterDelay: (d) => (d.n === 3 ? -5 : d.n * 100),
             },
           ]}
         />,
       )
     })
-    await waitFor(() => expect(el.querySelector('svg')).not.toBeNull(), { timeout: 3000 })
+    await waitFor(() => expect(el.querySelector('rect[style]')).not.toBeNull())
+    const delays = [...el.querySelectorAll<SVGElement>('.ts-chart__bar-y rect')].map(
+      (bar) => bar.style.animationDelay,
+    )
+    expect(delays).toEqual(['100ms', '200ms', ''])
   })
 })

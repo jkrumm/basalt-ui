@@ -141,6 +141,8 @@ export function toEngineSeries<D>(
     return {
       ...base,
       ...(s.values !== undefined && { values: s.values }),
+      ...(s.unit !== undefined && { unit: s.unit }),
+      ...(s.unitMax !== undefined && { unitMax: s.unitMax }),
       ...(s.valuesAt !== undefined && { valuesAt: s.valuesAt }),
       ...(s.highlight !== undefined && { highlight: s.highlight }),
       ...(colorOf !== undefined && { colorOf }),

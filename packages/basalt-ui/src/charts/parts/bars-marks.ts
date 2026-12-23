@@ -9,7 +9,9 @@ import { group } from '@tanstack/charts/group'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { stack } from '@tanstack/charts/stack'
 import { CV } from '../core/theme'
-import { MOTION_DURATION_MS } from '../../tokens/motion'
+import { arriving } from './bar-arrival'
+import { blockRows } from './bars-units'
+import type { BlockRow } from './bars-units'
 import { INK_STEP_DIM, dimmedPaint, emphasis, focusedPaint, isInkStep } from '../marks'
 import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext, PlotRow } from '../types'
@@ -168,7 +170,7 @@ function minBars<D>(
   paint: BarPaint<D>,
   layout: BarLayout,
   order: readonly string[],
-  timing: { motion?: BarMotion<D> },
+  delayOf: DelayOf<D> | undefined,
 ): ChartMarks {
   if (layout === 'normalized' || !floorIsZero(plot.yDomain) || plot.plotHeight <= 0) return []
   const [lo, hi] = [Math.min(...plot.yDomain), Math.max(...plot.yDomain)]
@@ -196,53 +198,35 @@ function minBars<D>(
       : [...lifted].map(([row, y]) => ({ ...row, y }))
   return [
     decorative(
-      barY(drawn, {
-        id: 'min-bars',
-        ...timing,
-        x: rowX,
-        y: 'y',
-        z: 'series',
-        fill: paint.fill,
-        states: [{ when: { focus: 'x' }, style: { fill: paint.solid } }],
-        layout: layout === 'grouped' ? group({ padding: 0.1 }) : stack({ order }),
-      }),
+      timedBars(
+        barY(drawn, {
+          id: 'min-bars',
+          x: rowX,
+          y: 'y',
+          z: 'series',
+          fill: paint.fill,
+          states: [{ when: { focus: 'x' }, style: { fill: paint.solid } }],
+          layout: layout === 'grouped' ? group({ padding: 0.1 }) : stack({ order }),
+        }),
+        delayOf,
+      ),
     ),
   ]
 }
 
-/** What the engine's motion renderer asks of a bar's `motion` option: its phase and the row it draws. */
-type BarMotionContext<D> = { phase: string; datum?: PlotRow<D, ChartX> | undefined }
+type DelayOf<D> = (d: D, key: string, block?: number) => number | undefined
 
-/** A bar's arrival: the delay the app gave its datum, the base step of the motion scale, `false` for a bar that is there at once. */
-type BarMotion<D> = (context: BarMotionContext<D>) =>
-  | false
-  | undefined
-  | {
-      delay: number
-      transition: { type: 'tween'; duration: number; easing: 'ease-out' }
-    }
-
-/**
- * The `motion` option of every bar mark of a chart whose series carry `enterDelay`. Only the enter is
- * timed (the chart's own `motion` is off, so nothing else moves): a datum with no delay, or a bad one,
- * is drawn at once. The engine's renderer honours the reduced-motion setting
- * itself; the host draws a chart under `data-motion="reduced"` without it.
- */
-export function barMotion<D>(delayOf: ((d: D, key: string) => number | undefined) | undefined): {
-  motion?: BarMotion<D>
-} {
-  if (delayOf === undefined) return {}
-  return {
-    motion: ({ phase, datum }) => {
-      if (phase !== 'enter') return undefined
-      const delay = datum === undefined ? undefined : delayOf(datum.datum, datum.series)
-      if (delay === undefined || !Number.isFinite(delay) || delay < 0) return false
-      return {
-        delay,
-        transition: { type: 'tween', duration: MOTION_DURATION_MS.base, easing: 'ease-out' },
-      }
-    },
-  }
+/** `mark` with its bars timed by `delayOf`; as it is where no series sets one. */
+function timedBars<D>(
+  mark: ChartMarks[number],
+  delayOf: DelayOf<D> | undefined,
+): ChartMarks[number] {
+  if (delayOf === undefined) return mark
+  return arriving(mark, (datum) => {
+    // The datum of a bar mark is the row it draws; a block's row carries its index.
+    const row = datum as PlotRow<D, ChartX> & { block?: number }
+    return delayOf(row.datum, row.series, row.block)
+  })
 }
 
 /** How a bar row paints: at rest and dimmed (`fill`), at full strength on hover (`solid`). */
@@ -258,7 +242,7 @@ export type BarMarksInput<D> = {
   /** Per-datum opacity by series key; absent, the series' own `fillOpacity` draws. */
   opacityOf?: (d: D, key: string) => number | undefined
   /** The delay each bar arrives at, by datum and series key (`Series.enterDelay`); absent, the bars take no enter. */
-  enterDelayOf?: (d: D, key: string) => number | undefined
+  enterDelayOf?: DelayOf<D>
   /** In a visual slot, with the baseline on the plot: empty bins get a hover tick. */
   emptyTicks: boolean
   /** Moves the bar bodies to another paint path (the canvas, `../canvas`); ticks stay where they are. */
@@ -267,7 +251,7 @@ export type BarMarksInput<D> = {
 
 export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D>): ChartMarks {
   const { bars, layout, opacityOf, emptyTicks, bodies = (mark) => mark } = input
-  const timing = barMotion<D>(input.enterDelayOf)
+  const delayOf = input.enterDelayOf
   const sharedColor = bars.some((b, i) => bars.findIndex((o) => o.color === b.color) !== i)
   const byKey = new Map(bars.map((b) => [b.key, b]))
   const visibleBars = plot.visible.filter((s) => byKey.has(s.key))
@@ -308,35 +292,47 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
   if (base !== undefined)
     return [
       bodies(
-        barY(rows, {
-          id: 'bars',
-          ...timing,
-          x: rowX,
-          y1: (row: PlotRow<D, ChartX>) => base(row.datum),
-          y2: 'y',
-          z: 'series',
-          fill,
-          states: [{ when: { focus: 'x' }, style: { fill: solid } }],
-        }),
+        timedBars(
+          barY(rows, {
+            id: 'bars',
+            x: rowX,
+            y1: (row: PlotRow<D, ChartX>) => base(row.datum),
+            y2: 'y',
+            z: 'series',
+            fill,
+            states: [{ when: { focus: 'x' }, style: { fill: solid } }],
+          }),
+          delayOf,
+        ),
       ),
     ]
   // A stack stops at the plot's edge: a total past a bounded domain would overrun it.
   // A zero value stays a row: a rect of no height paints nothing and keeps the keyboard and hover readout.
   const drawn =
     layout === 'stacked' ? clampStacks(rows, order, plot.yDomain, plot.plotHeight) : rows
+  // Blocks count the value, so a share or a stack fitted to the edge draws solid.
+  const blocks =
+    layout !== 'normalized' && drawn.every((row, i) => row === rows[i])
+      ? blockRows(plot, rows, visibleBars, order, layout === 'stacked')
+      : undefined
   return [
-    bodies(
+    ...(blocks === undefined ? [] : [blockMarks(blocks, { fill, solid }, layout, delayOf, bodies)]),
+    ((mark) => (blocks === undefined ? bodies(timedBars(mark, delayOf)) : mark))(
       barY(drawn, {
         id: 'bars',
-        ...timing,
         x: rowX,
         y: 'y',
         z: 'series',
-        fill,
-        // Series of one color differ by shade alone: a surface hairline keeps stacked segments apart.
-        ...(sharedColor && layout !== 'grouped' && { stroke: CV.surface, strokeWidth: 1 }),
-        // The hovered x is its own highlight: the bar reads at full strength.
-        states: [{ when: { focus: 'x' }, style: { fill: solid } }],
+        // Under blocks the solid bar is unpainted and still holds the points: hover, keyboard, tooltip.
+        ...(blocks === undefined
+          ? {
+              fill,
+              // Series of one color differ by shade alone: a surface hairline keeps stacked segments apart.
+              ...(sharedColor && layout !== 'grouped' && { stroke: CV.surface, strokeWidth: 1 }),
+              // The hovered x is its own highlight: the bar reads at full strength.
+              states: [{ when: { focus: 'x' as const }, style: { fill: solid } }],
+            }
+          : { fill: 'transparent' }),
         layout:
           layout === 'grouped'
             ? group({ padding: 0.1 })
@@ -344,8 +340,36 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
       }),
     ),
     ...(emptyTicks ? emptyBinTicks(rows, plot.focused) : []),
-    ...minBars(plot, rows, { fill, solid }, layout, order, timing),
+    ...minBars(plot, rows, { fill, solid }, layout, order, delayOf),
   ]
+}
+
+/** The blocks of a unit chart as one decorative mark, each its own rect with its own arrival. */
+function blockMarks<D>(
+  blocks: BlockRow<D>[],
+  paint: BarPaint<D>,
+  layout: BarLayout,
+  delayOf: DelayOf<D> | undefined,
+  bodies: (mark: ChartMarks[number]) => ChartMarks[number],
+): ChartMarks[number] {
+  return bodies(
+    decorative(
+      timedBars(
+        barY(blocks, {
+          id: 'bar-blocks',
+          x: rowX,
+          y1: 'from',
+          y2: 'to',
+          z: 'series',
+          key: (row: BlockRow<D>) => `${row.series}:${String(row.x)}:${row.block ?? ''}`,
+          fill: paint.fill,
+          states: [{ when: { focus: 'x' }, style: { fill: paint.solid } }],
+          ...(layout === 'grouped' && { layout: group({ padding: 0.1 }) }),
+        }),
+        delayOf,
+      ),
+    ),
+  )
 }
 
 /** Whether the baseline (y = 0) is on the plot: not on a log axis, not in a domain that starts above it. */
