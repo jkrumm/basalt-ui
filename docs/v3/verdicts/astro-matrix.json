@@ -109,7 +109,7 @@
   "families": [
     {"family":"ui","parts":28,"js":{"static":0,"visible":148685,"idle":275838,"load":275773,"only":275774},"raised":"list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it"},
     {"family":"cards","parts":9,"js":{"static":0,"visible":153093,"idle":180144,"load":180079,"only":180080},"raised":"A failed query keeps its error while it retries (Issue 9440): the phase resolver grows about 120 B"},
-    {"family":"table","parts":4,"js":{"static":0,"visible":388231,"idle":406614,"load":406549,"only":406550},"raised":"Issue 9641: named menu and tooltip landmarks load the message hook"},
+    {"family":"table","parts":4,"js":{"static":0,"visible":388231,"idle":406714,"load":406649,"only":406650},"raised":"Issue 9566: the batch reset counter in core/write-batch ships with a table clear"},
     {"family":"content","parts":10,"js":{"static":0,"visible":284051,"idle":296397,"load":296330,"only":296330},"raised":"SiteSearch joins the matrix as a required part (Issue 7243)"},
     {"family":"page","parts":19,"js":{"static":0,"visible":231022,"idle":322513,"load":322446,"only":430693},"raised":"Input pads its value for the end slot's measured width (Issue 9426)"},
     {"family":"forms","parts":22,"js":{"static":0,"visible":198118,"idle":275034,"load":274967,"only":274967},"raised":"record one-time-code and tag-input so a site may import them"},

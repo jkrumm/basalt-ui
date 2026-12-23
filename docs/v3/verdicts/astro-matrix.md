@@ -126,7 +126,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 145.2 kB | 269.4 kB | 269.3 kB | 269.3 kB |
 | cards | 9 | 0 | 149.5 kB | 175.9 kB | 175.9 kB | 175.9 kB |
-| table | 4 | 0 | 379.1 kB | 397.1 kB | 397.0 kB | 397.0 kB |
+| table | 4 | 0 | 379.1 kB | 397.2 kB | 397.1 kB | 397.1 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
@@ -250,7 +250,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
 - family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - family cards: A failed query keeps its error while it retries (Issue 9440): the phase resolver grows about 120 B
-- family table: Issue 9641: named menu and tooltip landmarks load the message hook
+- family table: Issue 9566: the batch reset counter in core/write-batch ships with a table clear
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
 - family forms: record one-time-code and tag-input so a site may import them
