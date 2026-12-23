@@ -27,7 +27,7 @@ function FooterLink({ link }: { link: SiteLink }): ReactElement {
       {...pickDataAttributes(rest)}
       href={href}
       aria-current={current === true ? 'page' : undefined}
-      className="focus-ring rounded-sm text-muted-foreground no-underline hover:text-foreground"
+      className="focus-ring rounded-chip text-muted-foreground no-underline hover:text-foreground"
     >
       {label}
     </a>

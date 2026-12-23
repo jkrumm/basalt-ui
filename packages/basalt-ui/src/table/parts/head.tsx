@@ -475,7 +475,7 @@ function HeaderContent<T>({
         })}
         {...(rankable && { onOrder: () => setPanel('order') })}
         className={cn(
-          'group/sort inline-flex min-h-6 max-w-full min-w-6 items-center gap-1 rounded-sm',
+          'group/sort inline-flex min-h-6 max-w-full min-w-6 items-center gap-1 rounded-chip',
           'hover:text-foreground data-popup-open:text-foreground',
           numeric && 'flex-row-reverse justify-start',
           // Two lines fill the head row, so an offset ring would be clipped at the scroller's top edge.

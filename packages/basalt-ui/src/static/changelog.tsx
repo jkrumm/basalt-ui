@@ -104,7 +104,7 @@ export function SiteChangelog({
                   ) : (
                     <a
                       href={release.href}
-                      className="focus-ring rounded-sm text-inherit no-underline hover:underline"
+                      className="focus-ring rounded-chip text-inherit no-underline hover:underline"
                     >
                       {release.version}
                     </a>
@@ -126,7 +126,7 @@ export function SiteChangelog({
                 )}
                 {folded ? (
                   <details className="group/changes">
-                    <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-1 rounded-sm text-sm text-muted-foreground hover:text-foreground pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
+                    <summary className="focus-ring inline-flex cursor-pointer list-none items-center gap-1 rounded-chip text-sm text-muted-foreground hover:text-foreground pointer-coarse:min-h-11 [&::-webkit-details-marker]:hidden">
                       <Glyph
                         name="chevron"
                         className="size-4 shrink-0 rotate-90 group-open/changes:-rotate-90"
