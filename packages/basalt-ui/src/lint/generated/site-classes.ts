@@ -18,6 +18,7 @@ export const siteClasses = [
   'ease-standard',
   'focus-ring',
   'h-ctl',
+  'ink-fall',
   'link',
   'mark-dots',
   'mark-fade',

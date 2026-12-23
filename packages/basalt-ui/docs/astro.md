@@ -255,6 +255,15 @@ sheet (`tailwind.css`) carries none of them.
   `border-light` still follows the pointer, without fade. `cta-shine` slides and fades only with a motion preference; without one the glow shows on hover and focus and the band stays out.
 - `mark-fade`, `mark-hatch` and `mark-dots` are masks, not motion, and add no color.
 
+### Wordmark
+
+`ink-fall` is a class in `basalt-ui/static` for one marketing wordmark whose ink falls from `--basalt-ink`
+to the faint ink. Use one per page, on the name alone, never on a headline or running text.
+
+Apply it to a block or inline-block element, where it keeps room for descenders at line height 1. Forced
+colors and print show the plain ink. The `basalt/gradient-text` lint skips stylesheets, so a hand-written
+clip in a CSS module goes unreported.
+
 ## Interactive parts in MDX
 
 An MDX page asks for more than headings and code: tabs, a table of figures, a chart, a form. Four tags

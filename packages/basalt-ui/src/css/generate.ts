@@ -1084,6 +1084,17 @@ const markDotsUtility =
   '    mask-image: radial-gradient(circle at center, black 0 1px, transparent 1px);\n' +
   '    mask-size: 5px 5px;\n    mask-repeat: repeat;\n  }\n}\n'
 
+/*
+ * One marketing wordmark: the ink falls to the faint tone. The room under the line box is for
+ * descenders at line height 1, where the clipped background would cut them; `:where` so a utility
+ * still sets the margin. Forced colors, print and a browser without the clip keep the plain ink.
+ */
+const inkFallUtility =
+  '@utility ink-fall {\n  :where(&) {\n    padding-block-end: 0.15em;\n    margin-block-end: -0.15em;\n  }\n' +
+  '  @media screen and (forced-colors: none) {\n    @supports (background-clip: text) {\n' +
+  '      background-image: linear-gradient(\n        to bottom,\n        var(--basalt-ink) 35%,\n        var(--basalt-ink-faint) 95%\n      );\n' +
+  '      background-clip: text;\n      color: transparent;\n    }\n  }\n}\n'
+
 const effectProperty = (name: string, syntax: string, initial: string): string =>
   `@property --basalt-${name} {\n  syntax: '${syntax}';\n  inherits: false;\n  initial-value: ${initial};\n}\n`
 
@@ -1112,6 +1123,7 @@ const siteEffects =
   spotlightUtility +
   scrollStaggerUtility +
   chartDrawUtility +
+  inkFallUtility +
   markUtility('mark-fade', 'linear-gradient(to bottom, black, transparent)') +
   markUtility('mark-hatch', 'repeating-linear-gradient(135deg, black 0 2px, transparent 2px 5px)') +
   markDotsUtility +
