@@ -32,6 +32,7 @@ const CLASSES = [
   'spotlight',
   'scroll-stagger',
   'chart-draw',
+  'ink-fall',
   'mark-fade',
   'mark-hatch',
   'mark-dots',
@@ -269,5 +270,16 @@ describe('the static motion utilities', () => {
     ]) {
       expect(app).not.toContain(name)
     }
+  })
+})
+
+describe('ink-fall', () => {
+  test('clips the ink only on a screen with its own colors, so print and forced colors keep it', () => {
+    const clipped = parse(built).declarations.filter(
+      ({ prop, value }) => prop === 'color' && value === 'transparent',
+    )
+    const inkFall = clipped.filter(({ path }) => path.some((p) => p.includes('ink-fall')))
+    expect(inkFall).toHaveLength(1)
+    expect(inkFall[0]?.path.join(' ')).toContain('screen and (forced-colors: none)')
   })
 })

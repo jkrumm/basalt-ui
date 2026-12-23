@@ -1,0 +1,5 @@
+kind: Added
+body: 'The new `ink-fall` class in `basalt-ui/static` gives one marketing wordmark per page an ink that falls to the faint tone. The gradient-text rule now says it does not read stylesheets.'
+time: 2026-12-23T18:16:37.014405+01:00
+custom:
+    Issues: "9597"
