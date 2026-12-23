@@ -129,9 +129,9 @@ const growth = (page: LayoutPage) =>
     [...document.querySelectorAll('[data-testid="k18-grow"] [data-slot="chart-pane"]')].map((p) => {
       const svg = p.querySelector('svg.ts-chart')!
       const o = svg.getBoundingClientRect()
-      const lefts = [...svg.querySelectorAll('text[data-ts-key^="y-tick-label"]')].map(
-        (t) => t.getBoundingClientRect().left - o.left,
-      )
+      const lefts = [
+        ...svg.querySelectorAll('text[data-ts-key^="y-tick-label"], text[data-ts-key^="ytitle"]'),
+      ].map((t) => t.getBoundingClientRect().left - o.left)
       return {
         x: Number(svg.querySelector('clipPath rect')!.getAttribute('x')),
         left: Math.min(...lefts),

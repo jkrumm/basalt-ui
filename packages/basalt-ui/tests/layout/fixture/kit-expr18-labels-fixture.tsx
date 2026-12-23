@@ -32,6 +32,7 @@ const pane = (label: string, scale: number) => ({
       height={box.height}
       tooltip={false}
       x={{ value: (d) => d.at }}
+      y={{ title: label }}
       series={[
         {
           mark: 'line',
