@@ -62,7 +62,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 50.8 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
 | band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 50.8 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 378.8 kB | 307.3 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 307.3 kB further (client:idle above the fold). |
+| data-table | DataTable | clean | client:visible | 378.8 kB | 307.4 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 307.4 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 48.4 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
 | data-table-body | DataTableBody | clean | client:visible | 366.1 kB | 294.7 kB | 48.4 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 294.7 kB further (client:idle above the fold). |
@@ -193,10 +193,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sparkline: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - band-strip: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table: Issue 9641: named menu and tooltip landmarks load the message hook
+- data-table: Issue 9771: columnMenu and onRowActivate false add branches to the table's keyboard code; CI measured 314747 B gzip
 - static-table: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - table-toolbar: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table-body: Issue 9641: named menu and tooltip landmarks load the message hook
+- data-table-body: Issue 9771: columnMenu and onRowActivate false add branches to the table's keyboard code; CI measured 301798 B gzip
 - markdown: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - code-block: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - article-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
