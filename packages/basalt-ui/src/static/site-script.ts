@@ -1,7 +1,7 @@
 /**
  * `siteScript()`: the one inline script the site parts share, for the document head after
  * `themeScript()`. Delegated listeners only, so it runs before the body exists and works for markup
- * added later. Eight duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
+ * added later. The duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
  * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-accent]` button sets or removes `data-accent` and stores it in `basalt:appearance` (the `setAppearance` contract, unless its group is `data-persist`); a `[data-basalt-copy]` button copies the text of its block's `pre` and
  * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
@@ -45,8 +45,8 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
  * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
- * those parts, with only the duties that page renders (`parts`, all eight by default); a page with none ships
- * `themeScript()` alone. The dev server and a site with an adapter inline all eight on every page.
+ * those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
+ * `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
  * A unit test holds it and `themeScript()` to about 3.5 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *

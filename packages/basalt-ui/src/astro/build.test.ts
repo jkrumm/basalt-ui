@@ -28,6 +28,10 @@ describe('partsOf', () => {
     expect(partsOf(page('<img data-basalt-eager="">'))).toEqual(['picture'])
   })
 
+  it('gives a page with a diagram its duty', () => {
+    expect(partsOf(page('<section data-basalt-diagram=""></section>'))).toEqual(['diagram'])
+  })
+
   it('gives a page with a client-only island every duty: nothing of that island is in the markup', () => {
     const html = page(
       '<astro-island uid="x" client="only" component-url="/_astro/c.js"></astro-island>',
