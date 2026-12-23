@@ -454,7 +454,14 @@ function releaseSandbox() {
     `${note('factory')}
 case "$1" in
   signal) [ ! -e "$ROOT/break-signal" ] ;;
-  merge-lock) shift 4; "$@" ;;
+  merge-lock)
+    # a holder the process table does not show: the stub replaces itself, and refuses the second ask it would cause
+    if [ -e "$ROOT/hidden-holder" ]; then
+      [ ! -e "$ROOT/asked" ] || exit 75
+      touch "$ROOT/asked"
+      shift 4; exec "$@"
+    fi
+    shift 4; "$@" ;;
   *) shift 5; exec "$@" ;;
 esac`,
   )
@@ -768,6 +775,14 @@ describe('before the merge line', () => {
     const box = releaseSandbox()
     const result = box.wrapped('scripts/release.sh')
     expect(result.exitCode).toBe(0)
+    expect(asked(box)).toHaveLength(1)
+    expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('asks once when the process table does not show the holder of the window', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'hidden-holder'), '')
+    expect(box.release().exitCode).toBe(0)
     expect(asked(box)).toHaveLength(1)
     expect(published(box)).toHaveLength(1)
   }, 60_000)
