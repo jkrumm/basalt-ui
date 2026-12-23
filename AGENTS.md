@@ -161,7 +161,7 @@ One channel: `master` publishes to npm `latest`. Release only through `make rele
 
 ```bash
 make release-dry   # preview only
-make release       # pull, full CI, confirm, publish; a lead runs it once under the merge lock
+make release       # preflight, full CI, then under the merge lock it takes itself: confirm, publish
 make proofs        # retake the stale proof pictures (not part of a release)
 ```
 
