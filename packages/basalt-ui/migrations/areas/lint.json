@@ -70,7 +70,7 @@
     },
     {
       "id": "lint-app-copy-error",
-      "since": "3.48.0",
+      "since": "next",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/app-copy at error",
