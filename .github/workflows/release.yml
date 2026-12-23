@@ -57,26 +57,6 @@ jobs:
           fi
         env:
           GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }} # must be PAT — github-actions[bot] has no bypass rights
-
-      - name: Sync the app stamps after the release commit
-        if: steps.release.outputs.new_release_published == 'true'
-        env:
-          VERSION: ${{ steps.release.outputs.new_release_version }}
-        run: |
-          make sync-self
-          OUTSIDE=$(git status --porcelain --untracked-files=all | awk '{print $NF}' | grep -v '^apps/' || true)
-          if [ -n "$OUTSIDE" ]; then
-            echo "sync-self changed a path outside apps/:"
-            echo "$OUTSIDE"
-            exit 1
-          fi
-          git add -A apps
-          if git diff --cached --quiet; then
-            echo "app stamps already current"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: sync the app stamps to $VERSION [skip ci]"
-          # semantic-release pushed the release commit a moment ago; master can move under it
-          git push origin HEAD:master || { git fetch origin master && git rebase origin/master && git push origin HEAD:master; }
+          # The release commit holds the package and the apps' stamps (.releaserc.json), which this hook refuses.
+          # The other hooks still run on it.
+          LEFTHOOK_EXCLUDE: isolated-basalt-ui

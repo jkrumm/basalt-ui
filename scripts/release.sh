@@ -121,7 +121,7 @@ version_gate() {
 
 # release_head <branch>
 # The commit a release is judged by: the newest NON-release commit on the first-parent line of origin/<branch>.
-# `chore: release …` commits carry [skip ci] and never get a run.
+# `chore: release …` commits get a push run, which is partial, and no full run of their own is asked for.
 release_head() {
   git rev-list --first-parent -n1 --invert-grep --grep='^chore: release ' "origin/${1:-}" 2>/dev/null
 }
@@ -453,16 +453,16 @@ finish_release() {
   publish_before=$(latest_run "$PUBLISH_WORKFLOW")
   gh release create "v$version" --target "$sha" --title "${title:-v$version}" --notes "$notes" >&2 ||
     die "cannot create the GitHub release v$version (above) — run the command again."
-  released "$publish_before" "$version" 1
+  released "$publish_before" "$version"
 }
 
-# released <publish run before> <version> <half 0|1>
+# released <publish run before> <version>
 # The last step that needs master to stand still is done. In a window this run asked for, what follows goes back to the
 # outer run, which does it with the lock given back; a run the caller wrapped follows through itself.
 released() {
-  publish_before="$1" version="$2" half_done="$3"
+  publish_before="$1" version="$2"
   if [ -n "${BASALT_HANDOFF:-}" ]; then
-    declare -p publish_before version half_done last_tag stale >"$BASALT_HANDOFF"
+    declare -p publish_before version last_tag stale >"$BASALT_HANDOFF"
   else
     follow_through
   fi
@@ -471,10 +471,6 @@ released() {
 # follow_through — reads what `released` set.
 follow_through() {
   after_publish "$publish_before" "$version"
-  [ "$half_done" = 0 ] || {
-    echo
-    echo "The workflow never synced the app stamps: run \`make sync-self\` and land apps/ by a pull request."
-  }
 }
 
 # ── Preflight ────────────────────────────────────────────────────────────────
@@ -620,7 +616,7 @@ version_gate "$bump" "$version" "$ga_tag" "$ga_flag" || die "v$version is not re
 # ── The C16 grace gate, against the version about to be cut ──────────────────
 # The test-time gate reads package.json, i.e. the version already PUBLISHED, so it can only go red
 # after the release that shipped a due entry — and it never runs on that release: semantic-release's
-# `chore: release … [skip ci]` commit skips CI and `release.yml` runs no tests. The computed version
+# `chore: release …` commit runs CI only after the publish and `release.yml` runs no tests. The computed version
 # is only known here, so this is the only place the gate can fire before the release rather than one
 # minor after it (docs/CONTROLS-SPEC.md §1).
 echo
@@ -673,4 +669,4 @@ publish_before=$(latest_run "$PUBLISH_WORKFLOW")
 echo "▸ releasing…" >&2
 release_run false >/dev/null
 
-released "$publish_before" "$version" 0
+released "$publish_before" "$version"

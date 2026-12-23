@@ -645,7 +645,6 @@ describe('a whole release run', () => {
     expect(result.out).toContain('registry serves 3.1.0')
     expect(result.exitCode).toBe(0)
     expect(box.calls().filter((call) => call.startsWith('gh workflow run'))).toEqual([])
-    expect(result.out).toContain('never synced the app stamps')
     inOrder(box, [
       `gh release create v3.1.0 --target ${sha}`,
       'lock released',
@@ -1235,14 +1234,23 @@ describe('release plugin — notes', () => {
 })
 
 describe('the release commit in CI', () => {
-  it('keeps the isolation hook on for the release commit', () => {
-    const root = join(import.meta.dirname, '..')
-    const workflow = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8')
-    const hooks = Bun.YAML.parse(readFileSync(join(root, 'lefthook.yml'), 'utf8')) as {
-      'pre-commit': { commands: Record<string, unknown> }
+  const root = join(import.meta.dirname, '..')
+  const read = (path: string) => readFileSync(join(root, path), 'utf8')
+
+  it("carries the apps' stamps and gets CI on its own head", () => {
+    const config = read('.releaserc.json')
+    expect(config).toContain('&& make sync-self"')
+    expect(config).toMatch(/"assets": \[\s*"apps",/)
+    expect(config).not.toContain('[skip ci]')
+  })
+
+  it('skips only the isolation hook, which refuses the package and apps/ in one commit', () => {
+    const workflow = Bun.YAML.parse(read('.github/workflows/release.yml')) as {
+      jobs: { release: { steps: { id?: string; env?: Record<string, string> }[] } }
     }
-    expect(workflow).not.toContain('LEFTHOOK_EXCLUDE')
-    expect(Object.keys(hooks['pre-commit'].commands)).toContain('isolated-basalt-ui')
+    const step = workflow.jobs.release.steps.find((entry) => entry.id === 'release')
+    expect(step?.env?.LEFTHOOK_EXCLUDE).toBe('isolated-basalt-ui')
+    expect(step?.env?.LEFTHOOK).toBeUndefined()
   })
 })
 
