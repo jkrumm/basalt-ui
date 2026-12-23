@@ -1,0 +1,5 @@
+kind: Changed
+body: The command palette's default rank now puts record groups above command groups when a record matches the query better, such as at a word start against scattered letters.
+time: 2026-12-24T00:46:36.17024+01:00
+custom:
+    Issues: "9829"

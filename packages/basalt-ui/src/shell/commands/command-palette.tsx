@@ -19,7 +19,7 @@ const CommandPaletteView = lazy(async () => ({
 
 export type CommandPaletteProps = {
   commands: CommandSet
-  /** Orders and filters the rows for a query. Default: prefix, word start, substring, subsequence. */
+  /** Orders and filters the command rows for a query. Default: prefix, word start, substring, subsequence. */
   rank?: RankFn
   /** Controlled state, for `AppShell search={{ onOpen }}`; without it the palette keeps its own. */
   open?: boolean
@@ -31,8 +31,9 @@ export type CommandPaletteProps = {
    */
   present?: OverlayPresent
   /**
-   * Record search beside the commands: one group per source, after the command and nav groups, in
-   * this order and headed by the source's `label`. See `PaletteSource`; a parts app, which cannot import
+   * Record search beside the commands: one group per source, headed by its `label`. While typing, the
+   * default rank puts first the group with the best match; ties, and a custom `rank`, keep the commands
+   * first. See `PaletteSource`; a parts app, which cannot import
    * `basalt-ui/shell`, names the record types from the root `basalt-ui` entry.
    */
   sources?: readonly PaletteSource[]

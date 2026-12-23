@@ -15,6 +15,7 @@ import { Button } from '../../ui/button'
 import { Dialog, DialogContent } from '../../ui/dialog'
 import { useSheetPresent } from '../../ui/overlay-presenter'
 import { OptionListBody, useListHighlight, useOptionList } from '../../core/list/engine'
+import { flatOptions, isGroup } from '../../core/list/options'
 import type { ListGroup, ListItems, ListOption } from '../../core/list/options'
 import { PopupFrame } from '../../core/list/popup'
 import type { Action } from '../../core/action'
@@ -25,7 +26,7 @@ import type { CommandPaletteProps } from './command-palette'
 import { SHELL_TOGGLE_RAIL, commandLabel, groupName, paletteName } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
 import type { PaletteRow, PaletteSource, ShownResult } from './palette-sources'
-import { defaultRank } from './rank'
+import { defaultRank, orderByMatch } from './rank'
 import type { PaletteItem } from './rank'
 import { groupOf } from './shortcut-rows'
 import { useOpenAfterMount } from './use-open-after-mount'
@@ -172,8 +173,23 @@ export function CommandPaletteView({
     })
     if (options.length > 0) sourceGroups.push({ label: source.label, options })
   }
+  // Command groups and record groups as blocks; the ungrouped commands stay one run.
+  const commandItems = toListItems(rows)
+  const loose = commandItems.filter((item) => !isGroup(item))
+  const blocks: ListItems<string>[] = [
+    ...(loose.length > 0 ? [loose] : []),
+    ...commandItems.filter(isGroup).map((group) => [group]),
+    ...sourceGroups.map((group) => [group]),
+  ]
+  // An app's own `rank` orders its commands only; records then follow them.
+  const ordered =
+    rank === defaultRank
+      ? orderByMatch(query, blocks, (block) =>
+          flatOptions(block).map((option) => byId.get(option.value) ?? option),
+        )
+      : [commandItems, ...sourceGroups.map((group) => [group])]
   const list = useOptionList({
-    source: [...appGroups, ...toListItems(rows), ...sourceGroups],
+    source: [...appGroups, ...ordered.flat()],
     query: '',
     open,
   })
