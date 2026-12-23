@@ -2,6 +2,15 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.47.1](https://github.com/jkrumm/basalt-ui/compare/v3.47.0...v3.47.1) (2026-12-23)
+
+### Changed
+
+* Sites built with `basaltAstro()` now ship a smaller base stylesheet, about 5 kB gzip less on a large site, because a build only scans the package files your imports run. <!-- upstream: 9777 -->
+
+### Fixed
+
+* Open select, combobox and autocomplete popups sit inside a named region landmark, so axe no longer reports them under its region rule. <!-- upstream: 9707 -->
 ## [3.47.0](https://github.com/jkrumm/basalt-ui/compare/v3.46.1...v3.47.0) (2026-12-23)
 Line charts keep two end labels in the order of their lines and draw no leader on the last x, and a narrow line chart keeps its y labels outside the plot where data would run under them. A SiteHeader menu entry takes lang, hrefLang and data attributes, and the current entry is marked.
 

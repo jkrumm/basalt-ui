@@ -1,5 +1,0 @@
-kind: Changed
-body: Sites built with `basaltAstro()` now ship a smaller base stylesheet, about 5 kB gzip less on a large site, because a build only scans the package files your imports run.
-time: 2026-12-23T01:03:33.643108+01:00
-custom:
-    Issues: "9777"
