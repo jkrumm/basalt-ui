@@ -24,29 +24,30 @@ const INK = { light: 'var(--basalt-chart-1)', dark: 'var(--basalt-chart-1)' }
 const usd = (v: number): string => `US$${v.toFixed(2)}`
 const pct = (v: number): string => `${Math.round(v * 100)}%`
 
+const pane = (label: string, scale: number) => ({
+  chart: (box: { height: number | 'fill' }) => (
+    <CartesianChart<Day>
+      label={label}
+      data={DAYS}
+      height={box.height}
+      tooltip={false}
+      x={{ value: (d) => d.at }}
+      series={[
+        {
+          mark: 'line',
+          key: 'value',
+          label,
+          color: INK,
+          y: (d) => d.spend * scale,
+        },
+      ]}
+    />
+  ),
+})
+
 /** n9528: three panes whose middle one's ticks get wider after first layout (a second query landing). */
 function GrowingPanes(): ReactElement {
   const [top, setTop] = useState(10)
-  const pane = (label: string, scale: number) => ({
-    chart: (box: { height: number | 'fill' }) => (
-      <CartesianChart<Day>
-        label={label}
-        data={DAYS}
-        height={box.height}
-        tooltip={false}
-        x={{ value: (d) => d.at }}
-        series={[
-          {
-            mark: 'line',
-            key: 'value',
-            label,
-            color: INK,
-            y: (d) => d.spend * scale,
-          },
-        ]}
-      />
-    ),
-  })
   return (
     <div data-testid="k18-grow">
       <button type="button" data-testid="k18-grow-wide" onClick={() => setTop(100_000)}>
