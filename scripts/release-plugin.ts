@@ -216,13 +216,56 @@ export function prepare(_pluginConfig: object, context: Context): void {
   changie(cwd, ['merge'])
 }
 
+/**
+ * The bump and version semantic-release would compute for the checked-out commit, from the last `v*` tag, or
+ * undefined when no commit bumps it. No workflow run: scripts/release.sh refuses on it before the merge line.
+ */
+export async function nextRelease(
+  cwd: string,
+): Promise<{ bump: string; version: string } | undefined> {
+  const git = (...args: string[]): string =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  const tag = git('describe', '--tags', '--abbrev=0', '--match', 'v*').trim()
+  const commits = git('log', '--format=%H%x00%B%x00', `${tag}..HEAD`)
+    .split('\0')
+    .reduce<{ hash: string; message: string }[]>((all, part, index, parts) => {
+      if (index % 2 === 0 && part.trim()) {
+        all.push({ hash: part.trim(), message: (parts[index + 1] ?? '').trim() })
+      }
+      return all
+    }, [])
+  const bump = await analyzeCommits(
+    {},
+    {
+      cwd,
+      commits,
+      lastRelease: { gitHead: tag },
+      nextRelease: { version: '' },
+      logger: { log: () => {} },
+    },
+  )
+  if (bump !== 'major' && bump !== 'minor' && bump !== 'patch') return undefined
+  const [major = 0, minor = 0, patch = 0] = tag.slice(1).split('.').map(Number)
+  const version = {
+    major: `${major + 1}.0.0`,
+    minor: `${major}.${minor + 1}.0`,
+    patch: `${major}.${minor}.${patch + 1}`,
+  }[bump]
+  return { bump, version }
+}
+
 if (import.meta.main) {
   const [command, version] = process.argv.slice(2)
+  const cwd = join(import.meta.dirname, '..')
+  if (command === 'next') {
+    const next = await nextRelease(cwd)
+    if (next) console.log(`${next.bump} ${next.version}`)
+    process.exit(0)
+  }
   if (command !== 'notes' || !version) {
-    console.error('usage: bun scripts/release-plugin.ts notes <version>')
+    console.error('usage: bun scripts/release-plugin.ts next | notes <version>')
     process.exit(2)
   }
-  const cwd = join(import.meta.dirname, '..')
   try {
     console.log(renderNotes({ cwd, version, dryRun: false }))
   } catch (error) {

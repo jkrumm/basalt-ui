@@ -29,13 +29,16 @@
 #   • last, the bump Issues: one per 3.x app the release is relevant to (scripts/bump-issues.ts). `dry`
 #     prints their verdicts and facts and files nothing.
 #
-# The whole release is this one run, under the merge lock the caller takes once around it (docs/release.md):
-# pull master, run the full CI on its head, publish. Stale proof pictures are not retaken here (`make proofs`).
+# The whole release is this one run (docs/release.md). Before it stands in the merge line it refuses what it can
+# (the preflight, on a throwaway checkout of origin's master) and gets the full CI run of that head green. It then
+# runs itself again under the merge lock: pull master, the same checks, a CI run only for a moved head, publish.
+# Stale proof pictures are not retaken here (`make proofs`).
 #
 # Usage:  scripts/release.sh dry     — dry run only, print the verdict and what a release would do first, change nothing
 #         scripts/release.sh         — dry run, confirm, publish
 #         YES=1 scripts/release.sh   — same without the prompt (non-interactive callers)
 #         GA=1 scripts/release.sh    — the owner's go for the first 3.0.0; no other release needs it
+#         scripts/release.sh preflight — the checks of the checked-out tree; prints "release" when there is one to cut
 
 # ── Library half: the version rule ─────────────────────────────────
 # Sourcing this file (scripts/release.test.ts) defines the functions below and returns before
@@ -224,7 +227,7 @@ set -euo pipefail
 
 MODE="${1:-full}"
 case "$MODE" in
-  dry | full) ;;
+  dry | full | preflight) ;;
   # Anything else would otherwise fall through to the publishing path — `release.sh dr` must not
   # ship a version, least of all under YES=1.
   *)
@@ -334,6 +337,25 @@ release_run() {
   echo "$id"
 }
 
+# Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
+await_full_ci() {
+  local head state before id
+  head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
+  state=$(full_run_state "$BRANCH" "$head")
+  [ "$state" != "completed/success" ] || return 0
+  case "$state" in
+    "" | completed/*)
+      echo "▸ dispatching the full CI run on ${head:0:8}…" >&2
+      before=$(latest_run CI "$head")
+      gh workflow run ci.yml --ref "$BRANCH" -f sha="$head" >/dev/null
+      id=$(await_new_run CI "$before" "$head")
+      ;;
+    *) id=$(latest_run CI "$head") ;;
+  esac
+  echo "▸ waiting for the full CI run: $REPO_URL/actions/runs/$id" >&2
+  await_completion "$id" CI "$CI_TIMEOUT"
+}
+
 # ── Around the publish ───────────────────────────────────────────────────────
 # signal_stale <version>
 # A published release with stale proof pictures files one signal for the retake. A failed filing only warns: the
@@ -344,7 +366,7 @@ signal_stale() {
   ids=$(sed -E 's/^warning: ([^:]*):.*/\1/' <<<"$stale" | paste -sd ' ' -)
   text="why: v$version was published while proof pictures on basalt-ui.com show pages that have since changed.
 what: stale pictures: $ids (apps/marketing/src/data/proof.json; scripts/proofs.sh).
-change: run \`make proofs\` from the main checkout under the merge lock (docs/release.md § Proof pictures).
+change: run \`make proofs\` from the main checkout (docs/release.md § Proof pictures).
 acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no stale warning for: $ids."
   factory signal file --from agent:basalt-ui --repo basalt-ui \
     --title "Retake the stale proof pictures after v$version" --text "$text" >&2 ||
@@ -405,6 +427,44 @@ finish_release() {
   echo "The workflow never synced the app stamps: run \`make sync-self\` and land apps/ by a pull request."
 }
 
+# ── Preflight ────────────────────────────────────────────────────────────────
+# What can be refused without the merge lock, read from the checked-out tree. The window checks it all again: master may
+# move in between. Everything but the verdict goes to stderr.
+if [ "$MODE" = "preflight" ]; then
+  half=$(unfinished_release "$BRANCH") || die "cannot tell whether the last release was finished (reason above)."
+  if [ -n "$half" ]; then
+    echo release
+    exit 0
+  fi
+  notes_ready "$BRANCH" "$PACKAGE_PATH" || die "the release notes are not ready (reason above)."
+  stale_pictures >/dev/null || die "the committed proof no longer matches the package (above) — fix master, then release."
+  bun "$PACKAGE_PATH/scripts/release-migrating.ts" --check >&2 ||
+    die "migration ledger check failed (reason above) — fix migrations/areas/*.json, then release."
+  next=$(bun scripts/release-plugin.ts next) || die "cannot compute the next version (reason above)."
+  [ -n "$next" ] || exit 0
+  read -r bump version <<<"$next"
+  bun scripts/release-plugin.ts notes "$version" >/dev/null || die "cannot render the release notes (reason above)."
+  ga_tag=$(ga_tag_exists) || die "cannot tell whether v${CURRENT_MAJOR}.0.0 shipped (reason above)."
+  ga_flag=0
+  [ "${GA:-}" != "1" ] || ga_flag=1
+  version_gate "$bump" "$version" "$ga_tag" "$ga_flag" || die "v$version is not releasable (reason above)."
+  echo release
+  exit 0
+fi
+
+if [ "$MODE" = "full" ] && before_merge_line; then
+  checkout_state
+  verdict=$(preflight scripts/release.sh) || exit 1
+  if [ -z "$verdict" ]; then
+    echo "No release: nothing since the last tag bumps the version."
+    exit 0
+  fi
+  # A half release publishes its own commit and waits for no run.
+  half=$(unfinished_release "$BRANCH") || die "cannot tell whether the last release was finished (reason above)."
+  [ -n "$half" ] || await_full_ci
+  in_merge_window "$@"
+fi
+
 sync_master "$MODE" "$@"
 
 # A release commit with no GitHub release is a release that stopped half way: it is finished, nothing new is cut.
@@ -447,25 +507,6 @@ build_log=$(cd "$PACKAGE_PATH" && bun run build 2>&1) || {
 }
 node --import "./$PACKAGE_PATH/scripts/css-noop-register.mjs" "$PACKAGE_PATH/scripts/export-surface.mjs" ||
   die "export-surface check failed (see above) — check-grace reads that snapshot, so the release stops here."
-
-# Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
-await_full_ci() {
-  local head state before id
-  head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
-  state=$(full_run_state "$BRANCH" "$head")
-  [ "$state" != "completed/success" ] || return 0
-  case "$state" in
-    "" | completed/*)
-      echo "▸ dispatching the full CI run on ${head:0:8}…" >&2
-      before=$(latest_run CI "$head")
-      gh workflow run ci.yml --ref "$BRANCH" -f sha="$head" >/dev/null
-      id=$(await_new_run CI "$before" "$head")
-      ;;
-    *) id=$(latest_run CI "$head") ;;
-  esac
-  echo "▸ waiting for the full CI run: $REPO_URL/actions/runs/$id" >&2
-  await_completion "$id" CI "$CI_TIMEOUT"
-}
 
 last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo '')
 

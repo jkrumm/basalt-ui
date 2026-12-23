@@ -5,7 +5,10 @@
 # waiting for its CI as any merge does. A release does not do it (scripts/release.sh files a signal naming this).
 # It stays a local command: a picture of another repo's page is built from its sibling checkout, which CI has none of.
 #
-# Usage:  scripts/proofs.sh   (`make proofs`, from the main checkout, under the merge lock: docs/release.md)
+# Usage:  scripts/proofs.sh   (`make proofs`, from the main checkout: docs/release.md)
+#         scripts/proofs.sh preflight — print the stale pictures of the checked-out tree; changes nothing
+#
+# It refuses what it can before it stands in the merge line, then runs itself again under the merge lock.
 
 # ── Library half: what scripts/release.sh shares ───────────────────
 BRANCH="master"
@@ -19,13 +22,10 @@ die() {
   exit 1
 }
 
-# sync_master <mode> <args…>
-# Leaves a clean checkout at origin's `master`, with its dependencies installed. It may start on `master` or detached:
-# another worktree can hold the branch, so no step here needs it. Mode `dry` moves nothing. A move may have changed the
-# calling script, so it then runs the new one with the same arguments.
-sync_master() {
-  local mode="$1" current
-  shift
+# checkout_state
+# Refuses a checkout a run may not start from. Changes nothing but the remote refs.
+checkout_state() {
+  local current
   command -v gh >/dev/null || die "gh CLI not found"
   gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
 
@@ -38,12 +38,62 @@ sync_master() {
   # A MODIFIED tracked file is different: it means the thing under test is not the thing shipping.
   [ -z "$(git status --porcelain --untracked-files=no)" ] ||
     die "tracked files are modified — commit or stash first"
-
   git fetch origin --quiet
+  git merge-base --is-ancestor HEAD "origin/$BRANCH" ||
+    die "the checkout holds commits origin/$BRANCH lacks — land or drop them first"
+}
+
+# under_merge_lock
+# True when a `factory merge-lock` of this project is an ancestor: the lock is not re-entrant, so a run a caller
+# already wrapped must not ask for it again.
+under_merge_lock() {
+  local pid=$PPID row command
+  local holder='^(bash )?([^ ]*/)?factory merge-lock --project[ =]basalt-ui( |$)'
+  while [ "$pid" -gt 1 ]; do
+    row=$(ps -ww -o ppid=,command= -p "$pid") || return 1
+    read -r pid command <<<"$row"
+    [[ ! "$command" =~ $holder ]] || return 0
+  done
+  return 1
+}
+
+# before_merge_line
+# True for a run that still has to ask for the merge lock. A machine without `factory` has no line to stand in.
+before_merge_line() {
+  command -v factory >/dev/null 2>&1 && ! under_merge_lock
+}
+
+# preflight <script>
+# Runs `<script> preflight` of origin's master in a throwaway checkout of it, so the checkout the run holder may be
+# working in never moves. Its stdout is the script's verdict.
+preflight() (
+  dir=$(mktemp -d) || die "cannot make a directory for the preflight"
+  trap 'git worktree remove --force "$dir/tree" >/dev/null 2>&1; rm -rf "$dir"' EXIT
+  echo "▸ preflight on origin/$BRANCH, before the merge line…" >&2
+  git worktree add --quiet --detach "$dir/tree" "origin/$BRANCH" >&2 || die "cannot check out origin/$BRANCH"
+  cd "$dir/tree" || exit 1
+  bun install --frozen-lockfile --ignore-scripts >&2 || die "bun install --frozen-lockfile failed (above)."
+  "$1" preflight
+)
+
+# in_merge_window <args…>
+# Runs the calling script again under the merge lock, in place of this process.
+in_merge_window() {
+  echo "▸ asking for the merge lock…" >&2
+  exec factory merge-lock --project basalt-ui -- "$0" "$@"
+}
+
+# sync_master <mode> <args…>
+# Leaves a clean checkout at origin's `master`, with its dependencies installed. It may start on `master` or detached:
+# another worktree can hold the branch, so no step here needs it. Mode `dry` moves nothing. A move may have changed the
+# calling script, so it then runs the new one with the same arguments.
+sync_master() {
+  local mode="$1" current
+  shift
+  checkout_state
+  current=$(git rev-parse --abbrev-ref HEAD)
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]; then
     [ "$mode" = full ] || die "the checkout differs from origin/$BRANCH — push or pull first"
-    git merge-base --is-ancestor HEAD "origin/$BRANCH" ||
-      die "the checkout holds commits origin/$BRANCH lacks — land or drop them first"
     if [ "$current" = "$BRANCH" ]; then
       git merge --ff-only --quiet "origin/$BRANCH"
     else
@@ -85,6 +135,21 @@ restore_checkout() {
   [ -z "$pushed" ] || gh pr close "$pushed" --delete-branch >&2 || echo "close by hand: $pushed" >&2
 }
 
+# create_pr <gh pr create args…>
+# GitHub may not see the commit of a just-pushed branch for some seconds ("No commits between …"): tried again for a
+# minute on that answer alone.
+create_pr() {
+  local out deadline=$((SECONDS + 60))
+  until out=$(gh pr create "$@" 2>&1); do
+    if [ "$SECONDS" -ge "$deadline" ] || ! grep -q 'No commits between' <<<"$out"; then
+      printf '%s\n' "$out" >&2
+      return 1
+    fi
+    sleep 5
+  done
+  printf '%s\n' "$out" >&2
+}
+
 # Retakes the stale pictures and lands them on master by a pull request.
 land_pictures() {
   local branch left
@@ -101,8 +166,9 @@ land_pictures() {
   git commit --quiet -m "chore: retake the stale proof pictures"
   git push --quiet -u origin "$branch"
   pushed=$branch
-  gh pr create --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
-    --body "Retaken by \`make proofs\`: the pages they show changed since they were taken." >&2
+  create_pr --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
+    --body "Retaken by \`make proofs\`: the pages they show changed since they were taken." ||
+    die "cannot open the pictures' pull request: $branch"
   bun scripts/merge-guard.ts --wait >&2 || die "the pictures' pull request is not mergeable (above): $branch"
   gh pr merge "$branch" --rebase >&2 || die "cannot merge the pictures' pull request: $branch"
   pushed=''
@@ -120,10 +186,27 @@ fi
 
 set -euo pipefail
 
-[ $# -eq 0 ] || {
-  echo "usage: $0" >&2
-  exit 2
-}
+case "$#:${1:-}" in
+  0:) ;;
+  1:preflight)
+    stale_pictures || die "the committed proof no longer matches the package (above) — fix master first."
+    exit 0
+    ;;
+  *)
+    echo "usage: $0 [preflight]" >&2
+    exit 2
+    ;;
+esac
+
+if before_merge_line; then
+  checkout_state
+  stale=$(preflight scripts/proofs.sh) || exit 1
+  if [ -z "$stale" ]; then
+    echo "All proof pictures are fresh: nothing to retake."
+    exit 0
+  fi
+  in_merge_window "$@"
+fi
 
 sync_master full "$@"
 stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master first."

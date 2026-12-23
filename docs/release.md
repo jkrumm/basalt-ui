@@ -9,18 +9,27 @@ make proofs        # retake the stale proof pictures: see § Proof pictures
 ## One run, one merge window
 
 A lead releases with this one command, from any worktree of the repo. It runs in the main checkout (a release cuts
-from `master` only), and the merge lock is taken once, around all of it:
+from `master` only) and takes the merge lock itself, so do not wrap it in `factory merge-lock` (a wrapped run still
+works, and waits for CI inside the window):
 
 ```bash
-factory merge-lock --project basalt-ui -- env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
+env YES=1 make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" release
 ```
 
-Run it in the background with its output in a log: it holds the window for 30 to 60 minutes. In this order it:
+Run it in the background with its output in a log: CI and the window take 30 to 60 minutes.
+
+**Before the merge line**, on a throwaway checkout of `origin/master`, nothing moved:
+
+1. the checkout it starts from (`master` or detached, no modified file, no commit origin lacks);
+2. the preflight: release notes and lead, a proof that matches the package, the migration ledger, the next version
+   (computed from the commits, no workflow run) and the version gate. Nothing to release ends here;
+3. a green full CI run on that head, dispatched unless one is green or running.
+
+**Inside the window**, since `master` may have moved:
 
 1. pulls `master` and runs the frozen install;
-2. refuses at once what only a person can repair (no release note, a bad migration row, a proof that no longer
-   matches the package), reads the next version from a dry run and confirms it;
-3. waits for a green full CI run on that head, dispatching it unless one is green or running;
+2. the same checks, the version read from a dry run and confirmed, then the build, the export surface and the grace gate;
+3. a green full CI run on that head: the one from before the line when the head is the same, else a new one;
 4. publishes, waits for npm to serve the version and files the bump Issues.
 
 A failed step before the publish publishes nothing: fix its cause and run the command again. semantic-release pushes
@@ -28,8 +37,8 @@ the release commit before the tag, so a refused tag push leaves a half release: 
 GitHub release, nothing on npm. The next run finds it, creates both from the commit's own notes (which publishes) and
 cuts nothing new; the app stamps the workflow skipped are then landed by hand (`make sync-self`). A release commit that was reverted
 since is refused until its revert is reverted. A proof mismatch on `master` only warns here: the release commit was
-judged when it was cut. Without the lock, a merge
-during step 3 ends the run before the publish.
+judged when it was cut. A merge by someone who holds
+no lock, during the window's CI run, ends the run before the publish.
 
 One channel: `master` publishes to npm `latest`. The `v2` branch is a read-only reference with no
 release config.
@@ -41,14 +50,15 @@ not stop a release; after the publish the release files a signal that names `mak
 that no longer matches the package (`proof.ts --check` fails) still refuses the release.
 
 ```bash
-factory merge-lock --project basalt-ui -- make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" proofs
+make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" proofs
 ```
 
 `make proofs` and `make release` start from the main checkout on `master` or detached, so a worktree that holds the
 branch does not stop them; `make proofs` leaves it detached at `origin/master`.
 
-`make proofs` pulls `master`, retakes the stale pictures and lands them by a pull request, waiting for its CI
-(`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it. It is a local
+Like a release it checks the starting checkout and, on a throwaway one, whether anything is stale before it asks for
+the merge lock. In the window it pulls `master`, retakes the stale pictures and lands them by a pull request (opened
+again for up to a minute while GitHub answers "No commits between"), waiting for its CI (`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it. It is a local
 command because those builds need the sibling checkouts, which a CI job does not have.
 
 ## Release notes
