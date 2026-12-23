@@ -2,7 +2,8 @@
  * The palette's rows and its rank. The ranking itself is the one every list uses
  * (`src/core/list/rank.ts`); this module keeps the palette's row type.
  */
-import type { RankFn as ListRankFn } from '../../core/list/rank'
+import { defaultRank } from '../../core/list/rank'
+import type { Rankable, RankFn as ListRankFn } from '../../core/list/rank'
 import { readLabel, readOptionalLabel } from '../../core/label'
 import type { CommandEntry } from './define-commands'
 
@@ -34,6 +35,24 @@ export function paletteItemOf(entry: CommandEntry, locale?: string): PaletteItem
     kind: readOptionalLabel(kind, locale),
     keywords: keywords?.map((word) => readLabel(word, locale)),
   }
+}
+
+/**
+ * The default order of the palette's command and record blocks: the block with the best match for the
+ * query leads, so a record that matches at a word start beats a command matched by scattered letters.
+ * A tie, and an empty query, keep the order given (commands first).
+ */
+export function orderByMatch<Block>(
+  query: string,
+  blocks: readonly Block[],
+  rowsOf: (block: Block) => readonly Rankable[],
+): readonly Block[] {
+  const ranked = defaultRank(query, blocks.flatMap(rowsOf))
+  const place = new Map(ranked.map((row, index) => [row, index]))
+  // An empty query ranks nothing: every row keeps its index, so the blocks keep their order.
+  const first = (block: Block): number =>
+    Math.min(ranked.length, ...rowsOf(block).map((row) => place.get(row) ?? ranked.length))
+  return blocks.toSorted((x, y) => first(x) - first(y))
 }
 
 /** Orders and filters the palette's items for a query. An empty query arrives as `''`. */

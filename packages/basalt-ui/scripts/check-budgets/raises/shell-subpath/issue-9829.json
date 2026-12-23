@@ -1,0 +1,5 @@
+{
+  "by": 377,
+  "reason": "The palette orders its command and record groups by best match (Issue 9829).",
+  "repo": "basalt-ui"
+}

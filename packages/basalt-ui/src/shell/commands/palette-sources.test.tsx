@@ -163,6 +163,19 @@ describe('palette sources', () => {
     ])
   })
 
+  test('a record matched at a word start leads a command matched by scattered letters', async () => {
+    const source: PaletteSource = {
+      id: 'ranked-notes',
+      label: 'Notes',
+      search: async () => [run12({ title: 'Home server backups', kind: 'Note' })],
+    }
+    await mount([source])
+    await openAndType('bac')
+    await waitFor(() => expect(labels()).toContain('Home server backups'))
+    expect(labels()).toEqual(['Home server backups', 'Keyboard shortcuts'])
+    await waitFor(() => expect(highlighted()).toBe('Home server backups'))
+  })
+
   test('a newer query aborts the older search', async () => {
     const signals: AbortSignal[] = []
     const source: PaletteSource = {

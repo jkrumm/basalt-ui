@@ -25,12 +25,12 @@ icon, a `reference` and a `kind` column; never compose a command list of your ow
 ```ts
 CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, present, sources, groups, }: CommandPaletteProps): ReactElement
   commands: CommandSet
-  rank?: RankFn  // Orders and filters the rows for a query
+  rank?: RankFn  // Orders and filters the command rows for a query
   open?: boolean  // Controlled state, for `AppShell search={{ onOpen }}`; without it the palette keeps its own
   onOpenChange?: (open: boolean) => void
   placeholder?: string
   present?: OverlayPresent  // How it opens: `auto` is a full-height sheet with the field on top on a phone (compact width, coarse pointer) and a dialog anchored near the top elsewhere; `popup` and `sheet` force one
-  sources?: readonly PaletteSource[]  // Record search beside the commands: one group per source, after the command and nav groups, in this order and headed by the source's `label`
+  sources?: readonly PaletteSource[]  // Record search beside the commands: one group per source, headed by its `label`
   groups?: (query: string) => readonly PaletteGroup[]  // The app's own groups ('Recent', 'This page'), before the command groups
 ```
 
