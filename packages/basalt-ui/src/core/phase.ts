@@ -390,7 +390,8 @@ function held(phase: QueryResultLike): QueryResultLike {
     if (refetch !== undefined) lastFailure.set(refetch, { at, error: phase.error })
     return phase
   }
-  if (!phase.isPending) return phase
+  // A retry paused for lack of a connection is no retry: the frame says Offline.
+  if (!phase.isPending || phase.fetchStatus === 'paused') return phase
   const last = refetch === undefined ? undefined : lastFailure.get(refetch)
   // A frame that mounted during the retry never saw the error: it says it failed, with no message.
   const error = last?.at === at ? last.error : null

@@ -8,6 +8,7 @@ import { liveQuery } from '../data/live/live-query'
 import { createQueryClient } from '../data/query-client'
 import { QueryState } from '../page/query-state'
 import { CardPhase } from '../ui/card'
+import { resolvePhase } from './phase'
 
 let client: QueryClient
 beforeEach(() => {
@@ -92,4 +93,15 @@ test('the next query key loads, and does not borrow the failed key\u2019s error'
   await settle({ until: () => expect(phase()).toBe('error') })
   view.rerender(at('b'))
   expect(phase()).toBe('loading')
+})
+
+test('a failed query whose retry is paused reads offline', () => {
+  const phase = {
+    isPending: true,
+    isError: false,
+    error: null,
+    errorUpdatedAt: 1,
+    fetchStatus: 'paused',
+  }
+  expect(resolvePhase({ phase }).tag).toBe('offline')
 })
