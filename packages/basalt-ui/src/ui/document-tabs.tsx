@@ -192,13 +192,6 @@ export function DocumentTabs({
     root.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] [role="tab"]`)?.focus()
   }, [tabs])
 
-  const select = (id: string): void => {
-    onSelect(id)
-    root.current
-      ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)
-      ?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
-  }
-
   const close = (id: string): void => {
     const index = tabs.findIndex((tab) => tab.id === id)
     focusId.current = (tabs[index + 1] ?? tabs[index - 1])?.id ?? null
@@ -213,7 +206,7 @@ export function DocumentTabs({
     >
       <Tabs
         value={activeId}
-        onValueChange={(value) => select(String(value))}
+        onValueChange={(value) => onSelect(String(value))}
         className="min-w-0 flex-1"
       >
         {/* The strip's own hairline is the root's `border-b`, so the list draws none. */}
@@ -262,7 +255,7 @@ export function DocumentTabs({
           </svg>
         </MenuTrigger>
         <MenuContent align="end">
-          <MenuRadioGroup value={activeId} onValueChange={(value) => select(String(value))}>
+          <MenuRadioGroup value={activeId} onValueChange={(value) => onSelect(String(value))}>
             {tabs.map((tab) => (
               <MenuRadioItem key={tab.id} value={tab.id}>
                 {tab.label}
@@ -336,6 +329,31 @@ function DocumentTabItem({
       for (const cleanup of off) cleanup()
     }
   }, [scope, tab.id, compact])
+
+  // The shown tab is brought into the strip's view however it became shown (the strip, its menu, a
+  // route) and as widths settle. Only the strip scrolls, and the reader's own scroll is left alone.
+  useEffect(() => {
+    const element = box.current
+    const list = element?.parentElement
+    if (!active || !element || !list) return
+    const reveal = (): void => {
+      const view = list.getBoundingClientRect()
+      const own = element.getBoundingClientRect()
+      const left = own.left - view.left
+      const right = own.right - view.right
+      // the nearer edge: a tab wider than the strip shows from the side it overhangs less
+      if (left < 0 && right < 0)
+        list.scrollBy?.({ left: Math.max(left, right), behavior: 'instant' })
+      else if (left > 0 && right > 0)
+        list.scrollBy?.({ left: Math.min(left, right), behavior: 'instant' })
+    }
+    reveal()
+    if (typeof ResizeObserver === 'undefined') return
+    const sizes = new ResizeObserver(reveal)
+    sizes.observe(list)
+    sizes.observe(element)
+    return () => sizes.disconnect()
+  }, [active])
 
   const actions: Action[] = [
     ...(tab.actions ?? []),
