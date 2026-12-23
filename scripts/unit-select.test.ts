@@ -55,7 +55,7 @@ describe('isAlwaysOn', () => {
 })
 
 describe('selectUnit', () => {
-  test('a src change keeps the always-on set and leaves the folder tests to bun --changed', () => {
+  test('a src change keeps the always-on set and leaves the folder tests to the import graph', () => {
     const { mode, always } = pick([S + '/ui/button.tsx'])
     expect(mode).toBe('changed')
     expect(always).toEqual([
