@@ -126,7 +126,7 @@ export const REFERENCE_BYTE_BUDGETS: Readonly<Record<string, number>> = {
   'agent/skills/basalt-charts/references/custom-marks.md': 3_881, // + the custom series (Issue 3615)
   'agent/skills/basalt-charts/references/linked-parts.md': 7_448, // + the sparkline's held run (Issue 4313); + small marks (Issue 3614); + the focus hook before the query settles (Issue 4057)
   'agent/skills/basalt-design/references/ai.md': 7_278, // + ApprovalCard (Issue 8789)
-  'agent/skills/basalt-design/references/anti-defaults.md': 7_347, // + the ladder check (reach-guidance); + the shipped-label note on mono (Issue 4981)
+  'agent/skills/basalt-design/references/anti-defaults.md': 7_382, // + the ladder check (reach-guidance); + the shipped-label note on mono (Issue 4981); + the ink-fall exception (Issue 9597)
   'agent/skills/basalt-design/references/cards.md': 8_999, // card words: an empty slot over a repeat (reach-guidance); + one head and typed regions (Issue 3650); + the phone row name (Issue 4297); + a card's own control in its head (Issue 7366)
   'agent/skills/basalt-design/references/chart-color.md': 3_847, // + small marks (Issue 3614); + color separates, a lone series is neutral (Issue 7365); + the muted series colors (fold-tok-series)
   'agent/skills/basalt-design/references/chart-form.md': 4_746, // its chooser moved to the form table (reach-guidance); + small marks (Issue 3614)
