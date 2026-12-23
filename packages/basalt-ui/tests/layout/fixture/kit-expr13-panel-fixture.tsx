@@ -48,6 +48,43 @@ function SitesTable({ id, count }: { id: string; count: number }): ReactElement 
   return <DataTable table={table} />
 }
 
+type Line = { id: string; name: string; group: string; amount: number }
+const LINE_ROWS: readonly Line[] = Array.from({ length: 30 }, (_, i) => ({
+  id: `l${i}`,
+  name: `Line ${i + 1}`,
+  group: i < 3 ? 'Rent' : 'Food',
+  amount: 10 + i,
+}))
+const line = col<Line>()
+const LINE_COLUMNS = [
+  line.entity('name', { header: 'Name', priority: 1 }),
+  line.money('amount', { header: 'Amount', priority: 1, currency: 'EUR', footer: 'sum' }),
+]
+
+/** A table with a footer row, shorter and longer than the panel's 8 declared rows. */
+function Totals({ id, count }: { id: string; count: number }): ReactElement {
+  const table = useDataTable<Line>({
+    id,
+    label: 'Lines',
+    columns: LINE_COLUMNS,
+    data: LINE_ROWS.slice(0, count),
+    getRowId: (row) => row.id,
+    mode: { kind: 'client' },
+    phase: 'ready',
+  })
+  return (
+    <div data-testid={id} data-density="normal" className="min-w-0">
+      <DataPanel
+        title="Lines"
+        phase="ready"
+        empty={null}
+        bodySize={{ rows: 8 }}
+        body={() => <DataTable table={table} />}
+      />
+    </div>
+  )
+}
+
 function Sites({
   id,
   count,
@@ -106,6 +143,8 @@ function Fixture(): ReactElement {
       <Sites id="x13-sites-six" count={6} rows={7} />
       <Sites id="x13-sites-loading" count={4} rows={5} phase="loading" />
       <Switch />
+      <Totals id="x13-total-short" count={5} />
+      <Totals id="x13-total-long" count={20} />
     </main>
   )
 }

@@ -136,3 +136,26 @@ describe('a loading frame of a rows body ends where the loaded frame does', () =
     }
   })
 })
+
+describe('a table with a footer shows it, shorter and longer than the declared rows', () => {
+  for (const viewport of [PHONE, WIDE]) {
+    for (const id of ['x13-total-short', 'x13-total-long']) {
+      test(`${id} at ${viewport.width}: the footer is inside the box, which ends under it`, async () => {
+        const page = await open(viewport)
+        const room = await page.raw.evaluate((testid) => {
+          const root = document.querySelector<HTMLElement>(`[data-testid="${testid}"]`)!
+          const box = root.querySelector<HTMLElement>('[data-slot="card-phase"]')!
+          const foot = root.querySelector<HTMLElement>('[data-slot="table-footer"]')!
+          const rect = foot.getBoundingClientRect()
+          return {
+            height: rect.height,
+            under: box.getBoundingClientRect().bottom - rect.bottom,
+          }
+        }, id)
+        expect(room.height).toBeGreaterThan(0)
+        expect(room.under).toBeGreaterThanOrEqual(-1)
+        expect(room.under).toBeLessThanOrEqual(2)
+      })
+    }
+  }
+})
