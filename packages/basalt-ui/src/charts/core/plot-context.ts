@@ -62,15 +62,15 @@ const size = (width: number, height: number): PlotSize => ({ width, height })
 
 /** The engine's room outside its outermost tick label (`scene.js` `automaticGuideInset`), px. */
 const GUIDE_INSET = 4
-const TICK_LABEL = /(^|:)(x|y|y2)-tick-label:/
+const AXES = 'ts-chart__axes'
 
-/** The leftmost edge of any tick label under `nodes`, in the scene's px; `Infinity` with none. */
+/** The leftmost edge of any label under `nodes`, in the scene's px; `Infinity` with none. */
 function labelsLeft(nodes: readonly SceneNode[], shift: number): number {
   let left = Number.POSITIVE_INFINITY
   for (const node of nodes) {
     if (node.kind === 'group')
       left = Math.min(left, labelsLeft(node.children, shift + (node.translateX ?? 0)))
-    else if (node.kind === 'label' && node.text !== '' && TICK_LABEL.test(node.key)) {
+    else if (node.kind === 'label' && node.text !== '') {
       const { x } = measureChartText(node.text, {
         fontSize: node.fontSize ?? 16,
         fontWeight: node.fontWeight,
@@ -86,7 +86,7 @@ function labelsLeft(nodes: readonly SceneNode[], shift: number): number {
 }
 
 /**
- * The left margin the first plot would take from its own tick labels, px, whatever margin is locked: the
+ * The left margin the first plot would take from its own axis labels (ticks and titles), px, whatever margin is locked: the
  * room from the leftmost label to the plot's edge, as the engine measures it. A pane that locked a
  * shared gutter still reports what its labels need now, so the shared one follows them both ways.
  * `undefined` before the engine has laid the plot out.
@@ -94,5 +94,13 @@ function labelsLeft(nodes: readonly SceneNode[], shift: number): number {
 export function naturalLeftOf(scene: Pick<ChartScene, 'nodes'>): number | undefined {
   const [marks] = find(scene.nodes, (g) => g.key.endsWith('marks') && g.clip !== undefined)
   if (marks?.clip === undefined) return undefined
-  return Math.max(GUIDE_INSET, marks.clip.x - labelsLeft(scene.nodes, 0) + GUIDE_INSET)
+  return Math.max(
+    GUIDE_INSET,
+    marks.clip.x -
+      labelsLeft(
+        find(scene.nodes, (g) => g.className === AXES),
+        0,
+      ) +
+      GUIDE_INSET,
+  )
 }
