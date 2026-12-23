@@ -9,7 +9,7 @@
   "packages/basalt-ui/scripts/export-surface/table.json": "eabd3cd654954a7dd9e6f4567224923c3fcad4ef78db4bfb7eed80e37c91f035",
   "packages/basalt-ui/src/ai/contract.ts": "0f070f3afa688edb0ec397ab9c0e4efcb297c364e959fbdcbd37405f60e1ddcc",
   "packages/basalt-ui/src/cards/contract.ts": "8e92e92b6d40b25928ee739d8c1909b36cbea325b0fdc05c8eefb45eb6a7b005",
-  "packages/basalt-ui/src/charts/contract.ts": "84b37bbcd0bb9ee2f457f115cd34ab6c38407f340047fb4cf5c9c038ed49fee1",
+  "packages/basalt-ui/src/charts/contract.ts": "f8bb24675db08a2c8df69e99ed3f6625b1d9cfaf7bc81c21be8f85fe273e9d35",
   "packages/basalt-ui/src/content/contract.ts": "debc84f362141a480644f4ebe7c94614e35a76b840679f253771933483096b54",
   "packages/basalt-ui/src/controls/contract.ts": "425eaa87777cc56753f356f70bd7e4495efe59299b04670eca1f844950f5e93f",
   "packages/basalt-ui/src/core/ports.ts": "4315bbf0972a395a728a9d7588c4d66da04a254fce6ee57d7b9572a87f0b3af6",
