@@ -1,5 +1,0 @@
-kind: Fixed
-body: Month view draws only the events that fit in a day's cell, and '+n more' counts the rest, so a busy day no longer spills past its cell onto the next week's day numbers.
-time: 2026-12-23T08:01:08.409516+01:00
-custom:
-    Issues: "9404"

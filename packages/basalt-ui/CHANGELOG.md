@@ -2,6 +2,21 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.50.0](https://github.com/jkrumm/basalt-ui/compare/v3.49.0...v3.50.0) (2026-12-23)
+Form fields take a label that is there for a screen reader only and takes no room, for a control whose value already names it. Month views draw only the events that fit a day's cell, and the landing skill ports a page you name value by value.
+
+
+### Added
+
+* FormField takes labelHidden: the label is for a screen reader only and takes no room, for a control whose value names it. <!-- upstream: 9405 -->
+
+### Changed
+
+* The landing skill reads your taste file, ports a page you name as the look value by value, and sends each tour to the dev address where you can mark the page. <!-- upstream: 9364 -->
+
+### Fixed
+
+* Month view draws only the events that fit in a day's cell, and '+n more' counts the rest, so a busy day no longer spills past its cell onto the next week's day numbers. <!-- upstream: 9404 -->
 ## [3.49.0](https://github.com/jkrumm/basalt-ui/compare/v3.48.0...v3.49.0) (2026-12-23)
 Basalt UI now enforces the copy caps on app text: an app label over 4 words, a subtitle or caption over 5, a tooltip over 8 or an info text over 25 fails `basalt-ui lint` and the edit hook refuses it. Cut such text before you upgrade, then run `basalt-ui sync` to take the error level.
 
