@@ -314,6 +314,7 @@ await_completion() {
 # that fails outright (network, registry 5xx) is retried rather than treated as a mismatch — only a
 # DEFINITE wrong version, or the deadline, ends this.
 await_registry() {
+  overtaken_by='' # set when a later release already holds `latest`
   local want="$1" prev="${last_tag#v}" deadline=$((SECONDS + REGISTRY_TIMEOUT)) got
   while :; do
     got=$(npm view --prefer-online basalt-ui version 2>/dev/null || echo '')
@@ -321,6 +322,7 @@ await_registry() {
     # The lock is free by now: a later release may already hold `latest`.
     if [ -n "$got" ] && [ "$got" != "$prev" ] &&
       [ "$(npm view --prefer-online "basalt-ui@$want" version 2>/dev/null)" = "$want" ]; then
+      overtaken_by="$got"
       return 0
     fi
     if [ "$SECONDS" -ge "$deadline" ]; then
@@ -344,6 +346,19 @@ release_run() {
   echo "  run: $REPO_URL/actions/runs/$id" >&2
   await_completion "$id" "$RELEASE_WORKFLOW"
   echo "$id"
+}
+
+# The publish of the release before may still be on its way: npm takes no version below `latest`, so the next release
+# waits for that run to end, however it ends.
+await_prior_publish() {
+  local id status deadline=$((SECONDS + RUN_TIMEOUT))
+  id=$(latest_run "$PUBLISH_WORKFLOW")
+  [ -n "$id" ] || return 0
+  until status=$(gh run view "$id" --json status --jq .status 2>/dev/null) && [ "$status" = completed ]; do
+    [ "$SECONDS" -lt "$deadline" ] ||
+      die "the publish run before has not ended after ${RUN_TIMEOUT}s — $REPO_URL/actions/runs/$id"
+    sleep 15
+  done
 }
 
 # Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
@@ -386,7 +401,7 @@ acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no 
 # Follows the publish run the GitHub release triggered, then the registry, then tells the apps. Reads last_tag, the
 # tag before this release.
 after_publish() {
-  local publish_before="$1" version="$2" publish_id rerun
+  local publish_before="$1" version="$2" publish_id rerun to
   # `Publish to npm` fires on `release: published` — a separate run that can fail on its own, so the
   # script follows it rather than reporting success at the tag.
   echo "▸ waiting for the npm publish…" >&2
@@ -404,8 +419,10 @@ after_publish() {
 
   # The last step: the apps hear of the release (docs/release.md § Bump Issues). The new tag is on origin only.
   echo
-  rerun="git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to v$version"
-  { git fetch origin --tags --quiet && bun scripts/bump-issues.ts --from "$last_tag" --to "v$version"; } ||
+  # A later release that overtook this one has told the apps already: name its version, never turn them back.
+  to="v${overtaken_by:-$version}"
+  rerun="git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to $to"
+  { git fetch origin --tags --quiet && bun scripts/bump-issues.ts --from "$last_tag" --to "$to"; } ||
     die "v$version is published, but the bump Issues are not all filed (above). Do not release again; rerun: $rerun"
 }
 
@@ -428,6 +445,7 @@ finish_release() {
     [[ "$reply" =~ ^[Yy]$ ]] || die "aborted — nothing was published."
   fi
 
+  await_prior_publish
   publish_before=$(latest_run "$PUBLISH_WORKFLOW")
   gh release create "v$version" --target "$sha" --title "${title:-v$version}" --notes "$notes" >&2 ||
     die "cannot create the GitHub release v$version (above) — run the command again."
@@ -644,6 +662,7 @@ git diff --quiet "$judged" "origin/$BRANCH" ||
   die "$BRANCH moved during the release — run it under the merge lock (docs/release.md)."
 ci_green "$BRANCH" || die "no green full CI run on the head being released (above)."
 
+await_prior_publish
 # Captured BEFORE the release so the publish run this waits on is provably the one it triggered.
 publish_before=$(latest_run "$PUBLISH_WORKFLOW")
 

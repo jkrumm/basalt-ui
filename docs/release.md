@@ -31,7 +31,7 @@ Run it in the background with its output in a log: the whole run takes 30 to 60 
 2. the same checks, the version read from a dry run and confirmed, then the build, the export surface and the grace gate;
 3. a green full CI run on that head. When `master` moved in the line and the new head has none, the run leaves the window
    at once, waits for the run outside it and joins again; the third time it waits inside, so a release always ends;
-4. runs `Make Release` to its end: release commit, tag, GitHub release and app stamps are on `origin`.
+4. waits for the publish run of the release before to end, then runs `Make Release` to its end: release commit, tag, GitHub release and app stamps are on `origin`.
 
 **After the window**, with the lock given back: the publish workflow, the wait for npm to serve the version, the signal
 for stale proof pictures and the bump Issues. A failure here comes after the publish: do not release again.

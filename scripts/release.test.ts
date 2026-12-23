@@ -448,7 +448,15 @@ function releaseSandbox({ registryTimeout }: { registryTimeout?: number } = {}) 
 
   stub('make', note('make'))
   stub('node', 'exit 0')
-  stub('npm', `${note('npm')}\ncat "$ROOT/served" 2>/dev/null || echo 3.1.0`)
+  stub(
+    'npm',
+    `${note('npm')}
+case "$*" in
+  *basalt-ui@3.1.0*) echo 3.1.0 ;;
+  *) cat "$ROOT/served" 2>/dev/null || echo 3.1.0 ;;
+esac`,
+  )
+  stub('sleep', 'exit 0')
   stub(
     'factory',
     `${note('factory')}
@@ -515,7 +523,7 @@ case "$1 $2" in
     case "$*" in
       *--log*) printf "Analysis of 1 commits complete: minor release\\nThe next release version is 3.1.0\\n" ;;
       *conclusion*) echo success ;;
-      *) echo completed ;;
+      *) if [ "$3" = 4 ] && [ -e "$ROOT/publish-busy" ]; then rm "$ROOT/publish-busy"; echo in_progress; else echo completed; fi ;;
     esac ;;
   "pr create")
     if [ -e "$ROOT/pr-lag" ]; then rm "$ROOT/pr-lag"; echo "GraphQL: No commits between master and x (createPullRequest)" >&2; exit 1; fi
@@ -800,6 +808,22 @@ describe('before the merge line', () => {
     const box = releaseSandbox()
     expect(box.release().exitCode).toBe(0)
     inOrder(box, ['dry_run=false', 'lock released', 'npm view', 'bump-issues.ts'])
+  }, 60_000)
+
+  it('names the later version to the apps when one overtook it before npm served this one', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'served'), '3.2.0\n')
+    expect(box.release().exitCode).toBe(0)
+    expect(box.calls()).toContain('bun scripts/bump-issues.ts --from v3.0.0 --to v3.2.0')
+  }, 60_000)
+
+  it('releases only once the publish run before has ended', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'publish'), '4')
+    writeFileSync(join(box.root, 'publish-busy'), '')
+    expect(box.release().exitCode).toBe(0)
+    inOrder(box, ['gh run view 4 --json status', 'dry_run=false'])
+    expect(box.calls().filter((call) => call.startsWith('gh run view 4 '))).toHaveLength(2)
   }, 60_000)
 
   it('exits 3 on a registry still serving the last version, naming the bump-Issue command', () => {
