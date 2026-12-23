@@ -24,12 +24,16 @@ die() {
   exit 1
 }
 
+gh_ready() {
+  command -v gh >/dev/null || die "gh CLI not found"
+  gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
+}
+
 # checkout_state
 # Refuses a checkout a run may not start from. Changes nothing but the remote refs.
 checkout_state() {
   local current
-  command -v gh >/dev/null || die "gh CLI not found"
-  gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
+  gh_ready
 
   current=$(git rev-parse --abbrev-ref HEAD)
   [ "$current" = "$BRANCH" ] || [ "$current" = HEAD ] ||
@@ -76,7 +80,7 @@ in_tree() (
   git worktree add --quiet --detach "$dir/tree" "origin/$BRANCH" >&2 || die "cannot check out origin/$BRANCH"
   cd "$dir/tree" || exit 1
   bun install --frozen-lockfile --ignore-scripts >&2 || die "bun install --frozen-lockfile failed (above)."
-  "$1" "$2"
+  BASALT_IN_TREE=1 "$1" "$2"
 )
 
 # preflight <script>
@@ -200,7 +204,8 @@ case "$#:${1:-}" in
     exit 0
     ;;
   1:retake)
-    # inside `in_tree`: the only place a picture is retaken
+    # only inside `in_tree`: `drop_retake` forces the checkout it runs in
+    [ -n "${BASALT_IN_TREE:-}" ] || die "retake runs only in the worktree \`make proofs\` creates"
     stale=$(stale_pictures) || die "the committed proof no longer matches the package (above) — fix master first."
     if [ -z "$stale" ]; then
       echo "All proof pictures are fresh: nothing to retake."
@@ -211,7 +216,7 @@ case "$#:${1:-}" in
     exit 0
     ;;
   *)
-    echo "usage: $0 [preflight|retake]" >&2
+    echo "usage: $0 [preflight]" >&2
     exit 2
     ;;
 esac
@@ -226,5 +231,6 @@ if before_merge_line; then
   in_merge_window "$@"
 fi
 
+gh_ready
 git fetch origin --quiet
 in_tree scripts/proofs.sh retake
