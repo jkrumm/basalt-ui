@@ -1,0 +1,5 @@
+kind: Added
+body: PanelRail takes onPartFailure, called when a chunk it loads after the first paint does not arrive, so an app can say so and offer a reload.
+time: 2026-12-23T18:37:33.408148+01:00
+custom:
+    Issues: "9666"

@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import type { DataAttributes } from '../common/props'
@@ -74,6 +74,13 @@ export type PanelRailProps = {
   present?: OverlayPresent
   /** Escape inside the panel calls this and the panel stays; without it Escape closes the panel. */
   onEscape?: () => void
+  /**
+   * A chunk the rail needs did not arrive (the strip's buttons, the panel's content or the phone's
+   * sheet), so its place stays empty: say so and offer a reload, which a browser may need before it
+   * fetches the file again. Given this, the rejection is handled: report `error` here. It can run
+   * again when the rail changes between strip and sheet.
+   */
+  onPartFailure?: (error: unknown) => void
 }
 
 /** `element`'s measure, again whenever its box changes; `0` before it is measured. */
@@ -142,7 +149,7 @@ export function useRailLink(
  * What loads before the first paint is the frame: the bar, the screen, the strip's column and the
  * panel's box. The buttons, the panel's header, handle and body and the phone's sheet are chunks that
  * follow it, so `panels` may be `[]` first: a remembered panel does not slide in when the list
- * arrives. The row around the screen sets `--basalt-rail-top` (the bar's height) and
+ * arrives. A chunk that does not arrive leaves its place empty and reaches `onPartFailure`. The row around the screen sets `--basalt-rail-top` (the bar's height) and
  * `--basalt-rail-h` (the window less the bar), so `children` never measures the bar again. Stable
  * hooks: `RailPanel.buttonAttributes` and the `data-slot`s `panel-rail-strip`, `panel-rail-panel`,
  * `panel-rail-title`, `panel-rail-close` and `panel-rail-badge`.
@@ -174,6 +181,7 @@ export function PanelRail({
   children,
   present,
   onEscape,
+  onPartFailure,
   'aria-label': name,
 }: PanelRailProps): ReactElement {
   const [value, set] = useControl(state)
@@ -183,6 +191,22 @@ export function PanelRail({
   const open = active?.id ?? ''
   const chrome = useChunk(RAIL_CHROME, !sheet)
   const bottom = useChunk(RAIL_SHEET, sheet)
+  // The latest one, so a callback written in line never asks again.
+  const failed = useRef(onPartFailure)
+  useEffect(() => {
+    failed.current = onPartFailure
+  })
+  // `load` hands back the ask `useChunk` just made, so this adds no request.
+  useEffect(() => {
+    if (failed.current === undefined) return undefined
+    let mounted = true
+    ;(sheet ? RAIL_SHEET : RAIL_CHROME).load().catch((error: unknown) => {
+      if (mounted) failed.current?.(error)
+    })
+    return () => {
+      mounted = false
+    }
+  }, [sheet])
 
   const bar = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
