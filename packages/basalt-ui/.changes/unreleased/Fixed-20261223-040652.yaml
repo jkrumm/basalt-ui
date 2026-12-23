@@ -1,5 +1,5 @@
 kind: Fixed
-body: 'Links and sort heads in the static and table parts round their focus ring again: they named a radius the theme does not declare, so no rule was written for it.'
+body: 'Links, heading anchors and sort heads in the static, page and table parts round their focus ring again: they named a radius the theme does not declare, so no rule was written for it.'
 time: 2026-12-23T04:06:52.425137+01:00
 custom:
     Issues: "9825"
