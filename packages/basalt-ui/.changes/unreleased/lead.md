@@ -1,1 +1,0 @@
-A read-only result list can now drop its column menus and its row tab stop, so a page with a list of results no longer adds keyboard stops that do nothing. The focus ring on links, headings and sort heads in the static, page and table parts draws again, after a radius name the theme never declared had left it unstyled.
