@@ -73,6 +73,7 @@ describe('the check tiers', () => {
     for (const gate of [
       'bun run fmt:check',
       'bun run check-literals',
+      'check-legacy-names.ts',
       'check-coverage.ts',
       'check-contract-frozen.ts',
     ]) {
