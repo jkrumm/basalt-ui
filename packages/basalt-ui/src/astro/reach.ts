@@ -61,8 +61,15 @@ const EXTENSIONS = ['', '.js', '.ts', '.tsx', '/index.js', '/index.ts', '/index.
 const MODULE = /\.(?:astro|[cm]?[jt]sx?)$/
 
 function fileAt(path: string): string | null {
-  for (const extension of EXTENSIONS) {
-    const file = path + extension
+  // TypeScript and Astro source name a sibling by the `.js` it is built to.
+  const stem = /\.jsx?$/.exec(path)
+  const candidates = [
+    ...EXTENSIONS.map((extension) => path + extension),
+    ...(stem === null
+      ? []
+      : [`${path.slice(0, stem.index)}.ts`, `${path.slice(0, stem.index)}.tsx`]),
+  ]
+  for (const file of candidates) {
     // A sheet is no module, and no path lies below one.
     if (!MODULE.test(file) || /\.css(?:\/|$)/.test(path)) continue
     if (statSync(file, { throwIfNoEntry: false })?.isFile()) return file

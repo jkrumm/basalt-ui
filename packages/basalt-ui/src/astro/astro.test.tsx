@@ -355,6 +355,29 @@ describe('the speculation rules at astro:build:done', () => {
   })
 })
 
+const writtenSheet = async (command: string) => {
+  const root = tmp()
+  mkdirSync(join(root, 'src'), { recursive: true })
+  writeFileSync(join(root, 'src/island.tsx'), "import { Facts } from 'basalt-ui/page'\n")
+  // The hook resolves the site's own Tailwind plugin from its root.
+  symlinkSync(join(PKG, '../../apps/playground-astro/node_modules'), join(root, 'node_modules'))
+  await basaltAstro({ fonts: false }).hooks['astro:config:setup']({
+    command,
+    config: { root: new URL(`file://${root}/`) },
+    updateConfig: () => {},
+    injectScript: () => {},
+    addClientDirective: () => {},
+  })
+  return readFileSync(join(root, '.basalt/sources.css'), 'utf8')
+}
+
+describe('the sources sheet a command writes', () => {
+  it('lists files for a build and folders for the dev server', async () => {
+    expect(await writtenSheet('build')).toMatch(/@source "[^"]*\/page\/facts\.(?:js|tsx)";/)
+    expect(await writtenSheet('dev')).toMatch(/@source "[^"]*\/page";/)
+  })
+})
+
 describe('the client directive', () => {
   it('registers client:interaction, its module beside the built file', async () => {
     const directives: { name: string; entrypoint: string }[] = []

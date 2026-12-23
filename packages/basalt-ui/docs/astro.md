@@ -32,7 +32,7 @@ export default defineConfig({ integrations: [react(), basaltAstro()] })
 ```
 
 `basaltAstro()` does these things in `astro:config:setup`: it adds `@tailwindcss/vite` (never add it to
-`vite.plugins` as well; its one transform appends `import 'basalt-ui/table.css'`, the table tiers, to a site module that imports `basalt-ui/table`, as `basalt()` does for an app), writes `.basalt/sources.css` (a build lists only the package files your named imports run, so unused parts of a subpath add no CSS; the dev server still lists whole folders) and injects it on every page, registers the three
+`vite.plugins` as well; its one transform appends `import 'basalt-ui/table.css'`, the table tiers, to a site module that imports `basalt-ui/table`, as `basalt()` does for an app), writes `.basalt/sources.css` and injects it on every page, registers the three
 faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme boot, in every head, and registers the `client:interaction` directive (the hydration ladder below names when to use it).
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
@@ -56,11 +56,15 @@ What a page ships:
 | an island | as above | React and Astro's runtime (71.5 kB gzip), then the island |
 
 The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records (a css row with `"scope": "page"` is left out: a sheet for one page, such as the accents of a campaign page, which that page imports itself, `import '../accents.css'` in its frontmatter, so its rules ship in that page's css only), then the
-`@source` lines of everything the site's own imports reach (`basalt-ui/charts`, `basalt-ui/ui/dialog`, the MDX
-tags): the closure `basalt()` computes for a Vite app, so a dialog island brings the button it draws, with an
-`@source not` line for each primitive nothing reaches (never `alert` or `table`, which `static.css` sources), and `@source not` lines for the placed preset files (`.stylelintrc.basalt.json`, `.oxlintrc.basalt.json`). The paths resolve from the installed package, so a hoisted workspace install works the same and no
-`@source` line is written by hand. It is rewritten on every build and dev start; a new import is picked up
-on the next one. `basaltAstro({ sources: false })` injects `basalt-ui/static.css` instead, for a site that
+`@source` lines of what the site's own imports reach (`basalt-ui/charts`, `basalt-ui/ui/dialog`, the MDX
+tags), so a dialog island brings the button it draws. A build lists the package files the named imports run, one
+line each, so an unused part of a subpath adds no CSS. The dev server lists the folders of the closure `basalt()`
+computes for a Vite app instead, with an `@source not` line for each primitive nothing reaches (never `alert` or
+`table`, which `static.css` sources), so a part added from a subpath already in use is styled without a restart.
+Both write `@source not` lines for the placed preset files (`.stylelintrc.basalt.json`, `.oxlintrc.basalt.json`).
+The paths resolve from the installed package, so a hoisted workspace install works the same and no `@source` line
+is written by hand. It is rewritten on every build and dev start; a new import is picked up on the next one.
+`basaltAstro({ sources: false })` injects `basalt-ui/static.css` instead, for a site that
 lists its own sources.
 
 `<BasaltFonts />` emits the faces and preloads none of them: text paints with the stylesheet in a fallback of matched metrics, and each face swaps in when it arrives. Its `html:root` mapping of the `--basalt-font-*` variables wins over a token sheet's `:root`; a site changes a face with the `fonts` key of the series file. The faces load the `latin` and
