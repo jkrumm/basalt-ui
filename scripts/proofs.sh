@@ -12,6 +12,7 @@ BRANCH="master"
 # What a retake writes, and all it commits.
 PICTURES=(apps/marketing/src/data/proof.json apps/marketing/src/assets/proof)
 pushed='' # the pictures' branch, once it is on origin and until it is merged
+retake='' # the pictures' local branch, while it exists
 
 die() {
   echo "✖ $*" >&2
@@ -19,8 +20,9 @@ die() {
 }
 
 # sync_master <mode> <args…>
-# Leaves a clean `master` equal to origin's, with its dependencies installed. Mode `dry` pulls nothing. A pull may have
-# changed the calling script, so it then runs the pulled one with the same arguments.
+# Leaves a clean checkout at origin's `master`, with its dependencies installed. It may start on `master` or detached:
+# another worktree can hold the branch, so no step here needs it. Mode `dry` moves nothing. A move may have changed the
+# calling script, so it then runs the new one with the same arguments.
 sync_master() {
   local mode="$1" current
   shift
@@ -28,7 +30,8 @@ sync_master() {
   gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
 
   current=$(git rev-parse --abbrev-ref HEAD)
-  [ "$current" = "$BRANCH" ] || die "on '$current' — run this from '$BRANCH' only"
+  [ "$current" = "$BRANCH" ] || [ "$current" = HEAD ] ||
+    die "on '$current' — run this from '$BRANCH' or a detached HEAD"
   # Tracked changes only. What gets released is `origin/$BRANCH` checked out fresh in CI, so an
   # untracked local file cannot reach it — failing on one (a stray `.env.local`, an editor scratch
   # file, a `.claude/` dir) would block a release for a reason that has nothing to do with the release.
@@ -38,10 +41,14 @@ sync_master() {
 
   git fetch origin --quiet
   if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]; then
-    [ "$mode" = full ] || die "local $BRANCH differs from origin/$BRANCH — push or pull first"
+    [ "$mode" = full ] || die "the checkout differs from origin/$BRANCH — push or pull first"
     git merge-base --is-ancestor HEAD "origin/$BRANCH" ||
-      die "local $BRANCH holds commits origin/$BRANCH lacks — land or drop them first"
-    git merge --ff-only --quiet "origin/$BRANCH"
+      die "the checkout holds commits origin/$BRANCH lacks — land or drop them first"
+    if [ "$current" = "$BRANCH" ]; then
+      git merge --ff-only --quiet "origin/$BRANCH"
+    else
+      git switch --quiet --detach "origin/$BRANCH"
+    fi
     exec "$0" "$@"
   fi
   # A checkout that just moved holds an old node_modules, and a build fails on it.
@@ -67,12 +74,14 @@ slotted() {
   fi
 }
 
-# A failed retake or landing leaves the checkout as the next run needs it: on master, with no half-written picture.
+# A failed retake or landing leaves the checkout as the next run needs it: detached at origin's master, with no
+# half-written picture and no local branch.
 # Its pull request is closed too, or every new run would leave another one open.
 restore_checkout() {
   git restore --staged --worktree -- "${PICTURES[@]}"
   git clean -fdq -- apps/marketing/src/assets/proof
-  git switch --quiet "$BRANCH"
+  git switch --quiet --detach "origin/$BRANCH"
+  [ -z "$retake" ] || git branch --quiet -D "$retake"
   [ -z "$pushed" ] || gh pr close "$pushed" --delete-branch >&2 || echo "close by hand: $pushed" >&2
 }
 
@@ -83,6 +92,7 @@ land_pictures() {
   echo "▸ retaking the stale proof pictures…" >&2
   trap restore_checkout EXIT
   git switch --quiet -c "$branch"
+  retake=$branch
   make browser-shell >&2
   slotted bun apps/marketing/scripts/proof.ts --stale >&2 || die "the retake failed (above)."
   git add -A -- "${PICTURES[@]}"
@@ -96,10 +106,10 @@ land_pictures() {
   bun scripts/merge-guard.ts --wait >&2 || die "the pictures' pull request is not mergeable (above): $branch"
   gh pr merge "$branch" --rebase >&2 || die "cannot merge the pictures' pull request: $branch"
   pushed=''
-  git switch --quiet "$BRANCH"
   git fetch --quiet origin
-  git merge --ff-only --quiet "origin/$BRANCH"
+  git switch --quiet --detach "origin/$BRANCH"
   git branch --quiet -D "$branch"
+  retake=''
   trap - EXIT
 }
 

@@ -8,7 +8,7 @@
 # the OIDC identity that pushes to the registry with provenance. This script is a local FRONT DOOR
 # to that pair, not a third path. What it adds:
 #
-#   • a preflight (right branch, clean tree, in sync) before anything is dispatched — including
+#   • a preflight (`master` or detached, clean tree, in sync) before anything is dispatched — including
 #     `release-migrating.ts --check`, because `prepareCmd`'s MIGRATING generation runs in the
 #     `prepare` step, which a dry run SKIPS, so nothing else in the pipeline can catch a bad
 #     migration row or an unmapped removal;

@@ -44,6 +44,9 @@ that no longer matches the package (`proof.ts --check` fails) still refuses the 
 factory merge-lock --project basalt-ui -- make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" proofs
 ```
 
+`make proofs` and `make release` start from the main checkout on `master` or detached, so a worktree that holds the
+branch does not stop them; `make proofs` leaves it detached at `origin/master`.
+
 `make proofs` pulls `master`, retakes the stale pictures and lands them by a pull request, waiting for its CI
 (`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it. It is a local
 command because those builds need the sibling checkouts, which a CI job does not have.
@@ -150,7 +153,7 @@ creates the GitHub release, using a PAT that bypasses branch protection. Its rel
 commit after the publish. **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
-The wrapper adds what a bare dispatch can't: a preflight (on `master`, clean tree, pulled, the release notes, a proof
+The wrapper adds what a bare dispatch can't: a preflight (on `master` or detached, clean tree, pulled, the release notes, a proof
 that matches the package, and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
 before the real one is offered, one confirmation on the number itself, a follow-through to the
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
