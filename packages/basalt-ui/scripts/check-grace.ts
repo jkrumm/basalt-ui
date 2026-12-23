@@ -8,8 +8,8 @@
  *
  * A test-time gate measures `package.json`'s CURRENT version, which is the version already
  * published — by construction it can only go red AFTER the release that shipped the due entry. And nothing catches it there either:
- * semantic-release writes the new version in a `chore: release … [skip ci]` commit, so CI never
- * runs on it, and `release.yml` runs no tests of its own. The first unrelated push afterwards is
+ * semantic-release writes the new version in a `chore: release …` commit, so CI runs
+ * on it only after the publish, and `release.yml` runs no tests of its own. The first unrelated push afterwards is
  * what fails, one minor too late, with the promotion only landable in the minor after that.
  *
  * So the gate needs the version that is ABOUT to be cut, which only the release dry run knows.
