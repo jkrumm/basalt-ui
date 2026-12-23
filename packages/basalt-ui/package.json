@@ -521,7 +521,7 @@
     "typecheck": "bun check --no-script -p tsconfig.json && bun check --no-script -p tsconfig.nav-guard.json && bun check --no-script -p tsconfig.rule-tags.json",
     "check-budgets": "bun scripts/check-budgets.ts",
     "test": "cd ../.. && bun scripts/unit-test.ts packages/basalt-ui",
-    "test:browser": "bun ./tests/layout/fixture/tailwind-precompile.ts && vitest run --config=./tests/browser/vitest.config.ts",
+    "test:browser": "bun ./scripts/test-browser.ts",
     "pack-test": "bash scripts/pack-test.sh",
     "prepack": "bun run build",
     "prepublishOnly": "bun run build && bun run typecheck && bun scripts/release-migrating.ts --packed .",
