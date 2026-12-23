@@ -61,6 +61,11 @@ type Source<T> =
 export type FormFieldProps<T = unknown> = Source<T> & {
   /** The visible name of the control. Required: an unlabelled control has no accessible name. */
   label: NonNullable<ReactNode>
+  /**
+   * The label is read by a screen reader and takes no room, for a control whose value names it (a
+   * header's language select). Its required mark and dot are not drawn, and the field always stacks.
+   */
+  labelHidden?: boolean
   /** Help text under the control, wired to it through `aria-describedby`. */
   description?: ReactNode
   /** Marks the control required: a `*` glyph for the eye and `required` on the control. */
@@ -164,6 +169,7 @@ type FrameProps = {
   /** The control is an on/off one (a switch, a checkbox): in a row it stays at the end at every width. */
   toggle: boolean
   label: ReactNode
+  labelHidden: boolean | undefined
   description: ReactNode
   required: boolean | undefined
   disabled: boolean | undefined
@@ -189,6 +195,7 @@ function Frame({
   layout: own,
   toggle,
   label,
+  labelHidden,
   description,
   required,
   disabled,
@@ -199,7 +206,8 @@ function Frame({
 }: FrameProps): ReactElement {
   const [nativeDisabled, ref] = useNativeFieldsetDisabled()
   const inherited = use(FormFieldLayoutContext)
-  const row = (own ?? inherited) === 'row'
+  // A row is the label beside the control: with no visible label there is none.
+  const row = labelHidden !== true && (own ?? inherited) === 'row'
   const off = disabled === true || nativeDisabled
   const field = (
     <Field
@@ -226,6 +234,8 @@ function Frame({
       {...(dirty && { 'data-dirty': '' })}
       className={cn(
         'min-w-0',
+        // Out of the flow, so it takes no gap; `relative` keeps it inside the field's scroller.
+        labelHidden === true && 'relative *:data-[slot=field-label]:sr-only',
         row && (toggle ? ROW_TOGGLE_GRID : ROW_GRID),
         row && ROW_AREAS,
         row ? undefined : className,
@@ -270,6 +280,7 @@ function Frame({
 function SubmitField<T>({
   field,
   label,
+  labelHidden,
   description,
   required,
   disabled,
@@ -302,6 +313,7 @@ function SubmitField<T>({
       layout={layout}
       toggle={typeof field.state.value === 'boolean'}
       label={label}
+      labelHidden={labelHidden}
       description={description}
       required={required}
       disabled={disabled}
@@ -317,6 +329,7 @@ function SubmitField<T>({
 function PreferenceField<T>({
   control,
   label,
+  labelHidden,
   description,
   required,
   disabled,
@@ -335,6 +348,7 @@ function PreferenceField<T>({
       layout={layout}
       toggle={typeof value === 'boolean'}
       label={label}
+      labelHidden={labelHidden}
       description={description}
       required={required}
       disabled={disabled}
@@ -365,6 +379,9 @@ function PreferenceField<T>({
  *
  * @example
  * <FormField label="Compact rows" control={prefs.compact}>{(bind) => <Switch {...bind} />}</FormField>
+ *
+ * @example
+ * <FormField label="Language" labelHidden control={prefs.language}>{(bind) => <NativeSelect {...bind}>{languages}</NativeSelect>}</FormField>
  */
 export function FormField<T>(props: FormFieldProps<T>): ReactElement {
   if (props.field !== undefined) return <SubmitField {...props} field={props.field} />

@@ -7,6 +7,7 @@
  * - `ff-narrow`: a 17 rem frame holding the same row (stacked);
  * - `ff-kinds`: one `FormField` of every control kind, a long label, description and error each;
  * - `ff-clean`: a field with no error yet, the empty live region;
+ * - `ff-hidden`: a field with a `labelHidden` label, as tall as its control;
  * - `ff-swatch`: a `SwatchPicker` in a field: packed to its own four columns, not the field's width.
  */
 import { createRoot } from 'react-dom/client'
@@ -95,6 +96,11 @@ function Fixture(): ReactElement {
       </Frame>
       <Frame testid="ff-clean" width="w-[24rem]">
         <FormField label="Email" description={LONG_HELP} field={fieldLike('')}>
+          {(bind) => <Input {...bind} />}
+        </FormField>
+      </Frame>
+      <Frame testid="ff-hidden" width="w-[9rem]">
+        <FormField label="Language" labelHidden control={pref}>
           {(bind) => <Input {...bind} />}
         </FormField>
       </Frame>

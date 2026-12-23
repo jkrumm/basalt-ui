@@ -172,6 +172,18 @@ layout('FormField and FormRow', () => {
         expect(result.clipped).toBe(0)
       })
 
+      test('a hidden label takes no room: the field is as tall as its control', async () => {
+        const page = await open(viewport)
+        const heights = await page.raw.evaluate(() => {
+          const of = (slot: string): number =>
+            document
+              .querySelector<HTMLElement>(`[data-testid="ff-hidden"] [data-slot="${slot}"]`)!
+              .getBoundingClientRect().height
+          return { field: of('field'), input: of('input') }
+        })
+        expect(heights.field).toBeCloseTo(heights.input, 0)
+      })
+
       test('a switch and a checkbox keep their own size in a field; an input fills it', async () => {
         const page = await open(viewport)
         const sizes = await page.raw.evaluate(() => {

@@ -22,6 +22,7 @@ FormField<T>(props: FormFieldProps<T>): ReactElement
   field?: Omit<FieldLike<T>, "handleChange"> & { handleChange(next: NoInfer<T>): void; }  // A TanStack Form field, or any `FieldLike`: submit forms
   control?: ControlSource<T>  // A store `ControlHandle` (instant-apply preferences, a dot while it is not the default) or any handle with `useValue()`, such as a synced state's `field(key)`: the row applies at once
   label: NonNullable<ReactNode>  // The visible name of the control
+  labelHidden?: boolean  // The label is read by a screen reader and takes no room, for a control whose value names it (a header's language select)
   description?: ReactNode  // Help text under the control, wired to it through `aria-describedby`
   required?: boolean  // Marks the control required: a `*` glyph for the eye and `required` on the control
   disabled?: boolean  // Disables the control
@@ -50,4 +51,10 @@ FormField<T>(props: FormFieldProps<T>): ReactElement
 
 ```tsx
 <FormField label="Compact rows" control={prefs.compact}>{(bind) => <Switch {...bind} />}</FormField>
+```
+
+## Example
+
+```tsx
+<FormField label="Language" labelHidden control={prefs.language}>{(bind) => <NativeSelect {...bind}>{languages}</NativeSelect>}</FormField>
 ```
