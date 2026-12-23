@@ -523,6 +523,7 @@ esac`,
 
   return {
     root,
+    checkout,
     proof,
     git: (command: string) => sh(checkout, `git ${command}`),
     release: (...args: string[]) => exec(['scripts/release.sh', ...args]),
@@ -543,6 +544,13 @@ const signals = (box: Sandbox): string =>
     .calls()
     .join('\n')
     .match(/^factory signal file[\s\S]*?(?=^(?:gh|bun|npm|make) |(?![\s\S]))/m)?.[0] ?? ''
+
+/** Asserts that the checkout is detached at origin's master and no retake branch is left. */
+function expectRestored(box: Sandbox): void {
+  expect(box.git('rev-parse --abbrev-ref HEAD')).toBe('HEAD')
+  expect(box.git('rev-parse HEAD')).toBe(box.git('rev-parse origin/master'))
+  expect(box.git('branch --list "chore/proofs-*"')).toBe('')
+}
 
 /** Asserts that the calls holding each part happened, in this order. */
 function inOrder(box: Sandbox, parts: string[]): void {
@@ -679,6 +687,7 @@ describe('make proofs', () => {
       'chore: retake the stale proof pictures\ndocs: another merge\nfix: a fix',
     )
     expect(box.git(`show HEAD:${box.proof}`)).toBe('fresh')
+    expectRestored(box)
     inOrder(box, [
       'bun install --frozen-lockfile',
       'proof.ts --stale',
@@ -688,23 +697,33 @@ describe('make proofs', () => {
     expect(published(box)).toEqual([])
   }, 60_000)
 
+  it('runs while another worktree holds master', () => {
+    const box = releaseSandbox()
+    box.git('switch -q --detach')
+    box.git(`worktree add -q '${join(box.root, 'lead')}' master`)
+    const result = box.proofs()
+    expect(result.exitCode).toBe(0)
+    expect(box.git(`show HEAD:${box.proof}`)).toBe('fresh')
+    expectRestored(box)
+  }, 60_000)
+
   it("closes the pictures' pull request when it cannot be merged", () => {
     const box = releaseSandbox()
     writeFileSync(join(box.root, 'break-guard'), '')
     const result = box.proofs()
     expect(result.exitCode).toBe(1)
-    expect(box.git('rev-parse --abbrev-ref HEAD')).toBe('master')
+    expectRestored(box)
     expect(box.calls().filter((call) => call.startsWith('gh pr close chore/proofs-'))).toHaveLength(
       1,
     )
   }, 60_000)
 
-  it('leaves master clean when the retake fails', () => {
+  it('leaves a clean checkout when the retake fails', () => {
     const box = releaseSandbox()
     writeFileSync(join(box.root, 'break-retake'), '')
     const result = box.proofs()
     expect(result.exitCode).toBe(1)
-    expect(box.git('rev-parse --abbrev-ref HEAD')).toBe('master')
+    expectRestored(box)
     expect(box.git('status --porcelain')).toBe('')
     expect(box.calls().filter((call) => call.startsWith('gh pr create'))).toEqual([])
   }, 60_000)
