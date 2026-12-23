@@ -30,7 +30,7 @@ import Layout from '../layouts/Layout.astro'
             </div>
             <p class="hand-note">
               {HERO.note}{' '}
-              <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="hero" class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
+              <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="hero" class="focus-ring rounded-chip text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
             </p>
             <MotionPause client:idle pause={MOTION.pause} play={MOTION.play} />
           </div>
@@ -101,7 +101,7 @@ import Layout from '../layouts/Layout.astro'
           <PartsWall client:visible />
         </div>
         <p class="hand-more">
-          <a href={PARTS.all.href} class="focus-ring rounded-sm text-foreground underline underline-offset-4 hover:text-brand">{PARTS.all.label}</a>
+          <a href={PARTS.all.href} class="focus-ring rounded-chip text-foreground underline underline-offset-4 hover:text-brand">{PARTS.all.label}</a>
         </p>
       </div>
     </section>
@@ -139,7 +139,7 @@ import Layout from '../layouts/Layout.astro'
         <p class="hand-sub">{CLOSE.text}</p>
         <div class="hand-actions">
           <PromptBar prompt={HERO.prompt} label={HERO.promptLabel} copy={HERO.copy} copied={HERO.copied} event="copy_agent_prompt" section="close" />
-          <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="close" class="focus-ring rounded-sm text-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
+          <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="close" class="focus-ring rounded-chip text-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
         </div>
       </div>
     </section>
