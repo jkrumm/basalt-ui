@@ -58,7 +58,7 @@ What a page ships:
 The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records (a css row with `"scope": "page"` is left out: a sheet for one page, such as the accents of a campaign page, which that page imports itself, `import '../accents.css'` in its frontmatter, so its rules ship in that page's css only), then the
 `@source` lines of what the site's own imports reach (`basalt-ui/charts`, `basalt-ui/ui/dialog`, the MDX
 tags), so a dialog island brings the button it draws. A build lists the package files the named imports run, one
-line each, so an unused part of a subpath adds no CSS. The dev server lists the folders of the closure `basalt()`
+line each, so an unused part of a subpath adds no CSS. The build also writes an `@source not` line for each part that `static.css` sources and no import runs, so an unused static part adds no CSS either. A static part imported from outside `src` and the workspace libraries gets no styling. The dev server lists the folders of the closure `basalt()`
 computes for a Vite app instead, with an `@source not` line for each primitive nothing reaches (never `alert` or
 `table`, which `static.css` sources), so a part added from a subpath already in use is styled without a restart.
 Both write `@source not` lines for the placed preset files (`.stylelintrc.basalt.json`, `.oxlintrc.basalt.json`).

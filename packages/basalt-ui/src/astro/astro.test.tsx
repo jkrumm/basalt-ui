@@ -294,6 +294,21 @@ describe('.basalt/sources.css', () => {
     expect(sourced.some((line) => /\/page\/facts\.(?:js|tsx)";$/.test(line))).toBe(true)
     expect(sourced.filter((line) => /\/page\/(?:page-bar|panel-rail)\./.test(line))).toEqual([])
   })
+
+  it('drops, for a build, the static parts static.css sources that no import runs', () => {
+    const lines = renderSiteSources({
+      outFile: '/site/.basalt/sources.css',
+      pkgRoot: PKG,
+      keys: [],
+      tags: false,
+      tokenSheets: [],
+      modules: [{ specifier: 'basalt-ui/static', names: ['SiteArticle'] }],
+    }).split('\n')
+    const excluded = lines.filter((line) => line.startsWith('@source not "'))
+    expect(excluded.some((line) => /\/static\/bento\.(?:js|tsx)";$/.test(line))).toBe(true)
+    expect(excluded.filter((line) => /\/static\/article-layout\./.test(line))).toEqual([])
+    expect(lines.some((line) => /^@source "[^"]*\/static\/article-layout\./.test(line))).toBe(true)
+  })
 })
 
 describe('the manifest token sheets', () => {

@@ -161,7 +161,7 @@ export type BasaltAstroOptions = {
 }
 
 /** Writes the site's sources sheet when its bytes change; returns its absolute path. */
-function writeSiteSources(root: string, build: boolean): string {
+function writeSiteSources(root: string, build: boolean, markdown: boolean): string {
   const outFile = join(root, SOURCES_PATH)
   const { keys, tags, modules } = siteImports(join(root, 'src'))
   const css = renderSiteSources({
@@ -170,7 +170,12 @@ function writeSiteSources(root: string, build: boolean): string {
     keys,
     tags,
     tokenSheets: tokenSheets(root),
-    ...(build && { modules }),
+    // The notes plugin writes its parts into Markdown, so no import of the site's names them.
+    ...(build && {
+      modules: markdown
+        ? [...modules, { specifier: 'basalt-ui/astro/notes', names: '*' }]
+        : modules,
+    }),
   })
   if (!existsSync(outFile) || readFileSync(outFile, 'utf8') !== css) {
     mkdirSync(dirname(outFile), { recursive: true })
@@ -340,7 +345,11 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         const sheet =
           options.sources === false
             ? 'basalt-ui/static.css'
-            : writeSiteSources(fileURLToPath(config.root), command === 'build')
+            : writeSiteSources(
+                fileURLToPath(config.root),
+                command === 'build',
+                options.markdown !== undefined,
+              )
                 .split('\\')
                 .join('/')
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
