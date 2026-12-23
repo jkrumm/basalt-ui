@@ -6,6 +6,8 @@
  * the mount as a query's do (`?now=<hour>` moves the clock). `?hours=8-18` sets the hours window and
  * `?hourPx=fit` (or a number) the hour height.
  *
+ * `?view=month&perDay=n&boxH=px` draws n one-hour events on each day of November in a box px tall.
+ *
  * Probes:
  * - 2026-11-23: a cluster of four that overlaps (10:00-11:00, 10:15-10:45, 10:30-12:00, 10:40-10:55),
  *   a lone 14:00-15:00, back-to-back 08:00-08:30 and 08:30-09:00, and a past 07:00-07:15;
@@ -51,6 +53,19 @@ const AFTERNOON: ScheduleEvent[] = [
   { id: 'last', title: 'Last dispatch', start: at(23, 17), end: at(23, 18) },
 ]
 
+/** `?perDay=n`: n one-hour events on every day of November, for the month's fit probe. */
+function busyDays(perDay: number): ScheduleEvent[] {
+  return Array.from({ length: 30 }, (_, i) => i + 1).flatMap((day) =>
+    Array.from({ length: perDay }, (_, k) => ({
+      id: `busy-${day}-${k}`,
+      title: `Visit ${k + 1}`,
+      start: at(day, 8 + k),
+      end: at(day, 9 + k),
+      tone: 'info' as const,
+    })),
+  )
+}
+
 function Fixture(): ReactElement {
   const params = new URLSearchParams(window.location.search)
   const afternoon = params.get('events') === 'afternoon'
@@ -66,12 +81,15 @@ function Fixture(): ReactElement {
   const [date, setDate] = useState('')
   const [from, to] = (params.get('hours') ?? '').split('-').map(Number)
   const hourPx = params.get('hourPx')
+  const perDay = params.get('perDay')
+  const busy = perDay === null ? null : busyDays(Number(perDay))
+  const boxH = Number(params.get('boxH') ?? 900)
   return (
     <main className="p-4">
-      <div className="h-[900px] w-full">
+      <div className="w-full" style={{ height: `${boxH}px` }}>
         <Schedule
           label="Deliveries"
-          events={loaded ? (afternoon ? AFTERNOON : EVENTS) : undefined}
+          events={loaded ? (afternoon ? AFTERNOON : (busy ?? EVENTS)) : undefined}
           phase={loaded ? 'ready' : 'loading'}
           now={afternoon ? at(23, Number(params.get('now') ?? 9)) : NOW}
           view={{ useValue: () => [view, setView] }}

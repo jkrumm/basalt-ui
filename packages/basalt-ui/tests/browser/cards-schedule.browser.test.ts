@@ -85,6 +85,26 @@ function columnFor(columns: Column[], day: string): Column {
   return found
 }
 
+/** Every month day cell: its box, the lowest edge of anything in it, the events it draws and its "+n more". */
+async function monthCells(page: LayoutPage) {
+  return page.raw.evaluate(() =>
+    [...document.querySelectorAll('[data-slot="schedule-month-day"]')].map((cell) => {
+      const box = cell.getBoundingClientRect()
+      const lowest = Math.max(
+        ...[...cell.querySelectorAll('*')].map((el) => el.getBoundingClientRect().bottom),
+      )
+      const more = cell.querySelector('[data-slot="schedule-more"]')
+      return {
+        day: cell.getAttribute('data-day') ?? '',
+        bottom: box.bottom,
+        lowest,
+        drawn: cell.querySelectorAll('[data-slot="schedule-event"]').length,
+        more: more === null ? 0 : Number((more.textContent ?? '').match(/\d+/)?.[0]),
+      }
+    }),
+  )
+}
+
 describe('Schedule', () => {
   describe(`${DESKTOP.name}, week`, () => {
     test('events that overlap in a day column stand side by side, inside the column', async () => {
@@ -300,5 +320,23 @@ describe('Schedule', () => {
       expect(new Set(lefts.map((x) => Math.round(x * 2) / 2)).size).toBe(7)
       expectNoHorizontalOverflow(await page.horizontalOverflow(), 'the month fits 1800 px', DESKTOP)
     })
+
+    for (const height of [480, 680, 1000]) {
+      test(`at ${height} px every day box holds what it draws, and +n more counts the rest`, async () => {
+        for (const perDay of [0, 1, 3, 4, 9]) {
+          const page = await open(DESKTOP, `?view=month&perDay=${perDay}&boxH=${height}`)
+          const cells = await monthCells(page)
+          expect(cells).toHaveLength(42)
+          for (const cell of cells) {
+            const expected = cell.day.startsWith('2026-11-') ? perDay : 0
+            const where = `${cell.day}, ${perDay} events at ${height} px`
+            expect(cell.lowest, where).toBeLessThanOrEqual(cell.bottom + TOLERANCE)
+            expect(cell.drawn + cell.more, where).toBe(expected)
+            if (height === 1000 && expected >= 3)
+              expect(cell.drawn, where).toBeGreaterThanOrEqual(3)
+          }
+        }
+      })
+    }
   })
 })
