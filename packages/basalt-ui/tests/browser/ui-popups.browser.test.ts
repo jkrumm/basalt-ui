@@ -97,6 +97,25 @@ const outsideLandmarks = (page: LayoutPage): Promise<string[]> =>
       .filter((html) => html.includes('data-base-ui-portal'))
   })
 
+/** The two rules an open list popup can break, with axe already on the page. */
+const openViolations = (page: LayoutPage): Promise<string[]> =>
+  page.raw.evaluate(async () => {
+    const axe = (
+      window as unknown as {
+        axe: {
+          run: (
+            context: Document,
+            options: object,
+          ) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }>
+        }
+      }
+    ).axe
+    const result = await axe.run(document, {
+      runOnly: { type: 'rule', values: ['aria-hidden-focus', 'aria-dialog-name'] },
+    })
+    return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)
+  })
+
 const activeTestId = (page: LayoutPage): Promise<string | null> =>
   page.raw.evaluate(() => {
     const el = document.activeElement
@@ -133,7 +152,60 @@ describe('list popups', () => {
       await page.raw.addScriptTag({ content: axeSource })
       expect(await outsideLandmarks(page)).toEqual([])
     })
+
+    test(`${list.name}: axe reports no hidden focus and no unnamed dialog while it is open`, async () => {
+      const page = await open(DESKTOP_1440)
+      await page.raw.click(list.trigger)
+      if (list.key !== undefined) await page.raw.keyboard.press(list.key)
+      await page.raw.waitForSelector('[role="option"]')
+      await page.settle()
+      await page.raw.addScriptTag({ content: axeSource })
+      expect(await openViolations(page)).toEqual([])
+    })
   }
+})
+
+describe('list popups over the page', () => {
+  const hidden = (page: LayoutPage, selector: string): Promise<boolean> =>
+    page.raw.evaluate(
+      (sel) => document.querySelector(sel)!.closest('[aria-hidden="true"]') !== null,
+      selector,
+    )
+
+  test('a combobox in a dialog leaves the page behind the dialog hidden', async () => {
+    const page = await open(DESKTOP_1440)
+    await page.raw.click(byId('up-open-dialog'))
+    await page.raw.click('[data-testid="up-dialog-combobox"] input')
+    await page.raw.waitForSelector('[role="option"]')
+    await page.settle()
+    expect(await hidden(page, byId('up-open-menu'))).toBe(true)
+    expect(await hidden(page, byId('up-nested-popover'))).toBe(false)
+    await page.raw.addScriptTag({ content: axeSource })
+    expect(await openViolations(page)).toEqual([])
+  })
+
+  test('a modal combobox keeps the page hidden, as it asks for', async () => {
+    const page = await open(DESKTOP_1440)
+    await page.raw.click('[data-testid="up-modal-combobox"] input')
+    await page.raw.waitForSelector('[role="option"]')
+    await page.settle()
+    expect(await hidden(page, byId('up-open-menu'))).toBe(true)
+  })
+
+  test('a dialog opened over an open combobox still hides the page', async () => {
+    const page = await open(DESKTOP_1440)
+    await page.raw.click('[data-testid="up-combobox"] input')
+    await page.raw.waitForSelector('[role="option"]')
+    await page.settle()
+    expect(await hidden(page, byId('up-open-menu'))).toBe(false)
+    await page.raw.evaluate(
+      (sel) => (document.querySelector(sel) as HTMLElement).click(),
+      byId('up-open-dialog'),
+    )
+    await page.raw.waitForSelector('[data-slot="dialog-content"]')
+    await page.settle()
+    expect(await hidden(page, byId('up-open-menu'))).toBe(true)
+  })
 })
 
 describe('Popover, Tooltip and Menu', () => {

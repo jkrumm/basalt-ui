@@ -43,6 +43,38 @@ export function useDismissRef(): (node: HTMLElement | null) => (() => void) | un
 }
 
 /**
+ * While a list whose input sits outside the popup is open, Base UI sets `aria-hidden` on the rest of
+ * the page and leaves it focusable (axe `aria-hidden-focus`, mui/base-ui#6071). The APG combobox is
+ * not modal, so those marks are taken back. Drop this when Base UI stops setting them.
+ */
+function exposePage(positioner: HTMLElement): () => void {
+  // `modal` renders a backdrop before the positioner: that list hides the page on purpose.
+  if (positioner.previousElementSibling?.getAttribute('role') === 'presentation') return () => {}
+  const page = positioner.ownerDocument
+  const observer = new MutationObserver((records) => {
+    // A dialog opened over the list hides the list too: its marks stay.
+    if (positioner.closest('[aria-hidden="true"]') !== null) return
+    // Not `activeElement`: a pointer opens the list on `mousedown`, before the input has focus.
+    const input = page.querySelector('[role="combobox"][aria-expanded="true"]')
+    for (const { target, oldValue } of records) {
+      const node = target as Element
+      // Base UI marks the siblings of the popup's and the input's ancestors, nothing else.
+      const beside = node.parentElement
+      if (oldValue !== null || beside === null) continue
+      if (beside.contains(positioner) || beside.contains(input)) {
+        node.removeAttribute('aria-hidden')
+      }
+    }
+  })
+  observer.observe(page.body, {
+    subtree: true,
+    attributeFilter: ['aria-hidden'],
+    attributeOldValue: true,
+  })
+  return () => observer.disconnect()
+}
+
+/**
  * The portalled, anchored popup every combobox-shaped list opens in. It anchors to the whole field
  * box (input or chips) and relabels Base UI's hidden close buttons.
  */
@@ -63,6 +95,18 @@ export function PopupFrame({
 }): ReactElement {
   const anchor = useContext(AnchorContext)
   const dismiss = useDismissRef()
+  const positioner = useCallback(
+    (node: HTMLElement | null) => {
+      if (node === null) return undefined
+      const stopRelabel = dismiss(node)
+      const stopExpose = exposePage(node)
+      return () => {
+        stopRelabel?.()
+        stopExpose()
+      }
+    },
+    [dismiss],
+  )
   const landmark = usePopupLandmark('base.popup.list')
   const Base = kind === 'combobox' ? BaseCombobox : BaseAutocomplete
   return (
@@ -72,7 +116,7 @@ export function PopupFrame({
           {...POPUP_POSITIONER}
           sideOffset={4}
           className={POPUP_POSITIONER_CLASS}
-          ref={dismiss}
+          ref={positioner}
           {...(anchor !== undefined && { anchor: anchor as never })}
         >
           <Base.Popup {...popupProps} data-slot={slot} className={className}>

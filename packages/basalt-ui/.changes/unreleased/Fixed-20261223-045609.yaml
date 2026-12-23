@@ -1,0 +1,5 @@
+kind: Fixed
+body: Open combobox and autocomplete lists no longer hide the rest of the page from assistive technology, and the searchable Select and ModelPicker popups have an accessible name.
+time: 2026-12-23T04:56:09.145008+01:00
+custom:
+    Issues: "9847"

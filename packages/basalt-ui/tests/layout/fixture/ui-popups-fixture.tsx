@@ -58,6 +58,9 @@ function Lists(): ReactElement {
       <div data-testid="up-combobox" className="w-40">
         <Combobox aria-label="Picked fruit" options={FRUIT} />
       </div>
+      <div data-testid="up-modal-combobox" className="w-40">
+        <Combobox aria-label="Locked fruit" options={FRUIT} modal />
+      </div>
       <div data-testid="up-autocomplete" className="w-40">
         <Autocomplete items={['Apple', 'Pear']}>
           <AutocompleteInput aria-label="Typed fruit" />
@@ -151,6 +154,9 @@ function Fixture(): ReactElement {
               </PopoverTrigger>
               <PopoverContent aria-label="Hint">Letters and dashes only.</PopoverContent>
             </Popover>
+            <div data-testid="up-dialog-combobox">
+              <Combobox aria-label="Owner" options={FRUIT} />
+            </div>
           </DialogContent>
         </Dialog>
       </div>

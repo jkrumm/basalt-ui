@@ -12,6 +12,7 @@ import type { ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 import { ai } from '../core/messages/ai'
+import { base } from '../core/messages/base'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
 import { useMessages } from '../core/messages/use-messages'
 import { buttonVariants } from '../ui/button'
@@ -58,7 +59,7 @@ export type ModelPickerProps = (Single | Multiple) & {
  */
 export function ModelPicker(props: ModelPickerProps): ReactElement {
   const { options, rank, placeholder, disabled, className, multiple } = props
-  const t = useMessages(ai)
+  const t = useMessages(ai, base)
   const label = props['aria-label']
   const { list, highlight, selectedIndex, virtual, root } = useListRoot({
     options: options as ListSource<unknown>,
@@ -107,6 +108,7 @@ export function ModelPicker(props: ModelPickerProps): ReactElement {
             className={POPUP_POSITIONER_CLASS}
           >
             <BaseCombobox.Popup
+              aria-label={t('base.popup.list')}
               data-slot="model-picker-content"
               className="flex max-h-(--available-height) w-72 max-w-(--available-width) flex-col overflow-hidden rounded-ctrl border border-border bg-popover shadow-overlay outline-none"
             >

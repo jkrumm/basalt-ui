@@ -6,6 +6,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { usePopupLandmark } from '../core/popup-landmark'
+import { base } from '../core/messages/base'
 import { select } from '../core/messages/select'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
@@ -402,7 +403,7 @@ function SearchableSelect({
   placeholder: string | undefined
   empty: ReactNode
 }): ReactElement {
-  const t = useMessages(select, common)
+  const t = useMessages(select, common, base)
   const {
     list,
     highlight,
@@ -472,6 +473,7 @@ function SearchableSelect({
           <ListSheet height="tall" portal={BaseCombobox.Portal}>
             <BaseCombobox.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
               <BaseCombobox.Popup
+                aria-label={t('base.popup.list')}
                 data-slot="select-content"
                 className={cn(
                   SHEET_LIST_CLASS,
@@ -493,6 +495,7 @@ function SearchableSelect({
                 className={POPUP_POSITIONER_CLASS}
               >
                 <BaseCombobox.Popup
+                  aria-label={t('base.popup.list')}
                   data-slot="select-content"
                   className={cn(
                     selectContentVariants(),
