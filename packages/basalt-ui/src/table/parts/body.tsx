@@ -257,8 +257,12 @@ export function DataRow<T>({
     !planned.identity &&
     spec.kind !== 'actions' &&
     spec.kind !== 'spark' &&
-    !(spec.kind === 'select' && spec.edit !== undefined) &&
     (spec.absent ?? isAbsent)(spec.value(row.original))
+  // What `phoneBlank` takes off the card: an editable select stays, it is where the value is set.
+  const blanked = (column: (typeof columns)[number]): boolean =>
+    model.phoneBlank &&
+    !(column.spec.kind === 'select' && column.spec.edit !== undefined) &&
+    lacks(column)
   // The cell that speaks a row state's text: the first value column a narrow tier keeps.
   const values = columns.flatMap(({ spec, planned }, index) =>
     planned.identity || spec.kind === 'actions' ? [] : [index],
@@ -274,7 +278,7 @@ export function DataRow<T>({
       : form === 'cards'
         ? column.planned.phoneValue || column.planned.phoneMeta !== null
         : form === 'fields'
-          ? onCard(column) && !(model.phoneBlank && lacks(column))
+          ? onCard(column) && !blanked(column)
           : true
   const firstValue =
     values.find((i) => columns[i]!.planned.priority !== 3 && shown(columns[i]!)) ??
@@ -375,7 +379,7 @@ export function DataRow<T>({
         const blank =
           !replaced && model.blankAbsent && tree !== undefined && tree.level > 1 && lacks(column)
         // A state text stands for the row's values, so the cell that speaks it stays.
-        const dropped = model.phoneBlank && !replaced && lacks(column)
+        const dropped = !replaced && blanked(column)
         const tint = replaced ? undefined : tintTone(spec.tint?.(row.original))
         return (
           <TableCell
