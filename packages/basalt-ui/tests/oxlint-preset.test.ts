@@ -152,8 +152,8 @@ describe('profiles', () => {
     )
   })
 
-  it('writes app-copy at warn in the app preset and off in the others', () => {
-    expect(read('oxlint-app.json').rules['basalt/app-copy']).toBe('warn')
+  it('writes app-copy at error in the app preset and off in the others', () => {
+    expect(read('oxlint-app.json').rules['basalt/app-copy']).toBe('error')
     for (const profile of ['bridge', 'parts', 'site']) {
       expect(read(`oxlint-${profile}.json`).rules['basalt/app-copy']).toBe('off')
     }
