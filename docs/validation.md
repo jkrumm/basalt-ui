@@ -71,7 +71,7 @@ the host sends no file back.
 | `static`         | `check-static`                     | the package build (slot `build`), lint and types  | `pre:first`, `check-gates`, `pre:rest`, app builds                                                      |
 | `pack`           | `check-pack`                       | none (`make check` and CI's `gate` job only)      | the pack test                                                                                           |
 | `unit`           | `test`                             |                                                   | the whole unit suite                                                                                    |
-| `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked run, `bun test --changed=<merge base sha>` for the rest                                      |
+| `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked files, then `unit-proof.ts` on the mini after a green run                                    |
 | `layout-fast`    | `layout-fast`                      | the pick (`layout-select.ts`), failed files first | the picked files and the harness                                                                        |
 | `quality-matrix` | `quality-matrix`                   | the pick (`matrix-select.ts`)                     | the picked cells, two at once, three when the grant has 3 cores and 2560 MiB; one at a time on the mini |
 | `astro-matrix`   | `astro-matrix`, `astro-matrix-run` | the pick (`--astro`), the Astro build or builds   | measure, judge, site pages (`UPDATE=1` writes the record, so it stays on the mini)                      |
@@ -135,20 +135,23 @@ Verdict: drop (33 selection misses)
 ## Unit tests the branch reaches (`make test-fast`)
 
 `make check-fast` runs the build and `make check-static`, then `make test-fast` instead of the whole unit suite: `scripts/unit-test.ts --changed`
-(the same processes and the same bunfig). `scripts/unit-select.ts` picks the files in two parts: every file outside the
-`always-on` set runs through `bun test --changed=<merge base>` (bun's own module graph: the tests that import, through any
-chain, a changed file), and the always-on set runs whole. That set is the tests an import graph cannot see because they
+(the same processes and the same bunfig). `scripts/unit-select.ts` picks the files in two parts: the tests that import,
+through any chain, a changed file (`scripts/import-graph.ts`), and the always-on set. "Changed" is measured against the last
+green run of the worktree: after a green run `scripts/unit-proof.ts` records the git tree that was picked and the tests
+proved on it (untracked, in the worktree's git directory), and the next pick takes the diff to that tree, a rebase's foreign
+changes included, when the proof and that diff cover the whole merge base selection; else it takes the diff to the merge
+base. A red run records nothing. A `.changes/` fragment, a budget raise and Markdown are no change of the package. That set is the tests an import graph cannot see because they
 read files or spawn tools: every test outside `apps/` and the `packages/basalt-ui/src/<folder>/` folders (`apps/` runs whole once a file of the package changed: it imports the package by name, which resolves to `dist`, never to the changed `src`; so does a `src/<folder>/` test that lists a directory, since it sweeps files it never imports, and every byte test (`bytes.test.ts`, `*.bytes.test.ts`) once a source file changed, since it bundles its probe with its own build) (the root `tests/`,
 `scripts/`, `packages/basalt-ui/{scripts,tests}`, `tools/`, the files directly in `src/`; the build gate's files, `scripts/build-gate.ts`, are no unit tests), minus the `SLOW` list (8 to 90 s
 each, covered by a script gate of `check-fast` or reached by the graph), plus any test whose text names a changed file by
-its file name or its last two folders (`fixtures/hook`, `src/cli`), `SLOW` ones included: they read fixtures and spawn bins, which are not imports. A change to `bun.lock`, `bunfig.toml`, a `tsconfig`, `tests/setup/` or the unit scripts
-runs the whole suite, and a `package.json` only through `dependencies`, `devDependencies`, `peerDependencies`, `overrides` or `packageManager`, or when it is new, gone or unreadable. Its other fields select like any file, `exports` also like a source change of the package. The price is stated in the script: a test that covers code the branch did not touch is not run here. A pull request's CI run runs the whole suite, as the nightly run and a master push that runs the jobs do (`scripts/unit-test.ts`, `make test` locally); the `--changed` pick is this lead's check only. Measured
+its file name (its last two path segments when another file has the same name) or its last two folders (`fixtures/hook`, `src/cli`), `SLOW` ones included: they read fixtures and spawn bins, which are not imports. A change to `bun.lock`, `bunfig.toml`, a `tsconfig`, `tests/setup/` or the unit scripts (the import graph among them)
+runs the whole suite, and a `package.json` only through `dependencies`, `devDependencies`, `peerDependencies`, `overrides` or `packageManager`, or when it is new, gone or unreadable. Its other fields select like any file, `exports` also like a source change of the package. The price is stated in the script: a test that covers code the branch did not touch is not run here. A pull request's CI run runs the whole suite, as the nightly run and a master push that runs the jobs do (`scripts/unit-test.ts`, `make test` locally); the pick is this lead's check only. Measured
 2026-11-18 on the mini under load: the always-on set is 97 files, about 104 s of the ~330 s the 200 files outside `src/`
 and `apps/` cost, against a whole suite of 412 s. On the mini `test-fast` runs at most two processes at once (`UNIT_WIDTH` is 3 and the budget admits two, while their estimated peaks stay under 2048
 MiB, the step's peak budget, each process counted at its macOS size, 1.3 times its Linux estimate (`MAC_RESIDENT_FACTOR`: the mini held 1.06 to 1.41 times the estimates on 2026-12-17, the step's p90 2320 MiB over 290 runs; counted so, the whole suite peaked at 1840 MiB, 415 s against 270 s, and two chunks no longer run side by side): it was 2816 until 2026-12-02, when `check-fast` peaked at 2.2 to 2.6 GiB with `gen-llms-assert` beside `migrating-imports`), the longest first by each file's measured seconds, so they end together; which files share a process does not
 change. A step host sizes the run from its grant under the 1792 MiB budget, which keeps the chunks one at a time there. `test-fast` takes the slot `unit-fast`, never `unit`: the factory learns
-a step's time and peak by name. It picks in front of the slot, on the working tree, and the run takes the merge base sha
-and the always-on files, so it picks the same tests on the step host (§ Steps off the mini), whose copy is a commit of
+a step's time and peak by name. It picks in front of the slot, on the working tree, and the run takes the picked files,
+so it runs the same tests on the step host (§ Steps off the mini), whose copy is a commit of
 that tree (2026-11-30: the same files per process on both).
 
 ## Memory ceiling of a test process

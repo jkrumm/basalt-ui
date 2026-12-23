@@ -6,8 +6,8 @@
  * lead's own check, and 'make merge-guard' refuses a head without that green run. So the step only has to answer "did what this branch touched break the tests that
  * reach it", and it answers with two sets:
  *
- *   - the files 'bun test --changed=<merge base>' picks: bun's own module graph, the tests that import (directly or
- *     through any chain) a file the branch changed. That is the field-standard tool and needs no name heuristic;
+ *   - the tests that import (directly or through any chain) a changed file, over scripts/import-graph.ts, which holds
+ *     every runtime edge bun's own module graph has (compared 2026-12-23) and also follows 'basalt-ui/*' to its source;
  *   - the always-on set, for what an import graph cannot see: a test that READS files (docs, templates, the whole
  *     package parsed with ts-morph) or spawns a tool imports none of them. Every test outside 'apps/' and outside a
  *     'packages/basalt-ui/src/<folder>/' (the root 'tests/', 'scripts/', 'packages/basalt-ui/scripts' and
@@ -23,18 +23,28 @@
  * text names a changed file or its last two folders ('fixtures/hook', 'src/cli'): the fixtures they read and the bins
  * they spawn are not imports.
  *
+ * "Changed" is measured against the proof of the last green run when there is one (scripts/unit-proof.ts): the files
+ * that differ from the tree it ran, a rebase's foreign changes among them. It counts only when it covers the selection
+ * from the merge base, that is every test of that one is in the proof or in the selection from the proof; otherwise,
+ * and without a proof, the selection starts at the merge base. A `.changes/` fragment, a budget raise and Markdown are no
+ * change of the package.
+ *
  * A change the graph cannot place (a dependency bump, the compiler config, the test preload, the unit scripts)
  * selects the whole suite. A `package.json` does so only through `INSTALL_FIELDS`; any other field selects like any
  * other file, and `exports` also like a source change of the package. A test that covers code the branch did not touch fails in the pull request's whole unit run, not here: that is
  * the price of the speed.
  *
- * Usage: 'bun scripts/unit-select.ts [--base <ref>]' prints the always-on files one per line on stdout, or 'all',
- * and the reasons on stderr. 'scripts/unit-test.ts --changed' is the caller.
+ * Usage: 'bun scripts/unit-select.ts [--base <ref>]' prints the files the next run would take one per line on stdout,
+ * or 'all', and the reasons on stderr. 'scripts/unit-test.ts --changed' is the caller.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 import { BUILD_GATE_MIB } from './build-gate'
+import { createImportGraph } from './import-graph'
+import { readProof, snapshot } from './unit-proof'
+import type { UnitProof } from './unit-proof'
 
 /** A `package.json` edit reaches every test only through one of these: they decide what is installed, and with which bun. */
 const INSTALL_FIELDS = [
@@ -75,7 +85,7 @@ const EVERYTHING: readonly RegExp[] = [
   /(^|\/)bunfig\.toml$/,
   /(^|\/)tsconfig[^/]*\.json$/,
   /^tests\/setup\//,
-  /^scripts\/(unit-(test|select|order|parallelism)|build-gate)\.ts$/,
+  /^scripts\/(unit-(test|select|order|parallelism|proof)|import-graph|build-gate)\.ts$/,
 ]
 
 /**
@@ -96,6 +106,11 @@ const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew (?:Bun\.)?Glob\b/
 
 /** A byte test bundles a probe with its own build: no import edge leads from the source it measures to the test. */
 const BYTES = /[./]bytes\.test\.tsx?$/
+
+/** A release note, a budget raise or prose changes nothing a test of the package runs. */
+const NOT_THE_PACKAGE = /(^|\/)(\.changes|raises|site-budget-raises)\/|\.md$/
+
+const FRAGMENT = /(^|\/)\.changes\//
 
 /** File names shorter than this are too common to name a test's subject. */
 const MIN_NAME = 6
@@ -127,6 +142,8 @@ export interface SelectInput {
   read: (test: string) => string
   /** `manifestFields` of a changed `package.json` against the merge base */
   fields: (file: string) => string[] | null
+  /** file names more than one file of the repo has: they match by their last two path segments */
+  repeated?: ReadonlySet<string>
 }
 
 const isTest = (file: string): boolean => /\.(test|spec)\.[cm]?[jt]sx?$/.test(file)
@@ -137,7 +154,13 @@ const whole = (why: string): UnitSelection => ({
   reasons: ['whole suite: ' + why],
 })
 
-export function selectUnit({ changed, tests, read, fields }: SelectInput): UnitSelection {
+export function selectUnit({
+  changed,
+  tests,
+  read,
+  fields,
+  repeated = new Set(),
+}: SelectInput): UnitSelection {
   const trigger = changed.find((file) => EVERYTHING.some((re) => re.test(file)))
   if (trigger) return whole(trigger + ' changed')
   // an `exports` edit moves what an import by package name resolves to, which no graph edge shows
@@ -158,10 +181,11 @@ export function selectUnit({ changed, tests, read, fields }: SelectInput): UnitS
   // two folders, never one folder alone ('src' would name every test)
   const names = new Map<string, string>()
   for (const file of changed) {
-    if (isTest(file)) continue
+    if (isTest(file) || FRAGMENT.test(file)) continue
     const parts = file.split('/')
-    const name = parts.at(-1) ?? file
-    if (name.length >= MIN_NAME && !name.startsWith('index.') && !names.has(name))
+    const base = parts.at(-1) ?? file
+    const name = repeated.has(base) ? parts.slice(-2).join('/') : base
+    if (base.length >= MIN_NAME && !base.startsWith('index.') && !names.has(name))
       names.set(name, file)
     const folder = parts.slice(-3, -1).join('/')
     if (folder.includes('/') && !names.has(folder)) names.set(folder, file)
@@ -178,8 +202,8 @@ export function selectUnit({ changed, tests, read, fields }: SelectInput): UnitS
     }
   }
   // a src folder test that lists a directory reads source no graph edge or file name leads to
-  const packageChanged =
-    surface || changed.some((file) => file.startsWith(PACKAGE) && !isTest(file))
+  const code = changed.filter((file) => !isTest(file) && !NOT_THE_PACKAGE.test(file))
+  const packageChanged = surface || code.some((file) => file.startsWith(PACKAGE))
   if (packageChanged) {
     for (const test of tests) {
       if (test.startsWith(SRC) && !why.has(test) && SWEEPS.test(read(test)))
@@ -187,7 +211,7 @@ export function selectUnit({ changed, tests, read, fields }: SelectInput): UnitS
     }
   }
   // any module of the package can grow a bundle a byte test measures, so a source change runs them all (a few seconds)
-  if (surface || changed.some((file) => file.startsWith(SRC) && !isTest(file))) {
+  if (surface || code.some((file) => file.startsWith(SRC))) {
     for (const test of tests) {
       if (BYTES.test(test) && !why.has(test)) why.set(test, 'measures a bundle of the package')
     }
@@ -214,96 +238,185 @@ export function selectUnit({ changed, tests, read, fields }: SelectInput): UnitS
   }
 }
 
-/** A `--changed` run as decided before it: the merge base and the files that run whole. */
-export interface UnitPick {
-  mergeBase: string
-  always: readonly string[]
+/** The tests whose module graph holds a changed file; with a file gone, also those with an import that resolves to none. */
+export function graphReached(
+  root: string,
+  tests: readonly string[],
+  changed: readonly string[],
+): string[] {
+  const graph = createImportGraph(root)
+  const reached = tests.map((test) => ({ test, files: graph.reach([test]) }))
+  const gone = changed.some((file) => !existsSync(join(root, file)))
+  const broken = new Set(gone ? graph.unresolved().map((edge) => edge.split(' -> ')[0] ?? '') : [])
+  const hit = new Set(changed)
+  return reached
+    .filter(({ files }) => [...files].some((file) => hit.has(file) || broken.has(file)))
+    .map(({ test }) => test)
 }
 
-const SINCE = '--since'
+/** The tests one diff selects: the rules of `selectUnit` and the import graph. */
+export interface UnitDiff {
+  /** 'all': `tests` is the whole suite */
+  mode: 'all' | 'changed'
+  tests: string[]
+  reasons: string[]
+}
+
+/**
+ * The run's selection: from the proof's tree when the proof covers what the merge base selects, else from the merge
+ * base. `proved` is what a green run of it proves: the whole merge base selection.
+ */
+export function choose(
+  base: UnitDiff,
+  since: UnitDiff | null,
+  proof: readonly string[],
+): { run: UnitDiff; proved: string[]; incremental: boolean } {
+  const proved = base.tests
+  if (since?.mode === 'changed') {
+    const covered = new Set([...proof, ...since.tests])
+    if (proved.every((test) => covered.has(test))) return { run: since, proved, incremental: true }
+  }
+  return { run: base, proved, incremental: false }
+}
+
+/** A run as decided before it: the test files it takes. */
+export interface UnitPick {
+  tests: readonly string[]
+}
+
+const PICKED = '--picked'
 
 /** The arguments that carry a pick to `scripts/unit-test.ts`; none for the whole suite. */
 export function pickArgs(pick: UnitPick | null): string[] {
-  return pick ? [SINCE, pick.mergeBase, ...pick.always] : []
+  return pick ? [PICKED, ...pick.tests] : []
 }
 
-/** The pick `pickArgs` wrote, read back: `--since <sha>` and every following word up to the next flag. */
+/** The pick `pickArgs` wrote, read back: every word after `--picked` up to the next flag. */
 export function parsePick(argv: readonly string[]): UnitPick | null {
-  const flag = argv.indexOf(SINCE)
+  const flag = argv.indexOf(PICKED)
   if (flag === -1) return null
-  const [mergeBase, ...rest] = argv.slice(flag + 1)
-  if (!mergeBase || mergeBase.startsWith('--')) throw new Error(`${SINCE} needs a commit`)
+  const rest = argv.slice(flag + 1)
   const next = rest.findIndex((word) => word.startsWith('--'))
-  return { mergeBase, always: next === -1 ? rest : rest.slice(0, next) }
+  return { tests: next === -1 ? rest : rest.slice(0, next) }
 }
 
 /**
  * The run's path arguments (`scripts/unit-order.ts` `underPaths`): the words that are neither a flag, nor the ref of
- * `--base`, nor part of a carried pick, whose commit and files would otherwise narrow the run to those files.
+ * `--base`, nor part of a carried pick, whose files would otherwise narrow the run to those.
  */
 export function pathArgs(argv: readonly string[]): string[] {
   const own = pickArgs(parsePick(argv))
-  const rest = own.length > 0 ? argv.toSpliced(argv.indexOf(SINCE), own.length) : argv
+  const rest = own.length > 0 ? argv.toSpliced(argv.indexOf(PICKED), own.length) : argv
   return rest.filter((arg, i) => !arg.startsWith('--') && rest[i - 1] !== '--base')
 }
 
-// ── CLI ───────────────────────────────────────────────────────────────────────────────────────────
+// ── the working tree ──────────────────────────────────────────────────────────────────────────────
 
-function git(args: string[]): string | null {
-  const r = spawnSync('git', args, { encoding: 'utf8' })
+function git(root: string, args: string[]): string | null {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 })
   return r.status === 0 ? r.stdout.trim() : null
 }
 
-/** `SelectInput.fields` for a working tree: the file at `mergeBase` against the file on disk. */
-export const fieldsSince =
-  (mergeBase: string) =>
+const lines = (out: string | null): string[] => (out ?? '').split('\n').filter(Boolean)
+
+/** `SelectInput.fields` for a working tree: the file at `ref` against the file on disk. */
+const fieldsSince =
+  (root: string, ref: string) =>
   (file: string): string[] | null =>
     manifestFields(
-      git(['show', `${mergeBase}:${file}`]),
-      existsSync(file) ? readFileSync(file, 'utf8') : null,
+      git(root, ['show', `${ref}:${file}`]),
+      existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : null,
     )
 
 /** The merge base with 'base' and the paths changed since it, working tree and untracked files included. */
-export function changedSince(base: string): { mergeBase: string; changed: string[] } | null {
-  const mergeBase = git(['merge-base', base, 'HEAD'])
+function changedSince(root: string, base: string): { mergeBase: string; changed: string[] } | null {
+  const mergeBase = git(root, ['merge-base', base, 'HEAD'])
   if (!mergeBase) return null
-  const changed = new Set<string>()
-  for (const args of [
-    ['diff', '--name-only', mergeBase],
-    ['ls-files', '--others', '--exclude-standard'],
-  ]) {
-    for (const line of (git(args) ?? '').split('\n')) if (line) changed.add(line)
-  }
+  const changed = new Set<string>([
+    // --no-renames: the old path of a move is a change too
+    ...lines(git(root, ['diff', '--name-only', '--no-renames', mergeBase])),
+    ...lines(git(root, ['ls-files', '--others', '--exclude-standard'])),
+  ])
   return { mergeBase, changed: [...changed] }
+}
+
+function repeatedNames(root: string): Set<string> {
+  const seen = new Set<string>()
+  const repeated = new Set<string>()
+  const files = git(root, ['ls-files', '--cached', '--others', '--exclude-standard'])
+  for (const file of lines(files)) {
+    const name = file.slice(file.lastIndexOf('/') + 1)
+    if (seen.has(name)) repeated.add(name)
+    seen.add(name)
+  }
+  return repeated
+}
+
+export interface Picked {
+  /** null: the whole suite */
+  pick: UnitPick | null
+  /** what to record when the run ends green; null when the working tree could not be snapshotted */
+  pending: UnitProof | null
+  reasons: string[]
+}
+
+/** The pick for the working tree at `root`, over `tests`, with what the last green run proved. */
+export function pickUnit(root: string, base: string, tests: readonly string[]): Picked {
+  const tree = snapshot(root)
+  const record = (proved: readonly string[]) => (tree ? { tree, tests: proved } : null)
+  const since = changedSince(root, base)
+  if (!since) {
+    const reasons = [`no merge base with ${base}: the whole suite`]
+    return { pick: null, pending: record(tests), reasons }
+  }
+
+  const repeated = repeatedNames(root)
+  const diff = (changed: string[], ref: string): UnitDiff => {
+    const selection = selectUnit({
+      changed,
+      tests,
+      read: (test) => readFileSync(join(root, test), 'utf8'),
+      fields: fieldsSince(root, ref),
+      repeated,
+    })
+    const { mode, reasons } = selection
+    if (mode === 'all') return { mode, tests: [...tests], reasons }
+    const all = new Set([...selection.always, ...graphReached(root, tests, changed)])
+    return { mode, tests: [...all].toSorted(), reasons }
+  }
+
+  const proof = tree ? readProof(root) : null
+  const moved = proof
+    ? git(root, ['diff', '--name-only', '--no-renames', proof.tree, tree as string])
+    : null
+  const { run, proved, incremental } = choose(
+    diff(since.changed, since.mergeBase),
+    proof && moved !== null ? diff(lines(moved), proof.tree) : null,
+    proof?.tests ?? [],
+  )
+  const from = incremental
+    ? `the last green run (tree ${proof?.tree.slice(0, 9)})`
+    : `the merge base ${since.mergeBase.slice(0, 9)}`
+  return {
+    pick: run.mode === 'all' ? null : { tests: run.tests },
+    pending: record(proved),
+    reasons: [...run.reasons, `selected from ${from}`],
+  }
 }
 
 if (import.meta.main) {
   const flag = process.argv.indexOf('--base')
   const base = flag > -1 ? (process.argv[flag + 1] ?? 'origin/master') : 'origin/master'
-  const root = git(['rev-parse', '--show-toplevel'])
+  const root = git(process.cwd(), ['rev-parse', '--show-toplevel'])
   if (!root) {
     console.error('unit-select: not a git checkout')
     process.exit(2)
   }
-  process.chdir(root)
-  const since = changedSince(base)
-  const tests = (git(['ls-files', '*.test.*', '*.spec.*']) ?? '')
-    .split('\n')
-    .filter(
-      (f) =>
-        f &&
-        !(f in BUILD_GATE_MIB) &&
-        !f.includes('/tests/layout/') &&
-        !f.includes('/test/fixtures/'),
-    )
-  const selection: UnitSelection = since
-    ? selectUnit({
-        changed: since.changed,
-        tests,
-        read: (t) => readFileSync(t, 'utf8'),
-        fields: fieldsSince(since.mergeBase),
-      })
-    : { mode: 'all', always: [], reasons: ['no merge base with ' + base] }
-  console.error(selection.reasons.map((r) => 'unit-select: ' + r).join('\n'))
-  console.log(selection.mode === 'all' ? 'all' : selection.always.join('\n'))
+  const tests = lines(git(root, ['ls-files', '*.test.*', '*.spec.*'])).filter(
+    (f) =>
+      !(f in BUILD_GATE_MIB) && !f.includes('/tests/layout/') && !f.includes('/test/fixtures/'),
+  )
+  const { pick, reasons } = pickUnit(root, base, tests)
+  console.error(reasons.map((r) => 'unit-select: ' + r).join('\n'))
+  console.log(pick ? pick.tests.join('\n') : 'all')
 }

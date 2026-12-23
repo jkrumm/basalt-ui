@@ -259,11 +259,12 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 	files="$$(bun scripts/failed-first.ts order layout-fast $$files)"; \
 	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c 'bun scripts/ci-lanes.ts local $(bail) '"$$(echo $$files)"' && bun run test:layout:harness $(bail) && $(browser-tier)'
 
-# The unit tests the branch's changes reach (scripts/unit-select.ts): bun's module graph through `bun test --changed`
-# plus the always-on set of tests that read files. A pull request's CI run and master's both run the whole suite, as does `make check`. Its slot is `unit-fast`, not
+# The unit tests the changes reach (scripts/unit-select.ts): the import graph plus the always-on set of tests that read
+# files, measured against the last green run of this worktree when its proof covers the branch (scripts/unit-proof.ts,
+# written after a green run only), else against the merge base. A pull request's CI run and master's both run the whole suite, as does `make check`. Its slot is `unit-fast`, not
 # `unit`: its runs are shorter and smaller than the suite's, and the factory learns both by name. The files are picked
 # in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
-# may run on the step host (project.yaml `steps.unit-fast`), whose copy is a commit of that tree.
+# may run on the step host (project.yaml `steps.unit-fast`), which needs no history to run them.
 # On the mini at most two processes at once (the harness file beside one other group), longest first (scripts/unit-parallelism.ts `longestFirst`, scripts/ci-weights.json),
 # while their estimated peaks, 1.3 times the Linux figures on macOS (`MAC_RESIDENT_FACTOR`), stay under 2048 MiB, the step's
 # peak budget: one chunk beside a small heavy file. At 2816 MiB the step peaked at 2.2 to 2.6 GiB (2026-12-02, with the
@@ -275,7 +276,7 @@ UNIT_FAST_WIDTH = 3
 UNIT_FAST_WIDTH_PEAK_MIB = 2048
 test-fast: ## Run only the unit tests the branch's changes reach (BASE=<ref>, default origin/master)
 	@set -f; pick="$$(bun scripts/unit-test.ts --changed --base $(or $(BASE),origin/master) --pick)" || exit $$?; \
-	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) UNIT_WIDTH=$(UNIT_FAST_WIDTH) UNIT_WIDTH_PEAK_MIB=$(UNIT_FAST_WIDTH_PEAK_MIB) bun scripts/unit-test.ts $$pick
+	$(call slot,unit-fast) env UNIT_PEAK_MIB=$(UNIT_FAST_PEAK_MIB) UNIT_WIDTH=$(UNIT_FAST_WIDTH) UNIT_WIDTH_PEAK_MIB=$(UNIT_FAST_WIDTH_PEAK_MIB) bun scripts/unit-test.ts $$pick && bun scripts/unit-proof.ts
 
 build: ## Build the published package (dist-first tsup + declarations)
 	@cd packages/basalt-ui && bun run build

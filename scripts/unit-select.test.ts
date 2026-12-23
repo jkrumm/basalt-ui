@@ -1,14 +1,19 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 import {
+  choose,
   isAlwaysOn,
   manifestFields,
   parsePick,
   pathArgs,
   pickArgs,
+  pickUnit,
   selectUnit,
 } from './unit-select'
+import { prove, writePending } from './unit-proof'
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 
 const S = 'packages/basalt-ui/src'
 const tests = [
@@ -87,7 +92,7 @@ describe('selectUnit', () => {
   test('a package change runs the apps tests, which import the package through dist; a docs change does not', () => {
     const apps = 'apps/playground/src/budget.test.ts'
     expect(pick([S + '/ui/button.tsx']).always).toContain(apps)
-    expect(pick(['packages/basalt-ui/agent/rules/x.md']).always).toContain(apps)
+    expect(pick(['packages/basalt-ui/agent/templates/x.tpl']).always).toContain(apps)
     expect(pick(['docs/v3/x.md']).always).not.toContain(apps)
     expect(pick([S + '/ui/button.test.tsx']).always).not.toContain(apps)
   })
@@ -225,18 +230,144 @@ describe('the site classes test', () => {
   })
 })
 
+describe('what is no change of the package', () => {
+  const bytes = S + '/table/bytes.test.ts'
+  const apps = 'apps/playground/src/budget.test.ts'
+  const release = 'scripts/release.test.ts'
+  texts.set(release, "join(PKG, '.changes/unreleased')")
+  const all = [...tests, bytes, release]
+  const of = (file: string) => selectUnit({ changed: [file], tests: all, read, fields }).always
+
+  test('a changie fragment, a budget raise and Markdown', () => {
+    for (const file of [
+      'packages/basalt-ui/.changes/unreleased/Fixed-1.yaml',
+      'packages/basalt-ui/scripts/check-budgets/raises/cli-lines/issue-1.json',
+      S + '/ui/notes.md',
+    ]) {
+      expect(of(file), file).not.toContain(apps)
+      expect(of(file), file).not.toContain(bytes)
+    }
+    // a fragment names nothing either: its folder alone pulled in the release script's tests
+    expect(of('packages/basalt-ui/.changes/unreleased/Fixed-1.yaml')).not.toContain(release)
+  })
+
+  test('a file name several files have matches by its last two segments', () => {
+    const reader = S + '/charts/manifest.test.ts'
+    texts.set(reader, "read('agent/manifest.json')")
+    const pickRepeated = (file: string) =>
+      selectUnit({
+        changed: [file],
+        tests: [...tests, reader],
+        read,
+        fields,
+        repeated: new Set(['manifest.json']),
+      }).always
+    expect(pickRepeated('apps/x/agent/manifest.json')).toContain(reader)
+    expect(pickRepeated('apps/x/other/manifest.json')).not.toContain(reader)
+    texts.delete(reader)
+  })
+})
+
+describe('choose', () => {
+  const diff = (mode: 'all' | 'changed', ...files: string[]) => ({
+    mode,
+    tests: files,
+    reasons: [],
+  })
+
+  test('the diff to the proof is taken when proof and diff cover the merge base selection', () => {
+    const chosen = choose(diff('changed', 'a', 'b'), diff('changed', 'b'), ['a'])
+    expect(chosen).toMatchObject({ incremental: true, proved: ['a', 'b'] })
+    expect(chosen.run.tests).toEqual(['b'])
+  })
+
+  test('a test neither proved nor selected from the proof keeps the merge base selection', () => {
+    expect(choose(diff('changed', 'a', 'c'), diff('changed', 'b'), ['a']).incremental).toBe(false)
+    expect(choose(diff('changed', 'a'), diff('all', 'a'), ['a']).incremental).toBe(false)
+    expect(choose(diff('changed', 'a'), null, ['a']).incremental).toBe(false)
+  })
+})
+
+describe('the pick against the last green run', () => {
+  const root = mkdtempSync(join(tmpdir(), 'unit-pick-'))
+  afterAll(() => rmSync(root, { recursive: true, force: true }))
+  const git = (...args: string[]) => {
+    const r = spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+    expect(r.status, r.stderr).toBe(0)
+  }
+  const put = (file: string, text: string) => {
+    mkdirSync(dirname(join(root, file)), { recursive: true })
+    writeFileSync(join(root, file), text)
+  }
+  const commit = () => {
+    git('add', '-A')
+    git('commit', '-qm', 'x')
+  }
+  const names = ['one', 'two', 'far']
+  const all = names.map((name) => S + `/${name}/${name}.test.ts`)
+  const [one, two, far] = all as [string, string, string]
+  const run = () => pickUnit(root, 'master', all)
+  const green = () => {
+    writePending(root, run().pending)
+    prove(root)
+  }
+
+  put('packages/basalt-ui/package.json', '{"exports":{}}')
+  for (const name of names) {
+    put(S + `/${name}/${name}.ts`, 'export const value = 1')
+    put(S + `/${name}/${name}.test.ts`, `import { value } from './${name}'`)
+  }
+  git('init', '-qb', 'master')
+  commit()
+  git('switch', '-qc', 'work')
+  put(S + '/one/one.ts', 'export const value = 2')
+  commit()
+
+  test('without a proof the merge base decides, and a run that was not proved leaves none', () => {
+    expect(run().pick?.tests).toEqual([one])
+    writePending(root, run().pending)
+    // red: nothing promotes the pending pick
+    put(S + '/two/two.ts', 'export const value = 2')
+    expect(run().pick?.tests).toEqual([one, two])
+  })
+
+  test('after a green run only what changed since is picked', () => {
+    green()
+    expect(run().pick?.tests).toEqual([])
+    put(S + '/two/two.ts', 'export const value = 3')
+    expect(run().pick?.tests).toEqual([two])
+  })
+
+  test('a rebase that brings foreign changes selects for those too', () => {
+    commit()
+    green()
+    git('switch', '-q', 'master')
+    put(S + '/far/far.ts', 'export const value = 2')
+    commit()
+    git('switch', '-q', 'work')
+    git('rebase', '-q', 'master')
+    expect(run().pick?.tests).toEqual([far])
+  })
+
+  test('a removed file picks the test whose import of it now resolves to nothing', () => {
+    green()
+    rmSync(join(root, S + '/one/one.ts'))
+    expect(run().pick?.tests).toEqual([one])
+  })
+})
+
 describe('the pick carried into the slot', () => {
   test('reads back what it wrote', () => {
-    const pick = { mergeBase: 'abc123', always: ['tests/a.test.ts', 'scripts/b.test.ts'] }
+    const pick = { tests: ['tests/a.test.ts', 'scripts/b.test.ts'] }
     expect(parsePick(pickArgs(pick))).toEqual(pick)
     expect(parsePick([...pickArgs(pick), '--keep-going'])).toEqual(pick)
   })
 
-  test('a pick with no always-on file stays a pick', () => {
-    expect(parsePick(pickArgs({ mergeBase: 'abc123', always: [] }))).toEqual({
-      mergeBase: 'abc123',
-      always: [],
-    })
+  test('a pick of no file stays a pick', () => {
+    expect(parsePick(pickArgs({ tests: [] }))).toEqual({ tests: [] })
   })
 
   test('the whole suite carries no argument', () => {
@@ -245,18 +376,13 @@ describe('the pick carried into the slot', () => {
   })
 
   test('a carried pick names no path, so it narrows no run', () => {
-    const carried = pickArgs({ mergeBase: 'abc123', always: ['tests/a.test.ts'] })
+    const carried = pickArgs({ tests: ['tests/a.test.ts'] })
     expect(pathArgs(carried)).toEqual([])
     expect(pathArgs(['--keep-going', ...carried])).toEqual([])
     expect(pathArgs(['packages/basalt-ui', '--changed', '--base', 'origin/master'])).toEqual([
       'packages/basalt-ui',
     ])
     expect(pathArgs(['scripts', ...carried, '--keep-going'])).toEqual(['scripts'])
-  })
-
-  test('--since without a commit is refused', () => {
-    expect(() => parsePick(['--since'])).toThrow('needs a commit')
-    expect(() => parsePick(['--since', '--keep-going'])).toThrow('needs a commit')
   })
 })
 
@@ -281,7 +407,7 @@ test('the run in the slot takes the carried pick and runs it', () => {
   const file = 'scripts/unit-order.test.ts'
   const out = spawnSync(
     process.execPath,
-    ['scripts/unit-test.ts', file, ...pickArgs({ mergeBase: 'HEAD', always: [file] })],
+    ['scripts/unit-test.ts', file, ...pickArgs({ tests: [file] })],
     { cwd: root, encoding: 'utf8', timeout: 25_000 },
   )
   expect(out.stderr).not.toContain('no unit test file under')

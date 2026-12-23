@@ -115,7 +115,8 @@ export function createImportGraph(root: string): ImportGraph {
       transpiler = new Bun.Transpiler({ loader: loader as 'ts' | 'tsx' | 'js' })
       transpilers.set(loader, transpiler)
     }
-    return transpiler.scanImports(text).map((i) => i.path)
+    // the transpiler refuses a shebang line, which bun itself runs
+    return transpiler.scanImports(text.replace(/^#!.*/, '')).map((i) => i.path)
   }
 
   function edgesOf(file: string): string[] {
