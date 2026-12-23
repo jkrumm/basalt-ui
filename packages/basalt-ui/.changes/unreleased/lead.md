@@ -1,0 +1,1 @@
+This release lets a form control keep its label for screen readers only, and month views no longer spill a busy day's events onto the next week. The landing skill now ports a page you name as the look and sends each tour to the dev address, where you can mark the page.
