@@ -1,5 +1,0 @@
-kind: Fixed
-body: A `RowList` with a `status` starts the status of every row at one x, whatever the width of the figure beside it.
-time: 2026-12-22T22:11:32.289394+01:00
-custom:
-    Issues: "9737"

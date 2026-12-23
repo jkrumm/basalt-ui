@@ -1,5 +1,0 @@
-kind: Added
-body: A SiteHeader menu entry takes lang, hrefLang and data attributes on its anchor.
-time: 2026-12-22T21:30:13.411755+01:00
-custom:
-    Issues: "9724"

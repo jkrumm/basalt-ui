@@ -1,1 +1,0 @@
-Line charts keep two end labels in the order of their lines and draw no leader on the last x, and a narrow line chart keeps its y labels outside the plot where data would run under them. A SiteHeader menu entry takes lang, hrefLang and data attributes, and the current entry is marked.
