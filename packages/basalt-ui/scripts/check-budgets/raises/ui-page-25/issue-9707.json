@@ -1,5 +1,5 @@
 {
-  "by": 21,
-  "consumer": "free-planning-poker's interface tests run axe with open popups: the select, combobox and autocomplete portals are now a named landmark (Issue 9707), which adds the landmark hook and one message",
+  "by": 30,
+  "consumer": "free-planning-poker's interface tests run axe with open popups: the select, combobox and autocomplete portals are now a named landmark (Issue 9707), which adds the landmark hook and one message; the page measured 195423 B after the rebase onto master, so the raise is 30 B",
   "repo": "free-planning-poker"
 }
