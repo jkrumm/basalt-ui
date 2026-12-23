@@ -237,9 +237,7 @@ export type Series<D> = SeriesBase<D> &
          * base step of the motion scale at the delay you return for its datum, so a chart can build in
          * step with something else on the page. `undefined` draws that bar at once. The chart's other
          * parts (axes, lines, labels) take no enter, and reduced motion (the system's, or `data-motion="reduced"`
-         * on an ancestor) draws every bar at once. A series
-         * that sets it loads the engine's motion renderer, so the chart's first paint waits one module
-         * load. Bars drawn on the canvas (`renderer: 'canvas'`) are drawn at once.
+         * on an ancestor) draws every bar at once. Bars drawn on the canvas (`renderer: 'canvas'`) are drawn at once.
          *
          * A series drawn as blocks calls it once per block with the block's index, 0 at the baseline;
          * a solid bar passes no index.
