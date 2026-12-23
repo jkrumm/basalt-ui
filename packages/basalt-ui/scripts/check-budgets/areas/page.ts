@@ -21,6 +21,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'page-subpath',
+    unit: 'bytes',
     order: 441,
     label: 'page, whole barrel (gzip B minus base0, src/page, peers bundled)',
     // 107199 B measured.

@@ -36,6 +36,7 @@ export const rows: readonly RowDef[] = [
   },
   ...PACKS.map((name, i): RowDef => ({
     id: `messages-${name}`,
+    unit: 'bytes',
     order: 601 + i,
     label: `messages/${name}, the whole pack (gzip B minus base0)`,
     ceiling: CEILINGS[name],

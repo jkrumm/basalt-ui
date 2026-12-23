@@ -9,6 +9,7 @@ import { measureSource, reExportAll } from '../ui-bundle'
 export const rows: readonly RowDef[] = [
   {
     id: 'data-subpath',
+    unit: 'bytes',
     order: 410,
     label: 'data, whole barrel (gzip B minus base0, src/data, peers bundled)',
     // 17526 B measured; 21706 B with `createChannel` (v3 state-1 wiring: the channel ships with the data layer);

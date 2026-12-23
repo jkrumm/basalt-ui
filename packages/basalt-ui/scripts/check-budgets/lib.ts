@@ -27,6 +27,11 @@ export type RowDef = {
   readonly label: string
   /** The floor of the ceiling: what the row held before any raise file. A raise file adds to it. */
   readonly ceiling: number
+  /**
+   * A byte row fails only past `ceiling + BYTE_HEADROOM`; a row with no unit is a count, held
+   * exactly.
+   */
+  readonly unit?: 'bytes'
   /** Throws `Unmeasured` when an input is absent; any other throw prints as a `failed` row. */
   readonly measure: (ctx: Ctx) => Measured | Promise<Measured>
 }
@@ -39,10 +44,22 @@ export type RowDef = {
  */
 export type Raise = {
   readonly by: number
-  readonly consumer: string
+  /** Who needs the growth and why; a file holds it as `reason` (`consumer` in older files). */
+  readonly reason: string
   readonly repo: string
   /** `argo:<row id>`, required when `repo` is argo. */
   readonly row?: string
+}
+
+/**
+ * The slack of a byte row, counted from its recorded ceiling and never added to it, so it cannot add
+ * up over releases. 128 is the knee of a replay of the raise files.
+ */
+export const BYTE_HEADROOM = 128
+
+/** The largest value a row passes at. */
+export function limitOf({ ceiling, unit }: Pick<RowDef, 'ceiling' | 'unit'>): number {
+  return unit === 'bytes' ? ceiling + BYTE_HEADROOM : ceiling
 }
 
 /** What an area file exports. */
@@ -53,6 +70,8 @@ export type Budget = {
   readonly label: string
   readonly value: number | null
   readonly ceiling: number
+  readonly id: string
+  readonly unit?: 'bytes'
   readonly unmeasured?: { readonly kind: 'skipped' | 'failed'; readonly reason: string }
   readonly detail?: readonly string[]
 }

@@ -46,6 +46,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'content-subpath',
+    unit: 'bytes',
     order: 451,
     label: 'content, whole barrel static closure (gzip B minus base0, src/content, peers bundled)',
     // 74040 B measured.
@@ -54,6 +55,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'content-markdown',
+    unit: 'bytes',
     order: 452,
     label: 'content Markdown static closure (gzip B minus base0, src/content, peers bundled)',
     // 74015 B measured. Informative target 60 KB (ai-mdx P8), not a pin; the seed is the measurement.

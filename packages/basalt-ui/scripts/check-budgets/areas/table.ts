@@ -27,6 +27,7 @@ const DATA_TABLE = [
 export const rows: readonly RowDef[] = [
   {
     id: 'table-engine',
+    unit: 'bytes',
     order: 430,
     label: 'table engine fixture, 10 features (gzip B minus base0, peers bundled)',
     // 23206 B measured (table-core 9.3.1 + React adapter, 2026-11-20); the pre-freeze guard in
@@ -36,6 +37,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'table-own',
+    unit: 'bytes',
     order: 431,
     label: 'table own code: DataTable + useDataTable + col, minus the engine fixture (gzip B)',
     // 105583 B measured (128760 for the three symbols, minus the 23177 engine). Seeded as it stands;

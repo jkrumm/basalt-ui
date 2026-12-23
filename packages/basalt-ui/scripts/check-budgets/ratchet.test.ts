@@ -121,7 +121,7 @@ describe('ratchet', () => {
   test('a file without a repo, a consumer or a positive integer by fails and covers nothing', async () => {
     const cases = {
       'no-repo.json': [raiseFile({ repo: '' }), 'names no repo'],
-      'no-consumer.json': [raiseFile({ consumer: ' ' }), 'names no consumer'],
+      'no-consumer.json': [raiseFile({ consumer: ' ' }), 'names no reason'],
       'zero.json': [raiseFile({ by: 0 }), 'positive integer'],
       'half.json': [raiseFile({ by: 1.5 }), 'positive integer'],
       'junk.json': ['{', 'not JSON'],

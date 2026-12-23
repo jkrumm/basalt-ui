@@ -27,6 +27,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-sparkline',
+    unit: 'bytes',
     order: 21,
     label: 'charts Sparkline (gzip B minus base0, src/charts, peers bundled)',
     // 63330 B measured. Informative target 32.5 KB (engine floor, gap-perf 6.1), not a pin: the 2.x
@@ -36,6 +37,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-three-kind',
+    unit: 'bytes',
     order: 22,
     label: 'charts Sparkline + Lines + Bars (gzip B minus base0, src/charts, peers bundled)',
     // 120524 B measured. Informative target 46.5 KB, and + 4 KB per further kind: not pins.

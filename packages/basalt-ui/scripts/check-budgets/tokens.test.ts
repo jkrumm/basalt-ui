@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { PKG_ROOT } from './lib'
+import { PKG_ROOT, limitOf } from './lib'
 import type { AreaModule, Ctx, Measured } from './lib'
 import { raisedRows } from './raises'
 import { gzipFileBytes, publicBasaltNames, tokensPeers } from './areas/tokens'
@@ -33,7 +33,7 @@ describe('tokens area', () => {
     '%s measures within its ceiling',
     async (id) => {
       const r = row(id)
-      expect(valueOf(await r.measure(ctx))).toBeLessThanOrEqual(r.ceiling)
+      expect(valueOf(await r.measure(ctx))).toBeLessThanOrEqual(limitOf(r))
     },
     60_000,
   )

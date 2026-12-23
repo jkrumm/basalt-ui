@@ -105,6 +105,7 @@ export function accentBytesWithoutAccents(): number {
 export const rows: readonly RowDef[] = [
   {
     id: 'tokens-css-gzip',
+    unit: 'bytes',
     order: 320,
     label: 'tokens.css (gzip B, src/css/tokens.css)',
     // 1539 B measured (zlib default level), +5 percent rounded up; 1876 with the motion scale (1786 B);
@@ -123,6 +124,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'tokens-full-scan-css',
+    unit: 'bytes',
     order: 321,
     label: 'full-scan CSS fixture (gzip B, tailwind.css + typography + prose over the G0 sources)',
     // 12 KB is the first contract ceiling (quality-contract section 6, 1 KB = 1000 B); its raise files add to it.
@@ -147,6 +149,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'tokens-accent-violet-gzip',
+    unit: 'bytes',
     order: 325,
     label: 'accent violet: its tokens:css --accents block (gzip B, header included)',
     // 445 B measured, +5 percent (Issue 3105).
@@ -155,6 +158,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'tokens-accent-rose-gzip',
+    unit: 'bytes',
     order: 326,
     label: 'accent rose: its tokens:css --accents block (gzip B, header included)',
     // 472 B measured, +5 percent (Issue 3105).
@@ -163,6 +167,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'tokens-accent-orange-gzip',
+    unit: 'bytes',
     order: 327,
     label: 'accent orange: its tokens:css --accents block (gzip B, header included)',
     // 471 B measured, +5 percent (Issue 3105).
@@ -171,6 +176,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'tokens-accent-green-gzip',
+    unit: 'bytes',
     order: 328,
     label: 'accent green: its tokens:css --accents block (gzip B, header included)',
     // 477 B measured, +5 percent (Issue 3105).
@@ -179,6 +185,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'tokens-accent-teal-gzip',
+    unit: 'bytes',
     order: 329,
     label: 'accent teal: its tokens:css --accents block (gzip B, header included)',
     // 452 B measured, +5 percent (Issue 3105).

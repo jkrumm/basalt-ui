@@ -23,6 +23,7 @@ export const ISLAND_BUTTON_CEILING = 10000
 export const rows: readonly RowDef[] = [
   {
     id: 'provider-v3',
+    unit: 'bytes',
     order: 115,
     label: PROVIDER_V3_LABEL,
     ceiling: PROVIDER_V3_CEILING,
@@ -30,6 +31,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'island-button',
+    unit: 'bytes',
     order: 117,
     label:
       'smallest island: router-less BasaltProvider + Button, gzip B minus base0, peers bundled',
