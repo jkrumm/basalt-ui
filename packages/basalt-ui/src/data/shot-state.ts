@@ -111,6 +111,8 @@ export function shotState<T extends QueryStateLike & { data?: unknown }>(
       isError: false,
       isRefetchError: false,
       error: null,
+      // A real failure underneath would hold its error over the skeleton the shot asked for.
+      errorUpdatedAt: 0,
       data: undefined,
     }
   }

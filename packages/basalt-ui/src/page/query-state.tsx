@@ -13,14 +13,6 @@ import { Skeleton } from '../ui/skeleton'
 import { EmptyState } from './empty-state'
 import { errorCause, RETRY_KEY } from './error-cause'
 
-/**
- * A TanStack query result also carries `fetchStatus`; `QueryStateLike` does not name it, so it is
- * read here as an optional extra. A `paused` fetch with no data is the offline case.
- */
-type QueryResultLike = QueryStateLike & {
-  fetchStatus?: 'fetching' | 'paused' | 'idle'
-}
-
 export type QueryStateProps = {
   /** A `Phase` or the app's query object, as every frame takes it. */
   phase: Phase | QueryStateLike
@@ -45,7 +37,7 @@ export type QueryStateProps = {
 
 const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
 
-const isQueryResult = (phase: QueryStateProps['phase']): phase is QueryResultLike =>
+const isQueryResult = (phase: QueryStateProps['phase']): phase is QueryStateLike =>
   typeof phase === 'object' && 'isPending' in phase
 
 const retryOf = (phase: QueryStateProps['phase']): (() => void) | undefined => {
@@ -115,9 +107,7 @@ export function QueryState({
   children,
 }: QueryStateProps): ReactElement {
   const t = useMessages(home, common)
-  const offline = isQueryResult(phase) && phase.isPending && phase.fetchStatus === 'paused'
-  const resolved = offline ? null : resolveFrame({ phase, empty }, 'QueryState')
-  const tag = resolved === null ? 'offline' : resolved.tag
+  const resolved = resolveFrame({ phase, empty }, 'QueryState')
   const retryBtn = (retry: (() => void) | undefined): ReactNode =>
     retry === undefined ? null : (
       <button type="button" data-slot="query-state-retry" className={ACTION} onClick={retry}>
@@ -126,7 +116,7 @@ export function QueryState({
     )
 
   let body: ReactNode
-  if (resolved === null) {
+  if (resolved.tag === 'offline') {
     body = (
       <Notice tier={tier} alert={false}>
         <OfflineLine />
@@ -175,7 +165,7 @@ export function QueryState({
   }
 
   return (
-    <div data-slot="query-state" data-phase={tag} className="min-w-0">
+    <div data-slot="query-state" data-phase={resolved.tag} className="min-w-0">
       {body}
     </div>
   )
