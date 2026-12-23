@@ -433,7 +433,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "30c3782aaa19",
+      "watch": "e179e6e095d5",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -514,7 +514,7 @@
     },
     {
       "id": "overview",
-      "watch": "66af44a27096",
+      "watch": "aa6c349b1628",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -595,7 +595,7 @@
     },
     {
       "id": "overview-violet",
-      "watch": "3d576c2fe42c",
+      "watch": "f829ab2ed515",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -676,7 +676,7 @@
     },
     {
       "id": "overview-orange",
-      "watch": "3d576c2fe42c",
+      "watch": "f829ab2ed515",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -757,7 +757,7 @@
     },
     {
       "id": "table",
-      "watch": "d87e398a4344",
+      "watch": "7f12f03d5580",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -838,7 +838,7 @@
     },
     {
       "id": "board",
-      "watch": "d87e398a4344",
+      "watch": "7f12f03d5580",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -919,7 +919,7 @@
     },
     {
       "id": "charts",
-      "watch": "23364c42b36a",
+      "watch": "fe7781174696",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -1000,7 +1000,7 @@
     },
     {
       "id": "chat",
-      "watch": "3c67cd017e57",
+      "watch": "1e16b37ab817",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1081,7 +1081,7 @@
     },
     {
       "id": "phone-list",
-      "watch": "e8017ccfa439",
+      "watch": "e96002822c93",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "form",
-      "watch": "327c3faa869d",
+      "watch": "b006c22ec750",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "forms",
-      "watch": "097ed7bfb1dd",
+      "watch": "d7ec50436d4b",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -1324,7 +1324,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "625803d2e",
+      "source": "c8d00f9bf",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -1405,7 +1405,7 @@
     },
     {
       "id": "console",
-      "source": "a4ccc94a1",
+      "source": "a8363f1ee",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
