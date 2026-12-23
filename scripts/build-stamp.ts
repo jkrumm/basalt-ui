@@ -7,7 +7,7 @@
  *   bun scripts/build-stamp.ts --begin    first line of check-build: drop the stamp, note the inputs the build starts from
  *   bun scripts/build-stamp.ts --commit   last line of a green check-build: write the stamp
  *
- * The inputs were traced from the reads of gen-oxlint, gen-check, gen-recipes, gen-parts and build:dist. A build step that
+ * The inputs were traced from the reads of every command of check-build, the gen-check target's included. A build step that
  * starts to read a path outside `INPUTS`, or one of `IGNORED`, has to move it here: until then its change skips.
  */
 import { spawnSync } from 'node:child_process'
@@ -34,12 +34,12 @@ export const INPUTS = [
   '.oxfmtignore',
 ]
 
-/** Paths of the package no build step opens: tests, release notes, the budget raises and the maintainer's prose. */
+/** Paths of the package no build step opens: tests, changie fragments, the budget raises and prose no gate reads. */
 export const IGNORED = [
   /^packages\/basalt-ui\/(tests?|\.changes)\//,
   /^packages\/basalt-ui\/(src|scripts)\/.*\.(test|type-test|type-guard)\.tsx?$/,
   /^packages\/basalt-ui\/scripts\/check-budgets\/raises\//,
-  /^packages\/basalt-ui\/(AGENTS|CHANGELOG|MAINTAINING|MIGRATING|README)\.md$/,
+  /^packages\/basalt-ui\/(AGENTS|CHANGELOG|MAINTAINING|README)\.md$/,
 ]
 
 /** What the build leaves and a later step reads. */

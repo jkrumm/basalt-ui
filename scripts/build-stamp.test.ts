@@ -44,6 +44,8 @@ describe('build stamp', () => {
     'packages/basalt-ui/src/core/a.ts',
     'packages/basalt-ui/src/core/new.ts',
     'apps/playground/src/page.tsx',
+    // release-migrating --check-header, a gate of gen-check, reads it
+    'packages/basalt-ui/MIGRATING.md',
     'bun.lock',
   ])('a source edit builds: %s', (path) => {
     put(path, 'edited')
