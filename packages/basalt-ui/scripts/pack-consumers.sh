@@ -437,9 +437,9 @@ for bundle in dist/_astro/*.js; do
   grep -rlF "$name" dist --exclude="$name" >/dev/null || { echo "FAILED: dist/_astro/$name is built and no page reaches it"; exit 1; }
 done
 [ -f .basalt/sources.css ] || { echo "FAILED: basaltAstro() wrote no .basalt/sources.css"; exit 1; }
-# The island imports ui/button: the sheet sources the ui directory, keeps button and drops what nothing reaches.
-grep -qE '^@source "[^"]*/dist/ui";$' .basalt/sources.css && ! grep -qF 'ui/button.*' .basalt/sources.css \
-  && grep -qF '@source not' .basalt/sources.css || { echo "FAILED: the island's button is not a source"; cat .basalt/sources.css; exit 1; }
+# The island imports ui/button: a build sources that file, never the ui folder.
+grep -qE '^@source "[^"]*/dist/ui/button\.js";$' .basalt/sources.css && ! grep -qE '^@source "[^"]*/dist/ui";$' .basalt/sources.css \
+  || { echo "FAILED: the island's button is not a source"; cat .basalt/sources.css; exit 1; }
 no_engine
 frozen
 quiet ./node_modules/.bin/astro build
