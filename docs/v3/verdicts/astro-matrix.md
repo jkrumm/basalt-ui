@@ -193,7 +193,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - interval-track: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sparkline: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - band-strip: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- data-table: Issue 9771: columnMenu and onRowActivate false add branches to the table's keyboard code; CI measured 314747 B gzip
+- data-table: Issue 9771: columnMenu and onRowActivate false add branches to the table's keyboard code; CI measured 314747 B gzip. Issue 9830: the frame legend's rounded-chip class is two characters longer; CI measured 314748 B gzip
 - static-table: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - table-toolbar: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - data-table-body: Issue 9771: columnMenu and onRowActivate false add branches to the table's keyboard code; CI measured 301798 B gzip
