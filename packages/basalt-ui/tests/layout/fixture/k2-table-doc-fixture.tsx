@@ -120,7 +120,16 @@ function TitleFirst(): ReactElement {
   return <DataTable table={t} />
 }
 
-type Claim = { id: string; name: string; team: string; total: number }
+type Claim = {
+  id: string
+  name: string
+  team: string
+  site: string
+  unit: string
+  desk: string
+  tier: string
+  total: number
+}
 const q = col<Claim>()
 
 /** A server table with a priority 3 short text and a money total, loading (no data) or ready. */
@@ -137,7 +146,20 @@ function FrameProbe({ id, loading }: { id: string; loading: boolean }): ReactEle
       q.text('tier'),
       q.money('total', { currency: 'EUR', footer: 'sum' }),
     ],
-    data: loading ? undefined : [{ id: 'c1', name: 'Acme', team: 'North', total: 1200 }],
+    data: loading
+      ? undefined
+      : [
+          {
+            id: 'c1',
+            name: 'Acme',
+            team: 'North',
+            site: 'Hall',
+            unit: 'A',
+            desk: '4',
+            tier: 'Gold',
+            total: 1200,
+          },
+        ],
     getRowId: (r) => r.id,
     mode: { kind: 'server', rowCount: 1, ...(!loading && { totals: { total: 1200 } }) },
   })
