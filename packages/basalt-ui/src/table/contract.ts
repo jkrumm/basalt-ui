@@ -476,6 +476,16 @@ export type UseDataTable<
    */
   phone?: 'cards' | 'fields' | 'scroll' | 'columns'
   /**
+   * With `phone: 'fields'`, a column with no value for a row leaves that row's card, its label
+   * included, where the table would draw the dash. The wide table keeps the dash. A value is absent as
+   * the dash reads it (`null`, `undefined`, `NaN`, an empty list, or a column's own `absent`); a
+   * `spark`, the actions and an editable `select` always stay.
+   *
+   * @example
+   * useDataTable({ columns, data, mode: { kind: 'client' }, phone: 'fields', phoneBlank: true })
+   */
+  phoneBlank?: boolean
+  /**
    * How the table draws its rules. `reading` draws a hairline under each row and drops columns by
    * `priority` as the table narrows: a list a reader scans down and summarises. `grid` draws a rule
    * between every two cells, compact rows and tabular figures, keeps every visible column and
