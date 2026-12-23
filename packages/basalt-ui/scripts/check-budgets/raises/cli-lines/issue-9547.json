@@ -1,0 +1,5 @@
+{
+  "by": 130,
+  "consumer": "Issue 9547: `basalt-ui diagram <spec> --out <dir> [--check]` writes a diagram's scenes as light and dark SVG files for a README (cli/diagram.ts, its usage and dispatch)",
+  "repo": "basalt-ui"
+}

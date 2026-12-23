@@ -141,6 +141,7 @@ part in it, for its islands.
 | `SitePhoneFrame` | a flat phone around a product shot or an island: a 390px screen, as tall as its content; `flush` leaves the screen to a child with its own edge | nothing |
 | `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
+| `SiteDiagram` | one picture that changes from scene to scene while its steps scroll past; `basalt-ui diagram` writes the scenes as SVG files | the integration's head script; without it the first scene and every step show |
 | `SiteSection` | a section of your own: the shared `h2` and standfirst, then any body at the frame's full width; `id` anchors it | nothing |
 | `SitePlanCard` | an agent's plan as a card: a title and status chip, then the steps joined by a line, each marked done, running, queued or failed with an optional note | nothing |
 | `SiteAgentRun` | the transcript of an agent run: user bubbles, agent messages and a row per tool call with its input, state chip, duration and output; set it in a `SiteWindow` | nothing |
@@ -148,6 +149,50 @@ part in it, for its islands.
 | `SiteTranscript` | the body of a terminal window: commands, the lines they printed (plain or a finding with rule, caught value and fix) and an exit chip; set it in a `SiteWindow` | nothing |
 | `SiteWindow` | a flat browser or app window around a product shot or an island, with an optional bar and a faded bottom edge | nothing |
 | `SitePicture` | a screenshot in a light and a dark file (and a narrow pair, and a pair per accent); the page's scheme and accent pick, and only that file is fetched; `loading="eager"` loads it ahead of the scroll | nothing (`loading="eager"`: `siteScript()`) |
+
+## Diagrams that change with the scroll
+
+`SiteDiagram` draws one picture that changes scene by scene as the page scrolls. You hand-write its `story`: the nodes and, per scene, each node's position on a 480-wide canvas and the arrows joining them. A node present in two scenes travels between its positions; under reduced motion, the picture cuts. The example, [`docs/examples/factory-diagram.ts`](./examples/factory-diagram.ts), follows one change through a software factory. Two of its parts follow.
+
+```ts
+import type { DiagramStory } from 'basalt-ui/static'
+
+export const factory: DiagramStory = {
+  id: 'factory',
+  title: 'From a sentence to a checked deploy',
+  height: 440,
+  nodes: {
+    you: { label: 'You', sub: 'what should be built', tone: 'accent' },
+    plan: { label: 'Plan', sub: 'one row per change' },
+  },
+  scenes: [
+    {
+      title: 'Planning',
+      text: 'It starts with a conversation.',
+      at: { you: [165, 40, 150, 58], plan: [165, 160, 150, 58] },
+      edges: ['you>plan'],
+    },
+  ],
+}
+```
+
+```astro
+---
+import { SiteDiagram } from 'basalt-ui/static'
+import { factory } from '../diagrams/factory'
+---
+<SiteDiagram story={factory} />
+```
+
+The same module writes the README pictures, two files per scene, standing still:
+
+```bash
+basalt-ui diagram src/diagrams/factory.ts --out public/diagrams          # factory-1.light.svg, factory-1.dark.svg, …
+basalt-ui diagram src/diagrams/factory.ts --out public/diagrams --check  # exit 1 when a file differs
+```
+
+The files hold the stock colors. A spec that names a missing node or leaves the canvas fails with the
+scene's number and the node.
 
 Actions are data, `{ href, label, primary? }`, at most one `primary` in a row. A slot takes an island
 too: an island inside a static block's slot hydrates on its own. No part and no `SiteHead` prop writes an

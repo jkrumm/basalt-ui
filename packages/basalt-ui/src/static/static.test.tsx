@@ -38,6 +38,7 @@ import {
   SitePhoneFrame,
   SiteSection,
   SiteSplit,
+  SiteDiagram,
   SiteStory,
   SiteStoryStep,
   SitePicture,
@@ -415,6 +416,17 @@ const PARTS: Record<string, ReactElement> = {
         <p>{S('stage-3')}</p>
       </SiteStoryStep>
     </SiteStory>
+  ),
+  SiteDiagram: (
+    <SiteDiagram
+      story={{
+        id: 'sentinel',
+        title: S('title'),
+        height: 100,
+        nodes: { a: { label: S('node'), sub: S('sub') } },
+        scenes: [{ title: S('scene'), text: S('text'), at: { a: [0, 0, 100, 40] } }],
+      }}
+    />
   ),
   SitePhoneFrame: (
     <SitePhoneFrame>
@@ -1222,9 +1234,10 @@ describe('siteScript', () => {
   // -> 2533 (fold-part-bento): the follow duty, about 90 B; a built page ships it only with a follow grid
   // -> 2730 (Issue 9399): a code block wider than its frame becomes a named tab stop, and the skip link
   // finds a `<main>` with no id, about 195 B
-  test('stays inside the 2730 B gzip budget together with themeScript', () => {
+  // -> 3575 (Issue 9547): the diagram duty, about 840 B; a built page ships it only with a `SiteDiagram`
+  test('stays inside the 3575 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(2730)
+    expect(bytes).toBeLessThanOrEqual(3575)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -1240,6 +1253,7 @@ describe('siteScript', () => {
       nav: 'data-basalt-top',
       picture: 'data-basalt-eager',
       follow: 'data-basalt-follow',
+      diagram: 'data-basalt-diagram',
     } as const
     for (const [part, mark] of Object.entries(marks) as [keyof typeof marks, string][]) {
       const script = siteScript({}, [part])

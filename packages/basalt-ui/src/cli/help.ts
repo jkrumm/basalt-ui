@@ -82,6 +82,7 @@ export const COMMAND_OPTIONS: Record<
     'media-fallback': { type: 'boolean' },
   },
   'fonts:css': { out: { type: 'string' }, check: { type: 'boolean' } },
+  diagram: { out: { type: 'string' }, check: { type: 'boolean' } },
   shot: {
     base: { type: 'string' },
     dist: { type: 'string' },
@@ -114,7 +115,7 @@ export function unknownFlag(cmd: string, flags: readonly string[]): string | nul
       args: [...flags],
       options,
       strict: true,
-      allowPositionals: cmd === 'shot' || cmd === 'docs',
+      allowPositionals: cmd === 'shot' || cmd === 'docs' || cmd === 'diagram',
     })
     return null
   } catch (err) {
@@ -131,7 +132,7 @@ export const USAGE =
   '                  doctor | migrate --from <x.y.z> --profile <p> [--json] [--check] |\n' +
   '                  lint [--file <p>… | --changed | --stats [--rename <old>=<new>…] | --baseline] | tokens:css | fonts:css |\n' +
   '                  eject <name | --all | --adopt <path>> --reason <why> | eject --lower | add <block>… [--dir <path>] | add --list |\n' +
-  '                  docs <name> | parts [--json] |\n                  shot <route…> | shot detect | help>\n\n' +
+  '                  diagram <spec module> --out <dir> [--check] |\n                  docs <name> | parts [--json] |\n                  shot <route…> | shot detect | help>\n\n' +
   'tokens:css [--accent <#hex>] [--neutral <zinc|neutral|stone|slate>] [--vibrancy <-4..5>]\n' +
   '           [--selector <:root[attr]> | --accents <name,…> | --pick <token,…>] [--extra <file>] [--format <css|json|dtcg>] [--out <path>] [--check]\n' +
   '  Emit the --basalt-* stylesheet (stdout unless --out). Defaults emit the stock identity; commit the output as your tokens file.\n' +
@@ -150,6 +151,10 @@ export const USAGE =
   'fonts:css [--out <path>] [--check]\n' +
   '  Emit the shipped --basalt-font-* stacks as plain CSS, for an app that changes them. The faces\n' +
   '  are basalt-ui/fonts.css.\n\n' +
+  'diagram <spec module> --out <dir> [--check]\n' +
+  '  Write every scene of the diagrams the module exports (a SiteDiagram story) as <id>-<scene>.light.svg\n' +
+  '  and .dark.svg with plain colors and no motion, for a README. --check writes nothing and exits 1 when a\n' +
+  '  file differs; a spec that names a missing node or leaves the canvas exits 1 with the scene and the node.\n\n' +
   'docs <name>\n' +
   "  Prints one part's doc from this package's docs/: its frontmatter name (StatCard, useControl), its file\n" +
   '  stem (stat-card), or recipes/<stem> (a recipe stem alone too). An exact name wins over a case-insensitive\n' +

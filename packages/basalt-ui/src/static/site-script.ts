@@ -1,13 +1,13 @@
 /**
  * `siteScript()`: the one inline script the site parts share, for the document head after
  * `themeScript()`. Delegated listeners only, so it runs before the body exists and works for markup
- * added later. Seven duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
+ * added later. Eight duties: a `[data-basalt-scheme]` button applies and stores the scheme (the
  * `setScheme` contract: `data-theme` on `<html>`, the `basalt:scheme` key) and every switch's
  * `aria-pressed` follows, honouring the same `key`, `attribute` and `cookie` options as `themeScript()`; a `[data-basalt-accent]` button sets or removes `data-accent` and stores it in `basalt:appearance` (the `setAppearance` contract, unless its group is `data-persist`); a `[data-basalt-copy]` button copies the text of its block's `pre` and
  * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
+ * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion). Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -20,7 +20,15 @@ export type SiteScriptOptions = Pick<ThemeScriptOptions, 'key' | 'attribute' | '
 const COOKIE_MAX_AGE = 31536000
 
 /** The duties of the script, each shipped on its own: a page asks only for the parts it renders. */
-export type SiteScriptPart = 'scheme' | 'accent' | 'copy' | 'tabs' | 'nav' | 'picture' | 'follow'
+export type SiteScriptPart =
+  | 'scheme'
+  | 'accent'
+  | 'copy'
+  | 'tabs'
+  | 'nav'
+  | 'picture'
+  | 'follow'
+  | 'diagram'
 
 const ALL_PARTS: readonly SiteScriptPart[] = [
   'scheme',
@@ -30,15 +38,16 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
   'nav',
   'picture',
   'follow',
+  'diagram',
 ]
 
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
- * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer. `basaltAstro()`
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
- * those parts, with only the duties that page renders (`parts`, all seven by default); a page with none ships
- * `themeScript()` alone. The dev server and a site with an adapter inline all seven on every page.
- * A unit test holds it and `themeScript()` to about 2.5 kB gzip together.
+ * those parts, with only the duties that page renders (`parts`, all eight by default); a page with none ships
+ * `themeScript()` alone. The dev server and a site with an adapter inline all eight on every page.
+ * A unit test holds it and `themeScript()` to about 3.5 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -50,7 +59,7 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, accent, copy, tabs, nav, picture, follow] = ALL_PARTS.map(has)
+  const [scheme, accent, copy, tabs, nav, picture, follow, diagram] = ALL_PARTS.map(has)
   if (!ALL_PARTS.some(has)) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
@@ -170,9 +179,31 @@ export function siteScript(
       `var b=t.getBoundingClientRect();t.style.setProperty("--basalt-light-x",e.clientX-b.left+"px");t.style.setProperty("--basalt-light-y",e.clientY-b.top+"px")});`,
     )
   }
-  if (scheme || accent || tabs || copy) {
+  if (diagram) {
+    // the numbers of `diagramKeys` (static/diagram-model.ts), mixed as `diagramFrame` mixes them
     out.push(
-      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link();' : ''}${copy ? 'ov()' : ''}}if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
+      `function dg(){for(let g of d.querySelectorAll("[data-basalt-diagram]")){let st=g.querySelectorAll("[data-step]"),sg=g.querySelector("[data-stage]"),rm=matchMedia("(prefers-reduced-motion:reduce)"),last=st.length-1,shown=0,w=0,ac;`,
+      `let els=[...g.querySelectorAll("[data-k]")].map(function(e){return[e,JSON.parse(e.getAttribute("data-k")),JSON.parse(e.getAttribute("data-s"))]});`,
+      `function cl(v){return v<0?0:v>1?1:v}`,
+      `function draw(p){var i=Math.floor(p),j=Math.min(i+1,last),u=cl((p-i-.25)*2),t=u*u*(3-2*u);`,
+      `for(var[e,k,s]of els){var a=k[i],b=k[j],v,o;if(a[0]&&b[0]){v=a.map(function(x,n){return x+(b[n]-x)*t});o=v[0]}else{o=a[0]?a[0]*cl(1-2*t):b[0]*cl(2*t-1);v=a[0]?a:b[0]?b:a[1]!=null?a:b}`,
+      `e.setAttribute("opacity",o);if(v.length<2)continue;`,
+      `if(!s){e.setAttribute("d","M"+v[1]+" "+v[2]+"C"+v.slice(3).join(" "));continue}`,
+      `var c=e.children;e.setAttribute("transform","translate("+v[1]+" "+v[2]+")");c[0].setAttribute("width",v[3]);c[0].setAttribute("height",v[4]);`,
+      `c[1].setAttribute("x",v[5]);c[1].setAttribute("y",v[6]);var q=s[t<.5?i:j];for(var n=2;n<c.length;n++){c[n].setAttribute("x",v[5]);c[n].setAttribute("y",v[7]);c[n].setAttribute("display",n-2===q?"inline":"none")}}}`,
+      // the reading line: a step's middle on a wide screen, its head under the stacked picture
+      `function up(){var small=sg.offsetWidth>g.offsetWidth*.9,line=innerHeight*(small?.68:.5),c=[...st].map(function(x){var b=x.getBoundingClientRect();return b.top+(small?60:b.height/2)}),p=0;`,
+      `for(var i=0;i<last;i++){if(line>=c[i+1])p=i+1;else if(line>c[i]){p=i+(line-c[i])/(c[i+1]-c[i]);break}}`,
+      `var h=Math.round(p);st.forEach(function(x,n){x.toggleAttribute("data-here",n===h)});if(rm.matches||g.closest("[data-motion=reduced]"))p=h;if(Math.abs(p-shown)>.001)draw(shown=p)}`,
+      `function on(){if(!w)w=requestAnimationFrame(function(){w=0;up()})}`,
+      `g.setAttribute("data-live","");new IntersectionObserver(function(l){if(ac)ac.abort();if(!l[l.length-1].isIntersecting)return;ac=new AbortController();`,
+      `addEventListener("scroll",on,{passive:!0,signal:ac.signal});addEventListener("resize",on,{signal:ac.signal});on()}).observe(g)}}`,
+    )
+  }
+  if (scheme || accent || tabs || copy || diagram) {
+    out.push(
+      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link();' : ''}${copy ? 'ov();' : ''}${diagram ? 'dg()' : ''}}`,
+      `if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
     )
   }
   out.push('})()')
