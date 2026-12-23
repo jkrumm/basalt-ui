@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 
 import { PROVIDER_V3_CEILING, rows } from '../../scripts/check-budgets/areas/provider'
 import { NEWEST_PEERS } from '../../scripts/check-budgets/peer-set'
+import { limitOf } from '../../scripts/check-budgets/lib'
 import { raisedRows } from '../../scripts/check-budgets/raises'
 import {
   PROVIDER_V3_CAP,
@@ -31,7 +32,9 @@ describe('provider.budget', () => {
   test.skipIf(NEWEST_PEERS)('the provider chunk fits its row', () => {
     expect(measured.providerGzipBytes).toBeGreaterThan(0)
     const row = raisedRows(rows).find((r) => r.id === 'provider-v3')
-    expect(measured.providerGzipBytes).toBeLessThanOrEqual(row?.ceiling ?? PROVIDER_V3_CEILING)
+    expect(measured.providerGzipBytes).toBeLessThanOrEqual(
+      limitOf(row ?? { ceiling: PROVIDER_V3_CEILING, unit: 'bytes' }),
+    )
   })
 
   test('the hard zeros are absent', () => {

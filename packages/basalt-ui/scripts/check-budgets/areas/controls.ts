@@ -10,6 +10,7 @@ import { measureSource, reExportAll } from '../ui-bundle'
 export const rows: readonly RowDef[] = [
   {
     id: 'controls-own',
+    unit: 'bytes',
     order: 420,
     label: 'controls own code: the whole ./controls entry (gzip B minus base0, peers bundled)',
     // 220379 B measured.

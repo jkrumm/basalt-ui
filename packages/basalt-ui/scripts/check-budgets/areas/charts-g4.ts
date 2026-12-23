@@ -37,6 +37,7 @@ export async function marginal(kind: string): Promise<number> {
 export const rows: readonly RowDef[] = [
   {
     id: 'charts-heatmap-marginal',
+    unit: 'bytes',
     order: 24,
     label: 'charts Heatmap marginal (gzip B over Sparkline + Lines + Bars)',
     // 3969 B measured on the v3 three-kind fixture; at the cap.
@@ -56,6 +57,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-band-strip-marginal',
+    unit: 'bytes',
     order: 25,
     label: 'charts BandStrip marginal (gzip B over Sparkline + Lines + Bars)',
     // 2438 B measured on the v3 three-kind fixture (+5%, rounded up to 0.5 KB).
@@ -64,6 +66,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-interval-track-marginal',
+    unit: 'bytes',
     order: 26,
     label: 'charts IntervalTrack marginal (gzip B over Sparkline + Lines + Bars)',
     // Seeded by Issue 2306 (the Spec's open choice 2, verdict looks good): 8249 B measured (+5%, rounded up to
@@ -74,6 +77,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-treemap-marginal',
+    unit: 'bytes',
     order: 27,
     label: 'charts Treemap marginal (gzip B over Sparkline + Lines + Bars)',
     // Seeded by plan row v3-bu-treemap: 11296 B measured (+5%, rounded up to 0.5 KB): the engine's treemap
@@ -84,6 +88,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-sankey-marginal',
+    unit: 'bytes',
     order: 28,
     label: 'charts Sankey marginal (gzip B over Sparkline + Lines + Bars)',
     // Seeded by plan row cl-bu-sankey: 12667 B measured (+5%, rounded up to 0.5 KB): the engine's sankey
@@ -94,6 +99,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-waffle-marginal',
+    unit: 'bytes',
     order: 29,
     label: 'charts Waffle marginal (gzip B over Sparkline + Lines + Bars)',
     // Seeded by plan row loop-lib-waffle: 3111 B measured (+5%, rounded up to 0.5 KB): the engine's waffle
@@ -103,6 +109,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'charts-gauge-marginal',
+    unit: 'bytes',
     order: 30,
     label: 'charts Gauge marginal (gzip B over Sparkline + Lines + Bars)',
     // Seeded by plan row loop-lib-gauge: 7761 B measured (+5%, rounded up to 0.5 KB): the engine's polar

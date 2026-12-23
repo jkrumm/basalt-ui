@@ -9,6 +9,7 @@ import { measureSource, reExportAll } from '../ui-bundle'
 export const rows: readonly RowDef[] = [
   {
     id: 'router-subpath',
+    unit: 'bytes',
     order: 420,
     label: 'router, whole barrel (gzip B minus base0, src/router, peers bundled)',
     // 8852 B measured before v3 shell-i9; 11904 B with `routerDefaults` + `navTarget`: the link adapter

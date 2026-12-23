@@ -1,14 +1,15 @@
 /**
  * The runner. Every file in `areas/` exports `rows`; this scans the directory, so a lane adds its
- * own area file and never edits this one. A row's ceiling is its literal plus its raise files. Rows print in `order`,
- * every number beside its ceiling, before any exit — a failing run always shows the full picture.
+ * own area file and never edits this one. A row's ceiling is its literal plus its raise files; a byte
+ * row has `BYTE_HEADROOM` above it. Rows print in `order`, every number beside its ceiling, before any
+ * exit — a failing run always shows the full picture.
  */
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import { Unmeasured, summarizeError } from './lib'
+import { BYTE_HEADROOM, REPO_ROOT, Unmeasured, limitOf, summarizeError } from './lib'
 import type { AreaModule, Budget, Ctx, RowDef } from './lib'
-import { RAISES_DIR, gitBaseRaises, raisedRows } from './raises'
+import { RAISES_DIR, gitBaseRaises, raiseName, raisedRows, writeRaiseFile } from './raises'
 import type { RaiseFiles } from './raises'
 import { gitBase, ratchetViolations } from './ratchet'
 import type { ReadBase } from './ratchet'
@@ -44,24 +45,27 @@ async function loadRows(files: readonly string[], raisesDir: string): Promise<Ro
 }
 
 async function measureRow(row: RowDef, ctx: Ctx): Promise<Budget> {
-  const { label, ceiling } = row
+  const { id, label, ceiling, unit } = row
+  const base = { id, label, ceiling, ...(unit === undefined ? {} : { unit }) }
   try {
     const measured = await row.measure(ctx)
-    return typeof measured === 'number'
-      ? { label, ceiling, value: measured }
-      : { label, ceiling, ...measured }
+    return typeof measured === 'number' ? { ...base, value: measured } : { ...base, ...measured }
   } catch (error) {
     const unmeasured =
       error instanceof Unmeasured
         ? { kind: error.kind, reason: error.message }
         : { kind: 'failed' as const, reason: summarizeError(error) }
-    return { label, ceiling, value: null, unmeasured }
+    return { ...base, value: null, unmeasured }
   }
 }
 
 export type RunBudgetsOptions = {
   /** `--report`: print everything, exit 0 regardless. */
   reportOnly: boolean
+  /** `--write`: create the raise file of every row over its limit, `reason` left empty. */
+  write?: boolean
+  /** The raise file name `--write` uses. Defaults to one from the branch. */
+  name?: string
   log?: (line: string) => void
   /** Where the area files live. Defaults to `areas/` beside this file. */
   areasDir?: string
@@ -76,6 +80,8 @@ export type RunBudgetsOptions = {
 /** Print every budget row, then the verdict; returns the exit code instead of exiting. */
 export async function runBudgets({
   reportOnly,
+  write = false,
+  name,
   log = console.log,
   areasDir = AREAS_DIR,
   readBase = gitBase,
@@ -94,7 +100,7 @@ export async function runBudgets({
   for (const row of await loadRows(files, raisesDir)) rows.push(await measureRow(row, ctx))
   // An unmeasured row is a breach of the gate (it cannot vouch for the number) but not of the
   // report: `--report` prints it as skipped/failed and still exits 0.
-  const breaches = rows.filter((b) => b.value === null || b.value > b.ceiling)
+  const breaches = rows.filter((b) => b.value === null || b.value > limitOf(b))
   const raised = await ratchetViolations({ files, readBase, raisesDir, readBaseRaises })
 
   const width = Math.max(...rows.map((b) => b.label.length))
@@ -105,11 +111,34 @@ export async function runBudgets({
       log(`${mark} ${b.label.padEnd(width)}  ${kind}: ${reason} / ${b.ceiling}`)
       continue
     }
-    const mark = b.value > b.ceiling ? '✖' : '✓'
+    const mark = b.value > limitOf(b) ? '✖' : b.value > b.ceiling ? '~' : '✓'
     log(`${mark} ${b.label.padEnd(width)}  ${b.value} / ${b.ceiling}`)
     for (const line of b.detail ?? []) log(`    ${line}`)
   }
   for (const line of raised) log(`✖ ratchet: ${line}`)
+
+  const near = rows.flatMap((b) =>
+    b.value !== null && b.value > b.ceiling && b.value <= limitOf(b)
+      ? [`${b.id} +${b.value - b.ceiling}`]
+      : [],
+  )
+  if (near.length > 0) log(`\n~ within the ${BYTE_HEADROOM} B headroom: ${near.join(', ')}`)
+
+  // A byte raise carries the headroom on top of the growth; a count raise is the growth.
+  const over = rows.flatMap((b) =>
+    b.value !== null && b.value > limitOf(b)
+      ? [{ id: b.id, by: b.value - b.ceiling + (b.unit === 'bytes' ? BYTE_HEADROOM : 0) }]
+      : [],
+  )
+  if (write && over.length > 0) {
+    const file = name ?? raiseName()
+    for (const { id, by } of over) {
+      const path = relative(REPO_ROOT, writeRaiseFile(raisesDir, id, file, by))
+      log(`+ wrote ${path} (by ${by}): fill its reason`)
+    }
+  } else if (over.length > 0) {
+    log(`\nraise: ${over.map((o) => `${o.id} +${o.by}`).join(', ')} (--write creates the files)`)
+  }
 
   const failures = breaches.length + raised.length
   if (failures === 0) {

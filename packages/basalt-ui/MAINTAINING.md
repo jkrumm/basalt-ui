@@ -85,13 +85,17 @@ type or helper an app needs is published by the entry that uses it.
 - **The layer gate scans the built graph of the composites too:** `scripts/surface-gates.ts` (budget row
   `peer-classes`) walks each published subpath's `dist` and fails on a peer that subpath does not declare.
   Which composite may import which is held on the source, by `scripts/gen-contract.test.ts`.
+- **A byte row has 128 bytes of headroom:** it fails only past its ceiling plus 128, and the run names every
+  row inside that slack (`~`). The slack counts from the recorded ceiling, so it does not add up over releases.
+  A count (symbols, lines, routes, files) is exact. A byte row declares `unit: 'bytes'`.
 - **A budget ceiling goes up with a raise file, never by editing the number:** a row's ceiling is its `ceiling`
   literal in `scripts/check-budgets/areas/<area>.ts` plus the `by` of every file under
   `scripts/check-budgets/raises/<row id>/`. A change that grows a row adds its own
-  `raises/<row id>/issue-<n>.json` (`{ "by": 120, "consumer": "<who needs it and why>", "repo": "<consumer repo, not argo>" }`),
-  sized to the growth it measured itself, and edits no shared line, so two branches that grow one row
+  `raises/<row id>/issue-<n>.json` (`{ "by": 420, "reason": "<who needs it and why>", "repo": "<consumer repo, not argo>" }`),
+  and `bun run check-budgets -- --write` creates it (`repo` preset to `basalt-ui`, `reason` empty),
+  sized to the growth it measured itself (a byte row: plus 128; a count row: exactly), and edits no shared line, so two branches that grow one row
   rebase over each other with no conflict and no re-measure. `ratchet.ts` compares with `origin/master`
-  and fails a rise that new files do not cover, and a file with no consumer, no repo, or argo with no plan row.
+  and fails a rise that new files do not cover, and a file with no reason, no repo, or argo with no plan row.
   A gap only argo has, decided by the owner as its own plan row on this library, names `"repo": "argo"` and
   `"row": "argo:<row id>"` instead of a repo that has not adopted it. Lowering a
   ceiling is still an edit of the literal; the reason of a raise goes in its file, not in a comment.

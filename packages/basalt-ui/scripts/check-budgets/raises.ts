@@ -1,10 +1,10 @@
 /**
  * The raise files: how a ceiling goes up. A raise is one JSON file, `raises/<row id>/<name>.json`
- * holding `{ "by", "consumer", "repo" }` (plus `row` when the repo is argo), and a row's ceiling is its `ceiling` literal plus the `by`
- * of every file under its id. A branch that grows a row adds its own file and edits no shared line,
+ * holding `{ "by", "reason", "repo" }` (plus `row` when the repo is argo), and a row's ceiling is its `ceiling` literal plus the `by`
+ * of every file under its id. `check-budgets.ts --write` creates it with an empty `reason`. A branch that grows a row adds its own file and edits no shared line,
  * so two branches that grow the same row rebase over each other with no conflict and no re-measure.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import { REPO_ROOT } from './lib'
@@ -85,15 +85,46 @@ export function parseRaise(text: string): Raise | string {
   } catch {
     return 'is not JSON'
   }
-  const { by, consumer, repo, row } = (raw ?? {}) as Record<string, unknown>
+  const fields = (raw ?? {}) as Record<string, unknown>
+  const { by, repo, row } = fields
+  const reason = fields['reason'] ?? fields['consumer']
   if (typeof by !== 'number' || !Number.isInteger(by) || by <= 0)
     return 'its `by` is not a positive integer'
-  if (typeof consumer !== 'string' || consumer.trim() === '') return 'names no consumer'
+  if (typeof reason !== 'string' || reason.trim() === '') return 'names no reason'
   if (typeof repo !== 'string' || repo.trim() === '') return 'names no repo'
-  if (repo.trim().toLowerCase() !== 'argo') return { by, consumer, repo }
+  if (repo.trim().toLowerCase() !== 'argo') return { by, reason, repo }
   if (typeof row !== 'string' || !ARGO_ROW.test(row))
     return 'names argo with no plan row; add `row`: "argo:<row id>", or name a consumer outside argo'
-  return { by, consumer, repo, row }
+  return { by, reason, repo, row }
+}
+
+/**
+ * Write the raise file of a breach, its `reason` left for the author, and return its path. A file of
+ * this name still waiting for its reason is replaced; a filled one gets a numbered sibling.
+ */
+export function writeRaiseFile(dir: string, id: string, name: string, by: number): string {
+  const group = join(dir, id)
+  mkdirSync(group, { recursive: true })
+  let path = join(group, `${name}.json`)
+  for (
+    let n = 2;
+    existsSync(path) && typeof parseRaise(readFileSync(path, 'utf8')) !== 'string';
+    n++
+  )
+    path = join(group, `${name}-${n}.json`)
+  writeFileSync(path, `${JSON.stringify({ by, reason: '', repo: 'basalt-ui' }, null, 2)}\n`)
+  return path
+}
+
+/** A raise file's name from the branch: `issue-<n>` on a factory branch, else the branch itself. */
+export function raiseName(root: string = REPO_ROOT): string {
+  const run = Bun.spawnSync(['git', '-C', root, 'rev-parse', '--abbrev-ref', 'HEAD'], {
+    stderr: 'ignore',
+  })
+  const branch = run.exitCode === 0 ? run.stdout.toString().trim() : ''
+  const issue = /^factory\/(\d+)/.exec(branch)?.[1]
+  if (issue !== undefined) return `issue-${issue}`
+  return branch.replaceAll(/[^a-zA-Z0-9]+/g, '-') || 'raise'
 }
 
 /** The valid entries of one row's raise files, by file name; an invalid file adds nothing. */

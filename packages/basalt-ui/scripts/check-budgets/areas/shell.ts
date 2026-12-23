@@ -69,6 +69,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'shell-subpath',
+    unit: 'bytes',
     order: 461,
     label: 'shell, whole barrel (gzip B minus base0, src/shell, peers bundled)',
     // 129009 B measured; 142851 B with `@tanstack/react-hotkeys` bundled (Issue 2570); 143529 B with the work surface (Issue 2851);
@@ -95,6 +96,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'shell-palette-marginal',
+    unit: 'bytes',
     order: 462,
     label:
       'shell palette marginal: CommandPalette + defineCommands over the shell without them (gzip B)',

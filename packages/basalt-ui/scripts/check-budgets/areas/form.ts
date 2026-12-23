@@ -10,6 +10,7 @@ import { measureSource, reExportAll } from '../ui-bundle'
 export const rows: readonly RowDef[] = [
   {
     id: 'form-subpath',
+    unit: 'bytes',
     order: 425,
     label: 'form, whole barrel (gzip B minus base0, src/form, peers bundled)',
     // 37111 B measured at the first complete build (the TanStack Form engine is most of it), plus 5 percent.

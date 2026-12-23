@@ -9,6 +9,7 @@ import { measureSource, reExportNamed } from '../ui-bundle'
 export const rows: readonly RowDef[] = [
   {
     id: 'cards-stat-card',
+    unit: 'bytes',
     order: 400,
     label: 'cards StatCard, no chart (gzip B minus base0, src/cards, peers bundled)',
     // 12928 B measured. Informative target 16 KB (J); the seed is the measurement.

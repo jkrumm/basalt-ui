@@ -110,6 +110,7 @@ function valueExports(): number {
 export const rows: readonly RowDef[] = [
   {
     id: 'ui-page-ten',
+    unit: 'bytes',
     order: 300,
     label: 'ui ten-primitive page (gzip B minus base0, src/ui, peers bundled)',
     // 81600 B measured. Informative target 95 KB (gap-perf 6.1); the seed is the measurement.
@@ -130,6 +131,7 @@ export const rows: readonly RowDef[] = [
   },
   {
     id: 'ui-page-25',
+    unit: 'bytes',
     order: 301,
     label: 'ui 25-part argo-shaped page (gzip B minus base0, src/ui, peers bundled)',
     // 149718 B measured. Informative target 118 KB.
@@ -154,6 +156,7 @@ export const rows: readonly RowDef[] = [
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
     id: `ui-prim-${name}`,
+    unit: 'bytes',
     order: 310 + i,
     label: `ui/${name} (gzip B minus base0, peers bundled)`,
     ceiling,

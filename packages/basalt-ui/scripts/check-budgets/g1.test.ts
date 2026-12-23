@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { main, PINS_PATH } from '../check-contract-frozen'
-import { PKG_ROOT, REPO_ROOT } from './lib'
+import { PKG_ROOT, REPO_ROOT, limitOf } from './lib'
 import type { AreaModule } from './lib'
 import { NEWEST_PEERS } from './peer-set'
 import { raisedRows } from './raises'
@@ -75,7 +75,7 @@ describe('G1 area files', () => {
         process.env.NODE_ENV = env ?? 'test'
       }
       const value = typeof measured === 'number' ? measured : measured.value
-      expect(value).toBeLessThanOrEqual(row.ceiling)
+      expect(value).toBeLessThanOrEqual(limitOf(row))
       expect(value).toBeGreaterThan((row.ceiling - 500) / 1.05)
     },
     60_000,
