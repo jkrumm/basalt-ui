@@ -15,7 +15,7 @@ import {
   isObject,
   readable,
   statusSentence,
-} from '../core/server-error'
+} from '../common/server-error'
 
 /**
  * The form-level message of a throw that carries none: the English sentence, which doubles as the

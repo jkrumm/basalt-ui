@@ -21,6 +21,23 @@ describe('toErrorMessage — decode ladder', () => {
     expect(toErrorMessage({ status: 409, value: { message: 'slug taken' } })).toBe('slug taken')
   })
 
+  test('Eden { status, value: { detail } } body → its sentence, never JSON', () => {
+    expect(toErrorMessage({ status: 422, value: { detail: 'Name in use' } })).toBe('Name in use')
+  })
+
+  test('an Eden Error (message = its JSON body) → the body sentence, never the JSON', () => {
+    const thrown = Object.assign(new Error('{"detail":"Name in use"}'), {
+      status: 422,
+      value: { detail: 'Name in use' },
+    })
+    expect(toErrorMessage(thrown)).toBe('Name in use')
+  })
+
+  test('an Eden Error whose body has no sentence falls back, never its JSON message', () => {
+    const thrown = Object.assign(new Error('{"code":"X"}'), { status: 422, value: { code: 'X' } })
+    expect(toErrorMessage(thrown, 'Fallback')).toBe('Fallback')
+  })
+
   test('plain string → itself', () => {
     expect(toErrorMessage('boom')).toBe('boom')
   })

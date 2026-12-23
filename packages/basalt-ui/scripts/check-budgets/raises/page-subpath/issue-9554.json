@@ -1,0 +1,5 @@
+{
+  "by": 153,
+  "consumer": "toErrorMessage reads an Eden error body through common/server-error (Issue 9554): the page barrel carries bodySentence, 184789 B measured against the 184636 ceiling",
+  "repo": "basalt-ui"
+}

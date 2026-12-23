@@ -9,6 +9,8 @@
  * `assertRequiredProps` throws, `useValidateProps` logs, the mount guards log.
  */
 
+import { bodySentence, isObject, readable } from './server-error'
+
 /** The one namespace every basalt message opens with. */
 export const BASALT_PREFIX = '[basalt]'
 
@@ -116,13 +118,20 @@ export function errorStatus(err: unknown): number | undefined {
 const UNUSABLE_MESSAGES = new Set(['', '{}', '[]', 'null', 'undefined', '[object Object]'])
 
 function decodeError(err: unknown): string {
-  if (err instanceof Error) return err.message
+  // An Eden error is an Error whose message is the body's JSON: the body's sentence comes before it.
+  const body = isObject(err) && 'value' in err ? bodySentence(err.value) : undefined
+  if (body !== undefined) return body
+  if (err instanceof Error) {
+    // An Eden Error with a body: its message is that body's JSON, so only a readable message is kept.
+    if (isObject((err as { value?: unknown }).value)) return readable(err.message) ?? ''
+    return err.message
+  }
   if (typeof err === 'string') return err
   if (typeof err === 'object' && err !== null) {
     const obj = err as Record<string, unknown>
     if (typeof obj['message'] === 'string') return obj['message']
-    // Eden-style { value: ... } or { status, value } envelopes — unwrap one level.
-    if ('value' in obj) return decodeError(obj['value'])
+    // A { value } envelope with no readable sentence: its JSON is never the message.
+    if ('value' in obj) return ''
   }
   try {
     return JSON.stringify(err) ?? ''
@@ -136,9 +145,9 @@ function decodeError(err: unknown): string {
  * thrown by `unwrap`). Removes the 8-line three-branch boilerplate consumers duplicate.
  *
  * Resolution order:
- *   1. `Error` instance       → err.message
- *   2. `{ message: string }`  → message (Eden / Elysia error shape)
- *   3. `{ value: ... }`       → recursively (Eden nested value envelope)
+ *   1. `Error` instance       → the `value`'s sentence when it carries one; else err.message, kept only when it is readable under an Eden body
+ *   2. `{ value: ... }`       → the body's sentence: detail, else message, else error (`bodySentence`)
+ *   3. `{ message: string }`  → message (Eden / Elysia error shape)
  *   4. plain string           → itself
  *   5. anything else          → `JSON.stringify`
  *

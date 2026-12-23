@@ -87,7 +87,7 @@ const EXEMPT: Exemption[] = [
       "developer-facing Error message of a failed request (the reader sees the frame's own line)",
   },
   {
-    file: 'core/server-error.ts',
+    file: 'common/server-error.ts',
     text: 'Request failed with status ',
     reason: 'the fallback for a refusal whose body says nothing, built outside React',
   },
