@@ -567,4 +567,34 @@ describe('PanelRail: a part that did not arrive', () => {
       RAIL_CHROME.load = load
     }
   })
+
+  test('a handler wired after the failure asks again and hears it', async () => {
+    const { load } = RAIL_CHROME
+    const error = new Error('connection reset')
+    // The first ask never settles here: its failure is the app's error reporting's, not this test's.
+    let ask = () => new Promise<void>(() => {})
+    // One function throughout: `useChunk` asks again when `load` itself changes.
+    RAIL_CHROME.load = () => ask()
+    try {
+      const heard = mock((failure: unknown) => void failure)
+      const state: PanelRailState = { useValue: () => ['', () => {}] }
+      const draw = (onPartFailure?: (failure: unknown) => void) => (
+        <PanelRail
+          aria-label="Panels"
+          panels={PANELS}
+          state={state}
+          present="popup"
+          {...(onPartFailure !== undefined && { onPartFailure })}
+        >
+          the table
+        </PanelRail>
+      )
+      const { rerender } = render(draw())
+      ask = () => Promise.reject(error)
+      await act(async () => rerender(draw(heard)))
+      expect(heard.mock.calls).toEqual([[error]])
+    } finally {
+      RAIL_CHROME.load = load
+    }
+  })
 })

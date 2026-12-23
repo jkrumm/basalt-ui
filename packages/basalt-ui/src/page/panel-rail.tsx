@@ -196,7 +196,9 @@ export function PanelRail({
     if (onPartFailure === undefined) throw error
     onPartFailure(error)
   })
-  // `load` hands back the ask `useChunk` just made, so this adds no request.
+  // `load` hands back the ask `useChunk` just made, so this adds no request. A handler wired after a
+  // failure asks once more, so it hears of it.
+  const listening = onPartFailure !== undefined
   useEffect(() => {
     let mounted = true
     ;(sheet ? RAIL_SHEET : RAIL_CHROME).load().catch((error: unknown) => {
@@ -205,7 +207,7 @@ export function PanelRail({
     return () => {
       mounted = false
     }
-  }, [sheet])
+  }, [sheet, listening])
 
   const bar = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
