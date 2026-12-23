@@ -1,5 +1,0 @@
-kind: Fixed
-body: A bar series with enterDelay now holds each bar back in the browser; before, the chart's first re-render drew every bar at once.
-time: 2026-12-23T13:41:00.676251+01:00
-custom:
-    Issues: "9423"

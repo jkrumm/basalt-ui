@@ -1,1 +1,0 @@
-Bar series can now be drawn as blocks of a unit: a count per category shows one block per unit, and `enterDelay` arrives once per block. A series past the unit limit falls back to a solid bar, so a large count stays readable.

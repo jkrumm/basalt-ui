@@ -2,6 +2,18 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.51.0](https://github.com/jkrumm/basalt-ui/compare/v3.50.0...v3.51.0) (2026-12-23)
+Bar series can now be drawn as blocks of a unit: a count per category shows one block per unit, and `enterDelay` arrives once per block. A series past the unit limit falls back to a solid bar, so a large count stays readable.
+
+
+### Added
+
+* A bar series takes unit and unitMax: a bar is drawn as whole blocks of that size, and enterDelay is asked once per block. <!-- upstream: 9423 -->
+
+### Fixed
+
+* A bar series with enterDelay now holds each bar back in the browser; before, the chart's first re-render drew every bar at once. <!-- upstream: 9423 -->
+* An Input with an end slot pads for the slot's own width, so a long value no longer runs under it and ends in an ellipsis until the field is focused. <!-- upstream: 9426 -->
 ## [3.50.0](https://github.com/jkrumm/basalt-ui/compare/v3.49.0...v3.50.0) (2026-12-23)
 Form fields take a label that is there for a screen reader only and takes no room, for a control whose value already names it. Month views draw only the events that fit a day's cell, and the landing skill ports a page you name value by value.
 
