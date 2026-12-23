@@ -487,6 +487,7 @@ esac`,
 count() { cat "$ROOT/$1" 2>/dev/null || echo 0; }
 bump() { echo $(($(count "$1") + 1)) > "$ROOT/$1"; }
 case "$1 $2" in
+  "auth status") [ ! -e "$ROOT/no-auth" ] ;;
   "workflow run")
     case "$3" in
       ci.yml)
@@ -874,6 +875,15 @@ describe('make proofs', () => {
     expect(box.calls().filter((call) => call.startsWith('gh pr close chore/proofs-'))).toHaveLength(
       1,
     )
+  }, 60_000)
+
+  it('refuses a wrapped run with no gh login before it retakes', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'no-auth'), '')
+    const result = box.wrapped('scripts/proofs.sh')
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain('gh is not authenticated')
+    expect(landing(box)).toEqual([])
   }, 60_000)
 
   it('leaves nothing behind when the retake fails', () => {
