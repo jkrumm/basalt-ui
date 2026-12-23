@@ -63,7 +63,8 @@ export type FormFieldProps<T = unknown> = Source<T> & {
   label: NonNullable<ReactNode>
   /**
    * The label is read by a screen reader and takes no room, for a control whose value names it (a
-   * header's language select). Its required mark and dot are not drawn, and the field always stacks.
+   * header's language select). Its required mark, dot and `icon` are not drawn, and the field always
+   * stacks.
    */
   labelHidden?: boolean
   /** Help text under the control, wired to it through `aria-describedby`. */
