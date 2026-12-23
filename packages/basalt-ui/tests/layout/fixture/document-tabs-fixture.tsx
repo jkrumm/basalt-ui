@@ -24,9 +24,10 @@ const NAMES = [
   'changelog.md',
 ]
 
-/** `window.lone` swaps the twelve for one document of that name. */
+/** `window.lone` swaps the twelve for one document of that name; `window.shown` is the one shown first. */
 declare global {
   var lone: string | undefined
+  var shown: string | undefined
 }
 
 const open = (): DocumentTab[] =>
@@ -36,7 +37,7 @@ const open = (): DocumentTab[] =>
 
 function App(): ReactElement {
   const [tabs, setTabs] = useState(open)
-  const [active, setActive] = useState('doc-2')
+  const [active, setActive] = useState(globalThis.shown ?? 'doc-2')
   const [moves, setMoves] = useState(0)
   return (
     <main className="min-h-screen bg-background p-2 text-foreground">

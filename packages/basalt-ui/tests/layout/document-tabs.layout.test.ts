@@ -87,6 +87,15 @@ const controls = (page: LayoutPage): Promise<Size[]> =>
     }),
   )
 
+/** Whether the selected tab lies whole inside the strip's scrollport. */
+const shownInView = (page: LayoutPage): Promise<boolean> =>
+  page.raw.evaluate(() => {
+    const tab = document.querySelector('[role="tab"][aria-selected="true"]')!
+    const list = document.querySelector('[role="tablist"]')!.getBoundingClientRect()
+    const box = tab.getBoundingClientRect()
+    return box.left >= list.left - 1 && box.right <= list.right + 1
+  })
+
 for (const viewport of VIEWPORTS) {
   layout(`DocumentTabs at ${viewport.width}x${viewport.height}`, () => {
     test('every control is at least 44 by 44 px', async () => {
@@ -119,6 +128,17 @@ for (const viewport of VIEWPORTS) {
       expect(await page.raw.getByTestId('doc-active').textContent()).toBe('doc-3')
     })
 
+    test('a tab the host shows from outside the strip is in view', async () => {
+      const shown = html.replace(
+        '<div id="root">',
+        '<script>window.shown = "doc-11"</script><div id="root">',
+      )
+      const page = await openDocument(shown, viewport, { pointer: 'coarse' })
+      await page.raw.waitForSelector('[role="tab"]')
+      await page.settle()
+      expect(await shownInView(page)).toBe(true)
+    })
+
     test('the overflow menu opens, lists every tab and brings the chosen one into view', async () => {
       const page = await open(viewport)
       await page.raw.getByRole('button', { name: 'More' }).click()
@@ -127,17 +147,7 @@ for (const viewport of VIEWPORTS) {
       await page.raw.getByRole('menuitemradio', { name: 'changelog.md' }).click()
       await page.settle()
       expect(await page.raw.getByTestId('doc-active').textContent()).toBe('doc-11')
-      const inView = await page.raw.evaluate(() => {
-        const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-          (el) => el.textContent === 'changelog.md',
-        )!
-        const list = document
-          .querySelector<HTMLElement>('[role="tablist"]')!
-          .getBoundingClientRect()
-        const box = tab.getBoundingClientRect()
-        return box.left >= list.left - 1 && box.right <= list.right + 1
-      })
-      expect(inView).toBe(true)
+      expect(await shownInView(page)).toBe(true)
       expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(
         viewport.width,
       )
