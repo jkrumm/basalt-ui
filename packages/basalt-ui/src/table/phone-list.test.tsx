@@ -99,6 +99,38 @@ describe('phone: cards, the list row', () => {
   })
 })
 
+describe('phoneBlank', () => {
+  function Blank({ phone }: { phone: 'cards' | 'fields' }): ReactElement {
+    const c = col<{ id: string; name: string; a: number | null; b: number }>()
+    const t = useDataTable({
+      id: `phone-blank-${phone}`,
+      label: 'Rooms',
+      columns: [c.entity('name'), c.number('a'), c.number('b')],
+      data: [{ id: 'r1', name: 'Kitchen', a: null, b: 0 }],
+      getRowId: (r) => r.id,
+      mode: { kind: 'client' },
+      phone,
+      phoneBlank: true,
+    })
+    return <DataTable table={t} />
+  }
+  const marked = (): (string | null)[] =>
+    rowCells()
+      .filter((cell) => cell.getAttribute('data-card') === 'hidden')
+      .map((cell) => cell.getAttribute('data-col'))
+
+  test('takes an absent field off the fields card, keeps a zero and the dash of the table', () => {
+    render(<Blank phone="fields" />)
+    expect(marked()).toEqual(['a'])
+    expect(rowCells()[1]!.textContent).not.toBe('')
+  })
+
+  test('leaves every other phone form as it is', () => {
+    render(<Blank phone="cards" />)
+    expect(marked()).toEqual([])
+  })
+})
+
 describe('phone: fields, the label-and-value grid', () => {
   test('is a tier of its own', () => {
     render(<Subject phone="fields" />)

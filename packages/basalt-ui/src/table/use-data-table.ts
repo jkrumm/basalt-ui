@@ -173,6 +173,8 @@ export type TableModel<T> = {
   nested: boolean
   /** Nested rows below the root draw nothing where a value is absent (`nested.blank`), not the dash. */
   blankAbsent: boolean
+  /** `phoneBlank`: the `fields` card leaves an absent field out. */
+  phoneBlank: boolean
   /** Opens or closes a nested row. */
   toggleRow(id: string): void
   server: boolean
@@ -1094,6 +1096,7 @@ export function useDataTable<
     },
     nested: nestedRows,
     blankAbsent: nestedRows && options.nested?.blank === true,
+    phoneBlank: phone === 'fields' && options.phoneBlank === true,
     toggleRow(id) {
       const tree = treeOf(id)
       if (tree === undefined || tree.pinned) return

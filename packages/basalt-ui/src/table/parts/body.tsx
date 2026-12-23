@@ -252,6 +252,13 @@ export function DataRow<T>({
   const { selection, keyboard } = model
   const columns = visibleColumns(model.specs, model.plan.columns)
   const offset = model.lead.cols + 1
+  // A column with no value for this row, where the dash would stand: never the title or a control.
+  const lacks = ({ spec, planned }: (typeof columns)[number]): boolean =>
+    !planned.identity &&
+    spec.kind !== 'actions' &&
+    spec.kind !== 'spark' &&
+    !(spec.kind === 'select' && spec.edit !== undefined) &&
+    (spec.absent ?? isAbsent)(spec.value(row.original))
   // The cell that speaks a row state's text: the first value column a narrow tier keeps.
   const values = columns.flatMap(({ spec, planned }, index) =>
     planned.identity || spec.kind === 'actions' ? [] : [index],
@@ -267,7 +274,7 @@ export function DataRow<T>({
       : form === 'cards'
         ? column.planned.phoneValue || column.planned.phoneMeta !== null
         : form === 'fields'
-          ? onCard(column)
+          ? onCard(column) && !(model.phoneBlank && lacks(column))
           : true
   const firstValue =
     values.find((i) => columns[i]!.planned.priority !== 3 && shown(columns[i]!)) ??
@@ -356,7 +363,8 @@ export function DataRow<T>({
         id={row.id}
         {...(grid && { cellProps: keyboard.cellProps(row.id, model.lead.tick ? 1 : 0) })}
       />
-      {columns.map(({ spec, planned }, index) => {
+      {columns.map((column, index) => {
+        const { spec, planned } = column
         const { numeric, className } = alignProps(spec)
         const label = labelOf(planned, spec)
         const replaced = stateText !== undefined && !planned.identity && spec.kind !== 'actions'
@@ -365,14 +373,9 @@ export function DataRow<T>({
         const speaks = replaced && index === firstValue
         // A continuation row of a nested table draws nothing where it has no value, never the dash.
         const blank =
-          !replaced &&
-          model.blankAbsent &&
-          tree !== undefined &&
-          tree.level > 1 &&
-          !planned.identity &&
-          spec.kind !== 'actions' &&
-          spec.kind !== 'spark' &&
-          (spec.absent ?? isAbsent)(spec.value(row.original))
+          !replaced && model.blankAbsent && tree !== undefined && tree.level > 1 && lacks(column)
+        // A state text stands for the row's values, so the cell that speaks it stays.
+        const dropped = model.phoneBlank && !replaced && lacks(column)
         const tint = replaced ? undefined : tintTone(spec.tint?.(row.original))
         return (
           <TableCell
@@ -385,7 +388,7 @@ export function DataRow<T>({
             {...(!replaced && { 'data-column': spec.id })}
             {...(planned.identity && { 'data-record-name': '' })}
             {...tierAttributes(planned, model.detailListed)}
-            {...((blank || (replaced && !speaks)) && { 'data-card': 'hidden' })}
+            {...((blank || dropped || (replaced && !speaks)) && { 'data-card': 'hidden' })}
             {...pinEdge(planned)}
             style={pinStyle(planned)}
             data-tint={tint}
