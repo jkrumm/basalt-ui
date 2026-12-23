@@ -219,7 +219,7 @@ describe('.basalt/sources.css', () => {
       join(root, 'src/pages/post.mdx'),
       "# Post\n\n```ts\nimport { Board } from 'basalt-ui/page'\n```\n",
     )
-    expect(siteImports(join(root, 'src'))).toEqual({
+    expect(siteImports(join(root, 'src'))).toMatchObject({
       keys: ['charts', 'table', 'ui/button'],
       tags: true,
     })
@@ -232,7 +232,7 @@ describe('.basalt/sources.css', () => {
       join(root, 'src/header.astro'),
       "---\nimport SiteSearch from 'basalt-ui/astro/SiteSearch.astro'\n---\n",
     )
-    expect(siteImports(join(root, 'src'))).toEqual({ keys: ['search'], tags: false })
+    expect(siteImports(join(root, 'src'))).toMatchObject({ keys: ['search'], tags: false })
   })
 
   it('follows the workspace libraries the site depends on, and skips their installed and built output', () => {
@@ -279,6 +279,20 @@ describe('.basalt/sources.css', () => {
     expect(excluded).not.toContain('alert')
     expect(excluded).not.toContain('table')
     expect(excluded).toContain('accordion')
+  })
+
+  it('sources, for a build, the files the named parts run and not their folders', () => {
+    const lines = renderSiteSources({
+      outFile: '/site/.basalt/sources.css',
+      pkgRoot: PKG,
+      keys: ['page'],
+      tags: false,
+      tokenSheets: [],
+      modules: [{ specifier: 'basalt-ui/page', names: ['Facts'] }],
+    }).split('\n')
+    const sourced = lines.filter((line) => line.startsWith('@source "'))
+    expect(sourced.some((line) => /\/page\/facts\.(?:js|tsx)";$/.test(line))).toBe(true)
+    expect(sourced.filter((line) => /\/page\/(?:page-bar|panel-rail)\./.test(line))).toEqual([])
   })
 })
 

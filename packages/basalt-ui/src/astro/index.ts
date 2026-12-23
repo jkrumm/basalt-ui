@@ -161,13 +161,16 @@ export type BasaltAstroOptions = {
 }
 
 /** Writes the site's sources sheet when its bytes change; returns its absolute path. */
-function writeSiteSources(root: string): string {
+function writeSiteSources(root: string, build: boolean): string {
   const outFile = join(root, SOURCES_PATH)
+  const { keys, tags, modules } = siteImports(join(root, 'src'))
   const css = renderSiteSources({
     outFile,
     pkgRoot: installedPackage(root),
-    ...siteImports(join(root, 'src')),
+    keys,
+    tags,
     tokenSheets: tokenSheets(root),
+    ...(build && { modules }),
   })
   if (!existsSync(outFile) || readFileSync(outFile, 'utf8') !== css) {
     mkdirSync(dirname(outFile), { recursive: true })
@@ -337,7 +340,9 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         const sheet =
           options.sources === false
             ? 'basalt-ui/static.css'
-            : writeSiteSources(fileURLToPath(config.root)).split('\\').join('/')
+            : writeSiteSources(fileURLToPath(config.root), command === 'build')
+                .split('\\')
+                .join('/')
         injectScript('page-ssr', `import ${JSON.stringify(sheet)};`)
         injectScript('head-inline', headScript(options, perPage))
         addClientDirective({ name: 'interaction', entrypoint: INTERACTION_ENTRYPOINT })

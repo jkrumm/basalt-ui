@@ -1,0 +1,62 @@
+import { afterAll, describe, expect, it } from 'bun:test'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, relative } from 'node:path'
+
+import { reachedModules, statements } from './reach'
+import type { ModuleImport } from './reach'
+
+const root = mkdtempSync(join(tmpdir(), 'basalt-reach-'))
+afterAll(() => rmSync(root, { recursive: true, force: true }))
+
+const files: Record<string, string> = {
+  'dist/page/index.js':
+    'import { Facts } from "./facts.js";\nimport { Bar, Title } from "./bar.js";\nexport * from "./star.js";\nexport { Menu as PageMenu } from "../ui/menu.js";\nexport {\n  Bar,\n  Facts,\n  Title\n};\n',
+  'dist/page/facts.js':
+    'import { cn } from "../core/cn.js";\nimport "./facts.module.css";\nconst Lazy = () => import("./lazy.js");\nexport function Facts() {}\n',
+  'dist/page/lazy.js': 'export const x = 1;\n',
+  'dist/page/bar.js':
+    'import { Sheet } from "basalt-ui/ui/sheet";\nexport const Bar = 1, Title = 2;\n',
+  'dist/page/star.js': 'export const Starred = 1;\n',
+  'dist/core/cn.js': 'import { clsx } from "clsx";\nexport const cn = clsx;\n',
+  'dist/ui/menu.js': 'export const Menu = 1;\n',
+  'dist/ui/sheet.js': 'export const Sheet = 1;\n',
+}
+for (const [path, text] of Object.entries(files)) {
+  mkdirSync(dirname(join(root, path)), { recursive: true })
+  writeFileSync(join(root, path), text)
+}
+
+const reached = (...imports: ModuleImport[]) =>
+  reachedModules(root, imports).map((file) => relative(join(root, 'dist'), file))
+
+describe('statements', () => {
+  it('reads a multi-line import with comments in it, and leaves a type-only one out', () => {
+    const text =
+      "import type { BoxSlot } from 'basalt-ui'\nimport {\n  Facts, // the row\n  type Fact,\n  /* and */ Page as Frame,\n} from 'basalt-ui/page'\n"
+    expect(statements(text).map(({ specifier, names }) => ({ specifier, names }))).toEqual([
+      { specifier: 'basalt-ui/page', names: ['Facts', 'Page'] },
+    ])
+  })
+})
+
+describe('reachedModules', () => {
+  it('follows a named import through the barrel to its module, lazy imports included, and no sibling', () => {
+    expect(reached({ specifier: 'basalt-ui/page', names: ['Facts'] })).toEqual([
+      'core/cn.js',
+      'page/facts.js',
+      'page/lazy.js',
+    ])
+  })
+
+  it('follows a renamed re-export and a star re-export', () => {
+    expect(reached({ specifier: 'basalt-ui/page', names: ['PageMenu', 'Starred'] })).toEqual([
+      'page/star.js',
+      'ui/menu.js',
+    ])
+  })
+
+  it('takes everything a namespace import reaches', () => {
+    expect(reached({ specifier: 'basalt-ui/page', names: '*' })).toHaveLength(8)
+  })
+})
