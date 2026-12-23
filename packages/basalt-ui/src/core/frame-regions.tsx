@@ -64,13 +64,13 @@ const EDGE = 'border-[1.5px] border-(color:--swatch-light) dark:border-(color:--
 
 /** The swatch per entry shape, the chart legend's: a line key, a dot, a ring, a square or an open square. */
 const SWATCH: Readonly<Record<NonNullable<LegendEntry['swatch']>, string>> = {
-  solid: cn('size-2 rounded-xs', FILL),
+  solid: cn('size-2 rounded-chip', FILL),
   dashed:
     'h-0 w-3 border-t-2 border-dashed border-(color:--swatch-light) dark:border-(color:--swatch-dark)',
   dot: cn('size-2 rounded-full', FILL),
   ring: cn('size-2 rounded-full', EDGE),
-  bar: cn('size-2 rounded-xs', FILL),
-  hollow: cn('size-2 rounded-xs', EDGE),
+  bar: cn('size-2 rounded-chip', FILL),
+  hollow: cn('size-2 rounded-chip', EDGE),
 }
 
 /**

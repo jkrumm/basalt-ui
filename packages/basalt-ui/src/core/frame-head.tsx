@@ -201,7 +201,7 @@ function CheckRow({ label, handle }: HeadChecks['items'][number]): ReactElement 
       <span
         aria-hidden="true"
         className={cn(
-          'inline-flex size-4 shrink-0 items-center justify-center rounded-xs border border-border',
+          'inline-flex size-4 shrink-0 items-center justify-center rounded-chip border border-border',
           checked && 'border-transparent bg-primary text-primary-foreground',
         )}
       >
