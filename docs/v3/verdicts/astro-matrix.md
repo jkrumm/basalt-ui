@@ -27,7 +27,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | dialog | Dialog, DialogTrigger, DialogContent, DialogClose | clean | client:visible | 119.0 kB | 47.8 kB | 48.4 kB | Needs the island to work: a modal opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
 | alert-dialog | AlertDialog, AlertDialogTrigger, AlertDialogContent | clean | client:visible | 119.0 kB | 47.8 kB | 48.4 kB | Needs the island to work: a confirm opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 47.8 kB further. |
 | sheet | Sheet, SheetTrigger, SheetContent, SheetClose | clean | client:visible | 139.0 kB | 67.8 kB | 48.4 kB | Needs the island to work: a panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 67.8 kB further. |
-| menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 148.6 kB | 76.8 kB | 48.4 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 76.8 kB further. |
+| menu | Menu, MenuTrigger, MenuContent, MenuItem, MenuGroup, MenuSeparator, MenuCheckboxItem, MenuRadioGroup, MenuRadioItem, MenuSub | clean | client:visible | 148.6 kB | 77.9 kB | 48.4 kB | Needs the island to work: the list opens from its trigger and runs items on click; closed in the static picture. client:idle above the fold, client:visible below, up to 77.9 kB further. |
 | popover | Popover, PopoverTrigger, PopoverContent | clean | client:visible | 130.5 kB | 59.3 kB | 48.4 kB | Needs the island to work: the panel opens from its trigger; closed in the static picture. client:idle above the fold, client:visible below, up to 59.3 kB further. |
 | tooltip | Tooltip, RichTooltip | clean | client:visible | 127.9 kB | 57.1 kB | 48.4 kB | Needs the island to work: the label shows only on hover or focus; the icon button keeps its own name. client:idle above the fold, client:visible below, up to 57.1 kB further. |
 | tabs | Tabs, TabsList, TabsTrigger, TabsContent | clean | client:visible | 106.0 kB | 34.8 kB | 48.4 kB | Static picture first, the island adds behaviour: the default panel is static; JS switches tabs. client:visible, up to 34.8 kB further (client:idle above the fold). |
@@ -90,10 +90,10 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | connection-indicator | ConnectionIndicator | fails | none works | 136.2 kB | 65.1 kB | 48.8 kB | fails on the server (No QueryClient set, use QueryClientProvider to set one) and in the browser (No QueryClient set, use QueryClientProvider to set one) |
 | overlay-host | OverlayHost | clean | client:visible | 140.1 kB | 68.9 kB | 48.8 kB | Needs the island to work: overlays open by key from JS; nothing is open at rest, so the host draws nothing. client:idle above the fold, client:visible below, up to 68.9 kB further. |
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 48.8 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
-| app-shell | AppShell | fails | none works | 267.4 kB | 197.5 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
+| app-shell | AppShell | fails | none works | 268.4 kB | 197.5 kB | 48.8 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 48.4 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 272.3 kB | 202.4 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| control-home | ControlHome, ControlView | fails | none works | 234.5 kB | 164.5 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| controls | FilterSet, ViewTabs | fails | none works | 273.4 kB | 202.4 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| control-home | ControlHome, ControlView | fails | none works | 235.5 kB | 164.5 kB | 48.4 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
 | input | Input | clean | no directive | 84.4 kB | 13.2 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
 | textarea | Textarea | clean | no directive | 84.0 kB | 12.8 kB | 48.4 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field grows with its content in CSS. |
@@ -108,8 +108,8 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 48.6 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
 | date-picker | DatePicker | clean | client:visible | 157.4 kB | 86.2 kB | 48.4 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | date-range-picker | DateRangePicker | clean | client:visible | 157.4 kB | 86.2 kB | 48.4 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
-| combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 85.2 kB | 48.4 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 85.2 kB further. |
-| autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 156.3 kB | 85.1 kB | 48.4 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 85.1 kB further. |
+| combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 86.3 kB | 48.4 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 86.3 kB further. |
+| autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 156.3 kB | 86.2 kB | 48.4 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | file-upload | FileUpload | clean | client:visible | 89.3 kB | 18.1 kB | 48.4 kB | Needs the island to work: the picker and drop zone need JS. client:idle above the fold, client:visible below, up to 18.1 kB further. |
 | field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 48.4 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
 | form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 45.2 kB | 48.4 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 45.2 kB further (client:idle above the fold). |
@@ -124,7 +124,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 28 | 0 | 145.2 kB | 268.3 kB | 268.2 kB | 268.2 kB |
+| ui | 28 | 0 | 145.2 kB | 269.4 kB | 269.3 kB | 269.3 kB |
 | cards | 9 | 0 | 149.5 kB | 175.8 kB | 175.8 kB | 175.8 kB |
 | table | 4 | 0 | 379.1 kB | 397.1 kB | 397.0 kB | 397.0 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
@@ -159,7 +159,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - dialog: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - alert-dialog: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - sheet: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- menu: Issue 9641: named menu and tooltip landmarks load the message hook
+- menu: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - popover: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - tooltip: Issue 9641: named menu and tooltip landmarks load the message hook
 - tabs: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -221,10 +221,10 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - connection-indicator: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - overlay-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - toast-host: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- app-shell: Issue 9641: named menu and tooltip landmarks load the message hook
+- app-shell: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - command-palette: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- controls: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
-- control-home: forced-colors frames on the primary Button and Switch thumb, and the siteScript code-block and skip-link duties (Issue 9399)
+- controls: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
+- control-home: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - basalt-provider: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - input: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - textarea: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -239,8 +239,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - swatch-picker: SiteField error line adds two peer utilities to the shared static sheet (Issue 9434)
 - date-picker: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - date-range-picker: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- combobox: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
-- autocomplete: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
+- combobox: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
+- autocomplete: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - file-upload: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - field: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
 - form-layout: DocumentTabs (Issue 8325): its utilities join the shared sheet, +22 B gzip for every part
@@ -248,7 +248,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - calendar: RowList status column alignment adds a shared grid rule to the card CSS
 - one-time-code: RowList status column alignment adds a shared grid rule to the card CSS
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
-- family ui: Issue 7735: the rail's tip group clock (core/rich-tooltip.tsx TooltipGroup, its hooks in RichTooltip and Tooltip) adds gzip JS to the ui, table and page islands, re-recorded over master's ceilings.
+- family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - family cards: KanbanCard inline title rename (Issue 9476)
 - family table: Issue 9641: named menu and tooltip landmarks load the message hook
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
