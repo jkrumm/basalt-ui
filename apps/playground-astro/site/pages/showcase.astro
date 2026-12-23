@@ -19,6 +19,7 @@ import {
   SitePlanCard,
   SiteSection,
   SiteSplit,
+  SiteDiagram,
   SiteStory,
   SiteStoryStep,
   SiteTrace,
@@ -26,6 +27,7 @@ import {
   SiteTab,
   SiteTabs,
 } from 'basalt-ui/static'
+import { factory } from '../../../../packages/basalt-ui/docs/examples/factory-diagram'
 import { CacheMeter, ModeTag, ServiceBars, StatCards } from '../components/Showcase'
 import type { Mode } from '../components/Showcase'
 import { COLUMNS, MODES, PLAN, RECENT, RUN, RUN_SECONDS, SERIES, TURNS, WEEKS } from '../data/showcase'
@@ -181,6 +183,8 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
   >
     <Fragment slot="media"><ServiceBars /></Fragment>
   </SiteSplit>
+
+  <SiteDiagram story={factory} />
 
   <SiteStory title="A page in three steps" description="On a wide screen the stage follows the text; without it the steps sit in rows, or stack on a phone.">
     <SiteStoryStep title="Count the deploys" text="Figures with a sparkline, drawn at build time.">
