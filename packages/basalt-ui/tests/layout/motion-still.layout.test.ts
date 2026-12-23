@@ -132,9 +132,16 @@ layout('data-motion="reduced" with the system setting off', () => {
       (await blockHeights(page)).filter((h) => h > 1).length
     expect((await blockHeights(page)).length).toBe(22)
     expect(await arrived()).toBe(4)
+    // A redraw keeps the rects, so an arrived block does not grow again.
+    const first = await page.raw.$('[data-testid="ms-units"] .ts-chart__bar-y rect')
     await page.raw.hover('[data-testid="ms-units"] svg')
     await page.settle()
     expect(await arrived()).toBe(4)
+    expect(
+      await first?.evaluate(
+        (rect) => rect.isConnected && rect.getAnimations().every((a) => a.playState === 'finished'),
+      ),
+    ).toBe(true)
   })
 
   test('under data-motion="reduced" every block is there at once', async () => {
