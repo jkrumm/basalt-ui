@@ -106,8 +106,8 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 49.5 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
 | segmented | Segmented, SegmentedItem | clean | client:visible | 93.6 kB | 22.4 kB | 49.5 kB | Static picture first, the island adds behaviour: switching the option needs JS; the static row shows the selection. client:visible, up to 22.4 kB further (client:idle above the fold). |
 | swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 48.7 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
-| date-picker | DatePicker | clean | client:visible | 157.4 kB | 86.2 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
-| date-range-picker | DateRangePicker | clean | client:visible | 157.4 kB | 86.2 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
+| date-picker | DatePicker | clean | client:visible | 167.2 kB | 96.4 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
+| date-range-picker | DateRangePicker | clean | client:visible | 167.1 kB | 96.2 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 86.3 kB | 49.5 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 86.3 kB further. |
 | autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 156.3 kB | 86.2 kB | 49.5 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | file-upload | FileUpload | clean | client:visible | 89.3 kB | 18.1 kB | 49.5 kB | Needs the island to work: the picker and drop zone need JS. client:idle above the fold, client:visible below, up to 18.1 kB further. |
@@ -129,7 +129,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | table | 4 | 0 | 380.4 kB | 398.3 kB | 398.3 kB | 398.3 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
-| forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
+| forms | 22 | 0 | 193.5 kB | 269.2 kB | 269.1 kB | 269.1 kB |
 | charts | 8 | 0 | 238.1 kB | 259.3 kB | 259.3 kB | 259.3 kB |
 
 ## Charts: is the static picture correct?
@@ -237,8 +237,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - slider: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - segmented: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - swatch-picker: mail list utilities (compact row, swipe, range select) join the shared sheet
-- date-picker: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- date-range-picker: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- date-picker: Issue 10091: ui/date-picker also carries DateTimePicker, so QuickPicks and Input join the module every date picker part loads (+9.9 kB gzip, CI measured)
+- date-range-picker: Issue 10091: ui/date-picker also carries DateTimePicker, so QuickPicks and Input join the module every date picker part loads (+9.9 kB gzip, CI measured)
 - combobox: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - autocomplete: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - file-upload: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
@@ -253,7 +253,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - family table: Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
-- family forms: record one-time-code and tag-input so a site may import them
+- family forms: Issue 10091: ui/date-picker also carries DateTimePicker, so QuickPicks and Input join the module every date picker part loads (+9.9 kB gzip, CI measured)
 - family charts: A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip
 
 ## Findings
