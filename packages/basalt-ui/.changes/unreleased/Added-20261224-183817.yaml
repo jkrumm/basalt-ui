@@ -1,0 +1,5 @@
+kind: Added
+body: 'Scatter: x.readout: false draws no x value on the axis for the focused point and keeps the ticks, for a point whose tooltip rows withhold it.'
+time: 2026-12-24T18:38:17.928008+01:00
+custom:
+    Issues: "10528"

@@ -106,6 +106,8 @@ export type PlotOptions<D = never> = {
   naming?: LinesNaming | undefined
   /** `Scatter`: focus the point nearest in both dimensions; `y` reads a datum's plotted y. */
   nearest?: { y: (d: D) => number | null; descending: boolean } | undefined
+  /** `Scatter`'s `x.readout: false`: the focused x is not written on the axis. */
+  xReadout?: false | undefined
   /** `Scatter`'s `marks`: custom marks drawn under the series' own. */
   underlay?: CartesianChartProps<D>['marks']
   /** The data table's row names (`Scatter`'s points); the x value is then a column of its own. */
@@ -396,6 +398,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   // A point chart draws no x band: a held set of points is lit, and the rest dim.
   const held = focus !== undefined && focus.span.length > 1 ? focus.span : undefined
   const nearest = props.nearest !== undefined
+  const { xReadout } = props
   const focused = held === undefined ? (focus?.datum ?? null) : null
   const spanFirst = held?.[0]
   const spanLast = held?.at(-1)
@@ -825,6 +828,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       plot,
       focused,
       ...(nearest && { nearest }),
+      ...(xReadout === false && { xReadout }),
       ...(effective !== 'legend' && { endLabels: effective }),
       ...(hideAtNarrow && { endLabelsNarrow: true }),
       // A pane of stacked charts shares one gutter, so only a chart that owns its y axis moves the labels inside.
@@ -871,6 +875,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     ownsKeys,
     hasBars,
     nearest,
+    xReadout,
     stable.layout,
     stable.bare,
     stable.axes,

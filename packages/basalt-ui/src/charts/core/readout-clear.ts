@@ -156,12 +156,12 @@ export type XTickText = {
 
 /**
  * The opacity callback of an x axis: `1`, or `0` while the focused x readout would land on this label.
- * `readoutText` is what the crosshair prints for an x; `width` the chart's, so a readout the engine
+ * `readoutText` is what the crosshair prints for an x (`null`: it prints none); `width` the chart's, so a readout the engine
  * pushes in from the edge is measured where it is drawn.
  */
 export function xTickOpacity(opts: {
   tick: XTickText
-  readoutText: (value: ChartValue) => string
+  readoutText: (value: ChartValue) => string | null
   fontSize: number
   width: number | undefined
   /** Given, the first tick is also blanked while the y chip sits at the plot's bottom. */
@@ -174,27 +174,29 @@ export function xTickOpacity(opts: {
     if (focus === null) return 1
     const { x, xValue } = focus.primary
     if (!Number.isFinite(x)) return 1
-    const text = readoutText(xValue)
-    const half = measuredWidth(text, fontSize, CHIP_WEIGHT) / 2
-    // A readout that only repeats a tick of its own value sits exactly where that tick does: it replaces it
-    // and a neighbour, which the thinning already holds apart from it, needs no air for it.
-    const repeats = opts.ticks !== undefined && chipRepeatsTick(xValue, text, opts.ticks)
-    // A band name repeated as the readout is drawn where its tick is (a name, not a date or a number, whose
-    // chip the engine pushes in from the chart edge).
-    const band = repeats && typeof xValue === 'string'
-    const centre =
-      width === undefined || band
-        ? x
-        : clamp(x, EDGE_INSET + half, Math.max(EDGE_INSET + half, width - EDGE_INSET - half))
-    const air = repeats ? (band ? BAND_CHIP_GAP : 0) : READOUT_AIR
-    const readout: Span = [centre - half - air, centre + half + air]
     const anchor = tick.anchor(value) ?? 'middle'
     const labelWidth = measuredWidth(tick.text(value), fontSize, 400, anchor)
     const dx = tick.dx(value) ?? 0
-    if (meet(readout, spanOf(position + dx, labelWidth, anchor))) return 0
-    // The chip prints the name its own tick prints, though it stands where the pointer is (over the bar of a
-    // group, not its band's centre): that tick gives way, so the name is on screen once.
-    if (repeats && sameValue(value, xValue)) return 0
+    const text = readoutText(xValue)
+    if (text !== null) {
+      const half = measuredWidth(text, fontSize, CHIP_WEIGHT) / 2
+      // A readout that only repeats a tick of its own value sits exactly where that tick does: it replaces it
+      // and a neighbour, which the thinning already holds apart from it, needs no air for it.
+      const repeats = opts.ticks !== undefined && chipRepeatsTick(xValue, text, opts.ticks)
+      // A band name repeated as the readout is drawn where its tick is (a name, not a date or a number, whose
+      // chip the engine pushes in from the chart edge).
+      const band = repeats && typeof xValue === 'string'
+      const centre =
+        width === undefined || band
+          ? x
+          : clamp(x, EDGE_INSET + half, Math.max(EDGE_INSET + half, width - EDGE_INSET - half))
+      const air = repeats ? (band ? BAND_CHIP_GAP : 0) : READOUT_AIR
+      const readout: Span = [centre - half - air, centre + half + air]
+      if (meet(readout, spanOf(position + dx, labelWidth, anchor))) return 0
+      // The chip prints the name its own tick prints, though it stands where the pointer is (over the bar of a
+      // group, not its band's centre): that tick gives way, so the name is on screen once.
+      if (repeats && sameValue(value, xValue)) return 0
+    }
     const yValue = chipYValue(focus.primary)
     if (corner === undefined || typeof yValue !== 'number') return 1
     const share = corner.x(value)
