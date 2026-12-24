@@ -24,7 +24,7 @@ const twoFrames = (): Promise<void> =>
   new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
 
 /** A route whose loader fails the first `failures` times, under an error screen that retries. */
-async function mount(failures: number) {
+async function mount(failures: number, loaded = 'Loaded') {
   const main = document.createElement('main')
   main.id = 'shell-main'
   main.tabIndex = -1
@@ -49,7 +49,12 @@ async function mount(failures: number) {
       seen.loads += 1
       if (seen.loads <= failures) throw new Error('boom')
     },
-    component: () => <p>Loaded</p>,
+    component: () => (
+      <>
+        <p>{loaded}</p>
+        {loaded === 'Loaded' ? null : <button type="button">Try again</button>}
+      </>
+    ),
     errorComponent: ErrorScreen,
   })
   const router = createRouter({
@@ -83,6 +88,13 @@ describe('useRouteRetry', () => {
     await screen.findByText('Loaded')
     expect(seen.loads).toBe(2)
     expect(seen.resets).toBe(1)
+    expect(document.activeElement).toBe(main)
+  })
+
+  test('a recovered page with a button of the same label does not take the focus', async () => {
+    const { main, button } = await mount(1, 'Partly loaded')
+    await click(button)
+    await screen.findByText('Partly loaded')
     expect(document.activeElement).toBe(main)
   })
 

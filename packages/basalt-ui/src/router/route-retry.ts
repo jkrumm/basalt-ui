@@ -4,6 +4,10 @@
  */
 import { useRouter } from '@tanstack/react-router'
 import { SHELL_MAIN_ID, focusLost, focusMain } from '../common/focus'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
+
+/** Error screens on show now, so a retry tells whether one came back. */
+let screens = 0
 
 /** Focuses the button in main that reads `label`; false where the new screen has none. */
 function focusButton(label: string): boolean {
@@ -19,8 +23,9 @@ function focusButton(label: string): boolean {
  *
  * `reset` alone re-renders the boundary over the same failed match, so the router is invalidated
  * first. The retry button goes with the screen and focus falls to `<body>`, also when the retry
- * fails again, since the router mounts a new error screen. Two frames on, the button with the same
- * label takes it, else main, which draws its ring only after a key.
+ * fails again, since the router mounts a new error screen. Two frames on, the new screen's button of
+ * the same label takes it, where the pressed button held focus (WebKit focuses none on a click);
+ * else main does, which draws its ring only after a key.
  *
  * @useWhen the app's own route error screen offers "Try again"
  * @neverWhen a query inside a page failed, not its route (`ChartCard` and `EmptyState` take the query's own `refetch`)
@@ -34,6 +39,12 @@ function focusButton(label: string): boolean {
  */
 export function useRouteRetry(reset: () => void): () => Promise<void> {
   const router = useRouter()
+  useIsomorphicLayoutEffect(() => {
+    screens += 1
+    return () => {
+      screens -= 1
+    }
+  }, [])
   return async () => {
     const pressed = document.activeElement
     const label = pressed instanceof HTMLButtonElement ? pressed.textContent : null
@@ -42,7 +53,8 @@ export function useRouteRetry(reset: () => void): () => Promise<void> {
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         if (!focusLost()) return
-        if (label === null || !focusButton(label)) focusMain()
+        // A recovered page may have a button of the same label: only an error screen is searched.
+        if (label === null || screens === 0 || !focusButton(label)) focusMain()
       }),
     )
   }
