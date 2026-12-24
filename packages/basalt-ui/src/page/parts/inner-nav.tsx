@@ -2,6 +2,7 @@ import { useContext, useEffect, useId, useRef } from 'react'
 import type { MouseEvent, MouseEventHandler, ReactElement, RefObject } from 'react'
 import { scrollParentOf } from '../../common/scroll-parent'
 import { actionMenuItems } from '../../core/action-menu-items'
+import { ActionRunScope } from '../../core/action-run'
 import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import { readOptionalLabel } from '../../core/label'
@@ -104,26 +105,28 @@ function ItemMenu({ item }: { item: InnerNavItem }): ReactElement | null {
   const t = useMessages(page, common)
   if (item.menu === undefined) return null
   return (
-    <Menu>
-      <MenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="sm"
-            shape="icon"
-            aria-label={t('common.actionsFor', item.label)}
-            className="ms-1"
-          />
-        }
-      >
-        <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
-          <circle cx="3" cy="8" r="1.25" />
-          <circle cx="8" cy="8" r="1.25" />
-          <circle cx="13" cy="8" r="1.25" />
-        </svg>
-      </MenuTrigger>
-      <MenuContent>{actionMenuItems(item.menu, undefined)}</MenuContent>
-    </Menu>
+    <ActionRunScope>
+      <Menu>
+        <MenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="sm"
+              shape="icon"
+              aria-label={t('common.actionsFor', item.label)}
+              className="ms-1"
+            />
+          }
+        >
+          <svg viewBox="0 0 16 16" className="size-icon" fill="currentColor" aria-hidden="true">
+            <circle cx="3" cy="8" r="1.25" />
+            <circle cx="8" cy="8" r="1.25" />
+            <circle cx="13" cy="8" r="1.25" />
+          </svg>
+        </MenuTrigger>
+        <MenuContent>{actionMenuItems(item.menu, undefined)}</MenuContent>
+      </Menu>
+    </ActionRunScope>
   )
 }
 

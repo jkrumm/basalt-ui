@@ -149,7 +149,7 @@ export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, '
  * and the caller's `onOpenChange(false)` runs only once the reader discards. A dialog with no dirty
  * form closes at once.
  *
- * @useWhen a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
+ * @useWhen a modal decision or a short form interrupts the page; a destructive confirm is `ConfirmDialog`, or `confirm` on an `Action` (answers of your own: `AlertDialog`; modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
  * @neverWhen the content is a long edit beside the page (use `Sheet`) or a hint on a trigger (use `Popover` or `Tooltip`)
  * @instead Sheet, Popover, Tooltip, Peek
  *
@@ -331,7 +331,8 @@ export function DialogClose({ className, children, ...props }: DialogCloseProps)
 
 /**
  * A confirmation that needs an explicit answer: it has no corner close and an outside click does
- * not dismiss it. Use it for a destructive confirm; otherwise use `Dialog`.
+ * not dismiss it. A plain destructive confirm is `ConfirmDialog` (or `confirm` on an `Action`); use
+ * `AlertDialog` for answers of your own, otherwise `Dialog`.
  *
  * @example
  * <AlertDialog>

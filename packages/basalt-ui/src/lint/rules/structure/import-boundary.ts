@@ -363,6 +363,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'control-group',
   'copy-button',
   'date-picker',
+  'confirm-dialog',
   'dialog',
   'document-list',
   'document-tabs',

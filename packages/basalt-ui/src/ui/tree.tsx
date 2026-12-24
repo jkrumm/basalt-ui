@@ -30,6 +30,7 @@ import {
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
 import type { Action } from '../core/action'
 import { actionMenuItems } from '../core/action-menu-items'
+import { ActionRunScope } from '../core/action-run'
 import { writeClipboard } from '../core/clipboard'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
@@ -1526,31 +1527,33 @@ function RowMenu({
       className={cn('ms-auto inline-flex shrink-0', raised && 'relative z-1')}
       onClick={(event) => event.stopPropagation()}
     >
-      <Menu open={open} onOpenChange={setOpen}>
-        <MenuTrigger
-          render={
-            <Button
-              size="sm"
-              shape="icon"
-              variant="ghost"
-              aria-label={t('common.actionsFor', name)}
-              tabIndex={-1}
-              className="size-6 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
-            />
-          }
-        >
-          <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
-            <circle cx="3" cy="8" r="1.3" />
-            <circle cx="8" cy="8" r="1.3" />
-            <circle cx="13" cy="8" r="1.3" />
-          </svg>
-        </MenuTrigger>
-        <MenuContent align="end">
-          {shown.map((group, i) => (
-            <MenuGroupItems key={i} first={i === 0} actions={group} />
-          ))}
-        </MenuContent>
-      </Menu>
+      <ActionRunScope>
+        <Menu open={open} onOpenChange={setOpen}>
+          <MenuTrigger
+            render={
+              <Button
+                size="sm"
+                shape="icon"
+                variant="ghost"
+                aria-label={t('common.actionsFor', name)}
+                tabIndex={-1}
+                className="size-6 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+              />
+            }
+          >
+            <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+              <circle cx="3" cy="8" r="1.3" />
+              <circle cx="8" cy="8" r="1.3" />
+              <circle cx="13" cy="8" r="1.3" />
+            </svg>
+          </MenuTrigger>
+          <MenuContent align="end">
+            {shown.map((group, i) => (
+              <MenuGroupItems key={i} first={i === 0} actions={group} />
+            ))}
+          </MenuContent>
+        </Menu>
+      </ActionRunScope>
     </span>
   )
 }

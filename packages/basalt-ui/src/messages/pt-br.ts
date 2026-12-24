@@ -639,6 +639,8 @@ export const ptBR: BasaltMessages = {
   'common.editView': 'Editar visualização',
   'common.copyLink': 'Copiar link',
   'common.discard': 'Descartar',
+  'common.cancel': 'Cancelar',
+  'common.confirm': 'Confirmar',
   'common.saveAsView': 'Salvar como visualização',
   'common.save': 'Salvar',
   'common.none': 'Nenhum',

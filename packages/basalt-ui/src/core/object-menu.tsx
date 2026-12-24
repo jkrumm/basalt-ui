@@ -8,6 +8,7 @@ import type { ComponentType, ReactElement, ReactNode, TouchEvent } from 'react'
 import { useContextTrigger } from './context-trigger'
 import type { ContextHit, ContextPoint, ContextTriggerProps } from './context-trigger'
 import type { Action, MenuEntry } from './action'
+import { ActionRunScope } from './action-run'
 import type { ObjectMenuPopupProps } from './object-menu-popup'
 
 /** The popup's loader. A test swaps `load` to delay the chunk. */
@@ -120,14 +121,16 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
     },
     popup:
       Popup !== null && state !== null && anchor !== null ? (
-        <Popup
-          anchor={anchor}
-          pointer
-          open={open}
-          onOpenChange={setOpen}
-          groups={state.groups}
-          chords={chords}
-        />
+        <ActionRunScope>
+          <Popup
+            anchor={anchor}
+            pointer
+            open={open}
+            onOpenChange={setOpen}
+            groups={state.groups}
+            chords={chords}
+          />
+        </ActionRunScope>
       ) : null,
   }
 }

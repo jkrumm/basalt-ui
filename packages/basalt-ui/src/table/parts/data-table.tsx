@@ -37,6 +37,7 @@ import {
   warnWithoutTierSheet,
 } from './tiers'
 import { modelOf } from '../use-data-table'
+import { ActionRunProvider, useActionRun, useActionRunScope } from '../../core/action-run'
 import { useLiveRowActions } from './live-row-actions'
 import type { TableModel } from '../use-data-table'
 
@@ -327,7 +328,17 @@ function FramedArm<T>({
  * @example
  * <DataTable table={t} height="fill" />
  */
-export function DataTable<T, I = unknown>({
+export function DataTable<T, I = unknown>(props: DataTableProps<T, I>): ReactElement {
+  const { run, dialog } = useActionRunScope()
+  return (
+    <ActionRunProvider run={run}>
+      <DataTableRoot {...props} />
+      {dialog}
+    </ActionRunProvider>
+  )
+}
+
+function DataTableRoot<T, I = unknown>({
   table,
   detail,
   height = 'auto',
@@ -337,7 +348,8 @@ export function DataTable<T, I = unknown>({
 }: DataTableProps<T, I>): ReactElement {
   const frame = useContext(FrameArmContext)
   const model = modelOf(table)
-  useLiveRowActions(model)
+  ;(globalThis as { __dbg?: () => void }).__dbg?.()
+  useLiveRowActions(model, useActionRun())
   const list = model.layout === 'list'
   // A list draws the phone card projection below the regular tier, whatever the table's own tier.
   const listTier = list

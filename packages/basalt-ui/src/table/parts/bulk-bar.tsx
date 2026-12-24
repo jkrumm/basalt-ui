@@ -17,6 +17,7 @@ import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { actionEnabled } from '../../core/action'
 import type { Action } from '../../core/action'
+import { ActionRunScope, useActionRun } from '../../core/action-run'
 import { LabelText } from '../../core/label-text'
 import { AppLink } from '../../core/link'
 import { Button } from '../../ui/button'
@@ -103,11 +104,16 @@ export function isBulkShown<T>(model: TableModel<T>): boolean {
  */
 export function BulkBar<T>(props: BulkBarProps<T>): ReactElement | null {
   if (isTable(props)) return <TableBulkBar table={props.table} />
-  return <ListBulkBar {...props} />
+  return (
+    <ActionRunScope>
+      <ListBulkBar {...props} />
+    </ActionRunScope>
+  )
 }
 
 function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElement | null {
   const t = useMessages(table, common)
+  const run = useActionRun()
   if (count === 0) return null
   return (
     <div
@@ -147,7 +153,7 @@ function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElemen
             size="sm"
             variant={variant}
             disabled={disabled}
-            onClick={() => action.run?.()}
+            onClick={() => run(action, undefined)}
           >
             {content}
           </Button>
@@ -209,7 +215,16 @@ export function ToolbarBulkBar<T>({
   )
 }
 
-function BulkRow<T>({
+function BulkRow<T>(props: { table: DataTableInstance<T>; className: string }): ReactElement {
+  // The scope stays mounted while the selection clears, so a pending question outlives it.
+  return (
+    <ActionRunScope>
+      <BulkRowBody {...props} />
+    </ActionRunScope>
+  )
+}
+
+function BulkRowBody<T>({
   table: instance,
   className,
 }: {
@@ -218,6 +233,7 @@ function BulkRow<T>({
 }): ReactElement | null {
   const model = modelOf(instance)
   const t = useMessages(table, common)
+  const run = useActionRun()
   const { selection, bulk } = model
   if (selection === undefined || bulk === undefined || selection.count === 0) return null
 
@@ -264,7 +280,7 @@ function BulkRow<T>({
             {content}
           </Button>
         ) : (
-          <Button key={action.id} disabled={disabled} onClick={() => action.run?.(target)}>
+          <Button key={action.id} disabled={disabled} onClick={() => run(action, target)}>
             {content}
           </Button>
         )

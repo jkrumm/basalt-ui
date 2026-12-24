@@ -626,6 +626,8 @@ export const zhHans: BasaltMessages = {
   'common.editView': '编辑视图',
   'common.copyLink': '复制链接',
   'common.discard': '放弃',
+  'common.cancel': '取消',
+  'common.confirm': '确认',
   'common.saveAsView': '另存为视图',
   'common.save': '保存',
   'common.none': '无',

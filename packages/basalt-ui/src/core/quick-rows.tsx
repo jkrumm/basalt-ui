@@ -8,6 +8,7 @@ import { Fragment } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 import { actionEnabled } from './action'
 import type { Action } from './action'
+import { useActionRun } from './action-run'
 import { cn } from './cn'
 import { readLabel } from './label'
 import { AppLink } from './link'
@@ -61,6 +62,7 @@ function rowKeys(event: KeyboardEvent<HTMLElement>): void {
 
 function QuickButton({ action, after }: { action: Action; after: () => void }): ReactElement {
   const locale = useLocale()
+  const run = useActionRun()
   const label = readLabel(action.label, locale)
   const Icon = action.icon
   const common = {
@@ -86,7 +88,7 @@ function QuickButton({ action, after }: { action: Action; after: () => void }): 
           {...common}
           onClick={() => {
             after()
-            void action.run?.()
+            run(action, undefined)
           }}
         >
           {content}

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { actionEnabled } from './action'
+import { useActionRun } from './action-run'
 import type { Action } from './action'
 import { chordAria, parseChordSequence } from './chord'
 import { ChordKeys } from './chord-keys'
@@ -57,17 +58,47 @@ export function actionMenuItems<R>(
         </MenuItem>
       )
     return (
-      <MenuItem
+      <RunItem
         key={action.id}
-        {...common}
-        aria-busy={loading || undefined}
-        onClick={() => {
-          after?.()
-          void action.run?.(record)
-        }}
+        action={action}
+        record={record}
+        common={common}
+        loading={loading}
+        after={after}
       >
         {content}
-      </MenuItem>
+      </RunItem>
     )
   })
+}
+
+/** A handler's item: it runs through the nearest `ActionRunScope`, which asks first where the action says so. */
+function RunItem<R>({
+  action,
+  record,
+  common,
+  loading,
+  after,
+  children,
+}: {
+  action: Action<R>
+  record: R
+  common: ComponentProps<typeof MenuItem>
+  loading: boolean
+  after: (() => void) | undefined
+  children: ReactNode
+}): ReactElement {
+  const run = useActionRun()
+  return (
+    <MenuItem
+      {...common}
+      aria-busy={loading || undefined}
+      onClick={() => {
+        after?.()
+        run(action, record)
+      }}
+    >
+      {children}
+    </MenuItem>
+  )
 }

@@ -65,6 +65,8 @@ export type CommonMessages = Record<
   | 'common.editView'
   | 'common.copyLink'
   | 'common.discard'
+  | 'common.cancel'
+  | 'common.confirm'
   | 'common.saveAsView'
   | 'common.save'
   | 'common.none'
@@ -149,6 +151,8 @@ export const common = {
   'common.editView': 'Edit view',
   'common.copyLink': 'Copy link',
   'common.discard': 'Discard',
+  'common.cancel': 'Cancel',
+  'common.confirm': 'Confirm',
   'common.saveAsView': 'Save as view',
   'common.save': 'Save',
   'common.none': 'None',
