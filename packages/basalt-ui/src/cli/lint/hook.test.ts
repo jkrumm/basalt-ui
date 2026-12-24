@@ -244,3 +244,96 @@ describe('post-edit holds an unfinished multi-edit change to stop', () => {
     expect(out.err).toContain('eslint/no-unused-vars')
   })
 })
+
+describe('a git worktree of the app is its own install to the shipped shim', () => {
+  const WT = '.claude/worktrees/wt'
+  const RAW = 'export const a = <button type="button">Go</button>\n'
+
+  /** The app with a worktree under it, each with its own manifest, shim and (unless left out) bin. */
+  function checkout(worktreeInstalled = true): string {
+    const root = app({})
+    git(root, 'worktree', 'add', '-q', WT)
+    for (const dir of worktreeInstalled ? [root, join(root, WT)] : [root]) {
+      mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true })
+      writeFileSync(
+        join(dir, 'node_modules/.bin/basalt-ui'),
+        `#!${process.execPath}\nimport { run } from '${resolve(PACKAGE, 'src/cli/index.ts')}'\nprocess.exit(await run(process.argv.slice(2)))\n`,
+        { mode: 0o755 },
+      )
+    }
+    for (const dir of [root, join(root, WT)]) {
+      write(dir, {
+        '.basalt/hook.mjs': readFileSync(join(PACKAGE, 'agent/templates/hook.mjs.tpl'), 'utf8'),
+        '.oxlintrc.basalt.json': JSON.stringify({
+          plugins: ['react'],
+          jsPlugins: [join(pluginDir, 'basalt-plugin.mjs')],
+          rules: { 'basalt/primitive-bypass': 'error' },
+        }),
+      })
+    }
+    return root
+  }
+
+  const shim = (root: string, event: string, session: string, file?: string) =>
+    spawnSync('node', [join(root, '.basalt/hook.mjs'), event], {
+      input: JSON.stringify({
+        cwd: root,
+        session_id: session,
+        ...(file === undefined ? {} : { tool_input: { file_path: join(root, file) } }),
+      }),
+      encoding: 'utf8',
+    })
+
+  it('hints, lints and stops on the worktree file, and leaves the main checkout as it was', () => {
+    const root = checkout()
+    const session = `wt-${root}`
+    const first = shim(root, 'pre-edit', session, `${WT}/src/page.tsx`)
+    expect(first.status).toBe(2)
+    expect(first.stderr).toContain('refused once')
+    expect(first.stderr).toContain('basalt-design skill')
+    expect(shim(root, 'pre-edit', session, `${WT}/src/page.tsx`).status).toBe(0)
+
+    write(root, { [`${WT}/src/page.tsx`]: RAW })
+    const post = shim(root, 'post-edit', session, `${WT}/src/page.tsx`)
+    expect(post.status).toBe(2)
+    expect(post.stderr).toContain(`${WT}/src/page.tsx:1 basalt/primitive-bypass`)
+
+    const stopped = shim(root, 'stop', session)
+    expect(stopped.status).toBe(2)
+    expect(stopped.stderr).toContain(`${WT}/src/page.tsx:1 basalt/primitive-bypass`)
+    expect(shim(root, 'stop', `${session}-other`).status).toBe(0)
+
+    // The main checkout's own file is hinted and linted as before, with its own note.
+    expect(shim(root, 'pre-edit', session, 'src/page.tsx').status).toBe(2)
+    write(root, { 'src/page.tsx': RAW })
+    const main = shim(root, 'post-edit', session, 'src/page.tsx')
+    expect(main.status).toBe(2)
+    expect(main.stderr).toStartWith('src/page.tsx:1 basalt/primitive-bypass')
+  })
+
+  it('answers a patch that names files of both installs per install', () => {
+    const root = checkout()
+    write(root, { 'src/a.tsx': RAW, [`${WT}/src/b.tsx`]: RAW })
+    const run = spawnSync('node', [join(root, '.basalt/hook.mjs'), 'post-edit'], {
+      input: JSON.stringify({
+        cwd: root,
+        session_id: `patch-${root}`,
+        tool_input: {
+          command: `*** Begin Patch\n*** Add File: src/a.tsx\n*** Add File: ${WT}/src/b.tsx\n*** End Patch\n`,
+        },
+      }),
+      encoding: 'utf8',
+    })
+    expect(run.status).toBe(2)
+    expect(run.stderr.match(/basalt\/primitive-bypass/g)).toHaveLength(2)
+    expect(run.stderr).toContain(`${WT}/src/b.tsx:1`)
+  })
+
+  it('allows an edit in a worktree with no node_modules and says so', () => {
+    const root = checkout(false)
+    const run = shim(root, 'pre-edit', 'bare', `${WT}/src/page.tsx`)
+    expect(run.status).toBe(0)
+    expect(run.stderr.trimEnd().split('\n')).toHaveLength(1)
+    expect(run.stderr).toContain(`basalt-ui is not installed in ${WT}`)
+  })
+})

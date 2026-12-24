@@ -146,13 +146,22 @@ function patched(current: string | null, file: PatchFile): string | null {
 
 type Edited = { abs: string; rel: string; patch?: PatchFile }
 
-/** The edited files as install-relative paths; none when the event names no file inside the project. */
+/** True where an install nested in this one (a git worktree) owns `abs`: the shim asks that install. */
+function nestedInstall(root: string, abs: string): boolean {
+  for (let at = dirname(abs); at.length > root.length; at = dirname(at)) {
+    if (existsSync(join(at, MANIFEST_PATH))) return true
+  }
+  return false
+}
+
+/** The edited files as install-relative paths; none when the event names no file this install owns. */
 function editedFiles(project: Project, input: HookInput): Edited[] {
   const base = typeof input.cwd === 'string' && input.cwd !== '' ? input.cwd : project.root
   const inside = (file: string, patch?: PatchFile): Edited[] => {
     const abs = real(isAbsolute(file) ? file : resolve(base, file))
-    const rel = posix(relative(real(project.root), abs))
-    if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return []
+    const root = real(project.root)
+    const rel = posix(relative(root, abs))
+    if (rel === '' || rel.startsWith('..') || isAbsolute(rel) || nestedInstall(root, abs)) return []
     return [{ abs, rel, ...(patch === undefined ? {} : { patch }) }]
   }
   const file = input.tool_input?.file_path
