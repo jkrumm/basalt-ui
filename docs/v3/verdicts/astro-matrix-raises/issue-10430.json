@@ -1,0 +1,10 @@
+{
+  "reason": "Scatter draws custom marks under its points: the cartesian host every chart island imports grows by the underlay pass",
+  "by": {
+    "chart-card.js": 42,
+    "family:charts.visible": 38,
+    "family:charts.idle": 38,
+    "family:charts.load": 38,
+    "family:charts.only": 38
+  }
+}
