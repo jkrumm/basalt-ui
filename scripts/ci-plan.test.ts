@@ -353,6 +353,7 @@ describe("the workflow's verdict on the newest master head", () => {
     askedSha: string,
     event = 'workflow_dispatch',
     runSha = askedSha || 'older-tip',
+    results = 'success success success',
   ) => {
     const gh = 'gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }'
     const run = Bun.spawnSync(['bash', '-ec', `${gh}\n${script}`], {
@@ -365,6 +366,7 @@ describe("the workflow's verdict on the newest master head", () => {
         ASKED_SHA: askedSha,
         STATE: 'success',
         CONTEXT: 'nightly-matrix',
+        RESULTS: results,
       },
     })
     expect(run.exitCode).toBe(0)
@@ -383,6 +385,12 @@ describe("the workflow's verdict on the newest master head", () => {
   it('is written by a push only while its commit is still the tip', () => {
     expect(writes('', 'push', 'tip')).toBe('repos/o/r/statuses/tip')
     expect(writes('', 'push', 'older')).toBe('')
+  })
+
+  it('is not written by a cancelled run, and is by a run where a job failed beside a cancelled one', () => {
+    expect(writes('', 'push', 'tip', 'success cancelled skipped')).toBe('')
+    expect(writes('', 'push', 'tip', 'success success failure')).toBe('repos/o/r/statuses/tip')
+    expect(writes('', 'push', 'tip', 'success failure cancelled')).toBe('repos/o/r/statuses/tip')
   })
 })
 
