@@ -1,0 +1,1 @@
+An action can now ask first: `confirm` opens one `ConfirmDialog` on every door that runs it, and a picture that fails draws a quiet fallback in its own box instead of the broken-image glyph. PageBar actions take `loading` and `disabled`, and two fixes land: a columns table's value wraps on a phone, and the site's motion toggle hides where JavaScript is off.
