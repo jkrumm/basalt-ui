@@ -1,5 +1,0 @@
-kind: Added
-body: 'A destructive action can ask first: `confirm: { title, description?, label? }` on an Action opens one `ConfirmDialog` on every door that runs it (menus, bulk bar, palette, chord). `ConfirmDialog` is new at basalt-ui/ui/confirm-dialog; onConfirm may return a promise.'
-time: 2026-12-24T07:40:38.303038+01:00
-custom:
-    Issues: "10152"

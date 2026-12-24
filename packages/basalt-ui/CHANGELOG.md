@@ -2,6 +2,24 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.56.0](https://github.com/jkrumm/basalt-ui/compare/v3.55.0...v3.56.0) (2026-12-24)
+An action can now ask first: `confirm` opens one `ConfirmDialog` on every door that runs it, and a picture that fails draws a quiet fallback in its own box instead of the broken-image glyph. PageBar actions take `loading` and `disabled`, and two fixes land: a columns table's value wraps on a phone, and the site's motion toggle hides where JavaScript is off.
+
+
+### Added
+
+* A destructive action can ask first: `confirm: { title, description?, label? }` on an Action opens one `ConfirmDialog` on every door that runs it (menus, bulk bar, palette, chord). `ConfirmDialog` is new at basalt-ui/ui/confirm-dialog; onConfirm may return a promise. <!-- upstream: 10152 -->
+* Photo part: a picture that never shows the broken-image glyph. A missing or failing src draws a quiet fallback in the picture's own box, fallback takes a node or none, and a changed src tries again. <!-- upstream: 10318 -->
+* phaseTag (basalt-ui/cards) says what a phase, a query or a combineQueries result shows, so page code reads no query flags. <!-- upstream: 10350 -->
+
+### Changed
+
+* PageSummary says "You are offline" for a paused first read instead of drawing a loading skeleton. <!-- upstream: 10350 -->
+
+### Fixed
+
+* A columns table's value sub line wraps on a phone instead of ending in an ellipsis <!-- upstream: 10332 -->
+* SiteMotionToggle is hidden where scripting is off: with JavaScript disabled the button showed and did nothing. <!-- upstream: 10417 -->
 ## [3.55.0](https://github.com/jkrumm/basalt-ui/compare/v3.54.0...v3.55.0) (2026-12-24)
 A dot chart, a date and time picker, a mail list that groups and pages, and new static parts for dense indexes and timelines. Long category names now wrap instead of being cut, and a table's phone card no longer clips a value.
 

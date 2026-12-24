@@ -1,5 +1,0 @@
-kind: Fixed
-body: A columns table's value sub line wraps on a phone instead of ending in an ellipsis
-time: 2026-12-24T13:10:09.957718+01:00
-custom:
-    Issues: "10332"
