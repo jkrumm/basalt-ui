@@ -197,6 +197,36 @@ export function useRouteFocus(pathname: string): void {
 }
 
 /**
+ * Tells a `Tree` when a navigation the reader made forward has rendered, so the row it revealed for
+ * the new page is revealed again: the router's scroll restoration carries every scroller's position
+ * over to the new entry and writes it back after render, on top of the reveal. Back and forward get
+ * the start event alone and keep their restored positions.
+ */
+export function useRouteReveal(): void {
+  const router = useRouter({ warn: false })
+  useEffect(() => {
+    const r = router as AnyRouter | undefined
+    if (r === undefined) return undefined
+    let forward = false
+    const stopHistory = r.history.subscribe(({ action }: { action: { type: string } }) => {
+      forward = action.type === 'PUSH' || action.type === 'REPLACE'
+    })
+    // Subscribed after the router's own restore handler, so this runs on the restored offsets.
+    const stopStart = r.subscribe('onBeforeLoad', () => {
+      document.dispatchEvent(new Event('basalt:navigation-start'))
+    })
+    const stopRendered = r.subscribe('onRendered', () => {
+      if (forward) document.dispatchEvent(new Event('basalt:navigation-rendered'))
+    })
+    return () => {
+      stopHistory()
+      stopStart()
+      stopRendered()
+    }
+  }, [router])
+}
+
+/**
  * How long a navigation may wait before main shows it: the router's `defaultPendingMs` (TanStack's
  * own default, 1000, where the app set none). True while a navigation has waited that long.
  */
