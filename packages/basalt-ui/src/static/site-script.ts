@@ -250,7 +250,7 @@ export function siteScript(
       // sees a picture that loads and a change of layout
       // `markResting`: the preview open at rest becomes the active row once somebody can see the list
       `var iv;function ir(){iv=new IntersectionObserver(function(l){for(var e of l){var g=e.target;if(!e.isIntersecting)continue;iv.unobserve(g);`,
-      `var p=g.querySelector("[data-slot=site-index-preview]");if(p&&!g.querySelector("[data-active]"))io(p.closest("[data-slot=site-index-row]"))}},{rootMargin:"0px 0px -12% 0px"});`,
+      `var p=g.querySelector(":scope>:first-child li:first-child>[data-slot=site-index-preview]");if(p&&!g.querySelector("[data-active]"))io(p.closest("[data-slot=site-index-row]"))}},{rootMargin:"0px 0px -12% 0px"});`,
       `var ro=new ResizeObserver(function(l){for(var e of l){var g=e.target.closest("[data-basalt-index]"),h=0;`,
       `for(var p of g.querySelectorAll("[data-slot=site-index-preview]"))if(getComputedStyle(p).position==="absolute")h=Math.max(h,p.offsetHeight);g.style.minHeight=h?h+"px":""}});`,
       // a list rendered later (a client island, a client-side navigation) is observed as it arrives

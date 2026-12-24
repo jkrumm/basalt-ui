@@ -229,6 +229,16 @@ layout('SiteIndex with markResting', () => {
     expect(await active(page)).toEqual(['Beta'])
   })
 
+  test('marks no later row when the first has no preview', async () => {
+    const bare = listOf(NAMES, true).replace(
+      /<div id="basalt-index--projects-alpha"[\s\S]*?<\/div>/,
+      '',
+    )
+    const page = await openDocument(documentOf(true, bare), DESKTOP_1440, { pointer: 'fine' })
+    await page.settle()
+    expect(await active(page)).toEqual([])
+  })
+
   test('marks nothing where no preview stands beside the list', async () => {
     const page = await openDocument(documentOf(true, listOf(NAMES, true)), PHONE)
     await page.settle()
