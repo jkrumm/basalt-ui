@@ -65,7 +65,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | data-table | DataTable | clean | client:visible | 379.8 kB | 308.6 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 308.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 49.5 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 367.4 kB | 296.0 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 296.0 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 367.4 kB | 296.5 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 296.0 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 218.6 kB | 147.3 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 147.3 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 174.1 kB | 102.9 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 102.9 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 49.9 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -197,7 +197,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - data-table: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - static-table: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - table-toolbar: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- data-table-body: Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)
+- data-table-body: Issue 10152: CI measured 303073 B with the action scope in the table (CI measured)
 - markdown: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - code-block: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - article-layout: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
