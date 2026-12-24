@@ -90,6 +90,21 @@ layout('static timeline and day bars', () => {
     })
   }
 
+  test('on a right-to-left page the pins mirror with the axis and still keep apart', async () => {
+    const page = await openDocument(
+      doc().replace('<html lang="en">', '<html lang="ar" dir="rtl">'),
+      { name: 'column', width: 976, height: 900 },
+      { reducedMotion: 'reduce' },
+    )
+    await page.settle()
+    expect((await page.raw.evaluate(overlaps)).bad).toEqual([])
+    // The first pin is late 2020 and the last late 2026: the later one sits further left.
+    const stems: number[] = await page.raw.$$eval('#strip [data-pin-label]', (els) =>
+      els.map((el) => el.closest('li')!.getBoundingClientRect().left),
+    )
+    expect(stems[0]!).toBeGreaterThan(stems.at(-1)!)
+  })
+
   test('at 390px it is a list with the same facts', async () => {
     const page = await openDocument(doc(), PHONE, { reducedMotion: 'reduce' })
     await page.settle()
