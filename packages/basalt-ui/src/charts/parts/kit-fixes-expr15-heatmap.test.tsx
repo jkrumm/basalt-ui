@@ -26,7 +26,8 @@ const getValue = (d: Cell) => d.v
 const getState = (d: Cell) => d.s
 
 let root: ReturnType<typeof createRoot> | undefined
-const rect = HTMLElement.prototype.getBoundingClientRect
+// HTMLElement inherits the method: assigning it back would leave an own property that hides a later
+// file's stub of `Element.prototype`, so the restore deletes it.
 beforeEach(() => {
   // A 390 px card: the cell is 390 / 8 px wide, too narrow for a note of nine characters.
   HTMLElement.prototype.getBoundingClientRect = function (): DOMRect {
@@ -44,7 +45,7 @@ beforeEach(() => {
   }
 })
 afterEach(() => {
-  HTMLElement.prototype.getBoundingClientRect = rect
+  Reflect.deleteProperty(HTMLElement.prototype, 'getBoundingClientRect')
   act(() => root?.unmount())
   root = undefined
   document.body.innerHTML = ''
