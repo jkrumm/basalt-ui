@@ -2867,6 +2867,7 @@
     }
     [data-below='480'][data-phone='columns'] [data-identity],
     [data-below='480'][data-phone='columns'] [data-identity] *,
+    [data-below='480'][data-phone='columns'] [data-slot='table-cell-stack-sub'],
     [data-below='480'][data-phone='columns'] :is(th, [data-kind='status']) * {
       white-space: normal !important;
     }
@@ -2913,6 +2914,7 @@
     }
     [data-below='700'][data-phone='columns'] [data-identity],
     [data-below='700'][data-phone='columns'] [data-identity] *,
+    [data-below='700'][data-phone='columns'] [data-slot='table-cell-stack-sub'],
     [data-below='700'][data-phone='columns'] :is(th, [data-kind='status']) * {
       white-space: normal !important;
     }
@@ -2958,6 +2960,7 @@
     }
     [data-below='800'][data-phone='columns'] [data-identity],
     [data-below='800'][data-phone='columns'] [data-identity] *,
+    [data-below='800'][data-phone='columns'] [data-slot='table-cell-stack-sub'],
     [data-below='800'][data-phone='columns'] :is(th, [data-kind='status']) * {
       white-space: normal !important;
     }
@@ -3003,6 +3006,7 @@
     }
     [data-below='always'][data-phone='columns'] [data-identity],
     [data-below='always'][data-phone='columns'] [data-identity] *,
+    [data-below='always'][data-phone='columns'] [data-slot='table-cell-stack-sub'],
     [data-below='always'][data-phone='columns'] :is(th, [data-kind='status']) * {
       white-space: normal !important;
     }

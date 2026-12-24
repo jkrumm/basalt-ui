@@ -129,7 +129,8 @@ describe('table.css', () => {
   // 11,818 with a grid override for a row whose second value carries a change, one rule in each of the four card tiers (Issue 7815).
   // 11,972 with a two-line cell's inset and the tagged title's phone placement (Issue 9658).
   // 12,466 with a phone group row and summary row on one line each, six rules in each of the four card tiers (Issue 9675).
-  test('stays small: under 12,480 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(12_480)
+  // 12,485 with a columns table's value sub line wrapping, one selector in each of the four columns tiers (Issue 10332).
+  test('stays small: under 12,500 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(12_500)
   })
 })
