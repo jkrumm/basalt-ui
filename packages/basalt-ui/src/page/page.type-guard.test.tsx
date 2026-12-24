@@ -41,6 +41,21 @@ export const linkAndClick: PageAction = {
   href: 'https://example.com/library',
 }
 
+export const busyAction: PageAction = {
+  id: 'send',
+  label: 'Send',
+  onClick: () => {},
+  loading: true,
+}
+
+// @ts-expect-error a link takes neither loading nor disabled: it has no busy or inert state
+export const busyLink: PageAction = {
+  id: 'log',
+  label: 'Log',
+  href: 'https://example.com/log',
+  loading: true,
+}
+
 export const validFiveActions: ReactElement = (
   <PageBar actions={[act('a'), act('b'), act('c'), act('d'), act('e')]} />
 )

@@ -452,6 +452,78 @@ describe('PageBar actions', () => {
     expect(item.getAttribute('href')).toBe('https://example.com/docs')
   })
 
+  test('a loading action draws the busy state, does not run and keeps its width', () => {
+    const calls: string[] = []
+    render(
+      <Page>
+        <PageBar actions={[action('send', { loading: true, onClick: () => calls.push('send') })]} />
+      </Page>,
+    )
+    const button = screen.getByRole('button', { name: 'send' })
+    expect(button.getAttribute('aria-busy')).toBe('true')
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(button.querySelector('[data-button-spinner]')).not.toBeNull()
+    expect(button.querySelector('span')?.className).toContain('opacity-0')
+    fireEvent.click(button)
+    expect(calls).toEqual([])
+  })
+
+  test('a disabled action is inert and draws no busy state', () => {
+    const calls: string[] = []
+    render(
+      <Page>
+        <PageBar
+          actions={[action('save', { disabled: true, onClick: () => calls.push('save') })]}
+        />
+      </Page>,
+    )
+    const button = screen.getByRole('button', { name: 'save' })
+    expect(button.hasAttribute('disabled')).toBe(true)
+    expect(button.hasAttribute('aria-busy')).toBe(false)
+    fireEvent.click(button)
+    expect(calls).toEqual([])
+  })
+
+  test('a loading action folded into the More menu is an inert item that says it is busy', () => {
+    const calls: string[] = []
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            action('a', { primary: true }),
+            action('send', { loading: true, onClick: () => calls.push('send') }),
+          ]}
+        />
+      </Page>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    const item = screen.getByRole('menuitem', { name: 'send Loading…' })
+    expect(item.getAttribute('aria-busy')).toBe('true')
+    expect(item.getAttribute('aria-disabled')).toBe('true')
+    fireEvent.click(item)
+    expect(calls).toEqual([])
+  })
+
+  test('a disabled action folded into the More menu is unavailable, not busy', () => {
+    const calls: string[] = []
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            action('a', { primary: true }),
+            action('save', { disabled: true, onClick: () => calls.push('save') }),
+          ]}
+        />
+      </Page>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    const item = screen.getByRole('menuitem', { name: 'save' })
+    expect(item.getAttribute('aria-disabled')).toBe('true')
+    expect(item.hasAttribute('aria-busy')).toBe(false)
+    fireEvent.click(item)
+    expect(calls).toEqual([])
+  })
+
   test('the primary action is the filled variant, the others are not', () => {
     render(
       <Page>
