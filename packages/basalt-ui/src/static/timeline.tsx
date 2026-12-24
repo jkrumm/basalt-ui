@@ -233,7 +233,7 @@ export function SiteTimeline({
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 start-[calc(var(--f)*(100%-1px))] h-[calc(var(--r)*2.5rem+0.75rem)] w-px bg-border"
+                    className="absolute top-0 start-[calc(var(--f)*(100%-1px))] h-[calc(var(--r)*2.5rem+0.75rem)] w-px bg-foreground/25"
                   >
                     <span className="absolute top-0 -start-[3px] size-[7px] rounded-full bg-brand-fill" />
                   </span>
