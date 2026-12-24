@@ -1,0 +1,5 @@
+{
+  "by": 231,
+  "reason": "ConfirmDialog takes a Cancel label and test ids and hands focus to Cancel; the whole-closure measure counts its lazy chunk (Issue 10484)",
+  "repo": "basalt-ui"
+}

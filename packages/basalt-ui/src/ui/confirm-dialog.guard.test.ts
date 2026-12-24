@@ -14,6 +14,8 @@ describe('confirm-dialog guard', () => {
       title: 'Delete invoice 41?',
       description: 'This cannot be undone.',
       label: 'Delete',
+      cancelLabel: 'Keep it',
+      testIds: { panel: 'p', cancel: 'c', confirm: 'a' },
       onConfirm,
       destructive: true,
     })
