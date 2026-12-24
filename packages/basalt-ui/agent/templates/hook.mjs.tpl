@@ -65,7 +65,7 @@ function tell(install, key, note) {
 
 function end(code, stderr = '') {
   let status = code
-  // Only the route notes reach here on pre-edit, and a session has one edit refused for them.
+  // Only the route notes reach here on pre-edit, and a session has one edit per install refused for them.
   if (event === 'pre-edit' && notes.length > 0) {
     status = 2
     for (const install of noted) writeFileSync(marker(install, 'refused'), '')
