@@ -51,7 +51,7 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
- * A unit test holds it and `themeScript()` to about 3.9 kB gzip together.
+ * A unit test holds it and `themeScript()` to about 4.1 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -63,7 +63,8 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion, index] = ALL_PARTS.map(has)
+  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion, index] =
+    ALL_PARTS.map(has)
   if (!ALL_PARTS.some(has)) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
