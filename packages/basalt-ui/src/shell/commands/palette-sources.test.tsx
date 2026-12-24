@@ -176,6 +176,17 @@ describe('palette sources', () => {
     await waitFor(() => expect(highlighted()).toBe('Home server backups'))
   })
 
+  test('an empty query keeps an ungrouped command after the group declared before it', async () => {
+    const commands = defineCommands({
+      deploy: { label: 'Deploy', group: 'Ops', run: () => {} },
+      theme: { label: 'Toggle theme', run: () => {} },
+    })
+    await mount([], { commands })
+    press('k', { mod: true })
+    await waitFor(() => expect(labels()).toContain('Toggle theme'))
+    expect(labels().indexOf('Deploy')).toBeLessThan(labels().indexOf('Toggle theme'))
+  })
+
   test('a newer query aborts the older search', async () => {
     const signals: AbortSignal[] = []
     const source: PaletteSource = {
