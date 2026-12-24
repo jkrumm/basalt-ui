@@ -25,9 +25,14 @@ describe('the step image', () => {
 
   test('project.yaml points every declared step at it, each with the built package', () => {
     const project = Bun.YAML.parse(read('project.yaml')) as {
-      steps: Record<string, { make: string; dockerfile?: string; carry?: string[] }>
+      steps: {
+        defaults: { image: string }
+        [name: string]: { make?: string; image?: string; dockerfile?: string; carry?: string[] }
+      }
     }
-    expect(Object.keys(project.steps).toSorted()).toEqual([
+    const { defaults, ...steps } = project.steps
+    expect(defaults.image).toBe('tools/step-image/Dockerfile')
+    expect(Object.keys(steps).toSorted()).toEqual([
       'astro-matrix',
       'build',
       'gates',
@@ -39,17 +44,19 @@ describe('the step image', () => {
       'unit',
       'unit-fast',
     ])
-    for (const [name, step] of Object.entries(project.steps)) {
-      expect(step.dockerfile).toBe('tools/step-image/Dockerfile')
+    for (const [name, step] of Object.entries(steps)) {
+      // no step swaps the image for another
+      expect(step?.image ?? step?.dockerfile).toBeUndefined()
       // build makes the package itself and returns what it writes: it carries none
-      if (name !== 'build') expect(step.carry).toContain('packages/basalt-ui/dist')
+      if (name !== 'build') expect(step?.carry).toContain('packages/basalt-ui/dist')
     }
   })
 
   test('each declared step names the slot the Makefile takes', () => {
     const makefile = read('Makefile')
     const { steps } = Bun.YAML.parse(read('project.yaml')) as { steps: Record<string, unknown> }
-    for (const name of Object.keys(steps)) expect(makefile).toContain(`$(call slot,${name})`)
+    for (const name of Object.keys(steps).filter((key) => key !== 'defaults'))
+      expect(makefile).toContain(`$(call slot,${name})`)
   })
 
   test('no download names one architecture, so an arm64 host builds it natively', () => {
