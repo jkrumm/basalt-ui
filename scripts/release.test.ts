@@ -707,6 +707,7 @@ describe('a whole release run', () => {
       const second = box.release()
       expect(second.exitCode).toBe(0)
       expect(second.out).toContain('"amended"')
+      expect(first.out + second.out).not.toContain('no signal filed')
       expect(readFileSync(issues, 'utf8')).toBe('Retake the stale proof pictures\n')
     },
     120_000,
