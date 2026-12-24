@@ -1,0 +1,19 @@
+title: 'The npm package ships no test helpers'
+kind: chore
+prio: 0
+facts:
+  why: |-
+    dist and src carry test support that nothing exports: 4 *.test-support modules, shell/parts/rail-test-kit, ui/primitive.contract, ui/guard-completeness (three import @testing-library/react), css/generate with css/templates, and in src the type guards and an emit snapshot. About 24 dist files (94 kB) and 30 src files (140 kB). The basalt-ui docs type lookup scans them too. Small: a cleaner package, not a faster app.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/package.json:30-40 (files), tsup.config.ts:28-39 (entry), tsconfig.build.json, scripts/copy-assets.mjs
+    - packages/basalt-ui/src/cli/docs/types.ts:27 (SKIPPED)
+    - packages/basalt-ui/scripts/pack-test.sh (forbids *.test.* only)
+  change: |-
+    Leave these files out of the build entry, the declarations, the copied assets and the package files. Add type-guard, type-test and test-support to SKIPPED. Let pack-test.sh refuse them, so that they stay out.
+  acceptance: |-
+    State file count and unpacked size of the packed tarball before and after. The pack gate, eject and merge tests pass. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    src/ui/*.guard.ts (eject, merge and doctor read them); the null export entries under ./ui; src itself.

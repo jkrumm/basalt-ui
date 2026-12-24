@@ -1,0 +1,21 @@
+title: 'Clock, stored state, day bounds and frame streams hold at their edges'
+kind: bug
+prio: 20
+facts:
+  why: |-
+    Five faults in four core modules. Each gives a wrong value or a leak without an error. No consumer report names one yet; the server path is supported (docs/v3/BRIEF.md:41) but no app of ours renders Schedule on a long-running server.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds. Paths below packages/basalt-ui/src/core:
+    - use-now.ts:18 and :58: the server snapshot stores the first request's time in a module Map that nothing refreshes there, so a long-running server renders that time until it restarts.
+    - zoned.ts:138: where the clock skips midnight west of UTC (America/Santiago 2026-09-06, America/Havana 2026-03-08) zonedInstant(day) returns 23:00 of the day before, and Schedule puts a 23:30 event in the wrong column.
+    - persisted.ts:246: migrate(value, from) also runs for a newer envelope, and the next set() writes the old version over it.
+    - channel.ts:416-460: leaving a frames() loop by break, return or throw, or a ChannelReset, never acks the held frame, so drive() waits forever and keeps its visibilitychange and online listeners.
+    - channel.ts:322 and :358: after such an end channel.store stays on its last status.
+  change: |-
+    useNow: without a window return Date.now() and store nothing. zonedInstant: when the result's wall time is earlier than the one asked for, return the first guess. persisted: a version above the store's own is a miss and never reaches migrate; set() stays as documented. frames(): hold the ack in a variable that finally always calls, return from drive after an aborted deliver, and set the store to idle only when no hub and no other frames() run publishes; done, unauthorized and failed stay readable.
+  acceptance: |-
+    One fail-first test per fault: renderToString twice without a window and with the clock moved; Santiago and Havana day starts; a newer envelope reads initial and migrate is not called; removeEventListener is called after break and after ChannelReset; the store is idle after break. The Berlin and New York cases stay green. make check-fast passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The stored key and the {v, value} envelope; the choice for ambiguous times; pull-based backpressure of frames().

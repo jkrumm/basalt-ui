@@ -1,0 +1,19 @@
+title: 'A shot round asks each API answer once and loads the phone page once'
+kind: feature
+prio: 10
+facts:
+  why: |-
+    Each route is loaded per theme and width, again for the first-screen picture, each in a fresh context, and the API proxy keeps nothing. Argo's API served 21,257 requests to shots in the 27.6 h to 2026-12-24 21:37 UTC, 1,576 s of span time, the same GET 7 times per load for /mail/digest. A one-route rest round makes 12 page loads, 2 of them repeat 390x844.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/cli/shot/real-data.ts:123-190 (apiProxy, fetch at :155); one proxy per round, src/cli/shot/index.ts:321
+    - packages/basalt-ui/src/cli/shot/capture.ts:1081-1090 (captureFold), :1100-1135 (capturePage), :1327-1335 (the fold loop)
+    - packages/basalt-ui/src/cli/shot/shot.test.ts:1535-1640 (_fold cases)
+  change: |-
+    apiProxy keeps 2xx GET answers by path and search for the life of the proxy. It skips event streams (check the header before buffering), other status codes, HEAD, navigations, runs with --api-allow-writes and the film pass. In capturePage, at the mobile size with rest asked, take _fold right after open() and drop that size from the fold loop. The desktop fold keeps its own load.
+  acceptance: |-
+    Tests: a second identical GET does not reach the origin, a 404 does each time, a film run does each time. Every _fold case stays green and a one-route rest round makes 10 page loads, not 12. State requests to the origin for one round before and after. make check-fast passes. A changie fragment (Changed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    film.ts and film.test.ts; what a board shows; the bump in argo.

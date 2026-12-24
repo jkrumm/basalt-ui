@@ -1,0 +1,24 @@
+title: "An app's stylesheet carries only the parts the app draws"
+kind: feature
+prio: 10
+seat:
+  tier: opus
+  effort: medium
+  why: 'Seat: opus because a missed file is silently unstyled UI in every consumer.'
+facts:
+  why: |-
+    basalt() writes one @source line per reached subpath directory, so a build ships the utilities of every part in cards, table or shell in its render-blocking sheet. Commit 58e9ce348 did the per-file cut for Astro sites: free-planning-poker 47.0 to 41.5 kB gzip, basalt-ui.com 42.9 to 37.8 kB. For apps the sweep's estimate from built files is 31.0 to 24.1 kB (home) and 32.1 to 21.9 kB (rollhook), an upper bound and not a rebuild.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/vite/sources.ts:47-65 (directory lines) and src/vite/index.ts:217-252 (buildStart writes them)
+    - packages/basalt-ui/src/astro/reach.ts (reachedModules, statements) and src/astro/sources.ts:150-185 (renderSiteSources, the recipe to reuse)
+    - packages/basalt-ui/src/vite/basalt.fixtures.test.ts:252-363 (asserts the directory lines)
+    - packages/basalt-ui/src/cli/lint/sources.ts writes the same file through renderAppSources
+  change: |-
+    In a build (command build) feed the import statements of the app, its workspace libraries and its installed consumers into reachedModules and write one @source per reached file. The dev server and basalt-ui lint keep directory lines, so a new part needs no restart. Move reach.ts to where src/vite may import it without pulling Astro code; do not write a second resolver.
+  acceptance: |-
+    Record gzip bytes of the built CSS of apps/playground and apps/expression before and after. A check over the two builds finds no class name in built JS that the old sheet had and the new one lacks. Fixture cases for an ejected part, a lazy import, a barrel re-export, a workspace library and an installed consumer. basaltAstro output is byte-identical. make check passes. A changie fragment (Changed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    Vendor chunk groups; the token sheet; dev server behaviour.

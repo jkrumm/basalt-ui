@@ -1,0 +1,24 @@
+title: 'Chart modules left over from 2.x are gone'
+kind: chore
+prio: 0
+seat:
+  tier: opus
+  effort: medium
+  why: 'Seat: opus because about 25 chart files move and the behaviour tests must survive.'
+facts:
+  why: |-
+    Three leftovers in packages/basalt-ui/src/charts. curves.ts is byte-identical to core/curves.ts (111 lines), each with its own path cache. plot-context.ts exists only to be re-exported by core/plot-context.ts, whose header says it moves in when the 2.x kinds go; they went. The seam registry runs 19 entries over every chart spec, and 17 return it unchanged: they hold an id and a citation.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - src/charts/curves.ts, curves.test.ts, their importers marks.ts and types.ts:10, and the entry in scripts/ci-weights.json
+    - src/charts/plot-context.ts:1 and src/charts/core/plot-context.ts:1-30
+    - src/charts/seams.ts:35-80, src/charts/seams/*.ts, src/charts/seams/seams.contract.test.tsx, the call at src/charts/parts/cartesian.tsx:496
+    - src/charts/seams/pixel-extent.ts and plot-px.ts: called by tests alone, no export reaches them (src/charts/parts/log-y.test.tsx:372)
+  change: |-
+    Keep core/curves.ts and point both importers at it. Move the plot context body into core/plot-context.ts. applySeams calls yDomain and yGutter directly; delete the 17 modules that change nothing, the registry types and the tests of the registry itself. Delete pixelExtent, pxToY and pxToX: the concept in docs/v3/concepts/charts-cards-kanban.md names them, nobody was ever given them; note that there.
+  acceptance: |-
+    About 600 lines fewer. Every behaviour case of seams.contract.test.tsx survives (format, opacity per datum, lone point, plot.data), in that file or beside the part. The ./charts export list is unchanged. charts byte rows do not grow. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    seams/plot-scales.ts (cartesian-adapt.ts:36 uses it); the look of any chart; splitting core/compile.ts.
