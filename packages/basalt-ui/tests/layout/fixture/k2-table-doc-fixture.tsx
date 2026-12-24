@@ -120,6 +120,30 @@ function TitleFirst(): ReactElement {
   return <DataTable table={t} />
 }
 
+type Claim = { id: string; name: string; team: string; total: number }
+const q = col<Claim>()
+
+/** A server table with a priority 3 short text and a money total, loading (no data) or ready. */
+function FrameProbe({ id, loading }: { id: string; loading: boolean }): ReactElement {
+  const t = useDataTable<Claim>({
+    id,
+    label: id,
+    columns: [
+      q.entity('name'),
+      q.text('team', { priority: 3 }),
+      q.text('site'),
+      q.text('unit'),
+      q.text('desk'),
+      q.text('tier'),
+      q.money('total', { currency: 'EUR', footer: 'sum' }),
+    ],
+    data: loading ? undefined : [{ id: 'c1', name: 'Acme', team: 'North', total: 1200 }],
+    getRowId: (r) => r.id,
+    mode: { kind: 'server', rowCount: 1, ...(!loading && { totals: { total: 1200 } }) },
+  })
+  return <DataTable table={t} />
+}
+
 const loaders = new Map<string, (loading: boolean) => void>()
 ;(window as unknown as { k2Loading: (id: string, loading: boolean) => void }).k2Loading = (
   id,
@@ -199,6 +223,19 @@ function Fixture(): ReactElement {
           />
         </div>
       ))}
+      {[1024, 1280].flatMap((width) =>
+        [true, false].map((loading) => {
+          const id = `k2-table-frame-${loading ? 'loading' : 'ready'}-${width}`
+          return (
+            <div key={id} data-testid={id} className="min-w-0 shrink-0" style={{ width }}>
+              <FrameProbe id={id} loading={loading} />
+            </div>
+          )
+        }),
+      )}
+      <div data-testid="k2-table-frame-phone" className="min-w-0">
+        <FrameProbe id="k2-table-frame-phone" loading={false} />
+      </div>
       <K2TableFixture />
     </main>
   )

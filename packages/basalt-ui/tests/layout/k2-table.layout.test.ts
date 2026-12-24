@@ -212,6 +212,36 @@ layout('expression cycle 2 table and StatGroup fixes', () => {
       })
     }
 
+    if (viewport === WIDE) {
+      for (const width of [1024, 1280]) {
+        test(`${at}: a loading table draws the columns of the ready one at ${width}`, async () => {
+          const p = await open(viewport)
+          const heads = (state: string) =>
+            p.raw.evaluate(
+              (id) =>
+                [...document.querySelectorAll(`[data-testid="${id}"] thead th[data-col]`)]
+                  .filter((th) => getComputedStyle(th).display !== 'none')
+                  .map((th) => th.getAttribute('data-col')),
+              `k2-table-frame-${state}-${width}`,
+            )
+          const ready = await heads('ready')
+          expect(ready).toContain('team')
+          expect(await heads('loading')).toEqual(ready)
+        })
+      }
+    } else {
+      test(`${at}: a footer money total names its currency on the card`, async () => {
+        const p = await open(viewport)
+        const unit = await p.raw.evaluate(() => {
+          const figure = document.querySelector(
+            '[data-testid="k2-table-frame-phone"] tfoot [data-figure-unit]',
+          )
+          return figure === null ? null : getComputedStyle(figure, '::after').content
+        })
+        expect(unit).toBe('" EUR"')
+      })
+    }
+
     test(`${at}: six cards cells show whole, without sideways scroll`, async () => {
       const p = await open(viewport)
       // The table probes sit in fixed-width wrappers: leave the StatGroup alone on the page.

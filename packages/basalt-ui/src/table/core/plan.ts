@@ -17,6 +17,8 @@
  * demotion, `fullAt`, the scroll width and the pin offsets count that floor (`minPx`), the card
  * threshold still counts the content width. No other column gives: a link cut short cannot be read, and
  * a column a tier may hide is drawn at its full width.
+ * The exception is a `short` column with no loaded value (loading, empty, error): it counts at its
+ * header floor, so those heads keep the columns the ready table shows.
  *
  * Tier rules: `fullAt` is the smallest of `FULL_AT_STEPS` (40 px apart up to 800, with 700 between 680 and 720,
  * then 100 to 200 px apart) the visible widths fit and never below the card threshold; a sum above 1800 stays
@@ -86,7 +88,7 @@ export type PlannedColumn = {
   identity: boolean
   visible: boolean
   widthPx: number
-  /** The px the column narrows to in a narrow table: below `widthPx` only for a content identity. */
+  /** The px the column narrows to in a narrow table: below `widthPx` for a content identity and for a short column with no loaded value. */
   minPx: number
   /**
    * A text-like column (title, text, link, person, tags) not resized by a reader and not sized to a short
@@ -337,7 +339,16 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   )
 
   // A content identity gives way before a column leaves; the grid scrolls sideways instead.
+  // A short column with no value to measure is drawn at its kind width but counts at its header floor,
+  // or the loading, empty and error heads would hold back a column the ready table shows.
+  const unmeasured = inputs.map((c, index) =>
+    !grid && resized[index] === null && options.contentCh?.[c.id] === undefined && c.content?.short
+      ? Math.min(widths[index]!, widthPx({ ch: c.content.short.minCh, flex: false }))
+      : null,
+  )
   const mins = inputs.map((c, index) => {
+    const floor = unmeasured[index]!
+    if (floor !== null) return floor
     const gives =
       !grid &&
       index === identity &&
@@ -353,7 +364,12 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
     const p = priorities[index]
     return p === null || p === 1 || p === 2
   }
-  const reducedFrom = reducedFromOf(sum(widths, narrow))
+  const reducedFrom = reducedFromOf(
+    sum(
+      widths.map((width, index) => unmeasured[index] ?? width),
+      narrow,
+    ),
+  )
   let core = sum(mins, narrow)
   // Priority 3 shows from the smallest step every visible column fits, and never while the table is
   // still cards or a scroll: the card threshold is the floor.
