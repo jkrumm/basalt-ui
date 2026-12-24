@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'SiteTimeline: filled spans show on the canvas, a pin row is one line high unless a label has a note, stems use the faint ink, and tighter label widths keep pins on lower rows.'
+time: 2026-12-24T16:43:03.714485+01:00
+custom:
+    Issues: "10487"

@@ -14,7 +14,7 @@ const study: SiteTimelineSpan[] = [
 const pins: SiteTimelinePin[] = [
   { label: 'Bitcoin payments', note: 'bachelor thesis, Java', at: '2020-11', href: '#btc' },
   { label: 'Trading bot', note: 'Python', at: '2020-12', href: '#bot' },
-  { label: 'Free Planning Poker', at: '2023-03', href: '#fpp' },
+  { label: 'Free Planning Poker', at: '2023-02', href: '#fpp' },
   { label: 'Basalt UI', at: '2025-12', href: '#basalt' },
   { label: 'RollHook', at: '2026-02', href: '#rollhook' },
   { label: 'Software Factory', at: '2026-11', href: '#factory' },

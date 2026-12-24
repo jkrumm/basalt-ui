@@ -90,6 +90,35 @@ layout('static timeline and day bars', () => {
     })
   }
 
+  test('at 944px Free Planning Poker stands on the first row of a strip at most 90px high', async () => {
+    const page = await openDocument(
+      doc(),
+      { name: 'column', width: 976, height: 900 },
+      { reducedMotion: 'reduce' },
+    )
+    await page.settle()
+    await page.raw.evaluate(() => document.fonts.ready.then(() => undefined))
+    const strip = await page.raw.evaluate(() => {
+      const root = document.querySelector('#strip [data-slot=site-timeline]')!
+      const labels = [...root.querySelectorAll<HTMLElement>('[data-pin-label]')]
+      const top = (name: string): number =>
+        labels.find((el) => el.textContent === name)!.getBoundingClientRect().top
+      const area = labels[0]!.closest('ul')!
+      return {
+        width: root.getBoundingClientRect().width,
+        height: area.getBoundingClientRect().height,
+        first: Math.min(...labels.map((el) => el.getBoundingClientRect().top)),
+        poker: top('Free Planning Poker'),
+        cut: labels.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent),
+      }
+    })
+    expect(strip.width).toBe(944)
+    expect(strip.poker).toBe(strip.first)
+    expect(strip.height).toBeLessThanOrEqual(90)
+    expect(strip.cut).toEqual([])
+    expect((await page.raw.evaluate(overlaps)).bad).toEqual([])
+  })
+
   test('on a right-to-left page the pins mirror with the axis and still keep apart', async () => {
     const page = await openDocument(
       doc().replace('<html lang="en">', '<html lang="ar" dir="rtl">'),
