@@ -15,7 +15,7 @@ copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow k
 inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
 those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
 `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
-A unit test holds it and `themeScript()` to about 3.5 kB gzip together.
+A unit test holds it and `themeScript()` to about 3.9 kB gzip together.
 A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
 
 ## Signature
