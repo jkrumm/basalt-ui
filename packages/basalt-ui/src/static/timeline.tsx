@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { assignLanes } from '../core/lanes'
 import { isoDay } from './dates'
 import { placePins } from './timeline-layout'
 import type { PinBox, PinPlace } from './timeline-layout'
@@ -84,19 +85,6 @@ function pinVars(
   return vars as CSSProperties
 }
 
-/** A span's row inside its lane, so two that share time never cover each other. */
-function subRows(spans: readonly SiteTimelineSpan[], until: (s: SiteTimelineSpan) => number) {
-  const ends: number[] = []
-  return spans
-    .toSorted((a, b) => time(a.start) - time(b.start))
-    .map((span) => {
-      const free = ends.findIndex((end) => end <= time(span.start))
-      const row = free === -1 ? ends.length : free
-      ends[row] = until(span)
-      return { span, row }
-    })
-}
-
 /**
  * Work, study and releases on one time axis: lanes of spans and dated pins. The pin labels are placed
  * so that none overlaps another. Below the `regular` size of its own container it is a list with the
@@ -171,11 +159,12 @@ export function SiteTimeline({
           ))}
         </div>
         {lanes.map((lane, index) => {
-          const placed = subRows(lane, until)
-          const height = Math.max(1, ...placed.map((p) => p.row + 1))
+          const { lanes: rowOf, count } = assignLanes(
+            lane.map((s) => ({ start: time(s.start), end: until(s) })),
+          )
           return (
-            <ul key={index} className="relative" style={{ height: `${height * 2.25 - 0.25}rem` }}>
-              {placed.map(({ span: s, row }) => (
+            <ul key={index} className="relative" style={{ height: `${count * 2.25 - 0.25}rem` }}>
+              {lane.map((s, i) => (
                 <li
                   key={`${s.label}-${s.start}`}
                   className={cn(
@@ -185,10 +174,13 @@ export function SiteTimeline({
                       'rounded-e-none bg-linear-to-r from-inset from-70% to-brand-fill/40 rtl:bg-linear-to-l',
                   )}
                   style={{
-                    top: `${row * 2.25}rem`,
+                    top: `${rowOf[i]! * 2.25}rem`,
                     insetInlineStart: percent(share(s.start)),
                     width: percent(
-                      Math.max((Math.min(until(s), time(to)) - time(s.start)) / span, 0),
+                      Math.max(
+                        (Math.min(until(s), time(to)) - Math.max(time(s.start), start)) / span,
+                        0,
+                      ),
                     ),
                   }}
                 >
