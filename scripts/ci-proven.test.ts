@@ -35,6 +35,7 @@ const ports = (over: Partial<ProvenPorts> = {}): ProvenPorts => ({
     },
   ],
   treeOf: () => 'tree',
+  tip: () => 'sha',
   contains: () => true,
   runsOn: () => [run({ id: 2, event: 'pull_request' })],
   pullRuns: () => [],
@@ -64,9 +65,52 @@ describe('judge', () => {
     ['unreadable jobs', { stoodOnProof: () => null }],
     ['unreadable pulls', { pullsOf: () => null }],
     ['an unreadable history', { contains: () => null }],
+    ['an unreadable tip', { tip: () => null }],
+    ['an unreadable comparison with the tip', { tip: () => 'tip', contains: () => null }],
   ])('runs every job on %s', (_, over) => {
     expect(verdict(over).stands).toBe(false)
     expect(report(verdict(over)).output).toBe('run=\n')
+  })
+
+  it('stands without jobs on a commit behind the tip that contains it, naming the tip', () => {
+    const found = verdict({ tip: () => 'tip', pullsOf: () => [] })
+    expect(found).toMatchObject({ stands: true, tip: 'tip' })
+    expect(report(found).output).toBe('run=tip:tip\n')
+    expect(report(found).summary).toContain('`tip`')
+  })
+
+  it('judges a commit that is the tip as before', () => {
+    expect(verdict({ tip: () => 'sha' })).toMatchObject({ stands: true, pull: 7, run: { id: 2 } })
+    expect(
+      verdict({
+        tip: () => 'sha',
+        runsOn: () => [run({ event: 'pull_request', conclusion: 'failure' })],
+      }).stands,
+    ).toBe(false)
+  })
+
+  it('falls back to the commit own proof when the tip does not contain it', () => {
+    expect(verdict({ tip: () => 'tip', contains: () => false }).stands).toBe(false)
+    expect(verdict({ tip: () => 'tip', contains: (head) => head === 'head' })).toMatchObject({
+      stands: true,
+      pull: 7,
+    })
+  })
+
+  it('runs every job behind the tip while master is red', () => {
+    expect(
+      verdict({ tip: () => 'tip', branchRuns: () => [run({ conclusion: 'failure' })] }).stands,
+    ).toBe(false)
+  })
+
+  it('passes over a push the tip covers: it is no green full run of master', () => {
+    const covered = verdict({ branchRuns: () => [run({ id: 3 })], stoodOnProof: () => true })
+    expect(covered.stands).toBe(false)
+    const behind = verdict({
+      branchRuns: () => [run({ id: 3 }), run({ id: 1 })],
+      stoodOnProof: (id) => id === 3,
+    })
+    expect(behind).toMatchObject({ stands: true, pull: 7 })
   })
 
   it('stands over an unfinished earlier run of master when the tree has its own green run', () => {
