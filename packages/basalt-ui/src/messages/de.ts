@@ -642,6 +642,8 @@ export const de: BasaltMessages = {
   'common.editView': 'Ansicht bearbeiten',
   'common.copyLink': 'Link kopieren',
   'common.discard': 'Verwerfen',
+  'common.cancel': 'Abbrechen',
+  'common.confirm': 'Bestätigen',
   'common.saveAsView': 'Als Ansicht speichern',
   'common.save': 'Speichern',
   'common.none': 'Keine',

@@ -4,6 +4,7 @@ import type { Action } from '../core/action'
 import { cn } from '../core/cn'
 import { landing } from '../core/drag-landing'
 import { actionMenuItems } from '../core/action-menu-items'
+import { ActionRunScope } from '../core/action-run'
 import { AppLink } from '../core/link'
 import { common } from '../core/messages/common'
 import { menu } from '../core/messages/menu'
@@ -232,44 +233,46 @@ export function DocumentTabs({
           ))}
         </TabsList>
       </Tabs>
-      <Menu>
-        <MenuTrigger
-          render={
-            <Button
-              shape="icon"
-              variant="ghost"
-              size="sm"
-              aria-label={t('common.more')}
-              className={cn(compact && 'size-11')}
-            />
-          }
-        >
-          <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
-            <path
-              d="M4 6l4 4 4-4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </MenuTrigger>
-        <MenuContent align="end">
-          <MenuRadioGroup value={activeId} onValueChange={(value) => onSelect(String(value))}>
-            {tabs.map((tab) => (
-              <MenuRadioItem key={tab.id} value={tab.id}>
-                {tab.label}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-          {menuActions !== undefined && menuActions.length > 0 && (
-            <>
-              {tabs.length > 0 && <MenuSeparator />}
-              {actionMenuItems(menuActions, undefined)}
-            </>
-          )}
-        </MenuContent>
-      </Menu>
+      <ActionRunScope>
+        <Menu>
+          <MenuTrigger
+            render={
+              <Button
+                shape="icon"
+                variant="ghost"
+                size="sm"
+                aria-label={t('common.more')}
+                className={cn(compact && 'size-11')}
+              />
+            }
+          >
+            <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
+              <path
+                d="M4 6l4 4 4-4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </MenuTrigger>
+          <MenuContent align="end">
+            <MenuRadioGroup value={activeId} onValueChange={(value) => onSelect(String(value))}>
+              {tabs.map((tab) => (
+                <MenuRadioItem key={tab.id} value={tab.id}>
+                  {tab.label}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+            {menuActions !== undefined && menuActions.length > 0 && (
+              <>
+                {tabs.length > 0 && <MenuSeparator />}
+                {actionMenuItems(menuActions, undefined)}
+              </>
+            )}
+          </MenuContent>
+        </Menu>
+      </ActionRunScope>
       <output className="sr-only">{said}</output>
     </div>
   )

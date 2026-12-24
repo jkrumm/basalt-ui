@@ -151,5 +151,6 @@ export const ALLOTMENT: Allotment = {
     'swatch-picker',
     'tag-input',
     'smart-input',
+    'confirm-dialog',
   ],
 }

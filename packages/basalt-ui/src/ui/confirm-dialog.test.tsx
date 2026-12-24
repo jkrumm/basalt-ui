@@ -1,0 +1,63 @@
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { useState } from 'react'
+import type { ReactElement } from 'react'
+import { ConfirmDialog } from './confirm-dialog'
+
+afterEach(cleanup)
+
+function Subject({ onConfirm }: { onConfirm: () => void | Promise<void> }): ReactElement {
+  const [open, setOpen] = useState(true)
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      title="Delete invoice 41?"
+      description="This cannot be undone."
+      label="Delete"
+      onConfirm={onConfirm}
+    />
+  )
+}
+
+const dialog = (): HTMLElement | null =>
+  document.querySelector('[data-slot="alert-dialog-content"]')
+
+describe('ConfirmDialog', () => {
+  test('names the question, and Cancel and Escape run nothing', async () => {
+    const onConfirm = mock(() => undefined)
+    render(<Subject onConfirm={onConfirm} />)
+    expect(screen.getByRole('alertdialog', { name: 'Delete invoice 41?' })).toBeTruthy()
+    expect(screen.getByText('This cannot be undone.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(dialog()).toBeNull())
+    expect(onConfirm).not.toHaveBeenCalled()
+  })
+
+  test('the answer runs onConfirm once and closes', async () => {
+    const onConfirm = mock(() => undefined)
+    render(<Subject onConfirm={onConfirm} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(dialog()).toBeNull())
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  test('a pending promise keeps it open and busy; a rejection shows its cause and stays', async () => {
+    let fail: (error: Error) => void = () => undefined
+    const onConfirm = mock(
+      () =>
+        new Promise<void>((_resolve, reject) => {
+          fail = reject
+        }),
+    )
+    render(<Subject onConfirm={onConfirm} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1))
+    expect(dialog()).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(dialog()).not.toBeNull()
+    fail(new Error('Server said no'))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Server said no'))
+    expect(dialog()).not.toBeNull()
+  })
+})

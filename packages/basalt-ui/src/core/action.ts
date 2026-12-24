@@ -31,7 +31,8 @@ type ActionBase<R> = {
  * (a row, the selection); an action on a card closes over its own record and takes none.
  *
  * It runs a handler or opens a link, never both: a link keeps the anchor's middle click and new
- * tab in a menu, and the palette and a chord navigate to it.
+ * tab in a menu, and the palette and a chord navigate to it. `confirm` on a handler asks first, on
+ * every door, with the one `ConfirmDialog`.
  *
  * @useWhen a row, a card, a selection or a palette result offers something to do
  * @neverWhen the action is a button in a bar (`PageBar actions`, `FormAction`, `GlobalAction`) or an app-wide command (`defineCommands`)
@@ -41,10 +42,41 @@ type ActionBase<R> = {
  *   id: 'archive', label: 'Archive', icon: Archive, chord: 'Mod+Backspace', destructive: true,
  *   enabled: (invoice) => invoice.status !== 'archived',
  *   run: (invoice) => archiveInvoice(invoice.id),
+ *   confirm: { title: (invoice) => `Archive ${invoice.number}?`, label: 'Archive' },
  * }
  */
 export type Action<R = void> = ActionBase<R> &
-  ({ run: (record: R) => void | Promise<void>; href?: never } | { href: LinkHref; run?: never })
+  (
+    | {
+        run: (record: R) => void | Promise<void>
+        confirm?: ActionConfirm<R> | undefined
+        href?: never
+      }
+    | { href: LinkHref; run?: never; confirm?: never }
+  )
+
+/** A line of a confirmation: the text, or a function of the record the action runs on. */
+export type ConfirmText<R> = string | ((record: R) => string)
+
+/**
+ * The question an action asks before it runs: every door that runs it (a menu, the bulk bar, the
+ * palette, a chord) opens one `ConfirmDialog` first, and `run` is called only once the reader
+ * presses its action button; Escape and Cancel run nothing. A promise from `run` keeps the dialog
+ * open and busy, and a rejection shows its cause in the dialog.
+ */
+export type ActionConfirm<R = void> = {
+  /** The question: `Delete invoice 41?`. */
+  title: ConfirmText<R>
+  /** One sentence under it: what happens, and that it cannot be undone. */
+  description?: ConfirmText<R> | undefined
+  /** The danger button's label: the `common.confirm` message when absent. Name the act: `Delete`. */
+  label?: ConfirmText<R> | undefined
+}
+
+/** A confirm line's text for a record. */
+export function confirmText<R>(text: ConfirmText<R>, record: R): string {
+  return typeof text === 'function' ? text(record) : text
+}
 
 /**
  * An item of a submenu or of a chip's choices: an action that may show a tick. `checked` set (either

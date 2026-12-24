@@ -5,6 +5,7 @@ import type { ContextPoint } from './context-trigger'
 import { AppLink } from './link'
 import type { Action } from './action'
 import { actionEnabled } from './action'
+import { ActionRunScope, useActionRun } from './action-run'
 import { cn } from './cn'
 import { LabelText } from './label-text'
 
@@ -125,20 +126,40 @@ function popoverItems(entries: readonly Action[], divider: number, close: () => 
         </AppLink>
       )
     return (
-      <button
-        key={entry.id}
-        type="button"
-        className={className}
-        disabled={!live}
-        onClick={() => {
-          close()
-          entry.run?.()
-        }}
-      >
+      <PopoverButton key={entry.id} entry={entry} className={className} live={live} close={close}>
         {content}
-      </button>
+      </PopoverButton>
     )
   })
+}
+
+function PopoverButton({
+  entry,
+  className,
+  live,
+  close,
+  children,
+}: {
+  entry: Action
+  className: string
+  live: boolean
+  close: () => void
+  children: ReactNode
+}): ReactElement {
+  const run = useActionRun()
+  return (
+    <button
+      type="button"
+      className={className}
+      disabled={!live}
+      onClick={() => {
+        close()
+        run(entry, undefined)
+      }}
+    >
+      {children}
+    </button>
+  )
 }
 
 const POPOVER = 'm-0 min-w-40 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay'
@@ -163,14 +184,18 @@ export function TargetMenu({
   const id = useId()
   const extra = usePopoverContext(id, (popover) => popover.parentElement, enabled, standard)
   return (
-    <div id={id} popover="auto" data-slot="target-menu" className={POPOVER}>
-      {title !== undefined && (
-        <p className="m-0 max-w-64 px-2 py-1 text-xs break-words text-muted-foreground">{title}</p>
-      )}
-      {popoverItems([...actions, ...extra], actions.length, () =>
-        document.getElementById(id)?.hidePopover(),
-      )}
-    </div>
+    <ActionRunScope>
+      <div id={id} popover="auto" data-slot="target-menu" className={POPOVER}>
+        {title !== undefined && (
+          <p className="m-0 max-w-64 px-2 py-1 text-xs break-words text-muted-foreground">
+            {title}
+          </p>
+        )}
+        {popoverItems([...actions, ...extra], actions.length, () =>
+          document.getElementById(id)?.hidePopover(),
+        )}
+      </div>
+    </ActionRunScope>
   )
 }
 
@@ -207,7 +232,7 @@ export function CardMenu({
     standard,
   )
   return (
-    <>
+    <ActionRunScope>
       <button
         ref={button}
         type="button"
@@ -237,6 +262,6 @@ export function CardMenu({
       >
         {popoverItems([...menu, ...extra], menu.length, close)}
       </div>
-    </>
+    </ActionRunScope>
   )
 }

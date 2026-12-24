@@ -641,6 +641,8 @@ export const es: BasaltMessages = {
   'common.editView': 'Editar vista',
   'common.copyLink': 'Copiar enlace',
   'common.discard': 'Descartar',
+  'common.cancel': 'Cancelar',
+  'common.confirm': 'Confirmar',
   'common.saveAsView': 'Guardar como vista',
   'common.save': 'Guardar',
   'common.none': 'Ninguno',

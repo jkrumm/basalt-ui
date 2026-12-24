@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
 import { actionEnabled } from '../../core/action'
+import type { ActionRun } from '../../core/action-run'
 import type { Action } from '../../core/action'
 import { bindLiveActions, lastPageTarget, registerLiveActions } from '../../core/live-actions'
 import type { TableModel } from '../use-data-table'
@@ -54,10 +55,12 @@ const shapeOf = (actions: readonly Action<unknown>[]): string =>
   )
 
 /** Registers the table's row actions for the palette and the chords; nothing without an actions column. */
-export function useLiveRowActions<T>(model: TableModel<T>): void {
+export function useLiveRowActions<T>(model: TableModel<T>, run: ActionRun): void {
   const latest = useRef(model)
+  const runner = useRef(run)
   useEffect(() => {
     latest.current = model
+    runner.current = run
   })
   const shape = shapeOf(model.rowActions as readonly Action<unknown>[])
   const { id: table, label } = model
@@ -78,7 +81,12 @@ export function useLiveRowActions<T>(model: TableModel<T>): void {
       },
       ...(action.href !== undefined
         ? { href: action.href }
-        : { run: (row: T) => now(action.id)?.run?.(row) }),
+        : {
+            run: (row: T) => {
+              const current = now(action.id)
+              if (current !== undefined) runner.current(current, row)
+            },
+          }),
     }))
     return registerLiveActions(
       bindLiveActions<T>({

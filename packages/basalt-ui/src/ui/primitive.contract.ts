@@ -196,6 +196,7 @@ export function resizableAncestry(): Record<string, ComponentType<{ children?: R
 /** Roots that render no element of their own: they carry no slot and are not listed in `SLOTS`. */
 export const ROOTLESS = new Set([
   'dialog',
+  'confirm-dialog',
   'alert-dialog',
   'sheet',
   'popover',
@@ -331,6 +332,12 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     selectedId: null,
     onSelect: () => undefined,
     onRestore: () => undefined,
+  },
+  'confirm-dialog': {
+    open: true,
+    onOpenChange: () => undefined,
+    title: 'x',
+    onConfirm: () => undefined,
   },
   'smart-input': {
     value: '#a b',

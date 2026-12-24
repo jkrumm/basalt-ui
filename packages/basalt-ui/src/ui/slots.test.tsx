@@ -124,6 +124,12 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     onSelect: () => undefined,
     onRestore: () => undefined,
   },
+  'confirm-dialog': {
+    open: true,
+    onOpenChange: () => undefined,
+    title: 'x',
+    onConfirm: () => undefined,
+  },
   'smart-input': {
     value: '#a b',
     onValueChange: () => undefined,

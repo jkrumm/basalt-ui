@@ -44,6 +44,11 @@ function remember(event: Event): void {
   last = target
 }
 
+/** Starts remembering the page element the reader last focused or pressed; idempotent. */
+export function trackPageTarget(): void {
+  listen()
+}
+
 function listen(): void {
   if (listening || typeof document === 'undefined') return
   listening = true
