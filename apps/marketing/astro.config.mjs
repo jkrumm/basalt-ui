@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -21,14 +21,55 @@ function articleDays() {
   );
 }
 
-/** Adds `lastmod` to the article list and to each article. */
-function withLastmod(days) {
-  const newest = Object.values(days).toSorted().at(-1);
+/**
+ * The day of the last commit of each source file, from scripts/lastmod.ts. Empty when the file is not
+ * there (a shallow clone, a local build): an entry then has no lastmod, never a wrong one.
+ */
+function commitDays() {
+  const file = new URL("./lastmod.json", import.meta.url);
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+}
+
+/** The docs pages by their address: a front matter `slug` overrides the file name. */
+function docSources() {
+  const dir = new URL("./src/content/docs/docs/", import.meta.url);
+  return Object.fromEntries(
+    readdirSync(dir)
+      .filter((name) => name.endsWith(".mdx"))
+      .map((name) => {
+        const front = readFileSync(new URL(name, dir), "utf8").split("---")[1] ?? "";
+        const slug = /^slug:\s*["']?docs\/([\w-]+)/m.exec(front)?.[1] ?? name.replace(/\.mdx$/, "");
+        return [`/docs/${slug}`, `apps/marketing/src/content/docs/docs/${name}`];
+      }),
+  );
+}
+
+/** The repository files a page may be made from, the first that has a day wins. */
+function sourcesOf(path, docs) {
+  const page = path.replace(/\/$/, "");
+  const part = /^\/docs\/parts\/([\w-]+)$/.exec(page)?.[1];
+  if (part !== undefined) return [`packages/basalt-ui/docs/${part}.md`];
+  if (page === "/changelog") return ["packages/basalt-ui/CHANGELOG.md"];
+  const guide = /^\/guides\/([\w-]+)$/.exec(page)?.[1];
+  if (guide !== undefined) return [`apps/marketing/src/guides/${guide}.mdx`];
+  if (docs[page] !== undefined) return [docs[page]];
+  const pages = `apps/marketing/src/pages${page}`;
+  return [`${pages}.astro`, `${pages}/index.astro`];
+}
+
+/** Adds `lastmod`: an article's from its front matter, every other page's from its source file's last commit. */
+function withLastmod(articles, commits, docs) {
+  const newest = Object.values(articles).toSorted().at(-1);
   return (item) => {
     const path = new URL(item.url).pathname;
-    const day = path === "/articles/" ? newest : days[path.replace(/^\/articles\/|\/$/g, "")];
-    if (path.startsWith("/articles/") && day !== undefined)
-      item.lastmod = new Date(day).toISOString();
+    const day = path.startsWith("/articles/")
+      ? path === "/articles/"
+        ? newest
+        : articles[path.replace(/^\/articles\/|\/$/g, "")]
+      : sourcesOf(path, docs)
+          .map((source) => commits[source])
+          .find((found) => found !== undefined);
+    if (day !== undefined) item.lastmod = new Date(day).toISOString();
     return item;
   };
 }
@@ -85,7 +126,7 @@ export default defineConfig({
     // The lab pages (/lab), the demo app (/demo) and the /docs redirect are not for search engines.
     sitemap({
       filter: (page) => !/^\/(lab|demo)(\/|$)|^\/docs\/$/.test(new URL(page).pathname),
-      serialize: withLastmod(articleDays()),
+      serialize: withLastmod(articleDays(), commitDays(), docSources()),
     }),
     mdx(),
   ],

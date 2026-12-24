@@ -389,6 +389,11 @@ jobs:
       # The site profile's proof (apps/marketing, basalt-ui.com): build the site on the built package and
       # hold its measured numbers to apps/marketing/site-budgets.json — zero module JavaScript on a page
       # without an island, the React runtime and island cost, CSS per page, LCP and CLS in a headless shell.
+      # The sitemap's dates (head.test.ts reads them); the site job has the whole history.
+      - name: Date the sitemap entries
+        if: matrix.kind == 'site'
+        run: bun apps/marketing/scripts/lastmod.ts
+
       - name: Build the marketing site
         if: matrix.kind == 'site'
         run: bun --filter marketing build

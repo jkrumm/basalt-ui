@@ -108,6 +108,9 @@ __pycache__/
 .claude/skills/basalt-v3-*/
 .claude/agents/basalt-v3-*.md
 
+# Written before the site build (apps/marketing/scripts/lastmod.ts): the sitemap's dates
+apps/marketing/lastmod.json
+
 # Generated at build and release (scripts/gen-llms.ts); the tarball carries it, git does not
 packages/basalt-ui/llms.txt
 apps/playground/src/scenarios/.mdx-scratch/

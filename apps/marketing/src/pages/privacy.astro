@@ -18,7 +18,8 @@ const { name, email } = OPERATOR
     <p>It also counts a few clicks by name: <code>copy_agent_prompt</code>, <code>open_demo</code>, <code>github_click</code> and <code>docs_open</code>.</p>
 
     <h2 id="draw">draw.basalt-ui.com</h2>
-    <p><strong>Without signing in</strong>, the editor keeps your drawings in your browser. Nothing is sent to a server.</p>
+    <p><strong>Without signing in</strong>, the editor keeps your drawings in your browser. Drawings are not sent to a server.</p>
+    <p>Signed in or not, this site counts visits with the same Umami instance as basalt-ui.com, described above. No drawing, drawing id, share id or drawing name is sent to it.</p>
     <p><strong>With signing in</strong>, the only method is GitHub. The sign-in keeps your GitHub login, name, email address and avatar link. It also keeps the sign-in session, which can carry the IP address and browser identity it was made from, and rate-limit counters in the database. One session cookie keeps you signed in.</p>
     <ul>
       <li>Your drawings, the share links you publish and the access tokens you create are kept until you delete your account.</li>
@@ -28,7 +29,7 @@ const { name, email } = OPERATOR
     </ul>
 
     <h2 id="vault">vault.basalt-ui.com</h2>
-    <p>A sample vault, written for the demo. Nothing is stored about you beyond the counting described for basalt-ui.com.</p>
+    <p>A sample vault, written for the demo. Visits are counted with the same Umami instance as basalt-ui.com. Nothing else is stored about you.</p>
 
     <h2 id="delivery">Who delivers the pages</h2>
     <p>Cloudflare delivers the pages, so it handles each request on the way to you. The Draw API runs on the operator's own server.</p>
