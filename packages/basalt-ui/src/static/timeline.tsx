@@ -201,9 +201,7 @@ export function SiteTimeline({
           )
         })}
         {sorted.length > 0 && (
-          // The labels are placed from the left edge: the axis stays left to right.
           <ul
-            dir="ltr"
             className={cn('relative h-[calc(var(--rows)*2.5rem+0.75rem)]', AREA_TIERS)}
             style={rows as CSSProperties}
           >
