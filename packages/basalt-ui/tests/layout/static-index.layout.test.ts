@@ -176,6 +176,23 @@ layout('SiteIndex beside the list', () => {
     await expectBeside(page, 'Alpha')
   })
 
+  test('reserves the height of a list that renders after the script has started', async () => {
+    const page = await openDocument(documentOf(true, '<div id="host"></div>'), DESKTOP_1440, {
+      pointer: 'fine',
+    })
+    await page.settle()
+    await page.raw.evaluate((html) => {
+      const host = document.querySelector('#host')
+      if (host) host.innerHTML = `${html}<p id="after">After the list</p>`
+    }, shortList)
+    await page.raw.waitForFunction(() => {
+      const preview = document.querySelector('[data-slot=site-index-preview]')
+      const after = document.querySelector('#after')
+      if (!preview || !after) return false
+      return after.getBoundingClientRect().top >= preview.getBoundingClientRect().bottom
+    })
+  })
+
   test('shows the first preview under its row, in flow, with no script', async () => {
     const page = await openDocument(documentOf(false), DESKTOP_1440, { pointer: 'fine' })
     await page.settle()
