@@ -380,6 +380,25 @@ layout('ControlHome', () => {
         expect(seen.strip).toBeGreaterThanOrEqual(128)
       })
 
+      test('a pill squeezed by a narrow bar comes back whole when it widens', async () => {
+        if (viewport.width < 1440) return
+        const page = await open(viewport)
+        const pills = (width: string): Promise<number[]> =>
+          page.raw.evaluate(async (next) => {
+            const bar = document.querySelector<HTMLElement>('[data-testid="bar-squeeze"]')!
+            bar.style.width = next
+            for (let frame = 0; frame < 4; frame++) await new Promise(requestAnimationFrame)
+            return [...bar.querySelectorAll<HTMLElement>('[data-slot="filter-set-pill"]')].map(
+              (pill) => pill.offsetWidth,
+            )
+          }, width)
+        // The tabs still overflow at 60rem, so no free space reaches the pill: only its claim does.
+        const whole = await pills('60rem')
+        // 31rem is still `@regular`, and leaves the pill less than its own width.
+        await pills('31rem')
+        expect(await pills('60rem')).toEqual(whole)
+      })
+
       test('the layout choice of a page bar is on screen at every width', async () => {
         const page = await open(viewport)
         const bar = '[data-testid="bar-layout"]'

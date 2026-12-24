@@ -678,8 +678,9 @@ export function PageBar<K extends string = string, L extends string = string>({
           )}
           {!named && tabsNode}
           {/*
-           * Grows into the room the tabs leave; the tabs scroll before anything here gives way. Only
-           * filter pills give way at all, folding once the tabs are down to their floor.
+           * Grows into the room the tabs leave; the tabs scroll before anything here gives way.
+           * Filter pills fold only once the tabs are down to their floor (actions fold by their
+           * own breakpoint, above).
            */}
           <div
             data-slot="page-bar-end"
