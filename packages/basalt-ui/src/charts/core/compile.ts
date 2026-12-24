@@ -1003,7 +1003,9 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   const arranged = arrange()
   const format = arranged?.first ?? written
   const { anchor, dx } = layout(arranged?.widest ?? written)
-  return { ticks, format, anchor, dx, second: arranged?.second, dy: arranged?.dy, values: named }
+  const widest = arranged?.widest ?? written
+  const { second, dy } = arranged ?? {}
+  return { ticks, format, widest, anchor, dx, second, dy, values: named }
 }
 
 /**
@@ -1044,11 +1046,12 @@ export function xGuide<X extends ChartX>(
   },
 ): Omit<ChartPositionScaleOptions<ChartValue>, 'scale'> & { wrapped?: ChartPositionScaleOptions } {
   const setup = xTickSetup(opts)
-  const { ticks, format, anchor, dx, second, dy, values } = setup
+  const { ticks, format, widest, anchor, dx, second, dy, values } = setup
   const opacity = opts.readout
     ? xTickOpacity({
         tick: {
-          text: format,
+          // A broken name hides under the readout by its wider line, both lines together.
+          text: widest,
           anchor: (value) => anchor({ value }),
           dx: (value) => dx({ value }),
         },
@@ -1056,7 +1059,7 @@ export function xGuide<X extends ChartX>(
         fontSize: TICK_FONT,
         width: opts.width,
         corner: opts.corner,
-        ticks: tickLabelsOf(opts.model, setup),
+        ticks: tickLabelsOf(opts.model, { ...setup, format: widest }),
       })
     : 1
   const title = opts.title ? { label: xTitleLabel(opts.title) } : undefined
