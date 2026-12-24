@@ -173,12 +173,13 @@ export function CommandPaletteView({
     })
     if (options.length > 0) sourceGroups.push({ label: source.label, options })
   }
-  // Command groups and record groups as blocks; the ungrouped commands stay one run.
+  // Command groups and record groups as blocks, in list order; the ungrouped commands stay one run.
   const commandItems = toListItems(rows)
   const loose = commandItems.filter((item) => !isGroup(item))
   const blocks: ListItems<string>[] = [
-    ...(loose.length > 0 ? [loose] : []),
-    ...commandItems.filter(isGroup).map((group) => [group]),
+    ...commandItems.flatMap((item) =>
+      isGroup(item) ? [[item]] : item === loose[0] ? [loose] : [],
+    ),
     ...sourceGroups.map((group) => [group]),
   ]
   // An app's own `rank` orders its commands only; records then follow them.
