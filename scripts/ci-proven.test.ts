@@ -69,10 +69,32 @@ describe('judge', () => {
     expect(report(verdict(over)).output).toBe('run=\n')
   })
 
-  it('runs every job while an earlier run that may run the jobs is unfinished', () => {
+  it('stands over an unfinished earlier run of master when the tree has its own green run', () => {
+    const branchRuns = () => [
+      run({ id: 3, status: 'in_progress', conclusion: '', url: 'pending' }),
+      run(),
+    ]
+    const found = verdict({ branchRuns, stoodOnProof: () => false })
+    expect(found).toMatchObject({ stands: true, pull: 7, unfinished: 'pending' })
+    expect(report(found).summary).toContain('pending')
+    expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 })).toMatchObject({ stands: true })
+  })
+
+  it('runs every job over an unfinished earlier run of master when the tree has no proof', () => {
     const branchRuns = () => [run({ id: 3, status: 'in_progress', conclusion: '' }), run()]
+    const noProof = { branchRuns, stoodOnProof: () => false }
+    expect(verdict({ ...noProof, contains: () => false }).stands).toBe(false)
+    expect(verdict({ ...noProof, runsOn: () => [] }).stands).toBe(false)
+    expect(report(verdict({ ...noProof, contains: () => false })).output).toBe('run=\n')
+  })
+
+  it('runs every job when the last finished run of master that ran them is red, behind an unfinished one', () => {
+    const branchRuns = () => [
+      run({ id: 3, status: 'in_progress', conclusion: '' }),
+      run({ id: 2, conclusion: 'failure' }),
+      run({ id: 1 }),
+    ]
     expect(verdict({ branchRuns, stoodOnProof: () => false }).stands).toBe(false)
-    expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 }).stands).toBe(true)
   })
 
   it('takes the newest pull request run of the head, not any green one', () => {
@@ -150,6 +172,17 @@ describe('runsOfPull', () => {
 
 describe('the workflow', () => {
   const workflow = readFileSync(join(import.meta.dir, '../.github/workflows/ci.yml'), 'utf8')
+
+  // The tip may have stood on a proof and writes no verdict, so a red of an older push run is filed on it.
+  it('files a red push run on the newest master head, a green one only on the tip', () => {
+    expect(workflow).toContain(
+      'if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then exit 0; fi',
+    )
+  })
+
+  it('bases the contract check on the commit before a push', () => {
+    expect(workflow).toContain("github.event_name == 'push' && github.event.before")
+  })
 
   // A skipped `proven` (every pull request) would otherwise skip the jobs downstream of it.
   it('gates plan, parts and ci with a status function of their own', () => {

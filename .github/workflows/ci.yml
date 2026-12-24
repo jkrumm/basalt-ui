@@ -331,11 +331,11 @@ jobs:
         if: matrix.kind == 'checks'
         run: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
 
-      # On a pull request the checkout is the merge commit, whose first parent is the base tip it was made from. Diffing against
-      # origin/master (fetched at job start) instead races any master commit that lands while the run waits for a runner.
+      # On a pull request the checkout is the merge commit, whose first parent is the base tip it was made from. On a push the base is the
+      # commit before the push (`before`): origin/master is by then a later merge, which may have amended a pin this push never touched.
       - name: Contract frozen check (pinned contract files)
         if: matrix.kind == 'checks'
-        run: bun packages/basalt-ui/scripts/check-contract-frozen.ts --base ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/master' }}
+        run: bun packages/basalt-ui/scripts/check-contract-frozen.ts --base ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event_name == 'push' && github.event.before || 'origin/master' }}
 
       - name: Budgets gate (symbols, subpaths, rule lines, spec prose, routes, CLI lines)
         if: matrix.kind == 'checks'
@@ -657,9 +657,9 @@ jobs:
       # newest master head, and the next green run of its kind heals a red one. A push run writes `full-suite`; the nightly and a dispatch write `nightly-matrix`, because both run the whole matrices (a push does not, so it
       # cannot heal the night, and a red night waits for the next schedule unless a dispatch heals it). A dispatch with no `sha` input runs
       # master's tip and reports like the nightly, whatever merged meanwhile; one that names a `sha` reports only while that is still the tip.
-      # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push reports only while its commit is
-      # still the tip: a late green of an older commit must not overwrite the newest head, and a red of a superseded commit is not filed
-      # on the newer head (that head's own run reports).
+      # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push files its green only while its
+      # commit is still the tip: a late green of an older commit must not overwrite the newest head. Its red is filed on the tip whatever
+      # its commit: the tip may have stood on a proof (`proven` writes no verdict), and the red holds until a full green run of the tip heals it.
       - name: Mark the newest master head with this run's verdict
         if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
         env:
@@ -679,6 +679,6 @@ jobs:
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
           # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
           if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ]; then exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then exit 0; fi
           gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state="$STATE" -f context="$CONTEXT" \
             -f description="$CONTEXT run of ${RUN_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
