@@ -54,9 +54,9 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | kanban-card | KanbanCard | clean | client:visible | 110.0 kB | 39.2 kB | 49.5 kB | Static picture first, the island adds behaviour: the move menu and drag need JS; the card is drawn at rest. client:visible, up to 39.2 kB further (client:idle above the fold). |
 | row-list | RowList | clean | client:visible | 116.6 kB | 45.8 kB | 49.5 kB | Static picture first, the island adds behaviour: a row shares focus with its chart mark; hover and focus highlight need JS. client:visible, up to 45.8 kB further (client:idle above the fold). |
 | step-rail | StepRail | clean | no directive | 82.6 kB | 11.4 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: bars scaled to the longest step are drawn at rest; it never animates. |
-| lines | Lines | differs | client:visible | 211.4 kB | 140.2 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| bars | Bars | differs | client:visible | 211.3 kB | 140.1 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| cartesian-chart | CartesianChart | differs | client:visible | 211.3 kB | 140.1 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| lines | Lines | differs | client:visible | 212.6 kB | 141.8 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| bars | Bars | differs | client:visible | 212.5 kB | 141.7 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| cartesian-chart | CartesianChart | differs | client:visible | 212.5 kB | 141.6 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 140.1 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | chart-card | ChartCard | differs | client:visible | 237.1 kB | 165.8 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 165.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | heatmap | Heatmap | differs | client:visible | 203.4 kB | 132.2 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 132.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
@@ -138,9 +138,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 
 | Kind | Static picture | Hover on top |
 |-|-|-|
-| lines | correct at the declared width only | client:visible, up to 140.2 kB further |
-| bars | correct at the declared width only | client:visible, up to 140.1 kB further |
-| cartesian-chart | correct at the declared width only | client:visible, up to 140.1 kB further |
+| lines | correct at the declared width only | client:visible, up to 141.8 kB further |
+| bars | correct at the declared width only | client:visible, up to 141.7 kB further |
+| cartesian-chart | correct at the declared width only | client:visible, up to 141.6 kB further |
 | chart-card | correct at the declared width only | client:visible, up to 165.8 kB further |
 | heatmap | correct at the declared width only | client:visible, up to 132.2 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 134.0 kB further |
@@ -185,9 +185,9 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - kanban-card: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - row-list: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - step-rail: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- lines: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- bars: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- cartesian-chart: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- lines: Issue 10076: the chart core gained the point focus of Scatter and its turned-axis label pass, which every CartesianChart closure carries
+- bars: Issue 10076: the chart core gained the point focus of Scatter and its turned-axis label pass, which every CartesianChart closure carries
+- cartesian-chart: Issue 10076: the chart core gained the point focus of Scatter and its turned-axis label pass, which every CartesianChart closure carries
 - chart-card: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - heatmap: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - interval-track: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
