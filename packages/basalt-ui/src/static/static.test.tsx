@@ -1240,9 +1240,10 @@ describe('siteScript', () => {
   // -> 4157 (Issue 10041): the index duty, about 360 B; a built page ships it only with a `SiteIndex`
   // -> 4390 (Issue 10042): the day charts' shared cursor, about 230 B; a built page ships it only with a
   // `SiteDayBarsGroup` or a `client:only` island
-  test('stays inside the 4390 B gzip budget together with themeScript', () => {
+  // -> 4480 (Issue 10369): the scheme duty colors the browser bar with the picked scheme, about 85 B
+  test('stays inside the 4480 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(4390)
+    expect(bytes).toBeLessThanOrEqual(4480)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -1354,6 +1355,32 @@ describe('siteScript', () => {
     document.documentElement.removeAttribute('data-theme')
     new Function(themeScript(options))()
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+  })
+
+  test('the browser bar follows a click and a reload with a stored pick, and auto restores the pair', () => {
+    const before = document.head.innerHTML
+    document.head.innerHTML =
+      '<meta name="theme-color" media="(prefers-color-scheme: light)" content="white">' +
+      '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="black">'
+    const bar = (): (string | null)[] =>
+      [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) =>
+        meta.getAttribute('content'),
+      )
+    try {
+      click('[data-basalt-scheme="dark"]')
+      expect(bar()).toEqual(['black', 'black'])
+      click('[data-basalt-scheme="auto"]')
+      expect(bar()).toEqual(['white', 'black'])
+      // the next load: the boot script stamped the pick, the script reads it from the page
+      document.documentElement.setAttribute('data-theme', 'dark')
+      new Function(siteScript({}, ['scheme']))()
+      expect(bar()).toEqual(['black', 'black'])
+      document.head.innerHTML = ''
+      click('[data-basalt-scheme="light"]')
+      expect(document.head.innerHTML).toBe('')
+    } finally {
+      document.head.innerHTML = before
+    }
   })
 
   const accentClick = (accent: string, group = 0): void => {

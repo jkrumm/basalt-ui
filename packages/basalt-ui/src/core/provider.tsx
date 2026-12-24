@@ -16,6 +16,7 @@ import { DEFAULT_LOCALE } from '../format/locale'
 import { LinkContext } from './link'
 import type { LinkComponent } from './ports'
 import { IntlScope } from './provider-props'
+import { syncThemeColor } from './scheme'
 import type { BasaltIntlProps } from './provider-props'
 
 export type Scheme = 'light' | 'dark' | 'auto'
@@ -91,6 +92,8 @@ export function BasaltProvider({
 }: BasaltProviderProps): ReactNode {
   useEffect(() => {
     if (scheme !== undefined) applyScheme(scheme, persist)
+    // Also with no `scheme`: after a reload the boot script stamped a stored pick and not the bar.
+    syncThemeColor()
   }, [scheme, persist])
 
   useEffect(() => {

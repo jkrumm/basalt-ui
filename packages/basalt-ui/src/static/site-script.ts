@@ -91,7 +91,9 @@ export function siteScript(
   if (scheme) {
     out.push(
       `function cur(){return r.getAttribute(a)||"auto"}`,
-      `function sync(){var v=cur(),b=d.querySelectorAll("[data-basalt-scheme]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-scheme")===v))}`,
+      `function sync(){var v=cur(),b=d.querySelectorAll("[data-basalt-scheme]");for(var i=0;i<b.length;i++)b[i].setAttribute("aria-pressed",String(b[i].getAttribute("data-basalt-scheme")===v));bar()}`,
+      // `syncThemeColor`'s copy: the browser bar takes the picked scheme's color
+      `function bar(){var m=d.querySelectorAll('meta[name="theme-color"][media^="(prefers-color-scheme"]'),p,i;for(i=0;i<m.length;i++){m[i].dataset.own=m[i].dataset.own||m[i].content;if(m[i].getAttribute("media")==="(prefers-color-scheme: "+cur()+")")p=m[i].dataset.own}for(i=0;i<m.length;i++)m[i].content=p||m[i].dataset.own}`,
     )
   }
   if (accent) {

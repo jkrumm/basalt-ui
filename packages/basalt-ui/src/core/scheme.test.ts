@@ -137,3 +137,41 @@ describe('setScheme persist', () => {
     expect(document.cookie).not.toContain('sf-skip=')
   })
 })
+
+const metaPair = (light: string, dark: string): string =>
+  `<meta name="theme-color" media="(prefers-color-scheme: light)" content="${light}">` +
+  `<meta name="theme-color" media="(prefers-color-scheme: dark)" content="${dark}">`
+
+const bar = (): (string | null)[] =>
+  [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) =>
+    meta.getAttribute('content'),
+  )
+
+describe('setScheme and the browser bar', () => {
+  afterEach(() => {
+    document.head.innerHTML = ''
+  })
+
+  test('a picked scheme colors both metas, and auto gives the media pair again', () => {
+    document.head.innerHTML = metaPair('white', 'black')
+    setScheme('dark')
+    expect(bar()).toEqual(['black', 'black'])
+    setScheme('light')
+    expect(bar()).toEqual(['white', 'white'])
+    setScheme('auto')
+    expect(bar()).toEqual(['white', 'black'])
+  })
+
+  test('setScheme() with nothing stored follows the attribute the boot script stamped', () => {
+    document.head.innerHTML = metaPair('white', 'black')
+    root().setAttribute(SCHEME_ATTRIBUTE, 'dark')
+    setScheme()
+    expect(bar()).toEqual(['black', 'black'])
+  })
+
+  test('themeColor false: no meta, nothing written', () => {
+    document.head.innerHTML = ''
+    setScheme('dark')
+    expect(document.head.innerHTML).toBe('')
+  })
+})
