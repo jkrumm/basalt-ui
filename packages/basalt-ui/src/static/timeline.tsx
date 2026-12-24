@@ -2,6 +2,7 @@ import type { CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { isoDay } from './dates'
 import { placePins } from './timeline-layout'
+import type { PinBox, PinPlace } from './timeline-layout'
 
 /** A stretch of time in a lane: a job, a course of study, a project's life. */
 export type SiteTimelineSpan = {
@@ -63,6 +64,25 @@ const AREA_TIERS =
 const time = (date: string): number => Date.parse(isoDay(date.length === 7 ? `${date}-01` : date))
 
 const percent = (value: number): string => `${(value * 100).toFixed(3)}%`
+
+/** A pin's place and, for each solved strip width, its row, side and text edge, as custom properties. */
+function pinVars(
+  box: PinBox,
+  tiers: readonly (readonly PinPlace[])[],
+  index: number,
+): CSSProperties {
+  const vars: Record<string, string | number> = {
+    '--x': percent(box.at),
+    '--w': `${box.width.toFixed(2)}rem`,
+  }
+  tiers.forEach((places, tier) => {
+    const { row, flip } = places[index]!
+    vars[`--r${tier}`] = row
+    vars[`--f${tier}`] = flip ? 1 : 0
+    vars[`--a${tier}`] = flip ? 'end' : 'start'
+  })
+  return vars as CSSProperties
+}
 
 /** A span's row inside its lane, so two that share time never cover each other. */
 function subRows(spans: readonly SiteTimelineSpan[], until: (s: SiteTimelineSpan) => number) {
@@ -188,17 +208,7 @@ export function SiteTimeline({
             style={rows as CSSProperties}
           >
             {sorted.map((pin, index) => {
-              const box = boxes[index]!
-              const vars: Record<string, string | number> = {
-                '--x': percent(box.at),
-                '--w': `${box.width.toFixed(2)}rem`,
-              }
-              tiers.forEach((places, i) => {
-                const { row, flip } = places[index]!
-                vars[`--r${i}`] = row
-                vars[`--f${i}`] = flip ? 1 : 0
-                vars[`--a${i}`] = flip ? 'right' : 'left'
-              })
+              const vars = pinVars(boxes[index]!, tiers, index)
               const body = (
                 <>
                   <span data-pin-label className="block truncate text-foreground">
@@ -216,16 +226,16 @@ export function SiteTimeline({
                 <li
                   key={`${pin.label}-${pin.at}`}
                   className={cn(
-                    'absolute top-0 left-[calc(var(--x)-var(--f)*var(--w))] w-(--w)',
+                    'absolute top-0 start-[calc(var(--x)-var(--f)*var(--w))] w-(--w)',
                     PIN_TIERS,
                   )}
-                  style={vars as CSSProperties}
+                  style={vars}
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 left-[calc(var(--f)*(100%-1px))] h-[calc(var(--r)*2.5rem+0.75rem)] w-px bg-border"
+                    className="absolute top-0 start-[calc(var(--f)*(100%-1px))] h-[calc(var(--r)*2.5rem+0.75rem)] w-px bg-border"
                   >
-                    <span className="absolute top-0 -left-[3px] size-[7px] rounded-full bg-brand-fill" />
+                    <span className="absolute top-0 -start-[3px] size-[7px] rounded-full bg-brand-fill" />
                   </span>
                   {pin.href === undefined ? (
                     <span className={text}>{body}</span>

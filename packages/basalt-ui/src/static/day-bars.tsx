@@ -124,12 +124,16 @@ export function SiteDayBars({
         <span
           data-cursor
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[calc(var(--at,0)*100%)] w-px bg-foreground opacity-0 [[data-reading]_&]:opacity-50"
+          className="pointer-events-none absolute inset-y-0 start-[calc(var(--at,0)*100%)] w-px bg-foreground opacity-0 [[data-reading]_&]:opacity-50"
         />
       </div>
       <div dir="ltr" aria-hidden="true" className="relative h-4 text-faint">
         {months.map((m) => (
-          <span key={m.date} className="absolute" style={{ left: `${m.left.toFixed(2)}%` }}>
+          <span
+            key={m.date}
+            className="absolute"
+            style={{ insetInlineStart: `${m.left.toFixed(2)}%` }}
+          >
             {month.format(Date.parse(m.date))}
           </span>
         ))}
