@@ -28,6 +28,10 @@
  * (`--picked <test file>...`, or nothing for the whole suite); the run in the slot takes them and picks nothing, so a
  * step host needs no proof and no history. `bun scripts/unit-proof.ts` records the pick after a green run.
  *
+ * A step run in parts (project.yaml `steps.unit-fast.split`) sets `FACTORY_STEP_SHARD=i/N`: each part forms the same
+ * processes from the same picked files and runs its share of them (`shareOf`, dealt by the recorded seconds of
+ * scripts/ci-weights.json). The step is green only when every part is, so the Makefile records the proof only then.
+ *
  * The file list is bun's own rule (`*.test.*`, `*_test.*`, `*.spec.*`, `*_spec.*`, no dot directories, no
  * node_modules) minus the bunfig's `pathIgnorePatterns`, so a new test file is picked up without a list to edit.
  */
@@ -35,8 +39,16 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 
 import { BUILD_GATE_MIB } from './build-gate'
-import { SWEEPS_FIRST, orderGroups, parseFailedFiles, underPaths } from './unit-order'
-import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
+import { SWEEPS_FIRST, memoryFiles, orderGroups, parseFailedFiles, underPaths } from './unit-order'
+import {
+  longestFirst,
+  parallelism,
+  peakBudgetMib,
+  pickNext,
+  residentMib,
+  shardOf,
+  shareOf,
+} from './unit-parallelism'
 import { writePending } from './unit-proof'
 import { parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
@@ -147,7 +159,16 @@ const size = Math.ceil(rest.length / Math.max(Math.ceil(rest.length / CHUNK), 1)
 for (let i = 0; i < rest.length; i += size) ordered.push(rest.slice(i, i + size))
 
 // a narrowed run has its own memory: its green run must not clear what a whole-suite run remembers
-const MEMORY = `node_modules/.cache/unit-test-failed${picked ? '-changed' : ''}${paths.length ? '-paths' : ''}${buildGate ? '-build-gate' : ''}.json`
+const CACHE = 'node_modules/.cache'
+const STEM = `unit-test-failed${picked ? '-changed' : ''}${paths.length ? '-paths' : ''}${buildGate ? '-build-gate' : ''}`
+const shard = shardOf(process.env.FACTORY_STEP_SHARD)
+const MEMORY = join(CACHE, `${STEM}${shard ? `.${shard.index}of${shard.total}` : ''}.json`)
+const remembered = (): string[] =>
+  existsSync(CACHE) ? memoryFiles(readdirSync(CACHE), STEM).map((name) => join(CACHE, name)) : []
+/** A part may remove a file between the listing and the read. */
+const readMemory = (file: string): string[] => [
+  ...parseFailedFiles(existsSync(file) ? readFileSync(file, 'utf8') : ''),
+]
 const weights = (
   JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as { unit?: Record<string, number> }
 ).unit
@@ -165,14 +186,24 @@ if (junitDir) {
 }
 
 const lanes = parallelism(process.env)
-const byTime = lanes > 1 ? longestFirst(ordered, weights ?? {}) : ordered
+// the sweeps' group is dealt like any other, and still starts first in the part that gets it
+const every = sweeps.length > 0 ? [sweeps, ...ordered] : ordered
+const share = shard ? shareOf(every, weights ?? {}, shard) : every
+const others = share.filter((group) => group !== sweeps)
 const groups = orderGroups(
-  sweeps,
-  byTime,
-  parseFailedFiles(existsSync(MEMORY) ? readFileSync(MEMORY, 'utf8') : ''),
+  share.includes(sweeps) ? sweeps : [],
+  lanes > 1 ? longestFirst(others, weights ?? {}) : others,
+  new Set(remembered().flatMap(readMemory)),
 )
 
-console.log(`unit-test: ${all.length} files in ${groups.length} bun test processes`)
+if (shard)
+  console.log(
+    `unit-test: part ${shard.index}/${shard.total}: ${share.flat().length} of ${all.length} files`,
+  )
+console.log(`unit-test: ${share.flat().length} files in ${groups.length} bun test processes`)
+
+// a test that runs this script must see a whole run, not the part its own process belongs to
+const { FACTORY_STEP_SHARD: _shard, ...testEnv } = process.env
 
 const width = Math.min(lanes, groups.length)
 const budgetMib = peakBudgetMib(process.env)
@@ -239,7 +270,9 @@ async function run(index: number, group: string[]): Promise<boolean> {
         : []),
       ...group.map((file) => `./${file}`),
     ],
-    serial ? { stdio: ['inherit', 'inherit', 'inherit'] } : { stdio: ['ignore', 'pipe', 'pipe'] },
+    serial
+      ? { env: testEnv, stdio: ['inherit', 'inherit', 'inherit'] }
+      : { env: testEnv, stdio: ['ignore', 'pipe', 'pipe'] },
   )
   running.add(proc)
   if (serial) {
@@ -302,7 +335,7 @@ await new Promise<void>((done) => {
 })
 
 if (failed > 0) {
-  mkdirSync('node_modules/.cache', { recursive: true })
+  mkdirSync(CACHE, { recursive: true })
   writeFileSync(MEMORY, JSON.stringify(failedFiles))
   const reach = keepGoing ? 'every process ran' : 'the run stopped there'
   console.error(
@@ -310,4 +343,10 @@ if (failed > 0) {
   )
   process.exit(1)
 }
-rmSync(MEMORY, { force: true })
+// a green whole run forgets everything; a green part only what it ran itself, another part's red stays
+const ran = new Set(share.flat())
+for (const file of remembered()) {
+  const left = shard ? readMemory(file).filter((name) => !ran.has(name)) : []
+  if (left.length > 0) writeFileSync(file, JSON.stringify(left))
+  else rmSync(file, { force: true })
+}

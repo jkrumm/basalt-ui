@@ -158,6 +158,12 @@ a step's time and peak by name. It picks in front of the slot, on the working tr
 so it runs the same tests on the step host (§ Steps off the mini), whose copy is a commit of
 that tree (2026-11-30: the same files per process on both).
 
+`unit-fast` runs in up to three parts (`project.yaml` `steps.unit-fast.split`): `factory slot run` takes up to three free
+places and runs the slotted command once per place with `FACTORY_STEP_SHARD=i/N`. Each part forms the same processes
+and runs its share of them, dealt longest first by the files' seconds in `scripts/ci-weights.json`
+(`scripts/unit-parallelism.ts` `shareOf`). With one place free the run is whole. The proof is recorded only when every
+part was green.
+
 ## Memory ceiling of a test process
 
 Every bunfig the suites run under preloads `tests/setup/memory-ceiling.ts` first: a thread of its own reads the

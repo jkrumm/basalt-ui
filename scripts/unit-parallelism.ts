@@ -47,11 +47,55 @@ export function longestFirst<T extends readonly string[]>(
   groups: readonly T[],
   weights: Readonly<Record<string, number>>,
 ): T[] {
+  const seconds = secondsOf(weights)
+  return groups.toSorted((a, b) => seconds(b) - seconds(a))
+}
+
+/** A group's measured seconds; a file nobody measured weighs the median. */
+function secondsOf(
+  weights: Readonly<Record<string, number>>,
+): (group: readonly string[]) => number {
   const known = Object.values(weights).toSorted((a, b) => a - b)
   const median = known[Math.floor(known.length / 2)] ?? 1
-  const seconds = (group: T): number =>
-    group.reduce((sum, file) => sum + (weights[file] ?? median), 0)
-  return groups.toSorted((a, b) => seconds(b) - seconds(a))
+  return (group) => group.reduce((sum, file) => sum + (weights[file] ?? median), 0)
+}
+
+export interface Shard {
+  index: number
+  total: number
+}
+
+/**
+ * The part of a step run in parts this run is (`FACTORY_STEP_SHARD=i/N`, project.yaml `steps.unit-fast.split`); unset,
+ * the run is whole. A value that is not `i/N` throws: a part that guessed would leave files unrun under a green step.
+ */
+export function shardOf(value: string | undefined): Shard | null {
+  if (value === undefined || value === '') return null
+  const [, i, n] = /^(\d+)\/(\d+)$/.exec(value) ?? []
+  const index = Number(i)
+  const total = Number(n)
+  if (!(index >= 1 && index <= total))
+    throw new Error(`unit-test.ts: FACTORY_STEP_SHARD is "${value}", not i/N`)
+  return { index, total }
+}
+
+/**
+ * One part's groups: the groups dealt longest first, each to the share with the fewest seconds so far, so the parts end
+ * together. A group is never cut. Every part computes the same deal from the same picked files and the tracked weights.
+ */
+export function shareOf<T extends readonly string[]>(
+  groups: readonly T[],
+  weights: Readonly<Record<string, number>>,
+  shard: Shard,
+): T[] {
+  const seconds = secondsOf(weights)
+  const shares = Array.from({ length: shard.total }, () => ({ total: 0, groups: [] as T[] }))
+  for (const group of longestFirst(groups, weights)) {
+    const lightest = shares.reduce((a, b) => (b.total < a.total ? b : a))
+    lightest.total += seconds(group)
+    lightest.groups.push(group)
+  }
+  return shares[shard.index - 1]?.groups ?? []
 }
 
 /**
