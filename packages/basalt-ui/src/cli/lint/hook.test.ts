@@ -313,7 +313,12 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
 
   it('answers a patch that names files of both installs per install', () => {
     const root = checkout()
-    write(root, { 'src/a.tsx': RAW, [`${WT}/src/b.tsx`]: RAW })
+    // A root of "." covers the worktree too, so the outer bin has to leave its file alone.
+    write(root, {
+      '.basalt/manifest.json': JSON.stringify({ roots: { '.': 'app' } }),
+      'src/a.tsx': RAW,
+      [`${WT}/src/b.tsx`]: RAW,
+    })
     const run = spawnSync('node', [join(root, '.basalt/hook.mjs'), 'post-edit'], {
       input: JSON.stringify({
         cwd: root,
@@ -327,6 +332,23 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
     expect(run.status).toBe(2)
     expect(run.stderr.match(/basalt\/primitive-bypass/g)).toHaveLength(2)
     expect(run.stderr).toContain(`${WT}/src/b.tsx:1`)
+  })
+
+  it('leaves a nested install to itself under a root of ".", at post-edit and stop', () => {
+    const root = checkout()
+    // An install nested in the same repository: git lists its files as the app's own changes.
+    const nested = 'apps/x'
+    write(root, {
+      '.basalt/manifest.json': JSON.stringify({ roots: { '.': 'app' } }),
+      [`${nested}/.basalt/manifest.json`]: JSON.stringify({ roots: { src: 'app' } }),
+      [`${nested}/src/b.tsx`]: RAW,
+    })
+    const session = `nested-${root}`
+    const post = shim(root, 'post-edit', session, `${nested}/src/b.tsx`)
+    const stopped = shim(root, 'stop', session)
+    // With no bin of its own the nested install is not linted, so any finding here is the outer one's.
+    expect(post.status).toBe(0)
+    expect(stopped.stderr).not.toContain('basalt/primitive-bypass')
   })
 
   it('allows an edit in a worktree with no node_modules and says so', () => {
