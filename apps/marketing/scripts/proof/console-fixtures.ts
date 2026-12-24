@@ -67,6 +67,7 @@ const plan = (
       ref: null,
       default: null,
     })),
+    initiative: null,
   };
 };
 
