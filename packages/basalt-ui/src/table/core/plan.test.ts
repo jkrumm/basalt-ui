@@ -142,6 +142,19 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
     expect(by).toEqual({ name: null, state: 1, change: 3, repo: null, at: null })
   })
 
+  test('two deltas, and a status beside money, stack too', () => {
+    type Row = { id: string; name: string; state: string; a: number; b: number; at: number }
+    const r = col<Row>()
+    const lines = (columns: Parameters<typeof planTable<Row>>[0]) =>
+      Object.fromEntries(planTable(columns, quiet).columns.map((p) => [p.id, p.phoneMeta]))
+    const answer = r.number('at', { card: 'value' })
+    const delta = (key: 'a' | 'b') => r.delta(key, { polarity: 'up-good', card: 'meta' })
+    expect(lines([r.entity('name'), delta('a'), delta('b'), answer])).toMatchObject({ a: 1, b: 3 })
+    const state = r.status('state', { options: ['run'], card: 'meta' })
+    const money = r.money('a', { currency: 'EUR', card: 'meta' })
+    expect(lines([r.entity('name'), state, money, answer])).toMatchObject({ state: 1, a: 3 })
+  })
+
   test('one second line at most, and only for a column that named meta', () => {
     type Work = { id: string; name: string; a: string; b: string; c: string; d: string; e: string }
     const w = col<Work>()
