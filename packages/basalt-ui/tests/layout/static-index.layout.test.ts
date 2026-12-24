@@ -85,6 +85,26 @@ const listOf = (names: string[], markResting = false): string =>
     }),
   )
 
+const pictured = renderToStaticMarkup(
+  createElement(SiteIndex, {
+    // oxlint-disable-next-line react/no-children-prop -- a .ts file
+    children: createElement(SiteIndexGroup, {
+      label: 'Products',
+      // oxlint-disable-next-line react/no-children-prop -- a .ts file
+      children: createElement(SiteIndexRow, {
+        href: '/projects/alpha',
+        title: 'Alpha',
+        media: createElement('img', {
+          src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'/>",
+          alt: '',
+        }),
+        // oxlint-disable-next-line react/no-children-prop -- a .ts file
+        children: createElement('p', null, 'Alpha preview.'),
+      }),
+    }),
+  }),
+)
+
 const list = listOf(NAMES)
 const shortList = listOf(['Alpha'])
 
@@ -148,6 +168,32 @@ layout('SiteIndex beside the list', () => {
     }
     await page.raw.keyboard.press('Escape')
     await expectBeside(page, 'Zeta')
+  })
+
+  test('a picture meets the preview card at top, left and right, beside and under the row', async () => {
+    for (const viewport of [DESKTOP_1440, PHONE]) {
+      const page = await openDocument(documentOf(false, pictured), viewport, { pointer: 'fine' })
+      await page.settle()
+      const toggle = page.raw.locator('[data-slot=site-index-toggle]')
+      if (await toggle.isVisible())
+        await page.raw.$eval('[data-slot=site-index-row]', (el) => el.setAttribute('data-open', ''))
+      const { media, card } = await page.raw.evaluate(() => {
+        const box = (selector: string) => {
+          const el = document.querySelector<HTMLElement>(selector)!
+          const { left, top } = el.getBoundingClientRect()
+          const x = left + el.clientLeft
+          return { left: x, right: x + el.clientWidth, top: top + el.clientTop }
+        }
+        return {
+          media: box('[data-slot=site-index-media] img'),
+          card: box('[data-slot=site-index-preview]'),
+        }
+      })
+      expect(card.right - card.left).toBeGreaterThan(0)
+      expect(Math.abs(media.top - card.top)).toBeLessThan(0.5)
+      expect(Math.abs(media.left - card.left)).toBeLessThan(0.5)
+      expect(Math.abs(media.right - card.right)).toBeLessThan(0.5)
+    }
   })
 
   test('follows the Tab key, through the open preview’s link to the next row', async () => {
