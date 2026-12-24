@@ -15,7 +15,7 @@ One quiet icon button that stops the motion of a page (WCAG 2.2.2) and starts it
 reads for every animation and transition under it, dispatches a bubbling `basalt:motion` event
 there (`detail.paused`) for a canvas or an island, and remembers the choice for the visit
 (`sessionStorage`). An island that mounts later reads the attribute. Hidden under
-`prefers-reduced-motion`, where nothing moves.
+`prefers-reduced-motion`, where nothing moves, and with scripting off, where it would do nothing.
 
 ## Signature
 

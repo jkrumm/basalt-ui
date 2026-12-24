@@ -24,7 +24,7 @@ const TIP = 'whitespace-nowrap rounded-chip bg-card px-2 py-1 text-xs text-foreg
  * reads for every animation and transition under it, dispatches a bubbling `basalt:motion` event
  * there (`detail.paused`) for a canvas or an island, and remembers the choice for the visit
  * (`sessionStorage`). An island that mounts later reads the attribute. Hidden under
- * `prefers-reduced-motion`, where nothing moves.
+ * `prefers-reduced-motion`, where nothing moves, and with scripting off, where it would do nothing.
  *
  * Put it in the corner of the moving picture, never in the text column of a hero.
  *
@@ -48,7 +48,7 @@ export function SiteMotionToggle({
       data-basalt-motion=""
       data-target={target}
       className={cn(
-        'group focus-ring relative inline-flex size-7 items-center justify-center rounded-ctrl bg-inset text-muted-foreground hover:text-foreground motion-reduce:hidden',
+        'group focus-ring relative inline-flex size-7 items-center justify-center rounded-ctrl bg-inset text-muted-foreground hover:text-foreground motion-reduce:hidden [@media(scripting:none)]:hidden',
         className,
       )}
     >
