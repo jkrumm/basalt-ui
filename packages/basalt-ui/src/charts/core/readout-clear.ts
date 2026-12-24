@@ -122,6 +122,8 @@ const meet = (a: Span, b: Span): boolean => a[0] < b[1] && b[0] < a[1]
 export type XTickLabel = {
   value: ChartValue
   text: string
+  /** The whole name, where the axis prints it over two lines and `text` is the wider one. */
+  name?: string | undefined
   anchor: Anchor | undefined
   dx: number | undefined
 }
@@ -138,7 +140,7 @@ export const chipRepeatsTick = (
   value: ChartValue,
   readoutText: string,
   ticks: readonly XTickLabel[],
-): boolean => ticks.some((t) => sameValue(t.value, value) && t.text === readoutText)
+): boolean => ticks.some((t) => sameValue(t.value, value) && (t.name ?? t.text) === readoutText)
 
 /** What one tick label needs to know to find its own box. */
 export type XTickText = {

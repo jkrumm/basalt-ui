@@ -1005,7 +1005,7 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   const { anchor, dx } = layout(arranged?.widest ?? written)
   const widest = arranged?.widest ?? written
   const { second, dy } = arranged ?? {}
-  return { ticks, format, widest, anchor, dx, second, dy, values: named }
+  return { ticks, format, widest, written, anchor, dx, second, dy, values: named }
 }
 
 /**
@@ -1018,7 +1018,7 @@ export function xTickLabelList<X extends ChartX>(opts: XTickSetupOpts<X>): reado
 
 function tickLabelsOf<X extends ChartX>(
   model: XScaleModel<X>,
-  { ticks, format, anchor, dx }: ReturnType<typeof xTickSetup>,
+  { ticks, format, widest, anchor, dx, second, written }: ReturnType<typeof xTickSetup>,
 ): readonly XTickLabel[] {
   const { extent } = model
   const values: readonly ChartValue[] =
@@ -1029,7 +1029,8 @@ function tickLabelsOf<X extends ChartX>(
         : scaleLinear().domain([extent[0], extent[1]]).ticks(ticks.count)
   return values.map((value) => ({
     value,
-    text: format(value),
+    // A broken name takes its wider line's room, and is still the whole name to a readout.
+    ...(second ? { text: widest(value), name: written(value) } : { text: format(value) }),
     anchor: anchor({ value }),
     dx: dx({ value }),
   }))
@@ -1059,7 +1060,7 @@ export function xGuide<X extends ChartX>(
         fontSize: TICK_FONT,
         width: opts.width,
         corner: opts.corner,
-        ticks: tickLabelsOf(opts.model, { ...setup, format: widest }),
+        ticks: tickLabelsOf(opts.model, setup),
       })
     : 1
   const title = opts.title ? { label: xTitleLabel(opts.title) } : undefined
