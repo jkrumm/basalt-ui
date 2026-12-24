@@ -1,0 +1,21 @@
+title: 'A finished chart spike stops building four bundles on every change'
+kind: chore
+prio: 30
+after: [sw-buia-chart-dead]
+facts:
+  why: |-
+    charts/core/bytes.test.ts runs four Vite production builds after any change to the package source, only to compare the engine's own size with a figure of 11 November. It measures no basalt code, so no change of ours can fail it. Its probes ship in the npm package. Beside it lie chart helpers that only their own test calls and log-axis code written twice.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-chart-spike.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/charts/core/bytes.test.ts:1-63, src/charts/core/probe/, the use in src/charts/parts/sparkline.bytes.test.ts:4 and :17, src/core/messages/messages.literals.test.ts:58-63, scripts/unit-select.test.ts:122, scripts/ci-weights.json:248
+    - packages/basalt-ui/src/charts/core/spread.ts:34-49 (spreadAlong, nearestFree)
+    - packages/basalt-ui/src/charts/core/bar-values.ts:343-349, :568-650, :853-859 (dead writes) and the 0.1 group padding in compile.ts:1605-3471 and bars-marks.ts:209-367
+    - packages/basalt-ui/src/charts/axis-gaps.ts:133-287 (log guard twice), chart-dates.ts:2-28
+  change: |-
+    Delete the byte test and its probes; the budget rows charts-sparkline and charts-three-kind hold the size. Check what sparkline.bytes.test.ts still needs before its import goes. Delete the test-only helpers and the dead writes. Write the group padding and slot width once. Share the log guard between the left and the right axis.
+  acceptance: |-
+    State the unit seconds of bytes.test.ts before (after: none) and lines removed. Error texts of the log axis are unchanged and log-y.test.tsx passes. charts byte rows do not grow. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    spreadPoints; which labels a chart draws; docs/v3/spikes/charts-s2.md, which keeps the verdict.

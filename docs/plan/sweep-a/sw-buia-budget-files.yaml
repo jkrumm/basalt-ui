@@ -1,24 +1,19 @@
-title: 'A budget file states its own ceiling, and unit tests stop measuring it again'
+title: 'Unit tests stop measuring again what the budget gate measures'
 kind: chore
 prio: 30
-seat:
-  tier: opus
-  effort: medium
-  why: 'Seat: opus because 844 raise files fold into 23 area files and no effective ceiling may move by accident.'
-after: [sw-buib-contract-pins, sw-buib-check-fast-less]
+after: [sw-buib-contract-pins]
 facts:
   why: |-
-    A ceiling is a literal plus all its raise files, and 844 of those have piled up since 3 December, so no file tells the number. The area files hold 88 kB of raise history as comments; one line is 7,060 characters. The unit suite measures the token rows and the router row again, which the gate has just done. Two chart ceilings are so far above the bundle that 53 kB and 16 kB of growth would pass.
+    The unit suite measures every token row again, one through a Tailwind process, and builds the router row with Vite. The gate has just done both. One of these tests cannot fail; another turns red at one byte of growth although the gate grants 128 B. Two tests repeat ceilings, so each raise needs a second edit in a shared line.
   what: |-
     Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-budget-files.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
-    - packages/basalt-ui/scripts/check-budgets/raises/ (844 files, 4,243 lines) and raises.ts:146-167; areas/*.ts (cli.ts:10-118, surface.ts:55-101, table.ts:45-150, charts.ts:30-125, docs.ts:9-39, charts-api.ts:12-64)
-    - check-budgets/tokens.test.ts:32-70, g1.test.ts:57-82, g2.test.ts:25-74, g4.test.ts:63-75; Ctx.once in lib.ts and index.ts
-    - areas/charts.ts: charts-sparkline is 66,500 against 13,419 B measured, charts-three-kind 191,055 against about 175,000 B
+    - packages/basalt-ui/scripts/check-budgets/tokens.test.ts:32-70, g1.test.ts:57-82, g2.test.ts:25-74, g4.test.ts:11-75
+    - check-budgets/lib.ts:17-20, index.ts:91-98, areas/provider.ts:30-46 (Ctx.once), areas/docs.ts:9-39 (excludes a file that is gone), areas/charts-api.ts:12-64 (an empty list)
   change: |-
-    Add a fold step beside the Astro matrix fold of the release: each row's sum goes into its literal and its files go. Run it once now. Cut each row's comment to what the number means. Delete the tests that measure again, repeat a ceiling or cannot fail; keep the peers rule, the marginal-row list and the chunk-name tests. Then set the two chart rows to what CI measures at that commit.
+    Delete the tests that measure again, repeat a ceiling, guard files that no longer exist or cannot fail. Keep seedCeiling, the chunk-name tests, the tokens-peers rule and the list that guards the marginal chart rows against deletion. Replace Ctx.once by the memo the builders already have. Drop the dead exclusion and the empty list.
   acceptance: |-
-    A printout of every effective ceiling is identical before and after the fold, the two chart rows excepted. A branch that adds a raise file after the fold still passes. State the unit seconds of tokens.test.ts, g1 and g2 before and after. make check passes.
+    check-budgets prints the same rows and ceilings as before. State the unit seconds of tokens.test.ts, g1 and g2 before and after, on one host. make check passes.
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-
-    The split of literal and raise files itself; apps/marketing/site-budget-raises; what a row measures.
+    Folding the raise files and the raise history in the area files (row sw-buib-raises-fold); any ceiling.

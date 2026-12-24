@@ -1,0 +1,21 @@
+title: 'The release gate notices a removed subpath, and the gate scripts lose their 2.x branches'
+kind: chore
+prio: 0
+after: [sw-buia-pack-once, sw-buib-release-grace]
+facts:
+  why: |-
+    Removing ./lint or ./stylelint from the package asks for no migration row, because the gate compares names and these subpaths export none; its header promises the opposite. The duplicate-symbol gate still exempts names by a 2.x list and would let a second home of such a name pass. Several branches wait for waves that ended.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-release-gates.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/scripts/release-migrating.ts:638-661 (findUncovered), :67 and :90 (a copy of src/cli/migrate/rows.ts)
+    - packages/basalt-ui/scripts/surface-gates.ts:22-59 (legacy shadow), :152, :338, :345 (DEFERRED_PEER_GAPS)
+    - packages/basalt-ui/scripts/export-surface.test.ts:115-199, skill-snippets.test.ts:104, tests/cli/invariants/carried.test.ts:53
+    - packages/basalt-ui/scripts/check-coverage.ts:375, fix-esm-extensions.mjs:42, check-dist-layering.mjs:113, gen-chart-css.ts:3-8
+  change: |-
+    Compare the subpaths too: a removed one needs a row that names the module. Reduce duplicateSymbols to names with more than one path. Delete the empty peer list, the retired --write branch, the twin branches and the repeated tests, and import the row type. Move the one assertion that carried.test.ts holds alone. Correct the stale comments.
+  acceptance: |-
+    A fail-first test: a removed subpath without names demands a row. A second home of a listed 2.x name fails the gate. State lines removed. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    REQUIRED_PEERS (kept empty on purpose); the pre-3.0 tag fallbacks; what check-literals scans.

@@ -5,7 +5,7 @@ seat:
   tier: opus
   effort: medium
   why: 'Seat: opus because scale arithmetic must match d3 and the token module graph feeds every bundle.'
-after: [sw-buib-dead-tokens, sw-buia-budget-files, sw-buia-chart-hover]
+after: [sw-buib-dead-tokens, sw-buib-raises-fold, sw-buia-chart-hover]
 facts:
   why: |-
     Every chart on CartesianChart ships d3-scale with d3-color, d3-format and d3-interpolate for the one case y.scale 'log': 7.9 kB gzip of 175 kB. It also ships the palette derivation, up to 6.6 kB, because BASALT reads six spacing numbers from a module that derives the palette while it loads. Both figures are cut out of a recorded bundle, not a rebuild. The rest is mostly the engine and chart features: halving is not in reach.
@@ -13,10 +13,11 @@ facts:
     Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-chart-bytes.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
     - packages/basalt-ui/src/charts/core/scales.ts:13, :193, :426 (scaleLog)
     - packages/basalt-ui/src/tokens/core.ts:155-234 (BASALT, alpha), src/tokens/palette.ts:211, :1103, :1385 (work at module load), src/charts/core/theme.ts:13
+    - packages/basalt-ui/scripts/check-budgets/areas/charts.ts: charts-sparkline allows 66,500 B and measures 13,419 B; charts-three-kind allows 191,055 B and measures about 175,000 B
   change: |-
     Write a log scale in core/scales.ts with what the engine asks for: domain, range, ticks, tickFormat, invert. Put BASALT and alpha in a module of their own with literal spacing values, and mark the top-level calls of palette.ts as pure. d3-scale stays a dependency: Heatmap and Treemap use scaleQuantize and apps may import it.
   acceptance: |-
-    A test compares ticks, domain, invert and reversed ranges with d3-scale over a grid of domains, for x and y. A test holds the literals equal to deriveSpacing(0).step. State the charts-three-kind row before and after (goal: 10 kB less) and lower its ceiling. Emitted token CSS is byte-identical. make check passes. A changie fragment (Changed).
+    A test compares ticks, domain, invert and reversed ranges with d3-scale over a grid of domains, for x and y. A test holds the literals equal to deriveSpacing(0).step. State the charts-three-kind row before and after (goal: 10 kB less) and set both chart rows to what CI measures at that commit. Emitted token CSS is byte-identical. make check passes. A changie fragment (Changed).
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-

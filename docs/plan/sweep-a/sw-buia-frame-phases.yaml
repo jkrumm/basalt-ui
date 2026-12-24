@@ -1,0 +1,24 @@
+title: 'Offline and failed loads no longer read as an empty calendar or a real figure'
+kind: bug
+prio: 20
+seat:
+  tier: opus
+  effort: medium
+  why: 'Seat: opus because one phase rule spans four frames, their byte budgets and the ready output must not move.'
+facts:
+  why: |-
+    With a paused first load Schedule draws an empty calendar and its rail says "Nothing else is planned"; argo's calendar shows that line while it loads. StatCard, DataPanel and ChartCard count offline as ready, so footers, legends, tiles and the headline figure print whatever the page passed. EventList names the wrong day Yesterday for an hour around a clock change.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-frame-phases.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/cards/schedule.tsx:457, :517, :1309; month rows measured on a box-less wrapper at :1077; leftovers at :203-402 and schedule-model.ts:49-65
+    - packages/basalt-ui/src/cards/stat-card.tsx:193, data-panel.tsx:528, src/charts/parts/chart-card.tsx:343 and :444, src/core/frame-regions.tsx:39
+    - packages/basalt-ui/src/cards/event-list.tsx:355-361 (today minus 24 h)
+    - packages/basalt-ui/src/cards/stat-group.tsx:207-225 (warns about cells that still load), board.tsx:617-642 (calls onFoldedChange every frame while a row stays folded)
+  change: |-
+    Schedule draws the shipped offline line and the refresh-failed line, and prints "nothing next" only when ready. Add offline to the internal region phase and dash it as error does, in one helper the three frames share. EventList takes the heading from periodOf with the time zone. StatGroup judges ready cells only. The board folds once per reveal.
+  acceptance: |-
+    One test per phase for Schedule and for each of the three frames. Europe/Berlin cases for 30/03/2026 00:30 and 25/10/2026 23:30. A held folded row gets one call. Ready, loading, error and empty output is unchanged in the existing tests. make check passes; state byte budgets that moved. A changie fragment (Fixed) that says what a reader now sees.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    New words where a shared message exists; the loading grid; the look of any ready frame.

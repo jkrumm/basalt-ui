@@ -1,0 +1,20 @@
+title: 'A swipe asks before it deletes, and the mail list stays where the reader scrolled'
+kind: bug
+prio: 20
+facts:
+  why: |-
+    A swipe on a row runs its action without the question that the button and the menu ask, so a delete with confirm deletes at once. After any arrow key the list keeps its target: when the next page or a new mail arrives, it jumps from where the reader scrolled back to that row. basalt-ui-mail pages its list this way; no app passes a swipe today, argo plans one.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-mail-list.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/cards/mail-list.tsx:281 (action.run in onTouchEnd; :494 is the right door), src/core/action.ts:61-80
+    - packages/basalt-ui/src/cards/mail-list.tsx:690, :799, :841 with src/ui/virtual-list.tsx:149-152 (reveal runs again on every count change)
+    - packages/basalt-ui/src/cards/mail-list.tsx:541, :723-728 (next page asked by count alone)
+    - src/cards/row-list.type-guard.tsx:58-66 (cannot fail), mail-list.test.tsx:329-470 (tests of two other parts)
+  change: |-
+    The swipe calls run(action, item), and the dialog is drawn outside the element with the touch handlers. MailList clears its reveal once applied; do not change VirtualList, the option lists rely on it. Ask for a page by count and last id. Use an https address in the type guard. Move the misplaced tests into the two files that exist. Name the key in the MailThread example.
+  acceptance: |-
+    Fail-first tests: a swipe with confirm asks first and one without runs at once; key, scroll away, add items, the scroll position stays; two lists of equal length each get their next page. make check-fast passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    VirtualList, Tree and the board; a retry after a failed page.
