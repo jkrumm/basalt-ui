@@ -2,7 +2,7 @@ import type { CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { assignLanes } from '../core/lanes'
 import { isoDay } from './dates'
-import { placePins } from './timeline-layout'
+import { pinOffsets, placePins } from './timeline-layout'
 import type { PinBox, PinPlace } from './timeline-layout'
 
 /** A stretch of time in a lane: a job, a course of study, a project's life. */
@@ -56,17 +56,6 @@ const textWidth = (text = ''): number => [...text].reduce((sum, char) => sum + a
 const labelWidth = (pin: SiteTimelinePin): number =>
   Math.min(1 + Math.max(textWidth(pin.label), textWidth(pin.note)), TIERS[0] / 2)
 
-/** A row's height in rem: one line and its gap, one line more where any of its labels has a note. */
-function rowOffsets(places: readonly PinPlace[], noted: readonly boolean[]): number[] {
-  const count = Math.max(0, ...places.map((p) => p.row + 1))
-  const offsets = [0]
-  for (let row = 0; row < count; row++) {
-    const two = places.some((p, i) => p.row === row && noted[i])
-    offsets.push(offsets[row]! + (two ? 2.5 : 1.5))
-  }
-  return offsets
-}
-
 const PIN_TIERS = cn(
   '[--o:var(--o0)] [--f:var(--f0)] [--a:var(--a0)]',
   '@[40rem]:[--o:var(--o1)] @[40rem]:[--f:var(--f1)] @[40rem]:[--a:var(--a1)]',
@@ -94,8 +83,8 @@ function pinVars(
     '--w': `${box.width.toFixed(2)}rem`,
   }
   tiers.forEach((places, tier) => {
-    const { row, flip } = places[index]!
-    vars[`--o${tier}`] = `${offsets[tier]![row]!}rem`
+    const { flip } = places[index]!
+    vars[`--o${tier}`] = `${offsets[tier]![index]!}rem`
     vars[`--f${tier}`] = flip ? 1 : 0
     vars[`--a${tier}`] = flip ? 'end' : 'start'
   })
@@ -157,9 +146,15 @@ export function SiteTimeline({
   const sorted = pins.toSorted((a, b) => time(a.at) - time(b.at))
   const boxes = sorted.map((pin) => ({ at: share(pin.at), width: labelWidth(pin) }))
   const tiers = TIERS.map((width) => placePins(boxes, width))
-  const noted = sorted.map((pin) => Boolean(pin.note))
-  const offsets = tiers.map((places) => rowOffsets(places, noted))
-  const heights = Object.fromEntries(offsets.map((list, i) => [`--h${i}`, `${list.at(-1)!}rem`]))
+  // A label is one line and its gap, one line more with a note.
+  const tall = sorted.map((pin) => (pin.note ? 2.5 : 1.5))
+  const offsets = tiers.map((places, i) => pinOffsets(boxes, places, tall, TIERS[i]!, 1.5))
+  const heights = Object.fromEntries(
+    offsets.map((list, i) => [
+      `--h${i}`,
+      `${Math.max(0, ...list.map((offset, pin) => offset + tall[pin]!))}rem`,
+    ]),
+  )
 
   return (
     <div data-slot="site-timeline" className={cn('@container text-xs', className)}>

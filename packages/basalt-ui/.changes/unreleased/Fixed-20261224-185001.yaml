@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'SiteTimeline: a note on one pin label now lowers only the labels under it, so a stack elsewhere on the axis stays one line apart.'
+time: 2026-12-24T18:50:01.882854+01:00
+custom:
+    Issues: "10547"
