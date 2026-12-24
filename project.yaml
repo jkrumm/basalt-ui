@@ -63,8 +63,10 @@ steps:
     network: true
     remote: true
     carry: [packages/basalt-ui/dist]
+  # three parts while places are free: the MacBook offers four while the owner works
   unit-fast:
     make: test-fast
+    split: 3
     needs: [browser]
     network: true
     git: true

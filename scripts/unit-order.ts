@@ -66,6 +66,16 @@ export function underPaths(files: readonly string[], paths: readonly string[]): 
   return files.filter((file) => roots.some((root) => under(file, root)))
 }
 
+/**
+ * The names among `names` that hold the memory of the runs called `stem`: the whole run's file and each part's. The
+ * parts of one run share a checkout on the mini, so each writes a file of its own.
+ */
+export function memoryFiles(names: readonly string[], stem: string): string[] {
+  return names.filter(
+    (name) => name.startsWith(stem) && /^(\.\d+of\d+)?\.json$/.test(name.slice(stem.length)),
+  )
+}
+
 /** The stored file list: anything that is not an array of strings is no memory of a failure. */
 export function parseFailedFiles(raw: string): Set<string> {
   try {

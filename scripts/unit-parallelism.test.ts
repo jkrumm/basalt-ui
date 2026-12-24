@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 
 import {
   DEFAULT_PEAK_MIB,
@@ -9,7 +10,10 @@ import {
   peakBudgetMib,
   pickNext,
   residentMib,
+  shardOf,
+  shareOf,
 } from './unit-parallelism'
+import { memoryFiles } from './unit-order'
 
 describe('parallelism', () => {
   test('no grant is the serial default', () => {
@@ -92,6 +96,49 @@ describe('peakBudgetMib', () => {
     expect(peakBudgetMib({})).toBe(DEFAULT_PEAK_MIB)
     expect(peakBudgetMib({ UNIT_PEAK_MIB: 'lots' })).toBe(DEFAULT_PEAK_MIB)
     expect(peakBudgetMib({ UNIT_PEAK_MIB: '16384' })).toBe(16384)
+  })
+})
+
+describe('FACTORY_STEP_SHARD', () => {
+  const weights = (
+    JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as { unit: Record<string, number> }
+  ).unit
+  const files = Object.keys(weights)
+  const groups = Array.from({ length: Math.ceil(files.length / 40) }, (_, i) =>
+    files.slice(i * 40, i * 40 + 40),
+  )
+  const shares = [1, 2, 3].map((index) => shareOf(groups, weights, { index, total: 3 }))
+
+  test('three shares hold every picked file exactly once', () => {
+    expect(shares.flat(2).toSorted()).toEqual(files.toSorted())
+  })
+
+  test('the parts end together: no share is a fifth above the mean', () => {
+    const seconds = shares.map((share) =>
+      share.flat().reduce((sum, file) => sum + (weights[file] ?? 0), 0),
+    )
+    const mean = seconds.reduce((a, b) => a + b) / 3
+    expect(Math.max(...seconds)).toBeLessThan(mean * 1.2)
+  })
+
+  test('fewer groups than parts leaves a part empty, none twice', () => {
+    const one = [['a']]
+    expect([1, 2, 3].map((index) => shareOf(one, {}, { index, total: 3 }))).toEqual([one, [], []])
+  })
+
+  test('unset is a whole run; anything but i/N throws', () => {
+    expect(shardOf(undefined)).toBeNull()
+    expect(shardOf('2/3')).toEqual({ index: 2, total: 3 })
+    for (const value of ['0/3', '4/3', '2', 'a/b']) expect(() => shardOf(value)).toThrow()
+  })
+
+  test("a run's memory is its own file and its parts', never another kind's", () => {
+    const names = [
+      'unit-test-failed.json',
+      'unit-test-failed.2of3.json',
+      'unit-test-failed-changed.json',
+    ]
+    expect(memoryFiles(names, 'unit-test-failed')).toEqual(names.slice(0, 2))
   })
 })
 
