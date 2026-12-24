@@ -17,8 +17,8 @@ import {
   setSystemTime,
   test,
 } from 'bun:test'
-import { DatePicker, DateRangePicker, datePickerParts } from './date-picker'
-import type { CalendarRange } from './date-picker'
+import { DatePicker, DateRangePicker, DateTimePicker, datePickerParts } from './date-picker'
+import type { CalendarRange, LocalDateTime } from './date-picker'
 import type { CalendarDate } from '../core/format'
 
 const ZONES = ['America/Los_Angeles', 'Asia/Tokyo', 'UTC'] as const
@@ -48,7 +48,9 @@ const dayButton = (iso: string): HTMLButtonElement => {
 }
 
 const trigger = (): HTMLElement => {
-  const el = document.querySelector('[data-slot="date-picker"], [data-slot="date-range-picker"]')
+  const el = document.querySelector(
+    '[data-slot="date-picker"], [data-slot="date-range-picker"], [data-slot="date-time-picker"]',
+  )
   if (!(el instanceof HTMLElement)) throw new Error('no trigger')
   return el
 }
@@ -249,5 +251,89 @@ describe('day colors', () => {
     expect(today.className).toContain('group-data-today/day:inset-ring-input')
     expect(today.className).not.toMatch(/group-data-today\/day:(text|bg)-(primary|brand)/)
     expect(today.className).toContain('hover:bg-accent')
+  })
+})
+
+describe('DatePicker presets', () => {
+  const presets = [
+    { value: '2026-11-13', label: 'Tomorrow' },
+    { value: '2026-11-19', label: 'Next week' },
+  ]
+  test('a preset commits its day and closes', async () => {
+    const picked: CalendarDate[] = []
+    render(
+      <DatePicker
+        aria-label="Due date"
+        defaultOpen
+        presets={presets}
+        onValueChange={(v) => picked.push(v)}
+      />,
+    )
+    fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
+    expect(picked).toEqual(['2026-11-13'])
+    expect(trigger().textContent).toContain('Nov 13')
+    await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
+  })
+  test('without presets there is no shortcut row', () => {
+    render(<DatePicker aria-label="Due date" defaultOpen />)
+    expect(document.querySelector('[data-slot="quick-picks"]')).toBeNull()
+  })
+})
+
+describe('DateTimePicker', () => {
+  const done = (): HTMLButtonElement => {
+    const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Done')
+    if (!(b instanceof HTMLButtonElement)) throw new Error('no Done')
+    return b
+  }
+  test('a preset commits its moment and closes', async () => {
+    const picked: LocalDateTime[] = []
+    render(
+      <DateTimePicker
+        aria-label="Snooze"
+        defaultOpen
+        presets={[{ value: '2026-11-13T09:30', label: 'Tomorrow' }]}
+        onValueChange={(v) => picked.push(v)}
+      />,
+    )
+    fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
+    expect(picked).toEqual(['2026-11-13T09:30'])
+    await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
+  })
+  test('a picked day takes 08:00 until a time is typed', () => {
+    const picked: LocalDateTime[] = []
+    render(
+      <DateTimePicker aria-label="Send at" defaultOpen onValueChange={(v) => picked.push(v)} />,
+    )
+    fireEvent.click(dayButton('2026-11-20'))
+    fireEvent.click(done())
+    expect(picked).toEqual(['2026-11-20T08:00'])
+  })
+  test('a typed time is committed with the day', () => {
+    const picked: LocalDateTime[] = []
+    render(
+      <DateTimePicker aria-label="Send at" defaultOpen onValueChange={(v) => picked.push(v)} />,
+    )
+    fireEvent.click(dayButton('2026-11-20'))
+    fireEvent.change(document.querySelector('input[type="time"]') as Element, {
+      target: { value: '17:45' },
+    })
+    fireEvent.click(done())
+    expect(picked).toEqual(['2026-11-20T17:45'])
+  })
+  test('Done stays off without a day and before min', () => {
+    render(<DateTimePicker aria-label="Send at" defaultOpen min="2026-11-20T10:00" />)
+    expect(done().disabled).toBe(true)
+    fireEvent.click(dayButton('2026-11-20'))
+    expect(done().disabled).toBe(true) // 08:00 is before 10:00
+    fireEvent.change(document.querySelector('input[type="time"]') as Element, {
+      target: { value: '10:00' },
+    })
+    expect(done().disabled).toBe(false)
+  })
+  test('a controlled value shows wall time, whatever the zone', () => {
+    render(<DateTimePicker aria-label="Send at" value="2026-11-20T17:45" />)
+    expect(trigger().textContent).toContain('Nov 20')
+    expect(trigger().textContent).toContain('5:45')
   })
 })

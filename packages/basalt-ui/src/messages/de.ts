@@ -112,6 +112,7 @@ export const de: BasaltMessages = {
 
   // date
   'date.rangePlaceholder': 'Datumsbereich wählen',
+  'date.time': 'Uhrzeit',
   'date.previousMonth': 'Vorheriger Monat',
   'date.nextMonth': 'Nächster Monat',
   'date.busy': 'belegt',
