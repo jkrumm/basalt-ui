@@ -87,7 +87,7 @@ function remarkPartDocs() {
     const walk = (node) => {
       if (node.type === "link" || node.type === "definition") {
         const match = sibling.exec(node.url);
-        if (match) node.url = `/docs/parts/${match[1]}${match[2] ?? ""}`;
+        if (match) node.url = `/docs/parts/${match[1]}/${match[2] ?? ""}`;
       }
       for (const child of node.children ?? []) walk(child);
     };

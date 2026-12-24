@@ -94,15 +94,17 @@ test("every area capture exists", () => {
 
 test("the footer links the imprint and the privacy notice", () => {
   const hrefs = FOOTER.flatMap((group) => group.links.map((link) => link.href));
-  expect(hrefs).toContain("/imprint");
-  expect(hrefs).toContain("/privacy");
+  expect(hrefs).toContain("/imprint/");
+  expect(hrefs).toContain("/privacy/");
 });
 
 test("the header reaches every page of the site", () => {
   const entries = NAV.flatMap((item) =>
     "menu" in item ? item.menu.flatMap((section) => section.entries) : [item],
   );
-  const reached = new Set([...entries, PRIMARY].map((link) => link.href.replace(/#.*$/, "")));
+  const reached = new Set(
+    [...entries, PRIMARY].map((link) => link.href.replace(/#.*$/, "").replace(/(.)\/$/, "$1")),
+  );
   const pages = readdirSync(join(APP, "src/pages"), { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".astro") && !file.includes("[") && !file.startsWith("lab/"))
     .map((file) => `/${file.replace(/\.astro$/, "").replace(/(^|\/)index$/, "")}`);
@@ -116,5 +118,5 @@ test("the header reaches every page of the site", () => {
   expect(pages.filter((page) => !unlinked.has(page) && !reached.has(page))).toEqual([]);
   expect(reached.has("/guides")).toBe(true);
   expect(guides.length).toBeGreaterThan(0);
-  expect(reached.has("/demo/")).toBe(true);
+  expect(reached.has("/demo")).toBe(true);
 });

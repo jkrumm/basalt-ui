@@ -8,21 +8,21 @@ export const NAV: readonly SiteNavItem[] = [
     menu: [
       {
         entries: [
-          { href: "/components", label: "All components", description: "Every part by area" },
+          { href: "/components/", label: "All components", description: "Every part by area" },
           {
-            href: "/docs/parts",
+            href: "/docs/parts/",
             label: "Part reference",
             description: "One page for every part",
           },
-          { href: "/charts", label: "Charts", description: "The chart kinds on a content page" },
-          { href: "/colors", label: "Colors", description: "The derived palette, light and dark" },
+          { href: "/charts/", label: "Charts", description: "The chart kinds on a content page" },
+          { href: "/colors/", label: "Colors", description: "The derived palette, light and dark" },
           {
-            href: "/typography",
+            href: "/typography/",
             label: "Typography",
             description: "Three faces and a seven-step scale",
           },
           {
-            href: "/spacing",
+            href: "/spacing/",
             label: "Spacing",
             description: "The ladder behind every gap and gutter",
           },
@@ -37,7 +37,7 @@ export const NAV: readonly SiteNavItem[] = [
     },
   },
   {
-    href: "/docs/introduction",
+    href: "/docs/introduction/",
     label: "Docs",
     "data-umami-event": "docs_open",
     "data-umami-event-section": "header",
@@ -48,72 +48,72 @@ export const NAV: readonly SiteNavItem[] = [
       {
         entries: [
           {
-            href: "/guides/content-sites",
+            href: "/guides/content-sites/",
             label: "Content sites",
             description: "Static parts for an Astro page, no client JavaScript",
             image: { src: "/menu/content-sites.svg", width: 320, height: 180 },
           },
           {
-            href: "/guides/interactive-content",
+            href: "/guides/interactive-content/",
             label: "Interactive content",
             description: "Tabs, a table and a form that need no script",
             image: { src: "/menu/interactive-content.svg", width: 320, height: 180 },
           },
           {
-            href: "/guides/islands-in-mdx",
+            href: "/guides/islands-in-mdx/",
             label: "Islands in MDX",
             description: "A sortable table and a chart, each with its cost",
             image: { src: "/menu/islands-in-mdx.svg", width: 320, height: 180 },
           },
-          { href: "/guides", label: "All guides", description: "Every guide, newest first" },
+          { href: "/guides/", label: "All guides", description: "Every guide, newest first" },
         ],
       },
     ],
   },
-  { href: "/articles", label: "Articles" },
+  { href: "/articles/", label: "Articles" },
   { href: "/demo/", label: "Demo" },
-  { href: "/changelog", label: "Changelog" },
+  { href: "/changelog/", label: "Changelog" },
 ];
 
 /** The header's one filled action, in the bar at every width and at the end of the phone menu. */
-export const PRIMARY: SiteLink = { href: "/docs/introduction", label: "Get started" };
+export const PRIMARY: SiteLink = { href: "/docs/introduction/", label: "Get started" };
 
 export const FOOTER: readonly SiteLinkGroup[] = [
   {
     title: "Docs",
     links: [
-      { href: "/docs/introduction", label: "Introduction" },
-      { href: "/docs/installation", label: "Installation" },
-      { href: "/docs/first-page", label: "First page" },
-      { href: "/docs/agents", label: "Agents" },
-      { href: "/docs/astro-fonts", label: "Fonts on Astro" },
+      { href: "/docs/introduction/", label: "Introduction" },
+      { href: "/docs/installation/", label: "Installation" },
+      { href: "/docs/first-page/", label: "First page" },
+      { href: "/docs/agents/", label: "Agents" },
+      { href: "/docs/astro-fonts/", label: "Fonts on Astro" },
     ],
   },
   {
     title: "Product",
     links: [
-      { href: "/components", label: "Components" },
-      { href: "/charts", label: "Charts" },
+      { href: "/components/", label: "Components" },
+      { href: "/charts/", label: "Charts" },
       { href: "/demo/", label: "Live demo" },
     ],
   },
   {
     title: "Tokens",
     links: [
-      { href: "/colors", label: "Colors" },
-      { href: "/typography", label: "Typography" },
-      { href: "/spacing", label: "Spacing" },
+      { href: "/colors/", label: "Colors" },
+      { href: "/typography/", label: "Typography" },
+      { href: "/spacing/", label: "Spacing" },
     ],
   },
   {
     title: "Project",
     links: [
-      { href: "/guides", label: "Guides" },
-      { href: "/articles", label: "Articles" },
+      { href: "/guides/", label: "Guides" },
+      { href: "/articles/", label: "Articles" },
       { href: "/articles/rss.xml", label: "Feed" },
-      { href: "/changelog", label: "Changelog" },
-      { href: "/imprint", label: "Imprint" },
-      { href: "/privacy", label: "Privacy" },
+      { href: "/changelog/", label: "Changelog" },
+      { href: "/imprint/", label: "Imprint" },
+      { href: "/privacy/", label: "Privacy" },
       { href: "https://github.com/jkrumm/basalt-ui", label: "GitHub" },
       { href: "https://www.npmjs.com/package/basalt-ui", label: "npm" },
     ],
@@ -198,7 +198,7 @@ export function current(items: readonly SiteNavItem[], path: string): SiteNavIte
   const here = path.replace(/\/$/, "") || "/";
   const mark = <T extends SiteLink | SiteMenuEntry>(link: T): T => ({
     ...link,
-    current: link.href === here,
+    current: (link.href.replace(/\/$/, "") || "/") === here,
   });
   return items.map((item) =>
     "menu" in item
