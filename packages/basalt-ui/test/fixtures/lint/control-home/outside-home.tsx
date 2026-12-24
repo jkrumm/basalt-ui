@@ -242,6 +242,36 @@ export const Details = () => (
 )
 
 // @valid
+import { useControl } from 'basalt-ui'
+import { NativeSelect } from 'basalt-ui/ui/native-select'
+export function LanguageSwitch() {
+  const [language, setLanguage] = useControl(prefs.language)
+  return <NativeSelect aria-label="Language" value={language} onValueChange={setLanguage} />
+}
+
+// @valid
+import { NativeSelect } from 'basalt-ui/ui/native-select'
+export const Switch = (props) => (
+  <NativeSelect aria-labelledby="language" value={props.language} onValueChange={props.onChange} />
+)
+
+// @invalid
+import { useState } from 'react'
+import { NativeSelect } from 'basalt-ui/ui/native-select'
+export function Filter() {
+  const [status, setStatus] = useState('all')
+  return <NativeSelect aria-label="Status" value={status} onValueChange={setStatus} />
+}
+
+// @invalid
+import { NativeSelect } from 'basalt-ui/ui/native-select'
+export const Unnamed = () => <NativeSelect value={status} />
+
+// @invalid
+import { Select } from 'basalt-ui/ui/select'
+export const Named = () => <Select aria-label="Status" value={status} />
+
+// @valid
 import { useState } from 'react'
 import { Input } from 'basalt-ui/ui/input'
 export function Field() {

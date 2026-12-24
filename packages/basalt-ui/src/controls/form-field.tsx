@@ -383,6 +383,7 @@ function PreferenceField<T>({
  *
  * @example
  * // Only a screen-reader name, as on a header's language select: no `FormField`, so no added weight.
+ * // `basalt/control-home` passes a `NativeSelect` with `aria-label` and a value no `useState` holds.
  * const [language, setLanguage] = useControl(prefs.language)
  * return <NativeSelect aria-label="Language" value={language} onValueChange={setLanguage} options={languages} />
  */

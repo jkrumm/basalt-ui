@@ -21,6 +21,9 @@
  *   declaration and the element does not matter. A handle from `useLocalControl(...)` is one too:
  *   a value that lives as long as its dialog needs no store.
  *
+ * A lone `NativeSelect` named by `aria-label` or `aria-labelledby` (a header's language switch)
+ * needs no `FormField`, so it reads like those two: it reports only on state held in the same file.
+ *
  * Known limit: an `Input` or `Tabs` is a control in a form far more often than a filter, so it
  * reports only when its value reads state held in the same file; a value from a prop, a store
  * outside the file or a form library passes, since syntax cannot tell a filter from a form field.
@@ -69,6 +72,9 @@ const CONTROL_ROOTS: ReadonlySet<string> = new Set([
   'RadioGroup',
   ...STATE_ONLY_ROOTS,
 ])
+
+/** The props that give a control its own accessible name. */
+const NAME_ATTRIBUTES: ReadonlySet<string> = new Set(['aria-label', 'aria-labelledby'])
 
 /** The props through which a control holds its value: reading state through one means no handle owns it. */
 const VALUE_ATTRIBUTES: ReadonlySet<string> = new Set([
@@ -215,7 +221,7 @@ type Frame =
 type Use = {
   node: Node
   subject: string
-  /** The local name is a state-only root (`Input`, `Tabs`): it reports only on state it reads. */
+  /** A state-only root, or a `NativeSelect` that names itself: it reports only on state it reads. */
   stateOnly: boolean
   frames: Frame[]
   attributes: Node[]
@@ -231,6 +237,8 @@ const outsideHome: AstForm = {
     /** Local names bound to a control primitive. */
     const controls = new Set<string>()
     const stateOnlyLocals = new Set<string>()
+    /** Local names bound to `NativeSelect`, the one control whose own name replaces `FormField`. */
+    const nativeSelects = new Set<string>()
     /** Names assigned a `.field.<name>` chain anywhere in the file. */
     const hoisted = new Set<string>()
     /** Render functions handed to `filterSlot.custom`, and the functions that keep state. */
@@ -282,6 +290,7 @@ const outsideHome: AstForm = {
           if (local === undefined) continue
           controls.add(local)
           if (STATE_ONLY_ROOTS.has(importedName ?? '')) stateOnlyLocals.add(local)
+          if (importedName === 'NativeSelect') nativeSelects.add(local)
         }
       },
       VariableDeclarator(node) {
@@ -347,7 +356,12 @@ const outsideHome: AstForm = {
           uses.push({
             node: opening,
             subject: `<${root}>`,
-            stateOnly: stateOnlyLocals.has(root),
+            stateOnly:
+              stateOnlyLocals.has(root) ||
+              (nativeSelects.has(root) &&
+                children(opening, 'attributes').some((attr) =>
+                  NAME_ATTRIBUTES.has(nameOf(child(attr, 'name')) ?? ''),
+                )),
             frames: [...frames],
             scope: [...functions],
             attributes: children(opening, 'attributes').filter((attr) =>
