@@ -39,8 +39,8 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--a',
   '--at',
   '--board-row',
-  // `SiteTimeline` pins: row, side, text edge and row count, one per solved strip width.
-  ...['a', 'f', 'r', 'rows'].flatMap((name) => [0, 1, 2, 3, 4].map((tier) => `--${name}${tier}`)),
+  // `SiteTimeline` pins: offset, side, text edge and area height, one per solved strip width.
+  ...['a', 'f', 'o', 'h'].flatMap((name) => [0, 1, 2, 3, 4].map((tier) => `--${name}${tier}`)),
   '--f',
   '--cell',
   '--chart-h',
@@ -64,10 +64,9 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--panel-cards',
   '--part',
   '--peek-drawer-h',
+  '--o',
   '--peek-w',
-  '--r',
   '--readout',
-  '--rows',
   '--sheet-rest-h',
   '--site-dir',
   '--site-picture-narrow',
