@@ -1,6 +1,6 @@
 ---
 name: Dialog
-use when: 'a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)'
+use when: 'a modal decision or a short form interrupts the page; a destructive confirm is `ConfirmDialog`, or `confirm` on an `Action` (answers of your own: `AlertDialog`; modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)'
 never when: 'the content is a long edit beside the page (use `Sheet`) or a hint on a trigger (use `Popover` or `Tooltip`)'
 instead: [Sheet, Popover, Tooltip, Peek]
 subpath: basalt-ui/ui/dialog
@@ -90,7 +90,8 @@ DialogClose({ className, children, ...props }: DialogCloseProps): ReactElement
 ### `AlertDialog`
 
 A confirmation that needs an explicit answer: it has no corner close and an outside click does
-not dismiss it. Use it for a destructive confirm; otherwise use `Dialog`.
+not dismiss it. A plain destructive confirm is `ConfirmDialog` (or `confirm` on an `Action`); use
+`AlertDialog` for answers of your own, otherwise `Dialog`.
 
 ```ts
 AlertDialog(props: AlertDialogProps): ReactElement
