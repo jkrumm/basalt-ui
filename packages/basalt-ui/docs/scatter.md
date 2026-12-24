@@ -16,7 +16,7 @@ from left to right, and `focus` links a table to them. `labelled` names the poin
 text on the plot, placed so no label lies over another or over a dot. Either axis takes
 `scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
 with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
-y and x rows.
+y and x rows; `x.readout: false` also keeps the focused point's x off the axis.
 
 ## Signature
 

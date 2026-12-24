@@ -183,6 +183,8 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   coarse?: boolean
   /** Focus the point nearest in both dimensions (`Scatter`), not the column at the pointer's x. */
   nearest?: boolean
+  /** `false`: the crosshair writes no x value on the axis, so no tick gives way to it either. */
+  xReadout?: false
   /** Tooltip series rows bottom-up (a stack reads top-down in the plot). */
   reverseRows?: boolean
   /** Bar kinds: how the left-axis `mark: 'bar'` series combine for the auto domain. */
@@ -1049,8 +1051,11 @@ export function xGuide<X extends ChartX>(
   opts: XTickSetupOpts<X> & {
     /** The axis name, drawn centred under the ticks by the engine's own axis label. */
     title?: string | undefined
-    /** What the hover's x readout prints; given, the tick under the readout is blanked while it shows. */
-    readout?: ((v: ChartValue) => string) | undefined
+    /**
+     * What the hover's x readout prints; given, the tick under the readout is blanked while it shows.
+     * `null` is a hover that draws no x readout.
+     */
+    readout?: ((v: ChartValue) => string | null) | undefined
     /** The plot's lower-left corner; given with `readout`, the first tick is blanked while the y chip sits over it. */
     corner?: Corner | undefined
   },
@@ -1968,7 +1973,8 @@ function buildScales<T, X extends ChartX>(opts: {
     xText: formatX,
     yText: left.format,
     inside: yInsideOf(input, cls, right !== null),
-    xChip: () => labelsX(input) && !followsChart(input.cursorGroup, input.chartId),
+    xChip: () =>
+      labelsX(input) && input.xReadout !== false && !followsChart(input.cursorGroup, input.chartId),
     y: (value) =>
       typeof value === 'number' && ySpan > 0 ? (leftWarp.to(value) - yFloor) / ySpan : null,
   }
@@ -1998,7 +2004,8 @@ function buildScales<T, X extends ChartX>(opts: {
     locale: input.locale,
     width,
     yRoom: yRoomPx(yInsideOf(input, cls, right !== null)),
-    readout: cls === 'micro' ? undefined : formatX,
+    // Without a chip the ticks still give way to the y chip over the corner.
+    readout: cls === 'micro' ? undefined : input.xReadout === false ? () => null : formatX,
     corner: right === null ? corner : undefined,
   })
   return {
@@ -2552,7 +2559,7 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
   clashOf?: ((v: ChartValue, text: string) => 'repeats' | 'covers' | null) | undefined
 }): { x: object | false; y: object | false } | null {
   const { input, pinned, formatX, formatY, clashOf } = opts
-  const xLabelled = labelsX(input)
+  const xLabelled = labelsX(input) && input.xReadout !== false
   const rule = input.crosshair !== false
   if (!pinned) return rule ? { x: CROSSHAIR, y: false } : null
   const x = {

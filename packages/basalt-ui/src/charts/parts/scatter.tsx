@@ -36,6 +36,11 @@ export type ScatterSeries = { key: string; label: string; color?: SeriesColor }
 
 /** The x axis of a `Scatter`: a `CartesianChart` x whose values are numbers. */
 export type ScatterX<D> = Omit<XConfig<D, number>, 'domain'> & {
+  /**
+   * `false` draws no x readout on the axis for the focused point, where the tooltip's own rows say it
+   * or withhold it. The ticks stay. Default `true`.
+   */
+  readout?: boolean
   /** A fixed `[from, to]`; `from` above `to` reverses the axis. Default: the data's extent. */
   domain?: readonly [number, number]
 }
@@ -143,7 +148,7 @@ export function scatterLabels<D>(
  * text on the plot, placed so no label lies over another or over a dot. Either axis takes
  * `scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
  * with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
- * y and x rows.
+ * y and x rows; `x.readout: false` also keeps the focused point's x off the axis.
  *
  * `marks` draws what joins or circles the points (a line per group, a frontier, rings), from the
  * engine marks of `basalt-ui/charts` on the plot's scales. They draw under the dots and take neither
@@ -247,7 +252,7 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
       }
     : undefined
 
-  const { title: xName, ...xAxis } = x
+  const { title: xName, readout: xReadout, ...xAxis } = x
   const describe = (): string => {
     const extent = (read: (d: D) => number | null, write: (v: number) => string, title: string) => {
       const values = data.flatMap((d) => read(d) ?? [])
@@ -287,6 +292,7 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
       }}
       nearest={{ y: plottedY, descending: domain !== undefined && domain[0] > domain[1] }}
       rowName={name}
+      {...(xReadout === false && { xReadout })}
       {...(labels && { marks: labels })}
       {...(marks && { underlay: (plot: ChartPlot<D>) => inert(marks(turned(plot))) })}
     />

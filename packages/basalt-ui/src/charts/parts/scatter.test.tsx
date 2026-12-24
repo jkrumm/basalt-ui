@@ -403,3 +403,47 @@ describe('scatterLabels', () => {
     expect(scatterLabels(points, of, { width: 40, height: 12 })).toEqual([])
   })
 })
+
+describe('Scatter x readout', () => {
+  type Dot = { id: string; pos: number; ms: number }
+  const DOTS: readonly Dot[] = [{ id: 'a', pos: 44.9, ms: 5 }]
+
+  function Position({ readout }: { readout?: boolean }): ReactElement {
+    const focus = useChartFocus(DOTS, { announce: (d) => d.id })
+    return (
+      <Scatter
+        label="Position"
+        data={DOTS}
+        x={{ value: (d) => d.pos, domain: [0, 100], ...(readout !== undefined && { readout }) }}
+        y={{ value: (d) => d.ms }}
+        name={(d) => d.id}
+        tooltip={{ rows: () => [{ label: 'Position', value: '–' }] }}
+        focus={focus}
+        height={320}
+      />
+    )
+  }
+
+  const focused = async (readout?: boolean): Promise<HTMLElement> => {
+    const el = await mount(<Position {...(readout !== undefined && { readout })} />)
+    const target = el.querySelector<HTMLElement>('[role="group"][tabindex="0"]')
+    await act(async () => {
+      target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    })
+    await settle()
+    return el
+  }
+  const chip = (el: HTMLElement, axis: 'x' | 'y') =>
+    el.querySelector(`.ts-chart__crosshair-label--${axis}`)?.textContent ?? undefined
+
+  test('the axis names the focused x by default', async () => {
+    expect(chip(await focused(), 'x')).toBe('44.9')
+  })
+
+  test('readout: false draws no x chip and keeps the y chip and the ticks', async () => {
+    const el = await focused(false)
+    expect(chip(el, 'x')).toBeUndefined()
+    expect(chip(el, 'y')).toBe('5')
+    expect([...el.querySelectorAll('svg text')].map((n) => n.textContent)).toContain('100')
+  })
+})
