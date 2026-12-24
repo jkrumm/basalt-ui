@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'bun:test'
+import { afterAll, describe, expect, test } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { scan } from './check-legacy-names.ts'
@@ -66,8 +66,14 @@ describe('scan', () => {
 })
 
 describe('the gate on a packed tarball', () => {
+  const dirs: string[] = []
+  afterAll(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true })
+  })
+
   const run = (files: Record<string, string>) => {
     const dir = mkdtempSync(join(tmpdir(), 'legacy-names-'))
+    dirs.push(dir)
     for (const [path, text] of Object.entries(files)) {
       mkdirSync(join(dir, path, '..'), { recursive: true })
       writeFileSync(join(dir, path), text)
