@@ -44,10 +44,11 @@ const BILLS: Bill[] = [
 const b = col<Bill>()
 
 /** A grouped table with selection and a money reduce, closed, as a phone reads it. */
-function Bills(): ReactElement {
+function Bills({ columns = false }: { columns?: boolean }): ReactElement {
   const t = useDataTable<Bill>({
-    id: 'tg-phone',
+    id: columns ? 'tg-phone-columns' : 'tg-phone',
     label: 'Bills',
+    ...(columns ? { phone: 'columns' as const } : {}),
     columns: [
       b.cell('name', { value: (r) => r.name, text: (v) => v, render: (v) => v }),
       b.money('amount', { currency: 'EUR', footer: 'sum' }),
@@ -117,6 +118,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="tg-phone" className="min-w-0">
         <Bills />
+      </div>
+      <div data-testid="tg-phone-columns" className="min-w-0">
+        <Bills columns />
       </div>
       <div data-testid="tg-fields" className="min-w-0">
         <Fields />

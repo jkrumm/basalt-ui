@@ -216,6 +216,24 @@ layout('DataTable group and fields cards', () => {
     expect(m.footerHeight).toBeLessThan(70)
   })
 
+  test('at 390 phone columns keep the money column whole inside the scroller, no sideways scroll', async () => {
+    const page = await open(PHONE)
+    const m = await page.raw.evaluate(() => {
+      const root = document.querySelector('[data-testid="tg-phone-columns"]')!
+      const scroller = root.querySelector<HTMLElement>('[data-slot="table-scroller"]')!
+      const edge = scroller.getBoundingClientRect().right
+      const amounts = [
+        ...root.querySelectorAll('[data-col="amount"], [data-slot="table-group-reduce"]'),
+      ]
+        .filter((el) => el.getClientRects().length > 0)
+        .map((el) => el.getBoundingClientRect().right)
+      return { scroll: scroller.scrollWidth, client: scroller.clientWidth, edge, amounts }
+    })
+    expect(m.scroll).toBeLessThanOrEqual(m.client + 1)
+    expect(m.amounts.length).toBeGreaterThan(0)
+    for (const right of m.amounts) expect(right).toBeLessThanOrEqual(m.edge + 1)
+  })
+
   for (const viewport of [PHONE, DESKTOP_1440]) {
     test(`at ${viewport.width} an absent field is ${viewport === PHONE ? 'left out' : 'a dash'}`, async () => {
       const page = await open(viewport)
