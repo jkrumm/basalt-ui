@@ -1,0 +1,5 @@
+kind: Added
+body: 'PageBar actions take loading and disabled: a loading action draws the button busy state (a spinner, the width kept) and does not run; a disabled one is inert. In the More menu either is an inert item that a screen reader hears as busy.'
+time: 2026-12-24T09:08:04.231995+01:00
+custom:
+    Issues: "10317"

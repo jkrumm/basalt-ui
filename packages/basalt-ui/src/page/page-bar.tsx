@@ -142,6 +142,8 @@ function ActionButton({
       data-action-id={action.id}
       className={className}
       onClick={action.onClick}
+      loading={action.loading === true}
+      disabled={action.disabled === true}
     >
       {content}
     </Button>
@@ -230,15 +232,21 @@ function MoreMenu({ items }: { items: readonly PageButtonAction[] }): ReactEleme
         </svg>
       </MenuTrigger>
       <MenuContent>
-        {items.map((item) => (
-          <MenuItem
-            key={item.id}
-            onClick={item.onClick}
-            {...(item.href === undefined ? {} : { render: <AppLink href={item.href} /> })}
-          >
-            {item.label}
-          </MenuItem>
-        ))}
+        {items.map((item) => {
+          const busy = item.loading === true
+          return (
+            <MenuItem
+              key={item.id}
+              onClick={item.onClick}
+              disabled={busy || item.disabled === true}
+              aria-busy={busy || undefined}
+              {...(item.href === undefined ? {} : { render: <AppLink href={item.href} /> })}
+            >
+              {item.label}
+              {busy && <span className="sr-only">{t('common.loading')}</span>}
+            </MenuItem>
+          )
+        })}
       </MenuContent>
     </Menu>
   )
