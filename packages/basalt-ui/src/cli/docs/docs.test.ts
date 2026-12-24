@@ -160,7 +160,7 @@ describe('the docs and parts verbs', () => {
       err.restore()
     }
     const text = err.lines.join('\n')
-    expect(text).toContain("no doc named 'StatCrd'")
+    expect(text).toContain("no doc or type named 'StatCrd'")
     expect(text).toContain('StatCard')
   })
 

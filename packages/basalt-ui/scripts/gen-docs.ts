@@ -29,6 +29,7 @@ import type { ExportInfo, ExportJsdoc } from './docs-format'
 import { isEjectPath } from './export-keys'
 import { createProgram } from './source-program'
 import { PLAYGROUND_WAIVER } from './recipe-waiver'
+import { BUILTIN_NAMES, namesIn } from '../src/cli/docs/signature-names'
 import { currentArms, propShapeLines, valueSignature } from './llms-signatures'
 import { SUBPATH_REQUIRED_PEERS } from './surface-gates'
 
@@ -772,90 +773,6 @@ function exportIndex(
     }
   }
   return index
-}
-
-/** Names a signature uses that the language or React owns: never a published export. */
-const BUILTIN_NAMES: ReadonlySet<string> = new Set([
-  'any',
-  'unknown',
-  'never',
-  'void',
-  'undefined',
-  'null',
-  'true',
-  'false',
-  'object',
-  'string',
-  'number',
-  'boolean',
-  'bigint',
-  'symbol',
-  'readonly',
-  'extends',
-  'keyof',
-  'typeof',
-  'infer',
-  'const',
-  'new',
-  'in',
-  'as',
-  'is',
-  'returns',
-  'Array',
-  'ReadonlyArray',
-  'Record',
-  'Partial',
-  'Required',
-  'Readonly',
-  'Pick',
-  'Omit',
-  'Exclude',
-  'Extract',
-  'NonNullable',
-  'Parameters',
-  'ReturnType',
-  'Awaited',
-  'Promise',
-  'PromiseLike',
-  'Map',
-  'Set',
-  'Date',
-  'Error',
-  'Function',
-  'Object',
-  'String',
-  'Number',
-  'Boolean',
-  'Symbol',
-  'PropertyKey',
-  'Iterable',
-  'Element',
-  'HTMLElement',
-  'Event',
-  'MouseEvent',
-  'KeyboardEvent',
-  'ChangeEvent',
-  'FocusEvent',
-  'ReactElement',
-  'ReactNode',
-  'ReactPortal',
-  'ComponentProps',
-  'ComponentType',
-  'CSSProperties',
-  'RefObject',
-  'MutableRefObject',
-  'JSX',
-])
-
-/** The identifiers a signature names as code: comments, strings, notes, property keys and members left out. */
-function namesIn(signature: string): string[] {
-  const code = signature
-    .replace(/\/\/[^\n]*/g, '')
-    .replace(/\[with [^\]]*\]/g, '')
-    .replace(/"[^"\n]*"|'[^'\n]*'|`[^`\n]*`/g, '')
-    .replace(/\.[A-Za-z_$][\w$]*/g, '')
-    .replace(/[A-Za-z_$][\w$]*\??(?=\s*:)/g, '')
-  return [...new Set(code.match(/[A-Za-z_$][\w$]*/g) ?? [])]
 }
 
 /** The root barrel sorts last; other subpaths by name. */

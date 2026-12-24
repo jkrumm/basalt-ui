@@ -1,0 +1,5 @@
+kind: Added
+body: '`basalt-ui docs <Type>` answers for a type a part''s signature names, exported or not: its definition, the import specifier or "not exported", and the parts that take it; a miss names the nearest types beside the nearest parts.'
+time: 2026-12-24T07:39:09.384241+01:00
+custom:
+    Issues: "10192"
