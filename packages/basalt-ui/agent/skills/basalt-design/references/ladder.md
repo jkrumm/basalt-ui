@@ -6,7 +6,7 @@ What to do when no part seems to fit. Take the steps in order and stop at the fi
 
 ## 1. A shipped part
 
-Find it first: `basalt-ui parts --json` lists every part with when to use it, when not, what to take instead and its import; `basalt-ui docs <Name>` prints one part's doc, and `basalt-ui docs <Type>` a type its signature names. A shape over data starts at the [form table](encoding.md).
+Find it first: `basalt-ui parts --json` lists every part with when to use it, when not, what to take instead and its import; `basalt-ui docs <Name>` prints one part's doc. A shape over data starts at the [form table](encoding.md).
 
 A part fits only when it shows every fact of the data, with its tone, sign and unit. It does not fit when the value draws and one of these is lost: the good or bad tone of a change, a unit, or a mark that belongs beside its figure. Take step 2 and keep the fact.
 
