@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "combineQueries (./cards): one query result for a frame several queries feed; argo joins them by hand in 23 files (issue_10153).",
+  "repo": "basalt-ui"
+}

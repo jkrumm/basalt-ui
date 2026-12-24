@@ -68,6 +68,8 @@ export { CardFigure, CardFooter, CardStrip, CardTabs } from './frame-kit'
 export { frameTabs, frameTiles } from '../core/frame-regions'
 export type { Action } from '../core/action'
 export type { Delta, Phase, QueryStateLike, Tone, Verdict } from '../core/ports'
+// One phase for a part that several queries feed.
+export { combineQueries } from '../core/phase'
 export type { StatGroupProps } from './stat-group'
 export type { StatCellProps } from './stat-cell'
 export type { BarListProps } from './bar-list'
