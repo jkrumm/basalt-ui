@@ -44,7 +44,7 @@ function causeOf(error: unknown): string {
  *
  * @useWhen a button or a handler of your own deletes or cannot be undone and the reader must say yes first (an `Action` takes `confirm`; typing a word is `FormConfirmRow`)
  * @neverWhen the act can be undone with a toast (use `useNotify` with Undo) or the reader must type a word to proceed (use `FormConfirmRow`)
- * @instead AlertDialog, FormConfirmRow, Dialog
+ * @instead FormConfirmRow, Dialog
  *
  * @example
  * <ConfirmDialog
