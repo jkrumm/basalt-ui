@@ -1,5 +1,0 @@
-kind: Fixed
-body: On a content site, the Footnotes heading GFM writes for screen readers stays hidden under Astro's MDX instead of showing on the page.
-time: 2026-12-24T02:26:17.347912+01:00
-custom:
-    Issues: "10066"

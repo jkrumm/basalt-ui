@@ -1,5 +1,0 @@
-kind: Changed
-body: The FormField docs name what labelHidden costs an app entry and show the free way to name a lone control, aria-label.
-time: 2026-12-24T03:30:28.146339+01:00
-custom:
-    Issues: "10089"

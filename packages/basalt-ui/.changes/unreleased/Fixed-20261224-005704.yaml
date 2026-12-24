@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'DataPanel no longer clips a table''s footer row: a table with a footer is shown uncut, unless it fills the panel and scrolls on its own.'
-time: 2026-12-24T00:57:04.986776+01:00
-custom:
-    Issues: "9799"

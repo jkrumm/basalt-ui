@@ -1,5 +1,0 @@
-kind: Fixed
-body: A page without AppShell now stands on the canvas and ink tokens, not the browser's own white or black.
-time: 2026-12-24T02:05:36.275847+01:00
-custom:
-    Issues: "10060"

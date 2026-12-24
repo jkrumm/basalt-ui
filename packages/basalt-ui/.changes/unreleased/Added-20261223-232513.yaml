@@ -1,5 +1,0 @@
-kind: Added
-body: A fields card can leave an absent field out, label included, with the table option phoneBlank; the wide table keeps the dash.
-time: 2026-12-23T23:25:13.021056+01:00
-custom:
-    Issues: "9675"

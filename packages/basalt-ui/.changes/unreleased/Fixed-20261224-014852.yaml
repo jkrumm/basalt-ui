@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A change badge in a phone table row keeps its full width: the text beside it gives way first, and the badge is never cut.'
-time: 2026-12-24T01:48:52.388723+01:00
-custom:
-    Issues: "10029"

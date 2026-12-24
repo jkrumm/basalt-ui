@@ -1,5 +1,0 @@
-kind: Added
-body: BandStrip takes y.gutter, and in a card's panes the shared gutter, so a strip stacked under a chart starts and ends on the chart's columns.
-time: 2026-12-24T00:59:59.595295+01:00
-custom:
-    Issues: "9859"
