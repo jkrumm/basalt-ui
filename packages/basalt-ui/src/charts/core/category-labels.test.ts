@@ -91,4 +91,16 @@ describe('a category axis keeps its names whole', () => {
     expect(chipRepeatsTick('Upsell revenue', 'Upsell revenue', ticks)).toBe(true)
     expect(ticks[1]?.text).toBe('revenue')
   })
+
+  test('a name with a soft hyphen on a stepped row is still its own tick to a readout', () => {
+    const names = ['Infra\u00adstructure', 'Expansion', 'Contraction', 'Churn', 'Net']
+    const ticks = xTickLabelList({
+      model: xScaleFor<string>(names, true),
+      xTicks: undefined,
+      cls: 'narrow',
+      width: 270,
+      yRoom: 0,
+    })
+    expect(chipRepeatsTick('Infra\u00adstructure', 'Infra\u00adstructure', ticks)).toBe(true)
+  })
 })
