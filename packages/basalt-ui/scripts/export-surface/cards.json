@@ -22,6 +22,7 @@
   "StatGroup",
   "StepRail",
   "applyMove",
+  "combineQueries",
   "frameTabs",
   "frameTiles",
   "periodOf",
