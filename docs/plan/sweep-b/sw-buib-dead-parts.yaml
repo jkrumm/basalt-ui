@@ -1,0 +1,29 @@
+title: 'Delete shell and table code no app can reach'
+kind: chore
+prio: 0
+after: [sw-buib-page-rail-focus]
+paths:
+  - packages/basalt-ui/src/shell/core
+  - packages/basalt-ui/src/shell/parts/blocks.tsx
+  - packages/basalt-ui/src/table/parts/cell-filter.tsx
+  - packages/basalt-ui/src/table/parts/chips.tsx
+  - packages/basalt-ui/src/table/parts/column-actions.tsx
+  - packages/basalt-ui/src/register.ts
+  - packages/basalt-ui/src/page/core/docking.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. None of these is exported by the package or typed so that an app can use it; callers searched again on 2026-12-25.
+    1. The list kind of a rail block: AppShell takes progress and custom only (shell/contract.ts:48), so shell/core/block-model.ts:18-128, blocks.tsx:51-188 and projector.ts:153 never run; slugifyLabel serves a codemod that does not ship.
+    2. shell/core/header-tiers.ts: the projection model runs only in its own test; production reads headerPriority.
+    3. table/parts/cell-filter.tsx, FilterChips in chips.tsx, the caret branch of column-actions.tsx.
+    4. register.ts:61-161: AsyncState, assertNever and a vendored StandardSchemaV1. page/core/docking.ts:78: roomToDockServerFallback. table/core/selection.ts:38: isEmpty.
+  what: |-
+    packages/basalt-ui/src/shell/core, packages/basalt-ui/src/shell/parts/blocks.tsx, packages/basalt-ui/src/table/parts/cell-filter.tsx, chips.tsx and column-actions.tsx, packages/basalt-ui/src/register.ts, packages/basalt-ui/src/page/core/docking.ts, their tests, packages/basalt-ui/tests/layout/table-toolbar-fixture.tsx and its cell case.
+  change: |-
+    Delete each with its tests; type the projector on RailBlock; point chips.test.tsx at ChipList. A test that also proves living code moves there first (blockFoldKey and sectionFoldKey keep their stored keys).
+  acceptance: |-
+    The export-surface shards do not change. The closing note gives lines removed and the bundle rows of check-budgets before and after; none grows. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Any public export, any message key, any look.

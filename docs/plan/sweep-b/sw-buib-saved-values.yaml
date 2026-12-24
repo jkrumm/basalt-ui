@@ -1,0 +1,29 @@
+title: 'Hidden grants, stored views and typed ranges are not overwritten by what the screen shows'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/ui/checkbox-matrix.tsx
+  - packages/basalt-ui/src/table/parts/views.tsx
+  - packages/basalt-ui/src/table/parts/view-panel.tsx
+  - packages/basalt-ui/src/table/parts/range-editor.tsx
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Four parts write back a value that is not the reader's:
+    1. checkbox-matrix.tsx:187-202: commit() rebuilds the value from the passed rows and columns, so one toggle drops every checked id of a hidden row or column. In a rights matrix that takes grants away.
+    2. parts/views.tsx:151-219, 361-382: with a caller's ViewStore, "+ View" works while list() is pending or after it failed. The list is empty, so the new view gets an id a stored view already has, and save replaces that one.
+    3. parts/view-panel.tsx:321: a rename whose save fails says "Another view has this name".
+    4. parts/range-editor.tsx:30, 99: the slider snaps from zero, not from its lower bound: with [5, 5000] and step 10 a thumb at 15 is written as 20, and an untouched low 5 as 10.
+  what: |-
+    packages/basalt-ui/src/ui/checkbox-matrix.tsx, packages/basalt-ui/src/table/parts/views.tsx, packages/basalt-ui/src/table/parts/view-panel.tsx, packages/basalt-ui/src/table/parts/range-editor.tsx, the test of each, changie fragments.
+  change: |-
+    1. Start from a copy of the current value; per passed row keep ids outside the passed columns.
+    2. commit returns false until a list has loaded; keep the alert on a rejected list.
+    3. Show the taken message only when the name is taken, else the existing table.viewFailed.
+    4. Drop snap() and take the slider's own values; a thumb at either end still writes an open end.
+    Also delete TableViews (views.tsx:794-815): not exported, no caller.
+  acceptance: |-
+    One test each, red before and green after: a toggle beside a hidden row and column keeps their ids; "+ View" with a pending and with a rejecting list() calls no save; a rejected rename does not name a taken name; an off-step minimum survives a drag. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Public props and message keys. The other table faults: row sw-buib-table-wrong-rows.

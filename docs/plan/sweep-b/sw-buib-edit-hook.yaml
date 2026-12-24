@@ -1,0 +1,18 @@
+title: 'The edit hook answers without starting the CLI when the file can hold no finding'
+kind: chore
+prio: 10
+paths:
+  - packages/basalt-ui/agent/templates/hook.mjs.tpl
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. The hook runs before and after every Edit and Write in every app of ours. For each edited install it starts the bin and the whole CLI, 184 modules (hook.mjs.tpl:203), also for a Markdown, JSON or Python file, where postEdit returns 0 at once (cli/lint/hook.ts:181-185). The time of one run is not measured: measure it first.
+  what: |-
+    packages/basalt-ui/agent/templates/hook.mjs.tpl, packages/basalt-ui/tests/cli/hook.test.ts, a changie fragment, and the hook copies in our two apps that basalt-ui sync writes.
+  change: |-
+    post-edit: skip the spawn when no edited file is lintable (the LINTABLE extensions of src/lint/lintable.ts). pre-edit: the same, but only when no path has a segment that starts with a dot and none is a key of manifest.managed, because those are refused whatever their extension. Keep the route hint. An apply_patch names several files: skip only when all qualify. With BASALT_CWD set, or a manifest that cannot be read, change nothing.
+  acceptance: |-
+    hook.test.ts drives the shim: a .md edit starts no bin; an edit of .oxlintrc.json, of a managed file and of a .tsx still does; the refusals are the same as today. The closing note gives the wall time of one post-edit call for a .md and for a .tsx file, before and after, median of 10. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Rules, skill texts and hint wording (no new agent text before 4 January, Issue 10382). The import split of the CLI: plan sweep-a.

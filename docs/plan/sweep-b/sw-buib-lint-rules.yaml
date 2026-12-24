@@ -1,0 +1,29 @@
+title: 'Three lint rules judge right, and the rules share one set of AST readers'
+kind: bug
+prio: 20
+seat:
+  {
+    tier: opus,
+    effort: medium,
+    why: 'opus because about 30 rule and test files move to shared readers and each verdict must stay the same',
+  }
+paths:
+  - packages/basalt-ui/src/lint
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. rules/structure/color-literal.ts:55-75: a hex of three or four digits inside a longer string passes as an Issue number: '1px solid #000' and 'linear-gradient(#000, #111)' get no finding.
+    2. rules/structure/control-home.ts:202-259: any property called like a useState value counts as a read, so value={form.state.value} is refused wrongly.
+    3. rules/structure/label-literal.ts:399: two constants that alias each other recurse until the stack overflows. Its strings list (362, 598) is never filled.
+    4. isNode, child, children, nameOf, stringOf and someDescendant are written again in about twelve files beside rules/structure/ast.ts; seven tests copy one oxlint bundle block, and six copy suiteFor.
+    5. rule-table.ts:195-345: renderCoverage, spliceCoverage, renderReference, knownWaiverIds and isKnownWaiverId have no caller but tests.
+  what: |-
+    packages/basalt-ui/src/lint/rules/structure/color-literal.ts, control-home.ts, label-literal.ts and ast.ts, packages/basalt-ui/src/lint/rule-table.ts, the rule files that copy the readers and their tests, packages/basalt-ui/MAINTAINING.md:367, a changie fragment for 1 and 2.
+  change: |-
+    Points 1 to 3 first, each with invalid and valid fixtures ('Fixes #123' stays valid). Then move ast.ts to src/lint/ast.ts and delete the identical copies; keep the ones that differ (the Identifier-only nameOf of import-boundary.ts:120 and query-home.ts:44, unwrapped in data-primitive). Put emoji-chrome, site-copy, inert-control, native-title, app-copy and waiver-needs-mark into SUITES and delete their loops. Delete 5 with its tests.
+  acceptance: |-
+    New fixtures red before and green after; every other fixture verdict unchanged. bun run lint gives no new finding in the repo, or each new one is fixed. The closing note gives lines before and after for src/lint. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Rule ids, messages, grace and profiles.

@@ -1,0 +1,20 @@
+title: 'The Astro matrix fails when a part breaks as an island'
+kind: chore
+prio: 20
+after: [sw-buib-astro-headroom]
+paths:
+  - apps/playground-astro/scripts/matrix.ts
+  - apps/playground-astro/scripts/matrix.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. The matrix loads every part in four hydrating modes and records whether it hydrates and what it logs, but compare() (matrix.ts:438) never fails on it: a part whose island throws under client:load only changes a note, and one that fails under visible or idle alone changes nothing. So the job is red on bytes and green on a broken part. One is live: toast-host is recorded as best visible, and its client:visible island never hydrates (an empty box that no observer sees).
+  what: |-
+    apps/playground-astro/scripts/matrix.ts, apps/playground-astro/scripts/matrix.test.ts, docs/v3/verdicts/astro-matrix.md, docs/validation.md; where toast-host's directive comes from, its source and the generated part list.
+  change: |-
+    compare() fails for each part and hydrating mode that is not hydrated or logs an error, unless the pair stands on a written list with its reason. Found on that list today: client:only of inner-nav, split-page, connection-indicator, app-shell, controls and control-home, and client:visible of toast-host. Correct the directive the docs recommend for toast-host.
+  acceptance: |-
+    matrix.test.ts: a part that throws under one mode fails the check; a listed pair passes; a listed pair that works again is reported. One whole matrix run is green: give the run. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Repairing the listed parts: report each as an idea with its cause.

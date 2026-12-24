@@ -1,0 +1,36 @@
+title: 'Dialogs, pickers and inputs drop stale state, and reduced motion of the system is obeyed'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/motion/index.ts
+  - packages/basalt-ui/src/ui/confirm-dialog.tsx
+  - packages/basalt-ui/src/ui/combobox.tsx
+  - packages/basalt-ui/src/ui/date-picker.tsx
+  - packages/basalt-ui/src/ui/calendar.tsx
+  - packages/basalt-ui/src/ui/input.tsx
+  - packages/basalt-ui/src/static/site-script.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. motion/index.ts:36: useMotionPreset reads only the app's MotionConfig, whose default is "never". A reader whose system asks for reduced motion still gets the rise and scale, against the docs.
+    2. confirm-dialog.tsx:80-103: a dialog the parent opens again shows the last rejection.
+    3. combobox.tsx:398: a created option the caller also adds to items is listed twice.
+    4. date-picker.tsx:462, 598: a draft survives when the parent drives open.
+    5. calendar.tsx:124: with no month and no value, a server render opens on the server's month, not the app zone's.
+    6. input.tsx:79: an end or start that appears while typing remounts the field; focus and caret are lost.
+    7. site-script.ts:87, 173: Alt or Cmd with an arrow on a tab moves the tab instead of going back.
+  what: |-
+    packages/basalt-ui/src/motion/index.ts, packages/basalt-ui/src/ui/confirm-dialog.tsx, packages/basalt-ui/src/ui/combobox.tsx, packages/basalt-ui/src/ui/date-picker.tsx, packages/basalt-ui/src/ui/calendar.tsx, packages/basalt-ui/src/ui/input.tsx, packages/basalt-ui/src/static/site-script.ts, their tests, changie fragments.
+  change: |-
+    1. Reduced when either the config or useReducedMotion says so; call both hooks unconditionally.
+    2. and 4. Clear the failure and the drafts when open turns true.
+    3. Append only created values that items does not hold.
+    5. Withhold the month until the app's today is known, uncontrolled only.
+    6. Choose the wrapper by the presence of the start or end key.
+    7. Return early on alt, ctrl or meta.
+  acceptance: |-
+    One test each, red before and green after. The gzip ceiling of the site script holds without a raise. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Busy handling, controlled months, public props.

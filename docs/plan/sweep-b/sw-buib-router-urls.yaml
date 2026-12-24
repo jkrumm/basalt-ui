@@ -1,0 +1,27 @@
+title: 'Links carry the router base path, and an unsaved form does not ask when it stays open'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/router/nav-target.ts
+  - packages/basalt-ui/src/router/unsaved-guard.ts
+  - packages/basalt-ui/src/router/controls/define.ts
+  - packages/basalt-ui/src/router/controls/href.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. nav-target.ts:71, 97, 110: under a router base path InAppLink writes the internal path as href. A plain click works; middle click, Cmd click and copy link open the wrong address.
+    2. unsaved-guard.ts:51-63: shouldBlockFn asks on every URL write, so with a dirty form a filter, a Peek or a dock change asks to discard, though the form stays mounted.
+    3. controls/define.ts:612, href.ts:33: on a store with resets, a field's useHref() leaves out the reset that choosing the value does, so the copied link opens another page state.
+  what: |-
+    packages/basalt-ui/src/router/nav-target.ts, packages/basalt-ui/src/router/unsaved-guard.ts, packages/basalt-ui/src/router/controls/define.ts, packages/basalt-ui/src/router/controls/href.ts, their tests, changie fragments.
+  change: |-
+    Write each failing test first.
+    1. Render the router's public href, keep the internal one for navigate. router-core 1.171.13 buildLocation ignores href: check the API of every router version the peer range allows.
+    2. Ask only when the pathname changes or the form unmounts. If the hook cannot know that without a new option, stop at the test and report the option it needs.
+    3. Add the reset patch when the value differs from the one in the current search.
+  acceptance: |-
+    Tests: with basepath /app an InAppLink's href starts with /app and a click navigates once; a dirty form lets a search-only change pass and still asks on a page change; a store with resets gives the href that choosing gives. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Peek history (row sw-buib-history-entries), the wording of the dialog, a new public option without a report first.

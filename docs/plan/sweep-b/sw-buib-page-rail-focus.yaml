@@ -1,0 +1,35 @@
+title: 'Panels, editors and the rail keep their column, their window and the focus'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/page/page-aside.tsx
+  - packages/basalt-ui/src/page/peek-window.tsx
+  - packages/basalt-ui/src/page/property-list.tsx
+  - packages/basalt-ui/src/shell/parts/rail-favorites.tsx
+  - packages/basalt-ui/src/shell/parts/rail-rows.tsx
+  - packages/basalt-ui/src/shell/parts/mobile/section-nav/phone-rail.tsx
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. page-aside.tsx:195, 228, 302: outside the shell and with no state prop, dismiss the sheet on a narrow page, then widen it: the column stays away, with no button to bring it back.
+    2. peek-window.tsx:86, 171: a resize by the north edge can push the header, the only handle, off the screen.
+    3. property-list.tsx:180, 204: Escape during a running save closes the text editor, and a later rejection is never shown.
+    4. property-list.tsx:418, 440: closing an editor by Enter, Escape or a pick leaves the focus on the body.
+    5. rail-favorites.tsx:115: on touch the remove button is invisible yet takes a 44 px tap at the end of the row, with no undo.
+    6. phone-rail.tsx:99: closing More by Escape or the scrim drops the focus to the body.
+    7. rail-rows.tsx:251-280: a parent row's popover state stays true after the focus left, so a later collapse opens it unasked.
+  what: |-
+    packages/basalt-ui/src/page/page-aside.tsx, packages/basalt-ui/src/page/peek-window.tsx, packages/basalt-ui/src/page/property-list.tsx, packages/basalt-ui/src/shell/parts/rail-favorites.tsx, packages/basalt-ui/src/shell/parts/rail-rows.tsx, packages/basalt-ui/src/shell/parts/mobile/section-nav/phone-rail.tsx, their tests, changie fragments.
+  change: |-
+    1. A dismissed sheet closes the narrow tier only: the wide tier shows its column unless the reader closed that.
+    2. Clamp the height to what lies between the lower edge and the top of the screen.
+    3. cancel() does nothing while a save is pending (busy in a ref).
+    4. and 6. Return the focus to the opener only when it is still inside or lost (common/focus.ts focusLost); no ring on a pointer close.
+    5. No pointer events while invisible on a coarse pointer; it stays reachable by keyboard.
+    7. Reset the state when collapsed changes.
+  acceptance: |-
+    One test each, red before and green after, for 1 to 7. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    No change of look. A visible remove button on touch would be one: it is on the owner's list. The unread aside fold publishing is cleanup and not part of this row.

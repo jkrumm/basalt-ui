@@ -1,0 +1,23 @@
+title: 'Delete tools/spikes, the finished 3.0 experiments'
+kind: chore
+prio: 0
+paths:
+  - tools/spikes
+  - packages/basalt-ui/scripts/gen-contract.test.ts
+  - scripts/legacy-names.ts
+  - .fallowrc.json
+  - packages/basalt-ui/tests/agent/sk-7.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. tools/spikes holds 511 tracked files, 18.4 MB, in every checkout and worktree. No script, test, workflow or workspace runs one; the root lint still reads them. The verdicts are in docs/v3/spikes, which stays.
+  what: |-
+    tools/spikes (delete), packages/basalt-ui/scripts/gen-contract.test.ts:77-139, scripts/legacy-names.ts:70, .fallowrc.json:25, packages/basalt-ui/tests/agent/sk-7.test.ts, one line in docs/v3/spikes.
+  change: |-
+    git rm tools/spikes and drop the entries that name it. Write the last commit that holds it once in docs/v3/spikes: packages/basalt-ui/src/lint/rules/class/table.ts:487 keeps a rule off until a retest whose harness is tools/spikes/allow-padding.
+    Delete the tests that can only fail when history is edited: gen-contract.test.ts:77-139, and in sk-7.test.ts the evidence test (67-72) and the copy of doctor check 11 (206-281, the real one is tested in src/cli/doctor/guards.test.ts). In sk-7.test.ts:120 the link pattern matches nothing: point it at the links the skill has and assert that it found some.
+  acceptance: |-
+    rg "tools/spikes" finds only docs/v3 records. The closing note gives the tracked size and the wall time of bun run lint before and after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    tools/step-image, docs/v3/spikes, docs/v3/evidence and docs/v3/cycles (deferred by the plan brain/loop), the pictures in docs/archive/landing.

@@ -1,0 +1,25 @@
+title: 'Card browser suites run their geometry once, not once per color scheme'
+kind: chore
+prio: 10
+paths:
+  - packages/basalt-ui/tests/browser/cards-exemplar.browser.test.ts
+  - packages/basalt-ui/tests/browser/cards-kanban.browser.test.ts
+  - packages/basalt-ui/tests/browser/cards-group.browser.test.ts
+  - packages/basalt-ui/tests/layout/kit-expr14-chip.layout.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. cards-exemplar (57 tests) and cards-kanban (64) repeat every geometry and behaviour test in dark: 59 tests that repeat the light test of the same name. No exemplar assertion reads a color; in kanban only axe depends on the scheme.
+    2. cards-kanban:96, 118, 282, 306 and 345 return early on one pointer type and report a pass without asserting.
+    3. cards-group:96-138 and 257 expect an empty list without showing that anything was looked at.
+    4. kit-expr14-chip.layout.test.ts:77-114 sleeps 100 ms at 246 stops: 24.6 s of its 37.5 s. It is also in the smoke set that every unplaced change runs.
+  what: |-
+    packages/basalt-ui/tests/browser/cards-exemplar.browser.test.ts, cards-kanban.browser.test.ts and cards-group.browser.test.ts in packages/basalt-ui/tests/browser, packages/basalt-ui/tests/layout/kit-expr14-chip.layout.test.ts.
+  change: |-
+    Run light only; keep dark for the kanban axe at both viewports and one focus-ring test per suite. Use test.skipIf for a pointer type. Assert the count before an empty result. Shorten the wait to what still holds: the engine restores tick opacity after 80 ms (CHIP_SETTLE_MS), and a shorter wait passes falsely.
+  acceptance: |-
+    A seeded collision still fails the chip sweep. The closing note lists the dark tests removed beside their light twins, and the seconds of the four files before and after in CI. The pull request's browser and layout jobs are green.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Any other file of these suites, and the two control-fills files (split on purpose, 27504fed1).

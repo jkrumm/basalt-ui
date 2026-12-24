@@ -1,0 +1,22 @@
+title: 'Fold 844 budget raise files into their ceilings, at each release'
+kind: chore
+prio: 0
+after: [sw-buib-release-grace]
+paths:
+  - packages/basalt-ui/scripts/check-budgets/raises
+  - packages/basalt-ui/scripts/check-budgets/areas
+  - packages/basalt-ui/scripts/check-budgets/raises.ts
+  - docs/release.md
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. A ceiling of check-budgets is a literal plus every raise file ever added: 844 files, 4,243 lines, 279 of them new since 18 December and none ever removed. The Astro raises already fold before a release (docs/release.md:97); these do not. The area files carry the old raise history as comments (areas/cli.ts: 29 KB in 123 lines).
+  what: |-
+    packages/basalt-ui/scripts/check-budgets/raises.ts, packages/basalt-ui/scripts/check-budgets/areas, packages/basalt-ui/scripts/check-budgets/raises, a test beside raises.ts, docs/release.md:97, packages/basalt-ui/MAINTAINING.md:91-101.
+  change: |-
+    A fold command adds each row's raises to its literal and deletes the files; run it once, strip the raise history from the comments, and name it in the release steps beside the Astro fold. MAINTAINING.md says the fold is the one exception to "never edit the number".
+  acceptance: |-
+    A test proves the effective ceiling of every row is the same before and after a fold, and ratchet.ts passes against origin/master. Land it while few branches are open, and rebase one open branch with a raise of its own to show it survives. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone. The reasons of old raises live in git history only.
+  not: |-
+    No ceiling moves, and the ratchet and the 128 B headroom stay.

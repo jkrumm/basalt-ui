@@ -1,0 +1,22 @@
+title: 'Delete the ui guard assertions that cannot fail and the second render of every ui part'
+kind: chore
+prio: 0
+paths:
+  - packages/basalt-ui/src/ui/slots.test.tsx
+  - packages/basalt-ui/src/ui/primitive.contract.ts
+  - packages/basalt-ui/src/ui/confirm-dialog.guard.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. All 82 requires* functions in src/ui/*.guard.ts return their argument; their work is a compile error. 75 expect(requires*(...)) lines in 51 files check that a function returns what it was given, which cannot fail.
+    2. slots.test.tsx renders every ui part a second time beside primitive.contract.test.tsx, from a fixture table that has drifted. Its one own check is that a part writes no data-slot it does not list.
+  what: |-
+    packages/basalt-ui/src/ui/*.guard.test.ts (51 files, one kind of line), packages/basalt-ui/src/ui/slots.test.tsx, packages/basalt-ui/src/ui/primitive.contract.ts.
+  change: |-
+    Delete the pass-through expects, and a file only when nothing else is in it (confirm-dialog.guard.test.ts is one; read each). Keep every .guard.ts, every ts-expect-error and every class assertion. Move the exactness check with its COMPOSED table into checkPrimitive, then delete slots.test.tsx.
+  acceptance: |-
+    A part that writes an unlisted data-slot fails primitive.contract.test.tsx: show it once with a seeded slot. The count of ts-expect-error lines is the same before and after. The closing note gives test cases, lines and seconds of src/ui before and after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Layout and browser suites.

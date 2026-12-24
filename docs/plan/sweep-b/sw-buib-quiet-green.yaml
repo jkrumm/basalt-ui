@@ -1,0 +1,23 @@
+title: 'A green check prints no fake failure, and a long commit footer is no longer refused'
+kind: chore
+prio: 20
+paths:
+  - commitlint.config.ts
+  - packages/basalt-ui/scripts/check-coverage.test.ts
+  - apps/marketing/scripts/proof/sources.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Counted in 866 lead transcripts of 7 days.
+    1. check-coverage.test.ts:97 runs the gate on a broken fixture, and its "65 failure(s)" reaches the output of a green run: seen in 113 sessions. proof/sources.ts:44 lets a deliberate bun install failure print its error: 117 sessions. A lead reads both as a red.
+    2. commitlint.config.ts:29-32: a footer line ends at 100 characters while a body line may hold 300. Refused in 107 of 531 committing sessions.
+  what: |-
+    commitlint.config.ts, commitlint.config.test.ts, packages/basalt-ui/scripts/check-coverage.test.ts, apps/marketing/scripts/proof/sources.ts.
+  change: |-
+    1. Catch console.error in that test and assert on it. Pipe the child's stderr in sources.ts and print it only when the caller treats the failure as one.
+    2. footer-max-line-length 300.
+  acceptance: |-
+    The output of the two test files on a green run holds neither "failure(s)" nor "error:". A commit with a 200-character footer line passes, and a BREAKING CHANGE footer is still refused as today. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    The 80-character header, scope-empty, the type list, assertions and exit codes.

@@ -1,0 +1,27 @@
+title: 'Delete page, shell, table and static tests that repeat another test or cannot fail'
+kind: chore
+prio: 0
+after: [sw-buib-dead-parts, sw-buib-table-wrong-rows]
+paths:
+  - packages/basalt-ui/src/table/invariants
+  - packages/basalt-ui/src/page/panel-core.test.ts
+  - packages/basalt-ui/src/page/query-state.test.tsx
+  - packages/basalt-ui/src/shell/commands/boundary.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Each case names the test that holds the same behaviour; read both before deleting.
+    - table/invariants/core-state.test.tsx (224 lines) drives a hand-built table: state, selection, keyboard and use-data-table tests hold I1, I3, I4, I10, I17 and I18.
+    - table/invariants/parts.test.tsx: I12 and I14 are test.failing on data-slots nothing emits, so they pass for the wrong reason. table/invariants/api.ts casts away the types of exports that exist.
+    - table/parts/tick-column.test.tsx:102 (I2 in invariants/parts), header-rest.test.tsx:171 and header-menu.test.tsx:189 (header-door.test.tsx:166-191).
+    - page/panel-core.test.ts (core/docking.test.ts, split-page.test.tsx:212, peek-width.test.tsx:204); page/query-state.test.tsx:291-341, 353, 386 (earlier cases of the file); page/mdx.test.tsx:56 (page-layering.test.ts, which takes the wider pattern).
+    - shell/commands/boundary.test.ts:77 (the shell value-symbol budget); messages/packs.test.ts:57 (the BasaltMessages type).
+  what: |-
+    packages/basalt-ui/src/table/invariants, packages/basalt-ui/src/table/parts, packages/basalt-ui/src/page, packages/basalt-ui/src/shell/commands/boundary.test.ts, packages/basalt-ui/src/messages/packs.test.ts: the test files above only.
+  change: |-
+    Delete the repeats. Give I12 a real check (a phone card row has no role=button); drop I14. Then repair three that claim more than they test: bulk-bar.test.tsx:87 (render without selectAll), parts/virtual.test.tsx:159 (make a display change), static/static.test.tsx:103 (PARTS leaves out seven exported parts).
+  acceptance: |-
+    Each repaired test fails when the line it guards is broken: name the line. The closing note lists every deleted case with the test that holds it, and test lines before and after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Browser, layout and matrix suites: only CI runs them, and their reds are not in the records.

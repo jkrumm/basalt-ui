@@ -1,0 +1,28 @@
+title: 'Token derivation keeps the one level it ships and loses its dead history'
+kind: chore
+prio: 0
+paths:
+  - packages/basalt-ui/src/tokens/palette.ts
+  - packages/basalt-ui/src/tokens/core.ts
+  - packages/basalt-ui/src/tokens/table.ts
+  - packages/basalt-ui/src/tokens/ramps.ts
+  - packages/basalt-ui/src/tokens/oklab.ts
+  - packages/basalt-ui/src/tokens/size-classes.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. palette.ts:154-219, 862-1101 and core.ts:1037-1070: deriveRadius and deriveSpacing are only ever called with level 0; buildRadiusCss and buildDensityCss run only in their tests. Radius has no knob since 3.0.
+    2. palette.ts:1345-1379: a 32-entry memo and a config parameter with no caller but tests.
+    3. The 17 ramps are written in palette.ts:44 and in ramps.ts:10, and a test pins them equal.
+    4. table.ts: 18 from lists nothing reads. oklab.ts and size-classes.ts: three exports only tests use.
+    5. palette.ts is 85,000 characters, 912 of 1,417 lines comments; 28 name files under theme/ and 26 two specs that are gone. An agent pays for each on every read.
+  what: |-
+    packages/basalt-ui/src/tokens/palette.ts, core.ts, table.ts, ramps.ts, oklab.ts and size-classes.ts in packages/basalt-ui/src/tokens, and their tests.
+  change: |-
+    Write the shipped values as constants, delete the level laws, the memo, the lists and the test-only exports with the tests of each, build the palette's ramps from ramps.ts, and cut the comments to what explains a rule that still holds.
+  acceptance: |-
+    Every generated token file (tokens.css, static.css, the DTCG output) is byte for byte the same before and after. The closing note gives characters and lines of palette.ts before and after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    No token value, name or public export of ./tokens changes.

@@ -1,0 +1,23 @@
+title: 'A run list with nothing running and a filtered table stop working while nobody acts'
+kind: chore
+prio: 10
+after: [sw-buib-table-wrong-rows]
+paths:
+  - packages/basalt-ui/src/page/run-list.tsx
+  - packages/basalt-ui/src/table/use-data-table.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. page/run-list.tsx:58: useNow(1000) is unconditional, so an empty or failed-only list renders every second for as long as it is mounted.
+    2. table/use-data-table.ts:314-329: with a page filter off its default, keep() returns a new array on every render, so the engine filters, sorts and pages every row again, on each pointer move of a column resize and on each minute tick.
+  what: |-
+    packages/basalt-ui/src/page/run-list.tsx, packages/basalt-ui/src/table/use-data-table.ts, their tests, a changie fragment.
+  change: |-
+    1. Tick only while a shown run is running or a done one is still inside DONE_VISIBLE_MS. The idle clock must still hide old done runs: a now of 0 would bring them back.
+    2. Keep the previous array while the kept rows are the same, element for element.
+  acceptance: |-
+    Tests: with fake timers an idle list renders no more after 5 s, and a run that starts later still counts; with a filter on, a re-render with the same rows gives the engine the same array. The closing note gives the render time of a 5,000-row filtered table during a resize, before and after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    The minute tick of the table itself (a tested behaviour).
