@@ -42,7 +42,7 @@ function paymentAt(n: number): Payment & { id: string; at: number } {
   return { ...p, id: `pay-${n}`, at: OPENED + n * 4 * MINUTE + (n % 3) * MINUTE };
 }
 
-/** The attribute that stops the motion under it: MotionPause sets it on the hero section. */
+/** The attribute that stops the motion under it: SiteMotionToggle sets it on the page's main. */
 const HELD = '[data-motion="reduced"]';
 
 /**

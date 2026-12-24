@@ -3,11 +3,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createElement } from "react";
 import type { ReactElement } from "react";
 
-import { MOTION } from "../src/components/hand/words";
-import { MotionPause } from "../src/islands/hand/MotionPause";
 import { useBeat } from "../src/islands/hand/HeroApp";
-
-const LABELS = { pause: MOTION.pause, play: MOTION.play };
 
 afterEach(() => {
   cleanup();
@@ -16,43 +12,6 @@ afterEach(() => {
 
 /** A tick of the event loop: lets a MutationObserver callback run. */
 const settle = (): Promise<void> => act(() => new Promise<void>((done) => setTimeout(done, 0)));
-
-function hero(children: ReactElement): HTMLElement {
-  const { container } = render(createElement("section", { className: "hand-hero" }, children));
-  const section = container.querySelector("section");
-  if (section === null) throw new Error("no hero section rendered");
-  return section;
-}
-
-test("the control names the motion it stops and toggles the hero's motion", () => {
-  const section = hero(createElement(MotionPause, LABELS));
-  const pause = document.querySelector("button");
-  expect(pause?.textContent).toBe("Pause motion");
-
-  fireEvent.click(pause as HTMLElement);
-  expect(section.getAttribute("data-motion")).toBe("reduced");
-  expect(document.querySelector("button")?.textContent).toBe("Play motion");
-
-  fireEvent.click(document.querySelector("button") as HTMLElement);
-  expect(section.hasAttribute("data-motion")).toBe(false);
-  expect(document.querySelector("button")?.textContent).toBe("Pause motion");
-});
-
-test("the control renders nothing while the reader already asks for less motion", () => {
-  const real = window.matchMedia;
-  window.matchMedia = ((query: string) => ({
-    matches: true,
-    media: query,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  })) as unknown as typeof window.matchMedia;
-  try {
-    const { container } = render(createElement(MotionPause, LABELS));
-    expect(container.querySelector("button")).toBeNull();
-  } finally {
-    window.matchMedia = real;
-  }
-});
 
 /** The probe's span, read by useBeat in its effects; a callback ref keeps render free of ref reads. */
 const probe: { current: HTMLElement | null } = { current: null };
