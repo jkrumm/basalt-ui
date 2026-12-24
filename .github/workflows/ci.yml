@@ -668,7 +668,14 @@ jobs:
           CONTEXT: ${{ github.event_name == 'push' && 'full-suite' || 'nightly-matrix' }}
           RUN_SHA: ${{ inputs.sha || github.sha }}
           ASKED_SHA: ${{ inputs.sha }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
+          # A cancelled run is no verdict: `ci` starts anyway (`always()`) and fails on the cancelled needs. A job that failed
+          # beside a cancelled one is still red.
+          case " $RESULTS " in
+            *' failure '*) ;;
+            *' cancelled '*) exit 0 ;;
+          esac
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
           # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
           if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
