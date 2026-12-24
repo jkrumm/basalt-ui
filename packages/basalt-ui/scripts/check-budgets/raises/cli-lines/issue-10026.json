@@ -1,0 +1,6 @@
+{
+  "by": 168,
+  "reason": "shot detect's cut-text, empty-tile and lone-tile measures in measure.ts and their rules in detect.ts",
+  "consumer": "every site install's agent running the basalt-landing floors (plan row craft-detect-cuts), and craft-site-basalt fixing basalt-ui.com's own findings",
+  "repo": "basalt-ui"
+}

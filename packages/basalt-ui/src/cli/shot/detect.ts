@@ -17,6 +17,9 @@
  * | craft-6/control-overlap         | layout  | P1                                          |
  * | craft-6/picture-over-text, -leaves-tile | layout | P1                             |
  * | craft-6/cut-figure              | layout  | P1                                          |
+ * | craft-6/cut-text                | layout  | P1 (a cut meant to be there: data-shot-cut) |
+ * | craft-3/empty-tile              | layout  | P1 (on a site only)                         |
+ * | craft-3/lone-tile               | layout  | P2 (on a site only)                         |
  * | craft-6/hidden-column           | layout  | P1                                          |
  * | craft-6/box-moved               | layout  | P2 (an anchor 2 px or more off between two paired states) |
  * | craft-7/empty-at-rest           | content | P2                                          |
@@ -276,6 +279,34 @@ function anchorFindings(
       'layout',
       'leavingTile',
       `Content runs out of its tile: ${listed(leaving)}.`,
+    )
+  const cut = a.cutText ?? []
+  if (cut.length > 0)
+    add(
+      'craft-6/cut-text',
+      'P1',
+      'layout',
+      'cutText',
+      `Text is cut off: ${listed(cut)}. A cut meant to be there takes data-shot-cut="<reason>".`,
+    )
+  // A site's tile grid: an app's empty card is craft-3/empty-region.
+  const hollow = content ? (a.emptyTiles ?? []) : []
+  if (hollow.length > 0)
+    add(
+      'craft-3/empty-tile',
+      'P1',
+      'layout',
+      'emptyTiles',
+      `A grid tile is largely empty: ${listed(hollow)}; the limit is ${EMPTY_LIMIT * 100}% and 60 px.`,
+    )
+  const lone = content ? (a.loneTiles ?? []) : []
+  if (lone.length > 0)
+    add(
+      'craft-3/lone-tile',
+      'P2',
+      'layout',
+      'loneTiles',
+      `A grid ends in a mostly empty row: ${listed(lone)}.`,
     )
   // A table column the plan hides is read where the table is widest (hidden at every tier there) and narrowest (no card
   // slot), so a page that drops a column on purpose at a phone is not flagged for it.

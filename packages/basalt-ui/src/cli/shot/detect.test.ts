@@ -398,6 +398,33 @@ describe('detectFindings', () => {
     expect(rules(metrics({ anchors: [anchor({ leavingTile: [] })] }))).toEqual([])
   })
 
+  test('craft-6/cut-text: cut text is P1 on an app and a site; an empty list is clean', () => {
+    const cutText = ['span.badge "+12 %" by 9 px']
+    for (const rubric of [undefined, 'content' as const]) {
+      const f = detectFindings(
+        metrics({ anchors: [anchor({ cutText })], ...(rubric && { rubric }) }),
+      )
+      expect(f.map((x) => [x.rule, x.severity])).toEqual([['craft-6/cut-text', 'P1']])
+      expect(f[0]?.defect).toContain('span.badge')
+    }
+    expect(rules(metrics({ anchors: [anchor({ cutText: [] })] }))).toEqual([])
+  })
+
+  test('craft-3/empty-tile and lone-tile: read on a site only', () => {
+    const tiles = anchor({
+      emptyTiles: ['div.tile 55% of 240 px'],
+      loneTiles: ['div.wall last row fills 24%'],
+    })
+    const f = detectFindings(metrics({ rubric: 'content', anchors: [tiles] }))
+    expect(f.map((x) => [x.rule, x.severity])).toEqual([
+      ['craft-3/empty-tile', 'P1'],
+      ['craft-3/lone-tile', 'P2'],
+    ])
+    expect(rules(metrics({ anchors: [tiles] }))).toEqual([])
+    const clean = anchor({ emptyTiles: [], loneTiles: [] })
+    expect(rules(metrics({ rubric: 'content', anchors: [clean] }))).toEqual([])
+  })
+
   test('an anchor from an older metrics.json without coveredText or leavingTile is clean', () => {
     expect(rules(metrics({ anchors: [anchor()] }))).toEqual([])
   })

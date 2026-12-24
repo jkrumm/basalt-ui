@@ -130,6 +130,12 @@ export type Measurement = {
   coveredText?: string[]
   /** Text or a picture that runs out of its tile, as `<path> leaves <tile path> by <n> px <side>`. Absent in metrics written before it. */
   leavingTile?: string[]
+  /** The innermost boxes that clip or ellipsize text on the x axis, as `<path> "<text>" by <n> px`. Absent in metrics written before it. */
+  cutText?: string[]
+  /** Grid tiles with 40% or more of their height (and over 60 px) empty, as `<path> <n>% of <h> px`. Absent in metrics written before it. */
+  emptyTiles?: string[]
+  /** Grids of two or more columns whose last row fills under 60% of their width. Absent in metrics written before it. */
+  loneTiles?: string[]
   /** Table columns the plan hides on a table wide enough to be a table, as `<table label>: <column id>`. */
   hiddenColumns?: string[]
   /** Table columns no phone card shows: they sit in the detail without asking for `card: 'detail'`. */
