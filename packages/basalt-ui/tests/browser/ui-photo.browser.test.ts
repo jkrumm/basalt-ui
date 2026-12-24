@@ -57,6 +57,43 @@ describe('Photo', () => {
         expect(empty).toBe(true)
       })
 
+      test('a natural picture keeps its size, shrinks to its container and crops nothing', async () => {
+        const page = await open(viewport)
+        await page.raw.waitForSelector('[data-testid="natural-small"] [data-image]')
+        await page.raw.waitForSelector('[data-testid="natural-wide"] [data-image]')
+        await page.settle()
+        const sizes = await page.raw.evaluate(() =>
+          ['natural-small', 'natural-wide'].map((id) => {
+            const p = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+            const r = p.querySelector('img')!.getBoundingClientRect()
+            return { width: r.width, height: r.height, room: p.getBoundingClientRect().width }
+          }),
+        )
+        const [small, wide] = sizes
+        expect(small).toMatchObject({ width: 40, height: 60 })
+        expect(wide!.width).toBeCloseTo(Math.min(wide!.room, 2000), 0)
+        expect(wide!.height).toBeCloseTo(wide!.width / 10, 0)
+      })
+
+      test('a failing natural picture leaves its fallback in the line and no image', async () => {
+        const page = await open(viewport)
+        await page.raw.waitForFunction(
+          () => document.querySelector('[data-testid^="natural-broken"] img') === null,
+        )
+        await page.raw.waitForFunction(
+          () => document.querySelector('[data-testid="natural-alt"] img') === null,
+        )
+        const state = await page.raw.evaluate(() => {
+          const p = document.querySelector<HTMLElement>('[data-testid="natural-broken"]')!
+          return {
+            fallback: p.querySelector('[data-fallback] a')?.textContent,
+            oneLine: p.getClientRects()[0]!.height < 30,
+            alt: document.querySelector('[data-testid="natural-alt"]')?.textContent,
+          }
+        })
+        expect(state).toEqual({ fallback: 'Shot', oneLine: true, alt: 'A missing screenshot' })
+      })
+
       test('a changed src tries again and loads', async () => {
         const page = await open(viewport)
         await page.raw.click('button')
