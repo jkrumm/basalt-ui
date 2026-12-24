@@ -1,0 +1,10 @@
+{
+  "reason": "the scheme module colors the browser bar with the picked scheme (syncThemeColor); the islands that import it grow",
+  "by": {
+    "chart-card.js": 43,
+    "family:charts.visible": 42,
+    "family:charts.idle": 87,
+    "family:charts.load": 89,
+    "family:charts.only": 90
+  }
+}
