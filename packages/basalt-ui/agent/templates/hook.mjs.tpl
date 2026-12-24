@@ -5,7 +5,7 @@
 // `hookSpecificOutput.additionalContext` JSON on stdout. It needs no install.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, realpathSync, writeFileSync, writeSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,13 +20,29 @@ let marketing = [] // paths inside a site root whose pages sell
 let design = 'DESIGN.md'
 let input = {}
 const notes = []
+// One directory per user in TMPDIR holds every marker, and a marker expires after a week.
+const markers = join(tmpdir(), `basalt-notes-${process.getuid?.() ?? 0}`)
+const WEEK = 7 * 24 * 60 * 60 * 1000
 
 /** The file that says `key` was said in this session (a subagent is its own), or null with no session. */
 function marker(key) {
   const session = input?.session_id
   if (typeof session !== 'string' || session === '') return null
   const id = createHash('sha1').update([project, session, input.agent_id ?? '', key].join('\0')).digest('hex')
-  return join(tmpdir(), `basalt-note-${id}`)
+  return join(markers, id)
+}
+
+/** Removes expired markers; only names marker() writes, and never at the cost of the hook. */
+function prune() {
+  try {
+    for (const name of readdirSync(markers)) {
+      if (!/^[0-9a-f]{40}$/.test(name)) continue
+      const file = join(markers, name)
+      try {
+        if (Date.now() - statSync(file).mtimeMs > WEEK) rmSync(file, { force: true })
+      } catch {}
+    }
+  } catch {}
 }
 
 /** Queues a note the first time its key is seen in this session. */
@@ -34,7 +50,11 @@ function tell(key, note) {
   const path = marker(key)
   if (path === null || (event !== 'post-edit' && event !== 'pre-edit')) return
   try {
+    mkdirSync(markers, { recursive: true })
+  } catch {} // the write below fails and says why
+  try {
     writeFileSync(path, '', { flag: 'wx' })
+    prune()
   } catch (error) {
     // Unmarked, a pre-edit note would refuse every retry, so it waits for post-edit.
     if (error.code === 'EEXIST' || event === 'pre-edit') return
