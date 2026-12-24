@@ -38,6 +38,7 @@ import {
   useNavigationPending,
   useRouteAnnouncement,
   useRouteFocus,
+  useRouteReveal,
 } from './parts/a11y'
 import {
   AsideRegion,
@@ -296,6 +297,7 @@ export function AppShell<N extends DefinedNav>({
   )
   const announcement = useRouteAnnouncement(pathname, composed)
   useRouteFocus(pathname)
+  useRouteReveal()
 
   const sizeClass = useSizeClass()
   const rail = useRailState(storageKey, sizeClass)

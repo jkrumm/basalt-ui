@@ -427,6 +427,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   // The row the user focused, `null` until then.
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const revealed = useRef<string | undefined>(undefined)
+  const revealedInNavigation = useRef(false)
   const failed = useRef(new Set<string>())
   const frame = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
@@ -678,23 +679,50 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     return () => observer.disconnect()
   }, [compact])
 
-  // A new `active` is scrolled into view once, as soon as it has a row: in the tree's own scroller
-  // and in the host's.
-  useEffect(() => {
-    if (active === undefined) revealed.current = undefined
-    if (active === undefined || revealed.current === active || activeIndex < 0) return
+  // Scrolls the active row into view, in the tree's own scroller and in the host's.
+  const showActive = (): boolean => {
     const row = frame.current?.querySelector<HTMLElement>('[data-tree="item"][data-active]')
     const scroller = row?.closest('[data-slot="virtual-list"]')
-    if (!row || !scroller) return
-    revealed.current = active
+    if (!row || !scroller) return false
     // A tree that scrolls itself covers its top rows with the open parents.
     const covered = Math.min(rows[activeIndex]?.getItemMeta().level ?? 0, STICKY_MAX)
     if (scroller.scrollHeight > scroller.clientHeight)
       row.style.scrollMarginTop = `${covered * rowHeight}px`
     row.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
     row.style.scrollMarginTop = ''
+    return true
+  }
+
+  // A new `active` is revealed once, as soon as it has a row.
+  useEffect(() => {
+    if (active === undefined) revealed.current = undefined
+    if (active === undefined || revealed.current === active || activeIndex < 0) return
+    if (!showActive()) return
+    revealed.current = active
+    revealedInNavigation.current = true
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- a reveal follows `active` and its row appearing, never a density or a data change
   }, [active, activeIndex])
+
+  // A router restores its scrollers after the new page rendered, on top of a reveal made while it
+  // loaded: `AppShell` says when, and the row this navigation revealed is revealed again.
+  const showAgain = useRef(showActive)
+  useEffect(() => {
+    showAgain.current = showActive
+  })
+  useEffect(() => {
+    const start = (): void => {
+      revealedInNavigation.current = false
+    }
+    const rendered = (): void => {
+      if (revealedInNavigation.current) showAgain.current()
+    }
+    document.addEventListener('basalt:navigation-start', start)
+    document.addEventListener('basalt:navigation-rendered', rendered)
+    return () => {
+      document.removeEventListener('basalt:navigation-start', start)
+      document.removeEventListener('basalt:navigation-rendered', rendered)
+    }
+  }, [])
 
   const reveal = (id: string): void => {
     setQuery('')

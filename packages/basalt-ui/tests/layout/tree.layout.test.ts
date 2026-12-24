@@ -23,34 +23,46 @@ const WIDE: Viewport = { name: 'wide', width: 1280, height: 800 }
 type AxeResult = { violations: { id: string; impact: string; nodes: { html: string }[] }[] }
 
 let html = ''
+let routed = ''
 let scratch = ''
 let axeSource = ''
 
 const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
-beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'tree-layout-'))
-  const cssOut = join(scratch, 'tree.generated.css')
+/** One fixture as a self-contained document: its Tailwind sheet and its bundled script. */
+async function documentOf(name: string): Promise<string> {
+  const cssOut = join(scratch, `${name}.generated.css`)
   const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync([cli, '--input', join(FIXTURE_DIR, 'tree.css'), '--output', cssOut], {
-    cwd: REPO_ROOT,
-    stdout: 'pipe',
-    stderr: 'pipe',
-  })
-  if (css.exitCode !== 0) throw new Error(`tree: tailwind failed:\n${css.stderr.toString()}`)
+  const css = Bun.spawnSync(
+    [cli, '--input', join(FIXTURE_DIR, `${name}.css`), '--output', cssOut],
+    {
+      cwd: REPO_ROOT,
+      stdout: 'pipe',
+      stderr: 'pipe',
+    },
+  )
+  if (css.exitCode !== 0) throw new Error(`${name}: tailwind failed:\n${css.stderr.toString()}`)
   const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'tree-fixture.tsx')],
+    entrypoints: [join(FIXTURE_DIR, `${name}-fixture.tsx`)],
     target: 'browser',
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   })
-  if (!build.success) throw new Error(`tree: the fixture did not build:\n${build.logs.join('\n')}`)
+  if (!build.success)
+    throw new Error(`${name}: the fixture did not build:\n${build.logs.join('\n')}`)
   const js = await build.outputs[0]!.text()
-  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-  html =
+  return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
     `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
     `<title>tree</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
     `<body><div id="root"></div><script>window.TREE_MODE = "MODE"</script><script type="module">${inlineScript(js)}</script></body></html>`
+  )
+}
+
+beforeAll(async () => {
+  scratch = mkdtempSync(join(tmpdir(), 'tree-layout-'))
+  axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
+  html = await documentOf('tree')
+  routed = await documentOf('tree-route')
 })
 
 afterAll(() => {
@@ -437,4 +449,42 @@ layout('tree with an active node', () => {
       }
     }, 30_000)
   }
+})
+
+layout('tree in the rail of a routed shell', () => {
+  const rail = '[data-slot="shell-rail-viewport"]'
+  /** Whether the row is what a click at its middle would hit, and the rail's offset. */
+  const look = (page: LayoutPage, name: string) =>
+    page.raw.evaluate(
+      ([n, sel]) => {
+        const row = document.querySelector(`[role="treeitem"][aria-label="${n}"]`)!
+        const box = row.getBoundingClientRect()
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        return {
+          inView: hit !== null && row.contains(hit),
+          top: document.querySelector(sel!)!.scrollTop,
+        }
+      },
+      [name, rail] as const,
+    )
+
+  test('a followed link reveals its row, back restores the rail', async () => {
+    const page = await openDocument(routed, WIDE, { pointer: 'fine' })
+    await page.raw.waitForSelector('[role="treeitem"][data-active]')
+    await page.settle()
+    const before = await look(page, 'f-2-10.ts')
+    expect(before.inView).toBe(true)
+
+    await page.raw.getByRole('link', { name: 'go far' }).click()
+    await page.settle()
+    await page.settle()
+    const after = await look(page, 'f-6-15.ts')
+    expect(after.inView).toBe(true)
+    expect(after.top).toBeGreaterThan(before.top)
+
+    await page.raw.evaluate(() => (window as unknown as { back: () => void }).back())
+    await page.settle()
+    await page.settle()
+    expect(await look(page, 'f-2-10.ts')).toEqual(before)
+  }, 30_000)
 })
