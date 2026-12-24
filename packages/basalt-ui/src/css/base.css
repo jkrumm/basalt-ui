@@ -21,6 +21,15 @@
     text-size-adjust: 100%;
   }
 
+  /* An app with no `AppShell` (a lone `Page`) stands on the canvas, not the browser's own white or
+     black. Zero specificity: a utility, app CSS and the shell's two rules below all win. */
+  @media screen {
+    :where(:root) {
+      color: var(--basalt-ink);
+      background-color: var(--basalt-canvas);
+    }
+  }
+
   /* An installed iOS 26+ app colors its status bar from the document background, so the document
      carries what the shell shows at its edges: the frame, and on a phone (no rail) the card. */
   @media screen {
