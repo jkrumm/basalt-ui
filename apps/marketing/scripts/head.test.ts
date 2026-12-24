@@ -123,6 +123,27 @@ test.skipIf(unbuilt)("every link and picture of a built page resolves", () => {
   expect(dead).toEqual([]);
 });
 
+/** A link into the site ends in a slash: a file (a feed, a Markdown twin) and another host are left alone. */
+const slashless = (page: string, href: string): boolean => {
+  const url = new URL(href, `https://site/${relative(dist, page).replace(/index\.html$/, "")}`);
+  if (url.host !== "site" && url.host !== "basalt-ui.com") return false;
+  if (url.pathname.startsWith("/demo/")) return false;
+  if (/\.[a-z0-9]+$/i.test(url.pathname)) return false;
+  return !url.pathname.endsWith("/");
+};
+
+test.skipIf(unbuilt)("every link of a built page to a page of the site ends in a slash", () => {
+  const bare: string[] = [];
+  for (const page of pages()) {
+    const html = readFileSync(page, "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    for (const match of html.matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+      const href = (match[1] ?? "").replaceAll("&amp;", "&");
+      if (slashless(page, href)) bare.push(`${relative(dist, page)}: ${href}`);
+    }
+  }
+  expect(bare).toEqual([]);
+});
+
 test.skipIf(unbuilt)("the components page counts what the package holds", async () => {
   const html = readFileSync(join(dist, "components/index.html"), "utf8");
   const shown = html

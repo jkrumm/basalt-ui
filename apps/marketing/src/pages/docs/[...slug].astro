@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 
 const { entry, docs } = Astro.props
 const { Content, headings } = await render(entry)
-const href = (id: string) => `/docs/${slugOf(id)}`
+const href = (id: string) => `/docs/${slugOf(id)}/`
 const { groups, prev, next } = siteDocsNav(
   docs.map((d) => ({ href: href(d.id), title: d.data.title, group: d.data.group, order: d.data.order })),
   href(entry.id),

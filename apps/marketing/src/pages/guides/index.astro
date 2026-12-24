@@ -14,7 +14,7 @@ const guides = (await getCollection('guides')).toSorted((a, b) => a.data.order -
     <SitePostList
       label={LABELS.guides}
       posts={guides.map((g) => ({
-        href: `/guides/${g.id}`,
+        href: `/guides/${g.id}/`,
         title: g.data.title,
         description: g.data.description,
         date: g.data.date,

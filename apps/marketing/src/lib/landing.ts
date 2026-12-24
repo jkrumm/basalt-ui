@@ -13,7 +13,7 @@ export const HERO = {
     "A React framework on Base UI and Tailwind 4. Apps get the shell, charts and tables; content sites get static parts with no client JavaScript.",
   codeCaption: "Terminal",
   actions: [
-    { href: "/docs/introduction", label: "Get started", primary: true },
+    { href: "/docs/introduction/", label: "Get started", primary: true },
     { href: "https://github.com/jkrumm/basalt-ui", label: "GitHub" },
   ] satisfies SiteAction[],
 } as const;
@@ -129,8 +129,8 @@ export const CALL_TO_ACTION = {
   description:
     "Install the package, run init with the profile that fits, and build the first page.",
   actions: [
-    { href: "/docs/introduction", label: "Read the docs", primary: true },
-    { href: "/guides/content-sites", label: "Build a content site" },
+    { href: "/docs/introduction/", label: "Read the docs", primary: true },
+    { href: "/guides/content-sites/", label: "Build a content site" },
   ] satisfies SiteAction[],
 } as const;
 

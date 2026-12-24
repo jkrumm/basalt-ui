@@ -20,7 +20,7 @@ export type Area = {
 };
 
 /** The address of a part reference page; astro.config.mjs spells the same prefix for its link rewrite. */
-export const partHref = (stem: string): string => `/docs/parts/${stem}`;
+export const partHref = (stem: string): string => `/docs/parts/${stem}/`;
 
 /** A part's page on this site (`docs/button.md` is /docs/parts/button). */
 export const docHref = (doc: string): string => partHref(basename(doc, ".md"));
@@ -59,7 +59,7 @@ export const AREAS: readonly Area[] = [
     title: "Charts",
     from: "basalt-ui/charts",
     demo: { route: "/charts" },
-    docs: { href: "/charts" },
+    docs: { href: "/charts/" },
   },
   {
     id: "controls",
@@ -86,13 +86,13 @@ export const AREAS: readonly Area[] = [
     id: "static",
     title: "Static",
     from: "basalt-ui/static",
-    docs: { href: "/guides/content-sites" },
+    docs: { href: "/guides/content-sites/" },
   },
   {
     id: "base",
     title: "Base",
     demo: { route: "/kit/forms/inputs" },
-    docs: { href: "/docs/introduction" },
+    docs: { href: "/docs/introduction/" },
   },
 ];
 

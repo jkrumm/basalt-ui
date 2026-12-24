@@ -1,5 +1,5 @@
 ---
 // `/docs/` has no page of its own: the build writes a meta refresh to the first one.
 // 301 writes the refresh with no delay; 302, the default, waits two seconds.
-return Astro.redirect('/docs/introduction', 301)
+return Astro.redirect('/docs/introduction/', 301)
 ---

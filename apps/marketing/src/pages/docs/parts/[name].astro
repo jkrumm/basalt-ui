@@ -37,7 +37,7 @@ const listed = (area === undefined ? [] : [...area.components, ...area.others]).
 )
 const sidebar = [
   area === undefined
-    ? { title: PART_LABELS.guides, links: [{ href: '/docs/parts', label: PART_LABELS.title }] }
+    ? { title: PART_LABELS.guides, links: [{ href: '/docs/parts/', label: PART_LABELS.title }] }
     : {
         title: area.title,
         links: listed.map((p) => ({ href: partHref(stemOf(p.doc)), label: p.name, current: stemOf(p.doc) === entry.id })),
@@ -52,7 +52,7 @@ const components = siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABE
   breadcrumbs={[
     { label: LABELS.home, href: '/' },
     { label: LABELS.docs, href: '/docs/' },
-    { label: PART_LABELS.title, href: '/docs/parts' },
+    { label: PART_LABELS.title, href: '/docs/parts/' },
     { label: name },
   ]}
 >
