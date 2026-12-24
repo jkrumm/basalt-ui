@@ -8,7 +8,7 @@
  * allow the edit with one line.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
@@ -178,10 +178,18 @@ function postEdit(project: Project, input: HookInput): number {
   return report(hasStopEvent(project) ? findings.filter((f) => !HELD_TO_STOP.has(f.id)) : findings)
 }
 
-/** The Stop counter: one block per session, kept beside the temp files the OS clears. */
+/**
+ * The per-user notes directory: the managed shim's markers and these Stop counters share it. The shim's
+ * prune removes any 40-hex file older than a week each time it writes a marker.
+ */
+function notesDir(): string {
+  return join(tmpdir(), `basalt-notes-${process.getuid?.() ?? 0}`)
+}
+
+/** The Stop counter: one block per session, named like a marker so the shim's prune covers it. */
 function stopCounter(project: Project, session: string): string {
-  const key = createHash('sha256').update(`${project.root}\0${session}`).digest('hex').slice(0, 16)
-  return join(tmpdir(), `basalt-stop-${key}`)
+  const key = createHash('sha1').update(`stop\0${project.root}\0${session}`).digest('hex')
+  return join(notesDir(), key)
 }
 
 /**
@@ -195,6 +203,7 @@ function stop(project: Project, input: HookInput): number {
   if (existsSync(counter)) return 0
   const findings = unheld(project, changedFiles(project))
   if (findings.length === 0) return 0
+  mkdirSync(dirname(counter), { recursive: true })
   writeFileSync(counter, '1')
   return report(findings)
 }

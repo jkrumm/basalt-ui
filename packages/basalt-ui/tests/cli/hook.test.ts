@@ -314,6 +314,27 @@ describe('a shim that cannot run the bin allows the edit, with one line naming t
   })
 })
 
+describe('the Stop counter', () => {
+  it('lives in the notes directory, not loose in TMPDIR, and a counter older than a week goes', () => {
+    const t = tree('single')
+    const file = offender(t, 'src/a.tsx')
+    const stop = (session: string) =>
+      hook(t, { event: 'stop', input: { session_id: session, ...edit(file) } })
+    expect(stop('first').code).toBe(2)
+    expect(readdirSync(t.tmp).filter((name) => name.startsWith('basalt-stop-'))).toEqual([])
+    const [dir] = readdirSync(t.tmp).filter((name) => name.startsWith('basalt-notes-'))
+    const markers = join(t.tmp, dir!)
+    const [counter] = readdirSync(markers)
+    expect(counter).toMatch(/^[0-9a-f]{40}$/)
+    const old = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)
+    utimesSync(join(markers, counter!), old, old)
+    writeFileSync(join(markers, 'kept.txt'), '')
+    hook(t, { event: 'post-edit', input: { session_id: 'second', ...edit(file) } })
+    expect(readdirSync(markers)).not.toContain(counter!)
+    expect(readdirSync(markers)).toContain('kept.txt')
+  })
+})
+
 describe('the once-per-session markers', () => {
   it('sit in one directory, and a marker older than a week goes with the next one', () => {
     const t = tree('single')
