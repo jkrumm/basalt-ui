@@ -17,7 +17,7 @@ items; a header cell opens its column's menu; a view tab opens the view's menu o
 ## Signature
 
 ```ts
-DataTable<T, I = unknown>({ table, detail, height, virtual, focus, drag, }: DataTableProps<T, I>): ReactElement
+DataTable<T, I = unknown>(props: DataTableProps<T, I>): ReactElement
   // either height + virtual or neither
   table: DataTableInstance<T>
   detail?: DetailHost
