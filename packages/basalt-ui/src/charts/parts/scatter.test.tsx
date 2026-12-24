@@ -2,6 +2,8 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { dot } from '@tanstack/charts/dot'
+import { lineY } from '@tanstack/charts/line'
 import { nearestFocus } from '../core/compile'
 import { useChartFocus } from '../focus'
 import type { ChartFocus } from '../contract'
@@ -135,6 +137,45 @@ describe('Scatter', () => {
     }
     // search and login share an x: each is reached once, then the larger x.
     expect(seen).toEqual(['search', 'login', 'export'])
+  })
+})
+
+describe('Scatter marks', () => {
+  test('lines and rings draw under the dots, on the plot scales, a reversed y too', async () => {
+    let seen: { y: number; height: number } | undefined
+    const el = await mount(
+      <Scatter
+        label="Marked"
+        data={ROUTES}
+        x={{ value: (d) => d.calls }}
+        y={{ value: (d) => d.ms, domain: [1000, 0] }}
+        name={(d) => d.id}
+        marks={(plot) => {
+          seen = { y: plot.y(900), height: plot.plotHeight }
+          return [
+            lineY(plot.data, { id: 'ladder', x: (d) => d.calls, y: (d) => d.ms }),
+            dot(plot.data.slice(0, 1), {
+              id: 'ring',
+              x: (d) => d.calls,
+              y: (d) => d.ms,
+              r: 9,
+              fill: 'none',
+              stroke: 'currentColor',
+            }),
+          ]
+        }}
+        height={320}
+      />,
+    )
+    const ring = el.querySelector('circle[data-ts-key^="ring"]')
+    const points = [...el.querySelectorAll('circle[data-ts-key*="points"]')]
+    expect(el.querySelector('[data-ts-key^="ladder"]')).not.toBeNull()
+    expect(ring?.getAttribute('cy')).toBe(points[0]?.getAttribute('cy') as string)
+    expect(
+      ring!.compareDocumentPosition(points[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    // 900 of [1000, 0] sits near the bottom: `plot.y` follows the reversed axis.
+    expect(seen!.y).toBeGreaterThan(seen!.height * 0.8)
   })
 })
 

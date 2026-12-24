@@ -14,6 +14,7 @@ import { mark } from '../../core/messages/mark'
 import { useMessages } from '../../core/messages/use-messages'
 import type {
   CartesianChartBase,
+  ChartMarks,
   ChartName,
   ChartTooltipConfig,
   ChartPlot,
@@ -50,6 +51,7 @@ export type ScatterY<D> = Omit<YConfig, 'side' | 'gutter' | 'domain'> & {
 export type ScatterProps<D> = Pick<
   CartesianChartBase<D>,
   | 'data'
+  | 'marks'
   | 'zones'
   | 'refLines'
   | 'focus'
@@ -83,6 +85,9 @@ export type ScatterProps<D> = Pick<
 /** Room a log axis keeps past its end points, so a dot there is drawn whole. */
 const LOG_PAD = 1.15
 const LABEL_GAP = 3
+
+/** A page's marks drawn but never focused or clicked: the pointer names the points alone. */
+const inert = (marks: ChartMarks): ChartMarks => marks.map((m) => decorative(m))
 
 /** A log x with no domain of its own, padded past its positive values. */
 function logDomain<D>(data: readonly D[], x: (d: D) => number): [number, number] | undefined {
@@ -140,6 +145,11 @@ export function scatterLabels<D>(
  * with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
  * y and x rows.
  *
+ * `marks` draws what joins or circles the points (a line per group, a frontier, rings), from the
+ * engine marks of `basalt-ui/charts` on the plot's scales. They draw under the dots and take neither
+ * the pointer nor a click; `plot.visible` names the series the legend shows. `selection` takes a
+ * click or Enter on the point nearest the pointer.
+ *
  * @useWhen two measures of the same things are compared, and which thing is which matters
  * @neverWhen x is time or a category and the order is the point (use Lines or Bars)
  * @instead CartesianChart, Lines, Bars
@@ -152,10 +162,13 @@ export function scatterLabels<D>(
  *   y={{ value: (d) => d.p95, title: 'p95 ms' }}
  *   name={(d) => d.route}
  *   labelled={(d) => d.p95 > 800}
+ *   marks={(plot) => [lineY(plot.data, { x: (d) => d.requests, y: (d) => d.p95 })]}
+ *   selection={{ selected: route, onSelect: setRoute }}
  * />
  */
 export function Scatter<D>(props: ScatterProps<D>): ReactElement {
-  const { x, y, name, labelled, radius, series, seriesOf, paint, tooltip, data, ...rest } = props
+  const { x, y, name, labelled, radius, series, seriesOf, paint, tooltip, marks, data, ...rest } =
+    props
   const id = useId()
   const t = useMessages(mark)
   // The tooltip, the table and the summary read the true value, never the axis' short form.
@@ -191,12 +204,14 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
     ...(paint !== undefined && { paint }),
   }))
 
-  const marks = labelled
+  // `plot.y` maps an ascending domain; on a reversed one the same value sits mirrored.
+  const turned = (plot: ChartPlot<D>): ChartPlot<D> =>
+    turnedY ? { ...plot, y: (v, axis) => plot.plotHeight - plot.y(v, axis) } : plot
+  const labels = labelled
     ? (plot: ChartPlot<D>) => {
         // A series' rows are the whole data, so a row is read once, under the group it is in.
         const shown = new Set(plot.visible.map((s) => s.key))
-        // `plot.y` maps an ascending domain; on a reversed one the same value sits mirrored.
-        const pixelY = (v: number): number => (turnedY ? plot.plotHeight - plot.y(v) : plot.y(v))
+        const pixelY = turned(plot).y
         const points = plot.data.flatMap((d) => {
           const v = plottedY(d)
           const px = plot.x(x.value(d))
@@ -272,7 +287,8 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
       }}
       nearest={{ y: plottedY, descending: domain !== undefined && domain[0] > domain[1] }}
       rowName={name}
-      {...(marks && { marks })}
+      {...(labels && { marks: labels })}
+      {...(marks && { underlay: (plot: ChartPlot<D>) => inert(marks(turned(plot))) })}
     />
   )
 }

@@ -1,0 +1,5 @@
+kind: Added
+body: 'Scatter takes marks: lines, rings and halos drawn under the points on the plot scales, without taking the pointer or a click.'
+time: 2026-12-24T15:41:46.428842+01:00
+custom:
+    Issues: "10430"

@@ -23,6 +23,7 @@ y and x rows.
 ```ts
 Scatter<D>(props: ScatterProps<D>): ReactElement
   renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
+  marks?: CustomMarks<D>
   data: readonly D[]
   summary?: string
   table?: boolean
@@ -47,7 +48,7 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `FocusSource`, `Paint`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, FocusSource, Paint, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
+`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Paint`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Paint, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
 
 ## Example
 
@@ -59,5 +60,7 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
   y={{ value: (d) => d.p95, title: 'p95 ms' }}
   name={(d) => d.route}
   labelled={(d) => d.p95 > 800}
+  marks={(plot) => [lineY(plot.data, { x: (d) => d.requests, y: (d) => d.p95 })]}
+  selection={{ selected: route, onSelect: setRoute }}
 />
 ```
