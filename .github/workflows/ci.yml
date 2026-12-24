@@ -5,7 +5,7 @@ name: CI
 #     selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
 #   - master (a push) of a merged pull request whose tree its green run already proved runs `proven` (and `warm`, for the
-#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains skips the rest too: the tip's own push judges that tree. Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
+#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree. Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
 #     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
 #   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included. A regression the selections
 #     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate
