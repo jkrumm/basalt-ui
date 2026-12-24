@@ -20,6 +20,15 @@ describe('PageSummary', () => {
     expect(screen.getByRole('heading', { level: 2, name: '12 open, 3 need you' })).toBeDefined()
   })
 
+  test('a paused first read says it is offline and is not busy', () => {
+    const paused = { isPending: true, isError: false, error: null, fetchStatus: 'paused' as const }
+    render(<PageSummary phase={paused} sentence="12 open" facts={['a']} />)
+    expect(screen.getByText(/You are offline/)).toBeDefined()
+    expect(document.querySelector('[aria-busy]')).toBeNull()
+    expect(document.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0)
+    expect(screen.queryByRole('heading')).toBeNull()
+  })
+
   test('renders facts in order and drops null, false, undefined and empty ones', () => {
     render(
       <PageSummary

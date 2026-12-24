@@ -475,7 +475,7 @@ function causeOf(failed: readonly QueryResultLike[]): unknown {
 
 /**
  * One query result for a part that several queries feed, so every `phase` prop takes it and page
- * code reads its flags. The first that applies wins: a first load that failed, offline (a paused
+ * code asks `phaseTag` what it shows. The first that applies wins: a first load that failed, offline (a paused
  * first load), loading, stale (a refresh that failed, or placeholder data), ready. Retry refetches
  * only the queries that failed. One query comes back as a frame reads it.
  *
@@ -525,6 +525,23 @@ export function combineQueries(
     }
   }
   return { ...settled, isPlaceholderData: tags.includes('stale'), data }
+}
+
+/**
+ * What a frame given this `phase` shows, for page code that words something of its own: the data is
+ * on screen at `'ready'` and `'stale'`; `'loading'`, `'offline'` and `'error'` have none. Takes a
+ * `Phase`, a query or the result of `combineQueries`. Never `'empty'`: that needs the frame's `empty`.
+ *
+ * @useWhen page code must know whether a query or a combined read shows data, to word a heading or a count
+ * @neverWhen a part takes `phase` itself (pass it the query) or a region renders one result
+ * @instead combineQueries, QueryState
+ * @example
+ * const read = combineQueries(pace, quota)
+ * const tag = phaseTag(read)
+ * const shows = tag === 'ready' || tag === 'stale'
+ */
+export function phaseTag(phase: Phase | QueryStateLike): Exclude<PhaseTag, 'empty'> {
+  return resolveInput(phase).tag
 }
 
 function resolveInput(phase: Phase | QueryStateLike | undefined): Base {

@@ -1,0 +1,5 @@
+kind: Added
+body: phaseTag (basalt-ui/cards) says what a phase, a query or a combineQueries result shows, so page code reads no query flags.
+time: 2026-12-24T13:15:18.873101+01:00
+custom:
+    Issues: "10350"
