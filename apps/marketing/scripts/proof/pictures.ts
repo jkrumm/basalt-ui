@@ -155,7 +155,7 @@ export const SHOTS: readonly Shot[] = [
     source: "obsidian",
     route: "/Garden/Planting%20plan",
     watch: ["apps/demo/src", "packages"],
-    alt: "The basalt-ui-obsidian reader with its file tree beside an open note",
+    alt: "The Basalt Obsidian reader with its file tree beside an open note",
   },
   // the workspace seeds made-up sample drawings on a first visit: open one, never a real drawing
   {
@@ -163,7 +163,7 @@ export const SHOTS: readonly Shot[] = [
     source: "draw",
     route: "/",
     watch: ["apps/web/src", "packages/basalt-ui-draw/src/react"],
-    alt: "The basalt-ui-draw workspace with a made-up flow diagram open",
+    alt: "The Basalt Draw workspace with a made-up flow diagram open",
     prepare: async (page) => {
       await page.locator('a[href^="/d/"]').first().click();
       await page.locator(".excalidraw canvas").first().waitFor({ state: "visible" });
