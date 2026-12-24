@@ -1,0 +1,21 @@
+title: 'film.test.ts films its pages side by side in one Chrome instead of twelve in a row'
+kind: chore
+prio: 30
+paths:
+  - packages/basalt-ui/src/cli/shot/film.test.ts
+  - scripts/unit-test.ts
+  - scripts/ci-weights.json
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. It is the slowest unit file: 2,882 s over 27 recorded runs, 107 s each, and about 138 s on the MacBook step host, where it is the floor of the split unit-fast (208 s median against a goal of 150 s, Issue 10564).
+    It runs 12 rounds one after another, each with its own Chrome (film.test.ts:72-109). Nine film a route, and film.ts sleeps 8.6 s in each, about 77 s of plain waiting. harness.test.ts:383 already shares one Chrome.
+  what: |-
+    packages/basalt-ui/src/cli/shot/film.test.ts, scripts/unit-test.ts (HEAVY_MIB), scripts/ci-weights.json.
+  change: |-
+    One shared Chrome for the file (the pattern of harness.test.ts sharedChrome), rounds concurrent, both rounds of a two-round case in one Promise.all. Give the file its measured peak in HEAVY_MIB and a weight in ci-weights.json. Move "no route sells" and "film fails" onto the scripted browser of shot.test.ts only if that takes few lines: they prove control flow and need no picture.
+  acceptance: |-
+    Every assertion is still there, and CI still fails without a Chrome. The closing note gives the file's wall time and peak memory before and after on one step host; the target is under 45 s. Ten repeats on a loaded step host are green.
+  decided: |-
+    The sweep's default. The /enter case may stay serial or animate longer: its pair is shot 300 ms and 900 ms after a 1.5 s motion starts, and a stalled screenshot would miss it.
+  not: |-
+    film.ts itself and what a film records. The selection of this file is row sw-buib-check-fast-less.

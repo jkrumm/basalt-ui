@@ -1,0 +1,21 @@
+title: 'A busy stream no longer starves a pushed query, and a push does not undo a pending edit'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/data/live/bind-invalidation.ts
+  - packages/basalt-ui/src/data/optimistic.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. Confirmed by a second reader against query-core 5.108.4 source, not run.
+    bind-invalidation.ts:175 invalidates with the default cancelRefetch true. A pushed query that has data and whose fetch is slower than the gap between flushes is cancelled by every flush, so under steady frames it never updates. The first greeting already joins running requests (line 232, cancelRefetch: false).
+    Plausible, second part: a frame that matches a query while an optimistic mutation is pending refetches the old state, so the value flips back until the mutation settles (optimistic.ts:87-101 cancels only fetches already running; flush has no pending check).
+  what: |-
+    packages/basalt-ui/src/data/live/bind-invalidation.ts, packages/basalt-ui/src/data/live/bind-invalidation.test.ts, packages/basalt-ui/src/data/optimistic.ts, packages/basalt-ui/src/data/optimistic.test.ts, one changie fragment.
+  change: |-
+    flush passes cancelRefetch: false. A matched query that is fetching at flush time is invalidated once more after that fetch settles, else the last frame is lost; stop() drops the pending pass. Second part: write the test first (pushed query, pending mutation, one frame). If it reproduces, flush skips keys with a pending optimistic target and the last settle invalidates them; if not, say so in the closing note and leave optimistic.ts alone.
+  acceptance: |-
+    New test: a queryFn slower than the frame gap under a steady stream returns fresh data while frames keep coming, and a change that arrives during the last fetch is fetched after it; red before, green after. The existing tier and greeting tests stay green. make check-fast passes.
+  decided: |-
+    The sweep's default: join the running fetch and repeat once, instead of cancelling it.
+  not: |-
+    The debounce and max-wait figures, the first greeting's behaviour, other records under the same root: a frame for them still refetches.

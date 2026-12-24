@@ -1,0 +1,37 @@
+title: 'check-fast stops doing work nothing reads: app builds, four gates twice, and tests picked by accident'
+kind: chore
+prio: 30
+seat:
+  {
+    tier: opus,
+    effort: medium,
+    why: "opus because it changes what every lead's check proves: a wrong pick hides a red until CI",
+  }
+paths:
+  - Makefile
+  - scripts/unit-select.ts
+  - packages/basalt-ui/scripts/check-budgets/build-cache.ts
+  - docs/validation.md
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. Step records, 7 days to 2026-12-24 22:37, all hosts: basalt-ui unit-fast 89.6 CPU hours in 958 runs, static 37.0 in 1,198 (p50 69 s wall).
+    1. check-static ends in check-playground-builds (Makefile:144). Nothing later in check-fast reads those apps, and CI's checks job (ci.yml:308) and ci-gate build both again.
+    2. fmt:check, check-literals, check-coverage and check-contract-frozen run in check-cheap (Makefile:97) and again inside check-static (pre:first, check-gates:175-179) on the same tree.
+    3. cacheRoot() is null whenever CI is set (build-cache.ts:170). A factory step container sets CI=true and HOME=/tmp, so the budgets bundle cold on every step host though /cache persists.
+    4. unit-select.ts:105 takes any readdirSync for a sweep of the source. film.test.ts (107 s a run), shot.test.ts (16 s) and init.test.ts (17 s) list only temp directories of their own, yet every package change picks them.
+    5. unit-select.test.ts (20 s) is in every pick, though each module it tests already selects the whole suite (EVERYTHING, line 83).
+  what: |-
+    Makefile, scripts/check-fast.test.ts, scripts/unit-select.ts, scripts/unit-select.test.ts, packages/basalt-ui/scripts/check-budgets/build-cache.ts and its test, docs/validation.md.
+  change: |-
+    Five commits, each revertable:
+    1. Drop check-playground-builds from check-static; keep the rm -rf of the old app dists, check-pre and ci-gate.
+    2. check-static runs only what check-cheap has not: check-test-waits, check-budgets and the other gates. It is check-fast's alone, so make check and CI keep their targets whole.
+    3. Off on hosted CI only (CI set and no FACTORY_STEP_CORES); on a step host the cache lives under /cache.
+    4. An explicit list exempts the three from the sweep rule. init.test.ts stays picked for a change under agent/, configs/, tests/fixtures/stock/ or src/cli.
+    5. unit-select.test.ts joins SLOW.
+  acceptance: |-
+    make check-fast passes; check-fast.test.ts and unit-select.test.ts state the new picks (a src/ui change picks neither film nor shot, a src/cli/shot change picks both). The closing note gives cpu_s of one green static run and one green unit-fast run before and after, on one host, for the same change.
+  decided: |-
+    The sweep's defaults. CI keeps running the whole unit suite and both app builds, so a break these steps would have shown is red in the pull request.
+  not: |-
+    The order of the steps (measured: no gain), the unit split of Issue 10564, a memory of green inputs for static (test files are inputs of its gates).

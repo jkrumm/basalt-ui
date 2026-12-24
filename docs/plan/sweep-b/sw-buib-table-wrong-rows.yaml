@@ -1,0 +1,33 @@
+title: 'A table acts on and shows the rows the reader sees: select all, reset, open detail, bulk total'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/table/use-data-table.ts
+  - packages/basalt-ui/src/table/core/state.ts
+  - packages/basalt-ui/src/table/core/codec.ts
+  - packages/basalt-ui/src/table/parts/bulk-bar.tsx
+facts:
+  why: |-
+    Six confirmed faults, each found by reading and judged by a second reader (none was run). Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting.
+    1. Client table with selectAll and a search or column filter: "All N rows" counts the matching rows, but run() gets every page-filtered row, hidden ones included (use-data-table.ts:1157 passes data; selection.ts:81-95; bulk-bar.tsx:240). A destructive action hits rows the reader never saw.
+    2. resetOn and a smaller count in one render: the reset effect writes page 1 (state.ts:209-215), then the correction effect clamps the stale request.page over it (state.ts:217-221), so page 9 lands on page 2.
+    3. An open detail shows the row as it was once the row is off the current page (byId from the page rows, use-data-table.ts:816).
+    4. Server table: the bulk total sums only the loaded ticked rows while the bar says all N selected (bulk-bar.tsx:243).
+    5. A progress column's range filter is dropped from a URL-backed table (codec.ts:59, NUMERIC_KINDS omits progress).
+    6. pager 'more' on a table with no cursor slices rows and draws no pager, so the rest cannot be reached (use-data-table.ts:565-568, parts/pager.tsx:139).
+  what: |-
+    packages/basalt-ui/src/table/use-data-table.ts, packages/basalt-ui/src/table/core/state.ts, packages/basalt-ui/src/table/core/codec.ts, packages/basalt-ui/src/table/parts/bulk-bar.tsx, the test beside each, one changie fragment.
+  change: |-
+    Write the failing test first for each, then:
+    1. All-matching on a client table resolves data by the ids of the matched rows (keep data order); a changed page filter clears all-matching. Ticked ids keep rows a filter hides, as today.
+    2. The correction reads page and pageSize from latest.current.request. No write while count is undefined.
+    3. The shown id is looked up in the loaded rows (options.data); a row no longer loaded falls back as today.
+    4. Show the total only when the loaded ticked rows are all of the selection.
+    5. Add progress to NUMERIC_KINDS.
+    6. 'more' with no cursor falls back to 'pages'.
+  acceptance: |-
+    Six new tests are red before and green after: client selectAll with q set hands run() only matching rows; resetOn plus a smaller count lands on page 1; an edited row that sorts off the page updates in the open detail; the server total is absent on a partly loaded selection; a progress range survives encode and decode; 'more' with no cursor draws the pages. make check-fast passes.
+  decided: |-
+    The sweep's defaults: a wrong total is hidden, not estimated; server selection and the Selection shape stay as they are.
+  not: |-
+    No change of look, public types or server behaviour. Other table faults: row sw-buib-table-kinds.

@@ -1,0 +1,22 @@
+title: 'An Astro byte budget forgives a small overshoot, so a few bytes stop turning a pull request red'
+kind: chore
+prio: 30
+after: [sw-buib-check-fast-less]
+paths:
+  - apps/playground-astro/scripts/matrix.ts
+  - docs/validation.md
+  - apps/marketing/src/articles/what-a-static-page-costs.mdx
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. The Astro matrix is the most frequent red job of a pull request: 10 of 22 sampled failed runs since 20 December. The overshoots read were 1 to 585 B, no broken part among them. In the factory it took 9.9 CPU hours in 133 runs that week, 54 of them red.
+    A budget is written at the measured size plus 1 KiB (matrix.ts:44) and breaks on the first byte past it (budgetBreach, matrix.ts:342). A replay of the raises since 18 December: 22 raise commits with today's rule, 5 with 2 KiB of extra headroom in the check, 4 with 3 KiB.
+  what: |-
+    apps/playground-astro/scripts/matrix.ts, apps/playground-astro/scripts/matrix.test.ts, docs/v3/verdicts/astro-matrix.md (rendered), docs/validation.md; one sentence of apps/marketing/src/articles/what-a-static-page-costs.mdx.
+  change: |-
+    One constant of 2 KiB counted on top of the recorded budget in budgetBreach, the family and runtime checks of compare(), and fit(). It is never written into the record, so it does not add up. Correct the sentence that says how a budget is set in validation.md:255, in the rendered record and in the article (line 14), so each stays true.
+  acceptance: |-
+    matrix.test.ts: an overshoot of 2,048 B passes and 2,049 B fails for a part, a family and the runtime, and two raises in a row do not widen the headroom. matrix.ts --check-render passes. make check-fast passes.
+  decided: |-
+    The sweep's default is 2 KiB, the knee of the replay. A leak below it goes unseen until the next raise; the smallest island measured is 9.5 KiB.
+  not: |-
+    No re-record of the matrix, no change of parts or modes, and the check-budgets headroom (128 B, set on 23 December) stays.
