@@ -233,6 +233,7 @@ export const USAGE =
   '  A component can declare a rest anchor absent in a URL state with data-shot-absent="empty error": that\n' +
   '  cell is recorded `absent`, not `error`. So is an anchor with no data-phase of its own that is gone because\n' +
   "  a wrapper holding the data-phase (QueryState) drew the state; shot then adds that state's full-page shot.\n" +
+  '  data-shot-cut="<reason>" marks a cut meant to be there (a prompt bar), which detect else names as craft-6/cut-text.\n' +
   '  data-shot-exclude="<name>" takes a subtree the app cannot restyle (an embedded editor) out of the measured\n' +
   '  checks: no anchor and no craft-1 or craft-2 finding from anything in it; metrics.json and detect list it by name.\n' +
   "  The document's overflow (craft-6) still counts what the subtree widens.\n\n" +

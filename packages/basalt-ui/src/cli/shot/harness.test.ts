@@ -10,9 +10,17 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { capture, coveredInPage, pageSize, readFactsInPage, readScaleInPage } from './capture'
+import {
+  capture,
+  coveredInPage,
+  openContext,
+  pageSize,
+  readFactsInPage,
+  readScaleInPage,
+} from './capture'
 import type { PwBrowser, PwPage } from './playwright'
 import { ShotError, resolvePlaywright, withBrowser } from './playwright'
+import { measureAnchor } from './measure'
 import { NO_STATES_NOTE, parseViewport } from './types'
 import type { ShotState, ViewportSpec } from './types'
 
@@ -945,5 +953,78 @@ describe.concurrent('keys state', () => {
       },
       '/keys',
     )
+  }, 120_000)
+})
+
+/** The measurer's layout readings, on real boxes: each rule with a hit and a clean case. */
+describe.concurrent('measured layout', () => {
+  const measure = async (body: string) => {
+    if (!pw) {
+      if (process.env['CI']) throw new Error('no Playwright to run the real-Chrome tests in CI')
+      return null
+    }
+    const context = await openContext(await sharedChrome(), 'light', specs('800x900')[0]!)
+    try {
+      const page = await context.newPage()
+      await page.setContent(
+        `<style>body{margin:0;font:14px/20px sans-serif}.grid{display:grid;grid-template-columns:repeat(3,200px);gap:12px}.tile{border:1px solid #999;height:200px}.cut{width:60px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}</style><section id="root">${body}</section>`,
+        { waitUntil: 'load' },
+      )
+      return await page.locator('#root').evaluate(measureAnchor)
+    } finally {
+      await context.close()
+    }
+  }
+  const long = 'a sentence far wider than sixty pixels'
+
+  test('cut text: the innermost clipping box is named, meant and drawn cuts are not', async () => {
+    const hit = await measure(
+      `<style>.unit::after{content:' per month'}</style><div style="width:50px;overflow:hidden;white-space:nowrap"><span class="unit">30,349</span></div><div class="cut unit">30,349</div><div style="width:80px;overflow:hidden"><div class="cut">${long}</div></div><div style="width:40px;overflow:clip;white-space:nowrap">${long}</div>`,
+    )
+    const clean = await measure(
+      `<code class="cut" style="display:block">${long}</code><div class="cut" data-shot-cut="prompt bar">${long}</div><div class="cut" inert>${long}</div><div class="cut" aria-hidden="true">${long}</div>` +
+        `<div style="width:200px;overflow:hidden"><p style="width:260px">Hi</p></div><div style="width:60px;overflow:hidden;white-space:nowrap">ok<span style="margin-left:200px">${long}</span></div>` +
+        `<div class="cut" data-basalt-figure>${long}</div>` +
+        `<div style="width:60px;overflow:auto;white-space:nowrap">${long}</div><div style="width:60px;overflow:hidden;position:relative;height:40px">ok<i style="position:absolute;left:0;width:300px;height:8px"></i></div>`,
+    )
+    if (!hit || !clean) return
+    expect(hit.cutText).toHaveLength(4)
+    expect(clean.cutText).toEqual([])
+  }, 120_000)
+
+  test('empty tile: a void is named; a painted box with children fills its tile', async () => {
+    const backs =
+      '<div style="margin-top:60px;height:120px;border:1px solid #999"><span></span></div>'
+    const hit = await measure(
+      `<div class="grid"><div class="tile">Title</div>${`<div class="tile">${backs}</div>`.repeat(3)}</div>`,
+    )
+    const clean = await measure(
+      `<div class="grid">${`<div class="tile">${backs}</div>`.repeat(4)}</div>`,
+    )
+    if (!hit || !clean) return
+    expect(hit.emptyTiles).toHaveLength(1)
+    expect(clean.emptyTiles).toEqual([])
+  }, 120_000)
+
+  test('lone tile: a last row under 60% is named; a full or spanned row is not', async () => {
+    const tiles = (n: number) => '<div class="tile">x</div>'.repeat(n)
+    const hit = await measure(`<div class="grid">${tiles(4)}</div>`)
+    const clean = await measure(
+      `<div class="grid">${tiles(6)}</div><div class="grid">${tiles(3)}<div class="tile" style="grid-column:1/-1">x</div></div>` +
+        `<div class="grid"><div class="tile" style="grid-row:span 2;height:auto">x</div>${tiles(1)}<div class="tile" style="grid-column:span 1">x</div>${tiles(1)}</div>`,
+    )
+    if (!hit || !clean) return
+    expect(hit.loneTiles).toHaveLength(1)
+    expect(clean.loneTiles).toEqual([])
+  }, 120_000)
+
+  test('picture over text: an svg covers where it paints, not by its empty box or its own text', async () => {
+    const layer = (shape: string) =>
+      `<div style="position:relative;width:300px;height:80px"><svg width="300" height="80"><text x="0" y="28">label</text></svg><svg width="300" height="80" style="position:absolute;inset:0">${shape}</svg></div>`
+    const hit = await measure(layer('<rect width="300" height="80" fill="#333"/>'))
+    const clean = await measure(layer('<path d="M0 70H300" stroke="#333"/>'))
+    if (!hit || !clean) return
+    expect(hit.coveredText).toHaveLength(1)
+    expect(clean.coveredText).toEqual([])
   }, 120_000)
 })

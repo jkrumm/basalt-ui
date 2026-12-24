@@ -146,6 +146,9 @@ export function measureAnchor(root: Element): Reading {
     return null
   }
   const small: string[] = []
+  // Boxes that clip their x axis around content wider than they are; which of them cut text is read after the walk.
+  const UNCUT = 'code, pre, svg, [inert], [aria-hidden="true"], [data-shot-cut]'
+  const clipping: Element[] = []
   const words: { el: Element; r: { left: number; top: number; right: number; bottom: number } }[] =
     []
   // The pictures: an image, canvas or video, an svg outside a chart, and the site pictures a page tags.
@@ -266,6 +269,16 @@ export function measureAnchor(root: Element): Reading {
     }
     // Text no one sees: a 1 px box, or one inside a 1 px clip (`sr-only`: a chart's or a rail's screen-reader table).
     const clipped = r.width <= 1 || r.height <= 1 || unseen(el) || closed(el)
+    if (
+      (/^(hidden|clip)$/.test(s.overflowX) ||
+        (s.textOverflow === 'ellipsis' && s.overflowX !== 'visible')) &&
+      el.scrollWidth - el.clientWidth > 1 &&
+      el.clientWidth > 1 &&
+      !clipped &&
+      !el.closest(UNCUT) &&
+      !anyUp(el, (a) => a.opacity === '0')
+    )
+      clipping.push(el)
     if (el.matches(control) && s.display !== 'inline' && !clipped && !el.closest('label')) {
       // WCAG 2.5.8: a control is at least 24 px each way. Its target is its box unioned with the invisible `::after`
       // overlay the parts draw to reach the floor (checkbox, radio, switch, stepper), centred on the box and so
@@ -391,7 +404,12 @@ export function measureAnchor(root: Element): Reading {
       const [top, bottom] = [Math.max(pic.r.top, a.r.top), Math.min(pic.r.bottom, a.r.bottom)]
       if (right - left <= 2 || bottom - top <= 2) continue
       const hits = document.elementsFromPoint((left + right) / 2, (top + bottom) / 2)
-      const over = hits.findIndex((h) => pic.el.contains(h))
+      // An svg's own box is hit where it draws nothing (a line layered over another svg's labels): only its shapes,
+      // or a background of its own, cover.
+      const over = hits.findIndex(
+        (h) =>
+          pic.el.contains(h) && !(h.tagName.toLowerCase() === 'svg' && !fills(getComputedStyle(h))),
+      )
       const under = hits.indexOf(a.el)
       if (over === -1 || under === -1 || over > under) continue
       const pair = `${pathOf(a.el)} under ${pathOf(pic.el)}`
@@ -437,6 +455,115 @@ export function measureAnchor(root: Element): Reading {
   }
   for (const a of words) leaves(a.el, a.r)
   for (const pic of pictures) leaves(pic.el, pic.r)
+
+  // cutText: the innermost clipping box with a text run past one of its sides. A clipped decoration (a glow, a picture)
+  // cuts no word; a scroller between the two keeps its text reachable.
+  const cutText: string[] = []
+  const cuts = clipping.filter((box) => {
+    // An ellipsis over words is a cut whatever overflowed, a pseudo-element's unit too.
+    // A figure's ellipsis is craft-6/cut-figure's, read for the whole page.
+    if (getComputedStyle(box).textOverflow === 'ellipsis' && box.textContent?.trim())
+      return box.closest('[data-basalt-figure]') === null
+    const r = box.getBoundingClientRect()
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const holder = node.parentElement
+      if (!node.textContent?.trim() || !holder) continue
+      const s = getComputedStyle(holder)
+      const h = holder.getBoundingClientRect()
+      if (!shown(s) || excluded(holder) || holder.closest(UNCUT) || unseen(holder)) continue
+      if (s.display !== 'inline' && (h.width <= 1 || h.height <= 1)) continue
+      let scrolls = false
+      for (let n: Element | null = holder; n && n !== box; n = n.parentElement)
+        if (/^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) scrolls = true
+      if (scrolls) continue
+      range.selectNodeContents(node)
+      const t = range.getBoundingClientRect()
+      // Text wholly outside the box is hidden (a drawer off screen), not cut. An inline holder's box counts too: what a
+      // pseudo-element draws (a figure's unit) is in no text range.
+      const past = (b: DOMRect): boolean => b.right - r.right > 1 || r.left - b.left > 1
+      if (t.width <= 0 || t.right <= r.left || t.left >= r.right) continue
+      if (past(t) || (holder !== box && s.display.startsWith('inline') && past(h))) return true
+    }
+    return false
+  })
+  for (const box of cuts) {
+    if (cuts.some((o) => o !== box && box.contains(o)) || cutText.length >= 20) continue
+    const said = (box.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)
+    cutText.push(`${pathOf(box)} "${said}" by ${box.scrollWidth - box.clientWidth} px`)
+  }
+
+  // emptyTiles and loneTiles: a grid of four or more children. A tile is a painted child at least 120 px high; a box
+  // with a fill, a border or a shadow counts as painted inside it, with children too (a drawn card back).
+  const paints = (el: Element, s: CSSStyleDeclaration): boolean =>
+    fills(s) ||
+    s.backgroundImage !== 'none' ||
+    s.boxShadow !== 'none' ||
+    edges(s, 'border', '-width').some((w) => w > 0) ||
+    ['::before', '::after'].some((p) => fills(getComputedStyle(el, p)))
+  const emptiest = (tile: Element, box: DOMRect): number => {
+    const spans: [number, number][] = []
+    for (const el of [tile, ...Array.from(tile.querySelectorAll('*'))]) {
+      const s = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      if (!shown(s) || r.width <= 1 || r.height <= 1 || closed(el) || unseen(el)) continue
+      // A box nearly the tile's height is the tile's own face, not content.
+      const solid =
+        excluded(el) ||
+        /^(svg|img|canvas|video|input|textarea|select)$/i.test(el.tagName) ||
+        el.matches(PICTURE) ||
+        (el !== tile && r.height < box.height * 0.9 && paints(el, s))
+      if (solid) spans.push([r.top, r.bottom])
+      for (const node of el.childNodes) {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue
+        range.selectNodeContents(node)
+        const t = range.getBoundingClientRect()
+        spans.push([t.top, t.bottom])
+      }
+    }
+    let cursor = box.top
+    let longest = 0
+    for (const [a, b] of spans.toSorted((x, y) => x[0] - y[0])) {
+      longest = Math.max(longest, Math.min(a, box.bottom) - cursor)
+      cursor = Math.max(cursor, Math.min(b, box.bottom))
+    }
+    return Math.max(longest, box.bottom - cursor)
+  }
+  const emptyTiles: string[] = []
+  const loneTiles: string[] = []
+  for (const grid of [root, ...Array.from(root.querySelectorAll('*'))]) {
+    const s = getComputedStyle(grid)
+    if (!shown(s) || !/^(inline-)?grid$/.test(s.display)) continue
+    if (excluded(grid) || closed(grid) || grid.closest('svg, [aria-hidden="true"]')) continue
+    const items = Array.from(grid.children).flatMap((el) => {
+      const style = getComputedStyle(el)
+      const r = el.getBoundingClientRect()
+      const out = style.position === 'absolute' || style.position === 'fixed'
+      return !out && shown(style) && r.width > 0 && r.height > 0 ? [{ el, style, r }] : []
+    })
+    if (items.length < 4) continue
+    const tiles = items.filter((i) => i.r.height >= 120 && paints(i.el, i.style))
+    if (tiles.length === 0) continue
+    for (const { el, style, r } of tiles) {
+      // A picture, or a tile painted with one, is full by itself.
+      if (el.matches(PICTURE) || style.backgroundImage.includes('url(')) continue
+      const run = emptiest(el, r)
+      if (run <= 60 || run / r.height < 0.4 || emptyTiles.length >= 20) continue
+      emptyTiles.push(
+        `${pathOf(el)} ${Math.round((run / r.height) * 100)}% of ${Math.round(r.height)} px`,
+      )
+    }
+    if (new Set(items.map((i) => Math.round(i.r.left))).size < 2) continue
+    // The last row starts with the lowest child; a taller neighbour that spans into it fills it too.
+    const lastTop = Math.max(...items.map((i) => i.r.top))
+    const last = items.filter((i) => i.r.bottom > lastTop + 2)
+    // The width the items take over all rows: fixed tracks may leave the grid's own box wider.
+    const width = Math.max(...items.map((i) => i.r.right)) - Math.min(...items.map((i) => i.r.left))
+    const filled =
+      last.reduce((sum, i) => sum + i.r.width, 0) + (last.length - 1) * (px(s.columnGap) || 0)
+    if (filled / width < 0.6 && loneTiles.length < 10)
+      loneTiles.push(`${pathOf(grid)} last row fills ${Math.round((filled / width) * 100)}%`)
+  }
 
   // Columns the table plan hides without a word: a header the tier CSS removed from a table that is a table, and a
   // column no phone card shows. The ids come from `data-col`; the table is named by its caption.
@@ -496,6 +623,9 @@ export function measureAnchor(root: Element): Reading {
     controlOverlaps,
     coveredText,
     leavingTile,
+    cutText,
+    emptyTiles,
+    loneTiles,
     hiddenColumns,
     cardLeftColumns,
     emptyAtRest,
