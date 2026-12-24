@@ -250,6 +250,7 @@
   "SitePostList": "basalt-ui:apps/marketing/src/pages/guides/index.astro",
   "SiteChangelog": "basalt-ui:apps/marketing/src/pages/changelog.astro",
   "basaltShiki": "basalt-ui:apps/playground-astro/astro.site.config.mjs",
+  "SiteMotionToggle": "basalt-ui:apps/marketing/src/pages/index.astro",
   "ThemeSwitch": "basalt-ui:apps/marketing/src/layouts/Layout.astro",
   "AccentSwitch": "basalt-ui:apps/marketing/src/pages/lab/c.astro (variant C's seed switch, an island today; Issue 6978)",
   "siteMdxComponents": "basalt-ui:apps/marketing/src/pages/guides/[...slug].astro",

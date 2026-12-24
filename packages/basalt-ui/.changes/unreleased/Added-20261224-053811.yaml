@@ -1,0 +1,5 @@
+kind: Added
+body: 'SiteMotionToggle in basalt-ui/static: one icon button that pauses the motion of a page, remembers the choice for the visit and hides under reduced motion; its script joins siteScript().'
+time: 2026-12-24T05:38:11.314383+01:00
+custom:
+    Issues: "10027"

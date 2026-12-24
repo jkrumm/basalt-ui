@@ -1235,9 +1235,11 @@ describe('siteScript', () => {
   // -> 2730 (Issue 9399): a code block wider than its frame becomes a named tab stop, and the skip link
   // finds a `<main>` with no id, about 195 B
   // -> 3575 (Issue 9547): the diagram duty, about 840 B; a built page ships it only with a `SiteDiagram`
-  test('stays inside the 3575 B gzip budget together with themeScript', () => {
+  // -> 3800 (Issue 10027): the motion duty, about 220 B; a built page ships it only with a
+  // `SiteMotionToggle` or a `client:only` island
+  test('stays inside the 3800 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(3575)
+    expect(bytes).toBeLessThanOrEqual(3800)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
@@ -1254,6 +1256,7 @@ describe('siteScript', () => {
       picture: 'data-basalt-eager',
       follow: 'data-basalt-follow',
       diagram: 'data-basalt-diagram',
+      motion: 'data-basalt-motion',
     } as const
     for (const [part, mark] of Object.entries(marks) as [keyof typeof marks, string][]) {
       const script = siteScript({}, [part])

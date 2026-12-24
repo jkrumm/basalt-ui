@@ -7,7 +7,7 @@
  * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion). Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
+ * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -29,6 +29,7 @@ export type SiteScriptPart =
   | 'picture'
   | 'follow'
   | 'diagram'
+  | 'motion'
 
 const ALL_PARTS: readonly SiteScriptPart[] = [
   'scheme',
@@ -39,11 +40,12 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
   'picture',
   'follow',
   'diagram',
+  'motion',
 ]
 
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
- * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll. `basaltAstro()`
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll, and `SiteMotionToggle` stops the page's motion. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
@@ -59,7 +61,7 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, accent, copy, tabs, nav, picture, follow, diagram] = ALL_PARTS.map(has)
+  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion] = ALL_PARTS.map(has)
   if (!ALL_PARTS.some(has)) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
@@ -100,7 +102,17 @@ export function siteScript(
       `if(c)p.ariaLabel=f.getAttribute("data-scroll-label")||c.ariaLabel||c.firstChild.textContent}else if(p.role=="group"){p.removeAttribute("tabindex");p.role=p.ariaLabel=null}}});for(var p of d.querySelectorAll("[data-basalt-code] pre"))o.observe(p)}`,
     )
   }
-  if (tabs || scheme || accent || copy) {
+  if (motion) {
+    // the choice lasts the visit: every toggle and its target follow it, one event a target. Applied
+    // once the body is parsed, since the script runs in the head
+    out.push(
+      `function mo(v){var s=[];for(var b of d.querySelectorAll("[data-basalt-motion]")){var q=b.getAttribute("data-target")||"main",t=b.closest(q)||d.querySelector(q);b.toggleAttribute("data-paused",v);`,
+      `if(t&&s.indexOf(t)<0){s.push(t);if(v)t.setAttribute("data-motion","reduced");else t.removeAttribute("data-motion");t.dispatchEvent(new CustomEvent("basalt:motion",{bubbles:!0,detail:{paused:v}}))}}}`,
+      `function ml(){try{if(sessionStorage.getItem("basalt:motion"))mo(!0)}catch(x){}}`,
+      `if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",ml);else ml();`,
+    )
+  }
+  if (tabs || scheme || accent || copy || motion) {
     out.push(
       `d.addEventListener("click",function(e){var t=e.target instanceof Element?e.target:null;if(!t)return;`,
     )
@@ -121,6 +133,12 @@ export function siteScript(
         `if(!ac.closest("[data-persist]")){var m;try{m=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)}))}catch(x){}if(!m||typeof m!=="object"||Array.isArray(m))m={};try{`,
         `if(w==="default")delete m.accent;else m.accent=w;`,
         `if(Object.keys(m).length)localStorage.setItem(${JSON.stringify(APPEARANCE_KEY)},JSON.stringify(m));else localStorage.removeItem(${JSON.stringify(APPEARANCE_KEY)})}catch(x){}}sa();return}`,
+      )
+    }
+    if (motion) {
+      out.push(
+        `var mb=t.closest("[data-basalt-motion]");if(mb){var mv=!mb.hasAttribute("data-paused");`,
+        `try{if(mv)sessionStorage.setItem("basalt:motion","1");else sessionStorage.removeItem("basalt:motion")}catch(x){}mo(mv);return}`,
       )
     }
     // the copy duty comes last: it ends the handler with a bare `return` when the click is not a copy
