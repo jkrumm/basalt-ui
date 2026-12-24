@@ -1608,6 +1608,17 @@
       "manual": true,
       "note": "CopyButton is interaction required, so a static one now fails basaltAstro() at build time; the island is the one button that copies",
       "verify": "astro build: a CopyButton outside an island fails"
+    },
+    {
+      "id": "ui-date-picker-value-null",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/date-picker",
+      "to": "DatePicker onValueChange receives CalendarDate | null; type the setter for null",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a preset with an empty value now clears the field and reports null",
+      "verify": "typecheck the app"
     }
   ],
   "tokens": {

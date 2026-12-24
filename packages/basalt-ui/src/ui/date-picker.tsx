@@ -92,15 +92,18 @@ export type DatePickerProps = Layout &
     /** The picked day as `YYYY-MM-DD`, or null. Never a `Date`. Omit it to leave the picker uncontrolled. */
     value?: CalendarDate | null
     defaultValue?: CalendarDate | null
-    /** Called with the clicked day, as `YYYY-MM-DD`. */
-    onValueChange?: (value: CalendarDate) => void
+    /** Called with the picked day as `YYYY-MM-DD`, or null when a preset with an empty `value` clears the field. */
+    onValueChange?: (value: CalendarDate | null) => void
     /** Called when the calendar closes, so a validator runs after the pick. */
     onBlur?: () => void
     /**
      * A row of shortcut pills above the calendar (Today, Tomorrow), each `value` a `YYYY-MM-DD`
-     * day and its `label` the caller's words. Picking one commits that day and closes.
+     * day, or `''` to clear the field ("No date"), and its `label` the caller's words. Picking one
+     * commits that value and closes.
      */
     presets?: readonly QuickPick[]
+    /** One button of the caller's under the calendar ("Keep as text"): it calls `run` and closes. */
+    action?: { label: ReactNode; run: () => void }
   }
 
 /** A moment as local wall time, `YYYY-MM-DDTHH:mm`. No zone, no seconds, never a `Date`. */
@@ -173,6 +176,7 @@ function PickerShell({
   setOpen,
   presets,
   done,
+  action,
   children,
 }: {
   slot: 'date-picker' | 'date-range-picker' | 'date-time-picker'
@@ -186,6 +190,8 @@ function PickerShell({
   presets?: ReactNode
   /** A Done button on every presentation (a picker whose pick is not a click): `onDone` commits. */
   done?: { disabled: boolean; onDone: () => void }
+  /** The caller's button between the calendar and Done. */
+  action?: ReactNode
   children: ReactElement
 }): ReactElement {
   const autoId = useId()
@@ -225,6 +231,7 @@ function PickerShell({
       <PopoverContent {...(popupName as DatePickerName)} align="start" className="w-auto">
         {presets}
         {children}
+        {action}
         {done === undefined ? <SheetDone /> : <DoneButton {...done} />}
       </PopoverContent>
     </Popover>
@@ -286,6 +293,9 @@ function DoneButton({ disabled, onDone }: { disabled: boolean; onDone: () => voi
  * `DateRangePicker` takes the same strings for a from and to day and reports a range only when both ends exist.
  * This module alone loads `react-day-picker`; nothing in a barrel imports it.
  *
+ * A preset with an empty `value` clears the field (`onValueChange(null)`), and `action` puts one
+ * button of the caller's in the popup.
+ *
  * @useWhen the user picks one calendar day (a due date, a birthday, a report day)
  * @neverWhen a time of day or a time zone matters (the value has neither) or the user picks a span (use `DateRangePicker`)
  * @instead Calendar, Schedule
@@ -300,6 +310,7 @@ export function DatePicker({
   onValueChange,
   onBlur,
   presets,
+  action,
   placeholder,
   size,
   className,
@@ -346,16 +357,32 @@ export function DatePicker({
             <PresetRow
               name={name}
               options={presets}
-              value={picked}
+              value={picked ?? ''}
               onPick={(next) => {
-                if (toLocalDate(next as CalendarDate) === undefined) return
-                setInner(next as CalendarDate)
-                onValueChange?.(next as CalendarDate)
+                const day = next === '' ? null : (next as CalendarDate)
+                if (day !== null && toLocalDate(day) === undefined) return
+                setInner(day)
+                onValueChange?.(day)
                 state.setOpen(false)
               }}
             />
           ),
         })}
+      {...(action !== undefined && {
+        action: (
+          <Button
+            type="button"
+            variant="secondary"
+            className="mt-3 w-full"
+            onClick={() => {
+              action.run()
+              state.setOpen(false)
+            }}
+          >
+            {action.label}
+          </Button>
+        ),
+      })}
     >
       <DayPicker
         {...calendar}

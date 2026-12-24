@@ -22,7 +22,7 @@ This module alone loads `react-day-picker`; nothing in a barrel imports it.
 ### `DatePicker`
 
 ```ts
-DatePicker({ value, defaultValue, onValueChange, onBlur, presets, placeholder, size, className, id, disabled, present, open, defaultOpen, onOpenChange, ...name }: DatePickerProps): ReactElement
+DatePicker({ value, defaultValue, onValueChange, onBlur, presets, action, placeholder, size, className, id, disabled, present, open, defaultOpen, onOpenChange, ...name }: DatePickerProps): ReactElement
   // either aria-label or aria-labelledby
   size?: "sm" | "md" | null
   className?: string  // Layout only (`w-48`, `flex-1`)
@@ -36,9 +36,10 @@ DatePicker({ value, defaultValue, onValueChange, onBlur, presets, placeholder, s
   aria-label: string
   value?: `${number}-${number}-${number}` | null  // The picked day as `YYYY-MM-DD`, or null
   defaultValue?: `${number}-${number}-${number}` | null
-  onValueChange?: (value: CalendarDate) => void  // Called with the clicked day, as `YYYY-MM-DD`
+  onValueChange?: (value: CalendarDate | null) => void  // Called with the picked day as `YYYY-MM-DD`, or null when a preset with an empty `value` clears the field
   onBlur?: () => void  // Called when the calendar closes, so a validator runs after the pick
-  presets?: readonly QuickPick[]  // A row of shortcut pills above the calendar (Today, Tomorrow), each `value` a `YYYY-MM-DD` day and its `label` the caller's words
+  presets?: readonly QuickPick[]  // A row of shortcut pills above the calendar (Today, Tomorrow), each `value` a `YYYY-MM-DD` day, or `''` to clear the field ("No date"), and its `label` the caller's words
+  action?: { label: ReactNode; run: () => void; }  // One button of the caller's under the calendar ("Keep as text"): it calls `run` and closes
   aria-labelledby: string
 ```
 

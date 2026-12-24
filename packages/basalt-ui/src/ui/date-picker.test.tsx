@@ -69,7 +69,7 @@ for (const zone of ZONES) {
     })
 
     test('picking the 20th emits the 20th, shows it, and closes the calendar', async () => {
-      const picked: CalendarDate[] = []
+      const picked: (CalendarDate | null)[] = []
       render(
         <DatePicker
           aria-label="Due date"
@@ -94,7 +94,7 @@ for (const zone of ZONES) {
     })
 
     test('the first and last day of a month survive the round trip', () => {
-      const picked: CalendarDate[] = []
+      const picked: (CalendarDate | null)[] = []
       render(
         <DatePicker
           aria-label="Due date"
@@ -189,7 +189,7 @@ describe('date-picker module', () => {
 
 describe('form binding', () => {
   test('a pick calls onValueChange with the day', () => {
-    const picked: CalendarDate[] = []
+    const picked: (CalendarDate | null)[] = []
     render(<DatePicker aria-label="Due date" defaultOpen onValueChange={(v) => picked.push(v)} />)
     fireEvent.click(dayButton('2026-11-20'))
     expect(picked).toEqual(['2026-11-20'])
@@ -260,7 +260,7 @@ describe('DatePicker presets', () => {
     { value: '2026-11-19', label: 'Next week' },
   ]
   test('a preset commits its day and closes', async () => {
-    const picked: CalendarDate[] = []
+    const picked: (CalendarDate | null)[] = []
     render(
       <DatePicker
         aria-label="Due date"
@@ -271,6 +271,40 @@ describe('DatePicker presets', () => {
     )
     fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
     expect(picked).toEqual(['2026-11-13'])
+    expect(trigger().textContent).toContain('Nov 13')
+    await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
+  })
+  test('a preset with an empty value clears the field and closes', async () => {
+    const picked: (CalendarDate | null)[] = []
+    render(
+      <DatePicker
+        aria-label="Due date"
+        defaultOpen
+        defaultValue="2026-11-13"
+        presets={[{ value: '', label: 'No date' }]}
+        onValueChange={(v) => picked.push(v)}
+      />,
+    )
+    fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
+    expect(picked).toEqual([null])
+    expect(trigger().textContent).toContain('Pick a date')
+    await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
+  })
+  test('the action runs and closes, leaving the value', async () => {
+    let runs = 0
+    render(
+      <DatePicker
+        aria-label="Due date"
+        defaultOpen
+        defaultValue="2026-11-13"
+        action={{ label: 'Keep as text', run: () => runs++ }}
+      />,
+    )
+    const button = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Keep as text',
+    )
+    fireEvent.click(button as Element)
+    expect(runs).toBe(1)
     expect(trigger().textContent).toContain('Nov 13')
     await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
   })
