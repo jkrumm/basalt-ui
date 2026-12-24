@@ -14,6 +14,9 @@ import {
   SiteFacts,
   SiteFeature,
   SiteHighlight,
+  SiteIndex,
+  SiteIndexGroup,
+  SiteIndexRow,
   SitePhoneFrame,
   SiteAgentRun,
   SitePlanCard,
@@ -218,6 +221,19 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
     <SiteCodeBlock copyLabel="Copy" copiedLabel="Copied" action="Copy the prompt">
       <pre>Set up basalt-ui in this repository.</pre>
     </SiteCodeBlock>
+  </SiteSection>
+
+  <SiteSection id="index" title="A list with previews" description="Beside the list under a mouse, under each row on a phone.">
+    <SiteIndex>
+      <SiteIndexGroup label="Parts">
+        <SiteIndexRow href="#cards" title="Stat cards" line="Figures with a sparkline." fact="Static">
+          <p>Drawn to HTML at build time.</p>
+        </SiteIndexRow>
+        <SiteIndexRow href="#tables" title="Tables" line="A static table and a sortable one." fact="Enhanced" child>
+          <p>The same rows sort once the island hydrates.</p>
+        </SiteIndexRow>
+      </SiteIndexGroup>
+    </SiteIndex>
   </SiteSection>
 
   <SiteBand tone="inverted" backdrop="grid">
