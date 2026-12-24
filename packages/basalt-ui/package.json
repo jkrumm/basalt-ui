@@ -78,6 +78,11 @@
       "import": "./dist/core/action-menu-items.js",
       "default": "./dist/core/action-menu-items.js"
     },
+    "./core/action-run": {
+      "types": "./dist/core/action-run.d.ts",
+      "import": "./dist/core/action-run.js",
+      "default": "./dist/core/action-run.js"
+    },
     "./core/appearance": {
       "types": "./dist/core/appearance.d.ts",
       "import": "./dist/core/appearance.js",

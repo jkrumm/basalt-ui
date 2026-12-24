@@ -30,6 +30,7 @@ const NOT_FOR_SITES: Record<string, string> = {
   'calendar-grid': INTERNAL,
   'checkbox-matrix': UNMEASURED,
   'choice-card': UNMEASURED,
+  'confirm-dialog': UNMEASURED,
   'context-menu': UNMEASURED,
   'control-group': UNMEASURED,
   'document-list': UNMEASURED,
