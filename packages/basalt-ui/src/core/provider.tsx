@@ -28,7 +28,7 @@ export const SCHEME_KEY = 'basalt:scheme'
 export type LiveBinding = { start(): () => void }
 
 export type BasaltProviderProps = BasaltIntlProps & {
-  /** Stamped on `<html data-theme>` and stored raw. Omitted: the boot script owns the first paint and nothing is written. */
+  /** Stamped on `<html data-theme>` and stored raw. Omitted: the boot script owns the first paint; only the `theme-color` metas follow its stored pick. */
   scheme?: Scheme
   /** `false`: the scheme is stamped on `<html data-theme>` but not stored under `basalt:scheme`, for an app that keeps its own preference. Default `true`. */
   persist?: boolean
