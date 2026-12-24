@@ -26,12 +26,13 @@ describe('the step image', () => {
   test('project.yaml points every declared step at it, each with the built package', () => {
     const project = Bun.YAML.parse(read('project.yaml')) as {
       steps: {
-        defaults: { image: string }
+        defaults: { image: string; platforms: string[] }
         [name: string]: { make?: string; image?: string; dockerfile?: string; carry?: string[] }
       }
     }
     const { defaults, ...steps } = project.steps
     expect(defaults.image).toBe('tools/step-image/Dockerfile')
+    expect(defaults.platforms).toEqual(['linux/amd64', 'linux/arm64'])
     expect(Object.keys(steps).toSorted()).toEqual([
       'astro-matrix',
       'build',
