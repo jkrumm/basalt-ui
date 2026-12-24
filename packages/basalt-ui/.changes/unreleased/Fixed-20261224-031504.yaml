@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'reveal and scroll-stagger animate in a minified production build: the CSS minifier folded their animation shorthand and timeline into a value browsers reject.'
+time: 2026-12-24T03:15:04.154078+01:00
+custom:
+    Issues: "10079"

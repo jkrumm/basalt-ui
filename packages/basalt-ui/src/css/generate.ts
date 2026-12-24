@@ -740,12 +740,20 @@ const motionGuard = (feature: string, body: string, pad = '  '): string =>
   body.replace(/^(?=.)/gm, `${pad}    `) +
   `${pad}  }\n${pad}}\n`
 
+/**
+ * An animation on the view timeline, in longhands: a minifier folds the `animation` shorthand and
+ * `animation-timeline` into one value that no browser accepts, and the animation is gone.
+ */
+const scrollAnimation = (name: string): string =>
+  `animation-name: ${name};\nanimation-duration: auto;\nanimation-timing-function: linear;\n` +
+  'animation-fill-mode: both;\nanimation-timeline: view();\n'
+
 /** Enters with the reader's scroll: done once 35% of its way into the viewport is behind it. */
 const revealUtility =
   '@utility reveal {\n' +
   motionGuard(
     '(animation-timeline: view())',
-    'animation: basalt-enter-card linear both;\nanimation-timeline: view();\nanimation-range: entry 0% entry 35%;\n',
+    `${scrollAnimation('basalt-enter-card')}animation-range: entry 0% entry 35%;\n`,
   ) +
   '}\n'
 
@@ -1056,7 +1064,7 @@ const scrollStaggerUtility =
   '@utility scroll-stagger {\n' +
   motionGuard(
     '(animation-timeline: view()) and (width: calc(sibling-index() * 1px))',
-    '& > * {\n  animation: basalt-enter-item linear both;\n  animation-timeline: view();\n' +
+    `& > * {\n${indent(scrollAnimation('basalt-enter-item'))}` +
       `  animation-range:\n    entry calc(${STAGGER_STEP})\n    entry calc(30% + ${STAGGER_STEP});\n}\n`,
   ) +
   '}\n'

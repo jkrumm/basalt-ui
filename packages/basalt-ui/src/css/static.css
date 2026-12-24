@@ -1033,7 +1033,10 @@
 @utility reveal {
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      animation: basalt-enter-card linear both;
+      animation-name: basalt-enter-card;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
     }
@@ -1501,7 +1504,10 @@
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) and (width: calc(sibling-index() * 1px)) {
       & > * {
-        animation: basalt-enter-item linear both;
+        animation-name: basalt-enter-item;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range:
           entry calc(min(sibling-index(), 8) * 4%)
