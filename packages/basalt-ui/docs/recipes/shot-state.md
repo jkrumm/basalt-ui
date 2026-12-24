@@ -13,7 +13,7 @@ A redirect that builds its own search drops the parameter. Spread `keepShotState
 
 ```tsx
 import { useQuery } from '@tanstack/react-query'
-import { shotState } from 'basalt-ui/data'
+import { keepShotState, shotState } from 'basalt-ui/data'
 // src/queries/runs.ts: export const runsQuery = queryOptions({ queryKey: ['runs'], queryFn })
 import { runsQuery } from '../queries/runs'
 
@@ -21,4 +21,10 @@ export function useRuns() {
   const result = shotState(useQuery(runsQuery))
   return result
 }
+
+/** The search a redirect hands on: the link's own, and `?shot-state` of the current one. */
+export const redirectSearch = (link: { search: object }, current: object) => ({
+  ...link.search,
+  ...keepShotState(current),
+})
 ```
