@@ -1,0 +1,10 @@
+{
+  "reason": "Scatter takes per-point opacity, hollow dots and legend-carrying marks (Issue 10526); the shared cartesian plot grows",
+  "by": {
+    "chart-card.js": 1286,
+    "family:charts.visible": 1289,
+    "family:charts.idle": 1283,
+    "family:charts.load": 1283,
+    "family:charts.only": 1283
+  }
+}
