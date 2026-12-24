@@ -1611,7 +1611,7 @@
     },
     {
       "id": "ui-date-picker-value-null",
-      "since": "next",
+      "since": "3.57.0",
       "kind": "manual",
       "from": "basalt-ui/ui/date-picker",
       "to": "DatePicker onValueChange receives CalendarDate | null; type the setter for null",

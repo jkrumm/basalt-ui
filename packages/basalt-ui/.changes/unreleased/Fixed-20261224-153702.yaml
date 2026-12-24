@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Following a link in an AppShell app keeps the Tree''s active row in view in the rail: router scroll restoration no longer puts the rail back over the reveal, and back and forward still restore it.'
-time: 2026-12-24T15:37:02.740709+01:00
-custom:
-    Issues: "10426"

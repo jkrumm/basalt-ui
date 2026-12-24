@@ -1,5 +1,0 @@
-kind: Added
-body: 'Photo takes fit="natural" for a picture of unknown size in running text: its own size up to the container width, never cropped, with the fallback in the line when it fails.'
-time: 2026-12-24T15:41:02.564977+01:00
-custom:
-    Issues: "10457"

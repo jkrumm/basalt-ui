@@ -1,5 +1,0 @@
-kind: Added
-body: 'Scatter takes tooltip.rows: the focused point''s tooltip shows these rows under its name, in place of the y and x rows.'
-time: 2026-12-24T15:15:52.941762+01:00
-custom:
-    Issues: "10423"

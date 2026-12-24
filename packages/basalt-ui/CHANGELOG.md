@@ -2,6 +2,27 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.57.0](https://github.com/jkrumm/basalt-ui/compare/v3.56.0...v3.57.0) (2026-12-24)
+A scatter chart can now say what a point stands for in your own tooltip rows. The browser bar follows the color scheme the reader picked.
+
+
+### Added
+
+* Scatter takes tooltip.rows: the focused point's tooltip shows these rows under its name, in place of the y and x rows. <!-- upstream: 10423 -->
+* `SiteHead` takes `type="profile"` (`og:type` profile, no article tags) and `viewportFit={false}`, which writes the viewport without `viewport-fit=cover`. <!-- upstream: 10424 -->
+* Static parts take the options a site needs: SiteFacts valueSize large (32px bold figures in a dense row), SiteDayBars draw (bars drawn in once), SiteIndex markResting (the row open at rest is highlighted and data-active once in view), and SiteIndexRow headingLevel, media and data-* attributes <!-- upstream: 10427 -->
+* Photo takes fit="natural" for a picture of unknown size in running text: its own size up to the container width, never cropped, with the fallback in the line when it fails. <!-- upstream: 10457 -->
+* Scatter takes marks: lines, rings and halos drawn under the points on the plot scales, without taking the pointer or a click. <!-- upstream: 10430 -->
+
+### Changed
+
+* DatePicker clears on a preset with an empty value (onValueChange now takes null) and takes one action button in its popup. <!-- upstream: 10431 -->
+
+### Fixed
+
+* The browser bar now takes the color of the scheme the reader picked, after a switch and after a reload, and follows the system again on auto. <!-- upstream: 10369 -->
+* `basalt/control-home` passes a `NativeSelect` named by `aria-label` with no `FormField`, unless `useState` or `useReducer` holds its value. <!-- upstream: 10435 -->
+* Following a link in an AppShell app keeps the Tree's active row in view in the rail: router scroll restoration no longer puts the rail back over the reveal, and back and forward still restore it. <!-- upstream: 10426 -->
 ## [3.56.0](https://github.com/jkrumm/basalt-ui/compare/v3.55.0...v3.56.0) (2026-12-24)
 An action can now ask first: `confirm` opens one `ConfirmDialog` on every door that runs it, and a picture that fails draws a quiet fallback in its own box instead of the broken-image glyph. PageBar actions take `loading` and `disabled`, and two fixes land: a columns table's value wraps on a phone, and the site's motion toggle hides where JavaScript is off.
 

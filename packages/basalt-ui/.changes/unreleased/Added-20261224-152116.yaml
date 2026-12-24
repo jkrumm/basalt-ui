@@ -1,5 +1,0 @@
-kind: Added
-body: 'Static parts take the options a site needs: SiteFacts valueSize large (32px bold figures in a dense row), SiteDayBars draw (bars drawn in once), SiteIndex markResting (the row open at rest is highlighted and data-active once in view), and SiteIndexRow headingLevel, media and data-* attributes'
-time: 2026-12-24T15:21:16.739947+01:00
-custom:
-    Issues: "10427"
