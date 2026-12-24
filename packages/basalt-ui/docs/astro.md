@@ -37,8 +37,8 @@ faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
 - **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `AccentSwitch`, `SiteMotionToggle`, `SiteCodeBlock`,
-  `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default), a `SiteDiagram`, a `SiteIndex` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
-  asks for (scheme switch, accent switch, motion pause, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes, an index's previews); a page with none ships the boot alone, 0.8 kB (0.5 kB
+  `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default), a `SiteDiagram`, a `SiteIndex`, a `SiteDayBarsGroup` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
+  asks for (scheme switch, accent switch, motion pause, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes, an index's previews, a day charts group's cursor); a page with none ships the boot alone, 0.8 kB (0.5 kB
   gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read, except the diagram's: it reads its picture once the page is parsed, so a `SiteDiagram` belongs outside such an island.
   The dev server and a site with an adapter (pages rendered on demand, which no build pass sees) inline
   all of them in every head.
@@ -134,7 +134,9 @@ part in it, for its islands.
 |-|-|-|
 | `SiteHero` | pill, `h1`, standfirst, actions, note; `media` beside the text from 64rem (`split`) or under it (`stacked`, `centered`); one effect, `accent` (`beam`, `mesh`) or a decorative `video` behind the content | nothing |
 | `SiteBento`, `SiteFeature` | a grid of tiles, one to three columns by its container, `joined` into one frame; `recipe="asymmetric"` is twelve columns from 64rem (4, or 8 for `wide` and `large`); a tile's body is a slot for the real part (`body="bleed"` to its edges, `body="part"` as the tile's picture), or a `figure`; `href` makes it one link; hover light (`light`) and enter stagger (`stagger`) are on by default and are that section's effect; the light is a calm edge that follows the pointer, `light` turns it into a turning ring or off | nothing (the following light: the integration's head script) |
-| `SiteFacts` | three to five checkable facts, each a value, a label and an optional source link; two columns on a phone | nothing |
+| `SiteFacts` | three to eight checkable facts, each a value, a label and an optional source link; two columns on a phone; `density="dense"` for a row inside a section | nothing |
+| `SiteTimeline` | lanes of spans and dated pins on one axis, pin labels placed so none overlap; a list in a narrow container | nothing |
+| `SiteDayBars`, `SiteDayBarsGroup` | one stacked bar per day at any width; grouped charts read the same day under the pointer | nothing (the group's cursor: the integration's head script) |
 | `SiteComparison` | a versus table: options as columns, traits as rows, a `footnote` slot for the dated sources | nothing |
 | `SiteQuestionList` | questions as data, rendered as `<details>` | the `<details>` element |
 | `SiteCallToAction` | the closing band: heading, line, actions | nothing |

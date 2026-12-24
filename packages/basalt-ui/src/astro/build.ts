@@ -22,6 +22,7 @@ const MARKERS: readonly (readonly [SiteScriptPart, readonly string[]])[] = [
   ['diagram', ['data-basalt-diagram']],
   ['motion', ['data-basalt-motion']],
   ['index', ['data-basalt-index']],
+  ['days', ['data-basalt-days']],
 ]
 
 // The diagram duty reads its picture once the page is parsed, so a client-only island, which draws

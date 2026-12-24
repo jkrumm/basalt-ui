@@ -22,14 +22,18 @@ const valueSize = (value: string): string =>
   value.length > WORD_LENGTH && /[a-z]/i.test(value) ? 'text-lg' : 'text-title'
 
 export type SiteFactsProps = {
-  /** Three to five facts. */
+  /** Three to eight facts. */
   facts: readonly SiteFact[]
+  /** `dense` is a row for inside a section of your own: no block width or padding, smaller figures and labels, four then two columns as it narrows. */
+  density?: 'default' | 'dense'
   className?: string
 }
 
 /**
  * A row of facts a reader can check, set under a hero: each a large value, a label and an optional
  * link to its source. The block is its own container: two columns below 40rem, one row from there.
+ * `density="dense"` holds up to eight: two columns, four from 30rem, one row from 56rem, and the last
+ * of an odd count takes the whole row of two.
  *
  * @useWhen a landing page backs its opening claim with numbers the reader can verify
  * @neverWhen the figures are live data of an app (use `StatGroup`)
@@ -44,22 +48,36 @@ export type SiteFactsProps = {
  *   ]}
  * />
  */
-export function SiteFacts({ facts, className }: SiteFactsProps): ReactElement {
+export function SiteFacts({ facts, density = 'default', className }: SiteFactsProps): ReactElement {
+  const dense = density === 'dense'
   return (
     <section data-slot="site-facts" className={cn('@container', className)}>
       <dl
         className={cn(
-          BLOCK_FRAME,
-          'grid grid-cols-2 gap-x-6 gap-y-8 py-8 @[40rem]:auto-cols-fr @[40rem]:grid-flow-col @[40rem]:grid-cols-none',
+          'grid grid-cols-2',
+          dense
+            ? 'gap-x-5 gap-y-4 @regular:grid-cols-4 @[56rem]:auto-cols-fr @[56rem]:grid-flow-col @[56rem]:grid-cols-none'
+            : cn(
+                BLOCK_FRAME,
+                'gap-x-6 gap-y-8 py-8 @[40rem]:auto-cols-fr @[40rem]:grid-flow-col @[40rem]:grid-cols-none',
+              ),
         )}
       >
         {facts.map((fact) => (
-          <div key={fact.label} className="flex min-w-0 flex-col gap-1">
-            <dt className="order-2 text-sm text-foreground">{fact.label}</dt>
+          <div
+            key={fact.label}
+            className={cn(
+              'flex min-w-0 flex-col',
+              dense ? 'gap-0.5 odd:last:col-span-2 @regular:odd:last:col-span-1' : 'gap-1',
+            )}
+          >
+            <dt className={cn('order-2', dense ? 'text-xs text-faint' : 'text-sm text-foreground')}>
+              {fact.label}
+            </dt>
             <dd
               className={cn(
                 'order-1 font-head font-semibold break-words text-foreground tabular-nums',
-                valueSize(fact.value),
+                dense ? 'text-lg' : valueSize(fact.value),
               )}
               style={fact.series !== undefined ? { color: seriesInk(fact.series) } : undefined}
             >
