@@ -36,7 +36,7 @@ export type LegendProps = {
 }
 
 /** The row's swatch shape per entry swatch: a line key, a dot, a ring, a square or an open square. */
-const SWATCH_MARK = {
+export const SWATCH_MARK = {
   solid: 'line',
   dashed: 'line',
   dot: 'dot',
