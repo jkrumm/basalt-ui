@@ -5,7 +5,8 @@
  * globals and every file's module graph stay in one heap. The files that parse the whole package with ts-morph (1.2 to
  * 1.75 GiB each) are no part of this suite: they are the build gate (scripts/build-gate.ts), which '--build-gate'
  * (`make test-build`) runs, one process each, through the same runner. Here the heaviest files run alone and
- * the rest run in chunks of CHUNK files, so no process carries the suite. Same files, same bunfig and preload,
+ * the rest run in chunks of CHUNK files, so no process carries the suite; the repo-wide sweeps (SWEEPS_FIRST,
+ * scripts/unit-order.ts) run in the first process, so their red comes in seconds. Same files, same bunfig and preload,
  * same assertions. The processes run one after another by default (the point is the peak); on the factory's step
  * host, which grants a step its cores and memory (FACTORY_STEP_CORES, FACTORY_STEP_MEM_MIB), they run in parallel
  * up to what the grant holds and while the sum of their estimated peaks stays under 2 GiB, the step's peak budget
@@ -34,7 +35,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 
 import { BUILD_GATE_MIB } from './build-gate'
-import { failedFirst, parseFailedFiles, underPaths } from './unit-order'
+import { SWEEPS_FIRST, failedFirst, parseFailedFiles, underPaths } from './unit-order'
 import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
 import { writePending } from './unit-proof'
 import { parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
@@ -89,10 +90,10 @@ for await (const file of new Bun.Glob(
 }
 all.sort()
 
-for (const file of [...Object.keys(HEAVY_MIB), ...Object.keys(BUILD_GATE_MIB)]) {
+for (const file of [...Object.keys(HEAVY_MIB), ...Object.keys(BUILD_GATE_MIB), ...SWEEPS_FIRST]) {
   if (!existsSync(file) || !all.includes(file))
     throw new Error(
-      `unit-test.ts: HEAVY_MIB or BUILD_GATE_MIB lists ${file}, which is not a test file`,
+      `unit-test.ts: HEAVY_MIB, BUILD_GATE_MIB or SWEEPS_FIRST lists ${file}, which is not a test file`,
     )
 }
 const suite = all.filter((file) => buildGate === file in BUILD_GATE_MIB)
@@ -138,8 +139,9 @@ if (picked) {
 }
 
 const ordered: string[][] = []
+const sweeps = SWEEPS_FIRST.filter((file) => all.includes(file))
 const heavy = HEAVY.filter((file) => all.includes(file))
-const rest = all.filter((file) => !HEAVY.includes(file))
+const rest = all.filter((file) => !HEAVY.includes(file) && !SWEEPS_FIRST.includes(file))
 ordered.push(...heavy.map((file) => [file]))
 const size = Math.ceil(rest.length / Math.max(Math.ceil(rest.length / CHUNK), 1))
 for (let i = 0; i < rest.length; i += size) ordered.push(rest.slice(i, i + size))
@@ -163,8 +165,9 @@ if (junitDir) {
 }
 
 const lanes = parallelism(process.env)
+const byTime = lanes > 1 ? longestFirst(ordered, weights ?? {}) : ordered
 const groups = failedFirst(
-  lanes > 1 ? longestFirst(ordered, weights ?? {}) : ordered,
+  sweeps.length > 0 ? [sweeps, ...byTime] : byTime,
   parseFailedFiles(existsSync(MEMORY) ? readFileSync(MEMORY, 'utf8') : ''),
 )
 
