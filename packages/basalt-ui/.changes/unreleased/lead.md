@@ -1,0 +1,1 @@
+A card, table or summary can now take its phase from several queries at once, with one Retry for the queries that failed, and a one-line entity link has the 24 px hit area. Redirects can keep the screenshot state, and `basalt-ui shot detect` reports cut text and empty tiles.
