@@ -176,10 +176,12 @@ describe('the static motion utilities', () => {
   // `animation-timeline` into one value no browser accepts.
   test('a scroll-driven animation survives the minifier', () => {
     const vite = createRequire(require.resolve('vite/package.json'))
-    const { transform } = vite('lightningcss') as typeof import('lightningcss')
-    const minified = String(
-      transform({ filename: 'static.css', code: Buffer.from(built), minify: true }).code,
-    )
+    // Vite's own copy, which the package does not depend on and so has no types for here.
+    const { transform } = vite('lightningcss') as {
+      transform(options: { filename: string; code: Uint8Array; minify: true }): { code: Uint8Array }
+    }
+    const { code } = transform({ filename: 'static.css', code: Buffer.from(built), minify: true })
+    const minified = String(code)
     const { declarations } = parse(minified)
     const scrolled = declarations.filter(
       ({ prop, value }) => prop === 'animation-timeline' && value === 'view()',
