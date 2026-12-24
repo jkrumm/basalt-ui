@@ -714,6 +714,6 @@ Named gaps: the charts draw left to right, and the app parts behind an island ar
 The parts are the same imports and render anywhere, server components included: import
 `basalt-ui/static.css` from your sheet, then put `themeScript()` and `siteScript()` from `basalt-ui/static`,
 with the same scheme options, in an inline script in the head. The menu needs no script; `ThemeSwitch`,
-`AccentSwitch`, the copy button, the tabs, `SiteBento`'s default following light and `SitePicture`'s `loading="eager"` and `SiteDiagram`'s scenes need `siteScript()`: every duty by default, or the ones the page renders
+`AccentSwitch`, the copy button, the tabs, `SiteBento`'s default following light and `SitePicture`'s `loading="eager"` `SiteDiagram`'s scenes and `SiteIndex`'s previews need `siteScript()`: every duty by default, or the ones the page renders
 (`siteScript(options, ['scheme', 'tabs'])`), as `basaltAstro()` does per page. A page with none needs
 `themeScript()` alone.

@@ -228,8 +228,13 @@ export function siteScript(
       `function io(w){var g=w.closest("[data-basalt-index]"),p=w.querySelector("[data-slot=site-index-preview]");if(!p||getComputedStyle(p).position!=="absolute")return;`,
       `for(var o of g.querySelectorAll("[data-active]"))o.removeAttribute("data-active");w.setAttribute("data-active","");`,
       // level with the row, inside the list and the viewport
-      `var h=p.offsetHeight;g.style.minHeight=h+"px";var t=g.getBoundingClientRect().top,m=g.offsetHeight-h;`,
+      `var h=p.offsetHeight,t=g.getBoundingClientRect().top,m=g.offsetHeight-h;`,
       `p.style.top=Math.round(Math.max(Math.min(w.getBoundingClientRect().top-t,m,innerHeight-t-h-8),Math.min(8-t,m),0))+"px"}`,
+      // a preview beside the list is out of flow, so the list reserves the tallest one's height; the observer
+      // sees a picture that loads and a change of layout
+      `function ir(){var ro=new ResizeObserver(function(l){for(var e of l){var g=e.target.closest("[data-basalt-index]"),h=0;`,
+      `for(var p of g.querySelectorAll("[data-slot=site-index-preview]"))if(getComputedStyle(p).position==="absolute")h=Math.max(h,p.offsetHeight);g.style.minHeight=h?h+"px":""}});`,
+      `for(var p of d.querySelectorAll("[data-slot=site-index-preview]"))ro.observe(p)}`,
       // a short rest, so a pointer on its way to the preview does not switch it
       `d.addEventListener("pointerover",function(e){clearTimeout(it);var w=iw(e.target);if(w)it=setTimeout(function(){io(w)},70)});`,
       `d.addEventListener("focusin",function(e){var w=iw(e.target);if(w){clearTimeout(it);io(w)}});`,
@@ -237,9 +242,9 @@ export function siteScript(
       `if(b)b.setAttribute("aria-expanded",String(b.closest("[data-slot=site-index-row]").toggleAttribute("data-open")))});`,
     )
   }
-  if (scheme || accent || tabs || copy || diagram) {
+  if (scheme || accent || tabs || copy || diagram || index) {
     out.push(
-      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link();' : ''}${copy ? 'ov();' : ''}${diagram ? 'dg()' : ''}}`,
+      `function init(){${scheme ? 'sync();' : ''}${accent ? 'sa();' : ''}${tabs ? 'link();' : ''}${copy ? 'ov();' : ''}${index ? 'ir();' : ''}${diagram ? 'dg()' : ''}}`,
       `if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",init);else init()`,
     )
   }
