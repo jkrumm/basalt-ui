@@ -17,7 +17,7 @@ import { legendColor } from '../../core/phase'
 import type { LegendEntry } from '../contract'
 import { ChartLegend } from '../legend'
 import type { ChartSeries } from '../types'
-import { cssColor } from './cartesian-adapt'
+import { SWATCH_MARK, cssColor } from './cartesian-adapt'
 
 const none = (): void => {}
 const empty: ReadonlySet<string> = new Set()
@@ -34,16 +34,6 @@ export type LegendProps = {
   /** Keeps the box and shows nothing: a chart with no marks names no series. */
   concealed?: boolean
 }
-
-/** The row's swatch shape per entry swatch: a line key, a dot, a ring, a square or an open square. */
-export const SWATCH_MARK = {
-  solid: 'line',
-  dashed: 'line',
-  dot: 'dot',
-  ring: 'ring',
-  bar: 'bar',
-  hollow: 'hollow',
-} as const satisfies Record<NonNullable<LegendEntry['swatch']>, ChartSeries<never>['mark']>
 
 /** A legend entry as the flat series the row reads: legend-only, so its value is always absent. */
 function asSeries(entry: LegendEntry, unavailable: string, format: Format): ChartSeries<never> {
