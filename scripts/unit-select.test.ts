@@ -417,9 +417,9 @@ test('the run in the slot takes the carried pick and runs it', () => {
 }, 60_000)
 
 describe('the snapshot of a rewrite in the same timestamp tick', () => {
+  const root = mkdtempSync(join(tmpdir(), 'unit-snap-'))
+  afterAll(() => rmSync(root, { recursive: true, force: true }))
   test('a same-size rewrite in the tick of the recorded entry still changes the tree', () => {
-    const root = mkdtempSync(join(tmpdir(), 'unit-snap-'))
-    afterAll(() => rmSync(root, { recursive: true, force: true }))
     const git = (...args: string[]) => {
       const r = spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], {
         cwd: root,
