@@ -240,12 +240,15 @@ describe('router templates', () => {
     }
   })
 
-  test('the error template retries by invalidating the router, not by reset alone', () => {
-    const text = readFileSync(join(pkgRoot, 'agent/templates/_app-error.tpl'), 'utf8')
-    expect(text).toMatch(/router\.invalidate\(\)/)
-    expect(text).toMatch(/onClick: retry/)
-    expect(text).not.toMatch(/onClick: reset/)
-  })
+  test.each(['_app-error.tpl', '_app-error.i18n.tpl'])(
+    '%s takes its retry from the router subpath',
+    (tpl) => {
+      const text = readFileSync(join(pkgRoot, 'agent/templates', tpl), 'utf8')
+      expect(text).toContain('const retry = useRouteRetry(reset)')
+      expect(text).toMatch(/onClick: retry/)
+      expect(text).not.toMatch(/onClick: reset|requestAnimationFrame|shell-main/)
+    },
+  )
 
   test('the missing screen takes its message and link from notFound data, else links home', async () => {
     // The scaffold's targets and the adapter that opens them come from the same source build.
@@ -301,12 +304,12 @@ describe('router templates', () => {
     }
   })
 
-  test('the error screen names itself with one h1 and hands focus to main after a retry', async () => {
+  test('the error screen names itself with one h1 and its button retries', async () => {
     const src = filled('_app-error.tpl')
       .replace("'basalt-ui/page'", JSON.stringify(join(pkgRoot, 'src/page/index')))
       .replace(
-        "import { useRouter } from '@tanstack/react-router'",
-        'const useRouter = () => ({ invalidate: async () => {} })',
+        "import { useRouteRetry } from 'basalt-ui/router'",
+        'const useRouteRetry = (reset: () => void) => async () => reset()',
       )
     const dir = mkdtempSync(join(pkgRoot, 'tests/agent/.error-'))
     try {
@@ -316,10 +319,6 @@ describe('router templates', () => {
         RouteError: (props: Record<string, unknown>) => ReactElement
       }
       const { render, cleanup, fireEvent, screen, act } = await import('@testing-library/react')
-      const main = document.createElement('main')
-      main.id = 'shell-main'
-      main.tabIndex = -1
-      document.body.append(main)
       let resets = 0
       const shown = render(
         createElement(RouteError, {
@@ -333,18 +332,10 @@ describe('router templates', () => {
         'Something went wrong',
       ])
       const retry = screen.getByRole('button', { name: 'Try again' })
-      retry.focus()
       await act(async () => {
         fireEvent.click(retry)
-        // The retry replaces this screen: the button, and the focus on it, go.
-        shown.unmount()
-        await new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))),
-        )
       })
       expect(resets).toBe(1)
-      expect(document.activeElement).toBe(main)
-      main.remove()
       cleanup()
     } finally {
       rmSync(dir, { recursive: true, force: true })

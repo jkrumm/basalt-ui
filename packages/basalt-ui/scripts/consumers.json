@@ -197,6 +197,7 @@
   "usePhone": "basalt-ui-draw:the drawing view opens read-only below 600 px (factory Issue 8480 waives the viewport read until this ships; Issue 8483)",
   "useSizeClass": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "useUnsavedGuard": "basalt-ui:apps/playground/src/routes/settings.tsx (the settings form asks before a link, Back or a closed tab drops its edits)",
+  "useRouteRetry": "basalt-ui:apps/playground/src/components/route-error.tsx (the crash screen's Try again)",
   "ViewTabs": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "BASALT": "argo:apps/dashboard/src/lib/error-boundary.tsx",
   "shotState": "basalt-ui:apps/playground/src/recipes/shot-state.tsx",
