@@ -273,6 +273,7 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 # `unit`: its runs are shorter and smaller than the suite's, and the factory learns both by name. The files are picked
 # in front of the slot (`--pick`), on the lead's working tree, as `layout-fast` does, and the run takes the list: the step
 # may run on the step host (project.yaml `steps.unit-fast`), which needs no history to run them.
+# Each part of a split run (`steps.unit-fast.split`) holds a place of its own, so the width and budget here are per part.
 # On the mini at most two processes at once (the harness file beside one other group), longest first (scripts/unit-parallelism.ts `longestFirst`, scripts/ci-weights.json),
 # while their estimated peaks, 1.3 times the Linux figures on macOS (`MAC_RESIDENT_FACTOR`), stay under 2048 MiB, the step's
 # peak budget: one chunk beside a small heavy file. At 2816 MiB the step peaked at 2.2 to 2.6 GiB (2026-12-02, with the
