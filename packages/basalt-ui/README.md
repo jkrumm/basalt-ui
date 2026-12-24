@@ -57,11 +57,10 @@ add that one line at basalt-ui's range (a strict linker resolves nothing else). 
 that range, and for an engine line nothing imports it says the line can go. The three faces are files
 inside the package, declared by `basalt-ui/fonts.css`.
 
-**No React?** `./tokens` imports no UI framework, and the token system is consumable with no package
-at all:
+**No React?** The token system needs no bundler either; after `bun add basalt-ui`, the package's local bin emits the stylesheet:
 
 ```bash
-bunx basalt-ui tokens:css --out src/tokens.css
+./node_modules/.bin/basalt-ui tokens:css --out src/tokens.css
 ```
 
 A standalone HTML document that inlines its styles takes only the tokens it uses: `--pick canvas,ink,hairline`
