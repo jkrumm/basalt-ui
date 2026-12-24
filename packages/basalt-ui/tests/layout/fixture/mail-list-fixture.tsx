@@ -29,6 +29,8 @@ const ITEMS: MailItem[] = Array.from({ length: 240 }, (_, i) => ({
 const hash = new URLSearchParams(location.hash.slice(1))
 const width = Number(hash.get('w') ?? '440')
 
+/** `#compact`: `density="compact"` on the list. */
+
 /** `#thread`: a `MailThread` of three messages instead of the list. */
 function Thread(): ReactElement {
   return (
@@ -66,6 +68,7 @@ function Fixture(): ReactElement {
           selected={selected}
           onSelectedChange={setSelected}
           actions={[]}
+          density={hash.has('compact') ? 'compact' : 'regular'}
           virtual={VirtualList}
           bulk={
             <BulkBar

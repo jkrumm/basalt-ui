@@ -65,13 +65,17 @@ afterAll(() => {
   if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
-async function open(width = 440): Promise<LayoutPage> {
+async function open(
+  width = 440,
+  hash = '',
+  pointer: 'fine' | 'coarse' = 'fine',
+): Promise<LayoutPage> {
   const page = await openFixture(
     EMPTY_SPEC,
     DESKTOP_1440,
-    `${documentPath}#w=${width}`,
+    `${documentPath}#w=${width}${hash}`,
     'reduce',
-    'fine',
+    pointer,
   )
   await page.raw.waitForSelector(ROW)
   await page.settle()
@@ -135,6 +139,26 @@ layout('MailList selection', () => {
         expect(kid.right).toBeLessThanOrEqual(boxes.bar.right)
       }
     }
+  })
+})
+
+const rowHeights = (page: LayoutPage): Promise<number[]> =>
+  page.raw.evaluate(
+    (row) => [...document.querySelectorAll(row)].map((r) => r.getBoundingClientRect().height),
+    ROW,
+  )
+
+layout('MailList density', () => {
+  test('compact rows are one 40 px line, entity rows included', async () => {
+    const page = await open(440, '&compact')
+    const heights = await rowHeights(page)
+    expect(heights.length).toBeGreaterThan(5)
+    expect(new Set(heights)).toEqual(new Set([40]))
+  })
+
+  test('a coarse pointer keeps the regular rows', async () => {
+    const page = await open(440, '&compact', 'coarse')
+    expect((await rowHeights(page)).every((h) => h >= 80)).toBe(true)
   })
 })
 

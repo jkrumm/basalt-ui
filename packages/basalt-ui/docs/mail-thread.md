@@ -5,7 +5,7 @@ never when: 'short chat messages that are all read at once (use the chat parts''
 instead: [MailList, Message]
 subpath: basalt-ui/cards
 peers: []
-slots: [mail-attachment, mail-message, mail-message-detail, mail-thread, mail-thread-reply]
+slots: [mail-attachment, mail-message, mail-message-content, mail-message-detail, mail-thread, mail-thread-reply]
 ---
 
 # MailThread
