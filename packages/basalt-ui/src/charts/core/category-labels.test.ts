@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { xScaleFor } from './scales'
-import { xGuide } from './compile'
+import { xGuide, xTickLabelList } from './compile'
+import { chipRepeatsTick } from './readout-clear'
 import { rowsFit, twoLines, wholeName } from './category-labels'
 
 type Label = { value: string }
@@ -76,5 +77,18 @@ describe('a category axis keeps its names whole', () => {
       '',
     ])
     expect(guide.axis.tickLabels.dy).toBeUndefined()
+  })
+
+  test('a broken name is still its own tick to a readout, at its wider line', () => {
+    const names = ['New sales', 'Upsell revenue', 'Downgrade loss', 'Lost accounts', 'Net']
+    const ticks = xTickLabelList({
+      model: xScaleFor<string>(names, true),
+      xTicks: undefined,
+      cls: 'narrow',
+      width: 390,
+      yRoom: 0,
+    })
+    expect(chipRepeatsTick('Upsell revenue', 'Upsell revenue', ticks)).toBe(true)
+    expect(ticks[1]?.text).toBe('revenue')
   })
 })
