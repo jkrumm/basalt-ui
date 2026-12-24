@@ -12,12 +12,15 @@ slots: [site-facts]
 
 A row of facts a reader can check, set under a hero: each a large value, a label and an optional
 link to its source. The block is its own container: two columns below 40rem, one row from there.
+`density="dense"` holds up to eight: two columns, four from 30rem, one row from 56rem, and the last
+of an odd count takes the whole row of two.
 
 ## Signature
 
 ```ts
-SiteFacts({ facts, className }: SiteFactsProps): ReactElement
-  facts: readonly SiteFact[]  // Three to five facts
+SiteFacts({ facts, density, className }: SiteFactsProps): ReactElement
+  facts: readonly SiteFact[]  // Three to eight facts
+  density?: "dense" | "default"  // `dense` is a row for inside a section of your own: no block width or padding, smaller figures and labels, four then two columns as it narrows
   className?: string
 ```
 

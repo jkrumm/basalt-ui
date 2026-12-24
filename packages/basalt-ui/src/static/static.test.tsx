@@ -1238,9 +1238,11 @@ describe('siteScript', () => {
   // -> 3800 (Issue 10027): the motion duty, about 220 B; a built page ships it only with a
   // `SiteMotionToggle` or a `client:only` island
   // -> 4157 (Issue 10041): the index duty, about 360 B; a built page ships it only with a `SiteIndex`
-  test('stays inside the 4157 B gzip budget together with themeScript', () => {
+  // -> 4390 (Issue 10042): the day charts' shared cursor, about 230 B; a built page ships it only with a
+  // `SiteDayBarsGroup` or a `client:only` island
+  test('stays inside the 4390 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(4157)
+    expect(bytes).toBeLessThanOrEqual(4390)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {

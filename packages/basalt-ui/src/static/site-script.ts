@@ -7,7 +7,7 @@
  * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`; a row of a `[data-basalt-index]` opens its preview on hover or focus where the preview stands beside the list, and a `[data-basalt-index-toggle]` button opens it under the row. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
+ * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; the charts of a `[data-basalt-days]` group read the day under the pointer; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`; a row of a `[data-basalt-index]` opens its preview on hover or focus where the preview stands beside the list, and a `[data-basalt-index-toggle]` button opens it under the row. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -31,6 +31,7 @@ export type SiteScriptPart =
   | 'diagram'
   | 'motion'
   | 'index'
+  | 'days'
 
 const ALL_PARTS: readonly SiteScriptPart[] = [
   'scheme',
@@ -43,15 +44,16 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
   'diagram',
   'motion',
   'index',
+  'days',
 ]
 
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
- * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll, and `SiteMotionToggle` stops the page's motion, and a `SiteIndex` opens its previews. `basaltAstro()`
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, a `SiteDayBarsGroup` reads one day across its charts, a `SiteDiagram` changes scene with the scroll, and `SiteMotionToggle` stops the page's motion, and a `SiteIndex` opens its previews. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
- * A unit test holds it and `themeScript()` to about 4.1 kB gzip together.
+ * A unit test holds it and `themeScript()` to about 4.4 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -63,7 +65,7 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion, index] =
+  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion, index, days] =
     ALL_PARTS.map(has)
   if (!ALL_PARTS.some(has)) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
@@ -198,6 +200,17 @@ export function siteScript(
     out.push(
       `d.addEventListener("pointermove",function(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-follow]>*"):null;if(!t)return;`,
       `var b=t.getBoundingClientRect();t.style.setProperty("--basalt-light-x",e.clientX-b.left+"px");t.style.setProperty("--basalt-light-y",e.clientY-b.top+"px")});`,
+    )
+  }
+  if (days) {
+    // the pointed chart names the day; each chart of the group finds that day among its own
+    out.push(
+      `function dr(g,day){g.toggleAttribute("data-reading",!!day);for(var f of g.querySelectorAll("[data-dates]")){var l=f.getAttribute("data-dates").split(","),i=l.indexOf(day),o=f.querySelector("[data-readout]"),c=f.querySelector("[data-cursor]");`,
+      `o.textContent=i<0?o.getAttribute("data-resting"):JSON.parse(f.getAttribute("data-readings"))[i];c.hidden=i<0;c.style.setProperty("--at",(i+.5)/l.length)}}`,
+      `function dm(e){var t=e.target instanceof Element?e.target.closest("[data-basalt-days] [data-plot]"):null;if(!t)return;var f=t.closest("[data-dates]"),l=f.getAttribute("data-dates").split(","),b=t.getBoundingClientRect();`,
+      `dr(t.closest("[data-basalt-days]"),l[Math.max(0,Math.min(l.length-1,Math.floor((e.clientX-b.left)/b.width*l.length)))])}`,
+      `d.addEventListener("pointermove",dm);d.addEventListener("pointerdown",dm);`,
+      `d.addEventListener("pointerout",function(e){var g=e.target instanceof Element?e.target.closest("[data-basalt-days]"):null;if(g&&!g.contains(e.relatedTarget))dr(g,"")});`,
     )
   }
   if (diagram) {

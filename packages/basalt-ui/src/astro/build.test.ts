@@ -47,6 +47,7 @@ describe('partsOf', () => {
       'follow',
       'motion',
       'index',
+      'days',
     ])
   })
 })
