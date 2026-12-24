@@ -1,3 +1,5 @@
 kind: Fixed
 body: The browser bar now takes the color of the scheme the reader picked, after a switch and after a reload, and follows the system again on auto.
 time: 2026-12-24T13:45:17.741188+01:00
+custom:
+    Issues: "10369"
