@@ -6,10 +6,10 @@
  * Scaffold written by `basalt-ui init` to `src/components/route-error.tsx`. This file is yours — `basalt-ui sync` will not overwrite it.
  */
 import { useLingui } from '@lingui/react/macro'
-import { linkOptions, useRouter } from '@tanstack/react-router'
+import { linkOptions } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { EmptyState, Page, PageBar } from 'basalt-ui/page'
-import { navTarget } from 'basalt-ui/router'
+import { navTarget, useRouteRetry } from 'basalt-ui/router'
 
 /** The session path: where a 401 goes. Change it to the app's sign-in route. */
 const SIGN_IN = navTarget(linkOptions({ to: '/sign-in' }))
@@ -19,25 +19,9 @@ function statusOf(error: unknown): number | undefined {
   return typeof error.status === 'number' ? error.status : undefined
 }
 
-/** The shell's scrollport, the skip link's target: where focus goes once the retry has replaced this screen. */
-const MAIN_ID = 'shell-main'
-
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const { t } = useLingui()
-  // `reset` alone re-renders the boundary over the same failed match; invalidating first re-runs the loader.
-  const router = useRouter()
-  const retry = async () => {
-    await router.invalidate()
-    reset()
-    // The button goes with this screen and focus falls to `<body>`; main takes it two frames on. A
-    // retry that failed again keeps the button, and with it the focus.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (document.activeElement !== null && document.activeElement !== document.body) return
-        document.getElementById(MAIN_ID)?.focus({ preventScroll: true })
-      }),
-    )
-  }
+  const retry = useRouteRetry(reset)
   const status = statusOf(error)
   // The bar names the screen once, as every page does: the shell's crumb and title, the `h1`.
   if (status === 403)
