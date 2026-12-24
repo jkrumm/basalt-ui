@@ -141,8 +141,8 @@
   background: var(--basalt-surface);
 }
 
-/* The accounts table renders on the client only; its height is held per width so nothing below it moves. The
-   table reads 8 rows on a phone and 12 above, as cards until the panel is 800px wide. */
+/* The accounts table renders on the client only; its height is held per page width so nothing below it moves. The
+   table reads 8 rows on a phone and 12 above, as cards until the page is about 872px wide. */
 .hand-table-panel {
   min-block-size: 924px;
 }
