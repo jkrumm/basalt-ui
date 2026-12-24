@@ -131,7 +131,8 @@ export function isPathQuery(query: string): boolean {
 
 /**
  * The one doc a query names. `recipes/<stem>` looks at recipes only, by stem. Otherwise the frontmatter
- * name is tried before the file stem, and an exact match before a case-insensitive one.
+ * name is tried before the file stem, and an exact match before a case-insensitive one; last, the
+ * `### `Name`` heading of a part that shares its module's doc.
  */
 export function findDoc(docs: readonly DocFile[], query: string): DocFile | undefined {
   const recipe = query.startsWith(`${RECIPES}/`)
@@ -145,6 +146,8 @@ export function findDoc(docs: readonly DocFile[], query: string): DocFile | unde
         (doc) => doc.name?.toLowerCase() === lower,
         (doc) => doc.stem === key,
         (doc) => doc.stem.toLowerCase() === lower,
+        // a part that shares its module's doc (DateRangePicker in date-picker.md) has its own `### `Name`` heading
+        (doc) => !doc.recipe && doc.text.includes(`\n### \`${key}\`\n`),
       ]
   for (const matches of tiers) {
     const hit = scope.find(matches)
