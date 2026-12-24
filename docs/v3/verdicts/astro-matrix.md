@@ -92,7 +92,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | toast-host | ToastHost | clean | client:visible | 115.1 kB | 44.0 kB | 49.9 kB | Static picture first, the island adds behaviour: it drains notify() calls made after mount; the viewport is empty at rest. client:visible, up to 44.0 kB further (client:idle above the fold). |
 | app-shell | AppShell | fails | none works | 268.4 kB | 197.5 kB | 49.9 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 49.5 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 273.4 kB | 202.4 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| controls | FilterSet, ViewTabs | fails | none works | 273.4 kB | 203.4 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | control-home | ControlHome, ControlView | fails | none works | 235.5 kB | 164.5 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
 | input | Input | clean | no directive | 84.4 kB | 13.2 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
@@ -223,7 +223,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - toast-host: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - app-shell: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - command-palette: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- controls: Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)
+- controls: Issue 10091: the date and time picker moves one shared chunk by 1 B gzip (CI measured)
 - control-home: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - basalt-provider: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - input: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
