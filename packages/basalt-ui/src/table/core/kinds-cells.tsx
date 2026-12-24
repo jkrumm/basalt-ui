@@ -245,7 +245,8 @@ export function EntityCell({
   const single = oneLine || (stacked && tag !== undefined)
   // a one-line name's link is clipped to the name's box, so its own box ends where the ellipsis does;
   // the link and the clip around it both carry the block padding the 24 px hit floor (44 px on touch) asks, taken back by a negative margin
-  const reach = '-my-0.5 py-0.5 pointer-coarse:-my-3 pointer-coarse:py-3'
+  const reach =
+    '-my-0.5 min-h-6 py-0.5 pointer-coarse:-my-3 pointer-coarse:min-h-11 pointer-coarse:py-3'
   const name =
     href === undefined ? (
       value
