@@ -672,6 +672,10 @@ msgstr "创建规则"
 msgid "Incidents"
 msgstr "故障"
 
+#: src/demo/charts/scatter.tsx
+msgid "Cost per task"
+msgstr "单任务成本"
+
 #: src/routes/kit/dashboard.tsx
 msgid "In 3 months"
 msgstr "3 个月后"
@@ -791,6 +795,10 @@ msgstr "指标图表"
 msgid "Title"
 msgstr "标题"
 
+#: src/demo/charts/scatter.tsx
+msgid "Tasks solved against cost per task"
+msgstr "已解决任务与单任务成本"
+
 #: src/routes/kit/states.tsx
 msgid "No incident in 30 days: one opens when a probe fails twice."
 msgstr "30 天内没有故障：探测连续失败两次时会新开一条。"
@@ -807,6 +815,10 @@ msgstr "空"
 #: src/routes/kit/dashboard.tsx
 msgid "All"
 msgstr "全部"
+
+#: src/demo/charts/scatter.tsx
+msgid "Solved"
+msgstr "已解决"
 
 #: src/demo/charts/small-marks.tsx
 msgid "Success rate"
@@ -896,6 +908,10 @@ msgstr "同期每分钟心跳数"
 #: src/demo/charts/interval-track.tsx
 msgid "0 min free"
 msgstr "空闲 0 分钟"
+
+#: src/demo/charts/scatter.tsx
+msgid "Effort ladders"
+msgstr "投入级别阶梯"
 
 #: src/demo/charts/small-marks.tsx
 msgid "{good} of {total}"
@@ -1119,6 +1135,10 @@ msgstr "基线"
 msgid "Peak queue"
 msgstr "峰值队列"
 
+#: src/demo/charts/scatter.tsx
+msgid "a ring: estimated price"
+msgstr "圆环：估算价格"
+
 #: src/routes/kit/dashboard.tsx
 msgid "Top"
 msgstr "顶部"
@@ -1138,6 +1158,14 @@ msgstr "按阶段统计的商机"
 #: src/routes/table.tsx
 msgid "Booking"
 msgstr "账目"
+
+#: src/demo/charts/scatter.tsx
+msgid "Pareto frontier"
+msgstr "帕累托前沿"
+
+#: src/demo/charts/scatter.tsx
+msgid "Worth its price?"
+msgstr "物有所值吗？"
 
 #: src/routes/kit/dashboard.tsx
 msgid "lowest close before a halving to the highest after it"

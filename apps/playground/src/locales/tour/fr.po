@@ -672,6 +672,10 @@ msgstr "Créer une règle"
 msgid "Incidents"
 msgstr "Incidents"
 
+#: src/demo/charts/scatter.tsx
+msgid "Cost per task"
+msgstr "Coût par tâche"
+
 #: src/routes/kit/dashboard.tsx
 msgid "In 3 months"
 msgstr "Dans 3 mois"
@@ -791,6 +795,10 @@ msgstr "Graphiques d'indicateurs"
 msgid "Title"
 msgstr "Titre"
 
+#: src/demo/charts/scatter.tsx
+msgid "Tasks solved against cost per task"
+msgstr "Tâches résolues selon le coût par tâche"
+
 #: src/routes/kit/states.tsx
 msgid "No incident in 30 days: one opens when a probe fails twice."
 msgstr "Aucun incident depuis 30 jours : un incident s'ouvre quand une sonde échoue deux fois."
@@ -807,6 +815,10 @@ msgstr "Vide"
 #: src/routes/kit/dashboard.tsx
 msgid "All"
 msgstr "Tous"
+
+#: src/demo/charts/scatter.tsx
+msgid "Solved"
+msgstr "Résolues"
 
 #: src/demo/charts/small-marks.tsx
 msgid "Success rate"
@@ -896,6 +908,10 @@ msgstr "battements par minute, les mêmes jours"
 #: src/demo/charts/interval-track.tsx
 msgid "0 min free"
 msgstr "0 min libre"
+
+#: src/demo/charts/scatter.tsx
+msgid "Effort ladders"
+msgstr "Paliers d’effort"
 
 #: src/demo/charts/small-marks.tsx
 msgid "{good} of {total}"
@@ -1119,6 +1135,10 @@ msgstr "Référence"
 msgid "Peak queue"
 msgstr "Pic de file"
 
+#: src/demo/charts/scatter.tsx
+msgid "a ring: estimated price"
+msgstr "anneau : prix estimé"
+
 #: src/routes/kit/dashboard.tsx
 msgid "Top"
 msgstr "Sommet"
@@ -1138,6 +1158,14 @@ msgstr "Affaires par étape"
 #: src/routes/table.tsx
 msgid "Booking"
 msgstr "Écriture"
+
+#: src/demo/charts/scatter.tsx
+msgid "Pareto frontier"
+msgstr "Front de Pareto"
+
+#: src/demo/charts/scatter.tsx
+msgid "Worth its price?"
+msgstr "Vaut son prix ?"
 
 #: src/routes/kit/dashboard.tsx
 msgid "lowest close before a halving to the highest after it"
