@@ -25,6 +25,14 @@ describe('base.css heading width', () => {
   })
 })
 
+describe('base.css document ground', () => {
+  it('paints a root with no shell in the canvas and ink, at zero specificity and on screen only', () => {
+    expect(declarations).toMatch(
+      /@media screen \{\s*:where\(:root\) \{\s*color: var\(--basalt-ink\);\s*background-color: var\(--basalt-canvas\);/,
+    )
+  })
+})
+
 describe('base.css touch scrollbars', () => {
   it('hides the custom scrollbar under pointer: coarse and keeps the fine-pointer rules above it', () => {
     const coarse = css.indexOf('@media (pointer: coarse) {')
