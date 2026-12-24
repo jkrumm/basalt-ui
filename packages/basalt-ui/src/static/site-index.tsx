@@ -1,10 +1,15 @@
+import { Fragment } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { pickDataAttributes } from '../common/props'
+import type { DataAttributes } from '../common/props'
 import type { Slot } from './types'
 
 export type SiteIndexProps = {
   /** The `SiteIndexGroup`s. The preview of the first group's first row is open at rest. */
   children: Slot
+  /** The row whose preview is open at rest is also highlighted and marked `data-active`, once the list scrolls into view. */
+  markResting?: boolean
   className?: string
 }
 
@@ -18,7 +23,7 @@ export type SiteIndexGroupProps = {
   className?: string
 }
 
-export type SiteIndexRowProps = {
+export type SiteIndexRowProps = DataAttributes & {
   /** Where the row goes. It also makes the preview's id, so give each row its own. */
   href: string
   title: string
@@ -28,6 +33,10 @@ export type SiteIndexRowProps = {
   fact?: Slot
   /** A nested row, indented under the one before it. */
   child?: boolean
+  /** Sets the title as a heading of this level; without it the title is a link alone. */
+  headingLevel?: 3 | 4 | 5
+  /** A picture or a clip at the head of the preview, edge to edge. */
+  media?: Slot
   /** The preview: it is in the HTML from the start. Without it the row is a link alone. */
   children?: Slot
   className?: string
@@ -38,7 +47,8 @@ export type SiteIndexRowProps = {
  * where the list is at least 56rem wide and the pointer is fine; otherwise under the row, by a button.
  * Every preview is in the HTML, so a reader without script and a search engine get it. `siteScript()`
  * opens a preview by hover or focus and runs the buttons; without it the first preview shows and each
- * row still links.
+ * row still links. `markResting` highlights the row open at rest and marks it `data-active`, for a
+ * preview that moves; a row takes `headingLevel`, `media` and `data-*` keys.
  *
  * @useWhen a page lists projects or products and a reader should look into one without leaving the list
  * @neverWhen the entries are dated posts (use `SitePostList`) or the rows are app records (use `DataTable`)
@@ -53,9 +63,14 @@ export type SiteIndexRowProps = {
  *   </SiteIndexGroup>
  * </SiteIndex>
  */
-export function SiteIndex({ children, className }: SiteIndexProps): ReactElement {
+export function SiteIndex({ children, markResting, className }: SiteIndexProps): ReactElement {
   return (
-    <div data-slot="site-index" data-basalt-index="" className={cn('site-index', className)}>
+    <div
+      data-slot="site-index"
+      data-basalt-index=""
+      data-basalt-index-rest={markResting === true ? '' : undefined}
+      className={cn('site-index', className)}
+    >
       {children}
     </div>
   )
@@ -96,13 +111,31 @@ export function SiteIndexRow({
   line,
   fact,
   child,
+  headingLevel,
+  media,
   children,
   className,
+  ...rest
 }: SiteIndexRowProps): ReactElement {
   const id = `basalt-index-${href.replace(/[^\p{L}\p{N}]+/gu, '-')}`
-  const preview = children !== undefined && children !== null && children !== false
+  const pictured = media !== undefined && media !== null && media !== false
+  const preview = pictured || (children !== undefined && children !== null && children !== false)
+  const Title = headingLevel === undefined ? Fragment : (`h${headingLevel}` as const)
+  const link = (
+    <a
+      id={`${id}-title`}
+      href={href}
+      className={cn(
+        'min-w-0 font-head font-medium text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-ctrl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand',
+        child === true ? 'text-sm' : 'text-md',
+      )}
+    >
+      {title}
+    </a>
+  )
   return (
     <li
+      {...pickDataAttributes(rest)}
       data-slot="site-index-row"
       data-child={child === true ? '' : undefined}
       className={className}
@@ -115,16 +148,7 @@ export function SiteIndexRow({
         )}
       >
         <div className="flex items-baseline justify-between gap-4">
-          <a
-            id={`${id}-title`}
-            href={href}
-            className={cn(
-              'min-w-0 font-head font-medium text-foreground no-underline outline-none after:absolute after:inset-0 after:rounded-ctrl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand',
-              child === true ? 'text-sm' : 'text-md',
-            )}
-          >
-            {title}
-          </a>
+          {Title === Fragment ? link : <Title className="m-0 flex min-w-0">{link}</Title>}
           {fact !== undefined && (
             <span className="font-mono text-xs whitespace-nowrap text-faint">{fact}</span>
           )}
@@ -150,6 +174,14 @@ export function SiteIndexRow({
           data-slot="site-index-preview"
           className="gap-3 rounded-card bg-card-face p-4 text-sm shadow-card"
         >
+          {pictured && (
+            <div
+              data-slot="site-index-media"
+              className="-mx-4 -mt-4 shrink-0 overflow-hidden rounded-t-card *:block *:w-full"
+            >
+              {media}
+            </div>
+          )}
           {children}
         </div>
       )}

@@ -24,6 +24,8 @@ export type SiteDayBarsProps = {
   resting: string
   /** The reader's locale, for days and months. */
   locale: string
+  /** The bars are drawn from left to right once as the page loads; reduced motion shows them at once. */
+  draw?: boolean
   className?: string
 }
 
@@ -56,6 +58,7 @@ export function SiteDayBars({
   format,
   resting,
   locale,
+  draw = false,
   className,
 }: SiteDayBarsProps): ReactElement {
   const count = dates.length
@@ -115,7 +118,7 @@ export function SiteDayBars({
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the chart is inline SVG, which no img element draws
           role="img"
           aria-label={`${title}: ${resting}`}
-          className="size-full"
+          className={cn('size-full', draw && 'chart-draw')}
         >
           {bars.map((bar) => (
             <path key={bar.label} d={bar.d} style={{ fill: bar.color }} />

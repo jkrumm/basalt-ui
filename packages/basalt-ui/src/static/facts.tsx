@@ -18,14 +18,20 @@ export type SiteFact = {
 /** A value past this many characters with a letter in it is a name or a phrase: it sets below the section heading. */
 const WORD_LENGTH = 12
 
-const valueSize = (value: string): string =>
-  value.length > WORD_LENGTH && /[a-z]/i.test(value) ? 'text-lg' : 'text-title'
+const isWord = (value: string): boolean => value.length > WORD_LENGTH && /[a-z]/i.test(value)
+
+const valueClass = (value: string, dense: boolean, large: boolean): string => {
+  if (!dense) return isWord(value) ? 'text-lg' : 'text-title'
+  return large && !isWord(value) ? 'font-sans text-figure font-bold tracking-tight' : 'text-lg'
+}
 
 export type SiteFactsProps = {
   /** Three to eight facts. */
   facts: readonly SiteFact[]
   /** `dense` is a row for inside a section of your own: no block width or padding, smaller figures and labels, four then two columns as it narrows. */
   density?: 'default' | 'dense'
+  /** `large` sets the figures of a `dense` row at 32px, bold, in the body face; a name or a phrase stays small. */
+  valueSize?: 'default' | 'large'
   className?: string
 }
 
@@ -48,8 +54,14 @@ export type SiteFactsProps = {
  *   ]}
  * />
  */
-export function SiteFacts({ facts, density = 'default', className }: SiteFactsProps): ReactElement {
+export function SiteFacts({
+  facts,
+  density = 'default',
+  valueSize = 'default',
+  className,
+}: SiteFactsProps): ReactElement {
   const dense = density === 'dense'
+  const large = valueSize === 'large'
   return (
     <section data-slot="site-facts" className={cn('@container', className)}>
       <dl
@@ -77,7 +89,7 @@ export function SiteFacts({ facts, density = 'default', className }: SiteFactsPr
             <dd
               className={cn(
                 'order-1 font-head font-semibold break-words text-foreground tabular-nums',
-                dense ? 'text-lg' : valueSize(fact.value),
+                valueClass(fact.value, dense, large),
               )}
               style={fact.series !== undefined ? { color: seriesInk(fact.series) } : undefined}
             >

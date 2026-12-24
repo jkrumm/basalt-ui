@@ -72,9 +72,10 @@ const row = (name: string, index: number) =>
     ),
   })
 
-const listOf = (names: string[]): string =>
+const listOf = (names: string[], markResting = false): string =>
   renderToStaticMarkup(
     createElement(SiteIndex, {
+      markResting,
       // oxlint-disable-next-line react/no-children-prop -- a .ts file
       children: createElement(SiteIndexGroup, {
         label: 'Products',
@@ -201,6 +202,37 @@ layout('SiteIndex beside the list', () => {
     expect(shown[0]?.box.top).toBeGreaterThanOrEqual(rows[0]?.bottom ?? Infinity)
     expect(shown[0]?.box.bottom).toBeLessThanOrEqual(rows[1]?.top ?? 0)
     expect(await page.raw.isVisible('[data-slot=site-index-toggle]')).toBe(false)
+  })
+})
+
+layout('SiteIndex with markResting', () => {
+  const active = (page: LayoutPage) =>
+    page.raw.evaluate(() =>
+      Array.from(
+        document.querySelectorAll('[data-active] > [data-slot=site-index-cell] a'),
+        (a) => a.textContent,
+      ),
+    )
+
+  test('marks and highlights the resting row once the list is in view, and follows the hover', async () => {
+    const below = '<div style="height:150vh"></div>' + listOf(NAMES, true)
+    const page = await openDocument(documentOf(true, below), DESKTOP_1440, { pointer: 'fine' })
+    await page.settle()
+    expect(await active(page)).toEqual([])
+    await page.raw.evaluate(() =>
+      document.querySelector('[data-slot=site-index]')?.scrollIntoView(),
+    )
+    await page.raw.waitForSelector('[data-active]')
+    expect(await active(page)).toEqual(['Alpha'])
+    await page.raw.hover('#basalt-index--projects-beta-title')
+    await expectBeside(page, 'Beta')
+    expect(await active(page)).toEqual(['Beta'])
+  })
+
+  test('marks nothing where no preview stands beside the list', async () => {
+    const page = await openDocument(documentOf(true, listOf(NAMES, true)), PHONE)
+    await page.settle()
+    expect(await active(page)).toEqual([])
   })
 })
 

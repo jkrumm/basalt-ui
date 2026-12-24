@@ -7,7 +7,7 @@
  * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; the charts of a `[data-basalt-days]` group read the day under the pointer; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`; a row of a `[data-basalt-index]` opens its preview on hover or focus where the preview stands beside the list, and a `[data-basalt-index-toggle]` button opens it under the row. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
+ * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; the charts of a `[data-basalt-days]` group read the day under the pointer; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`; a row of a `[data-basalt-index]` opens its preview on hover or focus where the preview stands beside the list (in a `[data-basalt-index-rest]` list the first row too, once in view), and a `[data-basalt-index-toggle]` button opens it under the row. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -53,7 +53,7 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
- * A unit test holds it and `themeScript()` to about 4.4 kB gzip together.
+ * A unit test holds it and `themeScript()` to about 4.5 kB gzip together.
  * A TanStack Start or Vite content site inlines `themeScript()` then `siteScript()` in its head with the same scheme options.
  *
  * @useWhen a content site outside Astro (TanStack Start, Vite) needs the theme switch, the copy button and the tabs without the astro integration
@@ -248,10 +248,13 @@ export function siteScript(
       `p.style.top=Math.round(Math.max(Math.min(w.getBoundingClientRect().top-t,m,innerHeight-t-h-8),Math.min(8-t,m),0))+"px"}`,
       // a preview beside the list is out of flow, so the list reserves the tallest one's height; the observer
       // sees a picture that loads and a change of layout
-      `function ir(){var ro=new ResizeObserver(function(l){for(var e of l){var g=e.target.closest("[data-basalt-index]"),h=0;`,
+      // `markResting`: the preview open at rest becomes the active row once somebody can see the list
+      `var iv;function ir(){iv=new IntersectionObserver(function(l){for(var e of l){var g=e.target;if(!e.isIntersecting)continue;iv.unobserve(g);`,
+      `var p=g.querySelector("[data-slot=site-index-preview]");if(p&&!g.querySelector("[data-active]"))io(p.closest("[data-slot=site-index-row]"))}},{rootMargin:"0px 0px -12% 0px"});`,
+      `var ro=new ResizeObserver(function(l){for(var e of l){var g=e.target.closest("[data-basalt-index]"),h=0;`,
       `for(var p of g.querySelectorAll("[data-slot=site-index-preview]"))if(getComputedStyle(p).position==="absolute")h=Math.max(h,p.offsetHeight);g.style.minHeight=h?h+"px":""}});`,
       // a list rendered later (a client island, a client-side navigation) is observed as it arrives
-      `function ob(){for(var p of d.querySelectorAll("[data-slot=site-index-preview]"))ro.observe(p)}ob();new MutationObserver(ob).observe(r,{childList:!0,subtree:!0})}`,
+      `function ob(){for(var p of d.querySelectorAll("[data-slot=site-index-preview]"))ro.observe(p);for(var g of d.querySelectorAll("[data-basalt-index-rest]"))if(!g.querySelector("[data-active]"))iv.observe(g)}ob();new MutationObserver(ob).observe(r,{childList:!0,subtree:!0})}`,
       // a short rest, so a pointer on its way to the preview does not switch it
       `d.addEventListener("pointerover",function(e){clearTimeout(it);var w=iw(e.target);if(w)it=setTimeout(function(){io(w)},70)});`,
       `d.addEventListener("focusin",function(e){var w=iw(e.target);if(w){clearTimeout(it);io(w)}});`,

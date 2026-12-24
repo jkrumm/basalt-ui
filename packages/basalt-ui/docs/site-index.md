@@ -14,13 +14,15 @@ A dense list whose rows open a preview: beside the list, level with the row and 
 where the list is at least 56rem wide and the pointer is fine; otherwise under the row, by a button.
 Every preview is in the HTML, so a reader without script and a search engine get it. `siteScript()`
 opens a preview by hover or focus and runs the buttons; without it the first preview shows and each
-row still links.
+row still links. `markResting` highlights the row open at rest and marks it `data-active`, for a
+preview that moves; a row takes `headingLevel`, `media` and `data-*` keys.
 
 ## Signature
 
 ```ts
-SiteIndex({ children, className }: SiteIndexProps): ReactElement
+SiteIndex({ children, markResting, className }: SiteIndexProps): ReactElement
   children: ReactNode  // The `SiteIndexGroup`s
+  markResting?: boolean  // The row whose preview is open at rest is also highlighted and marked `data-active`, once the list scrolls into view
   className?: string
 ```
 

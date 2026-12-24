@@ -16,13 +16,14 @@ without a script. Inside a `SiteDayBarsGroup` it follows the pointer and reads t
 ## Signature
 
 ```ts
-SiteDayBars({ title, dates, series, format, resting, locale, className, }: SiteDayBarsProps): ReactElement
+SiteDayBars({ title, dates, series, format, resting, locale, draw, className, }: SiteDayBarsProps): ReactElement
   title: string  // What one bar counts
   dates: readonly string[]  // One day per bar, oldest first, `2026-03-01`
   series: readonly SiteDayBarsSeries[]  // Stacked, the first at the bottom
   format: (value: number) => string  // A value as the scale and the readout write it
   resting: string  // The readout while no day is pointed at: a total, a period
   locale: string  // The reader's locale, for days and months
+  draw?: boolean  // The bars are drawn from left to right once as the page loads; reduced motion shows them at once
   className?: string
 ```
 
