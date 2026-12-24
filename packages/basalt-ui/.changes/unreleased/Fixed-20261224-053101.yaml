@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A category axis no longer cuts names that do not fit side by side: it breaks them over two lines at a space or a soft hyphen, else steps them onto two rows; an ellipsis is the last resort.'
+time: 2026-12-24T05:31:01.506959+01:00
+custom:
+    Issues: "10025"

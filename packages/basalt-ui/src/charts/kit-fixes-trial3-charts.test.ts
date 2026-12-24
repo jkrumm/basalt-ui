@@ -227,10 +227,15 @@ describe('a band axis shortens a long name instead of dropping it', () => {
       xTicks: undefined,
       cls: 'narrow',
       width: 270,
-    }) as { axis: { ticks: { format: (v: string) => string } } }
-    const printed = names.map((name) => guide.axis.ticks.format(name))
-    expect(printed.slice(0, 3)).toEqual(['Dec 12', 'Dec 19', 'Dec 26'])
-    expect(new Set(printed).size).toBe(names.length)
+    }) as unknown as {
+      axis: { ticks: { format: (v: string) => string } }
+      wrapped: { axis: { ticks: { values: number[]; format: (v: number) => string } } }
+    }
+    const second = guide.wrapped.axis.ticks
+    const printed = names.map((name, i) =>
+      `${guide.axis.ticks.format(name)} ${second.format(second.values[i] as number)}`.trim(),
+    )
+    expect(printed).toEqual(names)
   })
 
   test('a slot too small for three characters leaves the name to the thinning', () => {
@@ -260,8 +265,17 @@ describe('a band axis shortens a long name instead of dropping it', () => {
     expect(guide.axis.ticks.format('Documentation-x')).toBe('Documentation-x')
   })
 
-  test('the axis prints the shortened names at 390', () => {
-    const names = ['Infrastructure', 'Documentation', 'Observability', 'Reliability', 'Security']
+  test('single words too wide for their slot and for two rows are cut at 390', () => {
+    const names = [
+      'Infrastructure',
+      'Documentation',
+      'Observability',
+      'Administration',
+      'Communications',
+      'Internationalisation',
+      'Authentication',
+      'Orchestration',
+    ]
     const guide = xGuide({
       model: xScaleFor<string>(names, true),
       xTicks: undefined,
