@@ -9,6 +9,7 @@ import type {
   ChartRefLine,
   ChartTooltipConfig,
   ChartZone,
+  LegendEntry,
   Series,
   SeriesColor,
   XConfig,
