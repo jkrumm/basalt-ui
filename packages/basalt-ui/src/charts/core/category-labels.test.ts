@@ -56,6 +56,17 @@ describe('a category axis keeps its names whole', () => {
     expect(guide.wrapped).toBeUndefined()
   })
 
+  test('a soft hyphen takes no room: names that fit whole stay on one row', () => {
+    const names = [
+      'Infra\u00ad\u00ad\u00ad\u00ad\u00ad\u00adstructure',
+      'Documentation',
+      'Security',
+    ]
+    const guide = guideOf(names, 260)
+    expect(guide.axis.tickLabels.dy).toBeUndefined()
+    expect(guide.wrapped).toBeUndefined()
+  })
+
   test('single words on a narrow plot step onto two alternating rows', () => {
     const names = ['New', 'Expansion', 'Contraction', 'Churn', 'Net']
     const guide = guideOf(names, 270)
