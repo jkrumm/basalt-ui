@@ -172,6 +172,26 @@ describe('the static motion utilities', () => {
     }
   })
 
+  // Vite minifies a build's CSS with lightningcss, which folds an `animation` shorthand and
+  // `animation-timeline` into one value no browser accepts.
+  test('a scroll-driven animation survives the minifier', () => {
+    const vite = createRequire(require.resolve('vite/package.json'))
+    const { transform } = vite('lightningcss') as typeof import('lightningcss')
+    const minified = String(
+      transform({ filename: 'static.css', code: Buffer.from(built), minify: true }).code,
+    )
+    const { declarations } = parse(minified)
+    const scrolled = declarations.filter(
+      ({ prop, value }) => prop === 'animation-timeline' && value === 'view()',
+    )
+    expect(scrolled).toHaveLength(2)
+    for (const { path } of scrolled) {
+      const own = declarations.filter((d) => d.path.join() === path.join())
+      expect(own.map(({ prop }) => prop)).toContain('animation-name')
+      expect(own.map(({ prop }) => prop)).not.toContain('animation')
+    }
+  })
+
   test('mark-dots is a mask inside its @supports guard, with no color of its own', () => {
     const rule = /@utility mark-dots \{[\s\S]*?\n\}\n/.exec(generateCss()['static.css'])?.[0] ?? ''
     expect(rule).toMatch(/^@utility mark-dots \{\n  @supports \(mask-image: /)
