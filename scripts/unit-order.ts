@@ -31,6 +31,18 @@ export const SWEEPS_FIRST: readonly string[] = [
   'tests/surfaces-coverage.test.ts',
 ]
 
+/**
+ * The processes in the order they start: the sweeps' one in front of `groups`, then whatever holds a failed file of
+ * the last run ahead of both (`failedFirst`).
+ */
+export function orderGroups(
+  sweeps: string[],
+  groups: string[][],
+  failedFiles: ReadonlySet<string>,
+): string[][] {
+  return failedFirst(sweeps.length > 0 ? [sweeps, ...groups] : groups, failedFiles)
+}
+
 /** The groups holding a file of `failedFiles` first, each part in its own order. */
 export function failedFirst(groups: string[][], failedFiles: ReadonlySet<string>): string[][] {
   if (failedFiles.size === 0) return groups

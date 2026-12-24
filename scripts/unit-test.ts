@@ -35,7 +35,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 
 import { BUILD_GATE_MIB } from './build-gate'
-import { SWEEPS_FIRST, failedFirst, parseFailedFiles, underPaths } from './unit-order'
+import { SWEEPS_FIRST, orderGroups, parseFailedFiles, underPaths } from './unit-order'
 import { longestFirst, parallelism, peakBudgetMib, pickNext, residentMib } from './unit-parallelism'
 import { writePending } from './unit-proof'
 import { parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
@@ -166,8 +166,9 @@ if (junitDir) {
 
 const lanes = parallelism(process.env)
 const byTime = lanes > 1 ? longestFirst(ordered, weights ?? {}) : ordered
-const groups = failedFirst(
-  sweeps.length > 0 ? [sweeps, ...byTime] : byTime,
+const groups = orderGroups(
+  sweeps,
+  byTime,
   parseFailedFiles(existsSync(MEMORY) ? readFileSync(MEMORY, 'utf8') : ''),
 )
 

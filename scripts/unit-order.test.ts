@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { BUILD_GATE_MIB } from './build-gate'
-import { SWEEPS_FIRST, failedFirst, parseFailedFiles, underPaths } from './unit-order'
+import { SWEEPS_FIRST, failedFirst, orderGroups, parseFailedFiles, underPaths } from './unit-order'
 
 const groups = [
   ['a.test.ts'],
@@ -34,6 +34,18 @@ describe('failedFirst', () => {
   test('every group still runs once', () => {
     const order = failedFirst(groups, new Set(['d.test.ts']))
     expect(order.flat().toSorted()).toEqual(groups.flat().toSorted())
+  })
+})
+
+describe('orderGroups', () => {
+  test('the sweeps process leads; a failed group moves ahead of it; no sweeps adds no process', () => {
+    expect(orderGroups(['s.test.ts'], groups, new Set())).toEqual([['s.test.ts'], ...groups])
+    expect(orderGroups(['s.test.ts'], groups, new Set(['d.test.ts']))).toEqual([
+      ['d.test.ts'],
+      ['s.test.ts'],
+      ...groups.filter((group) => !group.includes('d.test.ts')),
+    ])
+    expect(orderGroups([], groups, new Set())).toEqual(groups)
   })
 })
 
