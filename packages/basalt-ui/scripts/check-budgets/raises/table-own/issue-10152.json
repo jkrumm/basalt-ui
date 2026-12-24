@@ -1,0 +1,5 @@
+{
+  "by": 3928,
+  "reason": "the one ConfirmDialog an Action with `confirm` opens on every door, a lazy chunk (alert dialog, button) that the whole-closure measure counts (Issue 10152)",
+  "repo": "basalt-ui"
+}
