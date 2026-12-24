@@ -173,6 +173,7 @@ function Fold({
             variant="secondary"
             size={size}
             data-fold-trigger=""
+            className="pointer-coarse:min-w-11"
             aria-label={t('filters.moreFilters', folded.length)}
           />
         }
@@ -237,14 +238,17 @@ function PillSet({
 }): ReactElement {
   const t = useMessages(filters, common)
   const rowRef = useRef<HTMLDivElement | null>(null)
-  const visible = useFold(
-    rowRef,
-    specs.map((s) => s.handle.key),
-  )
-  const size = presentation === 'inline' ? 'sm' : 'md'
   // In a page bar or a section header the row-or-button swap keys on the page's container, the
   // bar's own room, not on the narrower cell the slot sits in (F2 n14).
   const home = use(SlotHomeContext)
+  const visible = useFold(
+    rowRef,
+    specs.map((s) => s.handle.key),
+    // In a page bar the row claims the width of all its pills, folded ones too, so the view tabs
+    // shrink before a pill folds and a folded pill comes back when there is room.
+    { claim: home === 'page-bar' },
+  )
+  const size = presentation === 'inline' ? 'sm' : 'md'
   const inBar = home !== undefined
   const folded = specs.slice(visible)
   return (
@@ -259,12 +263,7 @@ function PillSet({
           <div
             ref={rowRef}
             data-slot="filter-pills"
-            className={cn(
-              '-mx-1 -my-1 hidden min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-clip p-1 @regular:flex',
-              // The page bar's controls cell grows into the row's room: the pills claim no width
-              // of their own there, so the tabs keep theirs and the fold measures what is left.
-              home === 'page-bar' && '[contain:inline-size]',
-            )}
+            className="-mx-1 -my-1 hidden min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-clip p-1 @regular:flex"
           >
             {specs.map((spec, index) => (
               <div

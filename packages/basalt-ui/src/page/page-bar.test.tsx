@@ -165,7 +165,7 @@ describe('PageBar without a shell', () => {
     expect(controls.querySelector('[data-slot="filter-set"]')).not.toBeNull()
     expect(controls.className).toContain('has-[[data-slot=filter-pills]]:flex-1')
     expect(controls.parentElement!.getAttribute('data-slot')).toBe('page-bar-end')
-    expect(controls.parentElement!.className).toContain('flex-1')
+    expect(controls.parentElement!.className).toContain('flex-auto')
   })
 
   test('a band with no controls keeps its cell at content width', () => {

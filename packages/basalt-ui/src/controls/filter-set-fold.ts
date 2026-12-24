@@ -12,6 +12,9 @@ const FOLD_FALLBACK = 56
 /** The row gap when the row has no computed style yet. */
 const GAP_FALLBACK = 8
 
+const fullWidth = (widths: readonly number[], gap: number): number =>
+  widths.reduce((sum, w, i) => sum + w + (i === 0 ? 0 : gap), 0)
+
 /**
  * How many of `widths` fit `available` side by side. When not all fit, room for the fold button
  * (`reserve`, plus one gap) is kept back.
@@ -22,7 +25,7 @@ export function fitCount(
   available: number,
   reserve: number,
 ): number {
-  const all = widths.reduce((sum, w, i) => sum + w + (i === 0 ? 0 : gap), 0)
+  const all = fullWidth(widths, gap)
   if (all <= available) return widths.length
   let used = reserve
   let fit = 0
@@ -39,7 +42,11 @@ export function fitCount(
  * visible. All of them until the first measurement, and when the row has no width (hidden by a
  * container query) or the browser cannot observe.
  */
-export function useFold(rowRef: RefObject<HTMLElement | null>, keys: readonly string[]): number {
+export function useFold(
+  rowRef: RefObject<HTMLElement | null>,
+  keys: readonly string[],
+  { claim = false }: { claim?: boolean } = {},
+): number {
   const [visible, setVisible] = useState(keys.length)
   const widths = useRef(new Map<string, number>())
   const foldWidth = useRef(FOLD_FALLBACK)
@@ -65,12 +72,15 @@ export function useFold(rowRef: RefObject<HTMLElement | null>, keys: readonly st
       const fold = row.querySelector<HTMLElement>('[data-fold-trigger]')
       if (fold !== null && fold.offsetWidth > 0) foldWidth.current = fold.offsetWidth
       const gap = Number.parseFloat(style.columnGap)
-      const next = fitCount(
-        list.map((key) => widths.current.get(key) ?? 0),
-        Number.isFinite(gap) ? gap : GAP_FALLBACK,
-        available,
-        foldWidth.current,
-      )
+      const pills = list.map((key) => widths.current.get(key) ?? 0)
+      const between = Number.isFinite(gap) ? gap : GAP_FALLBACK
+      // Containment makes the row's own width the claimed one, not that of what is visible now.
+      if (claim && pills.every((width) => width > 0)) {
+        row.style.contain = 'inline-size'
+        // `offsetWidth` rounds: a pixel per pill keeps the last one from folding on a fraction.
+        row.style.containIntrinsicInlineSize = `${fullWidth(pills, between) + pills.length}px`
+      }
+      const next = fitCount(pills, between, available, foldWidth.current)
       setVisible((current) => (current === next ? current : next))
     }
 
@@ -85,7 +95,7 @@ export function useFold(rowRef: RefObject<HTMLElement | null>, keys: readonly st
     }
     // `visible` re-attaches the observer to the fold button when it appears or goes
     // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [rowRef, signature, visible])
+  }, [rowRef, signature, claim, visible])
 
   return Math.min(visible, keys.length)
 }

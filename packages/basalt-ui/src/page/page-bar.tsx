@@ -677,10 +677,13 @@ export function PageBar<K extends string = string, L extends string = string>({
             </div>
           )}
           {!named && tabsNode}
-          {/* Grows into the room the tabs leave; never narrower than its fixed parts, so the tabs scroll first. */}
+          {/*
+           * Grows into the room the tabs leave; the tabs scroll before anything here gives way. Only
+           * filter pills give way at all, folding once the tabs are down to their floor.
+           */}
           <div
             data-slot="page-bar-end"
-            className="ms-auto flex flex-1 flex-nowrap items-center justify-end gap-2 *:shrink-0"
+            className="ms-auto flex flex-auto flex-nowrap items-center justify-end gap-2 *:shrink-0 has-[[data-slot=filter-pills]]:min-w-0"
           >
             {search !== undefined && (
               <SearchBox search={search} className="hidden w-56 shrink-0 @wide:block" />
