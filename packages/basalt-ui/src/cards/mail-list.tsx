@@ -831,7 +831,7 @@ export function MailList({
                 getItemKey={(i) => {
                   const e = entries[i]
                   if (e === undefined) return i
-                  if (e.kind === 'more') return 'more'
+                  if (e.kind === 'more') return 'more:'
                   return e.kind === 'header' ? `h:${e.id}` : e.item.id
                 }}
                 keepIndex={keep}
