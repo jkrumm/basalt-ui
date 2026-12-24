@@ -69,8 +69,11 @@ test.skipIf(unbuilt)("every page's tracker counts basalt-ui.com alone", () => {
   expect(wrong).toEqual([]);
 });
 
-// Needs lastmod.ts run before the build, in a clone with history (CI's site job).
-test.skipIf(unbuilt)("the sitemap dates its entries by their sources", () => {
+// Needs lastmod.ts run before the build, in a clone with history (CI's site job). A plain local build has
+// no lastmod.json and skips; with SITE_BUILT a missing one fails.
+const undatedBuild = !existsSync(join(dist, "../lastmod.json")) && !process.env.SITE_BUILT;
+
+test.skipIf(unbuilt || undatedBuild)("the sitemap dates its entries by their sources", () => {
   const xml = readFileSync(join(dist, "sitemap-0.xml"), "utf8");
   const days = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]?.slice(0, 10));
   expect(days.length).toBeGreaterThan(300);
