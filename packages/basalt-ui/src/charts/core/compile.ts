@@ -2639,7 +2639,8 @@ export function compileCartesian<T, X extends ChartX>(
   // The x scale of the build in hand: `baseModel`, or one grown so an edge dot draws whole (`dotRoomX`).
   let model = baseModel
   // Whether this chart draws an x chip while it leads: set at each layout (a micro plot draws none).
-  let xChipDrawn = input.bare !== true && labelsX(input)
+  const hasXChip = labelsX(input) && input.xReadout !== false
+  let xChipDrawn = input.bare !== true && hasXChip
   // The y domain depends on the tick count, so on the class; everything else about the axes
   // (formats, sides) does not, and `shared` stands for it.
   const byClass = new Map<ContainerClass, Axes<T>>()
@@ -3411,7 +3412,7 @@ export function compileCartesian<T, X extends ChartX>(
               format: axes.axisOf('left').format,
               labels: capLabels,
             })
-      xChipDrawn = cls !== 'micro' && input.bare !== true && labelsX(input)
+      xChipDrawn = cls !== 'micro' && input.bare !== true && hasXChip
       // The tick labels the chip may cover, read the first time a chip is drawn.
       let tickLabels: ReturnType<typeof xTickLabelList> | undefined
       const guide = crosshairGuide({

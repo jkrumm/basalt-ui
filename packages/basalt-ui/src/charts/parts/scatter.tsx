@@ -37,8 +37,8 @@ export type ScatterSeries = { key: string; label: string; color?: SeriesColor }
 /** The x axis of a `Scatter`: a `CartesianChart` x whose values are numbers. */
 export type ScatterX<D> = Omit<XConfig<D, number>, 'domain'> & {
   /**
-   * `false` draws no x readout on the axis for the focused point, where the tooltip's own rows say it
-   * or withhold it. The ticks stay. Default `true`.
+   * `false` draws no x readout on the axis for any focused point; the ticks stay and the tooltip is
+   * unchanged. Default `true`.
    */
   readout?: boolean
   /** A fixed `[from, to]`; `from` above `to` reverses the axis. Default: the data's extent. */
