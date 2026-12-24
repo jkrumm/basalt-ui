@@ -119,7 +119,7 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
  * A conversation in a reader: one card of messages in a column, oldest first. A message that is not
  * open is one row of face, sender, a line of its text and its day; opening one closes the one that
  * was open, and the latest is open at first. The open message shows the sender's address, who it
- * went to, the full time, the body with its line breaks and the attachments as file cards with a
+ * went to, the full time, the body with its line breaks (or the node a message passes as `content`, which replaces it) and the attachments as file cards with a
  * download. `detail` adds a node under each open message's body and attachments (a "show full
  * mail" disclosure, say); it is given the message it belongs to. `reply` sits under the thread's
  * card: the reply buttons, or an inline composer once the reader replies.
