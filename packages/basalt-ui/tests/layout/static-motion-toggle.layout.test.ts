@@ -107,4 +107,13 @@ layout('SiteMotionToggle', () => {
     await page.raw.emulateMedia({ reducedMotion: 'reduce' })
     expect(await page.raw.locator('button').isVisible()).toBe(false)
   })
+
+  test('with JavaScript off the button is hidden', async () => {
+    const page = await openDocument(html, DESKTOP_1440, {
+      reducedMotion: 'no-preference',
+      javaScript: false,
+    })
+    expect(await page.raw.locator('button').count()).toBe(1)
+    expect(await page.raw.locator('button').isVisible()).toBe(false)
+  })
 })

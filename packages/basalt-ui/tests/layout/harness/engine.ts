@@ -452,7 +452,14 @@ export async function openFixture(
   /** `fine` drops touch emulation, so `(pointer: fine)` matches — the dense control tier lives there. */
   pointer: 'coarse' | 'fine' = 'coarse',
 ): Promise<LayoutPage> {
-  const api = await openPage({ documentPath, viewport, reducedMotion, pointer, mounted: true })
+  const api = await openPage({
+    documentPath,
+    viewport,
+    reducedMotion,
+    pointer,
+    javaScript: true,
+    mounted: true,
+  })
   await api.remount(spec)
   return api
 }
@@ -469,6 +476,8 @@ export function openDocument(
     readonly reducedMotion?: 'reduce' | 'no-preference'
     /** `fine` is a mouse: hover works and touch emulation is off. */
     readonly pointer?: 'coarse' | 'fine'
+    /** `false` loads the page with scripting off, so `(scripting: none)` matches. */
+    readonly javaScript?: boolean
   } = {},
 ): Promise<LayoutPage> {
   return openPage({
@@ -476,6 +485,7 @@ export function openDocument(
     viewport,
     reducedMotion: options.reducedMotion ?? 'reduce',
     pointer: options.pointer ?? 'coarse',
+    javaScript: options.javaScript ?? true,
     mounted: false,
   })
 }
@@ -485,12 +495,14 @@ async function openPage({
   viewport,
   reducedMotion,
   pointer,
+  javaScript,
   mounted,
 }: {
   readonly documentPath: string
   readonly viewport: Viewport
   readonly reducedMotion: 'reduce' | 'no-preference'
   readonly pointer: 'coarse' | 'fine'
+  readonly javaScript: boolean
   /** Whether the page is the fixture, which exposes `basaltMountFixture`. */
   readonly mounted: boolean
 }): Promise<LayoutPage> {
@@ -515,6 +527,7 @@ async function openPage({
     // is also a media query happy-dom cannot express (matchMedia pinned to `matches: false`). A test
     // that needs the real smooth scroll — the TOC click — passes `'no-preference'` and waits itself.
     reducedMotion,
+    javaScriptEnabled: javaScript,
   })
   if (testScoped) testContexts.push(context)
   const page = await context.newPage()
