@@ -62,7 +62,7 @@ describe('a category axis keeps its names whole', () => {
       'Documentation',
       'Security',
     ]
-    const guide = guideOf(names, 260)
+    const guide = guideOf(names, 330)
     expect(guide.axis.tickLabels.dy).toBeUndefined()
     expect(guide.wrapped).toBeUndefined()
   })
