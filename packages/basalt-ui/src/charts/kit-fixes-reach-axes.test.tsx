@@ -54,7 +54,7 @@ describe('a narrow chart measures its y labels', () => {
     expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35], 'line', 360)).toBe(false)
   })
 
-  test('moves them out for a line that starts on the top tick at the left edge of a 390 px phone', () => {
+  test('moves them out for a line that starts on the top tick at the left edge of a phone-width chart', () => {
     const values = [200, 200, 180, 150, 120]
     const spec = compileCartesian<Row, number>({
       data: values.map((v, x) => ({ x, v })),
