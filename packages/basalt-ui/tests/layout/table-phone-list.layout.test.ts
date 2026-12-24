@@ -330,3 +330,28 @@ layout('phone: cards keeps every change whole beside another meta value at 390',
     }
   })
 })
+
+layout('phone: cards never clips a meta value beside a wide answer', () => {
+  for (const viewport of [PHONE, PHONE_360]) {
+    test(`a stage and a change both read whole at ${viewport.width} px`, async () => {
+      if (!doc) throw new Error('fixture not built')
+      const page = await openFixture(EMPTY_SPEC, viewport, doc.path, 'reduce', 'fine')
+      await page.raw.waitForSelector('[data-testid="pl-accounts"] tbody tr')
+      await page.settle()
+      const cut = await page.raw.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-testid="pl-accounts"] tbody [data-phone-meta], [data-testid="pl-accounts"] tbody [data-phone-meta] *',
+          ),
+        ]
+          // 1 px is the screen-reader text of a delta pill, cut on purpose
+          .filter((el) => el.clientWidth > 1 && el.scrollWidth > el.clientWidth + 1)
+          .map(
+            (el) =>
+              `${el.closest('tr')!.textContent} | ${el.textContent} ${el.scrollWidth}>${el.clientWidth}`,
+          ),
+      )
+      expect(cut).toEqual([])
+    })
+  }
+})
