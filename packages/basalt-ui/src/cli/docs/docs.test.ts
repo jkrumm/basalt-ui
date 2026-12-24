@@ -100,6 +100,12 @@ describe('findDoc', () => {
     expect(findDoc(docs, 'stat-card')?.stem).toBe('stat-card')
   })
 
+  it('finds a part that shares its module doc by its heading', () => {
+    const shared = { ...fake('DatePicker', 'date-picker'), text: '# x\n\n### `DateRangePicker`\n' }
+    expect(findDoc([shared], 'DateRangePicker')?.stem).toBe('date-picker')
+    expect(findDoc([shared], 'DateRange')).toBeUndefined()
+  })
+
   it('looks at recipes only under recipes/<stem>', () => {
     expect(findDoc(docs, 'recipes/add-page')?.recipe).toBe(true)
     expect(findDoc(docs, 'recipes/stat-card')).toBeUndefined()
