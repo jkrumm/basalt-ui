@@ -2,7 +2,7 @@
 // The protocol is frozen: the event JSON on stdin, exit 0 allows, 2 blocks with stderr to the model, anything else allows.
 // The install that answers is the one that owns the edited file (a git worktree has its own), so its manifest, bin and
 // working directory are used; a stop asks every install this session edited.
-// The skill hint goes out once per session. On the first UI pre-edit it refuses that edit (exit 2), so it is read
+// The skill hint goes out once per session and install. On the first UI pre-edit it refuses that edit (exit 2), so it is read
 // before the edit; a later one rides on post-edit: appended to stderr on exit 2, else as
 // `hookSpecificOutput.additionalContext` JSON on stdout. It needs no install.
 import { spawnSync } from 'node:child_process'
