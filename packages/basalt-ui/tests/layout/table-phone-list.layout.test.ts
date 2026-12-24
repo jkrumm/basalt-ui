@@ -10,6 +10,7 @@ import { buildExpr12Document } from './expr12-support'
 import type { Expr12Document } from './expr12-support'
 import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { LayoutPage } from './harness'
+import type { Viewport } from './harness/engine'
 
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
@@ -205,6 +206,63 @@ layout('phone: cards keeps a money change whole at 390', () => {
       expect(span.badge).toBeLessThanOrEqual(span.right + 0.5)
     }
   })
+})
+
+const PHONE_360: Viewport = { name: 'android 360', width: 360, height: 800 }
+
+async function openMarket(viewport: Viewport): Promise<LayoutPage> {
+  if (!doc) throw new Error('fixture not built')
+  const page = await openFixture(EMPTY_SPEC, viewport, doc.path, 'reduce', 'fine')
+  await page.raw.waitForSelector('[data-testid="pl-market"] tbody tr')
+  await page.settle()
+  return page
+}
+
+layout('phone: cards keeps a change badge whole in its cell', () => {
+  for (const viewport of [PHONE, PHONE_360]) {
+    test(`every badge fits its cell at ${viewport.width} px`, async () => {
+      const page = await openMarket(viewport)
+      const badges = await page.raw.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            '[data-testid="pl-market"] [data-slot="delta-badge"]',
+          ),
+        ].map((badge) => {
+          const cell = badge.closest<HTMLElement>('[data-slot="table-cell"]')!
+          const b = badge.getBoundingClientRect()
+          const c = cell.getBoundingClientRect()
+          return {
+            width: b.width,
+            scroll: cell.scrollWidth,
+            client: cell.clientWidth,
+            badgeLeft: b.left,
+            badgeRight: b.right,
+            cellLeft: c.left,
+            cellRight: c.right,
+          }
+        }),
+      )
+      expect(badges.length).toBeGreaterThanOrEqual(3)
+      for (const badge of badges) {
+        expect(badge.width).toBeGreaterThan(0)
+        expect(badge.scroll).toBeLessThanOrEqual(badge.client + 0.5)
+        expect(badge.badgeLeft).toBeGreaterThanOrEqual(badge.cellLeft - 0.5)
+        expect(badge.badgeRight).toBeLessThanOrEqual(badge.cellRight + 0.5)
+      }
+    })
+
+    test(`a row without a change keeps its height at ${viewport.width} px`, async () => {
+      // 78.25 px is the height of this row on master, before the badge fix: the fix must not move it
+      const page = await openMarket(viewport)
+      const heights = await page.raw.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('[data-testid="pl-market"] tbody tr')]
+          .filter((tr) => tr.querySelector('[data-slot="delta-badge"]') === null)
+          .map((tr) => tr.getBoundingClientRect().height),
+      )
+      expect(heights.length).toBe(1)
+      expect(Math.abs(heights[0]! - 78.25)).toBeLessThanOrEqual(2)
+    })
+  }
 })
 
 const read = (page: LayoutPage, id: string) =>

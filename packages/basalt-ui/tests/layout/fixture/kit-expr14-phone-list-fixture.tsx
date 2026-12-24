@@ -210,6 +210,82 @@ function HugeChangeTable(): ReactElement {
   return <DataTable table={table} />
 }
 
+/** The marketing page's account columns: the name, a stage, the revenue as the answer, and its change on a line of its own. */
+type Account = {
+  id: string
+  name: string
+  domain: string
+  stage: 'active' | 'risk' | 'trial'
+  mrr: number
+  change: number | null
+}
+const ACCOUNTS: readonly Account[] = [
+  {
+    id: 'a1',
+    name: 'Northwind Logistics',
+    domain: 'northwind.example',
+    stage: 'active',
+    mrr: 12480,
+    change: 13,
+  },
+  {
+    id: 'a2',
+    name: 'Contoso Retail',
+    domain: 'contoso.example',
+    stage: 'risk',
+    mrr: 4210,
+    change: -4,
+  },
+  {
+    id: 'a3',
+    name: 'Fabrikam',
+    domain: 'fabrikam.example',
+    stage: 'trial',
+    mrr: 980,
+    change: null,
+  },
+  {
+    id: 'a4',
+    name: 'Adventure Works Germany GmbH',
+    domain: 'adventure.example',
+    stage: 'active',
+    mrr: 26990,
+    change: 7,
+  },
+]
+const TONE: Record<Account['stage'], 'good' | 'warn' | 'info'> = {
+  active: 'good',
+  risk: 'warn',
+  trial: 'info',
+}
+const k = col<Account>()
+
+function MarketTable({ id }: { id: string }): ReactElement {
+  const table = useDataTable<Account>({
+    id,
+    label: 'Accounts',
+    columns: [
+      k.entity('name', { header: 'Account', sub: (row) => row.domain, stacked: true }),
+      k.status('stage', {
+        header: 'Stage',
+        options: ['active', 'risk', 'trial'],
+        labels: { active: 'Active', risk: 'At risk', trial: 'Trial' },
+        tone: (value) => TONE[value],
+        board: true,
+      }),
+      k.money('mrr', { header: 'Revenue', currency: 'EUR', per: 'mo', digits: 0 }),
+      k.delta('change', { header: 'vs last month', polarity: 'up-good', unit: '%' }),
+      k.actions([{ id: 'risk', label: 'Flag as at risk', enabled: () => true, run: () => {} }]),
+    ],
+    data: ACCOUNTS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phone: 'cards',
+    selection: { bulk: [{ id: 'active', label: 'Mark active', run: () => {} }] },
+  })
+  return <DataTable table={table} />
+}
+
 function Fixture(): ReactElement {
   return (
     <main className="flex flex-col gap-8 p-4 text-foreground">
@@ -236,6 +312,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="pl-huge-change" className="min-w-0">
         <HugeChangeTable />
+      </div>
+      <div data-testid="pl-market" className="min-w-0 px-5">
+        <MarketTable id="pl-market" />
       </div>
     </main>
   )

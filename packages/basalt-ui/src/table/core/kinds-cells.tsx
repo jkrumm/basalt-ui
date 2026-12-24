@@ -433,8 +433,11 @@ export function DeltaCell({
 }): ReactNode {
   // No change is not a figure: the muted dash, as an absent value (a chip would say `0`).
   if (deltaFlat(value, digits)) return <Absent />
+  // The change slot the phone card keeps whole (table.css): its cell is no narrower than the chip
   return (
-    <DeltaBadge value={deltaLabel(format, value, unit, currency, digits)} polarity={polarity} />
+    <span data-slot="table-cell-stack-change">
+      <DeltaBadge value={deltaLabel(format, value, unit, currency, digits)} polarity={polarity} />
+    </span>
   )
 }
 
