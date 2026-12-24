@@ -161,6 +161,8 @@ export type AxisConfig<T> = {
   autoMinCeil?: number | undefined
   /** When `'auto'`: padding multiplier away from the data. Default `1.1`. */
   autoPad?: number | undefined
+  /** A point chart's axis: a descending log tuple draws it from high to low. */
+  reversible?: boolean | undefined
   /** A tick count, or the exact tick values. Default: one per ~48px of plot height, ≤ 5. */
   ticks?: number | readonly number[] | undefined
   /** Tick and tooltip formatter. Default: compact numbers (`12.5k`). */

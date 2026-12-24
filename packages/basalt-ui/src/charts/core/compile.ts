@@ -21,6 +21,7 @@ import { mark } from '../../core/messages/mark'
 import { plainMessages } from '../../core/messages/use-messages'
 import type {
   ChartBuildContext,
+  ChartFocusStrategy,
   ChartTooltipAnchorContext,
   ChartGradient,
   ChartPoint,
@@ -180,6 +181,8 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   band?: boolean
   /** A coarse primary pointer: tap pins the cursor. */
   coarse?: boolean
+  /** Focus the point nearest in both dimensions (`Scatter`), not the column at the pointer's x. */
+  nearest?: boolean
   /** Tooltip series rows bottom-up (a stack reads top-down in the plot). */
   reverseRows?: boolean
   /** Bar kinds: how the left-axis `mark: 'bar'` series combine for the auto domain. */
@@ -283,7 +286,7 @@ function insideTickBoxes<T, X extends ChartX>(
   cls: ContainerClass,
   height: number,
 ): PxBox[] {
-  const warp = warpFor(axes.left.log)
+  const warp = warpFor(axes.left.log, axes.left.turned)
   const [lo, hi] = [
     Math.min(...warp.domain(axes.left.domain)),
     Math.max(...warp.domain(axes.left.domain)),
@@ -318,7 +321,7 @@ function insideLabelsStruck<T, X extends ChartX>(opts: {
   height: number
 }): boolean {
   const { input, axes, cls, lines, width, height } = opts
-  const domain = warpFor(axes.left.log).domain(axes.left.domain)
+  const domain = warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain)
   const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
   if (width <= 0) return false
   return insideTickBoxes(input, axes, cls, height).some((box) => {
@@ -501,6 +504,8 @@ type YAxis = {
   whole?: boolean
   /** The axis is logarithmic: label placement works in decades (`warpFor`). */
   log?: boolean
+  /** A point chart's reversed axis: label placement works on the turned values (`warpFor`). */
+  turned?: boolean
   /** The domain is fixed or bounded: a datum past it is drawn on the edge, with a caret. */
   bounded?: boolean
   /**
@@ -931,7 +936,9 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
         return bandEdge(model, value, format(value), opts.width, yRoom)?.anchor
       const share = model.log
         ? (model.fraction(value as X) ?? Number.NaN)
-        : (+value - leftEdgeX) / spanX
+        : model.reversed === true
+          ? (model.fraction(value as X) ?? Number.NaN)
+          : (+value - leftEdgeX) / spanX
       return share >= 0 && share <= LEFT_EDGE_SHARE ? ('start' as const) : undefined
     }
     const dx = ({ value }: { value: ChartValue }) =>
@@ -1408,13 +1415,15 @@ function resolveAxes<T, X extends ChartX>(
     typeof cfg?.ticks === 'object' ? 0 : (cfg?.ticks ?? LADDER[cls].yTicks)
   const bounds = overlayBounds(input)
   const onRight = (s: ChartSeries<T>): boolean => hasY2 && s.axis === 'right'
+  const leftSpan = leftDomain(
+    input.nearest === true ? { ...input, y: { ...input.y, reversible: true } } : input,
+    visible.filter((s) => !onRight(s)),
+    bounds.left,
+    tickCount(input.y),
+  )
   const left: YAxis = {
-    domain: leftDomain(
-      input,
-      visible.filter((s) => !onRight(s)),
-      bounds.left,
-      tickCount(input.y),
-    ),
+    domain: leftSpan,
+    ...(input.nearest === true && leftSpan[0] > leftSpan[1] && { turned: true }),
     format: input.y?.format ?? ((v) => defaultNumberFormat(v, input.locale)),
     bounded: isBounded(input, input.y),
     ...(input.y?.scale === 'log' && { log: true }),
@@ -1654,7 +1663,7 @@ const refLabelMark = <T, X extends ChartX>(
   const startFirst = r.axis === 'right' && axes.scaleId(r.axis) === 'y2'
   const side = startFirst ? 'right' : 'left'
   const axis = axes.axisOf(r.axis)
-  const warp = warpFor(axis.log)
+  const warp = warpFor(axis.log, axis.turned)
   const domain = warp.domain(axis.domain)
   const placed = placeRefLabel({
     pinned: r.labelPosition,
@@ -1745,7 +1754,7 @@ const xZoneLabelMarks = <T, X extends ChartX>(
 ): ChartMarks => {
   const { plotWidth, plotHeight, axes, model } = ctx
   const fontSize = BASALT.text.micro
-  const warp = warpFor(axes.left.log)
+  const warp = warpFor(axes.left.log, axes.left.turned)
   const domain = warp.domain(axes.left.domain)
   const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
   const perPx = plotHeight > 0 && hi > lo ? (hi - lo) / plotHeight : 0
@@ -1758,8 +1767,9 @@ const xZoneLabelMarks = <T, X extends ChartX>(
   return (input.xZones ?? []).flatMap((z, i) => {
     const f = z.label ? xZoneFractions(z, model) : null
     if (!z.label || f === null) return []
-    const top = z.y ? inDomain(Math.max(z.y.from, z.y.to)) : hi
-    const bottom = z.y ? inDomain(Math.min(z.y.from, z.y.to)) : lo
+    // Compared after the warp: a turned axis puts the smaller value on top.
+    const top = z.y ? Math.max(inDomain(z.y.from), inDomain(z.y.to)) : hi
+    const bottom = z.y ? Math.min(inDomain(z.y.from), inDomain(z.y.to)) : lo
     const width = estimateWidth(z.label, fontSize)
     const [x0, x1] = [f[0] * plotWidth, f[1] * plotWidth]
     // A line box from the zone's top: its first row sits in the corner, each next one a row lower.
@@ -1946,7 +1956,7 @@ function buildScales<T, X extends ChartX>(opts: {
       r.onAxis === true && axes.scaleId(r.axis) === axes.scaleId(side) ? [r.value] : [],
     )
   const { left, right } = axes
-  const leftWarp = warpFor(left.log)
+  const leftWarp = warpFor(left.log, left.turned)
   const [warpLo, warpHi] = leftWarp.domain(left.domain)
   const yFloor = Math.min(warpLo, warpHi)
   const ySpan = Math.max(warpLo, warpHi) - yFloor
@@ -2035,7 +2045,10 @@ function buildScales<T, X extends ChartX>(opts: {
       zx: { channel: 'x' as const, scale: scaleLinear().domain([0, 1]), axis: false as const },
     }),
     // A y title is a caption above the tick column; the micro class draws no axes, so no titles.
-    ...(cls !== 'micro' && input.y?.title && { ytitle: yTitleScale(input.y.title, 'left') }),
+    ...(cls !== 'micro' &&
+      input.y?.title && {
+        ytitle: yTitleScale(input.y.title, 'left', yInsideOf(input, cls, right !== null)),
+      }),
     ...(cls !== 'micro' &&
       right &&
       input.y2?.title && { y2title: yTitleScale(input.y2.title, 'right') }),
@@ -2166,7 +2179,7 @@ function spreadRowsOf<T, X extends ChartX>(
     const xLinear = extent !== undefined && model.log !== true && !model.band
     if (axis === 'x' && !xLinear) return drawn
     const yAxis = axes.axisOf(axes.onRight(s) ? 'right' : 'left')
-    const warp = warpFor(yAxis.log)
+    const warp = warpFor(yAxis.log, yAxis.turned)
     const domain = warp.domain(yAxis.domain)
     const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
     if (hi === lo) return drawn
@@ -2188,7 +2201,8 @@ function spreadRowsOf<T, X extends ChartX>(
     )
     const moved = new Map(live.map((p, i) => [p.row, { to: placed[i] as SpreadPlace, p }]))
     const toX = (px: number): X => {
-      const [from, to] = extent ?? [0, 1]
+      const [lo, hi] = extent ?? [0, 1]
+      const [from, to] = model.reversed === true ? [hi, lo] : [lo, hi]
       const v = from + (px / plotWidth) * (to - from)
       return (model.kind === 'date' ? new Date(v) : v) as unknown as X
     }
@@ -2612,6 +2626,8 @@ export function compileCartesian<T, X extends ChartX>(
     input.band === true,
     input.xDomain,
     input.xScale === 'log',
+    undefined,
+    input.nearest === true,
   )
   // The x scale of the build in hand: `baseModel`, or one grown so an edge dot draws whole (`dotRoomX`).
   let model = baseModel
@@ -2645,7 +2661,10 @@ export function compileCartesian<T, X extends ChartX>(
   // a filled column from zero, so it walks round its body instead of through its top centre.
   const barHalf = model.halfStep * BAR_BODY
   const warpOn = (side: 'left' | 'right' | undefined) =>
-    warpFor(shared.axisOf(side === 'right' ? 'right' : 'left').log)
+    warpFor(
+      shared.axisOf(side === 'right' ? 'right' : 'left').log,
+      shared.axisOf(side === 'right' ? 'right' : 'left').turned,
+    )
   const linesOn = (side: 'left' | 'right' | undefined): RefLabelPoint[][] =>
     visible
       .filter((s) => shared.onRight(s) === (side === 'right' && shared.right !== null))
@@ -2778,17 +2797,28 @@ export function compileCartesian<T, X extends ChartX>(
       dots.map((d) => d.x),
       r,
       access.size()?.width ?? frameWidth,
-      insideTickLead(
-        dots.filter((d) => d.x === first),
-        access,
-        frameWidth,
-        frameHeight,
-        cls,
-      ),
+      // A reversed axis has its lowest x at the right, where no y label stands.
+      baseModel.reversed === true
+        ? 0
+        : insideTickLead(
+            dots.filter((d) => d.x === first),
+            access,
+            frameWidth,
+            frameHeight,
+            cls,
+          ),
     )
     if (grown === null) return baseModel
-    const domain = baseModel.kind === 'date' ? grown.map((t) => new Date(t)) : grown
-    return xScaleFor(input.data.map(input.x), false, domain as unknown as readonly [X, X])
+    const ends = baseModel.reversed === true ? grown.toReversed() : grown
+    const domain = baseModel.kind === 'date' ? ends.map((t) => new Date(t)) : ends
+    return xScaleFor(
+      input.data.map(input.x),
+      false,
+      domain as unknown as readonly [X, X],
+      false,
+      undefined,
+      input.nearest === true,
+    )
   }
   // The px a dot at the plot's left end needs beyond its own radius to clear the y labels standing inside the plot beside it.
   const insideTickLead = (
@@ -2804,12 +2834,14 @@ export function compileCartesian<T, X extends ChartX>(
     if (axes.left.log === true) return 0
     const height = access.size()?.height ?? Math.max(frameHeight - X_AXIS_PX, 1)
     const grown = dotRoomAxes(axes, access, frameHeight)
-    const [lo, hi] = [Math.min(...grown.left.domain), Math.max(...grown.left.domain)]
+    const warp = warpFor(axes.left.log, axes.left.turned)
+    const span = warp.domain(grown.left.domain)
+    const [lo, hi] = [Math.min(...span), Math.max(...span)]
     if (height <= 0 || hi === lo) return 0
     let lead = 0
     for (const box of insideTickBoxes(input, grown, cls, height)) {
       const touched = first.some((d) => {
-        const at = ((hi - d.y) / (hi - lo)) * height
+        const at = ((hi - warp.to(d.y)) / (hi - lo)) * height
         return at + d.r + DOT_RING > box.top && at - d.r - DOT_RING < box.top + box.height
       })
       if (touched) lead = Math.max(lead, box.left + box.width + INSIDE_DX / 2)
@@ -2995,7 +3027,7 @@ export function compileCartesian<T, X extends ChartX>(
       const xBlocked =
         (plotWidth: number, plotHeight: number): RefLabelContext<T, X>['xBlocked'] =>
         (box) => {
-          const warped = warpFor(axes.left.log).domain(axes.left.domain)
+          const warped = warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain)
           const [lo, hi] = [Math.min(...warped), Math.max(...warped)]
           if (plotWidth <= 0 || plotHeight <= 0 || hi === lo) return false
           const perPx = (hi - lo) / plotHeight
@@ -3075,14 +3107,14 @@ export function compileCartesian<T, X extends ChartX>(
       const insideTickClaims = (): LabelBox[] => {
         if (!yInsideOf(laid, cls, axes.right !== null)) return []
         const frame = { width: captions?.plotWidth ?? 0, height: captions?.plotHeight ?? 0 }
-        const domain = warpFor(axes.left.log).domain(axes.left.domain)
+        const domain = warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain)
         return insideTickBoxes(input, axes, cls, frame.height).map((b) =>
           valueBox(b, domain, frame),
         )
       }
       const pageClaims = (): LabelBox[] => {
         const frame = { width: captions?.plotWidth ?? 0, height: captions?.plotHeight ?? 0 }
-        const domain = warpFor(axes.left.log).domain(axes.left.domain)
+        const domain = warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain)
         return pageLabels.map((b) => valueBox(b, domain, frame))
       }
       const hasXCaption = (xRefLines ?? []).some((l) => l.label)
@@ -3107,7 +3139,7 @@ export function compileCartesian<T, X extends ChartX>(
         visible.flatMap((s) => {
           if (s.mark !== 'line') return []
           const axis = axes.axisOf(axes.onRight(s) ? 'right' : 'left')
-          const warp = warpFor(axis.log)
+          const warp = warpFor(axis.log, axis.turned)
           const [lo, hi] = warp.domain(axis.domain)
           const span = Math.max(lo, hi) - Math.min(lo, hi) || 1
           const runs: { x: number; y: number }[][] = [[]]
@@ -3137,7 +3169,7 @@ export function compileCartesian<T, X extends ChartX>(
           if (s.mark !== 'dot' || input.dotSpread?.has(s.key) !== true) return []
           const r = input.dotRadius?.get(s.key) ?? BASALT.dotR
           const axis = axes.axisOf(axes.onRight(s) ? 'right' : 'left')
-          const warp = warpFor(axis.log)
+          const warp = warpFor(axis.log, axis.turned)
           const [lo, hi] = warp.domain(axis.domain)
           const span = Math.max(lo, hi) - Math.min(lo, hi) || 1
           return spread(s.key).flatMap((row) => {
@@ -3216,8 +3248,10 @@ export function compileCartesian<T, X extends ChartX>(
               ? []
               : [
                   {
-                    value: warpFor(axes.axisOf(r.axis).log).to(r.value),
-                    domain: warpFor(axes.axisOf(r.axis).log).domain(axes.axisOf(r.axis).domain),
+                    value: warpFor(axes.axisOf(r.axis).log, axes.axisOf(r.axis).turned).to(r.value),
+                    domain: warpFor(axes.axisOf(r.axis).log, axes.axisOf(r.axis).turned).domain(
+                      axes.axisOf(r.axis).domain,
+                    ),
                   },
                 ],
           ),
@@ -3231,10 +3265,10 @@ export function compileCartesian<T, X extends ChartX>(
         const rightAxis = axes.right ?? axes.left
         return [
           ...ctx.placed.left.map((b) =>
-            pxBox(b, warpFor(axes.left.log).domain(axes.left.domain), frame),
+            pxBox(b, warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain), frame),
           ),
           ...ctx.placed.right.map((b) =>
-            pxBox(b, warpFor(rightAxis.log).domain(rightAxis.domain), frame),
+            pxBox(b, warpFor(rightAxis.log, rightAxis.turned).domain(rightAxis.domain), frame),
           ),
           ...hostBoxesBeforeCaptions(),
         ]
@@ -3250,7 +3284,7 @@ export function compileCartesian<T, X extends ChartX>(
         return [
           ...ctx.xCaptions.map((b) => captionPx(b, frame)),
           ...ctx.claimed.map((b) =>
-            pxBox(b, warpFor(axes.left.log).domain(axes.left.domain), frame),
+            pxBox(b, warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain), frame),
           ),
           ...lineBoxes(frame),
           ...spreadDotBoxes(frame),
@@ -3417,6 +3451,7 @@ export function compileCartesian<T, X extends ChartX>(
           return axis.bounded ? axis.domain : null
         },
         edgeOf: (s) => axes.axisOf(axes.onRight(s) ? 'right' : 'left').domain,
+        turnedOf: (s) => axes.axisOf(axes.onRight(s) ? 'right' : 'left').turned === true,
         // A grouped bar's room: its slot of the group (as `barBoxes` and the value labels cut it).
         written: valueLabels.written,
         nameLines: visible.some(isBar) && visible.some((s) => !isBar(s)),
@@ -3440,14 +3475,15 @@ export function compileCartesian<T, X extends ChartX>(
           ...xRefLineMarks({
             lines: xRefLines,
             fraction: (x, at) => edgeFraction(model, x, at),
-            top: Math.max(...axes.left.domain),
+            // A turned domain has its lower value at the plot's top.
+            top: axes.left.turned === true ? axes.left.domain[1] : Math.max(...axes.left.domain),
             plotWidth: xPlotWidth,
             blocked: hasXCaption
               ? (box) => captionContext().xBlocked(box) || captionContext().lineHits(box)
               : undefined,
             plotHeight: hasXCaption ? captionContext().plotHeight : undefined,
-            domain: warpFor(axes.left.log).domain(axes.left.domain),
-            unwarp: warpFor(axes.left.log).from,
+            domain: warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain),
+            unwarp: warpFor(axes.left.log, axes.left.turned).from,
           }),
           ...eventDots(input, axes),
           ...offScale,
@@ -3495,16 +3531,18 @@ export function compileCartesian<T, X extends ChartX>(
     },
     // Followers resolve the leader's group, so they draw its dots; `quietWhileFollowing` mutes the
     // tooltip unless the chart opts into following tooltips.
-    focus: 'group-x',
+    focus: input.nearest === true ? nearestFocus(input.data) : 'group-x',
     ...(input.focusRing === false && { focusRing: false as const }),
     ...(input.keyboard === false && { keyboard: false as const }),
-    maxFocusDistance: Number.POSITIVE_INFINITY,
+    maxFocusDistance:
+      input.nearest === true ? captureRadius(input.coarse === true) : Number.POSITIVE_INFINITY,
     cursor: cursorBinding({
       group: input.cursorGroup,
       chartId: input.chartId,
       keys: model.values,
       extent: model.extent,
-      mode: input.cursorResolution ?? 'nearest',
+      mode: input.nearest === true ? 'exact' : (input.cursorResolution ?? 'nearest'),
+      ...(input.nearest === true && { match: 'xy' as const }),
       pin: input.coarse === true,
       xChip: () => xChipDrawn,
     }),
@@ -3515,6 +3553,35 @@ export function compileCartesian<T, X extends ChartX>(
     ...(input.controls !== undefined && { controls: input.controls }),
   }
   return input.tooltip !== false && richTooltip(input) ? markRich(definition) : definition
+}
+
+/** How far from a point the pointer still focuses it, px: a finger needs more than a mouse. */
+const captureRadius = (coarse: boolean): number => (coarse ? 40 : 24)
+
+/**
+ * The focus of a point chart: the one point nearest the pointer in both dimensions, inside the
+ * definition's `maxFocusDistance`; arrow keys step the points from left to right. Only the points
+ * of the chart's own rows take focus, never a zone's or a label's.
+ */
+export function nearestFocus<T>(data: readonly T[]): ChartFocusStrategy {
+  const rows = new Set<unknown>(data)
+  const own = (points: readonly ChartPoint[]): ChartPoint[] =>
+    points.filter((p) => rows.has((p.datum as { datum?: unknown } | null)?.datum))
+  return {
+    resolve: (points, { x, y, maxDistance }) => {
+      let best: ChartPoint | undefined
+      let distance = maxDistance
+      for (const p of own(points)) {
+        const next = Math.hypot(p.x - x, p.y - y)
+        if (next > distance) continue
+        best = p
+        distance = next
+      }
+      return best ? [best] : []
+    },
+    group: (_points, { point }) => [point],
+    navigation: (points) => own(points).toSorted((a, b) => a.x - b.x || a.y - b.y),
+  }
 }
 
 /**

@@ -1,0 +1,8 @@
+/*
+ * The `charts-scatter` fixture's Tailwind v4 entry, compiled WITH preflight like `charts-card.css`.
+ * `charts-scatter.browser.test.ts` shows it in its gallery story.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './charts-scatter-fixture.tsx';
+@source '../../../src/charts/parts';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';

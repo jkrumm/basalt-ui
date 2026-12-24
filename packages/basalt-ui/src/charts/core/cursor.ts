@@ -485,13 +485,15 @@ export function cursorBinding(
   opts: CursorViewOptions & {
     /** Activation pins and unpins the cursor — on for a coarse pointer (§ 9.6: tap to pin). */
     pin: boolean
+    /** `'xy'` names one point of a chart where points share an x (`Scatter`). Default `'x'`. */
+    match?: 'x' | 'xy'
   },
 ): ChartCursorBinding {
   return {
     use: cursorHost,
     controller: chartCursorView(opts),
     mode: 'focus',
-    match: 'x',
+    match: opts.match ?? 'x',
     pin: opts.pin,
   }
 }

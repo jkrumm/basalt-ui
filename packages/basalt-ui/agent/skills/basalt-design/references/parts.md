@@ -110,6 +110,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `MiniBars` (`basalt-ui/charts`): a card, a table row or a strip shows a state or a count per item: runs, hosts, days
 - `RangeNavigator` (`basalt-ui/charts`): a series spans far more time than one plot can show (years of daily data) and the reader picks the window
 - `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
+- `Scatter` (`basalt-ui/charts`): two measures of the same things are compared, and which thing is which matters
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
 - `Treemap` (`basalt-ui/charts`): parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
 - `Waffle` (`basalt-ui/charts`): a few parts of one total should be countable, such as who holds what of a hundred

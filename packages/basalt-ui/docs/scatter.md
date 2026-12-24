@@ -1,0 +1,61 @@
+---
+name: Scatter
+use when: 'two measures of the same things are compared, and which thing is which matters'
+never when: 'x is time or a category and the order is the point (use Lines or Bars)'
+instead: [CartesianChart, Lines, Bars]
+subpath: basalt-ui/charts
+peers: []
+slots: []
+---
+
+# Scatter
+
+Points on two numeric axes: each row one dot, with a name, an optional radius and group. The
+pointer (or a finger) focuses the point nearest in both dimensions, arrow keys step the points
+from left to right, and `focus` links a table to them. `labelled` names the points that carry their
+text on the plot, placed so no label lies over another or over a dot. Either axis takes
+`scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
+with a caption.
+
+## Signature
+
+```ts
+Scatter<D>(props: ScatterProps<D>): ReactElement
+  renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
+  data: readonly D[]
+  summary?: string
+  table?: boolean
+  height?: number | "fill"
+  initialSize?: { width: number; height?: number | undefined; }  // The chart box in px for a server render, where nothing is measured: the plot is drawn at this size instead of 640 wide, and shows only in a box that wide (the box stays empty otherwise)
+  phase?: Phase | QueryStateLike
+  zones?: readonly ChartZone[]
+  refLines?: readonly ChartRefLine[]
+  selection?: ChartSelection<D>
+  focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
+  label: string
+  x: ScatterX<D>
+  y: ScatterY<D>
+  name: (d: D) => string  // A point's name: the tooltip title, and its text on the plot when `labelled`
+  labelled?: (d: D) => boolean  // The points that carry their name on the plot
+  radius?: (d: D) => number  // A point's radius in px
+  series?: readonly ScatterSeries[]  // The groups the points fall in, with `seriesOf`
+  seriesOf?: (d: D) => string  // The `key` of the group a row is in; a row of no listed group is not drawn
+  paint?: Paint<D>  // A status per point, as a dot series takes it: the point draws in its tone
+```
+
+`Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
+
+`ChartRefLine`, `ChartSelection`, `ChartZone`, `FocusSource`, `Paint`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartZone, FocusSource, Paint, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
+
+## Example
+
+```tsx
+<Scatter
+  label="Response time against request volume"
+  data={routes}
+  x={{ value: (d) => d.requests, scale: 'log', title: 'Requests a day' }}
+  y={{ value: (d) => d.p95, title: 'p95 ms' }}
+  name={(d) => d.route}
+  labelled={(d) => d.p95 > 800}
+/>
+```

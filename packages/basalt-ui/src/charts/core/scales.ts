@@ -60,7 +60,9 @@ function resolveLogDomain<T>(
   const domain = cfg.domain ?? 'auto'
   const positive = (v: number | null): v is number => v !== null && Number.isFinite(v) && v > 0
   const given = typeof domain === 'function' ? domain(data, series) : domain
-  if (Array.isArray(given) && given.every(positive) && given[0] < given[1])
+  const ordered = (from: number, to: number): boolean =>
+    from < to || (cfg.reversible === true && from > to)
+  if (Array.isArray(given) && given.every(positive) && ordered(given[0], given[1]))
     return given as readonly [number, number]
   if (given !== 'auto') reportOnce('CartesianChart', LOG_DOMAIN_WARNING)
   let min = Infinity
@@ -165,8 +167,22 @@ const LOG_WARP: Warp = {
   ],
 }
 
-/** The {@link Warp} of an axis: the log one when `log`. */
-export const warpFor = (log: boolean | undefined): Warp => (log === true ? LOG_WARP : LINEAR_WARP)
+/** A warp turned over, so the larger placement value stays the one higher on the plot. */
+const turned = (warp: Warp): Warp => {
+  const to = (v: number): number => -warp.to(v)
+  return { to, from: (w) => warp.from(-w), domain: (d) => [to(d[0]), to(d[1])] }
+}
+const TURNED_LINEAR = turned(LINEAR_WARP)
+const TURNED_LOG = turned(LOG_WARP)
+
+/**
+ * The {@link Warp} of an axis: the log one when `log`, and `turned` over on a point chart's reversed
+ * axis, so a larger value in the warped space stays the one higher on the plot.
+ */
+export const warpFor = (log: boolean | undefined, turned?: boolean): Warp => {
+  if (log === true) return turned === true ? TURNED_LOG : LOG_WARP
+  return turned === true ? TURNED_LINEAR : LINEAR_WARP
+}
 
 /** A configured y scale instance for a resolved domain: d3's log scale on `scale: 'log'` (the one the x axis takes), else linear. */
 export function yScaleFor<T>(
@@ -262,19 +278,25 @@ export type XScaleModel<X extends ChartX> = {
   step: number
   /** A log x: `extent` is the positive domain and `fraction` is on the log scale. */
   log?: true
+  /** A descending `xDomain`: the axis runs from high to low; `extent` stays ascending. */
+  reversed?: true
 }
 
 const DAY_MS = 86_400_000
 
-/** The explicit x domain as `[min, max]` numbers, or `null` (unset, reversed, flat or not finite:
- * the data's own extent stands, with a dev warning for a domain that was set but unusable). */
-function explicitDomain(xDomain: readonly [ChartX, ChartX] | undefined): [number, number] | null {
+/** The explicit x domain as ascending `[min, max]` numbers and whether it was given descending, or
+ * `null` (unset, flat, not finite, or descending on a chart that cannot reverse: the data's own
+ * extent stands, with a dev warning for a domain that was set but unusable). */
+function explicitDomain(
+  xDomain: readonly [ChartX, ChartX] | undefined,
+  reversible: boolean,
+): { extent: [number, number]; reversed: boolean } | null {
   if (xDomain === undefined) {
     return null
   }
-  const [min, max] = [toNumber(xDomain[0]), toNumber(xDomain[1])]
-  if (Number.isFinite(min) && Number.isFinite(max) && min < max) {
-    return [min, max]
+  const [from, to] = [toNumber(xDomain[0]), toNumber(xDomain[1])]
+  if (Number.isFinite(from) && Number.isFinite(to) && (from < to || (reversible && from > to))) {
+    return { extent: from < to ? [from, to] : [to, from], reversed: from > to }
   }
   if (process.env.NODE_ENV !== 'production') {
     console.warn('[basalt] CartesianChart: `xDomain` needs finite min < max; using the data extent')
@@ -338,6 +360,8 @@ export function xScaleFor<X extends ChartX>(
   log = false,
   /** Room kept right of the last point, px of a plot `plotWidth` wide: the end labels' gutter. A page's own `xDomain`, a band and a log axis keep theirs. */
   room?: { px: number; plotWidth: number },
+  /** A point chart (`Scatter`): a descending `xDomain` draws the axis from high to low. */
+  reversible = false,
 ): XScaleModel<X> {
   const values = distinctX(raw)
   // The kind comes from the data; an empty series has none to read, so the domain stands in.
@@ -392,18 +416,24 @@ export function xScaleFor<X extends ChartX>(
 
   const nums = values.map(toNumber)
   if (log && kind === 'number') {
-    const [lo, hi] = logExtent(nums, explicitDomain(xDomain))
+    const given = explicitDomain(xDomain, reversible)
+    const [lo, hi] = logExtent(nums, given?.extent ?? null)
+    const reversed = given?.reversed === true
     const at = logFraction(lo, hi)
     return {
       kind,
       band: false,
-      scale: scaleLog().domain([lo, hi]),
+      scale: scaleLog().domain(reversed ? [hi, lo] : [lo, hi]),
+      ...(reversed && { reversed: true as const }),
       values,
       halfStep: logHalfStep(nums, lo, hi),
       extent: [lo, hi],
       step: 0,
       log: true,
-      fraction: (x) => at(toNumber(x)),
+      fraction: (x) => {
+        const f = at(toNumber(x))
+        return f === null || !reversed ? f : 1 - f
+      },
     }
   }
   // A loop, not Math.min(...nums): a spread of a long series overflows the call stack.
@@ -419,9 +449,9 @@ export function xScaleFor<X extends ChartX>(
     if (v > hi) hi = v
   }
   if (!Number.isFinite(lo)) [lo, hi] = [0, 1]
-  const explicit = explicitDomain(xDomain)
+  const explicit = explicitDomain(xDomain, reversible)
   if (explicit !== null) {
-    ;[lo, hi] = explicit
+    ;[lo, hi] = explicit.extent
   } else {
     if (lo === hi) {
       // One sample: give the axis a day (or a unit) of width so the point sits in the middle.
@@ -436,10 +466,12 @@ export function xScaleFor<X extends ChartX>(
   const sorted = nums.toSorted((a, b) => a - b)
   const gaps = sorted.slice(1).map((v, i) => v - (sorted[i] as number))
   const medianGap = gaps.length ? (gaps.toSorted((a, b) => a - b)[gaps.length >> 1] as number) : 0
+  const reversed = explicit?.reversed === true
+  const [from, to] = reversed ? [hi, lo] : [lo, hi]
   const scale =
     kind === 'date'
-      ? scaleUtc().domain([new Date(lo), new Date(hi)])
-      : scaleLinear().domain([lo, hi])
+      ? scaleUtc().domain([new Date(from), new Date(to)])
+      : scaleLinear().domain([from, to])
   return {
     kind,
     band: false,
@@ -448,9 +480,10 @@ export function xScaleFor<X extends ChartX>(
     halfStep: medianGap / span / 2,
     extent: [lo, hi],
     step: medianGap,
+    ...(reversed && { reversed: true as const }),
     fraction: (x) => {
       const v = toNumber(x)
-      return typeof v === 'number' && Number.isFinite(v) ? (v - lo) / span : null
+      return typeof v === 'number' && Number.isFinite(v) ? (v - from) / (to - from) : null
     },
   }
 }
@@ -491,8 +524,10 @@ export function xZoneFractions<X extends ChartX>(
   model: XScaleModel<X>,
 ): readonly [number, number] | null {
   const widen = xZoneWiden(zone, model)
-  const first = zone.from === undefined ? 0 : (xZoneBound(zone.from, 'from', model) ?? 0)
-  const last = zone.to === undefined ? 1 : (xZoneBound(zone.to, 'to', model) ?? 1)
+  // An open bound runs to the plot edge on its side of the axis, which a reversed axis swaps.
+  const [start, end] = model.reversed === true ? [1, 0] : [0, 1]
+  const first = zone.from === undefined ? start : (xZoneBound(zone.from, 'from', model) ?? start)
+  const last = zone.to === undefined ? end : (xZoneBound(zone.to, 'to', model) ?? end)
   // A window between two bands holds none: its snapped bounds cross.
   const ordered =
     zone.from === undefined || zone.to === undefined || toNumber(zone.from) <= toNumber(zone.to)

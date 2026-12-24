@@ -104,6 +104,10 @@ export type PlotOptions<D = never> = {
   controls?: CartesianDefinition['controls'] | undefined
   /** Who names the lines: end labels or the legend. Default `'auto'`. */
   naming?: LinesNaming | undefined
+  /** `Scatter`: focus the point nearest in both dimensions; `y` reads a datum's plotted y. */
+  nearest?: { y: (d: D) => number | null; descending: boolean } | undefined
+  /** The data table's row names (`Scatter`'s points); the x value is then a column of its own. */
+  rowName?: ((d: D) => string) | undefined
 }
 
 /** The shortest chart box, px, that can hold a plot of `END_LABEL_MIN_PLOT_PX` under its x axis. */
@@ -201,7 +205,9 @@ export function autoSummary<D>(
 const xLabel = (v: ChartX): string => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v))
 
 /** The data table behind the picture: every point of every series, up to {@link TABLE_MAX_POINTS}. */
-function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
+function DataTable<D>(
+  props: CartesianChartProps<D> & Pick<PlotOptions<D>, 'rowName'>,
+): ReactElement | null {
   const t = useMessages(mark)
   const header = useText(charts)
   const { data, series, x } = props
@@ -215,7 +221,13 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
         <caption>{ariaLabel}</caption>
         <thead>
           <tr>
-            <th scope="col">{header('charts.xHeader')}</th>
+            {/* With `rowName` the first column holds the names, so the chart's own name heads it. */}
+            <th scope="col">
+              {props.rowName === undefined ? header('charts.xHeader') : ariaLabel}
+            </th>
+            {props.rowName !== undefined && (
+              <th scope="col">{x.title ?? header('charts.xHeader')}</th>
+            )}
             {shown.map((s) => (
               <th key={s.key} scope="col">
                 {s.label}
@@ -228,7 +240,8 @@ function DataTable<D>(props: CartesianChartProps<D>): ReactElement | null {
             const at = x.value(d)
             return (
               <tr key={i}>
-                <th scope="row">{x.format ? x.format(at) : xLabel(at)}</th>
+                <th scope="row">{props.rowName?.(d) ?? (x.format ? x.format(at) : xLabel(at))}</th>
+                {props.rowName !== undefined && <td>{x.format ? x.format(at) : xLabel(at)}</td>}
                 {shown.map((s) => {
                   const write = (v: number | null): string =>
                     v === null ? '' : (s.format?.(v, d) ?? defaultNumberFormat(v, locale))
@@ -360,11 +373,26 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return () => report(chartId, undefined)
   }, [report, chartId])
   const custom = props.marks
-  const hostFocus = useCursorFocus(focus, { group: cursor, x: x.value, label: ariaLabel })
+  // A point of a series the legend hides is none the keys or the cursor can name.
+  const pointY =
+    props.nearest &&
+    ((d: D): number | null =>
+      series.some((s) => !hidden.has(s.key) && seriesValue(s)(d) !== null)
+        ? (props.nearest?.y(d) ?? null)
+        : null)
+  const hostFocus = useCursorFocus(focus, {
+    group: cursor,
+    x: x.value,
+    y: pointY,
+    descending: props.nearest?.descending,
+    label: ariaLabel,
+  })
   const ownsKeys = hostFocus !== undefined
   // A held span (a list row that stands for a run of items) is drawn as one x band in the row
   // tint; no single datum is focused then, so no point marker or tooltip names one of them.
+  // A point chart draws no x band: a held set of points is lit, and the rest dim.
   const held = focus !== undefined && focus.span.length > 1 ? focus.span : undefined
+  const nearest = props.nearest !== undefined
   const focused = held === undefined ? (focus?.datum ?? null) : null
   const spanFirst = held?.[0]
   const spanLast = held?.at(-1)
@@ -373,7 +401,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const focusItems = focus?.items
   const onBands = series.some((s) => s.mark === 'bar')
   const zones = useMemo((): readonly ChartZone[] | undefined => {
-    if (spanFirst === undefined || spanLast === undefined) return ownZones
+    if (nearest || spanFirst === undefined || spanLast === undefined) return ownZones
     const last = xValue(spanLast)
     const band: ChartZone = {
       axis: 'x',
@@ -383,7 +411,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       fill: BASALT.selected,
     }
     return [...(ownZones ?? []), band]
-  }, [ownZones, spanFirst, spanLast, xValue, focusItems, onBands])
+  }, [ownZones, spanFirst, spanLast, xValue, focusItems, onBands, nearest])
   // With a `focus` the emphasised series is the shared one: a list row of a series and the legend
   // set the same key, so either marks the other.
   const highlighted = focus === undefined ? ownHighlight : focus.series
@@ -790,6 +818,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       width,
       plot,
       focused,
+      ...(nearest && { nearest }),
       ...(effective !== 'legend' && { endLabels: effective }),
       ...(hideAtNarrow && { endLabelsNarrow: true }),
       // A pane of stacked charts shares one gutter, so only a chart that owns its y axis moves the labels inside.
@@ -835,6 +864,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     hideAtNarrow,
     ownsKeys,
     hasBars,
+    nearest,
     stable.layout,
     stable.bare,
     stable.axes,

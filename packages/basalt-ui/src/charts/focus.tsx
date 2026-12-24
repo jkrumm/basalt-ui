@@ -112,17 +112,47 @@ function chartSet<D>(focus: ChartFocus<D>): (next: number | null, byKey?: boolea
 
 const timeOf = (v: unknown): unknown => (v instanceof Date ? v.getTime() : v)
 
+/** The item a cursor at (`x`, `y`) names: the one at that x, and by `y` the nearest of those sharing it
+ * (`held` when it is one of the nearest, so coincident points never steal each other's focus). */
+function itemAt<D>(
+  items: readonly D[],
+  at: { x: unknown; y: unknown },
+  read: { x: (d: D) => unknown; y: ((d: D) => number | null) | undefined },
+  held: number | null,
+): number {
+  if (read.y === undefined) return items.findIndex((d) => timeOf(read.x(d)) === at.x)
+  let best = -1
+  let distance = Number.POSITIVE_INFINITY
+  items.forEach((d, i) => {
+    const y = read.y?.(d)
+    if (timeOf(read.x(d)) !== at.x || y === null || y === undefined) return
+    const next = Math.abs(y - (at.y as number))
+    if (next < distance || (next === distance && i === held)) {
+      best = i
+      distance = next
+    }
+  })
+  return best
+}
+
 /**
  * A cartesian host's focus rides the shared cursor of its group: the engine publishes the hovered
  * x there, and the host's own arrow keys publish the stepped item's x. Each cursor change maps back
- * to the item at that x; a cleared cursor clears the focus. Returns the wrapper props, or
- * `undefined` without a `focus`.
+ * to the item at that x; a cleared cursor clears the focus. A point chart passes `y` too, so two
+ * points sharing an x stay apart, and `descending` for an axis that runs from high to low (the arrow
+ * keys follow the picture). Returns the wrapper props, or `undefined` without a `focus`.
  */
 export function useCursorFocus<D>(
   focus: ChartFocus<D> | undefined,
-  options: { group: string | undefined; x: (d: D) => unknown; label: string },
+  options: {
+    group: string | undefined
+    x: (d: D) => unknown
+    y?: ((d: D) => number | null) | undefined
+    descending?: boolean | undefined
+    label: string
+  },
 ): HostFocusProps | undefined {
-  const { group, x, label } = options
+  const { group, x, y, descending, label } = options
   const role = useText(mark)('mark.chartRole')
   const follow = useEffectEvent(() => {
     if (focus === undefined) return
@@ -130,8 +160,8 @@ export function useCursorFocus<D>(
     const state = chartCursor(group).getState()
     if (state === null) return set(null)
     if (state.anchor !== 'value' || state.value.x === undefined) return
-    const at = timeOf(state.value.x)
-    const index = focus.items.findIndex((d) => timeOf(x(d)) === at)
+    const at = { x: timeOf(state.value.x), y: state.value.y }
+    const index = itemAt(focus.items, at, { x, y }, focus.index)
     // Another chart of the group stepped by key: this focus's lists scroll to it, a pointer's does not.
     set(index >= 0 ? index : null, state.source === 'keyboard')
   })
@@ -144,7 +174,10 @@ export function useCursorFocus<D>(
     if (d === undefined) return cursor.setState(null)
     cursor.setState({
       anchor: 'value',
-      value: { x: x(d) as Date | number | string },
+      value: {
+        x: x(d) as Date | number | string,
+        ...(y !== undefined && { y: y(d) ?? Number.NaN }),
+      },
       source: 'keyboard',
       pinned: false,
     })
@@ -155,7 +188,14 @@ export function useCursorFocus<D>(
     focus,
     { label, role },
     (key, index) =>
-      stepInX(focus, x, index === null && key === 'ArrowLeft' ? 'ArrowRight' : key, index),
+      stepInX(
+        focus,
+        descending === true ? (d) => -(timeOf(x(d)) as number) : x,
+        index === null && key === 'ArrowLeft' ? 'ArrowRight' : key,
+        index,
+        // A row with no y is no point on a point chart: the keys pass it.
+        y === undefined ? undefined : (d) => y(d) !== null,
+      ),
     publish,
   )
 }
@@ -170,12 +210,17 @@ function stepInX<D>(
   x: (d: D) => unknown,
   key: string,
   index: number | null,
+  drawn?: (d: D) => boolean,
 ): number | null | undefined {
   const xs = focus.items.map((d) => timeOf(x(d)) as number)
   if (!/^(Arrow(Left|Right)|Home|End)$/.test(key) || xs.some((v) => typeof v !== 'number'))
     return focus.step(key)
-  const order = xs.map((_, i) => i).sort((a, b) => xs[a]! - xs[b]!)
-  const next = stepFocus(key, index === null ? null : order.indexOf(index), xs.length)
+  const order = xs
+    .map((_, i) => i)
+    .filter((i) => drawn?.(focus.items[i] as D) !== false)
+    .sort((a, b) => xs[a]! - xs[b]!)
+  const at = index === null ? -1 : order.indexOf(index)
+  const next = stepFocus(key, at < 0 ? null : at, order.length)
   return typeof next === 'number' ? order[next] : next
 }
 
