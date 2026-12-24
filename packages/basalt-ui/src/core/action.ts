@@ -65,9 +65,10 @@ export type ConfirmText<R> = string | ((record: R) => string)
  * open and busy, and a rejection shows its cause in the dialog.
  *
  * A door asks inside an `ActionRunScope` (`basalt-ui/core/action-run`): a table, its bulk bar, an
- * object menu, a kanban card, a mail list, a tree, document tabs and an inner nav mount one. A card
- * menu or head of a `ChartCard`, which keeps Base UI out of `./charts`, asks under a scope the app
- * mounts above it; with none it refuses the action and logs why, never running it unasked.
+ * object menu, a kanban card, a mail list, a row list, a tree, tabs, a stat card, a board and an
+ * inner nav mount one. The head of a `ChartCard` or `DataPanel`, which keeps Base UI out of
+ * `./charts`, asks under a scope the app mounts above it; with none it refuses the action and logs
+ * why, never running it unasked. A ticked menu choice (`checked`) is a toggle and never asks.
  */
 export type ActionConfirm<R = void> = {
   /** The question: `Delete invoice 41?`. */

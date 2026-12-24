@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { ActionRunScope } from '../core/action-run'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { partPaint } from '../core/mark-tone'
@@ -363,19 +364,21 @@ export function StatCell(props: StatCellProps): ReactElement {
     ...(targeted && { 'data-context-trigger': '' }),
   }
   const targetMenu = targeted && (
-    <TargetMenu
-      enabled
-      standard={(host) =>
-        standard({
-          ...elementTarget(host.querySelector('[data-slot="stat-target"]')),
-          // Only a figure the cell draws: a loading, failed, empty or collapsed cell shows none.
-          value:
-            figure === null || !body || collapsed
-              ? undefined
-              : [figure, unit].filter((part) => part !== undefined).join(' '),
-        })
-      }
-    />
+    <ActionRunScope>
+      <TargetMenu
+        enabled
+        standard={(host) =>
+          standard({
+            ...elementTarget(host.querySelector('[data-slot="stat-target"]')),
+            // Only a figure the cell draws: a loading, failed, empty or collapsed cell shows none.
+            value:
+              figure === null || !body || collapsed
+                ? undefined
+                : [figure, unit].filter((part) => part !== undefined).join(' '),
+          })
+        }
+      />
+    </ActionRunScope>
   )
   if (variant === 'cards') {
     // One element, so `data-slot="stat-cell"` survives: the card chrome is the `Card` class table.

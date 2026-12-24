@@ -1,5 +1,6 @@
 /* oxlint-disable jsx-a11y/no-noninteractive-tabindex -- a flow row is a focus stop of its own: Tab walks the rows and the checklist focuses one */
 import type { CSSProperties, KeyboardEvent, ReactElement } from 'react'
+import { ActionRunScope } from '../core/action-run'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { CardMenu } from '../core/card-menu'
 import { cn } from '../core/cn'
@@ -242,11 +243,13 @@ function GroupView({
           )}
         </button>
         {group.menu !== undefined && (
-          <CardMenu
-            menu={group.menu}
-            label={t('common.actionsFor', group.title)}
-            contextMenu={group.contextMenu !== false}
-          />
+          <ActionRunScope>
+            <CardMenu
+              menu={group.menu}
+              label={t('common.actionsFor', group.title)}
+              contextMenu={group.contextMenu !== false}
+            />
+          </ActionRunScope>
         )}
       </div>
       <div

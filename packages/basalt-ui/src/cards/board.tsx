@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
+import { ActionRunScope } from '../core/action-run'
 import type { ComponentType, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
@@ -1125,7 +1126,11 @@ function ColumnHead<C extends string>({
             <span className="text-xs text-muted-foreground tabular-nums">{col.total}</span>
           )}
           {add}
-          {menu && <CardMenu quiet menu={menu} label={t('common.actionsFor', col.label)} />}
+          {menu && (
+            <ActionRunScope>
+              <CardMenu quiet menu={menu} label={t('common.actionsFor', col.label)} />
+            </ActionRunScope>
+          )}
         </span>
       )}
     </header>

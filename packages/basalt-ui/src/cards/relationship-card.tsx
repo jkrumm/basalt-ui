@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { ActionRunScope } from '../core/action-run'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { TargetMenu } from '../core/card-menu'
@@ -104,12 +105,14 @@ export function RelationshipCard({
       data-context-trigger=""
       className="flex min-w-0 flex-col [:where(&:only-child)]:h-full"
     >
-      <TargetMenu
-        enabled
-        standard={(host) =>
-          standard(elementTarget(host.querySelector('[data-slot="relationship-link"]')))
-        }
-      />
+      <ActionRunScope>
+        <TargetMenu
+          enabled
+          standard={(host) =>
+            standard(elementTarget(host.querySelector('[data-slot="relationship-link"]')))
+          }
+        />
+      </ActionRunScope>
       <Card className="grow group/relation relative gap-3 transition-colors focus-within:bg-accent hover:bg-accent motion-reduce:transition-none">
         <AppLink
           data-slot="relationship-link"
