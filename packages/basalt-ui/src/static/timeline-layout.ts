@@ -47,6 +47,32 @@ function search(pins: readonly PinBox[], strip: number, rows: number): PinPlace[
   return visit(0) ? placed.map(({ row, flip }) => ({ row, flip })) : undefined
 }
 
+/**
+ * How far below the lanes each label hangs, in rem, on the strip the places were solved for: one line
+ * per row, more only under a label that overlaps it from a lower row and is taller than one line.
+ */
+export function pinOffsets(
+  pins: readonly PinBox[],
+  places: readonly PinPlace[],
+  heights: readonly number[],
+  strip: number,
+  line: number,
+): number[] {
+  const spans = places.map(({ flip }, i) => {
+    const from = pins[i]!.at * strip - (flip ? pins[i]!.width : 0)
+    return { from, to: from + pins[i]!.width }
+  })
+  const offsets: number[] = places.map(({ row }) => row * line)
+  const byRow = places.map((_, i) => i).toSorted((a, b) => places[a]!.row - places[b]!.row)
+  for (const i of byRow)
+    for (const j of byRow) {
+      const above = places[j]!.row < places[i]!.row
+      if (above && spans[j]!.from < spans[i]!.to && spans[i]!.from < spans[j]!.to)
+        offsets[i] = Math.max(offsets[i]!, offsets[j]! + heights[j]!)
+    }
+  return offsets
+}
+
 /** The fewest rows that hold every label on a strip `strip` rem wide, one place per pin in order. */
 export function placePins(pins: readonly PinBox[], strip: number): PinPlace[] {
   for (let rows = 1; rows <= pins.length; rows++) {
