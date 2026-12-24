@@ -16,8 +16,9 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(S
 # nested in a slot takes no step name). `static` and `pack` are declared in project.yaml `steps`, so the factory may run them on
 # a step host: the remote copy returns an exit code and no file, and it runs whatever command is slotted under the name. So
 # `static` takes only `check-static` and `pack` only `check-pack`, each a verdict alone. What a later step reads (the package's dist
-# and llms.txt, the apps' builds in `check`) is written under `build` and `playground-builds`, declared with `returns`, so the step host copies it back;
-# `gates` reads and writes nothing a later step needs. `pre` (check-pre-static) is declared nowhere and stays a slot of its own here.
+# and llms.txt, the apps' builds in `check`) is written under `build` and `playground-builds`, declared with `writes`, so the step host copies it back;
+# `gates` reads and writes nothing a later step needs. `pre` (check-pre-static) is declared nowhere and stays a slot of its own: it takes
+# `steps.defaults` only, so it may be tried on a step host, where a red is confirmed before anyone sees it.
 # A browser step that has failed once is a slot minute spent for nothing: where the steps run in a slot (`factory`
 # installed) they stop at the first failing test, as the unit suite stops at its first failing process
 # (scripts/unit-test.ts). CI has no `factory` and runs the same files through its own steps: a master run reports every job's failures,
@@ -163,7 +164,7 @@ check-build-stamped:
 	@$(call slot,build) $(MAKE) --no-print-directory check-build
 	@bun scripts/build-stamp.ts --commit
 
-# The package build under its own label (project.yaml `steps.build` returns the dist and llms.txt it writes).
+# The package build under its own label (project.yaml `steps.build` writes back the dist and llms.txt it writes).
 check-build:
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts --check
 	@$(MAKE) --no-print-directory gen-check GEN_CHECK_FLAGS=--write-llms

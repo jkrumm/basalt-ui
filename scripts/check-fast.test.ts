@@ -213,7 +213,7 @@ describe('the check tiers', () => {
   })
 
   // build, gates and playground-builds are one label each, declared as remote steps: a label slotted under two targets, or
-  // undeclared, is placed by no declaration, and the build's returns name what a later step reads
+  // undeclared, is placed by no declaration, and the build's writes name what a later step reads
   test('build, gates and playground-builds each take one label and one declared remote step', () => {
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
     const lines = readFileSync(join(ROOT, 'project.yaml'), 'utf8').split('\n')
@@ -237,7 +237,7 @@ describe('the check tiers', () => {
         label,
         declared: true,
       })
-      // the paths a later step reads back from the step host, named in returns
+      // the paths a later step reads back from the step host, named in writes
       const returned =
         label === 'build'
           ? ['packages/basalt-ui/dist', 'packages/basalt-ui/llms.txt']
@@ -249,7 +249,7 @@ describe('the check tiers', () => {
                 'apps/expression/.basalt/sources.css',
               ]
             : []
-      const at2 = step.indexOf('returns:')
+      const at2 = step.indexOf('writes:')
       const listed = at2 < 0 ? '' : step.slice(at2, step.indexOf(']', at2) + 1)
       expect({ label, missing: returned.filter((path) => !listed.includes(path)) }).toEqual({
         label,
