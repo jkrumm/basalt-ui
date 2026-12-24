@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "reason": "ConfirmDialog and confirmDialogParts: the one confirmation an Action with `confirm` opens (Issue 10152)",
+  "repo": "basalt-ui"
+}
