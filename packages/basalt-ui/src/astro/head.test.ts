@@ -101,6 +101,15 @@ const metaNamed = (name: string, props: Partial<Parameters<typeof siteHeadTags>[
   siteHeadTags({ ...base, ...props }, page).meta.filter((m) => m.name === name)
 
 describe('siteHeadTags icons and browser chrome', () => {
+  it('keeps viewport-fit=cover unless the site turns it off', () => {
+    expect(siteHeadTags(base, page).viewport).toBe(
+      'width=device-width, initial-scale=1, viewport-fit=cover',
+    )
+    expect(siteHeadTags({ ...base, viewportFit: false }, page).viewport).toBe(
+      'width=device-width, initial-scale=1',
+    )
+  })
+
   it('writes the theme color pair from the default canvas, or the one passed, or none', () => {
     expect(metaNamed('theme-color')).toEqual([
       { name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#efeff3' },
@@ -200,6 +209,18 @@ describe('siteHeadTags structured data', () => {
     ).jsonLd
     expect(jsonLd.map((o) => o['@type'])).toEqual(['WebSite', 'SoftwareApplication'])
     expect(jsonLd[1]).toMatchObject({ applicationCategory: 'DeveloperApplication' })
+  })
+})
+
+describe('siteHeadTags profile', () => {
+  it('writes og:type profile, with no article tags or Article block', () => {
+    const tags = siteHeadTags(
+      { ...base, type: 'profile', published: '2026-12-01', authors: ['Ada'], tags: ['a'] },
+      page,
+    )
+    expect(metaOf(tags, 'og:type')).toBe('profile')
+    expect(tags.meta.filter((m) => m.property?.startsWith('article:'))).toEqual([])
+    expect(tags.jsonLd).toEqual([])
   })
 })
 

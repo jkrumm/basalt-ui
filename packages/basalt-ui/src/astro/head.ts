@@ -42,8 +42,10 @@ export type SiteHeadProps = {
   canonical?: string | URL
   /** The social picture: absolute, or a path resolved against `site`. An imported image works as it is. */
   image?: string | SiteHeadImage
-  /** `'article'` adds the article tags and the JSON-LD block. Default `'website'`. */
-  type?: 'website' | 'article'
+  /** `'article'` adds the article tags and the JSON-LD block; `'profile'`, a page about a person, writes the same tags as `'website'` under its own `og:type`. Default `'website'`. */
+  type?: 'website' | 'article' | 'profile'
+  /** `false` writes the viewport without `viewport-fit=cover`, for a site that pads no safe area: its page then stays clear of the notch in landscape. Default `true`. */
+  viewportFit?: boolean
   /** An article's own `Article` JSON-LD block. `false` keeps the article tags and `og:type` but writes no block, for a page whose site writes a richer one. Default `true`. */
   articleJsonLd?: boolean
   /** The site's name (`og:site_name`). */
@@ -112,6 +114,8 @@ export type SiteHeadMeta = { name?: string; property?: string; media?: string; c
 
 export type SiteHeadTags = {
   title: string
+  /** The viewport meta's content. */
+  viewport: string
   canonical: string | null
   /** The `hreflang` links; a path without a `site` writes none. */
   alternates: { hreflang: string; href: string }[]
@@ -256,6 +260,10 @@ export function siteHeadTags(props: SiteHeadProps, page: SiteHeadPage): SiteHead
   if (props.site !== undefined) jsonLd.push(...siteJsonLd(props.site, page.site))
   return {
     title: props.title,
+    viewport:
+      props.viewportFit === false
+        ? 'width=device-width, initial-scale=1'
+        : 'width=device-width, initial-scale=1, viewport-fit=cover',
     canonical,
     alternates,
     links: iconLinks(props.icons),
