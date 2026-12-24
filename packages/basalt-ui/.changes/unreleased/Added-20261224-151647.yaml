@@ -1,0 +1,5 @@
+kind: Added
+body: '`SiteHead` takes `type="profile"` (`og:type` profile, no article tags) and `viewportFit={false}`, which writes the viewport without `viewport-fit=cover`.'
+time: 2026-12-24T15:16:47.837605+01:00
+custom:
+    Issues: "10424"

@@ -562,6 +562,8 @@ hyphenation (the `init` layout takes it as the `lang` prop).
 |-|-|
 | `icons={{ ico, svg, appleTouch, manifest }}` | one `<link>` per path you pass; the files are yours, in `public/` |
 | `themeColor` | `theme-color` for each system scheme: basalt's canvas, your `{ light, dark }` (a sheet with another `--neutral`), or `false`. A scheme picked in the page colors the browser bar too |
+| `type` | `og:type`: `website` (default), `article` (article tags and `Article` JSON-LD) or `profile`, which adds neither |
+| `viewportFit={false}` | the viewport without `viewport-fit=cover`, for a site that pads no safe area |
 | `darkReaderLock` | `<meta name="darkreader-lock">`, on unless `false`: the page has its own dark scheme |
 | `image={{ src, alt, width, height, type }}` | `og:image` with its size and type; the type follows the extension, and an imported image brings its size |
 | `alternates` | the `hreflang` links and an `og:locale:alternate` for each other language |
