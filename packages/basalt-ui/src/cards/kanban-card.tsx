@@ -23,6 +23,7 @@ import { RichTooltip } from '../core/rich-tooltip'
 import type { CardChip, KanbanCardProps } from './contract'
 import { kanbanActions, withoutReplaced } from './kanban-actions'
 import { actionEnabled, isSubmenu } from '../core/action'
+import { ActionRunScope, useActionRun } from '../core/action-run'
 import type { Action, MenuEntry } from '../core/action'
 import { StatusMark } from './stat-card-parts'
 
@@ -123,6 +124,7 @@ function CardMenu({
 }): ReactElement {
   const t = useMessages(kanban, common)
   const locale = useLocale()
+  const run = useActionRun()
   const { warm, toggle } = menu
   const open = menu.open && menu.context === null
 
@@ -145,7 +147,7 @@ function CardMenu({
         type="button"
         data-slot="kanban-menu"
         aria-label={name}
-        onClick={() => only.run?.()}
+        onClick={() => run(only, undefined)}
         className={cn(BUTTON, 'z-1')}
       >
         <Glyph kind="arrow" />
@@ -190,6 +192,7 @@ function PrimaryAction({
 }): ReactElement {
   const t = useMessages(kanban)
   const locale = useLocale()
+  const run = useActionRun()
   const label = readLabel(action.label, locale)
   const Icon = action.icon
   const glyph =
@@ -219,7 +222,7 @@ function PrimaryAction({
         aria-label={name}
         aria-pressed={done ? true : undefined}
         disabled={!actionEnabled(action, undefined)}
-        onClick={() => void action.run?.()}
+        onClick={() => run(action, undefined)}
         className={className}
       >
         {glyph}
@@ -514,6 +517,14 @@ function TitleField({
  * />
  */
 export function KanbanCard<C extends string>(props: KanbanCardProps<C>): ReactElement {
+  return (
+    <ActionRunScope>
+      <KanbanCardRoot {...props} />
+    </ActionRunScope>
+  )
+}
+
+function KanbanCardRoot<C extends string>(props: KanbanCardProps<C>): ReactElement {
   const { id, title, href, age, meta, chips, reason, status, primary, menu, move, contextMenu } =
     props
   const { onRename, renaming, onRenamingChange } = props

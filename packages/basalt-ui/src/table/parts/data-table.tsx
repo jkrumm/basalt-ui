@@ -348,7 +348,6 @@ function DataTableRoot<T, I = unknown>({
 }: DataTableProps<T, I>): ReactElement {
   const frame = useContext(FrameArmContext)
   const model = modelOf(table)
-  ;(globalThis as { __dbg?: () => void }).__dbg?.()
   useLiveRowActions(model, useActionRun())
   const list = model.layout === 'list'
   // A list draws the phone card projection below the regular tier, whatever the table's own tier.

@@ -16,6 +16,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { Badge } from '../ui/badge'
 import type { Action } from './action'
 import { actionEnabled } from './action'
+import { ActionRunScope, useActionRun } from './action-run'
 import { readLabel } from './label'
 import { useLocale } from './use-locale'
 import { CardMenu } from './card-menu'
@@ -128,6 +129,15 @@ function ToolContent({
 }
 
 function ButtonTool({ action }: { action: HeadButton }): ReactElement {
+  return (
+    <ActionRunScope>
+      <ButtonToolFace action={action} />
+    </ActionRunScope>
+  )
+}
+
+function ButtonToolFace({ action }: { action: HeadButton }): ReactElement {
+  const run = useActionRun()
   const iconOnly = action.display === 'icon' && action.icon !== undefined
   const live = actionEnabled(action as Action, undefined)
   const className = cn(
@@ -160,7 +170,7 @@ function ButtonTool({ action }: { action: HeadButton }): ReactElement {
       aria-busy={action.loading?.() === true || undefined}
       disabled={!live}
       className={className}
-      onClick={() => void action.run?.()}
+      onClick={() => run(action as Action, undefined)}
     >
       {content}
     </button>

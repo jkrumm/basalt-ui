@@ -6,6 +6,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCoarsePointer } from '../common/use-media-query'
 import { actionEnabled } from '../core/action'
+import { useActionRunScope } from '../core/action-run'
 import type { Action } from '../core/action'
 import type {
   ComponentType,
@@ -288,6 +289,7 @@ function MailRow({
     : {}
   const pulled = sideAction(drag)
   const t = useMessages(lists, common)
+  const { run, dialog } = useActionRunScope()
   const numbers = useFormat()
   const { locale } = useIntl()
   const unread = item.unread === true
@@ -478,6 +480,7 @@ function MailRow({
             compact ? 'top-1' : 'top-2',
           )}
         >
+          {dialog}
           {actions.slice(0, 3).map((action) => {
             const Icon = action.icon
             return (
@@ -488,7 +491,7 @@ function MailRow({
                 shape="icon"
                 aria-label={readLabel(action.label, locale)}
                 disabled={!actionEnabled(action, item)}
-                onClick={() => void action.run(item)}
+                onClick={() => run(action, item)}
               >
                 <Icon aria-hidden="true" className="size-icon" />
               </Button>
