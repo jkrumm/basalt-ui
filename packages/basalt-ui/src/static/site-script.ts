@@ -7,7 +7,7 @@
  * announces its `data-copied-label`, and a `pre` wider than its block gets a named tab stop; the header's skip link finds a `<main>` with no id; the header's menus get the arrow keys (Left, Right, mirrored under `dir="rtl"`, Home, End between
  * the items, Down into a panel) and, where the browser has no interest invokers, hover with a short delay; a followed link closes its menu; a `[role=tab]` button inside `[data-basalt-tabs]` shows its panel
  * (click, arrow keys, Home, End) and the head marks the document `data-basalt-js`, so the tabs hide
- * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
+ * their panels only where a script can show them; an `img[data-basalt-eager]` of a `<picture>` the page shows turns eager (as it enters the document, and after a scheme or accent switch); a child of `[data-basalt-follow]` under the pointer gets its place as `--basalt-light-x` and `--basalt-light-y`; a `[data-basalt-diagram]` moves its picture between the scenes its `data-k` attributes hold as its steps scroll (attributes only, listening while it is on screen, cutting under reduced motion); a `[data-basalt-motion]` button sets or removes `data-motion="reduced"` on its target, dispatches `basalt:motion` there and keeps the choice in `sessionStorage`; a row of a `[data-basalt-index]` opens its preview on hover or focus where the preview stands beside the list, and a `[data-basalt-index-toggle]` button opens it under the row. Logic is its own copy of `setScheme` and `setAppearance`; parity is tested.
  */
 import { APPEARANCE_KEY } from '../core/appearance'
 import { SCHEME_ATTRIBUTE, SCHEME_KEY } from '../core/scheme'
@@ -30,6 +30,7 @@ export type SiteScriptPart =
   | 'follow'
   | 'diagram'
   | 'motion'
+  | 'index'
 
 const ALL_PARTS: readonly SiteScriptPart[] = [
   'scheme',
@@ -41,11 +42,12 @@ const ALL_PARTS: readonly SiteScriptPart[] = [
   'follow',
   'diagram',
   'motion',
+  'index',
 ]
 
 /**
  * The inline script the static parts share: `ThemeSwitch` applies and stores the scheme, `AccentSwitch` the accent, `SiteCodeBlock`
- * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll, and `SiteMotionToggle` stops the page's motion. `basaltAstro()`
+ * copies its block, `SiteTabs` shows a panel, `SiteHeader`'s menus get the arrow keys, a followed link closes its menu, an eager `SitePicture` loads the file it shows, and the light of a `SiteBento` (its default, `light="follow"`) follows the pointer, and a `SiteDiagram` changes scene with the scroll, and `SiteMotionToggle` stops the page's motion, and a `SiteIndex` opens its previews. `basaltAstro()`
  * inlines it, after `themeScript()` with the same scheme options, into each built page that renders one of
  * those parts, with only the duties that page renders (`parts`, all of them by default); a page with none ships
  * `themeScript()` alone. The dev server and a site with an adapter inline all of them on every page.
@@ -61,7 +63,7 @@ export function siteScript(
   parts: readonly SiteScriptPart[] = ALL_PARTS,
 ): string {
   const has = (part: SiteScriptPart): boolean => parts.includes(part)
-  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion] = ALL_PARTS.map(has)
+  const [scheme, accent, copy, tabs, nav, picture, follow, diagram, motion, index] = ALL_PARTS.map(has)
   if (!ALL_PARTS.some(has)) return ''
   const key = JSON.stringify(options.key ?? SCHEME_KEY)
   const attr = JSON.stringify(options.attribute ?? SCHEME_ATTRIBUTE)
@@ -216,6 +218,23 @@ export function siteScript(
       `function on(){if(!w)w=requestAnimationFrame(function(){w=0;up()})}`,
       `g.setAttribute("data-live","");new IntersectionObserver(function(l){if(ac)ac.abort();if(!l[l.length-1].isIntersecting)return;ac=new AbortController();`,
       `addEventListener("scroll",on,{passive:!0,signal:ac.signal});addEventListener("resize",on,{signal:ac.signal});on()}).observe(g)}}`,
+    )
+  }
+  if (index) {
+    // CSS decides the layout: a preview it has positioned stands beside the list, one row at a time
+    out.push(
+      `r.setAttribute("data-basalt-js-index","");var it=0;`,
+      `function iw(t){return t instanceof Element&&!t.closest("[data-slot=site-index-preview]")?t.closest("[data-slot=site-index-row]"):null}`,
+      `function io(w){var g=w.closest("[data-basalt-index]"),p=w.querySelector("[data-slot=site-index-preview]");if(!p||getComputedStyle(p).position!=="absolute")return;`,
+      `for(var o of g.querySelectorAll("[data-active]"))o.removeAttribute("data-active");w.setAttribute("data-active","");`,
+      // level with the row, inside the list and the viewport
+      `var h=p.offsetHeight;g.style.minHeight=h+"px";var t=g.getBoundingClientRect().top,m=g.offsetHeight-h;`,
+      `p.style.top=Math.round(Math.max(Math.min(w.getBoundingClientRect().top-t,m,innerHeight-t-h-8),Math.min(8-t,m),0))+"px"}`,
+      // a short rest, so a pointer on its way to the preview does not switch it
+      `d.addEventListener("pointerover",function(e){clearTimeout(it);var w=iw(e.target);if(w)it=setTimeout(function(){io(w)},70)});`,
+      `d.addEventListener("focusin",function(e){var w=iw(e.target);if(w){clearTimeout(it);io(w)}});`,
+      `d.addEventListener("click",function(e){var b=e.target instanceof Element&&e.target.closest("[data-basalt-index-toggle]");`,
+      `if(b)b.setAttribute("aria-expanded",String(b.closest("[data-slot=site-index-row]").toggleAttribute("data-open")))});`,
     )
   }
   if (scheme || accent || tabs || copy || diagram) {

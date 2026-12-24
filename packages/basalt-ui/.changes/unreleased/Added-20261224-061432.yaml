@@ -1,0 +1,5 @@
+kind: Added
+body: 'SiteIndex, SiteIndexGroup and SiteIndexRow on basalt-ui/static: a dense list whose rows open a preview beside it under a mouse, or under the row by a button on a phone, with every preview in the HTML.'
+time: 2026-12-24T06:14:32.10735+01:00
+custom:
+    Issues: "10041"

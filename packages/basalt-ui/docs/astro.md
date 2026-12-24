@@ -37,8 +37,8 @@ faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
 - **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `AccentSwitch`, `SiteMotionToggle`, `SiteCodeBlock`,
-  `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default), a `SiteDiagram` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
-  asks for (scheme switch, accent switch, motion pause, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes); a page with none ships the boot alone, 0.8 kB (0.5 kB
+  `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default), a `SiteDiagram`, a `SiteIndex` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
+  asks for (scheme switch, accent switch, motion pause, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes, an index's previews); a page with none ships the boot alone, 0.8 kB (0.5 kB
   gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read, except the diagram's: it reads its picture once the page is parsed, so a `SiteDiagram` belongs outside such an island.
   The dev server and a site with an adapter (pages rendered on demand, which no build pass sees) inline
   all of them in every head.
@@ -143,6 +143,7 @@ part in it, for its islands.
 | `SiteSplit` | one claim (title, text, points, an action) beside a `media` slot in the wider column; `side`, `bleed` | nothing |
 | `SiteStory`, `SiteStoryStep` | three to five steps; from 64rem the text scrolls and a sticky stage shows the step in view | CSS scroll timelines; without them or under reduced motion the steps stack |
 | `SiteDiagram` | one picture that changes from scene to scene while its steps scroll past; `basalt-ui diagram` writes the scenes as SVG files | the integration's head script; without it the first scene and every step show |
+| `SiteIndex`, `SiteIndexGroup`, `SiteIndexRow` | a dense list whose rows open a preview beside them, or under them by a button on a phone | the integration's head script; without it the first preview shows |
 | `SiteSection` | a section of your own: the shared `h2` and standfirst, then any body at the frame's full width; `id` anchors it | nothing |
 | `SitePlanCard` | an agent's plan as a card: a title and status chip, then the steps joined by a line, each marked done, running, queued or failed with an optional note | nothing |
 | `SiteAgentRun` | the transcript of an agent run: user bubbles, agent messages and a row per tool call with its input, state chip, duration and output; set it in a `SiteWindow` | nothing |
