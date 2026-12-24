@@ -88,7 +88,11 @@ export function confirmText<R>(text: ConfirmText<R>, record: R): string {
  * An item of a submenu or of a chip's choices: an action that may show a tick. `checked` set (either
  * way) draws the item as a toggle, the current choice with the tick; it closes the menu once chosen.
  */
-export type CheckedAction<R = void> = Action<R> & { checked?: boolean | undefined }
+export type CheckedAction<R = void> = Action<R> & {
+  checked?: boolean | undefined
+  /** A tick is a toggle and never asks. */
+  confirm?: never
+}
 
 /** A menu entry that opens a nested list of `items`, drawn with Menu's submenu (the arrow key opens it). */
 export type SubmenuAction<R = void> = {
