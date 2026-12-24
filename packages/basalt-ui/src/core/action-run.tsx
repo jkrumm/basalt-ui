@@ -6,7 +6,7 @@
  * its doors read `useActionRun()`. The dialog is loaded on the first question, so an app whose
  * actions never ask never loads it.
  */
-import { createContext, lazy, Suspense, useCallback, useContext, useState } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { confirmText } from './action'
 import type { Action } from './action'
@@ -20,6 +20,8 @@ const ConfirmDialog = lazy(() =>
 export type ActionRun = <R>(action: Action<R>, record: R) => void
 
 type Question = {
+  /** One per question: a fresh dialog shows no earlier error. */
+  key: number
   title: string
   description: string | undefined
   label: string | undefined
@@ -63,6 +65,7 @@ export function useActionRun(): ActionRun {
  */
 export function useActionRunScope(): { run: ActionRun; dialog: ReactNode } {
   const [question, setQuestion] = useState<Question | null>(null)
+  const asked = useRef(0)
   const [open, setOpen] = useState(false)
   const run = useCallback<ActionRun>((action, record) => {
     const confirm = action.confirm
@@ -71,7 +74,9 @@ export function useActionRunScope(): { run: ActionRun; dialog: ReactNode } {
       return
     }
     trackPageTarget()
+    asked.current += 1
     setQuestion({
+      key: asked.current,
       title: confirmText(confirm.title, record),
       description:
         confirm.description === undefined ? undefined : confirmText(confirm.description, record),
@@ -86,6 +91,7 @@ export function useActionRunScope(): { run: ActionRun; dialog: ReactNode } {
     question === null ? null : (
       <Suspense fallback={null}>
         <ConfirmDialog
+          key={question.key}
           open={open}
           onOpenChange={setOpen}
           title={question.title}
