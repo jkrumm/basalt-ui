@@ -1,4 +1,5 @@
 import type { CSSProperties, MouseEvent, ReactElement } from 'react'
+import { ActionRunScope } from '../core/action-run'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
 import { useFormat } from '../core/format'
@@ -208,7 +209,11 @@ export function StatCard(props: StatCardProps): ReactElement {
         className="relative isolate h-full"
         {...(targetOnly && { 'data-context-trigger': '' })}
       >
-        {targetOnly && <TargetMenu enabled standard={standard} />}
+        {targetOnly && (
+          <ActionRunScope>
+            <TargetMenu enabled standard={standard} />
+          </ActionRunScope>
+        )}
         {href !== undefined && <Target label={title} href={href} />}
         {onClick !== undefined && <Target label={title} onClick={onClick} />}
         <FrameHeadBand

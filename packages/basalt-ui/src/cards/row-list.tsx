@@ -20,6 +20,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
 import { actionEnabled } from '../core/action'
+import { useActionRunScope } from '../core/action-run'
 import { readLabel } from '../core/label'
 import { useLocale } from '../core/use-locale'
 import { Button } from '../ui/button'
@@ -229,9 +230,12 @@ function RowButtons({
   actions: readonly Action<RowListItem>[]
 }): ReactElement {
   const locale = useLocale()
+  const { run: ask, dialog } = useActionRunScope()
   return (
     <span data-slot="row-list-actions" className="flex shrink-0 items-center">
-      {actions.map(({ id, label, icon: Icon, href, run, destructive, loading, enabled }) => {
+      {dialog}
+      {actions.map((action) => {
+        const { id, label, icon: Icon, href, run, destructive, loading, enabled } = action
         const name = readLabel(label, locale)
         const live = actionEnabled(
           { id, label, run, enabled, loading } as Action<RowListItem>,
@@ -252,7 +256,7 @@ function RowButtons({
             onClick={(event) => {
               // The row's own click is the focus pin: a button is not a click on the row.
               event.stopPropagation()
-              void run?.(item)
+              ask(action, item)
             }}
             {...(destructive === true && { className: 'text-bad' })}
             {...link}

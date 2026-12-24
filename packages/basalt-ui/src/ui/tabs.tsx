@@ -1,4 +1,5 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs'
+import { ActionRunScope } from '../core/action-run'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { createContext, use } from 'react'
@@ -161,17 +162,19 @@ function TabMenu({
   return (
     <span className="contents" {...(enabled && { 'data-context-trigger': '' })}>
       {children}
-      <TargetMenu
-        enabled={enabled}
-        title={menuTitle}
-        actions={actions}
-        standard={(host) => [
-          ...standard({
-            ...elementTarget(host.querySelector('[data-slot="tabs-trigger"]')),
-            closeOthers: onCloseOthers,
-          }),
-        ]}
-      />
+      <ActionRunScope>
+        <TargetMenu
+          enabled={enabled}
+          title={menuTitle}
+          actions={actions}
+          standard={(host) => [
+            ...standard({
+              ...elementTarget(host.querySelector('[data-slot="tabs-trigger"]')),
+              closeOthers: onCloseOthers,
+            }),
+          ]}
+        />
+      </ActionRunScope>
     </span>
   )
 }
