@@ -101,6 +101,7 @@ import {
   yTitleScale,
 } from '../axis-gaps'
 import type { XRefLabelBox } from '../axis-gaps'
+import { rowsFit, twoLines, wholeName } from './category-labels'
 import { chipCoversTick, chipRepeatsTick, xTickOpacity, yTickOpacity } from './readout-clear'
 import type { Corner, XTickLabel } from './readout-clear'
 import {
@@ -247,6 +248,13 @@ const LEFT_EDGE_SHARE = 0.05
 
 /** Air the engine keeps between two x tick labels, px: at 4 a date pair reads as one string (`27 Sep 4 Oct`). */
 const TICK_MIN_GAP = 8
+/** From one row or line of category names to the next, px: the font's box in the browser and a pixel of air. */
+const LABEL_ROW_PX = BASALT.text.micro + 5
+/**
+ * What pulls the second line of a broken name up under its first, px: the engine stacks a second bottom axis
+ * past the first one's labels (a tick's padding and the label as the host measures it) plus its own gap of 8.
+ */
+const SECOND_LINE_DY = LABEL_ROW_PX - (BASALT.text.micro + 10)
 /** The width a y axis takes from the chart's width: what the x tick anchors count against, px. */
 const Y_GUTTER = 44
 
@@ -877,6 +885,18 @@ type XTickSetupOpts<X extends ChartX> = {
   yRoom?: number | undefined
 }
 
+/** How a category axis that cannot print its names side by side prints them. */
+type Arranged = {
+  /** The first line, or the whole name. */
+  first: (v: ChartValue) => string
+  /** The line under it, of the names broken in two. */
+  second?: ((v: ChartValue) => string) | undefined
+  /** The row drop of a label, px: every second name stands a line lower. */
+  dy?: ((v: ChartValue) => number) | undefined
+  /** The text that takes the most width: what a label is aligned to a plot edge by. */
+  widest: (v: ChartValue) => string
+}
+
 function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   const { model, xTicks, cls } = opts
   const ladder = LADDER[cls]
@@ -920,15 +940,16 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
         : undefined
     return { anchor, dx }
   }
-  // A band axis of names keeps every name: where the engine would thin them (two neighbours' boxes meet), a name
-  // wider than its slot is cut to an ellipsis instead, so none is dropped; where a cut would make two names read alike,
-  // the whole axis keeps its whole names instead (see the gate below).
+  // An axis of names keeps every name. Where two neighbours would meet: a name wider than its slot breaks over two
+  // lines at a space or a soft hyphen; else the names stand on two alternating rows; else, on a band, a name wider
+  // than its slot is cut to an ellipsis, so none is dropped; where a cut would make two names read alike, the whole
+  // axis keeps its whole names instead and the engine thins them.
   const named = 'values' in ticks ? ticks.values : model.values
   const places = named.flatMap((v) => model.fraction(v as X) ?? [])
   const plotWidth = Math.max(0, (opts.width ?? 0) - yRoom)
   // The room one name has: the least gap between two named ticks.
   const slot =
-    model.band && model.kind === 'string' && opts.width !== undefined && places.length > 0
+    model.kind === 'string' && opts.width !== undefined && places.length > 0
       ? plotWidth *
         Math.min(
           1,
@@ -937,27 +958,52 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
             .flatMap((f, i, all) => (i === 0 ? [] : [f - (all[i - 1] as number)])),
         )
       : undefined
-  const natural = layout(written)
-  const thins = (): boolean => {
-    let right = Number.NEGATIVE_INFINITY
-    for (const value of named) {
+  const fits = (measure: (v: ChartValue) => string, rows: 1 | 2): boolean => {
+    const { anchor, dx } = layout(measure)
+    const spans = named.flatMap((value) => {
       const centre = model.fraction(value as X)
-      if (centre === null) continue
-      const side = natural.anchor({ value })
-      const width = tickWidth(written(value), side ?? 'middle')
-      const at = centre * plotWidth + (natural.dx({ value }) ?? 0)
+      if (centre === null) return []
+      const side = anchor({ value })
+      const width = tickWidth(measure(value), side ?? 'middle')
+      const at = centre * plotWidth + (dx({ value }) ?? 0)
       const left = side === 'start' ? at : side === 'end' ? at - width : at - width / 2
-      if (left < right + TICK_MIN_GAP) return true
-      right = left + width
-    }
-    return false
+      return { left, width }
+    })
+    return rowsFit(spans, rows, TICK_MIN_GAP)
   }
-  // A cut that would make two names read alike is no cut: the whole axis keeps its whole names and the engine thins them.
-  const cut = slot === undefined ? undefined : (v: ChartValue) => fitToSlot(written(v), slot)
-  const format =
-    cut === undefined || !thins() || !cutKeepsNamesApart(named, written, cut) ? written : cut
-  const { anchor, dx } = format === written ? natural : layout(format)
-  return { ticks, format, anchor, dx }
+  const arrange = (): Arranged | null => {
+    if (slot === undefined || fits(written, 1)) return null
+    const width = (text: string) => tickWidth(text, 'middle')
+    const lines = new Map(
+      named.map((v) => {
+        const name = written(v)
+        const whole = wholeName(name)
+        const broken = width(whole) > slot - TICK_MIN_GAP ? twoLines(name, width) : null
+        return [v, broken ?? ([whole] as const)] as const
+      }),
+    )
+    const first = (v: ChartValue) => lines.get(v)?.[0] ?? wholeName(written(v))
+    const second = (v: ChartValue) => lines.get(v)?.[1] ?? ''
+    const widest = (v: ChartValue) => (width(second(v)) > width(first(v)) ? second(v) : first(v))
+    if ([...lines.values()].some((l) => l.length === 2) && fits(widest, 1))
+      return { first, second, widest }
+    const whole = (v: ChartValue) => wholeName(written(v))
+    if (fits(whole, 2)) {
+      const low = new Set(named.filter((_, i) => i % 2 === 1))
+      return {
+        first: whole,
+        widest: whole,
+        dy: (v) => (low.has(v) ? LABEL_ROW_PX : 0),
+      }
+    }
+    if (!model.band) return null
+    const cut = (v: ChartValue) => fitToSlot(written(v), slot)
+    return cutKeepsNamesApart(named, written, cut) ? { first: cut, widest: cut } : null
+  }
+  const arranged = arrange()
+  const format = arranged?.first ?? written
+  const { anchor, dx } = layout(arranged?.widest ?? written)
+  return { ticks, format, anchor, dx, second: arranged?.second, dy: arranged?.dy, values: named }
 }
 
 /**
@@ -996,33 +1042,89 @@ export function xGuide<X extends ChartX>(
     /** The plot's lower-left corner; given with `readout`, the first tick is blanked while the y chip sits over it. */
     corner?: Corner | undefined
   },
-): Omit<ChartPositionScaleOptions<ChartValue>, 'scale'> {
+): Omit<ChartPositionScaleOptions<ChartValue>, 'scale'> & { wrapped?: ChartPositionScaleOptions } {
   const setup = xTickSetup(opts)
-  const { ticks, format, anchor, dx } = setup
+  const { ticks, format, anchor, dx, second, dy, values } = setup
+  const opacity = opts.readout
+    ? xTickOpacity({
+        tick: {
+          text: format,
+          anchor: (value) => anchor({ value }),
+          dx: (value) => dx({ value }),
+        },
+        readoutText: opts.readout,
+        fontSize: TICK_FONT,
+        width: opts.width,
+        corner: opts.corner,
+        ticks: tickLabelsOf(opts.model, setup),
+      })
+    : 1
+  const title = opts.title ? { label: xTitleLabel(opts.title) } : undefined
   return {
     axis: {
       line: AXIS_LINE,
       ticks: { ...ticks, format, line: false, size: 0 },
-      ...(opts.title && { label: xTitleLabel(opts.title) }),
+      // With a second line the title belongs under it, on the second line's own axis.
+      ...(!second && title),
       tickLabels: {
         fontSize: TICK_FONT,
-        opacity: opts.readout
-          ? xTickOpacity({
-              tick: {
-                text: format,
-                anchor: (value) => anchor({ value }),
-                dx: (value) => dx({ value }),
-              },
-              readoutText: opts.readout,
-              fontSize: TICK_FONT,
-              width: opts.width,
-              corner: opts.corner,
-              ticks: tickLabelsOf(opts.model, setup),
-            })
-          : 1,
-        thin: { minGap: TICK_MIN_GAP },
+        opacity,
+        // Rows and lines are fitted here: the engine's thinning would drop a name it takes for colliding.
+        thin: dy || second ? false : { minGap: TICK_MIN_GAP },
         anchor,
         dx,
+        ...(dy && { dy: ({ value }: { value: ChartValue }) => dy(value) }),
+      },
+    },
+    ...(second && {
+      wrapped: secondLine({ model: opts.model, values, second, anchor, dx, opacity, title }),
+    }),
+  }
+}
+
+/**
+ * The second line of the broken names, as an x axis of its own under the first: the plot clips its marks, and
+ * the engine gives a margin to an axis' labels only. It stands on a linear 0-1 scale at each name's place.
+ */
+function secondLine<X extends ChartX>(opts: {
+  model: XScaleModel<X>
+  values: readonly ChartValue[]
+  second: (v: ChartValue) => string
+  anchor: (at: { value: ChartValue }) => 'start' | 'end' | undefined
+  dx: (at: { value: ChartValue }) => number | undefined
+  opacity: ReturnType<typeof xTickOpacity> | number
+  title: { label: ReturnType<typeof xTitleLabel> } | undefined
+}): ChartPositionScaleOptions {
+  const { opacity } = opts
+  const named = new Map(
+    opts.values.flatMap((v) => {
+      const at = opts.model.fraction(v as X)
+      return at === null ? [] : [[at, v] as const]
+    }),
+  )
+  const of = (value: ChartValue) => named.get(value as number) as ChartValue
+  return {
+    channel: 'x',
+    scale: scaleLinear().domain([0, 1]),
+    axis: {
+      line: false,
+      ticks: {
+        values: [...named.keys()],
+        format: (v: ChartValue) => opts.second(of(v)),
+        line: false,
+        size: 0,
+      },
+      ...opts.title,
+      tickLabels: {
+        fontSize: TICK_FONT,
+        thin: false,
+        anchor: ({ value }: { value: ChartValue }) => opts.anchor({ value: of(value) }),
+        dx: ({ value }: { value: ChartValue }) => opts.dx({ value: of(value) }),
+        dy: SECOND_LINE_DY,
+        opacity:
+          typeof opacity === 'function'
+            ? (at: Parameters<typeof opacity>[0]) => opacity({ ...at, value: of(at.value) })
+            : opacity,
       },
     },
   }
@@ -1871,22 +1973,21 @@ function buildScales<T, X extends ChartX>(opts: {
       }),
     }
   }
+  const { wrapped, ...xAxis } = xGuide({
+    model,
+    xTicks: input.xTicks,
+    format: tickFormatOf(input, formatX),
+    title: cls === 'micro' ? undefined : input.xTitle,
+    cls,
+    locale: input.locale,
+    width,
+    yRoom: yRoomPx(yInsideOf(input, cls, right !== null)),
+    readout: cls === 'micro' ? undefined : formatX,
+    corner: right === null ? corner : undefined,
+  })
   return {
-    x: {
-      scale: model.scale,
-      ...xGuide({
-        model,
-        xTicks: input.xTicks,
-        format: tickFormatOf(input, formatX),
-        title: cls === 'micro' ? undefined : input.xTitle,
-        cls,
-        locale: input.locale,
-        width,
-        yRoom: yRoomPx(yInsideOf(input, cls, right !== null)),
-        readout: cls === 'micro' ? undefined : formatX,
-        corner: right === null ? corner : undefined,
-      }),
-    },
+    x: { scale: model.scale, ...xAxis },
+    ...(wrapped && { xwrap: wrapped }),
     y: {
       scale: yScaleFor(input.y, left.domain),
       ...(input.yAxis === false

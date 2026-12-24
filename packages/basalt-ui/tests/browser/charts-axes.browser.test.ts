@@ -37,6 +37,15 @@ const boxes = (page: LayoutPage, id: string, selector: string): Promise<Box[]> =
     { testid: id, sel: selector },
   )
 
+/** No two of the boxes share a pixel. */
+const apart = (all: readonly Box[]): void => {
+  for (const [i, a] of all.entries())
+    for (const b of all.slice(i + 1))
+      expect(a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t, `${a.text} | ${b.text}`).toBe(
+        true,
+      )
+}
+
 describe('chart axes', () => {
   test('band x with ticks: 3 shows the first and the last stage with no two labels touching', async () => {
     const page = await open(PHONE)
@@ -105,5 +114,38 @@ describe('chart axes', () => {
       page.viewport.width,
     )
     expect(over).toBeLessThanOrEqual(0.5)
+  })
+
+  test('a waterfall in a 330 px box names all five bars in full, none overlapping', async () => {
+    const page = await open(PHONE)
+    const labels = await boxes(page, 'ax-waterfall', 'text[data-ts-key^="x-tick-label"]')
+    expect(labels.map((l) => l.text)).toEqual(['New', 'Expansion', 'Contraction', 'Churn', 'Net'])
+    apart(labels)
+    const [svg] = await boxes(page, 'ax-waterfall', 'svg')
+    for (const label of labels) {
+      expect(label.l, label.text).toBeGreaterThanOrEqual(svg!.l - 0.5)
+      expect(label.r, label.text).toBeLessThanOrEqual(svg!.r + 0.5)
+      expect(label.b, label.text).toBeLessThanOrEqual(svg!.b + 0.5)
+    }
+  })
+
+  test('names of two words break over two lines, above the axis title', async () => {
+    const page = await open(PHONE)
+    const lines = await boxes(page, 'ax-wrap', 'text[data-ts-key*="-tick-label"]')
+    const printed = lines.map((l) => l.text).join(' ')
+    for (const word of ['New', 'business', 'Account', 'upsell', 'Lost', 'accounts'])
+      expect(printed).toContain(word)
+    expect(printed).not.toContain('…')
+    apart(lines)
+    const [title] = await boxes(
+      page,
+      'ax-wrap',
+      'text[data-ts-key*="x"][data-ts-key$="-label"]:not([data-ts-key*="tick"])',
+    )
+    const [svg] = await boxes(page, 'ax-wrap', 'svg')
+    expect(title!.text).toBe('Move')
+    expect(title!.t).toBeGreaterThanOrEqual(Math.max(...lines.map((l) => l.b)) - 0.5)
+    // The text box carries the font's descent, a fraction of a px past what the engine measured.
+    expect(title!.b).toBeLessThanOrEqual(svg!.b + 1)
   })
 })

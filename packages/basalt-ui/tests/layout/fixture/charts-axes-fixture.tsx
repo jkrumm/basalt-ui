@@ -4,10 +4,12 @@
  *
  * Probes, each in a `data-testid` box: `ax-band` (five long stage names, `x.ticks: 3`), `ax-edge`
  * (the same bars with a rule on a band's leading edge), `ax-clamp` (31 dots and a 40x outlier under
- * a capping `y.domain` function), `ax-format` (a comma decimal on the y ticks).
+ * a capping `y.domain` function), `ax-format` (a comma decimal on the y ticks), `ax-waterfall` (five bridge
+ * steps in a 330 px box), `ax-wrap` (names of two words under an axis title, in a 330 px box).
  */
 import { createRoot } from 'react-dom/client'
 import { CartesianChart } from '../../../src/charts/parts/cartesian'
+import { Waterfall } from '../../../src/charts/parts/waterfall'
 
 type Stage = { name: string; ms: number }
 const STAGES: readonly Stage[] = [
@@ -36,6 +38,20 @@ const POINTS: readonly Point[] = [
 const small: readonly Point[] = [0, 1, 2, 3, 4].map((i) => ({ i, v: i * 0.25 }))
 const pointX = { value: (d: Point): number => d.i }
 const dots = { mark: 'dot', key: 'v', label: 'Value', color: blue, y: (d: Point) => d.v } as const
+
+type Move = { name: string; delta: number }
+const MOVES: readonly Move[] = [
+  { name: 'New', delta: 42 },
+  { name: 'Expansion', delta: 18 },
+  { name: 'Contraction', delta: -9 },
+  { name: 'Churn', delta: -14 },
+]
+const WORDS: readonly Stage[] = [
+  { name: 'New business', ms: 420 },
+  { name: 'Account upsell', ms: 1180 },
+  { name: 'Plan changes', ms: 310 },
+  { name: 'Lost accounts', ms: 540 },
+]
 
 const BOX = 'flex min-w-0 flex-col gap-2'
 
@@ -75,6 +91,23 @@ function Fixture() {
           x={pointX}
           series={[dots]}
           y={{ format: (v) => v.toFixed(1).replace('.', ',') }}
+        />
+      </section>
+      <section className={BOX} data-testid="ax-waterfall" style={{ width: 330 }}>
+        <Waterfall
+          label="Net new revenue"
+          data={MOVES}
+          step={(d) => d.name}
+          value={(d) => d.delta}
+          total="Net"
+        />
+      </section>
+      <section className={BOX} data-testid="ax-wrap" style={{ width: 330 }}>
+        <CartesianChart
+          label="Time per move"
+          data={WORDS}
+          x={{ ...stageX, title: 'Move' }}
+          series={[stageBars]}
         />
       </section>
     </main>
