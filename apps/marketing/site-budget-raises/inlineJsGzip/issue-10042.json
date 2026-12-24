@@ -1,0 +1,4 @@
+{
+  "by": 239,
+  "reason": "siteScript() gains the days duty of SiteDayBarsGroup, about 230 B, on pages that get every duty (a client:only island): 4969 B measured, 10 B of headroom like the other rows"
+}
