@@ -105,7 +105,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 49.5 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
 | slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 49.5 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
 | segmented | Segmented, SegmentedItem | clean | client:visible | 93.6 kB | 22.4 kB | 49.5 kB | Static picture first, the island adds behaviour: switching the option needs JS; the static row shows the selection. client:visible, up to 22.4 kB further (client:idle above the fold). |
-| swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 48.6 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
+| swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 48.7 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
 | date-picker | DatePicker | clean | client:visible | 157.4 kB | 86.2 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | date-range-picker | DateRangePicker | clean | client:visible | 157.4 kB | 86.2 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 86.2 kB further. |
 | combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 156.4 kB | 86.3 kB | 49.5 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 86.3 kB further. |
@@ -236,7 +236,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - number-field: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - slider: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - segmented: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- swatch-picker: SiteField error line adds two peer utilities to the shared static sheet (Issue 9434)
+- swatch-picker: mail list utilities (compact row, swipe, range select) join the shared sheet
 - date-picker: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - date-range-picker: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - combobox: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
