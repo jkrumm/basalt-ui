@@ -1,0 +1,5 @@
+kind: Added
+body: Scatter takes a per-point opacity and hollow, and marks as a list of entries the reader toggles from the legend.
+time: 2026-12-24T18:41:50.964508+01:00
+custom:
+    Issues: "10526"

@@ -23,7 +23,6 @@ y and x rows; `x.readout: false` also keeps the focused point's x off the axis.
 ```ts
 Scatter<D>(props: ScatterProps<D>): ReactElement
   renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
-  marks?: CustomMarks<D>
   data: readonly D[]
   summary?: string
   table?: boolean
@@ -40,6 +39,9 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
   name: (d: D) => string  // A point's name: the tooltip title, and its text on the plot when `labelled`
   labelled?: (d: D) => boolean  // The points that carry their name on the plot
   radius?: (d: D) => number  // A point's radius in px
+  opacity?: (d: D) => number  // A point's opacity, 0 to 1: a dimmed point
+  hollow?: (d: D) => boolean  // A point drawn as a ring, not a disc: a value that stands apart, such as a fallback measure
+  marks?: CustomMarks<D> | readonly ScatterMark<D>[]  // What joins or circles the points
   series?: readonly ScatterSeries[]  // The groups the points fall in, with `seriesOf`
   seriesOf?: (d: D) => string  // The `key` of the group a row is in; a row of no listed group is not drawn
   paint?: Paint<D>  // A status per point, as a dot series takes it: the point draws in its tone
@@ -48,7 +50,7 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Paint`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Paint, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
+`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Paint`, `ScatterMark`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Paint, ScatterMark, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
 
 ## Example
 

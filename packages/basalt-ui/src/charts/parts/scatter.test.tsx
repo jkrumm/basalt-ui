@@ -179,6 +179,51 @@ describe('Scatter marks', () => {
   })
 })
 
+describe('Scatter point looks and legend marks', () => {
+  test('a point dims, a point is a ring, and a mark toggles from the legend', async () => {
+    const el = await mount(
+      <Scatter
+        label="Looks"
+        data={ROUTES}
+        x={{ value: (d) => d.calls }}
+        y={{ value: (d) => d.ms }}
+        name={(d) => d.id}
+        opacity={(d) => (d.id === 'login' ? 0.3 : 1)}
+        hollow={(d) => d.id === 'export'}
+        marks={[
+          {
+            key: 'frontier',
+            label: 'Frontier',
+            swatch: 'dashed',
+            draw: (plot, ink) => [
+              lineY(plot.data, {
+                id: 'frontier',
+                x: (d) => d.calls,
+                y: (d) => d.ms,
+                stroke: ink,
+              }),
+            ],
+          },
+        ]}
+        height={320}
+      />,
+    )
+    const points = [...el.querySelectorAll('circle[data-ts-key*="points"]')]
+    expect(
+      points.map((c) => c.getAttribute('fill-opacity')).filter((o) => o === '0.3'),
+    ).toHaveLength(1)
+    expect(points.filter((c) => c.getAttribute('fill') === 'none')).toHaveLength(1)
+    const line = (): Element | null => el.querySelector('[data-ts-key^="frontier"]')
+    expect(line()).not.toBeNull()
+    const entries = [...el.querySelectorAll<HTMLButtonElement>('button[data-legend-key]')]
+    expect(entries.map((b) => b.textContent)).toEqual(['Frontier'])
+    await act(async () => entries[0]?.click())
+    await settle()
+    expect(line()).toBeNull()
+    expect(el.querySelectorAll('circle[data-ts-key*="points"]')).toHaveLength(3)
+  })
+})
+
 describe('Scatter on reversed axes and gaps', () => {
   type Row = { id: string; x: number; y: number | null }
 
