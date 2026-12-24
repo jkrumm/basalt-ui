@@ -1,0 +1,20 @@
+title: 'A retuned accent survives the next sync and a second init'
+kind: bug
+prio: 20
+after: [sw-buia-cli-cycle, sw-buia-lint-reads, sw-buia-cli-answers]
+facts:
+  why: |-
+    An app that sets its own accent the way the docs teach loses it without a word. The docs teach tokens:css --accent, which writes the sheet and not the manifest; the next sync renders the sheet from the manifest and writes the stock blue back. A second init without the flag clears the recorded flags too, and doctor itself sends people to a second init.
+  what: |-
+    Full steps, what was tried against it and what was not checked: ~/.local/state/plan/sweep/out/basalt-ui/depth-path-a.md (on the mini), faults named below. Read at a63ab9c0c, opened again by the session that wrote the row. Re-check each line before acting and leave out what no longer holds.
+    - Fault 1: packages/basalt-ui/agent/skills/basalt-app/references/setup.md:11 and packages/basalt-ui/docs/static-site.md:92 teach the command; packages/basalt-ui/src/cli/tokens-css.ts:364-377 writes no manifest; packages/basalt-ui/src/cli/sync/render.ts:511-516 renders from manifest.tokens[].flags; packages/basalt-ui/src/cli/init/index.ts:204-209 takes the flags from this run only, while roots and extra fall back to the manifest (:275, :294); packages/basalt-ui/src/cli/init/steps.ts:217 and :274 replace the recorded row.
+    - Fault 4: packages/basalt-ui/src/cli/init/steps.ts:1064-1067 prints the accent hex into DESIGN.md (packages/basalt-ui/agent/templates/DESIGN.md.tpl:13), and packages/basalt-ui/src/cli/doctor/guards.ts:66-69 fails a hex there.
+    - Fault 7: packages/basalt-ui/src/cli/init/index.ts:291-295 inherits extra for every profile, so a tokens root beside an app gets the app's series sheet (README.md:107-108 is the example that does it).
+  change: |-
+    Teach one door in the docs: the flags of the tokens row in .basalt/manifest.json, then sync. tokens:css --out on a recorded sheet with other flags prints one line that says so. init takes out and flags of the recorded row when the run names none, as it does for extra. The DESIGN.md seed says that the accent is set in the manifest and names no value; its next line asks for the reason only. init inherits extra only for a profile that takes a series file by default.
+  acceptance: |-
+    Fail-first tests: init --accent #0f8a7e, then init --profile app without the flag, then sync: the sheet keeps the accent and the manifest its flags; the DESIGN.md seeded with --accent passes doctor check 11; a tokens root added beside an app writes no series sheet, and the token rows of the manifest are compared as a list. make check-fast passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    tokens:css writing the manifest by itself; the palette derivation; sync overwriting a sheet someone edited by hand.

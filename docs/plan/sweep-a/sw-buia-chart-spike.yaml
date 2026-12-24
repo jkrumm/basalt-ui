@@ -1,7 +1,7 @@
 title: 'A finished chart spike stops building four bundles on every change'
 kind: chore
 prio: 30
-after: [sw-buia-chart-dead]
+after: [sw-buia-chart-dead, sw-buia-chart-hover, sw-buib-check-fast-less]
 facts:
   why: |-
     charts/core/bytes.test.ts runs four Vite production builds after any change to the package source, only to compare the engine's own size with a figure of 11 November. It measures no basalt code, so no change of ours can fail it. Its probes ship in the npm package. Beside it lie chart helpers that only their own test calls and log-axis code written twice.

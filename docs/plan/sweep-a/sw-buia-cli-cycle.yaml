@@ -7,15 +7,15 @@ seat:
   why: 'Seat: opus because 25 modules and their import order move at once.'
 facts:
   why: |-
-    25 command modules import helpers from src/cli/index.ts, which imports every command: 36 files form one import cycle. unit-select follows imports, so a change to any of them selects 62 to 63 test files instead of 39 to 44; by scripts/ci-weights.json that is 175 s of serial test time against 86 to 95 s. shot/harness.test.ts (45 s) is one of the tests it drags in.
+    25 command modules import helpers from src/cli/index.ts, which imports every command: 36 files form one import cycle. unit-select follows imports, so a change to any of them selects 72 files instead of 40 to 52; by scripts/ci-weights.json that is 175 s of serial test time against 86 to 95 s. shot/harness.test.ts (45 s) is one of the tests it drags in.
   what: |-
     Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
     - packages/basalt-ui/src/cli/index.ts:30-420 holds the helpers (resolveProjectDir, noteRelocation, sha256, readSource, readFrameworkVersion, renderRulePaths, resolveAppDir, findRepoRoot, packageRoot, collectWorkspacePackages, findBasaltInstall, readBasaltConfig and more); :505-516 re-exports
     - every module of src/cli/{add,doctor,eject,init,lint,sync} and src/cli/{playwright-home,presets,resolver,tokens-css}.ts that imports from the index
   change: |-
-    Move the helpers to src/cli/project.ts, at the same depth so that packageRoot's new URL('../../', import.meta.url) resolves alike. Point the 25 modules at it. index.ts keeps re-exporting what the tests, scripts/check-tarball-parity.mjs and tests/agent import. Add one test that src/cli has no import cycle. Mechanical: no behaviour, flag or message changes.
+    Move the helpers to src/cli/project.ts, at the same depth so that packageRoot's new URL('../../', import.meta.url) resolves alike. Point the 25 modules at it. index.ts keeps the re-exports that scripts/check-tarball-parity.mjs, tests/agent and other tests need; tests that import only helpers from it import project.ts instead. Add one test that src/cli has no cycle of runtime imports (type-only imports left out: two such pairs stay). Mechanical: no behaviour, flag or message changes.
   acceptance: |-
-    The cycle test fails on the old tree and passes. State in the pull request how many test files scripts/unit-select.ts picks for a change to src/cli/sync/engine.ts, src/cli/presets.ts and src/cli/doctor/wiring.ts, before and after (goal: at most 44). make check passes, the pack gate included.
+    The cycle test fails on the old tree and passes. State in the pull request how many files graphReached returns for a change to src/cli/sync/engine.ts, src/cli/doctor/wiring.ts and src/cli/presets.ts, before and after (72 each today by simulation; goal 43, 40 and 52). The cli-lines budget stands at its ceiling (23,377 of 23,377): add a raise file for the import and re-export lines, or save as many. make check passes, the pack gate included.
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-

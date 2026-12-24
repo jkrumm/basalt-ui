@@ -1,0 +1,21 @@
+title: 'doctor passes what init wrote, for the site and tokens profiles and a second root'
+kind: bug
+prio: 20
+after: [sw-buia-init-tokens]
+facts:
+  why: |-
+    An agent that sets up a content site, a tokens-only app or a second root follows the documented steps and ends with a failing doctor whose fix line does not fix it. One case cannot be left at all: a lower-profile root added by hand gets a floor it can never meet, and the edit hook refuses to change that file.
+  what: |-
+    Full steps, what was tried against it and what was not checked: ~/.local/state/plan/sweep/out/basalt-ui/depth-path-a.md (on the mini), faults named below. Read at a63ab9c0c, opened again by the session that wrote the row. Re-check each line before acting and leave out what no longer holds.
+    - Fault 2: README.md:132, packages/basalt-ui/agent/skills/basalt-app/references/migrate.md:107 and packages/basalt-ui/src/cli/sync/index.ts:59-62 say to add a root to the manifest; packages/basalt-ui/src/cli/doctor/install.ts:84-88 and packages/basalt-ui/src/cli/init/steps.ts:683-690 then hold it to profileFloor.
+    - Fault 5: packages/basalt-ui/src/cli/doctor/wiring.ts:145-149 wants a caller of basalt-ui lint at every profile, packages/basalt-ui/src/cli/init/steps.ts:915 writes none at tokens; packages/basalt-ui/src/cli/init/index.ts:380 points to a skill that profile does not get; packages/basalt-ui/agent/skills/basalt-app/SKILL.md:69 describes a hand install that fails four checks.
+    - Fault 6: packages/basalt-ui/src/cli/init/site.ts:27-36 writes [react(), basaltAstro()], packages/basalt-ui/src/cli/doctor/app.ts:94-116 wants site, @astrojs/sitemap and crawl; the fix line at app.ts:76 repeats the short list; packages/basalt-ui/src/astro/crawl.ts:318-319 throws when crawl is set without site.
+    - Fault 9: packages/basalt-ui/src/cli/budget/index.ts:129 and packages/basalt-ui/migrations/areas/tokens.json:2974 name commands that do not do it.
+  change: |-
+    A root without an entry in a budget that has rootFloors takes the floor of the recorded root around it, else its own profile; profileFloor stays the fallback for a budget without rootFloors. init writes the lint script at tokens too and points to the packaged setup.md; SKILL.md:69 becomes init --profile tokens. For a site init installs and wires sitemap() and prints one to-do that sets site and crawl together; app.ts:76, setup.md and the basalt-site skill give the same list. Correct the two texts and regenerate MIGRATING.md.
+  acceptance: |-
+    Tests run the real doctor over a fresh init: tokens passes; site fails only on the one to-do init printed, and passes after it; a site root added by hand to an app install passes; lowering the profile of a root that init declared still fails (mixed.test.ts:110-128 unchanged). make check-fast passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    A placeholder site URL; the checks themselves; a floor for budgets without rootFloors; board-freshness.ts (sw-buib-shot-record).

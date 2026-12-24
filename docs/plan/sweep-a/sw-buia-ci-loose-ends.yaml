@@ -1,7 +1,7 @@
 title: 'No pull request starts the commenter, and two gates run in CI'
 kind: chore
 prio: 20
-after: [sw-buib-check-fast-less]
+after: [sw-buib-check-fast-less, sw-buia-pack-once]
 facts:
   why: |-
     pr-commenter.yml starts a runner on every pull request and tells the reader to dispatch the release by hand, which docs/release.md:191 forbids. check-test-waits and check-managed-lint run in no CI job, so a pull request from outside a lead is green with either one red. make logs uses ssh to the server, which the machine rules forbid.

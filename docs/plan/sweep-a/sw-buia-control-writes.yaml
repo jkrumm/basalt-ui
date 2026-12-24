@@ -1,0 +1,21 @@
+title: 'A control writes once when the user is done, and a draft stays with its owner'
+kind: bug
+prio: 20
+after: [sw-buia-controls-truth, sw-buia-doctor-agrees, sw-buib-router-urls]
+facts:
+  why: |-
+    A slider on a URL field navigates on every step of a drag, and a date field writes a half-typed year. A draft written while signed out moves into the form of whoever signs in next on that device, because the key kept for reading 1.x drafts is the key a signed-out draft has today.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-control-writes.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/controls/renderers.tsx:331-345: the slider writes in onValueChange; :435-438 writes on each date change; packages/basalt-ui/src/router/controls/define.ts:489-546 turns each write into a navigation; packages/basalt-ui/src/router/controls/codec.ts:36-46 takes any four-digit year.
+    - packages/basalt-ui/src/controls/draft.ts:21 and :58-67: owner null stores form:<key>, and an owner-scoped form without a draft reads, adopts and deletes that same key. packages/basalt-ui/src/controls/draft.test.tsx:315-322 pins it. Whether a device still holds a 1.x draft was not checked; such a draft would be lost.
+    - packages/basalt-ui/src/controls/renderers.tsx:235-249: the first pick of a clearable select changes the wrapper, so the select remounts and loses focus; :347-363 a numeric pick never says why an option is disabled.
+    - packages/basalt-ui/src/controls/settings-rows.tsx:225: a rejected onConfirm is dropped by an empty catch.
+  change: |-
+    Slider: keep a local draft, write on onValueCommitted, follow a change from outside. Dates: do not write a year below 1000. Draft: delete the 1.x block, its test and the header sentence, and correct the storage row and note in migrations/areas/controls.json and the three lines of docs/v3/concepts/state-persistence-forms.md (12, 38, 225), then regenerate MIGRATING.md. Always render the wrapper of a clearable pick. Wrap the numeric pick in withHint. Report the rejection through reportError.
+  acceptance: |-
+    Fail-first tests: a drag of ten steps makes one navigation and a keyboard step still commits; typing the year 2026 makes no write for 0002; a signed-out draft stays where it is when an owner-scoped form of the same key mounts; the select trigger is the same node after a pick; reportError gets the rejection and the typed text stays. State what the slider shows while it is dragged (the draft value). make check-fast passes. Changie fragments (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The key shapes; the URL format; a visible error in FormConfirmRow; preset picks, which stay immediate.

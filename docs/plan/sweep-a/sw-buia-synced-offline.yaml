@@ -1,0 +1,21 @@
+title: 'A synced setting changed while the server is unreachable is kept and sent later'
+kind: bug
+prio: 20
+after: [sw-buia-core-truth]
+facts:
+  why: |-
+    When the server cannot be reached but the device still has a network (a dropped VPN, a stopped server), the page says offline and the setting the user just changed jumps back as if the server had refused it. When the server returns nothing sends it. The two modules mean different things by offline. No report names it yet, and it was read, not reproduced.
+  what: |-
+    Full steps, what was tried against it and what was not checked: ~/.local/state/plan/sweep/out/basalt-ui/depth-path-a.md (on the mini), faults named below. Read at a63ab9c0c, opened again by the session that wrote the row. Re-check each line before acting and leave out what no longer holds.
+    - Fault 3: packages/basalt-ui/src/data/live/connection.ts:3-7, :137-146 counts network failures and never flips onlineManager.
+    - packages/basalt-ui/src/data/synced.ts:156-157 and :172-175 use onlineManager alone, for the state and for the reconnect.
+    - packages/basalt-ui/src/data/synced-runtime.ts:294-326: after the retries a TypeError with online() true takes the refused branch and rolls back; :435-440 resends only what failed as offline.
+    - packages/basalt-ui/src/data/synced.contract.test.ts:757-762 answers 503; :817 and :854 pair every TypeError with online: false, so the mix has no test.
+  change: |-
+    In send treat an error the network-failure predicate accepts as offline whatever onlineManager says: keep the patch pending, keep the value on screen, status offline. Resend when the connection store turns reachable, or on the next successful load when the app mounts no such store. Give the predicate one home. An HTTP answer, 503 included, stays a refusal.
+  acceptance: |-
+    Fail-first contract tests: a TypeError with online true keeps the value and the pending patch, and the patch goes out once after the server answers again; a 503 and a 422 still roll back; a second edit made while waiting wins over the first. The tests with online: false stay unchanged. make check-fast passes. A changie fragment (Fixed) and the sentence in docs/create-synced-state.md:16.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    Plain mutations and optimistic.ts; the retry delays; onlineManager itself.
