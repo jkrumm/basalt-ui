@@ -36,7 +36,12 @@ export const ARCHIFY_NAMES: ReadonlySet<string> = new Set(Object.keys(ARCHIFY_VA
  * of the static motion classes). A name a second part reads, or an app may set, is not one.
  */
 export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
+  '--a',
+  '--at',
   '--board-row',
+  // `SiteTimeline` pins: row, side, text edge and row count, one per solved strip width.
+  ...['a', 'f', 'r', 'rows'].flatMap((name) => [0, 1, 2, 3, 4].map((tier) => `--${name}${tier}`)),
+  '--f',
   '--cell',
   '--chart-h',
   '--count',
@@ -60,7 +65,9 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--part',
   '--peek-drawer-h',
   '--peek-w',
+  '--r',
   '--readout',
+  '--rows',
   '--sheet-rest-h',
   '--site-dir',
   '--site-picture-narrow',
