@@ -387,6 +387,10 @@ describe("the workflow's verdict on the newest master head", () => {
     expect(writes('', 'push', 'older')).toBe('')
   })
 
+  it('gets the results of the jobs it needs from the step env', () => {
+    expect(step).toContain("RESULTS: ${{ join(needs.*.result, ' ') }}")
+  })
+
   it('is not written by a cancelled run, and is by a run where a job failed beside a cancelled one', () => {
     expect(writes('', 'push', 'tip', 'success cancelled skipped')).toBe('')
     expect(writes('', 'push', 'tip', 'success success failure')).toBe('repos/o/r/statuses/tip')
