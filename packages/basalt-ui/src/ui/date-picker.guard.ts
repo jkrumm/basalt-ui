@@ -11,7 +11,7 @@ type Named<P> = Extract<P, { 'aria-label': string }>
 type CalledPicker = {
   'aria-label': string
   value?: `${number}-${number}-${number}` | null
-  onValueChange?: (value: `${number}-${number}-${number}`) => void
+  onValueChange?: (value: `${number}-${number}-${number}` | null) => void
   placeholder?: string
   disabled?: boolean
   defaultOpen?: boolean

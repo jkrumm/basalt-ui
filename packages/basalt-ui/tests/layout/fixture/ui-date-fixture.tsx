@@ -34,7 +34,7 @@ function Fixture(): ReactElement {
           value={day}
           onValueChange={(v) => {
             setDay(v)
-            setLastDay(v)
+            setLastDay(v ?? 'none')
           }}
         />
         <DateRangePicker
