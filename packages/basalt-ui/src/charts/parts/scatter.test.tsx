@@ -276,6 +276,68 @@ describe('Scatter on reversed axes and gaps', () => {
   })
 })
 
+describe('Scatter tooltip rows', () => {
+  const read = (): string[] => {
+    const tip = document.querySelector('.ts-chart-tooltip')
+    return [
+      tip?.querySelector('.ts-chart-tooltip__title')?.textContent ?? '',
+      ...[...(tip?.querySelectorAll('.ts-chart-tooltip__row') ?? [])].map((r) =>
+        [...r.children]
+          .map((c) => c.textContent)
+          .filter(Boolean)
+          .join(' '),
+      ),
+    ]
+  }
+  const own = (
+    <Scatter
+      label="Latency against calls"
+      data={ROUTES}
+      x={{ value: (d) => d.calls, title: 'Calls' }}
+      y={{ value: (d) => d.ms, title: 'ms' }}
+      name={(d) => d.id}
+      tooltip={{
+        rows: (d) => [
+          { label: 'Clicks', value: String(d.calls / 10) },
+          { label: 'Position', value: d.calls < 100 ? '–' : String(d.ms) },
+        ],
+      }}
+      height={320}
+    />
+  )
+
+  test('the pointed point shows exactly its own rows under its name', async () => {
+    const el = await mount(own)
+    const at = dots(el)[2]!
+    await act(async () => {
+      el.querySelector('svg')?.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          clientX: at.x,
+          clientY: at.y,
+          pointerType: 'mouse',
+        }),
+      )
+    })
+    await settle({ until: () => read()[0] !== '' })
+    await settle()
+    expect(read()).toEqual(['export', 'Clicks 100', 'Position 500'])
+  })
+
+  test('an arrow-key-focused point shows the same rows', async () => {
+    const el = await mount(own)
+    const target = el.querySelector<SVGSVGElement>('svg[tabindex="0"]')
+    await act(async () => target?.focus())
+    await act(async () => {
+      target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    })
+    await settle()
+    await settle({ until: () => read()[0] !== '' })
+    await settle()
+    expect(read()).toEqual(['login', 'Clicks 1', 'Position –'])
+  })
+})
+
 describe('scatterLabels', () => {
   const of = { name: (d: string) => d, labelled: () => true }
   const frame = { width: 300, height: 200 }

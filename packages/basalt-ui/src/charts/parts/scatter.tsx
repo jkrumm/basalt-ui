@@ -15,6 +15,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import type {
   CartesianChartBase,
   ChartName,
+  ChartTooltipConfig,
   ChartPlot,
   Paint,
   Series,
@@ -75,6 +76,8 @@ export type ScatterProps<D> = Pick<
     seriesOf?: (d: D) => string
     /** A status per point, as a dot series takes it: the point draws in its tone. */
     paint?: Paint<D>
+    /** The tooltip's rows for the focused point, under its name, in place of the y and x rows. */
+    tooltip?: Required<Pick<ChartTooltipConfig<D>, 'rows'>>
   }
 
 /** Room a log axis keeps past its end points, so a dot there is drawn whole. */
@@ -134,7 +137,8 @@ export function scatterLabels<D>(
  * from left to right, and `focus` links a table to them. `labelled` names the points that carry their
  * text on the plot, placed so no label lies over another or over a dot. Either axis takes
  * `scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
- * with a caption.
+ * with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
+ * y and x rows.
  *
  * @useWhen two measures of the same things are compared, and which thing is which matters
  * @neverWhen x is time or a category and the order is the point (use Lines or Bars)
@@ -151,7 +155,7 @@ export function scatterLabels<D>(
  * />
  */
 export function Scatter<D>(props: ScatterProps<D>): ReactElement {
-  const { x, y, name, labelled, radius, series, seriesOf, paint, data, ...rest } = props
+  const { x, y, name, labelled, radius, series, seriesOf, paint, tooltip, data, ...rest } = props
   const id = useId()
   const t = useMessages(mark)
   // The tooltip, the table and the summary read the true value, never the axis' short form.
@@ -181,6 +185,8 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
     mark: 'dot',
     y: (d) => (groupOf(d) === g.key ? yValue(d) : null),
     format: writeY,
+    // Own rows replace the series' y row too.
+    ...(tooltip !== undefined && { tooltip: false as const }),
     ...(radius !== undefined && { r: radius }),
     ...(paint !== undefined && { paint }),
   }))
@@ -262,7 +268,7 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
         // The group is this chart's own, so a cursor set by its arrow keys paints the tooltip too.
         follow: true,
         formatHeader: name,
-        rows: (d) => [{ label: xName ?? 'x', value: writeX(x.value(d)) }],
+        rows: tooltip?.rows ?? ((d) => [{ label: xName ?? 'x', value: writeX(x.value(d)) }]),
       }}
       nearest={{ y: plottedY, descending: domain !== undefined && domain[0] > domain[1] }}
       rowName={name}
