@@ -427,6 +427,106 @@ export function retryOf(refetch: () => unknown): () => void {
   return retry
 }
 
+type Refetch = () => unknown
+
+type RefetchSet = { refetch?: Refetch; next: WeakMap<Refetch, RefetchSet> }
+
+const refetchSets: RefetchSet = { next: new WeakMap() }
+const refetchOrder = new WeakMap<Refetch, number>()
+let refetchCount = 0
+
+const orderOf = (refetch: Refetch): number => {
+  const known = refetchOrder.get(refetch)
+  if (known !== undefined) return known
+  refetchOrder.set(refetch, ++refetchCount)
+  return refetchCount
+}
+
+/**
+ * One `refetch` per set of queries, in any order and however often the card renders, so `retryOf`
+ * keeps one `retry` per set. A set of one is that query's own `refetch`, shared with its frames.
+ */
+function refetchOf(results: readonly QueryResultLike[]): Refetch | undefined {
+  const all = [...new Set(results.flatMap((r) => (r.refetch === undefined ? [] : [r.refetch])))]
+  if (all.length < 2) return all[0]
+  all.sort((a, b) => orderOf(a) - orderOf(b))
+  let node = refetchSets
+  for (const refetch of all) {
+    const next = node.next.get(refetch) ?? { next: new WeakMap() }
+    node.next.set(refetch, next)
+    node = next
+  }
+  node.refetch ??= () => {
+    for (const refetch of all) void refetch()
+  }
+  return node.refetch
+}
+
+/** The failure the one error frame speaks for: a 403 or a 404 outranks a message, a message nothing. */
+function causeOf(failed: readonly QueryResultLike[]): unknown {
+  const errors = failed.map((r) => r.error)
+  return (
+    errors.find((e) => kindOf(e) === 'forbidden') ??
+    errors.find((e) => kindOf(e) === 'not-found') ??
+    errors.find((e) => e instanceof Error) ??
+    errors[0]
+  )
+}
+
+/**
+ * One query result for a part that several queries feed, so every `phase` prop takes it and page
+ * code reads its flags. The first that applies wins: a first load that failed, offline (a paused
+ * first load), loading, stale (a refresh that failed, or placeholder data), ready. Retry refetches
+ * only the queries that failed. One query comes back as a frame reads it.
+ *
+ * With two or more, `data` is `{ each }`, the results in the order given, set once every query has
+ * one: an `empty` needs its own `when` (or `filtered`), since no one array measures it.
+ *
+ * @useWhen a card, table or page summary draws from two or more queries and needs one phase
+ * @neverWhen the frame has one query (pass it as it is) or each query has its own frame
+ * @instead QueryState
+ * @example
+ * const pace = useQuery(paceQuery)
+ * const quota = useQuery(quotaQuery)
+ * <PageSummary phase={combineQueries(pace, quota)} sentence={sentence} />
+ */
+export function combineQueries(
+  ...queries: readonly QueryStateLike[]
+): QueryStateLike & { data?: unknown; fetchStatus?: 'fetching' | 'paused' | 'idle' } {
+  const results = queries.map((query) => held(query as QueryResultLike))
+  const [only] = results
+  if (only !== undefined && results.length === 1) return only
+
+  const tags = results.map((result) => resolveQuery(result).tag)
+  const settled = { isPending: false, isError: false, error: null }
+  const failed = results.filter((result) => result.isError)
+  if (tags.includes('error')) {
+    const refetch = refetchOf(failed)
+    return {
+      ...settled,
+      isError: true,
+      error: causeOf(results.filter((_, i) => tags[i] === 'error')),
+      ...(refetch !== undefined && { refetch }),
+    }
+  }
+  if (tags.includes('offline')) return { ...settled, isPending: true, fetchStatus: 'paused' }
+  if (tags.includes('loading')) return { ...settled, isPending: true, fetchStatus: 'fetching' }
+
+  const data = { each: results.map((result) => (result as { data?: unknown }).data) }
+  const refetch = refetchOf(failed)
+  if (failed.length > 0) {
+    return {
+      ...settled,
+      isError: true,
+      isRefetchError: true,
+      error: causeOf(failed),
+      data,
+      ...(refetch !== undefined && { refetch }),
+    }
+  }
+  return { ...settled, isPlaceholderData: tags.includes('stale'), data }
+}
+
 function resolveInput(phase: Phase | QueryStateLike | undefined): Base {
   if (phase === undefined || phase === 'ready') return { tag: 'ready', body: true }
   if (phase === 'loading') return { tag: 'loading', body: false }
