@@ -14,7 +14,8 @@ A picture that never shows the browser's broken-image glyph. While it loads, its
 of the same size; when it is missing or fails, the box shows `fallback`, which is that quiet fill by
 default. A picture that fails before the page hydrates is caught too, and `fallback="none"` leaves the
 picture out entirely. A picture of unknown size, in running text, takes `fit="natural"`: it keeps its
-own size up to the width of its container, and its fallback sits in the line.
+own size up to the width of its container, and its fallback sits in the
+line: without a `fallback` node that is the `alt` text.
 
 ## Props
 
