@@ -1,7 +1,8 @@
 title: 'The check scripts drop dead modes, a self-test in every lead check and two blind spots'
 kind: chore
 prio: 20
-after: [sw-buib-check-fast-less, sw-buib-ci-right-commit, sw-buib-film-chrome]
+after:
+  [sw-buib-check-fast-less, sw-buib-ci-right-commit, sw-buib-film-chrome, sw-buib-contract-pins]
 paths:
   - Makefile
   - scripts/ci-lanes.ts
@@ -17,12 +18,13 @@ facts:
     3. unit-select.ts:407: its own command line lists 111 browser files the real run never takes; scripts/unit-test.ts --changed --pick is the right one.
     4. unit-select.ts:83: a change of apps/playground/scripts/lingui-preload.ts or lingui-bun.ts, preloaded by every test process, does not select the whole suite.
     5. unit-test.ts:206: a nested run inherits FACTORY_JUNIT_DIR and deletes the reports of the outer run.
+    6. scripts/unit-proof.ts:44-60: the proof of a green unit run is the git tree alone. make test-fast does not build, so app tests that ran on an old dist count as proof, and the next make check-fast skips them; the red comes in the pull request.
   what: |-
     Makefile, scripts/ci-lanes.ts, scripts/ci-plan.ts, scripts/check-layout-shards.ts, scripts/unit-select.ts, scripts/unit-test.ts, the test beside each, one line of .github/workflows/ci.yml.
   change: |-
-    1. Drop the line from check-fragment; make check keeps it. 2. and 3. Delete the dead modes, fields and the command line with their tests. 4. Add both files to EVERYTHING. 5. Strip the variable from the environment of a nested run.
+    1. Drop the line from check-fragment; make check keeps it. 2. and 3. Delete the dead modes, fields and the command line with their tests. 4. Add both files to EVERYTHING. 5. Strip the variable from the environment of a nested run. 6. Put outputHash() of scripts/build-stamp.ts:75 into the proof and ignore a proof whose hash differs.
   acceptance: |-
-    scripts/*.test.ts pass; a test shows 4 and 5. A dispatch of ci.yml plans the same jobs as before for the same commit. The closing note gives the seconds of make check-fragment before and after, and lines removed. make check-fast passes.
+    scripts/*.test.ts pass; a test shows 4, 5 and 6. A dispatch of ci.yml plans the same jobs as before for the same commit. The closing note gives the seconds of make check-fragment before and after, and lines removed. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

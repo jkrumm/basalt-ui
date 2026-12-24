@@ -1,0 +1,20 @@
+title: 'basalt-ui lint can leave out the oxlint pass its caller has just made'
+kind: feature
+prio: 20
+after: [sw-buia-cli-cycle, sw-buia-lint-reads]
+paths:
+  - packages/basalt-ui/src/cli/lint/engine.ts
+  - packages/basalt-ui/src/cli/lint/index.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. The lint scripts of argo, basalt-ui-mail, basalt-ui-draw and basalt-ui-obsidian run bun lint over the tree with the basalt preset and then basalt-ui lint, which runs oxlint again over the same roots (cli/lint/engine.ts:169-203, index.ts:228). In one CI run of argo the second command took 27.6 s of a 62 s step; how much of that is oxlint is not measured. engine.ts:396 and 429 also start one git check-ignore for each changed file.
+  what: |-
+    packages/basalt-ui/src/cli/lint/engine.ts and index.ts, the flag list and help of the CLI, tests, one changie fragment.
+  change: |-
+    Measure first: time oxlint and the rest of basalt-ui lint on argo. Under 5 s of oxlint, build only the git part and say so. Else add a flag that leaves out the oxlint pass for a caller whose own lint covers the roots with the preset; refuse it together with --stats and --baseline. Ask git once for all changed files.
+  acceptance: |-
+    With the flag a token fault and a stylelint fault are still found; without it the output is unchanged; 50 changed files start one git check-ignore. The closing note gives CPU seconds of argo's lint step before and after. make check-fast passes. Then file one adoption Issue for each of the four apps.
+  decided: |-
+    The sweep's default: opt-in, so no app loses a check it did not give up. One revert undoes the row.
+  not: |-
+    The edit hook, the default of basalt-ui lint, the rules themselves, any agent rule or skill text.

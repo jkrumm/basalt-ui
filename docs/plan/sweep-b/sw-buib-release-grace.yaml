@@ -11,13 +11,15 @@ facts:
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
     1. packages/basalt-ui/scripts/check-grace.ts:103: both ledgers are written into the code as empty, so the gate passes every release. The build and the export-surface step in scripts/release.sh:575-586 exist only to feed it; the pack test checks the export surface in the full CI run a release waits for.
     2. Makefile regen (411-425) leaves out eight generators (gen-docs, gen-ui, gen-recipes, css/generate, gen-contract, gen-basalt-names, gen-chart-css, gen-astro-parts), though docs/factory-leads.md:9 says it rewrites every derived file. A rebase then goes red in the build or in CI.
+    3. scripts/release.sh:261 and 343: a run listing that fails before the dispatch reads as "no run", so await_new_run can take the previous release's run. :599-603: a version that is not in the log ends the script at the grep, before its own message.
   what: |-
     packages/basalt-ui/scripts/check-grace.ts and its test, scripts/release.sh:22, 575-586 and 620-628, scripts/unit-order.ts:20, scripts/ci-weights.json, packages/basalt-ui/MAINTAINING.md:305-312 and 335, Makefile (regen).
   change: |-
     1. Delete the gate, its test and its entries. MAINTAINING.md keeps the policy of one minor of warning and says the gate comes back with the first deprecation.
     2. Run the write forms in regen around the build (chart CSS before it, the build checks it). Leave export-surface --update out: it would accept a removed export in silence.
+    3. A failed listing stops the release with a sentence. Let the two greps pass without a match, so the message at :603 is printed.
   acceptance: |-
-    scripts/release.test.ts and scripts/unit-order.test.ts pass and make release-dry reaches the same end as before. make regen on a clean tree leaves git status clean, and on a tree with one new part it leaves every --check green; the closing note gives its peak memory. make check-fast passes.
+    scripts/release.test.ts has a case for each half of 3; it and scripts/unit-order.test.ts pass and make release-dry reaches the same end as before. make regen on a clean tree leaves git status clean, and on a tree with one new part it leaves every --check green; the closing note gives its peak memory. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

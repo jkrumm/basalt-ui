@@ -1,0 +1,28 @@
+title: 'Browser checks that cannot fail, and two quality helpers that misjudge'
+kind: chore
+prio: 20
+after: [sw-buib-matrix-honest, sw-buib-sweeps-see-pages, sw-buia-drift-guard]
+paths:
+  - packages/basalt-ui/src/testing/quality.ts
+  - packages/basalt-ui/tests/browser/kit-expr16l-labels.browser.test.ts
+  - packages/basalt-ui/tests/browser/kit-expr13-real.browser.test.ts
+  - packages/basalt-ui/tests/browser/kit-expr14-chart-focus.browser.test.ts
+  - packages/basalt-ui/tests/quality/print/controls.test.ts
+  - packages/basalt-ui/tests/quality/webkit/controls.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run.
+    1. kit-expr16l-labels.browser.test.ts:29-35, 88-97 compares dots in page coordinates with captions measured from the chart, so "a caption over a dot" can never be true. There at :57 and :65 and in kit-expr13-real.browser.test.ts:131 a loop runs over captions nobody showed to exist. kit-expr14-chart-focus.browser.test.ts:56-64 never asserts that the focus moved.
+    2. src/testing/quality.ts:258-267: after the click any visible *-content slot ends the wait, an open tabs panel too, so an overlay that never opened counts as scanned. :819-835 compares strings with sizes in them, so a box clipped before the spacing test counts as new.
+    3. tests/oxlint-preset-sync.test.ts:98-107 ignores the exit code.
+    4. docs/v3/concepts/quality-contract.md:71 says print, WebKit and perf run nightly. Only a hand-run make evidence runs them, and the two controls tests are skipped on every run.
+  what: |-
+    packages/basalt-ui/src/testing/quality.ts and its tests, the three browser tests and tests/quality/{print,webkit}/controls.test.ts in packages/basalt-ui, tests/oxlint-preset-sync.test.ts, docs/v3/concepts/quality-contract.md:5 and :71, scripts/ci-weights.json:1016 and :1020.
+  change: |-
+    1. One coordinate system; assert the count before the loop, and the focused index. 2. Mark what is visible before the click and wait for something new; compare elements, not strings. 3. Expect exit code 0. 4. Correct the lines and delete the two skipped files; keep the offenders, which make evidence uses.
+  acceptance: |-
+    Show once each: a dot moved under the caption fails; an opener that opens nothing on a page with tabs fails; a box clipped beforehand passes while the offender cases still fail. The browser jobs and one dispatched whole matrix are green, or the real fault is reported.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    A new CI job for print, WebKit or perf. The deleted tests repeat the same offenders make evidence runs.

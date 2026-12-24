@@ -24,13 +24,13 @@ facts:
     Makefile, scripts/check-fast.test.ts, scripts/unit-select.ts, scripts/unit-select.test.ts, packages/basalt-ui/scripts/check-budgets/build-cache.ts and its test, docs/validation.md.
   change: |-
     Five commits, each revertable:
-    1. Drop check-playground-builds from check-static; keep the rm -rf of the old app dists, check-pre and ci-gate.
-    2. check-static runs only what check-cheap has not: check-test-waits, check-budgets and the other gates. It is check-fast's alone, so make check and CI keep their targets whole.
-    3. Off on hosted CI only (CI set and no FACTORY_STEP_CORES); on a step host the cache lives under /cache.
-    4. An explicit list exempts the three from the sweep rule. init.test.ts stays picked for a change under agent/, configs/, tests/fixtures/stock/ or src/cli.
-    5. unit-select.test.ts joins SLOW.
+    1. Drop check-playground-builds from check-static; keep the rm -rf of the old app dists, check-pre and ci-gate. Correct the comment Makefile:71-77 and docs/validation.md:45, 49, 75: a make quality-matrix run by hand in a fresh tree needs the app builds first.
+    2. check-static runs only what check-cheap has not: check-test-waits, check-budgets and the other gates. It gets a list of its own: check-gates and the pre:first script stay whole, make check and check-pre-static use them. The anchors "bun run pre:first" in scripts/check-fast.test.ts:92, 110, 157, 164 move to "bun run check-budgets".
+    3. Off when GITHUB_ACTIONS is set (ci.yml:350-363 and newest-peers.yml set FACTORY_STEP_CORES on hosted runners too), or when CI is set without FACTORY_STEP_CORES. On a step host the root is /cache/basalt-ui/check-budgets/bundles, only when /cache exists. Add both variables to SWITCHES in build-cache.test.ts:27 and correct the header build-cache.ts:12-13. This commit is package files only.
+    4. An explicit list exempts the three from the sweep rule. init.test.ts stays picked for a change under agent/, configs/, tests/fixtures/stock/, src/css/ or src/cli, and of packages/basalt-ui/package.json and apps/playground/package.json.
+    5. unit-select.test.ts joins SLOW; its cases on real test files (:201-231) move to a small file that is always picked.
   acceptance: |-
-    make check-fast passes; check-fast.test.ts and unit-select.test.ts state the new picks (a src/ui change picks neither film nor shot, a src/cli/shot change picks both). The closing note gives cpu_s of one green static run and one green unit-fast run before and after, on one host, for the same change.
+    make check-fast passes; check-fast.test.ts and unit-select.test.ts state the new picks (a change of src/ui/button.tsx picks neither film nor shot, a src/cli/shot change picks both; src/ui/slots.ts reaches both by import). The closing note gives cpu_s of one green static run and one green unit-fast run before and after, on one host, for the same change, and shows that a second static run on a step host records cache hits in runs.log.
   decided: |-
     The sweep's defaults. CI keeps running the whole unit suite and both app builds, so a break these steps would have shown is red in the pull request.
   not: |-

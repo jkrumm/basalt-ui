@@ -18,10 +18,11 @@ facts:
     5. tests/cli/invariants: teaching.test.ts:162 is a permanent it.failing for a section that was cut, and :133 repeats detect.test.ts:104; carried.test.ts:53 says "compiles" and only counts.
     6. src/cli/shipped-versions.test.ts:47 matches majors 0 and 1 only, so a phantom 3.x version in a shipped config passes.
     7. tests/live/channel/rollhook-sse.test.ts:68-107 parses in the test itself; ssr.test.ts:16 swallows a failed import, so its gate can pass unread.
+    8. Six test files run a gate on the real tree again that gen-check or check-cheap has just run: check-literals.test.ts:77, check-recipes-lint.test.ts:19, check-readme-types.test.ts:49 and gen-parts.test.ts:61 in packages/basalt-ui/scripts, tests/recipes.drift.test.ts:69 there, tests/surfaces-coverage.test.ts:47-125 at the root. Under 4 s a run together.
   what: |-
     packages/basalt-ui/tests/live, packages/basalt-ui/tests/agent/reviewer.test.ts and live-5.test.ts, packages/basalt-ui/tests/controls/golden, packages/basalt-ui/tests/cli/invariants, packages/basalt-ui/src/cli/shipped-versions.test.ts, the comment in project.yaml:40.
   change: |-
-    Delete 1 with p3.test.ts and support/p3-matrix.ts, 2 but every assertion on the rubric text itself, 3 (import the real types), 4, 5 and the fake half of 7. Widen 6 to every major. In 7 drop the catch and assert an export of the barrel.
+    Delete 1 with p3.test.ts and support/p3-matrix.ts, 2 but every assertion on the rubric text itself, 3 (import the real types), 4, 5 and the fake half of 7. Widen 6 to every major. In 7 drop the catch and assert an export of the barrel. In 8 delete the case on the real tree where the gate reads the same files, and keep every fixture case.
   acceptance: |-
     The closing note lists each deleted case with the test that holds it, or "tests itself". A 3.99.0 seeded into configs/check.yml fails 6. The unit suite installs no package for the poller tests. make check-fast passes.
   decided: |-

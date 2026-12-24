@@ -1,0 +1,19 @@
+title: 'A save made offline fails at once and is not sent later'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/data/query-client.ts
+  - packages/basalt-ui/src/controls/submit.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. createQueryClient (data/query-client.ts:61-68) sets defaults for queries only, so a mutation keeps TanStack's networkMode "online": offline it pauses and neither resolves nor rejects. A form whose save is mutateAsync shows its spinner with no error and nothing to retry. Discard closes the sheet, but the paused save is sent when the network returns; a reader who opened the sheet again and saved sends both, so a create runs twice. data/synced.ts:167 already works around this for synced state only.
+  what: |-
+    packages/basalt-ui/src/data/query-client.ts, packages/basalt-ui/src/controls/submit.ts:46-86, their tests, one changie fragment.
+  change: |-
+    Default mutations to networkMode "always"; the app's own config wins per key, as for queries. In submit.ts turn a network failure (isNetworkFailure, data/live/connection.ts:39) into the library's own readable sentence instead of the browser's "Failed to fetch". If the layering check refuses that import, stop at the default and report it.
+  acceptance: |-
+    Tests: with onlineManager offline, a mutation rejects at once and nothing runs when it goes online again; a form with toSubmitErrors shows the sentence and Save works again; an app that sets networkMode "online" keeps the queue. make check-fast passes.
+  decided: |-
+    The sweep's default: a failed save the reader sees, over a queue the reader does not. One revert. The fragment names the way back for an app that wants the queue.
+  not: |-
+    Queries, optimistic(), the synced session, a new offline queue.

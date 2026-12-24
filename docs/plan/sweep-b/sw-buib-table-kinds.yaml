@@ -1,0 +1,25 @@
+title: 'Durations roll into days, a rounded zero reads as no change, and a large selection stays fast'
+kind: bug
+prio: 10
+after: [sw-buib-table-wrong-rows]
+paths:
+  - packages/basalt-ui/src/table/core/kinds-cells.tsx
+  - packages/basalt-ui/src/table/layouts/board-layout.tsx
+  - packages/basalt-ui/src/table/core/selection.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run.
+    1. table/core/kinds-cells.tsx:942: 23.5 h to just under 23.95 h prints "24 hr" although the comment above promises the next unit.
+    2. kinds-cells.tsx:109, 436, 475: a delta column without digits that rounds to zero prints a tinted chip with a raw float. No app of ours shows it today.
+    3. table/layouts/board-layout.tsx:82, 139, 258: a second failed move of the same card is not announced to a screen reader.
+    4. table/core/selection.ts:27-29, 64, 95: each row searches the whole list of selected ids. Measured in a bare loop: 0.8 s against 12 ms with a Set for 10,000 ids.
+  what: |-
+    packages/basalt-ui/src/table/core/kinds-cells.tsx, kinds.tsx and selection.ts in the same folder, packages/basalt-ui/src/table/layouts/board-layout.tsx, their tests, changie fragments.
+  change: |-
+    1. Decide on the rounded hours that are printed. 2. Judge "flat" by the precision that is printed. 3. Clear the message when a move starts. 4. One Set for each pass; the Selection shape stays.
+  acceptance: |-
+    Tests: 23.6 h reads 1 day and 23.4 h reads 23 hr; 0.1 + 0.2 - 0.3 draws the dash; two failures of one card announce twice. Give the time of toggleRows and selectedRows over 10,000 ids before and after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    The Selection type, what a bulk action receives, any other unit or format.

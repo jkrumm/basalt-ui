@@ -1,0 +1,18 @@
+title: 'A single-key command does not fire behind a confirm dialog'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/shell/commands/bindings.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. shell/commands/bindings.ts:138-150 checks the area and enabled only; just the command palette suspends the other keys (:190). With a ConfirmDialog open and focus on its Cancel button, a global one-key command still runs: in free-planning-poker R resets the round for everybody while "Remove this person?" is open. An app that knows about it guards each key by hand.
+  what: |-
+    packages/basalt-ui/src/shell/commands/bindings.ts, a test beside it, one changie fragment.
+  change: |-
+    While focus is inside [role="alertdialog"], run only a command whose area lies inside that dialog, for a chord and a sequence, and do not prevent the default of the others. role="dialog" stays as it is: the phone sheets use it and their keys must work.
+  acceptance: |-
+    Tests: with a ConfirmDialog open neither a global chord nor a sequence runs, and both run once it is closed; a chord inside a plain Dialog runs; Enter and Escape act as before. The first is red before the change. make check-fast passes.
+  decided: |-
+    The sweep's default. One revert undoes the row.
+  not: |-
+    An app's own useHotkey keys: say in the closing note that they are not covered.

@@ -1,0 +1,20 @@
+title: 'In a monorepo doctor sees the shot round that was just made'
+kind: bug
+prio: 10
+after: [sw-buia-cli-cycle, sw-buia-shot-truth, sw-buia-cli-answers]
+paths:
+  - packages/basalt-ui/src/cli/board-freshness.ts
+  - packages/basalt-ui/src/cli/shot/index.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. basalt-ui shot writes .basalt/last-shot.json where it runs, the app folder (cli/shot/index.ts:275-284, 377); doctor reads the one at the install root (cli/doctor/index.ts:42-47, 107, cli/board-freshness.ts:64-75). In a repo with its app in apps/web doctor therefore says "UI changed since the last board" after every round, and an agent shoots again or learns to ignore the line. The record is also written before the failure test (:383), so a round in which every shot failed silences the notice.
+  what: |-
+    packages/basalt-ui/src/cli/board-freshness.ts, packages/basalt-ui/src/cli/shot/index.ts, packages/basalt-ui/src/cli/doctor/index.ts, their tests, one changie fragment.
+  change: |-
+    doctor takes the newest record among the install root and the package folders of the declared roots. The record gets the number of shots that succeeded, and 0 counts as no board.
+  acceptance: |-
+    Tests, red before and green after: a root at apps/web with a fresh record there gives no notice; a round with no successful shot leaves the notice. The record file stays, detect reads it. make check-fast passes.
+  decided: |-
+    The sweep's default. One revert undoes the row.
+  not: |-
+    Where shot writes, what the notice says, the shot loop itself.

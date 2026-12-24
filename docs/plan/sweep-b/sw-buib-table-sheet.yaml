@@ -1,0 +1,24 @@
+title: 'table.css is written from one card block and one columns block'
+kind: chore
+prio: 0
+seat:
+  {
+    tier: opus,
+    effort: medium,
+    why: 'opus because every table in every app reads this sheet and the first commit must be byte-identical',
+  }
+paths:
+  - packages/basalt-ui/src/table/table.css
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. The card tier is written four times (table.css:369, 960, 1552, 2143) and the columns tier four times (:2843, 2890, 2936, 2982), about 2,500 of 3,396 lines. 97 commits touched the file in 60 days, and each phone change is made four times by an agent. One copy has drifted: the rules for a mono id at :556-569 are missing in the 'always' tier.
+  what: |-
+    packages/basalt-ui/src/table/table.css, a small generator beside the others in packages/basalt-ui/scripts with a --check in gen-check and its write form in make regen, table-css.test.ts.
+  change: |-
+    1. A generator with one template for each tier and the four thresholds. The sheet stays committed at the same path; selectors, order and the lint waivers stay. 2. Add the missing 'always' rules.
+  acceptance: |-
+    The first commit leaves the formatted sheet byte-identical. The second names the bytes it adds: the gate at table-css.test.ts is about 15 B from its limit. A hand edit of the sheet fails --check. The browser and layout jobs are green.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    The look of any tier, the thresholds, table.css rules outside the two repeated blocks.
