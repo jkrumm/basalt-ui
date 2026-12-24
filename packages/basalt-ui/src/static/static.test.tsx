@@ -1243,9 +1243,10 @@ describe('siteScript', () => {
   // -> 4390 (Issue 10042): the day charts' shared cursor, about 230 B; a built page ships it only with a
   // `SiteDayBarsGroup` or a `client:only` island
   // -> 4480 (Issue 10369): the scheme duty colors the browser bar with the picked scheme, about 85 B
-  test('stays inside the 4480 B gzip budget together with themeScript', () => {
+  // -> 4591 (Issue 10427): the index duty marks the resting row once in view, about 110 B
+  test('stays inside the 4591 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(4480)
+    expect(bytes).toBeLessThanOrEqual(4591)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
