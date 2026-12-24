@@ -142,7 +142,9 @@ export const chipRepeatsTick = (
   readoutText: string,
   ticks: readonly XTickLabel[],
 ): boolean =>
-  ticks.some((t) => sameValue(t.value, value) && (t.name ?? t.text) === wholeName(readoutText))
+  ticks.some(
+    (t) => sameValue(t.value, value) && wholeName(t.name ?? t.text) === wholeName(readoutText),
+  )
 
 /** What one tick label needs to know to find its own box. */
 export type XTickText = {
