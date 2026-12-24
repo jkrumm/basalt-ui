@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/router` exports `useRouteRetry(reset)`, the retry of a failed route that the `route-error.tsx` scaffold wrote by hand. A retry that fails again now puts focus back on the button.'
-time: 2026-12-24T08:50:53.194293+01:00
-custom:
-    Issues: "10316"

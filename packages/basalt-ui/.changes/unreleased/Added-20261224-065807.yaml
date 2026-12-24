@@ -1,5 +1,0 @@
-kind: Added
-body: SiteTimeline and SiteDayBars (with SiteDayBarsGroup for a shared cursor) are new static parts, and SiteFacts takes up to eight facts with density=dense.
-time: 2026-12-24T06:58:07.75333+01:00
-custom:
-    Issues: "10042"

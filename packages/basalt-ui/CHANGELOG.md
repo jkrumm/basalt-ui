@@ -2,6 +2,30 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.55.0](https://github.com/jkrumm/basalt-ui/compare/v3.54.0...v3.55.0) (2026-12-24)
+A dot chart, a date and time picker, a mail list that groups and pages, and new static parts for dense indexes and timelines. Long category names now wrap instead of being cut, and a table's phone card no longer clips a value.
+
+
+### Added
+
+* SiteMotionToggle in basalt-ui/static: one icon button that pauses the motion of a page, remembers the choice for the visit and hides under reduced motion; its script joins siteScript(). <!-- upstream: 10027 -->
+* SiteIndex, SiteIndexGroup and SiteIndexRow on basalt-ui/static: a dense list whose rows open a preview beside it under a mouse, or under the row by a button on a phone, with every preview in the HTML. <!-- upstream: 10041 -->
+* SiteTimeline and SiteDayBars (with SiteDayBarsGroup for a shared cursor) are new static parts, and SiteFacts takes up to eight facts with density=dense. <!-- upstream: 10042 -->
+* `Scatter` in `basalt-ui/charts` draws named points on two numeric axes, focuses the point nearest the pointer, keeps labels off each other and off the dots, and takes linear or log axes in either direction. <!-- upstream: 10076 -->
+* `DateTimePicker` picks a day and a time of day as local wall time `YYYY-MM-DDTHH:mm`, with caller-worded presets, a native time input and Done; `DatePicker` takes the same optional `presets` (days), which commit and close. <!-- upstream: 10091 -->
+* MailList groups by a caller function, loads more pages, has a compact density, selects ranges, takes j and k and swipes on touch; MailThread takes a custom message body and keys attachments by id. <!-- upstream: 10090 -->
+* `basalt-ui docs <Type>` answers for a type a part's signature names, exported or not: its definition, the import specifier or "not exported", and the parts that take it; a miss names the nearest types beside the nearest parts. <!-- upstream: 10192 -->
+* `basalt-ui/router` exports `useRouteRetry(reset)`, the retry of a failed route that the `route-error.tsx` scaffold wrote by hand. A retry that fails again now puts focus back on the button. <!-- upstream: 10316 -->
+* PageBar actions take loading and disabled: a loading action draws the button busy state (a spinner, the width kept) and does not run; a disabled one is inert. In the More menu either is an inert item that a screen reader hears as busy. <!-- upstream: 10317 -->
+
+### Fixed
+
+* A category axis no longer cuts names that do not fit side by side: it breaks them over two lines at a space or a soft hyphen, else steps them onto two rows; an ellipsis is the last resort. <!-- upstream: 10025 -->
+* A site with styles of its own takes basalt-ui without surprises: digits in headings keep their width, lint skips what git ignores, init writes no Layout.astro beside your own layouts, and doctor warns on a class name that is also a Tailwind utility. <!-- upstream: 10038 -->
+* A y axis title on a narrow chart, whose labels stand inside the plot, is no longer cut off at the left edge. <!-- upstream: 10076 -->
+* A PageBar with many tabs scrolls its tabs instead of squeezing the filter beside them, so the filter's label and value stay whole; the +N fold button is at least 44 px wide on a touch screen. <!-- upstream: 10303 -->
+* The diagram check refuses a label wider than its box and an arrow drawn through a text, so a README picture fails at build time instead of on GitHub <!-- upstream: 10311 -->
+* A DataTable phone card no longer clips a status or a change beside a wide value: the second takes its own line. <!-- upstream: 10309 -->
 ## [3.54.0](https://github.com/jkrumm/basalt-ui/compare/v3.53.0...v3.54.0) (2026-12-24)
 A card, table or summary can now take its phase from several queries at once, with one Retry for the queries that failed, and a one-line entity link has the 24 px hit area. Redirects can keep the screenshot state, and `basalt-ui shot detect` reports cut text and empty tiles.
 

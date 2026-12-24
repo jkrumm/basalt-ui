@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A y axis title on a narrow chart, whose labels stand inside the plot, is no longer cut off at the left edge.'
-time: 2026-12-24T07:01:00.000000+01:00
-custom:
-    Issues: "10076"

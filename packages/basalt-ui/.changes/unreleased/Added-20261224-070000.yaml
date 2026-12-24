@@ -1,5 +1,0 @@
-kind: Added
-body: '`Scatter` in `basalt-ui/charts` draws named points on two numeric axes, focuses the point nearest the pointer, keeps labels off each other and off the dots, and takes linear or log axes in either direction.'
-time: 2026-12-24T07:00:00.000000+01:00
-custom:
-    Issues: "10076"

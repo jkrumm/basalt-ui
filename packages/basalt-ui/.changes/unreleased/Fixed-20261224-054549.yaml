@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A site with styles of its own takes basalt-ui without surprises: digits in headings keep their width, lint skips what git ignores, init writes no Layout.astro beside your own layouts, and doctor warns on a class name that is also a Tailwind utility.'
-time: 2026-12-24T05:45:49.188961+01:00
-custom:
-    Issues: "10038"

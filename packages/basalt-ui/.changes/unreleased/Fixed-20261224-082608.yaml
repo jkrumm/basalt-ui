@@ -1,5 +1,0 @@
-kind: Fixed
-body: A PageBar with many tabs scrolls its tabs instead of squeezing the filter beside them, so the filter's label and value stay whole; the +N fold button is at least 44 px wide on a touch screen.
-time: 2026-12-24T08:26:08.053389+01:00
-custom:
-    Issues: "10303"

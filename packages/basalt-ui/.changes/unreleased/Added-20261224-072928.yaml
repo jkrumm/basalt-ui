@@ -1,5 +1,0 @@
-kind: Added
-body: '`DateTimePicker` picks a day and a time of day as local wall time `YYYY-MM-DDTHH:mm`, with caller-worded presets, a native time input and Done; `DatePicker` takes the same optional `presets` (days), which commit and close.'
-time: 2026-12-24T07:29:28.13553+01:00
-custom:
-    Issues: "10091"
