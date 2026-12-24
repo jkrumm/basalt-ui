@@ -24,6 +24,7 @@ const TREEMAP = reExportNamed('charts/parts/treemap', ['Treemap'])
 const SANKEY = reExportNamed('charts/parts/sankey', ['Sankey'])
 const WAFFLE = reExportNamed('charts/parts/waffle', ['Waffle'])
 const GAUGE = reExportNamed('charts/parts/gauge', ['Gauge'])
+const SCATTER = reExportNamed('charts/parts/scatter', ['Scatter'])
 
 /** Gzip bytes the kind adds to the three-kind fixture. */
 export async function marginal(kind: string): Promise<number> {
@@ -116,5 +117,15 @@ export const rows: readonly RowDef[] = [
     // entry with d3-shape's arc, the kind and its MIT notice. Above the 4.0 KB kind cap, as Sankey is.
     ceiling: 8500,
     measure: () => marginal(GAUGE),
+  },
+  {
+    id: 'charts-scatter-marginal',
+    unit: 'bytes',
+    order: 31,
+    label: 'charts Scatter marginal (gzip B over Sparkline + Lines + Bars)',
+    // Seeded by plan row sites-lib-dots: 1078 B measured (+5%, rounded up to 0.5 KB): the kind over the
+    // cartesian plot and the label pass the three-kind fixture already carries.
+    ceiling: 1500,
+    measure: () => marginal(SCATTER),
   },
 ]

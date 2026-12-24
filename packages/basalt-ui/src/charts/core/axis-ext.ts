@@ -74,6 +74,13 @@ export function offScaleSide(
   return v < lo ? 'bottom' : null
 }
 
+/** The value at the plot's `side` edge: the domain's max at the top, its min on a turned axis. */
+const edgeValue = (
+  domain: readonly [number, number],
+  side: 'top' | 'bottom',
+  turned?: boolean,
+): number => ordered(domain)[(side === 'top') === (turned === true) ? 0 : 1]
+
 /** `v` held on the plot edge it lies past. */
 export const clampToDomain = (v: number, domain: readonly [number, number]): number => {
   const [lo, hi] = ordered(domain)
@@ -130,6 +137,8 @@ function capValueMarks(
     taken?: LabelBox[]
     /** The plot fractions of every caret on the chart: a value never lies over one. */
     carets?: { top: readonly number[]; bottom: readonly number[] }
+    /** The axis runs from high to low: its lower value is the plot's top edge. */
+    turned?: boolean
   } & CapLabelsOptions,
 ): ChartMarks {
   if (found.top.length === 0 && found.bottom.length === 0) return []
@@ -315,7 +324,13 @@ function capValueMarks(
   return [
     ...backingMarks({
       id: `${opts.id}-backing`,
-      boxes: struck.map(({ left, top, width, height }) => ({ left, top, width, height })),
+      // The backing maps px to values on an ascending axis; a turned one goes without.
+      boxes: (opts.turned === true ? [] : struck).map(({ left, top, width, height }) => ({
+        left,
+        top,
+        width,
+        height,
+      })),
       frame,
       domain: opts.edge,
       scale: opts.scale,
@@ -324,7 +339,7 @@ function capValueMarks(
       text(marks, {
         id: opts.id,
         x: (m: Mark) => m.f,
-        y: (m: Mark) => ordered(opts.edge)[m.side === 'top' ? 1 : 0],
+        y: (m: Mark) => edgeValue(opts.edge, m.side, opts.turned),
         xScale: 'zx',
         yScale: opts.scale,
         text: (m: Mark) => m.text,
@@ -362,6 +377,8 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
   written?: ReadonlySet<string>
   /** Bars and lines share the plot: a value written for a line names its series, so it is not read as a bar's. */
   nameLines?: boolean
+  /** A point chart's reversed axis: a value past the domain's max leaves at the bottom. */
+  turnedOf?: (s: ChartSeries<T>) => boolean
 }): ChartMarks {
   // One pass over the chart's values: a value past the cap is written once, and no two labels overprint.
   const taken: LabelBox[] = []
@@ -391,7 +408,10 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
     }
     for (const d of opts.data) {
       const v = s.getValue(d)
-      const side = v === null ? null : offScaleSide(v, domain)
+      const past = v === null ? null : offScaleSide(v, domain)
+      // `side` is the plot's edge on screen, which a turned axis swaps.
+      const side =
+        past === null || opts.turnedOf?.(s) !== true ? past : past === 'top' ? 'bottom' : 'top'
       const f = side === null ? null : opts.fraction(opts.x(d))
       if (side === null || f === null || v === null) {
         close()
@@ -430,7 +450,7 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
               text(found[side], {
                 id: `off-scale-${s.key}-${side}`,
                 x: (f: number) => f,
-                y: () => ordered(opts.edgeOf?.(s) ?? domain)[side === 'top' ? 1 : 0],
+                y: () => edgeValue(edge, side, opts.turnedOf?.(s)),
                 xScale: 'zx',
                 yScale: opts.yScaleOf(s),
                 text: () => CARETS[side],
@@ -446,6 +466,7 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
     const named = capValueMarks(values, {
       id: `off-scale-${s.key}-value`,
       edge,
+      turned: opts.turnedOf?.(s) === true,
       scale: opts.yScaleOf(s),
       taken,
       carets,

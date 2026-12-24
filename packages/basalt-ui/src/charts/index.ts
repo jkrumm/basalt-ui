@@ -25,6 +25,13 @@ export { Gauge, type GaugeProps, type GaugeThreshold } from './parts/gauge'
 export { Sankey, type SankeyProps } from './parts/sankey'
 export { Waffle, type WaffleProps } from './parts/waffle'
 export {
+  Scatter,
+  type ScatterProps,
+  type ScatterSeries,
+  type ScatterX,
+  type ScatterY,
+} from './parts/scatter'
+export {
   IntervalTrack,
   type IntervalSeries,
   type IntervalTrackProps,

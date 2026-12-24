@@ -1,0 +1,302 @@
+import { afterEach, describe, expect, test } from 'bun:test'
+import { act } from 'react'
+import type { ReactElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { nearestFocus } from '../core/compile'
+import { useChartFocus } from '../focus'
+import type { ChartFocus } from '../contract'
+import { overlaps } from '../label-place'
+import { CartesianChart } from './cartesian'
+import { Scatter, scatterLabels } from './scatter'
+import { settle } from '../../../tests/support/settle'
+
+type Route = { id: string; calls: number; ms: number }
+const ROUTES: readonly Route[] = [
+  { id: 'search', calls: 10, ms: 900 },
+  { id: 'login', calls: 10, ms: 100 },
+  { id: 'export', calls: 1000, ms: 500 },
+]
+
+let root: ReturnType<typeof createRoot> | undefined
+afterEach(() => {
+  act(() => root?.unmount())
+  root = undefined
+  document.body.innerHTML = ''
+})
+
+async function mount(node: ReactElement): Promise<HTMLElement> {
+  const el = document.createElement('div')
+  el.dataset['motion'] = 'reduced'
+  document.body.append(el)
+  root = createRoot(el)
+  await act(async () => root?.render(node))
+  await settle()
+  return el
+}
+
+const dots = (el: HTMLElement) =>
+  [...el.querySelectorAll('circle[data-ts-key*="points"]')].map((c) => ({
+    x: Number(c.getAttribute('cx')),
+    y: Number(c.getAttribute('cy')),
+  }))
+
+const point = (datum: Route, x: number, y: number) =>
+  ({ datum: { datum }, x, y }) as unknown as Parameters<
+    ReturnType<typeof nearestFocus>['resolve']
+  >[0][number]
+
+describe('nearest focus', () => {
+  const [search, login] = ROUTES as [Route, Route, Route]
+  const focus = nearestFocus(ROUTES)
+  const points = [point(search, 50, 20), point(login, 50, 120)]
+
+  test('two points sharing an x are told apart by y', () => {
+    const at = (y: number): string | undefined => {
+      const hit = focus.resolve(points, { x: 50, y, maxDistance: 24 })[0]
+      return (hit?.datum as { datum?: Route } | undefined)?.datum?.id
+    }
+    expect(at(30)).toBe('search')
+    expect(at(110)).toBe('login')
+  })
+
+  test('nothing is focused outside the capture radius', () => {
+    expect(focus.resolve(points, { x: 50, y: 70, maxDistance: 24 })).toEqual([])
+  })
+
+  test('a zone or label point takes no focus', () => {
+    const foreign = { datum: {}, x: 50, y: 70 } as unknown as (typeof points)[number]
+    expect(focus.resolve([foreign], { x: 50, y: 70, maxDistance: 24 })).toEqual([])
+  })
+})
+
+function chart(extra: { reverse?: boolean; focus?: ChartFocus<Route> } = {}): ReactElement {
+  return (
+    <Scatter
+      label="Latency against calls"
+      data={ROUTES}
+      x={{
+        value: (d) => d.calls,
+        scale: 'log',
+        ...(extra.reverse === true && { domain: [2000, 5] as const }),
+      }}
+      y={{ value: (d) => d.ms, title: 'ms' }}
+      name={(d) => d.id}
+      labelled={() => true}
+      height={320}
+      table
+      {...(extra.focus && { focus: extra.focus })}
+    />
+  )
+}
+
+describe('Scatter', () => {
+  test('a reversed log axis places the smallest x rightmost', async () => {
+    const forward = dots(await mount(chart()))
+    expect(forward).toHaveLength(3)
+    expect(Math.max(...forward.map((d) => d.x))).toBe(forward[2]?.x as number)
+    act(() => root?.unmount())
+    const back = dots(await mount(chart({ reverse: true })))
+    expect(Math.min(...back.map((d) => d.x))).toBe(back[2]?.x as number)
+  })
+
+  test('the table names each point beside its x and y', async () => {
+    const el = await mount(chart())
+    const first = el.querySelector('[data-basalt-chart-table] tbody tr')
+    expect([...(first?.children ?? [])].map((c) => c.textContent)).toEqual(['search', '10', '900'])
+  })
+
+  test('arrow keys step the points in x order, following a linked focus', async () => {
+    const shuffled = [ROUTES[2], ROUTES[0], ROUTES[1]] as Route[]
+    let held: ChartFocus<Route> | undefined
+    function Linked(): ReactElement {
+      const focus = useChartFocus(shuffled, { announce: (d) => d.id })
+      held = focus
+      return (
+        <Scatter
+          label="Linked"
+          data={shuffled}
+          x={{ value: (d) => d.calls }}
+          y={{ value: (d) => d.ms }}
+          name={(d) => d.id}
+          focus={focus}
+          height={320}
+        />
+      )
+    }
+    const el = await mount(<Linked />)
+    const target = el.querySelector<HTMLElement>('[role="group"][tabindex="0"]')
+    const seen: (string | undefined)[] = []
+    for (let i = 0; i < 3; i++) {
+      await act(async () => {
+        target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+      })
+      await settle()
+      seen.push(held?.datum?.id)
+    }
+    // search and login share an x: each is reached once, then the larger x.
+    expect(seen).toEqual(['search', 'login', 'export'])
+  })
+})
+
+describe('Scatter on reversed axes and gaps', () => {
+  type Row = { id: string; x: number; y: number | null }
+
+  test('the arrow keys pass a row with no y', async () => {
+    const rows: Row[] = [
+      { id: 'a', x: 1, y: 10 },
+      { id: 'gap', x: 2, y: null },
+      { id: 'c', x: 3, y: 30 },
+    ]
+    let held: ChartFocus<Row> | undefined
+    function Linked(): ReactElement {
+      const focus = useChartFocus(rows, { announce: (d) => d.id })
+      held = focus
+      return (
+        <Scatter
+          label="Gaps"
+          data={rows}
+          x={{ value: (d) => d.x }}
+          y={{ value: (d) => d.y }}
+          name={(d) => d.id}
+          focus={focus}
+          height={320}
+        />
+      )
+    }
+    const el = await mount(<Linked />)
+    const target = el.querySelector<HTMLElement>('[role="group"][tabindex="0"]')
+    const seen: (string | undefined)[] = []
+    for (let i = 0; i < 2; i++) {
+      await act(async () => {
+        target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+      })
+      await settle()
+      seen.push(held?.datum?.id)
+    }
+    expect(seen).toEqual(['a', 'c'])
+  })
+
+  test('a zone caption stays inside the plot on a reversed y', async () => {
+    const el = await mount(
+      <Scatter
+        label="Reversed"
+        data={ROUTES}
+        x={{ value: (d) => d.calls }}
+        y={{ value: (d) => d.ms, domain: [1000, 0] }}
+        name={(d) => d.id}
+        zones={[{ axis: 'x', from: 10, to: 600, fill: 'var(--basalt-selected)', label: 'Busy' }]}
+        height={320}
+      />,
+    )
+    const caption = [...el.querySelectorAll('text')].find((t) => t.textContent === 'Busy')
+    const top = Number(caption?.getAttribute('y'))
+    // Near the plot's top edge, not under its bottom.
+    expect(top).toBeGreaterThan(0)
+    expect(top).toBeLessThan(100)
+  })
+
+  test.each(['linear', 'log'] as const)(
+    'labels sit by their own dots on a reversed %s y',
+    async (scale) => {
+      const el = await mount(
+        <Scatter
+          label="Reversed labels"
+          data={ROUTES}
+          x={{ value: (d) => d.calls }}
+          y={{ value: (d) => d.ms, scale, domain: [1000, 50] }}
+          name={(d) => d.id}
+          labelled={() => true}
+          height={320}
+        />,
+      )
+      const dotY = dots(el).map((d) => d.y)
+      // search (900 ms) is drawn below login (100 ms).
+      expect(dotY[0]).toBeGreaterThan(dotY[1] as number)
+      ROUTES.forEach((route, i) => {
+        const label = [...el.querySelectorAll('text')].find((t) => t.textContent === route.id)
+        expect(Math.abs(Number(label?.getAttribute('y')) - (dotY[i] as number))).toBeLessThan(30)
+      })
+    },
+  )
+
+  test('a value past a reversed y leaves at the bottom edge', async () => {
+    const el = await mount(
+      <Scatter
+        label="Past"
+        data={ROUTES}
+        x={{ value: (d) => d.calls }}
+        y={{ value: (d) => d.ms, domain: [600, 0] }}
+        name={(d) => d.id}
+        height={320}
+      />,
+    )
+    const caret = [...el.querySelectorAll('text')].find((t) => /[▲▼]/.test(t.textContent ?? ''))
+    // search (900 ms) is past 600, which is the bottom of this axis.
+    expect(caret?.textContent).toBe('▼')
+    expect(Number(caret?.getAttribute('y'))).toBeGreaterThan(160)
+  })
+
+  test('a y-bounded zone keeps its caption at its top on a reversed y', async () => {
+    const el = await mount(
+      <Scatter
+        label="Bounded"
+        data={ROUTES}
+        x={{ value: (d) => d.calls }}
+        y={{ value: (d) => d.ms, domain: [1000, 0] }}
+        name={(d) => d.id}
+        zones={[
+          { axis: 'x', from: 10, to: 600, y: { from: 200, to: 900 }, fill: 'none', label: 'Busy' },
+        ]}
+        height={320}
+      />,
+    )
+    const caption = [...el.querySelectorAll('text')].find((t) => t.textContent === 'Busy')
+    // 200 ms is the zone's top edge here: a fifth of the way down.
+    expect(Number(caption?.getAttribute('y'))).toBeLessThan(120)
+  })
+
+  test('a descending x domain stays refused on a chart that is no point chart', async () => {
+    const warned: unknown[] = []
+    const original = console.warn
+    console.warn = (...args: unknown[]) => void warned.push(args[0])
+    try {
+      await mount(
+        <CartesianChart
+          label="Plain"
+          data={ROUTES}
+          x={{ value: (d) => d.calls, domain: [1000, 0] }}
+          series={[{ mark: 'dot', key: 'n', label: 'N', y: (d) => d.ms }]}
+          height={320}
+        />,
+      )
+    } finally {
+      console.warn = original
+    }
+    expect(String(warned[0])).toContain('needs finite min < max')
+  })
+})
+
+describe('scatterLabels', () => {
+  const of = { name: (d: string) => d, labelled: () => true }
+  const frame = { width: 300, height: 200 }
+
+  test('two close labels never overlap each other or a dot', () => {
+    const points = [
+      { datum: 'first label', x: 100, y: 100, r: 5 },
+      { datum: 'second label', x: 104, y: 103, r: 5 },
+    ]
+    const placed = scatterLabels(points, of, frame)
+    expect(placed).toHaveLength(2)
+    expect(overlaps(placed[0]!, placed[1]!)).toBe(false)
+    for (const label of placed)
+      for (const p of points)
+        expect(overlaps(label, { left: p.x - p.r, top: p.y - p.r, width: 10, height: 10 })).toBe(
+          false,
+        )
+  })
+
+  test('a label with no room is left out', () => {
+    const points = [{ datum: 'much too long a name', x: 20, y: 6, r: 5 }]
+    expect(scatterLabels(points, of, { width: 40, height: 12 })).toEqual([])
+  })
+})

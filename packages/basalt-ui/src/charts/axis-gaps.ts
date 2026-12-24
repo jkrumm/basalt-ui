@@ -35,6 +35,8 @@ export const xTitleLabel = (title: string) => ({
 export function yTitleScale(
   title: string,
   side: 'left' | 'right',
+  /** The y labels stand inside the plot, which reserves no gutter: the title drops the tick padding too. */
+  inside = false,
 ): { channel: 'y'; scale: ReturnType<typeof scaleLinear>; side?: 'right'; axis: object } {
   return {
     channel: 'y',
@@ -51,7 +53,8 @@ export function yTitleScale(
         anchor: side === 'right' ? ('end' as const) : ('start' as const),
         // 4 px in: the keyboard focus ring is an inset 2 px outline along the chart's edge (`chart-box.module.css`),
         // and a title that starts at the edge reads as struck through by it; the ring's width and 2 px of air.
-        dx: side === 'right' ? -4 : 4,
+        // With no gutter the engine still sets this second left axis 12 px outside the plot's edge.
+        dx: side === 'right' ? -4 : inside ? 16 : 4,
         dy: -Math.round(TITLE_FONT * 1.4),
       },
     },
