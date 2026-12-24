@@ -118,6 +118,10 @@ describe('docs <Type>', () => {
     expect(err).toContain('MeterSpec')
   })
 
+  it('answers a query that is no identifier with exit 1, never a stack trace', () => {
+    for (const query of ['[', '*', '(', '', 'a b']) expect(run([query]).code).toBe(1)
+  })
+
   it('refuses a path', () => {
     expect(run(['../x']).code).toBe(1)
   })

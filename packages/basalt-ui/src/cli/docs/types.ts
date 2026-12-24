@@ -272,6 +272,7 @@ export function describeType(
   docs: readonly DocFile[],
   name: string,
 ): string | undefined {
+  if (!/^[A-Za-z_$][\w$]*$/.test(name)) return undefined
   const all = findTypeDecls(pkgRoot, name)
   const decl = all.find((d) => d.exported) ?? all[0]
   if (decl === undefined) {
