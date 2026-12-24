@@ -34,6 +34,7 @@ import {
 import { FAMILIES, MODES, PARTS } from '../src/parts/registry'
 import type { Mode } from '../src/parts/registry'
 import { budgetBreach } from './matrix'
+import { readRaises, withRaises } from './raises'
 import type { MatrixRecord } from './matrix'
 import type { FamilyResult, ModeResult, PartResult, Picture, Results } from './results'
 import { VIEWS } from './results'
@@ -352,9 +353,12 @@ async function pool<T, R>(
 }
 
 const recorded = values.bail
-  ? (JSON.parse(
-      await readFile(join(ROOT, '../../docs/v3/verdicts/astro-matrix.json'), 'utf8'),
-    ) as MatrixRecord)
+  ? withRaises(
+      JSON.parse(
+        await readFile(join(ROOT, '../../docs/v3/verdicts/astro-matrix.json'), 'utf8'),
+      ) as MatrixRecord,
+      readRaises(),
+    )
   : null
 
 const server = serve()

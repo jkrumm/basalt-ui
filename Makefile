@@ -337,9 +337,9 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 # part runs or ASTRO_SITE=1, which the selection sets when the site's own files changed. The builds run first; the
 # measure, the check and the site pages share one slot, because the check reads what the measure wrote and the step
 # host (project.yaml `steps.astro-matrix`) sends no file back: a green run there leaves no .astro-matrix here (a red one
-# runs again on the mini and leaves it). UPDATE=1 writes the committed record, so it stays on the mini. UPDATE=1 records new parts
-# and flipped verdicts and raises every budget the run exceeds, which needs REASON="<why>"; a size inside its budget
-# never rewrites the record.
+# runs again on the mini and leaves it). UPDATE=1 writes committed files, so it stays on the mini. UPDATE=1 records new parts
+# and flipped verdicts, and writes every budget the run exceeds to docs/v3/verdicts/astro-matrix-raises/issue-<n>.json
+# (REASON="<why>"), never into the record; a size inside its budget writes nothing.
 # `astro-matrix` builds the package first; `check` has built it already and runs `astro-matrix-run`.
 astro-matrix: browser-shell ## Astro playground: build, measure the parts the branch reaches (ASTRO_PARTS=all|<id,id>), check the budgets in docs/v3/verdicts/astro-matrix.json (UPDATE=1 REASON="<why>" raises them)
 	@cd packages/basalt-ui && bun run build

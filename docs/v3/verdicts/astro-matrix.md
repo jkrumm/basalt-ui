@@ -9,7 +9,7 @@ Every basalt-ui part rendered by `apps/playground-astro` (Astro 7, @astrojs/reac
 - **100 parts**, **85** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within 4 pixels (a measured flake) at 1440 and 390 px, light and dark.
 - **Zero JavaScript without an island:** a page without an island loads no script, checked on every run.
 - **The first React island** (React, react-dom and the Astro island runtime, before any basalt code) is budgeted at 72.3 kB of gzip JavaScript.
-- **Budgets** are gzip ceilings, set at the size measured then plus 1.0 kB. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is.
+- **Budgets** are gzip ceilings, set at the size measured then plus 1.0 kB. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is. A raise waits in `astro-matrix-raises/`, one file per Issue, and adds to the numbers below until it is folded in.
 
 Columns: `No directive` is the static HTML: `clean`, `differs` from the client:only picture, or `fails` on the server. JavaScript is the most any hydrating mode's page loads; further island is what it loads beyond the baseline island, the cost of adding the part to a page that already has one.
 

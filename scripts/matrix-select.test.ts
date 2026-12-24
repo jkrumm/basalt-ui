@@ -334,6 +334,17 @@ describe('selectAstro', () => {
       pagesOf(record('-    {"id":"badge","family":"ui"}\n+    {"id":"badge","family":"ui"}\n')),
     ).toEqual(['badge'])
     expect(pagesOf(record('-    "js": 72967,\n+    "js": 72968,\n'))).toEqual([...SMOKE_PARTS])
+    const raise = selectAstro(
+      {
+        changed: ['docs/v3/verdicts/astro-matrix-raises/issue-1.json'],
+        model: astro,
+        exists: () => true,
+        added: () => true,
+        diffOf: () => '+    "badge.css": 40\n',
+      },
+      astro.families,
+    )
+    expect(pagesOf(raise)).toEqual(['badge'])
   })
 
   test("a family's entries run that family", () => {
