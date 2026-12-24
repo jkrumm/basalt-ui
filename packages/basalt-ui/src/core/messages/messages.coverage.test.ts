@@ -86,6 +86,11 @@ const SHARED = [
  */
 const KEPT_APART: { keys: string[]; reason: string }[] = [
   {
+    keys: ['date.time', 'lists.timeColumn'],
+    reason:
+      'the name of the time field in a date picker, and the header of a time column in a list',
+  },
+  {
     keys: ['ai.toolShowAll', 'common.showAll'],
     reason: 'uncuts one long text in a tool step, where the other brings back every item of a list',
   },
