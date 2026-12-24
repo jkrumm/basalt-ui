@@ -326,6 +326,60 @@ layout('ControlHome', () => {
         await page.raw.waitForSelector('[data-slot="filter-sheet"] [data-slot="select-trigger"]')
       })
 
+      test('many view tabs scroll before a filter is cut', async () => {
+        if (viewport.width < 600) return
+        const page = await open(viewport)
+        const seen = await page.raw.evaluate(() =>
+          [1, 2].map((count) => {
+            const controls =
+              '[data-slot="page-bar-controls"] :is(button, [data-slot="select-trigger"])'
+            const bar = document.querySelector(`[data-testid="bar-many-${count}"]`)!
+            const strip = bar.querySelector('[data-slot="page-bar-tabs"]')!.getBoundingClientRect()
+            const list = bar.querySelector('[data-slot="tabs-list"]')!
+            const whole = [...bar.querySelectorAll<HTMLElement>(controls)]
+              .filter((button) => button.getClientRects().length > 0)
+              .filter((button) => {
+                const box = button.getBoundingClientRect()
+                const row = bar.querySelector('[data-slot="page-bar-end"]')!.getBoundingClientRect()
+                const text = button.querySelector('span')
+                return (
+                  box.left >= strip.right - 0.5 &&
+                  box.left >= row.left - 0.5 &&
+                  box.right <= row.right + 0.5 &&
+                  (text === null || text.scrollWidth <= text.clientWidth + 0.5)
+                )
+              }).length
+            return {
+              whole,
+              tabsScroll: list.scrollWidth > list.clientWidth,
+              tabsKeep: strip.width > 120,
+            }
+          }),
+        )
+        expect(seen).toEqual([
+          { whole: 1, tabsScroll: true, tabsKeep: true },
+          { whole: 2, tabsScroll: true, tabsKeep: true },
+        ])
+      })
+
+      test('long filters fold once the view tabs are down to their floor', async () => {
+        if (viewport.width < 768) return
+        const page = await open(viewport)
+        const seen = await page.raw.evaluate(() => {
+          const bar = document.querySelector('[data-testid="bar-narrow"]')!
+          const end = bar.querySelector('[data-slot="page-bar-end"]')!.getBoundingClientRect()
+          const strip = bar.querySelector('[data-slot="page-bar-tabs"]')!.getBoundingClientRect()
+          const fold = bar.querySelector('[data-fold-trigger]')!.getBoundingClientRect()
+          return {
+            strip: Math.round(strip.width),
+            foldShown: fold.width > 0 && fold.right <= end.right + 0.5,
+            apart: end.left >= strip.right - 0.5,
+          }
+        })
+        expect(seen).toMatchObject({ foldShown: true, apart: true })
+        expect(seen.strip).toBeGreaterThanOrEqual(128)
+      })
+
       test('the layout choice of a page bar is on screen at every width', async () => {
         const page = await open(viewport)
         const bar = '[data-testid="bar-layout"]'

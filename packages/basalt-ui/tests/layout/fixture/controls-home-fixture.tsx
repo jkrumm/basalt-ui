@@ -10,6 +10,9 @@
  * - `ch-fold`: a page-bar home whose fold opens a popover holding the same controls;
  * - `ch-custom`: a `filterSlot.custom` control, counted in `window.basaltEscapes`;
  * - `bar-lone`: a real `PageBar` with three view tabs and one enum filter;
+ * - `bar-many-1`, `bar-many-2`: a real `PageBar` in a narrow box whose eleven view tabs outgrow it,
+ *   beside one and two filters;
+ * - `bar-narrow`: the same tabs where two long filters cannot both stay, so one folds;
  * - `bar-layout`: a real `PageBar` with a Board or List layout toggle.
  */
 import { createRoot } from 'react-dom/client'
@@ -168,6 +171,12 @@ const tagHandle = memoryHandle('bar.tag', 'all', {
   ],
 })
 
+const siteHandle = memoryHandle('bar.site', 'site-0', {
+  kind: 'enum',
+  options: Array.from({ length: 11 }, (_, i) => ({ value: `site-${i}`, label: `Property ${i}` })),
+})
+const rangeHandle = memoryHandle('bar.range', '30d', { kind: 'enum', options: RANGES })
+
 const layoutHandle = memoryHandle<string>('bar.layout', 'board', { kind: 'enum' })
 const Square = ({ className }: { className?: string }): ReactElement => (
   <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
@@ -204,6 +213,29 @@ function Fixture(): ReactElement {
           <PageBar
             tabs={{ state: viewHandle, label: 'Views' }}
             controls={filterSlot([spec(tagHandle, 'Department')])}
+          />
+        </Page>
+      </div>
+      {[1, 2].map((count) => (
+        <div key={count} data-testid={`bar-many-${count}`} className="w-190 max-w-full">
+          <Page>
+            <PageBar
+              tabs={{ state: siteHandle, label: 'Sites' }}
+              controls={filterSlot(
+                [spec(rangeHandle, 'Range'), spec(tagHandle, 'Department')].slice(0, count),
+              )}
+            />
+          </Page>
+        </div>
+      ))}
+      <div data-testid="bar-narrow" className="w-140 max-w-full">
+        <Page>
+          <PageBar
+            tabs={{ state: siteHandle, label: 'Sites' }}
+            controls={filterSlot([
+              spec(rangeHandle, 'Range of the reported period'),
+              spec(tagHandle, 'Department of the property'),
+            ])}
           />
         </Page>
       </div>
