@@ -1,5 +1,0 @@
-kind: Added
-body: 'Redirects can now keep `?shot-state` with `keepShotState` from `basalt-ui/data`, without a lint waiver.'
-time: 2026-12-24T04:51:08.261999+01:00
-custom:
-    Issues: "10154"

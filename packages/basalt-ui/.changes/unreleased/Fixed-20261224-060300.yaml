@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'The edit hook now answers for a file in a git worktree with that worktree''s own manifest, lint bin and findings, instead of staying silent; run basalt-ui sync to take the new hook.'
-time: 2026-12-24T06:03:00.000000+01:00
-custom:
-    Issues: "10191"

@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui shot detect` now finds cut text (mark a meant cut with `data-shot-cut="<reason>"`) and, on a site, a largely empty grid tile and a lone last tile, and it no longer reports a drawing layered over its own labels.'
-time: 2026-12-24T05:00:36.058481+01:00
-custom:
-    Issues: "10026"

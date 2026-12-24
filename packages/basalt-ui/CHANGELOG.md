@@ -2,6 +2,20 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.54.0](https://github.com/jkrumm/basalt-ui/compare/v3.53.0...v3.54.0) (2026-12-24)
+A card, table or summary can now take its phase from several queries at once, with one Retry for the queries that failed, and a one-line entity link has the 24 px hit area. Redirects can keep the screenshot state, and `basalt-ui shot detect` reports cut text and empty tiles.
+
+
+### Added
+
+* `combineQueries` (`basalt-ui/cards`) joins the query results behind one card, table or summary into one value for `phase`, with one Retry that refetches only the failed queries. <!-- upstream: 10153 -->
+* Redirects can now keep `?shot-state` with `keepShotState` from `basalt-ui/data`, without a lint waiver. <!-- upstream: 10154 -->
+* `basalt-ui shot detect` now finds cut text (mark a meant cut with `data-shot-cut="<reason>"`) and, on a site, a largely empty grid tile and a lone last tile, and it no longer reports a drawing layered over its own labels. <!-- upstream: 10026 -->
+
+### Fixed
+
+* Table: a one-line entity name link has a 24 px hit area (44 px on touch) without changing the row height. <!-- upstream: 10215 -->
+* The edit hook now answers for a file in a git worktree with that worktree's own manifest, lint bin and findings, instead of staying silent; run basalt-ui sync to take the new hook. <!-- upstream: 10191 -->
 ## [3.53.0](https://github.com/jkrumm/basalt-ui/compare/v3.52.0...v3.53.0) (2026-12-24)
 A grouped table now reads on a phone, with each group and the summary on one line and the unit on every sum. A fields card can leave out what a record does not have.
 
