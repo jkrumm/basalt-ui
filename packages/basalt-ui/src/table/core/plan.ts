@@ -1,7 +1,8 @@
 /**
  * The card and tier plan (docs/v3/concepts/data-table.md sections 5 and 6): pure and total. Every
  * column lands in exactly one card place; priorities are resolved deterministically; the tier
- * thresholds come from kind widths, never a measurement, so the server HTML already carries them.
+ * thresholds come from kind widths, so the server HTML already carries them; loaded content widths
+ * (`PlanOptions.contentCh`) refine them.
  *
  * Card rules: the first `entity` is `title`, else the first column is promoted. A column that names
  * its card slot (`card` option) is placed before the ones left to a default, so `card: 'value'` wins
