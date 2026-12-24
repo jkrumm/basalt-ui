@@ -62,6 +62,16 @@ jobs:
       # password". The build only pulls public images, so drop the stale login.
       - name: Drop a stale Docker Hub login
         run: docker logout
+      # Docker Hub limits anonymous pulls by address, and hosted runners share theirs: run 51627312224
+      # failed both tries on a 429. The daemon reads Docker Hub images through Google's cache first and
+      # falls back to Docker Hub for one the cache does not hold.
+      - name: Pull Docker Hub images through mirror.gcr.io
+        run: |
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          jq '."registry-mirrors" = ["https://mirror.gcr.io"]' <<<"$current" | sudo tee "$config"
+          sudo systemctl restart docker
+          docker info --format '{{.RegistryConfig.Mirrors}}'
       # RollHook's auth route answered 404 once (run 50668061089, 2026-12-20). The same action and
       # inputs passed a minute later, so the first try may fail and one retry repeats the same deploy
       # of the same image tag.
