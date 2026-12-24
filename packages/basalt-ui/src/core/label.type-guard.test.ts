@@ -6,7 +6,7 @@ import { describe, expect, test } from 'bun:test'
 import type { Action } from './action'
 import { readLabel } from './label'
 import type { LazyLabel } from './label'
-import { defineControls } from '../router/controls/define'
+import { defineControls, resetControlsOwnersForTests } from '../router/controls/define'
 import { field } from '../router/controls/field'
 import { defineCommands } from '../shell/commands/define-commands'
 import { toMenuTemplate } from '../shell/menu-template'
@@ -31,6 +31,9 @@ export const COMMANDS = defineCommands({
     run: () => undefined,
   },
 })
+
+// one process runs many files: free the params an earlier file's global claimed
+resetControlsOwnersForTests()
 
 export const store = defineControls({
   id: 'label-guard',

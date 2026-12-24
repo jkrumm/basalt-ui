@@ -7,10 +7,14 @@ import { expect, test } from 'bun:test'
 import type { StatCardProps } from '../cards/contract'
 import type { ChartCardProps } from '../charts/contract'
 import { defineControls, field } from '../router'
+import { resetControlsOwnersForTests } from '../router/controls/define'
 import type { FilterSpec } from './contract'
 import { defineControlKind } from './control-kind'
 import { filterSlot } from './filter-slot'
 import { spec } from './spec'
+
+// one process runs many files: free the params an earlier file's global claimed
+resetControlsOwnersForTests()
 
 const globals = defineControls({
   id: 'globals',
