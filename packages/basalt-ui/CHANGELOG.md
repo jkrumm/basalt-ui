@@ -2,6 +2,17 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.58.0](https://github.com/jkrumm/basalt-ui/compare/v3.57.0...v3.58.0) (2026-12-24)
+A confirm dialog can now word its Cancel button for your question and carry your own test ids.
+
+
+### Added
+
+* ConfirmDialog takes `cancelLabel` for the Cancel button and `testIds` for the panel and both buttons. <!-- upstream: 10484 -->
+
+### Fixed
+
+* SiteTimeline: filled spans show on the canvas, a pin row is one line high unless a label has a note, stems use the faint ink, and tighter label widths keep pins on lower rows. <!-- upstream: 10487 -->
 ## [3.57.0](https://github.com/jkrumm/basalt-ui/compare/v3.56.0...v3.57.0) (2026-12-24)
 A scatter chart can now say what a point stands for in your own tooltip rows. The browser bar follows the color scheme the reader picked.
 

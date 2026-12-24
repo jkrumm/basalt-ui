@@ -1,5 +1,0 @@
-kind: Added
-body: ConfirmDialog takes `cancelLabel` for the Cancel button and `testIds` for the panel and both buttons.
-time: 2026-12-24T16:35:23.815226+01:00
-custom:
-    Issues: "10484"
