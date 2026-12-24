@@ -11,6 +11,7 @@
 import type { ChartValue } from '@tanstack/charts/types/core'
 import { captionWidth } from '../axis-gaps'
 import { measureChartText } from '../text-measure'
+import { wholeName } from './category-labels'
 
 type Anchor = 'start' | 'middle' | 'end'
 type Span = readonly [from: number, to: number]
@@ -140,7 +141,8 @@ export const chipRepeatsTick = (
   value: ChartValue,
   readoutText: string,
   ticks: readonly XTickLabel[],
-): boolean => ticks.some((t) => sameValue(t.value, value) && (t.name ?? t.text) === readoutText)
+): boolean =>
+  ticks.some((t) => sameValue(t.value, value) && (t.name ?? t.text) === wholeName(readoutText))
 
 /** What one tick label needs to know to find its own box. */
 export type XTickText = {
@@ -190,7 +192,7 @@ export function xTickOpacity(opts: {
     if (meet(readout, spanOf(position + dx, labelWidth, anchor))) return 0
     // The chip prints the name its own tick prints, though it stands where the pointer is (over the bar of a
     // group, not its band's centre): that tick gives way, so the name is on screen once.
-    if (repeats && sameValue(value, xValue) && tick.text(value) === text) return 0
+    if (repeats && sameValue(value, xValue)) return 0
     const yValue = chipYValue(focus.primary)
     if (corner === undefined || typeof yValue !== 'number') return 1
     const share = corner.x(value)
