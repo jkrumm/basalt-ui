@@ -113,6 +113,6 @@
     {"family":"content","parts":10,"js":{"static":0,"visible":284051,"idle":296397,"load":296330,"only":296330},"raised":"SiteSearch joins the matrix as a required part (Issue 7243)"},
     {"family":"page","parts":19,"js":{"static":0,"visible":233899,"idle":322513,"load":322446,"only":433384},"raised":"the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)"},
     {"family":"forms","parts":22,"js":{"static":0,"visible":198118,"idle":276747,"load":276682,"only":276683},"raised":"Issue 10152: the lazy ConfirmDialog chunk reaches the form parts that carry card menus (CI measured)"},
-    {"family":"charts","parts":8,"js":{"static":0,"visible":243806,"idle":265562,"load":265495,"only":265495},"raised":"A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip"}
+    {"family":"charts","parts":8,"js":{"static":0,"visible":243959,"idle":265762,"load":265697,"only":265698},"raised":"Scatter's x.readout: false (Issue 10528): the chart core gained the no-chip path, about 0.2 kB gzip on the family page (CI measured)"}
   ]
 }
