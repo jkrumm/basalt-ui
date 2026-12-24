@@ -89,8 +89,8 @@ it carries no fallback colors.
 `tokens.css` is replaced, never stacked on. Emit your own with `tokens:css` and commit the file:
 
 ```sh
-bunx basalt-ui tokens:css --accent <hex> --vibrancy 2 --out src/styles/tokens.css
-bunx basalt-ui tokens:css --accent <hex> --vibrancy 2 --format json --out src/tokens.json
+./node_modules/.bin/basalt-ui tokens:css --accent <hex> --vibrancy 2 --out src/styles/tokens.css
+./node_modules/.bin/basalt-ui tokens:css --accent <hex> --vibrancy 2 --format json --out src/tokens.json
 ```
 
 The JSON carries the resolved hex per opaque role and scheme, for `theme-color` metas and email.
