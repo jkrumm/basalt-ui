@@ -21,7 +21,8 @@
 # builds already run without it.
 **/.astro
 
-# VCS — nothing reads git metadata at build time (no page reads a file date from git)
+# VCS — nothing reads git metadata at build time: the sitemap's dates are computed outside the image
+# (apps/marketing/scripts/lastmod.ts) and arrive as apps/marketing/lastmod.json
 .git
 .gitignore
 

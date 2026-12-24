@@ -56,6 +56,31 @@ test.skipIf(unbuilt)("every indexable page names a share image of its own that e
   expect(bytes.size).toBe(images.length);
 });
 
+test.skipIf(unbuilt)("every page's tracker counts basalt-ui.com alone", () => {
+  const wrong: string[] = [];
+  for (const page of pages()) {
+    const html = readFileSync(page, "utf8");
+    // a redirect (/docs) is no page of its own
+    if (/http-equiv="refresh"/.test(html)) continue;
+    const tags = html.match(/<script\b[^>]*\bdata-website-id=[^>]*>/g) ?? [];
+    if (tags.length !== 1 || !tags[0]?.includes('data-domains="basalt-ui.com"'))
+      wrong.push(relative(dist, page));
+  }
+  expect(wrong).toEqual([]);
+});
+
+// Needs lastmod.ts run before the build, in a clone with history (CI's site job).
+test.skipIf(unbuilt)("the sitemap dates its entries by their sources", () => {
+  const xml = readFileSync(join(dist, "sitemap-0.xml"), "utf8");
+  const days = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]?.slice(0, 10));
+  expect(days.length).toBeGreaterThan(300);
+  expect(new Set(days).size).toBeGreaterThan(1);
+  const undated = [...xml.matchAll(/<url>(?:(?!<\/url>).)*<\/url>/g)]
+    .map((m) => m[0])
+    .filter((url) => !url.includes("<lastmod>"));
+  expect(undated).toEqual([]);
+});
+
 /** Where a link leads inside the site: the file nginx serves and the anchor, or null for another host. */
 function broken(page: string, href: string): string | null {
   if (/^(mailto:|data:|https?:)/.test(href)) {
