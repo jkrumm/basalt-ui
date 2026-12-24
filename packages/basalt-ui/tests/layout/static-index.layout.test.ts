@@ -72,22 +72,26 @@ const row = (name: string, index: number) =>
     ),
   })
 
-const list = renderToStaticMarkup(
-  createElement(SiteIndex, {
-    // oxlint-disable-next-line react/no-children-prop -- a .ts file
-    children: createElement(SiteIndexGroup, {
-      label: 'Products',
+const listOf = (names: string[]): string =>
+  renderToStaticMarkup(
+    createElement(SiteIndex, {
       // oxlint-disable-next-line react/no-children-prop -- a .ts file
-      children: NAMES.map(row),
+      children: createElement(SiteIndexGroup, {
+        label: 'Products',
+        // oxlint-disable-next-line react/no-children-prop -- a .ts file
+        children: names.map(row),
+      }),
     }),
-  }),
-)
+  )
 
-const documentOf = (script: boolean): string =>
+const list = listOf(NAMES)
+const shortList = listOf(['Alpha'])
+
+const documentOf = (script: boolean, body: string = list): string =>
   '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
   '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-index</title>' +
   `<style>${css}</style>${script ? `<script>${siteScript({}, ['index'])}</script>` : ''}</head>` +
-  `<body><main style="padding:16px">${list}</main></body></html>`
+  `<body><main style="padding:16px">${body}</main></body></html>`
 
 type Box = { left: number; right: number; top: number; bottom: number }
 
@@ -156,10 +160,29 @@ layout('SiteIndex beside the list', () => {
     }
   })
 
-  test('shows the first preview with no script', async () => {
+  test('keeps a preview taller than the list off what follows it', async () => {
+    const page = await openDocument(
+      documentOf(true, shortList) + '<p id="after">After the list</p>',
+      DESKTOP_1440,
+      { pointer: 'fine' },
+    )
+    await page.settle()
+    await page.raw.waitForFunction(() => {
+      const preview = document.querySelector('[data-slot=site-index-preview]')
+      const after = document.querySelector('#after')
+      if (!preview || !after) return false
+      return after.getBoundingClientRect().top >= preview.getBoundingClientRect().bottom
+    })
+    await expectBeside(page, 'Alpha')
+  })
+
+  test('shows the first preview under its row, in flow, with no script', async () => {
     const page = await openDocument(documentOf(false), DESKTOP_1440, { pointer: 'fine' })
     await page.settle()
-    await expectBeside(page, 'Alpha')
+    const { shown, rows } = await state(page)
+    expect(shown.map((panel) => panel.name)).toEqual(['Alpha'])
+    expect(shown[0]?.box.top).toBeGreaterThanOrEqual(rows[0]?.bottom ?? Infinity)
+    expect(shown[0]?.box.bottom).toBeLessThanOrEqual(rows[1]?.top ?? 0)
     expect(await page.raw.isVisible('[data-slot=site-index-toggle]')).toBe(false)
   })
 })

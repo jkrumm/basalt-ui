@@ -622,8 +622,9 @@ function siteBand(): string {
 
 /**
  * `SiteIndex`: previews stand under their rows until the list is 56rem wide under a fine pointer, then
- * beside it. Without the script the first preview shows; the script's root flag hides them all behind
- * the buttons. `siteScript()` reads the preview's position to tell the two layouts apart.
+ * beside it. Without the script the first preview shows under its row, in flow; the script's root flag
+ * hides them all behind the buttons and allows the beside layout, where it also reserves the tallest
+ * preview's height. `siteScript()` reads the preview's position to tell the two layouts apart.
  */
 function siteIndex(): string {
   const flag = ':root[data-basalt-js-index] &'
@@ -679,10 +680,9 @@ function siteIndex(): string {
   }
   @media (hover: hover) and (pointer: fine) {
     @container site-index (min-width: 56rem) {
-      & [data-slot='site-index-group'] {
+      ${flag} [data-slot='site-index-group'] {
         margin-inline-end: calc(24rem + ${space(8)});
       }
-      & li > ${preview},
       ${flag} li > ${preview} {
         display: flex;
         position: absolute;
@@ -698,17 +698,14 @@ function siteIndex(): string {
           opacity var(--basalt-dur-fast),
           visibility var(--basalt-dur-fast);
       }
-      &:not(:has([data-active])) > :first-child li:first-child > ${preview},
       ${flag}:not(:has([data-active])) > :first-child li:first-child > ${preview},
-      & li[data-active] > ${preview},
       ${flag} li[data-active] > ${preview} {
         visibility: visible;
         opacity: 1;
       }
-      & li[data-active] > ${cell} {
+      ${flag} li[data-active] > ${cell} {
         background: var(--basalt-hover);
       }
-      & ${toggle},
       ${flag} ${toggle} {
         display: none;
       }
