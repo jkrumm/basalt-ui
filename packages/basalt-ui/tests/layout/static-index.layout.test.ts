@@ -1,0 +1,192 @@
+/**
+ * `SiteIndex` in real Chrome: beside a wide list under a mouse one preview stands level with the row and
+ * covers no row, by hover and by Tab; on a phone a button opens it under the row; with no script the
+ * first preview shows.
+ */
+import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { SiteIndex, SiteIndexGroup, SiteIndexRow } from '../../src/static/site-index'
+import { siteScript } from '../../src/static/site-script'
+import {
+  CLOSE_BUDGET_MS,
+  DESKTOP_1440,
+  PHONE,
+  closeLayoutSuite,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
+import type { LayoutPage } from './harness'
+
+const ready = await initLayoutSuite()
+const layout = ready ? describe : describe.skip
+
+afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
+
+const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
+const NAMES = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta']
+
+let scratch = ''
+let css = ''
+
+beforeAll(() => {
+  if (!ready) return
+  scratch = mkdtempSync(join(tmpdir(), 'static-index-'))
+  const out = join(scratch, 'static-index.generated.css')
+  const built = Bun.spawnSync(
+    [
+      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
+      '--input',
+      join(import.meta.dirname, 'fixture', 'static-index.css'),
+      '--output',
+      out,
+    ],
+    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
+  )
+  if (built.exitCode !== 0)
+    throw new Error(`static-index: tailwind failed:\n${built.stderr.toString()}`)
+  css = readFileSync(out, 'utf8')
+})
+
+afterAll(() => {
+  if (scratch) rmSync(scratch, { recursive: true, force: true })
+})
+
+const row = (name: string, index: number) =>
+  createElement(SiteIndexRow, {
+    key: name,
+    href: `/projects/${name.toLowerCase()}`,
+    title: name,
+    line: `One line about ${name}.`,
+    fact: 'v1.2',
+    child: index === 1,
+    // oxlint-disable-next-line react/no-children-prop -- a .ts file
+    children: createElement(
+      'p',
+      null,
+      `${name} preview. `.repeat(20),
+      createElement('a', { href: '/x' }, 'Code'),
+    ),
+  })
+
+const list = renderToStaticMarkup(
+  createElement(SiteIndex, {
+    // oxlint-disable-next-line react/no-children-prop -- a .ts file
+    children: createElement(SiteIndexGroup, {
+      label: 'Products',
+      // oxlint-disable-next-line react/no-children-prop -- a .ts file
+      children: NAMES.map(row),
+    }),
+  }),
+)
+
+const documentOf = (script: boolean): string =>
+  '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-index</title>' +
+  `<style>${css}</style>${script ? `<script>${siteScript({}, ['index'])}</script>` : ''}</head>` +
+  `<body><main style="padding:16px">${list}</main></body></html>`
+
+type Box = { left: number; right: number; top: number; bottom: number }
+
+/** The previews a reader sees, and the rows' boxes. */
+function state(page: LayoutPage): Promise<{
+  shown: { name: string; box: Box }[]
+  rows: Box[]
+  view: { width: number; height: number }
+}> {
+  return page.raw.evaluate(() => {
+    const box = (el: Element): Box => {
+      const { left, right, top, bottom } = el.getBoundingClientRect()
+      return { left, right, top, bottom }
+    }
+    return {
+      shown: [...document.querySelectorAll('[data-slot=site-index-preview]')]
+        .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+        .map((el) => ({
+          name: el.closest('li')?.querySelector('a')?.textContent ?? '',
+          box: box(el),
+        })),
+      rows: [...document.querySelectorAll('[data-slot=site-index-cell]')].map(box),
+      view: { width: innerWidth, height: innerHeight },
+    }
+  })
+}
+
+async function expectBeside(page: LayoutPage, name: string): Promise<void> {
+  await page.raw.waitForFunction((title) => {
+    const shown = [...document.querySelectorAll('[data-slot=site-index-preview]')].filter((el) =>
+      el.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+    )
+    return shown.length === 1 && shown[0]?.closest('li')?.querySelector('a')?.textContent === title
+  }, name)
+  const { shown, rows, view } = await state(page)
+  const panel = shown[0]?.box
+  if (!panel) throw new Error(name)
+  expect(panel.left).toBeGreaterThanOrEqual(0)
+  expect(panel.top).toBeGreaterThanOrEqual(0)
+  expect(panel.right).toBeLessThanOrEqual(view.width)
+  expect(panel.bottom).toBeLessThanOrEqual(view.height)
+  for (const cell of rows) expect(cell.right).toBeLessThanOrEqual(panel.left)
+}
+
+layout('SiteIndex beside the list', () => {
+  test('shows one preview at rest, and the hovered row’s, at 1440', async () => {
+    const page = await openDocument(documentOf(true), DESKTOP_1440, { pointer: 'fine' })
+    await page.settle()
+    await expectBeside(page, 'Alpha')
+    for (const name of ['Beta', 'Delta', 'Zeta']) {
+      await page.raw.hover(`#basalt-index--projects-${name.toLowerCase()}-title`)
+      await expectBeside(page, name)
+    }
+    await page.raw.keyboard.press('Escape')
+    await expectBeside(page, 'Zeta')
+  })
+
+  test('follows the Tab key, through the open preview’s link to the next row', async () => {
+    const page = await openDocument(documentOf(true), DESKTOP_1440, { pointer: 'fine' })
+    await page.settle()
+    for (const name of ['Alpha', 'Beta', 'Gamma']) {
+      await page.raw.keyboard.press('Tab')
+      await expectBeside(page, name)
+      await page.raw.keyboard.press('Tab')
+      await expectBeside(page, name)
+    }
+  })
+
+  test('shows the first preview with no script', async () => {
+    const page = await openDocument(documentOf(false), DESKTOP_1440, { pointer: 'fine' })
+    await page.settle()
+    await expectBeside(page, 'Alpha')
+    expect(await page.raw.isVisible('[data-slot=site-index-toggle]')).toBe(false)
+  })
+})
+
+layout('SiteIndex on a phone', () => {
+  test('opens and closes a preview under its row by a 44px button', async () => {
+    const page = await openDocument(documentOf(true), PHONE)
+    await page.settle()
+    expect((await state(page)).shown).toEqual([])
+    const button = page.raw.getByRole('button', { name: 'Beta' })
+    const size = await button.boundingBox()
+    expect(size?.width).toBeGreaterThanOrEqual(44)
+    expect(size?.height).toBeGreaterThanOrEqual(44)
+    await button.tap()
+    expect(await button.getAttribute('aria-expanded')).toBe('true')
+    const open = await state(page)
+    expect(open.shown.map((panel) => panel.name)).toEqual(['Beta'])
+    expect(open.shown[0]?.box.top).toBeGreaterThanOrEqual(open.rows[1]?.bottom ?? Infinity)
+    expect(await page.raw.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width)
+    await button.tap()
+    expect(await button.getAttribute('aria-expanded')).toBe('false')
+    expect((await state(page)).shown).toEqual([])
+  })
+
+  test('shows the first preview with no script', async () => {
+    const page = await openDocument(documentOf(false), PHONE)
+    await page.settle()
+    expect((await state(page)).shown.map((panel) => panel.name)).toEqual(['Alpha'])
+  })
+})

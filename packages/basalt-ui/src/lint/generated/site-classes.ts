@@ -45,6 +45,7 @@ export const siteClasses = [
   'scroll-stagger',
   'shadow-card',
   'site-band',
+  'site-index',
   'site-links',
   'site-nav-aside',
   'site-question-items',

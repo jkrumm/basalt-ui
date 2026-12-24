@@ -221,7 +221,7 @@ const STATIC_SOURCES = [
 ] as const
 
 /**
- * `tailwind.css` and `static.css` share every generated rule but `site-band` and `site-question-items`, which only the site sheet
+ * `tailwind.css` and `static.css` share every generated rule but `site-band`, `site-question-items` and `site-index`, which only the site sheet
  * carries; they differ in their imports. `tailwind.css`
  * carries basalt's own `@font-face` faces and the app's base rules (`base.css`, hand-written and
  * layered by itself, so it is imported without `layer()`); `static.css` leaves the faces to the host (the Astro
@@ -351,6 +351,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     // Only a site draws a band; an app's sheet stays inside its size ceiling without it.
     (variant === 'static' ? siteBand() : '') +
     (variant === 'static' ? siteQuestionItems() : '') +
+    (variant === 'static' ? siteIndex() : '') +
     rootPaint +
     headStretch +
     base +
@@ -617,6 +618,107 @@ function siteBand(): string {
     '      --basalt-hover: color-mix(in srgb, black 10%, transparent);\n' +
     '    }\n  }\n}\n'
   )
+}
+
+/**
+ * `SiteIndex`: previews stand under their rows until the list is 56rem wide under a fine pointer, then
+ * beside it. Without the script the first preview shows; the script's root flag hides them all behind
+ * the buttons. `siteScript()` reads the preview's position to tell the two layouts apart.
+ */
+function siteIndex(): string {
+  const flag = ':root[data-basalt-js-index] &'
+  const preview = "[data-slot='site-index-preview']"
+  const cell = "[data-slot='site-index-cell']"
+  const toggle = "[data-slot='site-index-toggle']"
+  const space = (n: number): string => `calc(var(--basalt-space) * ${n})`
+  return `@utility site-index {
+  position: relative;
+  container: site-index / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: ${space(5)};
+  & ${preview} {
+    display: none;
+    flex-direction: column;
+    margin-block: ${space(2)} ${space(4)};
+  }
+  & > :first-child li:first-child > ${preview} {
+    display: flex;
+  }
+  & ${toggle} {
+    display: none;
+  }
+  ${flag} ${toggle} {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: var(--basalt-radius-ctrl);
+    color: var(--basalt-ink-faint);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  ${flag} ${toggle}[aria-expanded='true'] > span {
+    rotate: 45deg;
+  }
+  ${flag} li > ${cell}:has(> ${toggle}) {
+    padding-inline-end: ${space(14)};
+  }
+  ${flag} li > ${preview} {
+    display: none;
+  }
+  ${flag} li[data-open] > ${preview} {
+    display: flex;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    @container site-index (min-width: 56rem) {
+      & [data-slot='site-index-group'] {
+        margin-inline-end: calc(24rem + ${space(8)});
+      }
+      & li > ${preview},
+      ${flag} li > ${preview} {
+        display: flex;
+        position: absolute;
+        top: 0;
+        inset-inline-end: 0;
+        width: 24rem;
+        max-height: calc(100dvh - 1rem);
+        margin: 0;
+        overflow-y: auto;
+        visibility: hidden;
+        opacity: 0;
+        transition:
+          opacity var(--basalt-dur-fast),
+          visibility var(--basalt-dur-fast);
+      }
+      &:not(:has([data-active])) > :first-child li:first-child > ${preview},
+      ${flag}:not(:has([data-active])) > :first-child li:first-child > ${preview},
+      & li[data-active] > ${preview},
+      ${flag} li[data-active] > ${preview} {
+        visibility: visible;
+        opacity: 1;
+      }
+      & li[data-active] > ${cell} {
+        background: var(--basalt-hover);
+      }
+      & ${toggle},
+      ${flag} ${toggle} {
+        display: none;
+      }
+      ${flag} li > ${cell}:has(> ${toggle}) {
+        padding-inline-end: ${space(3)};
+      }
+    }
+  }
+}
+`
 }
 
 /**

@@ -1,0 +1,5 @@
+/*
+ * The `static-index` layout test's Tailwind v4 entry: the sheet a static site gets.
+ * `static-index.layout.test.ts` compiles it into a temp directory.
+ */
+@import '../../../src/css/static.css';

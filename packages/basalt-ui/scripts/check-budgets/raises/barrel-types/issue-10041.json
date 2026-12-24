@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "reason": "SiteIndexProps, SiteIndexGroupProps and SiteIndexRowProps: the props of the three new static parts",
+  "repo": "basalt-ui"
+}

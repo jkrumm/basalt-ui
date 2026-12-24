@@ -26,6 +26,7 @@ describe('partsOf', () => {
     expect(partsOf(page('<div data-basalt-tabs=""></div>'))).toEqual(['tabs'])
     expect(partsOf(page('<nav data-basalt-nav=""></nav>'))).toEqual(['nav'])
     expect(partsOf(page('<img data-basalt-eager="">'))).toEqual(['picture'])
+    expect(partsOf(page('<div data-basalt-index=""></div>'))).toEqual(['index'])
   })
 
   it('gives a page with a diagram its duty', () => {
@@ -45,6 +46,7 @@ describe('partsOf', () => {
       'picture',
       'follow',
       'motion',
+      'index',
     ])
   })
 })
