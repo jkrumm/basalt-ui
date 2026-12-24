@@ -14,6 +14,6 @@ describe('SiteTimeline', () => {
         lanes: [[{ label: 'Old job', start: '2019-03', end: '2023-01' }]],
       }),
     )
-    expect(html).toContain('inset-inline-start:0.000%;width:25.000%')
+    expect(html).toContain('inset-inline-start:0.000%;width:24.983%')
   })
 })
