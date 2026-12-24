@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { useId, useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { DayPicker } from 'react-day-picker'
 import type { DateRange } from 'react-day-picker'
 import { cn } from '../core/cn'
@@ -183,7 +183,7 @@ function PickerShell({
   open: boolean
   setOpen: (next: boolean) => void
   /** The shortcut row above the calendar: the pill whose value equals `value` is picked. */
-  presets?: { options: readonly QuickPick[]; value: string | null; onPick: (value: string) => void }
+  presets?: ReactNode
   /** A Done button on every presentation (a picker whose pick is not a click): `onDone` commits. */
   done?: { disabled: boolean; onDone: () => void }
   children: ReactElement
@@ -223,21 +223,36 @@ function PickerShell({
         <CalendarGlyph />
       </PopoverTrigger>
       <PopoverContent {...(popupName as DatePickerName)} align="start" className="w-auto">
-        {presets !== undefined && presets.options.length > 0 && (
-          <QuickPicks
-            {...('aria-label' in popupName
-              ? { 'aria-label': popupName['aria-label'] }
-              : { 'aria-labelledby': popupName['aria-labelledby'] })}
-            className="mb-3"
-            options={presets.options}
-            value={presets.value ?? undefined}
-            onValueChange={presets.onPick}
-          />
-        )}
+        {presets}
         {children}
         {done === undefined ? <SheetDone /> : <DoneButton {...done} />}
       </PopoverContent>
     </Popover>
+  )
+}
+
+/** The shortcut pills above the calendar. Only `DatePicker` and `DateTimePicker` render it, so `DateRangePicker` ships without `QuickPicks`. */
+function PresetRow({
+  name,
+  options,
+  value,
+  onPick,
+}: {
+  name: DatePickerName
+  options: readonly QuickPick[]
+  value: string | null
+  onPick: (value: string) => void
+}): ReactElement {
+  return (
+    <QuickPicks
+      {...('aria-label' in name
+        ? { 'aria-label': name['aria-label'] }
+        : { 'aria-labelledby': name['aria-labelledby'] })}
+      className="mb-3"
+      options={options}
+      value={value ?? undefined}
+      onValueChange={onPick}
+    />
   )
 }
 
@@ -325,19 +340,22 @@ export function DatePicker({
       }}
       open={state.open}
       setOpen={state.setOpen}
-      {...(presets !== undefined && {
-        presets: {
-          options: presets,
-          value: picked,
-          onPick: (next) => {
-            const day = toLocalDate(next as CalendarDate)
-            if (day === undefined) return
-            setInner(next as CalendarDate)
-            onValueChange?.(next as CalendarDate)
-            state.setOpen(false)
-          },
-        },
-      })}
+      {...(presets !== undefined &&
+        presets.length > 0 && {
+          presets: (
+            <PresetRow
+              name={name}
+              options={presets}
+              value={picked}
+              onPick={(next) => {
+                if (toLocalDate(next as CalendarDate) === undefined) return
+                setInner(next as CalendarDate)
+                onValueChange?.(next as CalendarDate)
+                state.setOpen(false)
+              }}
+            />
+          ),
+        })}
     >
       <DayPicker
         {...calendar}
@@ -468,16 +486,20 @@ export function DateTimePicker({
       open={state.open}
       setOpen={state.setOpen}
       done={{ disabled: draft === null || tooEarly, onDone: () => draft !== null && commit(draft) }}
-      {...(presets !== undefined && {
-        presets: {
-          // a pill before `min` is disabled, so a preset never commits what Done would refuse
-          options: presets.map((p) => (isBeforeMin(p.value) ? { ...p, disabled: true } : p)),
-          value: committed === null ? null : `${committed.day}T${committed.time}`,
-          onPick: (next) => {
-            if (splitMoment(next) !== null && !isBeforeMin(next)) commit(next as LocalDateTime)
-          },
-        },
-      })}
+      {...(presets !== undefined &&
+        presets.length > 0 && {
+          presets: (
+            <PresetRow
+              name={name}
+              // a pill before `min` is disabled, so a preset never commits what Done would refuse
+              options={presets.map((p) => (isBeforeMin(p.value) ? { ...p, disabled: true } : p))}
+              value={committed === null ? null : `${committed.day}T${committed.time}`}
+              onPick={(next) => {
+                if (splitMoment(next) !== null && !isBeforeMin(next)) commit(next as LocalDateTime)
+              }}
+            />
+          ),
+        })}
     >
       <div>
         <DayPicker
