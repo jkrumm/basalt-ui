@@ -227,8 +227,10 @@ layout('DataTable group and fields cards', () => {
       ]
         .filter((el) => el.getClientRects().length > 0)
         .map((el) => el.getBoundingClientRect().right)
-      return { scroll: scroller.scrollWidth, client: scroller.clientWidth, edge, amounts }
+      const tier = root.querySelector('[data-slot="table-root"]')?.getAttribute('data-phone')
+      return { tier, scroll: scroller.scrollWidth, client: scroller.clientWidth, edge, amounts }
     })
+    expect(m.tier).toBe('columns')
     expect(m.scroll).toBeLessThanOrEqual(m.client + 1)
     expect(m.amounts.length).toBeGreaterThan(0)
     for (const right of m.amounts) expect(right).toBeLessThanOrEqual(m.edge + 1)
