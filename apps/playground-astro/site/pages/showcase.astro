@@ -227,10 +227,12 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
   </SiteSection>
 
   <SiteSection id="days" title="A year of deploys" description="One bar per day at any width; the two charts read the same day under the pointer.">
-    <SiteDayBarsGroup className="@container grid gap-8 @wide:grid-cols-2">
+    <div class="@container">
+    <SiteDayBarsGroup className="grid gap-8 @wide:grid-cols-2">
       <SiteDayBars title="Deploys per day" locale="en-GB" dates={DAYS} series={[{ label: 'Deploys', values: DEPLOYS }]} format={String} resting="Six weeks" />
       <SiteDayBars title="Deploys and rollbacks" locale="en-GB" dates={DAYS} series={[{ label: 'Deploys', values: DEPLOYS }, { label: 'Rollbacks', values: ROLLBACKS }]} format={String} resting="Six weeks" />
     </SiteDayBarsGroup>
+    </div>
     <SiteTimeline
       label="The service's history"
       locale="en-GB"
