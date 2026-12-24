@@ -397,15 +397,12 @@ signal_stale() {
 what: stale pictures: $ids (apps/marketing/src/data/proof.json; scripts/proofs.sh).
 change: run \`make proofs\` from the main checkout (docs/release.md § Proof pictures).
 acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no stale warning at all."
-  # Intake answers `dropped` with exit 0 for a repeat of an Issue that closed within its window.
-  if answer=$(factory signal file --from agent:basalt-ui --repo basalt-ui \
-    --title "Retake the stale proof pictures" --text "$text" --format json) &&
-    ! grep -q '"outcome": *"dropped"' <<<"$answer"; then
-    printf '%s\n' "$answer" >&2
-  else
-    printf '%s\n' "$answer" >&2
+  answer=$(factory signal file --from agent:basalt-ui --repo basalt-ui \
+    --title "Retake the stale proof pictures" --text "$text" --format json) || answer=""
+  [ -z "$answer" ] || printf '%s\n' "$answer" >&2
+  # Intake also exits 0 when it files nothing (`dropped`, `held`), so only these two answers count.
+  grep -Eq '"outcome": *"(filed|amended)"' <<<"$answer" ||
     echo "warning: no signal filed for the stale proof pictures ($ids): run \`make proofs\`" >&2
-  fi
 }
 
 # after_publish <publish run before> <version>

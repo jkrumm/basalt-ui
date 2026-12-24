@@ -463,7 +463,7 @@ esac`,
 case "$1" in
   signal)
     [ ! -e "$ROOT/break-signal" ] || exit 1
-    [ ! -e "$ROOT/drop-signal" ] || { echo '{"outcome":"dropped"}'; exit 0; }
+    [ ! -e "$ROOT/answer-signal" ] || { echo "{\\"outcome\\":\\"$(cat "$ROOT/answer-signal")\\"}"; exit 0; }
     # intake: a title an open Issue carries is added to that Issue
     title=""
     while [ $# -gt 0 ]; do [ "$1" != --title ] || title="$2"; shift; done
@@ -712,13 +712,17 @@ describe('a whole release run', () => {
     120_000,
   )
 
-  it('warns when intake drops the signal', () => {
-    const box = releaseSandbox()
-    writeFileSync(join(box.root, 'drop-signal'), '')
-    const result = box.release()
-    expect(result.exitCode).toBe(0)
-    expect(result.out).toContain('no signal filed')
-  }, 60_000)
+  it.each(['dropped', 'held'])(
+    'warns when intake answers %s',
+    (outcome) => {
+      const box = releaseSandbox()
+      writeFileSync(join(box.root, 'answer-signal'), outcome)
+      const result = box.release()
+      expect(result.exitCode).toBe(0)
+      expect(result.out).toContain('no signal filed')
+    },
+    60_000,
+  )
 
   it('only warns when the signal cannot be filed', () => {
     const box = releaseSandbox()
