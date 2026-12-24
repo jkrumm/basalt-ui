@@ -1,0 +1,4 @@
+{
+  "by": 102,
+  "reason": "siteScript()'s scheme duty colors the browser bar with the picked scheme: 5430 B measured against 5338, 10 B of headroom like the other rows"
+}
