@@ -1,0 +1,23 @@
+title: 'migrate, eject, doctor and help give the true and the short answer'
+kind: bug
+prio: 20
+after: [sw-buia-cli-cycle, sw-buia-lint-reads]
+facts:
+  why: |-
+    These commands are read by agents that act on the exit code. migrate --check can pass while a removed prop is still in use, eject --raise can write a budget file that every later command refuses, and the --help of most commands prints about 22,000 characters, roughly 5,000 tokens by estimate.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-cli-answers.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/cli/migrate/index.ts:156-168: the tag match stops at the first ">" (an arrow function, a generic) and needs "=", so a prop after an arrow or a bare boolean is missed; :361-409 never prints the rules and urls entries.
+    - packages/basalt-ui/src/cli/eject/ledger.ts:25-26 and :111-174, packages/basalt-ui/src/cli/eject/index.ts:271-275: a second budget reader and writer beside packages/basalt-ui/src/cli/budget; without a budget.json it writes one that has no adopted key.
+    - packages/basalt-ui/src/cli/doctor/app.ts:78-83, :181-195, :306, :367-374, :416-419: config checks match comments as code.
+    - packages/basalt-ui/src/cli/tokens-css.ts:402-415: fonts:css --out=<path> prints to stdout and exits 0.
+    - packages/basalt-ui/src/cli/doctor/hook.ts:290-293: a symlinked config file is not copied into the shadow install.
+    - packages/basalt-ui/src/cli/help.ts:128-338, packages/basalt-ui/src/cli/index.ts:418-444 and :494-501: the whole usage for each command and for an unknown one.
+  change: |-
+    migrate: walk the opening tag with brace, quote and type-argument depth and test attribute names at depth 0; print one line per rules and urls entry. eject: use packages/basalt-ui/src/cli/budget, seed a missing file from the profile, refuse any other parse error, delete the copy. doctor: match on the code from tokenize, and copy a symlinked config file by its target. fonts:css: split the flags first. help: a synopsis and one block per command; <command> --help prints its block, an unknown command the synopsis, a bare --help everything.
+  acceptance: |-
+    Fail-first tests: a removed prop behind onClick={() => x} and one as a bare boolean fail --check; eject --raise without a budget.json leaves a file parseBudget accepts; a commented-out basalt() is not wired; --out=fonts.css writes the file; a symlinked .oxlintrc.json reaches the shadow install. State the characters of "doctor --help" before and after. The --json shape of migrate stays. make check-fast passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The verbs and flags themselves; the legacy 2.x flags of tokens:css; migration rows.

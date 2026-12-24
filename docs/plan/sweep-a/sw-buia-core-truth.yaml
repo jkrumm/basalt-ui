@@ -1,0 +1,25 @@
+title: 'A disabled link stays shut and a live stream lets go of what it read'
+kind: bug
+prio: 20
+after: [sw-buia-core-edges]
+facts:
+  why: |-
+    Eleven small faults in the shared core, each with a wrong result and no error. Two weigh more: a live channel keeps every received chunk in memory until the connection closes, and a menu link that is disabled or loading still opens its page.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-core-truth.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/core/channel.ts:247-263: each read races against one promise per connection; every race leaves a reaction on it that holds the chunk.
+    - packages/basalt-ui/src/core/card-menu.tsx:14-15, :115-127 and packages/basalt-ui/src/core/frame-head.tsx:103, :144-155: a non-live link only gets aria-disabled and keeps its href.
+    - packages/basalt-ui/src/core/appearance.ts:101-105, :161-164: a write in another tab removes attributes that have no stored key.
+    - packages/basalt-ui/src/core/object-menu.tsx:37-49, :104-120: the menu stays marked open when its chunk fails after the touch preload.
+    - packages/basalt-ui/src/core/notify.ts:121-125, :263-265, :310-315: a throwing onShow loses the queued toasts; undo of a queued entry keeps its payload.
+    - packages/basalt-ui/src/core/cn.ts:119, :138, :271, :292-311: bg-(--x), rounded-(--x), shadow-(--x), text-(length:--x) are not read like their bracket forms.
+    - packages/basalt-ui/src/data/live/live-query-runtime.ts:78-80: a query created by setQueryData never gets the live flag. packages/basalt-ui/src/data/live/connection.ts:117-129, :164-180: the state can stay offline when all subscribers leave during the 5 s hold.
+    - packages/basalt-ui/src/core/tree-model.ts:109-130: the filter does not fold accents. packages/basalt-ui/src/content/markdown.tsx:216-240: a streamed block is remounted when it settles.
+  change: |-
+    Channel: wrap next() per read in a promise that adds an abort listener and removes it on settle. Links: no href while not live, aria-disabled stays, the menu item gets the disabled look. Appearance: in the storage handler touch only keys in the new or the old stored value. Object menu: call the latest failed callback. Notify: catch per hook, rethrow asynchronously, delete the payload. cn: read the paren forms like brackets. Live query: refresh also on observerAdded. Connection: settle on attach. Tree: foldAccents on needle and label. Markdown: one component type for settled and last block.
+  acceptance: |-
+    One fail-first test per point; for the channel a test that no reaction stays (listeners on the signal return to their first count after 100 reads). cn keeps its 9 KB budget and every bracket case. Settled Markdown blocks still do not re-render while the tail grows. ui/tree.tsx is not edited. make check-fast passes. Changie fragments (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    Pull-based backpressure and the watchdog; the 5 s hold; setAppearance called by the app; optimistic.ts (sw-buib-live-refetch).

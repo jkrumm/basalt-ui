@@ -1,0 +1,20 @@
+title: 'Delete the chart and core code that only its own test reads'
+kind: chore
+prio: 0
+after: [sw-buia-chart-dead, sw-buia-chart-faults]
+facts:
+  why: |-
+    About 1,000 lines have no production caller: prop validation from 2.x, a caption placement of the old sparkline, a tooltip vocabulary the compiler never calls, and two test files that repeat another one line by line. Each is read and kept green for nothing.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-core-dead.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/common/errors.ts:47-97, packages/basalt-ui/src/common/validate.ts:14-107, validate.test.tsx, props.ts:63-67, use-media-query.ts:32-37: about 250 lines without a caller. Keep reportOnce and its Set, oneOf, requiredProp, BasaltProps, useMediaQuery, toErrorMessage.
+    - packages/basalt-ui/src/charts/ref-label.ts:243-353; packages/basalt-ui/src/charts/parts/tooltip.ts except shortDate; packages/basalt-ui/src/charts/marks.ts:408 thinFill and :451 barMark; parts/band-fold.ts:84 foldBands; parts/heatmap.tsx:248-260 heatmapHeight; two props of parts/legend.tsx; SankeyModel.nodes; the maxWait option of core/debounce.ts; the horizontal half of barGeometry in core/spark/compile-spark.ts:112-145.
+    - packages/basalt-ui/src/charts/marks.test.ts is the first 133 lines of parts/marks.test.ts; parts/tooltip-quiet.test.ts equals charts/quiet-tooltip.test.ts.
+  change: |-
+    Delete them with their tests, and the entries of deleted test files in scripts/ci-weights.json in a separate commit. Keep one of each doubled test file. Keep shortDate with its two tests, one uneven groupsOf case and one once-only case of reportOnce. Export INK_FLIP and let the three tests that copy 0.565 read it. Rewrite docs/chart-card-states.md:49-53, which describes the unbuilt tooltip delays. Give the struck zone caption test (kit-fixes-expr7-labels.test.tsx:42-61) an assertion that can fail.
+  acceptance: |-
+    git grep finds none of the deleted names. No public export goes: the frozen contract check and check-dist-layering stay unchanged. Every test name of parts/marks.test.ts that covers kept code still runs. State the net lines. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    useRetryOwner and any other published name; wiring the tooltip delays (report, for the owner); thinLine, isReduced, drawnRows.

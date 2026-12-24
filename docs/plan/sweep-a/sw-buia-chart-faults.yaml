@@ -1,0 +1,28 @@
+title: 'Chart legend, expand view, date axis and keyboard do what they show'
+kind: bug
+prio: 20
+seat:
+  tier: opus
+  effort: medium
+  why: 'Seat: opus because eight faults touch the chart compiler, the focus store and the card, and two proposed fixes failed the second reading.'
+after: [sw-buia-chart-bytes, sw-buia-frame-phases]
+facts:
+  why: |-
+    Eight faults a chart user meets. A zone in the legend is a button that changes nothing. The expand view of ChartCard calls the chart outside the error boundary and outside a component, so a chart that throws takes the page with it and a slot that uses a hook breaks the hook order.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-chart-faults.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/charts/core/compile.ts:474, :1504, :1906 and parts/cartesian.tsx:982, :1006: zone entries (__zone-i) toggle, the zone marks never read hidden.
+    - packages/basalt-ui/src/charts/parts/chart-card.tsx:201: chart(...) inline in the dialog; the card itself renders it through Slot (parts/chart-card-frame.tsx:133, :179). :99 and :315: a held line footer ignores a changed label.
+    - packages/basalt-ui/src/charts/legend.tsx:405-423: the title of a clipped label is not renewed when its label, note or value changes.
+    - packages/basalt-ui/src/charts/core/compile.ts:2391-2408, :2482-2490: a line colored by its own series gets two tooltip rows; kit-fixes-trial3-charts.test.ts:94-103 pins it.
+    - packages/basalt-ui/src/charts/parts/interval-track.tsx:336-349: epoch numbers on the axis when only rowExtent holds Dates.
+    - packages/basalt-ui/src/charts/parts/range-navigator.tsx:49-86, :149-156: a brushed window loses the points of its last day when x is not UTC midnight.
+    - packages/basalt-ui/src/charts/focus.tsx:123-199: ArrowRight never passes two points with the same x.
+  change: |-
+    Skip the marks of a hidden zone and keep the y domain. Render the expanded chart through the same slot and boundary, mounted only while open. Compare the line footer in sameSlots. Put label, note and value into the legend signature. Drop the second row when its printed text equals the first. Take isDate also from the first row extent. End the brushed window at the last millisecond of its day. Keyboard: read the current index from the focus store, because the rendered one is stale inside the same key press; the obvious fix (return the held index) does not work.
+  acceptance: |-
+    One fail-first test per fault. The rows of the unchanged tests stay as they are, kit-fixes-owner2-rerun and readout-clear included. The tooltip of a line colored by another series keeps its row. No byte ceiling rises without its raise file. make check passes. Changie fragments (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    Label placement (trackRow, end-label widths); the stored form of a range; the chart look.

@@ -1,0 +1,22 @@
+title: 'Reset, a failed wizard save and hidden labels answer the user'
+kind: bug
+prio: 20
+after: [sw-buia-frame-phases]
+facts:
+  why: |-
+    A wizard whose save fails shows nothing: the button stops spinning and the user does not learn that the record was not written. Reset all in a row of filters makes one history entry per field and stays absent on a deep link. Three smaller faults of the same kind sit beside them.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-controls-truth.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/controls/wizard-dialog.tsx:208-222, :266-308: reads values and isSubmitting only; no form-level error is drawn.
+    - packages/basalt-ui/src/controls/control-frame.tsx:148-171: ResetAll filters on isDefault and clears one by one; filter-set-census.ts:52-63, :102-115 has the count and the batched reset FilterSet uses.
+    - packages/basalt-ui/src/form/hook.ts:298-322: FRAME_KEYS omits labelHidden, so it reaches the control and the label stays visible.
+    - packages/basalt-ui/src/controls/local-control.ts:66: Object.is on arrays and ranges, so a value set back to its start stays dirty.
+    - packages/basalt-ui/src/core/frame-regions.tsx:394-395, :573-579: counted tabs all have tabIndex -1 when no option equals the value.
+  change: |-
+    Wizard: draw the first form error in an always mounted aria-live line above the primary, through the hook the other forms use. ResetAll: use the census; move it to a neutral module name (control-census.ts), because toggle-slot.graph.test.ts forbids any filter-set file under toggle-slot. Type FRAME_KEYS so that a new frame prop cannot be missed. Compare arrays by element and ranges by preset, from and to. Give the first tab tabIndex 0 when none is selected.
+  acceptance: |-
+    Fail-first tests: a rejecting save shows its message on the review step; Reset all over two URL fields makes one navigation and appears on a deep link; labelHidden through createAppForm hides the label; a multi control set back to its start is clean; a counted tablist without a match takes Tab. toggle-slot.graph.test.ts stays unchanged. make check-fast passes. Changie fragments (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The steps and props of WizardDialog; when a single control counts as default; the draft keys.
