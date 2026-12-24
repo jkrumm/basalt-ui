@@ -1,0 +1,5 @@
+{
+  "by": 449,
+  "consumer": "every app whose agent asks `basalt-ui docs <Type>` for a type a part's signature names instead of reading node_modules/basalt-ui (Issue 10192; cli/docs/types.ts, signature-names.ts, index.ts). Consumer: argo, rb, rollhook and the other apps that read dist for LinkHref, MeterSpec and CommonOptions.",
+  "repo": "basalt-ui"
+}
