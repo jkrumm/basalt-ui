@@ -158,7 +158,9 @@ export const USAGE =
   'docs <name>\n' +
   "  Prints one part's doc from this package's docs/: its frontmatter name (StatCard, useControl), its file\n" +
   '  stem (stat-card), or recipes/<stem> (a recipe stem alone too). An exact name wins over a case-insensitive\n' +
-  '  one. Exits 1 and names the nearest matches when nothing matches.\n\n' +
+  '  one. A type a signature names (LinkHref, MeterSpec) prints its definition, its import or "not exported"\n' +
+  '  and the parts that take it; a part wins over a type of the same name, and type:<Name> asks for the type.\n' +
+  '  Exits 1 and names the nearest parts and types when nothing matches.\n\n' +
   'parts [--json]\n' +
   '  One line per part: name, import specifier, use when. --json prints an array of\n' +
   '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
