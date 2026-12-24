@@ -1,0 +1,21 @@
+title: 'The pack gate builds once and the script tests stop recompiling the tree'
+kind: chore
+prio: 30
+after: [sw-buia-tarball]
+facts:
+  why: |-
+    pack-test.sh builds the package and then packs it, and packing builds it again through prepack; the node-cli step of CI does the same, and pack-consumers.sh builds an app twice to read one log line. gen-llms-assert.test.ts compiles the whole tree for two pure functions (11.3 s in scripts/ci-weights.json). 14 schema cases each make a git repo and start the CLI. Some of these tests cannot fail.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-pack-once.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/scripts/pack-test.sh:18 and :22, .github/workflows/ci.yml:373, packages/basalt-ui/scripts/pack-consumers.sh:182 and :188
+    - packages/basalt-ui/scripts/release-migrating.test.ts:142, :382, :714
+    - packages/basalt-ui/scripts/gen-docs.test.ts:235-239, gen-ui.test.ts:91-95, gen-llms-assert.test.ts, gen-docs.ts:912-954, gen-ui.ts:640-670
+    - packages/basalt-ui/scripts/migrating-imports.test.ts:93-174 (no input any more), migrating-ui-rows.test.ts:90-126, release-migrating-tokens.test.ts:81
+  change: |-
+    Let prepack do the one build. Keep the app build's output and search that. Run the schema cases through validateArea and keep one CLI case that fails closed. Delete the two in-sync tests that gen-check already makes, and the cases without input or that compare their own literals. Test the two llms functions on a small text; keep one test that starts the CLI. Generate once per run in gen-docs and gen-ui.
+  acceptance: |-
+    One build line in the log of the pack gate. State seconds of make check-pack and of the listed test files before and after, on one host. Each case named under "must_respect" is still there. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    prepack itself; gen-check; the surface-diff gate and the release step tests.

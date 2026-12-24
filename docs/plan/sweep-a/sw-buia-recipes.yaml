@@ -1,0 +1,26 @@
+title: 'Shipped recipes save, stop and report what they promise'
+kind: bug
+prio: 20
+facts:
+  why: |-
+    A recipe is what an agent copies into an app, so a fault in one is copied with it. The field-array recipe has no submit and can never save. The chat thread shows nothing when a stream fails halfway. The export writes cells that a spreadsheet runs as formulas, which the library's own chart export already guards. Found by reading; none is reported by an app.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-recipes.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    Below apps/playground/src/recipes, published into packages/basalt-ui/docs/recipes:
+    - field-array.tsx:11-52: no form, no submit
+    - chat-thread.tsx:19-33: an error after the first token is never drawn
+    - ai-external-runtime.ts:18: a cancelled tool call reads as success
+    - ai-card.tsx:11-13: the request outlives the unmount; returning stop alone is wrong under StrictMode
+    - export.tsx:8-11 and :22-24: formula cells, a lone CR, a URL revoked at once; compare src/charts/csv.ts
+    - file-drop.tsx:40: the same file cannot be picked twice
+    - localise-app.ts:22-30: the slower of two switches wins
+    - ai-artifacts.tsx:14-16: the comment promises no network, the frame can still navigate itself
+    - timeline.md, optimistic.md and websocket-transport.md name things that are not declared or not exported
+  change: |-
+    Fix each in the recipe source and run gen-recipes. A region holds at most 61 lines: free lines instead of raising the limit. For ai-artifacts correct the comment and the doc; keep the sandbox. For the three docs add or drop one line of prose.
+  acceptance: |-
+    A test each for field-array (a save reaches onSave), the cancelled call, the failed stream, a cell that starts with "=" and the two quick language switches. gen-recipes --check and make check-fast pass. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    Exporting fakeChannel; accept filtering in file-drop; new recipes.

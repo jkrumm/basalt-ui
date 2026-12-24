@@ -1,0 +1,20 @@
+title: 'The doc-drift gate checks each claim once and names things that exist'
+kind: chore
+prio: 0
+after: [sw-buia-pack-once]
+facts:
+  why: |-
+    Checks A and E of the doc-drift gate are covered by the stricter claim guard beside it. Its messages send the reader to BasaltShell, useConnectivity and two spec files, none of which exist, and all five entries of one allowlist are stale. surfaces.ts and gen-oxlint.ts still carry a preset projection and exemption lists that are empty. About 370 lines go.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-drift-guard.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/scripts/check-agent-doc-drift.ts:160-249, :302-306, :417-531, :580-633, :831-869, its test, tests/agent-doc-drift.test.ts; the guard that stays: scripts/agent-layer-guards.ts:315-446
+    - packages/basalt-ui/src/surfaces.ts:50-85, :182-199, :560-571; scripts/gen-oxlint.ts:88-109, :152, :167, :202-204; tests/oxlint-preset-sync.test.ts:191-220
+    - packages/basalt-ui/scripts/gen-llms-assert.mjs:41 (skips its check on a path with a space), gen-docs.ts:911-952 (--baseline), llms-signatures.ts:143-415
+  change: |-
+    Delete what the claim guard covers, the dead allowlist entries, the scan of a folder without such files and the empty projections. Name real parts and files in the messages. Compare import.meta.url with pathToFileURL. Move the URL-masking self-test into the test file.
+  acceptance: |-
+    Seed one false claim for each deleted check: the claim guard refuses it. .oxlintrc.json and llms.txt are byte-identical. State lines removed. make check passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The allowlist-staleness test and the llms.txt case; the two live bans on the engine's react entry.

@@ -1,0 +1,20 @@
+title: 'The composer sends on Enter and keeps its mentions'
+kind: bug
+prio: 20
+facts:
+  why: |-
+    With a mention list open and nothing to pick, Enter breaks the line instead of sending. Typing "@" right before a mention drops that mention without a word, so onSend carries none. The copy button of a message is named "Copy Copy message" in every language; argo's coach panel ships it. A refused block reports its error again on every render when onEvent is an inline function.
+  what: |-
+    Detail of each finding, with what must be respected: ~/.local/state/plan/sweep/out/basalt-ui/rows/sw-buia-ai-composer.md (on the mini). Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/ai/composer.tsx:263-281 (Enter), :182-183; src/ai/mention-text.ts:59-70 (rebaseMentions)
+    - packages/basalt-ui/src/ai/message.tsx:52, src/core/messages/ai.ts:90, the five packs in src/messages, src/ai/message.test.tsx:94
+    - packages/basalt-ui/src/ai/catalog/block.tsx:36-47
+    - small: four unused *Parts lists, the unused trigger parameter, short() written twice, and tool-step.test.tsx:90-108, which leaves isSecureContext forced (also ui/control-group.test.tsx:236 and table/parts/record-menu.test.tsx:78)
+  change: |-
+    Enter without an option sends, and does nothing while the list still loads. rebaseMentions takes the caret and caps the suffix by it. ai.actionCopy becomes the object alone, in each language; the key stays. Hold onEvent in a ref. Drop the small dead parts and restore the descriptor in a finally.
+  acceptance: |-
+    Fail-first tests: Enter with no match and with a pending loader; "@" typed before a mention; the button's accessible name; one event over a rerender. The messages coverage test and make check-fast pass. A changie fragment (Fixed) that names the changed word for apps that override it.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    IME guard, Shift+Enter, Escape; CopyButton itself; the unread catalog and onBlockEvent options of partView, which are public.
