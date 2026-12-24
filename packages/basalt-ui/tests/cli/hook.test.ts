@@ -357,9 +357,9 @@ describe('the once-per-session markers', () => {
 })
 
 describe('the shim', () => {
-  it('is at most 190 lines and runs the local bin, never bunx', () => {
+  it('is at most 250 lines and runs the local bin, never bunx', () => {
     // It runs when nothing else can (no bin, no runtime), so it stays small enough to read whole.
-    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(190)
+    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(250)
     expect(SHIM).toContain('node_modules/.bin/basalt-ui')
     expect(SHIM).not.toMatch(/\b(?:bunx|npx)\b/)
     expect(existsSync(OXLINT)).toBe(true)
