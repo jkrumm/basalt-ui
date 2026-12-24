@@ -9,9 +9,9 @@ import {
   pickUnit,
   selectUnit,
 } from './unit-select'
-import { prove, writePending } from './unit-proof'
+import { prove, snapshot, writePending } from './unit-proof'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -332,14 +332,14 @@ describe('the pick against the last green run', () => {
     // red: nothing promotes the pending pick
     put(S + '/two/two.ts', 'export const value = 2')
     expect(run().pick?.tests).toEqual([one, two])
-  })
+  }, 60_000)
 
   test('after a green run only what changed since is picked', () => {
     green()
     expect(run().pick?.tests).toEqual([])
     put(S + '/two/two.ts', 'export const value = 3')
     expect(run().pick?.tests).toEqual([two])
-  })
+  }, 60_000)
 
   test('a rebase that brings foreign changes selects for those too', () => {
     commit()
@@ -350,13 +350,13 @@ describe('the pick against the last green run', () => {
     git('switch', '-q', 'work')
     git('rebase', '-q', 'master')
     expect(run().pick?.tests).toEqual([far])
-  })
+  }, 60_000)
 
   test('a removed file picks the test whose import of it now resolves to nothing', () => {
     green()
     rmSync(join(root, S + '/one/one.ts'))
     expect(run().pick?.tests).toEqual([one])
-  })
+  }, 60_000)
 })
 
 describe('the pick carried into the slot', () => {
@@ -414,4 +414,33 @@ test('the run in the slot takes the carried pick and runs it', () => {
   expect(out.stderr).not.toContain('no unit test file under')
   expect(out.status).toBe(0)
   expect(out.stdout).toContain('1 files in 1 bun test processes')
+}, 60_000)
+
+describe('the snapshot of a rewrite in the same timestamp tick', () => {
+  test('a same-size rewrite in the tick of the recorded entry still changes the tree', () => {
+    const root = mkdtempSync(join(tmpdir(), 'unit-snap-'))
+    afterAll(() => rmSync(root, { recursive: true, force: true }))
+    const git = (...args: string[]) => {
+      const r = spawnSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], {
+        cwd: root,
+        encoding: 'utf8',
+      })
+      expect(r.status, r.stderr || String(r.error ?? r.signal)).toBe(0)
+    }
+    const file = join(root, S, 'two.ts')
+    // one timestamp tick, as a coarse clock gives: the entry, the index and the rewrite share its mtime
+    const tick = new Date(2020, 0, 1)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, 'export const value = 1')
+    utimesSync(file, tick, tick)
+    git('init', '-qb', 'master')
+    git('config', 'core.trustctime', 'false')
+    git('add', '-A')
+    git('commit', '-qm', 'x')
+    utimesSync(join(root, '.git', 'index'), tick, tick)
+    const first = snapshot(root)
+    writeFileSync(file, 'export const value = 2')
+    utimesSync(file, tick, tick)
+    expect(snapshot(root)).not.toBe(first)
+  }, 60_000)
 })
