@@ -181,7 +181,7 @@ export function HeroApp(): ReactElement {
             title="Monthly revenue"
             value={eur(now)}
             delta={{ value: f.percent(growth, { digits: 1, signed: true }), polarity: "up-good" }}
-            sub="all plans, this month so far"
+            sub="this month so far"
             chart={(box) => (
               <Sparkline
                 points={months.map((m) => ({ value: m.total }))}

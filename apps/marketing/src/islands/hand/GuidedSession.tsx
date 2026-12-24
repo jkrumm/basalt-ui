@@ -5,6 +5,7 @@ import type { Tone } from "basalt-ui/table";
 import { Badge } from "basalt-ui/ui/badge";
 import { Check } from "lucide-react";
 import { useFormat } from "basalt-ui";
+import { SiteWindow } from "basalt-ui/static";
 import { cn } from "basalt-ui/core/cn";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
@@ -39,6 +40,7 @@ const COLUMNS = [
     points: (row) => row.usage.map((value) => ({ value })),
     form: "area",
     width: 14,
+    card: "detail",
   }),
   c.countdown("renewal", { header: "Renews", warn: 30, bad: 7 }),
 ];
@@ -102,9 +104,9 @@ export function GuidedSession(): ReactElement {
     <div
       ref={root}
       aria-busy={!done}
-      className="border-beam-run grid grid-cols-1 overflow-clip rounded-card border border-border bg-card @wide:grid-cols-[2fr_5fr]"
+      className="grid grid-cols-1 items-stretch gap-3 @wide:grid-cols-[2fr_5fr]"
     >
-      <div className="flex flex-col gap-3 border-b border-border p-5 @wide:border-e @wide:border-b-0">
+      <div className="border-beam-run flex flex-col gap-3 rounded-card border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className="font-medium text-foreground">{GUIDED.session}</span>
           {done ? (
@@ -144,63 +146,62 @@ export function GuidedSession(): ReactElement {
           })}
         </ol>
       </div>
-      <div className="flex min-w-0 flex-col gap-3 bg-background p-5">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="size-2 rounded-full bg-border" />
-          <span className="size-2 rounded-full bg-border" />
-          <span className="size-2 rounded-full bg-border" />
-          <span className="ms-2">{GUIDED.window}</span>
-        </div>
-        <div className="grid grid-cols-1">
-          <div
-            className={cn(
-              "col-start-1 row-start-1 grid min-h-28 place-items-center rounded-card border border-dashed border-border text-sm text-faint",
-              shown >= 3 && "invisible",
-            )}
-          >
-            {GUIDED.steps[0]?.text}
-          </div>
-          <div
-            className={cn(
-              "col-start-1 row-start-1 grid grid-cols-1 gap-3 @regular:grid-cols-3",
-              shown >= 3 ? "animate-enter-card" : "invisible",
-            )}
-          >
-            <StatCard
-              title="Monthly revenue"
-              value={f.money(last * 1000, "EUR", { notation: "compact", digits: 1 })}
-              delta={{ value: f.percent(growth, { digits: 1, signed: true }), polarity: "up-good" }}
-              sub="all plans, this month"
-              height={40}
-              chart={(box) => (
-                <Sparkline
-                  points={totals}
-                  height={box.height}
-                  form="area"
-                  tone="info"
-                  sentence="Monthly revenue rising"
-                />
+      <SiteWindow variant="browser" title={GUIDED.window} className="min-w-0">
+        <div className="flex h-full min-w-0 flex-col gap-3 bg-background p-5">
+          <div className="grid grid-cols-1">
+            <div
+              className={cn(
+                "col-start-1 row-start-1 grid min-h-28 place-items-center rounded-card border border-dashed border-border text-sm text-faint",
+                shown >= 3 && "invisible",
               )}
-            />
-            <StatCard
-              title="Net retention"
-              value={RATES.retention}
-              status={{ tone: "good", label: "Above target" }}
-              sub="target 110%"
-            />
-            <StatCard
-              title="Churn"
-              value={RATES.churn}
-              status={shown >= 5 ? { tone: STAGE, label: "Watch" } : undefined}
-              delta={{ value: "-0.4 pt", polarity: "up-bad" }}
-              sub="of revenue, this month"
-            />
+            >
+              {GUIDED.steps[0]?.text}
+            </div>
+            <div
+              className={cn(
+                "col-start-1 row-start-1 grid grid-cols-1 gap-3 @regular:grid-cols-3",
+                shown >= 3 ? "animate-enter-card" : "invisible",
+              )}
+            >
+              <StatCard
+                title="Monthly revenue"
+                value={f.money(last * 1000, "EUR", { notation: "compact", digits: 1 })}
+                delta={{
+                  value: f.percent(growth, { digits: 1, signed: true }),
+                  polarity: "up-good",
+                }}
+                sub="all plans, this month"
+                height={40}
+                chart={(box) => (
+                  <Sparkline
+                    points={totals}
+                    height={box.height}
+                    form="area"
+                    tone="info"
+                    sentence="Monthly revenue rising"
+                  />
+                )}
+              />
+              <StatCard
+                title="Net retention"
+                value={RATES.retention}
+                status={{ tone: "good", label: "Above target" }}
+                sub="target 110%"
+              />
+              <StatCard
+                title="Churn"
+                value={RATES.churn}
+                status={shown >= 5 ? { tone: STAGE, label: "Watch" } : undefined}
+                delta={{ value: "-0.4 pt", polarity: "up-bad" }}
+                sub="of revenue, this month"
+              />
+            </div>
+          </div>
+          <div className={shown >= 4 ? "animate-enter-card" : "invisible"}>
+            <DataTable table={table} />
           </div>
         </div>
-        <div className={shown >= 4 ? "animate-enter-card" : "invisible"}>
-          <DataTable table={table} />
-        </div>
-      </div>
+      </SiteWindow>
     </div>
   );
 }

@@ -9,7 +9,7 @@ import proof from "../../data/proof.json";
 export const HEAD = {
   title: "The UI framework for agents | Basalt UI",
   description:
-    "Dashboards, docs and landing pages in one design language. Your agent builds them; skills, rules and lint keep them rock solid.",
+    "UI framework for agents. Dashboards, docs and landing pages in one design language. Your agent builds them; skills, rules and lint keep them rock solid.",
 } as const;
 
 export const HERO = {
@@ -34,7 +34,7 @@ export const MOTION = {
 
 export const GUIDED = {
   title: "Guided by design",
-  text: "Left alone, an agent invents a new style on every page. basalt-ui gives it one way to build each thing and refuses the rest.",
+  text: "Left alone, an agent invents a new style on every page. Basalt UI gives it one way to build each thing and refuses the rest.",
   session: "Agent session",
   window: "ledger.app/revenue",
   steps: [
@@ -88,13 +88,13 @@ export const APPS = {
     },
     {
       id: "obsidian",
-      name: "basalt-ui-obsidian",
+      name: "Basalt Obsidian",
       text: "A reader for an Obsidian vault",
       href: "https://vault.basalt-ui.com",
     },
     {
       id: "draw",
-      name: "basalt-ui-draw",
+      name: "Basalt Draw",
       text: "A drawing workspace over plain files",
       href: "https://draw.basalt-ui.com",
     },
@@ -103,5 +103,5 @@ export const APPS = {
 
 export const CLOSE = {
   title: "Rock solid by design",
-  text: "Paste one prompt into your agent. It installs basalt-ui and learns the rules.",
+  text: "Paste one prompt into your agent. It installs Basalt UI and learns the rules.",
 } as const;

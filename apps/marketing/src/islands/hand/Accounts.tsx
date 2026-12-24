@@ -1,5 +1,6 @@
 import { col, DataTable, TableToolbar, useDataTable } from "basalt-ui/table";
 import type { Tone } from "basalt-ui/table";
+import { usePhone } from "basalt-ui/page";
 import { ArchiveRestore, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -29,6 +30,8 @@ const BASE = [
     tone: (value) => STAGE_TONE[value],
     filter: "multi",
     board: true,
+    // two values do not fit under the name beside the revenue at 390; the row's warn stripe still marks risk
+    card: "detail",
   }),
   c.money("mrr", {
     header: "Revenue",
@@ -37,13 +40,15 @@ const BASE = [
     digits: 0,
     footer: "sum",
     filter: "range",
+    card: "value",
   }),
-  c.delta("change", { header: "vs last month", polarity: "up-good", unit: "%" }),
+  c.delta("change", { header: "vs last month", polarity: "up-good", unit: "%", card: "meta" }),
   c.number("seats", {
     header: "Seats",
     of: (row) => row.seatsBought,
     warnBelow: 0.6,
     badBelow: 0.4,
+    card: "detail",
   }),
   c.spark("usage", {
     header: "Weekly users",
@@ -51,8 +56,9 @@ const BASE = [
     points: (row) => row.usage.map((value) => ({ value })),
     form: "area",
     width: 14,
+    card: "detail",
   }),
-  c.countdown("renewal", { header: "Renews", warn: 30, bad: 7, priority: 2 }),
+  c.countdown("renewal", { header: "Renews", warn: 30, bad: 7, priority: 2, card: "detail" }),
 ];
 
 /**
@@ -61,6 +67,8 @@ const BASE = [
  * The actions change the rows on this page, so the board and the footer follow them.
  */
 export function Accounts(): ReactElement {
+  // client:only, so the first render already knows the width: the table reads its page size once, at mount
+  const phone = usePhone();
   const [rows, setRows] = useState<readonly Account[]>(ACCOUNTS);
   const move = (ids: ReadonlySet<string>, stage: Stage) =>
     setRows((all) => all.map((row) => (ids.has(row.id) ? { ...row, stage } : row)));
@@ -92,7 +100,8 @@ export function Accounts(): ReactElement {
     mode: { kind: "client" },
     now: TODAY,
     pager: "pages",
-    pageSizes: [10, 20],
+    pageSizes: [8, 12, 24],
+    pageSize: phone ? 8 : 12,
     layouts: ["table", "board", "gallery"],
     rowTone: (row) => (row.stage === "risk" ? "warn" : undefined),
     selection: {

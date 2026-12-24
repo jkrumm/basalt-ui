@@ -290,20 +290,21 @@ const RUNWAY = {
   later: [],
 };
 
-/** 168 hourly buckets for the 7-day flow trend: a steady, made-up load, oldest first. */
+/** 168 hourly buckets for the 7-day flow trend, oldest first: a made-up week with a rise each day and a queue that drains and refills. */
 const TREND_BUCKETS = Array.from({ length: 168 }, (_, i) => {
   const point = (peak: number) => ({ peak, avg: peak });
-  const load = 3 + ((i * 5) % 4);
+  const day = Math.sin(((i - 8) / 24) * 2 * Math.PI);
+  const load = Math.round(4.5 + 2 * day + Math.sin(i / 37));
   return {
     at: hoursAgo(168 - i),
     running: point(load),
-    notStarted: point(4 + ((i * 3) % 3)),
+    notStarted: point(Math.round(6 - 2.5 * Math.sin(i / 29) - day)),
     checking: point(1),
     inWork: point(load + 1),
     waiting: point(1),
     withLead: point(load),
     startable: point(3),
-    shipped: i % 6 === 0 ? 2 : 0,
+    shipped: day > 0 ? (i % 4 === 0 ? 2 : 0) : i % 11 === 0 ? 1 : 0,
   };
 });
 

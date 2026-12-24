@@ -1407,7 +1407,7 @@
     },
     {
       "id": "console",
-      "source": "4841c2e37",
+      "source": "3ed9a1c82",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -1419,7 +1419,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 89375
+          "bytes": 74606
         },
         {
           "viewport": "desktop",
@@ -1428,7 +1428,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 98858
+          "bytes": 80536
         },
         {
           "viewport": "desktop",
@@ -1437,7 +1437,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 84851
+          "bytes": 71594
         },
         {
           "viewport": "desktop",
@@ -1446,7 +1446,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 92086
+          "bytes": 76304
         },
         {
           "viewport": "phone",
@@ -1455,7 +1455,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 33741
+          "bytes": 32231
         },
         {
           "viewport": "phone",
@@ -1464,7 +1464,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 31410
+          "bytes": 29980
         },
         {
           "viewport": "phone",
@@ -1473,7 +1473,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 32150
+          "bytes": 30752
         },
         {
           "viewport": "phone",
@@ -1482,7 +1482,7 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 30070
+          "bytes": 28714
         }
       ]
     },

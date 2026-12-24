@@ -70,8 +70,10 @@ import Layout from '../layouts/Layout.astro'
           <h2 id="hand-table" class="text-title @wide:text-headline">{TABLE.title}</h2>
           <p>{TABLE.text}</p>
         </div>
-        <div class="hand-panel reveal" data-shot-picture>
-          <Accounts client:visible />
+        <div class="hand-panel hand-table-panel reveal" data-shot-picture>
+          <Accounts client:only="react">
+            <div slot="fallback" class="hand-table-hold" />
+          </Accounts>
         </div>
       </div>
     </section>
@@ -116,9 +118,7 @@ import Layout from '../layouts/Layout.astro'
             return (
               <Tag class="hand-app-card" {...(app.href !== null && { href: app.href })}>
                 <SiteWindow className="border-beam-hover">
-                  <div class="hand-app-crop">
-                    <ProofShot id={app.id} viewport="desktop" imageClassName="" />
-                  </div>
+                  <ProofShot id={app.id} viewport="desktop" imageClassName="" />
                 </SiteWindow>
                 <div class="flex flex-col gap-1">
                   <h3>{app.name}</h3>
@@ -138,7 +138,7 @@ import Layout from '../layouts/Layout.astro'
         <p class="hand-sub">{CLOSE.text}</p>
         <div class="hand-actions">
           <PromptBar prompt={HERO.prompt} label={HERO.promptLabel} copy={HERO.copy} copied={HERO.copied} event="copy_agent_prompt" section="close" />
-          <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="close" class="focus-ring rounded-chip text-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
+          <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="close" class="focus-ring inline-block rounded-chip py-0.5 text-sm text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
         </div>
       </div>
     </section>

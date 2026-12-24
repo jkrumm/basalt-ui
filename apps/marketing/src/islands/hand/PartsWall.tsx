@@ -39,34 +39,19 @@ import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 const TILE = "m-0 flex flex-col overflow-hidden rounded-card border border-border bg-card";
-const SPAN = {
-  wide: "@wide:col-span-2",
-  tall: "@wide:row-span-2",
-} as const;
-
 function Tile({
   name,
-  span,
-  fit,
+  wide,
   children,
 }: {
   name: string;
-  span?: keyof typeof SPAN;
-  /** As tall as its content, for a tile that is one row. */
-  fit?: boolean;
+  /** Two columns wherever the wall has at least two. */
+  wide?: boolean;
   children: ReactNode;
 }): ReactElement {
   return (
-    <figure className={span === undefined ? TILE : `${TILE} ${SPAN[span]}`}>
-      <div
-        className={
-          fit === true
-            ? "flex flex-col justify-start gap-3 p-5"
-            : "flex min-h-40 flex-1 flex-col justify-start gap-3 p-5"
-        }
-      >
-        {children}
-      </div>
+    <figure className={wide === true ? `${TILE} @regular:col-span-2` : TILE}>
+      <div className="flex flex-1 flex-col justify-start gap-3 p-4 @regular:p-5">{children}</div>
       <figcaption className="border-t border-border px-4 py-2 font-mono text-xs text-muted-foreground">
         {name}
       </figcaption>
@@ -248,7 +233,7 @@ export function PartsWall(): ReactElement {
           ]}
         />
       </div>
-      <Tile name="Input · Select · NumberField · DatePicker · Segmented · Button on one height" fit>
+      <Tile name="Input · Select · NumberField · DatePicker · Segmented · Button on one height">
         <OneHeight />
       </Tile>
       <Wall />
@@ -256,15 +241,18 @@ export function PartsWall(): ReactElement {
   );
 }
 
+/**
+ * Rows of equal height at four columns, each a wide tile and two narrow ones (or two wide), so no row ends
+ * in a hole and the same order closes at two columns. Short controls share a tile.
+ */
 function Wall(): ReactElement {
   return (
-    <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2 @wide:grid-flow-dense @wide:grid-cols-4">
-      <Tile name="Input · Select · Tooltip · Menu · Badge" span="wide">
+    <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2 @wide:grid-cols-4">
+      <Tile name="Input · Select · Tooltip · Menu · Badge" wide>
         <Invite />
       </Tile>
-      <Tile name="RadioGroup" span="tall">
+      <Tile name="RadioGroup">
         <RadioGroup
-          variant="card"
           defaultValue="business"
           aria-label="Plan"
           options={[
@@ -274,10 +262,34 @@ function Wall(): ReactElement {
           ]}
         />
       </Tile>
-      <Tile name="Segmented · Badge">
-        <Billing />
+      <Tile name="Accordion">
+        <Accordion defaultValue={["seats"]} className="w-full">
+          {[
+            [
+              "seats",
+              "How are seats counted?",
+              "Every member with a login in the last 30 days counts as one seat.",
+            ],
+            [
+              "plan",
+              "Can we change plans?",
+              "Any time. The new price starts with the next invoice.",
+            ],
+            ["data", "Where is our data?", "In one EU region, encrypted at rest."],
+            [
+              "export",
+              "Can we export everything?",
+              "Accounts, invoices and events, as CSV or through the API.",
+            ],
+          ].map(([value, question, answer]) => (
+            <AccordionItem key={value} value={value}>
+              <AccordionTrigger>{question}</AccordionTrigger>
+              <AccordionContent>{answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </Tile>
-      <Tile name="Tabs" span="wide">
+      <Tile name="Tabs" wide>
         <Tabs defaultValue="invoices" className="w-full">
           <TabsList aria-label="Billing">
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -313,6 +325,17 @@ function Wall(): ReactElement {
           </TabsContent>
         </Tabs>
       </Tile>
+      <Tile name="Combobox · Slider · NumberField">
+        <Field label="Time zone">
+          <Combobox
+            aria-label="Time zone"
+            placeholder="Search zones"
+            options={ZONES.map((z) => ({ value: z, label: z }))}
+          />
+        </Field>
+        <Slider aria-label="Seats" defaultValue={40} max={100} showValue className="w-full" />
+        <NumberField aria-label="Seats" defaultValue={24} min={1} max={500} />
+      </Tile>
       <Tile name="Switch">
         <div className="flex w-full flex-col gap-3 text-sm">
           {[
@@ -327,90 +350,86 @@ function Wall(): ReactElement {
           ))}
         </div>
       </Tile>
-      <Tile name="Meter · InfoHint" span="wide">
-        <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-          API quota
-          <InfoHint label="API quota">
-            Requests across every key this month. It resets on the first.
-          </InfoHint>
+      <Tile name="Textarea · Kbd" wide>
+        <Field label="Note to the account team">
+          <Textarea
+            rows={3}
+            autoComplete="off"
+            defaultValue="Kestrel asked for SSO before the renewal. Can we pull it into this sprint?"
+          />
+        </Field>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Kbd>⌘</Kbd>
+          <Kbd>Enter</Kbd>
+          <span>to send</span>
         </div>
-        <Meter
-          className="w-full"
-          sentence="API quota at 78% of the monthly limit"
-          value={78}
-          max={100}
-          format={(v: number) => `${v}%`}
-          zones={[
-            { to: 60, tone: "good", label: "Healthy" },
-            { to: 90, tone: "warn", label: "Watch" },
-            { to: 100, tone: "bad", label: "Over" },
-          ]}
+      </Tile>
+      <Tile name="Skeleton · Progress">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-2/3" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+        </div>
+        <Progress aria-label="Importing accounts" value={64} tone="accent" />
+        <p className="text-xs text-muted-foreground">Importing 1,240 accounts</p>
+      </Tile>
+      <Tile name="Segmented · Badge">
+        <Billing />
+      </Tile>
+      <Tile name="FileUpload" wide>
+        <FileUpload
+          aria-label="Company logo"
+          accept="image/png,image/svg+xml"
+          maxSize={1_048_576}
+          hint="PNG or SVG, up to 1 MB"
         />
       </Tile>
-      <Tile name="Combobox">
-        <Field label="Time zone">
-          <Combobox
-            aria-label="Time zone"
-            placeholder="Search zones"
-            options={ZONES.map((z) => ({ value: z, label: z }))}
+      <Tile name="Badge · Status · Kbd">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="good" dot>
+            Paid
+          </Badge>
+          <Badge tone="warn" dot>
+            Overdue
+          </Badge>
+          <Badge tone="info">Trial</Badge>
+          <Status tone="bad">Degraded</Status>
+        </div>
+        <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+          {[
+            ["Search", ["⌘", "K"]],
+            ["New invoice", ["N"]],
+            ["Go to accounts", ["G", "A"]],
+          ].map(([label, keys]) => (
+            <div key={String(label)} className="flex items-center justify-between gap-3">
+              {label}
+              <span className="flex gap-1">
+                {(keys as string[]).map((key) => (
+                  <Kbd key={key}>{key}</Kbd>
+                ))}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Tile>
+      <Tile name="SwatchPicker">
+        <Field label="Label color">
+          <SwatchPicker
+            aria-label="Label color"
+            display="inline"
+            value="brand"
+            options={[
+              { value: "neutral", label: "Grey" },
+              { value: "brand", label: "Blue" },
+              { value: "good", label: "Green" },
+              { value: "warn", label: "Amber" },
+              { value: "bad", label: "Red" },
+              { value: "info", label: "Sky" },
+            ]}
           />
         </Field>
       </Tile>
-      <Tile name="DatePicker · DateRangePicker" span="wide">
-        <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2">
-          <Field label="Renewal">
-            <DatePicker aria-label="Renewal" defaultValue="2027-03-01" />
-          </Field>
-          <Field label="Report period">
-            <DateRangePicker aria-label="Report period" />
-          </Field>
-        </div>
-      </Tile>
-      <Tile name="Stepper" span="wide">
-        <Stepper
-          aria-label="Onboarding"
-          step={2}
-          steps={[
-            { label: "Account" },
-            { label: "Plan" },
-            { label: "Invite" },
-            { label: "Review" },
-          ]}
-          className="w-full"
-        />
-      </Tile>
-      <Tile name="Slider · NumberField">
-        <Slider aria-label="Seats" defaultValue={40} max={100} showValue className="w-full" />
-        <NumberField aria-label="Seats" defaultValue={24} min={1} max={500} />
-      </Tile>
-      <Tile name="Accordion" span="tall">
-        <Accordion defaultValue={["seats"]} className="w-full">
-          {[
-            [
-              "seats",
-              "How are seats counted?",
-              "Every member with a login in the last 30 days counts as one seat.",
-            ],
-            [
-              "plan",
-              "Can we change plans?",
-              "Any time. The new price starts with the next invoice.",
-            ],
-            ["data", "Where is our data?", "In one EU region, encrypted at rest."],
-            [
-              "export",
-              "Can we export everything?",
-              "Accounts, invoices and events, as CSV or through the API.",
-            ],
-          ].map(([value, question, answer]) => (
-            <AccordionItem key={value} value={value}>
-              <AccordionTrigger>{question}</AccordionTrigger>
-              <AccordionContent>{answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </Tile>
-      <Tile name="Alert · Dialog" span="wide">
+      <Tile name="Alert · Dialog" wide>
         <Alert tone="warn" title="The card on file expires in 9 days">
           Update it before 24 December so the January invoice goes through.
         </Alert>
@@ -478,81 +497,46 @@ function Wall(): ReactElement {
           Opens from the side, a sheet from the bottom on a phone.
         </p>
       </Tile>
-      <Tile name="Textarea · Kbd" span="wide">
-        <Field label="Note to the account team">
-          <Textarea
-            rows={3}
-            autoComplete="off"
-            defaultValue="Kestrel asked for SSO before the renewal. Can we pull it into this sprint?"
-          />
-        </Field>
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Kbd>⌘</Kbd>
-          <Kbd>Enter</Kbd>
-          <span>to send</span>
-        </div>
-      </Tile>
-      <Tile name="SwatchPicker">
-        <Field label="Label color">
-          <SwatchPicker
-            aria-label="Label color"
-            display="inline"
-            value="brand"
-            options={[
-              { value: "neutral", label: "Grey" },
-              { value: "brand", label: "Blue" },
-              { value: "good", label: "Green" },
-              { value: "warn", label: "Amber" },
-              { value: "bad", label: "Red" },
-              { value: "info", label: "Sky" },
-            ]}
-          />
-        </Field>
-      </Tile>
-      <Tile name="FileUpload" span="wide">
-        <FileUpload
-          aria-label="Company logo"
-          accept="image/png,image/svg+xml"
-          maxSize={1_048_576}
-          hint="PNG or SVG, up to 1 MB"
+      <Tile name="Stepper · DatePicker · DateRangePicker" wide>
+        <Stepper
+          aria-label="Onboarding"
+          step={2}
+          steps={[
+            { label: "Account" },
+            { label: "Plan" },
+            { label: "Invite" },
+            { label: "Review" },
+          ]}
+          className="w-full"
         />
-      </Tile>
-      <Tile name="Badge · Status · Kbd">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="good" dot>
-            Paid
-          </Badge>
-          <Badge tone="warn" dot>
-            Overdue
-          </Badge>
-          <Badge tone="info">Trial</Badge>
-          <Status tone="bad">Degraded</Status>
-        </div>
-        <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
-          {[
-            ["Search", ["⌘", "K"]],
-            ["New invoice", ["N"]],
-            ["Go to accounts", ["G", "A"]],
-          ].map(([label, keys]) => (
-            <div key={String(label)} className="flex items-center justify-between gap-3">
-              {label}
-              <span className="flex gap-1">
-                {(keys as string[]).map((key) => (
-                  <Kbd key={key}>{key}</Kbd>
-                ))}
-              </span>
-            </div>
-          ))}
+        <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2">
+          <Field label="Renewal">
+            <DatePicker aria-label="Renewal" defaultValue="2027-03-01" />
+          </Field>
+          <Field label="Report period">
+            <DateRangePicker aria-label="Report period" />
+          </Field>
         </div>
       </Tile>
-      <Tile name="Skeleton · Progress">
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-2/3" />
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
+      <Tile name="Meter · InfoHint" wide>
+        <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          API quota
+          <InfoHint label="API quota">
+            Requests across every key this month. It resets on the first.
+          </InfoHint>
         </div>
-        <Progress aria-label="Importing accounts" value={64} tone="accent" />
-        <p className="text-xs text-muted-foreground">Importing 1,240 accounts</p>
+        <Meter
+          className="w-full"
+          sentence="API quota at 78% of the monthly limit"
+          value={78}
+          max={100}
+          format={(v: number) => `${v}%`}
+          zones={[
+            { to: 60, tone: "good", label: "Healthy" },
+            { to: 90, tone: "warn", label: "Watch" },
+            { to: 100, tone: "bad", label: "Over" },
+          ]}
+        />
       </Tile>
     </div>
   );
