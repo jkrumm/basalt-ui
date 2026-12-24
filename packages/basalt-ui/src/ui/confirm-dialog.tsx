@@ -18,6 +18,10 @@ export type ConfirmDialogProps = {
   description?: ReactNode
   /** The answer button's label: the `common.confirm` message when absent. Name the act: `Delete`. */
   label?: ReactNode
+  /** The other button's label: the `common.cancel` message when absent. Say what stays: `Keep voting`. */
+  cancelLabel?: ReactNode
+  /** `data-testid` of the panel, the Cancel button and the answer button. */
+  testIds?: { panel?: string; cancel?: string; confirm?: string }
   /**
    * Runs once the reader presses the answer button. A promise keeps the dialog open and the button
    * busy until it settles, then closes it; a rejection leaves it open and shows its cause.
@@ -36,9 +40,10 @@ function causeOf(error: unknown): string {
 
 /**
  * The "are you sure" step of a destructive act: a controlled `AlertDialog` with a title, a
- * description, Cancel (the `common.cancel` message) and one answer button, a danger button by
- * default. Escape and Cancel close it and run nothing; `onConfirm` runs on the answer button only.
- * A promise from `onConfirm` keeps it open and busy, and a rejection shows its cause under the
+ * description, Cancel (the `common.cancel` message, or `cancelLabel`) and one answer button, a
+ * danger button by default. Focus starts on Cancel, so Enter on an opened dialog runs nothing.
+ * Escape and Cancel close it and run nothing; `onConfirm` runs on the answer button only. A
+ * promise from `onConfirm` keeps it open and busy, and a rejection shows its cause under the
  * description. Where an `Action` can ask (a table row, the bulk bar, a card, the palette), declare
  * `confirm` on the action instead: the same dialog opens on every door.
  *
@@ -62,6 +67,8 @@ export function ConfirmDialog({
   title,
   description,
   label,
+  cancelLabel,
+  testIds,
   onConfirm,
   destructive = true,
   finalFocus,
@@ -96,6 +103,7 @@ export function ConfirmDialog({
     <AlertDialog open={open} onOpenChange={change}>
       <AlertDialogContent
         title={title}
+        data-testid={testIds?.panel}
         {...(description !== undefined && { description })}
         {...(finalFocus !== undefined && { finalFocus })}
       >
@@ -104,12 +112,18 @@ export function ConfirmDialog({
             {failure}
           </p>
         )}
-        <Button variant="secondary" disabled={busy} onClick={() => change(false)}>
-          {t('common.cancel')}
+        <Button
+          variant="secondary"
+          disabled={busy}
+          data-testid={testIds?.cancel}
+          onClick={() => change(false)}
+        >
+          {cancelLabel ?? t('common.cancel')}
         </Button>
         <Button
           variant={destructive ? 'danger' : 'primary'}
           loading={busy}
+          data-testid={testIds?.confirm}
           onClick={() => void answer()}
         >
           {label ?? t('common.confirm')}

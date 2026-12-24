@@ -34,6 +34,27 @@ describe('ConfirmDialog', () => {
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
+  test('takes its own Cancel label and test ids, and focus starts on Cancel', async () => {
+    render(
+      <ConfirmDialog
+        open
+        onOpenChange={() => undefined}
+        title="1 still thinking. Reveal anyway?"
+        label="Reveal anyway"
+        cancelLabel="Keep voting"
+        testIds={{ panel: 'confirm-reveal', cancel: 'reveal-cancel', confirm: 'reveal-confirm' }}
+        onConfirm={() => undefined}
+      />,
+    )
+    const cancel = screen.getByRole('button', { name: 'Keep voting' })
+    expect(screen.getByTestId('confirm-reveal')).toBe(screen.getByRole('alertdialog'))
+    expect(screen.getByTestId('reveal-cancel')).toBe(cancel)
+    expect(screen.getByTestId('reveal-confirm')).toBe(
+      screen.getByRole('button', { name: 'Reveal anyway' }),
+    )
+    await waitFor(() => expect(document.activeElement).toBe(cancel))
+  })
+
   test('the answer runs onConfirm once and closes', async () => {
     const onConfirm = mock(() => undefined)
     render(<Subject onConfirm={onConfirm} />)

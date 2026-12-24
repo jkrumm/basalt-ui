@@ -13,6 +13,8 @@ type CalledConfirmDialog = {
   title: string
   description?: string
   label?: string
+  cancelLabel?: string
+  testIds?: { panel?: string; cancel?: string; confirm?: string }
   onConfirm: () => void | Promise<void>
   destructive?: boolean
 }
@@ -21,7 +23,15 @@ export const requiresConfirmDialog = (
   c: CalledConfirmDialog,
 ): Pick<
   ConfirmDialogProps,
-  'open' | 'onOpenChange' | 'title' | 'description' | 'label' | 'onConfirm' | 'destructive'
+  | 'open'
+  | 'onOpenChange'
+  | 'title'
+  | 'description'
+  | 'label'
+  | 'cancelLabel'
+  | 'testIds'
+  | 'onConfirm'
+  | 'destructive'
 > => c
 
 // basalt:guard closed
