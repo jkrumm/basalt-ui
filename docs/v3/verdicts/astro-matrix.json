@@ -107,12 +107,12 @@
     {"id":"tag-input","family":"forms","covers":["TagInput"],"interaction":"enhance","chart":false,"ssr":"ok","staticClean":true,"best":"visible","why":"Static picture first, the island adds behaviour: the tags are static; adding and removing one needs JS. client:visible, up to 19.9 kB further (client:idle above the fold).","budget":{"js":93373,"further":20415,"css":51434},"raised":"Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet"}
   ],
   "families": [
-    {"family":"ui","parts":28,"js":{"static":0,"visible":148685,"idle":275838,"load":275773,"only":275774},"raised":"list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it"},
-    {"family":"cards","parts":9,"js":{"static":0,"visible":153093,"idle":180275,"load":180210,"only":180211},"raised":"Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)"},
-    {"family":"table","parts":4,"js":{"static":0,"visible":389553,"idle":407897,"load":407832,"only":407833},"raised":"Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)"},
+    {"family":"ui","parts":28,"js":{"static":0,"visible":148685,"idle":278474,"load":278409,"only":278410},"raised":"the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)"},
+    {"family":"cards","parts":9,"js":{"static":0,"visible":156007,"idle":183943,"load":183878,"only":183879},"raised":"the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)"},
+    {"family":"table","parts":4,"js":{"static":0,"visible":391748,"idle":410299,"load":410234,"only":410235},"raised":"the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)"},
     {"family":"content","parts":10,"js":{"static":0,"visible":284051,"idle":296397,"load":296330,"only":296330},"raised":"SiteSearch joins the matrix as a required part (Issue 7243)"},
-    {"family":"page","parts":19,"js":{"static":0,"visible":231022,"idle":322513,"load":322446,"only":430693},"raised":"Input pads its value for the end slot's measured width (Issue 9426)"},
-    {"family":"forms","parts":22,"js":{"static":0,"visible":198118,"idle":275631,"load":275566,"only":275567},"raised":"Issue 10091: ui/date-picker also carries DateTimePicker, so QuickPicks and Input join the module every date picker part loads (+9.9 kB gzip, CI measured)"},
+    {"family":"page","parts":19,"js":{"static":0,"visible":233899,"idle":322513,"load":322446,"only":433384},"raised":"the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)"},
+    {"family":"forms","parts":22,"js":{"static":0,"visible":198118,"idle":276747,"load":276682,"only":276683},"raised":"Issue 10152: the lazy ConfirmDialog chunk reaches the form parts that carry card menus (CI measured)"},
     {"family":"charts","parts":8,"js":{"static":0,"visible":243806,"idle":265562,"load":265495,"only":265495},"raised":"A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip"}
   ]
 }

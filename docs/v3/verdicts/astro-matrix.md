@@ -124,12 +124,12 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 28 | 0 | 145.2 kB | 269.4 kB | 269.3 kB | 269.3 kB |
-| cards | 9 | 0 | 149.5 kB | 176.0 kB | 176.0 kB | 176.0 kB |
-| table | 4 | 0 | 380.4 kB | 398.3 kB | 398.3 kB | 398.3 kB |
+| ui | 28 | 0 | 145.2 kB | 271.9 kB | 271.9 kB | 271.9 kB |
+| cards | 9 | 0 | 152.4 kB | 179.6 kB | 179.6 kB | 179.6 kB |
+| table | 4 | 0 | 382.6 kB | 400.7 kB | 400.6 kB | 400.6 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
-| forms | 22 | 0 | 193.5 kB | 269.2 kB | 269.1 kB | 269.1 kB |
+| page | 19 | 0 | 228.4 kB | 315.0 kB | 314.9 kB | 423.2 kB |
+| forms | 22 | 0 | 193.5 kB | 270.3 kB | 270.2 kB | 270.2 kB |
 | charts | 8 | 0 | 238.1 kB | 259.3 kB | 259.3 kB | 259.3 kB |
 
 ## Charts: is the static picture correct?
@@ -249,12 +249,12 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - calendar: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
 - one-time-code: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
 - tag-input: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
-- family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
-- family cards: Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)
-- family table: Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)
+- family ui: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- family cards: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- family table: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: Input pads its value for the end slot's measured width (Issue 9426)
-- family forms: Issue 10091: ui/date-picker also carries DateTimePicker, so QuickPicks and Input join the module every date picker part loads (+9.9 kB gzip, CI measured)
+- family page: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- family forms: Issue 10152: the lazy ConfirmDialog chunk reaches the form parts that carry card menus (CI measured)
 - family charts: A Sparkline's breach run is one toned stretch and the summary says how long the series was past the rule (Issue 8197): the shared sparkline code grows by about 0.6 kB gzip
 
 ## Findings
