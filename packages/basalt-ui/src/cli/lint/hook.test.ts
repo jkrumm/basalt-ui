@@ -311,11 +311,17 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
     expect(main.stderr).toStartWith('src/page.tsx:1 basalt/primitive-bypass')
   })
 
+  /** The app's manifest with a root of ".", which covers everything below the app. */
+  const rootedAtDot = (root: string): string => {
+    const manifest = JSON.parse(readFileSync(join(root, '.basalt/manifest.json'), 'utf8')) as object
+    return JSON.stringify({ ...manifest, roots: { '.': 'app' } })
+  }
+
   it('answers a patch that names files of both installs per install', () => {
     const root = checkout()
     // A root of "." covers the worktree too, so the outer bin has to leave its file alone.
     write(root, {
-      '.basalt/manifest.json': JSON.stringify({ roots: { '.': 'app' } }),
+      '.basalt/manifest.json': rootedAtDot(root),
       'src/a.tsx': RAW,
       [`${WT}/src/b.tsx`]: RAW,
     })
@@ -339,7 +345,7 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
     // An install nested in the same repository: git lists its files as the app's own changes.
     const nested = 'apps/x'
     write(root, {
-      '.basalt/manifest.json': JSON.stringify({ roots: { '.': 'app' } }),
+      '.basalt/manifest.json': rootedAtDot(root),
       [`${nested}/.basalt/manifest.json`]: JSON.stringify({ roots: { src: 'app' } }),
       [`${nested}/src/b.tsx`]: RAW,
     })
@@ -349,6 +355,9 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
     // With no bin of its own the nested install is not linted, so any finding here is the outer one's.
     expect(post.status).toBe(0)
     expect(stopped.stderr).not.toContain('basalt/primitive-bypass')
+    // The same stop reports the app's own file, so the silence above is not a broken run.
+    write(root, { 'src/own.tsx': RAW })
+    expect(shim(root, 'stop', `${session}-own`).stderr).toContain('src/own.tsx:1')
   })
 
   it('allows an edit in a worktree with no node_modules and says so', () => {
