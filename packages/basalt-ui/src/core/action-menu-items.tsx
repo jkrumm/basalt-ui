@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { actionEnabled } from './action'
-import { useActionRun } from './action-run'
+import { useActionRun } from './action-run-context'
 import type { Action } from './action'
 import { chordAria, parseChordSequence } from './chord'
 import { ChordKeys } from './chord-keys'
