@@ -15,6 +15,10 @@
  *     unfinished one that may run the jobs does not count against the proof above: its red is filed on the newest master
  *     head when it ends (ci.yml, `Mark the newest master head`). Without such a proof it is a doubt, so a late red is not
  *     hidden behind a green this push does not run. On a red master everything runs.
+ * A commit that is no longer master's tip when it is judged, and that the tip contains, stands without jobs: the tip's
+ * own push judges a tree that holds it (one verdict for the tip, not one per commit of a burst). Only on a green master:
+ * on a red one it runs everything, because `make merge-guard` reads a jobless success as a green master.
+ *
  * Any doubt, a failed lookup included, runs the jobs. The script never fails the run: it writes `run=<id>` (empty: run
  * the jobs) to `$GITHUB_OUTPUT` and the reason to the job summary. The pull request's run is a selection; the whole
  * suites and matrices run in the nightly.
@@ -55,6 +59,8 @@ export interface PullRun extends Run {
 }
 
 export interface ProvenPorts {
+  /** the commit master's branch points at now; null when it cannot be read */
+  tip(): string | null
   /** master's push runs of this workflow older than the current one, newest first; null when they cannot be read */
   branchRuns(): Run[] | null
   /** whether a run stood on a proof and ran no jobs; null when its jobs cannot be read */
@@ -73,6 +79,7 @@ export interface ProvenPorts {
 
 export type Verdict =
   | { stands: true; run: Run; head: string; pull: number; unfinished?: string }
+  | { stands: true; tip: string }
   | { stands: false; reason: string }
 
 const full = (reason: string): Verdict => ({ stands: false, reason })
@@ -167,6 +174,13 @@ export function judge({
 }): Verdict {
   const master = masterState(ports)
   if (master.doubt) return full(master.doubt)
+  const tip = ports.tip()
+  if (tip === null) return full("master's tip cannot be read")
+  if (tip !== sha) {
+    const inTip = ports.contains(tip, sha)
+    if (inTip === null) return full("master's tip cannot be compared with the commit")
+    if (inTip) return { stands: true, tip }
+  }
   const proof = provenBy({ ports, sha, before })
   // A proof of the pushed tree stands over an unfinished run of master; that run's red is filed on the newest head when it ends.
   if (proof.stands) return master.pending ? { ...proof, unfinished: master.pending.url } : proof
@@ -177,6 +191,11 @@ export function judge({
 /** The text of the job summary and the `run` output for a verdict. */
 export function report(verdict: Verdict): { output: string; summary: string } {
   if (!verdict.stands) return { output: 'run=\n', summary: `Every job runs: ${verdict.reason}.\n` }
+  if ('tip' in verdict)
+    return {
+      output: `run=tip:${verdict.tip}\n`,
+      summary: `Stands on master's tip \`${verdict.tip}\`: this commit is in its history, and the tip's own push judges a tree that holds it. No job runs for this push.\n`,
+    }
   const unfinished = verdict.unfinished
     ? ` An earlier run of master is unfinished (${verdict.unfinished}); its red is filed on the newest head when it ends.`
     : ''
@@ -318,6 +337,8 @@ export function ghPorts({
       } | null
       return found?.status ? found.status === 'ahead' || found.status === 'identical' : null
     },
+    tip: () =>
+      (gh(['api', `repos/${repo}/commits/${ref}`]) as { sha?: string } | null)?.sha ?? null,
     runsOn: (sha) => listRuns(repo, ['--commit', sha]),
     pullRuns: (pull) => listPullRuns(repo, pull),
   }
