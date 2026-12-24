@@ -133,6 +133,11 @@ function git(root: string, ...args: string[]) {
   if (res.status !== 0) throw new Error(`git ${args.join(' ')}: ${res.stderr}`)
 }
 
+function head(root: string, ref: string): string {
+  const res = spawnSync('git', ['rev-parse', ref], { cwd: root, encoding: 'utf8' })
+  return res.stdout.trim()
+}
+
 function write(root: string, path: string, content: string) {
   const full = join(root, path)
   mkdirSync(dirname(full), { recursive: true })
@@ -215,6 +220,21 @@ describe('main (git plumbing)', () => {
     git(root, 'add', '-A')
     git(root, 'commit', '-q', '-m', 'feat: pin v2')
     expect(run(root)).toBe(0)
+  })
+
+  test('a push is judged against the commit before it, not a master that moved on', () => {
+    const root = repo()
+    const before = head(root, 'master')
+    write(root, OTHER, 'changed')
+    git(root, 'add', '-A')
+    git(root, 'commit', '-q', '-m', 'feat: unrelated')
+    // a later merge amends the pin on master while the push waits for a runner
+    git(root, 'checkout', '-q', 'master')
+    pin(root, 'v2')
+    git(root, 'commit', '-q', '-am', `${AMENDMENT_PREFIX}: widen Phase`)
+    git(root, 'checkout', '-q', 'feature')
+    expect(run(root)).toBe(1)
+    expect(main(['--root', root, '--base', before])).toBe(0)
   })
 
   test('an unknown base ref passes the base comparison', () => {
