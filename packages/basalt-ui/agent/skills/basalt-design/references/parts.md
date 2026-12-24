@@ -172,7 +172,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/context-menu` (`ContextMenu`): a row, card or item already has a "..." menu and a right click should open the same actions
 - `basalt-ui/ui/control-group` (`ButtonGroup`, `ControlGroup`, `InputAddon`, `InputGroup`): controls that together make one request: a field and the select that scopes it, a search and its submit
 - `basalt-ui/ui/copy-button` (`CopyButton`): a value the user copies elsewhere: an API key, an id, a URL, a command
-- `basalt-ui/ui/date-picker` (`DatePicker`, `DateRangePicker`): the user picks one calendar day (a due date, a birthday, a report day)
+- `basalt-ui/ui/date-picker` (`DatePicker`, `DateRangePicker`, `DateTimePicker`): the user picks one calendar day (a due date, a birthday, a report day)
 - `basalt-ui/ui/dialog` (`AlertDialog`, `Dialog`): a modal decision or a short form interrupts the page; a destructive confirm is `AlertDialog` (modal decision: `Dialog`, edit beside the page: `Sheet`, name an icon: `Tooltip`, anywhere else: `Popover`)
 - `basalt-ui/ui/document-list` (`RecentList`, `RevisionList`): the reader wants to get back to the documents they opened last (a notes reader, a drawing app, a dashboard of saved views); or the reader browses the saved revisions of one document and restores one
 - `basalt-ui/ui/document-tabs` (`DocumentTabs`): the reader keeps several documents open at once (a notes reader, a drawing app, a dashboard of saved views) and switches, closes, pins and orders them
