@@ -235,7 +235,8 @@ export function siteScript(
       // sees a picture that loads and a change of layout
       `function ir(){var ro=new ResizeObserver(function(l){for(var e of l){var g=e.target.closest("[data-basalt-index]"),h=0;`,
       `for(var p of g.querySelectorAll("[data-slot=site-index-preview]"))if(getComputedStyle(p).position==="absolute")h=Math.max(h,p.offsetHeight);g.style.minHeight=h?h+"px":""}});`,
-      `for(var p of d.querySelectorAll("[data-slot=site-index-preview]"))ro.observe(p)}`,
+      // a list rendered later (a client island, a client-side navigation) is observed as it arrives
+      `function ob(){for(var p of d.querySelectorAll("[data-slot=site-index-preview]"))ro.observe(p)}ob();new MutationObserver(ob).observe(r,{childList:!0,subtree:!0})}`,
       // a short rest, so a pointer on its way to the preview does not switch it
       `d.addEventListener("pointerover",function(e){clearTimeout(it);var w=iw(e.target);if(w)it=setTimeout(function(){io(w)},70)});`,
       `d.addEventListener("focusin",function(e){var w=iw(e.target);if(w){clearTimeout(it);io(w)}});`,

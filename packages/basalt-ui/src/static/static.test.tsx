@@ -1237,10 +1237,10 @@ describe('siteScript', () => {
   // -> 3575 (Issue 9547): the diagram duty, about 840 B; a built page ships it only with a `SiteDiagram`
   // -> 3800 (Issue 10027): the motion duty, about 220 B; a built page ships it only with a
   // `SiteMotionToggle` or a `client:only` island
-  // -> 4143 (Issue 10041): the index duty, about 345 B; a built page ships it only with a `SiteIndex`
-  test('stays inside the 4143 B gzip budget together with themeScript', () => {
+  // -> 4157 (Issue 10041): the index duty, about 360 B; a built page ships it only with a `SiteIndex`
+  test('stays inside the 4157 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(4143)
+    expect(bytes).toBeLessThanOrEqual(4157)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {
