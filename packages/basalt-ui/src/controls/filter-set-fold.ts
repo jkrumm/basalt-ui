@@ -66,7 +66,10 @@ export function useFold(
         Number.parseFloat(style.paddingRight)
       if (available <= 0) return
       for (const el of row.querySelectorAll<HTMLElement>('[data-fold-key]')) {
+        // A pill is capped at the row's width: a claim built on that would never grow back.
+        if (claim) el.style.maxWidth = 'none'
         const width = el.offsetWidth
+        el.style.maxWidth = ''
         if (width > 0) widths.current.set(el.dataset['foldKey'] ?? '', width)
       }
       const fold = row.querySelector<HTMLElement>('[data-fold-trigger]')

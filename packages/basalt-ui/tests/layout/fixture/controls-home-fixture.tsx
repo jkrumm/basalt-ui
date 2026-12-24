@@ -12,6 +12,7 @@
  * - `bar-lone`: a real `PageBar` with three view tabs and one enum filter;
  * - `bar-many-1`, `bar-many-2`: a real `PageBar` in a narrow box whose eleven view tabs outgrow it,
  *   beside one and two filters;
+ * - `bar-squeeze`: one pill beside a long action, resized to squeeze it below its own width;
  * - `bar-narrow`: the same tabs where two long filters cannot both stay, so one folds;
  * - `bar-layout`: a real `PageBar` with a Board or List layout toggle.
  */
@@ -177,6 +178,8 @@ const siteHandle = memoryHandle('bar.site', 'site-0', {
 })
 const rangeHandle = memoryHandle('bar.range', '30d', { kind: 'enum', options: RANGES })
 
+const flagHandle = memoryHandle('bar.flag', true, { kind: 'boolean' })
+
 const layoutHandle = memoryHandle<string>('bar.layout', 'board', { kind: 'enum' })
 const Square = ({ className }: { className?: string }): ReactElement => (
   <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
@@ -236,6 +239,17 @@ function Fixture(): ReactElement {
               spec(rangeHandle, 'Range of the reported period'),
               spec(tagHandle, 'Department of the property'),
             ])}
+          />
+        </Page>
+      </div>
+      <div data-testid="bar-squeeze" className="max-w-full">
+        <Page>
+          <PageBar
+            tabs={{ state: siteHandle, label: 'Sites' }}
+            controls={filterSlot([spec(flagHandle, 'Only the reported properties')])}
+            actions={[
+              { id: 'export', label: 'Export the whole report', primary: true, onClick: () => {} },
+            ]}
           />
         </Page>
       </div>
