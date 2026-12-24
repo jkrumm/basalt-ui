@@ -18,9 +18,10 @@ of an odd count takes the whole row of two.
 ## Signature
 
 ```ts
-SiteFacts({ facts, density, className }: SiteFactsProps): ReactElement
+SiteFacts({ facts, density, valueSize, className, }: SiteFactsProps): ReactElement
   facts: readonly SiteFact[]  // Three to eight facts
   density?: "dense" | "default"  // `dense` is a row for inside a section of your own: no block width or padding, smaller figures and labels, four then two columns as it narrows
+  valueSize?: "default" | "large"  // `large` sets the figures of a `dense` row at 32px, bold, in the body face; a name or a phrase stays small
   className?: string
 ```
 

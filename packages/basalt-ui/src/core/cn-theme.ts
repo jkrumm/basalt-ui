@@ -9,6 +9,7 @@ export const CN_THEME = {
     'lg',
     'display',
     'title',
+    'figure',
     'headline',
     'hero',
     'masthead',

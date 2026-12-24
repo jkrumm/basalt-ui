@@ -26,6 +26,8 @@ import {
   SiteCodeBlock,
   SiteDataTable,
   SiteFacts,
+  SiteIndex,
+  SiteIndexRow,
   SiteField,
   SiteForm,
   SitePager,
@@ -2019,6 +2021,57 @@ describe('SiteBento and SiteFeature: the kinds of tile', () => {
     expect(valueClass('Meridian Ledger Pro')).toContain('text-lg')
     expect(valueClass('Meridian Ledger Pro')).not.toContain('text-title')
     expect(valueClass('12,345,678,901')).toContain('text-title')
+  })
+})
+
+describe('basalt-ui/static: the options a site sets', () => {
+  const dom = (node: ReactElement): HTMLElement => {
+    const host = document.createElement('div')
+    host.innerHTML = markup(node)
+    return host
+  }
+
+  test('SiteFacts valueSize="large" grows the figures of a dense row, and no name or default row', () => {
+    const facts = [
+      { value: '1,204', label: 'a' },
+      { value: 'Meridian Ledger Pro', label: 'b' },
+    ]
+    const sizes = (node: ReactElement) =>
+      Array.from(dom(node).querySelectorAll('dd.order-1'), (dd) => dd.className)
+    const [figure, name] = sizes(<SiteFacts facts={facts} density="dense" valueSize="large" />)
+    expect(figure).toContain('text-figure')
+    expect(figure).toContain('font-sans')
+    expect(name).toContain('text-lg')
+    expect(name).not.toContain('text-figure')
+    expect(sizes(<SiteFacts facts={facts} density="dense" />)[0]).toContain('text-lg')
+    expect(sizes(<SiteFacts facts={facts} valueSize="large" />)[0]).toContain('text-title')
+  })
+
+  test('SiteIndex marks its resting row only when asked', () => {
+    expect(dom(<SiteIndex>a</SiteIndex>).querySelector('[data-basalt-index-rest]')).toBeNull()
+    expect(
+      dom(<SiteIndex markResting>a</SiteIndex>).querySelector('[data-basalt-index-rest]'),
+    ).not.toBeNull()
+  })
+
+  test('a SiteIndexRow takes a heading level, data-* keys and a media slot', () => {
+    const host = dom(
+      <SiteIndexRow
+        href="/a"
+        title="A"
+        headingLevel={4}
+        data-project="a"
+        media={<img src="/a.png" alt="" />}
+      />,
+    )
+    expect(host.querySelector('h4 > a')?.getAttribute('href')).toBe('/a')
+    expect(host.querySelector('li')?.getAttribute('data-project')).toBe('a')
+    expect(
+      host.querySelector('[data-slot=site-index-preview] > [data-slot=site-index-media] img'),
+    ).not.toBeNull()
+    const plain = dom(<SiteIndexRow href="/a" title="A" />)
+    expect(plain.querySelector('h3, h4, h5')).toBeNull()
+    expect(plain.querySelector('[data-slot=site-index-preview]')).toBeNull()
   })
 })
 
