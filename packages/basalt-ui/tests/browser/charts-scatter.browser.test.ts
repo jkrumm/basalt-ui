@@ -104,6 +104,14 @@ describe('scatter', () => {
     expect(await readout(page)).toBe('none')
   })
 
+  test('a click selects the point nearest the pointer, past the lines and rings', async () => {
+    const page = await open(DESKTOP_1280, 'fine')
+    const login = await dotAt(page, 'login')
+    await page.raw.mouse.click(login.x + 6, login.y - 6)
+    await page.settle()
+    expect(await page.raw.textContent('[data-testid="sc-picked"]')).toBe('login')
+  })
+
   test('a finger focuses the point it taps', async () => {
     const page = await open(PHONE, 'coarse')
     expect(await readout(page)).toBe('none')

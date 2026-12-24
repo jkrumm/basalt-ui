@@ -4,9 +4,13 @@
  * with a zone caption, named points and a list linked through one `useChartFocus`. Entry of
  * `charts-scatter.browser.test.ts`.
  *
- * Probes: `sc-card` (the card), `sc-row-<id>` (the list rows), `sc-readout` (the focused name).
+ * Lines and rings are the chart's `marks`, and a click picks the point nearest the pointer.
+ *
+ * Probes: `sc-card` (the card), `sc-picked` (the clicked name), `sc-row-<id>` (the list rows), `sc-readout` (the focused name).
  */
+import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { dot, lineY } from '../../../src/charts/engine-marks'
 import { useChartFocus } from '../../../src/charts/focus'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
 import { Scatter } from '../../../src/charts/parts/scatter'
@@ -32,6 +36,7 @@ const SERIES = [
 
 function Fixture() {
   const focus = useChartFocus(ROUTES, { announce: (d) => `${d.id}: ${d.ms} ms` })
+  const [picked, setPicked] = useState<Route | null>(null)
   return (
     <main className="grid grid-cols-1 gap-4 p-4">
       <div data-testid="sc-card">
@@ -64,10 +69,31 @@ function Fixture() {
                 },
               ]}
               focus={focus}
+              selection={{ selected: picked, onSelect: setPicked }}
+              marks={(plot) => [
+                lineY(plot.data, {
+                  id: 'ladder',
+                  x: (d) => d.calls,
+                  y: (d) => d.ms,
+                  stroke: 'currentColor',
+                }),
+                dot(
+                  plot.data.filter((d) => d.ms > 500),
+                  {
+                    id: 'ring',
+                    x: (d) => d.calls,
+                    y: (d) => d.ms,
+                    r: 9,
+                    fill: 'none',
+                    stroke: 'currentColor',
+                  },
+                ),
+              ]}
             />
           )}
         />
       </div>
+      <p data-testid="sc-picked">{picked?.id ?? 'none'}</p>
       <p data-testid="sc-readout">{focus.datum?.id ?? 'none'}</p>
       <ul>
         {ROUTES.map((d, i) => (

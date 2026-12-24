@@ -106,6 +106,8 @@ export type PlotOptions<D = never> = {
   naming?: LinesNaming | undefined
   /** `Scatter`: focus the point nearest in both dimensions; `y` reads a datum's plotted y. */
   nearest?: { y: (d: D) => number | null; descending: boolean } | undefined
+  /** `Scatter`'s `marks`: custom marks drawn under the series' own. */
+  underlay?: CartesianChartProps<D>['marks']
   /** The data table's row names (`Scatter`'s points); the x value is then a column of its own. */
   rowName?: ((d: D) => string) | undefined
 }
@@ -373,6 +375,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return () => report(chartId, undefined)
   }, [report, chartId])
   const custom = props.marks
+  const { underlay } = props
   // A point of a series the legend hides is none the keys or the cursor can name.
   const pointY =
     props.nearest &&
@@ -429,6 +432,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     tooltip,
     selection,
     custom,
+    underlay,
     layout,
     naming,
     bare,
@@ -574,6 +578,21 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       const byMark = (mark: Series<D>['mark']): ReadonlySet<string> =>
         new Set(stable.series.filter((s) => s.mark === mark).map((s) => s.key))
       const out: ChartMarks[number][] = []
+      const byKey = new Map(stable.series.map((s) => [s.key, s]))
+      /** A page's marks, after the hairlines and plates their label pass asked for. */
+      const pageMarks = (build: NonNullable<typeof stable.custom>): ChartMarks => {
+        const built = asMarks(build(customPlot(ctx, byKey)))
+        return [
+          ...labelTieMarks({
+            ties: takeLabelTies(),
+            plot: { width: ctx.plotWidth, height: ctx.plotHeight },
+            domain: ctx.yDomain,
+            yScale: 'y',
+          }),
+          ...built,
+        ]
+      }
+      if (stable.underlay !== undefined) out.push(...pageMarks(stable.underlay))
       const barKeys = byMark('bar')
       if (barKeys.size > 0) {
         const bars = spec.series.filter((s) => barKeys.has(s.key))
@@ -690,7 +709,6 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
             )
         })
       }
-      const byKey = new Map(stable.series.map((s) => [s.key, s]))
       for (const s of stable.series) {
         if (s.mark !== 'custom' || !shownOn(s)) continue
         const engine = engineOf(s.key)
@@ -717,19 +735,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
           ...cursorDots(engine, rows, yScaleFor(s)),
         )
       }
-      if (stable.custom !== undefined) {
-        const built = asMarks(stable.custom(customPlot(ctx, byKey)))
-        // The hairlines and plates its label pass asked for go under its text, over the series' marks.
-        out.push(
-          ...labelTieMarks({
-            ties: takeLabelTies(),
-            plot: { width: ctx.plotWidth, height: ctx.plotHeight },
-            domain: ctx.yDomain,
-            yScale: 'y',
-          }),
-          ...built,
-        )
-      }
+      if (stable.custom !== undefined) out.push(...pageMarks(stable.custom))
       if (controller !== undefined) {
         const rows = ctx.visible.flatMap((s) => ctx.rows(s.key)).filter((row) => row.y !== null)
         out.push(
