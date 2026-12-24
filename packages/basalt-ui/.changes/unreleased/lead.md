@@ -1,0 +1,1 @@
+A dot chart, a date and time picker, a mail list that groups and pages, and new static parts for dense indexes and timelines. Long category names now wrap instead of being cut, and a table's phone card no longer clips a value.

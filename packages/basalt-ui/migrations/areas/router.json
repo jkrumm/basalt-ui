@@ -134,7 +134,7 @@
     },
     {
       "id": "router-route-retry",
-      "since": "3.55.0",
+      "since": "next",
       "kind": "replace",
       "from": "MAIN_ID",
       "to": "const retry = useRouteRetry(reset) from basalt-ui/router",
