@@ -74,7 +74,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | site-nav | SiteNav | clean | no directive | 76.8 kB | 5.6 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links; the current page is marked in the markup. |
 | site-post-list | SitePostList | clean | no directive | 77.2 kB | 5.9 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a list of links with dates and tags; no behaviour. |
 | site-changelog | SiteChangelog | clean | no directive | 77.2 kB | 6.0 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: anchored release notes; the version column is CSS-sticky. |
-| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 48.6 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-light). |
+| site-search | SiteSearch | differs | client:visible | 80.8 kB | 9.5 kB | 49.7 kB | Needs the island to work: the button opens the palette with JS; at rest only the trigger is drawn. client:idle above the fold, client:visible below, up to 9.5 kB further. The static picture differs from the hydrated one until it hydrates (most at 1440-light). |
 | callout | Callout | clean | no directive | 80.9 kB | 9.7 kB | 49.9 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static note; no behaviour. |
 | prose | Prose | clean | no directive | 76.7 kB | 5.5 kB | 49.9 kB | The static HTML is the whole part, 0 bytes of JavaScript: typography only. |
 | page | Page, PageBar, PageSummary, Section, CardGrid | clean | client:visible | 222.8 kB | 151.6 kB | 49.9 kB | Static picture first, the island adds behaviour: action buttons need JS; the frame, title, summary and figures are the static picture. client:visible, up to 151.6 kB further (client:idle above the fold). |
@@ -205,7 +205,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - site-nav: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - site-post-list: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - site-changelog: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- site-search: SiteField error line adds two peer utilities to the shared static sheet (Issue 9434)
+- site-search: mail list utilities (compact row, swipe, range select) join the shared sheet
 - callout: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - prose: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - page: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
