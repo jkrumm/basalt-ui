@@ -22,7 +22,7 @@ facts:
   what: |-
     Makefile, scripts/ci-lanes.ts, scripts/ci-plan.ts, scripts/check-layout-shards.ts, scripts/unit-select.ts, scripts/unit-test.ts, the test beside each, one line of .github/workflows/ci.yml.
   change: |-
-    1. Drop the line from check-fragment; make check keeps it. 2. and 3. Delete the dead modes, fields and the command line with their tests. 4. Add both files to EVERYTHING. 5. Strip the variable from the environment of a nested run. 6. Put outputHash() of scripts/build-stamp.ts:75 into the proof and ignore a proof whose hash differs.
+    1. Drop the line from check-fragment; make check keeps it. 2. and 3. Delete the dead modes, fields and the command line with their tests. 4. Add both files to EVERYTHING. 5. Strip the variable from the environment of a nested run. 6. When fresh() of scripts/build-stamp.ts is false at the pick, --record in unit-test.ts writes no pending proof (null), so a run on a stale dist leaves the earlier proof. Do not compare dist hashes between runs: every package change rebuilds dist and no proof would be used again.
   acceptance: |-
     scripts/*.test.ts pass; a test shows 4, 5 and 6. A dispatch of ci.yml plans the same jobs as before for the same commit. The closing note gives the seconds of make check-fragment before and after, and lines removed. make check-fast passes.
   decided: |-

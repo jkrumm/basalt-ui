@@ -15,7 +15,7 @@ facts:
   change: |-
     Parse stdout first and read "No files found" as empty only when parsing fails. Pass -z to the three diff calls and ls-files and split on NUL. Name the recount copy per process, keep it out of the scanned files, and count instead of returning 0 when the name exists. In parseJsonc parse the BOM-stripped text first and strip only when that throws. Derive the denial list from the known manifest keys minus the CLI-owned ones.
   acceptance: |-
-    One fail-first test per point: a batch with a "No files found" literal and a second finding reports both; a changed file named Übersicht.tsx is linted; a left-over recount copy does not change the record; a strict .oxlintrc.json with ",]" inside a string survives sync byte for byte. The ignored-files answer stays an empty list. make check-fast passes. A changie fragment (Fixed).
+    One fail-first test per point: a batch with a "No files found" literal and a second finding reports both; a changed file named Übersicht.tsx is linted; a left-over recount copy does not change the record; a strict .oxlintrc.json that lacks the preset's rule settings and holds ",]" inside a string keeps that string unchanged when sync writes the settings in (sync leaves a file that has them untouched, so that case proves nothing). The ignored-files answer stays an empty list. make check-fast passes. A changie fragment (Fixed).
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-
