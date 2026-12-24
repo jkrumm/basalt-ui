@@ -24,18 +24,27 @@ function fits(next: Placed, placed: readonly Placed[]): boolean {
   })
 }
 
+/** The stretch a label covers on a strip `strip` rem wide, with its stem at `x`. */
+function extent(
+  pin: PinBox,
+  flip: boolean,
+  strip: number,
+): { x: number; from: number; to: number } {
+  const x = pin.at * strip
+  const from = flip ? x - pin.width : x
+  return { x, from, to: from + pin.width }
+}
+
 function search(pins: readonly PinBox[], strip: number, rows: number): PinPlace[] | undefined {
   const placed: Placed[] = []
   let tries = 0
   const visit = (index: number): boolean => {
     const pin = pins[index]
     if (pin === undefined) return true
-    const x = pin.at * strip
     for (let row = 0; row < rows; row++) {
       for (const flip of [false, true]) {
         if (tries++ > BUDGET) return false
-        const from = flip ? x - pin.width : x
-        const next: Placed = { row, flip, x, from, to: from + pin.width }
+        const next: Placed = { row, flip, ...extent(pin, flip, strip) }
         if (next.from < 0 || next.to > strip || !fits(next, placed)) continue
         placed.push(next)
         if (visit(index + 1)) return true
@@ -58,10 +67,7 @@ export function pinOffsets(
   strip: number,
   line: number,
 ): number[] {
-  const spans = places.map(({ flip }, i) => {
-    const from = pins[i]!.at * strip - (flip ? pins[i]!.width : 0)
-    return { from, to: from + pins[i]!.width }
-  })
+  const spans = places.map(({ flip }, i) => extent(pins[i]!, flip, strip))
   const offsets: number[] = places.map(({ row }) => row * line)
   const byRow = places.map((_, i) => i).toSorted((a, b) => places[a]!.row - places[b]!.row)
   for (const i of byRow)
