@@ -32,7 +32,7 @@ test("every area, demo and doc link names something that exists", () => {
         ok: true,
       });
     expect(repoFile(area.docs.href)).toBe(true);
-    const stem = /^\/docs\/parts\/([^/]+)$/.exec(area.docs.href)?.[1];
+    const stem = /^\/docs\/parts\/([^/]+)\/$/.exec(area.docs.href)?.[1];
     if (stem !== undefined)
       expect({ stem, ok: existsSync(join(PACKAGE, "docs", `${stem}.md`)) }).toEqual({
         stem,

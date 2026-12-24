@@ -22,7 +22,7 @@ export type Area = {
 /** The address of a part reference page; astro.config.mjs spells the same prefix for its link rewrite. */
 export const partHref = (stem: string): string => `/docs/parts/${stem}/`;
 
-/** A part's page on this site (`docs/button.md` is /docs/parts/button). */
+/** A part's page on this site (`docs/button.md` is /docs/parts/button/). */
 export const docHref = (doc: string): string => partHref(basename(doc, ".md"));
 
 export const AREAS: readonly Area[] = [
