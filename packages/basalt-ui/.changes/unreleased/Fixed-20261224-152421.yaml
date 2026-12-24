@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt/control-home` passes a `NativeSelect` named by `aria-label` with no `FormField`, unless `useState` or `useReducer` holds its value.'
+time: 2026-12-24T15:24:21.65592+01:00
+custom:
+    Issues: "10435"
