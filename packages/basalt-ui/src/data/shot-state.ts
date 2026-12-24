@@ -14,7 +14,7 @@ import type { QueryStateLike } from '../core/ports'
 export const SHOT_FLAG = '__basaltShot'
 
 /** The query parameter a shot appends to a route to ask for a state. */
-export const SHOT_PARAM = 'shot-state'
+export const SHOT_PARAM = 'shot-state' as const
 
 /** The phase fields of a settled, error-free result. */
 const CLEAR = { isPending: false, isError: false, isRefetchError: false, error: null } as const
@@ -60,7 +60,34 @@ function shaped(data: unknown): unknown {
 }
 
 /**
- * Returns the query result with the phase a shot asked for, else the result itself.
+ * The `shot-state` parameter of a search and nothing else, to spread into the `search` of a redirect.
+ *
+ * A redirect that builds its own search drops the parameter, the page it opens renders at rest and `basalt-ui shot`
+ * reports `craft-7/states-ignored`. `basalt/router-search` accepts a search made of spreads with this call among them:
+ * `{ ...link.search, ...keepShotState(location.search) }`.
+ *
+ * @useWhen a `beforeLoad` redirect or a `<Navigate>` leads to a page `basalt-ui shot` scores
+ * @neverWhen the navigation keeps the current search already, or a key other than `shot-state` must be carried
+ * @instead shotState
+ *
+ * @example
+ * // @check
+ * import { keepShotState } from 'basalt-ui/data'
+ *
+ * // an app takes this from its store: mailControls.field.cleanup.link(true)
+ * const link = { search: { cleanup: true } }
+ *
+ * // a route's beforeLoad: throw redirect({ to: '/mail', search: cleanupSearch(location.search) })
+ * export const cleanupSearch = (current: object) => ({ ...link.search, ...keepShotState(current) })
+ */
+export function keepShotState(search: object): { [SHOT_PARAM]?: string } {
+  const value = (search as Record<string, unknown>)[SHOT_PARAM]
+  return typeof value === 'string' ? { [SHOT_PARAM]: value } : {}
+}
+
+/**
+ * Returns the query result with the phase a shot asked for, else the result itself. A redirect drops the parameter
+ * unless its search spreads `keepShotState(location.search)`.
  *
  * The forced empty carries the loaded `data` emptied in place, so a query that returns an object (`{ rows, total }`)
  * keeps its fields (`{ rows: [], total: 0 }`) and the page reads `result.data.rows` as it does live. Pass `empty`

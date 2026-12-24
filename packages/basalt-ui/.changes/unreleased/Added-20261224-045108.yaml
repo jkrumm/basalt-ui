@@ -1,0 +1,5 @@
+kind: Added
+body: 'A redirect can keep `?shot-state`: spread `keepShotState(location.search)` from `basalt-ui/data` into its search, and `basalt/router-search` accepts it with no waiver.'
+time: 2026-12-24T04:51:08.261999+01:00
+custom:
+    Issues: "10154"

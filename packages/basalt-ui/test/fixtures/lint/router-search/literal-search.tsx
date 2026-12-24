@@ -154,3 +154,29 @@ const go = () => redirect({ to: '/login', search: { [redirect]: '/runs' } })
 
 // @invalid
 const go = () => redirect({ to: '/login', search: {} })
+
+// @valid
+const route = {
+  beforeLoad: ({ location }) => {
+    const link = store.field.cleanup.link(true)
+    throw redirect({
+      to: '/mail',
+      ...link,
+      search: { ...link.search, ...keepShotState(location.search) },
+    })
+  },
+}
+
+// @valid
+const a = <Navigate to="/mail" search={(prev) => ({ ...prev, ...keepShotState(prev) })} />
+
+// @invalid
+const go = () =>
+  redirect({ to: '/mail', search: { view: 'review', ...keepShotState(location.search) } })
+
+// @invalid
+const go = () =>
+  redirect({ to: '/mail', search: { ...{ view: 'review' }, ...keepShotState(location.search) } })
+
+// @invalid
+const go = () => redirect({ to: '/mail', search: { ...link.search } })

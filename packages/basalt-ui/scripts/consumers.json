@@ -199,6 +199,7 @@
   "ViewTabs": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "BASALT": "argo:apps/dashboard/src/lib/error-boundary.tsx",
   "shotState": "basalt-ui:apps/playground/src/recipes/shot-state.tsx",
+  "keepShotState": "basalt-ui:apps/playground/src/recipes/shot-state.tsx",
   "FormSection": "basalt-ui:apps/playground/src/routes/kit/forms/-settings-form.tsx",
   "Stepper": "basalt-ui:apps/playground/src/routes/kit/forms/-steps-form.tsx",
   "Waterfall": "basalt-ui:apps/playground/src/routes/charts.tsx (a quarter's operating income bridge)",
