@@ -280,12 +280,13 @@ describe('DatePicker presets', () => {
   })
 })
 
+const done = (): HTMLButtonElement => {
+  const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Done')
+  if (!(b instanceof HTMLButtonElement)) throw new Error('no Done')
+  return b
+}
+
 describe('DateTimePicker', () => {
-  const done = (): HTMLButtonElement => {
-    const b = [...document.querySelectorAll('button')].find((x) => x.textContent === 'Done')
-    if (!(b instanceof HTMLButtonElement)) throw new Error('no Done')
-    return b
-  }
   test('a preset commits its moment and closes', async () => {
     const picked: LocalDateTime[] = []
     render(
