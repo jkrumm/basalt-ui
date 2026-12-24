@@ -1854,6 +1854,20 @@ describe('SitePostList: a featured entry and text cards', () => {
   })
 })
 
+describe('siteMdxComponents: headings', () => {
+  // As Astro's MDX calls the part: the id, and no class.
+  test('the GFM footnotes label stays hidden and carries no anchor', () => {
+    const html = markup(Mdx('h2', { id: 'footnote-label', children: 'Footnotes' }))
+    expect(html).toContain('<h2 id="footnote-label" class="sr-only">Footnotes</h2>')
+  })
+  test('a class a heading is given is kept', () => {
+    expect(markup(Mdx('h2', { id: 'footnote-label', className: 'own' }))).toContain(
+      'class="sr-only own"',
+    )
+    expect(markup(Mdx('h3', { className: 'own', children: 'A' }))).toContain('class="own"')
+  })
+})
+
 describe('siteMdxComponents: Figure', () => {
   test('wide leaves the measure, text stays in it', () => {
     expect(markup(Mdx('Figure', { caption: 'c', width: 'wide' }))).toContain(
