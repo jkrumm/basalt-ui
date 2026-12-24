@@ -332,6 +332,22 @@ describe('DateTimePicker', () => {
     })
     expect(done().disabled).toBe(false)
   })
+  test('a preset before min is disabled and commits nothing', () => {
+    const picked: LocalDateTime[] = []
+    render(
+      <DateTimePicker
+        aria-label="Send at"
+        defaultOpen
+        min="2026-11-20T10:00"
+        presets={[{ value: '2026-11-20T08:00', label: 'Early' }]}
+        onValueChange={(v) => picked.push(v)}
+      />,
+    )
+    const pill = document.querySelector('[data-slot="quick-picks"] [role="radio"]') as HTMLElement
+    expect(pill.hasAttribute('data-disabled')).toBe(true)
+    fireEvent.click(pill)
+    expect(picked).toEqual([])
+  })
   test('a controlled value shows wall time, whatever the zone', () => {
     render(<DateTimePicker aria-label="Send at" value="2026-11-20T17:45" />)
     expect(trigger().textContent).toContain('Nov 20')

@@ -430,7 +430,9 @@ export function DateTimePicker({
   const time = draftTime ?? DEFAULT_TIME
   const draft = draftDay === null ? null : (`${draftDay}T${time}` as LocalDateTime)
   // Same-length wall-time strings sort as the moments they name.
-  const tooEarly = draft !== null && floor !== null && draft < `${floor.day}T${floor.time}`
+  const isBeforeMin = (moment: string): boolean =>
+    floor !== null && moment < `${floor.day}T${floor.time}`
+  const tooEarly = draft !== null && isBeforeMin(draft)
   const selected = toLocalDate(draftDay)
   const minDay = toLocalDate(floor?.day)
   const commit = (next: LocalDateTime): void => {
@@ -468,10 +470,11 @@ export function DateTimePicker({
       done={{ disabled: draft === null || tooEarly, onDone: () => draft !== null && commit(draft) }}
       {...(presets !== undefined && {
         presets: {
-          options: presets,
+          // a pill before `min` is disabled, so a preset never commits what Done would refuse
+          options: presets.map((p) => (isBeforeMin(p.value) ? { ...p, disabled: true } : p)),
           value: committed === null ? null : `${committed.day}T${committed.time}`,
           onPick: (next) => {
-            if (splitMoment(next) !== null) commit(next as LocalDateTime)
+            if (splitMoment(next) !== null && !isBeforeMin(next)) commit(next as LocalDateTime)
           },
         },
       })}
