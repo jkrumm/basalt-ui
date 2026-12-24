@@ -110,7 +110,7 @@ describe('a category axis keeps its names whole', () => {
       model: xScaleFor<string>(names, true),
       xTicks: undefined,
       cls: 'narrow',
-      width: 240,
+      width: 220,
       yRoom: 0,
     })
     expect(ticks[0]?.name).toBe(names[0])
