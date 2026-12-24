@@ -5,6 +5,7 @@ import { cn } from '../core/cn'
 import { home } from '../core/messages/home'
 import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
+import { OfflineLine } from '../core/offline-line'
 import { resolvePhase } from '../core/phase'
 import type { ErrorKind, Fact as LabelledFact } from '../core/phase'
 import type { Phase, QueryStateLike } from '../core/ports'
@@ -99,7 +100,9 @@ const FACT =
  * face. `null`, `false`, `undefined` and `''` facts drop, so conditional facts pass inline. `phase="loading"`
  * renders a skeleton of the same shape, with a facts bar when `facts` is passed, so the page does
  * not jump when the numbers arrive. `phase` takes a `Phase` or the query itself, as on every data
- * part: a pending query is the skeleton, one headline line by default (a short sentence). A `sentence`
+ * part: a pending query that is fetching is the skeleton, one headline line by default (a short
+ * sentence). One paused for lack of a connection with no data is not loading: it says "You are
+ * offline", drops the sentence and is not busy. A `sentence`
  * passed while loading is the expected shape: it is held invisible, so a headline that wraps at a
  * phone width keeps its line count and the page does not jump. An `error` phase with no `sentence` draws
  * no skeleton and is not busy: it holds the headline's line height and says the cause with a Retry
@@ -154,7 +157,17 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
       </div>
     )
   }
-  if (tag === 'loading' || tag === 'offline' || props.sentence === undefined) {
+  if (tag === 'offline') {
+    return (
+      <div data-slot="page-summary" className="flex min-w-0 flex-col gap-1">
+        <output className="flex min-h-lh min-w-0 items-center text-lg">
+          <OfflineLine />
+        </output>
+        {props.facts !== undefined && <div aria-hidden="true" className="h-lh text-xs" />}
+      </div>
+    )
+  }
+  if (tag === 'loading' || props.sentence === undefined) {
     return (
       <div
         data-slot="page-summary"

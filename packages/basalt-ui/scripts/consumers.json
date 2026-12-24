@@ -1,6 +1,7 @@
 {
   "batchWrites": "basalt-ui:apps/playground/src/routes/kit/reach/job-tiles.tsx (the job table's Clear filters writes the status and the search in one navigate; issue_9566)",
   "combineQueries": "argo:apps/dashboard/src/lib/phase.ts (`phaseOf` joins the reads behind one part by hand, in 23 files; issue_10153)",
+  "phaseTag": "argo:apps/dashboard/src/lib/phase.ts (`pagePhase` re-reads the flags of a joined read to word what a page shows; issue_10350)",
   "toggleSlot": "free-planning-poker:apps/site/src/components/stats/history.tsx (two chart cards hold a segmented view and a switch through filterSlot, which loads every input; issue_7571)",
   "SIZE_CLASSES": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel copies the viewport thresholds; basalt-ui#5809)",
   "asideDockQuery": "free-planning-poker:apps/room/src/shell/panel-rail/panel-store.ts (the room's side panel copies the 720 px main floor it docks by; basalt-ui#5809)",

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { Card, CardPhase } from '../ui/card'
-import { combineQueries, resolveFrame, resolvePhase } from './phase'
+import { combineQueries, phaseTag, resolveFrame, resolvePhase } from './phase'
 import type { FrameState, PhaseTag } from './phase'
 import { PhaseBoundary } from './phase-boundary'
 import type { Phase, QueryStateLike } from './ports'
@@ -458,5 +458,15 @@ describe('combineQueries, one query', () => {
 
   test('no query at all is ready', () => {
     expect(phaseOf().tag).toBe('ready')
+  })
+})
+
+describe('phaseTag', () => {
+  test('says what a phase, a query or a combined read shows', () => {
+    const paused = result({ isPending: true, fetchStatus: 'paused' })
+    expect(phaseTag('stale')).toBe('stale')
+    expect(phaseTag(paused)).toBe('offline')
+    expect(phaseTag(combineQueries(result({ data: 1 }), paused))).toBe('offline')
+    expect(phaseTag(combineQueries(result({ data: 1 }), result({ data: 2 })))).toBe('ready')
   })
 })

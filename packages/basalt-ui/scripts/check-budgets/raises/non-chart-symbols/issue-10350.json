@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "phaseTag (./cards): page code asks what a phase or a combined read shows without reading query flags (issue_10350).",
+  "repo": "basalt-ui"
+}
