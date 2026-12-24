@@ -42,7 +42,8 @@ const FIXTURES: Record<string, string> = {
     `<div style="height:1100px"></div><div class=reveal ${BOX}></div><div style="height:2000px"></div>`,
     `@keyframes enter{from{opacity:0;transform:translateY(20px)}}
      @media (prefers-reduced-motion: no-preference){@supports (animation-timeline: view()){
-     .reveal{animation:enter linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}}`,
+     .reveal{animation-name:enter;animation-duration:auto;animation-timing-function:linear;animation-fill-mode:both;
+     animation-timeline:view();animation-range:entry 0% entry 35%}}}`,
   ),
   // A tagged picture whose color changes at 2 s: its live frames differ.
   '/paint': page(
