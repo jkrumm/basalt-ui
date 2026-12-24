@@ -50,7 +50,9 @@ release config.
 ## Proof pictures
 
 The pictures on basalt-ui.com are retaken outside the release. A stale one (its page changed since it was taken) does
-not stop a release; after the publish the release files a signal that names `make proofs` and the stale ids. A proof
+not stop a release; after the publish the release files a signal that names `make proofs` and the stale ids. Its title
+is the same for every release, so while its Issue is open a later release adds to it. Intake drops it when that Issue
+closed within a day of its filing; the release then warns to run `make proofs`. A proof
 that no longer matches the package (`proof.ts --check` fails) still refuses the release.
 
 ```bash

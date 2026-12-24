@@ -386,19 +386,26 @@ await_full_ci() {
 
 # ── Around the publish ───────────────────────────────────────────────────────
 # signal_stale <version>
-# A published release with stale proof pictures files one signal for the retake. A failed filing only warns: the
-# package is on npm either way.
+# A published release with stale proof pictures files one signal for the retake. The title carries no version, so intake
+# adds a later release to the open Issue instead of filing another. A signal that is not filed only warns: the package is
+# on npm either way.
 signal_stale() {
-  local version="$1" ids text
+  local version="$1" ids text answer
   [ -n "$stale" ] || return 0
   ids=$(sed -E 's/^warning: ([^:]*):.*/\1/' <<<"$stale" | paste -sd ' ' -)
   text="why: v$version was published while proof pictures on basalt-ui.com show pages that have since changed.
 what: stale pictures: $ids (apps/marketing/src/data/proof.json; scripts/proofs.sh).
 change: run \`make proofs\` from the main checkout (docs/release.md § Proof pictures).
-acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no stale warning for: $ids."
-  factory signal file --from agent:basalt-ui --repo basalt-ui \
-    --title "Retake the stale proof pictures after v$version" --text "$text" >&2 ||
+acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no stale warning at all."
+  # Intake answers `dropped` with exit 0 for a repeat of an Issue that closed within its window.
+  if answer=$(factory signal file --from agent:basalt-ui --repo basalt-ui \
+    --title "Retake the stale proof pictures" --text "$text" --format json) &&
+    ! grep -q '"outcome": *"dropped"' <<<"$answer"; then
+    printf '%s\n' "$answer" >&2
+  else
+    printf '%s\n' "$answer" >&2
     echo "warning: no signal filed for the stale proof pictures ($ids): run \`make proofs\`" >&2
+  fi
 }
 
 # after_publish <publish run before> <version>
