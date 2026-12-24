@@ -97,6 +97,7 @@ The head (transformIndexHtml), replacing 2.x basaltAppPlugin:
   <meta charset> hoisted first, a viewport meta when the shell has none, the theme script from
   basalt-ui/theme-script (once; options: themeScript, false to omit), and the theme-color pair
   (themeColor: 'auto' = the default palette's canvas, a { light, dark } pair, or false).
+  setScheme and a mounted BasaltProvider give the browser bar the color of a picked scheme.
   themeScript takes the script's own options (key: the storage key it reads, default basalt:scheme;
   attribute, default, cookie, appearance, zoom) and file: true, which emits the script as
   basalt-theme.<hash>.js and loads it with a blocking <script src> in the head instead of inline,

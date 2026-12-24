@@ -42,10 +42,31 @@ export function readScheme(
   return readStorage(key) ?? (cookie ? readCookie(cookie) : undefined)
 }
 
+/**
+ * The browser bar takes the canvas of a picked scheme: both `theme-color` metas of the head's media
+ * pair get that scheme's color, and each its own again on `auto`. The colors are read from the metas,
+ * so an app's own stay its own and a page without them gets nothing.
+ */
+export function syncThemeColor(): void {
+  const scheme = document.documentElement.getAttribute(SCHEME_ATTRIBUTE)
+  const metas = [
+    ...document.querySelectorAll<HTMLMetaElement>(
+      'meta[name="theme-color"][media^="(prefers-color-scheme"]',
+    ),
+  ]
+  // The first write keeps each meta's own color beside it; `siteScript()` reads the same attribute.
+  for (const meta of metas) meta.dataset['own'] ??= meta.content
+  const picked = metas.find(
+    (meta) => meta.getAttribute('media') === `(prefers-color-scheme: ${scheme})`,
+  )
+  for (const meta of metas) meta.content = (picked ?? meta).dataset['own'] ?? meta.content
+}
+
 function apply(value: Scheme): void {
   const root = document.documentElement
   if (value === 'auto') root.removeAttribute(SCHEME_ATTRIBUTE)
   else root.setAttribute(SCHEME_ATTRIBUTE, value)
+  syncThemeColor()
 }
 
 /**
@@ -67,6 +88,7 @@ export function setScheme(
   if (value === undefined) {
     const stored = readScheme({ key: declaredKey, cookie: declaredCookie })
     if (stored) apply(stored)
+    else syncThemeColor()
     return
   }
   apply(value)

@@ -37,3 +37,37 @@ describe('BasaltProvider persist', () => {
     expect(localStorage.getItem(SCHEME_KEY)).toBe('dark')
   })
 })
+
+describe('BasaltProvider and the browser bar', () => {
+  const pair =
+    '<meta name="theme-color" media="(prefers-color-scheme: light)" content="white">' +
+    '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="black">'
+  const bar = (): (string | null)[] =>
+    [...document.querySelectorAll('meta[name="theme-color"]')].map((meta) =>
+      meta.getAttribute('content'),
+    )
+
+  afterEach(() => {
+    document.head.innerHTML = ''
+  })
+
+  test('a picked scheme colors the bar, auto gives the media pair again', () => {
+    document.head.innerHTML = pair
+    const view = render(<BasaltProvider scheme="dark">x</BasaltProvider>)
+    expect(bar()).toEqual(['black', 'black'])
+    view.rerender(<BasaltProvider scheme="auto">x</BasaltProvider>)
+    expect(bar()).toEqual(['white', 'black'])
+  })
+
+  test('with no scheme prop, the pick the boot script stamped on reload colors the bar', () => {
+    document.head.innerHTML = pair
+    root().setAttribute('data-theme', 'dark')
+    render(<BasaltProvider>x</BasaltProvider>)
+    expect(bar()).toEqual(['black', 'black'])
+  })
+
+  test('themeColor false: no meta, nothing written', () => {
+    render(<BasaltProvider scheme="dark">x</BasaltProvider>)
+    expect(document.head.innerHTML).toBe('')
+  })
+})
