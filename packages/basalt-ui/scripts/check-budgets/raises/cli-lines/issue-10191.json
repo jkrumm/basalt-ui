@@ -1,0 +1,5 @@
+{
+  "by": 9,
+  "reason": "The lint bin skips a file of a nested install (a git worktree), which the edit hook asks separately. Consumer: the apps factory leads work in (argo, free-planning-poker).",
+  "repo": "basalt-ui"
+}
