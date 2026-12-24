@@ -2,6 +2,17 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.59.0](https://github.com/jkrumm/basalt-ui/compare/v3.58.0...v3.59.0) (2026-12-24)
+Scatter can now leave the focused point's x value off the axis, for a chart that withholds it in its tooltip. SiteTimeline pin labels stay one line apart away from a note.
+
+
+### Added
+
+* Scatter: x.readout: false draws no x value on the axis for the focused point and keeps the ticks, for any focused point; the tooltip is unchanged. <!-- upstream: 10528 -->
+
+### Fixed
+
+* SiteTimeline: a note on one pin label now lowers only the labels under it, so a stack elsewhere on the axis stays one line apart. <!-- upstream: 10547 -->
 ## [3.58.0](https://github.com/jkrumm/basalt-ui/compare/v3.57.0...v3.58.0) (2026-12-24)
 A confirm dialog can now word its Cancel button for your question and carry your own test ids.
 
