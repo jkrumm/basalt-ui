@@ -489,6 +489,7 @@ export function DateTimePicker({
           {...(minDay !== undefined && { disabled: { before: minDay } })}
           onSelect={(day) => setDraftDay(toCalendarDate(day))}
         />
+        {/* oxlint-disable-next-line basalt/control-home -- the time is a draft the popup holds until Done commits it; no basalt-ui gap */}
         <Input
           type="time"
           className="mt-3 w-full"
