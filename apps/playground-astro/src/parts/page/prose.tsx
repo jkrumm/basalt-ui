@@ -14,7 +14,7 @@ export function Demo(): ReactElement {
         <li>Show the threshold as a line, not a footnote.</li>
       </ul>
       <pre>
-        <code>bunx basalt-ui init</code>
+        <code>./node_modules/.bin/basalt-ui init --profile app --root src</code>
       </pre>
     </Prose>
   )
