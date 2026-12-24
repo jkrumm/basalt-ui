@@ -13,9 +13,11 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -57,13 +59,14 @@ function tree(name: 'single' | 'workspace'): Tree {
   writeFileSync(bin, BIN_STUB)
   chmodSync(bin, 0o755)
   symlinkSync(OXLINT, join(pkgDir, 'node_modules/.bin/oxlint'))
-  return { root, bin, tmp: mkdtempSync(join(tmpdir(), 'basalt-hook-tmp-')) }
+  const tmp = mkdtempSync(join(tmpdir(), 'basalt-hook-tmp-'))
+  dirs.push(tmp)
+  return { root, bin, tmp }
 }
 
 type Call = { event: string; input?: Record<string, unknown>; cwd?: string; raw?: string }
 
 function hook(t: Tree, { event, input = {}, cwd = t.root, raw }: Call) {
-  dirs.push(t.tmp)
   const run = spawnSync('node', [join(t.root, '.basalt/hook.mjs'), event], {
     cwd,
     input: raw ?? JSON.stringify({ cwd, ...input }),
@@ -311,10 +314,31 @@ describe('a shim that cannot run the bin allows the edit, with one line naming t
   })
 })
 
+describe('the once-per-session markers', () => {
+  it('sit in one directory, and a marker older than a week goes with the next one', () => {
+    const t = tree('single')
+    const file = offender(t, 'src/a.tsx')
+    const say = (session: string) =>
+      hook(t, { event: 'post-edit', input: { session_id: session, ...edit(file) } })
+    say('first')
+    const [dir] = readdirSync(t.tmp).filter((name) => name.startsWith('basalt-notes-'))
+    const markers = join(t.tmp, dir!)
+    const [first] = readdirSync(markers)
+    writeFileSync(join(markers, 'kept.txt'), '')
+    const old = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)
+    for (const name of [first!, 'kept.txt']) utimesSync(join(markers, name), old, old)
+    say('second')
+    const left = readdirSync(markers)
+    expect(left).not.toContain(first!)
+    expect(left).toContain('kept.txt')
+    expect(left.length).toBe(2)
+  })
+})
+
 describe('the shim', () => {
-  it('is at most 170 lines and runs the local bin, never bunx', () => {
+  it('is at most 190 lines and runs the local bin, never bunx', () => {
     // It runs when nothing else can (no bin, no runtime), so it stays small enough to read whole.
-    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(170)
+    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(190)
     expect(SHIM).toContain('node_modules/.bin/basalt-ui')
     expect(SHIM).not.toMatch(/\b(?:bunx|npx)\b/)
     expect(existsSync(OXLINT)).toBe(true)

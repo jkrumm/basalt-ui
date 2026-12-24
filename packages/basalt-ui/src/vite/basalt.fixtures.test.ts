@@ -3,13 +3,15 @@
  * Peer and seed gates at buildStart, the eject config (present only with ejects, and an SSR build
  * that resolves through it), sources.css and the head.
  */
-import { afterEach, describe, expect, it } from 'bun:test'
+import { afterAll, afterEach, describe, expect, it } from 'bun:test'
 import {
   appendFileSync,
   cpSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -35,6 +37,7 @@ import {
   makeApp,
   read,
   readManifest,
+  scratchDir,
   writeManifest,
 } from '../../test/fixtures/vite/harness'
 import type { App } from '../../test/fixtures/vite/harness'
@@ -45,6 +48,23 @@ import { basalt } from './index'
 type BasaltOptions = Parameters<typeof basalt>[0]
 
 afterEach(cleanup)
+
+const started = Date.now()
+
+// workbox-build writes its unbundled worker to a `tempy` dir and never removes it. Only a dir of this
+// run whose worker imports workbox from this checkout goes.
+afterAll(() => {
+  const repo = join(import.meta.dir, '../../../..')
+  for (const name of readdirSync(tmpdir())) {
+    if (!/^[0-9a-f]{32}$/.test(name)) continue
+    const dir = join(tmpdir(), name)
+    const worker = join(dir, 'sw.js')
+    if (!existsSync(worker) || statSync(worker).mtimeMs < started) continue
+    if (readFileSync(worker, 'utf8').includes(`${repo}/node_modules/`)) {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+})
 
 const config = (app: App, extra: InlineConfig = {}, options?: BasaltOptions): InlineConfig => ({
   root: app.dir,
@@ -98,7 +118,7 @@ describe('peer gate', () => {
 function installTwice(app: App): void {
   const mark = (pkg: string, copy: string): void =>
     appendFileSync(join(pkg, 'src/core/cn.ts'), `\nexport const copy = '${copy}'\n`)
-  const lib = join(realpathSync(mkdtempSync(join(tmpdir(), 'basalt-lib-'))), 'ui-lib')
+  const lib = join(scratchDir('basalt-lib-'), 'ui-lib')
   const second = join(lib, 'node_modules/basalt-ui')
   cpSync(app.pkg, second, { recursive: true })
   for (const peer of ['clsx', 'tailwind-merge']) {
@@ -311,7 +331,7 @@ describe('eject config', () => {
 
 /** A library outside the app's `node_modules`, linked at `linkAt`, whose source imports an accordion. */
 function linkLibrary(name: string, linkAt: string): void {
-  const dir = join(realpathSync(mkdtempSync(join(tmpdir(), 'basalt-lib-'))), name)
+  const dir = join(scratchDir('basalt-lib-'), name)
   mkdirSync(join(dir, 'src'), { recursive: true })
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name }))
   writeFileSync(join(dir, 'src/view.tsx'), `import { Accordion } from 'basalt-ui/ui/accordion'\n`)

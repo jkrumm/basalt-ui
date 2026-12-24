@@ -1,0 +1,5 @@
+kind: Fixed
+body: The managed editor hook keeps its once-per-session markers in one per-user temp directory and removes them after a week, instead of leaving one file per session in TMPDIR for good.
+time: 2026-12-24T01:12:53.022082+01:00
+custom:
+    Issues: "9890"

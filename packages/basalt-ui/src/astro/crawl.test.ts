@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { afterAll, describe, expect, it } from 'bun:test'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -8,8 +8,11 @@ import { CRAWLERS, llmsTxt, robotsTxt, writeCrawlFiles, writeSitemapXml } from '
 import type { CrawlBuild } from './crawl'
 import { basaltAstro } from './index'
 
+const scratch = mkdtempSync(join(tmpdir(), 'basalt-crawl-'))
+afterAll(() => rmSync(scratch, { recursive: true, force: true }))
+
 function folder(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), 'basalt-crawl-'))
+  const root = mkdtempSync(join(scratch, 'case-'))
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, name)), { recursive: true })
     writeFileSync(join(root, name), text)

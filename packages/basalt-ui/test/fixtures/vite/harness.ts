@@ -41,6 +41,13 @@ export function cleanup(): void {
   for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true })
 }
 
+/** A temp dir, as its real path, that `cleanup` removes. */
+export function scratchDir(prefix: string): string {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)))
+  scratch.push(dir)
+  return dir
+}
+
 function installPackage(app: string): string {
   const pkg = join(app, 'node_modules/basalt-ui')
   cpSync(join(FIXTURES, 'pkg'), pkg, { recursive: true })
@@ -61,8 +68,7 @@ export type App = { dir: string; pkg: string }
 
 /** A consumer copy with basalt-ui installed and `peers` linked from this repo's install. */
 export function makeApp(name: string, peers: readonly string[] = PARTS_PEERS): App {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), `basalt-vite-${name}-`)))
-  scratch.push(dir)
+  const dir = scratchDir(`basalt-vite-${name}-`)
   cpSync(join(FIXTURES, 'consumers', name), dir, { recursive: true })
   const pkg = installPackage(dir)
   for (const peer of peers) {

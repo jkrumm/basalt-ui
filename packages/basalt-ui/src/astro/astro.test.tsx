@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'bun:test'
+import { afterAll, describe, expect, it } from 'bun:test'
 import {
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -24,7 +25,9 @@ import { SPECULATION_HEADER, speculationRules, SPECULATION_RULES_FILE } from './
 import { renderSiteSources, siteImports, tokenSheets } from './sources'
 
 const PKG = join(import.meta.dir, '../..')
-const tmp = (): string => mkdtempSync(join(tmpdir(), 'basalt-astro-'))
+const scratch = mkdtempSync(join(tmpdir(), 'basalt-astro-'))
+afterAll(() => rmSync(scratch, { recursive: true, force: true }))
+const tmp = (): string => mkdtempSync(join(scratch, 'case-'))
 
 describe('ASTRO_PARTS', () => {
   it('is the matrix record: every part, its interaction and its best mode', () => {
