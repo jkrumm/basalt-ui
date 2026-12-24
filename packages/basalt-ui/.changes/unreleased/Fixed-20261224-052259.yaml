@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'Table: a one-line entity name link has a 24 px hit area (44 px on touch) without changing the row height.'
+time: 2026-12-24T05:22:59.59435+01:00
+custom:
+    Issues: "10215"

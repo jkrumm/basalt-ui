@@ -38,6 +38,7 @@ describe('entity name link', () => {
     const link = document.querySelector<HTMLElement>('[data-slot="table-entity-name"] a')
     expect(link?.className).toContain('block')
     expect(link?.className).toContain('truncate')
+    expect(link?.className).toContain('min-h-6')
   })
 })
 
