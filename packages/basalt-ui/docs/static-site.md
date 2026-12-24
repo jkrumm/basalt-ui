@@ -157,6 +157,14 @@ would write the stored choice twice. The provider costs about 0.5 KB gzip on top
 smallest island (a provider and one `Button`) about 9 KB, nearly all of it the button's class table;
 `check-budgets` holds both (rows `provider-v3` and `island-button`).
 
+## A site with styles of its own
+
+When an Astro site with its own stylesheet takes the `site` profile (`docs/astro.md`), three things change.
+
+- **Class names can collide with Tailwind utilities.** A class in your stylesheet or a component's `<style>`, such as `.outline` or `.reveal`, also gets the utility's rules, so an icon grows a box or an element animates twice. `basalt-ui doctor` warns with file and line. Rename the class unless you mean both.
+- **List markers disappear outside `Prose`.** Tailwind's preflight removes bullets and numbers. Wrap long-form text in `Prose`, or set `list-style` on your own list.
+- **Lint rules live in two files.** `init` and `sync` write `extends`, the preset's `settings` and ignored trees into `.oxlintrc.json`. Keep your rules in `.oxlintrc.base.json` and list it first: `"extends": ["./.oxlintrc.base.json", "./.oxlintrc.basalt.json"]`.
+
 ## What a static page does not get
 
 Components, the Tailwind bridge, charts and the shell are other profiles. They read the same tokens,

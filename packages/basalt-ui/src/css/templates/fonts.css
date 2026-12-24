@@ -6,6 +6,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 200 1000;
+  font-stretch: 100%;
   src: url('./files/nunito-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -18,6 +19,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 200 1000;
+  font-stretch: 100%;
   src: url('./files/nunito-sans-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -77,6 +79,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 200 1000;
+  font-stretch: 100%;
   src: url('./files/nunito-sans-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+0030-0039;
 }

@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test'
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { runOxlint } from './engine'
+import { isScanned, rootFiles, runOxlint } from './engine'
 import type { Project } from './engine'
 
 const OXLINT = resolve(
@@ -40,6 +41,30 @@ function inTerminal<T>(value: string | undefined, fn: () => T): T {
     else process.env['TERMINAL_EMULATOR'] = before
   }
 }
+
+describe('what git ignores', () => {
+  const rows = (project: Project) => ({
+    files: rootFiles(project),
+    ignored: isScanned(project, 'out/a.css'),
+  })
+
+  it('is left out of a scan in a repository, a tracked file excepted, and read outside one', () => {
+    const root = mkdtempSync(join(tmpdir(), 'basalt-engine-'))
+    dirs.push(root)
+    mkdirSync(join(root, 'out'))
+    writeFileSync(join(root, '.gitignore'), 'out/\n')
+    writeFileSync(join(root, 'out', 'a.css'), 'a {}\n')
+    writeFileSync(join(root, 'out', 'kept.css'), 'a {}\n')
+    writeFileSync(join(root, 'b.css'), 'a {}\n')
+    const project: Project = { root, manifest: null, roots: [['.', 'app']] }
+    expect(rows(project)).toEqual({ files: ['b.css', 'out/a.css', 'out/kept.css'], ignored: true })
+
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root })
+    git('init', '-q')
+    git('add', '-f', 'out/kept.css')
+    expect(rows(project)).toEqual({ files: ['b.css', 'out/kept.css'], ignored: false })
+  })
+})
 
 describe('runOxlint', () => {
   it('reports the same findings in a JetBrains terminal, where oxlint names files as file URLs', () => {

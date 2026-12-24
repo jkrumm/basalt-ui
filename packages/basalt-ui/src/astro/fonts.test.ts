@@ -2,12 +2,18 @@ import { expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { BASALT_FONTS } from './fonts'
 
-it('declares the width range on the heading face alone', () => {
+it('declares the width of the two faces a heading is drawn with', () => {
   expect(BASALT_FONTS.map((font) => [font.name, font.stretch])).toEqual([
-    ['Nunito Sans', undefined],
+    ['Nunito Sans', '100%'],
     ['Hubot Sans', '75% 125%'],
     ['JetBrains Mono', undefined],
   ])
+})
+
+// A digit in a heading is Nunito's: a face that declares no width is squeezed to the heading's 88%.
+it('holds the Head Digits face at its own width', () => {
+  const component = readFileSync(new URL('./BasaltFonts.astro', import.meta.url), 'utf8')
+  expect(component).toMatch(/font-family:'Head Digits';[^}]*font-stretch:100%;/)
 })
 
 // Astro writes each `--basalt-font*` variable as the face and these fallbacks, over the token sheet's.

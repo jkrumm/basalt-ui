@@ -1,0 +1,5 @@
+{
+  "by": 150,
+  "consumer": "craft-adopt-site (Issue 10038): doctor warns when a class of the site's own sheet or <style> is also a Tailwind utility (cli/doctor/utility-clash.ts), lint leaves out what git ignores, init writes no Layout.astro beside a site's layouts. Consumer: jkrumm.com and every Astro site with styles of its own.",
+  "repo": "basalt-ui"
+}

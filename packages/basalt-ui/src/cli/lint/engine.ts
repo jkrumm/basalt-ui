@@ -89,7 +89,18 @@ export function inShotOut(root: string, rel: string): boolean {
   )
 }
 
-/** Every lintable file under the declared roots (shot output excepted), relative to the install root, sorted. */
+/** The files of `files` that git ignores; none outside a repository, or without git. A tracked file is never one. */
+function gitIgnored(project: Project, files: readonly string[]): Set<string> {
+  if (files.length === 0) return new Set()
+  const run = spawnSync('git', ['-C', project.root, 'check-ignore', '-z', '--stdin'], {
+    input: files.join('\0'),
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
+  return new Set(run.status === 0 ? run.stdout.split('\0').filter((f) => f !== '') : [])
+}
+
+/** Every lintable file under the declared roots (shot and git-ignored output excepted), relative to the install root, sorted. */
 export function rootFiles(project: Project): string[] {
   const skip = generated(project)
   const seen = new Set<string>()
@@ -98,7 +109,8 @@ export function rootFiles(project: Project): string[] {
       if (!skip.has(file) && !inShotOut(project.root, file)) seen.add(file)
     }
   }
-  return [...seen].toSorted()
+  const ignored = gitIgnored(project, [...seen])
+  return [...seen].filter((file) => !ignored.has(file)).toSorted()
 }
 
 /** True when `rel` (install-relative) sits under a declared root. */
@@ -380,7 +392,8 @@ export function isScanned(project: Project, rel: string): boolean {
     inRoots(project, rel) &&
     !rel.split('/').some((segment) => SKIPPED_DIRS.has(segment)) &&
     !generated(project).has(rel) &&
-    !inShotOut(project.root, rel)
+    !inShotOut(project.root, rel) &&
+    !gitIgnored(project, [rel]).has(rel)
   )
 }
 

@@ -112,6 +112,16 @@ describe('init --profile site', () => {
     expect(readFileSync(join(dir, 'src/layouts/Layout.astro'), 'utf8')).toBe('<slot />\n')
   })
 
+  it("writes no Layout.astro beside the site's other layouts, and keeps the stock page", async () => {
+    const { dir, log } = await siteRepo(STOCK, {
+      'src/layouts/Base.astro': '<slot />\n',
+      'src/pages/index.astro': STOCK_INDEX,
+    })
+    expect(existsSync(join(dir, 'src/layouts/Layout.astro'))).toBe(false)
+    expect(readFileSync(join(dir, 'src/pages/index.astro'), 'utf8')).toBe(STOCK_INDEX)
+    expect(log).toContain('kept src/layouts')
+  })
+
   it('the class rules fire on class="…" in a site page, and a reasoned waiver holds', async () => {
     const { dir } = await siteRepo()
     const page = 'src/pages/offender.astro'

@@ -430,6 +430,38 @@ describe('check 12: site root paint', () => {
   })
 })
 
+describe('check 12: a site class that is also a utility', () => {
+  const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
+  const sheet = "@import 'tailwindcss';\n@utility reveal {\n  opacity: 1;\n}\n"
+
+  it('warns on a component style and a site sheet, with file and line, and still passes', async () => {
+    const dir = makeTree('site', {
+      [SHEET]: sheet,
+      'src/components/Icon.astro':
+        '<svg class="outline"></svg>\n<style>\n  .outline { fill: none }\n  .icon-only { content: ".underline" }\n</style>\n',
+      'src/styles/site.css': '/* .hidden */\n@media print {\n  .page .reveal { opacity: 0 }\n}\n',
+    })
+    const r = await runCheck(dir, 12)
+    expect(r.status).toBe('pass')
+    expect(r.warnings?.map((w) => w.split(' is also')[0])).toEqual([
+      'src/components/Icon.astro:3: .outline',
+      'src/styles/site.css:3: .reveal',
+    ])
+  })
+
+  it('passes with a warning when the sheet cannot be asked', async () => {
+    const dir = makeTree('site', {
+      [SHEET]: "@import './gone.css';\n",
+      'src/styles/site.css': '.outline { fill: none }\n',
+    })
+    const r = await runCheck(dir, 12)
+    expect(r.status).toBe('pass')
+    expect(r.warnings).toEqual([
+      expect.stringContaining('site class clashes not checked: ./gone.css'),
+    ])
+  })
+})
+
 const SITE =
   "import react from '@astrojs/react'\nimport sitemap from '@astrojs/sitemap'\nimport { basaltAstro } from 'basalt-ui/astro'\nexport default { site: 'https://example.com', integrations: [react(), basaltAstro({ crawl: {} }), sitemap()] }\n"
 

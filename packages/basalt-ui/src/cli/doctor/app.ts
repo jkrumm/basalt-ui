@@ -12,6 +12,8 @@ import { resolveAppDir } from '../index'
 import { readAstroConfig, setsOption } from './astro-config'
 import { isCodeRoutedApp } from '../router-wiring'
 import { routePatterns, typechecksBeforeTree } from '../route-tree'
+import { utilityClashes } from './utility-clash'
+import type { Sheet } from './utility-clash'
 import {
   filesUnder,
   need,
@@ -118,11 +120,11 @@ const ROOT_PAINT = /:where\(:root\)\s*\{\s*background-color:\s*var\(--basalt-can
 const BODY_PAINT = /<(?:html|body)\b[^>]*[\s"'`{]bg-background(?=[\s"'`}>])/
 
 /** The sheet a site loads: the nearest installed `basalt-ui` at or above the install root, or none. */
-function installedSheet(ctx: Ctx): string | null {
+function installedSheet(ctx: Ctx): Sheet | null {
   let dir = resolve(ctx.root)
   for (;;) {
     const text = readText(dir, SHEET)
-    if (text !== null) return text
+    if (text !== null) return { path: resolve(dir, SHEET), text }
     const up = dirname(dir)
     if (up === dir) return null
     dir = up
@@ -140,7 +142,7 @@ function paintFindings(ctx: Ctx, roots: readonly string[]): string[] {
     .map((file) => ({ file, text: readText(ctx.root, file) ?? '' }))
     .filter((s) => /<html[\s>]/.test(s.text))
   const sheet = installedSheet(ctx)
-  if (sheet === null || ROOT_PAINT.test(sheet)) return []
+  if (sheet === null || ROOT_PAINT.test(sheet.text)) return []
   return layouts
     .filter((s) => !BODY_PAINT.test(s.text))
     .map(
@@ -322,7 +324,7 @@ function trackedSources(ctx: Ctx, configs: readonly Source[]): string[] {
 const check12 = (name: string): Check => ({
   id: 12,
   name,
-  run: (ctx) => {
+  run: async (ctx) => {
     const manifest = need(ctx)
     // Each root is held to its own profile: a `tokens` root beside an app owes no app wiring.
     const declared = rootsOf(manifest)
@@ -384,7 +386,9 @@ const check12 = (name: string): Check => ({
       )
       findings.push(...viteFindings(ctx, scoped, viteConfigs(ctx, viteRoots, notVite), appConfigs))
     }
+    const warnings: string[] = []
     if (siteRoots.length > 0) {
+      warnings.push(...(await utilityClashes(ctx, siteRoots, installedSheet(ctx))))
       findings.push(...siteFindings(ctx, siteRoots))
       findings.push(...paintFindings(ctx, siteRoots))
     }
@@ -446,7 +450,7 @@ const check12 = (name: string): Check => ({
       }
     }
 
-    return verdictOf(findings, 'app wiring is complete')
+    return { ...verdictOf(findings, 'app wiring is complete'), warnings }
   },
 })
 
