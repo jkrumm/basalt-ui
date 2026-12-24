@@ -11,8 +11,10 @@
  *   - the head's newest `pull_request` run of this workflow (cancelled ones aside) is a completed `success`; a head with
  *     no finished run of its own (`factory land` merges a rebase that proved its tree on an earlier head) takes the newest
  *     finished `pull_request` run on another head of the same pull request whose tree is exactly the pushed commit's,
- *   - master's last push run that ran the jobs is a success. A run that stood on a proof is passed over and an unfinished
- *     one that may run the jobs is a doubt, so a late red is not hidden, and on a red master everything runs.
+ *   - master's last finished push run that ran the jobs is a success. A run that stood on a proof is passed over. An
+ *     unfinished one that may run the jobs does not count against the proof above: its red is filed on the newest master
+ *     head when it ends (ci.yml, `Mark the newest master head`). Without such a proof it is a doubt, so a late red is not
+ *     hidden behind a green this push does not run. On a red master everything runs.
  * Any doubt, a failed lookup included, runs the jobs. The script never fails the run: it writes `run=<id>` (empty: run
  * the jobs) to `$GITHUB_OUTPUT` and the reason to the job summary. The pull request's run is a selection; the whole
  * suites and matrices run in the nightly.
@@ -70,33 +72,41 @@ export interface ProvenPorts {
 }
 
 export type Verdict =
-  | { stands: true; run: Run; head: string; pull: number }
+  | { stands: true; run: Run; head: string; pull: number; unfinished?: string }
   | { stands: false; reason: string }
 
 const full = (reason: string): Verdict => ({ stands: false, reason })
 
-/** Why master's state forces the jobs, or null when its last run that ran them is green. */
-function masterDoubt(ports: ProvenPorts): string | null {
+/** master's push runs, read newest first: whether one forces every job, and the newest unfinished one that may run them. */
+interface MasterState {
+  /** why every job runs whatever the pushed tree's proof; null when master's last finished judged run is green */
+  doubt: string | null
+  /** the newest unfinished run of master that may run the jobs */
+  pending: Run | null
+}
+
+function masterState(ports: ProvenPorts): MasterState {
   const runs = ports.branchRuns()
-  if (runs === null) return "master's runs cannot be read"
+  if (runs === null) return { doubt: "master's runs cannot be read", pending: null }
+  let pending: Run | null = null
   for (const run of runs) {
     if (run.conclusion === 'cancelled') continue
     const done = run.status === 'completed'
     if (done && run.conclusion !== 'success')
-      return `master's last judged run is ${run.conclusion} (${run.url})`
+      return { doubt: `master's last judged run is ${run.conclusion} (${run.url})`, pending }
     const stood = ports.stoodOnProof(run.id)
-    if (stood === null) return `the jobs of ${run.url} cannot be read`
+    if (stood === null) return { doubt: `the jobs of ${run.url} cannot be read`, pending }
     if (stood) continue
-    // A run that may still go red would be hidden behind this one's green.
-    return done ? null : `an earlier run of master that may run the jobs is unfinished (${run.url})`
+    if (done) return { doubt: null, pending }
+    pending ??= run
   }
-  return 'no recent run of master ran the jobs'
+  return { doubt: 'no recent run of master ran the jobs', pending }
 }
 
 const green = (run: Run): boolean => run.status === 'completed' && run.conclusion === 'success'
 
-/** Whether a green run of the head's pull request stands for the push of `sha` over `before`. The first doubt wins. */
-export function judge({
+/** The proof of the push of `sha` over `before`: a green run of the head's pull request, or of an earlier head with the same tree. */
+function provenBy({
   ports,
   sha,
   before,
@@ -105,9 +115,6 @@ export function judge({
   sha: string
   before: string
 }): Verdict {
-  const doubt = masterDoubt(ports)
-  if (doubt) return full(doubt)
-
   const pulls = ports.pullsOf(sha)
   if (pulls === null) return full('the pull requests of the commit cannot be read')
   const [pull, ...others] = pulls.filter((p) => p.merged && p.mergeSha === sha)
@@ -148,12 +155,34 @@ export function judge({
   return { stands: true, run: judged, head: judged.headSha, pull: pull.number }
 }
 
+/** Whether a green run of the head's pull request stands for the push of `sha` over `before`. The first doubt wins. */
+export function judge({
+  ports,
+  sha,
+  before,
+}: {
+  ports: ProvenPorts
+  sha: string
+  before: string
+}): Verdict {
+  const master = masterState(ports)
+  if (master.doubt) return full(master.doubt)
+  const proof = provenBy({ ports, sha, before })
+  // A proof of the pushed tree stands over an unfinished run of master; that run's red is filed on the newest head when it ends.
+  if (proof.stands) return master.pending ? { ...proof, unfinished: master.pending.url } : proof
+  if (!master.pending) return proof
+  return full(`${proof.reason}, and an earlier run of master is unfinished (${master.pending.url})`)
+}
+
 /** The text of the job summary and the `run` output for a verdict. */
 export function report(verdict: Verdict): { output: string; summary: string } {
   if (!verdict.stands) return { output: 'run=\n', summary: `Every job runs: ${verdict.reason}.\n` }
+  const unfinished = verdict.unfinished
+    ? ` An earlier run of master is unfinished (${verdict.unfinished}); its red is filed on the newest head when it ends.`
+    : ''
   return {
     output: `run=${verdict.run.id}\n`,
-    summary: `Stands on the green run of #${verdict.pull} on head \`${verdict.head}\`: the trees are identical. ${verdict.run.url}\n`,
+    summary: `Stands on the green run of #${verdict.pull} on head \`${verdict.head}\`: the trees are identical. ${verdict.run.url}${unfinished}\n`,
   }
 }
 
