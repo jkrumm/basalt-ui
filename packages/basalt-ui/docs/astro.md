@@ -36,9 +36,9 @@ export default defineConfig({ integrations: [react(), basaltAstro()] })
 faces with the Astro Fonts API (Fontsource), inlines `themeScript()`, the scheme boot, in every head, and registers the `client:interaction` directive (the hydration ladder below names when to use it).
 At `astro:build:done` it runs the island check (below), then does two things to the built pages:
 
-- **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `AccentSwitch`, `SiteCodeBlock`,
+- **The listeners ride on the pages that need them.** A page that renders `ThemeSwitch`, `AccentSwitch`, `SiteMotionToggle`, `SiteCodeBlock`,
   `SiteTabs`, `SiteHeader`, a `SiteBento` (its following light is the default), a `SiteDiagram` or an eager `SitePicture` gets `siteScript()` in its head after the boot, with only the duties its markup
-  asks for (scheme switch, accent switch, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes); a page with none ships the boot alone, 0.8 kB (0.5 kB
+  asks for (scheme switch, accent switch, motion pause, copy, tabs, menu keys, eager pictures, the following light, a diagram's scenes); a page with none ships the boot alone, 0.8 kB (0.5 kB
   gzip). A page with a `client:only` island gets every duty, since that island leaves no markup to read, except the diagram's: it reads its picture once the page is parsed, so a `SiteDiagram` belongs outside such an island.
   The dev server and a site with an adapter (pages rendered on demand, which no build pass sees) inline
   all of them in every head.
@@ -122,6 +122,7 @@ part in it, for its islands.
 | `SiteFooter` | brand, link columns, fine print, licence and source links | nothing |
 | `ThemeSwitch` | light, dark, system | the integration's head script |
 | `AccentSwitch` | the accents the site ships as toggle buttons; sets `data-accent` and stores it as `setAppearance` does | the integration's head script, and a `tokens` output with `--accents` |
+| `SiteMotionToggle` | one icon button that pauses the page's motion (`data-motion="reduced"` on `main`), in the corner of the moving picture, never in a hero's text column | the integration's head script |
 | `SiteTabs`, `SiteTab` | tabs as platform markup; panels named by `label` | the integration's head script |
 | `SiteForm`, `SiteField`, `SiteSubmit` | a native form that posts to `action` | the browser: `required`, `type`, `:user-invalid` |
 | `SiteDataTable` | a table of plain columns and rows, numbers and dates formatted | nothing |

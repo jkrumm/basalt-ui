@@ -12,6 +12,8 @@ export const GLYPH_PATHS = {
   check: 'M3.5 8.5l3 3 6-7',
   chevron: 'M6 4l4 4-4 4',
   dash: 'M4.5 8h7',
+  pause: 'M6 3.5v9M10 3.5v9',
+  play: 'M5 3.5l7 4.5-7 4.5z',
 } as const
 
 export type GlyphName = keyof typeof GLYPH_PATHS

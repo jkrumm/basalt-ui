@@ -1,0 +1,7 @@
+/*
+ * The `static-motion-toggle` layout test's Tailwind v4 entry; `static-motion-toggle.layout.test.ts`
+ * compiles it into a temp directory.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source '../../../src/static/motion-toggle.tsx';
+@source '../../../src/static/glyphs.tsx';
