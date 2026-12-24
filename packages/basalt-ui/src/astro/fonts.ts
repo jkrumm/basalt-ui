@@ -5,7 +5,10 @@ type BasaltFont = {
   fallbacks: readonly string[]
   /** `false` drops Astro's metric fallback, for a face whose own one is in `fallbacks`. */
   optimizedFallbacks?: boolean
-  /** The width axis: a face that declares no range clamps every `font-stretch` to 100%. */
+  /**
+   * The width the face declares: the axis range of a face with one, `100%` for a face without. A face that
+   * declares none is not held at 100%: Chrome draws it at the element's `font-stretch`.
+   */
   stretch?: string
 }
 
@@ -21,6 +24,7 @@ export const BASALT_FONTS: readonly BasaltFont[] = [
     name: 'Nunito Sans',
     cssVariable: '--font-basalt-sans',
     weights: ['200 1000'],
+    stretch: '100%',
     // Astro's fallback sets Arial 3% narrower than Nunito runs, enough to wrap a paragraph one line later.
     optimizedFallbacks: false,
     fallbacks: [

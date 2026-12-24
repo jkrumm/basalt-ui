@@ -8,12 +8,13 @@ import { Font, fontData } from 'astro:assets'
 // Nunito's digits ahead of the heading face, over the file the body face already loads. It is written
 // here because the Fonts API names each family by a hash, and the Fontsource provider ignores a
 // family's `unicodeRange`, so a digit-only family would take every letter. A site whose `subsets`
-// leave out `latin` gets the heading face's own digits.
+// leave out `latin` gets the heading face's own digits. `font-stretch:100%`: without it Chrome draws
+// the digits at the heading's width (88%), narrower and lighter than in the body.
 const latin = fontData['--font-basalt-sans']?.find((face) => face.subset === 'latin')?.src[0]?.url
 const headDigits =
   latin === undefined
     ? ''
-    : `@font-face{font-family:'Head Digits';font-style:normal;font-display:swap;font-weight:200 1000;src:url("${latin}") format('woff2-variations');unicode-range:U+0030-0039}`
+    : `@font-face{font-family:'Head Digits';font-style:normal;font-display:swap;font-weight:200 1000;font-stretch:100%;src:url("${latin}") format('woff2-variations');unicode-range:U+0030-0039}`
 // A frontmatter comment stays in the source and leaves the head.
 ---
 

@@ -12,7 +12,12 @@ import type { Manifest, Profile } from '../manifest'
 import type { RunLint } from '../../lint/weakened'
 
 export type Status = 'pass' | 'fail' | 'skipped'
-export type Outcome = { status: Status; detail: string }
+export type Outcome = {
+  status: Status
+  detail: string
+  /** Printed under the check's line; they never change its status. */
+  warnings?: readonly string[]
+}
 export type Result = Outcome & { id: number; name: string }
 
 /** Test seams; every default is the real thing. */

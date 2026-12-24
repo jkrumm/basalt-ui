@@ -90,6 +90,7 @@ export async function doctor(
     const line = `${MARK[r.status]} ${r.id} ${r.name}: ${r.detail}`
     if (r.status === 'pass') console.log(line)
     else console.error(line)
+    for (const warning of r.warnings ?? []) console.log(`  ⚠ ${warning}`)
   }
   const failed = results.filter((r) => r.status === 'fail').length
   const skipped = results.filter((r) => r.status === 'skipped').length

@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { BUDGET_PATH, readBudget, seedBudget, writeBudget } from '../budget'
-import { cleanRoot, PROFILE_RANK } from '../doctor/types'
+import { cleanRoot, filesUnder, PROFILE_RANK } from '../doctor/types'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
 import type { Harness } from '../harness'
 import { DESIGN_FILE, readManifest, tokenArgv, writeManifest } from '../manifest'
@@ -1289,6 +1289,13 @@ function wireSite(ctx: Ctx): void {
   }
   const layout = join(site, SITE_LAYOUT)
   if (existsSync(resolve(ctx.root, layout))) return
+  const layouts = join(site, dirname(SITE_LAYOUT))
+  if (filesUnder(ctx.root, layouts, /\.astro$/).length > 0) {
+    say(
+      `kept ${layouts}: the site has its own layouts, so no Layout.astro; put BasaltFonts and SiteHead in their <head>`,
+    )
+    return
+  }
   const template = readIfExists(resolve(ctx.pkgRoot, SITE_LAYOUT_TEMPLATE))
   if (template === null)
     return void ctx.problems.push(`${ctx.pkgRoot} ships no ${SITE_LAYOUT_TEMPLATE}`)
