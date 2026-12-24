@@ -1,0 +1,5 @@
+{
+  "by": 9,
+  "reason": "basalt-stop counter moves into the basalt-notes-<uid> directory (src/cli/lint/hook.ts: notesDir and a mkdir before the counter write, +9 net), so the shim's weekly prune covers it. Counter-only growth; no new behaviour for an app.",
+  "repo": "basalt-ui"
+}
