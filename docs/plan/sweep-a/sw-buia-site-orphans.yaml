@@ -1,0 +1,19 @@
+title: 'The hero stays still after a stored pause, and dead landing islands are gone'
+kind: bug
+prio: 20
+facts:
+  why: |-
+    A reader who paused motion on basalt-ui.com and comes back sees the toggle on pause while the hero's payment feed runs: useBeat starts unheld and learns of data-motion only from later changes, and the site script sets it before the island runs. Found by reading, not reproduced. Beside it, 484 lines of islands from the removed landing variants have no importer.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - apps/marketing/src/islands/hand/HeroApp.tsx:54-72 (useBeat), apps/marketing/scripts/hero-beat.test.ts:65
+    - apps/marketing/src/islands/{LiveTable,LinkedData,SeedSwitch}.tsx and apps/marketing/src/lib/landing.ts: left over from 6bdb24108
+    - packages/basalt-ui/scripts/consumers.json:244 and :264 name two files that commit deleted
+  change: |-
+    Read closest(HELD) once when the effect first runs, as the observer does later. Delete the four files. Point the SiteTranscript entry at articles/why-ai-built-dashboards-look-the-same.mdx. Leave the AccentSwitch entry and say so in the pull request: it has no consumer, and removing the export is the owner's.
+  acceptance: |-
+    A fail-first case in hero-beat.test.ts with the attribute set before render: the count stays at the first frame, and resumes on release. git grep finds no import of the four files. The site build and make check-fast pass.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    GuidedSession; the look and words of any page; removing AccentSwitch.

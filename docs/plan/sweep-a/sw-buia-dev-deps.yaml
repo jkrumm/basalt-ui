@@ -1,0 +1,20 @@
+title: 'An install brings no unused tool and one playwright-core'
+kind: chore
+prio: 10
+after: [sw-buia-tarball]
+facts:
+  why: |-
+    Every worktree of every lead and every CI install carries lighthouse and chrome-launcher: 71 packages, about 173 MB on disk (du over their own store folders). One manual lane of make evidence uses them, last run on 2026-10-14. Two versions of playwright-core are installed (14 MB), so the browser tier drives the 1.65.1 shell with a 1.66.0 client. Install seconds were not measured.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - package.json:57 (@semantic-release/release-notes-generator, not in .releaserc.json), :67 chrome-launcher, :71 lighthouse
+    - scripts/evidence/lighthouse.ts, the LANES entry in scripts/evidence/index.ts:26, the help line at Makefile:303
+    - packages/basalt-ui/package.json devDependencies playwright 1.66.0 beside the root's playwright-core 1.65.1; tests/browser/chrome.ts:7-24
+  change: |-
+    Delete the lighthouse lane, its LANES entry, the word in the Makefile help and the three root devDependencies. Pin playwright in packages/basalt-ui to 1.65.1 if npm has it; do not go up, because that moves the layout tier to another Chrome. Update bun.lock. The change under packages/basalt-ui is its own commit.
+  acceptance: |-
+    bun.lock holds one playwright-core and no lighthouse. State package count and size of node_modules before and after. make evidence LANES=perf still parses its lanes (evidence.test.ts green). The browser tier is green in CI.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The other evidence lanes and scripts/evidence/serve.ts; peer ranges; the 25 runtime dependencies.

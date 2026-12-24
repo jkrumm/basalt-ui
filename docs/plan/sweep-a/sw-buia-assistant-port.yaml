@@ -1,0 +1,19 @@
+title: 'The assistant block tells the app which models the reader picked'
+kind: bug
+prio: 10
+facts:
+  why: |-
+    Assistant takes a list of models but keeps the choice inside, seeded with two demo ids, and onSend carries no model. With an app's own list the trigger reads as two models chosen that are in no option, and the app never learns the choice. No app of ours installed the block yet; it is what an agent copies.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/blocks/assistant/Assistant.tsx:121-122 and :188-194
+    - packages/basalt-ui/blocks/assistant/block.json (the ports list)
+    - apps/playground/src/routes/ref/assistant.tsx, which mounts it
+  change: |-
+    Add the selected models and onModelChange as props and drop the seed. Pass the two ids from the playground page. Do the same for the feedback state at :121 if it needs no new part. Name both in block.json. Block and playground are separate commits.
+  acceptance: |-
+    A test with an own list shows no model chosen until the reader picks one and calls onModelChange with the pick. /ref/assistant renders as before. make check-fast passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    The composer and model picker parts; the look of the page.

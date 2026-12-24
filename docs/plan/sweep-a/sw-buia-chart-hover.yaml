@@ -1,0 +1,25 @@
+title: 'A pointer move over linked charts costs a counted, bounded amount of work'
+kind: feature
+prio: 10
+seat:
+  tier: opus
+  effort: medium
+  why: 'Seat: opus because it is a performance change in the chart core with hand-over rules between panes.'
+after: [sw-buia-chart-dead]
+facts:
+  why: |-
+    On every pointermove each chart of a cursor group repaints. By reading the code: the engine turns the whole scene into an SVG string and compares it with the page, a follower measures every chart box on the page once per y tick, and a resize compiles the chart a second time for a width nobody reads. No cost was measured; the first step is the measurement.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - packages/basalt-ui/src/charts/core/cursor.ts:135-214 (followsChart, chartBoxes), called from core/compile.ts:1977 and :2572
+    - packages/basalt-ui/src/charts/parts/cartesian.tsx:855, :898, :941 (width goes into the definition memo; CartesianInput has no such field)
+    - @tanstack/charts dist/renderer.js:302-372, mark-state.js:6-64, svg-surface.js:119-134 (the scene is rebuilt whenever a focus exists and a tick opacity is a function or a mark has states)
+    - packages/basalt-ui/src/charts/focus-bench.test.tsx and scripts/evidence/charts-perf.ts (what can measure it)
+  change: |-
+    1. Measure at 5 series x 1,000 points in 1 and in 4 linked charts: reconciles, compiles, box reads and milliseconds per pointermove. 2. Keep chartBoxes per published cursor state (a WeakMap keyed by the group's raw state object), so the followers of one move share one read. 3. Drop width from the compile input and the memo. 4. Leave the engine alone: if the string rebuild is the largest share, write the finding as a ready issue text for TanStack Charts in the pull request and post nothing.
+  acceptance: |-
+    The pull request states the four figures before and after for 1 and 4 charts. A test holds box reads at one per chart per published state, and one that a resize compiles once. The chip hand-over cases of kit-fixes-owner2-rerun.test.tsx and the readout-clear tests stay green. make check passes. A changie fragment (Fixed).
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    A patch of @tanstack/charts; the definition's dependence on the focused datum (plot.focused is public); how a hover looks.

@@ -1,0 +1,20 @@
+title: 'No pull request starts the commenter, and two gates run in CI'
+kind: chore
+prio: 20
+after: [sw-buib-check-fast-less]
+facts:
+  why: |-
+    pr-commenter.yml starts a runner on every pull request and tells the reader to dispatch the release by hand, which docs/release.md:191 forbids. check-test-waits and check-managed-lint run in no CI job, so a pull request from outside a lead is green with either one red. make logs uses ssh to the server, which the machine rules forbid.
+  what: |-
+    Read at 6ba66f998, judged by a second reader. Re-check each line before acting and leave out what no longer holds.
+    - .github/workflows/pr-commenter.yml and .github/pr-commenter.yml
+    - Makefile: the ci-gate recipe and the logs target; docs/validation.md:30-34 (a step added to check belongs to ci-gate)
+    - .github/workflows/ci.yml:449-451 (the gate job)
+  change: |-
+    Delete both commenter files; the lefthook rule isolated-basalt-ui stays. Add the two gates to the ci-gate recipe, not the whole of check-gates. make logs calls rollhook logs --service basalt-ui-marketing --tail 200 --format plain.
+  acceptance: |-
+    make -n ci-gate lists both gates. A pull request shows no commenter job. docs/validation.md names the two gates. make logs prints lines and exits. scripts/check-fast.test.ts passes.
+  decided: |-
+    The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
+  not: |-
+    release.yml and deploy.yml (row sw-sec-bui-release); which gates check-fast runs.
