@@ -280,6 +280,7 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   },
   'entity-title': { title: 'Acme' },
   'entity-chip': { label: 'Acme' },
+  photo: { alt: 'Ada Lovelace', src: undefined },
   'count-badge': { count: 1 },
   'delta-badge': { value: 1, polarity: 'neutral' },
   'tabs-trigger': { value: 'a' },

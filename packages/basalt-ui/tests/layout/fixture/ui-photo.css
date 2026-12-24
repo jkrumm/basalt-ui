@@ -1,0 +1,7 @@
+/*
+ * The `ui-photo` fixture's Tailwind v4 entry, compiled with preflight by `ui-photo.browser.test.ts`
+ * into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './ui-photo-fixture.tsx';
+@source '../../../src/ui/photo.tsx';

@@ -44,6 +44,7 @@ const NOT_FOR_SITES: Record<string, string> = {
   'overlay-presenter': INTERNAL,
   'overlay-sheet': INTERNAL,
   'password-input': UNMEASURED,
+  photo: UNMEASURED,
   'quick-picks': UNMEASURED,
   'remote-pad': UNMEASURED,
   'smart-input': UNMEASURED,

@@ -3,12 +3,13 @@ name: media-card
 use-when: content is an image with a title and a meta line (a cover, a poster) and the whole card is one link
 ---
 
-There is no media card part: compose `Card flush`, `CardLink` and an `<img>`, with a placeholder where there is no cover. The cover's aspect ratio and the title's two lines plus one meta line size the card, so no height is named, and the same component without an item is its skeleton. Change the shape with `aspect-*` and the width with `w-*`. The title is in the link's name, so the image's `alt` is empty.
+There is no media card part: compose `Card flush`, `CardLink` and `Photo`, which draws a quiet box of the same size where there is no cover or the cover fails to load. The cover's aspect ratio and the title's two lines plus one meta line size the card, so no height is named, and the same component without an item is its skeleton. Change the shape with `aspect-*` and the width with `w-*`. The title is in the link's name, so the image's `alt` is empty.
 
 ```tsx
 import { ImageOff } from 'lucide-react'
 import type { LinkHref } from 'basalt-ui'
 import { Card, CardLink } from 'basalt-ui/ui/card'
+import { Photo } from 'basalt-ui/ui/photo'
 import { Skeleton } from 'basalt-ui/ui/skeleton'
 
 export type Media = { id: string; title: string; meta: string; href: LinkHref; cover?: string }
@@ -18,13 +19,12 @@ export function MediaCard({ item }: { item?: Media }) {
   return (
     <Card flush className="w-40 shrink-0 snap-start">
       {item && <CardLink href={item.href} label={`${item.title}, ${item.meta}`} />}
-      {item?.cover ? (
-        <img src={item.cover} alt="" loading="lazy" className="aspect-2/3 w-full object-cover" />
-      ) : (
-        <div className="flex aspect-2/3 items-center justify-center text-muted-foreground">
-          {item && <ImageOff aria-hidden className="size-icon" />}
-        </div>
-      )}
+      <Photo
+        src={item?.cover}
+        alt=""
+        className="aspect-2/3 w-full"
+        fallback={item && <ImageOff aria-hidden className="size-icon text-muted-foreground" />}
+      />
       <div className="px-3 py-2">
         <div className="grid grid-cols-1 text-sm *:col-start-1 *:row-start-1">
           {/* Two skeleton lines are the title's box, seen only while there is no title. */}
