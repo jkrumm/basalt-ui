@@ -1,0 +1,29 @@
+title: 'The check scripts drop dead modes, a self-test in every lead check and two blind spots'
+kind: chore
+prio: 20
+after: [sw-buib-check-fast-less, sw-buib-ci-right-commit, sw-buib-film-chrome]
+paths:
+  - Makefile
+  - scripts/ci-lanes.ts
+  - scripts/ci-plan.ts
+  - scripts/check-layout-shards.ts
+  - scripts/unit-select.ts
+  - scripts/unit-test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. Makefile:109: every check-fast runs check-fragment.test.sh, the self-test of a gate: 17 throwaway git repos and one nested make check. CI runs the same test.
+    2. ci-lanes.ts:78-193 sizes serial local lanes from the grant of a step host and kills siblings that never exist. check-layout-shards.ts:39-147 has a mode without --planned that nobody calls. ci-plan.ts carries four fields and an output nothing reads.
+    3. unit-select.ts:407: its own command line lists 111 browser files the real run never takes; scripts/unit-test.ts --changed --pick is the right one.
+    4. unit-select.ts:83: a change of apps/playground/scripts/lingui-preload.ts or lingui-bun.ts, preloaded by every test process, does not select the whole suite.
+    5. unit-test.ts:206: a nested run inherits FACTORY_JUNIT_DIR and deletes the reports of the outer run.
+  what: |-
+    Makefile, scripts/ci-lanes.ts, scripts/ci-plan.ts, scripts/check-layout-shards.ts, scripts/unit-select.ts, scripts/unit-test.ts, the test beside each, one line of .github/workflows/ci.yml.
+  change: |-
+    1. Drop the line from check-fragment; make check keeps it. 2. and 3. Delete the dead modes, fields and the command line with their tests. 4. Add both files to EVERYTHING. 5. Strip the variable from the environment of a nested run.
+  acceptance: |-
+    scripts/*.test.ts pass; a test shows 4 and 5. A dispatch of ci.yml plans the same jobs as before for the same commit. The closing note gives the seconds of make check-fragment before and after, and lines removed. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    The planned shard proof, the packing by weight, the three parts of unit-fast.

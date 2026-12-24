@@ -1,0 +1,31 @@
+title: 'Form parts send what they show: disabled, read-only, dropped files and Shift+Tab'
+kind: bug
+prio: 20
+paths:
+  - packages/basalt-ui/src/ui/tag-input.tsx
+  - packages/basalt-ui/src/ui/swatch-picker.tsx
+  - packages/basalt-ui/src/ui/file-upload.tsx
+  - packages/basalt-ui/src/ui/smart-input.tsx
+  - packages/basalt-ui/src/ui/select.tsx
+  - packages/basalt-ui/src/ui/document-tabs.tsx
+  - packages/basalt-ui/src/ui/tree.tsx
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. tag-input.tsx:220, swatch-picker.tsx:268: a disabled TagInput and a menu SwatchPicker still submit their value in a native form.
+    2. tag-input.tsx:152: pasting a list into a read-only TagInput adds the tags.
+    3. file-upload.tsx:311-383: the hidden input never gets the part's own list, so a native form posts removed files and leaves out dropped ones.
+    4. smart-input.tsx:235: Shift+Tab with the completion open picks an option instead of moving back.
+    5. select.tsx:144-327: size on a Select built from parts type-checks and is dropped.
+    6. document-tabs.tsx:184: a declined or slow close can later move the focus to the neighbour while the tab is still there.
+    7. tree.tsx:642: a failed loadChildren is swallowed and the folder reads as empty. tree.tsx:747: folders toggled during an async create fold back. tree.tsx:1625: sticky parents keep an old scroll position after a filter cleared.
+  what: |-
+    packages/basalt-ui/src/ui/tag-input.tsx, swatch-picker.tsx, file-upload.tsx, smart-input.tsx, select.tsx, document-tabs.tsx and tree.tsx in packages/basalt-ui/src/ui, their tests, changie fragments.
+  change: |-
+    1. Pass disabled to the hidden inputs. 2. Return first in onPaste when readOnly. 3. Write the accepted list to the input through DataTransfer in an effect on the files, guarded where it is missing. 4. Let Shift+Tab fall through. 5. Hand the root size to the trigger through context. 6. Keep the closed id with the neighbour and move the focus only once that id is gone. 7. Log the cause, read the latest expanded list after the await, set the scroll position on subscribe.
+  acceptance: |-
+    One test each, red before and green after. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    Refetching a lazy folder after an edit: only create returns a promise, so it needs a design; report it.

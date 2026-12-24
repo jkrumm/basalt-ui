@@ -1,0 +1,25 @@
+title: 'The merge guard and the red report judge the commit they mean'
+kind: bug
+prio: 20
+paths:
+  - scripts/merge-guard.ts
+  - scripts/ci-report.ts
+  - scripts/matrix-select.ts
+  - scripts/ci-lanes.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. No incident is on record for any of them.
+    1. scripts/merge-guard.ts:230-238 fetches before it waits for CI, up to 45 minutes, and ignores a failed fetch. The test for master having moved on this branch's files then reads an old origin/master, and the guard can say clear.
+    2. scripts/ci-report.ts:162-200 takes the newest green run as the last green one. In a burst of pushes that is a newer commit's, and the report calls a real red a flake.
+    3. scripts/matrix-select.ts:641: an untracked raise file reads as an empty diff, so a local run picks the smoke set.
+    4. scripts/ci-lanes.ts:97: the file that failed last runs first only inside its shard, and the shards run one after another.
+  what: |-
+    scripts/merge-guard.ts, scripts/ci-report.ts, scripts/matrix-select.ts, scripts/ci-lanes.ts and the test beside each.
+  change: |-
+    1. Fetch after the wait; without --no-fetch refuse when it fails and name the command. 2. Take a green run only when its head is an ancestor of the red commit. 3. Read the file itself when it is not in the merge base. 4. Order the returned lanes by the first input index of their files; packing stays.
+  acceptance: |-
+    One test each, red before and green after. A branch behind a green master on other files still merges. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    When CI runs at all: the CI sweep decides that.

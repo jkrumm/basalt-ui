@@ -1,0 +1,30 @@
+title: 'Delete agent, CLI and live tests that test themselves, and the install inside the unit suite'
+kind: chore
+prio: 10
+paths:
+  - packages/basalt-ui/tests/live/poller
+  - packages/basalt-ui/tests/agent/reviewer.test.ts
+  - packages/basalt-ui/tests/agent/live-5.test.ts
+  - packages/basalt-ui/tests/controls/golden
+  - packages/basalt-ui/tests/cli/invariants
+  - packages/basalt-ui/src/cli/shipped-versions.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. tests/live/poller/query-5101 runs bun install during the unit suite to test Query 5.101.2, once argo's version. argo is on 5.108.7 and the peer range starts at 5.104.0.
+    2. tests/agent/reviewer.test.ts:160-418 defines three rubric functions and tests them against themselves.
+    3. tests/controls/golden/fixtures-roundtrip.test.ts imports no basalt code. api.ts there casts away the types of exports that exist.
+    4. tests/agent/live-5.test.ts:97 starts a second tsc for a snippet scripts/skill-snippets.test.ts compiles.
+    5. tests/cli/invariants: teaching.test.ts:162 is a permanent it.failing for a section that was cut, and :133 repeats detect.test.ts:104; carried.test.ts:53 says "compiles" and only counts.
+    6. src/cli/shipped-versions.test.ts:47 matches majors 0 and 1 only, so a phantom 3.x version in a shipped config passes.
+    7. tests/live/channel/rollhook-sse.test.ts:68-107 parses in the test itself; ssr.test.ts:16 swallows a failed import, so its gate can pass unread.
+  what: |-
+    packages/basalt-ui/tests/live, packages/basalt-ui/tests/agent/reviewer.test.ts and live-5.test.ts, packages/basalt-ui/tests/controls/golden, packages/basalt-ui/tests/cli/invariants, packages/basalt-ui/src/cli/shipped-versions.test.ts, the comment in project.yaml:40.
+  change: |-
+    Delete 1 with p3.test.ts and support/p3-matrix.ts, 2 but every assertion on the rubric text itself, 3 (import the real types), 4, 5 and the fake half of 7. Widen 6 to every major. In 7 drop the catch and assert an export of the barrel.
+  acceptance: |-
+    The closing note lists each deleted case with the test that holds it, or "tests itself". A 3.99.0 seeded into configs/check.yml fails 6. The unit suite installs no package for the poller tests. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    network: true stays in project.yaml: the layout test tokens-install needs it. packages/basalt-ui/tests/agent/sk-7.test.ts is in row sw-buib-spikes.

@@ -1,0 +1,31 @@
+title: 'Delete the 2.x layout target and the shell tests that never run'
+kind: chore
+prio: 0
+seat:
+  {
+    tier: opus,
+    effort: medium,
+    why: 'opus because about 24 test files change and every assertion that runs today must survive',
+  }
+paths:
+  - packages/basalt-ui/tests/layout/shell-target.ts
+  - packages/basalt-ui/tests/layout/shell-slots.ts
+  - packages/basalt-ui/tests/layout/shell-chrome.layout.test.ts
+  - packages/basalt-ui/tests/layout/shell-page-aside.layout.test.ts
+  - packages/basalt-ui/tests/layout/shell-page-kit.layout.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Five readers found it independently.
+    1. LAYOUT_TARGET=v2 compares with a worktree of 2.x. 3.0.0 is out, and no Makefile, script, package.json or workflow sets it. It still carries a second selector column, V2_ONLY cases, overlay registration and a guard in 20 test files.
+    2. All 6 tests of shell-page-aside and 5 of 6 in shell-page-kit are skipped on every run, silently and green: no v3 scenario has the slots they need, and SyncButton and FilterPill do not exist any more. shell-frame.layout.test.ts and page-aside.test.tsx hold the aside.
+    3. fixture/spec.ts is mostly the 2.x contract: 53 of its 74 fields are neither set by a test nor read by a scenario.
+  what: |-
+    packages/basalt-ui/tests/layout (shell-target.ts, shell-slots.ts, the 20 shell files with a guard, harness/engine.ts:36, fixture/spec.ts:561, fixture/v3/main.tsx), scripts/legacy-names.ts:220-228, docs/v3 migration-release.md:188.
+  change: |-
+    Delete the v2 arm, its column, its cases and the guards; setupV3 stays with its env override. Delete the 11 skipped tests with what only they use; keep the PageSummary facts test. No v3 test counts the mounts of an open phone sheet: port that one assertion into shell-frame if it takes few lines. The scenario fixture/v3/scenarios/cards-exemplar is never mounted: delete it. Delete the 53 fields and the types only they use.
+  acceptance: |-
+    The list of tests that really run is the same before and after, and none is skipped: compare the two lists in the closing note. The pull request's layout jobs are green. Lines removed are stated.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone. The tag oracle/v2 stays.
+  not: |-
+    One shared fixture builder: row sw-buib-layout-builder.

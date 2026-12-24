@@ -1,0 +1,21 @@
+title: 'Remove the guard-completeness gate, which looks at no module'
+kind: chore
+prio: 0
+after: [sw-buib-contract-pins, sw-buib-spikes]
+paths:
+  - packages/basalt-ui/src/ui/guard-completeness.ts
+  - packages/basalt-ui/tests/ui/contract/guard-completeness.test.ts
+  - scripts/check-fast.test.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. The gate matches imports spelled basalt-ui/ui/<name> (guard-completeness.ts:40), but the composites import ../ui/<name>, 130 files of them. So it collects nothing and is green whatever a composite does; its fixture passes because it uses the package name. It runs in every check-fast and in CI. A wider pattern alone turns it red on about 27 of 45 imported modules, because the guards name only part of what is imported: reviving it means widening many guards.
+  what: |-
+    packages/basalt-ui/src/ui/guard-completeness.ts, its test and fixture, Makefile:131 and :181, scripts/check-fast.test.ts:64, packages/basalt-ui/package.json (the null export), packages/basalt-ui/scripts/pack-test.sh:328, packages/basalt-ui/tests/exports-map.test.ts:73, docs/validation.md, docs/v3/concepts/primitives-distribution.md:303.
+  change: |-
+    Show first that it collects no module on the real tree. Then delete it with its calls, and say in primitives-distribution.md that the guards are held by the eject test and by types only.
+  acceptance: |-
+    The closing note has the proof run. rg guard-completeness finds only changelogs, plans and records. An ejected primitive that lacks an axis its composite uses still fails src/cli/eject/eject.e2e.test.ts: show it, and if it does not, stop and report. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone. Removing a check that checks nothing loses nothing; reviving it is a row of its own if the stop above fires.
+  not: |-
+    Every *.guard.ts stays: eject and sync ship them.

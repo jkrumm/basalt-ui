@@ -1,0 +1,28 @@
+title: 'One builder compiles a layout fixture, and one runner calls axe'
+kind: chore
+prio: 0
+seat:
+  {
+    tier: opus,
+    effort: medium,
+    why: 'opus because about 100 test files move to two helpers and each keeps its own order of sheets',
+  }
+after:
+  [sw-buib-layout-sleeps, sw-buib-sweeps-see-pages, sw-buib-browser-dark-twice, sw-buib-dead-parts]
+paths:
+  - packages/basalt-ui/tests/layout/harness
+  - packages/basalt-ui/tests/browser/page.ts
+  - packages/basalt-ui/tests/browser/shared.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Twelve readers found it independently. 84 files under packages/basalt-ui/tests each spawn the Tailwind CLI, bundle a fixture, write the HTML page and clean up, about 30 lines a file, beside five partial helpers. The copies have drifted (the order of table.css, the define form). 24 browser files and about 20 layout files write the same axe run and filter. An agent that adds a layout test copies the nearest one.
+  what: |-
+    packages/basalt-ui/tests/layout/harness (new helper), packages/basalt-ui/tests/browser/page.ts and shared.ts, and the test files that copy the two blocks.
+  change: |-
+    compileFixtureDocument({ name, dir, sheets, define, plugins }) and axeViolations(page, options), and the 1800x1200 viewport in shared.ts. Fold the five partial helpers in. Move the files in commits of at most 40. Keep each file's own sheet order and define form, its entry CSS and its assertions; keep the loud error with stderr.
+  acceptance: |-
+    rg -l "tailwind failed" packages/basalt-ui/tests names the helper alone. The list of tests is the same before and after. The pull request's layout and browser jobs are green with no longer sum of seconds. Lines removed are stated; the readers' estimate is 1,200 to 1,800.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone. If more than half of the files need an option of their own, stop and report: then the copies are cheaper.
+  not: |-
+    Compiling several fixtures in one Tailwind run.

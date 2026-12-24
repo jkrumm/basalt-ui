@@ -1,0 +1,27 @@
+title: 'The palette derivation loses three knobs nobody can turn, and one pin holds the token sheet'
+kind: chore
+prio: 0
+after: [sw-buib-dead-tokens]
+paths:
+  - packages/basalt-ui/src/tokens/derive.ts
+  - packages/basalt-ui/src/tokens/emit.ts
+  - packages/basalt-ui/src/tokens/emit.test.ts
+  - packages/basalt-ui/src/tokens/emit-fallback.test.ts
+  - packages/basalt-ui/src/tokens/golden
+  - packages/basalt-ui/src/tokens/ctl-vars.ts
+facts:
+  why: |-
+    Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
+    1. derive.ts:28-197, 349-435: lightLevel, darkLevel and accentBrightness are always zero in production, so the clamps, the resolver and the cache for them serve only tests. The resolver's comment names an option that does not exist.
+    2. The default sheet of 383 lines is pinned three times: src/css/tokens.css, golden/default.css and the snapshot of emit.test.ts. Every token change edits all three.
+    3. emit.ts:335: emitBasaltTypes writes a constant nothing imports; tonalPalette has no caller. ctl-vars.ts: nothing sets data-basalt-dense.
+  what: |-
+    packages/basalt-ui/src/tokens/derive.ts, emit.ts, ctl-vars.ts, emit.test.ts, emit-fallback.test.ts, golden and __snapshots__ in packages/basalt-ui/src/tokens.
+  change: |-
+    Drop the three knobs with their machinery; keep the accent, the neutral preset, the vibrancy and the surface baseline. Keep the pin on the shipped tokens.css and delete the other two; emit-fallback.test.ts:40 then builds its sheet itself. Delete 3 with its tests.
+  acceptance: |-
+    tokens.css and every other generated token file are byte for byte the same. A changed token value fails exactly one pin: show it. Lines removed are stated. make check-fast passes.
+  decided: |-
+    The sweep's defaults, one commit per numbered point so each reverts alone.
+  not: |-
+    buildPaletteCss, the public 2.x emitter: its removal breaks a consumer and is the owner's.
