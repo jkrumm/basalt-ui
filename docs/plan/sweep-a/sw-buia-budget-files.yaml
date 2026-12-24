@@ -10,7 +10,7 @@ facts:
     - packages/basalt-ui/scripts/check-budgets/tokens.test.ts:32-70, g1.test.ts:57-82, g2.test.ts:25-74, g4.test.ts:11-75
     - check-budgets/lib.ts:17-20, index.ts:91-98, areas/provider.ts:30-46 (Ctx.once), areas/docs.ts:9-39 (excludes a file that is gone), areas/charts-api.ts:12-64 (an empty list)
   change: |-
-    Delete the tests that measure again, repeat a ceiling, guard files that no longer exist or cannot fail. Keep seedCeiling, the chunk-name tests, the tokens-peers rule and the list that guards the marginal chart rows against deletion. Replace Ctx.once by the memo the builders already have. Drop the dead exclusion and the empty list.
+    Delete the tests that measure again, repeat a ceiling, guard files that no longer exist or cannot fail. Keep seedCeiling, the chunk-name tests, the tokens-peers rule, the list that guards the marginal chart rows against deletion, and g4's 4700 B cap on the Heatmap and BandStrip marginals (a contract cap, not a repeat; row sw-buia-chart-bytes lifts it). Replace Ctx.once by the memo the builders already have. Drop the dead exclusion and the empty list.
   acceptance: |-
     check-budgets prints the same rows and ceilings as before. State the unit seconds of tokens.test.ts, g1 and g2 before and after, on one host. make check passes.
   decided: |-

@@ -22,7 +22,7 @@ facts:
   what: |-
     packages/basalt-ui/src/ui/tag-input.tsx, swatch-picker.tsx, file-upload.tsx, smart-input.tsx, select.tsx, document-tabs.tsx and tree.tsx in packages/basalt-ui/src/ui, their tests, changie fragments.
   change: |-
-    1. Pass disabled to the hidden inputs. 2. Return first in onPaste when readOnly. 3. Write the accepted list to the input through DataTransfer in an effect on the files, guarded where it is missing. 4. Let Shift+Tab fall through. 5. Hand the root size to the trigger through context. 6. Keep the closed id with the neighbour and move the focus only once that id is gone. 7. Log the cause, read the latest expanded list after the await, set the scroll position on subscribe.
+    1. Pass disabled to the hidden inputs. 2. Return first in onPaste when readOnly. 3. Write the shown list to the input through DataTransfer after every render (an effect with no dependency list) and in a native cancel listener on the input, guarded where DataTransfer is missing; test a rejected pick and a cancelled dialog too. An effect on the files is not enough: a refused or duplicate pick stays in the input without changing the list, and open() empties the input before a dialog the reader may cancel. 4. Let Shift+Tab fall through. 5. Hand the root size to the trigger through context. 6. Keep the closed id with the neighbour and move the focus only once that id is gone. 7. Log the cause, read the latest expanded list after the await, set the scroll position on subscribe.
   acceptance: |-
     One test each, red before and green after. make check-fast passes.
   decided: |-

@@ -1,22 +1,22 @@
-title: 'The landing page counts are read at build, so a new part or rule no longer turns a lead red'
+title: 'The landing page counts are read at build, so a new part or chart kind no longer turns a lead red'
 kind: chore
 prio: 30
 paths:
   - apps/marketing/scripts/proof.ts
   - apps/marketing/scripts/proof.test.ts
   - .releaserc.json
-  - .github/workflows/deploy.yml
+  - apps/marketing/src/lib/lint-families.ts
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. apps/marketing/src/data/proof.json commits counts that readFacts() derives from the package source (proof.ts:44-108), and proof.test.ts compares the two. "The committed proof objects match the package" went red in 8 recorded step runs on 6 branches since 22 December; the file is the most frequent red test of the repo. 114 commits touched proof.json in 60 days, 39 of them releases.
   what: |-
-    apps/marketing/scripts/proof.ts, apps/marketing/scripts/proof.test.ts, apps/marketing/src/data/proof.json and its readers (src/lib/lint-families.ts, src/lib/lint-runs.ts, src/components/hand/words.ts, the articles), .releaserc.json, .github/workflows/deploy.yml, apps/marketing/AGENTS.md:28.
+    apps/marketing/scripts/proof.ts, apps/marketing/scripts/proof.test.ts, apps/marketing/src/data/proof.json and its readers (src/lib/lint-families.ts, src/lib/lint-runs.ts, src/components/hand/words.ts, the articles), .releaserc.json, apps/marketing/package.json, apps/marketing/AGENTS.md:28, docs/release.md:169.
   change: |-
-    Compute the facts before the site build into an ignored file; pictures and transcripts stay committed and checked. Drop --counts from prepareCmd. deploy.yml triggers only on apps/marketing/** and some docs, and today a release reaches the site through proof.json: add a path that changes with every release, or the counts on the live site go stale. Every place that runs the site's build or tests makes the file first (Dockerfile, the site job, the unit suite).
+    Compute the facts before the site build into an ignored file; pictures and transcripts stay committed and checked. Drop --counts from prepareCmd. Leave deploy.yml alone: every release commit also stamps files under apps/marketing (.basalt/manifest.json, src/lib/tokens.json), so it still deploys. Every place that runs the site's build, typecheck, dev server or tests makes the file first (Dockerfile, the site job, the root typecheck, the unit suite). Keep the throw in src/lib/lint-families.ts (a rule no family names fails the build, on purpose): a new rule still needs its family line there. Import that module in proof.test.ts after the file is made, so a missing family is red in check-fast and not first in CI's site job.
   acceptance: |-
-    A branch that adds one lint rule and touches nothing under apps/marketing passes proof.test.ts and articles.test.ts. The built pages show the same words and numbers as before. The image builds from a clean checkout (make marketing-image). make check-fast passes.
+    A branch that adds one part and touches nothing under apps/marketing passes proof.test.ts, articles.test.ts and the site build. A trial lint rule with no family fails proof.test.ts with the message of lint-families.ts. The built pages show the same words and numbers as before. The image builds from a clean checkout (make marketing-image). make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone. proof.test.ts and articles.test.ts caught real faults: keep every case but the comparison of the counts.
   not: |-
     Pictures, proof staleness and the page's words.
-    Another row pins the actions of deploy.yml: touch only its paths list and rebase over the rest.
+    The article's rule families, and deploy.yml (another row pins its actions).
