@@ -8,6 +8,9 @@ import {
   SiteCallout,
   SiteComparison,
   SiteDataTable,
+  SiteDayBars,
+  SiteDayBarsGroup,
+  SiteTimeline,
   SiteBand,
   SiteCallToAction,
   SiteCodeBlock,
@@ -37,6 +40,9 @@ import { COLUMNS, MODES, PLAN, RECENT, RUN, RUN_SECONDS, SERIES, TURNS, WEEKS } 
 import Layout from '../layouts/Layout.astro'
 
 const last = WEEKS.at(-1)
+const DAYS = Array.from({ length: 42 }, (_, i) => new Date(Date.UTC(2026, 7, 11 + i)).toISOString().slice(0, 10))
+const DEPLOYS = DAYS.map((_, i) => (i * 7) % 5)
+const ROLLBACKS = DAYS.map((_, i) => (i % 11 === 0 ? 1 : 0))
 const parts: { id: string; mode: Mode; title: string; text: string }[] = [
   { id: 'cards', mode: 'static', title: 'Stat cards', text: 'Figures with a sparkline, delta and footer, drawn to HTML at build time.' },
   { id: 'server-chart', mode: 'enhanced', title: 'A chart drawn on the server', text: 'The card and its picture are in the HTML; hydration in view adds the readout and the legend toggles.' },
@@ -142,7 +148,10 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
     </section>
 
     <SiteFacts
+      density="dense"
       facts={[
+        { value: String(DAYS.length), label: 'days charted' },
+        { value: String(RUN_SECONDS), label: 'seconds in the run' },
         { value: '0 kB', label: 'script in these facts', source: { href: '#cards', label: 'static parts' } },
         { value: String(parts.length), label: 'kinds of part above' },
         { value: String(WEEKS.length), label: 'weeks in the sample data' },
@@ -215,6 +224,21 @@ const parts: { id: string; mode: Mode; title: string; text: string }[] = [
     <SiteWindow title="~/app">
       <SiteAgentRun label="Agent run" roleLabels={{ user: 'You', agent: 'Agent' }} turns={TURNS} />
     </SiteWindow>
+  </SiteSection>
+
+  <SiteSection id="days" title="A year of deploys" description="One bar per day at any width; the two charts read the same day under the pointer.">
+    <SiteDayBarsGroup className="@container grid gap-8 @wide:grid-cols-2">
+      <SiteDayBars title="Deploys per day" locale="en-GB" dates={DAYS} series={[{ label: 'Deploys', values: DEPLOYS }]} format={String} resting="Six weeks" />
+      <SiteDayBars title="Deploys and rollbacks" locale="en-GB" dates={DAYS} series={[{ label: 'Deploys', values: DEPLOYS }, { label: 'Rollbacks', values: ROLLBACKS }]} format={String} resting="Six weeks" />
+    </SiteDayBarsGroup>
+    <SiteTimeline
+      label="The service's history"
+      locale="en-GB"
+      from="2022-01"
+      to="2027-01"
+      lanes={[[{ label: 'Monolith', start: '2022-03', end: '2024-06' }, { label: 'Services', start: '2024-06', open: true }]]}
+      pins={[{ label: 'First release', at: '2022-05', href: '#top' }, { label: 'Static pages', at: '2025-02' }]}
+    />
   </SiteSection>
 
   <SiteSection id="start" title="A section of your own" description="The shared heading, then a body at the frame's full width.">
