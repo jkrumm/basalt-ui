@@ -15,7 +15,7 @@ import { barY } from '@tanstack/charts/bar'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { rect } from '@tanstack/charts/rect'
 import { text } from '@tanstack/charts/text'
-import { useCallback, useId, useMemo, useState } from 'react'
+import { useCallback, useContext, useId, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { oneOf, requiredProp } from '../../common/errors'
 import { useIntl } from '../../core/provider-props'
@@ -27,6 +27,7 @@ import { samePlots } from '../core/plot-context'
 import type { PlotSizes } from '../core/plot-context'
 import { ChartEngine, idPrefixOf } from '../host'
 import { ChartLegend, legendEntries } from '../legend'
+import { PaneGutterContext } from '../pane-gutter'
 import { useChartSize } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import {
@@ -45,6 +46,7 @@ import type {
   ChartTooltipConfig,
   SeriesColor,
   XConfig,
+  YConfig,
 } from '../contract'
 import type { Phase, QueryStateLike } from '../../core/ports'
 import {
@@ -126,6 +128,12 @@ export type BandStripProps<T, K extends string = string> = ChartName & {
   legend?: false | undefined
   /** Charts with the same cursor name share one hover; a chart that must not share omits it. */
   cursor?: string | undefined
+  /**
+   * `gutter`: the left margin in px; under a chart with its own `y.gutter` pass the same number, so
+   * both plots start on one column (unset, a strip in a card's `panes` takes only the gutter that panes
+   * with none of their own share).
+   */
+  y?: Pick<YConfig, 'gutter'> | undefined
   /** `false` hides the tooltip; `rows` adds data rows beside the band's state. */
   tooltip?: ChartTooltipConfig<T> | false | undefined
   /** Dated events, drawn as dashed rules on the x axis with their label. */
@@ -415,6 +423,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
     absentState,
     data,
     x,
+    y,
     height,
     phase,
     legend,
@@ -621,6 +630,9 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   const chartId = useId()
   const { locale } = useIntl()
   const { ref, coarse } = useChartSize()
+  // A strip has no y labels: it takes the panes' shared gutter and reports none of its own.
+  const pane = useContext(PaneGutterContext)
+  const yGutter = y?.gutter ?? pane?.gutter
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const [highlighted, setHighlighted] = useState<string | null>(null)
   // The engine lays the plot out AFTER `marks` runs, and the bands read its size: recompile once.
@@ -642,8 +654,9 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
         tooltipBelow: true,
         y: STRIP_AXIS,
         xZones: ZX_ANCHOR,
+        ...(yGutter !== undefined && { yGutter }),
       }),
-    [stable, chartId, locale, hidden, highlighted, coarse, plot],
+    [stable, chartId, locale, hidden, highlighted, coarse, plot, yGutter],
   )
 
   // The legend names every state: a single entry names nothing the axis and tooltip do not.

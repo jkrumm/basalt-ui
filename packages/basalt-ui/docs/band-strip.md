@@ -24,6 +24,7 @@ BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactEleme
   phase?: Phase | QueryStateLike  // The load state: a `Phase`, or the query result a frame reads
   legend?: false  // `false` hides the legend, which otherwise names every state when there are two or more
   cursor?: string  // Charts with the same cursor name share one hover; a chart that must not share omits it
+  y?: Pick<YConfig, "gutter">  // `gutter`: the left margin in px; under a chart with its own `y.gutter` pass the same number, so both plots start on one column (unset, a strip in a card's `panes` takes only the gutter that panes with none of their own share)
   tooltip?: false | ChartTooltipConfig<T>  // `false` hides the tooltip; `rows` adds data rows beside the band's state
   events?: readonly ChartEvent[]  // Dated events, drawn as dashed rules on the x axis with their label
   refLines?: readonly ({ color: SeriesColor; dashed?: boolean; label?: string; } & { value: number | Date | string; axis: "x"; at?: "start" | "centre" | "end"; })[]  // Vertical rules on the x axis (`axis: 'x'`), in the given color
@@ -35,4 +36,4 @@ BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactEleme
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`BandFold`, `BandSpan`, `BandStripProps`, `ChartEvent`, `ChartTooltipConfig`, `SeriesColor`, `XConfig` import from `basalt-ui/charts`: `import type { BandFold, BandSpan, BandStripProps, ChartEvent, ChartTooltipConfig, SeriesColor, XConfig } from 'basalt-ui/charts'`.
+`BandFold`, `BandSpan`, `BandStripProps`, `ChartEvent`, `ChartTooltipConfig`, `SeriesColor`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { BandFold, BandSpan, BandStripProps, ChartEvent, ChartTooltipConfig, SeriesColor, XConfig, YConfig } from 'basalt-ui/charts'`.
