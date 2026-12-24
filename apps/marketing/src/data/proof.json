@@ -435,7 +435,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "8636e5fe17c4",
+      "watch": "58f0725c81ee",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -516,7 +516,7 @@
     },
     {
       "id": "overview",
-      "watch": "e5b624c34b10",
+      "watch": "d142b6fde6c2",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -597,7 +597,7 @@
     },
     {
       "id": "overview-violet",
-      "watch": "dd16f5e65b86",
+      "watch": "c98ee9ab5ebc",
       "route": "/",
       "alt": "The same overview with a violet accent",
       "accent": "violet",
@@ -678,7 +678,7 @@
     },
     {
       "id": "overview-orange",
-      "watch": "dd16f5e65b86",
+      "watch": "c98ee9ab5ebc",
       "route": "/",
       "alt": "The same overview with an orange accent",
       "accent": "orange",
@@ -759,7 +759,7 @@
     },
     {
       "id": "table",
-      "watch": "b5049dc2429b",
+      "watch": "a8be38381526",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -840,7 +840,7 @@
     },
     {
       "id": "board",
-      "watch": "b5049dc2429b",
+      "watch": "a8be38381526",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -921,7 +921,7 @@
     },
     {
       "id": "charts",
-      "watch": "ac891399b191",
+      "watch": "3c3e6b12a242",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -1002,7 +1002,7 @@
     },
     {
       "id": "chat",
-      "watch": "790b053691c3",
+      "watch": "c025f958e113",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -1083,7 +1083,7 @@
     },
     {
       "id": "phone-list",
-      "watch": "71524edcbbaf",
+      "watch": "2d64c1e44892",
       "route": "/ref/mail",
       "alt": "Mail list, with the open conversation beside it on a wide screen",
       "accent": "blue",
@@ -1164,7 +1164,7 @@
     },
     {
       "id": "form",
-      "watch": "05c84f72b6a5",
+      "watch": "532458114a09",
       "route": "/kit/forms/whole",
       "alt": "A dialog form that creates a record, over the list it adds to",
       "accent": "blue",
@@ -1245,7 +1245,7 @@
     },
     {
       "id": "forms",
-      "watch": "750919cafb9e",
+      "watch": "57ddbacaf49d",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
