@@ -54,6 +54,28 @@ describe('a narrow chart measures its y labels', () => {
     expect(standsInside([0.21, 0.21, 0.15, 0.12, 0.2, 0.25, 0.3, 0.35], 'line', 360)).toBe(false)
   })
 
+  test('moves them out for a line that starts on the top tick at the left edge of a 390 px phone', () => {
+    const values = [200, 200, 180, 150, 120]
+    const spec = compileCartesian<Row, number>({
+      data: values.map((v, x) => ({ x, v })),
+      x: (d) => d.x,
+      series: [
+        {
+          key: 'v',
+          label: 'Left',
+          mark: 'line',
+          color: 'var(--basalt-chart-1)',
+          getValue: (d) => d.v,
+        },
+      ],
+      y: { domain: [0, 224], ticks: [0, 100, 200] },
+      yInside: true,
+      chartId: 'reach-top',
+      marks: () => [],
+    }).chart({ width: 342, height: 180 } as never) as { margin?: { left?: number } }
+    expect(spec.margin?.left).not.toBe(0)
+  })
+
   test('keeps it when a dot sits under one', () => {
     expect(standsInside([0.21, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], 'dot')).toBe(false)
   })
