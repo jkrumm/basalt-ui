@@ -216,21 +216,23 @@ export function StatCard(props: StatCardProps): ReactElement {
         )}
         {href !== undefined && <Target label={title} href={href} />}
         {onClick !== undefined && <Target label={title} onClick={onClick} />}
-        <FrameHeadBand
-          slot="stat"
-          raised
-          title={title}
-          subtitle={subtitle}
-          icon={icon}
-          info={info}
-          headingLevel={headingLevel}
-          badge={badge}
-          actions={actions}
-          controls={controls}
-          menu={menu}
-          contextMenu={contextMenu}
-          standard={standard}
-        />
+        <ActionRunScope>
+          <FrameHeadBand
+            slot="stat"
+            raised
+            title={title}
+            subtitle={subtitle}
+            icon={icon}
+            info={info}
+            headingLevel={headingLevel}
+            badge={badge}
+            actions={actions}
+            controls={controls}
+            menu={menu}
+            contextMenu={contextMenu}
+            standard={standard}
+          />
+        </ActionRunScope>
         <Inset
           className={cn(
             'flex flex-col',
