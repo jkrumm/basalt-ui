@@ -1,7 +1,7 @@
 ---
 // The landing page of basalt-ui.com since 2026-12-16: the design session's page (docs/archive/landing/round-3.md). Its words are
 // components/hand/words.ts, its made-up company components/hand/data.ts, its stylesheet components/hand/hand.css (inlined here only).
-import { SiteWindow } from 'basalt-ui/static'
+import { SiteMotionToggle, SiteWindow } from 'basalt-ui/static'
 import css from '../components/hand/hand.css?raw'
 import { APPS, CHARTS, CLOSE, GUIDED, HEAD, HERO, MOTION, PARTS, TABLE } from '../components/hand/words'
 import PromptBar from '../components/hand/PromptBar.astro'
@@ -10,7 +10,6 @@ import { Accounts } from '../islands/hand/Accounts'
 import { ChartWall, ChartWallFallback } from '../islands/hand/ChartWall'
 import { GuidedSession } from '../islands/hand/GuidedSession'
 import { HeroApp } from '../islands/hand/HeroApp'
-import { MotionPause } from '../islands/hand/MotionPause'
 import { PartsWall } from '../islands/hand/PartsWall'
 import Layout from '../layouts/Layout.astro'
 ---
@@ -32,7 +31,6 @@ import Layout from '../layouts/Layout.astro'
               {HERO.note}{' '}
               <a href={HERO.demo.href} data-umami-event="open_demo" data-umami-event-section="hero" class="focus-ring rounded-chip text-foreground underline underline-offset-4 hover:text-brand">{HERO.demo.label}</a>
             </p>
-            <MotionPause client:idle pause={MOTION.pause} play={MOTION.play} />
           </div>
         </div>
         <div class="hand-shot">
@@ -41,6 +39,7 @@ import Layout from '../layouts/Layout.astro'
               <HeroApp client:load />
             </div>
           </SiteWindow>
+          <SiteMotionToggle pause={MOTION.pause} play={MOTION.play} className="absolute end-3 bottom-3 z-1" />
         </div>
       </div>
     </section>
