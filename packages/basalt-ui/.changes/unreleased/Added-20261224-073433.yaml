@@ -1,0 +1,3 @@
+kind: Added
+body: MailList groups by a caller function, loads more pages, has a compact density, selects ranges, takes j and k and swipes on touch; MailThread takes a custom message body and keys attachments by id.
+time: 2026-12-24T07:34:33.39145+01:00

@@ -17,6 +17,8 @@ import { faceOf } from './mail-list'
 
 /** A file sent with a message. */
 export type MailAttachment = {
+  /** Keys the file card. Without it the card is keyed by the name and its place, so two files of one name both draw. */
+  id?: string | undefined
   name: string
   /** The file's kind as the reader names it: `PDF`, `XLSX`. */
   kind: string
@@ -37,8 +39,10 @@ export type MailMessage = {
   /** Who it went to, as the reader should read it: `to me`, `to Purchasing`. */
   to?: string | undefined
   at: Date | number
-  /** Plain text; line breaks are kept. */
+  /** Plain text; line breaks are kept. Also the preview's source, so it stays required where `content` draws the message. */
   body: string
+  /** Draws the open message in place of the `body` paragraph: the caller's own sanitised HTML frame, say. */
+  content?: ReactNode
   /** The line a closed message shows. Default the body's first line that is not empty. */
   preview?: string | undefined
   attachments?: readonly MailAttachment[] | undefined
@@ -201,11 +205,17 @@ export function MailThread({
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="flex flex-col gap-4 ps-12 pe-2 pt-1 pb-3">
-                    <p className="m-0 text-sm/6 whitespace-pre-line text-foreground">{m.body}</p>
+                    {m.content !== undefined ? (
+                      <div data-slot="mail-message-content" className="min-w-0">
+                        {m.content}
+                      </div>
+                    ) : (
+                      <p className="m-0 text-sm/6 whitespace-pre-line text-foreground">{m.body}</p>
+                    )}
                     {m.attachments !== undefined && m.attachments.length > 0 && (
                       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-                        {m.attachments.map((file) => (
-                          <FileCard key={file.name} file={file} />
+                        {m.attachments.map((file, at) => (
+                          <FileCard key={file.id ?? `${file.name}#${at}`} file={file} />
                         ))}
                       </ul>
                     )}
