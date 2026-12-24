@@ -18,7 +18,10 @@ const { entry, newer, older } = Astro.props
 const { Content, headings } = await render(entry)
 const link = (p: NonNullable<typeof newer>) => ({ href: `/posts/${p.id}/`, label: p.data.title })
 const components = siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABELS.copied })
-const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
+// The sr-only Footnotes heading (remark-gfm) is not a section: a link to a hidden heading helps nobody.
+const toc = headings
+  .filter((h) => h.slug !== 'footnote-label')
+  .map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
 ---
 
 <Layout

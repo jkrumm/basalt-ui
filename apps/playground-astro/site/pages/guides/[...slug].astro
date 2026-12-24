@@ -24,7 +24,10 @@ const components = {
   Chart,
   DataTable,
 }
-const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
+// The sr-only Footnotes heading (remark-gfm) is not a section: a link to a hidden heading helps nobody.
+const toc = headings
+  .filter((h) => h.slug !== 'footnote-label')
+  .map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
 const sidebar = [
   { title: LABELS.guides, links: guides.map((g) => ({ ...link(g), current: g.id === entry.id })) },
 ]
