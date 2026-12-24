@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'SiteMotionToggle is hidden where scripting is off: with JavaScript disabled the button showed and did nothing.'
+time: 2026-12-24T13:13:40.772582+01:00
+custom:
+    Issues: "10417"
