@@ -4,6 +4,9 @@
  * README files cannot draw different things (`siteScript()` interpolates the same per-scene numbers).
  */
 
+import { DIAGRAM_TYPE, textBox } from './diagram-type'
+import type { TextBox } from './diagram-type'
+
 /** Where a node stands on the 480 wide canvas. */
 export type DiagramBox = readonly [x: number, y: number, width: number, height: number]
 
@@ -97,6 +100,22 @@ export function diagramRoute(a: DiagramBox, b: DiagramBox): number[] {
   const x2 = line ?? bx + bw / 2
   const mid = (y1 + y2) / 2
   return [x1, y1, x1, mid, x2, mid, x2, y2].map(round)
+}
+
+/** Samples of an arrow's curve that the fit test looks at: about one every two pixels of a short arrow. */
+const SAMPLES = 120
+
+/** Whether the curve of a route, sampled, passes through a box of text. */
+export function routeHits(route: readonly number[], box: TextBox): boolean {
+  const [ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0, dx = 0, dy = 0] = route
+  for (let i = 0; i <= SAMPLES; i++) {
+    const t = i / SAMPLES
+    const u = 1 - t
+    const x = u * u * u * ax + 3 * u * u * t * bx + 3 * u * t * t * cx + t * t * t * dx
+    const y = u * u * u * ay + 3 * u * u * t * by + 3 * u * t * t * cy + t * t * t * dy
+    if (x >= box.x0 && x <= box.x1 && y >= box.y0 && y <= box.y1) return true
+  }
+  return false
 }
 
 const pathOf = (p: readonly number[]): string =>
@@ -195,6 +214,79 @@ export function checkDiagram(story: DiagramStory): void {
       if (!story.nodes[id]) throw new Error(`${where}: no node ${id}`)
       if (!scene.at[id]) throw new Error(`${where}: ${id} is named but not placed`)
     }
+    for (const [id, box] of Object.entries(scene.at)) checkFit(story, id, scene, box, where)
+    for (const edge of scene.edges ?? []) checkArrow(story, scene, edge, where)
+  }
+}
+
+/** The space between a node's edge and its text, a side: a zone's text sits further in. */
+const INSET = { box: 8, zone: 14 } as const
+
+/** The lines a node shows in a scene, each with the box its text covers on the canvas. */
+function nodeLines(
+  id: string,
+  node: DiagramNode,
+  scene: DiagramScene,
+  box: DiagramBox,
+): { what: 'label' | 'sub'; text: string; at: TextBox }[] {
+  const tone = node.tone ?? 'box'
+  const sub = scene.subs?.[id] ?? node.sub ?? ''
+  // The key's text positions are inside the node; the canvas adds the box's corner.
+  const [, left = 0, top = 0, , , lx = 0, ly = 0, sy = 0] = nodeKey(tone, box, 1, sub)
+  const anchor = tone === 'zone' ? 'start' : 'middle'
+  const x = left + lx
+  const lines: { what: 'label' | 'sub'; text: string; at: TextBox }[] = [
+    {
+      what: 'label',
+      text: node.label,
+      at: textBox(node.label, DIAGRAM_TYPE.label, anchor, x, top + ly),
+    },
+  ]
+  if (sub)
+    lines.push({
+      what: 'sub',
+      text: sub,
+      at: textBox(sub, DIAGRAM_TYPE.sub, anchor, x, top + sy),
+    })
+  return lines
+}
+
+/** Throws when a node's text is wider than its box less the inset on each side. */
+function checkFit(
+  story: DiagramStory,
+  id: string,
+  scene: DiagramScene,
+  box: DiagramBox,
+  where: string,
+): void {
+  const node = story.nodes[id]
+  if (!node) return
+  const inset = INSET[node.tone === 'zone' ? 'zone' : 'box']
+  const lines = nodeLines(id, node, scene, box)
+  const widest = lines.reduce((a, b) => (b.at.x1 - b.at.x0 > a.at.x1 - a.at.x0 ? b : a))
+  const needed = widest.at.x1 - widest.at.x0 + 2 * inset
+  if (needed <= box[2]) return
+  throw new Error(
+    `${where}: the ${widest.what} of ${id} (${widest.text}) needs a ${Math.ceil(needed)} px box, it is ${box[2]} px wide`,
+  )
+}
+
+/** Throws when an arrow's curve runs through the text of a zone, or of a node that is not its end. */
+function checkArrow(story: DiagramStory, scene: DiagramScene, edge: string, where: string): void {
+  const [from = '', to = ''] = edge.split('>')
+  const a = scene.at[from]
+  const b = scene.at[to]
+  if (!a || !b) return
+  const route = diagramRoute(a, b)
+  for (const [id, box] of Object.entries(scene.at)) {
+    const node = story.nodes[id]
+    if (!node) continue
+    const isZone = node.tone === 'zone'
+    if (!isZone && (id === from || id === to)) continue
+    for (const line of nodeLines(id, node, scene, box)) {
+      if (routeHits(route, line.at))
+        throw new Error(`${where}: the arrow ${edge} runs through the text of ${id}`)
+    }
   }
 }
 
@@ -268,8 +360,8 @@ export type DiagramColors = Record<
 export function diagramPictureCss(scope: string, color: DiagramColors, font: string): string {
   return (
     `${scope} text{font-family:${font}}` +
-    `${scope} .label{font-size:15px;font-weight:650;fill:${color.ink}}` +
-    `${scope} .sub{font-size:12.5px;fill:${color.muted}}` +
+    `${scope} .label{font-size:${DIAGRAM_TYPE.label.size}px;font-weight:${DIAGRAM_TYPE.label.weight};fill:${color.ink}}` +
+    `${scope} .sub{font-size:${DIAGRAM_TYPE.sub.size}px;fill:${color.muted}}` +
     `${scope} .node:not(.zone) text{text-anchor:middle}` +
     `${scope} rect{fill:${color.box};stroke:${color.line}}` +
     `${scope} .zone rect{fill:${color.zone}}` +

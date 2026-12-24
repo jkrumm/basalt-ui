@@ -5,6 +5,7 @@ import { join } from 'node:path'
 
 import { factory } from '../../docs/examples/factory-diagram'
 import { diagram } from '../cli/diagram'
+import { DIAGRAM_TYPE, textWidth } from './diagram-type'
 import { checkDiagram, diagramFrame, diagramRoute } from './diagram-model'
 import type { DiagramStory } from './diagram-model'
 
@@ -79,5 +80,47 @@ describe('basalt-ui diagram', () => {
     expect(await diagram([example, '--out', 'out', '--check'], scratch)).toBe(0)
     writeFileSync(join(scratch, 'out', 'factory-1.dark.svg'), light)
     expect(await diagram([example, '--out', 'out', '--check'], scratch)).toBe(1)
+  })
+})
+
+/** The picture of the agent workflows README: a caller, an agent, and a workflow inside a host zone. */
+const picture = (caller: number, agent: number): DiagramStory => ({
+  id: 'picture',
+  title: 'Picture',
+  height: 300,
+  nodes: {
+    caller: { label: 'Claude Code, chat, cron' },
+    agw: { label: 'agw' },
+    host: { label: 'host', tone: 'zone' },
+    workflow: { label: 'workflow' },
+  },
+  scenes: [
+    {
+      title: 'Picture',
+      text: '',
+      at: {
+        caller: [220, 20, caller, 56],
+        agw: [agent, 20, 50, 40],
+        host: [14, 110, 452, 170],
+        workflow: [14, 160, 120, 50],
+      },
+      edges: ['agw>workflow'],
+    },
+  ],
+})
+
+describe('the fit of text and arrows', () => {
+  test('a label wider than its box is refused with the width the box needs', () => {
+    expect(textWidth('Claude Code, chat, cron', DIAGRAM_TYPE.label)).toBeGreaterThan(170)
+    expect(() => checkDiagram(picture(140, 100))).toThrow(
+      'diagram picture, scene 1: the label of caller (Claude Code, chat, cron) needs a 188 px box, it is 140 px wide',
+    )
+  })
+
+  test('an arrow through the text of a zone is refused, and an arrow clear of it passes', () => {
+    expect(() => checkDiagram(picture(190, 14))).toThrow(
+      'diagram picture, scene 1: the arrow agw>workflow runs through the text of host',
+    )
+    expect(() => checkDiagram(picture(190, 100))).not.toThrow()
   })
 })
