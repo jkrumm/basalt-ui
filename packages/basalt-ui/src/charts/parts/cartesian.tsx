@@ -59,10 +59,10 @@ import {
   toChartState,
   toEngineSpec,
   toneInk,
+  SWATCH_MARK,
 } from './cartesian-adapt'
 import { chartSelection, indexMap } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
-import { SWATCH_MARK } from './legend'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
 import { chartCurve } from '../core/curves'

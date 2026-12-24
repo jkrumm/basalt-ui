@@ -40,6 +40,16 @@ export const WEIGHT_WIDTH = { quiet: 1.25, strong: 2.5 } as const
 /** A `{ light, dark }` pair as one CSS color: `light-dark()` follows the page's `color-scheme`. */
 export const cssColor = (c: SeriesColor): string => `light-dark(${c.light}, ${c.dark})`
 
+/** The row's swatch shape per entry swatch: a line key, a dot, a ring, a square or an open square. */
+export const SWATCH_MARK = {
+  solid: 'line',
+  dashed: 'line',
+  dot: 'dot',
+  ring: 'ring',
+  bar: 'bar',
+  hollow: 'hollow',
+} as const satisfies Record<NonNullable<LegendEntry['swatch']>, ChartSeries<never>['mark']>
+
 /** The value a series reads at a datum: its `y`, a band's upper edge. */
 export const seriesValue = <D>(s: Series<D>): ((d: D) => number | null) =>
   s.mark === 'band' ? s.high : s.y
