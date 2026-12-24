@@ -64,7 +64,7 @@ async function mount(failures: number) {
 
 /** Clicks and lets the hook's two frames pass, with React rendering as it does outside a test. */
 async function click(button: HTMLElement): Promise<void> {
-  const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean | undefined }
   const before = flags.IS_REACT_ACT_ENVIRONMENT
   flags.IS_REACT_ACT_ENVIRONMENT = false
   try {
