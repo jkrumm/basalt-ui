@@ -62,6 +62,7 @@ import {
 } from './cartesian-adapt'
 import { chartSelection, indexMap } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
+import { SWATCH_MARK } from './legend'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
 import { chartCurve } from '../core/curves'
@@ -119,15 +120,6 @@ export type DotLook<D> = {
 
 /** A ring's line, px; its radius gives up half of it, so it ends where a filled dot does. */
 const HOLLOW_STROKE = 1.5
-
-const LAYER_SWATCH = {
-  solid: 'line',
-  dashed: 'line',
-  dot: 'dot',
-  ring: 'ring',
-  bar: 'bar',
-  hollow: 'hollow',
-} as const satisfies Record<NonNullable<LegendEntry['swatch']>, ChartSeries<never>['mark']>
 
 /** Kind-only switches the public props never carry: `Lines` and `Bars` set them, a bare chart has none. */
 export type PlotOptions<D = never> = {
@@ -993,7 +985,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         key: layer.key,
         label: layer.label,
         color: layer.color,
-        mark: LAYER_SWATCH[layer.swatch],
+        mark: SWATCH_MARK[layer.swatch],
         ...(layer.swatch === 'dashed' && { dash: 'dashed' }),
         role: 'reference',
         tooltip: false,
