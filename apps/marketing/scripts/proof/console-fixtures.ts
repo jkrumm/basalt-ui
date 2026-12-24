@@ -57,6 +57,7 @@ const plan = (
     ),
     estimateDays,
     pending: state === "waiting_for_date" ? ("date" as const) : null,
+    initiative: null,
     marks: marks.map((mark) => ({
       kind: mark.kind,
       row: null,
@@ -364,6 +365,8 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       recent: [],
       planned: [],
       entries: PLANS,
+      later: [],
+      initiatives: [],
       folded: { count: 0, items: [], next: null, plans: [] },
     },
   ],
