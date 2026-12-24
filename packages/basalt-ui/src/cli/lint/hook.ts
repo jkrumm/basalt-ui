@@ -210,7 +210,9 @@ function stop(project: Project, input: HookInput): number {
   if (input.stop_hook_active === true || typeof session !== 'string' || session === '') return 0
   const counter = stopCounter(project, session)
   if (existsSync(counter)) return 0
-  const findings = unheld(project, changedFiles(project))
+  const root = real(project.root)
+  const own = changedFiles(project).filter((f) => !nestedInstall(root, join(root, f)))
+  const findings = unheld(project, own)
   if (findings.length === 0) return 0
   mkdirSync(dirname(counter), { recursive: true })
   writeFileSync(counter, '1')
