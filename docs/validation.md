@@ -75,7 +75,7 @@ the host sends no file back.
 | `unit-fast`      | `test-fast`                        | the pick (`unit-test.ts --changed --pick`)        | the picked files, then `unit-proof.ts` on the mini after a green run                                    |
 | `layout-fast`    | `layout-fast`                      | the pick (`layout-select.ts`), failed files first | the picked files and the harness                                                                        |
 | `quality-matrix` | `quality-matrix`                   | the pick (`matrix-select.ts`)                     | the picked cells, two at once, three when the grant has 3 cores and 2560 MiB; one at a time on the mini |
-| `astro-matrix`   | `astro-matrix`, `astro-matrix-run` | the pick (`--astro`), the Astro build or builds   | measure, judge, site pages (`UPDATE=1` writes the record, so it stays on the mini)                      |
+| `astro-matrix`   | `astro-matrix`, `astro-matrix-run` | the pick (`--astro`), the Astro build or builds   | measure, judge, site pages (`UPDATE=1` writes record and raise files, so it stays on the mini)          |
 
 A green run on the step host leaves no `.astro-matrix/` or failed-test memory in the caller's checkout; a red there runs
 again on the mini, which leaves both. `quality-matrix` reads each app's `.basalt/sources.css` (gitignored, written by the
