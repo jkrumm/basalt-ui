@@ -15,7 +15,8 @@ pointer (or a finger) focuses the point nearest in both dimensions, arrow keys s
 from left to right, and `focus` links a table to them. `labelled` names the points that carry their
 text on the plot, placed so no label lies over another or over a dot. Either axis takes
 `scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
-with a caption.
+with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
+y and x rows.
 
 ## Signature
 
@@ -41,11 +42,12 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
   series?: readonly ScatterSeries[]  // The groups the points fall in, with `seriesOf`
   seriesOf?: (d: D) => string  // The `key` of the group a row is in; a row of no listed group is not drawn
   paint?: Paint<D>  // A status per point, as a dot series takes it: the point draws in its tone
+  tooltip?: Required<Pick<ChartTooltipConfig<D>, "rows">>  // The tooltip's rows for the focused point, under its name, in place of the y and x rows
 ```
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartRefLine`, `ChartSelection`, `ChartZone`, `FocusSource`, `Paint`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartZone, FocusSource, Paint, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
+`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `FocusSource`, `Paint`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, FocusSource, Paint, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
 
 ## Example
 
