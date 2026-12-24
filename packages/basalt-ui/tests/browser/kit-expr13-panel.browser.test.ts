@@ -12,6 +12,8 @@ import type { LayoutPage } from './page'
 
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1400 }
 
+const DESKTOP: Viewport = { name: 'desktop 1280', width: 1280, height: 900 }
+
 const STORY = 'kit-expr13-panel'
 
 async function open(viewport: Viewport): Promise<LayoutPage> {
@@ -138,7 +140,7 @@ describe('a loading frame of a rows body ends where the loaded frame does', () =
 })
 
 describe('a table with a footer shows it, shorter and longer than the declared rows', () => {
-  for (const viewport of [PHONE, WIDE]) {
+  for (const viewport of [PHONE, DESKTOP]) {
     for (const id of ['x13-total-short', 'x13-total-long']) {
       test(`${id} at ${viewport.width}: the footer is inside the box, which ends under it`, async () => {
         const page = await open(viewport)
@@ -158,4 +160,22 @@ describe('a table with a footer shows it, shorter and longer than the declared r
       })
     }
   }
+})
+
+describe('a filling table with a footer keeps the declared box and scrolls in it', () => {
+  test('at 1280 twenty rows in a rows-8 box stay 8 rows tall', async () => {
+    const page = await open(DESKTOP)
+    const box = await page.raw.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-testid="x13-total-fill"]')!
+      const phase = root.querySelector<HTMLElement>('[data-slot="card-phase"]')!
+      const port = root.querySelector<HTMLElement>('[data-slot="table-scroller"]')!
+      return {
+        height: phase.getBoundingClientRect().height,
+        row: Number.parseFloat(getComputedStyle(root).getPropertyValue('--basalt-row-h')),
+        hidden: port.scrollHeight - port.clientHeight,
+      }
+    })
+    expect(box.height).toBeLessThanOrEqual(8 * box.row * (box.row < 8 ? 16 : 1) + 1)
+    expect(box.hidden).toBeGreaterThan(0)
+  })
 })

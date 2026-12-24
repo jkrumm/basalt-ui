@@ -62,7 +62,15 @@ const LINE_COLUMNS = [
 ]
 
 /** A table with a footer row, shorter and longer than the panel's 8 declared rows. */
-function Totals({ id, count }: { id: string; count: number }): ReactElement {
+function Totals({
+  id,
+  count,
+  height,
+}: {
+  id: string
+  count: number
+  height?: 'fill'
+}): ReactElement {
   const table = useDataTable<Line>({
     id,
     label: 'Lines',
@@ -79,7 +87,7 @@ function Totals({ id, count }: { id: string; count: number }): ReactElement {
         phase="ready"
         empty={null}
         bodySize={{ rows: 8 }}
-        body={() => <DataTable table={table} />}
+        body={() => <DataTable table={table} {...(height !== undefined && { height })} />}
       />
     </div>
   )
@@ -145,6 +153,7 @@ function Fixture(): ReactElement {
       <Switch />
       <Totals id="x13-total-short" count={5} />
       <Totals id="x13-total-long" count={20} />
+      <Totals id="x13-total-fill" count={20} height="fill" />
     </main>
   )
 }

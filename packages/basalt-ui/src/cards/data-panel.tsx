@@ -450,8 +450,8 @@ function PanelSkeleton({
  * with more rows than the box shows whole rows, cut after the last that fits. A table with its own pager is
  * never cut: the box shows its whole page and ends under the pager, so `bodySize` does not bound it (a page
  * size of 50 is 50 rows tall, and a Load more table grows with each batch). A table with a footer row is not
- * cut either: the box shows every row and ends under the footer (`height="fill"` keeps the declared box and
- * scrolls). Where the table folds to phone
+ * cut either: the box shows every row and ends under the footer (a long `height="fill"` table keeps the
+ * declared box and scrolls). Where the table folds to phone
  * cards the rows are taller than a table row (66 px, 74 px with a Details door), so the box is as tall as
  * the N data rows and a shorter list ends at its last row: every row is whole at 390 px. A loading
  * frame has no cards to measure: until a list has been measured it gives each data row one row (74 px, or `bodySize.cardHeight`),
