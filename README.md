@@ -35,13 +35,13 @@ bun add react react-dom tailwindcss @tanstack/react-router @tanstack/react-query
 Scaffold the repo doctrine (Claude Code rules + skills, `AGENTS.md` block, `DESIGN.md` seed, toolchain seeds):
 
 ```bash
-bunx basalt-ui init
+./node_modules/.bin/basalt-ui init --profile app --root src
 ```
 
 The [package README](./packages/basalt-ui/README.md) holds the quick start, every subpath export, the token system and the adapters, and anyone upgrading from 2.x should read section 3.0.0 of [MIGRATING.md](./packages/basalt-ui/MIGRATING.md). If your app is not React, the token system works without React and without a bundler:
 
 ```bash
-bunx basalt-ui tokens:css --out src/tokens.css
+./node_modules/.bin/basalt-ui tokens:css --out src/tokens.css
 ```
 
 ## Repository Structure
