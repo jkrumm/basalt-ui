@@ -461,7 +461,14 @@ esac`,
     'factory',
     `${note('factory')}
 case "$1" in
-  signal) [ ! -e "$ROOT/break-signal" ] ;;
+  signal)
+    [ ! -e "$ROOT/break-signal" ] || exit 1
+    [ ! -e "$ROOT/drop-signal" ] || { echo '{"outcome":"dropped"}'; exit 0; }
+    # intake: a title an open Issue carries is added to that Issue
+    title=""
+    while [ $# -gt 0 ]; do [ "$1" != --title ] || title="$2"; shift; done
+    if grep -qxF "$title" "$ROOT/issues" 2>/dev/null; then echo '{"outcome":"amended"}'
+    else echo "$title" >> "$ROOT/issues"; echo '{"outcome":"filed"}'; fi ;;
   merge-lock)
     # a holder the process table does not show: the stub replaces itself, and refuses the second ask it would cause
     if [ -e "$ROOT/hidden-holder" ]; then
@@ -683,6 +690,34 @@ describe('a whole release run', () => {
     expect(result.exitCode).toBe(1)
     expect(result.out).toContain('cannot render the release notes')
     expect(published(box)).toEqual([])
+  }, 60_000)
+
+  it.each<[string, string[]]>([
+    ['none open', []],
+    ['the retake Issue open', ['Retake the stale proof pictures']],
+  ])(
+    'files the retake once over two releases with %s',
+    (_, open) => {
+      const box = releaseSandbox()
+      const issues = join(box.root, 'issues')
+      writeFileSync(issues, open.map((title) => `${title}\n`).join(''))
+      const first = box.release()
+      expect(first.out).toContain(open.length === 0 ? '"filed"' : '"amended"')
+      box.git('pull -q --ff-only origin master')
+      const second = box.release()
+      expect(second.exitCode).toBe(0)
+      expect(second.out).toContain('"amended"')
+      expect(readFileSync(issues, 'utf8')).toBe('Retake the stale proof pictures\n')
+    },
+    120_000,
+  )
+
+  it('warns when intake drops the signal', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'drop-signal'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(0)
+    expect(result.out).toContain('no signal filed')
   }, 60_000)
 
   it('only warns when the signal cannot be filed', () => {
