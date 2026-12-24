@@ -26,6 +26,8 @@ function recipes(target: string, args: readonly string[] = [], path = process.en
     delete env[name]
   // make -n still runs a recipe line that calls $(MAKE), the slot run in front of it included: never queue for a slot here
   env.FACTORY_SLOT_ACTIVE = '1'
+  // build-stamp.ts --fresh never trusts a stamp under CI: the recipe keeps its build step whatever the tree's stamp says
+  env.CI = '1'
   if (path !== undefined) env.PATH = path
   const out = spawnSync('make', ['-n', target, ...args], { cwd: ROOT, encoding: 'utf8', env })
   if (out.status !== 0) throw new Error(`make -n ${target} failed: ${out.stderr}`)
