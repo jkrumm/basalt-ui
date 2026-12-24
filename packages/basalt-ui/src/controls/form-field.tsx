@@ -62,9 +62,9 @@ export type FormFieldProps<T = unknown> = Source<T> & {
   /** The visible name of the control. Required: an unlabelled control has no accessible name. */
   label: NonNullable<ReactNode>
   /**
-   * The label is read by a screen reader and takes no room, for a control whose value names it (a
-   * header's language select). Its required mark, dot and `icon` are not drawn, and the field always
-   * stacks.
+   * The label is read by a screen reader and takes no room; a control that shows no description or
+   * error takes `aria-label` and no `FormField`, which adds about 7 kB gzip to an entry that has no
+   * other field. Its required mark, dot and `icon` are not drawn, and the field always stacks.
    */
   labelHidden?: boolean
   /** Help text under the control, wired to it through `aria-describedby`. */
@@ -382,7 +382,9 @@ function PreferenceField<T>({
  * <FormField label="Compact rows" control={prefs.compact}>{(bind) => <Switch {...bind} />}</FormField>
  *
  * @example
- * <FormField label="Language" labelHidden control={prefs.language}>{(bind) => <NativeSelect {...bind}>{languages}</NativeSelect>}</FormField>
+ * // Only a screen-reader name, as on a header's language select: no `FormField`, so no added weight.
+ * const [language, setLanguage] = useControl(prefs.language)
+ * return <NativeSelect aria-label="Language" value={language} onValueChange={setLanguage} options={languages} />
  */
 export function FormField<T>(props: FormFieldProps<T>): ReactElement {
   if (props.field !== undefined) return <SubmitField {...props} field={props.field} />
