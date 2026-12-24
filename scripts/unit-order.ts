@@ -4,6 +4,33 @@
  * the suite (minutes) runs. The order is the only thing it changes: every file still runs in the same run.
  */
 
+/**
+ * The repo-wide sweeps: they judge the tree (records, pins, catalogues, budgets), so almost any change can turn them
+ * red, and they are what a red unit run most often names. Each takes seconds. They run in one process of their own in
+ * front of the suite, so that red is known in seconds, not after the minutes of the chunks before it.
+ */
+export const SWEEPS_FIRST: readonly string[] = [
+  'apps/marketing/scripts/articles.test.ts',
+  'apps/marketing/scripts/proof.test.ts',
+  'apps/playground-astro/scripts/matrix.test.ts',
+  'packages/basalt-ui/scripts/check-budgets/build-cache.test.ts',
+  'packages/basalt-ui/scripts/check-budgets/tokens.test.ts',
+  'packages/basalt-ui/scripts/check-contract-frozen.test.ts',
+  'packages/basalt-ui/scripts/check-coverage.test.ts',
+  'packages/basalt-ui/scripts/check-grace.test.ts',
+  'packages/basalt-ui/scripts/mdx-island-cost.test.ts',
+  'packages/basalt-ui/scripts/part-docs.test.ts',
+  'packages/basalt-ui/src/charts/parts/chart-card.test.tsx',
+  'packages/basalt-ui/src/core/messages/messages.coverage.test.ts',
+  'packages/basalt-ui/src/core/messages/messages.literals.test.ts',
+  'packages/basalt-ui/src/surfaces.type-guard.test.ts',
+  'packages/basalt-ui/src/ui/input.guard.test.ts',
+  'packages/basalt-ui/src/vite/installed-sheets.test.ts',
+  'scripts/check-fast.test.ts',
+  'scripts/unit-select.test.ts',
+  'tests/surfaces-coverage.test.ts',
+]
+
 /** The groups holding a file of `failedFiles` first, each part in its own order. */
 export function failedFirst(groups: string[][], failedFiles: ReadonlySet<string>): string[][] {
   if (failedFiles.size === 0) return groups
