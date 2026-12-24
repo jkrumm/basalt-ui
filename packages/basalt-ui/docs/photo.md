@@ -13,7 +13,8 @@ slots: [photo]
 A picture that never shows the browser's broken-image glyph. While it loads, its box is a quiet fill
 of the same size; when it is missing or fails, the box shows `fallback`, which is that quiet fill by
 default. A picture that fails before the page hydrates is caught too, and `fallback="none"` leaves the
-picture out entirely.
+picture out entirely. A picture of unknown size, in running text, takes `fit="natural"`: it keeps its
+own size up to the width of its container, and its fallback sits in the line.
 
 ## Props
 
@@ -27,7 +28,8 @@ Photo(props: PhotoProps): ReactElement | null
   srcSet?: string
   sizes?: string
   loading?: "lazy" | "eager"  // Default `lazy`: the browser fetches the image when it nears the viewport
-  fallback?: ReactNode  // What fills the box when there is no picture: a quiet box by default, a node of the caller, or `none` to draw nothing
+  fit?: "cover" | "natural"  // `cover` (default) fills the box of `className` and crops
+  fallback?: ReactNode  // What stands in when there is no picture, or `none` to draw nothing
 ```
 
 ## Slots
