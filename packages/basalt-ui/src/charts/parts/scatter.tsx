@@ -18,6 +18,7 @@ import type {
   ChartName,
   ChartTooltipConfig,
   ChartPlot,
+  LegendEntry,
   Paint,
   Series,
   SeriesColor,
@@ -29,10 +30,25 @@ import { recordPlacedLabels } from '../label-obstacles'
 import { placeWith } from '../label-place'
 import type { LabelBox, PlacedLabel } from '../chart-labels'
 import { measure } from '../label-widths'
+import { cssColor } from './cartesian-adapt'
 import { CartesianPlot } from './cartesian'
+import type { PlotLayer } from './cartesian'
 
 /** One group of points: its legend entry and color. */
 export type ScatterSeries = { key: string; label: string; color?: SeriesColor }
+
+/** A mark with its own legend entry: drawn while the reader leaves the entry on. */
+export type ScatterMark<D> = {
+  /** Unique among the marks and the `series` keys. */
+  key: string
+  label: string
+  /** The mark's color, a pair from the series file. Default muted ink. */
+  color?: SeriesColor
+  /** The legend swatch. Default `'solid'`, a line. */
+  swatch?: LegendEntry['swatch']
+  /** The engine marks, as the function form of `marks` draws them; `ink` is `color` as CSS. */
+  draw: (plot: ChartPlot<D>, ink: string) => ChartMarks
+}
 
 /** The x axis of a `Scatter`: a `CartesianChart` x whose values are numbers. */
 export type ScatterX<D> = Omit<XConfig<D, number>, 'domain'> & {
@@ -56,7 +72,6 @@ export type ScatterY<D> = Omit<YConfig, 'side' | 'gutter' | 'domain'> & {
 export type ScatterProps<D> = Pick<
   CartesianChartBase<D>,
   | 'data'
-  | 'marks'
   | 'zones'
   | 'refLines'
   | 'focus'
@@ -77,6 +92,15 @@ export type ScatterProps<D> = Pick<
     labelled?: (d: D) => boolean
     /** A point's radius in px. Default the kit's dot radius. */
     radius?: (d: D) => number
+    /** A point's opacity, 0 to 1: a dimmed point. The focused point draws in full. Default 1. */
+    opacity?: (d: D) => number
+    /** A point drawn as a ring, not a disc: a value that stands apart, such as a fallback measure. */
+    hollow?: (d: D) => boolean
+    /**
+     * What joins or circles the points. A function draws them always; a list gives each mark a legend
+     * entry the reader toggles.
+     */
+    marks?: CartesianChartBase<D>['marks'] | readonly ScatterMark<D>[]
     /** The groups the points fall in, with `seriesOf`. Default: one series in neutral ink. */
     series?: readonly ScatterSeries[]
     /** The `key` of the group a row is in; a row of no listed group is not drawn. */
@@ -152,8 +176,10 @@ export function scatterLabels<D>(
  *
  * `marks` draws what joins or circles the points (a line per group, a frontier, rings), from the
  * engine marks of `basalt-ui/charts` on the plot's scales. They draw under the dots and take neither
- * the pointer nor a click; `plot.visible` names the series the legend shows. `selection` takes a
- * click or Enter on the point nearest the pointer.
+ * the pointer nor a click; `plot.visible` names the series the legend shows. A list of
+ * `{ key, label, color, swatch, draw }` instead of one function gives each mark a legend entry the
+ * reader toggles. `opacity` dims single points and `hollow` draws them as rings. `selection` takes
+ * a click or Enter on the point nearest the pointer.
  *
  * @useWhen two measures of the same things are compared, and which thing is which matters
  * @neverWhen x is time or a category and the order is the point (use Lines or Bars)
@@ -172,8 +198,23 @@ export function scatterLabels<D>(
  * />
  */
 export function Scatter<D>(props: ScatterProps<D>): ReactElement {
-  const { x, y, name, labelled, radius, series, seriesOf, paint, tooltip, marks, data, ...rest } =
-    props
+  const {
+    x,
+    y,
+    name,
+    labelled,
+    radius,
+    opacity,
+    hollow,
+    series,
+    seriesOf,
+    paint,
+    tooltip,
+    marks,
+    data,
+    ...rest
+  } = props
+  const layered = typeof marks === 'object' && marks.length > 0
   const id = useId()
   const t = useMessages(mark)
   // The tooltip, the table and the summary read the true value, never the axis' short form.
@@ -186,6 +227,8 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
   const groups: readonly ScatterSeries[] = series ?? [
     { key: 'points', label: y.title ?? props.label },
   ]
+  // The one unnamed series is no legend entry beside the marks' own.
+  const unnamed = series === undefined && layered
   const groupOf = (d: D): string => seriesOf?.(d) ?? (groups[0] as ScatterSeries).key
   // The plotted y: a value past a fixed domain sits on its edge, and the cursor names it there.
   const turnedY = from !== undefined && to !== undefined && from > to
@@ -203,6 +246,7 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
     mark: 'dot',
     y: (d) => (groupOf(d) === g.key ? yValue(d) : null),
     format: writeY,
+    ...(unnamed && { legend: false as const }),
     // Own rows replace the series' y row too.
     ...(tooltip !== undefined && { tooltip: false as const }),
     ...(radius !== undefined && { r: radius }),
@@ -252,6 +296,22 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
       }
     : undefined
 
+  const drawn = (draw: (plot: ChartPlot<D>) => ChartMarks) => (plot: ChartPlot<D>) =>
+    inert(draw(turned(plot)))
+  const layers: PlotLayer<D>[] | undefined =
+    typeof marks === 'object'
+      ? marks.map((m) => {
+          const color = m.color === undefined ? CV.inkMuted : cssColor(m.color)
+          return {
+            key: m.key,
+            label: m.label,
+            color,
+            swatch: m.swatch ?? 'solid',
+            draw: drawn((plot) => m.draw(plot, color)),
+          }
+        })
+      : undefined
+
   const { title: xName, readout: xReadout, ...xAxis } = x
   const describe = (): string => {
     const extent = (read: (d: D) => number | null, write: (v: number) => string, title: string) => {
@@ -294,7 +354,9 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
       rowName={name}
       {...(xReadout === false && { xReadout })}
       {...(labels && { marks: labels })}
-      {...(marks && { underlay: (plot: ChartPlot<D>) => inert(marks(turned(plot))) })}
+      {...(typeof marks === 'function' && { underlay: drawn(marks) })}
+      {...(layers && { layers })}
+      {...((opacity || hollow) && { dotLook: { opacity, hollow } })}
     />
   )
 }

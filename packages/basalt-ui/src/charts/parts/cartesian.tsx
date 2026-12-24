@@ -40,7 +40,14 @@ import { useChartSize, useServerFrame } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext } from '../types'
-import type { CartesianChartProps, ChartZone, Paint, Series } from '../contract'
+import type {
+  CartesianChartProps,
+  ChartZone,
+  CustomMarks,
+  LegendEntry,
+  Paint,
+  Series,
+} from '../contract'
 import { takeLabelTies } from '../label-obstacles'
 import { PaneGutterContext } from '../pane-gutter'
 import { PaneToolsContext } from '../pane-tools'
@@ -94,6 +101,34 @@ function paintStates<D>(data: readonly D[], paint: Paint<D>): Verdict[] {
   return [...seen.values()]
 }
 
+/** `Scatter`'s marks with a legend entry of their own: drawn while the reader leaves the entry on. */
+export type PlotLayer<D> = {
+  key: string
+  label: string
+  /** The entry's swatch color, as CSS. */
+  color: string
+  swatch: NonNullable<LegendEntry['swatch']>
+  draw: CustomMarks<D>
+}
+
+/** `Scatter`'s per-point look of a dot series. */
+export type DotLook<D> = {
+  opacity?: ((d: D) => number) | undefined
+  hollow?: ((d: D) => boolean) | undefined
+}
+
+/** A ring's line, px; its radius gives up half of it, so it ends where a filled dot does. */
+const HOLLOW_STROKE = 1.5
+
+const LAYER_SWATCH = {
+  solid: 'line',
+  dashed: 'line',
+  dot: 'dot',
+  ring: 'ring',
+  bar: 'bar',
+  hollow: 'hollow',
+} as const satisfies Record<NonNullable<LegendEntry['swatch']>, ChartSeries<never>['mark']>
+
 /** Kind-only switches the public props never carry: `Lines` and `Bars` set them, a bare chart has none. */
 export type PlotOptions<D = never> = {
   /** Bar stacking. Default `'stacked'`. */
@@ -110,6 +145,9 @@ export type PlotOptions<D = never> = {
   xReadout?: false | undefined
   /** `Scatter`'s `marks`: custom marks drawn under the series' own. */
   underlay?: CartesianChartProps<D>['marks']
+  /** `Scatter`'s legend-carrying marks, drawn over `underlay` and under the series. */
+  layers?: readonly PlotLayer<D>[] | undefined
+  dotLook?: DotLook<D> | undefined
   /** The data table's row names (`Scatter`'s points); the x value is then a column of its own. */
   rowName?: ((d: D) => string) | undefined
 }
@@ -377,7 +415,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     return () => report(chartId, undefined)
   }, [report, chartId])
   const custom = props.marks
-  const { underlay } = props
+  const { underlay, layers, dotLook } = props
   // A point of a series the legend hides is none the keys or the cursor can name.
   const pointY =
     props.nearest &&
@@ -436,6 +474,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     selection,
     custom,
     underlay,
+    layers,
+    dotLook,
     layout,
     naming,
     bare,
@@ -596,6 +636,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         ]
       }
       if (stable.underlay !== undefined) out.push(...pageMarks(stable.underlay))
+      for (const layer of stable.layers ?? [])
+        if (!hidden.has(layer.key)) out.push(...pageMarks(layer.draw))
       const barKeys = byMark('bar')
       if (barKeys.size > 0) {
         const bars = spec.series.filter((s) => barKeys.has(s.key))
@@ -675,26 +717,47 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
           const v = paint?.(d)
           return v === undefined ? color : toneInk(v.tone)
         }
-        const dotsOf = (group: typeof rows, id: string, fill: string) =>
-          dot(group, {
+        const lookOf = (d: D): { ink: string; hollow: boolean; opacity: number } => ({
+          ink: inkOf(d),
+          hollow: stable.dotLook?.hollow?.(d) ?? false,
+          opacity: stable.dotLook?.opacity?.(d) ?? 1,
+        })
+        const dotsOf = (
+          group: typeof rows,
+          id: string,
+          fill: string,
+          hollow: boolean,
+          opacity: number,
+        ) => {
+          const radius = (d: D): number =>
+            (r?.(d) ?? BASALT.dotR) - (hollow ? HOLLOW_STROKE / 2 : 0)
+          return dot(group, {
             id,
             x: rowX,
             y: 'y',
-            r: r ? (row: { datum: D }) => r(row.datum) : BASALT.dotR,
-            fill,
+            r: r || hollow ? (row: { datum: D }) => radius(row.datum) : BASALT.dotR,
+            ...(hollow ? { fill: 'none', stroke: fill, strokeWidth: HOLLOW_STROKE } : { fill }),
+            ...(opacity < 1 && { fillOpacity: opacity, strokeOpacity: opacity }),
             ...(s.axis === 'right' && ctx.y2 !== undefined && { yScale: ctx.y2 }),
           })
-        // `dot.fill` is constant: one mark per paint, the series color first so a state draws over it.
-        const drawn = new Set(rows.map((row) => inkOf(row.datum)))
-        const inks = drawn.has(color)
-          ? [color, ...[...drawn].filter((ink) => ink !== color)]
-          : [...drawn]
-        inks.forEach((ink, i) => {
-          const group = rows.filter((row) => inkOf(row.datum) === ink)
+        }
+        // `dot.fill` is constant: one mark per look, the series color first so a state draws over it.
+        const looks = new Map<string, ReturnType<typeof lookOf> & { group: typeof rows }>()
+        for (const row of rows) {
+          const look = lookOf(row.datum)
+          const key = `${look.ink}|${look.hollow}|${look.opacity}`
+          const held = looks.get(key)
+          if (held === undefined) looks.set(key, { ...look, group: [row] })
+          else (held.group as (typeof row)[]).push(row)
+        }
+        const ordered = [...looks.values()].toSorted(
+          (a, b) => Number(b.ink === color) - Number(a.ink === color),
+        )
+        ordered.forEach(({ ink, hollow, opacity, group }, i) => {
           const id = i === 0 ? s.key : `${s.key}:${i}`
-          // A `focus` holding a datum dims every other dot; the focused one is its own mark, on top.
-          // The focused dot stays SVG on the canvas path: it is one node, drawn over the canvas layer.
-          if (resting) out.push(paintOn(dotsOf(group, id, ink)))
+          // A `focus` holding a datum dims every other dot; the focused one is its own mark, on top,
+          // at full opacity. It stays SVG on the canvas path: one node, drawn over the canvas layer.
+          if (resting) out.push(paintOn(dotsOf(group, id, ink, hollow, opacity)))
           else
             out.push(
               paintOn(
@@ -702,12 +765,16 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
                   group.filter((row) => !lit(row.datum)),
                   id,
                   dimmedPaint(ink),
+                  hollow,
+                  opacity,
                 ),
               ),
               dotsOf(
                 group.filter((row) => lit(row.datum)),
                 `${id}:focused`,
                 focusedPaint(ink),
+                hollow,
+                1,
               ),
             )
         })
@@ -759,7 +826,19 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       }
       return out
     },
-    [stable, spec, effective, controller, indexOf, opacityOf, enterDelayOf, held, canvas, t],
+    [
+      stable,
+      spec,
+      effective,
+      controller,
+      indexOf,
+      opacityOf,
+      enterDelayOf,
+      held,
+      hidden,
+      canvas,
+      t,
+    ],
   )
 
   // The largest radius each dot series draws: the plot keeps that much room at its edge.
@@ -909,8 +988,19 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       ...stateSeries,
       ...refLegendSeries<D>(spec.refLines),
       ...zoneLegendSeries<D>(spec.zones),
+      // A page's mark: a key the reader toggles, out of the isolate as a reference line is.
+      ...(stable.layers ?? []).map((layer): ChartSeries<D> => ({
+        key: layer.key,
+        label: layer.label,
+        color: layer.color,
+        mark: LAYER_SWATCH[layer.swatch],
+        ...(layer.swatch === 'dashed' && { dash: 'dashed' }),
+        role: 'reference',
+        tooltip: false,
+        getValue: () => null,
+      })),
     ],
-    [spec.series, stateSeries, spec.refLines, spec.zones],
+    [spec.series, stateSeries, spec.refLines, spec.zones, stable.layers],
   )
   const entryCount = legendEntries(legendSeries, false)[0]?.length ?? 0
   const state = toChartState(phase)
@@ -918,8 +1008,10 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   // A `colorBy` line keeps its legend alone too: the ramp key says what its colors mean.
   const ramped = spec.series.some((s) => s.colorBy !== undefined)
   // A tile ('x') or a cell ('none') has no room for a legend: its toggles would sit clipped in the slot.
-  const shown = axes === 'all' && !labelsOnly && (entryCount > 1 || ramped)
-  const toggle = entryCount >= 2
+  // A page's mark is switched off in the legend even where it is the only entry.
+  const layered = stable.layers !== undefined && stable.layers.length > 0
+  const shown = axes === 'all' && !labelsOnly && (entryCount > 1 || ramped || layered)
+  const toggle = entryCount >= 2 || layered
   const onToggle = useCallback((key: string) => setOwnHidden((prev) => toggledKeys(prev, key)), [])
   const isolatable = useMemo(() => isolatableKeys(legendSeries), [legendSeries])
   const onIsolate = useCallback(
