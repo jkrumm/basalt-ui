@@ -125,6 +125,23 @@ describe('phoneValue and phoneMeta (the phone list row)', () => {
     expect(lines([w.entity('name'), ...meta, answer])).toMatchObject({ why: 1, repo: 2 })
   })
 
+  test('a status beside a delta stacks them, and a named third waits in the details', () => {
+    type Row = { id: string; name: string; state: string; change: number; repo: string; at: number }
+    const r = col<Row>()
+    const plan = planTable(
+      [
+        r.entity('name'),
+        r.status('state', { options: ['run'], card: 'meta' }),
+        r.delta('change', { polarity: 'up-good', card: 'meta' }),
+        r.text('repo', { card: 'meta' }),
+        r.number('at', { card: 'value' }),
+      ],
+      quiet,
+    )
+    const by = Object.fromEntries(plan.columns.map((p) => [p.id, p.phoneMeta]))
+    expect(by).toEqual({ name: null, state: 1, change: 3, repo: null, at: null })
+  })
+
   test('one second line at most, and only for a column that named meta', () => {
     type Work = { id: string; name: string; a: string; b: string; c: string; d: string; e: string }
     const w = col<Work>()

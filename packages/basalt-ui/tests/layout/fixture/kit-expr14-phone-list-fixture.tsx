@@ -260,7 +260,8 @@ const TONE: Record<Account['stage'], 'good' | 'warn' | 'info'> = {
 }
 const k = col<Account>()
 
-function MarketTable({ id }: { id: string }): ReactElement {
+function MarketTable({ id, meta }: { id: string; meta?: boolean }): ReactElement {
+  const card = meta === true ? ({ card: 'meta' } as const) : {}
   const table = useDataTable<Account>({
     id,
     label: 'Accounts',
@@ -272,9 +273,16 @@ function MarketTable({ id }: { id: string }): ReactElement {
         labels: { active: 'Active', risk: 'At risk', trial: 'Trial' },
         tone: (value) => TONE[value],
         board: true,
+        ...card,
       }),
-      k.money('mrr', { header: 'Revenue', currency: 'EUR', per: 'mo', digits: 0 }),
-      k.delta('change', { header: 'vs last month', polarity: 'up-good', unit: '%' }),
+      k.money('mrr', {
+        header: 'Revenue',
+        currency: 'EUR',
+        per: 'mo',
+        digits: 0,
+        ...(meta === true && ({ card: 'value' } as const)),
+      }),
+      k.delta('change', { header: 'vs last month', polarity: 'up-good', unit: '%', ...card }),
       k.actions([{ id: 'risk', label: 'Flag as at risk', enabled: () => true, run: () => {} }]),
     ],
     data: ACCOUNTS,
@@ -315,6 +323,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="pl-market" className="min-w-0 px-5">
         <MarketTable id="pl-market" />
+      </div>
+      <div data-testid="pl-accounts" className="min-w-0 px-5">
+        <MarketTable id="pl-accounts" meta />
       </div>
     </main>
   )

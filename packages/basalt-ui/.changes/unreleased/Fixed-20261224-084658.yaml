@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A DataTable phone card no longer clips a status or a change beside a wide value: the second takes its own line.'
+time: 2026-12-24T08:46:58.993707+01:00
+custom:
+    Issues: "10309"

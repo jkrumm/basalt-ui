@@ -115,7 +115,8 @@ export type PlannedColumn = {
    * Which muted value `phone: 'cards'` draws under the title: two visible columns placed in
    * `subtitle`, `badge`, `meta` or `value` that are not the answering one, those that named their slot
    * first, drawn in declaration order (`1`, `2`). The first column left out that named `card: 'meta'`
-   * takes a second line (`3`). Every other column leaves the row and is reached through the tap.
+   * takes a second line (`3`). Two that do not fit one line (a status beside a delta or money, two
+   * deltas) stack as `1` and `3`. Every other column leaves the row and is reached through the tap.
    */
   phoneMeta: 1 | 2 | 3 | null
   /** The caller asked for `card: 'detail'`: any other column in `detail` was left there by its kind or by a full slot. */
@@ -228,6 +229,12 @@ function identityIndex(inputs: readonly PlanInput[]): number {
 /** The kinds that answer with a drawn mark, not a plain value: they keep a card slot first. */
 const MARKED_KINDS: ReadonlySet<KindName> = new Set(['meter', 'progress', 'delta', 'status'])
 const marked = (input: PlanInput): boolean => MARKED_KINDS.has(input.kind) && input.plain !== true
+
+const WIDE_FIGURES: ReadonlySet<KindName> = new Set(['delta', 'money'])
+const tooWide = (a: KindName, b: KindName): boolean =>
+  (a === 'delta' && b === 'delta') ||
+  (a === 'status' && WIDE_FIGURES.has(b)) ||
+  (b === 'status' && WIDE_FIGURES.has(a))
 
 function placeCards(
   inputs: readonly PlanInput[],
@@ -420,7 +427,10 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   const third = candidates.find(
     (i) => !first.includes(i) && inputs[i]!.cardFirst === true && places[i] === 'meta',
   )
-  const lines = third === undefined ? first : [...first, third]
+  // A pill beside a figure does not fit on one line at 390 and neither can end in an ellipsis: the
+  // second takes the line below, and a named third waits in the details.
+  const stacked = first.length === 2 && tooWide(inputs[first[0]!]!.kind, inputs[first[1]!]!.kind)
+  const lines = third === undefined || stacked ? first : [...first, third]
   const columns = inputs.map((c, index): PlannedColumn => ({
     id: c.id,
     kind: c.kind,
@@ -443,7 +453,16 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
       index === firstValue ||
       index === firstMeta,
     phoneValue: answer === index,
-    phoneMeta: lines[0] === index ? 1 : lines[1] === index ? 2 : lines[2] === index ? 3 : null,
+    phoneMeta:
+      lines[0] === index
+        ? 1
+        : lines[1] === index
+          ? stacked
+            ? 3
+            : 2
+          : lines[2] === index
+            ? 3
+            : null,
   }))
   return { columns, fullAt, reducedFrom, demoted }
 }
