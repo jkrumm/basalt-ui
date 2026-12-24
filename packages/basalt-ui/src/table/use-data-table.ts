@@ -632,7 +632,12 @@ export function useDataTable<
         `${s.id}:${s.kind}:${s.priority}:${JSON.stringify(s.width)}:${s.pin}:${s.card.join('/')}`,
     )
     .join('|')
-  const contentCh = contentWidths(specs, options.data)
+  // With no rows (a refetch, an empty result, an error) the last measurement stays, so the columns do.
+  const measured = contentWidths(specs, options.data)
+  const hasData = (options.data?.length ?? 0) > 0
+  const [lastCh, setLastCh] = useState(measured)
+  if (hasData && JSON.stringify(measured) !== JSON.stringify(lastCh)) setLastCh(measured)
+  const contentCh = hasData ? measured : lastCh
   // A drag shows its width at once and writes the view once, on release.
   const [preview, setPreview] = useState<{ id: string; px: number } | null>(null)
   const resizable = options.resizable !== false

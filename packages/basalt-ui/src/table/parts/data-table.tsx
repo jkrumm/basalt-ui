@@ -157,18 +157,22 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
   const tiered = (planned: PlannedColumn): boolean => !grid && planned.priority === 3
   const grows = (planned: PlannedColumn): boolean =>
     planned.flex && !tiered(planned) && !(grid && planned.pin !== null)
+  // A column a tier hides takes its `minPx` too: the tiers counted it there.
   const floorOf = (planned: PlannedColumn): number =>
-    grows(planned) ? planned.minPx : planned.widthPx
+    grows(planned) || tiered(planned) ? planned.minPx : planned.widthPx
   const coreFloors = visible.reduce(
     (sum, { planned }) => (tiered(planned) ? sum : sum + floorOf(planned)),
     model.lead.px,
   )
   const tierFloors = visible.reduce(
-    (sum, { planned }) => (tiered(planned) ? sum + planned.widthPx : sum),
+    (sum, { planned }) => (tiered(planned) ? sum + floorOf(planned) : sum),
     0,
   )
   // What the growing columns take back before the free width is shared.
-  const give = visible.reduce((sum, { planned }) => sum + planned.widthPx - floorOf(planned), 0)
+  const give = visible.reduce(
+    (sum, { planned }) => (grows(planned) ? sum + planned.widthPx - planned.minPx : sum),
+    0,
+  )
   const fullAt = model.plan.fullAt
   const tierStep =
     tierFloors > 0 && fullAt !== null
@@ -179,7 +183,7 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
     0,
   )
   const widthOf = (kind: string, planned: PlannedColumn): string => {
-    if (!grows(planned) || shares === 0) return `${planned.widthPx}px`
+    if (!grows(planned) || shares === 0) return `${floorOf(planned)}px`
     const share = weight(kind) / shares
     const floor = floorOf(planned)
     const own = planned.widthPx - floor

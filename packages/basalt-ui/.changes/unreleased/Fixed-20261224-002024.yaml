@@ -1,0 +1,5 @@
+kind: Fixed
+body: A loading, empty or failed table keeps the columns its loaded rows show, so they no longer shift when the data arrives
+time: 2026-12-24T00:20:24.878559+01:00
+custom:
+    Issues: "9780"
