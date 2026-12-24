@@ -3,6 +3,7 @@
   "createChannel",
   "createQueryClient",
   "createSyncedState",
+  "keepShotState",
   "liveQuery",
   "optimistic",
   "shotState",

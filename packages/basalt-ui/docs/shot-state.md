@@ -10,7 +10,8 @@ slots: []
 
 # shotState
 
-Returns the query result with the phase a shot asked for, else the result itself.
+Returns the query result with the phase a shot asked for, else the result itself. A redirect drops the parameter
+unless its search spreads `keepShotState(location.search)`.
 
 ## Signature
 

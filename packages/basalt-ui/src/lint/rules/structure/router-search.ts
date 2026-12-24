@@ -7,6 +7,7 @@
  *   `redirect({ ... })` (`throw redirect(...)` in `beforeLoad`; `redirect` or `x.redirect`). A literal pins a default and hits the router traps reproduced on Router 1.170.46;
  *   the link of a store-backed route is `field.link()`.
  *   An object whose only key is `redirect` passes: the sign-in route's return target.
+ *   So does an object of spreads alone with a `...keepShotState(x)` among them: a redirect carrying `?shot-state`.
  *   A `?` in the literal text of `to` (a `Link`/`Navigate` attribute, or `navigate({ to })` /
  *   `redirect({ to })`; string or template) and a `history.pushState` / `replaceState` (also
  *   `window.history.`, `globalThis.history.`) whose URL argument holds a `?` are the same form: the query is
@@ -180,6 +181,21 @@ function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
   return false
 }
 
+/** A value under `as`, `satisfies`, `!` and parentheses: the cast hides the shape, not the value. */
+const WRAPPERS: ReadonlySet<string> = new Set([
+  'TSAsExpression',
+  'TSSatisfiesExpression',
+  'TSNonNullExpression',
+  'TSTypeAssertion',
+  'ParenthesizedExpression',
+])
+
+const bare = (node: Node | undefined): Node | undefined => {
+  let at = node
+  while (at && WRAPPERS.has(at.type)) at = child(at, 'expression')
+  return at
+}
+
 /**
  * `{ redirect }` and nothing else: the return target a guard hands the sign-in route. It pins no
  * default and no search store owns it. A second key or a spread is a literal search again.
@@ -189,8 +205,26 @@ const isReturnTarget = (object: Node): boolean => {
   return rest.length === 0 && only?.type === 'Property' && keyOf(only) === 'redirect'
 }
 
+/**
+ * A redirect that carries `?shot-state`: nothing but spreads, one of them `keepShotState(...)` (`basalt-ui/data`), the
+ * others a value read by name (`link.search`, `prev`). A key, or a spread that could hold one in place, pins again.
+ */
+const carriesShotState = (object: Node): boolean => {
+  let carried = false
+  const spreadsOnly = children(object, 'properties').every((property) => {
+    if (property.type !== 'SpreadElement') return false
+    const spread = bare(child(property, 'argument'))
+    if (spread?.type === 'CallExpression' && nameOf(child(spread, 'callee')) === 'keepShotState') {
+      carried = true
+      return true
+    }
+    return spread?.type === 'Identifier' || spread?.type === 'MemberExpression'
+  })
+  return spreadsOnly && carried
+}
+
 const isPinnedObject = (node: Node): boolean =>
-  node.type === 'ObjectExpression' && !isReturnTarget(node)
+  node.type === 'ObjectExpression' && !isReturnTarget(node) && !carriesShotState(node)
 
 const isLiteralSearch = (expression: Node): boolean =>
   isPinnedObject(expression) ||
@@ -317,21 +351,6 @@ function restName(pattern: Node | undefined): string | undefined {
   if (pattern?.type !== 'ObjectPattern') return undefined
   const rest = children(pattern, 'properties').find((property) => property.type === 'RestElement')
   return rest ? nameOf(child(rest, 'argument')) : undefined
-}
-
-/** A value under `as`, `satisfies`, `!` and parentheses: the cast hides the shape, not the value. */
-const WRAPPERS: ReadonlySet<string> = new Set([
-  'TSAsExpression',
-  'TSSatisfiesExpression',
-  'TSNonNullExpression',
-  'TSTypeAssertion',
-  'ParenthesizedExpression',
-])
-
-const bare = (node: Node | undefined): Node | undefined => {
-  let at = node
-  while (at && WRAPPERS.has(at.type)) at = child(at, 'expression')
-  return at
 }
 
 /** `Object.assign(...)` with the search among its arguments, or a `{ ...search }` copy. */
