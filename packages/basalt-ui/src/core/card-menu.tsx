@@ -5,7 +5,7 @@ import type { ContextPoint } from './context-trigger'
 import { AppLink } from './link'
 import type { Action } from './action'
 import { actionEnabled } from './action'
-import { ActionRunScope, useActionRun } from './action-run'
+import { useActionRun } from './action-run-context'
 import { cn } from './cn'
 import { LabelText } from './label-text'
 
@@ -184,7 +184,7 @@ export function TargetMenu({
   const id = useId()
   const extra = usePopoverContext(id, (popover) => popover.parentElement, enabled, standard)
   return (
-    <ActionRunScope>
+    <>
       <div id={id} popover="auto" data-slot="target-menu" className={POPOVER}>
         {title !== undefined && (
           <p className="m-0 max-w-64 px-2 py-1 text-xs break-words text-muted-foreground">
@@ -195,7 +195,7 @@ export function TargetMenu({
           document.getElementById(id)?.hidePopover(),
         )}
       </div>
-    </ActionRunScope>
+    </>
   )
 }
 
@@ -232,7 +232,7 @@ export function CardMenu({
     standard,
   )
   return (
-    <ActionRunScope>
+    <>
       <button
         ref={button}
         type="button"
@@ -262,6 +262,6 @@ export function CardMenu({
       >
         {popoverItems([...menu, ...extra], menu.length, close)}
       </div>
-    </ActionRunScope>
+    </>
   )
 }

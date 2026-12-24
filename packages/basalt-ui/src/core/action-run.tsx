@@ -6,18 +6,19 @@
  * its doors read `useActionRun()`. The dialog is loaded on the first question, so an app whose
  * actions never ask never loads it.
  */
-import { createContext, lazy, Suspense, useCallback, useContext, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { confirmText } from './action'
-import type { Action } from './action'
+import { ActionRunContext } from './action-run-context'
+import type { ActionRun } from './action-run-context'
 import { lastPageTarget, trackPageTarget } from './live-actions'
+
+export { useActionRun } from './action-run-context'
+export type { ActionRun } from './action-run-context'
 
 const ConfirmDialog = lazy(() =>
   import('../ui/confirm-dialog').then((m) => ({ default: m.ConfirmDialog })),
 )
-
-/** Runs `action` on `record`, asking first where it declares `confirm`. */
-export type ActionRun = <R>(action: Action<R>, record: R) => void
 
 type Question = {
   /** One per question: a fresh dialog shows no earlier error. */
@@ -38,25 +39,6 @@ function openerNow(): Element | null {
   if (active === null || active === document.body || active.closest(TRANSIENT) !== null)
     return lastPageTarget()
   return active
-}
-
-/** A door with no scope cannot ask, so it never runs an action that must be asked about. */
-const unscoped: ActionRun = (action, record) => {
-  if (action.confirm !== undefined) {
-    // oxlint-disable-next-line no-console -- a door without a scope is a wiring bug the developer must see
-    console.error(
-      `Action "${action.id}" has \`confirm\` but no ActionRunScope above its door: not run.`,
-    )
-    return
-  }
-  void action.run?.(record)
-}
-
-const ActionRunContext = createContext<ActionRun>(unscoped)
-
-/** The run function of the nearest `ActionRunScope`; without one, an action with `confirm` is refused. */
-export function useActionRun(): ActionRun {
-  return useContext(ActionRunContext)
 }
 
 /**
