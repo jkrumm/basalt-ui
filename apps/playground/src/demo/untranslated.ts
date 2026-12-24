@@ -116,3 +116,7 @@ export const INDEX_CBBI = 'CBBI'
 
 /** The energy price unit: a unit a reader sees, not a word to translate. */
 export const PRICE_UNIT = '€/kWh'
+
+/** The two invented model lines of the `/charts` scatter. */
+export const ATLAS = 'Atlas'
+export const NOVA = 'Nova'

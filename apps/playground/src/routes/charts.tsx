@@ -32,6 +32,7 @@ import { BarsBySeries } from '../demo/charts/bars-by-series'
 import { DenseRequests } from '../demo/charts/dense'
 import { FocusScopeSection } from '../demo/charts/focus-scope'
 import { IntervalTrackSection } from '../demo/charts/interval-track'
+import { ModelScatter } from '../demo/charts/scatter'
 import { SmallMarks } from '../demo/charts/small-marks'
 import { UptimeStrip } from '../demo/charts/band-strip'
 
@@ -463,7 +464,7 @@ function WeightToTarget(): ReactElement {
 /**
  * Every shipped chart kind once, and the canvas path once: a long history on a log axis with a
  * range navigator, two charts on one cursor, bars joined to a list by series, a waterfall, a
- * heat grid, a state strip, a timeline of intervals, a line on one focus with a table, small marks
+ * heat grid, a scatter, a state strip, a timeline of intervals, a line on one focus with a table, small marks
  * in stat tiles, and 5,000 dots on the canvas.
  */
 function ChartsRoute(): ReactElement {
@@ -477,6 +478,7 @@ function ChartsRoute(): ReactElement {
         <WeightToTarget />
       </CardGrid>
       <DeployFailures />
+      <ModelScatter />
       <UptimeStrip />
       <IntervalTrackSection />
       <FocusScopeSection />
