@@ -5,7 +5,6 @@
  */
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import type { Action } from '../../core/action'
 import { liveActions } from '../../core/live-actions'
 import { settled } from '../../testing/settled'
 import type { BulkTarget } from '../contract'
@@ -19,14 +18,14 @@ const c = api.col<Row>()
 const confirm = { title: (row: Row) => `Delete ${row.name}?`, label: 'Delete' } as const
 
 function setup(run: (row: Row) => void | Promise<void>) {
-  const action: Action<Row> = {
+  const action = {
     id: 'delete',
     label: 'Delete row',
     chord: 'Mod+Backspace',
     destructive: true,
     run,
     confirm,
-  }
+  } as const
   const plain = mock((_row: Row) => undefined)
   return {
     action,
