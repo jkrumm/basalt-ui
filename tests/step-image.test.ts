@@ -29,16 +29,20 @@ describe('the step image', () => {
     }
     expect(Object.keys(project.steps).toSorted()).toEqual([
       'astro-matrix',
+      'build',
+      'gates',
       'layout-fast',
       'pack',
+      'playground-builds',
       'quality-matrix',
       'static',
       'unit',
       'unit-fast',
     ])
-    for (const step of Object.values(project.steps)) {
+    for (const [name, step] of Object.entries(project.steps)) {
       expect(step.dockerfile).toBe('tools/step-image/Dockerfile')
-      expect(step.carry).toContain('packages/basalt-ui/dist')
+      // build makes the package itself and returns what it writes: it carries none
+      if (name !== 'build') expect(step.carry).toContain('packages/basalt-ui/dist')
     }
   })
 

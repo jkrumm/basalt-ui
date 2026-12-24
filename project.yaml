@@ -35,12 +35,12 @@ lanes:
 # Makefile `$(call slot,<name>)`). Measured 2026-11-17: the unit suite took 187 s on the host in parallel against 412 s
 # on the mini. The repo's image carries Node, Chrome, the headless shell and WebKit (tools/step-image/Dockerfile). `carry`: every
 # suite reads the built package (`make build`) from dist, and the layout suite serves a built app where one lies (it
-# builds a missing one itself). The host sends no file back, so a step's verdict is made inside its slot.
+# builds a missing one itself). A step host copies back only the paths its `returns` names; a step with no `returns` gives a verdict alone.
 # `network`: tests/live/poller/query-5101 (unit) installs its own pinned Query core with `bun install --frozen-lockfile`
 # at test time, and the layout test one-look/tokens-install `bun add`s the packed package. `git`: tests of the unit
 # step read the checkout with git; `unit-fast`'s files are picked in front of the slot.
-# `static` and `pack` are verdicts alone (Makefile `check-static`, `check-pack`): the lead's check builds the package on the mini
-# first, and `carry` takes that dist to `static`'s step host (`pack` carries it as every step does and builds the package
+# `static` and `pack` are verdicts alone (Makefile `check-static`, `check-pack`): the `build` step builds the package on a step host and returns
+# its dist, and `carry` takes that dist to `static`'s step host (`pack` carries it as every step does and builds the package
 # itself). `git`: the contract-frozen gate reads origin/master. `network`: the pack test's scratch installs read the registry.
 steps:
   static:
@@ -97,6 +97,38 @@ steps:
     dockerfile: tools/step-image/Dockerfile
     platforms: [linux/amd64, linux/arm64]
     carry: [packages/basalt-ui/dist, apps/playground-astro/dist, apps/playground-astro/dist-site]
+  # `build`, `gates` and `playground-builds` are one label each for one Makefile target (`check-build`, `check-gates`,
+  # `check-playground-builds`). `build` names in `returns` the package's dist and llms.txt, and `playground-builds` the app dists and
+  # their sources.css, which a later step reads: the step host copies them back after the run. A step host returns no build stamp, so
+  # `check-build-stamped` writes it on the mini around `build`.
+  build:
+    make: check-build
+    needs: [git]
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    returns: [packages/basalt-ui/dist, packages/basalt-ui/llms.txt]
+  gates:
+    make: check-gates
+    needs: [git]
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    carry: [packages/basalt-ui/dist]
+  playground-builds:
+    make: check-playground-builds
+    needs: [git]
+    remote: true
+    dockerfile: tools/step-image/Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    carry: [packages/basalt-ui/dist]
+    returns:
+      [
+        apps/playground/dist,
+        apps/expression/dist,
+        apps/playground/.basalt/sources.css,
+        apps/expression/.basalt/sources.css,
+      ]
 
 # the daily readme probe asks for a picture before the first command
 hygiene:

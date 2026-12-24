@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-gates check-pack check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-pack check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -15,8 +15,9 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(S
 # The static work takes the host's test slots under three names, and no recipe under one takes a slot of its own (a slot run
 # nested in a slot takes no step name). `static` and `pack` are declared in project.yaml `steps`, so the factory may run them on
 # a step host: the remote copy returns an exit code and no file, and it runs whatever command is slotted under the name. So
-# `static` takes only `check-static` and `pack` only `check-pack`, each a verdict alone. What writes files a later step reads (the
-# package's dist, the apps' builds in `check`) goes under `build`, declared nowhere, so it stays on this host.
+# `static` takes only `check-static` and `pack` only `check-pack`, each a verdict alone. What a later step reads (the package's dist
+# and llms.txt, the apps' builds in `check`) is written under `build` and `playground-builds`, declared with `returns`, so the step host copies it back;
+# `gates` reads and writes nothing a later step needs. `pre` (check-pre-static) is declared nowhere and stays a slot of its own here.
 # A browser step that has failed once is a slot minute spent for nothing: where the steps run in a slot (`factory`
 # installed) they stop at the first failing test, as the unit suite stops at its first failing process
 # (scripts/unit-test.ts). CI has no `factory` and runs the same files through its own steps: a master run reports every job's failures,
@@ -62,7 +63,7 @@ else
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=sampled
 	@$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS=all
 endif
-	@$(call slot,build) $(MAKE) --no-print-directory check-gates
+	@$(call slot,gates) $(MAKE) --no-print-directory check-gates
 	@$(call slot,pack) $(MAKE) --no-print-directory check-pack
 endif
 
@@ -77,7 +78,7 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-unwrapped
 	@$(MAKE) --no-print-directory check-fragment
 	@$(MAKE) --no-print-directory check-cheap
-	@bun scripts/build-stamp.ts --fresh || $(call slot,build) $(MAKE) --no-print-directory check-build
+	@bun scripts/build-stamp.ts --fresh || $(MAKE) --no-print-directory check-build-stamped
 	@$(MAKE) --no-print-directory check-lint-types
 	@rm -rf apps/playground/dist apps/expression/dist
 	@$(call slot,static) $(MAKE) --no-print-directory check-static
@@ -130,10 +131,11 @@ ci-gate:
 
 check-pre:
 	@bun scripts/check-legacy-names.ts
-	@$(call slot,build) $(MAKE) --no-print-directory check-build check-pre-static
+	@$(MAKE) --no-print-directory check-build-stamped
+	@$(call slot,pre) $(MAKE) --no-print-directory check-pre-static
 	@$(MAKE) --no-print-directory test
 	@$(MAKE) --no-print-directory test-build
-	@$(call slot,build) $(MAKE) --no-print-directory check-playground-builds
+	@$(call slot,playground-builds) $(MAKE) --no-print-directory check-playground-builds
 
 # `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
 # budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
@@ -155,12 +157,17 @@ check-playground-builds:
 	@bun --filter @basalt-ui/expression build
 
 # check-fast skips it when scripts/build-stamp.ts finds its inputs and its dist as the last green one left them.
-check-build:
+# The stamp stays on this host: a step host returns none, so its begin and commit wrap the slotted build here.
+check-build-stamped:
 	@bun scripts/build-stamp.ts --begin
+	@$(call slot,build) $(MAKE) --no-print-directory check-build
+	@bun scripts/build-stamp.ts --commit
+
+# The package build under its own label (project.yaml `steps.build` returns the dist and llms.txt it writes).
+check-build:
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts --check
 	@$(MAKE) --no-print-directory gen-check GEN_CHECK_FLAGS=--write-llms
 	@cd packages/basalt-ui && bun run build:dist
-	@bun scripts/build-stamp.ts --commit
 
 # The gates that read the built package and the tree, not a browser or the unit suite: `check-fast` runs them before its
 # unit step, `check` after its suites.
