@@ -4,8 +4,8 @@
  * that was deleted, edited or rebuilt from another tree builds again, and CI always builds.
  *
  *   bun scripts/build-stamp.ts --fresh    exit 0 and say so: nothing to build; exit 1: build
- *   bun scripts/build-stamp.ts --begin    first line of check-build: drop the stamp, note the inputs the build starts from
- *   bun scripts/build-stamp.ts --commit   last line of a green check-build: write the stamp
+ *   bun scripts/build-stamp.ts --begin    first line of check-build-stamped: drop the stamp, note the inputs the build starts from
+ *   bun scripts/build-stamp.ts --commit   last line of a green check-build-stamped: write the stamp
  *
  * The inputs were traced from the reads of every command of check-build, the gen-check target's included. A build step that
  * starts to read a path outside `INPUTS`, or one of `IGNORED`, has to move it here: until then its change skips.

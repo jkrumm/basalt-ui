@@ -211,4 +211,50 @@ describe('the check tiers', () => {
       rmSync(bin, { recursive: true, force: true })
     }
   })
+
+  // build, gates and playground-builds are one label each, declared as remote steps: a label slotted under two targets, or
+  // undeclared, is placed by no declaration, and the build's returns name what a later step reads
+  test('build, gates and playground-builds each take one label and one declared remote step', () => {
+    const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
+    const lines = readFileSync(join(ROOT, 'project.yaml'), 'utf8').split('\n')
+    for (const [label, target] of [
+      ['build', 'check-build'],
+      ['gates', 'check-gates'],
+      ['playground-builds', 'check-playground-builds'],
+    ] as const) {
+      const taken = [...makefile.matchAll(new RegExp(`\\$\\(call slot,${label}\\)([^;\\n]*)`, 'g'))]
+      expect({ label, callers: taken.length }).toEqual({ label, callers: 1 })
+      expect(taken[0]?.[1]?.trim()).toBe(`$(MAKE) --no-print-directory ${target}`)
+      const at = lines.indexOf(`  ${label}:`)
+      const body: string[] = []
+      for (let i = at + 1; i < lines.length && lines[i]?.startsWith('    '); i++)
+        body.push(lines[i] ?? '')
+      const step = body.join('\n')
+      expect({
+        label,
+        declared: step.includes(`make: ${target}`) && step.includes('remote: true'),
+      }).toEqual({
+        label,
+        declared: true,
+      })
+      // the paths a later step reads back from the step host, named in returns
+      const returned =
+        label === 'build'
+          ? ['packages/basalt-ui/dist', 'packages/basalt-ui/llms.txt']
+          : label === 'playground-builds'
+            ? [
+                'apps/playground/dist',
+                'apps/expression/dist',
+                'apps/playground/.basalt/sources.css',
+                'apps/expression/.basalt/sources.css',
+              ]
+            : []
+      const at2 = step.indexOf('returns:')
+      const listed = at2 < 0 ? '' : step.slice(at2, step.indexOf(']', at2) + 1)
+      expect({ label, missing: returned.filter((path) => !listed.includes(path)) }).toEqual({
+        label,
+        missing: [],
+      })
+    }
+  })
 })
