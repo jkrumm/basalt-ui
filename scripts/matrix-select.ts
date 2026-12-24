@@ -59,6 +59,7 @@ export const ASTRO_INPUTS: readonly string[] = [
   'apps/playground/src/demo',
   'apps/playground-astro',
   'docs/v3/verdicts/astro-matrix.json',
+  'docs/v3/verdicts/astro-matrix-raises',
   'package.json',
   'bun.lock',
 ]
@@ -84,6 +85,7 @@ const ASTRO_HARNESS: readonly string[] = [
   'apps/playground-astro/interaction',
 ]
 const ASTRO_RECORD = 'docs/v3/verdicts/astro-matrix.json'
+const ASTRO_RAISES = 'docs/v3/verdicts/astro-matrix-raises'
 
 /** The package files outside src that shape its dist (the `build` script of its package.json): the build config and the post-build rewrites. */
 const BUILD_SHAPE: readonly string[] = [
@@ -388,6 +390,14 @@ function selectAstroParts(
         if (other)
           return { pages: ids, reason: 'a record line beside its parts changed', smoke: true }
         return { pages: ids, reason: `the record of ${ids.length} parts` }
+      }
+      if (under(file, [ASTRO_RAISES])) {
+        const ids = [...diffOf(file).matchAll(/"([\w-]+)\.(?:js|further|css)":/g)]
+          .map((m) => m[1]!)
+          .filter((id) => id !== 'runtime')
+        return ids.length > 0
+          ? { pages: [...new Set(ids)], reason: `the raises of ${ids.length} budgets` }
+          : { pages: [], reason: 'a raise beside the parts', smoke: true }
       }
       const family = /^apps\/playground-astro\/src\/parts\/([\w-]+)\/index\.ts$/.exec(file)?.[1]
       if (family !== undefined)

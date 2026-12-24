@@ -94,7 +94,7 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    Issue number or hash, and a `Breaking` one holds its `basalt-ui migrate --from` line.
 3. **A break** is a `Breaking` fragment: its sentence says what changed and what to do, with its
    `basalt-ui migrate --from <previous version> --profile <profile>` line. `### Breaking` heads the entry.
-4. **A release.** Read the fragments back, fix wording, merge duplicates and check each Breaking line against the
+4. **A release.** Fold the Astro matrix's raise files into its record (`bun apps/playground-astro/scripts/matrix.ts --fold`; then `packages/basalt-ui/docs/astro.md`'s island costs and the article's figures follow where their tests name them). Read the fragments back, fix wording, merge duplicates and check each Breaking line against the
    last tag. A minor and a major open with a lead in `.changes/unreleased/lead.md`: one to three sentences, written by
    whoever cuts the release from the fragments, saying what the release means for the people who use an app, with no
    version number and no thanks; a major adds a `# title` line. A patch has none and is refused while a lead is pending.

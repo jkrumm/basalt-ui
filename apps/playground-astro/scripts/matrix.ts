@@ -6,7 +6,9 @@
  *                                        its budget, or a page without an island loads any script
  *   bun scripts/matrix.ts --update [--reason <why>]
  *                                        write the record: new parts, flipped verdicts, and every budget the run
- *                                        exceeds raised to the measured size plus BYTE_SLACK (a raise needs --reason)
+ *                                        exceeds raised to the measured size plus BYTE_SLACK in the branch's raise file
+ *                                        (scripts/raises.ts; a raise needs --reason), the record's budget left alone
+ *   bun scripts/matrix.ts --fold         move every raise file into the record and its .md (before a release)
  *   bun scripts/matrix.ts --render       render astro-matrix.md from the JSON (no results needed)
  *   bun scripts/matrix.ts --check-render exit 1 when astro-matrix.md is not the JSON's rendering
  *
@@ -15,13 +17,16 @@
  * Every run writes the whole measured table to .astro-matrix/matrix.md beside the results (CI keeps it as an
  * artifact). The .md beside the record is rendered from the JSON alone, never written by hand.
  */
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { FINDINGS, UNCOVERED_WHY } from '../src/parts/findings'
 import type { Finding } from '../src/parts/findings'
 import { MODES, PARTS } from '../src/parts/registry'
 import type { Interaction, Mode, PartEntry } from '../src/parts/registry'
+import { raiseName } from '../../../packages/basalt-ui/scripts/check-budgets/raises'
+import { RAISES_DIR, readRaises, withRaises, writeRaise } from './raises'
+import type { RaiseFile } from './raises'
 import { VIEWS } from './results'
 import type { ModeResult, PartResult, Results, View } from './results'
 
@@ -346,17 +351,25 @@ export function budgetBreach(
 }
 
 /**
- * The record after a run: every measured part with its verdicts, its budgets kept while the run fits them, a budget
- * the run exceeds raised to the measured size plus `BYTE_SLACK`. A budget is never lowered: an improvement leaves the
- * record alone, which is what lets branches rebase over each other. `raised` lists each raise of an existing budget;
- * the caller refuses one without a reason. A partial run (`only`) keeps the parts and families it did not measure.
+ * The record after a run: every measured part with its verdicts, its budgets as the record had them, new parts and
+ * families at the measured size plus `BYTE_SLACK`. A budget the run exceeds (the record's plus `raises`) is not
+ * written here: `by` holds what a raise file must add to reach the measured size plus the slack, and `raised` lists
+ * it for the caller, which refuses one without a reason. A partial run (`only`) keeps the parts and families it did not
+ * measure.
  */
 export function toRecord(
   run: Run,
   previous: MatrixRecord | null,
-  opts: { parts: readonly PartEntry[]; reason?: string },
-): { record: MatrixRecord; raised: string[] } {
+  opts: { parts: readonly PartEntry[]; raises?: ReadonlyMap<string, RaiseFile> },
+): { record: MatrixRecord; raised: string[]; by: Record<string, number> } {
   const raised: string[] = []
+  const by: Record<string, number> = {}
+  const ceil = previous && withRaises(previous, opts.raises ?? new Map())
+  const fit = (key: string, label: string, max: number | undefined, size: number): void => {
+    if (max === undefined || size <= max) return
+    by[key] = size + BYTE_SLACK - max
+    raised.push(`${label}: ${max} B to ${size + BYTE_SLACK} B`)
+  }
   const was = new Map(previous?.parts.map((p) => [p.id, p]) ?? [])
   const measured = new Map(run.parts.map((p) => [p.id, p]))
   const partial = previous !== null && run.parts.length < opts.parts.length
@@ -369,20 +382,13 @@ export function toRecord(
       continue
     }
     const size = sizes(v)
-    let bumped = false
+    const max = ceil?.parts.find((p) => p.id === entry.id)?.budget
     const budget = {} as Budget
     for (const key of BUDGET_KEYS) {
-      const kept = prev?.budget[key]
-      if (kept !== undefined && size[key] <= kept) {
-        budget[key] = kept
-        continue
-      }
-      budget[key] = size[key] + BYTE_SLACK
-      if (kept === undefined) continue
-      bumped = true
-      raised.push(`${entry.id} ${BUDGET_NAME[key]}: ${kept} B to ${budget[key]} B`)
+      budget[key] = prev?.budget[key] ?? size[key] + BYTE_SLACK
+      fit(`${entry.id}.${key}`, `${entry.id} ${BUDGET_NAME[key]}`, max?.[key], size[key])
     }
-    const reason = bumped ? opts.reason : prev?.raised
+    const reason = prev?.raised
     parts.push({
       id: v.id,
       family: v.family,
@@ -407,33 +413,22 @@ export function toRecord(
       if (partial && prev) families.push(prev)
       continue
     }
-    let bumped = false
+    const max = ceil?.families.find((p) => p.family === name)?.js
     const js = {} as Record<Mode, number>
     for (const m of MODES) {
-      const kept = prev?.js[m]
-      if (kept !== undefined && f.js[m] <= kept) {
-        js[m] = kept
-        continue
-      }
-      js[m] = f.js[m] === 0 ? 0 : f.js[m] + BYTE_SLACK
-      if (kept === undefined) continue
-      bumped = true
-      raised.push(`family ${name} ${LABEL[m]}: ${kept} B to ${js[m]} B`)
+      js[m] = prev?.js[m] ?? (f.js[m] === 0 ? 0 : f.js[m] + BYTE_SLACK)
+      fit(`family:${name}.${m}`, `family ${name} ${LABEL[m]}`, max?.[m], f.js[m])
     }
-    const reason = bumped ? opts.reason : prev?.raised
+    const reason = prev?.raised
     families.push({ family: name, parts: f.parts, js, ...(reason ? { raised: reason } : {}) })
   }
-  const keptRuntime = previous?.runtime.js
-  let runtime: MatrixRecord['runtime']
-  if (keptRuntime !== undefined && run.runtime.js <= keptRuntime) runtime = previous!.runtime
-  else {
-    runtime = { js: run.runtime.js + BYTE_SLACK }
-    if (keptRuntime !== undefined) {
-      raised.push(`the island runtime: ${keptRuntime} B to ${runtime.js} B`)
-      if (opts.reason) runtime.raised = opts.reason
-    }
+  const runtime = previous?.runtime ?? { js: run.runtime.js + BYTE_SLACK }
+  fit('runtime.js', 'the island runtime', ceil?.runtime.js, run.runtime.js)
+  return {
+    record: { browser: run.browser, slack: BYTE_SLACK, runtime, parts, families },
+    raised,
+    by,
   }
-  return { record: { browser: run.browser, slack: BYTE_SLACK, runtime, parts, families }, raised }
 }
 
 /**
@@ -660,7 +655,7 @@ export function render(rec: MatrixRecord, findings: readonly Finding[]): string 
     `- **${rec.parts.length} parts**, **${clean}** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within ${PIXEL_TOLERANCE} pixels (a measured flake) at 1440 and 390 px, light and dark.`,
     '- **Zero JavaScript without an island:** a page without an island loads no script, checked on every run.',
     `- **The first React island** (React, react-dom and the Astro island runtime, before any basalt code) is budgeted at ${kb(rec.runtime.js)} of gzip JavaScript.`,
-    `- **Budgets** are gzip ceilings, set at the size measured then plus ${kb(rec.slack)}. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is.`,
+    `- **Budgets** are gzip ceilings, set at the size measured then plus ${kb(rec.slack)}. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is. A raise waits in ${code('astro-matrix-raises/')}, one file per Issue, and adds to the numbers below until it is folded in.`,
     '',
     `Columns: ${code('No directive')} is the static HTML: ${code('clean')}, ${code('differs')} from the client:only picture, or ${code('fails')} on the server. JavaScript is the most any hydrating mode's page loads; further island is what it loads beyond the baseline island, the cost of adding the part to a page that already has one.`,
     '',
@@ -761,6 +756,7 @@ if (import.meta.main) {
       update: { type: 'boolean', default: false },
       reason: { type: 'string' },
       render: { type: 'boolean', default: false },
+      fold: { type: 'boolean', default: false },
       'check-render': { type: 'boolean', default: false },
       results: { type: 'string', default: join(import.meta.dir, '../.astro-matrix/results.json') },
     },
@@ -769,6 +765,15 @@ if (import.meta.main) {
   const jsonPath = join(repo, 'docs/v3/verdicts/astro-matrix.json')
   const mdPath = join(repo, 'docs/v3/verdicts/astro-matrix.md')
   const recorded = JSON.parse(await readFile(jsonPath, 'utf8')) as MatrixRecord
+  const raises = readRaises()
+  if (values.fold) {
+    const folded = withRaises(recorded, raises)
+    await writeFile(jsonPath, serialize(folded))
+    await writeFile(mdPath, render(folded, FINDINGS))
+    for (const name of raises.keys()) await rm(join(RAISES_DIR, name))
+    console.log(`astro-matrix: folded ${raises.size} raise files into the record`)
+    process.exit(0)
+  }
   if (values.render || values['check-render']) {
     const md = render(recorded, FINDINGS)
     if (values.render) await writeFile(mdPath, md)
@@ -787,7 +792,7 @@ if (import.meta.main) {
   const runMd = join(dirname(values.results!), 'matrix.md')
   await writeFile(runMd, renderRun(fresh, FINDINGS))
   if (values.update) {
-    const { record, raised } = toRecord(fresh, recorded, { parts: PARTS, reason: values.reason })
+    const { record, raised, by } = toRecord(fresh, recorded, { parts: PARTS, raises })
     if (raised.length && !values.reason) {
       for (const r of raised) console.error(`astro-matrix: raise ${r}`)
       console.error(
@@ -797,12 +802,16 @@ if (import.meta.main) {
     }
     await writeFile(jsonPath, serialize(record))
     await writeFile(mdPath, render(record, FINDINGS))
+    if (raised.length) {
+      const path = writeRaise(RAISES_DIR, raiseName(), { reason: values.reason!, by })
+      console.log(`astro-matrix: wrote ${path}`)
+    }
     for (const r of raised) console.log(`astro-matrix: raised ${r} (${values.reason})`)
     console.log(
       `astro-matrix: recorded ${fresh.parts.length}${partial ? ` of ${PARTS.length}` : ''} parts in docs/v3/verdicts/astro-matrix.{json,md}; the run is ${runMd}`,
     )
   } else {
-    const { failures, notes } = compare(recorded, fresh, partial)
+    const { failures, notes } = compare(withRaises(recorded, raises), fresh, partial)
     if ((await readFile(mdPath, 'utf8')) !== render(recorded, FINDINGS))
       failures.push(
         'docs/v3/verdicts/astro-matrix.md is not rendered from astro-matrix.json: bun apps/playground-astro/scripts/matrix.ts --render',

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { FINDINGS } from '../src/parts/findings'
 import {
@@ -15,6 +16,7 @@ import {
   toRecord,
 } from './matrix'
 import type { MatrixRecord, ModeVerdict, Run, Verdict, ViewVerdict } from './matrix'
+import { readRaises, withRaises, writeRaise } from './raises'
 import { MODES } from '../src/parts/registry'
 import type { Mode, PartEntry } from '../src/parts/registry'
 import { VIEWS } from './results'
@@ -201,23 +203,35 @@ describe('toRecord', () => {
     )
   })
 
-  test('raises an exceeded budget to the measured size plus the slack, with its reason', () => {
+  test('leaves the record alone past a budget and returns what a raise file adds', () => {
     const rec = recordOf(run([part('button')]))
-    const { record, raised } = toRecord(grown(5000), rec, {
-      parts: [entry('button')],
-      reason: 'the table view',
-    })
+    const { record, raised, by } = toRecord(grown(5000), rec, { parts: [entry('button')] })
     expect(raised).toEqual(['button JavaScript: 81024 B to 86024 B'])
-    expect(record.parts[0]?.budget.js).toBe(85_000 + BYTE_SLACK)
-    expect(record.parts[0]?.raised).toBe('the table view')
-    expect(render(record, [])).toContain('- button: the table view')
+    expect(serialize(record)).toBe(serialize(rec))
+    expect(by).toEqual({ 'button.js': 5000 })
+    const raises = new Map([['issue-1.json', { reason: 'the table view', by }]])
+    const effective = withRaises(rec, raises)
+    expect(compare(effective, grown(5000)).failures).toEqual([])
+    expect(render(effective, [])).toContain('- button: the table view')
+    expect(toRecord(grown(5000), rec, { parts: [entry('button')], raises }).raised).toEqual([])
+  })
+
+  test('two branches that raise one budget each write their own file, and the raises add up', () => {
+    const rec = recordOf(run([part('button')]))
+    const dir = mkdtempSync(join(tmpdir(), 'astro-raises-'))
+    writeRaise(dir, 'issue-1', { reason: 'one', by: { 'button.css': 100 } })
+    writeRaise(dir, 'issue-2', { reason: 'two', by: { 'button.css': 50 } })
+    writeRaise(dir, 'issue-2', { reason: 'two', by: { 'button.css': 5 } })
+    const [line] = withRaises(rec, readRaises(dir)).parts
+    expect(line?.budget.css).toBe(rec.parts[0]!.budget.css + 155)
+    expect(line?.raised).toBe('one; two')
+    rmSync(dir, { recursive: true })
   })
 
   test('a partial run keeps the parts it did not measure', () => {
     const rec = recordOf(run([part('button'), part('badge')]))
     const { record } = toRecord(grown(5000), rec, {
       parts: [entry('button'), entry('badge')],
-      reason: 'grew',
     })
     expect(record.parts.map((p) => p.id)).toEqual(['button', 'badge'])
     expect(record.parts[1]).toEqual(rec.parts[1]!)
