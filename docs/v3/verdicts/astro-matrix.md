@@ -65,7 +65,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | data-table | DataTable | clean | client:visible | 379.8 kB | 308.6 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 308.6 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 49.5 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 367.2 kB | 296.0 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 296.0 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 367.4 kB | 296.0 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 296.0 kB further (client:idle above the fold). |
 | markdown | Markdown | clean | client:visible | 218.6 kB | 147.3 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 147.3 kB further (client:idle above the fold). |
 | code-block | CodeBlock | clean | client:visible | 174.1 kB | 102.9 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 102.9 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 49.9 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
@@ -126,7 +126,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 145.2 kB | 269.4 kB | 269.3 kB | 269.3 kB |
 | cards | 9 | 0 | 149.5 kB | 175.9 kB | 175.9 kB | 175.9 kB |
-| table | 4 | 0 | 380.3 kB | 398.2 kB | 398.2 kB | 398.2 kB |
+| table | 4 | 0 | 380.4 kB | 398.3 kB | 398.3 kB | 398.3 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
 | forms | 22 | 0 | 193.5 kB | 268.6 kB | 268.5 kB | 268.5 kB |
@@ -196,7 +196,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - data-table: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - static-table: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - table-toolbar: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- data-table-body: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- data-table-body: Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)
 - markdown: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - code-block: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - article-layout: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
@@ -223,7 +223,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - toast-host: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - app-shell: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - command-palette: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- controls: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- controls: Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)
 - control-home: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - basalt-provider: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - input: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
@@ -250,7 +250,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
 - family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
 - family cards: Issue 9689: the KanbanCard rename field takes focus in a layout effect, +3 B gzip in the cards family and +1 B in the table family (CI measured)
-- family table: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- family table: Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
 - family forms: record one-time-code and tag-input so a site may import them
