@@ -943,7 +943,8 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
   // An axis of names keeps every name. Where two neighbours would meet: a name wider than its slot breaks over two
   // lines at a space or a soft hyphen; else the names stand on two alternating rows; else, on a band, a name wider
   // than its slot is cut to an ellipsis, so none is dropped; where a cut would make two names read alike, the whole
-  // axis keeps its whole names instead and the engine thins them.
+  // axis keeps its whole names instead and the engine thins them. A point axis of names takes the lines and rows
+  // too, never the ellipsis: where neither fits, the engine thins it.
   const named = 'values' in ticks ? ticks.values : model.values
   const places = named.flatMap((v) => model.fraction(v as X) ?? [])
   const plotWidth = Math.max(0, (opts.width ?? 0) - yRoom)
@@ -972,7 +973,9 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     return rowsFit(spans, rows, TICK_MIN_GAP)
   }
   const arrange = (): Arranged | null => {
-    if (slot === undefined || fits(written, 1)) return null
+    const whole = (v: ChartValue) => wholeName(written(v))
+    // Measured without soft hyphens: they print nothing, so they take no room.
+    if (slot === undefined || fits(whole, 1)) return null
     const width = (text: string) => tickWidth(text, 'middle')
     const lines = new Map(
       named.map((v) => {
@@ -987,7 +990,6 @@ function xTickSetup<X extends ChartX>(opts: XTickSetupOpts<X>) {
     const widest = (v: ChartValue) => (width(second(v)) > width(first(v)) ? second(v) : first(v))
     if ([...lines.values()].some((l) => l.length === 2) && fits(widest, 1))
       return { first, second, widest }
-    const whole = (v: ChartValue) => wholeName(written(v))
     if (fits(whole, 2)) {
       const low = new Set(named.filter((_, i) => i % 2 === 1))
       return {
