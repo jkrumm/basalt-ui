@@ -111,6 +111,7 @@ export const zhHans: BasaltMessages = {
 
   // date
   'date.rangePlaceholder': '选择日期范围',
+  'date.time': '时间',
   'date.previousMonth': '上个月',
   'date.nextMonth': '下个月',
   'date.busy': '有安排',

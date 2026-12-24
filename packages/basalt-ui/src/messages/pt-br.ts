@@ -112,6 +112,7 @@ export const ptBR: BasaltMessages = {
 
   // date
   'date.rangePlaceholder': 'Escolher um período',
+  'date.time': 'Hora',
   'date.previousMonth': 'Mês anterior',
   'date.nextMonth': 'Próximo mês',
   'date.busy': 'ocupado',

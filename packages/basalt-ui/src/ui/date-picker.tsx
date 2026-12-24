@@ -17,9 +17,13 @@ import type { CalendarRange } from './calendar-grid'
 import { Button } from './button'
 import { useOverlay, useSheetPresent } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
+import { Input } from './input'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { QuickPicks } from './quick-picks'
+import type { QuickPick } from './quick-picks'
 
 export type { CalendarRange } from './calendar-grid'
+export type { QuickPick } from './quick-picks'
 
 /** A picked day as `YYYY-MM-DD`, the type `value` and `onValueChange` take. Re-exported so a form types its field without `core/format`. */
 export type { CalendarDate } from '../core/format'
@@ -47,7 +51,7 @@ export const datePickerVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const datePickerParts = ['date-picker', 'date-range-picker'] as const
+export const datePickerParts = ['date-picker', 'date-range-picker', 'date-time-picker'] as const
 
 /**
  * The month grid inside the popup: 36 px day cells (44 px on a coarse pointer), so it fits a phone at
@@ -92,6 +96,30 @@ export type DatePickerProps = Layout &
     onValueChange?: (value: CalendarDate) => void
     /** Called when the calendar closes, so a validator runs after the pick. */
     onBlur?: () => void
+    /**
+     * A row of shortcut pills above the calendar (Today, Tomorrow), each `value` a `YYYY-MM-DD`
+     * day and its `label` the caller's words. Picking one commits that day and closes.
+     */
+    presets?: readonly QuickPick[]
+  }
+
+/** A moment as local wall time, `YYYY-MM-DDTHH:mm`. No zone, no seconds, never a `Date`. */
+export type LocalDateTime = `${number}-${number}-${number}T${number}:${number}`
+
+export type DateTimePickerProps = Layout &
+  OpenState &
+  DatePickerName & {
+    /** The picked moment as local wall time `YYYY-MM-DDTHH:mm`, or null. Omit it to leave the picker uncontrolled. */
+    value?: LocalDateTime | null
+    defaultValue?: LocalDateTime | null
+    /** Earliest moment, same format. A day before it is disabled and a moment before it cannot be committed. */
+    min?: LocalDateTime | null
+    /** Called with the committed moment: a preset, or the draft when Done is pressed. */
+    onValueChange?: (value: LocalDateTime) => void
+    /** Called when the popup closes, so a validator runs after the pick. */
+    onBlur?: () => void
+    /** Shortcut pills above the calendar, each `value` a `YYYY-MM-DDTHH:mm` moment. Picking one commits and closes. */
+    presets?: readonly QuickPick[]
   }
 
 export type DateRangePickerProps = Layout &
@@ -143,15 +171,21 @@ function PickerShell({
   layout,
   open,
   setOpen,
+  presets,
+  done,
   children,
 }: {
-  slot: 'date-picker' | 'date-range-picker'
+  slot: 'date-picker' | 'date-range-picker' | 'date-time-picker'
   text: string | null
   placeholder: string
   name: DatePickerName
   layout: Pick<Layout, 'className' | 'id' | 'disabled' | 'size' | 'present'>
   open: boolean
   setOpen: (next: boolean) => void
+  /** The shortcut row above the calendar: the pill whose value equals `value` is picked. */
+  presets?: { options: readonly QuickPick[]; value: string | null; onPick: (value: string) => void }
+  /** A Done button on every presentation (a picker whose pick is not a click): `onDone` commits. */
+  done?: { disabled: boolean; onDone: () => void }
   children: ReactElement
 }): ReactElement {
   const autoId = useId()
@@ -189,8 +223,19 @@ function PickerShell({
         <CalendarGlyph />
       </PopoverTrigger>
       <PopoverContent {...(popupName as DatePickerName)} align="start" className="w-auto">
+        {presets !== undefined && presets.options.length > 0 && (
+          <QuickPicks
+            {...('aria-label' in popupName
+              ? { 'aria-label': popupName['aria-label'] }
+              : { 'aria-labelledby': popupName['aria-labelledby'] })}
+            className="mb-3"
+            options={presets.options}
+            value={presets.value ?? undefined}
+            onValueChange={presets.onPick}
+          />
+        )}
         {children}
-        <SheetDone />
+        {done === undefined ? <SheetDone /> : <DoneButton {...done} />}
       </PopoverContent>
     </Popover>
   )
@@ -199,14 +244,19 @@ function PickerShell({
 /** The Done button under a calendar presented as a sheet: the sheet has no anchor to click away from. */
 function SheetDone(): ReactElement | null {
   const overlay = useOverlay()
-  const t = useMessages(dialogs, common)
   if (overlay?.sheet !== true) return null
+  return <DoneButton disabled={false} onDone={() => overlay.setOpen(false)} />
+}
+
+function DoneButton({ disabled, onDone }: { disabled: boolean; onDone: () => void }): ReactElement {
+  const t = useMessages(dialogs, common)
   return (
     <Button
       type="button"
       variant="primary"
       className="mt-3 w-full"
-      onClick={() => overlay.setOpen(false)}
+      disabled={disabled}
+      onClick={onDone}
     >
       {t('common.done')}
     </Button>
@@ -234,6 +284,7 @@ export function DatePicker({
   defaultValue,
   onValueChange,
   onBlur,
+  presets,
   placeholder,
   size,
   className,
@@ -274,6 +325,19 @@ export function DatePicker({
       }}
       open={state.open}
       setOpen={state.setOpen}
+      {...(presets !== undefined && {
+        presets: {
+          options: presets,
+          value: picked,
+          onPick: (next) => {
+            const day = toLocalDate(next as CalendarDate)
+            if (day === undefined) return
+            setInner(next as CalendarDate)
+            onValueChange?.(next as CalendarDate)
+            state.setOpen(false)
+          },
+        },
+      })}
     >
       <DayPicker
         {...calendar}
@@ -291,6 +355,148 @@ export function DatePicker({
           state.setOpen(false)
         }}
       />
+    </PickerShell>
+  )
+}
+
+const DEFAULT_TIME = '08:00'
+const MOMENT = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/
+
+/** Splits a `YYYY-MM-DDTHH:mm` moment into its day and time; null when it is not one or the day does not exist. */
+function splitMoment(value: string | null | undefined): { day: CalendarDate; time: string } | null {
+  const m = typeof value === 'string' ? MOMENT.exec(value) : null
+  if (m === null) return null
+  const day = m[1] as CalendarDate
+  if (toLocalDate(day) === undefined || Number(m[2]) > 23 || Number(m[3]) > 59) return null
+  return { day, time: `${m[2]}:${m[3]}` }
+}
+
+/**
+ * Pick a day and a time of day in a popover (a bottom sheet on a phone). `value`, `min` and
+ * `onValueChange` are local wall time `YYYY-MM-DDTHH:mm` strings, never a `Date`: nothing in the string
+ * carries a zone, so it reads the same in every zone and the app decides what zone it means. The
+ * popup holds the caller's `presets` (a pill commits that moment and closes), the month grid, a
+ * native time input and Done. A picked day takes 08:00 until a time is typed; Done commits the
+ * draft and is disabled while the moment is before `min`. Words and dates go through the app's
+ * messages and `Format`; there is no natural-language parsing.
+ * This module alone loads `react-day-picker`; nothing in a barrel imports it.
+ *
+ * @useWhen the user picks a moment (snooze until, send at, remind me) and may want a free time or a few presets
+ * @neverWhen only a day matters (use `DatePicker`, which also takes `presets`) or the user picks a span (use `DateRangePicker`)
+ * @instead DatePicker, DateRangePicker
+ *
+ * @example
+ * <DateTimePicker aria-label="Snooze until" value={at} onValueChange={setAt} min={now}
+ *   presets={[{ value: tomorrowMorning, label: 'Tomorrow' }]} />
+ */
+export function DateTimePicker({
+  value,
+  defaultValue,
+  min,
+  onValueChange,
+  onBlur,
+  presets,
+  placeholder,
+  size,
+  className,
+  id,
+  disabled,
+  present,
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...name
+}: DateTimePickerProps): ReactElement {
+  const t = useMessages(dateMessages, common)
+  const format = useFormat()
+  const calendar = useCalendarProps()
+  const [inner, setInner] = useState<LocalDateTime | null>(defaultValue ?? null)
+  const committed = splitMoment(value === undefined ? inner : value)
+  const floor = splitMoment(min)
+  // The popup edits a draft; only a preset or Done commits it.
+  const [draftDay, setDraftDay] = useState<CalendarDate | null>(committed?.day ?? null)
+  const [draftTime, setDraftTime] = useState<string | null>(committed?.time ?? null)
+  const state = useOpenState({
+    open,
+    defaultOpen,
+    onOpenChange: (next) => {
+      if (next) {
+        setDraftDay(committed?.day ?? null)
+        setDraftTime(committed?.time ?? null)
+      } else onBlur?.()
+      onOpenChange?.(next)
+    },
+  })
+  const time = draftTime ?? DEFAULT_TIME
+  const draft = draftDay === null ? null : (`${draftDay}T${time}` as LocalDateTime)
+  // Same-length wall-time strings sort as the moments they name.
+  const tooEarly = draft !== null && floor !== null && draft < `${floor.day}T${floor.time}`
+  const selected = toLocalDate(draftDay)
+  const minDay = toLocalDate(floor?.day)
+  const commit = (next: LocalDateTime): void => {
+    setInner(next)
+    onValueChange?.(next)
+    state.setOpen(false)
+  }
+  const stamp = (m: { day: CalendarDate; time: string }): string => {
+    const [y, mo, d] = m.day.split('-').map(Number)
+    const [h, mi] = m.time.split(':').map(Number)
+    // The wall time printed as itself: a UTC instant read back in UTC, whatever zone the app formats in.
+    return format.dateTime(
+      new Date(Date.UTC(y ?? 0, (mo ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0)),
+      'short',
+      {
+        timeZone: 'UTC',
+      },
+    )
+  }
+  return (
+    <PickerShell
+      slot="date-time-picker"
+      text={committed === null ? null : stamp(committed)}
+      placeholder={placeholder ?? t('common.pickDate')}
+      name={name}
+      layout={{
+        size,
+        ...(present !== undefined && { present }),
+        ...(className !== undefined && { className }),
+        ...(id !== undefined && { id }),
+        ...(disabled !== undefined && { disabled }),
+      }}
+      open={state.open}
+      setOpen={state.setOpen}
+      done={{ disabled: draft === null || tooEarly, onDone: () => draft !== null && commit(draft) }}
+      {...(presets !== undefined && {
+        presets: {
+          options: presets,
+          value: committed === null ? null : `${committed.day}T${committed.time}`,
+          onPick: (next) => {
+            if (splitMoment(next) !== null) commit(next as LocalDateTime)
+          },
+        },
+      })}
+    >
+      <div>
+        <DayPicker
+          {...calendar}
+          className={CALENDAR_ROOT}
+          mode="single"
+          required
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- focus enters the day grid when the popup opens, so arrow keys work at once
+          autoFocus
+          selected={selected}
+          {...(selected !== undefined && { defaultMonth: selected })}
+          {...(minDay !== undefined && { disabled: { before: minDay } })}
+          onSelect={(day) => setDraftDay(toCalendarDate(day))}
+        />
+        <Input
+          type="time"
+          className="mt-3 w-full"
+          aria-label={t('date.time')}
+          value={time}
+          onValueChange={(next) => next !== '' && setDraftTime(next)}
+        />
+      </div>
     </PickerShell>
   )
 }

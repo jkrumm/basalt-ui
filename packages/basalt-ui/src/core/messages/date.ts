@@ -6,7 +6,7 @@ import type { BasaltMessages } from './index'
  * reads that day in UTC, so a stored day never shifts with the reader's zone.
  */
 export type DateMessages = Record<
-  'date.rangePlaceholder' | 'date.previousMonth' | 'date.nextMonth' | 'date.busy',
+  'date.rangePlaceholder' | 'date.time' | 'date.previousMonth' | 'date.nextMonth' | 'date.busy',
   string
 > &
   Record<'date.range', (f: Format, from: CalendarDate, to: CalendarDate) => string> &
@@ -14,6 +14,7 @@ export type DateMessages = Record<
 
 export const date = {
   'date.rangePlaceholder': 'Pick a date range',
+  'date.time': 'Time',
   'date.previousMonth': 'Previous month',
   'date.nextMonth': 'Next month',
   'date.busy': 'busy',

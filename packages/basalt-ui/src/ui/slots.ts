@@ -29,7 +29,7 @@ export const SLOTS = {
   'context-menu': ['context-menu-trigger', 'context-menu-content'],
   'control-group': ['button-group', 'control-group', 'input-group', 'input-addon'],
   'copy-button': ['copy-button'],
-  'date-picker': ['date-picker', 'date-range-picker'],
+  'date-picker': ['date-picker', 'date-range-picker', 'date-time-picker'],
   dialog: [
     'dialog-trigger',
     'dialog-content',

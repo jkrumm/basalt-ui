@@ -116,6 +116,7 @@ export const fr: BasaltMessages = {
 
   // date
   'date.rangePlaceholder': 'Choisir une période',
+  'date.time': 'Heure',
   'date.previousMonth': 'Mois précédent',
   'date.nextMonth': 'Mois suivant',
   'date.busy': 'occupé',

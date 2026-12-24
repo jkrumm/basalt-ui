@@ -5,7 +5,7 @@ never when: 'a time of day or a time zone matters (the value has neither) or the
 instead: [Calendar, Schedule]
 subpath: basalt-ui/ui/date-picker
 peers: []
-slots: [date-picker, date-range-picker]
+slots: [date-picker, date-range-picker, date-time-picker]
 ---
 
 # DatePicker
@@ -22,7 +22,7 @@ This module alone loads `react-day-picker`; nothing in a barrel imports it.
 ### `DatePicker`
 
 ```ts
-DatePicker({ value, defaultValue, onValueChange, onBlur, placeholder, size, className, id, disabled, present, open, defaultOpen, onOpenChange, ...name }: DatePickerProps): ReactElement
+DatePicker({ value, defaultValue, onValueChange, onBlur, presets, placeholder, size, className, id, disabled, present, open, defaultOpen, onOpenChange, ...name }: DatePickerProps): ReactElement
   // either aria-label or aria-labelledby
   size?: "sm" | "md" | null
   className?: string  // Layout only (`w-48`, `flex-1`)
@@ -38,6 +38,40 @@ DatePicker({ value, defaultValue, onValueChange, onBlur, placeholder, size, clas
   defaultValue?: `${number}-${number}-${number}` | null
   onValueChange?: (value: CalendarDate) => void  // Called with the clicked day, as `YYYY-MM-DD`
   onBlur?: () => void  // Called when the calendar closes, so a validator runs after the pick
+  presets?: readonly QuickPick[]  // A row of shortcut pills above the calendar (Today, Tomorrow), each `value` a `YYYY-MM-DD` day and its `label` the caller's words
+  aria-labelledby: string
+```
+
+### `DateTimePicker`
+
+Pick a day and a time of day in a popover (a bottom sheet on a phone). `value`, `min` and
+`onValueChange` are local wall time `YYYY-MM-DDTHH:mm` strings, never a `Date`: nothing in the string
+carries a zone, so it reads the same in every zone and the app decides what zone it means. The
+popup holds the caller's `presets` (a pill commits that moment and closes), the month grid, a
+native time input and Done. A picked day takes 08:00 until a time is typed; Done commits the
+draft and is disabled while the moment is before `min`. Words and dates go through the app's
+messages and `Format`; there is no natural-language parsing.
+This module alone loads `react-day-picker`; nothing in a barrel imports it.
+
+```ts
+DateTimePicker({ value, defaultValue, min, onValueChange, onBlur, presets, placeholder, size, className, id, disabled, present, open, defaultOpen, onOpenChange, ...name }: DateTimePickerProps): ReactElement
+  // either aria-label or aria-labelledby
+  size?: "sm" | "md" | null
+  className?: string  // Layout only (`w-48`, `flex-1`)
+  id?: string  // The trigger's `id`, so a `<label htmlFor>` can name it
+  disabled?: boolean
+  placeholder?: string  // Shown in the trigger while no day is picked
+  present?: OverlayPresent  // How the calendar opens: `auto` is a bottom sheet with a Done button on a phone (compact width, coarse pointer) and the anchored popup elsewhere; `popup` and `sheet` force one
+  open?: boolean  // Controlled open state; pair it with `onOpenChange`
+  defaultOpen?: boolean
+  onOpenChange?: ((open: boolean) => void)
+  aria-label: string
+  value?: `${number}-${number}-${number}T${number}:${number}` | null  // The picked moment as local wall time `YYYY-MM-DDTHH:mm`, or null
+  defaultValue?: `${number}-${number}-${number}T${number}:${number}` | null
+  min?: `${number}-${number}-${number}T${number}:${number}` | null  // Earliest moment, same format
+  onValueChange?: (value: LocalDateTime) => void  // Called with the committed moment: a preset, or the draft when Done is pressed
+  onBlur?: () => void  // Called when the popup closes, so a validator runs after the pick
+  presets?: readonly QuickPick[]  // Shortcut pills above the calendar, each `value` a `YYYY-MM-DDTHH:mm` moment
   aria-labelledby: string
 ```
 
@@ -79,3 +113,4 @@ Part `date-picker`.
 
 - `date-picker`
 - `date-range-picker`
+- `date-time-picker`
