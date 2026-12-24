@@ -1,0 +1,5 @@
+{
+  "by": 334,
+  "reason": "useRouteRetry joins the router barrel in place of the retry the route-error scaffold wrote into every app, with the focus return to the button after a failed retry.",
+  "repo": "basalt-ui"
+}

@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "useRouteRetry, the retry of a failed route, is a new router symbol (Issue 10316).",
+  "repo": "basalt-ui"
+}

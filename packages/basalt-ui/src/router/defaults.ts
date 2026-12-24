@@ -82,6 +82,7 @@ export function routeTransitionTypes(
  *   routeTree,
  *   ...options,
  *   defaultPendingComponent: RoutePending,
+ *   // `RouteError` offers "Try again" through `useRouteRetry`.
  *   defaultErrorComponent: RouteError,
  *   defaultNotFoundComponent: RouteMissing,
  * })

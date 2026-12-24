@@ -8,5 +8,6 @@
   "recordAt",
   "routerDefaults",
   "usePeek",
+  "useRouteRetry",
   "useUnsavedGuard"
 ]

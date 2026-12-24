@@ -28,6 +28,7 @@ export const router = createRouter({
   routeTree,
   ...options,
   defaultPendingComponent: RoutePending,
+  // `RouteError` offers "Try again" through `useRouteRetry`.
   defaultErrorComponent: RouteError,
   defaultNotFoundComponent: RouteMissing,
 })
