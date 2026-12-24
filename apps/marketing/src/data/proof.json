@@ -43,6 +43,7 @@
     "Combobox",
     "CommandPalette",
     "Composer",
+    "ConfirmDialog",
     "ConnectionIndicator",
     "ContextMenu",
     "ControlGroup",
