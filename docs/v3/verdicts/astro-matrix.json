@@ -108,8 +108,8 @@
   ],
   "families": [
     {"family":"ui","parts":28,"js":{"static":0,"visible":148685,"idle":275838,"load":275773,"only":275774},"raised":"list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it"},
-    {"family":"cards","parts":9,"js":{"static":0,"visible":153093,"idle":180147,"load":180082,"only":180083},"raised":"Issue 9689: the KanbanCard rename field takes focus in a layout effect, +3 B gzip in the cards family and +1 B in the table family (CI measured)"},
-    {"family":"table","parts":4,"js":{"static":0,"visible":389542,"idle":407897,"load":407832,"only":407833},"raised":"Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)"},
+    {"family":"cards","parts":9,"js":{"static":0,"visible":153093,"idle":180275,"load":180210,"only":180211},"raised":"Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)"},
+    {"family":"table","parts":4,"js":{"static":0,"visible":389553,"idle":407897,"load":407832,"only":407833},"raised":"Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)"},
     {"family":"content","parts":10,"js":{"static":0,"visible":284051,"idle":296397,"load":296330,"only":296330},"raised":"SiteSearch joins the matrix as a required part (Issue 7243)"},
     {"family":"page","parts":19,"js":{"static":0,"visible":231022,"idle":322513,"load":322446,"only":430693},"raised":"Input pads its value for the end slot's measured width (Issue 9426)"},
     {"family":"forms","parts":22,"js":{"static":0,"visible":198118,"idle":275034,"load":274967,"only":274967},"raised":"record one-time-code and tag-input so a site may import them"},

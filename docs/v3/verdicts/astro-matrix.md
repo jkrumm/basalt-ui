@@ -125,7 +125,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 145.2 kB | 269.4 kB | 269.3 kB | 269.3 kB |
-| cards | 9 | 0 | 149.5 kB | 175.9 kB | 175.9 kB | 175.9 kB |
+| cards | 9 | 0 | 149.5 kB | 176.0 kB | 176.0 kB | 176.0 kB |
 | table | 4 | 0 | 380.4 kB | 398.3 kB | 398.3 kB | 398.3 kB |
 | content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
 | page | 19 | 0 | 225.6 kB | 315.0 kB | 314.9 kB | 420.6 kB |
@@ -249,8 +249,8 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - one-time-code: RowList status column alignment adds a shared grid rule to the card CSS
 - tag-input: RowList status column alignment adds a shared grid rule to the card CSS
 - family ui: list popups sit in a named landmark (Issue 9707): the hook and one message in the islands that reach it
-- family cards: Issue 9689: the KanbanCard rename field takes focus in a layout effect, +3 B gzip in the cards family and +1 B in the table family (CI measured)
-- family table: Issue 9829: the palette groups its rows by best match and regroups shared chunks (CI measured)
+- family cards: Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)
+- family table: Issue 9799: DataPanel leaves a table with a footer uncut, +128 B gzip in the cards family and +11 B in the table family (CI measured)
 - family content: SiteSearch joins the matrix as a required part (Issue 7243)
 - family page: Input pads its value for the end slot's measured width (Issue 9426)
 - family forms: record one-time-code and tag-input so a site may import them
