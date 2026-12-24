@@ -241,9 +241,11 @@ The hook protocol: a harness runs `node .basalt/hook.mjs <event>` with the event
 `stop_hook_active`, and `tool_input.file_path` with `content`, `old_string`, `new_string` or `edits`, or
 `tool_input.command` holding an apply_patch body); the shim runs `basalt-ui lint --hook <event>` with the same stdin.
 Exit 0 allows, exit 2 blocks and its stderr reaches the model, any other outcome allows with one line on stderr.
-The shim also tells the model, once per `session_id` (and `agent_id`), which skills a UI edit under a declared root
+The install that answers an event is the nearest directory above the edited file with `.basalt/manifest.json`, inside
+the shim's own install (a git worktree is one); a `stop` asks every install the session edited.
+The shim also tells the model, once per `session_id` (and `agent_id`) and install, which skills a UI edit under a declared root
 needs. On the first such `pre-edit` it refuses that one edit (exit 2) with the note, so the skills are read before it;
-a session has one refused edit, and a guard that cannot run refuses none. A later note goes out on `post-edit`, as does
+a session has one refused edit per install, and a guard that cannot run refuses none. A later note goes out on `post-edit`, as does
 why a guard that cannot run is off: appended to stderr on exit 2, else as `hookSpecificOutput.additionalContext` JSON
 on stdout.
 `"hook": false` in the manifest registers none.
