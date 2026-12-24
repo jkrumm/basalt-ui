@@ -74,6 +74,7 @@ export const SLOTS = {
   'number-field': ['number-field'],
   'one-time-code': ['one-time-code'],
   'password-input': ['password-input'],
+  photo: ['photo'],
   popover: ['popover-trigger', 'popover-content'],
   progress: ['progress', 'ring'],
   'quick-picks': ['quick-picks'],

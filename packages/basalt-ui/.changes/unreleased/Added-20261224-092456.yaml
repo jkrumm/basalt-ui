@@ -1,0 +1,5 @@
+kind: Added
+body: 'Photo part: a picture that never shows the broken-image glyph. A missing or failing src draws a quiet fallback in the picture''s own box, fallback takes a node or none, and a changed src tries again.'
+time: 2026-12-24T09:24:56.073207+01:00
+custom:
+    Issues: "10318"

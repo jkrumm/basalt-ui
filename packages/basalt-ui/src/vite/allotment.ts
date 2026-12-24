@@ -147,6 +147,7 @@ export const ALLOTMENT: Allotment = {
     'info-hint',
     'one-time-code',
     'password-input',
+    'photo',
     'quick-picks',
     'swatch-picker',
     'tag-input',

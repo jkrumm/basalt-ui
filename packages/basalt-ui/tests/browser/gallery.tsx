@@ -23,6 +23,10 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/ui-avatar.css')
     await import('../layout/fixture/ui-avatar-fixture')
   },
+  'ui-photo': async () => {
+    await import('../layout/fixture/ui-photo.css')
+    await import('../layout/fixture/ui-photo-fixture')
+  },
   'ui-badge': async () => {
     await import('../layout/fixture/ui-badge.css')
     await import('../layout/fixture/ui-badge-fixture')
