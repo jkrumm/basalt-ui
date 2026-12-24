@@ -34,8 +34,19 @@ function isHighlighted(style: ComponentProps<'pre'>['style'] | string): boolean 
   return style !== undefined && Object.keys(style).some((key) => key.startsWith('--shiki-'))
 }
 
+/** The id GFM writes on the footnote section's heading, the one heading that is for screen readers only. */
+const FOOTNOTE_LABEL_ID = 'footnote-label'
+
 function heading(Tag: 'h2' | 'h3' | 'h4') {
   return function Heading({ id, children, ...rest }: ComponentProps<'h2'>): ReactElement {
+    // Astro's MDX drops the `sr-only` class GFM wrote, so the id says it. No anchor: nobody sees it to click it.
+    if (id === FOOTNOTE_LABEL_ID) {
+      return (
+        <Tag {...rest} id={id} className={cn('sr-only', rest.className)}>
+          {children}
+        </Tag>
+      )
+    }
     const slug = id ?? headingSlug(textOf(children))
     return (
       <Tag {...rest} id={slug}>
