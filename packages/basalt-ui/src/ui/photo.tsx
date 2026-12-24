@@ -21,7 +21,16 @@ export type PhotoProps = Omit<
   sizes?: string
   /** Default `lazy`: the browser fetches the image when it nears the viewport. */
   loading?: 'lazy' | 'eager'
-  /** What fills the box when there is no picture: a quiet box by default, a node of the caller, or `none` to draw nothing. */
+  /**
+   * `cover` (default) fills the box of `className` and crops. `natural` needs no box: the picture keeps its
+   * own width and height, shrinks to the width of its container and is never cropped.
+   */
+  fit?: 'cover' | 'natural'
+  /**
+   * What stands in when there is no picture, or `none` to draw nothing. Left out, `cover` draws a quiet
+   * box; `natural` has no box to fill and draws `alt` as muted text. A node in `natural` is in flow,
+   * so give it phrasing content where the picture sits in a paragraph.
+   */
   fallback?: ReactNode | 'none'
 }
 
@@ -29,13 +38,15 @@ export type PhotoProps = Omit<
  * A picture that never shows the browser's broken-image glyph. While it loads, its box is a quiet fill
  * of the same size; when it is missing or fails, the box shows `fallback`, which is that quiet fill by
  * default. A picture that fails before the page hydrates is caught too, and `fallback="none"` leaves the
- * picture out entirely.
+ * picture out entirely. A picture of unknown size, in running text, takes `fit="natural"`: it keeps its
+ * own size up to the width of its container, and its fallback sits in the line.
  *
  * @useWhen a picture comes from a URL that may be missing or fail: a cover, a poster, a course card, a journal entry
  * @neverWhen the picture is a person or a company face (use Avatar), or an icon (use the icon itself)
  * @instead Avatar
  * @example
  * <Photo src={item.cover} alt="" className="aspect-2/3 w-full" />
+ * <Photo fit="natural" src={image.url} alt={image.alt} fallback={<a href={image.url}>{image.alt}</a>} />
  * <Photo src={user.photo} alt="Ada Lovelace's cover" fallback={<ImageOff aria-hidden className="size-icon" />} />
  */
 export function Photo(props: PhotoProps): ReactElement | null {
@@ -49,6 +60,7 @@ function PhotoBox({
   srcSet,
   sizes,
   loading = 'lazy',
+  fit = 'cover',
   fallback,
   className,
   ...props
@@ -60,6 +72,55 @@ function PhotoBox({
   if (!showsImage && fallback === 'none') return null
   const named = alt !== ''
   const node = fallback === undefined || fallback === 'none' ? undefined : fallback
+  const natural = fit === 'natural'
+  const picture = showsImage && (
+    <img
+      key={url}
+      src={url}
+      srcSet={srcSet}
+      sizes={sizes}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      draggable={false}
+      ref={(img) => {
+        if (!img || state !== undefined || url === undefined || !img.complete) return
+        setSeen({ src: url, state: img.naturalWidth > 0 ? 'loaded' : 'failed' })
+      }}
+      onLoad={() => url !== undefined && setSeen({ src: url, state: 'loaded' })}
+      onError={() => url !== undefined && setSeen({ src: url, state: 'failed' })}
+      className={cn(
+        'transition-opacity',
+        natural ? 'block h-auto max-w-full' : 'absolute inset-0 size-full object-cover',
+        state === 'loaded' ? 'opacity-100' : 'opacity-0',
+      )}
+    />
+  )
+  if (natural) {
+    // No box: the picture or what stands in for it takes its own room in the line.
+    return (
+      <span
+        {...props}
+        data-slot="photo"
+        data-image={state === 'loaded' ? '' : undefined}
+        className={cn('inline-block max-w-full align-bottom', className)}
+      >
+        {showsImage ? (
+          picture
+        ) : (
+          <span
+            role={named && node !== undefined ? 'group' : undefined}
+            aria-label={named && node !== undefined ? alt : undefined}
+            aria-hidden={named ? undefined : 'true'}
+            data-fallback=""
+            className="text-muted-foreground"
+          >
+            {node ?? alt}
+          </span>
+        )}
+      </span>
+    )
+  }
   return (
     <span
       {...props}
@@ -67,28 +128,7 @@ function PhotoBox({
       data-image={state === 'loaded' ? '' : undefined}
       className={cn('relative block overflow-hidden', className)}
     >
-      {showsImage && (
-        <img
-          key={url}
-          src={url}
-          srcSet={srcSet}
-          sizes={sizes}
-          alt={alt}
-          loading={loading}
-          decoding="async"
-          draggable={false}
-          ref={(img) => {
-            if (!img || state !== undefined || url === undefined || !img.complete) return
-            setSeen({ src: url, state: img.naturalWidth > 0 ? 'loaded' : 'failed' })
-          }}
-          onLoad={() => url !== undefined && setSeen({ src: url, state: 'loaded' })}
-          onError={() => url !== undefined && setSeen({ src: url, state: 'failed' })}
-          className={cn(
-            'absolute inset-0 size-full object-cover transition-opacity',
-            state === 'loaded' ? 'opacity-100' : 'opacity-0',
-          )}
-        />
-      )}
+      {picture}
       {state !== 'loaded' && (
         <span
           role={named && !showsImage ? 'img' : undefined}
