@@ -29,9 +29,10 @@ bun add basalt-ui
 bun run check
 ```
 
-In a stock Astro project, `init` adds `react()` and `basaltAstro()` to the config, writes a layout and
-turns `check` into lint, type check and build. It leaves one line to you: set `site` in
-`astro.config.mjs` to your deployed URL, or the pages get no canonical link.
+In a stock Astro project, `init` adds `react()`, `basaltAstro()` and `sitemap()` to the config, writes a
+layout and turns `check` into lint, type check and build. It leaves one step to you: in `astro.config.mjs`,
+set `site` to your deployed URL and pass `crawl: {}` to `basaltAstro()`, or the pages get no canonical
+link, sitemap or `robots.txt`.
 
 ## app
 
