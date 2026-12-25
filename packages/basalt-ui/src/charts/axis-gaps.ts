@@ -125,6 +125,43 @@ const LOG_Y_REFUSED = (what: string): string =>
   `[basalt] CartesianChart: y.scale 'log' has no zero baseline, so it does not take ${what}`
 
 /**
+ * The values a log axis has no place for, on the series and rules `on` it: a dev build throws with the
+ * series and the value, a production build reads the point as `null` and drops the rule.
+ */
+function skipNonPositive<
+  T,
+  I extends {
+    data: readonly T[]
+    series: readonly {
+      key: string
+      axis?: 'left' | 'right' | undefined
+      getValue: (d: T) => number | null
+    }[]
+    refLines?: readonly { value: number; axis?: 'left' | 'right' | undefined }[] | undefined
+  },
+>(input: I, on: (axis: 'left' | 'right' | undefined) => boolean, name: 'y' | 'y2'): I {
+  const dev = process.env.NODE_ENV !== 'production'
+  const series = input.series.map((s) => {
+    if (!on(s.axis)) return s
+    return {
+      ...s,
+      getValue: (d: T): number | null => {
+        const v = s.getValue(d)
+        if (v === null || !Number.isFinite(v) || v > 0) return v
+        if (dev)
+          throw new Error(
+            `[basalt] CartesianChart: series "${s.key}" has the value ${v} on a log ${name}, which needs values above zero`,
+          )
+        return null
+      },
+    }
+  })
+  if (dev) for (const s of series) if (on(s.axis)) for (const d of input.data) s.getValue(d)
+  const refLines = input.refLines?.filter((r) => !on(r.axis) || !(r.value <= 0))
+  return { ...input, series, ...(refLines !== undefined && { refLines }) }
+}
+
+/**
  * A log y: a series that stands on zero (a bar, an area fade, a stack) cannot draw on it. A dev build
  * throws and names the series; a production build draws the chart linear. A left-axis value of zero
  * or below has no place on decades: a dev build throws with the series and the value, a production
@@ -166,24 +203,7 @@ export function withLogY<
   // Only the left axis is log: a right-axis series or rule (with a `y2` to carry it) stays linear.
   const onRight = (axis: 'left' | 'right' | undefined): boolean =>
     input.y2 !== undefined && axis === 'right'
-  const series = input.series.map((s) => {
-    if (onRight(s.axis)) return s
-    return {
-      ...s,
-      getValue: (d: T): number | null => {
-        const v = s.getValue(d)
-        if (v === null || !Number.isFinite(v) || v > 0) return v
-        if (dev)
-          throw new Error(
-            `[basalt] CartesianChart: series "${s.key}" has the value ${v} on a log y, which needs values above zero`,
-          )
-        return null
-      },
-    }
-  })
-  if (dev) for (const s of series) if (!onRight(s.axis)) for (const d of input.data) s.getValue(d)
-  const refLines = input.refLines?.filter((r) => onRight(r.axis) || !(r.value <= 0))
-  return { ...input, series, ...(refLines !== undefined && { refLines }) }
+  return skipNonPositive<T, I>(input, (axis) => !onRight(axis), 'y')
 }
 
 /**
@@ -214,24 +234,17 @@ export function withLogY2<
     if (dev) throw new Error(LOG_Y_REFUSED(`the right-axis series "${refused.key}"`))
     return { ...input, y2: { ...input.y2, scale: 'linear' as const } }
   }
-  const series = input.series.map((s) => {
-    if (s.axis !== 'right') return s
-    return {
-      ...s,
-      getValue: (d: T): number | null => {
-        const v = s.getValue(d)
-        if (v === null || !Number.isFinite(v) || v > 0) return v
-        if (dev)
-          throw new Error(
-            `[basalt] CartesianChart: series "${s.key}" has the value ${v} on a log y2, which needs values above zero`,
-          )
-        return null
-      },
-    }
-  })
-  if (dev) for (const s of series) if (s.axis === 'right') for (const d of input.data) s.getValue(d)
-  const refLines = input.refLines?.filter((r) => r.axis !== 'right' || !(r.value <= 0))
-  return { ...input, series, ...(refLines !== undefined && { refLines }) }
+  return skipNonPositive<T, I>(input, (axis) => axis === 'right', 'y2')
+}
+
+/** Picks the values `mantissa × 10^k` that lie inside `[lo, hi]` (positive). */
+function withinDecades(lo: number, hi: number): (mantissas: readonly number[]) => number[] {
+  const first = Math.floor(Math.log10(lo))
+  const last = Math.ceil(Math.log10(hi))
+  return (mantissas) =>
+    Array.from({ length: last - first + 1 }, (_, k) => mantissas.map((m) => m * 10 ** (first + k)))
+      .flat()
+      .filter((v) => v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9))
 }
 
 /**
@@ -240,12 +253,7 @@ export function withLogY2<
  * any of them takes every digit, then the linear ticks.
  */
 export function logYTicks(lo: number, hi: number, count: number): number[] {
-  const first = Math.floor(Math.log10(lo))
-  const last = Math.ceil(Math.log10(hi))
-  const within = (mantissas: readonly number[]): number[] =>
-    Array.from({ length: last - first + 1 }, (_, k) => mantissas.map((m) => m * 10 ** (first + k)))
-      .flat()
-      .filter((v) => v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9))
+  const within = withinDecades(lo, hi)
   const most = Math.max(2, count)
   const fives = within([1, 2, 5])
   if (fives.length >= 2 && fives.length <= most) return fives
@@ -273,12 +281,7 @@ const MANTISSAS = [[1], [1, 2, 5], [1, 2, 3, 4, 5, 6, 7, 8, 9]] as const
 
 /** Decade ticks of `[lo, hi]` (positive), with 2 and 5 between them when decades alone leave fewer than 3. */
 export function logTicks(lo: number, hi: number): number[] {
-  const first = Math.floor(Math.log10(lo))
-  const last = Math.ceil(Math.log10(hi))
-  const within = (mantissas: readonly number[]): number[] =>
-    Array.from({ length: last - first + 1 }, (_, k) => mantissas.map((m) => m * 10 ** (first + k)))
-      .flat()
-      .filter((v) => v >= lo * (1 - 1e-9) && v <= hi * (1 + 1e-9))
+  const within = withinDecades(lo, hi)
   for (const mantissas of MANTISSAS) {
     const ticks = within(mantissas)
     if (ticks.length >= 3) return ticks

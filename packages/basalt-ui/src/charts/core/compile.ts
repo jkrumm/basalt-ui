@@ -52,6 +52,7 @@ import {
   strideKeepEnds,
 } from './axis-ext'
 import { barValueLabels } from './bar-values'
+import { groupSlot } from '../parts/bars-marks'
 import { MAIN_PANE, measuredPlots, plotAccess, plotContext } from './plot-context'
 import { spreadPoints } from './spread'
 import type { SpreadPlace } from './spread'
@@ -1603,8 +1604,6 @@ const VALUE_HEAD_PX = lineHeight(BASALT.text.micro) + 3
 const VALUE_ROOM_PX = VALUE_HEAD_PX + 6
 /** The px an x axis takes off the frame, until the plot is measured: a first pass reads the plot's height as the frame's less this. */
 const X_AXIS_PX = 40
-/** The share of a bar slot kept between two grouped bars (`group({ padding })` in `bars-marks`). */
-const GROUP_PADDING = 0.1
 
 /** What a reference line's caption needs to choose its spot: the plot in px and the data on its axis. */
 type RefLabelContext<T, X extends ChartX> = {
@@ -3209,14 +3208,14 @@ export function compileCartesian<T, X extends ChartX>(
               const fx = model.fraction(r.x)
               if (fx === null || r.y === null || !Number.isFinite(r.y)) continue
               if (input.stack === undefined) {
-                // Grouped: the body splits into one slot per bar series, 0.1 of a slot between them.
-                const step = (2 * barHalf) / (bars.length - GROUP_PADDING)
+                // Grouped: the body splits into one slot per bar series.
+                const { step, width } = groupSlot(barHalf, bars.length)
                 const at = fx - barHalf + bars.indexOf(s) * step
                 out.push(
                   pxBox(
                     {
                       fx0: at,
-                      fx1: at + step * (1 - GROUP_PADDING),
+                      fx1: at + width,
                       y0: Math.min(r.y, 0),
                       y1: Math.max(r.y, 0),
                     },
@@ -3468,8 +3467,7 @@ export function compileCartesian<T, X extends ChartX>(
         slotOf: (s) => {
           if (!model.band || input.stack !== undefined || !isBar(s)) return undefined
           const bars = visible.filter(isBar)
-          const step = (2 * barHalf) / (bars.length - GROUP_PADDING)
-          const width = step * (1 - GROUP_PADDING)
+          const { step, width } = groupSlot(barHalf, bars.length)
           return { shift: -barHalf + bars.indexOf(s) * step + width / 2, width }
         },
         yScaleOf: (s) => axes.scaleId(axes.onRight(s) ? 'right' : 'left'),

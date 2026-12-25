@@ -1,32 +1,40 @@
-/** `spreadAlong`: coincident dots move apart the least distance along one axis, inside the plot. */
+/** `spreadPoints` on one line: coincident dots move apart the least distance along one axis, inside the plot. */
 import { describe, expect, test } from 'bun:test'
 import type { ChartSeries, PlotContext } from '../types'
 import { compileCartesian } from './compile'
-import { spreadAlong } from './spread'
+import { spreadPoints } from './spread'
 import type { SpreadPoint } from './spread'
 
 const at = (along: number, across = 50, r = 4): SpreadPoint => ({ along, across, r })
 
+/** Each dot's position along its axis, with no room to step across it. */
+const along = (points: readonly SpreadPoint[], size: number): number[] =>
+  spreadPoints(points, { along: size, across: 0 }).map((place) => place.along)
+
 /** Whether any two dots overlap once spread (their radii and the padding apart at least). */
-const overlaps = (points: readonly SpreadPoint[], along: readonly number[], padding = 1): boolean =>
+const overlaps = (
+  points: readonly SpreadPoint[],
+  placed: readonly number[],
+  padding = 1,
+): boolean =>
   points.some((p, i) =>
     points.some((q, j) => {
       if (j <= i) return false
-      const dx = (along[i] as number) - (along[j] as number)
+      const dx = (placed[i] as number) - (placed[j] as number)
       const dy = p.across - q.across
       return Math.hypot(dx, dy) < p.r + q.r + padding - 1e-6
     }),
   )
 
-describe('spreadAlong', () => {
+describe('spreadPoints along one axis', () => {
   test('leaves dots that do not touch where they are', () => {
     const points = [at(10), at(40), at(80)]
-    expect(spreadAlong(points, 200)).toEqual([10, 40, 80])
+    expect(along(points, 200)).toEqual([10, 40, 80])
   })
 
   test('separates exact duplicates, alternating either side of their value', () => {
     const points = [at(100), at(100), at(100)]
-    const placed = spreadAlong(points, 200)
+    const placed = along(points, 200)
     expect(placed[0]).toBe(100)
     expect(placed[1]).toBeCloseTo(109)
     expect(placed[2]).toBeCloseTo(91)
@@ -35,7 +43,7 @@ describe('spreadAlong', () => {
 
   test('moves a touching dot only as far as it must', () => {
     const points = [at(100, 50), at(102, 53)]
-    const placed = spreadAlong(points, 200)
+    const placed = along(points, 200)
     expect(placed[0]).toBe(100)
     // Its centre ends 9 px from the first (4 + 4 + 1) at the 3 px vertical offset: about 8.49 along.
     expect((placed[1] as number) - 100).toBeCloseTo(Math.sqrt(81 - 9))
@@ -44,7 +52,7 @@ describe('spreadAlong', () => {
 
   test('keeps a heap inside the plot, never past its edge', () => {
     const points = Array.from({ length: 12 }, () => at(6))
-    const placed = spreadAlong(points, 200)
+    const placed = along(points, 200)
     expect(Math.min(...placed)).toBeGreaterThanOrEqual(4 - 1e-6)
     expect(overlaps(points, placed)).toBe(false)
   })
@@ -52,7 +60,7 @@ describe('spreadAlong', () => {
   test('a dot with no free spot inside the plot keeps its place', () => {
     const points = [at(10), at(10), at(10)]
     // 20 px holds one 8 px dot and its padding at most once on each side of 10.
-    const placed = spreadAlong(points, 20)
+    const placed = along(points, 20)
     expect(placed[0]).toBe(10)
     expect(placed[2]).toBe(10)
   })
@@ -60,8 +68,8 @@ describe('spreadAlong', () => {
   test('is deterministic: the same points give the same layout', () => {
     // 20 dots of 9 px each fit the 300 px plot; past that the last ones keep their place.
     const points = Array.from({ length: 20 }, (_, i) => at(150 + (i % 5), 40 + (i % 3)))
-    expect(spreadAlong(points, 300)).toEqual(spreadAlong(points, 300))
-    expect(overlaps(points, spreadAlong(points, 300))).toBe(false)
+    expect(along(points, 300)).toEqual(along(points, 300))
+    expect(overlaps(points, along(points, 300))).toBe(false)
   })
 })
 

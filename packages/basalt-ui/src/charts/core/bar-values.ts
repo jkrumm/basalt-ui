@@ -11,7 +11,7 @@ import { BASALT } from '../../tokens'
 import type { ChartLabel, LabelBox, LabelSpot, PlacedLabel } from '../chart-labels'
 import { estimateWidth as measure, fitsWith, lineHeight, overlaps, placeWith } from '../label-place'
 import { barOnCard, dimmedPaint, inkOn } from '../marks'
-import { DEFAULT_BAR_OPACITY, MIN_SEGMENT_PX, fitSegments } from '../parts/bars-marks'
+import { DEFAULT_BAR_OPACITY, MIN_SEGMENT_PX, fitSegments, groupSlot } from '../parts/bars-marks'
 import type { BarState } from '../marks'
 import type { PlotPx } from '../label-obstacles'
 import type { ChartMarks, ChartSeries, ChartX } from '../types'
@@ -19,8 +19,6 @@ import { CARET_SIZE, clampToDomain, offScaleSide } from './axis-ext'
 import { backingMarks, isStruck } from './label-backing'
 import { CV } from './theme'
 
-/** The share of a bar slot kept between two grouped bars (`group({ padding })` in `bars-marks`). */
-const GROUP_PADDING = 0.1
 /** Air between a bar's end and its label, px. */
 const GAP = 3
 /** Air between a bar's side and the value written beside its end, px. */
@@ -229,8 +227,8 @@ function candidates<T, X extends ChartX>(input: BarValuesInput<T, X>): Candidate
   const labelled = (s: ChartSeries<T>): boolean => s.values !== undefined && s.values !== false
 
   if (input.stack === undefined) {
-    // A grouped body splits into one slot per bar series, a tenth of a slot between them.
-    const step = (2 * barHalf) / (bars.length - GROUP_PADDING)
+    // A grouped body splits into one slot per bar series.
+    const { step, width } = groupSlot(barHalf, bars.length)
     for (const [i, s] of bars.entries()) {
       if (!labelled(s)) continue
       const side = input.sideOf(s)
@@ -238,15 +236,14 @@ function candidates<T, X extends ChartX>(input: BarValuesInput<T, X>): Candidate
         const v = s.getValue(d)
         const fx = input.fraction(input.x(d))
         if (v === null || !Number.isFinite(v) || fx === null) continue
-        const slot = step * (1 - GROUP_PADDING)
         out.push(
           make({
             x: input.x(d),
             side,
             text: textOf(s, v, d, input.formatOf(side)),
             value: v,
-            centre: fx - barHalf + i * step + slot / 2,
-            width: slot,
+            centre: fx - barHalf + i * step + width / 2,
+            width,
             group: [d],
             s: [s],
             id: `${s.key}:${fx}`,
@@ -338,15 +335,7 @@ function slotPx<T, X extends ChartX>(input: BarValuesInput<T, X>): number {
  * later to keep clear of. Outside the bar's end first; a label that finds no room there stands
  * inside the bar's end, in the card's own color, when it fits the bar; else it is dropped.
  */
-function endValueLabels<T, X extends ChartX>(
-  given: BarValuesInput<T, X>,
-): {
-  marks: ChartMarks
-  boxes: LabelBox[]
-  written: ReadonlySet<string>
-  /** A label sits on a backing: the chart's hidden `[0, 1]` x scale is then in use. */
-  backed: boolean
-} {
+function endValueLabels<T, X extends ChartX>(given: BarValuesInput<T, X>): LabelSet {
   // A value label keeps off the rows of the tick labels that stand against the plot's edge.
   const rows = tickRows(given)
   const input: BarValuesInput<T, X> = {
@@ -565,7 +554,7 @@ function endValueLabels<T, X extends ChartX>(
     keep: (c: Candidate<X>, i: number) => boolean,
     /** Air kept from the labels already placed: none for the last pass of a label that names the answer. */
     air = LABEL_AIR,
-  ): ReturnType<typeof placeWith<string>> => {
+  ): void => {
     const pending = new Set([...standing, ...earlier.map((p) => p.key)])
     const got = placeWith(
       measure,
@@ -588,9 +577,7 @@ function endValueLabels<T, X extends ChartX>(
         size: SIZE,
       },
     )
-    const placed = keepClear(got.placed, [...outsideAll, ...inside.placed, ...earlier])
-    earlier.push(...placed)
-    return { ...got, placed }
+    earlier.push(...keepClear(got.placed, [...outsideAll, ...inside.placed, ...earlier]))
   }
   // The named stack totals come first, so the others keep clear of them. A stack total that finds no
   // spot clear of the captions, rules and lines is dropped. A named bar takes a spot clear of the
@@ -598,7 +585,6 @@ function endValueLabels<T, X extends ChartX>(
   rescue(input.clear, (c, i) => c.id === undefined && named.has(String(i)))
   // A named stack total that every spot beside its caption, rule and line refused climbs above them one
   // line at a time: still centred over its own stack, never inside it, and off the rule.
-  const lifted: PlacedLabel<string>[] = []
   const liftStep = lineHeight(SIZE)
   const climb = (
     pick: (c: Candidate<X>, i: number) => boolean,
@@ -630,7 +616,6 @@ function endValueLabels<T, X extends ChartX>(
         }).placed,
         [...outsideAll, ...inside.placed, ...earlier],
       )
-      lifted.push(...got)
       earlier.push(...got)
     }
   }
@@ -647,12 +632,11 @@ function endValueLabels<T, X extends ChartX>(
   // their air given up (a label squeezed between two others is still readable, a dropped one is not).
   rescue([], namedBar, 0)
   rescue(input.clear, (c, i) => c.id === undefined && !named.has(String(i)))
-  const rescued = { placed: earlier }
   // A clamped bar's value is never dropped: beside its body in the caret's row, the right side
   // first, then the left; over the bar under its caret when neither side has room.
   const others = [
-    ...aired([...outsideAll, ...rescued.placed, ...inside.placed]),
-    ...placedStems([...outsideAll, ...rescued.placed]),
+    ...aired([...outsideAll, ...earlier, ...inside.placed]),
+    ...placedStems([...outsideAll, ...earlier]),
   ]
   const right = placeWith(
     measure,
@@ -718,14 +702,14 @@ function endValueLabels<T, X extends ChartX>(
   }
   const placedAll: PlacedLabel<string>[] = [
     ...outsideAll,
-    ...rescued.placed,
+    ...earlier,
     ...right.placed,
     ...left.placed,
     ...inside.placed,
     ...overPlaced,
   ]
   const paintOf = new Map<string, string>([
-    ...[...outsideAll, ...rescued.placed, ...right.placed, ...left.placed].map(
+    ...[...outsideAll, ...earlier, ...right.placed, ...left.placed].map(
       (p) => [p.key, CV.inkMuted] as const,
     ),
     ...[...inside.placed, ...overPlaced].map(
