@@ -13,12 +13,13 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../../support/test-browser'
 import { PHONE } from '../harness'
 import type { Viewport } from '../harness'
-import { playgroundPages } from '../playground-dist'
+import { BUILD_BUDGET_MS, pageFault, playgroundPages, servePlayground } from '../playground-dist'
+import type { PlaygroundServer } from '../playground-dist'
 import { controlFindings } from './geometry'
 import type { ControlFinding, ControlReport } from './geometry'
 
@@ -29,7 +30,6 @@ const VIEWPORTS = [DESKTOP, NARROW, PHONE]
 type Scheme = 'light' | 'dark'
 
 const APP = resolve(import.meta.dir, '../../../../../apps/playground')
-const dist = join(APP, 'dist')
 
 /** The string list a `const SECTIONS = [...] as const` declares in `file`. */
 function sections(file: string): string[] {
@@ -55,35 +55,11 @@ function formRoutes(): string[] {
   return [...ref, ...settings, ...kit, ...tabs]
 }
 
-let server: ReturnType<typeof Bun.serve> | null = null
+let server: PlaygroundServer | null = null
 let browser: Browser | null = null
-const BUILD_BUDGET_MS = 360_000
 async function start(): Promise<void> {
   browser = await chromium.launch(testBrowserOptions(readTestBrowser()))
-  if (!existsSync(join(dist, 'index.html'))) {
-    const build = Bun.spawnSync(['bun', '--filter', '@basalt-ui/playground', 'build'], {
-      cwd: resolve(APP, '../..'),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    if (build.exitCode !== 0)
-      throw new Error(`control-fills: the playground did not build:\n${build.stderr.toString()}`)
-  }
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const path = decodeURIComponent(new URL(request.url).pathname)
-      const target = resolve(dist, `.${path}`)
-      if (target !== dist && !target.startsWith(dist + sep))
-        return new Response('', { status: 404 })
-      const asset = Bun.file(target)
-      if (path !== '/' && (await asset.exists())) return new Response(asset)
-      if (/\.[a-z0-9]+$/i.test(path)) return new Response('', { status: 404 })
-      return new Response(Bun.file(join(dist, 'index.html')), {
-        headers: { 'content-type': 'text/html' },
-      })
-    },
-  })
+  server = servePlayground('control-fills')
 }
 async function stop(): Promise<void> {
   server?.stop(true)
@@ -134,6 +110,8 @@ export function controlFills(scheme: Scheme): void {
           const rest = playgroundPages().filter((path) => !forms.includes(path))
           for (const path of [...forms, ...rest]) {
             await open(path, forms.includes(path))
+            const fault = await pageFault(page, path)
+            if (fault !== null) found.push(`${path}\nnot rendered: ${fault}`)
             const report: ControlReport = await page.evaluate(controlFindings)
             if (forms.includes(path)) expect(report.controls, path).toBeGreaterThan(0)
             if (report.findings.length > 0) found.push(`${path}\n${lines(report.findings)}`)

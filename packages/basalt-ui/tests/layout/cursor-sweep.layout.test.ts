@@ -15,51 +15,26 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium } from 'playwright-core'
 import type { Browser } from 'playwright-core'
-import { existsSync, readFileSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../support/test-browser'
 import { PHONE } from './harness'
 import type { Viewport } from './harness'
-import { playgroundPages } from './playground-dist'
+import { BUILD_BUDGET_MS, pageFault, playgroundPages, servePlayground } from './playground-dist'
+import type { PlaygroundServer } from './playground-dist'
 import { cursorFindings } from './cursor-sweep/findings'
 import type { CursorFinding } from './cursor-sweep/findings'
 
 const DESKTOP: Viewport = { name: 'desktop', width: 1440, height: 900 }
-const APP = resolve(import.meta.dir, '../../../../apps/playground')
-const dist = join(APP, 'dist')
 const LAW = readFileSync(resolve(import.meta.dir, '../../src/css/cursor.css'), 'utf8')
 
 const PAGES = playgroundPages()
 
-let server: ReturnType<typeof Bun.serve> | null = null
+let server: PlaygroundServer | null = null
 let browser: Browser | null = null
-const BUILD_BUDGET_MS = 360_000
 beforeAll(async () => {
   browser = await chromium.launch(testBrowserOptions(readTestBrowser()))
-  if (!existsSync(join(dist, 'index.html'))) {
-    const build = Bun.spawnSync(['bun', '--filter', '@basalt-ui/playground', 'build'], {
-      cwd: resolve(APP, '../..'),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    if (build.exitCode !== 0)
-      throw new Error(`cursor-sweep: the playground did not build:\n${build.stderr.toString()}`)
-  }
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const path = decodeURIComponent(new URL(request.url).pathname)
-      const target = resolve(dist, `.${path}`)
-      if (target !== dist && !target.startsWith(dist + sep))
-        return new Response('', { status: 404 })
-      const asset = Bun.file(target)
-      if (path !== '/' && (await asset.exists())) return new Response(asset)
-      if (/\.[a-z0-9]+$/i.test(path)) return new Response('', { status: 404 })
-      return new Response(Bun.file(join(dist, 'index.html')), {
-        headers: { 'content-type': 'text/html' },
-      })
-    },
-  })
+  server = servePlayground('cursor-sweep')
 }, BUILD_BUDGET_MS)
 afterAll(async () => {
   server?.stop(true)
@@ -112,6 +87,7 @@ async function sweep(
           })
         }),
     )
+    if ('url' in target) expect(await pageFault(page, target.url), target.url).toBeNull()
     return await page.evaluate(cursorFindings)
   } finally {
     await context.close()

@@ -16,12 +16,11 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { chromium } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
-import { existsSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
 import { readTestBrowser, testBrowserOptions } from '../support/test-browser'
 import { PHONE } from './harness'
 import type { Viewport } from './harness'
-import { playgroundPages } from './playground-dist'
+import { BUILD_BUDGET_MS, pageFault, playgroundPages, servePlayground } from './playground-dist'
+import type { PlaygroundServer } from './playground-dist'
 import { CLASSIC_SCROLLBARS, geometryFindings, markBarless } from './spacing-guard/geometry'
 import type { GeometryFinding } from './spacing-guard/geometry'
 
@@ -29,45 +28,19 @@ const layout = describe
 
 const TOLERANCE = 1
 const DESKTOP: Viewport = { name: 'wide desktop', width: 1800, height: 1200 }
-const APP = resolve(import.meta.dir, '../../../../apps/playground')
-const dist = join(APP, 'dist')
 
-let server: ReturnType<typeof Bun.serve> | null = null
+let server: PlaygroundServer | null = null
 /**
  * Its own browser: the harness's launch passes Playwright's default `--hide-scrollbars`, which removes the
  * bar this suite measures.
  */
 let browser: Browser | null = null
-const BUILD_BUDGET_MS = 360_000
 beforeAll(async () => {
   browser = await chromium.launch({
     ...testBrowserOptions(readTestBrowser()),
     ignoreDefaultArgs: ['--hide-scrollbars'],
   })
-  if (!existsSync(join(dist, 'index.html'))) {
-    const build = Bun.spawnSync(['bun', '--filter', '@basalt-ui/playground', 'build'], {
-      cwd: resolve(APP, '../..'),
-      stdout: 'pipe',
-      stderr: 'pipe',
-    })
-    if (build.exitCode !== 0)
-      throw new Error(`spacing-guard: the playground did not build:\n${build.stderr.toString()}`)
-  }
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const path = decodeURIComponent(new URL(request.url).pathname)
-      const target = resolve(dist, `.${path}`)
-      if (target !== dist && !target.startsWith(dist + sep))
-        return new Response('', { status: 404 })
-      const asset = Bun.file(target)
-      if (path !== '/' && (await asset.exists())) return new Response(asset)
-      if (/\.[a-z0-9]+$/i.test(path)) return new Response('', { status: 404 })
-      return new Response(Bun.file(join(dist, 'index.html')), {
-        headers: { 'content-type': 'text/html' },
-      })
-    },
-  })
+  server = servePlayground('spacing-guard')
 }, BUILD_BUDGET_MS)
 afterAll(async () => {
   server?.stop(true)
@@ -123,6 +96,7 @@ async function measure(
     else await page.setContent(target.html)
     // The bars go on a finished page: added mid-render, which elements met them first was a race.
     await settle(page)
+    if ('url' in target) expect(await pageFault(page, target.url), target.url).toBeNull()
     await page.evaluate(markBarless)
     await page.addStyleTag({ content: CLASSIC_SCROLLBARS })
     await settle(page)

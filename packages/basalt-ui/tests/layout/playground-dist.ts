@@ -3,6 +3,7 @@
  * run has not: `make check` and CI build it before the suite.
  */
 import { existsSync, readdirSync } from 'node:fs'
+import type { Page } from 'playwright-core'
 import { join, relative, resolve, sep } from 'node:path'
 
 const DIST = resolve(import.meta.dir, '../../../../apps/playground/dist')
@@ -66,6 +67,33 @@ export function playgroundPages(): string[] {
     })
   if (pages.length < 40) throw new Error(`playgroundPages: read ${pages.length} pages`)
   return [...new Set(pages)].sort()
+}
+
+/** The pages that draw no `Page` root, and what each draws instead. */
+const OWN_ROOTS: Record<string, string> = { '/kit/panel-rail': '[data-slot="panel-rail"]' }
+
+/** The titles of the playground's crash and not-found screens (`components/route-error.tsx`, `route-missing.tsx`). */
+const FAILURE_TITLES = ['Something went wrong', 'No access', 'Signed out', 'Not found']
+
+/**
+ * Why the page at `path` (a pathname or a full URL) is not the page a sweep means to measure, or `null` when
+ * it rendered: its root is there and no `h1` names a failure screen (a `/kit/account` pane keeps its
+ * parent's `h1` first, so all are read). Waits 5 s for the root.
+ */
+export async function pageFault(page: Page, path: string): Promise<string | null> {
+  const root = OWN_ROOTS[new URL(path, 'http://playground').pathname] ?? '[data-slot="page"]'
+  // A missing root is the fault the evaluation reports.
+  await page.waitForSelector(root, { state: 'attached', timeout: 5000 }).catch(() => null)
+  return page.evaluate(
+    ({ selector, titles }) => {
+      const failure = [...document.querySelectorAll('h1')]
+        .map((h) => h.textContent?.trim() ?? '')
+        .find((title) => titles.includes(title))
+      if (failure !== undefined) return `the "${failure}" screen`
+      return document.querySelector(selector) === null ? `no ${selector}` : null
+    },
+    { selector: root, titles: FAILURE_TITLES },
+  )
 }
 
 /** An app build takes about 20 s on a runner; the hook declares its own budget. */
