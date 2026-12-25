@@ -8,6 +8,8 @@ paths:
   - packages/basalt-ui/src/tokens/ramps.ts
   - packages/basalt-ui/src/tokens/oklab.ts
   - packages/basalt-ui/src/tokens/size-classes.ts
+issue: 10746
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
