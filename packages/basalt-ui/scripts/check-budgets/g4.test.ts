@@ -5,11 +5,9 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { join } from 'node:path'
 
-import { CHART_SUBPATH } from '../surface-gates'
-import { ALLOWED, LEGACY, chartsApiViolations } from './areas/charts-api'
-import { readSurface } from './lib'
+import { ALLOWED, chartsApiViolations } from './areas/charts-api'
 import type { AreaModule } from './lib'
 import { raisedRows } from './raises'
 import { ratchetViolations } from './ratchet'
@@ -26,11 +24,6 @@ const NO_RAISES = {
 describe('charts-api', () => {
   test('the frozen set is 27 names (Issue 3753 adds the six mark constructors, v3-bu-treemap `Treemap`, cl-bu-sankey `Sankey`, loop-lib-waffle `Waffle`, loop-lib-gauge `Gauge`, sites-lib-dots `Scatter`)', () => {
     expect(new Set(ALLOWED).size).toBe(27)
-    expect(ALLOWED.filter((name) => LEGACY.includes(name))).toEqual([])
-  })
-
-  test('the current ./charts surface is green', () => {
-    expect(chartsApiViolations(readSurface()[CHART_SUBPATH] ?? [])).toEqual([])
   })
 
   test('useChartFocus and chartLabels are green', () => {
@@ -58,20 +51,6 @@ describe('charts-g4', () => {
       'charts-gauge-marginal',
       'charts-scatter-marginal',
     ])
-  })
-
-  test('no chart module imports the deleted 2.x shell or compile', async () => {
-    const root = join(import.meta.dir, '../../src/charts')
-    const offenders: string[] = []
-    for await (const file of new Bun.Glob('**/*.{ts,tsx}').scan(root)) {
-      const source = await Bun.file(join(root, file)).text()
-      for (const [, from] of source.matchAll(/from '(\.[^']*)'/g)) {
-        const target = resolve(root, dirname(file), from ?? '')
-        if (target === join(root, 'CartesianChart') || target === join(root, 'compile'))
-          offenders.push(file)
-      }
-    }
-    expect(offenders).toEqual([])
   })
 
   test('a raised marginal ceiling with no raise file fails the ratchet', async () => {

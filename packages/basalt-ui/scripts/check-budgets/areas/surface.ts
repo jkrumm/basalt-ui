@@ -1,7 +1,6 @@
 /**
  * Area: surface — the public API's size. Value symbols outside `./charts`, barrel type exports,
- * published subpaths. (docs/V2-SPEC.md § 1: 140 public value symbols = 92 non-chart + § 9's chart
- * allowance of 48.) A ceiling falls to its target in the commit that lands the work.
+ * published subpaths. A ceiling falls to its target in the commit that lands the work.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'

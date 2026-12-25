@@ -14,11 +14,6 @@ export const REPO_ROOT = join(PKG_ROOT, '..', '..')
 /** A row's measurement: a count, or a count with the violation lines printed under it (gate rows). */
 export type Measured = number | { readonly value: number; readonly detail: readonly string[] }
 
-export type Ctx = {
-  /** Run `build` once per key; rows that share one expensive result share its promise (and failure). */
-  once<T>(key: string, build: () => Promise<T>): Promise<T>
-}
-
 export type RowDef = {
   /** Stable key the ratchet joins on across branches. Never reuse one for a different metric. */
   readonly id: string
@@ -33,7 +28,7 @@ export type RowDef = {
    */
   readonly unit?: 'bytes'
   /** Throws `Unmeasured` when an input is absent; any other throw prints as a `failed` row. */
-  readonly measure: (ctx: Ctx) => Measured | Promise<Measured>
+  readonly measure: () => Measured | Promise<Measured>
 }
 
 /**

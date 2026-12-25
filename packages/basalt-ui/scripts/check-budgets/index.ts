@@ -8,7 +8,7 @@ import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { BYTE_HEADROOM, REPO_ROOT, Unmeasured, limitOf, summarizeError } from './lib'
-import type { AreaModule, Budget, Ctx, RowDef } from './lib'
+import type { AreaModule, Budget, RowDef } from './lib'
 import { RAISES_DIR, gitBaseRaises, raiseName, raisedRows, writeRaiseFile } from './raises'
 import type { RaiseFiles } from './raises'
 import { gitBase, ratchetViolations } from './ratchet'
@@ -44,11 +44,11 @@ async function loadRows(files: readonly string[], raisesDir: string): Promise<Ro
   )
 }
 
-async function measureRow(row: RowDef, ctx: Ctx): Promise<Budget> {
+async function measureRow(row: RowDef): Promise<Budget> {
   const { id, label, ceiling, unit } = row
   const base = { id, label, ceiling, ...(unit === undefined ? {} : { unit }) }
   try {
-    const measured = await row.measure(ctx)
+    const measured = await row.measure()
     return typeof measured === 'number' ? { ...base, value: measured } : { ...base, ...measured }
   } catch (error) {
     const unmeasured =
@@ -89,15 +89,8 @@ export async function runBudgets({
   readBaseRaises = gitBaseRaises,
 }: RunBudgetsOptions): Promise<0 | 1> {
   const files = areaFiles(areasDir)
-  const memo = new Map<string, Promise<unknown>>()
-  const ctx: Ctx = {
-    once: <T>(key: string, build: () => Promise<T>) => {
-      if (!memo.has(key)) memo.set(key, build())
-      return memo.get(key) as Promise<T>
-    },
-  }
   const rows: Budget[] = []
-  for (const row of await loadRows(files, raisesDir)) rows.push(await measureRow(row, ctx))
+  for (const row of await loadRows(files, raisesDir)) rows.push(await measureRow(row))
   // An unmeasured row is a breach of the gate (it cannot vouch for the number) but not of the
   // report: `--report` prints it as skipped/failed and still exits 0.
   const breaches = rows.filter((b) => b.value === null || b.value > limitOf(b))
