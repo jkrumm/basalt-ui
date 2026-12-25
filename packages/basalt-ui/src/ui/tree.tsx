@@ -469,6 +469,11 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     if (prefs === undefined) setOwnExpanded(next)
     else setPref((old) => ({ ...old, expanded: next }))
   }
+  // What is open now, for a handler that awaited: its own render's list is the one from before.
+  const latestExpanded = useRef(baseExpanded)
+  useLayoutEffect(() => {
+    latestExpanded.current = baseExpanded
+  })
   const setExpanded = (next: readonly string[]): void => {
     if (filtering) setFilterExpanded(next)
     else setBaseExpanded(next)
@@ -639,8 +644,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       void loadChildren(item)
         .then(
           (kids) => setLoaded((old) => new Map(old).set(id, kids)),
-          () => {
+          (error: unknown) => {
             failed.current.add(id)
+            console.error(`basalt-ui: the children of "${id}" did not load.`, error)
           },
         )
         .finally(() =>
@@ -746,7 +752,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     }
     const id = await edit?.create?.({ parent, kind })
     // The whole path opens: under a filter the parent's own parents may be closed in the base view.
-    if (parent !== null) setBaseExpanded(union(baseExpanded, pathOf(index, parent.id)))
+    if (parent !== null) {
+      setBaseExpanded(union(latestExpanded.current, pathOf(index, parent.id)))
+    }
     if (typeof id === 'string') setPendingRename({ id })
   }
 
@@ -1628,6 +1636,8 @@ function StickyParents<T extends { id: string }>({
     if (scroller === null || scroller === undefined) return
     const onScroll = (): void => setTop(scroller.scrollTop)
     scroller.addEventListener('scroll', onScroll, { passive: true })
+    // A list that came back may be a new one at the top, with no scroll event to say so.
+    onScroll()
     return () => scroller.removeEventListener('scroll', onScroll)
   }, [frame, rows.length])
   if (top <= 0 || rows.length === 0) return null
