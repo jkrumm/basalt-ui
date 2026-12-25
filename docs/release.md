@@ -62,11 +62,16 @@ make -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" 
 `make proofs` and `make release` start from the main checkout on `master` or detached, so a worktree that holds the
 branch does not stop them.
 
-Like a release it checks the starting checkout and, on a throwaway one, whether anything is stale before it asks for
-the merge lock. In the window it retakes the stale pictures in a second throwaway worktree of `origin/master`, so the checkout it started
-from never moves and another session may move it, and lands them by a pull request (opened
-again for up to a minute while GitHub answers "No commits between"), waiting for its CI (`make merge-guard`). A sibling checkout gets its frozen install before a picture is built from it. It is a local
-command because those builds need the sibling checkouts, which a CI job does not have.
+`make proofs` retakes stale proof pictures and lands them by pull request, holding the merge lock only for the last check
+and the merge. Like a release, it checks the starting checkout first. It retakes in a throwaway worktree of
+`origin/master`, so the starting checkout stays put and other sessions may move it, and opens a pull request (retried up
+to a minute while GitHub answers "No commits between"). A sibling checkout gets its frozen install before a picture is
+built from it. It runs locally because CI lacks those sibling checkouts.
+
+The run waits for CI (`make merge-guard` with `--wait`) without the lock, which covers only a second `make merge-guard`
+and the merge of a head holding `origin/master`. If master moved past the head, or either guard run refuses, it rebases,
+pushes and waits again, still without it. The third round merges as the guard allows or stops with its reason. A failed run,
+conflicting rebases included, closes its pull request.
 
 ## Release notes
 

@@ -2,15 +2,14 @@
 #
 # The proof pictures on basalt-ui.com show built pages; one whose page changed since it was taken is stale
 # (apps/marketing/scripts/proof.ts --check). This retakes the stale ones and lands them on master by a pull request,
-# waiting for its CI as any merge does. A release does not do it (scripts/release.sh files a signal naming this).
+# waiting for its CI outside the merge line. A release does not do it (scripts/release.sh files a signal naming this).
 # It stays a local command: a picture of another repo's page is built from its sibling checkout, which CI has none of.
 #
 # Usage:  scripts/proofs.sh   (`make proofs`, from the main checkout: docs/release.md)
-#         scripts/proofs.sh preflight — print the stale pictures of the checked-out tree; changes nothing
 #
-# It refuses what it can before it stands in the merge line, then runs itself again under the merge lock. The retake,
-# its commit and its push happen in a worktree it creates and removes itself: another session that moves the checkout
-# it was started from changes nothing, and it moves that checkout itself never.
+# The retake, its commit, its push and the wait for CI happen without the merge lock, in a worktree the script creates
+# and removes itself: another session that moves the checkout it was started from changes nothing, and it moves that
+# checkout itself never. The lock holds only the last look and the merge (`merge_in_window`).
 
 # ── Library half: what scripts/release.sh shares ───────────────────
 BRANCH="master"
@@ -18,6 +17,8 @@ BRANCH="master"
 PICTURES=(apps/marketing/src/data/proof.json apps/marketing/src/assets/proof)
 pushed='' # the pictures' branch, once it is on origin and until it is merged
 retake='' # the pictures' local branch, while it exists
+ROUNDS=3  # how often `make proofs` waits for CI before it gives up
+AGAIN=3   # the exit of `merge_in_window` that asks for another round
 
 die() {
   echo "✖ $*" >&2
@@ -53,7 +54,7 @@ checkout_state() {
 # True when a `factory merge-lock` of this project is an ancestor: the lock is not re-entrant, so a run a caller
 # already wrapped must not ask for it again.
 under_merge_lock() {
-  # set by in_merge_window: however the process table shows the holder, the run inside it asks for no second lock
+  # set by whoever asks for the lock: however the process table shows the holder, the run inside it asks for no second lock
   [ -z "${BASALT_IN_MERGE_WINDOW:-}" ] || return 0
   local pid=$PPID row command
   local holder='^(bash )?([^ ]*/)?factory merge-lock --project[ =]basalt-ui( |$)'
@@ -88,13 +89,6 @@ in_tree() (
 preflight() {
   echo "▸ preflight on origin/$BRANCH, before the merge line…" >&2
   in_tree "$1" preflight
-}
-
-# in_merge_window <args…>
-# Runs the calling script again under the merge lock, in place of this process.
-in_merge_window() {
-  echo "▸ asking for the merge lock…" >&2
-  BASALT_IN_MERGE_WINDOW=1 exec factory merge-lock --project basalt-ui -- "$0" "$@"
 }
 
 # sync_master <mode> <args…>
@@ -161,6 +155,52 @@ create_pr() {
   printf '%s\n' "$out" >&2
 }
 
+# merge_in_window <branch> <round>
+# What runs under the merge lock. Merges only a head that holds origin's `master`: a merged tree that differs from the
+# head's would run the whole push suite. The last round merges as the merge guard allows.
+merge_in_window() {
+  git fetch --quiet origin
+  if [ "$2" -lt "$ROUNDS" ] && ! git merge-base --is-ancestor "origin/$BRANCH" HEAD; then
+    echo "origin/$BRANCH moved past the pictures' head" >&2
+    exit "$AGAIN"
+  fi
+  bun scripts/merge-guard.ts >&2 || exit "$AGAIN"
+  gh pr merge "$1" --rebase >&2 || die "cannot merge the pictures' pull request: $1"
+}
+
+# rebase_pictures <branch>
+rebase_pictures() {
+  git fetch --quiet origin
+  if ! git rebase --quiet "origin/$BRANCH" >&2; then
+    # `drop_retake` cannot switch away from an unfinished rebase
+    git rebase --abort
+    die "the pictures conflict with origin/$BRANCH — run \`make proofs\` again: $1"
+  fi
+  bun install --frozen-lockfile --ignore-scripts >&2 || die "bun install --frozen-lockfile failed (above)."
+  git push --quiet --force-with-lease origin "$1"
+}
+
+# merge_pictures <branch>
+# Waits for the head's CI outside the merge line, then takes it for the merge alone.
+merge_pictures() {
+  local round status
+  for ((round = 1; ; round++)); do
+    status=0
+    if ! bun scripts/merge-guard.ts --wait >&2; then
+      status=$AGAIN
+    elif before_merge_line; then
+      echo "▸ asking for the merge lock…" >&2
+      BASALT_IN_MERGE_WINDOW=1 factory merge-lock --project basalt-ui -- "$0" merge "$1" "$round" || status=$?
+    else
+      "$0" merge "$1" "$round" || status=$?
+    fi
+    [ "$status" -ne 0 ] || return 0
+    [ "$status" -eq "$AGAIN" ] && [ "$round" -lt "$ROUNDS" ] ||
+      die "the pictures' pull request is not mergeable (above): $1"
+    rebase_pictures "$1"
+  done
+}
+
 # Retakes the stale pictures and lands them on master by a pull request.
 land_pictures() {
   local branch left
@@ -180,8 +220,7 @@ land_pictures() {
   create_pr --base "$BRANCH" --head "$branch" --title "chore: retake the stale proof pictures" \
     --body "Retaken by \`make proofs\`: the pages they show changed since they were taken." ||
     die "cannot open the pictures' pull request: $branch"
-  bun scripts/merge-guard.ts --wait >&2 || die "the pictures' pull request is not mergeable (above): $branch"
-  gh pr merge "$branch" --rebase >&2 || die "cannot merge the pictures' pull request: $branch"
+  merge_pictures "$branch"
   pushed=''
   git fetch --quiet origin
   git switch --quiet --detach "origin/$BRANCH"
@@ -199,10 +238,6 @@ set -euo pipefail
 
 case "$#:${1:-}" in
   0:) ;;
-  1:preflight)
-    stale_pictures || die "the committed proof no longer matches the package (above) — fix master first."
-    exit 0
-    ;;
   1:retake)
     # only inside `in_tree`: `drop_retake` forces the checkout it runs in
     [ -n "${BASALT_IN_TREE:-}" ] || die "retake runs only in the worktree \`make proofs\` creates"
@@ -215,22 +250,16 @@ case "$#:${1:-}" in
     echo "✔ the stale proof pictures are retaken and on $BRANCH"
     exit 0
     ;;
+  3:merge)
+    [ -n "${BASALT_IN_TREE:-}" ] || die "merge runs only in the worktree \`make proofs\` creates"
+    merge_in_window "$2" "$3"
+    exit 0
+    ;;
   *)
-    echo "usage: $0 [preflight]" >&2
+    echo "usage: $0" >&2
     exit 2
     ;;
 esac
 
-if before_merge_line; then
-  checkout_state
-  stale=$(preflight scripts/proofs.sh) || exit 1
-  if [ -z "$stale" ]; then
-    echo "All proof pictures are fresh: nothing to retake."
-    exit 0
-  fi
-  in_merge_window "$@"
-fi
-
-gh_ready
-git fetch origin --quiet
+checkout_state
 in_tree scripts/proofs.sh retake

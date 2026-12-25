@@ -405,7 +405,7 @@ release-dry: ## Preview the next release, what it does before the publish and it
 release: ## The whole release: preflight, full CI, then under the merge lock: confirm, publish, bump Issues
 	@scripts/release.sh
 
-proofs: ## Retake the stale proof pictures and land them by a pull request (takes the merge lock itself)
+proofs: ## Retake the stale proof pictures and land them by a pull request (takes the merge lock itself, for the merge alone)
 	@scripts/proofs.sh
 
 sync-self: ## Link basalt-ui's own shipped rules + skills into this repo's /.claude/ (dogfood), then resync the three sibling installs (apps/marketing, apps/playground, apps/expression)
