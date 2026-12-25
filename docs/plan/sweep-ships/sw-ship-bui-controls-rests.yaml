@@ -1,0 +1,24 @@
+title: 'A refused wizard says why on its review step, and Reset all sees an emptied multi'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/controls/wizard-dialog.tsx
+  - packages/basalt-ui/src/controls/control-census.ts
+  - packages/basalt-ui/src/controls/filter-set.specs.test.tsx
+facts:
+  why: |-
+    Two rests of the row sw-buia-controls-truth.
+    1. The review step shows a refused save, but not a refusal by the form's own onDynamic schema, the place our documents teach: the button does nothing and says nothing.
+    2. A row home's Reset all now uses the census, which calls a multi inactive when it is empty or full before it looks at the default. For a multi whose default is not empty, an emptied one is off its default, and Reset all is missing or skips it. Before 69563922c it was reset.
+  what: |-
+    packages/basalt-ui/src/controls/wizard-dialog.tsx:112-140 (useSubmitError), form-field.tsx (firstError), control-census.ts:68 (isActive, isUnrestricted), control-frame.tsx:148-165, docs filter-set.md and the unreleased fragment of that row.
+  change: |-
+    1. On the review step only, useSubmitError reads a field's onSubmit error or, without one, its onDynamic error.
+    2. isActive compares with the default first when the default is a non-empty list. isUnrestricted stays: the pill's text uses it. Correct the fragment and filter-set.md: a full multi with a partial default counts as active again.
+  acceptance: |-
+    - Red before: a cross-step rule in onDynamic, each step valid: a press on the review step shows its message. Defaults of one option and of all options, each emptied and full: Reset all appears and restores the default.
+    - An empty default behaves as today. bun run check passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    The steps before the review; FilterSet's look.

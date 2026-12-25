@@ -1,0 +1,19 @@
+title: 'A restored draft survives new defaults that arrive before the first key press'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/controls/draft.ts
+  - packages/basalt-ui/src/controls/draft.test.tsx
+facts:
+  why: |-
+    useFormDraft restores a draft and leaves the form untouched. When a refetch then brings changed defaults, the form takes them over, the draft's subscriber reads that as an edit, finds the form pristine and deletes the stored draft: the typed text is gone from the screen and from storage without a question. 2ce5beb7f (row sw-buib-lost-edits) changed this comparison and left the case alive. blocks/mailbox works round it by hand.
+  what: |-
+    packages/basalt-ui/src/controls/draft.ts:69-119, core/form-dirty.ts:25-33, blocks/mailbox/Mailbox.tsx:191 (for reading).
+  change: |-
+    The hook remembers the defaults it saw last. A change of values that comes with changed defaults, equals them and meets a form untouched since the restore is a push, not an edit: nothing is saved or deleted. The stored draft is then applied again in an effect after the one for the key, and only while the same key is mounted. The form is not marked as touched, and nothing is applied inside the subscriber: on a step from one record to the next the old draft would stand under the new record.
+  acceptance: |-
+    Tests with a real useAppForm, red before: restore, then new defaults: text and stored draft stay. Restore, then a new key with new defaults: the new record shows and the old key's draft stays stored. Green as today: a plain reset() deletes the draft. bun run check passes. A changie fragment.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    The question on leaving; the mailbox block.
