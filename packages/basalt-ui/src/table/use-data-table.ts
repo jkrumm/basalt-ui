@@ -1059,10 +1059,11 @@ export function useDataTable<
       const before = shownRows.get(entry)
       const now = shownRow(entry)
       if (before === undefined || now === undefined || now.row === before.row) return undefined
+      // Its body names itself, never `entry`: a chain would keep every earlier render alive.
       const next: DetailEntry = {
         ...entry,
         title: model.titleOf(entry),
-        body: (box) => model.bodyOf(entry, box),
+        body: (box) => model.bodyOf(next, box),
       }
       shownRows.set(next, { ...before, row: now.row })
       return next
