@@ -11,7 +11,7 @@ import {
 } from './unit-select'
 import { prove, snapshot, writePending } from './unit-proof'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -47,6 +47,8 @@ describe('isAlwaysOn', () => {
     expect(isAlwaysOn(S + '/ui/button.test.tsx')).toBe(false)
     expect(isAlwaysOn('tests/oxlint-preset-smoke.test.ts')).toBe(false)
     expect(isAlwaysOn('scripts/release.test.ts')).toBe(false)
+    expect(isAlwaysOn('scripts/unit-select.test.ts')).toBe(false)
+    expect(isAlwaysOn('scripts/unit-select.real.test.ts')).toBe(true)
     expect(isAlwaysOn('scripts/bump-issues.test.ts')).toBe(false)
     expect(isAlwaysOn('packages/basalt-ui/scripts/release-migrating.test.ts')).toBe(false)
     expect(isAlwaysOn('packages/basalt-ui/tests/cli/hook.test.ts')).toBe(false)
@@ -152,6 +154,15 @@ describe('selectUnit', () => {
       for (const test of bytes) expect(pickBytes([file])).not.toContain(test)
   })
 
+  test("the selection's own test names files as examples: none of them picks it", () => {
+    const own = 'scripts/unit-select.test.ts'
+    const pickOwn = (file: string) =>
+      selectUnit({ changed: [file], tests: [...tests, own], read: () => file, fields })
+    expect(pickOwn(S + '/ui/button.tsx').always).not.toContain(own)
+    // its modules select the whole suite
+    expect(pickOwn('scripts/unit-select.ts').mode).toBe('all')
+  })
+
   test('a short or index file name names nothing', () => {
     expect(pick([S + '/ui/index.ts', S + '/ui/a.ts']).always).not.toContain(
       S + '/charts/dim-floor.test.ts',
@@ -220,38 +231,6 @@ describe('selectUnit', () => {
 
   test('a docs-only change still selects the always-on set', () => {
     expect(pick(['docs/v3/x.md']).always).toContain('tests/surfaces-coverage.test.ts')
-  })
-})
-
-describe('the eject lint test', () => {
-  const eject = S + '/cli/eject/eject.lint.test.ts'
-  const root = new URL('..', import.meta.url).pathname
-  const text = readFileSync(root + eject, 'utf8')
-
-  test('runs when a primitive or its guard changes: its spawned CLI reads them, no import does', () => {
-    for (const file of [S + '/ui/meter.tsx', S + '/ui/meter.guard.ts']) {
-      const { always } = selectUnit({
-        changed: [file],
-        tests: [...tests, eject],
-        read: (test) => (test === eject ? text : read(test)),
-      })
-      expect(always, file).toContain(eject)
-    }
-  })
-})
-
-describe('the site classes test', () => {
-  const siteClasses = S + '/lint/generated/site-classes.test.ts'
-  const root = new URL('..', import.meta.url).pathname
-  const text = readFileSync(root + siteClasses, 'utf8')
-
-  test('runs when static.css changes: its generator reads the sheet, no import does', () => {
-    const { always } = selectUnit({
-      changed: [S + '/css/static.css'],
-      tests: [...tests, siteClasses],
-      read: (test) => (test === siteClasses ? text : read(test)),
-    })
-    expect(always).toContain(siteClasses)
   })
 })
 
