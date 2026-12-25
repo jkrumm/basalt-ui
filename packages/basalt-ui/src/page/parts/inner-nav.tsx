@@ -1,5 +1,6 @@
 import { useContext, useEffect, useId, useRef } from 'react'
-import type { MouseEvent, MouseEventHandler, ReactElement, RefObject } from 'react'
+import type { MouseEventHandler, ReactElement, RefObject } from 'react'
+import { isPlainClick } from '../../common/plain-click'
 import { scrollParentOf } from '../../common/scroll-parent'
 import { actionMenuItems } from '../../core/action-menu-items'
 import { ActionRunScope } from '../../core/action-run'
@@ -54,10 +55,6 @@ function handleOf<K extends string>(state: PushField<K>): InnerNavHandle<K> {
   }
   return state as InnerNavHandle<K>
 }
-
-/** A plain left click writes the field; a modified one (new tab, download) is the browser's. */
-const isPlainClick = (event: MouseEvent<HTMLAnchorElement>): boolean =>
-  event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
 
 /** One item's anchor props: the handle's href, and a plain click writes through the field. */
 function anchorOf<K extends string>(
