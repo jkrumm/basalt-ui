@@ -34,7 +34,9 @@
  *
  * A hex of three or four digits inside a longer string (`'Fixes #123'`) is an issue number to
  * `color-literal`. `short-hex`, in its first release, reports it where the string is CSS: beside two CSS
- * values in a row, one a length with a unit or a border style (`'1px solid #000'`, `'0 1px 2px #0008'`),
+ * values in a row, one a length with a unit or a border style (`'1px solid #000'`, `'0 1px 2px #0008'`; beside
+ * a border style the width may also be `${}`, `thin`, `medium`, `thick` or a `var()`, `calc()`, `min()`,
+ * `max()` or `clamp()` call),
  * or among the arguments of a `gradient(` or `color-mix(`. `'Fixes #123 double submit'` and
  * `'Fixes #123 4px gap'` are prose: one word or length beside the number names no color.
  *
@@ -90,13 +92,20 @@ const SHORT_HEX = '(?<![\\w&#-])(#\\d{3,4})(?![\\w-])'
 /** A value with a unit or a border style: what makes two numbers or words a CSS pair. */
 const UNIT_VALUE = `(?:${CSS_LENGTH}|(?<![\\w-])${BORDER_STYLE}(?![\\w-]))`
 const VALUE = `(?:${UNIT_VALUE}|${NUMBER})`
+/** Balanced parentheses, two calls deep: `calc(var(--w) * 2)`, `clamp(1px, calc(var(--w)), 3px)`. */
+const PARENS = '\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)'
+/** A width that is no number: a slot, a keyword or a function. It counts beside a border style only. */
+const NAMED_WIDTH = `(?:\\$\\{\\}|(?<![\\w-])(?:thin|medium|thick)(?![\\w-])|(?<![\\w-])(?:var|calc|min|max|clamp)${PARENS})`
+const STYLE_WORD = `(?<![\\w-])${BORDER_STYLE}(?![\\w-])`
+/** Two values in a row that make the string CSS. */
+const CSS_PAIR = `(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE}|${NAMED_WIDTH}\\s+${STYLE_WORD}|${STYLE_WORD}\\s+${NAMED_WIDTH})`
 /**
  * A short hex beside two CSS values in a row, one of them with a unit or a border style: `1px solid #000`,
- * `0 1px 2px #0008`, `#000 solid 1px`. A word or a bare number beside it is prose (`Fixes #123 4px gap`).
+ * `0 1px 2px #0008`, `#000 solid 1px`, `thin solid #000`. A word or a bare number beside it is prose
+ * (`Fixes #123 4px gap`).
  */
 const BESIDE_CSS = new RegExp(
-  `(?<![\\w.#])(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})\\s+${SHORT_HEX}` +
-    `|${SHORT_HEX}\\s+(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})(?![\\w-])`,
+  `(?<![\\w.#])${CSS_PAIR}\\s+${SHORT_HEX}|${SHORT_HEX}\\s+${CSS_PAIR}(?![\\w-])`,
   'i',
 )
 const COLOR_LIST = /(?:gradient|color-mix)\(/gi
