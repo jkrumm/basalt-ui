@@ -5,6 +5,8 @@ paths:
   - 'packages/basalt-ui/src/cli/shot/index.ts'
 after:
   - 'sw-buib-shot-record'
+issue: 11394
+outcome: done
 facts:
   why: |-
     basalt-ui shot --profile app adds the address of every state in the manifest to the routes it was given, so a round of one page also draws the states of all others. A consumer works around it by running the shot in a scratch folder with a cut manifest; the folder is deleted, and .basalt/last-shot.json, which doctor and the design reviewer read, is lost with it.
