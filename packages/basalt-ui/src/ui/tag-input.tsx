@@ -217,7 +217,9 @@ export function TagInput({
                 </svg>
               </BaseButton>
             )}
-            {name !== undefined && <input type="hidden" name={name} value={tag} />}
+            {name !== undefined && (
+              <input type="hidden" name={name} value={tag} disabled={disabled} />
+            )}
           </span>
         )
       })}
