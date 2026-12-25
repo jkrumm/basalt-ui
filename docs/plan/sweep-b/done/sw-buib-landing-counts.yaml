@@ -6,6 +6,8 @@ paths:
   - apps/marketing/scripts/proof.test.ts
   - .releaserc.json
   - apps/marketing/src/lib/lint-families.ts
+issue: 10748
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. apps/marketing/src/data/proof.json commits counts that readFacts() derives from the package source (proof.ts:44-108), and proof.test.ts compares the two. "The committed proof objects match the package" went red in 8 recorded step runs on 6 branches since 22 December; the file is the most frequent red test of the repo. 114 commits touched proof.json in 60 days, 39 of them releases.
