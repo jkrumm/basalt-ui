@@ -6,6 +6,8 @@ paths:
   - packages/basalt-ui/src/table/parts/views.tsx
   - packages/basalt-ui/src/table/parts/view-panel.tsx
   - packages/basalt-ui/src/table/parts/range-editor.tsx
+issue: 10753
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Four parts write back a value that is not the reader's:
