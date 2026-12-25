@@ -4,6 +4,8 @@ prio: 35
 paths:
   - packages/basalt-ui/src/controls/draft.ts
   - packages/basalt-ui/src/controls/draft.test.tsx
+issue: 11224
+outcome: done
 facts:
   why: |-
     useFormDraft restores a draft and leaves the form untouched. When a refetch then brings changed defaults, the form takes them over, the draft's subscriber reads that as an edit, finds the form pristine and deletes the stored draft: the typed text is gone from the screen and from storage without a question. 2ce5beb7f (row sw-buib-lost-edits) changed this comparison and left the case alive. blocks/mailbox works round it by hand.
