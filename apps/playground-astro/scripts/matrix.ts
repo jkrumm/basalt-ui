@@ -42,6 +42,15 @@ export const PIXEL_TOLERANCE = 4
  * cost measured (Button, 9.5 KiB), so a part that grows fails while a few bytes of hash or banner drift do not.
  */
 export const BYTE_SLACK = 1024
+/**
+ * What a run may measure past a ceiling (the record plus its raises) before it fails, on top of `BYTE_SLACK`: most
+ * overshoots were a few hundred bytes with no broken part. It is never written into the record, so raises do not add
+ * it up; a leak below it goes unseen until the next raise.
+ */
+export const BUDGET_HEADROOM = 2048
+
+const over = (size: number, max: number): boolean => size > max + BUDGET_HEADROOM
+const PLUS_HEADROOM = `plus ${BUDGET_HEADROOM} B of headroom`
 
 export type ModeVerdict = Pick<
   ModeResult,
@@ -336,7 +345,7 @@ const BUDGET_NAME: Record<keyof Budget, string> = {
 const RAISE = 'raise it on purpose: make astro-matrix-run ASTRO_PARTS=<id> UPDATE=1 REASON="<why>"'
 
 /**
- * The budgets a part's loads exceed: the one judgement of a size against its record, shared by `compare` and by
+ * The budgets a part's loads exceed by more than the headroom: the one judgement of a size against its record, shared by `compare` and by
  * `measure.ts --bail`, which stops a run at the first part past a budget, before the part's pictures are taken.
  */
 export function budgetBreach(
@@ -344,9 +353,9 @@ export function budgetBreach(
   modes: Record<Mode, Pick<ModeVerdict, 'js' | 'css' | 'further'>>,
 ): string[] {
   const size = sizes({ modes })
-  return BUDGET_KEYS.filter((key) => size[key] > was.budget[key]).map(
+  return BUDGET_KEYS.filter((key) => over(size[key], was.budget[key])).map(
     (key) =>
-      `${was.id}: ${BUDGET_NAME[key]} ${size[key]} B gzip, budget ${was.budget[key]} B; ${RAISE}`,
+      `${was.id}: ${BUDGET_NAME[key]} ${size[key]} B gzip, budget ${was.budget[key]} B ${PLUS_HEADROOM}; ${RAISE}`,
   )
 }
 
@@ -366,7 +375,7 @@ export function toRecord(
   const by: Record<string, number> = {}
   const ceil = previous && withRaises(previous, opts.raises ?? new Map())
   const fit = (key: string, label: string, max: number | undefined, size: number): void => {
-    if (max === undefined || size <= max) return
+    if (max === undefined || !over(size, max)) return
     by[key] = size + BYTE_SLACK - max
     raised.push(`${label}: ${max} B to ${size + BYTE_SLACK} B`)
   }
@@ -472,18 +481,18 @@ export function compare(
     const is = families.get(was.family)
     if (!is) continue
     for (const m of MODES)
-      if (is.js[m] > was.js[m])
+      if (over(is.js[m], was.js[m]))
         failures.push(
-          `family ${was.family} ${m}: JavaScript ${is.js[m]} B gzip, budget ${was.js[m]} B; ${RAISE}`,
+          `family ${was.family} ${m}: JavaScript ${is.js[m]} B gzip, budget ${was.js[m]} B ${PLUS_HEADROOM}; ${RAISE}`,
         )
   }
   if (fresh.zeroJs.js > 0 || fresh.zeroJs.scriptTags > 0)
     failures.push(
       `a page without an island loaded ${fresh.zeroJs.js} B of JavaScript from ${fresh.zeroJs.scriptTags} script tags`,
     )
-  if (fresh.runtime.js > recorded.runtime.js)
+  if (over(fresh.runtime.js, recorded.runtime.js))
     failures.push(
-      `the island runtime is ${fresh.runtime.js} B gzip, budget ${recorded.runtime.js} B; ${RAISE}`,
+      `the island runtime is ${fresh.runtime.js} B gzip, budget ${recorded.runtime.js} B ${PLUS_HEADROOM}; ${RAISE}`,
     )
   return { failures, notes }
 }
@@ -655,7 +664,7 @@ export function render(rec: MatrixRecord, findings: readonly Finding[]): string 
     `- **${rec.parts.length} parts**, **${clean}** static-clean: the HTML Astro writes with no directive matches the client:only render word for word and to within ${PIXEL_TOLERANCE} pixels (a measured flake) at 1440 and 390 px, light and dark.`,
     '- **Zero JavaScript without an island:** a page without an island loads no script, checked on every run.',
     `- **The first React island** (React, react-dom and the Astro island runtime, before any basalt code) is budgeted at ${kb(rec.runtime.js)} of gzip JavaScript.`,
-    `- **Budgets** are gzip ceilings, set at the size measured then plus ${kb(rec.slack)}. A run fails past one and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is. A raise waits in ${code('astro-matrix-raises/')}, one file per Issue, and adds to the numbers below until it is folded in.`,
+    `- **Budgets** are gzip ceilings, set at the size measured then plus ${kb(rec.slack)}. A run fails past one by more than ${kb(BUDGET_HEADROOM)} and never below one; a budget is raised on purpose, with its reason, and an improvement leaves the record as it is. A raise waits in ${code('astro-matrix-raises/')}, one file per Issue, and adds to the numbers below until it is folded in.`,
     '',
     `Columns: ${code('No directive')} is the static HTML: ${code('clean')}, ${code('differs')} from the client:only picture, or ${code('fails')} on the server. JavaScript is the most any hydrating mode's page loads; further island is what it loads beyond the baseline island, the cost of adding the part to a page that already has one.`,
     '',

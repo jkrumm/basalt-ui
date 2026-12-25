@@ -11,7 +11,7 @@ import { CHART_ROWS, PART_ROWS } from '../lib/matrix'
 
 A page with no island ships 0 bytes of module JavaScript, and 33 of basalt-ui's 100 parts keep it that way. The first island on a page costs 72.3 kB of gzip before any part runs. Each part after it adds its own share, from 5.5 kB for the prose part to 311.4 kB for a sortable table. Pay for an island only where the reader acts.
 
-Every size here is a gzip ceiling from the Astro matrix's committed record, `docs/v3/verdicts/astro-matrix.json`. The matrix sets each ceiling at the size it measured plus 1 kB, so a number is at most 1 kB above the measurement. A kB is 1,024 bytes.
+Every size here is a gzip ceiling from the Astro matrix's committed record, `docs/v3/verdicts/astro-matrix.json`. The matrix sets each ceiling at the size it measured plus 1 kB. A run fails only 2 kB past that, so a part can measure up to 2 kB above its number. A kB is 1,024 bytes.
 
 ## The three costs
 
@@ -110,7 +110,7 @@ The table is itself an island, and the most expensive one of the page: it hydrat
 
 ## Check it yourself
 
-The record is checked on every pull request. A part that grows past its ceiling fails the run, and so does a page without an island that loads any script.
+The record is checked on every pull request. A part that grows more than 2 kB past its ceiling fails the run, and so does a page without an island that loads any script.
 
 ```bash
 make astro-matrix ASTRO_PARTS=dialog        # build the playground, measure the part, check its ceiling
