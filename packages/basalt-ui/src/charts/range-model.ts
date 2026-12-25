@@ -100,8 +100,9 @@ export function columnsOf(
   })
   const clamp = (v: number): number => Math.min(plot.right, Math.max(plot.left, v))
   return spans.map((span, i) => {
-    // Off the axis there is no column to point at.
-    if (span === null) return { left: plot.left, right: plot.left }
+    // Off the axis or outside the plot there is no column to point at. Half a px is rounding.
+    if (span === null || span.hi < plot.left - 0.5 || span.lo > plot.right + 0.5)
+      return { left: plot.left, right: plot.left }
     const prev = spans[i - 1]
     const next = spans[i + 1]
     return {
