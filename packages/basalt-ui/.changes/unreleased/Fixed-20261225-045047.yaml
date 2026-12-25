@@ -1,0 +1,5 @@
+kind: Fixed
+body: A CheckboxMatrix toggle keeps the checked ids of rows and columns it is not shown, so a filtered matrix no longer drops grants.
+time: 2026-12-25T04:50:47.80899+01:00
+custom:
+    Issues: "10753"

@@ -185,17 +185,23 @@ export function CheckboxMatrix({
     current[row.id]?.includes(column.id) ?? false
 
   const commit = (cells: readonly (readonly [MatrixRow, MatrixColumn])[], on: boolean): void => {
+    // The whole value: a row or column not passed here (a filtered matrix) keeps its grants.
     const next: Record<string, string[]> = Object.fromEntries(
-      rows.map((row) => [row.id, [...(current[row.id] ?? [])]]),
+      Object.entries(current).map(([id, ids]) => [id, [...ids]]),
     )
     for (const [row, column] of cells) {
       const list = next[row.id] ?? []
       const without = list.filter((id) => id !== column.id)
       next[row.id] = on ? [...without, column.id] : without
     }
-    // Column order, so a value is the same list however it was reached.
+    // Column order, so a value is the same list however it was reached; other ids follow.
+    const shown = columns.map((c) => c.id)
     for (const row of rows) {
-      next[row.id] = columns.map((c) => c.id).filter((id) => next[row.id]?.includes(id))
+      const list = next[row.id] ?? []
+      next[row.id] = [
+        ...shown.filter((id) => list.includes(id)),
+        ...list.filter((id) => !shown.includes(id)),
+      ]
     }
     setInner(next)
     onValueChange?.(next)
