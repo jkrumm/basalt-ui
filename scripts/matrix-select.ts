@@ -599,6 +599,18 @@ function describeSelection(selection: Selection, astro: boolean): string {
   return `${selection.cost} cells: ${selection.core ? 'the core and ' : ''}${pages}`
 }
 
+/**
+ * What a changed file says against the merge base: its diff, or its whole text when the base does not have it. git
+ * diffs an untracked file as nothing, which would read as a change that touches no budget.
+ */
+export function changeText(from: {
+  inBase: boolean
+  diff: () => string | null
+  text: () => string
+}): string {
+  return (from.inBase ? from.diff() : null) ?? from.text()
+}
+
 // ── CLI ───────────────────────────────────────────────────────────────────────────────────────────
 
 function git(args: string[]): string | null {
@@ -638,10 +650,12 @@ if (import.meta.main) {
       changed: [...changed],
       exists: (file: string) => existsSync(file),
       added: (file: string) => !inBase.has(file),
-      // an untracked additive file has no diff against the base: its whole text is new
       diffOf: (file: string) =>
-        git(['diff', '--unified=0', mergeBase, '--', file]) ??
-        (existsSync(file) ? readFileSync(file, 'utf8') : ''),
+        changeText({
+          inBase: inBase.has(file),
+          diff: () => git(['diff', '--unified=0', mergeBase, '--', file]),
+          text: () => (existsSync(file) ? readFileSync(file, 'utf8') : ''),
+        }),
     }
     const inputs = astro ? ASTRO_INPUTS : QUALITY_INPUTS
     if (!input.changed.some((file) => under(file, inputs))) {

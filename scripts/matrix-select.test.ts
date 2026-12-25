@@ -8,6 +8,7 @@ import {
   CAP_CELLS,
   SMOKE_PARTS,
   astroModel,
+  changeText,
   makeVariables,
   qualityCells,
   qualityModel,
@@ -377,6 +378,15 @@ describe('selectAstro', () => {
         'packages/basalt-ui/configs/oxlint-app.json',
       ]).mode,
     ).toBe('skip')
+  })
+})
+
+describe('changeText', () => {
+  test('reads the file itself when the merge base lacks it: an untracked file diffs as nothing', () => {
+    const raise = '{ "badge.css": 40 }'
+    const from = { diff: () => '', text: () => raise }
+    expect(changeText({ ...from, inBase: false })).toBe(raise)
+    expect(changeText({ ...from, inBase: true })).toBe('')
   })
 })
 
