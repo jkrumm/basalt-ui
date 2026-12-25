@@ -1,6 +1,8 @@
 title: 'The shipped blocks count, date and restore correctly'
 kind: bug
 prio: 20
+issue: 10774
+outcome: done
 facts:
   why: |-
     An app copies these blocks with basalt-ui add. "Deliveries in 7 days" also counts overdue ones. A calendar day is read as an instant, so an app west of UTC prints it one day early while the table beside it is right. A reload before a part is picked loses the draft the block promises to keep. A saved view with a search term shows the count without it. Found by reading; the demo data hides all four.
