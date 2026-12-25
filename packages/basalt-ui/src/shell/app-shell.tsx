@@ -184,6 +184,15 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * On a phone the header keeps the `globalActions` with `mobile: 'bar'` or none. A `'more'` one is a
  * row at the foot of the rail behind the section bar's More, and a `'hidden'` one is not drawn.
  *
+ * A `custom` entry of `blocks` with `placement: 'top'` puts your block at the top of the AppShell
+ * rail, above the search row and first section, outside the scroll region, in the order given. On a
+ * phone, it heads the rail behind More. Add `href` to make the whole block one link, and `current`
+ * to mark it as the page on screen. Put no control inside a linked block (a dev warning names it).
+ * On the collapsed rail, `collapsed` is an icon that opens the block in a popover, and
+ * `collapsed.dot` adds a status dot. For a phone bar without More, pass `mobileBar={{ more: false,
+ * action }}`. The bar gets five places, with `action` as a round middle button that is never
+ * current. Your app must then provide access to whatever only More showed (a dev warning names it).
+ *
  * Needs TanStack Router; another router or none uses `./page` with its own frame.
  *
  * The palette is the app's `CommandPalette`, mounted once inside the shell; it lists every `nav`
@@ -221,6 +230,7 @@ export function AppShell<N extends DefinedNav>({
   material = 'solid',
   layout = 'rail',
   columnFooter,
+  mobileBar,
   children,
 }: AppShellProps<N>): ReactElement {
   const t = useMessages(shell)
@@ -355,6 +365,7 @@ export function AppShell<N extends DefinedNav>({
     account,
     workspace,
     material,
+    mobileBar,
   }
   const aside =
     claim !== undefined && sizeClass === 'compact' && !emptyRecord(claim) ? (

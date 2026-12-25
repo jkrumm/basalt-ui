@@ -16,13 +16,14 @@ import { ControlScopeProvider } from '../../../../core/control-scope'
 import { Drawer as BaseDrawer } from '../../../../ui/base-drawer'
 import { FavoritesContext } from '../../../../page/favorites'
 import { MOTION_DURATION_MS } from '../../../../tokens/motion'
+import { devAssertOnce } from '../../../core/badges'
 import { useKeyboardUp } from './chrome-state'
 import { projectionInput, useNavState } from './host'
 import type { PhoneNavProps } from './host'
 import { useMeasuredHeight } from './measure'
 import { useIsomorphicLayoutEffect } from '../../../../common/isomorphic-layout-effect'
-import { barModel, phoneHidesDestinations } from './model'
-import type { BarSection } from './model'
+import { BAR_PLACES, barModel, phoneHiddenDestinations } from './model'
+import type { BarModel, BarSection } from './model'
 import { destinationRows } from './rows'
 import { SearchGlyph } from './parts'
 import { SAFE } from './safe'
@@ -102,7 +103,7 @@ function railHoldsMore(props: PhoneNavProps, restRows: number, starred: boolean)
   return (
     restRows > 0 ||
     starred ||
-    phoneHidesDestinations(props.runtime.nav) ||
+    phoneHiddenDestinations(props.runtime.nav).length > 0 ||
     props.blocks.length > 0 ||
     props.settings !== undefined ||
     props.account !== undefined ||
@@ -112,11 +113,51 @@ function railHoldsMore(props: PhoneNavProps, restRows: number, starred: boolean)
   )
 }
 
+/**
+ * With `more: false` there is no rail behind the bar, so what only it showed is the app's to reach:
+ * the names of all of it, for the dev warning.
+ */
+function leftWithoutWay(props: PhoneNavProps, model: BarModel, starred: boolean): string[] {
+  // A tray's head holds the search button; a bar of links alone has no tray.
+  const searchable = model.sections.some((section) => section.only === undefined)
+  return [
+    ...model.left,
+    ...phoneHiddenDestinations(props.runtime.nav),
+    ...props.blocks.map((block) => `rail block "${block.id}"`),
+    ...(props.settings?.items.map((item) => `setting "${item.label}"`) ?? []),
+    ...(props.account === undefined ? [] : ['the account']),
+    ...(props.workspace === undefined ? [] : ['the workspace switcher']),
+    ...(starred ? ['the favorites'] : []),
+    ...(props.search === undefined || searchable ? [] : ['search']),
+    ...props.globalActions
+      .filter((action) => action.mobile === 'more')
+      .map((action) => (action.kind === 'custom' ? action.id : action.label)),
+  ]
+}
+
 export function PhoneDrawer(props: PhoneNavProps): ReactElement {
   const t = useMessages(common)
   const state = useNavState(props)
-  const model = barModel(projectionInput(props, state), props.runtime.nav.sections)
+  const action = props.mobileBar?.action
+  const more = props.mobileBar?.more !== false
+  const model = barModel(
+    projectionInput(props, state),
+    props.runtime.nav.sections,
+    BAR_PLACES - (more ? 1 : 0) - (action === undefined ? 0 : 1),
+  )
   const favorites = useContext(FavoritesContext)
+  const starred = (favorites?.entries.length ?? 0) > 0
+  const [warnLeft] = useState(() =>
+    devAssertOnce(
+      (names: string) =>
+        `[basalt] AppShell: mobileBar={{ more: false }} leaves these without a way on a phone: ${names}. Give each one a place in the bar or a page that reaches it.`,
+    ),
+  )
+  useEffect(() => {
+    if (more) return
+    const left = leftWithoutWay(props, model, starred)
+    if (left.length > 0) warnLeft(left.join(', '))
+  })
   const [openId, setOpenId] = useState<string | null>(null)
   const [shownId, setShownId] = useState<string | null>(null)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -154,7 +195,8 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
         openId={openId}
         listId={listId}
         hidden={keyboard}
-        showMore={railHoldsMore(props, model.more.rows, (favorites?.entries.length ?? 0) > 0)}
+        showMore={more && railHoldsMore(props, model.more.rows, starred)}
+        action={action}
         moreOpen={moreOpen}
         hostRef={barRef}
         onSection={(section) => {
@@ -277,7 +319,9 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
           </BaseDrawer.Portal>
         </ControlScopeProvider>
       </BaseDrawer.Root>
-      <PhoneRail open={moreOpen} onOpenChange={setMoreOpen} anchor={anchor} props={props} />
+      {more && (
+        <PhoneRail open={moreOpen} onOpenChange={setMoreOpen} anchor={anchor} props={props} />
+      )}
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { navAnchor } from '../../../../router/nav/anchor'
 import type {
   Account,
   GlobalAction,
+  MobileBar,
   RailBlock,
   SettingsConfig,
   ShellBrand,
@@ -42,6 +43,8 @@ export type PhoneNavProps = {
   material: ShellMaterial
   /** The shell's search: the rail behind More draws its search row from it. */
   search?: { onOpen: () => void } | undefined
+  /** No More, an act in the middle (`AppShellProps.mobileBar`). */
+  mobileBar?: MobileBar | undefined
 }
 
 export function useNavState(props: PhoneNavProps): NavState {

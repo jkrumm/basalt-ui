@@ -290,6 +290,16 @@ const EXEMPT: Exemption[] = [
   { file: 'astro/share-image.ts', text: 'description', reason: 'a meta tag name' },
   { file: 'astro/index.ts', text: ' share images', reason: 'a build log line' },
   { file: 'astro/search.ts', text: 'search:  pages indexed', reason: 'a build log line' },
+  ...['the account', 'the workspace switcher', 'the favorites'].map((text) => ({
+    file: 'shell/parts/mobile/section-nav/drawer.tsx',
+    text,
+    reason: 'a name in the development warning of `mobileBar={{ more: false }}`',
+  })),
+  {
+    file: 'shell/parts/mobile/section-nav/drawer.tsx',
+    why: 'template fragment',
+    reason: 'the development warning of `mobileBar={{ more: false }}`',
+  },
 ]
 
 function sourcesUnder(dir: string): string[] {
