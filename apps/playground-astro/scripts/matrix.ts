@@ -522,6 +522,8 @@ export function compare(
       failures.push(
         `${was.id}: was static-clean, now ${is.ssr === 'ok' ? worst(is.views) : `ssr ${is.ssr}: ${is.ssrError}`}`,
       )
+    if (!was.staticClean && was.ssr !== 'fail' && is.ssr === 'fail')
+      failures.push(`${was.id}: was ssr ${was.ssr}, now ssr fail: ${is.ssrError}`)
     if (!was.staticClean && is.staticClean)
       notes.push(`${was.id}: now static-clean; record it with UPDATE=1`)
     if (was.best !== is.best)

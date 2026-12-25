@@ -146,6 +146,16 @@ describe('compare', () => {
     ])
   })
 
+  test('fails a part recorded as rendering on the server that now fails there, though not static-clean', () => {
+    const was = recordOf(run([part('chart', { staticClean: false })]))
+    const is = run([
+      part('chart', { staticClean: false, ssr: 'fail', ssrError: 'useRouter outside a router' }),
+    ])
+    expect(compare(was, is).failures).toEqual([
+      'chart: was ssr ok, now ssr fail: useRouter outside a router',
+    ])
+  })
+
   test('an overshoot of 2,048 B passes and 2,049 B fails, for a part', () => {
     const rec = recordOf(run([part('button')]))
     expect(BUDGET_HEADROOM).toBe(2048)
