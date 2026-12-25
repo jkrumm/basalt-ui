@@ -58,6 +58,7 @@ export const COMMAND_OPTIONS: Record<
     baseline: { type: 'boolean' },
     rename: { type: 'string', multiple: true },
     hook: { type: 'string' },
+    'no-oxlint': { type: 'boolean' },
   },
   'tokens:css': {
     out: { type: 'string' },
@@ -240,7 +241,7 @@ export const USAGE =
   '  data-shot-exclude="<name>" takes a subtree the app cannot restyle (an embedded editor) out of the measured\n' +
   '  checks: no anchor and no craft-1 or craft-2 finding from anything in it; metrics.json and detect list it by name.\n' +
   "  The document's overflow (craft-6) still counts what the subtree widens.\n\n" +
-  'lint [--file <path>… | --changed | --stats [--rename <old>=<new>…] | --baseline] [--agent]\n' +
+  'lint [--file <path>… | --changed | --stats [--rename <old>=<new>…] | --baseline] [--agent] [--no-oxlint]\n' +
   '  oxlint, stylelint and the --basalt-* name check over the declared roots, then the eject ceiling of\n' +
   '  .basalt/budget.json. A finding is "<file>:<line> <rule>: <message and fix>"; exit 1 on a finding or\n' +
   '  a ceiling breach, and on a scan of zero files. A rule in its first release prints `warning` lines,\n' +
@@ -260,6 +261,10 @@ export const USAGE =
   '  A file that moved (git mv) keeps its held counts with --stats --rename <old>=<new>, repeatable: the\n' +
   '  old path must hold counts and be gone, the new one must exist and hold none, and the moved counts\n' +
   '  are capped at what the new file has, so a rename never raises the total.\n' +
+  '  --no-oxlint leaves out the oxlint pass, for a script whose own lint already runs the preset over the\n' +
+  '  same roots: that lint must pass --report-unused-disable-directives-severity=error (dead waivers are\n' +
+  '  found nowhere else) and lower no basalt rule to warn, and it does not read the baseline. Refused with\n' +
+  '  --stats and --baseline; a full run then skips the baseline slack check. The edit hooks ignore it.\n' +
   '  --hook <post-edit|stop|pre-edit> reads the event\n' +
   '  JSON on stdin and is called only by .basalt/hook.mjs; it is exempt from the unknown-flag exit 1\n' +
   '  because every hook failure exits 2.\n\n' +

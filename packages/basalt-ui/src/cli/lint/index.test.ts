@@ -20,6 +20,9 @@ const FIXTURE = fileURLToPath(new URL('../../../test/fixtures/hook/single', impo
 const OXLINT = resolve(
   fileURLToPath(new URL('../../../../../node_modules/.bin/oxlint', import.meta.url)),
 )
+const STYLELINT = resolve(
+  fileURLToPath(new URL('../../../node_modules/.bin/stylelint', import.meta.url)),
+)
 const PROBE = `export default {
   meta: { name: 'basalt' },
   rules: {
@@ -103,6 +106,71 @@ const recordOf = (dir: string): string[] =>
   readFileSync(join(dir, RECORD), 'utf8')
     .split('\n')
     .filter((line) => line !== '' && !line.startsWith('#'))
+
+describe('lint --no-oxlint', () => {
+  const files = {
+    'src/a.tsx': FOO,
+    'src/a.css': '.a {\n  color: #fff;\n  margin: var(--basalt-nope);\n}\n',
+    '.stylelintrc.basalt.json': JSON.stringify({ rules: { 'color-no-hex': true } }),
+  }
+  const withStylelint = (): string => {
+    const dir = repo(files)
+    symlinkSync(STYLELINT, join(dir, 'node_modules/.bin/stylelint'))
+    return dir
+  }
+
+  it('leaves out the oxlint findings and no other', async () => {
+    const dir = withStylelint()
+    const full = await lint(dir)
+    const rest = await lint(dir, '--no-oxlint')
+    for (const id of ['stylelint/color-no-hex', 'basalt/unknown-token']) {
+      expect(full.log).toContain(id)
+      expect(rest.log).toContain(id)
+    }
+    expect(full.log).toContain('basalt/no-foo')
+    expect(rest.log).not.toContain('basalt/no-foo')
+    expect(rest.code).toBe(1)
+  })
+
+  it.each(['--stats', '--baseline'])('is refused with %s', async (flag) => {
+    const out = await lint(repo(), '--no-oxlint', flag)
+    expect(out.code).toBe(1)
+    expect(out.log).toContain('drop --no-oxlint')
+  })
+
+  it('does not count a baselined oxlint finding as slack', async () => {
+    const dir = repo({ '.basalt/baseline.json': '{ "src/a.tsx": { "basalt/no-foo": 1 } }\n' })
+    writeFileSync(join(dir, 'src/a.tsx'), FOO)
+    expect((await lint(dir, '--no-oxlint')).code).toBe(0)
+  })
+
+  it('asks git once which of 50 changed files are ignored', async () => {
+    const dir = repo(
+      Object.fromEntries(
+        Array.from({ length: 50 }, (_, i) => [`src/f${i}.ts`, 'export const a = 1\n']),
+      ),
+    )
+    const shim = mkdtempSync(join(tmpdir(), 'basalt-git-'))
+    dirs.push(shim)
+    const calls = join(shim, 'calls')
+    writeFileSync(
+      join(shim, 'git'),
+      `#!/bin/sh\necho "$*" >> '${calls}'\nexec '${Bun.which('git')}' "$@"\n`,
+      { mode: 0o755 },
+    )
+    const path = process.env['PATH']
+    process.env['PATH'] = `${shim}:${path}`
+    try {
+      expect((await lint(dir, '--changed', '--no-oxlint')).log).toContain('scanned 50 files')
+    } finally {
+      process.env['PATH'] = path
+    }
+    const asked = readFileSync(calls, 'utf8')
+      .split('\n')
+      .filter((line) => line.includes('check-ignore'))
+    expect(asked).toHaveLength(1)
+  })
+})
 
 describe('lint', () => {
   it('reports a finding as file:line rule: message and exits 1; clean exits 0', async () => {
