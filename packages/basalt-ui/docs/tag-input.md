@@ -21,7 +21,7 @@ as an invalid chip and the entry `aria-invalid`. The entry is a Base UI input, s
 ### `TagInput`
 
 ```ts
-TagInput({ value, defaultValue, onValueChange, validate, separators, max, placeholder, name, disabled, readOnly, "aria-invalid": invalidProp, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, autoComplete, inputMode, onBlur, className, }: TagInputProps): ReactElement
+TagInput({ value, defaultValue, onValueChange, validate, separators, max, placeholder, name, disabled: ownDisabled, readOnly, "aria-invalid": invalidProp, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, autoComplete, inputMode, onBlur, className, }: TagInputProps): ReactElement
   value?: readonly string[]
   defaultValue?: readonly string[]
   onValueChange?: (value: string[]) => void

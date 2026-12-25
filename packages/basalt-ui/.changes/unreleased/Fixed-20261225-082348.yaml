@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'TagInput: disabled by its Field, it posts no tags and its remove buttons are off.'
+time: 2026-12-25T08:23:48.735924+01:00
+custom:
+    Issues: "11073"
