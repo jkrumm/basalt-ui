@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-pack check-static check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence compare bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -142,9 +142,14 @@ check-pre:
 # `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
 # budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
 # checks are not here: `check-fast` has run them bare before this step (check-lint-types).
-check-static: check-pre-first check-gates check-pre-rest
+# What check-cheap has judged on this same tree (format, literals, coverage, contract-frozen) is not run a second time.
+check-static: check-static-first check-gates-built check-pre-rest
+check-static-first:
+	@bun run check-test-waits
+	@bun run check-budgets
 
-# The static parts of `check`. `check-fast` runs check-lint-types bare; its static slot runs the other two (check-static).
+# The static parts of `check`. `check-fast` runs check-lint-types bare; its static slot runs check-pre-rest and, of check-pre-first,
+# what check-cheap has not (check-static).
 check-pre-static: check-pre-first check-lint-types check-pre-rest
 # `bun lint` and `bun check` take seconds, so they queue for no slot.
 check-lint-types:
@@ -171,13 +176,15 @@ check-build:
 	@$(MAKE) --no-print-directory gen-check GEN_CHECK_FLAGS=--write-llms
 	@cd packages/basalt-ui && bun run build:dist
 
-# The gates that read the built package and the tree, not a browser or the unit suite: `check-fast` runs them before its
-# unit step, `check` after its suites.
-check-gates:
-	@$(MAKE) --no-print-directory playground-doctor expression-doctor
+# The gates that read the built package and the tree, not a browser or the unit suite. `check` runs them all after its
+# suites; `check-fast` runs check-gates-built before its unit step, because its check-cheap has run the other two.
+check-gates: check-gates-built
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
-	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
+
+check-gates-built:
+	@$(MAKE) --no-print-directory playground-doctor expression-doctor
+	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-managed-lint.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx

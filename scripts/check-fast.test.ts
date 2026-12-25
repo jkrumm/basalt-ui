@@ -84,12 +84,29 @@ describe('the check tiers', () => {
     }
   })
 
+  test('the static step leaves out what the one-second gates have run, and make check runs it all', () => {
+    const fast = recipes('check-fast')
+    const later = recipes('check-pre-static') + recipes('check-gates')
+    expect(recipes('check-static')).not.toContain('bun run pre:first')
+    for (const [once, whole] of [
+      ['bun run fmt:check', 'bun run pre:first'],
+      ['bun run check-literals', 'bun run pre:first'],
+      ['check-coverage.ts --check', 'check-coverage.ts --check'],
+      ['check-contract-frozen.ts', 'check-contract-frozen.ts'],
+    ] as const) {
+      expect({ once, runs: fast.split(once).length - 1 }).toEqual({ once, runs: 1 })
+      expect(later).toContain(whole)
+    }
+    for (const gate of ['bun run check-test-waits', 'bun run check-budgets'])
+      expect(fast).toContain(gate)
+  })
+
   // bun lint and bun check take seconds: they queue for no slot and run once
   test('check-fast runs lint and the type checks once, after the build and before the static slot', () => {
     const fast = recipes('check-fast')
     const lint = fast.indexOf('bun run lint')
     expect(lint).toBeGreaterThan(fast.indexOf('cd packages/basalt-ui && bun run build'))
-    expect(lint).toBeLessThan(fast.indexOf('bun run pre:first'))
+    expect(lint).toBeLessThan(fast.indexOf('bun run check-budgets'))
     for (const script of ['bun run lint', 'bun run types:bun'])
       expect({ script, runs: fast.split(script).length - 1 }).toEqual({ script, runs: 1 })
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
@@ -107,7 +124,7 @@ describe('the check tiers', () => {
   test('the static step runs the budgets and the app doctors before the later static gates', () => {
     const step = recipes('check-static')
     const rest = step.indexOf('bun run pre:rest')
-    for (const gate of ['bun run pre:first', 'sync --force > /dev/null']) {
+    for (const gate of ['bun run check-budgets', 'sync --force > /dev/null']) {
       const at = step.indexOf(gate)
       expect({ gate, before: at > -1 && at < rest }).toEqual({ gate, before: true })
     }
@@ -154,7 +171,7 @@ describe('the check tiers', () => {
     const fast = recipes('check-fast')
     const removed = fast.indexOf('rm -rf apps/playground/dist apps/expression/dist')
     expect(removed).toBeGreaterThan(-1)
-    expect(fast.indexOf('bun run pre:first')).toBeGreaterThan(removed)
+    expect(fast.indexOf('bun run check-budgets')).toBeGreaterThan(removed)
   })
 
   // nothing in check-fast reads an app build, and CI's checks and gate jobs build both
@@ -169,7 +186,7 @@ describe('the check tiers', () => {
     const fast = recipes('check-fast')
     const build = fast.indexOf('cd packages/basalt-ui && bun run build')
     expect(build).toBeGreaterThan(-1)
-    expect(fast.indexOf('bun run pre:first')).toBeGreaterThan(build)
+    expect(fast.indexOf('bun run check-budgets')).toBeGreaterThan(build)
   })
 
   test('check runs the pack test whole', () => {
