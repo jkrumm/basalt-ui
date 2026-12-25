@@ -6,8 +6,8 @@
  *
  * Three layers, composed here and nowhere else: the width hook (`../sizing`), the bare engine mount
  * in its CSS-owned box (`../host`, `../box`), and the chrome (legend, placeholders, the hidden
- * summary and data table) around both. The compiler is `../core/compile`; `seams.ts` is the registry
- * every chart passes its spec through before it compiles.
+ * summary and data table) around both. The compiler is `../core/compile`; `seams.ts` holds the
+ * spec rewrites every chart passes through before it compiles.
  *
  * @useWhen a metric needs a time or category chart, or a mix of lines, bars and dots
  * @neverWhen the chart is a tiny inline trend (use Sparkline) or a one-value readout (use a StatCard)

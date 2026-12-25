@@ -1,7 +1,6 @@
 import { warpFor } from '../core/scales'
-import { planar } from './define'
 
-/** The slice of the engine's `PlotContext` the pixel seams read: the laid-out plot and the left y domain. */
+/** The slice of the engine's `PlotContext` `plotScales` reads: the laid-out plot and the left y domain. */
 export type PlotGeometry = {
   plotWidth: number
   plotHeight: number
@@ -54,9 +53,3 @@ export function plotScales(plot: PlotGeometry, xDomain: XExtent): PlotScales {
     yAt: (px) => warp.from(wMax - (px / height) * wSpan),
   }
 }
-
-export const plotScalesSeam = planar({
-  id: 'plot.scales',
-  consumer:
-    'argo features/models/efficiency-scatter.tsx:329 and scatter-labels.ts:41-51, labels are placed in plot pixels against the x and y domains',
-})

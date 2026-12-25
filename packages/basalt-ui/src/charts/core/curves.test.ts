@@ -58,7 +58,7 @@ describe('chartCurve', () => {
 })
 
 // The 2.x "public barrel" case is not ported: v3 drops the public `chartCurve` (concept section 11,
-// replaced by `series.curve`), so the core's copy is internal. Its per-name cache is pinned here.
+// replaced by `series.curve`), so it is internal. Its per-name cache is pinned here.
 describe('curve cache', () => {
   test('caches per name', () => {
     expect(chartCurve('monotone')).toBe(chartCurve('monotone'))
