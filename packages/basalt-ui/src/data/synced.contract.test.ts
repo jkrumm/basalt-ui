@@ -9,6 +9,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { frame } from '../../tests/support/settle'
 import type { StorageLike } from '../core/ports'
+import { unwrap } from './unwrap'
 import { KEEPALIVE_MAX_BYTES, SETTLE_MS, createSyncedSession } from './synced-runtime'
 import type { SyncedDefinition, SyncedSession, SyncedTransport } from './synced-runtime'
 
@@ -900,10 +901,11 @@ describe('synced contract: failed writes', () => {
 
 /** An epos server a device with a network cannot reach (`down`), or one that answers 503. */
 function unreachable() {
-  const server = { mode: 'down' as 'down' | '503' | 'up', values: SETTINGS }
+  const server = { mode: 'down' as 'down' | '503' | '403' | 'up', values: SETTINGS }
   const channel = fakeChannel((req) => {
     if (server.mode === 'down') throw new TypeError('Failed to fetch')
     if (server.mode === '503') return { status: 503, body: null }
+    if (server.mode === '403') return { status: 403, body: null }
     if (req.method === 'GET') return { status: 200, body: { ...server.values } }
     server.values = { ...server.values, ...(req.body as Partial<Settings>) }
     return { status: 200, body: {} }
@@ -995,6 +997,50 @@ describe('synced contract: a server out of reach while the device has a network'
     expect(channel.of('GET')).toHaveLength(2)
   })
 
+  test('kept, then answered 503 on hiding: still kept, and sent later', async () => {
+    const { server, channel, clock, s, strand } = unreachable()
+    await strand()
+    server.mode = '503'
+    hide()
+    await clock.advance(7000)
+    expect(channel.of('PUT')).toHaveLength(8)
+    expect(s.snapshot()).toMatchObject({ status: 'offline', value: { theme: 'dark' } })
+    server.mode = 'up'
+    await s.load()
+    await clock.advance(0)
+    expect(channel.of('PUT')[8]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot().status).toBe('saved')
+  })
+
+  test('kept, sent after a load that answers, then answered 503: still kept', async () => {
+    const { server, channel, s, clock, strand } = unreachable()
+    server.mode = 'up'
+    await s.load()
+    server.mode = 'down'
+    await strand()
+    // The load answers, the save behind it meets the proxy's 503.
+    server.mode = 'up'
+    channel.hold('GET')
+    const loading = s.load()
+    server.mode = '503'
+    channel.release()
+    await loading
+    await clock.advance(7000)
+    expect(s.snapshot()).toMatchObject({ status: 'offline', value: { theme: 'dark' } })
+  })
+
+  test('kept, then refused with a 4xx: rolled back', async () => {
+    const { server, clock, s, strand } = unreachable()
+    server.mode = 'up'
+    await s.load()
+    server.mode = 'down'
+    await strand()
+    server.mode = '403'
+    hide()
+    await clock.advance(0)
+    expect(s.snapshot()).toMatchObject({ status: 'error', value: { theme: SETTINGS.theme } })
+  })
+
   test('a second edit made while waiting wins over the first', async () => {
     const { server, channel, clock, s, strand } = unreachable()
     await strand()
@@ -1005,6 +1051,41 @@ describe('synced contract: a server out of reach while the device has a network'
     expect(channel.of('PUT').slice(4)).toHaveLength(1)
     expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'solar' })
     expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'solar' } })
+  })
+})
+
+describe('synced contract: an Eden transport and an unreachable server', () => {
+  test('the save through unwrap is kept, sent after the next load that answers', async () => {
+    let down = true
+    const sent: Partial<Settings>[] = []
+    const answer = <D>(data: D) =>
+      Promise.resolve(
+        down
+          ? { data: null, error: { status: 503, value: new TypeError('Failed to fetch') } }
+          : { data, error: null },
+      )
+    const clock = virtualClock()
+    const s = session({
+      key: 'settings',
+      initial: SETTINGS,
+      transport: {
+        load: () => unwrap(answer({ value: SETTINGS, rev: '1' })),
+        save: (patch) => {
+          sent.push(patch)
+          return unwrap(answer({ value: { ...SETTINGS, ...patch }, rev: '2' }))
+        },
+      } satisfies SyncedTransport<Settings>,
+      clock,
+      storage: sharedStorage().tab(),
+    })
+    s.set({ theme: 'dark' })
+    await clock.advance(600 + 7000)
+    expect(s.snapshot()).toMatchObject({ status: 'offline', value: { theme: 'dark' } })
+    down = false
+    await s.load()
+    await clock.advance(0)
+    expect(sent).toHaveLength(5)
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'dark' } })
   })
 })
 

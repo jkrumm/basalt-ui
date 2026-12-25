@@ -247,6 +247,18 @@ describe('channel', () => {
     ...patch,
   })
 
+  test('an outage the channel saw while nobody listened survives older data', async () => {
+    off()
+    await poll('ok')
+    for (const attempt of [1, 2, 3]) {
+      store.feedChannel(state({ status: 'retrying', attempt, error: fetchFailure() }))
+    }
+    clock.advance(HYSTERESIS_MS)
+    off = store.subscribe(() => {})
+    clock.advance(HYSTERESIS_MS)
+    expect(store.getSnapshot().state).toBe('offline')
+  })
+
   test('a live stream is live, with its last frame', () => {
     store.feedChannel(state({ status: 'live', lastFrameAt: 42 }))
     expect(store.getSnapshot()).toMatchObject({ state: 'live', stream: 'live', lastFrameAt: 42 })
