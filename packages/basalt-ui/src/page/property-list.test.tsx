@@ -9,6 +9,15 @@ afterEach(cleanup)
 const editButton = (label: string): HTMLElement =>
   screen.getByRole('button', { name: `Edit ${label}` })
 
+const CONTACT = {
+  id: 'contact',
+  kind: 'text',
+  label: 'Contact',
+  value: 'Ida',
+  autoComplete: 'off',
+  onCommit: () => {},
+} satisfies PropertyRow
+
 describe('PropertyList layout', () => {
   test('is a Facts-shaped dl: one term and description per row, a read-only row included', () => {
     const rows: PropertyRow[] = [
@@ -413,5 +422,22 @@ describe('a row a declared kind edits', () => {
     // @ts-expect-error a number kind does not edit a string value
     controlProperty(row)
     expect(row.value).toBe('a')
+  })
+})
+
+describe('PropertyList during a running save', () => {
+  test('Escape keeps the editor, so a later rejection shows', async () => {
+    let fail: (cause: Error) => void = () => {}
+    const saving = new Promise<void>((_, reject) => {
+      fail = reject
+    })
+    render(<PropertyList rows={[{ ...CONTACT, onCommit: () => saving }]} />)
+    fireEvent.click(editButton('Contact'))
+    const input = screen.getByRole('textbox', { name: 'Contact' })
+    fireEvent.change(input, { target: { value: 'Ada' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    fireEvent.keyDown(input, { key: 'Escape' })
+    await act(async () => fail(new Error('offline')))
+    expect(screen.getByRole('alert').textContent).toBe('offline')
   })
 })

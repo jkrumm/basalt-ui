@@ -174,16 +174,18 @@ function useEditor(close: () => void): Editor {
   const [error, setError] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
   const settled = useRef(false)
+  // `busy` as a ref: a key that lands before the re-render must see the running save too.
+  const pending = useRef(false)
   return {
     error,
     busy,
     cancel() {
-      if (settled.current) return
+      if (settled.current || pending.current) return
       settled.current = true
       close()
     },
     save(attempt) {
-      if (settled.current || busy) return
+      if (settled.current || pending.current) return
       let result: ReturnType<typeof attempt>
       try {
         result = attempt()
@@ -201,6 +203,7 @@ function useEditor(close: () => void): Editor {
         close()
         return
       }
+      pending.current = true
       setBusy(true)
       result.then(
         () => {
@@ -208,6 +211,7 @@ function useEditor(close: () => void): Editor {
           close()
         },
         (cause: unknown) => {
+          pending.current = false
           setBusy(false)
           setError(cause instanceof Error ? cause.message : String(cause))
         },
