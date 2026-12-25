@@ -5,7 +5,7 @@ never when: 'the form is one screen (use `Dialog` with `FormFooter`), or the ste
 instead: [Dialog, Stepper]
 subpath: basalt-ui/controls
 peers: []
-slots: [wizard-body, wizard-counter, wizard-dialog, wizard-footer, wizard-form, wizard-heading, wizard-preview, wizard-preview-card, wizard-review, wizard-review-row, wizard-top-bar]
+slots: [wizard-body, wizard-counter, wizard-dialog, wizard-error, wizard-footer, wizard-form, wizard-heading, wizard-preview, wizard-preview-card, wizard-review, wizard-review-row, wizard-top-bar]
 ---
 
 # WizardDialog
