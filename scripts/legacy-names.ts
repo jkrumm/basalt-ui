@@ -63,7 +63,6 @@ const ALLOWED: readonly Allow[] = [
     'docs/v3/BRIEF.md',
     'docs/v3/DISCOVERY-DIGEST.md',
     'docs/research/',
-    'tools/spikes/',
   ].map((path) => ({ path, reason: HISTORY })),
   {
     path: 'apps/marketing/',

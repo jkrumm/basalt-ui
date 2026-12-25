@@ -2,7 +2,7 @@
 
 F5 and S2 are refuted, F5P passes on the rubric as filed. F5 fails on 34.0% genuine need, nearly all of it sites whose value has no px (`w-[100%]`, `max-w-[75ch]`, dynamic Mantine props), which the rubric counts as need. S2 fails on three forms, each because the matcher looks wider than a class context. F5P passes only because the value rubric cannot see the structure that sank padding on argo, so it is no evidence for flipping E4.
 
-Harness: `bun tools/spikes/allow-padding/run.ts` (one JSON object on stdout, exit 0 when the harness ran). Both runs are in `tools/spikes/allow-padding/out/` and are identical. The epos location is not tracked: set `EPOS_ROOT` (and `EPOS_SCAN_DIR`, default `src`) to include it; without them epos is skipped and the numbers below do not reproduce. Concept: `docs/v3/concepts/guardrails.md` sections 4, 13 (F5P, S2) and 15 (E4); `docs/v3/ARCHITECTURE.md` section 11 F5.
+Harness: `bun tools/spikes/allow-padding/run.ts` (one JSON object on stdout, exit 0 when the harness ran). Both runs are in `tools/spikes/allow-padding/out/` and are identical. The epos location is not tracked: set `EPOS_ROOT` (and `EPOS_SCAN_DIR`, default `src`) to include it; without them epos is skipped and the numbers below do not reproduce. The harnesses of this and the other spikes under `tools/spikes/` were deleted after 3.0; commit `a396a93aa8` is the last that holds them. Concept: `docs/v3/concepts/guardrails.md` sections 4, 13 (F5P, S2) and 15 (E4); `docs/v3/ARCHITECTURE.md` section 11 F5.
 
 ## Question
 

@@ -24,10 +24,6 @@
   "ignorePatterns": ["examples/**", "**/test/fixtures/**", "**/tests/fixtures/**"],
   "ignoreExports": [
     {
-      "file": "tools/spikes/f2-route/stubs/*.ts",
-      "exports": ["*"]
-    },
-    {
       "file": "packages/basalt-ui/tests/quality/ssr/fixtures/*.tsx",
       "exports": ["Page"]
     },
