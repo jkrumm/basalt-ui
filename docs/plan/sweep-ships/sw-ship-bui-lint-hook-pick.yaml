@@ -1,0 +1,20 @@
+title: 'A change to the lint command picks the hook test that runs it'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/cli/lint/hook.test.ts
+  - packages/basalt-ui/src/cli/eject/eject.lint.test.ts
+  - scripts/unit-select.test.ts
+facts:
+  why: |-
+    packages/basalt-ui/src/cli/lint/hook.test.ts starts the CLI as a process through a string path (line 260), so no import leads from it to cli/lint/index.ts. Until 3483bd518 the import cycle of the CLI selected it by accident; now neither the import graph nor the name rules of scripts/unit-select.ts pick it for a change to cli/lint/index.ts. make check-fast passes on a broken lintHook, and the pull request's CI is the first to show it. A second reader walked it; re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/cli/lint/hook.test.ts and packages/basalt-ui/src/cli/eject/eject.lint.test.ts (a header comment each), scripts/unit-select.test.ts.
+  change: |-
+    Name the folder each test runs as a process in its header comment, src/cli/lint, as eject.lint.test.ts:9-11 already does for src/ui: unit-select matches the last two folders of a changed file against a test's text. Add a case to unit-select.test.ts that reads the real test files.
+  acceptance: |-
+    The new case is red before the comments and green after them: a change to packages/basalt-ui/src/cli/lint/index.ts picks hook.test.ts and eject.lint.test.ts. make check-fast passes.
+  decided: |-
+    The comment and no new rule in unit-select: the sweep's. It costs 4.4 s and 5.3 s of tests for a change in that folder, by scripts/ci-weights.json.
+  not: |-
+    scripts/unit-select.ts itself (sw-buib-check-fast-less changes it); tests/cli/hook.test.ts, which was never picked for this file.
