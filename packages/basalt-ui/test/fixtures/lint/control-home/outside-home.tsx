@@ -308,3 +308,37 @@ export function Layout() {
   const layout = useLocalControl('list')
   return <Segmented control={layout} options={[]} />
 }
+
+// @valid
+// A property or an object key called like a state value reads no state.
+import { useState } from 'react'
+import { Input } from 'basalt-ui/ui/input'
+export function Name({ form }) {
+  const [value, setValue] = useState('')
+  return <Input value={form.state.value} onChange={() => form.set({ value: 1 })} />
+}
+
+// @invalid
+// A state value read through its own property, a computed key or a shorthand key is still a read.
+import { useState } from 'react'
+import { Input } from 'basalt-ui/ui/input'
+export function Search() {
+  const [value, setValue] = useState({ value: '' })
+  return <Input value={value.value} />
+}
+
+// @invalid
+import { useState } from 'react'
+import { Input } from 'basalt-ui/ui/input'
+export function Search() {
+  const [field, setField] = useState('q')
+  return <Input value={draft[field]} />
+}
+
+// @invalid
+import { useState } from 'react'
+import { Input } from 'basalt-ui/ui/input'
+export function Search() {
+  const [value, setValue] = useState('')
+  return <Input value={format({ value })} />
+}
