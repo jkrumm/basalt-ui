@@ -4,6 +4,8 @@ prio: 20
 paths:
   - packages/basalt-ui/src/data/query-client.ts
   - packages/basalt-ui/src/controls/submit.ts
+issue: 10811
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. createQueryClient (data/query-client.ts:61-68) sets defaults for queries only, so a mutation keeps TanStack's networkMode "online": offline it pauses and neither resolves nor rejects. A form whose save is mutateAsync shows its spinner with no error and nothing to retry. Discard closes the sheet, but the paused save is sent when the network returns; a reader who opened the sheet again and saved sends both, so a create runs twice. data/synced.ts:167 already works around this for synced state only.
