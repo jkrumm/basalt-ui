@@ -139,7 +139,8 @@ export function SectionBar({
               aria-expanded={moreOpen}
               data-active={model.more.active ? '' : undefined}
               data-open={moreOpen ? '' : undefined}
-              className={TAB}
+              // More gives focus back here; after a tap or a drag, with no ring.
+              className={cn(TAB, 'data-quiet-focus:focus-visible:outline-none')}
               onClick={onMore}
             >
               <Face glyph={<MoreGlyph />} label={t('common.more')} badge={model.more.badge} flat />
