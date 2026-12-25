@@ -10,16 +10,16 @@ facts:
     - field-array.tsx:11-52: no form, no submit
     - chat-thread.tsx:19-33: an error after the first token is never drawn
     - ai-external-runtime.ts:18: a cancelled tool call reads as success
-    - ai-card.tsx:11-13: the request outlives the unmount; returning stop alone is wrong under StrictMode
+    - ai-card.tsx:11-13: the request outlives the unmount. Return stop from the effect and list it in the deps: it is stable, and with the pinned ai and @ai-sdk/react only the current request resets isLoading, so StrictMode is fine (wins over the detail file)
     - export.tsx:8-11 and :22-24: formula cells, a lone CR, a URL revoked at once; compare src/charts/csv.ts
     - file-drop.tsx:40: the same file cannot be picked twice
     - localise-app.ts:22-30: the slower of two switches wins
     - ai-artifacts.tsx:14-16: the comment promises no network, the frame can still navigate itself
     - timeline.md, optimistic.md and websocket-transport.md name things that are not declared or not exported
   change: |-
-    Fix each in the recipe source and run gen-recipes. A region holds at most 61 lines: free lines instead of raising the limit. For ai-artifacts correct the comment and the doc; keep the sandbox. For the three docs add or drop one line of prose.
+    Fix each in the recipe source and run gen-recipes. A recipe doc holds at most 61 lines in all, frontmatter, prose and imports included (gen-recipes.ts:237), not just the region: chat-thread.md is at 60, localise-app.md at 61. Free lines instead of raising the limit. For chat-thread draw useChat's error as one visible line once a reply began, with no second live region (the layout suite, CI only, counts one). For ai-artifacts correct the comment and the doc; keep the sandbox. For the three docs add or drop one line of prose.
   acceptance: |-
-    A test each for field-array (a save reaches onSave), the cancelled call, the failed stream, a cell that starts with "=" and the two quick language switches. gen-recipes --check and make check-fast pass. A changie fragment (Fixed).
+    A test each for field-array (a save reaches onSave), the cancelled call, the failed stream, ai-card (unmount aborts the fetch signal; under StrictMode it stays loading), a cell that starts with "=" and the two quick language switches. gen-recipes --check and make check-fast pass. A changie fragment (Fixed).
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-

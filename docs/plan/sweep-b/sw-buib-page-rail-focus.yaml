@@ -24,11 +24,11 @@ facts:
     1. A dismissed sheet closes the narrow tier only: the wide tier shows its column unless the reader closed that.
     2. Clamp the height to what lies between the lower edge and the top of the screen.
     3. cancel() does nothing while a save is pending (busy in a ref).
-    4. and 6. Return the focus to the opener only when it is still inside or lost (common/focus.ts focusLost); no ring on a pointer close.
+    4. and 6. Return the focus to the opener only when it is still inside or lost (common/focus.ts focusLost), decided a frame later as page-aside.tsx does, so a Tab or a click elsewhere keeps its focus; no ring on a pointer close. In More only Escape and the scrim (tap or drag) return it: after a link or the back gesture the shell puts focus on the new page (shell/parts/a11y.tsx useRouteFocus), which a return to the More button would pre-empt.
     5. No pointer events while invisible on a coarse pointer; it stays reachable by keyboard.
     7. Reset the state when collapsed changes.
   acceptance: |-
-    One test each, red before and green after, for 1 to 7. make check-fast passes.
+    One test each, red before and green after, for 1 to 7, and one that a link tap in More does not put focus back on the More button. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

@@ -11,9 +11,9 @@ facts:
   what: |-
     packages/basalt-ui/src/cli/lint/engine.ts and index.ts, the flag list and help of the CLI, tests, one changie fragment.
   change: |-
-    Measure first: time oxlint and the rest of basalt-ui lint on argo. Under 5 s of oxlint, build only the git part and say so. Else add a flag that leaves out the oxlint pass for a caller whose own lint covers the roots with the preset; refuse it together with --stats and --baseline. Ask git once for all changed files.
+    Measure first: time oxlint and the rest of basalt-ui lint on argo. Under 5 s of oxlint, build only the git part and say so. Else add a flag that leaves out the oxlint pass for a caller whose own lint covers the roots with the preset; refuse it together with --stats and --baseline, and skip the baseline slack check under it (it cannot count oxlint findings). That pass also reports dead disable directives (engine.ts:189), which no app's own lint does today: the flag's help and each adoption Issue require that lint to pass --report-unused-disable-directives-severity=error and to lower no basalt rule to warn. Ask git once for all changed files.
   acceptance: |-
-    With the flag a token fault and a stylelint fault are still found; without it the output is unchanged; 50 changed files start one git check-ignore. The closing note gives CPU seconds of argo's lint step before and after. make check-fast passes. Then file one adoption Issue for each of the four apps.
+    With the flag a token fault and a stylelint fault are still found; without it the output is unchanged; 50 changed files start one git check-ignore. The closing note gives CPU seconds of argo's lint step before and after. make check-fast passes. Then file one adoption Issue for each of the four apps: it waits for the release with the flag and shows that a dead disable directive still fails that app's lint.
   decided: |-
     The sweep's default: opt-in, so no app loses a check it did not give up. One revert undoes the row.
   not: |-
