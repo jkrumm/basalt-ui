@@ -165,6 +165,11 @@ export function decide(
   const wrong = v.staticClean
     ? ''
     : ` The static picture differs from the hydrated one until it hydrates (${differs}).`
+  if (!v.modes.visible.hydrated && !(part.interaction === 'none' && v.staticClean))
+    return {
+      best: 'idle',
+      why: `client:idle, because client:load hydrates and client:visible does not: the island has no box an observer can see (${part.why}). It adds ${further}.${wrong}`,
+    }
   if (part.interaction === 'none') {
     return v.staticClean
       ? {
