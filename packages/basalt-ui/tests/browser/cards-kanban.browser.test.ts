@@ -135,38 +135,43 @@ describe('KanbanCard and Board', () => {
         expect(focused.age, 'the age gives way on focus').toBeNull()
       })
 
-      test('showing the actions on a fine pointer moves nothing in the title', async () => {
-        const page = await open(viewport, scheme)
-        if (coarse) return
-        const read = (): Promise<{ title: number; trail: number; age: number }> =>
-          page.raw.evaluate((solo) => {
-            const width = (slot: string): number =>
-              document.querySelector(`${solo} [data-slot="${slot}"]`)!.getBoundingClientRect().width
-            return {
-              title: width('kanban-title'),
-              trail: width('kanban-trail'),
-              age: width('kanban-age'),
-            }
-          }, SOLO)
-        const rest = await read()
-        expect(rest.trail, 'the trailing slot is the age alone').toBeCloseTo(rest.age, 0)
-        await page.raw.hover(`${SOLO} [data-slot="kanban-card"]`)
-        const hovered = await read()
-        expect(hovered.title, 'the title keeps its width on hover').toBe(rest.title)
-        expect(hovered.trail, 'the slot keeps its width on hover').toBe(rest.trail)
-      })
+      test.skipIf(coarse)(
+        'showing the actions on a fine pointer moves nothing in the title',
+        async () => {
+          const page = await open(viewport, scheme)
+          const read = (): Promise<{ title: number; trail: number; age: number }> =>
+            page.raw.evaluate((solo) => {
+              const width = (slot: string): number =>
+                document.querySelector(`${solo} [data-slot="${slot}"]`)!.getBoundingClientRect()
+                  .width
+              return {
+                title: width('kanban-title'),
+                trail: width('kanban-trail'),
+                age: width('kanban-age'),
+              }
+            }, SOLO)
+          const rest = await read()
+          expect(rest.trail, 'the trailing slot is the age alone').toBeCloseTo(rest.age, 0)
+          await page.raw.hover(`${SOLO} [data-slot="kanban-card"]`)
+          const hovered = await read()
+          expect(hovered.title, 'the title keeps its width on hover').toBe(rest.title)
+          expect(hovered.trail, 'the slot keeps its width on hover').toBe(rest.trail)
+        },
+      )
 
-      test('at rest a click on the title end lands on the card link, not a hidden action', async () => {
-        const page = await open(viewport, scheme)
-        if (coarse) return
-        const hit = await page.raw.evaluate((solo) => {
-          const actions = document.querySelector(`${solo} [data-slot="kanban-actions"]`)!
-          const box = actions.getBoundingClientRect()
-          const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-          return { inside: at !== null && actions.contains(at) }
-        }, SOLO)
-        expect(hit.inside, 'a resting action takes no hit').toBe(false)
-      })
+      test.skipIf(coarse)(
+        'at rest a click on the title end lands on the card link, not a hidden action',
+        async () => {
+          const page = await open(viewport, scheme)
+          const hit = await page.raw.evaluate((solo) => {
+            const actions = document.querySelector(`${solo} [data-slot="kanban-actions"]`)!
+            const box = actions.getBoundingClientRect()
+            const at = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+            return { inside: at !== null && actions.contains(at) }
+          }, SOLO)
+          expect(hit.inside, 'a resting action takes no hit').toBe(false)
+        },
+      )
 
       test('the actions never cover the title, on hover or focus', async () => {
         const page = await open(viewport, scheme)
@@ -292,49 +297,54 @@ describe('KanbanCard and Board', () => {
         ).toBe(1)
       })
 
-      test('a native drag moves a card between columns, says so, and gives the card focus', async () => {
-        if (coarse) return // the phone shows one column; its move path is the menu
-        const page = await open(viewport, scheme)
-        const item = (id: string): string =>
-          `[data-testid="kb-board"] [data-slot="board-item"]:has([data-card-id="${id}"])`
-        const target = await page.box('target', item('doing-4'))
-        await page.raw.dragAndDrop(item('todo-1'), item('doing-4'), {
-          targetPosition: { x: target.box.width / 2, y: target.box.height - 6 },
-        })
-        await page.settle()
-        const doing = await page.raw.$$eval(
-          '[data-testid="kb-board"] [data-column="doing"] [data-card-id]',
-          (els) => els.map((el) => el.getAttribute('data-card-id')),
-        )
-        expect(doing).toEqual(['doing-1', 'doing-2', 'doing-3', 'doing-4', 'todo-1'])
-        expect(
-          await page.raw.textContent('[data-testid="kb-board"] [data-slot="board"] output'),
-        ).toBe('Fix the cache key (todo 1) moved to Doing, position 5 of 5')
-        const focused = await page.raw.evaluate(() =>
-          document.activeElement?.closest('[data-card-id]')?.getAttribute('data-card-id'),
-        )
-        expect(focused).toBe('todo-1')
-      })
+      // the phone shows one column; its move path is the menu
+      test.skipIf(coarse)(
+        'a native drag moves a card between columns, says so, and gives the card focus',
+        async () => {
+          const page = await open(viewport, scheme)
+          const item = (id: string): string =>
+            `[data-testid="kb-board"] [data-slot="board-item"]:has([data-card-id="${id}"])`
+          const target = await page.box('target', item('doing-4'))
+          await page.raw.dragAndDrop(item('todo-1'), item('doing-4'), {
+            targetPosition: { x: target.box.width / 2, y: target.box.height - 6 },
+          })
+          await page.settle()
+          const doing = await page.raw.$$eval(
+            '[data-testid="kb-board"] [data-column="doing"] [data-card-id]',
+            (els) => els.map((el) => el.getAttribute('data-card-id')),
+          )
+          expect(doing).toEqual(['doing-1', 'doing-2', 'doing-3', 'doing-4', 'todo-1'])
+          expect(
+            await page.raw.textContent('[data-testid="kb-board"] [data-slot="board"] output'),
+          ).toBe('Fix the cache key (todo 1) moved to Doing, position 5 of 5')
+          const focused = await page.raw.evaluate(() =>
+            document.activeElement?.closest('[data-card-id]')?.getAttribute('data-card-id'),
+          )
+          expect(focused).toBe('todo-1')
+        },
+      )
 
-      test('on the phone a menu move to a hidden column shows it and keeps the card in focus', async () => {
-        if (!coarse) return
-        const page = await open(viewport, scheme)
-        const menu = '[data-testid="kb-board"] [data-card-id="todo-1"] [data-slot="kanban-menu"]'
-        await page.raw.click(menu)
-        await page.raw.waitForSelector('[role="menu"]')
-        await page.raw.click('[role="menuitem"]:has-text("Move to Doing")')
-        await page.raw.waitForFunction(
-          () =>
-            document.activeElement?.closest('[data-card-id]')?.getAttribute('data-card-id') ===
-            'todo-1',
-        )
-        const shown = await page.raw.$$eval('[data-testid="kb-board"] section', (els) =>
-          els
-            .filter((el) => getComputedStyle(el).display !== 'none')
-            .map((el) => el.dataset['column']),
-        )
-        expect(shown).toEqual(['doing'])
-      })
+      test.skipIf(!coarse)(
+        'on the phone a menu move to a hidden column shows it and keeps the card in focus',
+        async () => {
+          const page = await open(viewport, scheme)
+          const menu = '[data-testid="kb-board"] [data-card-id="todo-1"] [data-slot="kanban-menu"]'
+          await page.raw.click(menu)
+          await page.raw.waitForSelector('[role="menu"]')
+          await page.raw.click('[role="menuitem"]:has-text("Move to Doing")')
+          await page.raw.waitForFunction(
+            () =>
+              document.activeElement?.closest('[data-card-id]')?.getAttribute('data-card-id') ===
+              'todo-1',
+          )
+          const shown = await page.raw.$$eval('[data-testid="kb-board"] section', (els) =>
+            els
+              .filter((el) => getComputedStyle(el).display !== 'none')
+              .map((el) => el.dataset['column']),
+          )
+          expect(shown).toEqual(['doing'])
+        },
+      )
 
       test('a long title wraps and clips after three lines', async () => {
         const page = await open(viewport, scheme)
@@ -355,19 +365,22 @@ describe('KanbanCard and Board', () => {
         expect(fit.card).toBeLessThanOrEqual(fit.row)
       })
 
-      test('six columns fit the board of a 1440 window with the rail open', async () => {
-        if (coarse) return
-        const page = await open(viewport, scheme)
-        const widths = await page.raw.$$eval('[data-testid="kb-six"] section[data-column]', (els) =>
-          els.map((el) => el.getBoundingClientRect()),
-        )
-        expect(widths).toHaveLength(6)
-        const box = await page.raw.$eval('[data-testid="kb-six"]', (el) =>
-          el.getBoundingClientRect(),
-        )
-        expect(widths[5]!.right).toBeLessThanOrEqual(box.right + 0.5)
-        expect(widths[0]!.width).toBeGreaterThanOrEqual(176)
-      })
+      test.skipIf(coarse)(
+        'six columns fit the board of a 1440 window with the rail open',
+        async () => {
+          const page = await open(viewport, scheme)
+          const widths = await page.raw.$$eval(
+            '[data-testid="kb-six"] section[data-column]',
+            (els) => els.map((el) => el.getBoundingClientRect()),
+          )
+          expect(widths).toHaveLength(6)
+          const box = await page.raw.$eval('[data-testid="kb-six"]', (el) =>
+            el.getBoundingClientRect(),
+          )
+          expect(widths[5]!.right).toBeLessThanOrEqual(box.right + 0.5)
+          expect(widths[0]!.width).toBeGreaterThanOrEqual(176)
+        },
+      )
 
       test('the page does not scroll sideways', async () => {
         const page = await open(viewport, scheme)
