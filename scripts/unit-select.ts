@@ -35,14 +35,12 @@
  * other file, and `exports` also like a source change of the package. A test that covers code the branch did not touch fails in the pull request's whole unit run, not here: that is
  * the price of the speed.
  *
- * Usage: 'bun scripts/unit-select.ts [--base <ref>]' prints the files the next run would take one per line on stdout,
- * or 'all', and the reasons on stderr. 'scripts/unit-test.ts --changed' is the caller.
+ * `scripts/unit-test.ts --changed` is the caller; with `--pick` it prints the files the next run would take.
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { BUILD_GATE_MIB } from './build-gate'
 import { createImportGraph } from './import-graph'
 import { readProof, snapshot } from './unit-proof'
 import type { UnitProof } from './unit-proof'
@@ -428,21 +426,4 @@ export function pickUnit(root: string, base: string, tests: readonly string[]): 
     pending: record(proved),
     reasons: [...run.reasons, `selected from ${from}`],
   }
-}
-
-if (import.meta.main) {
-  const flag = process.argv.indexOf('--base')
-  const base = flag > -1 ? (process.argv[flag + 1] ?? 'origin/master') : 'origin/master'
-  const root = git(process.cwd(), ['rev-parse', '--show-toplevel'])
-  if (!root) {
-    console.error('unit-select: not a git checkout')
-    process.exit(2)
-  }
-  const tests = lines(git(root, ['ls-files', '*.test.*', '*.spec.*'])).filter(
-    (f) =>
-      !(f in BUILD_GATE_MIB) && !f.includes('/tests/layout/') && !f.includes('/test/fixtures/'),
-  )
-  const { pick, reasons } = pickUnit(root, base, tests)
-  console.error(reasons.map((r) => 'unit-select: ' + r).join('\n'))
-  console.log(pick ? pick.tests.join('\n') : 'all')
 }
