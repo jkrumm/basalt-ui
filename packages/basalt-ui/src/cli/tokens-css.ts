@@ -399,7 +399,8 @@ function readShippedFontBlocks(pkgRoot: string): { selector: string; decls: stri
  * never name different typefaces. It declares no face: `basalt-ui/fonts.css` does, with the woff2
  * files beside it, and without it the stacks fall back to system fonts.
  */
-export function fontsCss(flags: string[], cwd: string = process.cwd()): number {
+export function fontsCss(argv: string[], cwd: string = process.cwd()): number {
+  const flags = splitFlags(argv)
   const pkgRoot = packageRoot()
   const blocks = readShippedFontBlocks(pkgRoot)
   if (blocks.length === 0) {

@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { existsSync, writeFileSync } from 'node:fs'
+import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
@@ -19,6 +19,7 @@ import {
   run,
   snapshot,
 } from '../../../test/fixtures/eject/harness'
+import { parseBudget } from '../budget'
 import { parseManifest } from '../manifest'
 import { ejectedSource, readSeed, seedDigest, seedNames } from '../merge/seed'
 
@@ -153,10 +154,37 @@ describe('eject.e2e (linewatch)', () => {
       'src#switch',
       'src#tabs',
     ])
-    expect(JSON.parse(read(fx.dir, '.basalt/budget.json'))).toEqual({
+    const budget = parseBudget(read(fx.dir, '.basalt/budget.json'))
+    expect('budget' in budget && budget.budget).toMatchObject({
       ejects: 4,
       raises: [{ field: 'ejects', from: 3, to: 4, consumer: 'F3 flipped' }],
     })
+  })
+
+  it('--raise without a budget.json seeds each root its own floor, the lowest as profileFloor', () => {
+    const fx = makeConsumer('linewatch', { seeds: ['button'] })
+    rmSync(join(fx.dir, '.basalt/budget.json'), { force: true })
+    const manifest = JSON.parse(read(fx.dir, '.basalt/manifest.json')) as Record<string, unknown>
+    manifest['profile'] = 'app'
+    manifest['roots'] = { src: 'app', theme: 'tokens' }
+    writeFileSync(join(fx.dir, '.basalt/manifest.json'), JSON.stringify(manifest))
+    const result = run(fx, ['button', '--reason', 'r', '--raise', 'c', '--app', 'src'])
+    expect(result.log).not.toContain('✖')
+    const budget = parseBudget(read(fx.dir, '.basalt/budget.json'))
+    expect('budget' in budget && budget.budget).toMatchObject({
+      profileFloor: 'tokens',
+      rootFloors: { src: 'app', theme: 'tokens' },
+    })
+  })
+
+  it('refuses a budget.json of a newer format and leaves it', () => {
+    const fx = makeConsumer('linewatch', { seeds: ['button'] })
+    const text = '{ "format": 99, "ejects": 3, "adopted": 0 }\n'
+    writeFileSync(join(fx.dir, '.basalt/budget.json'), text)
+    const result = run(fx, ['button', '--reason', 'r', '--raise', 'c'])
+    expect(result.code).toBe(1)
+    expect(result.log).toContain('newer')
+    expect(read(fx.dir, '.basalt/budget.json')).toBe(text)
   })
 
   it('a seed importing core and tokens ejects with the published specifiers', () => {

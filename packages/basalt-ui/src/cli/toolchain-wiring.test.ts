@@ -172,6 +172,12 @@ describe('fonts:css — the typeface half of the token layer', () => {
     expect(provenance).toContain('`basalt-ui fonts:css')
   })
 
+  it('writes the file under the --out=<path> spelling, with the header of the space spelling', () => {
+    write('package.json', JSON.stringify({ name: 'fixture' }))
+    expect(fontsCss(['--out=fonts.css'], dir)).toBe(0)
+    expect(fontsCss(['--out', 'fonts.css', '--check'], dir)).toBe(0)
+  })
+
   it('has the same --check drift gate as tokens:css', () => {
     write('package.json', JSON.stringify({ name: 'fixture' }))
     fontsCss(['--out', 'fonts.css'], dir)

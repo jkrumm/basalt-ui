@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  lstatSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
@@ -67,6 +75,23 @@ describe('check 8: the hook, run black-box from a subdirectory', () => {
       expect(existsSync(resolve(shadow, 'apps/web/node_modules/.bin/tool'))).toBe(true)
       expect(existsSync(resolve(shadow, 'apps/web/src/a.tsx'))).toBe(false)
       expect(existsSync(resolve(shadow, '.basalt/manifest.json'))).toBe(true)
+    } finally {
+      rmSync(shadow, { recursive: true, force: true })
+    }
+  })
+
+  it('copies a symlinked config file by its target and skips a link to a directory or to nothing', () => {
+    const dir = makeTree('app', { 'shared/lint.json': '{"x":1}' })
+    rmSync(resolve(dir, '.oxlintrc.json'), { force: true })
+    symlinkSync('shared/lint.json', resolve(dir, '.oxlintrc.json'))
+    symlinkSync('shared', resolve(dir, '.shared'))
+    symlinkSync('gone.json', resolve(dir, '.gone.json'))
+    const shadow = shadowInstall(dir, ['src'])
+    try {
+      expect(readFileSync(resolve(shadow, '.oxlintrc.json'), 'utf8')).toBe('{"x":1}')
+      expect(lstatSync(resolve(shadow, '.oxlintrc.json')).isSymbolicLink()).toBe(false)
+      expect(existsSync(resolve(shadow, '.shared'))).toBe(false)
+      expect(existsSync(resolve(shadow, '.gone.json'))).toBe(false)
     } finally {
       rmSync(shadow, { recursive: true, force: true })
     }

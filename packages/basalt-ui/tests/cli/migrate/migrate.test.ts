@@ -481,6 +481,39 @@ describe('--check', () => {
     expect(capture(() => migrate([...FLAGS, '--check'], aliased, p)).code).toBe(1)
   })
 
+  it('a removed prop is read behind an arrow, a comparison, a type argument and as a bare boolean', () => {
+    const p = pkgWith({
+      'areas/a.json': rowsFile({
+        rows: [{ id: 'cn', kind: 'removed-prop', from: 'basalt-ui#Md.dense' }],
+      }),
+    })
+    const check = (jsx: string): number => {
+      const app = tree(tmp(), { 'a.tsx': `import { Md } from 'basalt-ui'\nconst x = ${jsx}\n` })
+      return capture(() => migrate([...FLAGS, '--check'], app, p)).code
+    }
+    expect(check('<Md onClick={() => x} dense="a" />')).toBe(1)
+    expect(check('<Md on={a > 1 ? "}" : `>`} dense={1} />')).toBe(1)
+    expect(check('<Md<Row, () => void> dense={1} />')).toBe(1)
+    expect(check('<Md dense />')).toBe(1)
+    expect(check("<Md\n  // the row's own\n  dense\n>x</Md>")).toBe(1)
+    expect(check("<Md title={<b>don't</b>} dense />")).toBe(1)
+    expect(check('<Md label="dense" data-dense on={dense} icon={<i dense />} />')).toBe(0)
+    expect(check('<Md /><p>dense</p>')).toBe(0)
+  })
+
+  it('prints one line per rules and urls entry', () => {
+    const p = pkgWith({
+      'areas/a.json': rowsFile({
+        rules: [{ since: '3.0.0', old: 'basalt/old-rule', new: 'basalt/new-rule' }],
+        urls: [{ since: '3.0.0', store: 'search-range' }],
+      }),
+    })
+    const app = tree(tmp(), { 'a.ts': 'export {}\n' })
+    const r = capture(() => migrate(FLAGS, app, p))
+    expect(r.out).toContain('rule basalt/old-rule -> basalt/new-rule')
+    expect(r.out).toContain('url search-range')
+  })
+
   it('fails on a legacy scheme-attribute selector with no row at all', () => {
     const app = tree(tmp(), { 'a.css': ':root[data-mantine-color-scheme="dark"] { color: red }\n' })
     const r = capture(() => migrate([...FLAGS, '--check'], app, pkg()))

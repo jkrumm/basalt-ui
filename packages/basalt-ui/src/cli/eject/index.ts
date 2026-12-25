@@ -17,7 +17,17 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../project'
+import {
+  BUDGET_PATH,
+  lowerBudget,
+  raiseBudget,
+  readBudget,
+  seedBudget,
+  writeBudget,
+} from '../budget'
+import type { Budget } from '../budget'
 import { DEFAULT_ROOT } from '../config'
+import { PROFILE_RANK, rootsOf } from '../doctor/types'
 import { locateInstall, normalizeRoot, pickDeclaredRoot } from '../install-root'
 import { writeManifest } from '../manifest'
 import { OXLINT_PRESET_FILE, renderOxlintPreset } from '../presets'
@@ -30,18 +40,7 @@ import { hasDependency, importedPackageNames, readPackageJson, tokenize } from '
 import { droppedSlots } from './dropped-slots'
 import { isClean, onMergeBase } from './git'
 import { EJECT_HELP } from './help'
-import {
-  BUDGET_PATH,
-  basePath,
-  ceilingOf,
-  countRows,
-  lowerBudget,
-  raiseBudget,
-  readBudget,
-  rowKey,
-  rowsOfRoot,
-  writeBudget,
-} from './ledger'
+import { basePath, countRows, rowKey, rowsOfRoot } from './ledger'
 import type { Counts, EjectedRow } from './ledger'
 import { addPathsRow, appTsconfig, pathsTarget, removePathsRow } from './tsconfig'
 
@@ -208,7 +207,7 @@ type Write = { path: string; content: string | null }
 type Plan = {
   writes: Write[]
   manifest: Manifest
-  budget?: Record<string, unknown>
+  budget?: Budget
   report: string[]
 }
 
@@ -249,18 +248,11 @@ function prune(stop: string, dir: string): void {
   }
 }
 
-function ceilingReport(
-  root: string,
-  counts: Counts,
-  budget: Record<string, unknown> | null,
-): string[] {
+function ceilingReport(root: string, counts: Counts, budget: Budget): string[] {
   const lines = [
-    `ejects in ${root}: ${counts.ejects} of ${ceilingOf(budget, 'ejects')}, adopted: ${counts.adopted} of ${ceilingOf(budget, 'adopted')} (${BUDGET_PATH}).`,
+    `ejects in ${root}: ${counts.ejects} of ${budget.ejects}, adopted: ${counts.adopted} of ${budget.adopted} (${BUDGET_PATH}).`,
   ]
-  if (
-    counts.ejects > ceilingOf(budget, 'ejects') ||
-    counts.adopted > ceilingOf(budget, 'adopted')
-  ) {
+  if (counts.ejects > budget.ejects || counts.adopted > budget.adopted) {
     lines.push(
       'Over the ceiling: counted until 3.0.0, an error after. `--raise "<named consumer>"` records a raise.',
     )
@@ -268,10 +260,19 @@ function ceilingReport(
   return lines
 }
 
-function currentBudget(ctx: Context): Record<string, unknown> | null {
+const hasBudget = (ctx: Context): boolean => existsSync(join(ctx.installRoot, BUDGET_PATH))
+
+/** The file on disk, or the seed `--raise` writes where there is none: each root its own floor. */
+function currentBudget(ctx: Context): Budget {
+  if (!hasBudget(ctx)) {
+    const roots = rootsOf(ctx.manifest)
+    const floor = roots
+      .map(([, profile]) => profile)
+      .reduce((low, own) => (PROFILE_RANK[own] < PROFILE_RANK[low] ? own : low))
+    return { ...seedBudget(floor), rootFloors: Object.fromEntries(roots) }
+  }
   const read = readBudget(ctx.installRoot)
-  if (read === null) return null
-  return 'error' in read ? refuse(read.error) : read.data
+  return 'error' in read ? refuse(read.error) : read.budget
 }
 
 function tsconfigEdit(
@@ -483,8 +484,8 @@ function droppedSlotsReport(name: string, rel: string, body: string, pkgRoot: st
 
 /** `--lower`: the ratchet down; both ceilings fall to the most any declared root holds. */
 function planLower(ctx: Context): Plan {
-  const budget =
-    currentBudget(ctx) ?? refuse(`${BUDGET_PATH} not found; \`basalt-ui init\` seeds it.`)
+  if (!hasBudget(ctx)) refuse(`${BUDGET_PATH} not found; \`basalt-ui init\` seeds it.`)
+  const budget = currentBudget(ctx)
   const counts = ctx.roots.reduce<Counts>(
     (most, root) => {
       const { rows, bad } = rowsOfRoot(ctx.manifest, root)
@@ -504,8 +505,8 @@ function planLower(ctx: Context): Plan {
     ...(lowered === null ? {} : { budget: lowered }),
     report: [
       lowered === null
-        ? `basalt-ui eject --lower: no ceiling is above its count (ejects ${counts.ejects} of ${ceilingOf(budget, 'ejects')}, adopted ${counts.adopted} of ${ceilingOf(budget, 'adopted')}); ${BUDGET_PATH} unchanged.`
-        : `basalt-ui eject --lower: ceilings now ejects ${ceilingOf(lowered, 'ejects')}, adopted ${ceilingOf(lowered, 'adopted')} (was ${ceilingOf(budget, 'ejects')}, ${ceilingOf(budget, 'adopted')}) in ${BUDGET_PATH}.`,
+        ? `basalt-ui eject --lower: no ceiling is above its count (ejects ${counts.ejects} of ${budget.ejects}, adopted ${counts.adopted} of ${budget.adopted}); ${BUDGET_PATH} unchanged.`
+        : `basalt-ui eject --lower: ceilings now ejects ${lowered.ejects}, adopted ${lowered.adopted} (was ${budget.ejects}, ${budget.adopted}) in ${BUDGET_PATH}.`,
     ],
   }
 }

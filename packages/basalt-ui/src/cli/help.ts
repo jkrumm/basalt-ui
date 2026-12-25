@@ -336,8 +336,22 @@ export const USAGE =
   'invocation cwd — nothing inferred, nothing descended into (sync alone looks UP for the manifest\n' +
   'that declares the directory).\n' +
   '\n' +
-  'Every subcommand accepts --help / -h to print this message and exit without running; `init --help`, `eject --help` and `add --help`\n' +
-  'print their own flags and exit codes.\n' +
+  '`<command> --help` (or -h) prints that command alone, without running it; a bare --help prints this whole text.\n' +
   '--version / -v prints the resolved package version and exits 0 — the one command that proves\n' +
   'WHICH basalt-ui ran, which a `bunx` cache can otherwise make a lie. An unknown command or an\n' +
   'unrecognized flag exits 1 and names what it did not understand; neither is ever ignored.'
+
+/** The verb list alone: what an unknown command and no command get. */
+export const SYNOPSIS = `${USAGE.slice(0, USAGE.indexOf('\n\n'))}\n
+\`basalt-ui <command> --help\` prints one command; \`basalt-ui --help\` prints all of them.`
+
+/** The blocks of `USAGE` headed by `command` (`shot` has two), or null when it has none. */
+export function commandUsage(command: string): string | null {
+  // A block starts at column 0; the closing notes do too, and are cut off first.
+  const blocks = USAGE.slice(0, USAGE.indexOf('\n\ndoctor / sync / lint all'))
+  const own = blocks
+    .split(/\n\n(?=\S)/)
+    .slice(1)
+    .filter((block) => block.split(/\s/, 1)[0] === command)
+  return own.length === 0 ? null : own.join('\n\n')
+}
