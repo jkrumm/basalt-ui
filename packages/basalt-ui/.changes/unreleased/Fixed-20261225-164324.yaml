@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`useFormDraft` no longer moves a signed-out draft to the account that signs in next: an owner-scoped form reads only its own key, so a 1.x draft is not carried over.'
+time: 2026-12-25T16:43:24.147971+01:00
+custom:
+    Issues: "11435"

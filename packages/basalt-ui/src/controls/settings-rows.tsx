@@ -175,7 +175,8 @@ export function FormConfirmRow({
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const armed = typed === confirmText && confirmText !== ''
-  // The caller owns its errors: a rejection keeps the typed text so the person can try again.
+  // The caller owns what the error means: a rejection keeps the typed text so the person can try
+  // again, and is reported so it is never silent.
   const run = async (): Promise<void> => {
     setBusy(true)
     try {
@@ -222,7 +223,11 @@ export function FormConfirmRow({
               variant={destructive ? 'danger' : 'secondary'}
               disabled={!armed}
               loading={busy}
-              onClick={() => void run().catch(() => {})}
+              onClick={() =>
+                void run().catch((error: unknown) => {
+                  if (typeof reportError === 'function') reportError(error)
+                })
+              }
             >
               {actionLabel}
             </Button>

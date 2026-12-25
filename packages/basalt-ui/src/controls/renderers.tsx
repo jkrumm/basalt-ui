@@ -237,14 +237,18 @@ function PickRenderer(props: RendererProps<string>): ReactElement {
   const { spec, value, onClear, className } = props
   // An empty string is "nothing picked", so the closed select says so.
   const named = { ...spec, placeholder: spec.placeholder ?? t('common.any') }
-  if (spec.clearable !== true || value === '') return <EnumRenderer {...props} spec={named} />
+  if (spec.clearable !== true) return <EnumRenderer {...props} spec={named} />
+  // The wrapper stays while nothing is picked: adding it on the first pick would remount the select
+  // and drop its focus.
   return (
     <div className={`flex items-center gap-1 ${className}`}>
       <EnumRenderer {...props} spec={named} />
-      <ClearButton
-        label={t('common.clear')}
-        clear={{ onMouseDown: (event) => event.preventDefault(), onClick: onClear }}
-      />
+      {value !== '' && (
+        <ClearButton
+          label={t('common.clear')}
+          clear={{ onMouseDown: (event) => event.preventDefault(), onClick: onClear }}
+        />
+      )}
     </div>
   )
 }
@@ -305,6 +309,44 @@ function TextRenderer({
 
 // ---- number ------------------------------------------------------------------------------
 
+/**
+ * A slider that writes once: while it is dragged it shows its own draft (thumb and value), and the
+ * store gets the value on release or on a key step. A change of the stored value ends the draft.
+ */
+function SliderInput({
+  label,
+  value,
+  step,
+  onCommit,
+  ...props
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number | undefined
+  className: string
+  onCommit(next: number): void
+}): ReactElement {
+  const [draft, setDraft] = useState<number | null>(null)
+  const [seen, setSeen] = useState(value)
+  if (!Object.is(seen, value)) {
+    setSeen(value)
+    setDraft(null)
+  }
+  return (
+    <Slider
+      {...props}
+      aria-label={label}
+      {...(step !== undefined && { step })}
+      value={draft ?? value}
+      showValue
+      onValueChange={setDraft}
+      onValueCommitted={onCommit}
+    />
+  )
+}
+
 function NumberRenderer({
   spec,
   value,
@@ -315,10 +357,8 @@ function NumberRenderer({
 }: RendererProps<number>): ReactElement {
   const t = useMessages(controls, common)
   // A number handle's catalogue holds numbers, which `Option` types as strings.
-  const options = optionsOf(spec, useFormat()) as unknown as readonly {
-    value: number
-    label: string
-  }[]
+  const catalogue = optionsOf(spec, useFormat())
+  const options = catalogue as unknown as readonly { value: number; label: string }[]
   const bounds = boundsOf(spec.handle)
   const field = useCommittedField<number | null>({
     value,
@@ -330,17 +370,14 @@ function NumberRenderer({
   })
   if (spec.as === 'slider' && bounds.min !== undefined && bounds.max !== undefined) {
     return (
-      <Slider
-        aria-label={spec.label}
+      <SliderInput
+        label={spec.label}
         className={className}
         min={bounds.min}
         max={bounds.max}
-        {...(bounds.step !== undefined && { step: bounds.step })}
+        step={bounds.step}
         value={value}
-        showValue
-        onValueChange={(next) => {
-          onChange(next)
-        }}
+        onCommit={onChange}
       />
     )
   }
@@ -348,13 +385,17 @@ function NumberRenderer({
   if (spec.as === undefined && options.length > 0) {
     return (
       <div className={`flex items-center gap-1 ${className}`}>
-        <PickSelect<number>
-          spec={spec}
-          options={options}
-          value={value}
-          onChange={onChange}
-          size={size}
-        />
+        {withHint(
+          <PickSelect<number>
+            spec={spec}
+            options={options}
+            value={value}
+            onChange={onChange}
+            size={size}
+          />,
+          spec.label,
+          catalogue,
+        )}
         {spec.clearable === true && field.draft !== null && (
           <ClearButton label={t('common.clear')} clear={field.clearProps} />
         )}
@@ -398,7 +439,10 @@ function BooleanRenderer({ spec, value, onChange }: RendererProps<boolean>): Rea
 
 // ---- range -------------------------------------------------------------------------------
 
-const validDays = (from: string, to: string): boolean => from !== '' && to !== '' && from <= to
+// A date input reports every keystroke of the year (0002, 0020, ...), so a year under 1000 is not a
+// day yet. ISO days compare as text.
+const validDays = (from: string, to: string): boolean =>
+  from >= '1000' && to >= '1000' && from <= to
 
 function RangeRenderer({
   spec,
