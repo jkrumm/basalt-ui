@@ -360,17 +360,13 @@ Code cannot load rules or skills from `node_modules`, which is the only reason a
   ceilings in `AGENT_LINE_BUDGETS` and a whole-layer ceiling (rules + skills + the AGENTS block) in
   `AGENT_LAYER_TOTAL_BUDGET`, both set to the LANDED values (W9: rules 271, layer 576; W10: layer 616, `basalt-app` 257 for the streaming snippet; layer 659, `basalt-app` 300 for the form-dialog snippet; W31: layer 679, `basalt-design` 36 for the design-round procedure, +2 for the AGENTS block naming the skills and reviewer; the skill rewrite: `basalt-design` 50 lines as a map of short lines, where the byte ceiling is the bar that binds) so the next
   edit fails CI on growth. A skill body also has a byte ceiling in `AGENT_BYTE_BUDGETS` (8,000; `basalt-app` at its landed 12,900), because a line ceiling alone is met by long lines. `check-budgets.ts` `ruleLines` bounds the rules alone (spec target 450).
-  A rule bullet ends in its enforcement tag (`[basalt/<rule>]`, `[lint:<id>]`,
-  `[type <Name>]`); `check-agent-doc-drift.ts` (Checks F–H) resolves the tags, rejects prose
+  A rule bullet ends in its enforcement tag (`[lint:<id>]`, `[type:<Name>]`,
+  `[build:<id>]`) or sits under a `not guarded:` line; `check-agent-doc-drift.ts` (Checks F–H) resolves the tags, rejects prose
   outside bullets, repo-local and removed rule ids, and unpublished names in the llms.txt header.
 - **Rule `paths:` differs by copy**: a consumer's installed rules get `'<root>/**'` per `basalt.roots` (rendered by `init`/`sync`); this repo's `/.claude/rules` link the shipped files (`make sync-self`), so they carry the same `paths:`. Page, state and charts list this repo's src roots explicitly (charts also `apps/marketing/src/islands/**`); tokens, ui and site keep `'**/src/**'`, which loads for `packages/*/src/**` and `apps/*/src/**`.
-- **Every rule file opens with a GENERATED `<!-- basalt:coverage -->` block** —
-  `bun scripts/check-coverage.ts --write` renders it from `SURFACES` (the union over every surface
-  sharing that `rule`), `--check` is the CI gate, and a block that DISAGREES is a hard failure. `not guarded`
-  is printed even when empty, because a rule claiming full coverage is a claim someone can check.
 - **Say each thing once**: the identity and the waiver form (`// oxlint-disable-next-line basalt/<id> -- <why>`) live in `basalt-tokens.md`, the
   precedence in `AGENTS-block.md.tpl`, the overlay mount in `basalt-ui.md`, the data-layer footguns in
-  `basalt-state.md`. The guard-kind list lives nowhere — the generated headers carry it.
+  `basalt-state.md`. The guard-kind list lives nowhere: the bullets' tags carry it.
 - **No API reference, no version history, no incident narrative in a rule.** Those belong in JSDoc /
   `llms.txt`, and `CHANGELOG.md` / `MIGRATING.md`.
 - **No hex and no pixel constant in a rule.** The palette and the spacing scales are derived from a

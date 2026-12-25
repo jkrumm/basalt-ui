@@ -1,7 +1,6 @@
 /**
- * The rule table: the one source for basalt's own lint ids, the preset input, the
- * `<!-- basalt:coverage -->` block, the generated reference and the known-id list that rejects an
- * unknown waiver id (guardrails sections 4, 9, 10). 2.x kept five hand-synced registries and they
+ * The rule table: the one source for basalt's own lint ids and the preset input (guardrails
+ * sections 4, 9, 10). 2.x kept five hand-synced registries and they
  * drifted; every list below is derived from the table, never typed beside it.
  *
  * A rule family (class, import-bypass, structure) declares its ids with `defineRules` in its own
@@ -38,7 +37,7 @@ type FormBase = {
   readonly next: string
   /** One fixture file per form, unique across the table: the form count is this list. */
   readonly fixture: string
-  /** `false` builds the form but runs nothing; the coverage block prints it as `not guarded:`. */
+  /** `false` builds the form but runs nothing. */
   readonly enabled?: boolean
   /**
    * Zones this one form is off in, where the rest of its rule stays on. The preset writes the id
@@ -76,7 +75,7 @@ export type RuleEntry = {
   readonly grace?: true
   /** The recorded defect or reproduced trap the rule stops (section 1.3: no record, no rule). */
   readonly defect: string
-  /** May be empty for an id registered ahead of its body; coverage then says `not guarded:`. */
+  /** May be empty for an id registered ahead of its body. */
   readonly forms: readonly Form[]
   /** JSON schema of the rule's options (ESLint rejects options a rule declares no schema for). */
   readonly schema?: readonly unknown[]
@@ -192,13 +191,6 @@ export function mergeTables(tables: readonly RuleTable[]): RuleTable {
 
 export const ruleIds = (table: RuleTable): string[] => Object.keys(table)
 
-/** The ids a waiver may name; a directive naming anything else is rejected, not ignored. */
-export const knownWaiverIds = (table: RuleTable): string[] =>
-  ruleIds(table).map((id) => `${PLUGIN_NAME}/${id}`)
-
-export const isKnownWaiverId = (table: RuleTable, id: string): boolean =>
-  knownWaiverIds(table).includes(id)
-
 /** The gated form count (E2): one per enabled form's fixture. Disabled forms are not counted. */
 export const formCount = (table: RuleTable): number =>
   new Set(
@@ -276,69 +268,4 @@ export function presetInput(table: RuleTable): PresetInput {
       bespoke: formsByZone('bespoke'),
     },
   }
-}
-
-export const COVERAGE_START = '<!-- basalt:coverage -->'
-export const COVERAGE_END = '<!-- /basalt:coverage -->'
-
-/**
- * The `<!-- basalt:coverage -->` block for a doc. `ids` narrows it to the rules a doc teaches;
- * `advisory` adds laws the doc states and nothing guards. Every disabled form and every id with no
- * live form prints as `not guarded:`, so the block never claims coverage that does not run.
- */
-export function renderCoverage(input: {
-  table: RuleTable
-  ids?: readonly string[]
-  advisory?: readonly string[]
-}): string {
-  const ids = input.ids ?? ruleIds(input.table)
-  const guarded: string[] = []
-  const notGuarded: string[] = []
-  for (const id of ids) {
-    const entry = input.table[id]
-    if (!entry) throw new RuleTableError([`${id}: not in the rule table`])
-    const live = entry.forms.filter(isEnabled)
-    if (live.length > 0) {
-      guarded.push(`${PLUGIN_NAME}/${id} (${live.map((form) => form.id).join(', ')})`)
-    } else if (entry.forms.length === 0) {
-      notGuarded.push(`${PLUGIN_NAME}/${id}: no live form yet`)
-    }
-    for (const form of entry.forms.filter((f) => !isEnabled(f))) {
-      notGuarded.push(`${PLUGIN_NAME}/${id}/${form.id}: ${form.reason?.trim()}`)
-    }
-  }
-  notGuarded.push(...(input.advisory ?? []))
-  return [
-    COVERAGE_START,
-    '<!-- GENERATED from src/lint/rule-table.ts. Do not hand-edit. -->',
-    `<!-- guarded: ${guarded.length > 0 ? guarded.join(' · ') : '—'} -->`,
-    ...notGuarded.map((line) => `<!-- not guarded: ${line} -->`),
-    COVERAGE_END,
-  ].join('\n')
-}
-
-/** Replace the coverage block inside `doc`; a doc without exactly one block throws. */
-export function spliceCoverage(doc: string, block: string): string {
-  const occurrences = (marker: string): number => doc.split(marker).length - 1
-  const start = doc.indexOf(COVERAGE_START)
-  const end = doc.indexOf(COVERAGE_END)
-  if (occurrences(COVERAGE_START) !== 1 || occurrences(COVERAGE_END) !== 1 || end < start) {
-    throw new RuleTableError(['doc needs exactly one coverage block'])
-  }
-  return doc.slice(0, start) + block + doc.slice(end + COVERAGE_END.length)
-}
-
-const cell = (text: string): string => text.replaceAll('|', '\\|').replaceAll('\n', ' ')
-
-/** The generated rule reference: one row per form, never a hand table. */
-export function renderReference(table: RuleTable): string {
-  const rows = Object.entries(table).flatMap(([id, entry]) => {
-    const profiles = entry.profiles.join(', ')
-    if (entry.forms.length === 0) return [`| \`${PLUGIN_NAME}/${id}\` | — | ${profiles} | — | — |`]
-    return entry.forms.map((form) => {
-      const fix = isEnabled(form) ? cell(form.fix) : `off: ${cell(form.reason ?? '')}`
-      return `| \`${PLUGIN_NAME}/${id}\` | ${form.id} | ${profiles} | ${fix} | ${cell(form.next)} |`
-    })
-  })
-  return ['| Rule | Form | Profiles | Fix | Next |', '|-|-|-|-|-|', ...rows].join('\n')
 }
