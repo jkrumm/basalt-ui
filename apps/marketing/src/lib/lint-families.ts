@@ -24,6 +24,7 @@ const FAMILIES: readonly Family[] = [
     example: "a hex value, a status colour used as text",
     ids: [
       "color-literal",
+      "short-hex",
       "fixed-color",
       "dark-fork",
       "status-fill-as-text",
