@@ -1,6 +1,8 @@
 title: 'A shot round asks each API answer once and loads the phone page once'
 kind: feature
 prio: 10
+issue: 10658
+outcome: done
 facts:
   why: |-
     Each route is loaded per theme and width, again for the first-screen picture, each in a fresh context, and the API proxy keeps nothing. Argo's API served 21,257 requests to shots in the 27.6 h to 2026-12-24 21:37 UTC, 1,576 s of span time, the same GET 7 times per load for /mail/digest. A one-route rest round makes 12 page loads, 2 of them repeat 390x844.
