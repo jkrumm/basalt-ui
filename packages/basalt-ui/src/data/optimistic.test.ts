@@ -123,6 +123,33 @@ describe('optimistic', () => {
     })
   })
 
+  test('the last settle also invalidates what an earlier mutation with this key wrote', async () => {
+    const { client, run, invalidate } = setup()
+    const other = ['todos']
+    const second = optimistic<string>({
+      key: KEY,
+      targets: [{ queryKey: other, apply: (prev) => prev }],
+    })
+    const a = deferred()
+    const b = deferred()
+    const pendingA = run(() => a.promise, 'A')
+    const options = { mutationFn: () => b.promise, ...second } as MutationOptions<
+      unknown,
+      Error,
+      string
+    >
+    const pendingB = client.getMutationCache().build(client, options).execute('B')
+    await settle()
+    a.resolve()
+    await pendingA
+    b.resolve()
+    await pendingB
+    expect(invalidate.mock.calls.map(([filters]) => filters)).toEqual([
+      { queryKey: KEY, exact: true },
+      { queryKey: other, exact: true },
+    ])
+  })
+
   test('an unrelated pending mutation does not block the invalidate', async () => {
     const { client, run, invalidate } = setup()
     const unrelated = client

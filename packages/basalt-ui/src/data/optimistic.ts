@@ -33,6 +33,9 @@ type Snapshot = { queryKey: QueryKey; previous: unknown; written: unknown }
 /** Every `onMutate` result of these handlers: how a pending mutation says which entries it wrote. */
 const written = new WeakSet<object>()
 
+/** Targets of mutations that settled while another with their key was pending: the last settle's to refetch. */
+const owed = new WeakMap<QueryClient, Map<string, Map<string, QueryKey>>>()
+
 /** The hashed keys a pending mutation has written ahead of the server. A refetch now would undo them. */
 export function optimisticPendingKeys(client: QueryClient): ReadonlySet<string> {
   const keys = new Set<string>()
@@ -120,9 +123,16 @@ export function optimistic<V, T = unknown>(
     },
     async onSettled(_data, _error, _variables, _snapshots, { client }) {
       // The current mutation still counts while its own onSettled runs, so 1 means the last one.
-      if (client.isMutating({ mutationKey: key }) !== 1) return
+      const groups = owed.get(client) ?? new Map<string, Map<string, QueryKey>>()
+      const group = groups.get(hashKey(key)) ?? new Map<string, QueryKey>()
+      for (const { queryKey } of targets) group.set(hashKey(queryKey), queryKey)
+      if (client.isMutating({ mutationKey: key }) !== 1) {
+        owed.set(client, groups.set(hashKey(key), group))
+        return
+      }
+      groups.delete(hashKey(key))
       await Promise.all(
-        targets.map(({ queryKey }) => client.invalidateQueries({ queryKey, exact: true })),
+        [...group.values()].map((queryKey) => client.invalidateQueries({ queryKey, exact: true })),
       )
     },
   }
