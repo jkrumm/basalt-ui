@@ -232,3 +232,58 @@ describe('WizardDialog, a failed save', () => {
     })
   }
 })
+
+function CrossStepWizard({ path }: { path: string[] }) {
+  const form = useAppForm({
+    defaultValues: { name: 'Acme', seats: 1 },
+    validators: {
+      onDynamic: z
+        .object({ name: z.string(), seats: z.number() })
+        .refine((v) => v.seats > 1, { message: 'Acme needs two seats.', path }),
+    },
+  })
+  const step = (label: string, name: 'name' | 'seats') => ({
+    label,
+    title: label,
+    render: (f: typeof form) => (
+      <f.AppField name={name}>
+        {(field) => <field.FormField label={label}>{() => <Input />}</field.FormField>}
+      </f.AppField>
+    ),
+    valid: () => true,
+    summary: () => [{ label, value: '' }],
+  })
+  return (
+    <Dialog defaultOpen>
+      <DialogContent title="New contract" split>
+        <WizardDialog
+          form={form}
+          steps={[step('Customer', 'name'), step('Seats', 'seats')]}
+          preview={() => null}
+          submitLabel="Create contract"
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+describe('WizardDialog, a refusal by the onDynamic schema', () => {
+  for (const [name, path] of [
+    ["a field's issue", ['seats']],
+    ['a field of an earlier step', ['name']],
+    ['an issue without a path', []],
+  ] as const) {
+    test(`with ${name} shows its message on the review step`, async () => {
+      render(<CrossStepWizard path={[...path]} />)
+      fireEvent.click(primary())
+      fireEvent.click(primary())
+      expect(heading()).toBe('Review')
+      fireEvent.click(primary())
+      await waitFor(() =>
+        expect(document.querySelector('[data-slot="wizard-error"]')?.textContent).toBe(
+          'Acme needs two seats.',
+        ),
+      )
+    })
+  }
+})

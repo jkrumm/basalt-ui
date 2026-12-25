@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
+import { externalField } from '../core/external-field'
 import type { ControlHandle } from '../core/ports'
 import { Page } from '../page/page'
 import { PageAside } from '../page/page-aside'
@@ -1226,5 +1227,31 @@ describe('a table acts on and shows the rows the reader sees', () => {
   ])("pager 'more' with no cursor draws the pages on %s", (_name, mode) => {
     render(<Subject options={{ pager: 'more', pageSize: 1, mode: mode as never }} />)
     expect(screen.getByRole('button', { name: 'Next page' })).toBeTruthy()
+  })
+})
+
+describe('a page multi filter whose default is not empty', () => {
+  const none: readonly string[] = []
+  const picked = externalField<readonly string[]>(
+    { get: () => none, set: () => undefined, subscribe: () => () => undefined },
+    { key: 'state', kind: 'multi', fallback: ['Eng'] },
+  )
+
+  test('emptied, it keeps every row', () => {
+    render(
+      <Subject
+        options={
+          {
+            filters: [
+              {
+                state: picked,
+                match: (row: Row, values: readonly string[]) => values.includes(row.state),
+              },
+            ],
+          } as unknown as Options
+        }
+      />,
+    )
+    expect(names()).toHaveLength(3)
   })
 })

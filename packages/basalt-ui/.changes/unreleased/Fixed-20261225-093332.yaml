@@ -1,5 +1,5 @@
 kind: Fixed
-body: "\"Reset all\" in a row of filters now makes one history entry, appears on a deep link, and no longer resets a multi-select that holds every option."
+body: "\"Reset all\" in a row of filters now makes one history entry, appears on a deep link, and no longer resets a multi-select with an empty default that holds every option."
 time: 2026-12-25T09:33:32.872516+01:00
 custom:
     Issues: "11014"

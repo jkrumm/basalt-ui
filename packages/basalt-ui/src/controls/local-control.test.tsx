@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { ChartCard } from '../charts/parts/chart-card'
+import { externalField } from '../core/external-field'
 import { Input } from '../ui/input'
+import { ResetAll } from './control-frame'
 import { filterSlot } from './filter-slot'
 import { FormField } from './form-field'
 import { useLocalControl } from './local-control'
@@ -109,3 +111,60 @@ const WINDOWS = [
 function useWindow() {
   return useLocalControl<'24h' | '7d'>('24h', { key: 'window', kind: 'enum', options: WINDOWS })
 }
+
+describe('a list default in a widget or external multi', () => {
+  const options = [
+    { value: 'eu', label: 'Europe' },
+    { value: 'us', label: 'United States' },
+  ]
+  const fallback: readonly string[] = ['eu']
+  let held = fallback
+  const listeners = new Set<() => void>()
+  const external = externalField<readonly string[]>(
+    {
+      get: () => held,
+      set: (next) => {
+        held = next
+        for (const cb of listeners) cb()
+      },
+      subscribe: (cb) => {
+        listeners.add(cb)
+        return () => listeners.delete(cb)
+      },
+    },
+    { key: 'region', kind: 'multi', fallback },
+  )
+
+  function Page({ kind }: { kind: 'local' | 'external' }) {
+    const local = useLocalControl<readonly string[]>(['eu'], { key: 'region', kind: 'multi' })
+    const handle = kind === 'local' ? local : external
+    const [value, set] = handle.useValue()
+    return (
+      <>
+        <button type="button" onClick={() => set([])}>
+          empty
+        </button>
+        <output>{value.join()}</output>
+        <ResetAll specs={[spec(handle as never, 'Region', { options })]} />
+      </>
+    )
+  }
+
+  for (const kind of ['local', 'external'] as const) {
+    test(`${kind}: emptied, Reset all appears and restores it`, () => {
+      const { getByText, queryByText, container } = render(<Page kind={kind} />)
+      expect(queryByText('Reset all')).toBeNull()
+      fireEvent.click(getByText('empty'))
+      fireEvent.click(getByText('Reset all'))
+      expect(container.querySelector('output')?.textContent).toBe('eu')
+    })
+  }
+
+  test('an external list rebuilt with the default members reads as the default', () => {
+    const rebuilt = externalField<readonly string[]>(
+      { get: () => ['us', 'eu'], set: () => undefined, subscribe: () => () => undefined },
+      { key: 'region', kind: 'multi', fallback: ['eu', 'us'] },
+    )
+    expect(rebuilt.isDefault).toBe(true)
+  })
+})
