@@ -9,6 +9,7 @@
 set -euo pipefail
 
 TGZ="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+. "$(cd "$(dirname "$0")" && pwd)/cooldown-install.sh"
 if command -v bun >/dev/null 2>&1; then
   echo "bun is on PATH ($(command -v bun)): this smoke proves the CLI without it" >&2
   exit 1
@@ -18,16 +19,12 @@ node -e 'const [a, b] = process.versions.node.split(".").map(Number); if (a < 22
 APP="$(mktemp -d)"
 trap 'rm -rf "$APP"' EXIT
 cd "$APP"
-# Resolve only releases at least three days old (the pack test's cooldown), in this install and the
-# ones `init` runs: a fresh upstream release can list versions and tarballs the registry does not serve yet.
-npm_config_before="$(node -p 'new Date(Date.now() - 3 * 864e5).toISOString()')"
-export npm_config_before
 git init -q
 git config user.email smoke@example.com
 git config user.name smoke
 printf '{ "name": "node-cli-smoke", "private": true, "type": "module" }\n' >package.json
 # React is the app's own; init installs the profile's peers on top of it.
-npm install --no-audit --no-fund --save-exact "$TGZ" react@19 react-dom@19
+cooldown_install --no-audit --no-fund --save-exact "$TGZ" react@19 react-dom@19
 mkdir -p src
 printf "export const title = 'smoke'\n" >src/index.ts
 printf '.page { color: var(--basalt-ink); }\n' >src/styles.css
