@@ -93,11 +93,11 @@ The table is itself an island, and the most expensive one of the page: it hydrat
   ```
 
   Leave the directive off those until a reader needs the behaviour.
-- **Put the island where the reader acts.** 61 parts are best at `client:visible`, which loads them when they scroll into view. A dialog or a menu below the fold costs nothing until then:
+- **Put the island where the reader acts.** 60 parts are best at `client:visible`, which loads them when they scroll into view. A dialog or a menu below the fold costs nothing until then:
 
   ```bash
   jq '[.parts[] | select(.best == "visible")] | length' docs/v3/verdicts/astro-matrix.json
-  # 61
+  # 60
   ```
 - **Leave a table static unless readers sort it.** A static table is 0 bytes. The sortable one adds 311.4 kB, and a page whose only island is that table loads 382.2 kB in total, runtime included:
 
