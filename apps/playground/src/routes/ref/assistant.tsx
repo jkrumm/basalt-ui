@@ -5,6 +5,7 @@ import { defineControls, field } from 'basalt-ui/router'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { Assistant } from '../../../../../packages/basalt-ui/blocks/assistant/Assistant'
+import type { Feedback } from '../../../../../packages/basalt-ui/blocks/assistant/Assistant'
 import type { Turn } from '../../../../../packages/basalt-ui/blocks/assistant/model'
 import { label } from '../../demo/i18n'
 import { MODELS, answerApproval, mentionLoader, useSeedTurns } from '../../demo/ref-assistant'
@@ -27,6 +28,8 @@ function AssistantRoute(): ReactElement {
   const [own, setTurns] = useState<readonly Turn[] | null>(null)
   const turns = own ?? seeded
   const words = useAssistantWords()
+  const [models, setModels] = useState<readonly string[]>(['atlas-4', 'swift-2'])
+  const [feedback, setFeedback] = useState<Readonly<Record<string, Feedback>>>({})
   return (
     <Assistant
       words={words}
@@ -35,6 +38,10 @@ function AssistantRoute(): ReactElement {
       draft={draft}
       mentions={mentionLoader}
       models={MODELS}
+      selectedModels={models}
+      onModelChange={setModels}
+      feedback={feedback}
+      onFeedback={(id, value) => setFeedback((before) => ({ ...before, [id]: value }))}
       onStop={() => undefined}
       onNew={() => setTurns([])}
       onRegenerate={() => undefined}
