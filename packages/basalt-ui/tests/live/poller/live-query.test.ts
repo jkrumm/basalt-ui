@@ -235,6 +235,31 @@ describe('class mapping', () => {
   })
 })
 
+describe('a pushed query in a hidden tab', () => {
+  test('background: true polls on at the safety cadence, without it the poll pauses', async () => {
+    const client = createQueryClient()
+    client.mount()
+    setStreamLive(client, true)
+    const paused = countingFetch(clock)
+    const running = countingFetch(clock)
+    const pushed = (key: string, queryFn: () => Promise<unknown>, extra: { background?: true }) =>
+      liveQuery(queryOptions({ queryKey: [key], queryFn }), {
+        class: 'pushed',
+        fallback: 1_000,
+        safety: 10_000,
+        ...extra,
+      })
+    mount(client, pushed('paused', paused.queryFn, {}))
+    mount(client, pushed('running', running.queryFn, { background: true }))
+    await clock.advance(1_000)
+    core.focusManager.setFocused(false)
+    await clock.advance(60_000)
+    expect(paused.starts.length).toBe(1) // the mount fetch alone
+    expect(running.starts.length).toBeGreaterThanOrEqual(5)
+    expect(running.starts.length).toBeLessThanOrEqual(7) // safety, not fallback
+  })
+})
+
 describe('tick rules', () => {
   test('pauseWhileMutating: no tick while a mutation with the key is in flight', async () => {
     const client = createQueryClient()

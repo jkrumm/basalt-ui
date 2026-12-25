@@ -4,7 +4,7 @@
  * live-realtime.md section 5. A fake scheduler and `fakeChannel` throughout; the two cases that
  * need a real channel (an unparseable frame, a beat) run `createChannel` on an in-memory transport.
  */
-import { QueryObserver, queryOptions } from '@tanstack/react-query'
+import { QueryObserver, focusManager, queryOptions } from '@tanstack/react-query'
 import type { MutationOptions, QueryClient, QueryKey } from '@tanstack/react-query'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { createChannel } from '../../core/channel'
@@ -164,6 +164,7 @@ let stops: (() => void)[] = []
 afterEach(() => {
   for (const stop of stops) stop()
   stops = []
+  focusManager.setFocused(undefined)
 })
 
 async function bound(
@@ -868,6 +869,146 @@ describe('a flush and a fetch that is still running', () => {
     expect(fetches()).toBe(1)
     gate.resolve()
     await done
+  })
+})
+
+// ---- a hidden tab ------------------------------------------------------------------------------
+
+describe('a hidden tab', () => {
+  /** Two observed pushed queries, one per tier, on a fake clock; each fetch takes `ms`. */
+  async function tab(ms = 100) {
+    const client = createQueryClient()
+    client.mount()
+    const clock = fakeScheduler()
+    const channel = fakeChannel<Change | null>()
+    const fetches = { needs: 0, kpis: 0 }
+    let server = 0
+    stops.push(
+      bindInvalidation<Change | null, Root>(client, channel, {
+        roots: ROOTS,
+        aggregates: AGGREGATES,
+        patch: (c) => {
+          if (c?.kind === 'patch') client.setQueryData(['needs'], -1)
+        },
+        map: (c) => (c?.kind === 'patch' ? 'none' : 'all'),
+        scheduler: clock.scheduler,
+      }).start(),
+      () => client.unmount(),
+    )
+    for (const root of ['needs', 'kpis'] as const) {
+      const options = liveQuery(
+        queryOptions({
+          queryKey: [root],
+          queryFn: () => {
+            fetches[root]++
+            const value = server
+            return new Promise<number>((resolve) => clock.scheduler.set(() => resolve(value), ms))
+          },
+        }),
+        { class: 'pushed', fallback: () => false, safety: false },
+      )
+      stops.push(new QueryObserver(client, options).subscribe(() => {}))
+    }
+    const run = async (time: number) => {
+      for (let t = 0; t < time; t += 50) {
+        clock.advance(50)
+        await settle()
+      }
+    }
+    await run(ms)
+    const reset = () => Object.assign(fetches, { needs: 0, kpis: 0 })
+    reset()
+    const change = (kind = 'issue') => {
+      server++
+      channel.emit({ kind, ref: null })
+    }
+    const marked = (root: string) => client.getQueryState([root])?.isInvalidated
+    const data = () => client.getQueryData<number>(['needs'])
+    return { client, channel, fetches, reset, change, run, marked, data }
+  }
+
+  test('frames start no fetch; showing the tab starts one per mounted pushed query', async () => {
+    const { change, run, fetches, marked, data } = await tab()
+    focusManager.setFocused(false)
+    for (let i = 0; i < 3; i++) {
+      change()
+      await run(3_000)
+    }
+    expect(fetches).toEqual({ needs: 0, kpis: 0 })
+    expect([marked('needs'), marked('kpis')]).toEqual([true, true])
+    focusManager.setFocused(true)
+    await run(5_000)
+    expect(fetches).toEqual({ needs: 1, kpis: 1 })
+    expect(data()).toBe(3)
+    expect([marked('needs'), marked('kpis')]).toEqual([false, false])
+  })
+
+  test('a fetch that was running at the first frame is not repeated until the tab shows', async () => {
+    const { client, change, run, fetches, reset, marked, data } = await tab(4_000)
+    void client.invalidateQueries()
+    focusManager.setFocused(false)
+    for (let i = 0; i < 3; i++) change()
+    await run(3_000) // both tiers flush while the fetches run
+    expect(fetches).toEqual({ needs: 1, kpis: 1 })
+    await run(6_000)
+    expect(fetches).toEqual({ needs: 1, kpis: 1 })
+    expect([marked('needs'), marked('kpis')]).toEqual([true, true])
+    reset()
+    focusManager.setFocused(true)
+    await run(10_000)
+    expect(fetches).toEqual({ needs: 1, kpis: 1 })
+    expect(data()).toBe(3)
+  })
+
+  test('a flush still pending when the tab shows does fetch', async () => {
+    const { change, run, fetches } = await tab()
+    focusManager.setFocused(false)
+    change()
+    await run(100)
+    focusManager.setFocused(true)
+    expect(fetches).toEqual({ needs: 0, kpis: 0 })
+    await run(3_000)
+    expect(fetches).toEqual({ needs: 1, kpis: 1 })
+  })
+
+  test('a gap marks every pushed query, and one a patch then writes is still read once', async () => {
+    const { channel, change, run, fetches, marked, data } = await tab()
+    focusManager.setFocused(false)
+    channel.drop()
+    channel.setStatus('live')
+    await run(3_000)
+    expect([marked('needs'), marked('kpis')]).toEqual([true, true])
+    change('patch')
+    expect(data()).toBe(-1) // the patch still runs for a hidden tab
+    expect(marked('needs')).toBe(true)
+    await run(3_000)
+    expect(fetches).toEqual({ needs: 0, kpis: 0 })
+    focusManager.setFocused(true)
+    await run(3_000)
+    expect(fetches).toEqual({ needs: 1, kpis: 1 })
+    expect(data()).toBe(1)
+    change('patch') // read since: a patch alone marks nothing
+    expect(marked('needs')).toBe(false)
+  })
+
+  test('a patch does not mark an entry a pending optimistic mutation holds', async () => {
+    const { client, change, run, fetches, marked, data } = await tab()
+    focusManager.setFocused(false)
+    change()
+    await run(500)
+    const gate = Promise.withResolvers<void>()
+    const done = mutate(client, () => gate.promise, 42)
+    await settle()
+    change('patch')
+    expect(marked('needs')).toBe(false)
+    focusManager.setFocused(true)
+    await run(500)
+    expect(fetches.needs).toBe(0)
+    gate.resolve()
+    await run(500)
+    await done
+    expect(fetches.needs).toBe(1)
+    expect(data()).toBe(2)
   })
 })
 

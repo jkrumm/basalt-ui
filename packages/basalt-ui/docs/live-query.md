@@ -21,7 +21,8 @@ offline, mutating (`pauseWhileMutating`) or after a 401/403, and a function `eve
 while the stream is down and at `safety` while it is live; `safety: false` never polls while live.
 Either may be a function `(query) => number | false`, as a ticker's `every`: `false` sets no timer
 for that query (frames still invalidate it), and with no number from either it is stale after 30 s,
-like an idle ticker. Needs a client from `createQueryClient`.
+like an idle ticker. In a hidden tab a `pushed` query pauses its poll and frames only mark it; it is
+read once when the tab shows. `background: true` keeps the poll running there. Needs a client from `createQueryClient`.
 
 ## Signature
 

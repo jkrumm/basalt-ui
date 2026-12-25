@@ -8,7 +8,7 @@
  * import or at `bindInvalidation`; the subscription exists between `start()` and the stop it returns.
  * Optional peer: @tanstack/react-query.
  */
-import { hashKey, notifyManager } from '@tanstack/react-query'
+import { focusManager, hashKey, notifyManager } from '@tanstack/react-query'
 import type { Query, QueryCacheNotifyEvent, QueryClient, QueryKey } from '@tanstack/react-query'
 import type { Channel, Delivered, Scheduler } from '../../core/channel'
 import { attachChannel } from './connection'
@@ -103,7 +103,9 @@ function toTest<R extends string>(affects: Affects<R>): KeyTest {
  * between `fallback` and `safety`. A flush never cancels a running fetch: it joins it and fetches
  * once more when it ends, so a fetch slower than the frames still delivers. An entry a pending
  * `optimistic` mutation has written is left alone, unmarked, so a window focus does not fetch it
- * either; that mutation's settle refetches it.
+ * either; that mutation's settle refetches it. In a hidden tab a flush starts no fetch: it marks
+ * the queries, and each mounted one is read once when the tab shows. `patch` still runs there. A
+ * query that feeds the title or a badge sets `background: true` on its class and polls on.
  * It also feeds the channel's state to `useConnection` (stream word, last frame, connect failures)
  * until the stop. Beat events are the channel's (`beats`) and never reach `map`;
  * pass the channel's `greeting` so the greeting does not reach `map` either.
@@ -175,7 +177,10 @@ export function bindInvalidation<F, R extends string>(
     let aggregateTests: KeyTest[] = []
     // Queries that were fetching when a flush matched them: their answer may predate the frame.
     const behind = new Set<AnyQuery>()
+    // Queries a flush marked in a hidden tab, until a fetch of them succeeds.
+    const unread = new Set<AnyQuery>()
     const invalidate = (match: (query: AnyQuery) => boolean) => {
+      const hidden = !focusManager.isFocused()
       const pending = optimisticPendingKeys(client)
       const held = new Set<AnyQuery>()
       for (const query of client.getQueryCache().findAll() as AnyQuery[]) {
@@ -185,19 +190,36 @@ export function bindInvalidation<F, R extends string>(
           behind.delete(query)
           if (pending.has(hashKey(query.queryKey))) held.add(query)
         }
+        if (hidden && !held.has(query)) unread.add(query)
       }
       void client.invalidateQueries(
-        { predicate: (q) => match(q as AnyQuery) && !held.has(q as AnyQuery) },
+        {
+          predicate: (q) => match(q as AnyQuery) && !held.has(q as AnyQuery),
+          // Hidden: only mark. The class's `refetchOnWindowFocus` reads a marked query on show.
+          refetchType: hidden ? 'none' : 'active',
+        },
         { cancelRefetch: false },
       )
+    }
+    /** A cache write clears the mark, and with it the read on show: put it back, without a fetch. */
+    const remark = () => {
+      if (unread.size === 0) return
+      const pending = optimisticPendingKeys(client)
+      for (const query of unread) if (!pending.has(hashKey(query.queryKey))) query.invalidate()
     }
 
     const onFetchEnd = (event: QueryCacheNotifyEvent) => {
       const query = event.query as AnyQuery
-      if (event.type === 'removed') behind.delete(query)
-      if (event.type !== 'updated' || !behind.has(query)) return
+      if (event.type === 'removed') {
+        behind.delete(query)
+        unread.delete(query)
+      }
+      if (event.type !== 'updated') return
       const { action } = event
-      if ((action.type === 'success' && !action.manual) || action.type === 'error') {
+      const fetched = action.type === 'success' && !action.manual
+      if (fetched) unread.delete(query)
+      if (!behind.has(query)) return
+      if (fetched || action.type === 'error') {
         behind.delete(query)
         invalidate((other) => other === query)
       } else if (action.type === 'setState' && query.state.fetchStatus === 'idle') {
@@ -239,6 +261,7 @@ export function bindInvalidation<F, R extends string>(
       } catch (error) {
         console.error('[basalt] bindInvalidation: patch threw', error)
       }
+      remark()
       try {
         return o.map(frame, env)
       } catch (error) {
