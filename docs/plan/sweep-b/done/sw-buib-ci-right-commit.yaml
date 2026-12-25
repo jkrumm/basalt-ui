@@ -1,6 +1,8 @@
 title: 'The merge guard and the red report judge the commit they mean'
 kind: bug
 prio: 20
+issue: 10791
+outcome: done
 paths:
   - scripts/merge-guard.ts
   - scripts/ci-report.ts
