@@ -25,10 +25,10 @@ bun run reading [-- --strict]                  # every built reading page at 144
 
 ## Proof objects
 
-The landing page shows only what `scripts/proof.ts` wrote: pictures of built pages, real `init`, `doctor` and
-`lint` output (`src/data/proof.json`, `src/assets/proof/`, both committed because the image has no browser), and the
-counts read from the package (`src/data/facts.json`, ignored: `dev`, `typecheck`, `build` and `proof.test.ts` write it
-first). Never type a count or a transcript into a page.
+The landing page shows only what two scripts wrote: `scripts/proof.ts` the pictures of built pages and the real `init`,
+`doctor` and `lint` output (`src/data/proof.json`, `src/assets/proof/`, committed because the image has no browser),
+`scripts/facts.ts` the counts read from the package (`src/data/facts.json`, ignored: `dev`, `typecheck`, `build` and
+`proof.test.ts` write it first). Never type a count or a transcript into a page.
 
 ```bash
 bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
