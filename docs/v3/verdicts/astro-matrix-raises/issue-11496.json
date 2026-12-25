@@ -1,0 +1,9 @@
+{
+  "reason": "BandStrip labels, selection and hatched absence and IntervalTrack hatching, rings, open spans, selection and row ends grow the chart islands (Issue 11496)",
+  "by": {
+    "band-strip.further": 3134,
+    "family:charts.idle": 3099,
+    "family:charts.load": 3097,
+    "family:charts.only": 3096
+  }
+}
