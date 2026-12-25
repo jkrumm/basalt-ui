@@ -42,6 +42,20 @@ export function liveSearch(router: LooseRouter): Raw {
   return queued === undefined ? search : { ...search, ...queued.resets, ...queued.patch }
 }
 
+/** History moves seen per router: a Back returns to the same entry, so its key alone cannot say. */
+const moved = new WeakMap<LooseRouter, { count: number }>()
+
+export function movesOf(router: LooseRouter): number {
+  const known = moved.get(router)
+  if (known) return known.count
+  const moves = { count: 0 }
+  moved.set(router, moves)
+  router.history.subscribe(() => {
+    moves.count += 1
+  })
+  return 0
+}
+
 function flushWrites(): void {
   for (const [router, { resets, patch, push }] of pendingWrites) {
     pendingWrites.delete(router)

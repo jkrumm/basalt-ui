@@ -31,7 +31,7 @@ import { labelOf, optionsOf } from './field'
 import { hrefHook } from './href'
 import type { ValuesOf, WindowOf } from './values'
 import { KEEP_KEY, chosenStrip, orderMiddlewares } from './middleware'
-import { asRecord, liveSearch, queueWrite, report } from './write-queue'
+import { asRecord, liveSearch, movesOf, queueWrite, report } from './write-queue'
 import { assertNoConflict, assertNoUrlThunk, claimParams } from './ownership'
 import { attachWidgets, ownsHandle } from './widgets'
 import type {
@@ -242,20 +242,6 @@ export type LooseRouter = {
   }
   getMatchedRoutes(pathname: string): readonly [readonly { id: string }[], ...unknown[]]
   routesById: Record<string, LooseRoute | undefined>
-}
-
-/** History moves seen per router: a Back returns to the same entry, so its key alone cannot say. */
-const moved = new WeakMap<LooseRouter, { count: number }>()
-
-function movesOf(router: LooseRouter): number {
-  const known = moved.get(router)
-  if (known) return known.count
-  const moves = { count: 0 }
-  moved.set(router, moves)
-  router.history.subscribe(() => {
-    moves.count += 1
-  })
-  return 0
 }
 
 type SelectSearch = <T>(options: {
