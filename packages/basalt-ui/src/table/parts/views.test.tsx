@@ -671,6 +671,32 @@ describe("a caller's ViewStore", () => {
     expect(tab(/^Open/).textContent).toContain('17')
   })
 
+  test('+ View saves nothing while the list is pending or after it failed', async () => {
+    for (const list of [
+      () => new Promise<View[]>(() => {}),
+      () => Promise.reject(new Error('no')),
+    ]) {
+      const store = { ...memoryStore([]), list }
+      const save = jest.fn(store.save)
+      const view = render(<Subject store={{ ...store, save }} />)
+      await settled()
+      await click(screen.getByRole('button', { name: 'Add view' }))
+      expect(save).not.toHaveBeenCalled()
+      view.unmount()
+    }
+  })
+
+  test('+ View saves nothing into a swapped store whose list is pending', async () => {
+    const next = { ...memoryStore([]), list: () => new Promise<View[]>(() => {}) }
+    const save = jest.fn(next.save)
+    const view = render(<Subject store={memoryStore(saveView([], 'Open', state({})).views)} />)
+    await settled()
+    view.rerender(<Subject store={{ ...next, save }} />)
+    await settled()
+    await click(screen.getByRole('button', { name: 'Add view' }))
+    expect(save).not.toHaveBeenCalled()
+  })
+
   test('a refused write keeps the list as it was and says so', async () => {
     const store = memoryStore(saveView([], 'Open', state({})).views, {}, true)
     render(<Subject store={store} />)
