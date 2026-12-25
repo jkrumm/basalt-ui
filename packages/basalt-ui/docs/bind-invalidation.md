@@ -19,7 +19,8 @@ live, and every `reset` (a 410 or a cursorless reconnect), is a gap and applies 
 It also tells the live runtime whether the stream is live, which moves `pushed` queries
 between `fallback` and `safety`. A flush never cancels a running fetch: it joins it and fetches
 once more when it ends, so a fetch slower than the frames still delivers. An entry a pending
-`optimistic` mutation has written is only marked stale; that mutation's settle refetches it.
+`optimistic` mutation has written is left alone, unmarked, so a window focus does not fetch it
+either; that mutation's settle refetches it.
 It also feeds the channel's state to `useConnection` (stream word, last frame, connect failures)
 until the stop. Beat events are the channel's (`beats`) and never reach `map`;
 pass the channel's `greeting` so the greeting does not reach `map` either.

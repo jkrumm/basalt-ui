@@ -102,7 +102,8 @@ function toTest<R extends string>(affects: Affects<R>): KeyTest {
  * It also tells the live runtime whether the stream is live, which moves `pushed` queries
  * between `fallback` and `safety`. A flush never cancels a running fetch: it joins it and fetches
  * once more when it ends, so a fetch slower than the frames still delivers. An entry a pending
- * `optimistic` mutation has written is only marked stale; that mutation's settle refetches it.
+ * `optimistic` mutation has written is left alone, unmarked, so a window focus does not fetch it
+ * either; that mutation's settle refetches it.
  * It also feeds the channel's state to `useConnection` (stream word, last frame, connect failures)
  * until the stop. Beat events are the channel's (`beats`) and never reach `map`;
  * pass the channel's `greeting` so the greeting does not reach `map` either.
@@ -185,7 +186,6 @@ export function bindInvalidation<F, R extends string>(
           if (pending.has(hashKey(query.queryKey))) held.add(query)
         }
       }
-      for (const query of held) query.invalidate()
       void client.invalidateQueries(
         { predicate: (q) => match(q as AnyQuery) && !held.has(q as AnyQuery) },
         { cancelRefetch: false },
@@ -204,7 +204,9 @@ export function bindInvalidation<F, R extends string>(
         // Cancelled, mostly to write the entry (`optimistic`): a refetch would undo that, so only mark
         // it. Cache listeners run inside the cancel, and the write that follows would clear the mark.
         behind.delete(query)
-        notifyManager.schedule(() => query.invalidate())
+        notifyManager.schedule(() => {
+          if (!optimisticPendingKeys(client).has(hashKey(query.queryKey))) query.invalidate()
+        })
       }
     }
 

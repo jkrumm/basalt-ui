@@ -804,12 +804,24 @@ describe('a flush and a fetch that is still running', () => {
     await run(3_000)
     expect(fetches()).toBe(1)
     expect(data()).toBe(42)
-    expect(client.getQueryState(['needs'])?.isInvalidated).toBe(true)
+    expect(client.getQueryState(['needs'])?.isInvalidated).toBe(false)
     gate.resolve()
     await run(1_000)
     await done
     expect(fetches()).toBe(2)
     expect(data()).toBe(2)
+  })
+
+  test("an app's own cancel of the awaited fetch leaves it stale and unfetched", async () => {
+    const { client, change, run, fetches } = await slow()
+    change()
+    await run(300)
+    change()
+    await run(300)
+    await client.cancelQueries({ queryKey: ['needs'] })
+    await run(2_000)
+    expect(fetches()).toBe(1)
+    expect(client.getQueryState(['needs'])?.isInvalidated).toBe(true)
   })
 
   test('a frame during a pending optimistic mutation does not undo its write', async () => {
@@ -821,6 +833,7 @@ describe('a flush and a fetch that is still running', () => {
     await run(2_000)
     expect(fetches()).toBe(0)
     expect(data()).toBe(42)
+    expect(client.getQueryState(['needs'])?.isInvalidated).toBe(false)
     gate.resolve()
     await run(1_000)
     await done
