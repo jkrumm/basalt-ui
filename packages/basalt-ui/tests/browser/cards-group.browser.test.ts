@@ -94,13 +94,14 @@ describe('StatGroup shared failure on a phone', () => {
 describe('StatGroup strip errors on a phone', () => {
   test('the shared message and its Retry cross no visible column divider', async () => {
     const page = await open(PHONE)
-    const crossed = await page.raw.evaluate(() => {
+    const { looked, crossed } = await page.raw.evaluate(() => {
       const root = document.querySelector('[data-testid="cg-strip-lifts"]')!
       const parts = [...root.querySelectorAll('[data-slot="stat-error"] :is(p > span, button)')]
-      const dividers = [...root.querySelectorAll('[data-slot="stat-cell"]')]
+      const cells = [...root.querySelectorAll('[data-slot="stat-cell"]')]
+      const dividers = cells
         .filter((cell) => getComputedStyle(cell).borderLeftWidth !== '0px')
         .map((cell) => cell.getBoundingClientRect())
-      return parts.flatMap((part) => {
+      const crossed = parts.flatMap((part) => {
         const r = part.getBoundingClientRect()
         return dividers
           .filter(
@@ -108,7 +109,18 @@ describe('StatGroup strip errors on a phone', () => {
           )
           .map((d) => `${part.textContent} crosses ${d.left}`)
       })
+      return {
+        looked: {
+          parts: parts.length,
+          cells: cells.length,
+          columns: new Set(cells.map((cell) => Math.round(cell.getBoundingClientRect().left))).size,
+        },
+        crossed,
+      }
     })
+    // The message alone: the fixture's one `retry` draws its button on another group. A group under one
+    // message draws no column rule, so what is looked at is the message over four cells in two columns.
+    expect(looked).toEqual({ parts: 1, cells: 4, columns: 2 })
     expect(crossed).toEqual([])
   })
 
@@ -134,6 +146,7 @@ describe('StatGroup strip errors on a phone', () => {
           : []
       }),
     )
+    expect(await page.count('[data-testid="cg-strip-own-errors"] [data-slot="stat-cell"]')).toBe(4)
     expect(wrong).toEqual([])
   })
 })
@@ -255,6 +268,7 @@ describe('StatGroup strip: ruled cells at 1800 and 390', () => {
         expect(cell.pill ?? '', `cell ${i} pill stays short`).not.toContain('vs prior')
       }
       const bases = await rects(page, 'cg-strip-fleet', '[data-slot="stat-base"]')
+      expect(bases.length).toBeGreaterThanOrEqual(cells.length - 1)
       const onFirstLine = bases.filter((b) => Math.abs(b.top - bases[0]!.top) <= 1)
       for (const base of onFirstLine)
         near(base.top, onFirstLine[0]!.top, 'base lines share a track')
