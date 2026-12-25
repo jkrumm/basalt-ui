@@ -105,9 +105,17 @@ export function formatNumber(format: Format, value: number, digits: number | und
     : format.number(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
 
-/** No change: zero, or a change that `digits` rounds away. */
-export function deltaFlat(value: number, digits: number | undefined): boolean {
-  return value === 0 || (digits !== undefined && Math.abs(value) < 0.5 * 10 ** -digits)
+/**
+ * No change: a change that rounds to zero at the precision that is printed, which is `digits`, else
+ * the currency's own, else the three of a plain number.
+ */
+export function deltaFlat(
+  value: number,
+  digits: number | undefined,
+  currency?: string | undefined,
+): boolean {
+  const printed = digits ?? (currency === undefined ? 3 : currencyDigits(currency))
+  return Math.abs(value) < 0.5 * 10 ** -printed
 }
 
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -433,7 +441,7 @@ export function DeltaCell({
   digits?: number | undefined
 }): ReactNode {
   // No change is not a figure: the muted dash, as an absent value (a chip would say `0`).
-  if (deltaFlat(value, digits)) return <Absent />
+  if (deltaFlat(value, digits, currency)) return <Absent />
   // The change slot the phone card keeps whole (table.css): its cell is no narrower than the chip
   return (
     <span data-slot="table-cell-stack-change">

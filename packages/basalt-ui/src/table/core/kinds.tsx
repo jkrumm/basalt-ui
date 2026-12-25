@@ -2058,13 +2058,13 @@ export function col<T>(): Col<T> {
         {
           text: (v, _row, format) =>
             // a zero change draws the dash, so it has no shown text
-            typeof v === 'number' && !deltaFlat(v, o.digits)
+            typeof v === 'number' && !deltaFlat(v, o.digits, o.currency)
               ? deltaLabel(format, v, o.unit, o.currency, o.digits)
               : '',
           spec: {
             copy: (row: T, format: Format) => {
               const v = read<T>(key)(row)
-              return typeof v === 'number' && !deltaFlat(v, o.digits)
+              return typeof v === 'number' && !deltaFlat(v, o.digits, o.currency)
                 ? deltaLabel(format, v, o.unit, o.currency, o.digits)
                 : ''
             },

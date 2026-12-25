@@ -269,6 +269,25 @@ describe('kind cells', () => {
     expect(chip?.textContent).toContain('-0,5')
   })
 
+  test('a delta that rounds to zero at its printed precision draws the dash', () => {
+    const en = createFormat({ locale: 'en' })
+    const draw = (value: number, currency?: string) =>
+      render(
+        <DeltaCell
+          value={value}
+          polarity="up-good"
+          format={en}
+          unit={undefined}
+          currency={currency}
+        />,
+      ).container
+    for (const container of [draw(0.1 + 0.2 - 0.3), draw(0.004, 'EUR'), draw(0.4, 'JPY')]) {
+      expect(container.querySelector('[data-slot="delta-badge"]')).toBeNull()
+      expect(container.textContent).toBe(ABSENT)
+    }
+    expect(draw(0.001).querySelector('[data-slot="delta-badge"]')).not.toBeNull()
+  })
+
   test('status is dot plus word; delta carries its sign; boolean a word', () => {
     expect(cell(c.status('state', { options: ['Open'], tone: () => 'good' })).textContent).toBe(
       'Open',

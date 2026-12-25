@@ -1,0 +1,5 @@
+kind: Fixed
+body: A table delta that rounds to zero at its printed precision draws the dash instead of a chip with a raw float.
+time: 2026-12-25T13:40:38.253676+01:00
+custom:
+    Issues: "11034"
