@@ -191,6 +191,7 @@
     "basalt/import-boundary": "off",
     "basalt/primitive-bypass": "off",
     "basalt/color-literal": "error",
+    "basalt/short-hex": "warn",
     "basalt/motion-literal": "error",
     "basalt/waiver-needs-reason": "error",
     "basalt/waiver-needs-mark": "warn",

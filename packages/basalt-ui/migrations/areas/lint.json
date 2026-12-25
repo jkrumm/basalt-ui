@@ -47,6 +47,17 @@
       "verify": "basalt-ui lint prints no site-copy warning"
     },
     {
+      "id": "lint-short-hex",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/short-hex at warn",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the rule. A hex of three or four digits inside a longer CSS string is a finding: beside a length with a unit or a border style ('1px solid #000'), or among the arguments of a gradient or color-mix ('linear-gradient(#000, #111)'); basalt/color-literal passes it as an issue number and reports what it did before. Take a BASALT.* token, alpha(BASALT.x, n) or the series file. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay is waived with // oxlint-disable-next-line basalt/short-hex -- <why>, and a file on a manifest deepRender path may waive it file-wide beside color-literal. An oxlint run with --deny-warnings fails on it at once",
+      "verify": "basalt-ui lint prints no short-hex warning"
+    },
+    {
       "id": "lint-waiver-needs-mark",
       "since": "3.35.0",
       "kind": "manual",
