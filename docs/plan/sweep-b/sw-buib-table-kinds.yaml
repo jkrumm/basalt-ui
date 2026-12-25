@@ -16,9 +16,9 @@ facts:
   what: |-
     packages/basalt-ui/src/table/core/kinds-cells.tsx, kinds.tsx and selection.ts in the same folder, packages/basalt-ui/src/table/layouts/board-layout.tsx, their tests, changie fragments.
   change: |-
-    1. Decide on the rounded hours that are printed. 2. Judge "flat" by the precision that is printed. 3. Clear the message when a move starts. 4. One Set for each pass; the Selection shape stays.
+    1. Decide on the rounded hours that are printed. 2. Judge "flat" by the precision that is printed. 3. Clear the message when a move starts. 4. One Set for each pass of toggleRows and selectedRows, and one memoized on the selection in useSelection behind its isSelected (selection.ts:147), which the header tick, the bulk bar and every row ask on each render; the Selection shape stays.
   acceptance: |-
-    Tests: 23.6 h reads 1 day and 23.4 h reads 23 hr; 0.1 + 0.2 - 0.3 draws the dash; two failures of one card announce twice. Give the time of toggleRows and selectedRows over 10,000 ids before and after. make check-fast passes.
+    Tests: 23.6 h reads 1 day and 23.4 h reads 23 hr; 0.1 + 0.2 - 0.3 draws the dash; two failures of one card announce twice. Give the time over 10,000 ticked ids, before and after, of toggleRows, selectedRows and the hook's isSelected asked once for each id. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-
