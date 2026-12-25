@@ -15,7 +15,7 @@ facts:
   change: |-
     A fold command adds each row's raises to its literal and deletes the files; run it once, strip the raise history from the comments, and name it in the release steps beside the Astro fold. MAINTAINING.md says the fold is the one exception to "never edit the number".
   acceptance: |-
-    A test proves the effective ceiling of every row is the same before and after a fold, and ratchet.ts passes against origin/master. Land it while few branches are open, and rebase one open branch with a raise of its own to show it survives. make check-fast passes.
+    A test proves the effective ceiling of every row is the same before and after a fold. On the real tree, the ceilings `bun packages/basalt-ui/scripts/check-budgets.ts --report` prints are identical before and after the run, and `bun run check-budgets` (it runs the ratchet against origin/master) is green. Some literals sit in maps or constants (areas/ui.ts, messages.ts, provider.ts): the command deletes no file of a row it did not rewrite. Land it while few branches are open. On a throwaway branch of your own, cut before the fold, show that a raise file rebases cleanly and still lifts its row; touch no other branch. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone. The reasons of old raises live in git history only.
   not: |-

@@ -18,9 +18,9 @@ facts:
   what: |-
     packages/basalt-ui/src/tokens/derive.ts, emit.ts, ctl-vars.ts, emit.test.ts, emit-fallback.test.ts, golden and __snapshots__ in packages/basalt-ui/src/tokens.
   change: |-
-    Drop the three knobs with their machinery; keep the accent, the neutral preset, the vibrancy and the surface baseline. Keep the pin on the shipped tokens.css and delete the other two; emit-fallback.test.ts:40 then builds its sheet itself. Delete 3 with its tests.
+    Drop the three knobs with their machinery; keep the accent, the neutral preset, the vibrancy and the surface baseline. Keep the pin on the shipped tokens.css and delete the other two; emit-fallback.test.ts:40 then builds its sheet itself. Delete 3 with its tests; the dense block leaves buildPaletteCss's output with it, which is intended.
   acceptance: |-
-    tokens.css and every other generated token file are byte for byte the same. A changed token value fails exactly one pin: show it. Lines removed are stated. make check-fast passes.
+    tokens.css and every other generated token file are byte for byte the same. A changed default token value fails one default-sheet pin, src/css/tokens.css (src/css/generate.test.ts), beside the retuned golden hue-268-vibrancy-1.css, which stays: show both. Lines removed are stated. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

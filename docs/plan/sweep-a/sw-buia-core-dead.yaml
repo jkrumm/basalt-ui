@@ -13,7 +13,7 @@ facts:
   change: |-
     Delete them with their tests, and the entries of deleted test files in scripts/ci-weights.json in a separate commit. Keep one of each doubled test file. Keep shortDate with its two tests, one uneven groupsOf case and one once-only case of reportOnce. Export INK_FLIP and let the three tests that copy 0.565 read it. Rewrite docs/chart-card-states.md:49-53, which describes the unbuilt tooltip delays. Give the struck zone caption test (kit-fixes-expr7-labels.test.tsx:42-61) an assertion that can fail.
   acceptance: |-
-    git grep finds none of the deleted names. No public export goes: the frozen contract check and check-dist-layering stay unchanged. Every test name of parts/marks.test.ts that covers kept code still runs. State the net lines. make check passes.
+    git grep -w finds no deleted symbol under packages/basalt-ui/src and tests (data/live/bind-invalidation.ts keeps its own maxWait; changelogs, MIGRATING.md, migrations/ and docs/ history keep their mentions: never delete a migration row). No public export goes: the frozen contract check and check-dist-layering stay unchanged. Every test name of parts/marks.test.ts that covers kept code still runs. State the net lines. make check passes.
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-
