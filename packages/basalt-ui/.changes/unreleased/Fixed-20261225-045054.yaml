@@ -1,0 +1,5 @@
+kind: Fixed
+body: A view rename that the store refuses says the views could not be updated, not that the name is taken.
+time: 2026-12-25T04:50:54.702479+01:00
+custom:
+    Issues: "10753"

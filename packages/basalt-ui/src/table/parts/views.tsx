@@ -268,7 +268,7 @@ export type ViewsController<T> = {
   create(layout?: string): Promise<void>
   save(): Promise<void>
   discard(): void
-  rename(id: string, name: string): Promise<boolean>
+  rename(id: string, name: string): Promise<'saved' | 'taken' | 'failed'>
   duplicate(id: string): Promise<void>
   move(id: string, by: number): Promise<void>
   setDefault(id: string | undefined): Promise<void>
@@ -392,7 +392,8 @@ function useViewsController<T>(
     },
     async rename(id, name) {
       const renamed = renameView(list.views, id, name)
-      return renamed === undefined ? false : commit(renamed)
+      if (renamed === undefined) return 'taken'
+      return (await commit(renamed)) ? 'saved' : 'failed'
     },
     async duplicate(id) {
       const source = list.views.find((view) => view.id === id)

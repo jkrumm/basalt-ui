@@ -59,6 +59,7 @@ const AREAS = [
  */
 const SHARED = [
   'common.',
+  'table.viewFailed',
   'mark.',
   'live.dataAge',
   'lightbox.position',
