@@ -1,3 +1,0 @@
-export function Button(props: { variant?: string; className?: string; children?: unknown }) {
-  return props.children
-}
