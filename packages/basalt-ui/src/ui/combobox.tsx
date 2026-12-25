@@ -378,6 +378,7 @@ function CreatableRoot({
   autoHighlight,
   locale: ownLocale,
   children,
+  isItemEqualToValue,
   ...props
 }: CreatableRootProps): ReactElement {
   const appLocale = useLocale()
@@ -395,7 +396,16 @@ function CreatableRoot({
   )
   const typed = inputValue !== undefined ? String(inputValue) : typedState
   const text = typed.trim()
-  const known = [...items, ...created]
+  // A caller may add a created value to `items` itself; it is listed once.
+  const known = [
+    ...items,
+    ...created.filter(
+      (made) =>
+        !items.some(
+          (item) => Object.is(item, made) || isItemEqualToValue?.(item as never, made as never),
+        ),
+    ),
+  ]
   const taken = known.some(
     (item) => labelOf(item, itemToStringLabel).toLowerCase() === text.toLowerCase(),
   )
@@ -429,6 +439,7 @@ function CreatableRoot({
   return (
     <BaseCombobox.Root<unknown, boolean | undefined>
       {...props}
+      {...(isItemEqualToValue !== undefined && { isItemEqualToValue })}
       locale={locale}
       multiple={multiple}
       items={showCreate ? [...known, CREATE_ITEM] : known}
