@@ -1465,6 +1465,7 @@ describe('shot()', () => {
       at: expect.any(String),
       out: 'shots-1',
       round: 1,
+      ok: 2,
     })
     expect(logs.join('\n')).toContain('2 shots')
     expect(logs.join('\n')).toContain('1 not declared, 1 skipped, 1 failed')
@@ -1480,6 +1481,7 @@ describe('shot()', () => {
       at: expect.any(String),
       out: '.basalt/shots-3',
       round: 3,
+      ok: 2,
     })
     // The previous rounds stay: nothing is swapped or emptied.
     expect(existsSync(join(cwd, 'shots-1/metrics.json'))).toBe(true)

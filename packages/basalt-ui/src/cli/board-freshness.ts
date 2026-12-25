@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 
 import { playwrightInstall } from './package-manager'
 import { findPlaywright } from './playwright-home'
@@ -60,24 +60,45 @@ function walkUi(cwd: string, roots: string[], cap: number): Walk {
   return walk
 }
 
-/** The last board's time (ms), or null when `last.json` is absent, corrupt or has no parseable `at`. */
-function lastBoardAt(cwd: string): number | null {
+/** `ok`: how many shots of the round succeeded; null in a record written before it was counted. */
+type BoardRecord = { at: number; ok: number | null }
+
+/** One folder's record, or null when it is absent, corrupt or has no parseable `at`. */
+function readRecord(folder: string): BoardRecord | null {
   try {
-    const last: unknown = JSON.parse(readFileSync(resolve(cwd, LAST_SHOT), 'utf8'))
+    const last: unknown = JSON.parse(readFileSync(resolve(folder, LAST_SHOT), 'utf8'))
     if (typeof last !== 'object' || last === null) return null
-    const at = (last as { at?: unknown }).at
+    const { at, ok } = last as { at?: unknown; ok?: unknown }
     if (typeof at !== 'string') return null
     const ms = Date.parse(at)
-    return Number.isNaN(ms) ? null : ms
+    return Number.isNaN(ms) ? null : { at: ms, ok: typeof ok === 'number' ? ok : null }
   } catch {
     return null
   }
 }
 
 /**
- * The notice line when a UI file is newer than the last board, no valid board exists, or the walk
- * hit its cap (unknown is reported, never "fresh"); else null. The signal is mtime-based, so a
- * checkout or rebase can fire it on unchanged UI — a documented trade-off for a stat-only check.
+ * Where `shot` may have recorded a round: the install root, and each declared root's package folder
+ * (the nearest folder at or above it, below the install root, with a `package.json`).
+ */
+function recordFolders(cwd: string, roots: string[]): string[] {
+  const top = resolve(cwd)
+  const folders = new Set([top])
+  for (const root of roots) {
+    for (let dir = resolve(top, root); dir.startsWith(top + sep); dir = dirname(dir)) {
+      if (mtimeOf(join(dir, 'package.json')) === null) continue
+      folders.add(dir)
+      break
+    }
+  }
+  return [...folders]
+}
+
+/**
+ * The notice line when a UI file is newer than the newest board, no valid board exists, or the walk
+ * hit its cap (unknown is reported, never "fresh"); else null. A round with no successful shot is no
+ * board. The signal is mtime-based, so a checkout or rebase can fire it on unchanged UI — a
+ * documented trade-off for a stat-only check.
  */
 export function staleBoardNotice(
   cwd: string,
@@ -86,13 +107,16 @@ export function staleBoardNotice(
   site = false,
 ): string | null {
   const notice = site ? SITE_BOARD_NOTICE : BOARD_NOTICE
+  const records = recordFolders(cwd, roots)
+    .map(readRecord)
+    .filter((record) => record !== null)
   // A site that never shot has no board to be stale against: its first shot is its own call.
-  if (site && lastBoardAt(cwd) === null) return null
+  if (site && records.length === 0) return null
   const { newest, truncated } = walkUi(cwd, roots, walkCap)
   if (truncated) return notice
   if (newest === null) return null
-  const at = lastBoardAt(cwd)
-  return at === null || newest > at ? notice : null
+  const boards = records.filter((record) => record.ok !== 0).map((record) => record.at)
+  return boards.length === 0 || newest > Math.max(...boards) ? notice : null
 }
 
 /** Loads `<id>/package.json` from one directory; throws when unresolvable. */
