@@ -11,14 +11,15 @@ slots: [input]
 # Input
 
 A text input on Base UI. Works with no provider and joins a Base UI `Field` when wrapped in one.
-`start` and `end` put an icon or a unit inside the field; without them the DOM is the bare input.
+`start` and `end` put an icon or a unit inside the field; without either prop the DOM is the bare
+input.
 
 ## Props
 
 ### `Input`
 
 ```ts
-Input({ size, className, start: Start, end, ...props }: InputProps): ReactElement
+Input(all: InputProps): ReactElement
   size?: "sm" | "md" | null
   className?: string  // Layout only (`w-full`, `max-w-xs`, `flex-1`)
   start?: IconComponent  // A non-interactive leading icon, drawn inside the field

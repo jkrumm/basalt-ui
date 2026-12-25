@@ -62,7 +62,8 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
 
 /**
  * A text input on Base UI. Works with no provider and joins a Base UI `Field` when wrapped in one.
- * `start` and `end` put an icon or a unit inside the field; without them the DOM is the bare input.
+ * `start` and `end` put an icon or a unit inside the field; without either prop the DOM is the bare
+ * input.
  *
  * @useWhen one line of free text, a number as text, a search or an email
  * @neverWhen several lines (use Textarea), a number with steppers (use NumberField), or a choice from known values (use Select or Combobox)
@@ -71,12 +72,15 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
  * <Input value={q} onValueChange={setQ} placeholder="Search" start={SearchIcon} />
  * <Input size="sm" aria-label="Quantity" inputMode="numeric" end="pcs" />
  */
-export function Input({ size, className, start: Start, end, ...props }: InputProps): ReactElement {
+export function Input(all: InputProps): ReactElement {
+  const { size, className, start: Start, end, ...props } = all
+  // The key, not the value: a unit or a button that appears while typing keeps the field mounted.
+  const grouped = 'start' in all || 'end' in all
   const scope = useControlScope()
   const table = inputVariants({ size: size ?? scope?.size })
   // The unit takes the value's own size, so a field reads as one line of type.
   const unitSize = (size ?? scope?.size) === 'sm' ? 'text-xs' : 'text-sm'
-  if (Start === undefined && end === undefined) {
+  if (!grouped) {
     return (
       <BaseInput {...props} data-slot="input" className={cn(table, scopeClass(scope), className)} />
     )
