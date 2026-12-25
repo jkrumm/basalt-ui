@@ -498,7 +498,7 @@ describe('a control writes when the user is done', () => {
   const slider = () => {
     const handle = memoryHandle('s', 0, { kind: 'number', bounds: { min: 0, max: 10 } })
     const view = show(<ControlView spec={spec(handle, 'Level', { as: 'slider' })} />)
-    return { handle, ...view, input: view.getByRole<HTMLInputElement>('slider') }
+    return { handle, ...view, input: view.getByRole('slider') as HTMLInputElement }
   }
 
   test('a drag of ten steps shows the draft and writes once on release', () => {
@@ -523,7 +523,11 @@ describe('a control writes when the user is done', () => {
   })
 
   test('typing the year 2026 writes no earlier year', () => {
-    const handle = memoryHandle('r', { preset: 'custom' }, { kind: 'range', options: RANGES })
+    const handle = memoryHandle<{ preset: string; from?: string; to?: string }>(
+      'r',
+      { preset: 'custom' },
+      { kind: 'range', options: RANGES as never },
+    )
     const { container } = show(<ControlView spec={spec(handle, 'Range')} />)
     const [from, to] = container.querySelectorAll<HTMLInputElement>('input[type="date"]')
     fireEvent.change(to!, { target: { value: '2026-03-09' } })
