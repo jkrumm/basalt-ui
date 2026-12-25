@@ -5,6 +5,8 @@ seat:
   tier: opus
   effort: medium
   why: 'Seat: opus because a missed file is silently unstyled UI in every consumer.'
+issue: 10657
+outcome: done
 facts:
   why: |-
     basalt() writes one @source line per reached subpath directory, so a build ships the utilities of every part in cards, table or shell in its render-blocking sheet. Commit 58e9ce348 did the per-file cut for Astro sites: free-planning-poker 47.0 to 41.5 kB gzip, basalt-ui.com 42.9 to 37.8 kB. For apps the sweep's estimate from built files is 31.0 to 24.1 kB (home) and 32.1 to 21.9 kB (rollhook), an upper bound and not a rebuild.
