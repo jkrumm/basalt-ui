@@ -1,0 +1,4 @@
+{
+  "by": 38,
+  "reason": "siteScript() leaves a modified arrow on a tab or header entry to the browser: 5578 B measured in CI against 5550, 10 B of headroom like the other rows"
+}
