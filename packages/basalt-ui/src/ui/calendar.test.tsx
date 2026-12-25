@@ -3,7 +3,10 @@
  * read through DayPicker's own `data-day` attribute; the keyboard tests move focus the way a user does.
  */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, setSystemTime, test } from 'bun:test'
+import { hydrateRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { Calendar } from './calendar'
 import type { CalendarRange } from './calendar'
 import type { CalendarDate } from '../core/format'
@@ -144,4 +147,30 @@ describe('calendar', () => {
     press('End')
     expect(focusedDay()).toBe('2026-11-15')
   })
+})
+
+test('a server render on another month than the app zone ends on the app zone month', async () => {
+  // 30 Nov 20:00 UTC: already December for a server in Tokyo, still November in the app's UTC.
+  const zone = process.env.TZ
+  setSystemTime(new Date('2026-11-30T20:00:00Z'))
+  process.env.TZ = 'Asia/Tokyo'
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  let root: Root | undefined
+  try {
+    const calendar = <Calendar aria-label="Month" />
+    host.innerHTML = renderToString(calendar)
+    expect(host.querySelector('[data-day="2026-12-15"]')).not.toBeNull()
+    await act(async () => {
+      root = hydrateRoot(host, calendar)
+    })
+    expect(host.querySelector('[data-day="2026-11-15"]')).not.toBeNull()
+    expect(host.querySelector('[data-day="2026-12-15"]')).toBeNull()
+  } finally {
+    act(() => root?.unmount())
+    host.remove()
+    setSystemTime()
+    if (zone === undefined) delete process.env.TZ
+    else process.env.TZ = zone
+  }
 })
