@@ -223,6 +223,32 @@ describe('Schedule day and month', () => {
     )
   })
 
+  test('a month that loads first measures its rows once its events arrive', () => {
+    const own = HTMLElement.prototype.getBoundingClientRect
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const row = this.matches('[data-slot="schedule-event"], [data-slot="schedule-more"]')
+      return new DOMRect(0, 0, 100, row ? 40 : 100)
+    }
+    try {
+      const busy = [1, 2, 3].map((n) => ({
+        id: `m${n}`,
+        title: `Visit ${n}`,
+        start: at(25, 8 + n),
+        end: at(25, 9 + n),
+      }))
+      const view = { view: 'month' } as const
+      const { container, rerender } = render(
+        <Harness now={NOW} events={[]} phase="loading" initial={view} />,
+      )
+      rerender(<Harness now={NOW} events={busy} initial={view} />)
+      const cell = container.querySelector('[data-day="2026-11-25"]') as Element
+      expect(cell.querySelectorAll('[data-slot="schedule-event"]')).toHaveLength(1)
+      expect(cell.querySelector('[data-slot="schedule-more"]')?.textContent).toBe('+2 more')
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = own
+    }
+  })
+
   test('month rows are measured on the event, not on its box-less wrapper', () => {
     const own = HTMLElement.prototype.getBoundingClientRect
     // A day's list is 100 px tall and a row 40 px (a large root font): two rows fit, one and "+2 more".

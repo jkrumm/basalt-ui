@@ -1,0 +1,5 @@
+kind: Fixed
+body: In the ai-external-runtime recipe, a cancelled or failed tool call keeps its reason as `errorText`.
+time: 2026-12-25T09:20:14.993646+01:00
+custom:
+    Issues: "11120"
