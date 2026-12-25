@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/lint/rules/structure/color-literal.ts
   - scripts/layout-select.ts
   - scripts/layout-select.test.ts
+issue: 11074
+outcome: done
 facts:
   why: |-
     1. After 427e61cf9 (row sw-buib-lint-rules) short-hex reports "Fixes #123 double submit", "Order #1234 double booked" and "Fixes #123 4px gap": one border word or length beside the number is enough. The release note promises that an issue number in a sentence stays valid. Only a warning while the rule is in grace; afterwards the run fails.
