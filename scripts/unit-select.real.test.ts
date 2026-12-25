@@ -32,9 +32,9 @@ test('the site classes test runs when static.css changes: its generator reads th
 describe('the shot tests, which no directory listing picks', () => {
   const shots = [S + '/cli/shot/film.test.ts', S + '/cli/shot/shot.test.ts']
 
-  test('are reached by import from the shot code and the slots', () => {
-    for (const file of [S + '/cli/shot/capture.ts', S + '/ui/slots.ts'])
-      expect(graphReached(ROOT, shots, [file]), file).toEqual(shots)
+  test('are reached by import: both from the capture, only shot from the slots', () => {
+    expect(graphReached(ROOT, shots, [S + '/cli/shot/capture.ts'])).toEqual(shots)
+    expect(graphReached(ROOT, shots, [S + '/ui/slots.ts'])).toEqual([S + '/cli/shot/shot.test.ts'])
   })
 
   test('are not picked for a button', () => {
