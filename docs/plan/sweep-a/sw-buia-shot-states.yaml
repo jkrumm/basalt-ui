@@ -1,0 +1,20 @@
+title: 'A shot of named pages can leave out the states of other pages'
+kind: feature
+prio: 5
+paths:
+  - 'packages/basalt-ui/src/cli/shot/index.ts'
+after:
+  - 'sw-buib-shot-record'
+facts:
+  why: |-
+    basalt-ui shot --profile app adds the address of every state in the manifest to the routes it was given, so a round of one page also draws the states of all others. A consumer works around it by running the shot in a scratch folder with a cut manifest; the folder is deleted, and .basalt/last-shot.json, which doctor and the design reviewer read, is lost with it.
+  what: |-
+    packages/basalt-ui/src/cli/shot/index.ts:194-203 (named, stateRoutes, pairs), its usage text and test, one changie fragment. Read at 4bc913d60 on 2026-12-25; re-check each line before acting.
+  change: |-
+    A flag --own-states, valid only with --profile app: keep a state only when the path of its address is the path of a route given on the command line. Filter before stateRoutes and pairs are built; a pair whose other side is gone drops without a word.
+  acceptance: |-
+    Tests: two states of a named page stay and one of another page goes; an address with a query still matches by path; without the flag the list is as today; the flag without --profile app is refused. make check-fast passes.
+  decided: |-
+    Opt-in, so no other consumer's round changes: the sweep's.
+  not: |-
+    Exit codes and what counts as a finding of a page.
