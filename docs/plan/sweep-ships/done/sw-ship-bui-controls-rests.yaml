@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/controls/wizard-dialog.tsx
   - packages/basalt-ui/src/controls/control-census.ts
   - packages/basalt-ui/src/controls/filter-set.specs.test.tsx
+issue: 11223
+outcome: done
 facts:
   why: |-
     Two rests of the row sw-buia-controls-truth.
