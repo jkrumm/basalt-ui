@@ -16,7 +16,8 @@
  *   with no second import.
  * - An installed package that declares basalt-ui as a peer is read for its basalt-ui imports: they
  *   enter sources.css, and an app module importing it gets the sheets they need.
- * - It regenerates `<root>/.basalt/sources.css` each run.
+ * - It regenerates `<root>/.basalt/sources.css` each run: the files the app reaches in a build, their
+ *   directories in dev.
  * - It owns the head: the theme script, the theme-color pair and, with an app config, the manifest.
  * - With the codeLanguages option it leaves every other code block grammar out (code-languages.ts).
  */
@@ -26,6 +27,7 @@ import type { Plugin, PluginOption, UserConfig } from 'vite'
 
 import { peerAddLine } from '../cli/peers'
 import { ALLOTMENT } from './allotment'
+import { appModules } from './app-modules'
 import { codeLanguagesPlugin } from './code-languages'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
@@ -203,6 +205,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
   let root = process.cwd()
   let ejects: AppEjects = { installRoot: null, ejected: [] }
   let installed: InstalledConsumer[] = []
+  let building = false
 
   const main: Plugin = {
     name: 'basalt',
@@ -218,6 +221,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     configResolved(config) {
       root = config.root
+      building = config.command === 'build'
     },
     transform(code, id) {
       const tiers = withTableSheet(code, id) ?? code
@@ -246,7 +250,13 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       }
 
       if (options.sources === false) return
-      const css = renderAppSources({ appRoot: root, pkgRoot, closure, ejected: ejects.ejected })
+      const css = renderAppSources({
+        appRoot: root,
+        pkgRoot,
+        closure,
+        ejected: ejects.ejected,
+        ...(building ? { modules: appModules(root, consumers) } : {}),
+      })
       writeSources(root, css)
     },
   }

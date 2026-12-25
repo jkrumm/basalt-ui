@@ -42,6 +42,22 @@ describe('statements', () => {
   })
 })
 
+describe('minified statements', () => {
+  it('reads each form with no space after the keyword', () => {
+    const text =
+      'import{a as e,b}from"x/named";import*as t from"x/space";import n,{c}from"x/both";import"x/bare";export*from"x/star";export{d as f}from"x/list";const l=()=>import(`x/lazy`),m=`y`;important from "x/prose"'
+    expect(statements(text).map(({ specifier, names }) => [specifier, names])).toEqual([
+      ['x/named', ['a', 'b']],
+      ['x/space', '*'],
+      ['x/both', ['c', 'default']],
+      ['x/star', '*'],
+      ['x/list', ['d']],
+      ['x/bare', '*'],
+      ['x/lazy', '*'],
+    ])
+  })
+})
+
 describe('reachedModules', () => {
   it('follows a named import through the barrel to its module, lazy imports included, and no sibling', () => {
     expect(reached({ specifier: 'basalt-ui/page', names: ['Facts'] })).toEqual([

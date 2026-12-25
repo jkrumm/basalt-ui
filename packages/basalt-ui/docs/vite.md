@@ -54,14 +54,24 @@ stays under Vite's 500 kB chunk warning, and an app release leaves those chunks 
 on demand stay out of the first load. An app that sets build.rolldownOptions.output.codeSplitting or
 manualChunks keeps its own, and a library build (build.lib) is left alone.
 
-Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes change:
-  @source "<basalt-ui>/<dir>"           per reached subpath: the imports scanned from this
-                                       root and from the workspace libraries it depends on
-                                       (linked packages outside node_modules) and from the installed
-                                       packages composing basalt-ui (below), closed over declared edges,
+Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes change, from the
+imports of this root, of the workspace libraries it depends on (linked packages outside node_modules)
+and of the installed packages composing basalt-ui (below).
+A build lists files, so the stylesheet carries only the parts the app draws:
+  @source not "<basalt-ui>"             first: Tailwind would scan every sibling of a listed file in a
+                                       node_modules below the Vite root, and the last matching line wins
+  @source "<basalt-ui>/<dir>/<file>.js" per module those imports run: a named import is followed through
+                                       a barrel to the module that declares it, and on through every
+                                       import of that module, lazy ones included. A relative import
+                                       that leaves the scanned directories is followed file by file; a
+                                       path alias to a directory outside them is not
+  @source not "<basalt-ui>/ui/<name>.*" per ejected primitive (its local file is the app's own source)
+The dev server and basalt-ui lint list directories, so a part added from a subpath already in use is
+styled without a restart:
+  @source "<basalt-ui>/<dir>"           per reached subpath, closed over declared edges,
                                        composite -> primitive and primitive -> sibling imports
   @source not "<basalt-ui>/ui/<name>.*" per shipped primitive not reached, and per ejected one
-                                       (its local file is the app's own source)
+Both add:
   @source not "../.stylelintrc.basalt.json" and the oxlint preset: the placed presets at the root,
                                        whose strings would otherwise become utilities
 An import added in dev is picked up on the next start. sources: false skips the file.

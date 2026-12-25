@@ -2,7 +2,7 @@
  * `<root>/.basalt/sources.css` for an Astro site: `basalt-ui/static.css`, the token sheets the manifest
  * records, and the `@source` lines of everything the site's own imports and those of its workspace libraries reach in the installed
  * package, so a dialog island brings the button it draws. A build lists the files those imports run
- * (`reach.ts`). The dev server lists the subpath directories of the closure `basalt()` computes for a
+ * (`vite/reach.ts`). The dev server lists the subpath directories of the closure `basalt()` computes for a
  * Vite app, and the `ui` directory less each primitive nothing reaches. Paths resolve from the installed
  * package, so a hoisted workspace install works the same. Written each run, only when the bytes change; `basaltAstro()`
  * injects it on every page.
@@ -18,9 +18,9 @@ import {
   subpathOf,
   workspaceLibraries,
 } from '../vite/graph'
+import { codeRoot, reachedModules, statements } from '../vite/reach'
+import type { ModuleImport } from '../vite/reach'
 import { PRESET_FILES, renderSources } from '../vite/sources'
-import { codeRoot, reachedModules, statements } from './reach'
-import type { ModuleImport } from './reach'
 
 /** What an import of an MDX island tag reaches: the subpath its island imports. */
 const TAG_REACHES: Readonly<Record<string, string>> = {

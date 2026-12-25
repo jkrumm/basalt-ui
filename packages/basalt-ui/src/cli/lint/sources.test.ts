@@ -38,7 +38,7 @@ describe('syncSources', () => {
     expect(text).toContain('@source ')
   })
 
-  it('rewrites a stale file to what a build writes, and leaves a fresh one alone', () => {
+  it('rewrites a stale file to what the dev server writes, and leaves a fresh one alone', () => {
     const project = app({
       'apps/web/src/index.css': ENTRY,
       'apps/web/src/main.tsx': 'export const a = 1\n',
