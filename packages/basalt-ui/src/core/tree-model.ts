@@ -106,16 +106,18 @@ export type TreeView = {
   readonly opened: readonly string[]
 }
 
-const normal = (text: string): string => text.normalize('NFKD').toLocaleLowerCase()
-
 /** A name as typeahead reads it: case and Latin accents folded, so `a` reaches `Ärzte`. */
-export const foldAccents = (text: string): string => normal(text).replace(/[\u0300-\u036f]/g, '')
+export const foldAccents = (text: string): string =>
+  text
+    .normalize('NFKD')
+    .toLocaleLowerCase()
+    .replace(/[\u0300-\u036f]/g, '')
 
 /** The view of `index` the engine walks. */
 export function viewOf<T>(index: TreeIndex<T>, o: ViewOptions<T>): TreeView {
   const isFolder = (id: string): boolean => index.kids.has(id) || index.lazy.has(id)
   const shown = (id: string): boolean => o.showHidden || !o.hidden.has(id)
-  const needle = normal(o.query.trim())
+  const needle = foldAccents(o.query.trim())
   let keep: Set<string> | null = null
   let matches: Set<string> | null = null
   const opened: string[] = []
@@ -127,7 +129,7 @@ export function viewOf<T>(index: TreeIndex<T>, o: ViewOptions<T>): TreeView {
     const visit = (id: string): boolean => {
       if (!shown(id)) return false
       const item = index.byId.get(id)
-      const self = item !== undefined && normal(o.label(item)).includes(needle)
+      const self = item !== undefined && foldAccents(o.label(item)).includes(needle)
       let below = false
       for (const kid of index.kids.get(id) ?? []) below = visit(kid) || below
       if (self) hits.add(id)

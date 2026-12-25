@@ -121,7 +121,14 @@ const payloads = new Map<string, NotificationPayload>()
 function deliver(entry: NotifyEntry, payload: NotificationPayload): void {
   payloads.delete(entry.id)
   sink?.add(entry)
-  hooks.get(entry.kind)?.(payload, entry.id)
+  try {
+    hooks.get(entry.kind)?.(payload, entry.id)
+  } catch (error) {
+    // thrown after this turn: the rest of the queue is still delivered
+    queueMicrotask(() => {
+      throw error
+    })
+  }
 }
 
 /** Close or unqueue the notification that owns `key`; true when there was one. */
@@ -262,8 +269,10 @@ notify.undo = function undo(id: string): boolean {
   if (state?.revert === undefined || state.done()) return false
   const wasPending = pending.some((e) => e.id === id)
   state.revert()
-  if (wasPending) pending = pending.filter((e) => e.id !== id)
-  else sink?.close(id)
+  if (wasPending) {
+    pending = pending.filter((e) => e.id !== id)
+    payloads.delete(id)
+  } else sink?.close(id)
   return true
 }
 

@@ -71,6 +71,12 @@ describe('tree model', () => {
     expect(v.opened.toSorted()).toEqual(['src', 'ui'])
   })
 
+  test('the filter folds accents, in the query and in the name', () => {
+    const named = indexTree<N>([{ id: 'u', name: 'Über.md' }], (n) => n.children, new Map())
+    expect([...(viewOf(named, { ...base, query: 'uber' }).matches ?? [])]).toEqual(['u'])
+    expect([...(viewOf(named, { ...base, query: 'Ü' }).matches ?? [])]).toEqual(['u'])
+  })
+
   test('a hidden node takes its subtree, unless hidden nodes show', () => {
     const hidden = new Set(['ui'])
     expect(viewOf(index(), { ...base, hidden }).kids('src')).toEqual(['idx'])

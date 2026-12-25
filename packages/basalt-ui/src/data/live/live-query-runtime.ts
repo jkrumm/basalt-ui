@@ -76,7 +76,9 @@ export function installLiveRuntime(client: QueryClient): void {
   runtimes.set(client, runtime)
   const queries = client.getQueryCache()
   queries.subscribe((event) => {
-    if (event.type === 'added') refresh(client, runtime, event.query as AnyQuery)
+    // `setQueryData` adds a query with no meta: its first observer is what brings it
+    if (event.type !== 'added' && event.type !== 'observerAdded') return
+    refresh(client, runtime, event.query as AnyQuery)
   })
   client.getMutationCache().subscribe((event) => {
     if (event.type !== 'updated') return

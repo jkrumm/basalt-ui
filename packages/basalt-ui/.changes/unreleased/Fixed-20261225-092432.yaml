@@ -1,0 +1,5 @@
+kind: Fixed
+body: A link action that is disabled or loading is drawn as a disabled button, so neither a click nor Enter opens it
+time: 2026-12-25T09:24:32.983827+01:00
+custom:
+    Issues: "10989"

@@ -159,8 +159,8 @@ function evict(): void {
 }
 
 /**
- * The highlight of `code` as `lang`, one per distinct pair. A render that reads it suspends on
- * `promise` until `settled` is set, so the server render waits for the markup and the client's first
+ * The highlight of `code` as `lang`, one per distinct pair. A render passes `promise` to `use`,
+ * which suspends until it has settled, so the server render waits for the markup and the client's first
  * hydration pass finds it already there when the same process rendered it (tests, a dev server).
  * `NUL` cannot occur in a language name, so the key is unambiguous.
  */
@@ -177,6 +177,8 @@ export function getHighlight(code: string, lang: string): Highlight {
   const entry: Highlight = {
     promise: highlightCode(code, lang).then((html) => {
       entry.settled = { html }
+      // what React's `use` reads to answer without suspending
+      Object.assign(entry.promise, { status: 'fulfilled', value: html })
       return html
     }),
   }

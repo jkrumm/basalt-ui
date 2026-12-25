@@ -121,7 +121,16 @@ describe('streaming matrix: every prefix is safe', () => {
 })
 
 // Blocks render separately, so react-markdown's inter-block newlines are the only difference.
-const flat = (el: HTMLElement) => el.innerHTML.replace(/>\s+</g, '><')
+// Attributes are sorted: a kept node gained `data-lang` after its `class`, a fresh one has it before.
+const flat = (el: HTMLElement) => {
+  const copy = el.cloneNode(true) as HTMLElement
+  for (const node of copy.querySelectorAll('*')) {
+    const attributes = [...node.attributes].toSorted((a, b) => a.name.localeCompare(b.name))
+    for (const { name } of attributes) node.removeAttribute(name)
+    for (const { name, value } of attributes) node.setAttribute(name, value)
+  }
+  return copy.innerHTML.replace(/>\s+</g, '><')
+}
 
 function tail(text: string): HTMLElement {
   return render(ui(text)).container
@@ -262,6 +271,38 @@ describe('streaming matrix: settled blocks stay memoized', () => {
     })
 
     expect(paragraphRenders).toBeGreaterThan(before)
+  })
+
+  test('a block keeps its DOM nodes when it settles', async () => {
+    const { rerender, container } = render(ui('first'))
+    const first = container.querySelector('p')
+    await act(async () => {
+      rerender(ui('first\n\nsecond'))
+    })
+
+    expect(container.querySelector('p')).toBe(first)
+  })
+
+  test('a text that does not stream is not drawn again for an equal parent render', async () => {
+    let renders = 0
+    const components = {
+      p: ({ children }: { children?: React.ReactNode }) => {
+        renders++
+        return <p>{children}</p>
+      },
+    }
+    const view = () => (
+      <Markdown contentTrust="untrusted" components={components}>
+        one
+      </Markdown>
+    )
+    const { rerender } = render(view())
+    const before = renders
+    await act(async () => {
+      rerender(view())
+    })
+
+    expect(renders).toBe(before)
   })
 
   test('a block settles when a blank line closes it, and keeps its rendering', async () => {

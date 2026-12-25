@@ -113,15 +113,10 @@ function popoverItems(entries: readonly Action[], divider: number, close: () => 
         {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
       </>
     )
-    if (entry.href !== undefined)
+    // A link that is not live is the disabled button: an anchor would still follow.
+    if (entry.href !== undefined && live)
       return (
-        <AppLink
-          key={entry.id}
-          href={entry.href}
-          className={className}
-          aria-disabled={live ? undefined : true}
-          onClick={close}
-        >
+        <AppLink key={entry.id} href={entry.href} className={className} onClick={close}>
           {content}
         </AppLink>
       )

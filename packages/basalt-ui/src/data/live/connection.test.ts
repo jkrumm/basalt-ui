@@ -169,6 +169,18 @@ describe('hysteresis', () => {
   })
 })
 
+describe('nobody listening during the hold', () => {
+  test('the recovery is there for the next subscriber', async () => {
+    await repeat(3, fetchFailure)
+    clock.advance(1_000)
+    await poll('ok')
+    off()
+    clock.advance(HYSTERESIS_MS)
+    off = store.subscribe(() => {})
+    expect(store.getSnapshot().reachable).toBe(true)
+  })
+})
+
 describe('online and data age', () => {
   test('the browser reporting offline is offline, and recovers with it', () => {
     onlineManager.setOnline(false)

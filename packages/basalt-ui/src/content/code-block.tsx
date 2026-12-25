@@ -99,8 +99,8 @@ function PlainBody({ code }: { code: string }): ReactElement {
  * highlight is read without suspending). A source shiki cannot color settles as the plain block.
  */
 function HighlightedBody({ code, lang }: { code: string; lang: string }): ReactElement {
-  const highlight = getHighlight(code, lang)
-  const html = highlight.settled ? highlight.settled.html : use(highlight.promise)
+  // always `use`: a render that suspended here must call it again when it resumes
+  const html = use(getHighlight(code, lang).promise)
   if (html === null) return <PlainBody code={code} />
   return <div className={HIGHLIGHTED} dangerouslySetInnerHTML={{ __html: html }} />
 }

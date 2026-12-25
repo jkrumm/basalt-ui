@@ -10,7 +10,7 @@ import { RowList } from '../cards/row-list'
 import { StatCard } from '../cards/stat-card'
 import { useChartFocus } from '../charts/focus'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
-import { ObjectMenu } from './object-menu'
+import { ObjectMenu, objectMenuChunk } from './object-menu'
 import { useStandardActions } from './use-standard-actions'
 import { bindActions, elementTarget } from './standard-actions'
 
@@ -254,5 +254,25 @@ describe('an object menu', () => {
         ),
       ).toEqual(['Open', 'Close others']),
     )
+  })
+})
+
+describe('a popup chunk that fails', () => {
+  test('after a long press that followed the touch preload, the part is not left open', async () => {
+    const load = objectMenuChunk.load
+    let fail: (error: Error) => void = () => undefined
+    objectMenuChunk.load = () => new Promise((_, reject) => (fail = reject))
+    try {
+      render(<Card />)
+      const card = screen.getByTestId('card')
+      fireEvent.touchStart(card, { touches: [{ clientX: 5, clientY: 5 }] })
+      await waitFor(() => expect(card.hasAttribute('data-popup-open')).toBe(true), {
+        timeout: 2000,
+      })
+      fail(new Error('chunk'))
+      await waitFor(() => expect(card.hasAttribute('data-popup-open')).toBe(false))
+    } finally {
+      objectMenuChunk.load = load
+    }
   })
 })

@@ -1,0 +1,5 @@
+kind: Fixed
+body: Another tab's appearance change, a failed object menu chunk, a throwing notify hook, a live query seeded by setQueryData, an offline state left during its hold and an accented tree filter now behave
+time: 2026-12-25T09:24:37.813294+01:00
+custom:
+    Issues: "10989"

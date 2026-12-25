@@ -110,6 +110,25 @@ function parseData(raw: string): unknown {
   }
 }
 
+/**
+ * The next item, or a rejection once `signal` aborts, for a transport that ignores it. The listener
+ * goes when the read settles: one promise shared by all reads would keep every item it raced.
+ */
+function readOrAbort<T>(
+  iterator: AsyncIterator<T>,
+  signal: AbortSignal,
+): Promise<IteratorResult<T>> {
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason ?? new Error('aborted'))
+    if (signal.aborted) return stop()
+    signal.addEventListener('abort', stop, { once: true })
+    void iterator
+      .next()
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener('abort', stop))
+  })
+}
+
 type Run<F> = {
   signal: AbortSignal
   /** Awaited before the next wire is pulled: a slow consumer slows the stream, not the heap. */
@@ -244,23 +263,13 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
         let gotByte = false
         let needGap = wasLive && cursor === undefined
         let failure: unknown
-        const aborted = new Promise<never>((_, reject) => {
-          ac.signal.addEventListener(
-            'abort',
-            () => reject(ac.signal.reason ?? new Error('aborted')),
-            {
-              once: true,
-            },
-          )
-        })
-        aborted.catch(() => {})
         const iterator = transport({
           ...(cursor === undefined ? {} : { cursor }),
           signal: ac.signal,
         })[Symbol.asyncIterator]()
         try {
           for (;;) {
-            const step = await Promise.race([iterator.next(), aborted])
+            const step = await readOrAbort(iterator, ac.signal)
             if (step.done) break
             const now = sched.now()
             lastByteAt = now

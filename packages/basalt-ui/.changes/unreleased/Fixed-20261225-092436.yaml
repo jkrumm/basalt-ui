@@ -1,0 +1,5 @@
+kind: Fixed
+body: A streamed Markdown block keeps its DOM when it settles, and an unchanged text is not parsed again when its parent renders
+time: 2026-12-25T09:24:36.608739+01:00
+custom:
+    Issues: "10989"

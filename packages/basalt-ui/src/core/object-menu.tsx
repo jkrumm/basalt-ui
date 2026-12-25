@@ -33,9 +33,12 @@ export function useObjectMenuPopup<P>(
   // The chunk asked for last: a part whose menu gains a submenu loads the popup that draws it.
   const requested = useRef<PopupChunk<P> | null>(null)
   const [Popup, setPopup] = useState<ComponentType<P> | null>(null)
+  // A preload asks without a callback; an open that joins it in flight still hears its failure.
+  const onFailed = useRef<(() => void) | undefined>(undefined)
   return {
     Popup,
     load: (failed) => {
+      if (failed !== undefined) onFailed.current = failed
       if (requested.current === chunk) return
       requested.current = chunk
       chunk
@@ -46,7 +49,7 @@ export function useObjectMenuPopup<P>(
         .catch(() => {
           if (requested.current !== chunk) return
           requested.current = null
-          failed?.()
+          onFailed.current?.()
         })
     },
   }
