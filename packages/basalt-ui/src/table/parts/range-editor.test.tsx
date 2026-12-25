@@ -76,6 +76,22 @@ describe('bounds off the slider step', () => {
     })
   }
 
+  test('bounds longer than the float precision keep the maximum open', async () => {
+    const bounds = [1700000000123, 1800000000123] as const
+    render(<Editor bounds={bounds} />)
+    latest.state.setRequest({
+      filters: [{ id: 'amount', op: 'range', values: ['', '1750000000000'] }],
+    })
+    await settled()
+    dragMaxToTheEnd()
+    await settled()
+    expect(latest.state.request.filters[0]?.values[1] ?? '').toBe('')
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Min' }), { key: 'ArrowRight' })
+    await settled()
+    expect(latest.state.request.filters[0]?.values[0]).not.toBe('')
+    expect(latest.state.request.filters[0]?.values[1] ?? '').toBe('')
+  })
+
   test('a typed maximum below the bound survives a move of the minimum', async () => {
     render(<Editor bounds={[0, 5000]} />)
     latest.state.setRequest({ filters: [{ id: 'amount', op: 'range', values: ['', '4998'] }] })

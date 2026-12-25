@@ -1,0 +1,5 @@
+kind: Fixed
+body: FileUpload posts its listed files after a form reset that renders and after a disabled Field is enabled again, and a range slider over very large bounds keeps its maximum open.
+time: 2026-12-25T09:54:37.306233+01:00
+custom:
+    Issues: "11145"

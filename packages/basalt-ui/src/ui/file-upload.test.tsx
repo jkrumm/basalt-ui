@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { settle } from '../../tests/support/settle'
@@ -338,6 +339,38 @@ test('a form reset leaves the input holding the listed files', async () => {
   fireEvent.reset(container.querySelector('form')!)
   inputOf(container).files = new DataTransfer().files
   await settle({ until: () => expect(held(inputOf(container))).toEqual(['a.pdf']) })
+})
+
+test('a render between a form reset and the emptied input still refills it', async () => {
+  const Form = (): ReactElement => {
+    const [resets, setResets] = useState(0)
+    return (
+      <form onReset={() => setResets((n) => n + 1)}>
+        <FileUpload aria-label="Docs" name="docs" hint={`${resets}`} defaultValue={[pdf()]} />
+      </form>
+    )
+  }
+  const { container } = render(<Form />)
+  fireEvent.reset(container.querySelector('form')!)
+  expect(container.querySelector('[data-file-upload="hint"]')?.textContent).toBe('1')
+  inputOf(container).files = new DataTransfer().files
+  await settle({ until: () => expect(held(inputOf(container))).toEqual(['a.pdf']) })
+})
+
+test('a click on the zone in a disabled Field leaves the listed files in the input', () => {
+  const view = (disabled: boolean): ReactElement => (
+    <Field label="Docs" disabled={disabled}>
+      <FileUpload name="docs" defaultValue={[pdf()]} />
+    </Field>
+  )
+  const click = spyOn(HTMLInputElement.prototype, 'click')
+  const { container, rerender } = render(view(true))
+  expect(zoneOf(container).getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(zoneOf(container))
+  rerender(view(false))
+  expect(held(inputOf(container))).toEqual(['a.pdf'])
+  expect(click).not.toHaveBeenCalled()
+  click.mockRestore()
 })
 
 test('a render while the file dialog is open leaves the input empty until it is cancelled', () => {
