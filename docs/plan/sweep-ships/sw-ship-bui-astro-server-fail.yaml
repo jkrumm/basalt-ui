@@ -1,0 +1,23 @@
+title: 'A part that stops rendering on the server fails the Astro matrix, and the site skill mounts ToastHost so that it hydrates'
+kind: bug
+prio: 35
+paths:
+  - apps/playground-astro/scripts/matrix.ts
+  - packages/basalt-ui/agent/skills/basalt-site/SKILL.md
+facts:
+  why: |-
+    Two gaps of 9d6f1ace1 to 828424106 (row sw-buib-astro-hydrates).
+    1. Nine parts are recorded as rendering on the server but not as clean static HTML, among them the charts, site-search and refresh-button. When one of them starts to throw on the server, its three hydrating islands are skipped and the check ends green with one note. A second reader ran compare() on that case.
+    2. The skill basalt-site looks up only `interaction` and sends each enhancing part below the fold to client:visible. ToastHost leaves no box in the HTML, so there it never hydrates and no toast is shown. The table's own `best` says idle. Re-check each line before acting.
+  what: |-
+    apps/playground-astro/scripts/matrix.ts:485 and 520-527 (brokenIslands, compare); packages/basalt-ui/agent/skills/basalt-site/SKILL.md:28-32.
+  change: |-
+    1. compare() fails when a part was recorded with ssr other than fail, is not static-clean, and now has ssr fail; the message names its error. The skip in brokenIslands stays.
+    2. Step 1 of "Add an island": when `best` in ASTRO_PARTS is idle, use client:idle wherever the part stands. A changie fragment.
+  acceptance: |-
+    - New test, red before: a recorded ok part that is not static-clean and now fails on the server gives one failure.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    The recorded matrix.

@@ -1,0 +1,25 @@
+title: 'A month that loads first measures its real rows, and a cancelled tool call keeps its reason'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/cards/schedule.tsx
+  - apps/playground/src/recipes/ai-external-runtime-types.ts
+  - packages/basalt-ui/docs/recipes/ai-external-runtime.md
+facts:
+  why: |-
+    1. After 51e780458 (row sw-buia-frame-phases) a month cell measures its first event, but only at mount, on a change of the pointer or of the box. The cell mounts while the calendar loads, with no event, and keeps the fallback of 24 or 44 px. With a root font above 16 px more events are drawn than fit.
+    2. After 6264685f7 (row sw-buia-recipes) a cancelled TanStack tool call shows as an error, rightly, but its text goes into output, which an error step does not read: the reason is gone.
+    A second reader walked the first and ran the second. Re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/cards/schedule.tsx:1086-1105 (measure) and 1227; apps/playground/src/recipes/ai-external-runtime-types.ts (tool), ai-external-runtime.ts:18-20, packages/basalt-ui/src/ai/tool-view.ts:51-52 (for reading).
+  change: |-
+    1. The layout effect of MonthDayEvents also depends on whether the day has events. A changie fragment.
+    2. The shared tool() helper sets errorText from the output when the state is output-error: a string as it is, another value as JSON. The recipe's prose names the rule, within its line limit.
+  acceptance: |-
+    - The month-row test, red before: first loading, then ready: one event and "+2 more".
+    - The recipe test, red before: errorText is "stopped" for the cancelled call and "bad" for the one with isError.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    The row height itself.
