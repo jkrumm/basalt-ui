@@ -51,6 +51,9 @@ function Settings(): ReactElement {
       <button type="button" onClick={() => void form.handleSubmit()}>
         Save
       </button>
+      <button type="button" onClick={() => setSaved('Hex nut')}>
+        Push
+      </button>
       <LeaveConfirm guard={guard} />
     </>
   )
@@ -112,6 +115,27 @@ describe('useUnsavedGuard', () => {
     expect(asked()).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
     await settled({ router })
+    expect(router.state.location.pathname).toBe('/other')
+  })
+
+  test('a value typed back to a default a push replaced asks', async () => {
+    const { router, go } = mount()
+    const input = await screen.findByRole('textbox', { name: 'Name' })
+    fireEvent.change(input, { target: { value: 'Hex bolt M10' } })
+    await settled({ router })
+    fireEvent.click(screen.getByRole('button', { name: 'Push' }))
+    await settled({ router })
+    fireEvent.change(input, { target: { value: 'Hex bolt' } })
+    await settled({ router })
+    await go()
+    expect(asked()).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }))
+    await settled({ router })
+
+    fireEvent.change(input, { target: { value: 'Hex nut' } })
+    await settled({ router })
+    await go()
+    expect(asked()).toBe(false)
     expect(router.state.location.pathname).toBe('/other')
   })
 

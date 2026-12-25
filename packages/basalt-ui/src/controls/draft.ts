@@ -9,7 +9,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { debounce } from '../core/debounce'
-import { isPristine } from '../core/form-dirty'
+import { isPristine, liveDefaults } from '../core/form-dirty'
 import { persisted } from '../core/persisted'
 import type { PersistedSchema } from '../core/persisted'
 import type { FormLike } from '../core/ports'
@@ -65,7 +65,8 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
       }
       legacy.reset()
     }
-    if (draft !== null && isPristine({ state: { values: draft }, options: form.options })) {
+    const defaultValues = liveDefaults(form)
+    if (draft !== null && isPristine({ state: { values: draft }, options: { defaultValues } })) {
       // A draft that equals the server value is no draft: a save left it, or the edit was reverted.
       store.reset()
       draft = null
@@ -113,6 +114,8 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
       // The store also fires for `isSubmitting` and `canSubmit`; only a values change is an edit.
       if (form.state.values === seen) return
       seen = form.state.values
+      // The unmount flush runs after the fields let go of the form, so its defaults are found here.
+      liveDefaults(form)
       save.call()
     })
     const flushOnHide = (): void => {

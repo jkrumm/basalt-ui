@@ -5,9 +5,9 @@
  * No JSX and nothing from `ui/*`: the router subpath is headless, so the app mounts the question.
  */
 import { useBlocker } from '@tanstack/react-router'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useState } from 'react'
 import { isUnsaved } from '../core/form-dirty'
-import { createLeaveGuard } from '../core/leave-guard'
+import { createLeaveGuard, useFormHold } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import type { FormLike } from '../core/ports'
 
@@ -15,7 +15,7 @@ import type { FormLike } from '../core/ports'
  * Blocks leaving the route and closing the tab while `form` differs from its default values, and
  * returns the guard `LeaveConfirm` (`basalt-ui/ui/leave-confirm`) asks the reader about. A blocked
  * navigation waits for Discard (it proceeds) or Keep editing (the page stays).
- * The values are compared structurally to `options.defaultValues` when the navigation happens, so a
+ * The values are compared structurally to the form's current defaults when the navigation happens, so a
  * field that never mounted (a lazy tab) still counts and a form saved a moment ago is not asked
  * about. The browser's own prompt on a closing tab carries its generic text.
  *
@@ -38,16 +38,8 @@ import type { FormLike } from '../core/ports'
  * )
  */
 export function useUnsavedGuard(form: FormLike<unknown>): LeaveGuard {
-  const dirty = useSyncExternalStore(
-    (notify) => {
-      const subscription = form.store.subscribe(notify)
-      return () => subscription.unsubscribe()
-    },
-    () => isUnsaved(form),
-    () => false,
-  )
   const [guard] = useState(createLeaveGuard)
-  useEffect(() => (dirty ? guard.hold() : undefined), [dirty, guard])
+  useFormHold(guard, form)
   useBlocker({
     // Blocked while the question is open; Discard lets the navigation through, Keep editing stops it.
     shouldBlockFn: () =>
