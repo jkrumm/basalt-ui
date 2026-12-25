@@ -174,6 +174,8 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
     const start = edge?.getAttribute('data-range-handle') === 'start'
     const anchor = held === null ? bucketAt(columns, at.x) : held[start ? 1 : 0]
     const head = held === null ? anchor : held[start ? 0 : 1]
+    // A plot that shows no datum has nothing to mark.
+    if (anchor < 0) return
     if (keys.current !== null) drop()
     press.current = {
       id: event.pointerId,
@@ -212,7 +214,9 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
       window.getSelection()?.removeAllRanges()
     }
     event.preventDefault()
-    now.head = bucketAt(columns, local(event).x)
+    const under = bucketAt(columns, local(event).x)
+    if (under < 0) return
+    now.head = under
     preview(spanOf(now.anchor, now.head))
   })
 

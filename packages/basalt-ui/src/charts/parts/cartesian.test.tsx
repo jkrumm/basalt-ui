@@ -518,6 +518,24 @@ describe('range', () => {
     expect(seen).toEqual([stretch(3, 6)])
   })
 
+  test('a plot that shows no datum marks nothing', async () => {
+    const seen: Seen = []
+    const [chart] = chartsIn(
+      await mountRange(
+        <CartesianChart<Row, Date>
+          label="V"
+          data={hours}
+          x={{ ...x, domain: [at(100), at(200)] }}
+          series={[v]}
+          range={{ value: null, onChange: (next) => seen.push(next) }}
+        />,
+      ),
+    )
+    await drag(chart!, xOf(chart!, 1, 4), xOf(chart!, 3, 4))
+    expect(seen).toEqual([])
+    expect(said(chart!)).toBe('')
+  })
+
   test('24 hours from the evening read as hours, not as a day', async () => {
     const long: Row[] = Array.from({ length: 30 }, (_, i) => ({ t: at(i).getTime(), v: i }))
     const [chart] = chartsIn(
