@@ -33,8 +33,8 @@ first). Never type a count or a transcript into a page.
 ```bash
 bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
 bun scripts/proof.ts --only <id>  # retake one picture; the other pictures and the rest of proof.json stay
-bun scripts/proof.ts --facts    # write facts.json again (a running dev server picks it up): no build, no browser
-bun scripts/proof.ts --check    # the committed data against the package, and a warning per stale picture
+bun scripts/facts.ts            # write facts.json again (a running dev server picks it up): no build, no browser
+bun scripts/proof.ts --check    # the committed pictures and transcripts are whole, and a warning per stale picture
 bun scripts/proof.ts --check --strict  # a stale picture fails the run
 bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```

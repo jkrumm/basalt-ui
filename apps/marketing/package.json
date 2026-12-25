@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npx kill-port 7711 && bun scripts/proof.ts --facts && astro dev",
-    "build": "bun scripts/proof.ts --facts && astro build && bun scripts/agent-skills.ts",
+    "dev": "npx kill-port 7711 && bun scripts/facts.ts && astro dev",
+    "build": "bun scripts/facts.ts && astro build && bun scripts/agent-skills.ts",
     "preview": "astro preview",
-    "typecheck": "bun scripts/proof.ts --facts && astro check",
+    "typecheck": "bun scripts/facts.ts && astro check",
     "measure": "bun scripts/measure.ts",
     "reading": "bun scripts/reading.ts",
     "proof": "bun scripts/proof.ts",
