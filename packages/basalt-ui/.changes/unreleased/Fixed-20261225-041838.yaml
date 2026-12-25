@@ -1,0 +1,5 @@
+kind: Fixed
+body: useNow reads the current time on every server render; zonedInstant puts a wall time the clock skips west of UTC after the gap, not before it; persisted treats an envelope of a newer version as a miss without calling migrate; leaving a channel frames() loop by break, throw or a ChannelReset now ends the run and returns the store to idle.
+time: 2026-12-25T04:18:38.696525+01:00
+custom:
+    Issues: "10627"
