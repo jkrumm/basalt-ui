@@ -6,6 +6,8 @@ paths:
   - packages/basalt-ui/src/ui/tag-input.tsx
   - packages/basalt-ui/src/ui/file-upload.tsx
   - packages/basalt-ui/src/table/parts/range-editor.tsx
+issue: 11073
+outcome: done
 facts:
   why: |-
     Leftovers of row sw-buib-ui-forms (1 to 4) and sw-buib-saved-values (5), each confirmed by a second reader by reading, 4 in part.
