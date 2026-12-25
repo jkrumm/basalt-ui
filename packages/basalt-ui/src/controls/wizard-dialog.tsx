@@ -18,7 +18,9 @@ import { DialogClose } from '../ui/dialog'
 import { Fieldset } from '../ui/field'
 import type { UseFormDraftOptions } from './contract'
 import { useFormDraft } from './draft'
+import { firstError } from './form-field'
 import { Stepper } from './stepper'
+import { useShownError } from './submit'
 
 /** What the wizard needs of a form: `FormLike` and a submit. A TanStack form from `useAppForm` fits. */
 export type WizardForm = FormLike<unknown> & { handleSubmit(): unknown }
@@ -74,6 +76,7 @@ export const wizardDialogParts = [
   'wizard-body',
   'wizard-heading',
   'wizard-footer',
+  'wizard-error',
   'wizard-review',
   'wizard-review-row',
 ] as const
@@ -103,6 +106,33 @@ function useSubmitting(form: WizardForm): boolean {
     () => form.state.isSubmitting,
     () => false,
   )
+}
+
+/**
+ * The message of a failed submit: the form's own first, else the first field's, which the review
+ * step draws no field for.
+ */
+function useSubmitError(form: WizardForm): string | undefined {
+  const read = (): string | undefined => {
+    const { fieldMeta } = form.state as {
+      fieldMeta?: Record<string, { errorMap?: { onSubmit?: unknown } } | undefined>
+    }
+    return (
+      firstError(form.state.errors) ??
+      firstError(Object.values(fieldMeta ?? {}).map((meta) => meta?.errorMap?.onSubmit))
+    )
+  }
+  const error = useSyncExternalStore(
+    (notify) => {
+      const subscription = form.store.subscribe(notify)
+      return () => {
+        subscription.unsubscribe()
+      }
+    },
+    read,
+    () => undefined,
+  )
+  return useShownError(error)
 }
 
 /** Mounts `useFormDraft` only when the wizard keeps a draft, and reports a restore once. */
@@ -166,6 +196,7 @@ export function WizardDialog<F extends WizardForm>({
   const t = useMessages(controls, common)
   const values = useValues(form)
   const submitting = useSubmitting(form)
+  const error = useSubmitError(form)
   const [step, setStep] = useState(0)
   const last = steps.length
   const onReview = step === last
@@ -296,6 +327,13 @@ export function WizardDialog<F extends WizardForm>({
           )}
         </div>
         <div data-slot="wizard-footer" className="shrink-0 px-4 pb-6 @wide:px-12">
+          <div
+            data-slot="wizard-error"
+            aria-live="polite"
+            className="mb-2 text-sm text-bad empty:hidden"
+          >
+            {error}
+          </div>
           <Button
             type="submit"
             variant="primary"

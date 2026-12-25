@@ -14,6 +14,7 @@ import { home as homeMessages } from '../core/messages/home'
 import { Badge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
 import type { ControlPresentation, ControlSize, FilterSpec } from './contract'
+import { useCensus } from './control-census'
 import { describeValue } from './option-text'
 import type { RendererProps } from './renderers'
 
@@ -149,21 +150,14 @@ export function ControlFrame({ spec, className, input: draw }: ControlFrameProps
 // oxlint-disable-next-line typescript/no-explicit-any -- the concept's `FilterSpec<any>[]`: handles of different `T` share one list
 export function ResetAll({ specs }: { specs: readonly FilterSpec<any>[] }): ReactElement | null {
   const t = useMessages(homeMessages, common)
-  // Subscribe to every handle so the button appears and goes with the values.
-  for (const s of specs) {
-    // oxlint-disable-next-line react/rules-of-hooks -- a slot's specs are fixed for its lifetime
-    s.handle.useValue()
-  }
-  const changed = specs.filter((s) => !s.handle.isDefault)
-  if (changed.length === 0) return null
+  const { count, reset } = useCensus(specs)
+  if (count === 0) return null
   return (
     <button
       type="button"
       data-slot="filter-reset"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'self-start')}
-      onClick={() => {
-        for (const s of changed) s.handle.clear()
-      }}
+      onClick={reset}
     >
       {t('common.resetAll')}
     </button>

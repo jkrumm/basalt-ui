@@ -21,6 +21,22 @@ const tileOf = (container: HTMLElement, value: string): HTMLElement => {
   return tile
 }
 
+describe('frameTabs', () => {
+  test('a tablist whose value matches no tab still takes Tab, on the first tab', () => {
+    const { spec } = enumSpec(FACETS)
+    const { container } = render(
+      <DataPanel title="Leads" tabs={frameTabs(spec)} bodySize={{ rows: 3 }} body={() => null} />,
+    )
+    const tabs = [...container.querySelectorAll<HTMLElement>('[role="tab"]')]
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([0, -1, -1])
+    expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual([
+      'false',
+      'false',
+      'false',
+    ])
+  })
+})
+
 describe('frameTiles', () => {
   test('a tile draws its label, count, share and note from the spec', () => {
     const { spec } = enumSpec(FACETS)

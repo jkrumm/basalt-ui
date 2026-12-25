@@ -1,0 +1,5 @@
+kind: Fixed
+body: WizardDialog shows the message of a failed save above the primary, also when the server answers with field errors alone
+time: 2026-12-25T09:33:31.43834+01:00
+custom:
+    Issues: "11014"

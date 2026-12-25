@@ -23,8 +23,8 @@ import type { Box, DetailEntry, DetailHost, RecordSequence } from '../core/ports
 import { resolveLayouts } from './layouts/specs'
 import type { LayoutEntry } from './layouts/specs'
 import { clearTogether } from '../core/write-batch'
-import { isActive } from '../controls/filter-set-census'
-import type { AnySpec } from '../controls/filter-set-census'
+import { isActive } from '../controls/control-census'
+import type { AnySpec } from '../controls/control-census'
 import type { Action } from '../core/action'
 import type {
   Aggregate,

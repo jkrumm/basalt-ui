@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ControlHandle } from '../core/ports'
+import type { RangeValue } from './option-text'
 
 /**
  * A value that lives as long as the component that owns it (a dialog's draft, a popover's choice),
@@ -29,6 +30,19 @@ export type LocalFieldOptions<T> = {
  * the starting value back.
  */
 export type LocalField<T> = ControlHandle<T> & { readonly scope: 'widget' }
+
+/** Arrays by their members in any order (a re-checked option is appended), ranges by their parts. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((v) => b.includes(v)) && b.every((v) => a.includes(v))
+  if (!isRange(a) || !isRange(b)) return false
+  return a.preset === b.preset && a.from === b.from && a.to === b.to
+}
+
+function isRange(value: unknown): value is RangeValue {
+  return typeof value === 'object' && value !== null && 'preset' in value
+}
 
 /**
  * The handle of a value that lives in the calling component: it starts at `initial`, resets when the
@@ -63,7 +77,7 @@ export function useLocalControl<T>(
   const [value, set] = useState(start)
   const control = {
     useValue: () => [value, set] as const,
-    isDefault: Object.is(value, start),
+    isDefault: same(value, start),
   }
   if (field === undefined) return control
   const source = { source: 'own', inherited: undefined } as const

@@ -18,7 +18,7 @@
 import type { ReactElement } from 'react'
 import type { ControlsSlot } from '../core/ports'
 import { ControlView } from './control-view'
-import type { AnySpec } from './filter-set-census'
+import type { AnySpec } from './control-census'
 import { SpecFilterSet } from './filter-set-spec'
 import { visibleOn } from './spec'
 

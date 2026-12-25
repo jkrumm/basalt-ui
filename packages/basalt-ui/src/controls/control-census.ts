@@ -1,5 +1,5 @@
 /**
- * The census of a `FilterSet`: which specs hold a value that narrows, and how to return them all to
+ * The census of a list of specs, for a `FilterSet` and a row home's `Reset all`: which specs hold a value that narrows, and how to return them all to
  * their defaults. It reads the handles, never the DOM, so the count is the same whichever surface
  * (pill row, fold panel, phone sheet) is mounted, hidden or clipped.
  */

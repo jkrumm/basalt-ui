@@ -1,0 +1,5 @@
+kind: Fixed
+body: Counted tabs stay reachable with Tab when no option matches the value
+time: 2026-12-25T09:33:37.069108+01:00
+custom:
+    Issues: "11014"
