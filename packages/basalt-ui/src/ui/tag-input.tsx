@@ -1,5 +1,6 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { Input as BaseInput } from '@base-ui/react/input'
+import { useFieldRootContext } from '@base-ui/react/internals/field-root-context'
 import { cva } from 'class-variance-authority'
 import { useRef, useState } from 'react'
 import type { ClipboardEvent, FocusEvent, KeyboardEvent, ReactElement } from 'react'
@@ -88,7 +89,7 @@ export function TagInput({
   max,
   placeholder,
   name,
-  disabled = false,
+  disabled: ownDisabled = false,
   readOnly = false,
   'aria-invalid': invalidProp = false,
   'aria-label': ariaLabel,
@@ -100,6 +101,8 @@ export function TagInput({
   className,
 }: TagInputProps): ReactElement {
   const t = useMessages(baseMessages, common)
+  // the entry takes a Field's `disabled` from Base UI on its own; the chips and the box need it too
+  const disabled = useFieldRootContext().disabled === true || ownDisabled
   const entry = useRef<HTMLInputElement>(null)
   const [inner, setInner] = useState<readonly string[]>(defaultValue ?? [])
   const [draft, setDraft] = useState('')

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
+import { Field } from './field'
 import { TagInput, tagInputParts } from './tag-input'
 
 afterEach(cleanup)
@@ -127,4 +128,19 @@ test('a list pasted into a read-only field adds nothing', () => {
   )
   paste(getByRole('textbox'), 'a@x.io, b@x.io')
   expect(seen).toEqual([])
+})
+
+test('in a disabled Field it submits nothing and its remove buttons are off', () => {
+  const { container, getByRole } = render(
+    <form>
+      <Field label="Invitees" disabled>
+        <TagInput name="to" defaultValue={['a@x.io']} />
+      </Field>
+    </form>,
+  )
+  expect([...new FormData(container.querySelector('form')!)]).toEqual([])
+  expect((getByRole('button', { name: 'Remove a@x.io' }) as HTMLButtonElement).disabled).toBe(true)
+  expect(container.querySelector('[data-slot="tag-input"]')!.hasAttribute('data-disabled')).toBe(
+    true,
+  )
 })
