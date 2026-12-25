@@ -84,6 +84,8 @@ const EVERYTHING: readonly RegExp[] = [
   /(^|\/)bunfig\.toml$/,
   /(^|\/)tsconfig[^/]*\.json$/,
   /^tests\/setup\//,
+  // the other preload of bunfig.toml and what it imports: every test process runs them
+  /^apps\/playground\/scripts\/lingui-(preload|bun)\.ts$/,
   /^scripts\/(unit-(test|select|order|parallelism|proof)|import-graph|build-gate)\.ts$/,
 ]
 
