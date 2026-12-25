@@ -22,7 +22,12 @@ import type { PeekState } from './peek'
 type Loose = {
   load(): Promise<void>
   navigate(o: object): Promise<void>
-  history: { back(): void; length: number }
+  history: {
+    back(): void
+    length: number
+    location: { state: { __TSR_index: number } }
+    block(blocker: { blockerFn: () => boolean }): () => void
+  }
   state: { location: { pathname: string; search: Record<string, unknown> } }
 }
 
@@ -274,6 +279,41 @@ describe('usePeek: history', () => {
     expect(peekParam(router)).toBeUndefined()
     expect(peek?.open).toBeNull()
   })
+
+  test('close after a later push on the same page closes the peek and keeps that entry', async () => {
+    const router = await mount('/')
+    await click('issue 12')
+    await act(async () => {
+      await router.navigate({ to: '.', search: (prev: object) => ({ ...prev, tab: 'notes' }) })
+    })
+    await act(async () => {
+      peek?.close()
+      await Promise.resolve()
+    })
+    expect(peekParam(router)).toBeUndefined()
+    expect(peek?.open).toBeNull()
+    expect(router.state.location.search['tab']).toBe('notes')
+  })
+
+  test.each([false, true])(
+    'open and close end on the entry from before the open (blocker: %p)',
+    async (blocked) => {
+      const router = await mount('/')
+      if (blocked) router.history.block({ blockerFn: () => false })
+      const before = router.history.location.state.__TSR_index
+      await click('issue 12')
+      await act(async () => {
+        await Bun.sleep(0)
+      })
+      expect(peek?.open).toEqual({ kind: 'issue', id: '12' })
+      await act(async () => {
+        peek?.close()
+        await Bun.sleep(0)
+      })
+      expect(peek?.open).toBeNull()
+      expect(router.history.location.state.__TSR_index).toBe(before)
+    },
+  )
 
   test('close clears the address in place when the page was loaded with the peek open', async () => {
     const router = await mount('/?peek=issue/12')

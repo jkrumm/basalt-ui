@@ -65,7 +65,7 @@ export type DockedState<K extends string = string> = {
 export type PeekState<K extends string = string> = {
   /** The record to show, or `null` while the peek is closed, names an unknown kind or the page it opened on is gone. */
   open: PeekTarget<K> | null
-  /** Closes it: one step back when this hook pushed the entry, else the field cleared in place. */
+  /** Closes it: one step back while on the entry this hook pushed, else the field cleared in place. */
   close: () => void
   /** The open record's own page as a route target, to pass to `Peek fullPage`. */
   fullPage: NavTarget | null
@@ -179,7 +179,8 @@ const isField = (target: EventTarget | null): target is HTMLElement =>
  * a `target` or `download`, a link inside `data-peek="off"` (the panel's own full-page link),
  * another origin, and, while the peek is closed, any link on a page that is itself a kind's (the
  * record's own page is the full view). Opening from closed pushes one history entry, swapping
- * replaces it, so Escape, the close button and Back all leave the page exactly as it was.
+ * replaces it, so Escape, the close button and Back all leave the page exactly as it was. After a
+ * later push on the same page (a tab), Escape and the close button replace, and keep that entry.
  * Escape belongs to an open popover, menu or listbox first; inside a field it only leaves the field.
  * The peek belongs to the page it was opened on: on another pathname it is closed with a replace.
  *
@@ -218,10 +219,10 @@ export function usePeek<const K extends PeekKinds>({
   const stale = target !== null && openedOn !== null && openedOn !== pathname
   const live = target !== null && !stale
   const closed = target === null
-  // This hook pushed the entry, so closing it is a step back.
-  const pushed = useRef(false)
+  // The history index of the entry this hook pushed: closing on it is a step back, past it a replace.
+  const pushed = useRef<number | null>(null)
   useEffect(() => {
-    if (closed) pushed.current = false
+    if (closed) pushed.current = null
   }, [closed])
 
   const write = (next: string | null, replace: boolean): void => {
@@ -239,8 +240,9 @@ export function usePeek<const K extends PeekKinds>({
   }
 
   const close = (): void => {
-    if (pushed.current) {
-      pushed.current = false
+    const own = pushed.current
+    pushed.current = null
+    if (own === router.history.location.state.__TSR_index) {
       router.history.back()
       return
     }
@@ -263,7 +265,7 @@ export function usePeek<const K extends PeekKinds>({
 
   const pin = (): void => {
     if (target === null || !live || dockField === NO_DOCK) return
-    pushed.current = false
+    pushed.current = null
     const docked = dockField.link(format(target)).search
     const cleared = field.link('').search
     void router.navigate({
@@ -330,7 +332,8 @@ export function usePeek<const K extends PeekKinds>({
         return
       }
       if (now.open && now.value === format(next)) return
-      if (!now.open) pushed.current = true
+      // Read before the write: with a history blocker mounted the push lands later.
+      if (!now.open) pushed.current = router.history.location.state.__TSR_index + 1
       now.write(format(next), now.open)
     }
     document.addEventListener('click', onClick, true)

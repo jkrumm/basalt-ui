@@ -198,13 +198,18 @@ export function Toc({
   if (resolvedItems.length === 0) return null
 
   const handleClick = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+    // A modified or non-primary click (new tab, download) is the browser's.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
     event.preventDefault()
     const el = document.getElementById(id)
     if (el) {
       setActiveId(id)
       pin.click(id, event.currentTarget, scrollerOf())
       el.scrollIntoView({ behavior: prefersStill(el) ? 'auto' : 'smooth' })
-      history.replaceState(null, '', `#${id}`)
+      // The state is the router's (its index and key): keep it.
+      history.replaceState(history.state, '', `#${id}`)
     }
     onNavigate?.(id)
   }

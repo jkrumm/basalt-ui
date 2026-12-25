@@ -1,0 +1,5 @@
+kind: Fixed
+body: Closing a Peek after another history entry was pushed on the same page now closes it instead of undoing that entry, and a Toc click keeps the router's history state while a modified click on a contents link opens a new tab.
+time: 2026-12-25T04:13:31.0241+01:00
+custom:
+    Issues: "10603"
