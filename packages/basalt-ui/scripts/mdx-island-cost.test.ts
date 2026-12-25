@@ -1,7 +1,8 @@
 /**
  * The cost column of the "Interactive parts in MDX" table in docs/astro.md is the Astro matrix's
- * further-island budget for the part the tag renders, in kB of 1024 bytes, one decimal: a ceiling, so a
- * build that measures inside it moves neither file, and a raised budget fails here until the doc says so.
+ * further-island budget for the part the tag renders, in kB of 1024 bytes, one decimal: CI fails a build
+ * more than 2 kB past it, so a build that measures inside that moves neither file, and a raised budget
+ * fails here until the doc says so.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
