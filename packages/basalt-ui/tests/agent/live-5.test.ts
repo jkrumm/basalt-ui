@@ -1,12 +1,11 @@
 /**
  * live-5 (live-realtime 10 issue 5): the basalt-app `references/live.md` teaches the live layer and
  * keeps the skill law (skills teach, rules guarantee): every prohibition bullet (one that starts
- * with "Never") ends in a tag that resolves, or sits under `not guarded:`. Its one compiled snippet
- * type-checks against the built declarations, and the websocket-transport recipe is in the
- * recipes channel.
+ * with "Never") ends in a tag that resolves, or sits under `not guarded:`. The websocket-transport
+ * recipe is in the recipes channel; `scripts/skill-snippets.test.ts` compiles its snippet.
  */
 import { describe, expect, test } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { loadSources } from '../../scripts/check-rule-tags'
@@ -93,40 +92,6 @@ describe('live-5 references/live.md', () => {
   test('names no model id', () => {
     expect(live).not.toMatch(/claude-/i)
   })
-
-  test('its snippet type-checks against the built declarations', async () => {
-    expect(existsSync(join(pkgRoot, 'dist/index.d.ts')), 'run `bun run build` first').toBe(true)
-    const fences = [...live.matchAll(/^```tsx\n(\/\/ @check\n[\s\S]*?)^```/gm)].map((m) => m[1]!)
-    expect(fences).toHaveLength(1)
-    const cacheRoot = join(pkgRoot, 'node_modules/.cache')
-    mkdirSync(cacheRoot, { recursive: true })
-    const dir = mkdtempSync(join(cacheRoot, 'live-5-'))
-    try {
-      writeFileSync(join(dir, 'snippet.tsx'), fences[0]!)
-      writeFileSync(
-        join(dir, 'tsconfig.json'),
-        JSON.stringify({
-          extends: join(pkgRoot, 'configs/tsconfig.react-app.json'),
-          compilerOptions: {
-            types: ['bun'],
-            paths: {
-              'basalt-ui': [join(pkgRoot, 'dist/index.d.ts')],
-              'basalt-ui/*': [join(pkgRoot, 'dist/*')],
-            },
-          },
-          include: ['./*.tsx'],
-        }),
-      )
-      const tsc = Bun.spawn([join(pkgRoot, 'node_modules/.bin/tsc'), '-p', dir], {
-        stdout: 'pipe',
-        stderr: 'pipe',
-      })
-      const output = await new Response(tsc.stdout).text()
-      expect(await tsc.exited, output).toBe(0)
-    } finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-  }, 120_000)
 })
 
 describe('live-5 websocket-transport recipe', () => {
