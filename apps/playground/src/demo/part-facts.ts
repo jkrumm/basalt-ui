@@ -1,7 +1,7 @@
 import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import type { useLingui } from '@lingui/react/macro'
-import type { Format } from 'basalt-ui'
+import type { CalendarDate, Format } from 'basalt-ui'
 import { CATEGORY_LABELS, STOCK_LABELS } from './ref-inventory'
 import type { Part, Plan } from './ref-inventory'
 
@@ -24,7 +24,7 @@ export function partFacts(part: Part, t: Translate, f: Format): { label: string;
     { label: t(msg`Reorder at`), value: `${f.number(part.reorderAt)} pcs` },
     { label: t(msg`Unit cost`), value: f.money(part.unitCost, 'EUR') },
     { label: t(msg`Stock value`), value: f.money(part.value, 'EUR') },
-    { label: t(msg`Next delivery`), value: f.date(Date.parse(part.nextDelivery)) },
+    { label: t(msg`Next delivery`), value: f.date(part.nextDelivery as CalendarDate) },
     { label: t(msg`Bin`), value: part.bin },
     { label: t(msg`Plan`), value: t(PLAN_WORDS[part.plan]) },
   ]
