@@ -325,6 +325,14 @@ describe('decide', () => {
     })
   })
 
+  test('a part whose client:visible island never hydrates is answered idle', () => {
+    const p = part('toast-host')
+    const dead = { ...p.modes, visible: mode(80_000, { hydrated: false }) }
+    const picked = decide({ interaction: 'enhance', why: 'a portal' }, { ...p, modes: dead })
+    expect(picked.best).toBe('idle')
+    expect(picked.why).toStartWith('client:idle, because client:load hydrates and client:visible')
+  })
+
   test('a part that should be static but differs is repaired by an island until fixed', () => {
     const p = part('lines', {
       staticClean: false,
