@@ -567,3 +567,39 @@ describe('combobox Escape on a closed list', () => {
     expect(chipLabels()).toEqual(['Berlin', 'Hamburg'])
   })
 })
+
+test('a created value the caller adds to items is listed once', async () => {
+  function Growing(): ReactElement {
+    const [items, setItems] = useState(['Berlin'])
+    return (
+      <Combobox
+        multiple
+        items={items}
+        onCreate={(text) => {
+          setItems((current) => [...current, text])
+          return text
+        }}
+      >
+        <ComboboxChips aria-label="Tags" />
+        <ComboboxContent empty="No results">
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>
+    )
+  }
+  const { getByRole } = render(<Growing />)
+  const input = getByRole('combobox', { name: 'Tags' })
+  await type(input, 'Design')
+  await act(async () => {
+    fireEvent.click(createRow() as Element)
+  })
+  await type(input, 'Des')
+  const rows = [...document.querySelectorAll('[data-slot="combobox-item"]')].map(
+    (e) => e.textContent,
+  )
+  expect(rows.filter((row) => row === 'Design')).toHaveLength(1)
+})
