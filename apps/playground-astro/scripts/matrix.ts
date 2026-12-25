@@ -440,6 +440,56 @@ export function toRecord(
   }
 }
 
+/** A part's island that is known not to work in one hydrating mode, and why. */
+export type BrokenIsland = { id: string; mode: Mode; why: string }
+
+const NEEDS_ROUTER =
+  'an app part: it reads the TanStack Router the server and the island do not have'
+
+/**
+ * Every part and hydrating mode that may be dead or log an error. Any other one fails the check; a listed pair that
+ * works again is reported, to be dropped from here.
+ */
+export const BROKEN_ISLANDS: readonly BrokenIsland[] = [
+  { id: 'inner-nav', mode: 'only', why: NEEDS_ROUTER },
+  { id: 'split-page', mode: 'only', why: NEEDS_ROUTER },
+  { id: 'app-shell', mode: 'only', why: NEEDS_ROUTER },
+  { id: 'controls', mode: 'only', why: NEEDS_ROUTER },
+  { id: 'control-home', mode: 'only', why: NEEDS_ROUTER },
+  {
+    id: 'connection-indicator',
+    mode: 'only',
+    why: 'an app part: `useConnection` needs a QueryClient',
+  },
+  {
+    id: 'toast-host',
+    mode: 'visible',
+    why: 'a portal with empty server HTML: the island has no box an observer can see',
+  },
+]
+
+/** A part's hydrating modes against the list. A part that fails on the server has no island but the client:only one. */
+function brokenIslands(
+  part: Pick<Verdict, 'id' | 'ssr' | 'modes'>,
+  listed: readonly BrokenIsland[],
+): { failures: string[]; notes: string[] } {
+  const failures: string[] = []
+  const notes: string[] = []
+  for (const m of HYDRATING) {
+    if (m !== 'only' && part.ssr === 'fail') continue
+    const { hydrated, errors, error } = part.modes[m]
+    const broken = !hydrated || errors > 0
+    const isListed = listed.some((b) => b.id === part.id && b.mode === m)
+    if (broken && !isListed)
+      failures.push(
+        `${part.id}: ${LABEL[m]} ${hydrated ? 'logs an error' : 'never hydrates'}${error ? ` (${error})` : ''}; fix the part, or list the pair with its reason in BROKEN_ISLANDS (matrix.ts)`,
+      )
+    if (!broken && isListed)
+      notes.push(`${part.id}: ${LABEL[m]} works again; drop the pair from BROKEN_ISLANDS`)
+  }
+  return { failures, notes }
+}
+
 /**
  * What the fresh run does worse than the record allows: `failures` fail the check, `notes` only report. `partial`
  * (a `--parts` run, `ASTRO_PARTS`) checks the parts and families it measured and leaves the rest to CI.
@@ -448,6 +498,7 @@ export function compare(
   recorded: MatrixRecord,
   fresh: Run,
   partial = false,
+  listed: readonly BrokenIsland[] = BROKEN_ISLANDS,
 ): { failures: string[]; notes: string[] } {
   const failures: string[] = []
   const notes: string[] = []
@@ -472,6 +523,11 @@ export function compare(
         `${was.id}: best is now ${is.best}, the record says ${was.best}; record it with UPDATE=1`,
       )
     failures.push(...budgetBreach(was, is.modes))
+  }
+  for (const p of fresh.parts) {
+    const islands = brokenIslands(p, listed)
+    failures.push(...islands.failures)
+    notes.push(...islands.notes)
   }
   for (const p of fresh.parts)
     if (!recorded.parts.some((r) => r.id === p.id))

@@ -193,6 +193,45 @@ describe('compare', () => {
     )
   })
 
+  /** A run whose button island is dead or logs in one mode. */
+  const broken = (m: Mode, over: Partial<ModeVerdict>, part_: Partial<Verdict> = {}): Run => {
+    const p = part('button', part_)
+    return run([{ ...p, modes: { ...p.modes, [m]: mode(80_000, over) } }])
+  }
+
+  test('fails a part whose island throws, or never hydrates, under one mode', () => {
+    const rec = recordOf(run([part('button')]))
+    const threw = broken('load', { errors: 1, error: 'boom' })
+    expect(compare(rec, threw).failures).toEqual([
+      expect.stringContaining('button: client:load logs an error (boom)'),
+    ])
+    expect(compare(rec, broken('idle', { hydrated: false })).failures).toEqual([
+      expect.stringContaining('button: client:idle never hydrates'),
+    ])
+  })
+
+  test('passes a listed pair, and reports a listed pair that works again', () => {
+    const rec = recordOf(run([part('button')]))
+    const listed = [{ id: 'button', mode: 'visible' as const, why: 'a portal' }]
+    const dead = broken('visible', { hydrated: false })
+    expect(compare(rec, dead, false, listed)).toEqual({ failures: [], notes: [] })
+    expect(compare(rec, run([part('button')]), false, listed)).toEqual({
+      failures: [],
+      notes: ['button: client:visible works again; drop the pair from BROKEN_ISLANDS'],
+    })
+  })
+
+  test('holds a part that fails on the server to client:only alone', () => {
+    const failed = { ssr: 'fail' as const, staticClean: false }
+    const rec = recordOf(run([part('button', failed)]))
+    expect(compare(rec, broken('load', { hydrated: false }, failed), false, []).failures).toEqual(
+      [],
+    )
+    expect(
+      compare(rec, broken('only', { hydrated: false }, failed), false, []).failures,
+    ).toHaveLength(1)
+  })
+
   test('fails a page without an island that loads a script', () => {
     const is = run([part('button')], { zeroJs: { pages: 3, js: 812, scriptTags: 1 } })
     expect(compare(recordOf(run([part('button')])), is).failures).toEqual([
