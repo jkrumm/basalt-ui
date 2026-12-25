@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { settle } from '../../tests/support/settle'
 import { Field } from './field'
@@ -337,4 +338,16 @@ test('a form reset leaves the input holding the listed files', async () => {
   fireEvent.reset(container.querySelector('form')!)
   inputOf(container).files = new DataTransfer().files
   await settle({ until: () => expect(held(inputOf(container))).toEqual(['a.pdf']) })
+})
+
+test('a render while the file dialog is open leaves the input empty until it is cancelled', () => {
+  const view = (hint: string): ReactElement => (
+    <FileUpload aria-label="Docs" hint={hint} defaultValue={[pdf()]} />
+  )
+  const { container, rerender } = render(view('one'))
+  fireEvent.click(zoneOf(container))
+  rerender(view('two'))
+  expect(held(inputOf(container))).toEqual([])
+  fireEvent(inputOf(container), new Event('cancel'))
+  expect(held(inputOf(container))).toEqual(['a.pdf'])
 })

@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'FileUpload: a render while the file dialog is open no longer refills the input, so picking the same file again counts as a change.'
+time: 2026-12-25T08:23:59.885615+01:00
+custom:
+    Issues: "11073"

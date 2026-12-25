@@ -301,6 +301,8 @@ export function FileUpload({
   const [rejections, setRejections] = useState<readonly FileRejection[]>([])
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  // true from `open()` until the dialog answers: the input stays empty, so the same file is a change
+  const picking = useRef(false)
   const format = useFormat()
   const hintId = useId()
   const errorsId = useId()
@@ -315,6 +317,7 @@ export function FileUpload({
     const input = inputRef.current
     if (input === null || typeof DataTransfer === 'undefined') return
     const hold = (): void => {
+      if (picking.current) return
       const held = new DataTransfer()
       for (const file of files) held.items.add(file)
       input.files = held.files
@@ -323,13 +326,17 @@ export function FileUpload({
     const reset = (): void => {
       refill = setTimeout(hold, 0)
     }
+    const cancel = (): void => {
+      picking.current = false
+      hold()
+    }
     hold()
     const form = input.form
-    input.addEventListener('cancel', hold)
+    input.addEventListener('cancel', cancel)
     form?.addEventListener('reset', reset)
     return () => {
       clearTimeout(refill)
-      input.removeEventListener('cancel', hold)
+      input.removeEventListener('cancel', cancel)
       form?.removeEventListener('reset', reset)
     }
   })
@@ -340,6 +347,7 @@ export function FileUpload({
   }
 
   const add = (incoming: readonly File[]): void => {
+    picking.current = false
     if (disabled || incoming.length === 0) return
     const { accepted, rejected } = sort(incoming, files, limits)
     setRejections(rejected)
@@ -349,6 +357,7 @@ export function FileUpload({
   }
 
   const remove = (target: File): void => {
+    picking.current = false
     setRejections([])
     commit(files.filter((file) => file !== target))
   }
@@ -358,6 +367,7 @@ export function FileUpload({
     if (disabled || input === null) return
     // Clearing first lets the same file be chosen again: the input fires no change for an unchanged value.
     input.value = ''
+    picking.current = true
     input.click()
   }
 
