@@ -1,0 +1,5 @@
+{
+  "by": 27,
+  "consumer": "every app whose lint script runs `bun lint` with the basalt preset and then `basalt-ui lint` over the same roots: basalt-ui-mail runs both today in `lint:basalt` and pays the oxlint pass twice; `lint --no-oxlint` leaves out the second (cli/lint/engine.ts scan, cli/lint/index.ts, flag table in cli/help.ts)",
+  "repo": "basalt-ui-mail"
+}
