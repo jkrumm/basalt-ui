@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
+import { settle } from '../../tests/support/settle'
 import { Field } from './field'
 import { FileUpload, fileUploadParts, fileUploadVariants } from './file-upload'
 import type { FileRejection } from './file-upload'
@@ -322,4 +323,18 @@ test('the hidden input holds the listed files after a drop, a removal, a refusal
   fireEvent.click(zoneOf(container))
   fireEvent(inputOf(container), new Event('cancel'))
   expect(held()).toEqual(['a.pdf'])
+})
+
+const held = (input: HTMLInputElement): string[] => Array.from(input.files ?? [], (f) => f.name)
+
+test('a form reset leaves the input holding the listed files', async () => {
+  const { container } = render(
+    <form>
+      <FileUpload aria-label="Docs" name="docs" defaultValue={[pdf()]} />
+    </form>,
+  )
+  // happy-dom's reset leaves a file input alone; a browser fires the event and then empties it
+  fireEvent.reset(container.querySelector('form')!)
+  inputOf(container).files = new DataTransfer().files
+  await settle({ until: () => expect(held(inputOf(container))).toEqual(['a.pdf']) })
 })

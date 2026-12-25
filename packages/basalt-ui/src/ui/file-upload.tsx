@@ -309,7 +309,8 @@ export function FileUpload({
   const limits: Limits = { tokens: acceptTokens(accept), multiple, maxSize, maxFiles }
 
   // A native form posts what the input holds, so it is rewritten to the shown list after every render:
-  // a refused pick or `open()` changes it without changing the list. A cancelled dialog renders nothing.
+  // a refused pick or `open()` changes it without changing the list. A cancelled dialog and a form reset
+  // render nothing, and a reset empties the input only after its event.
   useEffect(() => {
     const input = inputRef.current
     if (input === null || typeof DataTransfer === 'undefined') return
@@ -318,9 +319,19 @@ export function FileUpload({
       for (const file of files) held.items.add(file)
       input.files = held.files
     }
+    let refill: ReturnType<typeof setTimeout> | undefined
+    const reset = (): void => {
+      refill = setTimeout(hold, 0)
+    }
     hold()
+    const form = input.form
     input.addEventListener('cancel', hold)
-    return () => input.removeEventListener('cancel', hold)
+    form?.addEventListener('reset', reset)
+    return () => {
+      clearTimeout(refill)
+      input.removeEventListener('cancel', hold)
+      form?.removeEventListener('reset', reset)
+    }
   })
 
   const commit = (next: readonly File[]): void => {
