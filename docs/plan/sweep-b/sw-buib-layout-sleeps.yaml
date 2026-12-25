@@ -14,9 +14,9 @@ facts:
     2. chat-thread:154: one test plays a 90 s stream in real time, most of the file's 112 s.
     3. static-motion:204 sleeps 1,500 ms four times for a hover transition, static-site-header:302 400 ms twice.
   what: |-
-    packages/basalt-ui/tests/layout/shell-phone-nav.layout.test.ts, chat-thread.layout.test.ts, static-motion.layout.test.ts and static-site-header.layout.test.ts, and the tick option of apps/playground/src/recipes/chat-thread.tsx.
+    packages/basalt-ui/tests/layout/shell-phone-nav.layout.test.ts, chat-thread.layout.test.ts, static-motion.layout.test.ts and static-site-header.layout.test.ts. The chat test passes tickMs itself: leave the default in apps/playground/src/recipes/chat-thread.tsx.
   change: |-
-    1. Wait until the sheet's box is the same over two frames, or until a closing one is detached or inert. 2. Shorten the tick from 100 to about 25 ms and keep all 900 ticks, so the same content arrives; scale the marks, and assert the stream still runs at the scroll-up, image and keyboard steps. 3. Await the finished promises of getAnimations({ subtree: true }).
+    1. Wait until the sheet's box is the same over two frames, or until a closing one is detached or inert; a sleep before another assertion (popover, navigation, rail) becomes a wait for the state that assertion reads. 2. Shorten the tick from 100 to about 25 ms and keep all 900 ticks, so the same content arrives; scale the marks but not the fixed waits, and assert the stream still runs at the scroll-up, image and keyboard steps. At the image step wait until #late is 220 px high before reading the gap (the image grows after 400 ms, which the scaled mark no longer covers, so the read would pass on nothing), and keep at least 1 s between the settled scroll-up and the second scrollTop read. 3. Await the finished promises of getAnimations({ subtree: true }).
   acceptance: |-
     Every assertion stays. The closing note gives the seconds of the four files in CI before and after; the target is 90 s less in sum. Ten repeats are green on a loaded step host.
   decided: |-

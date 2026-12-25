@@ -1,4 +1,4 @@
-title: 'A run list with nothing running and a filtered table stop working while nobody acts'
+title: 'A run list with nothing running and a table under a page filter stop working while nobody acts'
 kind: chore
 prio: 10
 after: [sw-buib-table-wrong-rows]
@@ -14,9 +14,9 @@ facts:
     packages/basalt-ui/src/page/run-list.tsx, packages/basalt-ui/src/table/use-data-table.ts, their tests, a changie fragment.
   change: |-
     1. Tick only while a shown run is running or a done one is still inside DONE_VISIBLE_MS. The idle clock must still hide old done runs: a now of 0 would bring them back.
-    2. Keep the previous array while the kept rows are the same, element for element.
+    2. Keep the previous array while the kept rows are the same, element for element. This helps page filters only: with a column filter or a search set, the engine recomputes on every render anyway, because toColumnFilters hands it a new array each time (use-data-table.ts:706). Do not memoise that here (the filter functions read now, the locale and column closures); name it in the closing note.
   acceptance: |-
-    Tests: with fake timers an idle list renders no more after 5 s, and a run that starts later still counts; with a filter on, a re-render with the same rows gives the engine the same array. The closing note gives the render time of a 5,000-row filtered table during a resize, before and after. make check-fast passes.
+    Tests: with fake timers an idle list renders no more after 5 s, a done run that aged out stays gone, and a run that starts later still counts; with a page filter off its default, a re-render with the same rows gives the engine the same array. The closing note gives the render time of a 5,000-row table under a page filter, with no column filter or search, during a resize, before and after. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

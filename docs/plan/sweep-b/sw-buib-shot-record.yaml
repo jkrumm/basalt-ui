@@ -11,9 +11,9 @@ facts:
   what: |-
     packages/basalt-ui/src/cli/board-freshness.ts, packages/basalt-ui/src/cli/shot/index.ts, packages/basalt-ui/src/cli/doctor/index.ts, their tests, one changie fragment.
   change: |-
-    doctor takes the newest record among the install root and the package folders of the declared roots. The record gets the number of shots that succeeded, and 0 counts as no board.
+    doctor takes the newest successful record among the install root and the package folder of each declared root. A declared root is a source folder (apps/web/src); its package folder is the nearest folder at or above it, up to the install root, that has a package.json. The record gets `ok`, the number of shots that succeeded. A record with ok 0 is no board and is skipped when the newest is picked; one without the field (written before this) counts. The site early return (board-freshness.ts:90) asks whether any record file parses, ok 0 included, so a site round that failed whole still gives the notice.
   acceptance: |-
-    Tests, red before and green after: a root at apps/web with a fresh record there gives no notice; a round with no successful shot leaves the notice. The record file stays, detect reads it. make check-fast passes.
+    Tests, red before and green after: a root at apps/web/src with apps/web/package.json and a fresh record in apps/web gives no notice; a record with ok 0 leaves the notice, also with site true. The two exact records in shot.test.ts get the field. The record file stays, detect reads it. make check-fast passes; if it reports cli-lines over, add a raise file with its reason.
   decided: |-
     The sweep's default. One revert undoes the row.
   not: |-
