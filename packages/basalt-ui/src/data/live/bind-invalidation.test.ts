@@ -4,13 +4,14 @@
  * live-realtime.md section 5. A fake scheduler and `fakeChannel` throughout; the two cases that
  * need a real channel (an unparseable frame, a beat) run `createChannel` on an in-memory transport.
  */
-import { queryOptions } from '@tanstack/react-query'
-import type { QueryClient, QueryKey } from '@tanstack/react-query'
+import { QueryObserver, queryOptions } from '@tanstack/react-query'
+import type { MutationOptions, QueryClient, QueryKey } from '@tanstack/react-query'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { createChannel } from '../../core/channel'
 import type { Scheduler } from '../../core/channel'
 import type { Transport, Wire } from '../../core/channel-transport'
 import { fakeChannel } from '../../testing/fake-channel'
+import { optimistic } from '../optimistic'
 import { createQueryClient } from '../query-client'
 import { bindInvalidation } from './bind-invalidation'
 import { connectionStoreOf } from './connection'
@@ -725,3 +726,133 @@ describe('start, stop and roots', () => {
     expect(order).toEqual(['patch', 'map'])
   })
 })
+
+// ---- a slow fetch and a pending write ----------------------------------------------------------
+
+describe('a flush and a fetch that is still running', () => {
+  /** One observed pushed query on a fake clock: each fetch answers `ms` later with what the server held when it started. */
+  async function slow(ms = 700) {
+    const client = createQueryClient()
+    const clock = fakeScheduler()
+    const channel = fakeChannel<Change | null>()
+    let server = 0
+    let fetches = 0
+    const options = liveQuery(
+      queryOptions({
+        queryKey: ['needs'],
+        queryFn: () => {
+          fetches++
+          const value = server
+          return new Promise<number>((resolve) => clock.scheduler.set(() => resolve(value), ms))
+        },
+      }),
+      { class: 'pushed', fallback: () => false, safety: false },
+    )
+    client.setQueryData(['needs'], 0)
+    stops.push(
+      bindInvalidation<Change | null, Root>(client, channel, {
+        roots: ROOTS,
+        map: () => 'all',
+        scheduler: clock.scheduler,
+      }).start(),
+    )
+    await settle()
+    stops.push(new QueryObserver(client, options).subscribe(() => {}))
+    const run = async (time: number) => {
+      for (let t = 0; t < time; t += 50) {
+        clock.advance(50)
+        await settle()
+      }
+    }
+    await run(ms)
+    fetches = 0
+    const change = () => {
+      server++
+      channel.emit({ kind: 'issue', ref: null })
+    }
+    const data = () => client.getQueryData<number>(['needs'])
+    return { client, change, data, run, fetches: () => fetches }
+  }
+
+  test('frames faster than the fetch still deliver data', async () => {
+    const { change, data, run } = await slow()
+    for (let i = 0; i < 10; i++) {
+      change()
+      await run(300)
+    }
+    expect(data()).toBeGreaterThanOrEqual(5)
+  })
+
+  test('a change during the last fetch is fetched after it', async () => {
+    const { change, data, run, fetches } = await slow()
+    change()
+    await run(300)
+    change()
+    await run(3_000)
+    expect(data()).toBe(2)
+    expect(fetches()).toBe(2)
+  })
+
+  test('optimistic() cancels the awaited fetch: no refetch until the mutation settles', async () => {
+    const { client, change, data, run, fetches } = await slow()
+    change()
+    await run(300)
+    change()
+    await run(300) // the second flush now waits on the running fetch
+    const gate = Promise.withResolvers<void>()
+    const done = mutate(client, () => gate.promise, 42)
+    await run(3_000)
+    expect(fetches()).toBe(1)
+    expect(data()).toBe(42)
+    expect(client.getQueryState(['needs'])?.isInvalidated).toBe(true)
+    gate.resolve()
+    await run(1_000)
+    await done
+    expect(fetches()).toBe(2)
+    expect(data()).toBe(2)
+  })
+
+  test('a frame during a pending optimistic mutation does not undo its write', async () => {
+    const { client, change, data, run, fetches } = await slow()
+    const gate = Promise.withResolvers<void>()
+    const done = mutate(client, () => gate.promise, 42)
+    await settle()
+    change()
+    await run(2_000)
+    expect(fetches()).toBe(0)
+    expect(data()).toBe(42)
+    gate.resolve()
+    await run(1_000)
+    await done
+    expect(data()).toBe(1)
+  })
+
+  test('a frame for another record still refetches while a mutation is pending', async () => {
+    const { client, change, run, fetches } = await slow()
+    client.setQueryData(['flow'], 0)
+    const gate = Promise.withResolvers<void>()
+    const done = mutate(client, () => gate.promise, 42, ['flow'])
+    await settle()
+    change()
+    await run(1_000)
+    expect(fetches()).toBe(1)
+    gate.resolve()
+    await done
+  })
+})
+
+function mutate(
+  client: QueryClient,
+  mutationFn: () => Promise<void>,
+  next: number,
+  queryKey: QueryKey = ['needs'],
+) {
+  const options = {
+    mutationFn,
+    ...optimistic<number, number>({
+      key: ['write', ...queryKey],
+      targets: [{ queryKey, apply: (_prev, value) => value }],
+    }),
+  } as MutationOptions<void, Error, number>
+  return client.getMutationCache().build(client, options).execute(next)
+}

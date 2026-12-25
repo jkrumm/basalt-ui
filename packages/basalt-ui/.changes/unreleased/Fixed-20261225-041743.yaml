@@ -1,0 +1,5 @@
+kind: Fixed
+body: A pushed query whose fetch is slower than the incoming frames now updates, and a frame no longer overwrites a pending optimistic() write with the old server value.
+time: 2026-12-25T04:17:43.68126+01:00
+custom:
+    Issues: "10605"
