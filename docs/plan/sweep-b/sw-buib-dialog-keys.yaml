@@ -9,9 +9,9 @@ facts:
   what: |-
     packages/basalt-ui/src/shell/commands/bindings.ts, a test beside it, one changie fragment.
   change: |-
-    While focus is inside [role="alertdialog"], run only a command whose area lies inside that dialog, for a chord and a sequence, and do not prevent the default of the others. role="dialog" stays as it is: the phone sheets use it and their keys must work.
+    While a [role="alertdialog"][data-open] is in the document, wherever focus is (a press on its backdrop drops focus to body), run only a command whose [data-area] element holds focus inside that dialog, for a chord and a sequence. A chord that does not run does not prevent the default; the engine prevents the steps of a sequence itself, leave that (command-palette.test.tsx pins it). role="dialog" stays as it is: the phone sheets use it and their keys must work.
   acceptance: |-
-    Tests: with a ConfirmDialog open neither a global chord nor a sequence runs, and both run once it is closed; a chord inside a plain Dialog runs; Enter and Escape act as before. The first is red before the change. make check-fast passes.
+    Tests: with a ConfirmDialog open neither a global chord, a chord of the page's area nor a sequence runs, with focus on Cancel and after document.activeElement.blur(), and all run once it is closed; a chord inside a plain Dialog runs; Enter and Escape act as before. The first is red before the change. make check-fast passes.
   decided: |-
     The sweep's default. One revert undoes the row.
   not: |-

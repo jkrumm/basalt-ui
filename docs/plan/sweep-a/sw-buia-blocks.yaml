@@ -10,9 +10,9 @@ facts:
     - packages/basalt-ui/blocks/list-page/PartRecord.tsx:129, blocks/record-page/RecordPage.tsx:206, :258, :385, blocks/create-flow/NewOrderDialog.tsx:86, apps/playground/src/demo/part-facts.ts:27 (f.date(Date.parse(day)))
     - packages/basalt-ui/blocks/create-flow/NewOrderDialog.tsx:26-34 and :295 (the submit schema used as the draft schema)
   change: |-
-    Count from today on, by calendar day. Pass the day string to f.date as a CalendarDate; activity instants stay as they are. Give the draft a schema of the same shape without min, max or refine; submit stays strict. A view whose request holds a search term gets no count.
+    Count 0 to 7 calendar days from today. Today is the day in the app's zone, as in the countdown column, not the UTC day the detail file names (this wins over it): of the UTC day of now, the day before and the day after, take the one whose f.date(day) equals f.date(now). Pass the day string to f.date as a CalendarDate; activity instants stay as they are. Give the draft a schema of the same shape without min, max or refine; submit stays strict. A view whose request holds a search term gets no count.
   acceptance: |-
-    Tests: an overdue part is not counted and one due today is; a day prints alike in America/New_York; a first-step draft survives a reload; a view with a search term shows no number. The pack gate compiles the blocks. make check-fast passes. A changie fragment (Fixed).
+    Tests: (outside blocks/, whose folders hold only the files block.json names) an overdue part is not counted and one due today is, also at 20:00 with the provider in America/New_York; a day prints alike in America/New_York; a first-step draft survives a reload; a view with a search term shows no number. The pack gate compiles the blocks. make check-fast passes. A changie fragment (Fixed).
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-

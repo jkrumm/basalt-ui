@@ -13,11 +13,11 @@ facts:
   what: |-
     packages/basalt-ui/src/router/peek.ts, packages/basalt-ui/src/router/peek.router.test.tsx, packages/basalt-ui/src/page/toc.tsx, its test, one changie fragment.
   change: |-
-    1. Keep the history index of the entry the hook pushed; go back only while the current index equals it, else clear with a replace.
+    1. Keep the history index of the entry the hook pushed: router.history.location.state.__TSR_index + 1, read before the write (with a blocker mounted the push lands later). Go back only while the current index equals it, else clear with a replace.
     2. replaceState(history.state, '', hash).
     3. Return early on meta, ctrl, shift, alt or a button other than 0, with the predicate page/parts/inner-nav.tsx:59 uses.
   acceptance: |-
-    Tests red before, green after: open, push a same-page entry, close leaves the Peek closed and the tab kept; a contents click keeps a seeded history.state; a Cmd click is not prevented. The history tests at peek.router.test.tsx:230-280 stay green. make check-fast passes.
+    Tests red before, green after: open, push a same-page entry, close leaves the Peek closed and the tab kept; a contents click keeps a seeded history.state; a Cmd click is not prevented. A plain open and close, also with a history blocker mounted that lets it pass, ends on the __TSR_index from before the open (a replace would not). The history tests at peek.router.test.tsx:230-280 stay green. make check-fast passes.
   decided: |-
     The sweep's default: after a later push, close replaces instead of going back.
   not: |-
