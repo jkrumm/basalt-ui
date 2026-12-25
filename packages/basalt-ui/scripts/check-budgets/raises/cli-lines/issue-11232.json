@@ -1,5 +1,5 @@
 {
-  "by": 21,
+  "by": 24,
   "reason": "sw-buia-lint-reads (Issue 11232): lint reads every finding it was given (cli/lint/engine.ts, stats.ts, source-text.ts, manifest.ts). Consumer: every app's lint, stop hook and sync.",
   "repo": "basalt-ui"
 }
