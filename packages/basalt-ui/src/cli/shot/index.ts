@@ -38,7 +38,7 @@ import {
 import type { ShotMetrics, ShotState, ViewportSpec } from './types'
 
 const USAGE_LINE =
-  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>] [--film] [--profile app]'
+  'usage: basalt-ui shot <route…> (--base <url> | --dist <dir>) --out <fresh dir> [--states <list>] [--local-storage k=@env:X] [--api /p=origin] [--header n=@env:X] [--cookie n=@env:X] [--expect-status 401] [--api-allow-writes] [--wait <ms|networkidle>] [--auto-anchors] [--landing </,/route>] [--film] [--profile app [--own-states]]'
 
 export type ShotDeps = {
   resolve?: PlaywrightResolver
@@ -124,6 +124,9 @@ function profileStates(cwd: string): Record<string, ManifestState> {
   return read?.manifest.states ?? {}
 }
 
+/** An address without its query and hash. */
+const pathOf = (address: string): string => address.replace(/[?#].*$/, '')
+
 /** Parses argv; throws `ShotError` with the one-line reason. */
 export function parseShotArgs(
   flags: readonly string[],
@@ -151,6 +154,7 @@ export function parseShotArgs(
         'auto-anchors': { type: 'boolean' },
         landing: { type: 'string' },
         profile: { type: 'string' },
+        'own-states': { type: 'boolean' },
         film: { type: 'boolean' },
         'api-allow-writes': { type: 'boolean' },
       },
@@ -191,7 +195,15 @@ export function parseShotArgs(
   if (unknown) throw new ShotError(`unknown state '${unknown}'. Known: ${STATES.join(', ')}`)
   if (values.profile !== undefined && values.profile !== 'app')
     throw new ShotError(`unknown profile '${values.profile}'. Known: app`)
-  const named = values.profile ? profileStates(src.cwd) : {}
+  const own = values['own-states'] ?? false
+  if (own && !values.profile) fail('--own-states needs --profile app.')
+  const declared = values.profile ? profileStates(src.cwd) : {}
+  const paths = new Set(positionals.map(pathOf))
+  const named = own
+    ? Object.fromEntries(
+        Object.entries(declared).filter(([, state]) => paths.has(pathOf(state.address))),
+      )
+    : declared
   const site = manifestSite(src.cwd)
   if (values.profile && site === true) fail('--profile app is for an app root.')
   const stateRoutes = [...new Set(Object.values(named).map((s) => s.address))].filter(

@@ -99,6 +99,7 @@ export const COMMAND_OPTIONS: Record<
     landing: { type: 'string' },
     film: { type: 'boolean' },
     profile: { type: 'string' },
+    'own-states': { type: 'boolean' },
     'api-allow-writes': { type: 'boolean' },
     lint: { type: 'string' },
     facts: { type: 'string' },
@@ -165,7 +166,7 @@ export const USAGE =
   'parts [--json]\n' +
   '  One line per part: name, import specifier, use when. --json prints an array of\n' +
   '  {name, useWhen, neverWhen, instead, import, doc}.\n\n' +
-  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>] [--film] [--profile app]\n' +
+  'shot <route…> (--base <url> | --dist <dir>) --out <dir> [--states <list>] [--landing <routes>] [--film] [--profile app [--own-states]]\n' +
   '  Render routes in Chromium (Playwright from YOUR project: playwright, @playwright/test or playwright-core,\n' +
   '  here or in any workspace package that declares it) and write\n' +
   '  board.html, metrics.json and png/* — every anchor × light/dark × the manifest viewports ×\n' +
@@ -208,7 +209,8 @@ export const USAGE =
   '  layout shifts with no input in those seconds, in film[].live (shot detect: motion-1/still-picture, motion-2/jump).\n' +
   '  JavaScript-driven motion cannot be seeked: a time frame shows what the clock gave it. [--profile app] (an app root;\n' +
   "  a site root refuses it) shoots 390x844, 1024x768, 1280x800 and 1800x1200 whatever the manifest's viewports say, and\n" +
-  '  after the routes you pass the address of each manifest `states` entry that is not one of them. A state with a `from`\n' +
+  '  after the routes you pass the address of each manifest `states` entry that is not one of them (--own-states: only\n' +
+  '  the states on the path of a route you pass; a pair with a side left out is not recorded). A state with a `from`\n' +
   '  is recorded in metrics.json pairs as { name, route, from }, the address it is drawn against. The round takes about\n' +
   '  twice as long. Example:\n' +
   '    basalt-ui shot /overview --dist dist --api /api=https://app.example.com \\\n' +

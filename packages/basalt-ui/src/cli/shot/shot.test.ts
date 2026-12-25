@@ -519,6 +519,24 @@ describe('--profile app', () => {
     expect(a.viewports.map((v) => v.label)).toEqual(['1440x900'])
     expect(a.pairs).toBeUndefined()
   })
+  test('--own-states keeps the states on the path of a given route, and drops a broken pair', () => {
+    const cwd = withManifest('app', {
+      states: {
+        closed: { address: '/room?tab=a' },
+        open: { address: '/room?panel=open', from: 'closed' },
+        other: { address: '/other' },
+        crossed: { address: '/room#end', from: 'other' },
+      },
+    })
+    const a = args(cwd, '--profile', 'app', '--own-states')
+    expect(a.routes).toEqual(['/room', '/room?tab=a', '/room?panel=open', '/room#end'])
+    expect(a.pairs).toEqual([{ name: 'open', route: '/room?panel=open', from: '/room?tab=a' }])
+  })
+  test('--own-states without the profile is refused', () => {
+    expect(() => args(withManifest('app', { states }), '--own-states')).toThrow(
+      '--own-states needs --profile app',
+    )
+  })
   test('a site root refuses it', () => {
     const cwd = withManifest('site', { states })
     expect(() => args(cwd, '--profile', 'app')).toThrow('--profile app is for an app root')

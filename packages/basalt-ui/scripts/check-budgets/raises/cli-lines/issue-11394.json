@@ -1,0 +1,5 @@
+{
+  "by": 14,
+  "reason": "`shot --own-states` with `--profile app`: the states of other pages stay out of a round of named pages (cli/shot/index.ts, help.ts). Consumer: the sweep, which cut the manifest in a scratch folder and lost last-shot.json.",
+  "repo": "basalt-ui"
+}
