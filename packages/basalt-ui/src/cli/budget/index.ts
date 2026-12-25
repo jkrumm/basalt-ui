@@ -126,7 +126,7 @@ export function readBudget(dir: string): BudgetRead {
   try {
     text = readFileSync(resolve(dir, BUDGET_PATH), 'utf8')
   } catch {
-    return { error: `${BUDGET_PATH}: not found; \`basalt-ui init\` or \`migrate\` seeds it` }
+    return { error: `${BUDGET_PATH}: not found; \`basalt-ui init\` seeds it` }
   }
   return parseBudget(text)
 }

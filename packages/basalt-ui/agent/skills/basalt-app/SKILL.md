@@ -66,7 +66,7 @@ Follow [migrate](references/migrate.md): pick the coexistence shape, set the 3.x
 
 ## Not a React app
 
-`tokens:css --out tokens.css` and `fonts:css --out fonts.css`, then `"profile": "tokens"` in `.basalt/manifest.json`. A theme-color meta or an email takes `tokens:css --format json`.
+`basalt-ui init --profile tokens`, then `fonts:css --out fonts.css` for the faces. A theme-color meta or an email takes `tokens:css --format json`.
 
 ## Where things live
 

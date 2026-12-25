@@ -23,12 +23,13 @@ export const SITE_INDEX = 'src/pages/index.astro'
 /** The config `init` writes over create-astro's untouched one. */
 export const renderAstroConfig = (): string => `// @ts-check
 import react from '@astrojs/react'
+import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 import { basaltAstro } from 'basalt-ui/astro'
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: [react(), basaltAstro()],
+  integrations: [react(), basaltAstro(), sitemap()],
 })
 `
 
