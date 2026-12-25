@@ -10,6 +10,8 @@ seat:
 paths:
   - packages/basalt-ui/agent/templates/hook.mjs.tpl
   - packages/basalt-ui/src/cli/lint/hook.ts
+issue: 10747
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 and again at 19da8ad62 (sweep and 10x hunt of 24 and 25 December 2026), judged by second readers; re-check each line before acting. The hook was not run: times come from the transcripts of 18 to 25 December and from process samples.
