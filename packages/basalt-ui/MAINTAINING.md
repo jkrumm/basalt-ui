@@ -204,17 +204,8 @@ Three tiers: **palette data** (pure data, zero React/DOM) → **`--basalt-*` CSS
   (shadows, the overlay surface, dividers, the raw hue ramps) stay hand-authored.
 - **An app's derive config is one accent seed, a neutral preset and vibrancy** (`DeriveV3Config`:
   `--accent`, `--neutral`, `--vibrancy`), and never a second config surface. Font stacks go through
-  `fonts:css`. Radius has no knob and density is the `data-density` attribute; the level laws
-  (`deriveRadius` / `deriveSpacing`) stay pinned at level 0, the shipped values.
-- **Density is a multiplier with named exceptions, and the exceptions are the interesting part**:
-  `SPACE_FIXED` structurals are exempt by design, the 4px stack rhythm rebuilds from one shared unit
-  so its 2:1 pairs survive every level, several touch targets carry hard floors (mobile bar and row,
-  the sidebar search trigger, `touchControlHeight`) because the law would take them below the
-  minimum target.
+  `fonts:css`. Radius has no knob and density is the `data-density` attribute.
 - **Keep the `--basalt-` prefix.** Renaming it costs every consumer and buys nothing.
-- **The one known gap**: `BASALT.legendGap` / `BASALT.margin` / `BASALT.dotR` are
-  frozen at module load from the level-0 snapshot and never re-derive from a `density` option.
-  `deriveSpacing`'s JSDoc has the full accounting.
 - **Series color is consumer data.** `BASALT.series` is not in the framework: an app declares its own in
   one guard-exempt file, `src/basalt.tokens.ts`, which `tokens:css --extra` emits as `--basalt-<group>-<key>`
   (`groupTokens` mints the refs). `buildPaletteCss({ groups })` is internal. Every

@@ -20,7 +20,7 @@ import {
   SPACE_SCALE,
   SPACE_STEP,
 } from './palette'
-import type { PaletteData, RadiusValues, SpaceValues } from './palette'
+import type { PaletteData } from './palette'
 import { SIZE_CLASSES, sizeClassMaxEm } from './size-classes'
 import { PROSE_MEASURE } from './measure'
 import { HIT_COARSE, HIT_FINE } from '../common/hit-floor'
@@ -40,20 +40,6 @@ export { BP, p } from './palette'
 // custom config directly.
 export { DEFAULT_DERIVE_CONFIG, deriveTokens, resolveDeriveConfig } from './derive'
 export type { DeriveConfig, DerivedPalette } from './derive'
-
-// The radius analog of the derive engine — the law behind the `radius` configuration.
-// `RADIUS`/`RADIUS_STEP` stay internal; a consumer retunes the two anchors through the `basalt()`
-// configuration, not by calling `deriveRadius` directly (it is exposed for the law itself to be
-// inspectable/testable, same rationale as `deriveTokens`).
-export { deriveRadius } from './palette'
-export type { RadiusValues } from './palette'
-
-// The density analog of the derive engine — the law behind the `density` configuration.
-// `SPACE`/`SPACE_SCALE`/`SPACE_STEP`/`ROW_LINE_HEIGHT` stay internal; a consumer retunes them
-// through the `basalt()` configuration, not by calling `deriveSpacing` directly (it is exposed for the law itself to be inspectable/testable, same
-// rationale as `deriveRadius`).
-export { deriveSpacing } from './palette'
-export type { SpaceValues } from './palette'
 
 // The two responsive tables — MIGRATING recipes and the raw-breakpoint guard messages send
 // consumers here for them; `migrating-imports.test.ts` pins that every documented import resolves.
@@ -165,9 +151,8 @@ export const BASALT = {
   // The ONE dashed pattern — plotted stroke, legend swatch, tooltip swatch all read this.
   dashArray: '6 4' as const,
   // Legend layout — single-sourced from `SPACE_STEP.chartLegendGap` (density-tracking; see that
-  // constant's doc). Still a raw number here (not `var()`) — the chart legend applies it via inline
-  // `style`, and this is the one static (level-0) value, so this number does NOT move with the
-  // density knob (see `deriveSpacing`'s doc in tokens/palette.ts).
+  // constant's doc). A raw number here (not `var()`): the chart legend applies it via inline
+  // `style`.
   legendGap: SPACE_STEP.chartLegendGap,
 
   // The type scale (px numbers — see TEXT above). Use in inline styles and visx SVG props;
@@ -363,49 +348,16 @@ function frameworkPrimitives(side: Side, data: PaletteData): string {
 }
 
 /**
- * The `--basalt-space-*` declaration list for a resolved {@link SpaceValues} — every anchor and one-off
- * that has at least one real `var()` consumer, plus the row line-height. Shared by
- * `frameworkDerived` (emits the shipped defaults unconditionally, called with `DEFAULT_SPACE_
- * VALUES`) and {@link buildDensityCss} (emits an OVERRIDING block for a retuned density level), so
- * the two lists can never drift apart — mirrors `frameworkDerived`'s own single-source reasoning for
- * the radii.
- *
- * The nine controls-tier anchors/one-offs (`controlHeightTag`/`Widget`/`Ctl`,
- * `pageBarRowHeight`, `sectionHeaderHeight`, `widgetHeaderHeight`, `railBlockRowHeight`,
- * `controlGap`, `sheetRowHeight` — `docs/CONTROLS-SPEC.md` §5) are a DELIBERATE exception to the
- * "has at least one real consumer today" rule below: `theme/ctl-theme.tsx`'s `CTL_THEME` and the
- * `cssVariablesResolver`'s `-ctl`/`-icon` var sets consume the four control-height anchors this
- * commit; `PageBar`/`WidgetHeader`/the rail blocks (wave 3/4) consume the six one-offs. Emitted
- * now, ahead of that second wave, rather than left as JS-only — unlike the seventeen genuinely
- * dead-weight keys below, these are forward-declared framework surface, not vestigial.
- *
- * `SPACE_FIXED` (Timeline `lineWidth`, 1px borders, the ReadingProgress bar height, SegmentedControl's
- * `segmentedTrackInset`) is deliberately NEVER part of this list — it never moves, so a var would
- * only invite someone to think it does.
- *
- * Deliberately DOES NOT emit a var for every `SpaceValues` number — `space.scale.*` (the generic
- * spacing scale) and seventeen `space.step.*` keys have ZERO `var()` consumers anywhere in
- * the framework or its tests beyond the CSS-emission test itself. Each is read straight off the
- * resolved `SpaceValues` as a JS NUMBER instead, in one of three ways:
- * `{timelineBullet,progressBarSize}` are numeric component props (Timeline/Progress);
- * `{railAccountMenuWidth,railSettingsMenuWidth,mobileNavMenuWidth,
- * appShellHeaderHeight,appShellNavbarWidth,appShellNavbarRailWidth,appShellAsideWidth,
- * appShellAsideRailWidth,
- * mobileNavBarHeight}` are numeric component props (menu width, shell regions); and `{chartLegendGap,chartMarginTop,chartMarginRight,
- * chartMarginBottom,chartMarginLeft,chartDotR}` are visx SVG props via
- * `BASALT.legendGap`/`BASALT.margin`/`BASALT.dotR` in this file's own `BASALT` object. The full list is locked
- * against the `SpaceValues` key set by `tokens/density.test.ts`'s declaration-set test, so adding a
- * one-off silently omits nothing. A `--basalt-space-*` declaration for any of them would be dead weight
- * that only looked like the fix for the gap those JS reads actually have (see `deriveSpacing`'s
- * JSDoc in `tokens/palette.ts` for its real scope). `--basalt-space-scale-*` was deleted along with
- * the rest rather than kept as an unread alias.
+ * The `--basalt-space-*` declaration list: every anchor and one-off with a `var()` consumer, plus
+ * the row line-height. The rest of `SPACE_STEP` (component props such as menu widths and shell
+ * regions, chart SVG props) and all of `SPACE_SCALE` are read as JS numbers, so they get no var.
+ * `SPACE_FIXED` never gets one. `tokens/density.test.ts` holds the list against the value keys.
  */
 function spaceDecls(space: SpaceValues): string[] {
   return [
     decl('space-row-inset-x', `${space.anchors.rowInsetX}px`),
     decl('space-row-inset-y', `${space.anchors.rowInsetY}px`),
-    // Additive law, not the multiplier — see `deriveSpacing`'s doc in `tokens/palette.ts`. No unit:
-    // `line-height` is a unitless CSS value.
+    // No unit: `line-height` is a unitless CSS value.
     decl('space-row-line-height', `${space.rowLineHeight}`),
     // A `size: 'md'` Input's resolved height, REM-relative to the root font size, not a flat px.
     // Emitting this in REM (via `pxRem`, not a bare `${…}px`) keeps input height in step with the
@@ -594,15 +546,15 @@ function isCoreSpaceDecl(line: string): boolean {
   return name !== undefined && CORE_SPACE_VARS.has(name)
 }
 
-/** The shipped, level-0 spacing values — `frameworkDerived`'s `spaceDecls(...)` call below. No
- * density retuning applies here; a retuned config calls `buildDensityCss` with a different
- * resolved {@link SpaceValues} instead. */
-const DEFAULT_SPACE_VALUES: SpaceValues = {
+/** The shipped spacing values `frameworkDerived` emits. */
+const DEFAULT_SPACE_VALUES = {
   anchors: SPACE,
   scale: SPACE_SCALE,
   step: SPACE_STEP,
   rowLineHeight: ROW_LINE_HEIGHT,
 }
+
+type SpaceValues = typeof DEFAULT_SPACE_VALUES
 
 /**
  * Theme-independent scalars + semantic fills, defined once on `:root`.
@@ -622,12 +574,9 @@ function frameworkDerived(data: PaletteData, only: 'core' | 'all'): string {
     decl('radius-fine', `${RADIUS_STEP.fine}px`),
     // The floating tier (Modal/Tooltip/Popover/Notification, content code/mermaid blocks).
     decl('radius-floating', `${RADIUS_STEP.floating}px`),
-    // The pill affordance (scroll-to-bottom button, chips) — fixed, level-invariant, so it lives
-    // only in this static block, never in `buildRadiusCss`'s dynamic override (see
-    // `RADIUS_STEP.pill`'s doc).
+    // The pill affordance (scroll-to-bottom button, chips).
     decl('radius-pill', `${RADIUS_STEP.pill}px`),
-    // The pointer tier's fine default — density-EXEMPT, so it lives only in this static block
-    // (same law as `radius-pill` above). `coarseHitBlock` re-points it to 44px.
+    // The pointer tier's fine default. `coarseHitBlock` re-points it to 44px.
     decl('hit', `${HIT_FINE}px`),
     ...(only === 'core' ? space.filter(isCoreSpaceDecl) : space),
     // Article-density Prose measure (docs/CONTENT-SPEC.md §5) — theme-independent, like the radii.
@@ -1025,39 +974,4 @@ export function buildFontsCss(fonts: BasaltFontsConfig | undefined): string {
     })
   if (decls.length === 0) return ''
   return `:root:root {\n${decls.join('\n')}\n}`
-}
-
-/**
- * Build the `:root` block of overriding `--basalt-radius-*` declarations for a resolved
- * `basaltRadius` value — analog of {@link buildFontsCss}.
- * Empty string when `radius` is absent (the default level-0 path never sets `theme.other.basaltRadius`
- * in the first place), so callers can unconditionally concatenate the result. Internal, like
- * `buildFontsCss` above.
- */
-export function buildRadiusCss(radius: RadiusValues | undefined): string {
-  if (!radius) return ''
-  return `:root {
-  --basalt-radius-card: ${radius.card}px;
-  --basalt-radius-ctrl: ${radius.ctrl}px;
-  --basalt-radius-tight: ${radius.tight}px;
-  --basalt-radius-fine: ${radius.fine}px;
-  --basalt-radius-floating: ${radius.floating}px;
-}`
-}
-
-/**
- * Build the `:root` block of overriding `--basalt-space-*` declarations for a resolved `basaltDensity`
- * value — analog of {@link buildRadiusCss}, reusing
- * the SAME `spaceDecls` list `frameworkDerived` emits the shipped defaults from (so the two can
- * never drift). Empty string when `space` is absent (the default level-0 path never sets
- * `theme.other.basaltDensity` in the first place), so callers can unconditionally concatenate the
- * result. Importable from `basalt-ui/tokens`, same SSR/custom-injection use as `buildRadiusCss`
- * above.
- */
-export function buildDensityCss(space: SpaceValues | undefined): string {
-  if (!space) return ''
-  // The `< sm` ladder rides along, at the retuned level — without it a phone at `density: 2` would
-  // take the level-0 mobile inset from the static stylesheet and the level-2 base from this one,
-  // which is the only way the two rungs of one ladder could ever come from different levels.
-  return `:root {\n${spaceDecls(space).join('\n')}\n}\n${mobileLadderBlock(space)}`
 }
