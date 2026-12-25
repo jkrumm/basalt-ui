@@ -315,13 +315,14 @@ function NamePage<T>({
 }): ReactElement | null {
   const t = useMessages(table, common)
   const [name, setName] = useState(c.active?.name ?? '')
-  const [taken, setTaken] = useState(false)
+  const [refused, setRefused] = useState<'taken' | 'failed' | null>(null)
   const active = c.active
   if (active === undefined) return null
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault()
-    if (await c.rename(active.id, name)) onRenamed()
-    else setTaken(true)
+    const result = await c.rename(active.id, name)
+    if (result === 'saved') onRenamed()
+    else setRefused(result)
   }
 
   return (
@@ -331,16 +332,16 @@ function NamePage<T>({
         name="view-name"
         autoComplete="off"
         aria-label={t('table.panelName')}
-        aria-invalid={taken || undefined}
+        aria-invalid={refused === 'taken' || undefined}
         value={name}
         onChange={(event) => {
           setName(event.currentTarget.value)
-          setTaken(false)
+          setRefused(null)
         }}
       />
-      {taken && (
+      {refused !== null && (
         <p role="alert" className="m-0 text-xs text-muted-foreground">
-          {t('table.panelNameTaken')}
+          {t(refused === 'taken' ? 'table.panelNameTaken' : 'table.viewFailed')}
         </p>
       )}
       <Button

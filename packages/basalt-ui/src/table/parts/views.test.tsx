@@ -697,6 +697,19 @@ describe("a caller's ViewStore", () => {
     expect(save).not.toHaveBeenCalled()
   })
 
+  test('a rename the store refuses does not call the name taken', async () => {
+    const store = memoryStore(saveView([], 'Open', state({})).views, {}, true)
+    render(<Subject store={store} />)
+    await settled()
+    await click(tab(/^Open/))
+    await menu('Open', 'Rename')
+    fireEvent.change(within(panel()).getByRole('textbox', { name: 'Name' }), {
+      target: { value: 'Mine' },
+    })
+    await click(within(panel()).getByRole('button', { name: 'Rename' }))
+    expect(within(panel()).getByRole('alert').textContent).toBe('The views could not be updated')
+  })
+
   test('a refused write keeps the list as it was and says so', async () => {
     const store = memoryStore(saveView([], 'Open', state({})).views, {}, true)
     render(<Subject store={store} />)
