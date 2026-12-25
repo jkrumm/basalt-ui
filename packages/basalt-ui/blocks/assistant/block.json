@@ -19,6 +19,8 @@
     "onAdd: (kind: 'report' | 'order') => void, adds what the composer's add menu names",
     "mentions: the suppliers and parts @ lists, grouped options or a loader",
     "models: the grouped models the picker offers",
+    "selectedModels, onModelChange: the picked model ids, held by the app and sent with its request; [] shows none chosen",
+    "feedback, onFeedback: the rating of each answer by turn id, held by the app; (turnId, value) => store it, null takes it back",
     "words: optional AssistantWords, every word the page writes, in the reader's language; the English ASSISTANT_WORDS is the default"
   ]
 }
