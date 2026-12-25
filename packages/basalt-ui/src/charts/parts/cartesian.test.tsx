@@ -501,6 +501,61 @@ describe('range', () => {
     expect(seen).toEqual([])
   })
 
+  test('a narrowed domain keeps a drag on the data it shows', async () => {
+    const seen: Seen = []
+    const [chart] = chartsIn(
+      await mountRange(
+        <CartesianChart<Row, Date>
+          label="V"
+          data={hours}
+          x={{ ...x, domain: [at(2), at(5)] }}
+          series={[v]}
+          range={{ value: null, onChange: (next) => seen.push(next) }}
+        />,
+      ),
+    )
+    await drag(chart!, xOf(chart!, 1, 4), xOf(chart!, 3, 4) + 200)
+    expect(seen).toEqual([stretch(3, 6)])
+  })
+
+  test('24 hours from the evening read as hours, not as a day', async () => {
+    const long: Row[] = Array.from({ length: 30 }, (_, i) => ({ t: at(i).getTime(), v: i }))
+    const [chart] = chartsIn(
+      await mountRange(
+        <CartesianChart
+          label="V"
+          data={long}
+          x={x}
+          series={[v]}
+          range={{ value: null, onChange: () => {} }}
+        />,
+      ),
+    )
+    await drag(chart!, xOf(chart!, 0, 30), xOf(chart!, 23, 30))
+    expect(said(chart!)).toContain('20:00')
+    expect(said(chart!)).toContain('24 hours')
+  })
+
+  test('a release outside the chart leaves no press behind', async () => {
+    const { chart, seen, px } = await mounted()
+    const y = yOf(chart)
+    await pointer(chart, 'pointerdown', px(2), y)
+    await act(async () => {
+      chart.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          clientX: px(5),
+          clientY: y,
+          pointerId: 1,
+          pointerType: 'mouse',
+          buttons: 0,
+        }),
+      )
+    })
+    expect(veils(chart)).toBe(0)
+    expect(seen).toEqual([])
+  })
+
   test('a tap marks one bucket, a second the stretch between; a moving finger marks nothing', async () => {
     const { chart, seen, px } = await mounted()
     await press(chart, px(2), 'touch')
