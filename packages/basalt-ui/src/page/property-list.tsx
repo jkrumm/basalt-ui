@@ -307,7 +307,7 @@ function InputEditor({
         inputMode={inputMode}
         placeholder={placeholder}
         readOnly={editor.busy}
-        end={unit}
+        {...(unit !== undefined && { end: unit })}
         value={draft}
         onValueChange={setDraft}
         onKeyDown={(event) => {

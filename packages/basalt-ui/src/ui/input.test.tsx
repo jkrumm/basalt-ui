@@ -112,3 +112,13 @@ describe('input module', () => {
     expect(el.className).toContain('[&[readonly]]:cursor-default')
   })
 })
+
+test('an end that appears while typing keeps the same focused field', () => {
+  const field = (end?: string) => <Input aria-label="Q" end={end} />
+  const { getByLabelText, rerender } = render(field(undefined))
+  const input = getByLabelText('Q')
+  input.focus()
+  rerender(field('ms'))
+  expect(getByLabelText('Q')).toBe(input)
+  expect(document.activeElement).toBe(input)
+})
