@@ -376,9 +376,18 @@ function runStyleReasons(project: Project, files: readonly string[]): Finding[] 
   )
 }
 
-/** The scanners over install-relative `files`; oxlint and the template scan skip a root declared at `tokens`. */
-export function scan(project: Project, files: readonly string[]): Finding[] {
-  const js = files.filter((f) => JS_FILE.test(f) && profileOf(project, f) !== 'tokens')
+/**
+ * The scanners over install-relative `files`; oxlint and the template scan skip a root declared at `tokens`.
+ * `oxlint: false` is for a caller whose own lint runs oxlint with the preset over the same files.
+ */
+export function scan(
+  project: Project,
+  files: readonly string[],
+  { oxlint = true }: { oxlint?: boolean } = {},
+): Finding[] {
+  const js = oxlint
+    ? files.filter((f) => JS_FILE.test(f) && profileOf(project, f) !== 'tokens')
+    : []
   syncSources(project)
   return [
     ...runOxlint(project, js),
@@ -395,17 +404,21 @@ export function scan(project: Project, files: readonly string[]): Finding[] {
   ].toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
 }
 
-/** A lintable file under a declared root that is not vendored, managed, a generated token sheet or shot output. */
-export function isScanned(project: Project, rel: string): boolean {
+/** Every condition of `isScanned` but git's, which answers for many files in one call. */
+function isSource(project: Project, rel: string): boolean {
   return (
     LINTABLE.test(rel) &&
     inRoots(project, rel) &&
     !rel.split('/').some((segment) => SKIPPED_DIRS.has(segment)) &&
     !generated(project).has(rel) &&
     !RECOUNT_COPY.test(rel) &&
-    !inShotOut(project.root, rel) &&
-    !gitIgnored(project, [rel]).has(rel)
+    !inShotOut(project.root, rel)
   )
+}
+
+/** A lintable file under a declared root that is not vendored, managed, a generated token sheet, shot output or git-ignored. */
+export function isScanned(project: Project, rel: string): boolean {
+  return isSource(project, rel) && !gitIgnored(project, [rel]).has(rel)
 }
 
 const git = (project: Project, args: string[]): Run | null => {
@@ -437,9 +450,11 @@ export function changedFiles(project: Project): string[] {
       'git could not list the changed files (not a repository, or git failed): run lint without --changed',
     )
   }
-  return [...new Set([...tracked, ...untracked])]
-    .filter((f) => isScanned(project, f) && existsSync(resolve(project.root, f)))
-    .toSorted()
+  const changed = [...new Set([...tracked, ...untracked])].filter(
+    (f) => isSource(project, f) && existsSync(resolve(project.root, f)),
+  )
+  const ignored = gitIgnored(project, changed)
+  return changed.filter((f) => !ignored.has(f)).toSorted()
 }
 
 /** Git's default remote branch, else `origin/main` or `origin/master`, else `HEAD`: the ratchet never reads nothing. */

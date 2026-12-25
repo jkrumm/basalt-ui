@@ -1,5 +1,5 @@
 /**
- * `lint [--file p | --changed | --stats [--rename old=new] | --baseline] [--agent] [--hook <event>]`
+ * `lint [--file p | --changed | --stats [--rename old=new] | --baseline] [--agent] [--no-oxlint] [--hook <event>]`
  * (docs/v3/concepts/skills-agent-layer.md 4.1): oxlint, stylelint and `checkTokens` over the declared
  * roots, less the adoption baseline (`./baseline`), then the eject ceiling of `.basalt/budget.json`; `--stats` also writes the record (`./record`) and lowers the baseline. Plain output exits 1 on a finding; `--agent` is
  * terse and exits 2 so a hook blocks; `--hook` reads the event JSON on stdin, is called only by the
@@ -39,6 +39,7 @@ export const LINT_OPTIONS = {
   baseline: { type: 'boolean' },
   rename: { type: 'string', multiple: true },
   hook: { type: 'string' },
+  'no-oxlint': { type: 'boolean' },
 } as const
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -166,6 +167,11 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
     return fail('--baseline counts the whole install; drop every other flag')
   }
 
+  const oxlint = values['no-oxlint'] !== true
+  if (!oxlint && (wantsStats || wantsBaseline)) {
+    return fail('--stats and --baseline count the oxlint findings too; drop --no-oxlint')
+  }
+
   const resolved = resolveProjectDir(invocationCwd)
   noteRelocation('lint', resolved)
   const project = loadProject(resolved.dir)
@@ -225,7 +231,7 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
 
   let scanned: Finding[]
   try {
-    scanned = scan(project, targets)
+    scanned = scan(project, targets, { oxlint })
   } catch (error) {
     return fail(`${(error as Error).message}`)
   }
@@ -272,7 +278,8 @@ export function lint(flags: readonly string[], invocationCwd: string): number {
     return 1
   }
   if (wantsStats) return 0
-  if (baseline !== null) {
+  // Without the oxlint pass its baselined findings are not found, so slack cannot be counted.
+  if (baseline !== null && oxlint) {
     const slack = baselineSize(baseline) - baselineSize(lowerBaseline(baseline, scanned))
     if (slack > 0) {
       say(
