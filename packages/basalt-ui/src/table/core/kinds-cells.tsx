@@ -939,7 +939,8 @@ export function durationText(format: Format, ms: number): string {
       ? (['second', total] as const)
       : minutes < 60
         ? (['minute', minutes] as const)
-        : Math.round(hours * 10) / 10 < 24
+        : // hours from ten up print whole, so 23.5 h already reads as a day
+          Math.round(hours) < 24
           ? (['hour', hours] as const)
           : (['day', total / 86_400] as const)
   const decimal = (unit === 'hour' || unit === 'day') && n < 10 ? 1 : 0
