@@ -2816,6 +2816,26 @@ describe('real-data run', () => {
     expect(r['problems']).toEqual([])
   }, 20_000)
 
+  test('an event stream the origin breaks is a named problem', async () => {
+    const r = await inBun(
+      dist(),
+      `let drop
+      const events = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => new Response(
+        new ReadableStream({ start(c) {
+          c.enqueue(new TextEncoder().encode('data: 1\\n\\n'))
+          drop = () => c.error(new Error('reset'))
+        } }), { headers: { 'content-type': 'text/event-stream' } }) })
+      const a = await up([{ prefix: '/api', origin: 'http://127.0.0.1:' + events.port }], [])
+      const reader = (await fetch(a.server.origin + '/api/events')).body.getReader()
+      await reader.read()
+      drop()
+      await reader.read().catch(() => {})
+      result.problems = a.proxy.drain()`,
+    )
+    expect(r['problems']).toHaveLength(1)
+    expect((r['problems'] as string[])[0]).toStartWith('GET /api +1 ')
+  })
+
   test('a 304 revalidation leaves the round trusted, a redirect does not', async () => {
     const r = await inBun(
       dist(),
