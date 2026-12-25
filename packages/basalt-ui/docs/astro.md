@@ -344,7 +344,7 @@ const components = { ...siteMdxComponents(labels), Chart, DataTable }
 
 <!-- mdx-island-cost:begin -->
 
-| Tag | Picture | Island | Directive | Matrix part | Further cost, gzip, at most |
+| Tag | Picture | Island | Directive | Matrix part | Further cost, gzip, budget |
 |-|-|-|-|-|-|
 | `Tabs`, `Tab` | ARIA tab list and panels | none | none | none | 0.4 kB inline, in the head script |
 | `Form`, `Field`, `SubmitButton` | a native form | none | none | none | 0 |
@@ -355,8 +355,8 @@ const components = { ...siteMdxComponents(labels), Chart, DataTable }
 <!-- mdx-island-cost:end -->
 
 The first island on a page also brings React, react-dom and Astro's island runtime (71.5 kB), once, however
-many islands follow. The cost column is the part's further-island budget in `docs/v3/verdicts/astro-matrix.md`, a
-ceiling every CI build is held to, and a test holds the two together.
+many islands follow. The cost column is the part's further-island budget in `docs/v3/verdicts/astro-matrix.md`. CI fails
+a build that measures more than 2 kB past it, and a test holds the two together.
 
 **What a `Chart` costs.** One bar chart with six categories, built in a site with no other island, is
 218.6 kB gzip (kB of 1024) over five files: the island `chart-island` 138.2, Astro's `client` runtime 63.3, and the
