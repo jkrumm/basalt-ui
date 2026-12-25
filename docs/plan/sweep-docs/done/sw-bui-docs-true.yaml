@@ -2,6 +2,8 @@ title: 'The docs agents act on match the code'
 kind: docs
 prio: 10
 seat: { role: lead, moveUp: true }
+issue: 10897
+outcome: done
 paths:
   - 'docs/repo-reference.md'
   - 'docs/factory-leads.md'
