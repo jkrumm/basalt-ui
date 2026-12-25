@@ -4,6 +4,8 @@ prio: 35
 paths:
   - apps/playground-astro/scripts/matrix.ts
   - packages/basalt-ui/agent/skills/basalt-site/SKILL.md
+issue: 11119
+outcome: done
 facts:
   why: |-
     Two gaps of 9d6f1ace1 to 828424106 (row sw-buib-astro-hydrates).
