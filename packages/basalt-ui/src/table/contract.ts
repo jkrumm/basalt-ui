@@ -1,7 +1,6 @@
 /**
  * Table contract: the public types of `DataTable`, `useDataTable` and the table state. Types
- * only, no value symbols. Pinned by `check-contract-frozen`; a change needs a
- * `chore: contract amendment` commit. Sketched in docs/v3/concepts/data-table.md section 4.
+ * only, no value symbols. Sketched in docs/v3/concepts/data-table.md section 4.
  *
  * Edge: `table -> controls` only. No composite `.d.ts` names `ui/*`, so the virtual list arrives
  * as `TableVirtualLike` from `core/ports`.

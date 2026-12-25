@@ -1,7 +1,6 @@
 /**
  * Ports: the structural types that replace sideways imports between layers
- * (docs/v3/ARCHITECTURE.md section 1). Types only, no value symbols. Pinned by
- * `check-contract-frozen`; a change needs a `chore: contract amendment` commit.
+ * (docs/v3/ARCHITECTURE.md section 1). Types only, no value symbols.
  */
 import type { ComponentProps, FC, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { FocusSource } from './focus-store'
