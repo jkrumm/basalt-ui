@@ -55,6 +55,7 @@ function subscribeTo(ms: number, onChange: () => void): () => void {
 export function useNow(ms: number): number {
   // stable per `ms`: a new function each render would resubscribe, tear the ticker down and re-read the clock
   const subscribe = useCallback((onChange: () => void) => subscribeTo(ms, onChange), [ms])
-  const read = () => tickerFor(ms).now
+  // a server render never subscribes: a stored time would be the first request's until a restart
+  const read = () => (typeof window === 'undefined' ? Date.now() : tickerFor(ms).now)
   return useSyncExternalStore(subscribe, read, read)
 }

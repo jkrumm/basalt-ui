@@ -244,7 +244,8 @@ function parseStorage<T>(
 
     let value: unknown = parsed.value
     if (parsed.v !== o.version) {
-      if (!o.migrate) return miss
+      // a newer envelope is another build's shape: `migrate` only carries older ones forward
+      if (!o.migrate || parsed.v > o.version) return miss
       value = o.migrate(parsed.value, parsed.v)
     }
 

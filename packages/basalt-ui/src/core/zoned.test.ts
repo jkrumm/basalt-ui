@@ -31,6 +31,16 @@ describe('zoned days', () => {
     expect(offsetAt(Date.UTC(2026, 2, 29, 1, 30), 'Europe/Berlin')).toBe(2 * H)
   })
 
+  test('a day whose midnight the clock skips west of UTC starts on that day, at 01:00', () => {
+    for (const [day, zone, start] of [
+      ['2026-09-06', 'America/Santiago', Date.UTC(2026, 8, 6, 4)],
+      ['2026-03-08', 'America/Havana', Date.UTC(2026, 2, 8, 5)],
+    ] as const) {
+      expect(zonedInstant(day, zone)).toBe(start)
+      expect(zonedDay(start, zone)).toEqual({ day, minutes: 60 })
+    }
+  })
+
   test('the fall-back day in New York is 25 hours long', () => {
     const start = zonedInstant('2026-11-01', 'America/New_York')
     expect(zonedInstant('2026-11-02', 'America/New_York') - start).toBe(25 * H)

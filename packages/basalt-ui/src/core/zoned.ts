@@ -134,13 +134,18 @@ export function zonedDay(ms: number, zone: string): { day: CalendarDate; minutes
   }
 }
 
-/** The instant a day's wall clock reads `minutes` past midnight in a zone (its start, by default). */
+/**
+ * The instant a day's wall clock reads `minutes` past midnight in a zone (its start, by default).
+ * A wall time the clock skips gives the instant after the gap: a skipped midnight starts at 01:00.
+ */
 export function zonedInstant(day: CalendarDate, zone: string, minutes = 0): number {
   const wall = utcOf(day) + minutes * 60_000
   // The offset at the wall time read as UTC is right except within a few hours of a switch:
   // a second pass with the offset at the first guess settles it.
   const first = wall - offsetAt(wall, zone)
-  return wall - offsetAt(first, zone)
+  const settled = wall - offsetAt(first, zone)
+  // West of UTC the second pass falls back over a gap, into the day before for a skipped midnight.
+  return settled + offsetAt(settled, zone) < wall ? first : settled
 }
 
 /** Today in a zone. */

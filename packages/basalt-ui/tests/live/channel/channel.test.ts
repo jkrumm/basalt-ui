@@ -550,6 +550,51 @@ describe('frames()', () => {
     expect(seen).toHaveLength(1)
   })
 
+  test.each(['break', 'throw', 'ChannelReset'] as const)(
+    'leaving by %s ends the run: listeners removed, store idle',
+    async (end) => {
+      const removed = spyOn(globalThis, 'removeEventListener')
+      const visibility = spyOn(document, 'removeEventListener')
+      const { transport, conns } = controlled((c) => {
+        if (end !== 'ChannelReset') return c.frame('m', '1')
+        // cursorless: the stream goes live, drops, and the reconnect opens with a gap
+        if (conns.length === 1) {
+          c.frame('m', '1')
+          c.close()
+        } else c.frame('m', '2')
+      })
+      const sched = fakeScheduler()
+      const channel = createChannel({ transport, scheduler: sched })
+      const run = (async () => {
+        for await (const _ of channel.frames()) {
+          if (end === 'break') break
+          if (end === 'throw') throw new Error('consumer')
+        }
+      })().catch((error: unknown) => error)
+      await flush()
+      if (end === 'ChannelReset') await sched.advance(2_000)
+      await run
+      await flush()
+      expect(removed.mock.calls.map(([type]) => type)).toContain('online')
+      expect(visibility.mock.calls.map(([type]) => type)).toContain('visibilitychange')
+      expect(channel.store.getSnapshot().status).toBe('idle')
+      removed.mockRestore()
+      visibility.mockRestore()
+    },
+  )
+
+  test('a left frames() run leaves the status another run still publishes', async () => {
+    const { transport, conns } = controlled((c) => c.frame('m', '1'))
+    const channel = createChannel({ transport, scheduler: fakeScheduler() })
+    const other = channel.frames()[Symbol.asyncIterator]()
+    await other.next()
+    for await (const _ of channel.frames()) break
+    expect(channel.store.getSnapshot().status).toBe('live')
+    await other.return!()
+    expect(channel.store.getSnapshot().status).toBe('idle')
+    expect(conns.every((c) => c.signal.aborted)).toBe(true)
+  })
+
   test('401 throws out of the loop instead of completing it', async () => {
     const { transport } = controlled((c) => c.fail({ status: 401 }))
     const channel = createChannel({ transport, scheduler: fakeScheduler() })

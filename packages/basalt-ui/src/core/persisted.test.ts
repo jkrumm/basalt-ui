@@ -8,7 +8,7 @@
  * name the same key. Per-instance listener sets made a write through one invisible to the other in
  * the SAME tab — while the cross-tab path worked, which is what made it read as a caching bug.
  */
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, jest, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
 import { persisted } from './persisted'
 
@@ -213,6 +213,15 @@ describe('persisted — unset is not written-false', () => {
 
     expect(result.current[0]).toBe('dflt')
     expect(pStore.isSet()).toBe(false)
+  })
+
+  test('an envelope of a newer version reads initial and never reaches migrate', () => {
+    localStorage.setItem('basalt:from-the-future', JSON.stringify({ v: 3, value: 'newer' }))
+    const migrate = jest.fn((old: unknown) => String(old))
+    const pStore = persisted('from-the-future', { version: 2, initial: 'dflt', migrate })
+    expect(pStore.get()).toBe('dflt')
+    expect(pStore.isSet()).toBe(false)
+    expect(migrate).not.toHaveBeenCalled()
   })
 
   test('createPersistedState keeps its two-element contract', () => {

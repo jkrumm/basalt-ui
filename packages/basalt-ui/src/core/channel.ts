@@ -284,6 +284,7 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
             if (needGap) {
               needGap = false
               await run.deliver({ kind: 'reset', reason: 'gap' })
+              if (signal.aborted) return { status: 'aborted' }
             }
             if (w.kind === 'beat') continue
             if (beats.has(w.event)) continue
@@ -308,6 +309,7 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
             }
             set({ lastFrameAt: now })
             await run.deliver(await toDelivered(w))
+            if (signal.aborted) return { status: 'aborted' }
           }
           failure = new Error('channel: stream ended')
         } catch (e) {
@@ -331,6 +333,7 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
           // the reset says it all: the restart is not also a gap
           wasLive = false
           await run.deliver({ kind: 'reset', reason: 'expired' })
+          if (signal.aborted) return { status: 'aborted' }
           set({ status: 'connecting' })
           continue
         }
@@ -413,6 +416,7 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
   }
 
   // ---- frames: an own run, pulled one frame at a time -------------------------------------
+  let pulls = 0
   async function* frames(signal?: AbortSignal): AsyncGenerator<F> {
     const ac = new AbortController()
     const abort = () => ac.abort()
@@ -421,10 +425,13 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
     let slot: { d: Delivered<F>; ack: () => void } | undefined
     let waiting: (() => void) | undefined
     let outcome: Outcome | undefined
+    // the ack of the frame in the consumer's hands: a break, return or throw at `yield` skips it
+    let held: (() => void) | undefined
+    pulls++
     void drive({
       signal: ac.signal,
       publish: (s) => {
-        if (!hub) setState(s)
+        if (!hub && !ac.signal.aborted) setState(s)
       },
       deliver: (d) =>
         new Promise<void>((ack) => {
@@ -444,6 +451,7 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
         if (!slot) break
         const { d, ack } = slot
         slot = undefined
+        held = ack
         if (d.kind === 'reset') throw new ChannelReset(d.reason)
         if (d.ok) yield d.value
         ack()
@@ -452,7 +460,11 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
     } finally {
       signal?.removeEventListener('abort', abort)
       ac.abort()
+      held?.()
       slot?.ack()
+      // `done`, `unauthorized` and `failed` are results and stay readable
+      const ended = ['done', 'unauthorized', 'failed'].includes(state.status)
+      if (--pulls === 0 && !hub && !ended) setState(IDLE)
     }
   }
 
