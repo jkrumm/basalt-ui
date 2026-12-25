@@ -82,3 +82,15 @@ describe('ConfirmDialog', () => {
     expect(dialog()).not.toBeNull()
   })
 })
+
+test('a dialog the parent opens again has dropped the last rejection', async () => {
+  const onConfirm = (): Promise<void> => Promise.reject(new Error('Server said no'))
+  const props = { title: 'Delete?', label: 'Delete', onOpenChange: () => undefined, onConfirm }
+  const { rerender } = render(<ConfirmDialog open {...props} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Server said no'))
+  rerender(<ConfirmDialog open={false} {...props} />)
+  await waitFor(() => expect(dialog()).toBeNull())
+  rerender(<ConfirmDialog open {...props} />)
+  expect(screen.queryByRole('alert')).toBeNull()
+})
