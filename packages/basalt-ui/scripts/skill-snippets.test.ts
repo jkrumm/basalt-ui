@@ -105,6 +105,14 @@ describe('skill snippets', () => {
     expect(snippets.length).toBeGreaterThanOrEqual(1)
   })
 
+  test('a SKILL.md stays thin: its snippets live in references/', () => {
+    const skillsRoot = join(pkgRoot, 'agent/skills')
+    const stale = readdirSync(skillsRoot).filter(
+      (skill) => checkedFences(join(skillsRoot, skill, 'SKILL.md')).length > 0,
+    )
+    expect(stale).toEqual([])
+  })
+
   test('every // @check snippet type-checks against src', async () => {
     expect(existsSync(join(pkgRoot, 'dist/index.d.ts')), 'run `bun run build` first').toBe(true)
     const cacheRoot = join(pkgRoot, 'node_modules/.cache')

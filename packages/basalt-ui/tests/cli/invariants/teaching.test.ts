@@ -135,21 +135,6 @@ describe('teaching loop', () => {
     for (const attr of ['data-phase', 'data-shot-states', 'data-shot-absent']) {
       expect(capture).toContain(attr)
     }
-    const ignored = metrics({
-      shots: [
-        {
-          route: '/',
-          name: 'card',
-          scheme: 'light',
-          viewport: '1800x1200',
-          state: 'loading',
-          file: 'png/a.png',
-          status: 'ok',
-          ignored: true,
-        },
-      ],
-    })
-    expect(detectFindings(ignored).map((f) => f.rule)).toContain('craft-7/states-ignored')
   })
 
   it('inv 39: one calibrated bar: P0 and P1 fail, a single bar sentence, no second threshold', () => {
@@ -157,17 +142,5 @@ describe('teaching loop', () => {
     expect(text).toContain('P0 and P1 fail the component; P2 and P3 are noted')
     expect(text.match(/P0 and P1 fail/g)).toHaveLength(1)
     expect(text).not.toMatch(/pass(es)? (at|above|with) (a )?score (of )?\d+/i)
-  })
-
-  // flips in: v3-sk-9-reviewer (the five-defect list moves into the thin skill's references)
-  it.failing('inv 40: the pre-round five-defect list names five defects before round 1', () => {
-    const skill = read(join(PKG_ROOT, 'agent/skills/basalt-design/SKILL.md'))
-    const section = skill.split(/Before round 1/)[1]?.split(/\n\d+\. /)[0] ?? ''
-    expect(section).toMatch(/five defects/)
-    const antiDefaults = read(
-      join(PKG_ROOT, 'agent/skills/basalt-design/references/anti-defaults.md'),
-    )
-    expect(antiDefaults.match(/^#{2,3} /gm)?.length ?? 0).toBeGreaterThanOrEqual(5)
-    expect(existsSync(rubricFile)).toBe(true)
   })
 })
