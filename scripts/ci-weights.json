@@ -157,7 +157,6 @@
     "packages/basalt-ui/scripts/gen-basalt-names.test.ts": 0.1,
     "packages/basalt-ui/scripts/gen-contract.test.ts": 0.1,
     "packages/basalt-ui/scripts/gen-docs.test.ts": 23.8,
-    "packages/basalt-ui/scripts/gen-llms-assert.test.ts": 11.3,
     "packages/basalt-ui/scripts/gen-llms.test.ts": 14.1,
     "packages/basalt-ui/scripts/gen-parts.test.ts": 0.1,
     "packages/basalt-ui/scripts/gen-ui.test.ts": 12.7,
