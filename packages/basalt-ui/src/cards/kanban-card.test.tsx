@@ -494,3 +494,36 @@ describe('KanbanCard title tooltip', () => {
     expect(tip()?.textContent).toContain(title)
   })
 })
+
+describe.each([
+  ['disabled', { enabled: () => false }],
+  ['loading', { loading: () => true }],
+])('KanbanCard, a %s action', (_, state) => {
+  let runs = 0
+  const base = { id: 'go', label: 'Go', ...state }
+  const actions: [string, NonNullable<KanbanCardProps<Col>['primary']>][] = [
+    ['link', { ...base, href: 'https://example.com/x' }],
+    ['handler', { ...base, run: () => void runs++ }],
+  ]
+  const places = [
+    ['primary action', 'kanban-primary'],
+    ['lone menu action', 'kanban-menu'],
+  ] as const
+
+  describe.each(places)('as the %s', (place, slot) => {
+    test.each(actions)('%s: a disabled button, no anchor', (__, action) => {
+      runs = 0
+      const card: KanbanCardProps<Col> =
+        place === 'primary action'
+          ? { id: 'c1', title: 'Fix the cache key', move: 'static', primary: action }
+          : { id: 'c1', title: 'Fix the cache key', move: 'static', menu: [action] }
+      const { container } = draw(card)
+      const control = container.querySelector<HTMLButtonElement>(`[data-slot="${slot}"]`)
+      expect(control?.tagName).toBe('BUTTON')
+      expect(control?.disabled).toBe(true)
+      fireEvent.click(control!)
+      expect(runs).toBe(0)
+      expect(container.querySelector('a')).toBeNull()
+    })
+  })
+})

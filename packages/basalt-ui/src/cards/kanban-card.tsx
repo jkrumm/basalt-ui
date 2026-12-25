@@ -130,7 +130,9 @@ function CardMenu({
 
   if (only !== undefined) {
     const name = t('kanban.actionFor', readLabel(only.label, locale), title)
-    if ('href' in only) {
+    const live = actionEnabled(only, undefined)
+    // A link that is not live is the disabled button: an anchor would still follow.
+    if ('href' in only && live) {
       return (
         <AppLink
           data-slot="kanban-menu"
@@ -147,6 +149,7 @@ function CardMenu({
         type="button"
         data-slot="kanban-menu"
         aria-label={name}
+        disabled={!live}
         onClick={() => run(only, undefined)}
         className={cn(BUTTON, 'z-1')}
       >
@@ -203,8 +206,9 @@ function PrimaryAction({
     done && 'bg-brand-fill text-on-brand hover:text-on-brand',
   )
   const name = t('kanban.actionFor', label, title)
+  const live = actionEnabled(action, undefined)
   const control =
-    'href' in action ? (
+    'href' in action && live ? (
       <AppLink
         data-slot="kanban-primary"
         data-done={done ? '' : undefined}
@@ -221,7 +225,7 @@ function PrimaryAction({
         data-done={done ? '' : undefined}
         aria-label={name}
         aria-pressed={done ? true : undefined}
-        disabled={!actionEnabled(action, undefined)}
+        disabled={!live}
         onClick={() => run(action, undefined)}
         className={className}
       >

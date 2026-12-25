@@ -1,0 +1,5 @@
+kind: Fixed
+body: A disabled or loading action on a KanbanCard can no longer be used, as the primary action or as the only menu entry
+time: 2026-12-25T10:42:28.45686+01:00
+custom:
+    Issues: "11184"
