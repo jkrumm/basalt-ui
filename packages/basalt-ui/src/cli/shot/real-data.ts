@@ -112,11 +112,15 @@ export type ApiProxy = {
   handle: (req: Request) => Promise<Response | null>
   /** The calls since the last drain that make a board untrustworthy: a 3xx, 401, 403, 404, 5xx or no answer. */
   drain: () => string[]
+  /** Every later call reaches the origin: the film pass shows the app loading what it loads now. */
+  stopCaching: () => void
 }
 
 /**
  * The static server's API hook: a GET/HEAD under a prefix goes to `<origin><path>?<query>` with the
  * `--header` values added, except on a navigation; any other method is a 405 unless `allowWrites`.
+ * A 2xx GET answer is kept by path and search for the proxy's life, so a round asks the origin once; event
+ * streams, range requests, navigations and `allowWrites` runs are never kept.
  * Anything else is null (served from `--dist`). A status in `expect` is the page's intended state, so it is logged but never a problem. Every non-2xx or failed call is logged by method,
  * path and status or error class, never a header or a query.
  */
@@ -132,6 +136,8 @@ export function apiProxy(
   },
 ): ApiProxy {
   let problems: string[] = []
+  let caching = !opts.allowWrites
+  const kept = new Map<string, { status: number; headers: Headers; body: ArrayBuffer | null }>()
   const handle = async (req: Request): Promise<Response | null> => {
     const url = new URL(req.url)
     const route = api.find(
@@ -151,6 +157,10 @@ export function apiProxy(
       req.headers.get('sec-fetch-mode') === 'navigate' ||
       req.headers.get('sec-fetch-dest') === 'document'
     if (!navigating) for (const [name, value] of headers) out.set(name, value)
+    const keepable = caching && req.method === 'GET' && !navigating && !req.headers.has('range')
+    const key = url.pathname + url.search
+    const hit = keepable ? kept.get(key) : undefined
+    if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers })
     try {
       const res = await fetch(route.origin + url.pathname + url.search, {
         method: req.method,
@@ -164,7 +174,14 @@ export function apiProxy(
         problems.push(`${label} ${res.status}`)
       const back = new Headers(res.headers)
       for (const name of NOT_RETURNED) back.delete(name)
-      return new Response(res.body, { status: res.status, headers: back })
+      // The type is read before the body: an event stream never ends, so it is never buffered.
+      const stream = res.headers.get('content-type')?.startsWith('text/event-stream')
+      if (!keepable || !res.ok || stream)
+        return new Response(res.body, { status: res.status, headers: back })
+      // A 204 or 205 carries no body: `Response` throws on one, even an empty one.
+      const body = res.status === 204 || res.status === 205 ? null : await res.arrayBuffer()
+      kept.set(key, { status: res.status, headers: back, body })
+      return new Response(body, { status: res.status, headers: back })
     } catch (error) {
       const kind = error instanceof Error ? error.name : 'Error'
       opts.log(`[shot] api ${label} failed: ${kind}`)
@@ -178,6 +195,9 @@ export function apiProxy(
       const seen = problems
       problems = []
       return seen
+    },
+    stopCaching: () => {
+      caching = false
     },
   }
 }

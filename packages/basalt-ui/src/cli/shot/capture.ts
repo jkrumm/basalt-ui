@@ -100,6 +100,8 @@ export type CaptureInput = {
   site?: boolean | 'detect'
   /** Drains the proxied calls that failed since the last read (401/403, no answer). */
   apiProblems?: () => string[]
+  /** Ends the proxy's answer cache: called before the film pass. */
+  apiStopCaching?: () => void
   /** `--landing`'s routes (absent: `/` of a content round): walked before the full page, shot at both first screens. */
   landing?: readonly string[]
   /** `--film`: where the frames of each selling route go; absent, nothing is filmed. */
@@ -493,12 +495,16 @@ async function visit(c: Ctx, url: string, ready?: string): Promise<PageFacts> {
   return facts
 }
 
+/** Turns every good shot into an error carrying `note`. */
+const spoil = (shots: readonly ShotRecord[], note: string): void => {
+  for (const shot of shots) if (shot.status === 'ok') Object.assign(shot, { status: 'error', note })
+}
+
 /** When this visit's data is untrustworthy, every shot of it becomes an error carrying the problem. */
 function flagProblems(c: Ctx): void {
   if (c.problems.length === 0) return
   const note = c.problems.join('; ')
-  for (const shot of c.shots)
-    if (shot.status === 'ok') Object.assign(shot, { status: 'error', note })
+  spoil(c.shots, note)
   if (!c.shots.some((s) => isPageShot(s.name) && s.state === 'rest'))
     record(c, { name: PAGE_ANCHOR, state: 'rest', status: 'error', note })
   c.input.log(`[shot] ${c.route} ${c.scheme}/${c.spec.label}: ${note}`)
@@ -1051,7 +1057,15 @@ export function readScaleInPage(): Steps {
   }
 }
 
-type PageRun = { c: Ctx; content?: string; page?: PageMetrics; scale?: Steps; scaleError?: string }
+type PageRun = {
+  c: Ctx
+  /** The phone's first screen, taken from this load; it is listed where the fold loop lists the others. */
+  fold?: ShotRecord[]
+  content?: string
+  page?: PageMetrics
+  scale?: Steps
+  scaleError?: string
+}
 
 type Visit = Pick<Ctx, 'page' | 'input' | 'route' | 'scheme' | 'spec'>
 
@@ -1088,6 +1102,9 @@ async function captureFold(args: Visit): Promise<ShotRecord[]> {
   return c.shots
 }
 
+/** A round's own viewport at the phone's first-screen size: its page load serves the `_fold` too. */
+const isPhoneFold = (spec: ViewportSpec): boolean => spec.label === VIEWPORT_SPECS.mobile.label
+
 /** A route that sells: named by `--landing`, else `/` where the page reads as a content site's. */
 const sells = (input: CaptureInput, route: string, content: boolean): boolean =>
   input.landing ? input.landing.includes(route) : content && route === '/'
@@ -1101,7 +1118,19 @@ async function capturePage(args: Visit): Promise<PageRun> {
   const { c, loaded } = await open(args, PAGE_ANCHOR)
   const { input, route, scheme, spec } = c
   const out: PageRun = { c }
-  if (!loaded) return out
+  const takesFold = input.states.includes('rest') && isPhoneFold(spec)
+  if (!loaded) {
+    // One load stood for both: the page's failure is the first screen's too.
+    if (takesFold) out.fold = c.shots.map((s) => ({ ...s, name: FOLD_ANCHOR }))
+    return out
+  }
+  if (takesFold) {
+    // Right after the load, before anything scrolls or probes the page.
+    await attempt(c, FOLD_ANCHOR, 'rest', (path) => snap(c.page, path))
+    collect(c)
+    out.fold = c.shots.splice(0)
+    if (c.problems.length > 0) spoil(out.fold, c.problems.join('; '))
+  }
   if (c.facts.content) out.content = hash(c.facts.content)
   const { overflowX, cut, excluded } = c.facts
   out.page = {
@@ -1307,6 +1336,8 @@ export async function capture(
     }
   }
   for (const scheme of SCHEMES) {
+    /** The first screens the page loads of this scheme already took. */
+    const phoneFolds: ShotRecord[] = []
     for (const spec of input.viewports)
       await inContext(scheme, spec, async (page) => {
         for (const route of input.routes) {
@@ -1321,6 +1352,7 @@ export async function capture(
           }
           out.anchors.push(...done.c.anchors)
           out.shots.push(...done.c.shots)
+          phoneFolds.push(...(done.fold ?? []))
         }
       })
     if (!input.states.includes('rest')) continue
@@ -1329,6 +1361,10 @@ export async function capture(
     for (const spec of [VIEWPORT_SPECS.desktop, VIEWPORT_SPECS.mobile]) {
       const routes = input.routes.filter((route) => declared.includes(spec) || selling.has(route))
       if (routes.length === 0) continue
+      if (isPhoneFold(spec) && input.viewports.some(isPhoneFold)) {
+        out.shots.push(...phoneFolds)
+        continue
+      }
       await inContext(scheme, spec, async (page) => {
         for (const route of routes)
           out.shots.push(...(await captureFold({ page, input, route, scheme, spec })))
@@ -1343,6 +1379,7 @@ export async function capture(
     if (routes.length === 0)
       input.log('[shot] --film: no route of this round sells; nothing filmed')
     else film = []
+    input.apiStopCaching?.()
     for (const route of routes)
       try {
         await inContext(

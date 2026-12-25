@@ -186,7 +186,8 @@ export const USAGE =
   "  shotState() from basalt-ui/data (it acts under the runner, never on a production URL; its empty keeps the loaded data's shape). A state crop equal to rest is `states-ignored`, or a P2 where rest already draws that state.\n" +
   '  A real, signed-in app: [--local-storage <key>=<@env:NAME|@file:path>]… seeds localStorage (app origin\n' +
   '  only) before any page script; [--api <prefix>=<origin>]… (with --dist) proxies GET/HEAD under that\n' +
-  '  prefix to the origin (other methods get 405 unless --api-allow-writes); [--header <name>=@env:NAME]… is\n' +
+  '  prefix to the origin (other methods get 405 unless --api-allow-writes); a round asks each 2xx GET answer once (not event\n' +
+  '  streams, writes runs or --film); [--header <name>=@env:NAME]… is\n' +
   '  added to every proxied request, to EVERY --api origin (never on a navigation; https required, loopback excepted);\n' +
   '  [--cookie <name>=<@env:NAME|@file:path>]… sets a cookie on the browser for the app origin before the first request, so a cookie session\n' +
   '  opens the gate (a document load carries it, which --header never does) and rides to every --api call; with --base the origin must be https (loopback excepted);\n' +
