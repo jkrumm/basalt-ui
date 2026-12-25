@@ -92,7 +92,8 @@ function resized(start: Rect, edge: Edge, dx: number, dy: number): Rect {
     x = start.x + start.w - w
   }
   if (edge.includes('n')) {
-    h = Math.max(MIN_H, start.h - dy)
+    // No higher than the top of the screen: the header is the only handle.
+    h = Math.max(MIN_H, Math.min(start.h - dy, start.y + start.h))
     y = start.y + start.h - h
   }
   return { x, y, w, h }

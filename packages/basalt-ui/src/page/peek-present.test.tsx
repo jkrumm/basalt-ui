@@ -16,6 +16,7 @@ import type { Presentation } from './core/panel-store'
 import { PageHostContext, ShellDockContext, ShellOverlayContext } from './page'
 import { fakeHost } from './page.test-support'
 import { Peek } from './peek'
+import { PeekWindow } from './peek-window'
 
 const original = window.matchMedia
 let wide = true
@@ -386,5 +387,28 @@ describe('Peek on a phone', () => {
     expect(sheet?.dataset['present']).toBe('drawer')
     expect(document.querySelector('.bg-scrim')).toBeNull()
     expect(document.querySelector('[inert]')).toBeNull()
+  })
+})
+
+describe('the window resized by its north edge', () => {
+  test('keeps the header on screen', () => {
+    render(
+      <PeekWindow
+        kind="issue"
+        title="Issue"
+        panelRef={null}
+        onKeyDown={() => {}}
+        header={() => <header>Issue</header>}
+        from={{ x: 100, y: 100, w: 400, h: 300 }}
+      >
+        body
+      </PeekWindow>,
+    )
+    fireEvent.pointerDown(document.querySelector('[data-edge="n"]')!, { button: 0, clientY: 100 })
+    fireEvent.pointerMove(window, { clientY: -900 })
+    fireEvent.pointerUp(window)
+    const { style } = peek()!
+    expect(style.getPropertyValue('--win-y')).toBe('0px')
+    expect(style.getPropertyValue('--win-h')).toBe('400px')
   })
 })
