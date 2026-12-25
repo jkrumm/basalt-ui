@@ -18,7 +18,7 @@ import { dirname, join } from 'node:path'
 const S = 'packages/basalt-ui/src'
 const tests = [
   'tests/oxlint-preset-sync.test.ts',
-  'tests/surfaces-coverage.test.ts',
+  'tests/llms-sync.test.ts',
   'packages/basalt-ui/scripts/check-coverage.test.ts',
   'packages/basalt-ui/tests/drift.test.ts',
   'scripts/merge-guard.test.ts',
@@ -39,7 +39,7 @@ const pick = (changed: string[]) => selectUnit({ changed, tests, read, fields })
 
 describe('isAlwaysOn', () => {
   test('the cross-cutting locations are always on, a src folder and the apps are not', () => {
-    expect(isAlwaysOn('tests/surfaces-coverage.test.ts')).toBe(true)
+    expect(isAlwaysOn('tests/llms-sync.test.ts')).toBe(true)
     expect(isAlwaysOn('scripts/merge-guard.test.ts')).toBe(true)
     expect(isAlwaysOn('packages/basalt-ui/scripts/check-coverage.test.ts')).toBe(true)
     expect(isAlwaysOn('packages/basalt-ui/tests/drift.test.ts')).toBe(true)
@@ -67,8 +67,8 @@ describe('selectUnit', () => {
       S + '/styles.floor.test.ts',
       'packages/basalt-ui/tests/drift.test.ts',
       'scripts/merge-guard.test.ts',
+      'tests/llms-sync.test.ts',
       'tests/oxlint-preset-sync.test.ts',
-      'tests/surfaces-coverage.test.ts',
     ])
   })
 
@@ -232,7 +232,7 @@ describe('selectUnit', () => {
   })
 
   test('a docs-only change still selects the always-on set', () => {
-    expect(pick(['docs/v3/x.md']).always).toContain('tests/surfaces-coverage.test.ts')
+    expect(pick(['docs/v3/x.md']).always).toContain('tests/llms-sync.test.ts')
   })
 })
 

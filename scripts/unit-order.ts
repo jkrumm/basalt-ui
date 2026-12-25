@@ -27,7 +27,6 @@ export const SWEEPS_FIRST: readonly string[] = [
   'packages/basalt-ui/src/vite/installed-sheets.test.ts',
   'scripts/check-fast.test.ts',
   'scripts/unit-select.test.ts',
-  'tests/surfaces-coverage.test.ts',
 ]
 
 /**
