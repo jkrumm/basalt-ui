@@ -16,6 +16,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { defineControls, resetControlsOwnersForTests } from '../router/controls/define'
 import { field } from '../router/controls/field'
+import { ControlHome } from './control-home'
 import { FilterSet } from './filter-set'
 import { filterSlot } from './filter-slot'
 import { spec } from './spec'
@@ -110,6 +111,36 @@ describe('the desktop row Reset all', () => {
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ view: 'chart', order: '7' })
     })
+  })
+})
+
+describe('the row home Reset all', () => {
+  test('appears on a deep link and unsets both fields in one navigate', async () => {
+    const router = await mount('/dashboard?currency=EUR&region=eu', () => (
+      <ControlHome home="aside">
+        {filterSlot([
+          spec(store.field.currency, 'Currency'),
+          spec(store.field.region, 'Region'),
+        ]).render()}
+      </ControlHome>
+    ))
+    const reset = await waitFor(() => {
+      const el = document.querySelector<HTMLButtonElement>('[data-slot="filter-reset"]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    let navigates = 0
+    const navigate = router.navigate.bind(router)
+    router.navigate = (o) => {
+      navigates += 1
+      return navigate(o)
+    }
+    await act(async () => {
+      fireEvent.click(reset)
+    })
+    await waitFor(() => expect(router.state.location.search).toEqual({}))
+    expect(navigates).toBe(1)
+    expect(screen.queryByText('Reset all')).toBeNull()
   })
 })
 

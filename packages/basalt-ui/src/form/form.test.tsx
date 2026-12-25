@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { Input } from '../ui/input'
+import { createAppForm } from './hook'
 import { useAppForm } from './index'
 
 afterEach(cleanup)
@@ -160,5 +161,24 @@ describe('useAppForm', () => {
     const { getByRole } = render(<Stepped />)
     fireEvent.click(getByRole('button', { name: 'Continue' }))
     await waitFor(() => expect(steps).toEqual([2]))
+  })
+})
+
+function Plain(props: { value: string; labelHidden?: boolean }): ReactElement {
+  return <output data-label-hidden={String('labelHidden' in props)}>{props.value}</output>
+}
+const app = createAppForm({ controls: { Plain } })
+
+function HiddenLabelForm(): ReactElement {
+  const form = app.useAppForm({ defaultValues: { name: 'checkout' } })
+  return <form.AppField name="name">{(f) => <f.Plain labelHidden label="Price" />}</form.AppField>
+}
+
+describe('createAppForm', () => {
+  test('labelHidden hides the label and never reaches the control', () => {
+    const { container } = render(<HiddenLabelForm />)
+    const frame = container.querySelector('[data-slot="field"]')
+    expect(frame?.className).toContain('*:data-[slot=field-label]:sr-only')
+    expect(container.querySelector('output')?.getAttribute('data-label-hidden')).toBe('false')
   })
 })

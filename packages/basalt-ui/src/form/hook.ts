@@ -295,16 +295,18 @@ export type WithForm<Controls> = <
   PropsWithChildren<TRenderProps & { form: SectionForm<TFormData, TSubmitMeta, Controls> }>
 >
 
-const FRAME_KEYS = [
-  'label',
-  'description',
-  'required',
-  'disabled',
-  'layout',
-  'id',
-  'icon',
-  'className',
-] as const
+/** The props the field's frame takes; a new one fails the types until it is named here. */
+const FRAME_KEYS: Record<keyof FieldFrameProps, true> = {
+  label: true,
+  labelHidden: true,
+  description: true,
+  required: true,
+  disabled: true,
+  layout: true,
+  id: true,
+  icon: true,
+  className: true,
+}
 
 /** A registered control as a field part: the field's frame around the control, bound to the field. */
 function fieldPart(Control: FieldControl): (props: Record<string, unknown>) => ReactElement {
@@ -312,7 +314,7 @@ function fieldPart(Control: FieldControl): (props: Record<string, unknown>) => R
     const frame: Record<string, unknown> = {}
     const own: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(props)) {
-      if ((FRAME_KEYS as readonly string[]).includes(key)) frame[key] = value
+      if (Object.hasOwn(FRAME_KEYS, key)) frame[key] = value
       else own[key] = value
     }
     const draw = (bind: ControlBinding<unknown>): ReactElement =>

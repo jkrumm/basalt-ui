@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { ChartCard } from '../charts/parts/chart-card'
 import { Input } from '../ui/input'
@@ -64,6 +64,26 @@ describe('useLocalControl', () => {
     expect(pressed()).toEqual(['24 h'])
     fireEvent.click(getByText('7 d'))
     expect(pressed()).toEqual(['7 d'])
+  })
+
+  test('a multi and a range set back to their start are clean', () => {
+    let write = (_multi: string[], _range: { preset: string; from?: string }) => {}
+    let clean: boolean[] = []
+    function Probe() {
+      const multi = useLocalControl(['a', 'b'])
+      const range = useLocalControl<{ preset: string; from?: string }>({ preset: '7d' })
+      write = (m, r) => {
+        multi.useValue()[1](m)
+        range.useValue()[1](r)
+      }
+      clean = [multi.isDefault, range.isDefault]
+      return null
+    }
+    render(<Probe />)
+    act(() => write(['a'], { preset: 'custom', from: '2026-01-01' }))
+    expect(clean).toEqual([false, false])
+    act(() => write(['b', 'a'], { preset: '7d' }))
+    expect(clean).toEqual([true, true])
   })
 
   test('clear() writes the starting value back and isDefault follows it', () => {

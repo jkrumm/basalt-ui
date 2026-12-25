@@ -1,9 +1,12 @@
 /** `WizardDialog`: live preview, a gated primary, the review jump and a restored draft. */
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { z } from 'zod'
 import type { FormLike } from '../core/ports'
+import { useAppForm } from '../form'
 import { Dialog, DialogContent } from '../ui/dialog'
+import { Input } from '../ui/input'
+import { toSubmitErrors } from './submit'
 import { WizardDialog, wizardDialogParts } from './wizard-dialog'
 
 type Values = { name: string; plan: string; seats: number }
@@ -177,4 +180,55 @@ describe('WizardDialog', () => {
     expect(second.state.values.name).toBe('Acme')
     expect(heading()).toBe('Pick a plan')
   })
+})
+
+function SavingWizard({ save }: { save: () => Promise<unknown> }) {
+  const form = useAppForm({
+    defaultValues: { name: 'Acme' },
+    validators: { onSubmitAsync: toSubmitErrors(save) },
+  })
+  return (
+    <Dialog defaultOpen>
+      <DialogContent title="New contract" split>
+        <WizardDialog
+          form={form}
+          steps={[
+            {
+              label: 'Customer',
+              title: 'Who is it for?',
+              render: (f) => (
+                <f.AppField name="name">
+                  {(field) => (
+                    <field.FormField label="Name">{(bind) => <Input {...bind} />}</field.FormField>
+                  )}
+                </f.AppField>
+              ),
+              valid: () => true,
+              summary: (v) => [{ label: 'Name', value: v.name }],
+            },
+          ]}
+          preview={() => null}
+          submitLabel="Create contract"
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+describe('WizardDialog, a failed save', () => {
+  for (const [name, body, shown] of [
+    ['a form message', { message: 'The contract was not saved.' }, 'The contract was not saved.'],
+    ['field errors alone', { fieldErrors: { name: 'This name is taken.' } }, 'This name is taken.'],
+  ] as const) {
+    test(`with ${name} shows a message on the review step`, async () => {
+      render(<SavingWizard save={() => Promise.reject(body)} />)
+      const line = () => document.querySelector('[data-slot="wizard-error"]')
+      fireEvent.click(primary())
+      expect(heading()).toBe('Review')
+      expect(line()?.getAttribute('aria-live')).toBe('polite')
+      expect(line()?.textContent).toBe('')
+      fireEvent.click(primary())
+      await waitFor(() => expect(line()?.textContent).toBe(shown))
+    })
+  }
 })

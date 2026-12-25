@@ -31,7 +31,7 @@ import type {
 } from './contract'
 import { ControlPresentationContext, ResetAll, SIZE } from './control-frame'
 import { ControlView } from './control-view'
-import { useCensus } from './filter-set-census'
+import { useCensus } from './control-census'
 import { PhoneSheet, SpecFilterSet } from './filter-set-spec'
 import { describeValue } from './option-text'
 import { visibleOn } from './spec'

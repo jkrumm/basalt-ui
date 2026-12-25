@@ -569,8 +569,10 @@ export function FrameTabsRow({
       onKeyDown={move}
       className="flex h-10 min-w-0 items-stretch gap-4 overflow-x-auto px-(--basalt-card-region-x) [scrollbar-width:none]"
     >
-      {tabs.options.map((option) => {
+      {tabs.options.map((option, index) => {
         const selected = option.value === value
+        // With no tab selected the first one takes Tab, so the list stays reachable.
+        const entry = selected || (index === 0 && !tabs.options.some((o) => o.value === value))
         return (
           <button
             key={option.value}
@@ -580,7 +582,7 @@ export function FrameTabsRow({
             data-value={option.value}
             aria-selected={selected}
             aria-controls={controls}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={entry ? 0 : -1}
             onClick={() => set(option.value)}
             className={cn(
               // The ring sits inside the tab: the row scrolls, so an outer ring would be clipped by it.

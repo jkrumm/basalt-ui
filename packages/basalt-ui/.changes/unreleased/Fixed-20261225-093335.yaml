@@ -1,0 +1,5 @@
+kind: Fixed
+body: A useLocalControl multi or range set back to its start reads as unchanged
+time: 2026-12-25T09:33:35.720854+01:00
+custom:
+    Issues: "11014"
