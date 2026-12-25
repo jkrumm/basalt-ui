@@ -56,12 +56,6 @@ const EXEMPT: Exemption[] = [
     reason: 'invariant test harness fixture: sample labels, not shipped reader text',
   },
   {
-    file: 'charts/core/probe/sparkline.tsx',
-    reason: 'measurement probe for label widths, a dev tool',
-  },
-  { file: 'charts/core/probe/bar.tsx', reason: 'measurement probe for label widths, a dev tool' },
-  { file: 'charts/core/probe/line.tsx', reason: 'measurement probe for label widths, a dev tool' },
-  {
     file: 'shell/menu-template.ts',
     reason: 'native-menu accelerator vocabulary the host dispatches, not reader text',
   },

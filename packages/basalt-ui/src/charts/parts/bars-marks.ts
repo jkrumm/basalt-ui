@@ -19,6 +19,14 @@ import type { ChartMarks, ChartSeries, ChartX, PlotContext, PlotRow } from '../t
 export type BarLayout = 'stacked' | 'grouped' | 'normalized'
 
 export const DEFAULT_BAR_OPACITY = 0.85
+/** The share of a bar slot kept between two grouped bars. */
+const GROUP_PADDING = 0.1
+
+/** One bar's slot in a grouped body of `count` bars, `2 * barHalf` wide: slot to slot, and the bar's width. */
+export function groupSlot(barHalf: number, count: number): { step: number; width: number } {
+  const step = (2 * barHalf) / (count - GROUP_PADDING)
+  return { step, width: step * (1 - GROUP_PADDING) }
+}
 /** The empty-bin marker's radius, px: the plot's floor clips it to a 2px-high tick. */
 const EMPTY_BIN_R = 2
 /** The faintest shade told-apart-by-shade series step down to. */
@@ -206,7 +214,7 @@ function minBars<D>(
           z: 'series',
           fill: paint.fill,
           states: [{ when: { focus: 'x' }, style: { fill: paint.solid } }],
-          layout: layout === 'grouped' ? group({ padding: 0.1 }) : stack({ order }),
+          layout: layout === 'grouped' ? group({ padding: GROUP_PADDING }) : stack({ order }),
         }),
         delayOf,
       ),
@@ -335,7 +343,7 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
           : { fill: 'transparent' }),
         layout:
           layout === 'grouped'
-            ? group({ padding: 0.1 })
+            ? group({ padding: GROUP_PADDING })
             : stack({ order, ...(layout === 'normalized' && { offset: 'normalize' }) }),
       }),
     ),
@@ -364,7 +372,7 @@ function blockMarks<D>(
           key: (row: BlockRow<D>) => `${row.series}:${String(row.x)}:${row.block ?? ''}`,
           fill: paint.fill,
           states: [{ when: { focus: 'x' }, style: { fill: paint.solid } }],
-          ...(layout === 'grouped' && { layout: group({ padding: 0.1 }) }),
+          ...(layout === 'grouped' && { layout: group({ padding: GROUP_PADDING }) }),
         }),
         delayOf,
       ),

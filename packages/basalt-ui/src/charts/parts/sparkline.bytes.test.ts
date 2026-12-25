@@ -1,7 +1,7 @@
 /**
  * Byte test of the hand-SVG `Sparkline` and `MiniBars` (S2 verdict HAND-SVG, `docs/v3/spikes/charts-s2.md`).
  * Each probe is a production Vite build with every peer bundled (React included) minus the same
- * `base0` the S2 probes subtract (`core/bytes.test.ts`), the contract's method (quality-contract
+ * `base0` the S2 probes subtracted, the contract's method (quality-contract
  * section 6). Two gates: the S2 ceiling (the engine probe's gz plus 5 percent, rounded up to 0.5 KB,
  * which the engine-free parts must sit far under) and the parts' own ceiling (this measurement plus
  * 5 percent, rounded up to 0.5 KB), which is the number a later change has to move on purpose.
@@ -14,7 +14,7 @@ import { NEWEST_PEERS } from '../../../scripts/check-budgets/peer-set'
 
 const KB = 1024
 const PROBE_DIR = join(import.meta.dir, 'sparkline-probe')
-const BASE0 = join(import.meta.dir, '..', 'core', 'probe', 'base0.tsx')
+const BASE0 = join(PROBE_DIR, 'base0.tsx')
 
 /** The one formula of v3-freeze-g1: measured gz plus 5 percent, rounded up to 0.5 KB. */
 export const ceilingOf = (measured: number): number =>

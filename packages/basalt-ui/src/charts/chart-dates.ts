@@ -1,6 +1,6 @@
 /**
- * The chart layer's one date form: the axis's day labels, the tooltip header and a sparkline's
- * readout all go through here with the provider's locale (`en` when none is given), so no card
+ * The chart layer's one date form: the axis's day labels and the tooltip header go through here
+ * with the provider's locale (`en` when none is given), so no card
  * mixes two orders: `04.10` ticks under a `Sat, Oct 10, 2026` header under a `3 Oct` fact. Every
  * read is UTC, like the time scale that placed the ticks.
  */
@@ -23,9 +23,6 @@ export const monthName = (d: Date, locale?: string): string =>
 /** The tooltip header's date: weekday, day, month and year. */
 export const headerDay = (d: Date, locale?: string): string =>
   utcFormat({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }, d, locale)
-
-/** A day written out for a readout (`12 Oct`): the same format as an axis tick. */
-export const readoutDay = axisDay
 
 /** A clock time for a readout, `HH:MM` in the page locale's digits. */
 export const readoutClock = (d: Date, locale?: string): string =>
