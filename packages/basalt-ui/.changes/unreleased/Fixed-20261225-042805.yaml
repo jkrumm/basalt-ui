@@ -1,0 +1,5 @@
+kind: Fixed
+body: The invisible remove button of a rail favorite no longer takes a tap on a touch screen; the tap follows the row.
+time: 2026-12-25T04:28:05.539481+01:00
+custom:
+    Issues: "10750"
