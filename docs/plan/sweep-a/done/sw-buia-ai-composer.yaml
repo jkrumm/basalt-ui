@@ -1,6 +1,8 @@
 title: 'The composer sends on Enter and keeps its mentions'
 kind: bug
 prio: 20
+issue: 10773
+outcome: done
 facts:
   why: |-
     With a mention list open and nothing to pick, Enter breaks the line instead of sending. Typing "@" right before a mention drops that mention without a word, so onSend carries none. The copy button of a message is named "Copy Copy message" in every language; argo's coach panel ships it. A refused block reports its error again on every render when onEvent is an inline function.
