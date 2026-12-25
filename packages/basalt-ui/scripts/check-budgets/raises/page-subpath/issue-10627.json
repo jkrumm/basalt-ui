@@ -1,0 +1,5 @@
+{
+  "by": 266,
+  "reason": "Four edge guards in core the page barrel reaches: server clock, skipped wall time, newer stored envelope, newer frame-run cleanup. Correctness code with nothing to adopt or delete.",
+  "repo": "basalt-ui"
+}
