@@ -1,8 +1,7 @@
 /**
  * The fake scheduler every live-query test runs on: Query's timers (`refetchInterval`, retry
  * delays, gc), its notify scheduler and `Date.now` all follow one virtual clock, so 60 s of polling
- * is a loop, not a wait. Parameterised on the Query core so the same matrix runs on 5.107.1 (the
- * devDependency) and on 5.101.2 (the nested `query-5101` package).
+ * is a loop, not a wait. Parameterised on the Query core the caller passes.
  */
 import type * as ReactQuery from '@tanstack/react-query'
 
