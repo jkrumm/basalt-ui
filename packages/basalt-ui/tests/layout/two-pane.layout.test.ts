@@ -1,7 +1,6 @@
 /**
  * S10 (docs/v3/concepts/charts-cards-kanban.md section 9): the two-pane recipe in real Chrome. Criterion
- * 1: both panes' plot x ranges are equal within 1 px at 1440. The spike is `docs/v3/spikes/two-pane.md`.
- */
+ * 1: both panes' plot x ranges are equal within 1 px at 1440. */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

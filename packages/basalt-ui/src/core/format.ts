@@ -350,6 +350,7 @@ export function createFormat(o: FormatOptions = {}): Format {
       return counted.format((diff < 0 ? -1 : 1) * Math.round(magnitude / unit.ms), unit.unit)
     },
 
+    // Not Intl.DurationFormat: Baseline only since March 2025, and a fallback would print another string than the server.
     duration: (ms, style) => {
       if (!Number.isFinite(ms)) return NON_FINITE
       const total = Math.max(0, Math.round(ms / 1000))

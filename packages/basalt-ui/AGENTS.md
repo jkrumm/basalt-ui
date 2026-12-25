@@ -8,49 +8,17 @@ Toolchain: Bun runtime, `bun lint`, `bun run fmt` from the repo root (never a ba
 
 ## Subpath ownership
 
-The package ships the subpaths below. Their layer and purpose are the contract in `docs/agents/subpaths.md` (repo root), which `tests/drift.test.ts` checks against `src/surfaces.ts`; Read it before adding, moving or removing an export.
+The JS subpaths, with layer and purpose, are the contract in `docs/agents/subpaths.md` (repo root), which `tests/drift.test.ts` checks against `src/surfaces.ts`; Read it before adding, moving or removing an export.
+The exports map also publishes the stylesheets (`./tokens.css`, `./tailwind.css` and the other `./*.css`), the components under `./astro/` and `./configs/*`.
 Everything else is internal: `./guard`, `./data/virtual`, `./llms.txt` and `./package.json` are **not exports**
 (`llms.txt` still ships in the tarball as a file; `basalt-ui tokens:css` emits the token stylesheet).
-
-| Subpath                      | Layer         |
-| ---------------------------- | ------------- |
-| `basalt-ui`                  | ui            |
-| `basalt-ui/charts`           | headless      |
-| `basalt-ui/tokens`           | headless      |
-| `basalt-ui/vite`             | build-tooling |
-| `basalt-ui/table`            | ui            |
-| `basalt-ui/content`          | ui            |
-| `basalt-ui/controls`         | ui            |
-| `basalt-ui/router`           | headless      |
-| `basalt-ui/data`             | headless      |
-| `basalt-ui/form`             | ui            |
-| `basalt-ui/page`             | ui            |
-| `basalt-ui/cards`            | ui            |
-| `basalt-ui/motion`           | ui            |
-| `basalt-ui/ai`               | ui            |
-| `basalt-ui/ui/*`             | ui            |
-| `basalt-ui/core/*`           | ui            |
-| `basalt-ui/messages/de`      | headless      |
-| `basalt-ui/messages/es`      | headless      |
-| `basalt-ui/messages/fr`      | headless      |
-| `basalt-ui/messages/pt-br`   | headless      |
-| `basalt-ui/messages/zh-hans` | headless      |
-| `basalt-ui/shell`            | ui            |
-| `basalt-ui/lint`             | build-tooling |
-| `basalt-ui/lint/shadcn`      | build-tooling |
-| `basalt-ui/stylelint`        | build-tooling |
-| `basalt-ui/testing`          | build-tooling |
-| `basalt-ui/theme-script`     | build-tooling |
-| `basalt-ui/static`           | ui            |
-| `basalt-ui/search`           | ui            |
-| `basalt-ui/astro`            | build-tooling |
 
 ## Hard rules
 
 **Framework-free boundary**: the layer is `basalt-ui/charts` and `basalt-ui/tokens`; each imports no UI
 framework. `@visx/*` is banned everywhere, in consumers by `basalt/import-boundary` and in this repo's
 own source by a `no-restricted-imports` override; `@tanstack/charts/react` is imported by
-`src/charts/host.tsx` alone (the same override, lifted for that one file). Why it exists: `docs/agents/layering.md`.
+`src/charts/host.tsx` alone (the same override, lifted for that one file). Why it exists: `packages/basalt-ui/MAINTAINING.md` § Layering.
 
 **Agent and model output** goes through `basalt-ui/content` with `contentTrust="untrusted"`: no `<img>`
 (`images="same-origin"` admits relative srcs, `images={{ hosts }}` also `https:` on those hosts), links only to same-origin, https:, mailto: and tel:, and no
@@ -76,7 +44,7 @@ and line; a waiver without `-- <why>` is itself a finding (`basalt/waiver-needs-
 ## Branches
 
 - Before changing `bin/basalt-ui.mjs` or anything under `src/cli/`, Read `docs/agents/cli.md`: the commands, the one resolver, the local-bin rule, the editor hook.
-- Before changing `package.json` peers, `scripts/check-dist-layering.mjs` or `scripts/pack-test.sh`, Read `docs/agents/layering.md`: why the layer is UI-free and what the packaging gate proves.
+- Before changing `package.json` peers, `scripts/check-dist-layering.mjs` or `scripts/pack-test.sh`, Read `packages/basalt-ui/MAINTAINING.md` § Layering: why the layer is UI-free and what the packaging gate proves.
 
 ## Machine-readable surface map
 
@@ -86,6 +54,6 @@ map: one entry per published subpath, with import specifier, description, layer 
 ## Upgrading across minors
 
 `CHANGELOG.md` lists every release; `MIGRATING.md` lists what **broke** — removed and renamed
-exports under the version that did it, with the replacement; `migrate --from <installed version>` prints the newer rows an app uses. 3.x is the current line; 2.x stays on npm as published and
+exports under the version that did it, with the replacement; `migrate --from <installed version> --profile <tokens|site|bridge|parts|app>` prints the newer rows an app uses. 3.x is the current line; 2.x stays on npm as published and
 receives no further releases, so a consumer on 2.x stays on its pin until it migrates. A minor bump
 can still require code changes. Read `MIGRATING.md` before jumping more than one minor.
