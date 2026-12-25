@@ -359,3 +359,24 @@ test('the strip draws at the small text step on a hairline, and only the shown t
     'border-b border-border',
   )
 })
+
+test('a declined close moves no focus on a later change; it moves once the tab is gone', () => {
+  const view = (tabs: DocumentTab[]): ReactElement => (
+    <DocumentTabs
+      label="Open files"
+      tabs={tabs}
+      activeId="plan"
+      onSelect={() => {}}
+      onClose={() => {}}
+      onMove={() => {}}
+      onPin={() => {}}
+    />
+  )
+  const { rerender } = render(view(TABS))
+  act(() => tabOf('Plan').focus())
+  fireEvent.keyDown(tabOf('Plan'), { key: 'Delete' })
+  rerender(view([...TABS]))
+  expect(document.activeElement).toBe(tabOf('Plan'))
+  rerender(view(TABS.filter((tab) => tab.id !== 'plan')))
+  expect(document.activeElement).toBe(tabOf('Drawing'))
+})

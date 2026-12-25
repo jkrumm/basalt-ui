@@ -1,0 +1,5 @@
+kind: Fixed
+body: DocumentTabs no longer moves focus to the neighbour later when a close was declined or is still pending.
+time: 2026-12-25T05:28:59.98283+01:00
+custom:
+    Issues: "10796"
