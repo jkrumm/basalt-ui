@@ -19,11 +19,30 @@ async function show(trigger: HTMLElement): Promise<void> {
       shownTrigger(trigger)?.focus()
     })
   } catch (cause) {
-    // A chunk that did not arrive: the next click tries again.
-    open = false
+    // A chunk that did not arrive: the error dialog holds `open` until it closes, then the next click tries again.
     // oxlint-disable-next-line no-console -- the only trace of a chunk that did not arrive; a static page has no reporter
     console.error('basalt-ui: the search could not load', cause)
+    showFailure(trigger)
   }
+}
+
+/** The trigger's error label in a native dialog: a click or Escape closes it, and the focus goes back to the trigger. */
+function showFailure(trigger: HTMLElement): void {
+  const { errorLabel = '' } = JSON.parse(
+    trigger.dataset['basaltSearch'] ?? '{}',
+  ) as Partial<OpenSiteSearchProps>
+  const dialog = document.createElement('dialog')
+  dialog.className =
+    'rounded-card border border-border bg-popover p-4 text-foreground shadow-overlay backdrop:bg-scrim'
+  dialog.textContent = errorLabel
+  dialog.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('close', () => {
+    open = false
+    dialog.remove()
+    shownTrigger(trigger)?.focus()
+  })
+  document.body.append(dialog)
+  dialog.showModal()
 }
 
 /** The server cannot know the platform. Run again after a view transition swaps the body. */
