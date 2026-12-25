@@ -105,8 +105,7 @@ check-cheap:
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
 # adds a changie fragment. The commit check is local; the YAML check also runs in CI, independently of git history.
-check-fragment: ## Release-notes gate: a feat/fix commit under packages/basalt-ui needs a changie fragment (check-fast only)
-	@bash scripts/check-fragment.test.sh
+check-fragment: ## Release-notes gate: a feat/fix commit under packages/basalt-ui needs a changie fragment (check-fast only; its self-test runs in check)
 	@bash scripts/check-fragment.sh origin/master
 	@$(MAKE) --no-print-directory check-fragment-yaml
 
