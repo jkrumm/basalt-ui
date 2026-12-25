@@ -25,6 +25,12 @@ test('the eject lint test runs when a primitive or its guard changes: its spawne
     expect(picks(S + '/cli/eject/eject.lint.test.ts', file), file).toBe(true)
 })
 
+test('the CLI lint tests run when the lint command changes: the hook test and the eject lint test spawn it, no import does', () => {
+  const lint = S + '/cli/lint/index.ts'
+  for (const test of [S + '/cli/lint/hook.test.ts', S + '/cli/eject/eject.lint.test.ts'])
+    expect(picks(test, lint), test).toBe(true)
+})
+
 test('the site classes test runs when static.css changes: its generator reads the sheet, no import does', () => {
   expect(picks(S + '/lint/generated/site-classes.test.ts', S + '/css/static.css')).toBe(true)
 })
