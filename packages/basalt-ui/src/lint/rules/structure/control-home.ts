@@ -35,6 +35,7 @@
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
+import { sameNode } from './ast'
 
 const CONTROL_PRIMITIVES: ReadonlySet<string> = new Set([
   'select',
@@ -213,6 +214,15 @@ function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
   return false
 }
 
+/** False for a name that reads no variable: `.value` in `form.state.value`, the key in `{ value: 1 }`. */
+const isRead = (identifier: Node): boolean => {
+  const parent = child(identifier, 'parent')
+  if (!parent || parent['computed'] === true) return true
+  if (parent.type === 'MemberExpression') return !sameNode(child(parent, 'property'), identifier)
+  if (parent.type !== 'Property' || parent['shorthand'] === true) return true
+  return !sameNode(child(parent, 'key'), identifier)
+}
+
 type Frame =
   | { kind: 'home' }
   | { kind: 'element'; handles: string[]; bound: boolean; control: boolean }
@@ -257,6 +267,7 @@ const outsideHome: AstForm = {
           attr,
           (node) =>
             node.type === 'Identifier' &&
+            isRead(node) &&
             use.scope.some((fn) => stateNames.get(fn)?.has(nameOf(node) ?? '') === true),
         ),
       )

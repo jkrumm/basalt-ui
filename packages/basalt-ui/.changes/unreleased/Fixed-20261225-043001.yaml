@@ -1,0 +1,5 @@
+kind: Fixed
+body: "basalt/control-home no longer refuses a control whose value reads a property that is only called like a useState value, such as value={form.state.value}."
+time: 2026-12-25T04:30:01.000000+01:00
+custom:
+    Issues: "10749"
