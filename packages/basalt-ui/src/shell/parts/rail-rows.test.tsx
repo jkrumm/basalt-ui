@@ -3,15 +3,18 @@
  * links, active versus ancestor, the icon-less fallback, badges and the collapsed dot, and child
  * rows named by their label.
  */
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { useState } from 'react'
+import { settle } from '../../../tests/support/settle'
+import { RailControlProvider } from './grid'
 import { createNavRuntimeDouble } from '../core/nav-runtime'
 import { projectRail } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import type { BadgeMap, CoreNavItem } from '../core/types'
 import { RailFolding, RailRowView } from './rail-rows'
 import { monogramOf } from './rail-text'
-import { item, navOf, renderInRouter, section } from './rail-test-kit'
+import { control, item, navOf, renderInRouter, section } from './rail-test-kit'
 
 afterEach(cleanup)
 
@@ -358,6 +361,29 @@ describe('child rows are named by their visible label', () => {
     await renderRows(parent())
     fireEvent.click(screen.getAllByRole('link', { name: 'Parent' })[0]!)
     await Promise.resolve()
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull()
+  })
+})
+
+describe('a popover state from before the rail collapsed', () => {
+  test('a later collapse does not open it unasked', async () => {
+    let collapse: () => void = () => {}
+    function Host({ row }: { row: RailRow }) {
+      const [collapsed, setCollapsed] = useState(false)
+      collapse = () => setCollapsed(true)
+      return (
+        <RailControlProvider value={control(collapsed)}>
+          <RailRowView row={row} />
+        </RailControlProvider>
+      )
+    }
+    const [parent] = rowOf([item('docs', 'Docs', { children: [item('kid', 'Kid')] })])
+    await renderInRouter(<Host row={parent!} />)
+    const link = screen.getByRole('link', { name: 'Docs' })
+    act(() => link.focus())
+    act(() => link.blur())
+    act(() => collapse())
+    await settle()
     expect(document.querySelector('[data-slot="popover-content"]')).toBeNull()
   })
 })

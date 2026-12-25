@@ -249,6 +249,12 @@ function ParentRow({ row }: RowProps): ReactElement {
   const rail = useRailControl()
   const { collapsed } = rail
   const [popover, setPopover] = useState(false)
+  // Focus leaves without closing it, so a change of the rail's width starts over.
+  const [popoverAt, setPopoverAt] = useState(collapsed)
+  if (popoverAt !== collapsed) {
+    setPopoverAt(collapsed)
+    setPopover(false)
+  }
   const group = useRef<HTMLDivElement>(null)
   const foldable = useContext(RailFolding) && row.item.collapsible === true
   const fold = useItemOpen(row, foldable)

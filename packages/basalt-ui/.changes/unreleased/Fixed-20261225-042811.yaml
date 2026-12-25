@@ -1,0 +1,5 @@
+kind: Fixed
+body: Collapsing the rail no longer opens the flyout of a parent row that was focused or hovered earlier.
+time: 2026-12-25T04:28:11.654925+01:00
+custom:
+    Issues: "10750"
