@@ -192,7 +192,8 @@ function AsideView({
   // Outside any `Page` there is no column to measure: render in flow, open.
   // Under a shell the region's docking rule decides, not the page width.
   const wide = host !== null || (context?.wide ?? true)
-  const isOpen = detail !== null || (open ?? wide)
+  // With no state nothing closes a column, so a dismissed sheet closes the narrow tier alone.
+  const isOpen = detail !== null || (!closable && wide) || (open ?? wide)
   const owns = snapshot?.owner === undefined || snapshot.owner.id === id
   useReturnFocus(isOpen)
 
