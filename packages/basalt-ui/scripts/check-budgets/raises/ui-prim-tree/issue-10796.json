@@ -1,0 +1,5 @@
+{
+  "by": 395,
+  "consumer": "basalt-ui (Issue 10796): a Tree logs why loadChildren failed, keeps folders opened during an async create and reads the sticky parents' scroll position on subscribe; CI measured ui/tree 267 B over",
+  "repo": "basalt-ui"
+}
