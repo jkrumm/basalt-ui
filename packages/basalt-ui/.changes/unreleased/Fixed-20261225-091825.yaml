@@ -1,0 +1,5 @@
+kind: Fixed
+body: The basalt-site skill sends a part whose client:visible island never hydrates to client:idle.
+time: 2026-12-25T09:18:25.957113+01:00
+custom:
+    Issues: "11119"

@@ -27,7 +27,7 @@ Keep every label in `src/lib/site.ts` and pass it as props. Pass a node to a par
 
 1. Look up the part's `interaction` in `ASTRO_PARTS` from `basalt-ui/astro`:
    - `none`: render it in the `.astro` page with no directive.
-   - `enhance`: the static picture works; add `client:visible` (`client:idle` above the fold) only when the behavior is wanted.
+   - `enhance`: the static picture works; add `client:visible` (`client:idle` above the fold) only when the behavior is wanted. A `best` of `idle` in `ASTRO_PARTS` takes `client:idle` wherever the part stands: its `client:visible` island never hydrates.
    - `required`: it is dead without JavaScript.
 2. A `required` part, or any part with state, goes in an island: the smallest React component holding the state, in `src/islands/<Name>.tsx`, placed as `<Name client:visible />` (the ladder is in the rule).
 3. A build that stops with `basalt-ui: N part(s) that need JavaScript render outside an island` lists each part and its page: move the part into an island as above. Never remove the check.
