@@ -1,12 +1,14 @@
 # Basalt UI v3: direction
 
-Date 2026-11-09. Authorises no release; nothing here has been rendered on the owner's display.
+> **History.** The direction as decided on 2026-11-09, not a description of the tree. It binds nothing: `docs/v3/CONTRACT.md` does, and where the two differ this file is wrong.
+
+Date 2026-11-09. 3.0.0 shipped on 2026-12-02.
 
 ## 1. Verdict
 
 Rewrite on Base UI and Tailwind 4 with shadcn's vocabulary, under the same package name, as an enforced framework in four additive profiles.
 
-Owner decisions, 2026-11-09 (row-level effect in [PLAN-REVISION](PLAN-REVISION.md)). Nothing below blocks the build; the first 3.0.0 publish is the only release and his go, asked for when the GA checks are green.
+Owner decisions, 2026-11-09. Nothing below blocks the build; the first 3.0.0 publish is the only release and his go, asked for when the GA checks are green.
 
 1. Spec 523 is non-blocking; console stays in G0 (DPO 1).
 2. StatCard and the dense table: the section 8 recommendations stand (DPO 5a-5e). The build proceeds; he reviews the rendered result later and a change then is a token-table edit.
@@ -26,7 +28,7 @@ Owner decisions, 2026-11-09 (row-level effect in [PLAN-REVISION](PLAN-REVISION.m
 
 **Names (owner decision, 2026-11-16).** v3 owns its styling, so it owns its names: the tokens are `--basalt-*`, the accessor is `BASALT`, and no 2.x token prefix or Mantine remainder ships. The rationale below still names Mantine, because it is the library v3 replaced. Detail: ARCHITECTURE section 14, "Owner decision: names".
 
-Binding detail: [ARCHITECTURE.md](ARCHITECTURE.md), every integration change in its section 14; the fourteen [concepts](concepts/) own the rest. Status tags, used where a claim's standing matters: **F** run or read, **J** judgement, **U** unverified. **DPO** = DEFAULT-PENDING-OWNER, section 8.
+Detail as decided then: [ARCHITECTURE.md](ARCHITECTURE.md), every integration change in its section 14; the fourteen [concepts](concepts/) own the rest. Status tags, used where a claim's standing matters: **F** run or read, **J** judgement, **U** unverified. **DPO** = DEFAULT-PENDING-OWNER, section 8.
 
 ## 2. The thesis, and what discovery changed
 
@@ -330,7 +332,7 @@ One row per problem. IMPLEMENT is what basalt ships, GUARANTEE the rule, type or
 | Migration              | `migrations/areas` rows, the `basalt-app` migrate playbook | The agent applies each row; a `rewrite` row carries its before, after and verify line                                                                                                                                           | `migrate --check`, tsc, lint and `doctor` after each area                                                   | Rows name the residual        | Which composites                                     |
 | CLI                    | Eight verbs                                                | `init sync doctor eject migrate tokens:css shot lint`                                                                                                                                                                           | Unknown flag exits 1; skipped is not passed; local bin                                                      | `basalt-app`                  | Nothing                                              |
 | Peers                  | Zero required, all optional                                | `init` writes a profile's peers; `basalt()` fails naming `bun add`                                                                                                                                                              | Barrel rule; `required-peers`; frozen-install fixtures                                                      | Peer table                    | Epos adds two (four `./content` peers, it ships two) |
-| Factory                | `factory issue new --after <id>`, `project.yaml`           | [IMPLEMENTATION-PLAN](IMPLEMENTATION-PLAN.md): every Issue by gate with `--after`, owner, seat, effort, lane and signal; pilot first; <=15 files, <=1,500 lines per Issue                                                       | The pilot chain is the only serial point before fan-out; the verdict rows are non-blocking review artifacts | Spec text                     | Nothing: seats and efforts are in the plan           |
+| Factory                | `factory issue new --after <id>`, `project.yaml`           | every Issue by gate with `--after`, owner, seat, effort, lane and signal; pilot first; <=15 files, <=1,500 lines per Issue                                                                                                      | The pilot chain is the only serial point before fan-out; the verdict rows are non-blocking review artifacts | Spec text                     | Nothing: seats and efforts are in the plan           |
 | Growth after 3.0       | `check-budgets`                                            | Budgets are lowered by default; a raise needs a named consumer outside argo or an owner-planned argo row                                                                                                                        | Base-branch diff refuses any other raise                                                                    | Stop rule                     | Line targets report only                             |
 
 ### 4.14 States: [charts and cards](concepts/charts-cards-kanban.md), [shell](concepts/shell-nav-router.md), [live](concepts/live-realtime.md), [state](concepts/state-persistence-forms.md)
@@ -369,7 +371,9 @@ The rule set follows the declared profile, never the imports. An app that takes 
 | Derivative package | obsidian                                                                                         | `parts` plus a published peer range, `--basalt-contract` pin                            | Tree in app code against its 260 tests                                                                           | Reader features                                             |
 | Employer           | epos, G6, after GA on `latest`                                                                   | `bridge`, then `eject --adopt` of 39 files at `parts`                                   | `./ai` catalog, `Markdown`, no required peers, its own router                                                    | Two chart engines, navy (open), its runtime                 |
 
-## 6. What 3.0 refuses to ship
+## 6. What 3.0 refused to ship on 2026-11-09
+
+Shipped since, against the table: `ui/tree`, `ui/resizable`, `ui/sortable-list`, `Stepper`, `Board`, `./form`, `@tanstack/react-hotkeys` in `./shell` and the `docs` verb.
 
 Every item is additive: reinstating it changes no shipped signature. Cut test: the brief names it or 3+ hand-rolled copies exist, no 20-line recipe does it, and a type or rule guarantees it. F4 re-tested the list 2026-11-11: one bundled row, `board-drag-schedule`, has 3 copies in 2 repos, but they are three different items (1 each), so nothing is reinstated by default and the owner may reinstate one item before the freeze; `optimistic` stays in `./data`. Detail: [ARCHITECTURE 10](ARCHITECTURE.md).
 
@@ -474,4 +478,4 @@ Each default is live in the concepts. Silence keeps the recommendation. Register
 
 ## 9. Reading order
 
-[BRIEF](BRIEF.md) for intent, this file for direction, [ARCHITECTURE](ARCHITECTURE.md) for the contract and its section 14 for what integration settled, [IMPLEMENTATION-PLAN](IMPLEMENTATION-PLAN.md) for the Issues, then the concept that owns the row in question.
+[BRIEF](BRIEF.md) for intent, [CONTRACT](CONTRACT.md) for what binds; then, as history, this file for direction, [ARCHITECTURE](ARCHITECTURE.md) for the design as decided and its section 14 for what integration settled, then the concept that owns the row in question.

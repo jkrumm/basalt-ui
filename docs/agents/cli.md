@@ -27,15 +27,12 @@ bunx basalt-ui fonts:css    # emit the shipped --basalt-font-* stacks — same e
 Every subcommand rejects a flag it does not accept, exiting 1 and naming it; an unknown command says
 so above the usage block. Neither is ever ignored — `doctor --json` used to run doctor and exit 0.
 
-**One resolver (C2, 1.29.0): `BASALT_CWD` → cwd, and a declared `basalt.roots` — nothing inferred.**
-`doctor`, `sync` and `lint` all resolve their project the same way; there is no ascend/descend
-guess. Two candidates is ambiguous and reported, never guessed. `sync` on a `tokens-only` consumer
-prints `n/a` and exits 0.
+**One resolver:** `BASALT_CWD`, else the cwd, then the nearest `.basalt/manifest.json` there or above; `doctor`, `sync` and `lint` share it and never descend. The manifest's `roots` say what is scanned (`basalt.roots` in package.json only where there is no manifest), and `sync` refuses a directory the manifest above it does not declare. Two workspace packages that could be the Vite app, with neither singled out by the manifest's roots, are an error asking for `basalt.app`, never a guess. On a `tokens` install `sync` places the tokens AGENTS block, the token sheets and the stylelint preset, no rules, skills or hook.
 
 **Run the local bin, not `bunx`.** `bunx` does not re-resolve a cached package, so it can execute
 the version you just upgraded away from — one consumer filed a P0 against a 1.20.0 cache while
 believing it was on 1.22.0. `init` and `sync` render every seeded script, CI step and hook with the
-resolved local bin for this reason (`BASALT_BIN` overrides it). `basalt-ui --version` is the
+resolved local bin for this reason. `basalt-ui --version` is the
 one-second check.
 
 The agent layer is placed per harness (`src/cli/harness.ts`, manifest key `harnesses`): one source,
@@ -62,10 +59,6 @@ file in its final state, so one that is real still blocks the turn. Every other 
 waiver, a control out of its home) blocks at the edit that wrote it; a `warn`-level rule (a new rule's first
 release) blocks neither hook and fails no `lint` run, which only prints it. Where the harness has no stop event
 (OpenCode's plugin), nothing is held: every finding blocks at post-edit.
-
-**The escape hatch is `// oxlint-disable-next-line basalt/<rule-id> -- <why>`**, scoped to that one rule
-and line; a waiver without `-- <why>` is itself a finding (`basalt/waiver-needs-reason`). The 2.x
-`theme-allow` and `theme-allow-file` annotations are inert: no rule reads them.
 
 > **Framework-internal only** — `bun scripts/check-coverage.ts` (a script, not a CLI subcommand
 > as of C2/1.29.0) is a self-consistency gate for the basalt-ui repo itself (asserts SURFACES ↔

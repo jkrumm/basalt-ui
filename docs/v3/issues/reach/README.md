@@ -1,7 +1,7 @@
 # Reach wave: one typed seam per closed set, before 3.0.0
 
 The `reach-*` rows in `docs/plan.yaml` come from the benchmark of v3 against ReUI
-(`docs/v3/BENCHMARK-REUI.md`, 2026-11-29). A row's own file in this directory holds its brief; this page holds what
+(2026-11-29). A row's own file in this directory holds its brief; this page holds what
 every row needs.
 
 ## Owner direction, 2026-11-29

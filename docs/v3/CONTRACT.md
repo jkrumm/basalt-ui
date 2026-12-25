@@ -14,17 +14,16 @@ the tree disagrees. The file stays under 25 KB, and no script or source reads `A
 
 ## 1. Layers
 
-Imports point down only. `import-boundary` and `scripts/check-dist-layering.mjs` hold it; a violation is an error,
-never a waiver.
+Imports point down only; a violation is an error, never a waiver. Gates hold parts of it: `scripts/gen-contract.test.ts` the composite edges, `scripts/check-dist-layering.mjs` the `charts` and `tokens` graphs and the packages one entry owns, `src/base-ui-reach.test.ts` Base UI, and a `layering.test.ts` the folders `router/nav` and `shell/core`. No gate reads the whole table, so check a new upward import in review.
 
 | L   | Layer      | Where                                                         | May import                                                                |
 | --- | ---------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | 0   | tokens     | `src/tokens`, `src/css`                                       | nothing at runtime                                                        |
 | 1   | core       | `src/core`, `basalt-ui`                                       | react                                                                     |
 | 2   | logic      | `src/router`, `src/data`                                      | L0, L1, its own peer                                                      |
-| 3   | primitives | `src/ui`, `basalt-ui/ui/*`                                    | `cn`, `useFormat`, `@base-ui/react`, cva, sibling primitives by specifier |
-| 4   | composites | the directories on the next line                              | L0 to L3, the declared edges, primitives only as `basalt-ui/ui/<name>`    |
-| 5   | tooling    | `src/vite`, `src/lint`, `src/testing`, `src/cli`, `src/astro` | L0 and build-time dependencies                                            |
+| 3   | primitives | `src/ui`, `basalt-ui/ui/*`                                    | `../core/<path>`, `../tokens`, `./<sibling>`, `@base-ui/react`, cva; one engine each: `calendar` and `date-picker` react-day-picker, `resizable` react-resizable-panels, `virtual-list` `@tanstack/react-virtual`, `tree` `@headless-tree/core`, `sortable-list` `@atlaskit/pragmatic-drag-and-drop` |
+| 4   | composites | the directories on the next line                              | L0 to L3, the declared edges, primitives as `../ui/<name>`, which the build rewrites to `basalt-ui/ui/<name>`    |
+| 5   | tooling    | `src/vite`, `src/lint`, `src/testing`, `src/cli`, `src/astro` | L0 and build-time dependencies; `testing` also `src/core` and `ui/slots`; `cli` also `ui/slots`, `static/diagram-model` and `data/shot-state`; `astro` also `src/core`, `src/static`, `src/search` and, in its MDX islands, `charts` and `table`                                            |
 
 Composites: page, shell, cards, controls, table, charts, content, ai
 Declared L4 edges: shell -> page, router; table -> controls, cards, page; ai -> content
@@ -33,7 +32,7 @@ A subpath is one `src/` top-level directory, one peer class and one Tailwind `@s
 another composite that is not on the line above fails `gen-contract.test.ts`, which scans the imports of every
 composite directory. **Declared L1 exception:** `src/core/list` (the option model behind `Select`, `Combobox` and the command palette) imports
 `ui/base-combobox`, `ui/base-autocomplete`, cva and `ui/avatar`, because an ejected `select` or `combobox` seed may import only `../core/<path>`,
-`../tokens` and `./<sibling>`. **Declared L1 exception:** `src/core/action-menu-items.tsx` (the menu rows of the one `Action` shape) imports `ui/menu`, so `@base-ui/react`, because the table's, the cards' and the page's menus share it and no composite imports another sideways. **Declared L1 exception:** `src/core/rich-tooltip-popup.tsx` (the popup of `RichTooltip`) imports `ui/base-tooltip` and `ui/tooltip`: a bundler loads it on intent only as a module of its own, and a `tooltip` seed reaches it through `../core/`. Otherwise `src/core` reaches Base UI only through the internal `src/ui/base-<primitive>.ts` seams (`docs/v3/ARCHITECTURE.md`). No other `src/core` module imports a package beyond react. `charts` and `tokens` import no UI library; `src/charts/host.tsx` is the only importer of
+`../tokens` and `./<sibling>`. **Declared L1 exception:** `src/core/action-menu-items.tsx` (the menu rows of the one `Action` shape) imports `ui/menu`, so `@base-ui/react`, because the table's, the cards' and the page's menus share it and no composite imports another sideways. **Declared L1 exception:** `src/core/rich-tooltip-popup.tsx` (the popup of `RichTooltip`) imports `ui/base-tooltip` and `ui/tooltip`: a bundler loads it on intent only as a module of its own, and a `tooltip` seed reaches it through `../core/`. No `src/core` module imports `@base-ui/react` itself (`src/core/base-ui-seam.test.ts`): it takes an internal `src/ui/base-<primitive>.ts` seam or a `src/ui` part, as `action-run`, `chord-keys`, `date-stepper`, `frame-figure`, `frame-head`, `frame-regions`, `frame-tiles`, `menu-entries`, `object-menu-popup` and `quick-rows` do. Other packages beyond react: clsx (`cn`), eventsource-parser (`channel-transport`), react-dom (`spark/spark-tip`). `charts` and `tokens` import no UI library; `src/charts/host.tsx` is the only importer of
 `@tanstack/charts/react`. Ports (`src/core/ports.ts`) replace sideways imports between composites.
 
 ## 2. Subpaths and peers
@@ -41,7 +40,7 @@ composite directory. **Declared L1 exception:** `src/core/list` (the option mode
 Every published subpath, its layer and its optional peers, from `src/surfaces.ts`. No peer is required: a consumer
 installs the framework it builds on, the engines are `dependencies` of the package and in no row, and `basalt()` and
 `doctor` name a missing peer. A public type is importable from a published entry, never from `basalt-ui/core/*` alone, except `basalt-ui/core/slug`: its `headingSlug` and `SlugTracker` are the one heading-id rule basalt-ui-obsidian imports, and no other entry re-exports them.
-One import path per symbol; `basalt-ui/core/rich-tooltip` is the one ejected `tooltip` copies use, an app takes `RichTooltip` from `ui/tooltip`. The generated docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
+One import path per symbol, except `BasaltProvider` (`basalt-ui`, `./router`), `Prose` (`./page`, `./static`), `themeScript` (`./static`, `./theme-script`) and `NativeSelect` with its variants (`ui/native-select`, `ui/select`); `basalt-ui/core/rich-tooltip` is the one ejected `tooltip` copies use, an app takes `RichTooltip` from `ui/tooltip`. The generated docs under `node_modules/basalt-ui/docs/` and `llms.txt` carry each export.
 
 <!-- generated:subpaths -->
 | Subpath | Layer | Optional peers |
@@ -93,10 +92,7 @@ One import path per symbol; `basalt-ui/core/rich-tooltip` is the one ejected `to
 | `basalt-ui/configs/*` | non-js-asset | none |
 <!-- /generated -->
 
-Peer and engine versions follow their class: caret from the tested floor for stable majors with a public API, tilde
-where basalt is coupled to internals (`@base-ui/react`, `@headless-tree/core`, `@tanstack/react-table`, `@tanstack/charts`),
-exact for 0.x and
-alpha tooling.
+Peer and engine versions follow their class: `packages/basalt-ui/MAINTAINING.md` § Dependencies.
 
 **Free with eject.** `basalt-ui/core/*` and the `basalt-ui/ui/*` modules that are no primitive are published so an
 ejected part can import them. They are reachable, not part of the frozen surface: one may change or go in a minor
@@ -262,7 +258,7 @@ Free to change in a minor, with no migration row:
 - **Rendering.** How a part looks (color, spacing, density, motion, chart marks) is not frozen. A defect fix is a patch.
 - **Skill and rule text.** The words of `agent/skills` and `agent/rules`, and the AGENTS block, are rewritten as agents
   need. The ids, tags and names in sections 4 and 7 are frozen; the prose is not.
-- **Placement.** Which directory a harness receives a rule, skill, subagent or hook entry in (`.claude/`, `.agents/`,
+- **Placement.** Which directory a harness receives a rule, skill, subagent or hook entry in (`.claude/`, `.agents/`, `.pi/`,
   `.codex/`, `.opencode/` today) follows each harness's own docs; `sync` moves a file and retires the old path.
 - **The eject format.** The header line, the `<root>#<name>` key and the seed digest may change in a minor
   (`eject --help` says so).

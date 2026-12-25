@@ -31,13 +31,8 @@ small the change; until a second app asks, the workaround stays in the app.
 `docs/v3/verdicts/port-<app>.md`, short: whether the package did the work, every entry with its disposition, the lint
 statistics, the minutes by area, and which of the app's workarounds can go after the release.
 
-## One minor per verdict
+## The release
 
-The verdict's fixes and the plan rows it adds ship together as one 3.x minor, not one release per finding. A break
-goes into it as `feat:` with its migration row. Once the last of those rows has shipped, the release notes are written
-(`release-notes` skill); the release follows `docs/release.md` and is never queued unasked. The app then takes the
-minor and removes the workarounds it fixes.
-
-## The order
-
-rb is first. The second port is chosen after rb's verdict; no order is fixed beyond that.
+Each fix and each plan row adds its changie fragment with `--custom Issues="<ids>"`; a break ships as `feat:` with its
+migration row and a `Breaking` fragment. The release follows `docs/release.md`: no change an app asked for waits longer
+than eight hours, and no permission is needed. The app then takes the release and removes the workarounds it fixes.

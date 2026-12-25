@@ -1,6 +1,6 @@
-# Basalt UI v3 — owner's brief (ground truth for every research and design agent)
+# Basalt UI v3 — owner's brief of 2026-11-09 (history: the intent 3.0 was planned from; `docs/v3/CONTRACT.md` binds)
 
-Today is 2026-11-09. Distilled from the owner's dictated brief. Evidence and plans get tracked in the
+Distilled from the owner's dictated brief. Evidence and plans get tracked in the
 repo (owner decision: git history helps). Owner cleared `~/IuRoot/**` patterns and code for it. The
 repo is public, so secrets, tokens, real IPs and internal hostnames still never land in a tracked file.
 
@@ -92,9 +92,3 @@ result.
 - **epos-ai-teamchat-athena is a committed v3 consumer.** It migrates after v3 is established and
   proven on our own repos such as argo, then the remaining consumers follow. It needs a gate in the
   rollout, and it rejected basalt before over non-optional peers, so v3 must answer that.
-
-## Known conflict to resolve deliberately
-
-`packages/basalt-ui/MAINTAINING.md` § The one sanctioned major says a 3.0 is never sanctioned, and
-`scripts/release.sh` `version_gate` refuses every major. The owner now wants v3: the plan must change
-that doctrine and gate on purpose, not route around them.

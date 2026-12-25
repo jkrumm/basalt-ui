@@ -3,7 +3,7 @@
 basalt's own site, and the proof of the `site` profile: Astro 7 pages built from `basalt-ui/static`
 parts, rendered to HTML with no client JavaScript (the pages with islands say so in `src/AGENTS.md`). FPP and the owner's other content sites copy what
 works here, so a shortcut taken on this site becomes theirs. Root `AGENTS.md` holds the repo rules
-(Bun, `bun lint`, `bun fmt`, commits); this file adds what only this app needs.
+(Bun, commits, never a bare `bun fmt`); root lint and `bun run fmt` skip this app, so lint it with `bun run lint` here. This file adds what only this app needs.
 
 ## How it is wired
 
