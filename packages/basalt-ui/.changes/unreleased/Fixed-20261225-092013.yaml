@@ -1,0 +1,5 @@
+kind: Fixed
+body: When events arrive after a loading phase, Schedule's month view now draws only the events that fit each day cell and "+N more".
+time: 2026-12-25T09:20:13.713065+01:00
+custom:
+    Issues: "11120"

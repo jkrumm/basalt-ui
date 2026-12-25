@@ -5,6 +5,7 @@ use-when: a chat runs on TanStack AI, AG-UI or assistant-ui and still renders th
 
 Three mappers into `MessagePart`, for a message from TanStack AI 1.3, an AG-UI 1.0 thread or an assistant-ui 0.15 `ThreadMessageLike`. Copy this file and `ai-external-runtime-types.ts`; in an app import the types from the runtime's package.
 Each runtime keeps a result apart from its call (a sibling part, a `tool` message) or on it; the mapper joins them and ends in `satisfies never`. A half-streamed argument string parses to `undefined`.
+The shared `tool()` helper gives a part in state `output-error` an `errorText` from its output: a string as it is, another value as JSON.
 
 ```ts
 import type { MessagePart as Part } from 'basalt-ui/ai'

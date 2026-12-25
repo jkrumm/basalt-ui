@@ -1083,6 +1083,8 @@ function MonthDayEvents<E extends ScheduleEvent>({
   const [room, setRoom] = useState<MonthRoom | null>(null)
   const coarse = useCoarsePointer()
   const count = list.length
+  // A cell mounts while the calendar loads; its first event is a row to measure.
+  const filled = count > 0
   useIsomorphicLayoutEffect(() => {
     const el = ref.current
     if (el === null) return undefined
@@ -1102,7 +1104,7 @@ function MonthDayEvents<E extends ScheduleEvent>({
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()
-  }, [coarse])
+  }, [coarse, filled])
   const { drawn, more, tight } = monthFit(count, room)
   return (
     <div
