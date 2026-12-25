@@ -6,7 +6,8 @@
  *
  * `--pick` writes it as pending, on the tree as it was picked, not as it is when the run ends; `bun
  * scripts/unit-proof.ts`, which the Makefile runs only after a green run, makes it the proof. A red run leaves the
- * proof of the earlier green tree, never one of its own.
+ * proof of the earlier green tree, never one of its own. So does a run on a stale `dist`: `make test-fast` does not
+ * build, and an app test green on the old one says nothing about this tree.
  */
 import { spawnSync } from 'node:child_process'
 import {
@@ -20,6 +21,8 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { resolve } from 'node:path'
+
+import { fresh } from './build-stamp'
 
 export interface UnitProof {
   tree: string
@@ -79,6 +82,16 @@ export function writePending(root: string, proof: UnitProof | null): void {
   const file = path(root, PENDING)
   if (proof) writeFileSync(file, JSON.stringify(proof))
   else rmSync(file, { force: true })
+}
+
+/** What `--record` leaves pending: the pick, or nothing when `dist` was not built from this tree. */
+export function recordPick(
+  root: string,
+  proof: UnitProof | null,
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  // fresh() cuts its paths against an absolute root
+  writePending(root, fresh(resolve(root), env) ? proof : null)
 }
 
 export function prove(root: string): void {
