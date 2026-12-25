@@ -2,6 +2,8 @@ title: 'migrate, eject, doctor and help give the true and the short answer'
 kind: bug
 prio: 20
 after: [sw-buia-cli-cycle, sw-buia-lint-reads]
+issue: 11290
+outcome: done
 facts:
   why: |-
     These commands are read by agents that act on the exit code. migrate --check can pass while a removed prop is still in use, eject --raise can write a budget file that every later command refuses, and the --help of most commands prints about 22,000 characters, roughly 5,000 tokens by estimate.
