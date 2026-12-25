@@ -24,12 +24,17 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { LINTABLE } from '../../src/lint/lintable'
+
 const PKG = fileURLToPath(new URL('../../', import.meta.url))
 const FIXTURES = join(PKG, 'test/fixtures/hook')
 const OXLINT = resolve(PKG, '../../node_modules/.bin/oxlint')
 const SHIM = readFileSync(join(PKG, 'agent/templates/hook.mjs.tpl'), 'utf8')
+/** Runs this checkout's CLI, and leaves one character per start beside itself (`starts`). */
 const BIN_STUB = `#!/usr/bin/env bun
+import { appendFileSync } from 'node:fs'
 import { run } from '${join(PKG, 'src/cli/index.ts')}'
+appendFileSync(import.meta.dir + '/starts', '.')
 process.exit(await run(process.argv.slice(2)))
 `
 const FINDING = /\S+:\d+ eslint\/no-console: /
@@ -64,14 +69,28 @@ function tree(name: 'single' | 'workspace'): Tree {
   return { root, bin, tmp }
 }
 
-type Call = { event: string; input?: Record<string, unknown>; cwd?: string; raw?: string }
+/** How often the shim started the bin since the last call. */
+function starts(t: Tree): number {
+  const log = join(dirname(t.bin), 'starts')
+  const count = existsSync(log) ? readFileSync(log, 'utf8').length : 0
+  rmSync(log, { force: true })
+  return count
+}
 
-function hook(t: Tree, { event, input = {}, cwd = t.root, raw }: Call) {
+type Call = {
+  event: string
+  input?: Record<string, unknown>
+  cwd?: string
+  raw?: string
+  env?: Record<string, string>
+}
+
+function hook(t: Tree, { event, input = {}, cwd = t.root, raw, env }: Call) {
   const run = spawnSync('node', [join(t.root, '.basalt/hook.mjs'), event], {
     cwd,
     input: raw ?? JSON.stringify({ cwd, ...input }),
     encoding: 'utf8',
-    env: { PATH: process.env['PATH'], CLAUDE_PROJECT_DIR: t.root, TMPDIR: t.tmp },
+    env: { PATH: process.env['PATH'], CLAUDE_PROJECT_DIR: t.root, TMPDIR: t.tmp, ...env },
   })
   return { code: run.status, err: run.stderr }
 }
@@ -356,10 +375,103 @@ describe('the once-per-session markers', () => {
   })
 })
 
+describe('an edit no file of which can hold a finding starts no bin', () => {
+  const run = (t: Tree, event: string, file: string, extra: Record<string, unknown> = {}) => {
+    const out = hook(t, { event, input: edit(file, extra) })
+    return { ...out, starts: starts(t) }
+  }
+  const patch = (t: Tree, event: string, ...headers: string[]) => {
+    const command = ['*** Begin Patch', ...headers, '*** End Patch', ''].join('\n')
+    const out = hook(t, { event, input: { tool_name: 'apply_patch', tool_input: { command } } })
+    return { ...out, starts: starts(t) }
+  }
+  const quiet = { code: 0, err: '', starts: 0 }
+
+  it('skips a file that is not lintable, outside the install, or under no root', () => {
+    const t = tree('single')
+    const elsewhere = tree('single')
+    for (const event of ['pre-edit', 'post-edit']) {
+      expect(run(t, event, join(t.root, 'src/notes.md'))).toEqual(quiet)
+      expect(run(t, event, offender(elsewhere, 'src/a.tsx'))).toEqual(quiet)
+      expect(run(t, event, offender(t, 'scripts/tool.ts'))).toEqual(quiet)
+      expect(run(t, event, offender(t, 'src-old/tool.ts'))).toEqual(quiet)
+    }
+  })
+
+  it('asks the bin about a lintable file under a root, also through a symlink into the install', () => {
+    const t = tree('single')
+    const file = offender(t, 'src/a.tsx')
+    expect(run(t, 'pre-edit', file)).toMatchObject({ code: 0, starts: 1 })
+    const link = join(t.tmp, 'link')
+    symlinkSync(t.root, link)
+    expect(run(t, 'post-edit', join(link, 'src/a.tsx'))).toMatchObject({ code: 2, starts: 1 })
+  })
+
+  it('asks before an edit of a dot path or a managed file, whatever its extension', () => {
+    const t = tree('single')
+    const manifest = join(t.root, '.basalt/manifest.json')
+    const read = JSON.parse(readFileSync(manifest, 'utf8')) as object
+    writeFileSync(manifest, JSON.stringify({ ...read, managed: { 'docs/owned.md': '0' } }))
+    const rules = { content: '{"rules":{"basalt/color-literal":"off"}}' }
+    expect(run(t, 'pre-edit', join(t.root, '.oxlintrc.json'), rules)).toMatchObject({
+      code: 2,
+      starts: 1,
+    })
+    const owned = join(t.root, 'docs/owned.md')
+    expect(run(t, 'pre-edit', owned, { content: 'x' })).toMatchObject({ code: 2, starts: 1 })
+    expect(run(t, 'post-edit', owned)).toEqual(quiet)
+  })
+
+  it('does not count a dot folder above the install', () => {
+    const t = tree('single')
+    const root = join(t.tmp, '.worktrees/app')
+    cpSync(t.root, root, { recursive: true })
+    const moved = { ...t, root, bin: join(root, 'node_modules/.bin/basalt-ui') }
+    expect(run(moved, 'pre-edit', join(root, 'notes.md'))).toEqual(quiet)
+    expect(run(moved, 'pre-edit', join(root, 'src/a.tsx'))).toMatchObject({ code: 0, starts: 1 })
+  })
+
+  it('skips a patch only when every file qualifies and none is deleted', () => {
+    const t = tree('single')
+    offender(t, 'src/a.tsx')
+    const md = '*** Add File: notes.md'
+    expect(patch(t, 'pre-edit', md, '*** Add File: docs/more.md')).toEqual(quiet)
+    expect(patch(t, 'post-edit', md, '*** Update File: src/a.tsx')).toMatchObject({
+      code: 2,
+      starts: 1,
+    })
+    const gone = patch(t, 'pre-edit', md, '*** Delete File: .claude/rules/basalt-tokens.md')
+    expect(gone).toMatchObject({ code: 2, starts: 1 })
+    expect(gone.err).toContain('basalt hook: denied')
+  })
+
+  it('asks the bin when the event names no file, or BASALT_CWD moves the install', () => {
+    const t = tree('single')
+    for (const input of [{}, edit(''), { tool_input: { command: 'ls' } }]) {
+      expect(hook(t, { event: 'pre-edit', input }).code).toBe(0)
+      expect(starts(t)).toBe(1)
+    }
+    const env = { BASALT_CWD: t.root }
+    hook(t, { event: 'post-edit', input: edit(join(t.root, 'notes.md')), env })
+    expect(starts(t)).toBe(1)
+  })
+})
+
 describe('the shim', () => {
-  it('is at most 250 lines and runs the local bin, never bunx', () => {
-    // It runs when nothing else can (no bin, no runtime), so it stays small enough to read whole.
-    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(250)
+  it('carries the extensions and the root rule of the CLI', () => {
+    expect(SHIM).toContain(`const LINTABLE = ${String(LINTABLE)}\n`)
+    const rule = /=> (\w+)\.some\((.+)\)\n/.exec(SHIM.slice(SHIM.indexOf('const inRoots = ')))?.[2]
+    const cli = /project\.roots\.some\(\(\[r\]\) => (.+)\)\n/.exec(
+      readFileSync(join(PKG, 'src/cli/lint/engine.ts'), 'utf8'),
+    )?.[1]
+    expect(cli).toBeDefined()
+    expect(rule).toBe(`(r) => ${cli}`)
+  })
+
+  it('is at most 290 lines and runs the local bin, never bunx', () => {
+    // It runs when nothing else can (no bin, no runtime), so it stays small enough to read whole. The cap
+    // was 250 until the shim took the tests that answer an event without the bin (Issue 10747).
+    expect(SHIM.trimEnd().split('\n').length).toBeLessThanOrEqual(290)
     expect(SHIM).toContain('node_modules/.bin/basalt-ui')
     expect(SHIM).not.toMatch(/\b(?:bunx|npx)\b/)
     expect(existsSync(OXLINT)).toBe(true)

@@ -1,0 +1,5 @@
+kind: Changed
+body: 'The edit hook answers without starting the CLI when no edited file can hold a finding: a file outside the install, one that is not lintable or one under no declared root. An edit of a dot path or a managed file is still checked first. Run basalt-ui sync to take it.'
+time: 2026-12-25T11:00:49.157851+01:00
+custom:
+    Issues: "10747"
