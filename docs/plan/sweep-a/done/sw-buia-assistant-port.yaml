@@ -1,6 +1,8 @@
 title: 'The assistant block tells the app which models the reader picked'
 kind: bug
 prio: 10
+issue: 10656
+outcome: done
 facts:
   why: |-
     Assistant takes a list of models but keeps the choice inside, seeded with two demo ids, and onSend carries no model. With an app's own list the trigger reads as two models chosen that are in no option, and the app never learns the choice. No app of ours installed the block yet; it is what an agent copies.
