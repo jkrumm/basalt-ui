@@ -7,7 +7,7 @@ import type { BasaltProps } from '../common/props'
 import type { ContainerClass } from '../tokens/size-classes'
 import type { FocusSource } from '../core/focus-store'
 import type { Verdict } from '../core/ports'
-import type { CurveName } from './curves'
+import type { CurveName } from './core/curves'
 import type { RefLabelPosition } from './ref-label'
 
 /** What `x` may return. The value type picks the x scale (§ 9.4): `Date` → time, `number` → linear,

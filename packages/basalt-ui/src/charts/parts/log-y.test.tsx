@@ -7,7 +7,6 @@ import { renderToString } from 'react-dom/server'
 import { logYTicks } from '../axis-gaps'
 import type { Series, SeriesColor } from '../contract'
 import { warpFor } from '../core/scales'
-import { pixelExtent } from '../seams/pixel-extent'
 import { plotScales } from '../seams/plot-scales'
 import { Bars } from './bars'
 import { CartesianChart } from './cartesian'
@@ -367,13 +366,6 @@ describe('pixel maps on a log y', () => {
     expect(scales.y(10)).toBeCloseTo(300, 6)
     expect(scales.y(316.2277660168379)).toBeCloseTo(150, 6)
     expect(scales.yAt(150)).toBeCloseTo(316.2277660168379, 6)
-  })
-
-  test('a pixel-extent rule is the declared px tall at the edge, in values', () => {
-    const { y1, y2 } = pixelExtent(geometry, { edge: 'bottom', px: 3 })
-    const scales = plotScales(geometry, [0, 1])
-    expect(scales.y(y1) - scales.y(y2)).toBeCloseTo(3, 6)
-    expect(scales.y(y1)).toBeCloseTo(300, 6)
   })
 
   test('the warp is the identity on a linear axis', () => {

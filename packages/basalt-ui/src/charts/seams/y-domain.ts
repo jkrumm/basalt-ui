@@ -1,8 +1,17 @@
-import type { Extent, Series } from '../contract'
+import type { CartesianChartProps, Extent, Series, YConfig } from '../contract'
 import { reportOnce } from '../../common/validate'
 import { LOG_DOMAIN_WARNING } from '../core/scales'
-import { rewriting } from './define'
-import type { Seam, SeamProps } from './define'
+import type { BarLayout } from '../parts/bars-marks'
+import type { EngineSpec } from '../parts/cartesian-adapt'
+
+/** The v3 props a spec rewrite reads. */
+export type SeamProps<D> = Pick<CartesianChartProps<D>, 'data' | 'series' | 'x'> & {
+  y?: YConfig | undefined
+  /** The right axis (`CartesianChart.y2`). */
+  y2?: Omit<YConfig, 'gutter'> | undefined
+  /** How the chart lays out its bars (a kind's switch): every bar of a stacked layout is one stack. Default `'stacked'`. */
+  layout?: BarLayout | undefined
+}
 
 const finite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
@@ -116,7 +125,11 @@ function sideDomain<D>(props: SeamProps<D>, side: 'left' | 'right'): Extent | nu
   return null
 }
 
-const seam: Seam = (spec, props) => {
+/**
+ * `y.domain` as `{ floor, ceil, pad }` or `(extent) => extent`. Computed over the series as given:
+ * a legend toggle does not re-run it (a tuple or the engine's auto domain does follow the legend).
+ */
+export function yDomain<D>(spec: EngineSpec<D>, props: SeamProps<D>): EngineSpec<D> {
   const left = sideDomain(props, 'left')
   const right = spec.y2 === undefined ? null : sideDomain(props, 'right')
   if (left === null && right === null) return spec
@@ -126,14 +139,3 @@ const seam: Seam = (spec, props) => {
     ...(right !== null && { y2: { ...spec.y2, domain: right } }),
   }
 }
-
-/**
- * `y.domain` as `{ floor, ceil, pad }` or `(extent) => extent`. Computed over the series as given:
- * a legend toggle does not re-run it (a tuple or the engine's auto domain does follow the legend).
- */
-export const yDomain = rewriting({
-  id: 'y.domain',
-  consumer:
-    'linewatch web/src/charts/latency-band-chart.tsx:328-337, `[0, domainMax(...)]` keeps the envelope in the domain; argo garmin-health/charts/acwr-chart.tsx:154, autoMaxFloor 1.6 / autoMinCeil 0.6',
-  seam,
-})

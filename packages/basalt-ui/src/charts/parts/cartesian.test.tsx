@@ -1,12 +1,10 @@
 /**
  * `CartesianChart` behaviour no kind test covers: the hidden summary and data table, `selection` on
- * click and Enter and inert on the server, custom `marks`, dot series and the seam registry.
+ * click and Enter and inert on the server, custom `marks` and dot series.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act, useState } from 'react'
 import { renderToString } from 'react-dom/server'
-import { applySeams } from '../seams'
-import type { Seam } from '../seams'
 import type { ChartStretch, Series, SeriesColor } from '../contract'
 import { useChartFocus } from '../focus'
 import {
@@ -307,21 +305,6 @@ describe('legend naming', () => {
   })
   test('a dot series keeps the legend: end labels never name it', () => {
     expect(hideWide([v, dots])).toBe(false)
-  })
-})
-
-describe('seams', () => {
-  const props = { data: rowsOf(3), x, series: [v] }
-  test('the registry is identity until charts-2b fills it', () => {
-    const spec = toEngineSpec({ label: 'V', ...props })
-    expect(applySeams(spec, props)).toBe(spec)
-  })
-  test('registered seams run in order and see the v3 props', () => {
-    const tag =
-      (name: string): Seam =>
-      (spec) => ({ ...spec, cursorGroup: `${spec.cursorGroup ?? ''}${name}` })
-    const spec = toEngineSpec({ label: 'V', ...props })
-    expect(applySeams(spec, props, [tag('a'), tag('b')]).cursorGroup).toBe('ab')
   })
 })
 

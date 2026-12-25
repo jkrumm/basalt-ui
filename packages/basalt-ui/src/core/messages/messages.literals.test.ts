@@ -163,8 +163,6 @@ const EXEMPT: Exemption[] = [
     text: 'a stack',
     reason: 'a developer-facing description of a gap kind',
   },
-  { file: 'charts/seams/series-legend-tooltip.ts', reason: 'a seam fixture id' },
-  { file: 'charts/seams/lone-point.ts', reason: 'a seam fixture id' },
   { file: 'charts/parts/chart-card.tsx', text: 'fill', reason: 'a size prop value' },
   {
     file: 'charts/parts/chart-card-frame.tsx',
