@@ -59,7 +59,11 @@ function assertAppMenu(empty: boolean): void {
 }
 
 const BUTTON =
-  'relative inline-flex size-7 shrink-0 items-center justify-center rounded-chip border-0 bg-secondary p-0 text-muted-foreground no-underline shadow-raised hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:size-11 forced-colors:border forced-colors:border-current'
+  'relative inline-flex size-7 shrink-0 items-center justify-center rounded-chip border-0 bg-secondary p-0 text-muted-foreground no-underline shadow-raised hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:size-11 forced-colors:border forced-colors:border-current disabled:opacity-50'
+
+/** A loading action reads busy to assistive tech, as the card head's buttons do. */
+const busy = (action: Action): true | undefined =>
+  action.loading?.(undefined) === true ? true : undefined
 
 /**
  * The lazily loaded popup and its open state, shared by the "..." button and a right click. The
@@ -149,6 +153,7 @@ function CardMenu({
         type="button"
         data-slot="kanban-menu"
         aria-label={name}
+        aria-busy={busy(only)}
         disabled={!live}
         onClick={() => run(only, undefined)}
         className={cn(BUTTON, 'z-1')}
@@ -225,6 +230,7 @@ function PrimaryAction({
         data-done={done ? '' : undefined}
         aria-label={name}
         aria-pressed={done ? true : undefined}
+        aria-busy={busy(action)}
         disabled={!live}
         onClick={() => run(action, undefined)}
         className={className}
