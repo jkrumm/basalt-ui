@@ -6,6 +6,8 @@ paths:
   - packages/basalt-ui/tests/layout/cursor-sweep.layout.test.ts
   - packages/basalt-ui/tests/layout/control-fills/suite.ts
   - scripts/layout-select.ts
+issue: 10794
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
