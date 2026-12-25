@@ -842,9 +842,11 @@ describe('a flush and a fetch that is still running', () => {
 
   test('a frame for another record still refetches while a mutation is pending', async () => {
     const { client, change, run, fetches } = await slow()
-    client.setQueryData(['flow'], 0)
+    await client.fetchQuery(
+      liveQuery(queryOptions({ queryKey: ['needs', 2], queryFn: () => 0 }), 'standard'),
+    )
     const gate = Promise.withResolvers<void>()
-    const done = mutate(client, () => gate.promise, 42, ['flow'])
+    const done = mutate(client, () => gate.promise, 42, ['needs', 2])
     await settle()
     change()
     await run(1_000)
