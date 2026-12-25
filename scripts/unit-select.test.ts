@@ -236,6 +236,18 @@ describe('selectUnit', () => {
   })
 })
 
+describe('a change of the preload', () => {
+  test.each(['lingui-preload.ts', 'lingui-bun.ts'])('%s selects the whole suite', (name) => {
+    const { mode } = selectUnit({
+      changed: ['apps/playground/scripts/' + name],
+      tests: [],
+      read: () => '',
+      fields: () => null,
+    })
+    expect(mode).toBe('all')
+  })
+})
+
 describe('what is no change of the package', () => {
   const bytes = S + '/table/bytes.test.ts'
   const apps = 'apps/playground/src/budget.test.ts'
