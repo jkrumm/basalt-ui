@@ -13,17 +13,18 @@ describe('SSR', () => {
         const real = globalThis[k]
         globalThis[k] = (...a) => { n++; return real(...a) }
       }
-      const m = await import(${JSON.stringify(join(src, 'index.ts'))}).catch(() => null)
+      const m = await import(${JSON.stringify(join(src, 'index.ts'))})
       const c = await import(${JSON.stringify(join(src, 'core/channel.ts'))})
       const u = await import(${JSON.stringify(join(src, 'core/use-now.ts'))})
       const ch = c.createChannel({ url: '/x' })
       ch.store.getSnapshot(); ch.store.getServerSnapshot()
-      console.log(JSON.stringify({ n, createChannel: typeof c.createChannel, useNow: typeof u.useNow }))
+      console.log(JSON.stringify({ n, persisted: typeof m.persisted, createChannel: typeof c.createChannel, useNow: typeof u.useNow }))
     `
     const proc = Bun.spawn(['bun', '-e', probe], { stdout: 'pipe', stderr: 'pipe', cwd: src })
     const out = await new Response(proc.stdout).text()
     expect(JSON.parse(out.trim().split('\n').at(-1)!)).toEqual({
       n: 0,
+      persisted: 'function',
       createChannel: 'function',
       useNow: 'function',
     })
