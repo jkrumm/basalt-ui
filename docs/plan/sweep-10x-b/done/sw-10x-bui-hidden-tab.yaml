@@ -11,6 +11,8 @@ after: [sw-buib-live-refetch]
 paths:
   - packages/basalt-ui/src/data/live/bind-invalidation.ts
   - packages/basalt-ui/src/data/live/live-query.ts
+issue: 10994
+outcome: done
 facts:
   why: |-
     Read at 19da8ad62 (10x hunt of 25 December 2026). Re-check each line before acting.
