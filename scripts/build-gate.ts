@@ -8,8 +8,7 @@
 export const BUILD_GATE_MIB: Record<string, number> = {
   'packages/basalt-ui/scripts/check-agent-doc-drift.test.ts': 1500,
   'packages/basalt-ui/scripts/check-rule-tags.test.ts': 1400,
-  'packages/basalt-ui/scripts/gen-docs.test.ts': 1150,
-  'packages/basalt-ui/scripts/gen-llms-assert.test.ts': 1150,
+  'packages/basalt-ui/scripts/gen-docs.test.ts': 350,
   'packages/basalt-ui/scripts/gen-llms.test.ts': 1750,
   'packages/basalt-ui/scripts/gen-ui.test.ts': 1250,
   'packages/basalt-ui/scripts/migrating-imports.test.ts': 1400,
