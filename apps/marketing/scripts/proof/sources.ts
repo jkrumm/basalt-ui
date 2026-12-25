@@ -33,18 +33,23 @@ const VAULT = join(import.meta.dir, "vault");
 export const sourceRoot = (): string =>
   process.env["PROOF_SOURCE_ROOT"] ?? join(homedir(), "SourceRoot");
 
+/** A failed command's stderr goes into the error, so it is printed only by a caller that does not expect the failure. */
 export async function run(
   command: string[],
   cwd: string,
   env: Record<string, string> = {},
 ): Promise<void> {
-  const exit = await Bun.spawn(command, {
+  const child = Bun.spawn(command, {
     cwd,
     env: { ...process.env, ...env },
     stdout: "inherit",
-    stderr: "inherit",
-  }).exited;
-  if (exit !== 0) throw new Error(`proof: ${command.join(" ")} exited ${exit}`);
+    stderr: "pipe",
+  });
+  const [stderr, exit] = await Promise.all([new Response(child.stderr).text(), child.exited]);
+  if (exit !== 0) {
+    throw new Error(`proof: ${command.join(" ")} exited ${exit}\n${stderr.trimEnd()}`);
+  }
+  process.stderr.write(stderr);
 }
 
 /** A checkout nothing has installed since its lockfile moved builds against old dependencies, or not at all. */
