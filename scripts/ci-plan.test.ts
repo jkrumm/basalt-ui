@@ -115,12 +115,7 @@ describe('packLayout', () => {
   it('puts every file on exactly one shard', () => {
     const shards = packLayout(SUITE, WEIGHTS, 4)
     expect(shards.flatMap((s) => s.files).toSorted()).toEqual([...SUITE])
-    expect(shards.map((s) => [s.n, s.of])).toEqual([
-      [1, 4],
-      [2, 4],
-      [3, 4],
-      [4, 4],
-    ])
+    expect(shards.map((s) => s.n)).toEqual([1, 2, 3, 4])
   })
 
   it('ends the shards within 5 percent of each other on a skewed suite', () => {
@@ -162,7 +157,6 @@ describe('browserJobs', () => {
 describe('buildPlan', () => {
   it('a full run is the whole suite: four layout jobs of three shards, four matrix shards, every part', () => {
     const plan = buildPlan(input({ mode: 'full' }))
-    expect(plan.unit).toBe('all')
     expect(plan.layout.shards).toHaveLength(LAYOUT_JOBS * LAYOUT_LANES)
     expect(plan.layout.shards.flatMap((s) => s.files)).toHaveLength(SUITE.length)
     expect(plan.layout.whole).toBe(true)
@@ -195,7 +189,6 @@ describe('buildPlan', () => {
 
   it('a push to master runs the whole unit and layout suites, the core in one job and one Astro part per family', () => {
     const plan = buildPlan(input({ mode: 'master' }))
-    expect(plan.unit).toBe('all')
     expect(plan.layout.whole).toBe(true)
     expect(plan.browser.jobs).toBe(BROWSER_JOBS)
     expect(plan.quality.shards).toEqual([{ n: 1, of: 1, run: 'sampled', routes: '', core: true }])
@@ -218,7 +211,6 @@ describe('buildPlan', () => {
         astro: { mode: 'pages', pages: ['button'], core: false, cost: 1, reasons: [] },
       }),
     )
-    expect(plan.unit).toBe('all')
     expect(plan.layout.shards.map((s) => s.files.length)).toEqual([1, 1])
     expect(outputs(plan)['layout_jobs']).toBe('1')
     // the small selection still runs the whole browser tier, in the jobs its 660 s earn (3), none of them over 300 s

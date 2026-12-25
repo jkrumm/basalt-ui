@@ -123,7 +123,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      mode: ${{ steps.plan.outputs.mode }}
       jobs: ${{ steps.plan.outputs.jobs }}
       layout_jobs: ${{ steps.plan.outputs.layout_jobs }}
       layout_planned: ${{ steps.plan.outputs.layout_planned }}

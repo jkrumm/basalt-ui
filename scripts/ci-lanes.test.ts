@@ -3,14 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'bun:test'
 
-import {
-  appsToBuild,
-  fileSeconds,
-  laneCount,
-  localLanes,
-  parseLanes,
-  workspacesToBuild,
-} from './ci-lanes'
+import { appsToBuild, fileSeconds, localLanes, parseLanes, workspacesToBuild } from './ci-lanes'
 import { parseLayoutJobLog } from './ci-plan'
 
 describe('parseLanes', () => {
@@ -23,16 +16,6 @@ describe('parseLanes', () => {
   it('refuses no shard, and a shard without a file: bun test with no path runs the whole repo', () => {
     expect(() => parseLanes(undefined)).toThrow('names no shard')
     expect(() => parseLanes('[{"n":2,"files":[]}]')).toThrow('shard 2 names no file')
-  })
-})
-
-describe('laneCount', () => {
-  it("is CI's three, or what a step host's grant holds, or what LAYOUT_LANES asks", () => {
-    expect(laneCount({})).toBe(3)
-    expect(laneCount({ FACTORY_STEP_CORES: '8', FACTORY_STEP_MEM_MIB: '16384' })).toBe(3)
-    expect(laneCount({ FACTORY_STEP_CORES: '2', FACTORY_STEP_MEM_MIB: '16384' })).toBe(2)
-    expect(laneCount({ FACTORY_STEP_CORES: '8', FACTORY_STEP_MEM_MIB: '1500' })).toBe(1)
-    expect(laneCount({ LAYOUT_LANES: '1', FACTORY_STEP_CORES: '8' })).toBe(1)
   })
 })
 

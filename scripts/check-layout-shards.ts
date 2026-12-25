@@ -11,7 +11,6 @@
  * scripts/ci-weights.json are stale; `bun scripts/ci-plan.ts weights <run-id>...` writes them again from the logs), never a failure.
  *
  * Usage: bun scripts/check-layout-shards.ts <log-dir> --planned <n,n,...> [--whole]
- *        bun scripts/check-layout-shards.ts <log-dir> [--shards <n>]   (no plan: the shards together run the whole suite, default 4)
  */
 import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -35,28 +34,6 @@ export function shardSeconds(log: string): number | null {
 export interface ShardCheck {
   ok: boolean
   message: string
-}
-
-/** One log per shard; every shard must report, and the files they report must equal `expected`. */
-export function checkShards(logs: readonly string[], shards: number, expected: number): ShardCheck {
-  if (logs.length !== shards)
-    return { ok: false, message: `${logs.length} shard logs, expected ${shards}` }
-  const counts = logs.map(shardFiles)
-  if (counts.some((c) => c === null))
-    return {
-      ok: false,
-      message: `a shard log has no "Ran X tests across Y files" line: ${counts.join(', ')}`,
-    }
-  const sum = counts.reduce<number>((a, c) => a + (c ?? 0), 0)
-  return sum === expected
-    ? {
-        ok: true,
-        message: `${shards} shards ran ${sum} layout files (${counts.join(' + ')}), the suite has ${expected}`,
-      }
-    : {
-        ok: false,
-        message: `shards ran ${sum} layout files (${counts.join(' + ')}), the suite has ${expected}`,
-      }
 }
 
 /**
@@ -126,25 +103,20 @@ function readLogs(dir: string): string[] {
 
 if (import.meta.main) {
   const dir = process.argv[2]
-  if (!dir) {
+  const at = process.argv.indexOf('--planned')
+  const planned = at > -1 ? process.argv[at + 1] : undefined
+  if (!dir || !planned) {
     console.error(
-      'usage: bun scripts/check-layout-shards.ts <log-dir> --planned <n,n,...> [--whole] | [--shards <n>]',
+      'usage: bun scripts/check-layout-shards.ts <log-dir> --planned <n,n,...> [--whole]',
     )
     process.exit(2)
   }
-  const value = (name: string): string | undefined => {
-    const at = process.argv.indexOf(name)
-    return at > -1 ? process.argv[at + 1] : undefined
-  }
   const logs = readLogs(dir)
-  const planned = value('--planned')
-  const result = planned
-    ? checkPlanned(
-        logs,
-        planned.split(',').map(Number),
-        process.argv.includes('--whole') ? listTests(LAYOUT).length : undefined,
-      )
-    : checkShards(logs, Number(value('--shards') ?? 4), listTests(LAYOUT).length)
+  const result = checkPlanned(
+    logs,
+    planned.split(',').map(Number),
+    process.argv.includes('--whole') ? listTests(LAYOUT).length : undefined,
+  )
   console.log(`check-layout-shards: ${result.message}`)
   const timing = result.ok ? spread(logs) : null
   if (timing) {
