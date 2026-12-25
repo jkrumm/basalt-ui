@@ -601,6 +601,23 @@ describe('detect command', () => {
     expect(written).toMatchObject({ excluded: [{ route: '/draw', name: 'editor' }] })
   })
 
+  test('the table says "all" only for a finding seen in every viewport and scheme', async () => {
+    const over = { viewports: [DESKTOP, PHONE, '1024x768', '1280x800'] }
+    const at = (scheme: 'light' | 'dark', viewport: string) =>
+      anchor({ scheme, viewport, overlaps: ['a × b'] })
+    const half = setup(metrics({ ...over, anchors: over.viewports.map((v) => at('light', v)) }))
+    const some = (await run(['--out', half.out], half.cwd)).text
+    expect(some).toContain(over.viewports.map((v) => `light/${v}`).join(','))
+    expect(some).not.toMatch(/ all /)
+    const full = setup(
+      metrics({
+        ...over,
+        anchors: over.viewports.flatMap((v) => [at('light', v), at('dark', v)]),
+      }),
+    )
+    expect((await run(['--out', full.out], full.cwd)).text).toMatch(/ all /)
+  })
+
   test('P2 and P3 findings are listed but exit 0; a P1 exits 2', async () => {
     const polish = setup(metrics({ anchors: [anchor({ radius: 8.5 })] }))
     const p3 = await run(['--out', polish.out], polish.cwd)

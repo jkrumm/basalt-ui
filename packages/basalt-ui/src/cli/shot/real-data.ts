@@ -93,7 +93,8 @@ const READ_ONLY = new Set(['GET', 'HEAD'])
 /** A status that means the page shows something other than the app's data: a redirect, a missing resource, a failure, a refusal. */
 const UNTRUSTED = (status: number): boolean =>
   status >= 500 ||
-  (status >= 300 && status < 400) ||
+  // A 304 revalidates what the browser already holds: the data on the page is the app's.
+  (status >= 300 && status < 400 && status !== 304) ||
   status === 401 ||
   status === 403 ||
   status === 404
@@ -161,12 +162,18 @@ export function apiProxy(
     const key = url.pathname + url.search
     const hit = keepable ? kept.get(key) : undefined
     if (hit) return new Response(hit.body, { status: hit.status, headers: hit.headers })
+    // The limit covers the answer and its body; an event stream has none once it has opened.
+    const limit = new AbortController()
+    const timer = setTimeout(
+      () => limit.abort(new DOMException('timed out', 'TimeoutError')),
+      opts.timeoutMs ?? TIMEOUT_MS,
+    )
     try {
       const res = await fetch(route.origin + url.pathname + url.search, {
         method: req.method,
         headers: out,
         redirect: 'manual',
-        signal: AbortSignal.timeout(opts.timeoutMs ?? TIMEOUT_MS),
+        signal: limit.signal,
         ...(READ_ONLY.has(req.method) ? {} : { body: await req.arrayBuffer() }),
       })
       if (!res.ok) opts.log(`[shot] api ${label} → ${res.status}`)
@@ -176,17 +183,19 @@ export function apiProxy(
       for (const name of NOT_RETURNED) back.delete(name)
       // The type is read before the body: an event stream never ends, so it is never buffered.
       const stream = res.headers.get('content-type')?.startsWith('text/event-stream')
-      if (!keepable || !res.ok || stream)
-        return new Response(res.body, { status: res.status, headers: back })
-      // A 204 or 205 carries no body: `Response` throws on one, even an empty one.
-      const body = res.status === 204 || res.status === 205 ? null : await res.arrayBuffer()
-      kept.set(key, { status: res.status, headers: back, body })
+      if (stream) return new Response(res.body, { status: res.status, headers: back })
+      // Read here, so a body that stalls is this call's problem. A 204, 205 or 304 carries none:
+      // `Response` throws on one, even an empty one.
+      const body = [204, 205, 304].includes(res.status) ? null : await res.arrayBuffer()
+      if (keepable && res.ok) kept.set(key, { status: res.status, headers: back, body })
       return new Response(body, { status: res.status, headers: back })
     } catch (error) {
       const kind = error instanceof Error ? error.name : 'Error'
       opts.log(`[shot] api ${label} failed: ${kind}`)
       problems.push(`${label} ${kind}`)
       return new Response('proxy error', { status: 502 })
+    } finally {
+      clearTimeout(timer)
     }
   }
   return {

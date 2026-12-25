@@ -702,12 +702,16 @@ function recordVerdict(
 }
 
 /** A compact, plain-text table: severity, rule, component, where, defect. */
-function table(findings: readonly Finding[]): string[] {
+function table(findings: readonly Finding[], m: ShotMetrics | undefined): string[] {
+  // Every render of the round; a state entry (`light/1440x900/empty`) matches none of them.
+  const renders = (m?.schemes ?? []).flatMap((s) => (m?.viewports ?? []).map((v) => `${s}/${v}`))
+  const all = (where: readonly string[]): boolean =>
+    renders.length > 0 && renders.every((r) => where.includes(r))
   const rows = findings.map((f) => [
     f.severity,
     f.rule,
     f.route ? `${f.route} ${f.anchor}` : f.anchor,
-    f.where.length >= 4 ? 'all' : f.where.join(','),
+    all(f.where) ? 'all' : f.where.join(','),
     f.defect,
   ])
   const widths = [0, 1, 2, 3].map((i) => Math.max(...rows.map((r) => (r[i] ?? '').length)))
@@ -820,7 +824,7 @@ export async function detect(
     log(
       `[detect] ${findings.length === 0 ? 'no findings' : `${findings.length} findings (${summary})`} · ${scoreText} · ${rel}`,
     )
-    for (const line of table(findings)) log(line)
+    for (const line of table(findings, metrics)) log(line)
     for (const { route, name } of excluded)
       log(`[detect] excluded from the measured checks: ${route} ${name}`)
     return counts.P0 + counts.P1 > 0 ? 2 : 0
