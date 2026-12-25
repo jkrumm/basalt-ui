@@ -1,0 +1,5 @@
+kind: Fixed
+body: In a monorepo, doctor sees the shot round made in the app's folder, and a round in which no shot succeeded no longer silences the notice.
+time: 2026-12-25T14:51:44.601012+01:00
+custom:
+    Issues: "11371"

@@ -92,6 +92,41 @@ describe('staleBoardNotice', () => {
   })
 })
 
+describe('staleBoardNotice in a monorepo', () => {
+  const record = (app: string, atSec: number, ok?: number): void =>
+    put(
+      join(app, '.basalt/last-shot.json'),
+      JSON.stringify({ at: new Date(atSec * 1000).toISOString(), ok }),
+    )
+  const app = (): void => {
+    put('package.json', '{}')
+    put('apps/web/package.json', '{}')
+    put('apps/web/src/app.tsx', '', 1000)
+  }
+  it("sees the record in the app's package folder", () => {
+    app()
+    record('apps/web', 2000, 4)
+    expect(staleBoardNotice(dir, ['apps/web/src'])).toBeNull()
+  })
+  it('takes the newest record among the install root and the package folders', () => {
+    app()
+    record('.', 500)
+    record('apps/web', 2000)
+    expect(staleBoardNotice(dir, ['apps/web/src'])).toBeNull()
+    record('.', 3000)
+    record('apps/web', 500)
+    expect(staleBoardNotice(dir, ['apps/web/src'])).toBeNull()
+  })
+  it('skips a round in which no shot succeeded', () => {
+    app()
+    record('apps/web', 2000, 0)
+    expect(staleBoardNotice(dir, ['apps/web/src'])).toBe(BOARD_NOTICE)
+    expect(staleBoardNotice(dir, ['apps/web/src'], undefined, true)).toBe(SITE_BOARD_NOTICE)
+    record('.', 1500, 1)
+    expect(staleBoardNotice(dir, ['apps/web/src'])).toBeNull()
+  })
+})
+
 describe('playwrightVersion', () => {
   it('reports the resolved version', () => {
     expect(playwrightVersion(dir, () => () => ({ version: '1.64.1' }))).toBe('1.64.1')

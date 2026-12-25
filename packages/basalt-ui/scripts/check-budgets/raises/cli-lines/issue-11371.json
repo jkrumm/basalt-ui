@@ -1,0 +1,5 @@
+{
+  "by": 24,
+  "reason": "doctor reads the shot record in each app's package folder and skips a round with no successful shot; without it a monorepo app is told to shoot again after every round",
+  "repo": "basalt-ui"
+}
