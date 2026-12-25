@@ -232,7 +232,7 @@ export function SmartInput({
         setHighlight({ key: listKey, index: (index + step + options.length) % options.length })
         return
       }
-      if (event.key === 'Enter' || event.key === 'Tab') {
+      if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
         event.preventDefault()
         pick(index)
         return
