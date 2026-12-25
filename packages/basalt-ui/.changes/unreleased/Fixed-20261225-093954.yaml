@@ -1,0 +1,5 @@
+kind: Fixed
+body: A table detail with a form and no key shows the next record after Discard, instead of keeping the text of the last one, and an edited row that new data no longer holds keeps its text. State an app holds inside a detail body no longer survives a step to the next record.
+time: 2026-12-25T09:39:54.560919+01:00
+custom:
+    Issues: "11033"
