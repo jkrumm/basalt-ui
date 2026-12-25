@@ -1,0 +1,5 @@
+kind: Fixed
+body: The settings page block keeps a saved choice after its parent renders again, instead of writing the first values back.
+time: 2026-12-25T09:41:59.607641+01:00
+custom:
+    Issues: "11033"

@@ -19,6 +19,7 @@ import { Select } from 'basalt-ui/ui/select'
 import { TagInput } from 'basalt-ui/ui/tag-input'
 import type { AccentName } from 'basalt-ui/tokens'
 import { Bell, Boxes, Building2, Palette } from 'lucide-react'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { CHANNELS, EVENTS, POLICIES, SECTIONS, WAREHOUSES } from './model'
@@ -48,19 +49,24 @@ const reorderingOf = (w: SettingsPageWords['reordering']['safetyStock']) =>
     domains: z.array(z.string()),
   })
 
+const REORDERING: z.input<ReturnType<typeof reorderingOf>> = {
+  policy: 'point',
+  safetyDays: 5,
+  warehouse: 'main',
+  packRound: true,
+  domains: ['brenner-vt.example', 'nordlager.example', 'atlasseal.example'],
+}
+
 function ReorderingPane({ words }: { words: SettingsPageWords }): ReactElement {
   const w = words.reordering
+  // The saved value is the form's default: a constant one would write the old values back.
+  const [saved, setSaved] = useState(REORDERING)
   const form = useAppForm({
-    defaultValues: {
-      policy: 'point',
-      safetyDays: 5,
-      warehouse: 'main',
-      packRound: true,
-      domains: ['brenner-vt.example', 'nordlager.example', 'atlasseal.example'],
-    } as z.input<ReturnType<typeof reorderingOf>>,
+    defaultValues: saved,
     validators: { onDynamic: reorderingOf(w.safetyStock) },
     onSubmit: async ({ value, formApi }) => {
       await later(400)
+      setSaved(value)
       formApi.reset(value)
     },
   })
@@ -171,20 +177,24 @@ function ReorderingPane({ words }: { words: SettingsPageWords }): ReactElement {
   )
 }
 
+const NOTIFICATIONS: { matrix: Record<string, string[]> } = {
+  matrix: {
+    low: ['app', 'digest'],
+    out: ['email', 'app'],
+    late: ['email', 'app'],
+    confirmed: ['digest'],
+    quality: ['email', 'app', 'digest'],
+  },
+}
+
 function NotificationsPane({ words }: { words: SettingsPageWords }): ReactElement {
   const w = words.notifications
+  const [saved, setSaved] = useState(NOTIFICATIONS)
   const form = useAppForm({
-    defaultValues: {
-      matrix: {
-        low: ['app', 'digest'],
-        out: ['email', 'app'],
-        late: ['email', 'app'],
-        confirmed: ['digest'],
-        quality: ['email', 'app', 'digest'],
-      } as Record<string, string[]>,
-    },
+    defaultValues: saved,
     onSubmit: async ({ value, formApi }) => {
       await later(400)
+      setSaved(value)
       formApi.reset(value)
     },
   })
