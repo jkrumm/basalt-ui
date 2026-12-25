@@ -36,18 +36,31 @@ const store = defineControls({
   },
 })
 
+const lists = defineControls({
+  id: 'filter-set-list-defaults',
+  scope: 'page',
+  fields: {
+    one: field.multi(['eu', 'us'], ['eu']),
+    all: field.multi(['eu', 'us'], ['eu', 'us']),
+  },
+})
+
 type Loose = {
   navigate(o: object): Promise<void>
   state: { status: string; location: { search: unknown } }
 }
 
-async function mount(entry: string, page: () => ReactNode): Promise<Loose> {
+async function mount(
+  entry: string,
+  page: () => ReactNode,
+  controls: typeof store | typeof lists = store,
+): Promise<Loose> {
   const rootRoute = createRootRoute({ component: () => <Outlet /> })
   const pageRoute = createRoute({
     getParentRoute: () => rootRoute as never,
     path: '/dashboard',
-    validateSearch: store.validateSearch as never,
-    search: { middlewares: store.middlewares as never },
+    validateSearch: controls.validateSearch as never,
+    search: { middlewares: controls.middlewares as never },
     component: page,
   })
   const create = createRouter as unknown as (o: object) => Loose
@@ -194,4 +207,49 @@ describe('useReset({ only: slot })', () => {
       store.useReset({ only: bare })
     expect(call).toBeInstanceOf(Function)
   })
+})
+
+describe('Reset all on a multi whose default is not empty', () => {
+  const options = [
+    { value: 'eu', label: 'Europe' },
+    { value: 'us', label: 'United States' },
+  ]
+  for (const key of ['one', 'all'] as const) {
+    for (const [name, held, restored] of [
+      ['emptied', [], false],
+      ['full', ['eu', 'us'], key === 'all'],
+    ] as const) {
+      test(`default of ${key}, ${name}`, async () => {
+        let put: (next: readonly ('eu' | 'us')[]) => void = () => {}
+        let read: readonly string[] = []
+        function Page() {
+          const [value, set] = lists.field[key].useValue()
+          put = set
+          read = value
+          return (
+            <ControlHome home="aside">
+              {filterSlot([
+                spec(lists.field[key] as never, 'Region', { options }),
+                spec(store.field.currency, 'Currency'),
+              ]).render()}
+            </ControlHome>
+          )
+        }
+        await mount('/dashboard', Page, lists)
+        // The second spec only makes the row draw Reset all; it stays at its default.
+        await waitFor(() => expect(read.length).toBeGreaterThan(0))
+        const fallback = [...read]
+        await act(async () => {
+          put([...held])
+        })
+        await waitFor(() => expect(read).toEqual([...held]))
+        const reset = () => document.querySelector<HTMLButtonElement>('[data-slot="filter-reset"]')
+        if (restored) return expect(reset()).toBeNull()
+        await act(async () => {
+          fireEvent.click(reset()!)
+        })
+        await waitFor(() => expect(read).toEqual(fallback))
+      })
+    }
+  }
 })

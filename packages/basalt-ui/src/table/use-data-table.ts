@@ -23,7 +23,7 @@ import type { Box, DetailEntry, DetailHost, RecordSequence } from '../core/ports
 import { resolveLayouts } from './layouts/specs'
 import type { LayoutEntry } from './layouts/specs'
 import { clearTogether } from '../core/write-batch'
-import { isActive } from '../controls/control-census'
+import { isActive, isUnrestricted } from '../controls/control-census'
 import type { AnySpec } from '../controls/control-census'
 import type { Action } from '../core/action'
 import type {
@@ -314,11 +314,13 @@ const NO_DETAIL_STATE = {
 function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
   // oxlint-disable-next-line react/rules-of-hooks -- one `useValue()` per entry, the list is fixed for the table's life
   const values = filters.map((filter) => filter.state.useValue()[0])
-  const live = filters.flatMap((filter, i) =>
-    isActive({ handle: filter.state } as unknown as AnySpec, values[i])
+  const live = filters.flatMap((filter, i) => {
+    const spec = { handle: filter.state } as unknown as AnySpec
+    // An emptied or full multi matches every row, also where Reset all counts it off its default.
+    return !isUnrestricted(spec, values[i]) && isActive(spec, values[i])
       ? [{ filter, value: values[i] }]
-      : [],
-  )
+      : []
+  })
   return {
     active: live.length > 0,
     key: JSON.stringify(values),

@@ -110,16 +110,24 @@ function useSubmitting(form: WizardForm): boolean {
 
 /**
  * The message of a failed submit: the form's own first, else the first field's, which the review
- * step draws no field for.
+ * step draws no field for. There the field's `onDynamic` error counts too: a schema across steps
+ * refuses the submit with it.
  */
-function useSubmitError(form: WizardForm): string | undefined {
+function useSubmitError(form: WizardForm, onReview: boolean): string | undefined {
   const read = (): string | undefined => {
     const { fieldMeta } = form.state as {
-      fieldMeta?: Record<string, { errorMap?: { onSubmit?: unknown } } | undefined>
+      fieldMeta?: Record<
+        string,
+        { errorMap?: { onSubmit?: unknown; onDynamic?: unknown } } | undefined
+      >
     }
     return (
       firstError(form.state.errors) ??
-      firstError(Object.values(fieldMeta ?? {}).map((meta) => meta?.errorMap?.onSubmit))
+      firstError(
+        Object.values(fieldMeta ?? {}).map(
+          (meta) => meta?.errorMap?.onSubmit ?? (onReview ? meta?.errorMap?.onDynamic : undefined),
+        ),
+      )
     )
   }
   const error = useSyncExternalStore(
@@ -196,10 +204,10 @@ export function WizardDialog<F extends WizardForm>({
   const t = useMessages(controls, common)
   const values = useValues(form)
   const submitting = useSubmitting(form)
-  const error = useSubmitError(form)
   const [step, setStep] = useState(0)
   const last = steps.length
   const onReview = step === last
+  const error = useSubmitError(form, onReview)
   const current = onReview ? undefined : steps[step]
   const allValid = steps.every((s) => s.valid(values))
   const ok = onReview ? allValid : (current?.valid(values) ?? false)

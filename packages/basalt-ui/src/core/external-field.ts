@@ -8,6 +8,22 @@
 import { useSyncExternalStore } from 'react'
 import type { ControlHandle } from './ports'
 
+/**
+ * Where the census reads a list default. A symbol, so the handle's frozen member list holds.
+ * @internal
+ */
+export const LIST_DEFAULT: unique symbol = Symbol.for('basalt-ui:default')
+
+/**
+ * `Object.is`, and two arrays by their members in any order: a re-checked option is appended, and a
+ * store that rebuilds its selection holds an equal array under a new identity.
+ * @internal
+ */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (!Array.isArray(a) || !Array.isArray(b)) return Object.is(a, b)
+  return a.length === b.length && a.every((v) => b.includes(v)) && b.every((v) => a.includes(v))
+}
+
 /** The plain shape: `get`, `set`, `subscribe`. Anything `useSyncExternalStore` can read. */
 export type PlainStore<T> = {
   get(): T
@@ -29,7 +45,7 @@ type FieldBase<T> = {
   /** What `clear()` writes: a foreign store has no "unset". */
   fallback: T
   options?: ControlHandle<T>['options']
-  /** Equality for `isDefault`. Defaults to `Object.is`. */
+  /** Equality for `isDefault`. Defaults to `Object.is`, for two arrays to their members in any order. */
   equals?: (a: T, b: T) => boolean
 }
 
@@ -87,18 +103,20 @@ export function externalField(
     subscribe = (onChange) => store.subscribe(onChange)
   }
 
-  const equals = o.equals ?? Object.is
+  const equals = o.equals ?? sameValue
   const source = { source: 'own', inherited: undefined } as const
 
-  return {
+  const handle: ControlHandle<unknown> & { [LIST_DEFAULT]: unknown } = {
+    [LIST_DEFAULT]: o.fallback,
     key: o.key,
     kind: o.kind,
     ...(o.options === undefined ? {} : { options: o.options }),
-    useValue: () => [useSyncExternalStore(subscribe, read, read), write] as const,
+    useValue: () => [useSyncExternalStore(subscribe, read, read), write],
     useSource: () => source,
     clear: () => write(o.fallback),
     get isDefault() {
       return equals(read(), o.fallback)
     },
   }
+  return handle
 }

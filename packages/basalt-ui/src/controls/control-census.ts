@@ -3,6 +3,7 @@
  * their defaults. It reads the handles, never the DOM, so the count is the same whichever surface
  * (pill row, fold panel, phone sheet) is mounted, hidden or clipped.
  */
+import { LIST_DEFAULT } from '../core/external-field'
 import { handleOptions } from '../core/label'
 import { clearTogether } from '../core/write-batch'
 import type { FilterSpec } from './contract'
@@ -62,11 +63,21 @@ function atDefault(spec: AnySpec, value: unknown): boolean {
 }
 
 /**
- * Whether `value` narrows. A multi equal to the full set behaves as empty, so it never counts; any
- * other kind is active when it is off its default.
+ * A default that is itself a selection: emptying the multi, or filling it, then moves it off the
+ * default. A router handle carries it as `fallback`, a local or an external one under the symbol.
+ */
+function hasListDefault(handle: object): boolean {
+  const h = handle as { fallback?: unknown; [LIST_DEFAULT]?: unknown }
+  const fallback = h[LIST_DEFAULT] ?? h.fallback
+  return Array.isArray(fallback) && fallback.length > 0
+}
+
+/**
+ * Whether `value` is off the default and counts. A multi that is empty or holds the full set narrows
+ * nothing, so with an empty default it never counts; any other value is active off its default.
  */
 export function isActive(spec: AnySpec, value: unknown): boolean {
-  if (isUnrestricted(spec, value)) return false
+  if (!hasListDefault(spec.handle) && isUnrestricted(spec, value)) return false
   return !atDefault(spec, value)
 }
 

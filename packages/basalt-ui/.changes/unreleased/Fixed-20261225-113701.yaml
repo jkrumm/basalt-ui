@@ -1,0 +1,5 @@
+kind: Fixed
+body: A refused save from the schema of a `WizardDialog` form now shows its message on the review step, and "Reset all" restores an emptied or filled multi-select that starts with a selection.
+time: 2026-12-25T11:37:01.441305+01:00
+custom:
+    Issues: "11223"

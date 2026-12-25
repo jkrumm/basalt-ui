@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LIST_DEFAULT, sameValue } from '../core/external-field'
 import type { ControlHandle } from '../core/ports'
 import type { RangeValue } from './option-text'
 
@@ -31,11 +32,9 @@ export type LocalFieldOptions<T> = {
  */
 export type LocalField<T> = ControlHandle<T> & { readonly scope: 'widget' }
 
-/** Arrays by their members in any order (a re-checked option is appended), ranges by their parts. */
+/** Arrays by their members, ranges by their parts. */
 function same(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true
-  if (Array.isArray(a) && Array.isArray(b))
-    return a.length === b.length && a.every((v) => b.includes(v)) && b.every((v) => a.includes(v))
+  if (sameValue(a, b)) return true
   if (!isRange(a) || !isRange(b)) return false
   return a.preset === b.preset && a.from === b.from && a.to === b.to
 }
@@ -81,14 +80,17 @@ export function useLocalControl<T>(
   }
   if (field === undefined) return control
   const source = { source: 'own', inherited: undefined } as const
-  return {
+  const widget: LocalField<T> & { [LIST_DEFAULT]: T } = {
     key: field.key,
     kind: field.kind,
     ...(field.options === undefined ? {} : { options: field.options }),
     scope: 'widget',
+    // Read by the census: a list default is one an emptied multi is off.
+    [LIST_DEFAULT]: start,
     useValue: () => [value, set],
     useSource: () => source,
     clear: () => set(start),
     isDefault: control.isDefault,
   }
+  return widget
 }
