@@ -1,6 +1,8 @@
 title: 'The npm package ships no test helpers'
 kind: chore
 prio: 0
+issue: 10660
+outcome: done
 facts:
   why: |-
     dist and src carry test support that nothing exports: 4 *.test-support modules, shell/parts/rail-test-kit, ui/primitive.contract, ui/guard-completeness (three import @testing-library/react), css/generate with css/templates, and in src the type guards and an emit snapshot. About 24 dist files (94 kB) and 30 src files (140 kB). The basalt-ui docs type lookup scans them too. Small: a cleaner package, not a faster app.
