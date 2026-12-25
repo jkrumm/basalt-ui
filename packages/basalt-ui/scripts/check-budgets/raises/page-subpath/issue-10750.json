@@ -1,0 +1,5 @@
+{
+  "by": 523,
+  "reason": "An app's property editors and peek windows lose the reader's focus or header: the focus return after an editor closes, the running-save guard and the north-edge clamp.",
+  "repo": "basalt-ui"
+}
