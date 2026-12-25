@@ -1635,6 +1635,34 @@ describe('first-screen crop', () => {
     expect(sizes('/b')).toEqual(['1440x900', PHONE])
   })
 
+  test('a one-route rest round of four viewports loads the page 10 times: the phone’s _fold shares its load', async () => {
+    let loads = 0
+    const page = cardPage({
+      goto: () => {
+        loads++
+        return Promise.resolve()
+      },
+    })
+    const out = await capture(
+      input(scriptedBrowser(page), {
+        viewports: specs(PHONE, '1024x768', '1280x800', '1800x1200'),
+      }),
+    )
+    expect(loads).toBe(10)
+    expect(
+      out.shots.filter((s) => s.name === '_fold').map((s) => `${s.scheme} ${s.viewport}`),
+    ).toEqual(['light 1440x900', `light ${PHONE}`, 'dark 1440x900', `dark ${PHONE}`])
+  })
+
+  test('a proxied call that failed spoils the phone’s _fold from the page load', async () => {
+    const out = await capture(
+      input(scriptedBrowser(cardPage()), { apiProblems: () => ['GET /api/kpi 401'] }),
+    )
+    const fold = out.shots.filter((s) => s.name === '_fold')
+    expect(fold).toHaveLength(4)
+    expect(fold.every((s) => s.status === 'error' && s.note === 'GET /api/kpi 401')).toBe(true)
+  })
+
   test('a round without the rest state takes no first screen', async () => {
     const out = await capture(input(scriptedBrowser(cardPage()), { states: ['hover'] }))
     expect(out.shots.filter((s) => s.name === '_fold')).toEqual([])
@@ -2473,8 +2501,8 @@ describe('data trust in capture', () => {
       },
     })
     await capture(input(scriptedBrowser(page), { autoAnchors: true, states: ['rest', 'empty'] }))
-    // Per scheme × viewport: one tag on the first load, one on the `empty` reload, one on the first screen's.
-    expect(tags).toBe(12)
+    // Per scheme × viewport: one tag on the first load and one on the `empty` reload; the desktop first screen loads once more.
+    expect(tags).toBe(10)
   })
 })
 
@@ -2539,6 +2567,8 @@ describe('real-data run', () => {
         seen.push({ path: url.pathname + url.search, auth: req.headers.get('authorization'), method: req.method, body: await req.text() })
         const status = { '/api/denied': 401, '/api/missing': 404, '/api/missing/9f8e7d': 404, '/api/boom': 500 }[url.pathname]
         if (url.pathname === '/api/moved') return new Response(null, { status: 302, headers: { location: '/login' } })
+        if (url.pathname === '/api/empty') return new Response(null, { status: 204 })
+        if (url.pathname === '/api/events') return new Response('data: 1\\n\\n', { headers: { 'content-type': 'text/event-stream' } })
         return status ? new Response('no', { status }) : Response.json({ ok: true })
       } })
       // Port 1 has no listener. A port freed by stop() can be bound by a parallel test process before the fetch.
@@ -2576,6 +2606,58 @@ describe('real-data run', () => {
       { path: '/api/kpi?range=7d', auth: 'Bearer s3cret', method: 'GET', body: '' },
       { path: '/api/nav', auth: null, method: 'GET', body: '' },
       { path: '/api/doc', auth: null, method: 'GET', body: '' },
+    ])
+  })
+
+  test('a 2xx GET is asked once; a 404, a HEAD, a navigation and another query are not kept', async () => {
+    const r = await inBun(
+      dist(),
+      `${HEAD}
+      const { server } = await up([{ prefix: '/api', origin: base }], [])
+      const get = (p, init) => fetch(server.origin + p, init).then((x) => x.text())
+      result.first = await get('/api/kpi?range=7d')
+      result.second = await get('/api/kpi?range=7d')
+      await get('/api/kpi?range=30d')
+      for (let i = 0; i < 2; i++) await get('/api/missing')
+      result.empty = []
+      for (let i = 0; i < 2; i++)
+        result.empty.push((await fetch(server.origin + '/api/empty')).status)
+      await get('/api/kpi?range=7d', { method: 'HEAD' })
+      await get('/api/kpi?range=7d', { headers: { 'sec-fetch-mode': 'navigate' } })`,
+    )
+    expect(r['second']).toBe(r['first'] as string)
+    expect(r['empty']).toEqual([204, 204])
+    expect(
+      (r['seen'] as { method: string; path: string }[]).map((s) => `${s.method} ${s.path}`),
+    ).toEqual([
+      'GET /api/kpi?range=7d',
+      'GET /api/kpi?range=30d',
+      'GET /api/missing',
+      'GET /api/missing',
+      'GET /api/empty',
+      'HEAD /api/kpi?range=7d',
+      'GET /api/kpi?range=7d',
+    ])
+  })
+
+  test('event streams, --api-allow-writes and the film pass reach the origin every time', async () => {
+    const r = await inBun(
+      dist(),
+      `${HEAD}
+      const film = await up([{ prefix: '/api', origin: base }], [])
+      const get = (server, p) => fetch(server.origin + p).then((x) => x.text())
+      await get(film.server, '/api/kpi')
+      film.proxy.stopCaching()
+      for (let i = 0; i < 2; i++) await get(film.server, '/api/kpi')
+      const rw = await up([{ prefix: '/api', origin: base }], [], { allowWrites: true })
+      for (let i = 0; i < 2; i++) await get(rw.server, '/api/rw')
+      const ro = await up([{ prefix: '/api', origin: base }], [])
+      for (let i = 0; i < 2; i++) await get(ro.server, '/api/events')`,
+    )
+    expect((r['seen'] as { path: string }[]).map((s) => s.path)).toEqual([
+      ...Array(3).fill('/api/kpi'),
+      ...Array(2).fill('/api/rw'),
+      ...Array(2).fill('/api/events'),
     ])
   })
 

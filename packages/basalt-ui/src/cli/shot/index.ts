@@ -351,7 +351,7 @@ export async function shot(
           autoAnchors: args.autoAnchors,
           ...(args.landing && { landing: args.landing }),
           ...(args.film && { filmDir: join(outDir, 'film') }),
-          ...(proxy && { apiProblems: proxy.drain }),
+          ...(proxy && { apiProblems: proxy.drain, apiStopCaching: proxy.stopCaching }),
           log,
         })
       },
