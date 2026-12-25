@@ -76,11 +76,16 @@ export function ConfirmDialog({
   const t = useMessages(common)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
+  // A parent that opens the dialog again never passes through `change`.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setFailure(null)
+  }
 
   const change = (next: boolean): void => {
     // A pending answer cannot be walked away from: Escape and Cancel wait for it.
     if (busy && !next) return
-    if (next) setFailure(null)
     onOpenChange(next)
   }
 
