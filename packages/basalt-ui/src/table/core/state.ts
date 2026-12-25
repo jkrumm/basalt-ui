@@ -244,8 +244,8 @@ export type SearchDraft = {
 }
 
 /**
- * The box's text, debounced into `q`. A pending phrase is flushed on unmount, so a keystroke typed
- * just before navigation still lands (I18). A `q` that changes under the box (a reset, an applied
+ * The box's text, debounced into `q`. A pending phrase is flushed on unmount (I18); a URL field
+ * drops it when the reader has already moved to another page. A `q` that changes under the box (a reset, an applied
  * view) replaces the draft and cancels the pending phrase.
  */
 export function useSearchDraft(

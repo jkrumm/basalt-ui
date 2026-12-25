@@ -3,8 +3,8 @@
  * local, so typing never navigates; the store sees one write per pause.
  *
  * A commit happens on: 200 ms of quiet; Enter outside an IME composition (a candidate list also
- * answers Enter, and that press must not commit); blur; unmount (the pending draft is flushed, never
- * dropped). Clear commits `empty` at once on mousedown, before the blur the click would cause can
+ * answers Enter, and that press must not commit); blur; unmount (the pending draft is flushed; a URL
+ * field drops it when the reader has already moved to another page). Clear commits `empty` at once on mousedown, before the blur the click would cause can
  * land on a control that is about to disappear. An outside change of `value` (a reset, a link) ends
  * the edit, unless a keystroke is still waiting to commit: typing is never overwritten.
  */
