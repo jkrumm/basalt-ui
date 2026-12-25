@@ -7,7 +7,13 @@ import { resolveFrame } from '../core/phase'
 import { cn } from '../core/cn'
 import { enterOf } from '../core/enter'
 import { Facts, FrameHeadBand, HeadTool } from '../core/frame-head'
-import { FrameFooterRow, FrameLegend, FrameStripRow, FrameTabsRow } from '../core/frame-regions'
+import {
+  FrameFooterRow,
+  FrameLegend,
+  FrameStripRow,
+  FrameTabsRow,
+  regionPhaseOf,
+} from '../core/frame-regions'
 import { FrameTilesRow } from '../core/frame-tiles'
 import type { RegionPhase } from '../core/frame-regions'
 import type { FramePane, FrameState } from '../core/phase'
@@ -525,10 +531,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
   // until a table has been measured (the phases of one panel stay one height). A CSS floor on the frame,
   // not a measured width: the server render and the browser draw the same height.
   const cardsFloor = 'rows' in bodySize && !measured
-  const regionPhase: RegionPhase =
-    resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
-      ? resolved.tag
-      : 'other'
+  const regionPhase = regionPhaseOf(resolved)
   const hasRegions =
     tiles !== undefined || tabs !== undefined || strip !== undefined || toolbar !== undefined
   const legendRow =

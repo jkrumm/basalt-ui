@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react
 import { afterEach, describe, expect, jest, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
+import { common } from '../core/messages/common'
 import { Schedule } from './schedule'
 import type { ScheduleEvent, ScheduleProps, ScheduleView } from './schedule'
 
@@ -220,6 +221,89 @@ describe('Schedule day and month', () => {
     expect(container.querySelector('[data-slot="schedule"]')?.getAttribute('aria-busy')).toBe(
       'true',
     )
+  })
+
+  test('month rows are measured on the event, not on its box-less wrapper', () => {
+    const own = HTMLElement.prototype.getBoundingClientRect
+    // A day's list is 100 px tall and a row 40 px (a large root font): two rows fit, one and "+2 more".
+    // The 24 px fallback would fit all three.
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      const row = this.matches('[data-slot="schedule-event"], [data-slot="schedule-more"]')
+      const height = row ? 40 : this.className === 'contents' ? 0 : 100
+      return new DOMRect(0, 0, 100, height)
+    }
+    try {
+      const busy = [1, 2, 3].map((n) => ({
+        id: `m${n}`,
+        title: `Visit ${n}`,
+        start: at(25, 8 + n),
+        end: at(25, 9 + n),
+      }))
+      const { container } = render(
+        <Harness now={NOW} events={busy} initial={{ view: 'month' }} onOpen={() => undefined} />,
+      )
+      const cell = container.querySelector('[data-day="2026-11-25"]') as Element
+      expect(cell.querySelector('.contents > [data-slot="schedule-event"]')).not.toBeNull()
+      expect(cell.querySelectorAll('[data-slot="schedule-event"]')).toHaveLength(1)
+      expect(cell.querySelector('[data-slot="schedule-more"]')?.textContent).toBe('+2 more')
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = own
+    }
+  })
+})
+
+describe('Schedule phases', () => {
+  const NOTHING = 'Nothing else is planned'
+  const settled = { isPending: false, isError: false, error: null }
+  const failed = { ...settled, isError: true, error: new Error('Down') }
+  const draw = (props: Partial<ScheduleProps>): HTMLElement =>
+    render(<Harness now={NOW} rail={{ upNext: 3 }} {...props} />).container
+  const textOf = (root: HTMLElement, slot: string): string | undefined =>
+    root.querySelector(`[data-slot="${slot}"]`)?.textContent ?? undefined
+  const notices = (root: HTMLElement): (string | null)[] =>
+    [
+      ...root.querySelectorAll(
+        '[data-slot="schedule-offline"], [data-slot="schedule-stale"], [data-slot="schedule-error"]',
+      ),
+    ].map((el) => el.getAttribute('data-slot'))
+
+  test('loading says nothing about what is planned and keeps the rail heading', () => {
+    const root = draw({ events: undefined, phase: 'loading' })
+    expect(notices(root)).toEqual([])
+    expect(textOf(root, 'schedule-rail')).toBe('Up next')
+  })
+
+  test('offline draws the Offline line and claims nothing about what is planned', () => {
+    const paused = { isPending: true, isError: false, error: null, fetchStatus: 'paused' }
+    const root = draw({ events: undefined, phase: paused })
+    expect(notices(root)).toEqual(['schedule-offline'])
+    expect(textOf(root, 'schedule-offline')).toBe(common['common.offline'])
+    expect(textOf(root, 'schedule-rail')).toBe('Up next')
+  })
+
+  test('a failed load draws its message and claims nothing about what is planned', () => {
+    const root = draw({ events: undefined, phase: failed })
+    expect(notices(root)).toEqual(['schedule-error'])
+    expect(textOf(root, 'schedule-rail')).toBe('Up next')
+  })
+
+  test('a failed refresh keeps the events, says so, and still says when nothing is next', () => {
+    const phase = { ...failed, isRefetchError: true }
+    const root = draw({ phase })
+    expect(notices(root)).toEqual(['schedule-stale'])
+    expect(textOf(root, 'schedule-stale')).toBe(common['common.refreshFailed'])
+    expect(root.querySelectorAll('[data-slot="schedule-next"]')).toHaveLength(3)
+    cleanup()
+    expect(textOf(draw({ phase, events: [] }), 'schedule-rail')).toBe(`Up next${NOTHING}`)
+  })
+
+  test('ready and updating draw no notice, and say when nothing is next', () => {
+    for (const phase of ['ready', 'stale'] as const) {
+      const root = draw({ phase, events: [] })
+      expect(notices(root)).toEqual([])
+      expect(textOf(root, 'schedule-rail')).toBe(`Up next${NOTHING}`)
+      cleanup()
+    }
   })
 })
 

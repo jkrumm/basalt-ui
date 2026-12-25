@@ -21,7 +21,7 @@ import type {
 import { useCoarsePointer } from '../common/use-media-query'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { DateStepper } from '../core/date-stepper'
-import { cn } from '../core/cn'
+import { cn, vars } from '../core/cn'
 import type { CalendarDate } from '../core/format'
 import { useFormat } from '../core/format'
 import { scopeOf, storeOf } from '../core/focus-store'
@@ -29,6 +29,7 @@ import { indexById } from '../core/list-link'
 import { AppLink } from '../core/link'
 import type { Action } from '../core/action'
 import { ObjectMenu } from '../core/object-menu'
+import { OfflineLine } from '../core/offline-line'
 import { useStandardActions } from '../core/use-standard-actions'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { schedule as scheduleMessages } from '../core/messages/schedule'
@@ -200,7 +201,6 @@ const blockSurface = (e: ScheduleEvent): string =>
     : cn(FILL_BASE, TONE_FILL[e.tone ?? 'neutral'])
 
 const px = (minutes: number, hourPx: number): number => (minutes * hourPx) / 60
-const vars = (v: Record<string, string | number>): CSSProperties => v as CSSProperties
 
 /** The shown day: the field's value when it is a day, else today. */
 function anchorOf(value: string, today: CalendarDate): CalendarDate {
@@ -209,7 +209,7 @@ function anchorOf(value: string, today: CalendarDate): CalendarDate {
 
 const utcDay = (day: CalendarDate): number => Date.parse(`${day}T00:00:00Z`)
 
-/** One instance per locale and shape; `formatRange` keeps one year when both ends share it. */
+/** `formatRange` keeps one year when both ends share it. */
 function rangeTitle(
   view: ScheduleView,
   anchor: CalendarDate,
@@ -385,7 +385,7 @@ function EventTarget<E extends ScheduleEvent>({
       </AppLink>
     )
   const hasMenu = actions.length > 0 || linked || activate.onOpen !== undefined
-  if (!hasMenu && !linked && mark === undefined) return target
+  if (!hasMenu && mark === undefined) return target
   return (
     <ObjectMenu
       enabled={hasMenu}
@@ -399,7 +399,7 @@ function EventTarget<E extends ScheduleEvent>({
     >
       {(menu) => (
         // A link takes its placement from this wrapper: the link port forwards no `style`.
-        <span className={cn('contents')} {...(linked && { style })} {...mark} {...menu}>
+        <span className="contents" {...(linked && { style })} {...mark} {...menu}>
           {target}
         </span>
       )}
@@ -519,6 +519,19 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
           {resolved.message ?? t('schedule.failed')}
         </p>
       )}
+      {resolved.tag === 'offline' && (
+        <output data-slot="schedule-offline" className="block px-3 pb-2">
+          <OfflineLine />
+        </output>
+      )}
+      {resolved.tag === 'stale' && resolved.refreshFailed && (
+        <output
+          data-slot="schedule-stale"
+          className="block px-3 pb-2 text-xs text-muted-foreground"
+        >
+          {t('common.refreshFailed')}
+        </output>
+      )}
       <div className="flex min-h-0 flex-1 border-t border-border">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {view === 'month' ? (
@@ -578,6 +591,7 @@ export function Schedule<E extends ScheduleEvent>(props: ScheduleProps<E>): Reac
             weekStart={weekStart}
             timeZone={timeZone}
             events={shown}
+            known={resolved.body}
             now={now}
             activate={activate}
             onPick={goTo}
@@ -840,7 +854,7 @@ function TimeGrid<E extends ScheduleEvent>({
                     format={format}
                   />
                 ))}
-                {isToday && nowAt.day === day && nowY >= 0 && nowY <= height && (
+                {isToday && nowY >= 0 && nowY <= height && (
                   <div
                     data-slot="schedule-now"
                     data-minute={Math.floor(nowAt.minutes)}
@@ -1074,7 +1088,8 @@ function MonthDayEvents<E extends ScheduleEvent>({
     if (el === null) return undefined
     const fallback = coarse ? MONTH_ROW_PX_COARSE : MONTH_ROW_PX
     const measure = (): void => {
-      const first = el.firstElementChild
+      // The event itself: its focus and menu wrapper is `display: contents` and has no box.
+      const first = el.querySelector('a,button')
       const rowPx = first === null ? 0 : first.getBoundingClientRect().height
       setRoom({
         box: el.getBoundingClientRect().height,
@@ -1257,6 +1272,7 @@ function Rail<E extends ScheduleEvent>({
   weekStart,
   timeZone,
   events,
+  known,
   now,
   activate,
   onPick,
@@ -1270,6 +1286,8 @@ function Rail<E extends ScheduleEvent>({
   weekStart: Weekday
   timeZone: string
   events: readonly E[]
+  /** The events were read: only then does an empty list say that nothing is planned. */
+  known: boolean
   now: number
   activate: Activate<E>
   onPick: (day: CalendarDate) => void
@@ -1306,42 +1324,42 @@ function Rail<E extends ScheduleEvent>({
       {count > 0 && (
         <section aria-label={t('schedule.upNext')} className="flex min-w-0 flex-col gap-2">
           <h3 className="m-0 text-xs font-medium text-muted-foreground">{t('schedule.upNext')}</h3>
-          {next.length === 0 ? (
-            <p className="m-0 text-xs text-muted-foreground">{t('schedule.nothingNext')}</p>
-          ) : (
-            next.map((e) => {
-              const at = msOf(e.start)
-              const when =
-                e.allDay === true
-                  ? `${dayName(at)} · ${t('schedule.allDay')}`
-                  : `${dayName(at)} · ${f.time(at)}`
-              return (
-                <EventTarget
-                  key={e.id}
-                  event={e}
-                  activate={activate}
-                  slot="schedule-next"
-                  label={`${e.title}, ${when}`}
-                  className={cn(
-                    'flex min-w-0 animate-enter-item flex-col gap-1 rounded-card border border-border p-3 text-left text-foreground hover:bg-accent focus-ring [[data-focused]>&]:bg-accent',
-                    isOutline(e) && MARK_OUTLINE[e.tone ?? 'neutral'],
-                    dimmedClass(false),
-                  )}
-                >
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <ToneDot tone={e.tone ?? 'neutral'} />
-                    <span className="truncate text-sm font-medium">{e.title}</span>
-                  </span>
-                  <span className="text-xs text-muted-foreground tabular-nums">{when}</span>
-                  {e.attendees !== undefined && e.attendees.length > 0 && (
-                    <span className="truncate text-xs text-muted-foreground">
-                      {e.attendees.join(', ')}
-                    </span>
-                  )}
-                </EventTarget>
+          {next.length === 0
+            ? known && (
+                <p className="m-0 text-xs text-muted-foreground">{t('schedule.nothingNext')}</p>
               )
-            })
-          )}
+            : next.map((e) => {
+                const at = msOf(e.start)
+                const when =
+                  e.allDay === true
+                    ? `${dayName(at)} · ${t('schedule.allDay')}`
+                    : `${dayName(at)} · ${f.time(at)}`
+                return (
+                  <EventTarget
+                    key={e.id}
+                    event={e}
+                    activate={activate}
+                    slot="schedule-next"
+                    label={`${e.title}, ${when}`}
+                    className={cn(
+                      'flex min-w-0 animate-enter-item flex-col gap-1 rounded-card border border-border p-3 text-left text-foreground hover:bg-accent focus-ring [[data-focused]>&]:bg-accent',
+                      isOutline(e) && MARK_OUTLINE[e.tone ?? 'neutral'],
+                      dimmedClass(false),
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      <ToneDot tone={e.tone ?? 'neutral'} />
+                      <span className="truncate text-sm font-medium">{e.title}</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{when}</span>
+                    {e.attendees !== undefined && e.attendees.length > 0 && (
+                      <span className="truncate text-xs text-muted-foreground">
+                        {e.attendees.join(', ')}
+                      </span>
+                    )}
+                  </EventTarget>
+                )
+              })}
         </section>
       )}
       {content !== undefined && (

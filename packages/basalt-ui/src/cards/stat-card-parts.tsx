@@ -5,8 +5,6 @@ import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import type { Verdict } from '../core/ports'
 
-export { formatValue, isLongFigure } from '../core/frame-figure'
-
 /** The stale line a stat card or cell prints: still updating, or a refetch that failed. */
 export function useStaleText(refreshFailed: boolean): string {
   const t = useMessages(cards, common)

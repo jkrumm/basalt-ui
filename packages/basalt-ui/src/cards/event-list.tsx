@@ -352,13 +352,10 @@ export function EventList(props: EventListProps): ReactElement {
   const groups = groupByDay(shown, byPeriod ? (at) => periodFor(at).key : dayOf, timeZone)
   const headed = groups.some((g) => isInstant(g.day))
   const lead = items.some((item) => item.icon !== undefined || faceOf(item.actor) !== undefined)
-  const yesterday = today === null ? null : new Date(today.getTime() - 86_400_000)
   const heading = (day: Date): string => {
     if (byPeriod) return label(periodFor(day), day)
-    if (today !== null && dayOf(day) === dayOf(today)) return label(periodOf(day, day), day)
-    if (yesterday !== null && dayOf(day) === dayOf(yesterday)) {
-      return label(periodOf(day, new Date(day.getTime() + 86_400_000)), day)
-    }
+    const period = today === null ? null : periodOf(day, today, { timeZone })
+    if (period?.kind === 'today' || period?.kind === 'yesterday') return label(period, day)
     return `${f.date(day, 'weekday')}, ${f.date(day, 'short')}`
   }
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noEvents'))

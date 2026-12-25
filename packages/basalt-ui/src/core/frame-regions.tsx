@@ -5,7 +5,7 @@
  * draws them too, and data only: no region takes a class, a style or a node from the page.
  *
  * Every region declares its slot in every phase: while the frame loads a value is a bar, once it
- * failed or came back empty a value is a muted dash, and the labels and the row heights stay, so the
+ * failed, came back empty or waits offline a value is a muted dash, and the labels and the row heights stay, so the
  * frame never moves between phases.
  */
 import { useId, useRef } from 'react'
@@ -30,17 +30,25 @@ import type {
   FrameTabs,
   FrameTiles,
   LegendEntry,
+  ResolvedPhase,
   StripStat,
 } from './phase'
 import { legendColor } from './phase'
 import type { Tone } from './ports'
 
 /** What a region draws in place of its values. `other` is ready or stale. */
-export type RegionPhase = 'loading' | 'error' | 'empty' | 'other'
+export type RegionPhase = 'loading' | 'offline' | 'error' | 'empty' | 'other'
+
+/** The phase a frame's regions draw: `other` exactly while the frame shows its data. */
+export const regionPhaseOf = (resolved: ResolvedPhase): RegionPhase =>
+  resolved.body ? 'other' : resolved.tag
+
+/** A region with nothing to state and nothing on its way: its values are dashes. */
+export const isDashed = (phase: RegionPhase): boolean => phase !== 'other' && phase !== 'loading'
 
 export const BAR = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
 
-/** A value in a region: a bar while loading, a muted dash once failed or empty, else the value. */
+/** A value in a region: a bar while loading, a muted dash once failed, empty or offline, else the value. */
 export function Value({
   value,
   phase,
@@ -53,7 +61,7 @@ export function Value({
   const format = useFormat()
   if (phase === 'loading')
     return <span aria-hidden="true" className={cn(BAR, 'inline-block align-middle', bar)} />
-  if (phase === 'error' || phase === 'empty') return '–'
+  if (isDashed(phase)) return '–'
   return formatValue(value, format) ?? '–'
 }
 
@@ -143,7 +151,7 @@ export const factsIn = (facts: FootFacts): Fact[] => facts.flatMap((fact) => (fa
 
 function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactElement {
   const format = useFormat()
-  const dashed = phase === 'error' || phase === 'empty'
+  const dashed = isDashed(phase)
   const shown = formatValue(fact.value, format)
   return (
     <dl className="m-0 flex min-w-0 items-center gap-2">
@@ -185,7 +193,7 @@ function FactItem({ fact, phase }: { fact: Fact; phase: RegionPhase }): ReactEle
 /**
  * The footer on the card shell: two facts spread across the width, or a status line with one fact at
  * its end; a legend, when the frame puts it here, leads on the start side. While the frame loads a
- * value or the status line is a bar, once it failed or is empty a value is a dash and the line is
+ * value or the status line is a bar, once it failed, is empty or offline a value is a dash and the line is
  * drawn as the page gave it (the page gates its own words); the labels stay and a row holds its height unless its facts wrap onto a second row. Below `regular` a footer with a legend
  * wraps the legend over the facts.
  */
@@ -586,7 +594,7 @@ export function FrameTabsRow({
             )}
           >
             {tabs.labelAt === undefined ? option.label : tabs.labelAt(option.value, locale)}
-            {option.count !== undefined && phase !== 'error' && phase !== 'empty' && (
+            {option.count !== undefined && !isDashed(phase) && (
               <span
                 data-slot="tab-count"
                 className="text-xs font-normal text-muted-foreground tabular-nums"

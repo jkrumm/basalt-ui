@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import type { HeadControls } from '../core/phase'
 import { DataPanel } from './data-panel'
+import type { StatCellProps } from './contract'
 import { StatCell } from './stat-cell'
 import { StatGroup } from './stat-group'
 import { resetCardWarnings } from './stat-group-shared'
@@ -57,6 +58,37 @@ describe('dev assertions', () => {
     )
     expect(warn).toHaveBeenCalledTimes(1)
     expect(String(warn.mock.calls[0]?.[0])).toContain('bare numbers')
+  })
+
+  test('three cells that still load are silent, and bare once they show their figures', () => {
+    const group = (phase: 'loading' | 'ready'): ReactElement => (
+      <StatGroup variant="strip" label="Fleet">
+        <StatCell title="Services" value={6} phase={phase} />
+        <StatCell title="Deploys" value={164} phase={phase} />
+        <StatCell title="Runs" value={9} phase={phase} />
+      </StatGroup>
+    )
+    const { rerender } = render(group('loading'))
+    expect(warn).not.toHaveBeenCalled()
+    rerender(group('ready'))
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  test('a failed cell neither counts as a bare number nor silences three that are', () => {
+    const failed = <StatCell key="d" title="Errors" value={0} phase={{ tag: 'error' }} />
+    const ready = ['Services', 'Deploys', 'Runs'].map((title) => (
+      <StatCell key={title} title={title} value={6} />
+    ))
+    const group = (cells: ReactElement<StatCellProps>[]): ReactElement => (
+      <StatGroup variant="strip" label="Fleet">
+        {cells}
+      </StatGroup>
+    )
+    render(group([...ready.slice(0, 2), failed]))
+    expect(warn).not.toHaveBeenCalled()
+    render(group([...ready, failed]))
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0]?.[0])).toContain('3 bare numbers')
   })
 
   test('a two-cell group of bare numbers is silent', () => {

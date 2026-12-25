@@ -5,7 +5,7 @@ never when: 'the events are a feed in time order with no grid (use EventList), o
 instead: [EventList, IntervalTrack]
 subpath: basalt-ui/cards
 peers: []
-slots: [schedule, schedule-all-day, schedule-day, schedule-day-head, schedule-error, schedule-gutter, schedule-head-row, schedule-header, schedule-month, schedule-month-day, schedule-more, schedule-now, schedule-rail, schedule-range, schedule-slot, schedule-time-grid, schedule-week-strip]
+slots: [schedule, schedule-all-day, schedule-day, schedule-day-head, schedule-error, schedule-gutter, schedule-head-row, schedule-header, schedule-month, schedule-month-day, schedule-more, schedule-now, schedule-offline, schedule-rail, schedule-range, schedule-slot, schedule-stale, schedule-time-grid, schedule-week-strip]
 ---
 
 # Schedule

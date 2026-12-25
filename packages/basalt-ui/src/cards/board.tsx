@@ -409,6 +409,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const [editing, setEditing] = useState<string | null>(null)
   // The card `reveal` asked for, until it has been scrolled to.
   const [revealing, setRevealing] = useState<string | undefined>(reveal)
+  // What this reveal already asked for (a row to open, a column to show): asked once, then waited for.
+  const revealAsks = useRef<Set<string>>(new Set())
   const [asked, setAsked] = useState(reveal)
   if (reveal !== asked) {
     setAsked(reveal)
@@ -608,6 +610,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return () => cancelAnimationFrame(frame)
   }, [moved, items, sorted, foldedIds])
 
+  const askOnce = (key: string, ask: () => void): void => {
+    if (revealAsks.current.has(key)) return
+    revealAsks.current.add(key)
+    ask()
+  }
+
   // Shows the asked card's column and row, then scrolls to the card once it is drawn.
   const revealCard = useEffectEvent((id: string): boolean => {
     const home = columns.find((col) => items[col.id].some((item) => item.id === id))
@@ -615,7 +623,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     if (home === undefined || card === undefined) return true
     const row = rowOf?.(card)
     if (row !== undefined && foldedIds.includes(row)) {
-      fold(row)
+      askOnce(`row:${row}`, () => fold(row))
       return false
     }
     // The column first: a hidden virtual column draws no card to find.
@@ -623,7 +631,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
       `[data-slot="board-column"][data-column="${CSS.escape(home.id)}"]`,
     )
     if (column !== null && column !== undefined && getComputedStyle(column).display === 'none') {
-      pick(home.id)
+      askOnce(`column:${home.id}`, () => pick(home.id))
       return false
     }
     const element = root.current?.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`)
@@ -632,6 +640,10 @@ export function Board<C extends string, T extends { id: string; title: string }>
     setRevealing(undefined)
     return true
   })
+
+  useEffect(() => {
+    revealAsks.current = new Set()
+  }, [revealing])
 
   useEffect(() => {
     if (revealing === undefined) return

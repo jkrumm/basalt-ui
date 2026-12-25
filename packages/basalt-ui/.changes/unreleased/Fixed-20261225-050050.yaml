@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'An offline or failed Schedule says so and prints "Nothing else is planned" only once it has read its events. While offline, the footer, legend, tiles, strip and headline figure of StatCard, DataPanel and ChartCard print no number. EventList heads the right day Yesterday around a clock change.'
+time: 2026-12-25T05:00:50.703077+01:00
+custom:
+    Issues: "10789"
