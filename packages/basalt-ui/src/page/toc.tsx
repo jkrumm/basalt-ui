@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactElement, RefObject } from 'react'
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
+import { isPlainClick } from '../common/plain-click'
 import { scrollParentOf } from '../common/scroll-parent'
 import { cn } from '../core/cn'
 import { page } from '../core/messages/page'
@@ -199,9 +200,7 @@ export function Toc({
 
   const handleClick = (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     // A modified or non-primary click (new tab, download) is the browser's.
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return
-    }
+    if (!isPlainClick(event)) return
     event.preventDefault()
     const el = document.getElementById(id)
     if (el) {

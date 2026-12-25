@@ -1,5 +1,6 @@
 import { useCallback, useContext, useId, useRef, useState, useSyncExternalStore } from 'react'
 import type { ChangeEvent, MouseEvent, ReactElement, ReactNode } from 'react'
+import { isPlainClick } from '../common/plain-click'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { requestMainFocus } from '../common/focus'
 import { cn } from '../core/cn'
@@ -42,8 +43,7 @@ type Parent = NonNullable<PageBarProps['parent']>
 
 /** A click the browser would follow in this document: main takes focus once the page it opens is in. */
 function handOffOnPlainClick(event: MouseEvent<HTMLAnchorElement>): void {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  requestMainFocus()
+  if (isPlainClick(event)) requestMainFocus()
 }
 
 /** `Page`'s element, where `--basalt-page-bar-h` is written; the document without one. */
