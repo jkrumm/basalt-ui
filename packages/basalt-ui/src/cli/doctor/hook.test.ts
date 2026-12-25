@@ -86,6 +86,7 @@ describe('check 8: the hook, run black-box from a subdirectory', () => {
     symlinkSync('shared/lint.json', resolve(dir, '.oxlintrc.json'))
     symlinkSync('shared', resolve(dir, '.shared'))
     symlinkSync('gone.json', resolve(dir, '.gone.json'))
+    symlinkSync('.loop.json', resolve(dir, '.loop.json'))
     const shadow = shadowInstall(dir, ['src'])
     try {
       expect(readFileSync(resolve(shadow, '.oxlintrc.json'), 'utf8')).toBe('{"x":1}')

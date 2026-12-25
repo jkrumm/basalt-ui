@@ -314,7 +314,8 @@ function linksToFile(path: string): boolean {
   try {
     return statSync(path).isFile()
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false
+    // ELOOP: a link that ends in itself points at nothing too.
+    if (['ENOENT', 'ELOOP'].includes((error as NodeJS.ErrnoException).code ?? '')) return false
     throw error
   }
 }
