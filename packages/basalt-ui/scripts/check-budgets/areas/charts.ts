@@ -1,5 +1,5 @@
 /**
- * Area: charts — the `./charts` subpath's size (docs/V2-SPEC.md § 9). Chart byte rows land here.
+ * Area: charts — the `./charts` subpath's size. Chart byte rows land here.
  */
 import { CHART_SUBPATH } from '../../surface-gates'
 import { readSurface } from '../lib'

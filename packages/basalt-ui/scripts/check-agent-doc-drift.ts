@@ -514,10 +514,10 @@ export function findConfigsJsFiles(): string[] {
   return entries.filter((rel) => rel.endsWith('.js')).map((rel) => join(configsRoot, rel))
 }
 
-/** History cites docs as they were then; rewriting it would falsify it (mirrors check-budgets' `APPEND_ONLY_DOCS`). */
+/** History cites docs as they were then; rewriting it would falsify it . */
 const isHistory = (file: string): boolean => {
   const rel = relative(join(pkgRoot, '..', '..'), file).replaceAll('\\', '/')
-  return rel.startsWith('docs/archive/') || rel === 'docs/MATURATION-LEDGER.md'
+  return rel.startsWith('docs/archive/')
 }
 
 export type CheckDFailure = { file: string; line: number; doc: string; replacement: string }

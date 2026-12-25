@@ -27,7 +27,7 @@ export const rows: readonly RowDef[] = [
     order: 115,
     label: PROVIDER_V3_LABEL,
     ceiling: PROVIDER_V3_CEILING,
-    measure: async (ctx) => (await ctx.once('provider-v3', measureProviderV3)).providerGzipBytes,
+    measure: async () => (await measureProviderV3()).providerGzipBytes,
   },
   {
     id: 'island-button',
@@ -36,13 +36,13 @@ export const rows: readonly RowDef[] = [
     label:
       'smallest island: router-less BasaltProvider + Button, gzip B minus base0, peers bundled',
     ceiling: ISLAND_BUTTON_CEILING,
-    measure: (ctx) => ctx.once('island-button', measureIsland),
+    measure: measureIsland,
   },
   {
     id: 'provider-v3-banned',
     order: 116,
     label: 'v3 provider skeleton: persisted, Toast, cn, message and Intl modules in the closure',
     ceiling: 0,
-    measure: async (ctx) => gate((await ctx.once('provider-v3', measureProviderV3)).bannedInChunk),
+    measure: async () => gate((await measureProviderV3()).bannedInChunk),
   },
 ]
