@@ -19,9 +19,9 @@ facts:
     Agents take these pages for the truth. 30 passages are wrong, repeated or needless; 2 of them make an agent act wrongly. AGENTS.md:52 asks for components in PascalCase files, while all 811 .tsx files of the package are kebab-case; docs/validation.md:8 and :30-32 name a smoke set and a test ledger that do not exist so.
   what: |-
     Read at 4bc913d60. One reader checked every checkable statement against the code, a second one tried to prove each page right; what is here is what it confirmed (25 December 2026).
-    The corrections, each with file, lines, the text that stands, what holds, the proof and the new text: ~/.local/state/plan/sweep/out/rest/corrections/sw-bui-docs-true-held.json on the mini. Passages per page: docs/validation.md 17, AGENTS.md 7, docs/release.md 5, tools/spikes/thin-skill-s7/fixture/AGENTS.md 1.
+    The corrections, each with file, lines, the text that stands, what holds, the proof and the new text: ~/.local/state/plan/sweep/out/rest/corrections/sw-bui-docs-true-held.json on the mini.
   change: |-
-    In the root of the worktree run bun ~/.local/state/plan/sweep/out/rest/apply.ts sw-bui-docs-true-held. It puts in the plain replacements (16 when it was written) and prints the others with their proof; those are yours to work in. Read the whole diff against the sentence before and after each change. Where the code has moved since, write what holds now. A generated page is corrected in its source and then generated again, never by hand. When a page is deleted, change every pointer the correction names.
+    In the root of the worktree run bun ~/.local/state/plan/sweep/out/rest/apply.ts sw-bui-docs-true-held. It puts in the plain replacements (16 when it was written) and prints the others with their proof; those are yours to work in. Read the whole diff against the sentence before and after each change. This text wins over three corrections. AGENTS.md:129-130: leave apps/marketing/src/data/proof.json out of the exceptions, the hook in lefthook.yml refuses it now. docs/release.md:116-119: the applier swaps one line only; take out the second heading and the rest of the old sentence. docs/validation.md:5: count the layout files again (130 today, not 132). Where the code has moved since, write what holds now. A generated page is corrected in its source and then generated again, never by hand. When a page is deleted, change every pointer the correction names.
   acceptance: |-
     - The ship names how many corrections went in, and each one left out with its reason in a few words.
     - Every path, command and make target in a changed line exists: checked by looking, not from the correction.
@@ -30,4 +30,4 @@ facts:
   decided: |-
     Corrections and deletions only, no new page and no new wording where a sentence is right: the sweep's.
   not: |-
-    The words of a dated decision of the owner: the correction stands behind it, the decision keeps its text. Code behaviour: where the page is right and the code is wrong, file it. What the rows before this one change.
+    The words of a dated decision of the owner: the correction stands behind it, the decision keeps its text (the one in docs/release.md:118 is a copy and goes; it stays in MAINTAINING.md § Major lines). Code behaviour: where the page is right and the code is wrong, file it. What the rows before this one change.
