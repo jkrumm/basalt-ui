@@ -1,6 +1,8 @@
 title: 'The hero stays still after a stored pause, and dead landing islands are gone'
 kind: bug
 prio: 20
+issue: 10659
+outcome: done
 facts:
   why: |-
     A reader who paused motion on basalt-ui.com and comes back sees the toggle on pause while the hero's payment feed runs: useBeat starts unheld and learns of data-motion only from later changes, and the site script sets it before the island runs. Found by reading, not reproduced. Beside it, 484 lines of islands from the removed landing variants have no importer.
