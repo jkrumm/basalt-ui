@@ -6,6 +6,8 @@ paths:
   - packages/basalt-ui/src/table/core/kinds-cells.tsx
   - packages/basalt-ui/src/table/layouts/board-layout.tsx
   - packages/basalt-ui/src/table/core/selection.ts
+issue: 11034
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run.
