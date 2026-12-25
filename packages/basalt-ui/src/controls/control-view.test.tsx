@@ -493,3 +493,74 @@ describe('a disabled option', () => {
     expect(container.querySelector('[data-slot="info-hint"]')).toBeNull()
   })
 })
+
+describe('a control writes when the user is done', () => {
+  const slider = () => {
+    const handle = memoryHandle('s', 0, { kind: 'number', bounds: { min: 0, max: 10 } })
+    const view = show(<ControlView spec={spec(handle, 'Level', { as: 'slider' })} />)
+    return { handle, ...view, input: view.getByRole<HTMLInputElement>('slider') }
+  }
+
+  test('a drag of ten steps shows the draft and writes once on release', () => {
+    const { handle, container, input } = slider()
+    const control = container.querySelector<HTMLElement>('[data-slot="slider"] > div')!
+    control.getBoundingClientRect = () => new DOMRect(0, 0, 100, 10)
+    const at = (clientX: number) => ({ button: 0, buttons: 1, pointerId: 1, clientX, clientY: 5 })
+    fireEvent.pointerDown(control, at(0))
+    for (let step = 1; step <= 10; step++) fireEvent.pointerMove(document, at(step * 10))
+    expect(input.getAttribute('aria-valuenow')).toBe('10')
+    expect(container.querySelector('output')?.textContent).toBe('10')
+    expect(handle.writes).toEqual([])
+    fireEvent.pointerUp(document, at(100))
+    expect(handle.writes).toEqual([10])
+  })
+
+  test('a keyboard step commits', () => {
+    const { handle, input } = slider()
+    act(() => input.focus())
+    fireEvent.keyDown(input, { key: 'ArrowRight' })
+    expect(handle.writes).toEqual([1])
+  })
+
+  test('typing the year 2026 writes no earlier year', () => {
+    const handle = memoryHandle('r', { preset: 'custom' }, { kind: 'range', options: RANGES })
+    const { container } = show(<ControlView spec={spec(handle, 'Range')} />)
+    const [from, to] = container.querySelectorAll<HTMLInputElement>('input[type="date"]')
+    fireEvent.change(to!, { target: { value: '2026-03-09' } })
+    for (const year of ['0002', '0020', '0202', '2026']) {
+      fireEvent.change(from!, { target: { value: `${year}-03-01` } })
+    }
+    expect(handle.writes).toEqual([{ preset: 'custom', from: '2026-03-01', to: '2026-03-09' }])
+  })
+
+  test('a clearable pick keeps its trigger through the first pick', async () => {
+    const handle = memoryHandle('p', '', { kind: 'string' })
+    const { getByRole } = show(
+      <ControlView spec={spec(handle, 'Window', { options: RANGES, clearable: true })} />,
+    )
+    const trigger = getByRole('combobox', { name: 'Window' })
+    await act(async () => {
+      fireEvent.click(trigger)
+    })
+    const item = getByRole('option', { name: 'Last 7 days' })
+    await act(async () => {
+      fireEvent.pointerDown(item)
+      fireEvent.pointerUp(item)
+      fireEvent.click(item)
+    })
+    expect(handle.writes).toEqual(['7d'])
+    expect(getByRole('combobox', { name: 'Window' })).toBe(trigger)
+  })
+
+  test('a numeric catalogue pick says why an option is disabled', () => {
+    const handle = memoryHandle('n', 1, { kind: 'number' })
+    const options = [
+      { value: 1, label: 'One' },
+      { value: 2, label: 'Two', disabled: true, reason: 'No data' },
+    ]
+    const { container } = show(
+      <ControlView spec={spec(handle, 'Count', { options: options as never })} />,
+    )
+    expect(container.querySelector('[data-slot="info-hint"]')).not.toBeNull()
+  })
+})

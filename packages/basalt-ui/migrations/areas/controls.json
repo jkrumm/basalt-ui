@@ -232,7 +232,7 @@
       "to": "useFormDraft(form, { key, version, schema, owner }) from basalt-ui/controls",
       "profiles": ["app"],
       "manual": true,
-      "note": "the 1.x draft under basalt:form:<key> is read once and written back as basalt:form:<owner>:<key> (storage row); the draft never enters defaultValues",
+      "note": "a 1.x draft is not carried over: basalt:form:<key> is the draft of owner: null, so an owner-scoped form never reads it; the draft never enters defaultValues",
       "verify": "tsc"
     },
     {
@@ -411,12 +411,6 @@
       "key": "basalt:<key> (a URL field's persist mirror, no recipe adopted)",
       "since": "3.0.0",
       "action": "delete"
-    },
-    {
-      "key": "basalt:form:<key> (1.x useFormDraft)",
-      "since": "3.0.0",
-      "action": "read-legacy",
-      "to": "basalt:form:<owner>:<key>"
     }
   ],
   "urls": [],

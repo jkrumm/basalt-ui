@@ -4,8 +4,8 @@
  * when the tab hides or the form unmounts, and deletes the key once the form is pristine again.
  *
  * Storage is `persisted`'s: the key is `basalt:form:<owner>:<key>` (`basalt:form:<key>` for an owner
- * of `null`) and `persisted.clearOwner(owner)` removes it at logout. A 1.x draft under
- * `basalt:form:<key>` is read once, written to the new key and deleted.
+ * of `null`) and `persisted.clearOwner(owner)` removes it at logout. A form reads its own key only,
+ * so a draft written while signed out never moves to the account that signs in next.
  */
 import { useEffect, useRef, useState } from 'react'
 import { debounce } from '../core/debounce'
@@ -60,16 +60,6 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
 
   useEffect(() => {
     let draft = store.get()
-    if (draft === null && o.owner !== null) {
-      // The 1.x key: read once, adopted under the new key, then gone.
-      const legacy = draftStore(o, `form:${o.key}`)
-      const old = legacy.get()
-      if (old !== null) {
-        store.set(old)
-        draft = store.get()
-      }
-      legacy.reset()
-    }
     const defaultValues = liveDefaults(form)
     if (draft !== null && isSame(draft, defaultValues)) {
       // A draft that equals the server value is no draft: a save left it, or the edit was reverted.

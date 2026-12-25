@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`FormConfirmRow` now reports a rejected `onConfirm` through `reportError` instead of dropping it.'
+time: 2026-12-25T16:43:26.586711+01:00
+custom:
+    Issues: "11435"

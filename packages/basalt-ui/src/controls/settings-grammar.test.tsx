@@ -202,12 +202,17 @@ describe('FormConfirmRow', () => {
         onConfirm={() => Promise.reject(new Error('nope'))}
       />,
     )
+    const reported: unknown[] = []
+    const original = globalThis.reportError
+    globalThis.reportError = (error: unknown) => void reported.push(error)
     expect(container.querySelector('[data-slot="form-confirm-row"]')).not.toBeNull()
     const input = getByRole('textbox', { name: 'Type x to confirm' }) as HTMLInputElement
     fireEvent.change(input, { target: { value: 'x' } })
     await act(async () => {
       fireEvent.click(getByRole('button', { name: 'Go' }))
     })
+    globalThis.reportError = original
+    expect(reported).toEqual([new Error('nope')])
     expect(input.value).toBe('x')
   })
 

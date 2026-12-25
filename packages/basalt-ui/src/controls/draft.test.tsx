@@ -1,6 +1,6 @@
 /**
  * `useFormDraft`: reload restores, submit clears, `clearOwner` clears, a version bump discards,
- * the owner-null key shape, the 1.x key read once, a schema that rejects a `File` or a password, a
+ * the owner-null key shape, a signed-out draft left alone, a schema that rejects a `File` or a password, a
  * never-mounted field survives the autosave tick, array rows restore in order, and S2 (a changed
  * field the form never mounted is still a draft, never a pristine form).
  */
@@ -312,13 +312,14 @@ describe('useFormDraft', () => {
     expect(draftOf('basalt:form:anon')).toEqual({ v: 1, value: changed })
   })
 
-  test('a 1.x basalt:form:<key> is read once and moved to the owner key', () => {
-    localStorage.setItem('basalt:form:legacy', JSON.stringify({ v: 1, value: changed }))
+  test('a signed-out draft stays where it is when an owner-scoped form of the same key mounts', () => {
+    localStorage.setItem('basalt:form:signedout', JSON.stringify({ v: 1, value: changed }))
     const form = fakeForm()
-    render(<Host form={form} o={opts({ key: 'legacy' })} />)
-    expect(form.state.values).toEqual(changed)
-    expect(draftOf('basalt:form:u1:legacy')).toEqual({ v: 1, value: changed })
-    expect(localStorage.getItem('basalt:form:legacy')).toBeNull()
+    render(<Host form={form} o={opts({ key: 'signedout' })} />)
+    expect(form.state.values).toEqual(defaults)
+    expect(last.status).toBe('none')
+    expect(localStorage.getItem('basalt:form:u1:signedout')).toBeNull()
+    expect(draftOf('basalt:form:signedout')).toEqual({ v: 1, value: changed })
   })
 
   test('a File (serialised without its shape) and a password are rejected by the schema', () => {
