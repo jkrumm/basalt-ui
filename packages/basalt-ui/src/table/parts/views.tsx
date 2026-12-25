@@ -150,15 +150,20 @@ function useStoreViews(
 ): ViewList | undefined {
   const [loaded, setLoaded] = useState<readonly View[]>([])
   const [ready, setReady] = useState(false)
+  // Unlike `ready`, false while a list is pending or after it was rejected: a write over an unread
+  // list replaces stored views.
+  const listed = useRef(false)
   const [failed, setFailed] = useState(false)
   const [counts, setCounts] = useState<Readonly<Record<string, number>>>({})
   useEffect(() => {
     if (store === undefined) return
     let live = true
+    listed.current = false
     store.list(tableId).then(
       (list) => {
         if (!live) return
         setLoaded(list)
+        listed.current = true
         setReady(true)
       },
       () => {
@@ -207,6 +212,7 @@ function useStoreViews(
     canShare: store.share === true,
     counts,
     async commit(next) {
+      if (!listed.current) return false
       try {
         await writeStore(store, tableId, loaded, next)
       } catch {

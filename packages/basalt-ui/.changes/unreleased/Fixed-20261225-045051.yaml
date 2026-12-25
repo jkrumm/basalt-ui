@@ -1,0 +1,5 @@
+kind: Fixed
+body: With a caller's ViewStore, no view is written until list() has resolved, so + View can no longer replace a stored view while the list is loading or after it failed.
+time: 2026-12-25T04:50:51.016381+01:00
+custom:
+    Issues: "10753"
