@@ -34,6 +34,16 @@ const valuesOf = (w: NewOrderWords['validation']) =>
   })
 type Values = z.infer<ReturnType<typeof valuesOf>>
 
+/** A half-filled order: the submit schema's shape without its limits, so a reload restores any step. */
+const DRAFT: z.ZodType<Values> = z.object({
+  supplierId: z.string(),
+  reference: z.string(),
+  part: z.string(),
+  quantity: z.number().nullable(),
+  warehouse: z.enum(WAREHOUSES),
+  due: z.custom<CalendarDate>((v) => typeof v === 'string' && DAY_TEXT.test(v)).nullable(),
+})
+
 const ok =
   (schema: z.ZodType) =>
   (v: Values): boolean =>
@@ -83,7 +93,7 @@ function OrderPreview({
           },
           { label: w.total, value: total === null ? w.partTimesQuantity : f.money(total, 'EUR') },
           { label: w.deliverTo, value: words.warehouse[v.warehouse].label },
-          { label: w.due, value: v.due === null ? w.notSet : f.date(Date.parse(v.due)) },
+          { label: w.due, value: v.due === null ? w.notSet : f.date(v.due) },
         ]}
       />
     </div>
@@ -292,7 +302,7 @@ export function NewOrderDialog({
           steps={steps}
           preview={(v) => <OrderPreview v={v} suppliers={suppliers} parts={parts} words={words} />}
           submitLabel={words.submit}
-          draft={{ key: `ref-new-order-${supplier.id}`, version: 1, owner: null, schema }}
+          draft={{ key: `ref-new-order-${supplier.id}`, version: 1, owner: null, schema: DRAFT }}
         />
       </DialogContent>
     </Dialog>

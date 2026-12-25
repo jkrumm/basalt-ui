@@ -1,5 +1,5 @@
 import { useFormat, useControl } from 'basalt-ui'
-import type { Format, NavTarget } from 'basalt-ui'
+import type { CalendarDate, Format, NavTarget } from 'basalt-ui'
 import { EventList, RelationshipCard } from 'basalt-ui/cards'
 import type { QueryStateLike } from 'basalt-ui/cards'
 import { defineControlKind } from 'basalt-ui/controls'
@@ -203,7 +203,7 @@ function activityOf(
     at: Date.parse(o.ordered) + 10 * 3_600_000,
     actor: { name: o.buyer },
     title: w.placed(o.number),
-    body: w.linesDue(o.lines, f.date(Date.parse(o.due))),
+    body: w.linesDue(o.lines, f.date(o.due as CalendarDate)),
     icon: Plus,
   }))
   const received = orders
@@ -255,7 +255,7 @@ function RelatedParts({
             { label: words.relationFacts.stockValue, value: f.money(p.value, 'EUR') },
             {
               label: words.relationFacts.delivery,
-              value: f.date(Date.parse(p.nextDelivery), 'day'),
+              value: f.date(p.nextDelivery as CalendarDate, 'day'),
             },
           ]}
           href={partHref(p.id)}
@@ -382,7 +382,11 @@ function Overview({
                   edit({ rating })
                 },
               }),
-              { id: 'since', label: p.supplierSince, value: f.date(Date.parse(supplier.since)) },
+              {
+                id: 'since',
+                label: p.supplierSince,
+                value: f.date(supplier.since as CalendarDate),
+              },
               { id: 'currency', label: p.quotedCurrency, value: 'EUR' },
             ]}
           />

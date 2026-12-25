@@ -1,0 +1,5 @@
+kind: Fixed
+body: The shipped blocks count deliveries in the next 7 days without overdue ones, print calendar days as that day in zones west of UTC, restore a new-order draft left on the first step, and show no count on a saved view that holds a search term.
+time: 2026-12-25T04:46:13.914808+01:00
+custom:
+    Issues: "10774"

@@ -1,8 +1,9 @@
 import { useFormat } from 'basalt-ui'
+import type { NavTarget } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import type { QueryStateLike } from 'basalt-ui/cards'
+import { todayIn, useCalendarDefaults } from 'basalt-ui/core/zoned'
 import { Page, PageBar } from 'basalt-ui/page'
-import type { NavTarget } from 'basalt-ui'
 import { col, DataTable, useDataTable, useTableViews } from 'basalt-ui/table'
 import type { TableState, View, ViewStore } from 'basalt-ui/table'
 import { drag } from 'basalt-ui/ui/sortable-list'
@@ -71,6 +72,8 @@ const passes = (part: Part, view: View): boolean =>
       : f.values.includes(String(value))
   })
 
+const DAY = 86_400_000
+
 /** The team's views, held in memory over the parts they count: a stand-in for the server that stores and counts them. */
 export function createPartViews(
   parts: readonly Part[],
@@ -91,7 +94,9 @@ export function createPartViews(
     reorder: async (_table, ids) => {
       views = ids.flatMap((id) => views.filter((v) => v.id === id))
     },
-    count: async (_table, view) => parts.filter((part) => passes(part, view)).length,
+    // A search term is matched by the table alone, so such a view's count is unknown here.
+    count: async (_table, view) =>
+      view.state.request.q === '' ? parts.filter((part) => passes(part, view)).length : undefined,
   }
 }
 
@@ -131,6 +136,7 @@ export function ListPage({
   words = LIST_PAGE_WORDS,
 }: ListPageProps): ReactElement {
   const f = useFormat()
+  const { timeZone } = useCalendarDefaults()
   const parts = query.data
   const [last, setLast] = useState<string | null>(null)
   const t = useDataTable<Part>({
@@ -211,7 +217,11 @@ export function ListPage({
   const below = all.filter((p) => p.stock !== 'in-stock')
   const out = all.filter((p) => p.stock === 'out')
   const critical = out.filter((p) => p.tags.includes('critical')).length
-  const week = all.filter((p) => Date.parse(p.nextDelivery) - now <= 7 * 86_400_000).length
+  const today = Date.parse(todayIn(now, timeZone))
+  const week = all.filter((p) => {
+    const days = (Date.parse(p.nextDelivery) - today) / DAY
+    return days >= 0 && days <= 7
+  }).length
   const onOrder = all.filter((p) => p.plan === 'On order').length
   const outOnOrder = out.filter((p) => p.plan === 'On order').length
   const stockValue = all.reduce((sum, p) => sum + p.value, 0)
