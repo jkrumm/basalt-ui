@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/ui/file-upload.tsx
   - packages/basalt-ui/src/ui/file-upload.test.tsx
   - packages/basalt-ui/src/table/parts/range-editor.tsx
+issue: 11145
+outcome: done
 facts:
   why: |-
     Three gaps of the row sw-ship-bui-part-edges.
