@@ -6,6 +6,7 @@
 import { onlineManager } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../../tests/support/settle'
 import type { ChannelState, Scheduler } from '../../core/channel'
 import { createQueryClient } from '../query-client'
 import { NetworkError } from '../unwrap'
@@ -178,6 +179,34 @@ describe('nobody listening during the hold', () => {
     clock.advance(HYSTERESIS_MS)
     off = store.subscribe(() => {})
     expect(store.getSnapshot().reachable).toBe(true)
+  })
+
+  /** Recovers, then fails three times inside the hold, and the last subscriber leaves. */
+  async function leaveWithHeldOutage(): Promise<void> {
+    await repeat(3, fetchFailure)
+    clock.advance(HYSTERESIS_MS)
+    await poll('ok')
+    await repeat(3, fetchFailure)
+    expect(store.getSnapshot().reachable).toBe(true)
+    off()
+    // `dataUpdatedAt` counts milliseconds: the next answer must be newer.
+    const left = Date.now()
+    await settle({ until: () => expect(Date.now()).toBeGreaterThan(left) })
+  }
+
+  test('an answer while nobody listened voids the held outage', async () => {
+    await leaveWithHeldOutage()
+    await poll('ok')
+    clock.advance(HYSTERESIS_MS)
+    off = store.subscribe(() => {})
+    expect(store.getSnapshot().reachable).toBe(true)
+  })
+
+  test('with no answer meanwhile the held outage still applies', async () => {
+    await leaveWithHeldOutage()
+    clock.advance(HYSTERESIS_MS)
+    off = store.subscribe(() => {})
+    expect(store.getSnapshot().reachable).toBe(false)
   })
 })
 
