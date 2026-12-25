@@ -1,0 +1,54 @@
+title: 'The docs agents act on match the code'
+kind: docs
+prio: 10
+seat: { role: lead, moveUp: true }
+paths:
+  - 'docs/repo-reference.md'
+  - 'docs/factory-leads.md'
+  - 'docs/ROADMAP.md'
+  - 'docs/agents/cli.md'
+  - 'docs/agents/subpaths.md'
+  - 'docs/agents/layering.md'
+  - 'docs/DESIGN-CORE.md'
+  - 'apps/marketing/AGENTS.md'
+  - 'apps/marketing/src/AGENTS.md'
+  - 'apps/playground/AGENTS.md'
+  - 'apps/playground/src/AGENTS.md'
+  - 'docs/v3/ARCHITECTURE.md'
+  - 'docs/v3/DIRECTION.md'
+  - 'docs/v3/BRIEF.md'
+  - 'docs/v3/CONTRACT.md'
+  - 'docs/v3/CYCLES.md'
+  - 'docs/v3/EXPRESSION.md'
+  - 'docs/v3/IMPLEMENTATION-PLAN.md'
+  - 'packages/basalt-ui/AGENTS.md'
+  - 'docs/v3/expression/rescore-expr-13.md'
+  - 'docs/v3/specs'
+  - 'docs/v3/panel'
+  - 'docs/v3/PHASE-0.md'
+  - 'docs/v3/PLAN-REVISION.md'
+  - 'docs/v3/STOCKTAKE.md'
+  - 'docs/v3/BENCHMARK-REUI.md'
+  - 'docs/v3/issues/ga/README.md'
+  - 'docs/v3/spikes/two-pane.md'
+  - 'docs/v3/verdicts/showcase-gaps.md'
+  - 'docs/v3/verdicts/table-grid-research.md'
+  - 'docs/v3/verdicts/tanstack-map.md'
+  - 'docs/v3/port/verdict-brief.md'
+facts:
+  why: |-
+    Agents take these pages for the truth. 87 passages are wrong, repeated or needless; 34 of them make an agent act wrongly. docs/factory-leads.md:33-35 says that ARCHITECTURE.md wins over a brief, while CONTRACT.md says that it binds nothing; docs/repo-reference.md:43-54 calls the live marketing site frozen; docs/DESIGN-CORE.md:209-248 gives radii, sizes and an AreaGradient part of version 2.
+  what: |-
+    Read at 4bc913d60. One reader checked every checkable statement against the code, a second one tried to prove each page right; what is here is what it confirmed (25 December 2026).
+    The corrections, each with file, lines, the text that stands, what holds, the proof and the new text: ~/.local/state/plan/sweep/out/rest/corrections/sw-bui-docs-true.json on the mini. Passages per page: docs/DESIGN-CORE.md 16, docs/v3/CONTRACT.md 8, docs/factory-leads.md 6, apps/marketing/src/AGENTS.md 6, docs/v3/EXPRESSION.md 5, docs/repo-reference.md 4, docs/agents/cli.md 4, docs/v3/DIRECTION.md 4, docs/v3/IMPLEMENTATION-PLAN.md 4, docs/v3/CYCLES.md 3, packages/basalt-ui/AGENTS.md 3, docs/ROADMAP.md 2, docs/v3/BRIEF.md 2, docs/v3/port/verdict-brief.md 2, docs/agents/subpaths.md 1, docs/agents/layering.md 1, apps/marketing/AGENTS.md 1, apps/playground/AGENTS.md 1, apps/playground/src/AGENTS.md 1, docs/v3/ARCHITECTURE.md 1, docs/v3/expression/rescore-expr-13.md, rescore-expr-14.md, rescore-expr-15.md, rescore-expr-18.md, rescore-expr-19.md, rescore-n52-f4.md 1, docs/v3/specs/ (expr-14-contract.md, expr-15-contract.md) 1, and 10 more with fewer.
+  change: |-
+    In the root of the worktree run bun ~/.local/state/plan/sweep/out/rest/apply.ts sw-bui-docs-true. It puts in the plain replacements (45 when it was written) and prints the others with their proof; those are yours to work in. Read the whole diff against the sentence before and after each change. Where the code has moved since, write what holds now. A generated page is corrected in its source and then generated again, never by hand. When a page is deleted, change every pointer the correction names.
+  acceptance: |-
+    - The ship names how many corrections went in, and each one left out with its reason in a few words.
+    - Every path, command and make target in a changed line exists: checked by looking, not from the correction.
+    - make check passes, and with it the link, size and drift checks of the docs.
+    - Outside documentation only comments, generated pages and their sources change.
+  decided: |-
+    Corrections and deletions only, no new page and no new wording where a sentence is right: the sweep's.
+  not: |-
+    The words of a dated decision of the owner: the correction stands behind it, the decision keeps its text. Code behaviour: where the page is right and the code is wrong, file it.
