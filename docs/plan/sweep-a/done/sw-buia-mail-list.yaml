@@ -1,6 +1,8 @@
 title: 'A swipe asks before it deletes, and the mail list stays where the reader scrolled'
 kind: bug
 prio: 20
+issue: 10790
+outcome: done
 facts:
   why: |-
     A swipe on a row runs its action without the question that the button and the menu ask, so a delete with confirm deletes at once. After any arrow key the list keeps its target: when the next page or a new mail arrives, it jumps from where the reader scrolled back to that row. basalt-ui-mail pages its list this way; no app passes a swipe today, argo plans one.
