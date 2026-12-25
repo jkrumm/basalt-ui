@@ -1,0 +1,5 @@
+kind: Fixed
+body: Shift+Tab in a SmartInput with its completion list open moves focus back instead of picking an option.
+time: 2026-12-25T05:28:56.168131+01:00
+custom:
+    Issues: "10796"

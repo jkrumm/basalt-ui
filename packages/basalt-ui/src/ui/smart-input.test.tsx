@@ -230,3 +230,12 @@ describe('SmartInput', () => {
     expect(document.activeElement).toBe(input)
   })
 })
+
+test('Shift+Tab with the list open moves back instead of picking', async () => {
+  const { input } = setup()
+  await type(input, '#wo')
+  expect(listbox()).not.toBeNull()
+  // fireEvent returns false when the key's default was prevented.
+  expect(fireEvent.keyDown(input, { key: 'Tab', shiftKey: true })).toBe(true)
+  expect(input.value).toBe('#wo')
+})
