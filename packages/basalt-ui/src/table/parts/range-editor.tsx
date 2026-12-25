@@ -27,6 +27,12 @@ function stepOf([low, high]: readonly [number, number]): number {
   return 10 ** (Math.floor(Math.log10(high - low)) - 2)
 }
 
+/** The first value of the step grid from `low` at or above `high`: a slider stops only on its grid. */
+function gridEnd([low, high]: readonly [number, number], step: number): number {
+  // the tolerance and the precision drop float noise (0.7 / 0.001 is 700.0000000000001)
+  return Number((low + Math.ceil((high - low) / step - 1e-9) * step).toPrecision(12))
+}
+
 /** The min and max of a numeric column, with a two-thumb slider over its declared `bounds`. */
 export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
   const t = useMessages(table, common)
@@ -86,19 +92,19 @@ export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
         <Slider
           className="px-2"
           min={bounds[0]}
-          max={bounds[1]}
+          max={gridEnd(bounds, step)}
           step={step}
           {...(format !== undefined && { format })}
           thumbLabels={[t('table.rangeMin'), t('table.rangeMax')]}
           value={[shown[0] ?? bounds[0], shown[1] ?? bounds[1]]}
           onValueChange={(value) => {
             const [a, b] = value as readonly number[]
-            setShown([a ?? bounds[0], b ?? bounds[1]])
+            setShown([Math.min(a ?? bounds[0], bounds[1]), Math.min(b ?? bounds[1], bounds[1])])
           }}
           onValueCommitted={(value) => {
             const [a = bounds[0], b = bounds[1]] = value as readonly number[]
             // A thumb at the end of the scale is an open end, so the filter keeps values past it.
-            write(a <= bounds[0] ? null : a, b >= bounds[1] ? null : b)
+            write(a <= bounds[0] ? null : Math.min(a, bounds[1]), b >= bounds[1] ? null : b)
           }}
         />
       )}

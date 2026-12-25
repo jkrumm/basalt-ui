@@ -1,0 +1,5 @@
+kind: Fixed
+body: A number range filter whose bounds are off the slider step leaves the end open when a thumb is at the right end.
+time: 2026-12-25T08:24:02.288163+01:00
+custom:
+    Issues: "11073"
