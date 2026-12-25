@@ -67,6 +67,29 @@ describe('what git ignores', () => {
 })
 
 describe('runOxlint', () => {
+  it('reports every finding when one of them quotes "No files found"', () => {
+    const project = app("import 'left'\nconsole.log(1)\n")
+    writeFileSync(
+      join(project.root, '.oxlintrc.json'),
+      JSON.stringify({
+        rules: {
+          'no-console': 'error',
+          'no-restricted-imports': [
+            'error',
+            { paths: [{ name: 'left', message: 'No files found' }] },
+          ],
+        },
+      }),
+    )
+    expect(runOxlint(project, ['src/x.ts'])).toHaveLength(2)
+  })
+
+  it('reads a run over ignored files only as clean', () => {
+    const project = app('console.log(1)\n')
+    writeFileSync(join(project.root, '.oxlintignore'), 'src/x.ts\n')
+    expect(runOxlint(project, ['src/x.ts'])).toEqual([])
+  })
+
   it('reports the same findings in a JetBrains terminal, where oxlint names files as file URLs', () => {
     const project = app('console.log(1)\n')
     const plain = inTerminal(undefined, () => runOxlint(project, ['src/x.ts']))

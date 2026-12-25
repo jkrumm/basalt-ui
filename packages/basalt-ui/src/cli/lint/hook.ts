@@ -15,7 +15,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { holdsReactRules, isTranslated, managedSettings } from '../../lint/preset'
 import { weakeningDenial } from '../../lint/weakening-edit'
 import { BUDGET_PATH, LOWER_COMMAND, RAISE_COMMAND } from '../budget'
-import { CLI_OWNED_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
+import { CLI_OWNED_KEYS, CONSUMER_KEYS, MANIFEST_PATH, parseManifest } from '../manifest'
 import { OXLINT_PRESET_FILE, STYLELINT_PRESET_FILE } from '../presets'
 import { parseJsonc } from '../source-text'
 import { changedFiles, isScanned, scan } from './engine'
@@ -278,7 +278,7 @@ function manifestDenial(current: string | null, next: string | null): string | n
     if ('error' in was || !isTranslated(was.manifest) || isTranslated(read.manifest)) return null
     return `this edit takes ${MANIFEST_PATH} from two or more \`locales\` to fewer, which switches the literal-text guards off; keep every language the app ships, and waive a single line with a reasoned directive.`
   }
-  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (profile, roots, locales, partialLocales, catalogs, wordModules, bespoke, marketing, deepRender, authoredContent, viewports, states, classPrefixes, harnesses, hook, tokens, extra), then run \`basalt-ui sync\`.`
+  return `${MANIFEST_PATH} keys ${changed.join(', ')} are written by basalt-ui (\`init\`, \`sync\`, \`eject <name> --reason\`); edit only the consumer keys (${CONSUMER_KEYS.join(', ')}), then run \`basalt-ui sync\`.`
 }
 /** Every directory a placement writes a `basalt-` file into, whatever the manifest lists today. */
 const MANAGED_AGENT_FILE = new RegExp(

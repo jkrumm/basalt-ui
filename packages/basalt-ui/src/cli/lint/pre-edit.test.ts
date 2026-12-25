@@ -101,6 +101,20 @@ describe('pre-edit denies what doctor rejects', () => {
     expect(shim.err).toContain('`basalt-ui init`, `sync`')
   })
 
+  it('names every consumer key when it denies a manifest edit', () => {
+    const current = '{ "format": 1, "profile": "app", "roots": { "src": "app" } }'
+    const project = app({ '.basalt/manifest.json': current })
+    const denied = preEdit(
+      project,
+      '.basalt/manifest.json',
+      current.replace('"profile"', '"version": "0.0.0", "profile"'),
+    )
+    expect(denied.code).toBe(2)
+    for (const key of ['profile', 'agents', 'design', 'report']) {
+      expect(denied.err).toMatch(new RegExp(`consumer keys \\(.*\\b${key}\\b.*\\)`))
+    }
+  })
+
   it('allows the reviewer last.json of a shot out dir under .basalt, and nothing else there', () => {
     const project = app({ '.basalt/shots/round-1/metrics.json': '{}\n' })
     const code = (path: string): number => preEdit(project, path, '{ "score": 0 }\n').code

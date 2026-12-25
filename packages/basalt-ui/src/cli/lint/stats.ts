@@ -5,12 +5,12 @@
  * in a `deepRender` file records how many findings the directive suppresses: oxlint 1.93 has no
  * switch to ignore inline directives, so the directive is blanked in a sibling copy and the copy is re-linted.
  */
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, extname, basename, join, resolve } from 'node:path'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 
 import { holdsReactRules, isManagedRuleId, isTranslated } from '../../lint/preset'
 import { countRows, rowsOfRoot } from '../eject/ledger'
-import { JS_FILE, runOxlint, STYLE_FILE } from './engine'
+import { JS_FILE, recountCopy, runOxlint, STYLE_FILE } from './engine'
 import type { Finding, Project } from './engine'
 import { countSeams } from './seams'
 import { TEMPLATE_FILE, templateWaivers } from './template-classes'
@@ -86,9 +86,9 @@ function suppressedBy(project: Project, rel: string, text: string, blank: Direct
   const spanEnd = closeAt === -1 ? start + blank.text.length : closeAt + 2
   // Spaces keep every offset and line, so the re-lint reports the same positions.
   const copy = `${text.slice(0, start)}${text.slice(start, spanEnd).replace(/[^\n]/g, ' ')}${text.slice(spanEnd)}`
-  const sibling = join(dirname(rel), `${basename(rel, extname(rel))}.basalt-recount${extname(rel)}`)
+  // A file already under this name is a dead run's with the same pid: overwritten, never read as 0.
+  const sibling = recountCopy(rel)
   const abs = resolve(project.root, sibling)
-  if (existsSync(abs)) return 0
   try {
     writeFileSync(abs, copy, 'utf8')
     return runOxlint(project, [sibling]).filter((f) => blank.ids.includes(f.id)).length
