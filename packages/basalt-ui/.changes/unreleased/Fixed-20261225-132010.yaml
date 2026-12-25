@@ -1,0 +1,5 @@
+kind: Fixed
+body: An idle RunList (empty, waiting or failed runs only) no longer re-renders every second.
+time: 2026-12-25T13:20:10.576345+01:00
+custom:
+    Issues: "11032"
