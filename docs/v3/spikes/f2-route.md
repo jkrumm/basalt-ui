@@ -109,7 +109,7 @@ The scratch app's two source changes beyond the rows: the harness `vite.config.t
 
 ## Then
 
-- The orchestrator applies the five rows as one `chore: contract amendment` commit (the contract files are `check-contract-frozen` pinned) and records them in section 14. n3 needs the budget fixture re-measured if the sheet goes into `tailwind.css`.
+- The orchestrator applies the five rows as one commit and records them in section 14. n3 needs the budget fixture re-measured if the sheet goes into `tailwind.css`.
 - File the three defects against the table and page-kit Issues: n4 (one line in `table.css`), n13 and n14 (`page-bar.tsx`). Re-run `bun tools/spikes/f2-route/run.ts shot` after both; the 390 shots are the test.
 - Re-run the harness after the amendments: n1, n2, n3, n5 and n12 have anchors in `results/needs.json`; once a row lands, delete the workaround and its entry, and the verdict flips to PASS when `edgesForbidden` and `deepImports` are empty.
 - The route's `FilterSet` only counts as rendered once n12 is in: until then the port holds a hand-built slot.

@@ -331,12 +331,6 @@ jobs:
         if: matrix.kind == 'checks'
         run: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
 
-      # On a pull request the checkout is the merge commit, whose first parent is the base tip it was made from. On a push the base is the
-      # commit before the push (`before`): origin/master is by then a later merge, which may have amended a pin this push never touched.
-      - name: Contract frozen check (pinned contract files)
-        if: matrix.kind == 'checks'
-        run: bun packages/basalt-ui/scripts/check-contract-frozen.ts --base ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event_name == 'push' && github.event.before || 'origin/master' }}
-
       - name: Budgets gate (symbols, subpaths, rule lines, spec prose, routes, CLI lines)
         if: matrix.kind == 'checks'
         run: bun packages/basalt-ui/scripts/check-budgets.ts

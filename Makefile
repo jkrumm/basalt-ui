@@ -101,7 +101,6 @@ check-cheap:
 	bun scripts/check-legacy-names.ts || rc=1; \
 	bun run check-literals || rc=1; \
 	bun packages/basalt-ui/scripts/check-coverage.ts --check || rc=1; \
-	bun packages/basalt-ui/scripts/check-contract-frozen.ts || rc=1; \
 	exit $$rc
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
@@ -116,7 +115,7 @@ check-fragment-yaml:
 	@bun scripts/check-fragment-text.ts
 
 # What CI's `gate` job runs as `make check CI_SPLIT=1` (.github/workflows/ci.yml): the steps of `check` that no other CI job runs. The `checks`
-# job runs the formatters, lint, typecheck, budgets, coverage, drift and contract-frozen gates (the `gate` job runs the pack test after `ci-gate`), the `unit` job
+# job runs the formatters, lint, typecheck, budgets, coverage and drift gates (the `gate` job runs the pack test after `ci-gate`), the `unit` job
 # the build gate and the unit suite (which includes the contract tests), the `layout` shards the layout suite, the `quality-matrix` job
 # the quality matrix (`make quality-matrix`, sampled), so `check` whole would run each of those twice. Together the jobs
 # cover every step of `check`. It builds first, as `check` does: the lint-style gates read dist and the playground build.
@@ -142,7 +141,7 @@ check-pre:
 # `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
 # budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
 # checks are not here: `check-fast` has run them bare before this step (check-lint-types).
-# What check-cheap has judged on this same tree (format, literals, coverage, contract-frozen) is not run a second time.
+# What check-cheap has judged on this same tree (format, literals, coverage) is not run a second time.
 check-static: check-static-first check-gates-built check-pre-rest
 check-static-first:
 	@bun run check-test-waits
@@ -180,7 +179,6 @@ check-build:
 # suites; `check-fast` runs check-gates-built before its unit step, because its check-cheap has run the other two.
 check-gates: check-gates-built
 	@bun packages/basalt-ui/scripts/check-coverage.ts --check
-	@bun packages/basalt-ui/scripts/check-contract-frozen.ts
 
 check-gates-built:
 	@$(MAKE) --no-print-directory playground-doctor expression-doctor

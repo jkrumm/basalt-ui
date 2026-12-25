@@ -67,7 +67,7 @@ Imports point down only. Enforced by `import-boundary` and `check-dist-layering`
 packages/basalt-ui/                  # the only published package
   src/tokens/ src/css/  src/core/ (+ ports.ts)  src/router/ src/data/
   src/ui/*.tsx *.guard.ts            # compiled to dist/ui, also shipped as source: eject seed, agent-readable
-  src/{page,shell,cards,controls,table,charts,content,ai}/   # <dir>/core headless, <dir>/parts styled, <dir>/contract.ts types only, pinned
+  src/{page,shell,cards,controls,table,charts,content,ai}/   # <dir>/core headless, <dir>/parts styled, <dir>/contract.ts types only
   src/{vite,lint,testing,cli}/  agent/{rules,skills,reviewer,templates}  migrations/<version>.json
   docs/ (generated: llms.txt, llms-full.txt, <export>.md)  test/fixtures/{tokens,bridge,linewatch,console,full,lint}/
 tools/migrate-v3/  (unpublished codemods, deleted once consumers migrated)  apps/playground/ (8 routes, exemplar + oracle)  apps/marketing/ (frozen, DPO 19)
@@ -249,7 +249,7 @@ The prop-name rows are data in `packages/basalt-ui/scripts/glossary.ts`; `glossa
 | Styled part      | `src/ui/<name>.tsx` or `src/<dir>/parts`                  | Classes, `data-slot` on every rendered part, hit floor, coarse sizing | Business state, viewport JS      | Layout suite, axe                   |
 | Variants         | cva in the part                                           | Closed unions; at most `variant`, `size`, `tone`                      | `className` as a styling channel | Guard, `no-restyle`                 |
 | Default assembly | `src/<dir>/<name>.tsx`                                    | Anatomy; <=80 lines where a core exists                               | Re-implementing the core         | Exemplar at 1800x1200, 390x844      |
-| Contract         | `src/<dir>/contract.ts`                                   | Public types, pinned                                                  | Implementation                   | `check-contract-frozen`             |
+| Contract         | `src/<dir>/contract.ts`                                   | Public types                                                          | Implementation                   | review                              |
 | Guarantee, teach | Section 9; skills, generated `docs/<name>.md`             | Each "never" has one rung and one fixture; skills own why and which   | Prose owning a "never"           | Fixture through the hook, doc-drift |
 
 **One source, four outputs.** The cva table and part list generate, by one script: the type union, the `no-restyle` contract and message in the committed preset (gap-guardrail 4a), the props row in `docs/<name>.md` and `llms.txt`, and `SLOTS`.
@@ -344,7 +344,7 @@ Each domain concept document fills these fields; an empty field fails review.
 - **What `primitive-bypass` denies.** Data-mapped marks, SVG or HTML, drawn outside the geometry seam. A mark is data-mapped when a datum computes its position, size or colour (`data.map((d) => <rect … />)`, a `div` whose width is a datum's share). A page may draw any mark through the seam or through `CartesianChart` marks; static artwork (an icon, a fixed grid) stays legal. Until the seam exports ship, the rule keeps its `svg-data-marks` form, whose message names `CartesianChart` marks as the next rung; the seam exemption and the HTML form follow the exports.
 - **Where a bespoke form lives.** App code (the page's own chart file) or a recipe, never a new `./charts` export. The Rule of Three (3 or more copies in 2 or more repos, census V2 rule) and the `./charts` symbol ceiling stand (`EXPRESSION.md` hypothesis 3). A form repeated inside one app is extracted into that app's chart file; a fleet-wide one is filed as a kind candidate for review, never extracted by the builder.
 
-**Factory preconditions** (ext-factory; leads cannot be raised, so every decision lives in spec text): pilot Issue first; unhot MIGRATING, `llms.txt`, budgets before fan-out; contract files on master with `check-contract-frozen`; StatCard exemplar with owner verdict before fan-out; rebase-only merges; relaxed `merge-guard`. CI: one smoke fixture per PR, full matrix at merge or nightly.
+**Factory preconditions** (ext-factory; leads cannot be raised, so every decision lives in spec text): pilot Issue first; unhot MIGRATING, `llms.txt`, budgets before fan-out; contract files on master; StatCard exemplar with owner verdict before fan-out; rebase-only merges; relaxed `merge-guard`. CI: one smoke fixture per PR, full matrix at merge or nightly.
 
 ## 9. Enforcement inventory
 

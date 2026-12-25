@@ -208,7 +208,7 @@ tool-neutral, so a second target is additive and no reason to wait.
 
 1. **Trial app.** A new project from the packed tarball, `init --profile app` and one `site`, three or four real
    pages, a friction ledger. It stays as the CI fixture of section 3.
-2. **Freeze pass.** Section 4 as one wave, mostly deletions and renames, each a contract amendment with its
+2. **Freeze pass.** Section 4 as one wave, mostly deletions and renames, each a contract change with its
    migration row.
 3. **First port.** The smallest app with a shell, a table, a chart and a form, then argo: its 234 friction rows
    wrote this contract, so it is the test that counts. Change the API freely in this phase.

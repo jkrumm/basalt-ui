@@ -60,7 +60,6 @@ describe('the check tiers', () => {
     for (const gate of [
       'check-coverage.ts',
       'check-agent-doc-drift.ts',
-      'check-contract-frozen.ts',
       'guard-completeness.ts',
       'sync --force > /dev/null',
     ]) {
@@ -77,7 +76,6 @@ describe('the check tiers', () => {
       'bun run check-literals',
       'check-legacy-names.ts',
       'check-coverage.ts',
-      'check-contract-frozen.ts',
     ]) {
       const at = fast.indexOf(gate)
       expect({ gate, before: at > -1 && at < build }).toEqual({ gate, before: true })
@@ -92,7 +90,6 @@ describe('the check tiers', () => {
       ['bun run fmt:check', 'bun run pre:first'],
       ['bun run check-literals', 'bun run pre:first'],
       ['check-coverage.ts --check', 'check-coverage.ts --check'],
-      ['check-contract-frozen.ts', 'check-contract-frozen.ts'],
     ] as const) {
       expect({ once, runs: fast.split(once).length - 1 }).toEqual({ once, runs: 1 })
       expect(later).toContain(whole)
