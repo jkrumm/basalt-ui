@@ -17,6 +17,8 @@ paths:
   - packages/basalt-ui/src/router/unsaved-guard.ts
   - packages/basalt-ui/src/table/use-data-table.ts
   - packages/basalt-ui/blocks/settings-page/SettingsPage.tsx
+issue: 11033
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998, nothing run; re-check each line before acting.
