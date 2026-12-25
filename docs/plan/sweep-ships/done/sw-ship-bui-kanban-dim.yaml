@@ -4,6 +4,8 @@ prio: 35
 paths:
   - packages/basalt-ui/src/cards/kanban-card.tsx
   - packages/basalt-ui/src/cards/kanban-card.test.tsx
+issue: 11253
+outcome: done
 facts:
   why: |-
     940413c5c (row sw-ship-bui-kanban-live) draws such an action as a disabled button, but the card's button class has no paint for it: full strength, raised, bright under the pointer. The card head and the card menu dim theirs, and the head says aria-busy while loading.
