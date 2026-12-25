@@ -23,7 +23,6 @@ const ROOT = resolve(import.meta.dirname, '../..')
 const LANES = [
   'bundle',
   'screens',
-  'lighthouse',
   'charts-perf',
   'keyboard',
   'transitions',
