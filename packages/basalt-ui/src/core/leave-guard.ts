@@ -5,10 +5,15 @@
  */
 import { createContext, createElement, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { isUnsaved } from './form-dirty'
+import type { FormLike } from './ports'
 
 export type LeaveGuard = {
-  /** Marks unsaved edits inside; call the result once they are saved, discarded or gone. */
-  hold(): () => void
+  /**
+   * Marks unsaved edits inside; call the result once they are saved, discarded or gone. With
+   * `unsaved` the hold counts only while it returns true, read when something asks.
+   */
+  hold(unsaved?: () => boolean): () => void
   /**
    * Runs `proceed` now, or after the reader discards while something holds the guard. `onKeep`
    * runs if the reader keeps editing instead: a router blocker resets there.
@@ -26,7 +31,7 @@ export type LeaveGuard = {
 }
 
 export function createLeaveGuard(): LeaveGuard {
-  let held = 0
+  const holds = new Set<{ unsaved: () => boolean }>()
   let waiting: { proceed: () => void; onKeep: (() => void) | undefined } | null = null
   let passing = false
   const listeners = new Set<() => void>()
@@ -44,17 +49,15 @@ export function createLeaveGuard(): LeaveGuard {
     }
   }
   return {
-    hold() {
-      held += 1
-      let released = false
+    hold(unsaved = () => true) {
+      const hold = { unsaved }
+      holds.add(hold)
       return () => {
-        if (released) return
-        released = true
-        held -= 1
+        holds.delete(hold)
       }
     },
     request(proceed, onKeep) {
-      if (passing || held === 0) proceed()
+      if (passing || ![...holds].some((hold) => hold.unsaved())) proceed()
       else set({ proceed, onKeep })
     },
     pending: () => waiting !== null,
@@ -88,8 +91,8 @@ function linked(guard: LeaveGuard, outer: LeaveGuard): LeaveGuard {
     discard() {
       outer.pass(() => guard.discard())
     },
-    hold() {
-      const releases = [guard.hold(), outer.hold()]
+    hold(unsaved) {
+      const releases = [guard.hold(unsaved), outer.hold(unsaved)]
       return () => {
         for (const release of releases) release()
       }
@@ -100,10 +103,26 @@ function linked(guard: LeaveGuard, outer: LeaveGuard): LeaveGuard {
 /** The guard of the record panel around a part; `null` outside one. */
 export const LeaveGuardContext = createContext<LeaveGuard | null>(null)
 
-/** Holds the enclosing record panel's guard while `dirty`; nothing outside a panel. */
-export function useUnsaved(dirty: boolean): void {
-  const guard = useContext(LeaveGuardContext)
-  useEffect(() => (dirty && guard !== null ? guard.hold() : undefined), [dirty, guard])
+/**
+ * Holds `guard` while `form` has unsaved edits. The form is read when something asks: a push can move
+ * its defaults without a render of the part that holds.
+ */
+export function useFormHold(guard: LeaveGuard | null, form: FormLike<unknown>): void {
+  useEffect(() => {
+    if (guard === null) return undefined
+    const release = guard.hold(() => isUnsaved(form))
+    // Read on every change too, so the live defaults are known once the fields have unmounted.
+    const subscription = form.store.subscribe(() => void isUnsaved(form))
+    return () => {
+      subscription.unsubscribe()
+      release()
+    }
+  }, [guard, form])
+}
+
+/** Holds the enclosing record panel's guard while `form` has unsaved edits; nothing outside a panel. */
+export function useUnsaved(form: FormLike<unknown>): void {
+  useFormHold(useContext(LeaveGuardContext), form)
 }
 
 /**

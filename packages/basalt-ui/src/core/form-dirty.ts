@@ -10,6 +10,28 @@ type FormLike = {
   options: { defaultValues?: unknown }
 }
 
+/** The one part of TanStack's form api read here: `FormLike` does not name it, a fake form has none. */
+type WithFields = {
+  fieldInfo?: Record<string, { instance?: { form?: Pick<FormLike, 'options'> } | null } | undefined>
+}
+
+const liveForms = new WeakMap<object, Pick<FormLike, 'options'>>()
+
+/**
+ * The defaults `form` has now. react-form hands out a copy of its form whose `options` stay the first
+ * ones, so after a push or a save they are outdated; a mounted field holds the form itself. That form is
+ * kept once seen, because a field that unmounts lets go of it.
+ */
+export function liveDefaults(form: Pick<FormLike, 'options'>): unknown {
+  for (const field of Object.values((form as WithFields).fieldInfo ?? {})) {
+    const live = field?.instance?.form
+    if (live === undefined || live === form) continue
+    liveForms.set(form, live)
+    break
+  }
+  return (liveForms.get(form) ?? form).options.defaultValues
+}
+
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   if (typeof v !== 'object' || v === null) return false
   const proto = Object.getPrototypeOf(v) as unknown
@@ -34,13 +56,13 @@ function equal(a: unknown, b: unknown): boolean {
 }
 
 export function isPristine(form: FormLike): boolean {
-  return equal(form.state.values, form.options.defaultValues ?? {})
+  return equal(form.state.values, liveDefaults(form) ?? {})
 }
 
 /**
- * The one dirty test a guard asks before a form is dropped: TanStack's own flag first (after
- * `reset(values)` a wrapper form's `options` still hold its first defaults), then the structural
- * compare, so a value typed back to its default is not an unsaved edit.
+ * The one dirty test a guard asks before a form is dropped: TanStack's own flag first (a
+ * form with no field mounted yet has only its first defaults to compare), then the structural compare,
+ * so a value typed back to its default is not an unsaved edit.
  */
 export function isUnsaved(form: FormLike): boolean {
   return form.state.isDirty !== false && !isPristine(form)
