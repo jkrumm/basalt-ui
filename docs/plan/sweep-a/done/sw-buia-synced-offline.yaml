@@ -2,6 +2,8 @@ title: 'A synced setting changed while the server is unreachable is kept and sen
 kind: bug
 prio: 20
 after: [sw-buia-core-truth]
+issue: 11162
+outcome: done
 facts:
   why: |-
     When the server cannot be reached but the device still has a network (a dropped VPN, a stopped server), the page says offline and the setting the user just changed jumps back as if the server had refused it. When the server returns nothing sends it. The two modules mean different things by offline. No report names it yet, and it was read, not reproduced.
