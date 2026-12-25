@@ -3,7 +3,7 @@
  *
  *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b] [--shard n/of] [--bail]
  *
- * `--bail` ends the run at the first part whose pages load more than its recorded budget (matrix.ts's `budgetBreach`, the same
+ * `--bail` ends the run at the first part whose pages load more than its recorded budget plus the headroom (matrix.ts's `budgetBreach`, the same
  * judgement the check makes), before the part's pictures, which are most of the minutes: a run that will fail the check
  * fails in the first minutes, not after the whole measure. The check reads results the bailed run never writes, so a
  * bailed run is red by its exit code alone. It names one part; a run that must raise every budget (`UPDATE=1`) runs whole.
@@ -390,7 +390,7 @@ const partResults = await pool(parts, 4, async (part): Promise<PartResult> => {
   if (breach.length) {
     for (const b of breach) console.error(`astro-matrix: FAIL ${b}`)
     console.error(
-      'measure: --bail stopped at the first part past its budget; the rest is not measured (UPDATE=1 runs whole)',
+      'measure: --bail stopped at the first part past its budget and headroom; the rest is not measured (UPDATE=1 runs whole)',
     )
     process.exit(1)
   }

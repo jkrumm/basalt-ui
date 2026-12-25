@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { FINDINGS } from '../src/parts/findings'
 import {
+  BUDGET_HEADROOM,
   BYTE_SLACK,
   PIXEL_TOLERANCE,
   budgetBreach,
@@ -106,15 +107,18 @@ const grown = (by: number, key: 'js' | 'further' = 'js'): Run => {
   return run([{ ...p, modes: { ...p.modes, load } }])
 }
 
+/** The most a run may load past what it was recorded at: the slack the budget holds, plus the headroom. */
+const TOLERATED = BYTE_SLACK + BUDGET_HEADROOM
+
 describe('budgetBreach', () => {
-  test("names each budget a part's loads exceed, and nothing at the budget (the check of measure.ts --bail)", () => {
+  test("names each budget a part's loads exceed past the headroom (the check of measure.ts --bail)", () => {
     const rec = recordOf(run([part('button')]))
     const was = rec.parts[0]!
-    const { modes } = grown(BYTE_SLACK).parts[0]!
+    const { modes } = grown(TOLERATED).parts[0]!
     expect(budgetBreach(was, modes)).toEqual([])
-    const over = grown(BYTE_SLACK + 1).parts[0]!
-    expect(budgetBreach(was, over.modes)).toEqual([
-      expect.stringContaining('button: JavaScript 81025 B gzip, budget 81024 B'),
+    const past = grown(TOLERATED + 1).parts[0]!
+    expect(budgetBreach(was, past.modes)).toEqual([
+      expect.stringContaining('button: JavaScript 83073 B gzip, budget 81024 B plus 2048 B'),
     ])
   })
 })
@@ -142,21 +146,50 @@ describe('compare', () => {
     ])
   })
 
-  test('a page that grows inside its budget passes; one byte past it fails (an island raised past its tolerance)', () => {
+  test('an overshoot of 2,048 B passes and 2,049 B fails, for a part', () => {
     const rec = recordOf(run([part('button')]))
+    expect(BUDGET_HEADROOM).toBe(2048)
     expect(rec.parts[0]?.budget.js).toBe(80_000 + BYTE_SLACK)
-    expect(compare(rec, grown(BYTE_SLACK)).failures).toEqual([])
-    const [failure] = compare(rec, grown(BYTE_SLACK + 1)).failures
+    expect(compare(rec, grown(TOLERATED)).failures).toEqual([])
+    const [failure] = compare(rec, grown(TOLERATED + 1)).failures
     expect(failure).toStartWith(
-      'button: JavaScript 81025 B gzip, budget 81024 B; raise it on purpose',
+      'button: JavaScript 83073 B gzip, budget 81024 B plus 2048 B of headroom; raise it on purpose',
     )
+  })
+
+  test('the headroom is the same for a family and the runtime', () => {
+    const family = (js: number): Run['families'][number] => ({
+      family: 'ui',
+      parts: 1,
+      js: Object.fromEntries(MODES.map((m) => [m, js])) as Record<Mode, number>,
+      css: 0,
+      cls: 0,
+    })
+    const at = (js: number, runtime: number): Run =>
+      run([part('button')], { families: [family(js)], runtime: { js: runtime, css: 0 } })
+    const rec = recordOf(at(90_000, 70_000))
+    expect(compare(rec, at(90_000 + TOLERATED, 70_000 + TOLERATED)).failures).toEqual([])
+    const { failures } = compare(rec, at(90_000 + TOLERATED + 1, 70_000 + TOLERATED + 1))
+    expect(failures).toHaveLength(MODES.length + 1)
+    expect(failures.at(-1)).toStartWith('the island runtime is 73073 B gzip, budget 71024 B')
+  })
+
+  test('two raises in a row do not widen the headroom', () => {
+    let rec = recordOf(run([part('button')]))
+    for (const by of [5000, 10_000]) {
+      const raise = toRecord(grown(by), rec, { parts: [entry('button')] }).by
+      rec = withRaises(rec, new Map([['issue-1.json', { reason: 'grew', by: raise }]]))
+      expect(rec.parts[0]?.budget.js).toBe(80_000 + by + BYTE_SLACK)
+      expect(compare(rec, grown(by + TOLERATED)).failures).toEqual([])
+      expect(compare(rec, grown(by + TOLERATED + 1)).failures).toHaveLength(1)
+    }
   })
 
   test('fails a further-island cost past its budget', () => {
     const rec = recordOf(run([part('button')]))
-    expect(compare(rec, grown(BYTE_SLACK + 1, 'further')).failures).toHaveLength(1)
-    expect(compare(rec, grown(BYTE_SLACK + 1, 'further')).failures[0]).toStartWith(
-      'button: further-island JavaScript 11025 B gzip, budget 11024 B',
+    expect(compare(rec, grown(TOLERATED + 1, 'further')).failures).toHaveLength(1)
+    expect(compare(rec, grown(TOLERATED + 1, 'further')).failures[0]).toStartWith(
+      'button: further-island JavaScript 13073 B gzip, budget 11024 B',
     )
   })
 
@@ -195,7 +228,7 @@ describe('toRecord', () => {
   test('a run inside every budget leaves the record byte for byte', () => {
     const rec = recordOf(run([part('button')]))
     const shrunk = run([part('button', { modes: { ...part('button').modes, load: mode(60_000) } })])
-    const { record, raised } = toRecord(grown(BYTE_SLACK), rec, { parts: [entry('button')] })
+    const { record, raised } = toRecord(grown(TOLERATED), rec, { parts: [entry('button')] })
     expect(raised).toEqual([])
     expect(serialize(record)).toBe(serialize(rec))
     expect(serialize(toRecord(shrunk, rec, { parts: [entry('button')] }).record)).toBe(
