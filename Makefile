@@ -73,8 +73,9 @@ endif
 # Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (lint and
 # the type checks, the app doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
 # the unit step and a step host's copy read its dist; `check-static` then carries that dist to wherever the factory places it.
-# The app builds it makes may never come back from a step host, so the old ones are removed first: a layout run would
-# otherwise serve them.
+# It builds no app: nothing it runs reads one, and CI builds both. The old app builds are removed, because a later layout run
+# would serve them as they were before the change; it builds a missing one itself. `make quality-matrix` run by hand does not:
+# in a fresh tree run `make check-playground-builds` first.
 check-fast: ## Local check for a lead: static gates, builds, the unit tests the branch reaches; the browser suites and the pack test run in the pull request's CI
 	@$(MAKE) --no-print-directory check-unwrapped
 	@$(MAKE) --no-print-directory check-fragment
@@ -141,7 +142,7 @@ check-pre:
 # `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
 # budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
 # checks are not here: `check-fast` has run them bare before this step (check-lint-types).
-check-static: check-pre-first check-gates check-pre-rest check-playground-builds
+check-static: check-pre-first check-gates check-pre-rest
 
 # The static parts of `check`. `check-fast` runs check-lint-types bare; its static slot runs the other two (check-static).
 check-pre-static: check-pre-first check-lint-types check-pre-rest
