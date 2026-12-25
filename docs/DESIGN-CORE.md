@@ -14,9 +14,8 @@ flow, how depth is built, what every chart composes — not the concrete hues. A
 `DESIGN.md` instantiates the palette (the brand voltage, the per-series data dictionary) on top of
 the shipped rules.
 
-**Precedence** (for this repo and for a consumer repo alike): see root `AGENTS.md` §
-Consolidation doctrine / precedence chain. When this file and a shipped rule disagree, fix the rule
-to match (or update both deliberately) — this file is the source those rules are distilled from.
+**Precedence**: root `AGENTS.md` § Precedence. This file is the lowest: when it and a shipped rule, `MAINTAINING.md` or `docs/v3/CONTRACT.md`
+disagree, fix this file (or update both deliberately).
 
 > **This file governs the system, not the data.** Per-metric colour assignments live only in the
 > consumer's palette source (the executable `{light,dark}` source of truth), never here.
@@ -25,7 +24,7 @@ to match (or update both deliberately) — this file is the source those rules a
 
 Modern zinc. Cool-neutral zinc surfaces, low-contrast panel lift on a slightly darker page, depth
 via a tone step, a soft lit edge and a whisper shadow (no ring, never a bare hairline), one saturated
-sky-blue accent (no hex here — the derive engine at `DEFAULT_DERIVE_CONFIG` is ground truth, never
+sky-blue accent (no hex here — `deriveV3` at `DEFAULT_DERIVE_V3_CONFIG` is ground truth, never
 a prose table), and a three-font typographic system: body (`'Nunito Sans Variable'`), head
 (`'Hubot Sans Variable'`, `font-stretch: 88%`, headings/brand/card titles), mono
 (`'JetBrains Mono Variable'`, captions, times and code only). Chrome stays quiet; data and headings
@@ -160,17 +159,14 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
 - **Type carried by size + weight.** A three-font system, not a single system-sans: body
   (`'Nunito Sans Variable'`), head (`'Hubot Sans Variable'`, headings/brand/card titles at
   `font-stretch: 88%`), and mono (`'JetBrains Mono Variable'`) for captions, times and code only.
-  **Numerals are proportional sans with lining figures**: hero values, row labels, deltas, bar-list
-  and meter figures and body text all use `--basalt-font-numeral` (default
-  `var(--basalt-font-sans)`) with `font-variant-numeric: lining-nums`; `tabular-nums` stays in
-  table columns and axis ticks, where alignment is the job. The heading face keeps lining figures
-  and no slashed zero. The type ladder itself is defined once in `src/tokens/index.ts` (`BASALT.text.*` / `--basalt-text-*`) — no font-size literals at call sites.
+  **Numerals are the sans face**: hero values, deltas, bar-list figures, table columns and axis ticks add
+  `tabular-nums`; body text does not. The heading face keeps lining figures
+  and no slashed zero. The CSS ladder (`--basalt-text-*`, the `text-*` classes) is `TEXT_RUNGS` in `src/tokens/table.ts`; `BASALT.text.*` (numbers for inline styles) is `TEXT` in `src/tokens/core.ts` — no font-size literals at call sites.
 - **Responsive is three independent axes, not one breakpoint.** (1) **Size class** — the viewport,
   `compact` < 840 / `medium` < 1200 / `expanded` (`SIZE_CLASSES`); **shell chrome only** (bottom bar,
-  rail, sidebar, aside docking); `theme.breakpoints` derives from it. (2) **Container class** — a
-  component's own inline size (`CONTAINER_CLASSES`) via `@container`; card chrome and chart tiers
-  never read the viewport. A container name is a SHARED boundary, not a per-component scope:
-  `StatGroup` and `WidgetGrid` both declare `basalt-grid`, and a query resolves against the nearest.
+  rail, sidebar, aside docking), the Tailwind breakpoints `md` (840) and `xl` (1200). (2) **Container class** — a
+  component's own inline size (`CONTAINER_CLASSES`, the `@narrow`, `@regular` and `@wide` variants) via `@container`; card chrome and chart tiers
+  never read the viewport, and a query resolves against the nearest container.
   (3) **Pointer tier** — modality, not width: `--basalt-hit` 24px (WCAG 2.5.8), 44px under `(pointer:
   coarse)` (2.5.5); hover gates on `(hover: hover)`. A narrow desktop is not a phone. One exception: a
   chart legend caps the block axis at its 4px row gap (`--basalt-hit-gap-block`), so a wrapped legend's
@@ -201,54 +197,46 @@ Every change goes through the derive config and `src/tokens/` constants, never a
 The derive config an app sets is one accent seed, a neutral preset and vibrancy; radius has no knob,
 and density is the `data-density` attribute (§ Runtime attributes).
 
-| Scale         | Value                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spacing grid  | xs 8, sm 12, md 16, lg 20, xl 24 (`space-scale.ts`); gap between sibling cards 12, 1 inside a joined strip                                  |
-| Card inset    | 12 vertical, 16 horizontal; 12 horizontal in a compact container                                                                            |
-| Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                        |
-| Radius        | card 10, control 6, floating card 11, inset panel = control; tighter than the reference's 12                                                |
-| Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu); `md` 15 stays prose and form labels; inputs keep 16 under coarse pointers |
-| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects            |
-| Hero figure   | `kpi` 22, proportional sans 500, lining, -0.02em; page headline is the `h1` 26 recipe, not a token                                          |
-| Controls      | `ctl` 32, 44 under coarse pointers; dense 28 tier for toolbars at fine pointers only; nav row 32                                            |
-| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                            |
+| Scale         | Value                                                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacing grid  | xs 8, sm 12, md 16, lg 20, xl 24 (`space-scale.ts`); gap between sibling cards 12, 1 inside a joined strip                                                                 |
+| Card inset    | 12 vertical, 16 horizontal; 12 horizontal in a compact container                                                                                                           |
+| Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                                                       |
+| Radius        | card 14, inset 10, control 8, chip 5 (`tokens/table.ts`); the card's gutter is card minus inset, 4, so the inset is concentric                                             |
+| Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu), inputs and form labels, on every pointer; `md` 15 for card, chart and section titles; prose is `base` 16 |
+| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects                                           |
+| Hero figure   | `text-display` 30, sans 600, tabular; `text-lg` 18 for a long figure below `regular`; the page title is `text-lg` 18, an article's h1 `text-display` 30                    |
+| Controls      | `h-ctl` 28 dense (default), 32 normal, 40 comfortable; rows 32, 40, 48; coarse pointers keep the height and get a 44 px hit area; nav row 32                               |
+| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                                                           |
 
 ## Expression and review
 
-- **Data shape picks the encoding.** The catalogue (a decision table by data shape, with "is it even a
-  chart?" first) is `packages/basalt-ui/agent/skills/basalt-design/references/catalogue.md`; this file
-  keeps no copy.
+- **Data shape picks the encoding.** The decision is in `packages/basalt-ui/agent/skills/basalt-design/references/encoding.md`
+  and `chart-form.md`; this file keeps no copy.
 - **A fresh reviewer scores every component on Craft, Expression and Communication.** One failed item
   fails the component; [measured] items read `metrics.json`, never the eye. Items, banned filler and
-  severity: `packages/basalt-ui/agent/agents/basalt-design-reviewer.md`. Only a pass merges.
-- **The reviewer is calibrated.** Seeded known-bad boards must fail with the right citation; a reviewer that
-  misses a seeded defect is fixed before it gates (`docs/waves/design-parity/w31/calibration.md`).
-- **Reconciled decisions.** Deltas are text colour, never a fill; accent never marks selection; a
-  single-series sparkline is neutral; metric captions are mono uppercase `micro`; `Meter` and
-  `BarList` are not chart kinds (`src/cards`).
+  severity: `packages/basalt-ui/agent/reviewer/rubric.md`. Only a pass merges.
+- **Reconciled decisions.** A delta is the `DeltaBadge` pill, the verdict's ink on its tint; accent never marks selection; a
+  single-series sparkline is neutral; card captions are sentence-case sans; `Meter` and
+  `BarList` are not chart kinds (`src/ui/meter.tsx`, `src/cards`).
 
 ## Data visualization — the chart contract
 
-The signature surface. Ownership, the rung and its law: `docs/V2-SPEC.md` § 9.1.
+The signature surface. Ownership and the rung: `docs/v3/CONTRACT.md` § 1 and `packages/basalt-ui/MAINTAINING.md` § Layering.
 
 ### Kinds vs bespoke (Rule of Three)
 
-A **kind** is a recurring chart shape (`Lines`, `Bars`, `StackedArea`, `Donut`) with declarative,
-config-first props. When to extract one, stay bespoke or add a colour: `docs/V2-SPEC.md` § 9.10.
+A **kind** is a recurring chart shape (`Lines`, `Bars`, `Heatmap`, `Scatter`) with declarative,
+config-first props. One that fits no kind composes `CartesianChart` with custom marks (the shipped `basalt-charts` rule).
 
 ### Design rules for the marks
 
 - **Restraint over decoration.** Neutral structure (hairline grids ~6–8% neutral, thin crosshairs,
   restrained tooltips), coloured data. Structure-first chart selection (FT Visual Vocabulary): pick
   the chart for the data relationship, then apply the minimum colour.
-- **Area gradients.** A soft single-hue vertical gradient under a line — one `AreaGradient`
-  primitive emitting a `<linearGradient>` whose stops are `color-mix` of a CSS-var colour, with
-  global strength knobs (`--basalt-area-top` / `--basalt-area-bottom`). Default the fill **on** for plain
-  metric lines and **off** when the chart already carries zone/threshold fills (avoid double-fill
-  haze). Keep stacked-area bands **opaque** — fading them leaks lower bands and hurts readability.
-- **Signal-only colour, sans numbers** (Coinbase): up/down deltas are text colour only, never a fill;
-  metric values render in the proportional sans with lining figures (tabular only in table columns
-  and axis ticks).
+- **Area gradients.** A soft single-hue vertical gradient under a line is the series option `area: 'fade'`
+  (`'zones'` takes each y zone's fill); the host draws it at the fixed strengths `AREA_TOP` and `AREA_BOTTOM`
+  (`charts/core/theme.ts`). Off by default; leave it off where the chart already carries zone fills (double-fill haze).
 
 ### The consumer-series boundary
 
@@ -275,15 +263,11 @@ page shows at most three hues of figures.
 The teeth that keep the law from drifting:
 
 - **`basalt-ui lint`** and the shipped oxlint and stylelint presets — fail on colours bypassing the
-  central palette: raw `hex`/`rgb()`/`hsl()` in component/chart source and raw spacing equal to a
-  scale step. Scoped by the package.json `"basalt"` key (`{ roots }`); the escape hatch is a
-  waiver comment with a reason. (`basalt check-theme`, the 2.x text guard, was deleted in 3.0.)
-- **The `basalt` oxlint plugin rules** — `basalt/chart-engine-boundary` bans `@visx/*` and every
-  engine import outside the allowlist (`docs/V2-SPEC.md` § 9.8, shipped in the consumer preset
-  too); `basalt/token-layer-boundary` keeps `src/charts/**` and `src/tokens/**`
-  free of React UI code — upstream of the UI layer (repo-local only, a basalt-internal invariant,
-  not a consumer contract) AND resolving with only their own peers installed (CI-tested via
-  `scripts/pack-test.sh` + `scripts/check-dist-layering.mjs`).
+  central palette and on off-ladder spacing. Scoped by the `roots` of `.basalt/manifest.json`; the escape hatch is a
+  waiver comment with a reason.
+- **Import boundaries** — in an app `basalt/import-boundary` bans `@visx/*` and every engine import outside its
+  allowlist. In this repo's own source `no-restricted-imports` overrides (`scripts/gen-oxlint.ts`) do it, and
+  `scripts/check-dist-layering.mjs` with `scripts/pack-test.sh` proves on the built package that `charts` and `tokens` reach no UI library.
 - **The `ChartCard` contract is social** — it's easier to compose the
   primitives than to work around them. A markdown rule alone drifts; the colour/spacing guard is the
   failing build that makes the rest stick.

@@ -8,7 +8,7 @@ It is a cycle area under `docs/v3/CYCLES.md`, keyed `v3-cycle-expression-<n>`. T
 
 The benchmark is TuffUI (`github.com/yurigdesigner/tuffui`, MIT, read at `d9c5cc3` on 2026-11-12). Its 25 visualization components are 13,303 lines, about 530 each. The code they share is about 120 lines: a frame, five motion constants and `cn`. It has no chart library, no skill and no agent rules. Digest: `docs/v3/evidence/ext-tuffui-devices.md`.
 
-So the quality is not tooling. It is one encoding decision per case, made twelve recurring ways. basalt-ui ships the opposite bet:
+So the quality is not tooling. It is one encoding decision per case, made twelve recurring ways. On 2026-11-12, before cycle 1, basalt-ui shipped the opposite bet (the right column is that day's state; the geometry seam, readouts outside a chart, more kinds and a question-first skill have shipped since):
 
 | TuffUI does                                          | basalt-ui today                                                                                                                             |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ Row 3 was reworded on 2026-11-13, after cycle 1 and by owner decision: it used t
 
 ## Doctrine
 
-Changes 2 and 3 touch `ARCHITECTURE.md` § 7.3 and § 8 and the frozen `charts/contract.ts`. A cycle never edits those. It files a row with `checkpoint: spec`, and the owner rules on the Spec.
+Changes 2 and 3 touch `docs/v3/CONTRACT.md`, `charts/contract.ts` and the `primitive-bypass` rule. A cycle never edits those. It files a row with `checkpoint: gate`, and the owner rules on the Spec.
 
 ## The loop
 
@@ -53,7 +53,7 @@ One cycle is a trial, not a build. Six steps.
 
 1. **Pin.** Record the master sha and draw six cases from `docs/v3/expression/cases.md`: four with a reference, two native. A case runs in one cycle only.
 2. **Trial.** One fresh builder subagent per case, on the default worker tier, the tier a consumer's agent runs on. It gets the case text and nothing else from this track. It may read `packages/basalt-ui/agent/**`, `packages/basalt-ui/llms.txt` and the types of the published subpaths. It may not read `docs/v3/expression/**`, `docs/v3/evidence/ext-tuffui-devices.md`, `.claude/shots/**` or any TuffUI source. It builds one scenario in `apps/expression` (a folder under `src/scenarios/expr/`, one entry in `src/scenarios/registry.tsx` and one in `scenario-info.ts`) and returns. This is round 0.
-3. **Shoot.** `apps/playground/scripts/shots.ts` with `--dist apps/expression/dist` (build the app first: `bun --filter @basalt-ui/expression build`), both viewports, both schemes, with the keyboard frame (the log of the announcement after each arrow key, or the focused element where the keys move DOM focus between rows, which K3 reads), the list frame (the pointer on the second row of a list that shares a chart's focus, with the chart's dim state, which X3 reads) and the pointer sweep across the gap between two adjacent marks (the frame at the gap and its dim state, which X4 reads). Shots do not last: each run removes the PNGs and `dist/` of all but the three newest folders under `.evidence/v3-shots`, here and in the main checkout (`scripts/evidence/retain.ts`).
+3. **Shoot.** `apps/playground/scripts/shots.ts` with `--dist apps/expression/dist` (build the app first: `bun --filter @basalt-ui/expression build`), both viewports, both schemes. It takes the rest frames only; the lead tool of cycle 19 (untracked, `.evidence/v3-shots/expression-19/lead-shots.ts` in the main checkout) takes the keyboard frame (the log of the announcement after each arrow key, or the focused element where the keys move DOM focus between rows, which K3 reads), the list frame (the pointer on the second row of a list that shares a chart's focus, with the chart's dim state, which X3 reads) and the pointer sweep across the gap between two adjacent marks (the frame at the gap and its dim state, which X4 reads). Shots do not last: each run removes the PNGs and `dist/` of all but the three newest folders under `.evidence/v3-shots`, here and in the main checkout (`scripts/evidence/retain.ts`).
 4. **Score.** One fresh reviewer subagent per case reads the shots, the scenario source, `docs/v3/expression/rubric.md` and, for a referenced case, the reference shot named in `docs/v3/expression/references.md`. It returns the rubric scores and a verdict: `build`, `tie` or `reference`, by which answers the case's question faster.
 5. **Repair rounds.** The builder gets the reviewer's findings and tries again, at most twice. Each repaired build is shot and scored as in steps 3 and 4, by a reviewer that has not seen the case. The findings carry rubric knowledge to the builder, so only round 0 counts as a first try; rounds 1 and 2 measure how far feedback gets.
 6. **Diagnose and file.** Every point lost in round 0 is a finding with one class. Fix rows follow `CYCLES.md` step 6.
@@ -77,15 +77,15 @@ Each cycle file repeats the result rows of every earlier cycle under its own, so
 
 The class says which artifact changes. It replaces the class list of `CYCLES.md` step 5 for this area.
 
-| Class       | The builder                                                             | Fix lands in                                                        |
-| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `skill`     | Did not know to do it; the kit could                                    | `packages/basalt-ui/agent/skills/**` or `agent/rules/**`            |
-| `primitive` | Knew, and wrote glue because the kit could not                          | The kit, behind a Spec when it adds an export                       |
-| `doctrine`  | Was stopped or steered wrong by a lint rule, a guard or a rule's text   | A `checkpoint: spec` row against `ARCHITECTURE.md`                  |
-| `rubric`    | Built a defect the reviewer missed, or was marked down for a non-defect | `docs/v3/expression/rubric.md`, then the shipped reviewer           |
-| `case`      | Was misled by the case text                                             | `docs/v3/expression/cases.md`                                       |
-| `planned`   | Hit a gap an open plan row already owns                                 | No new row; the finding is appended to that row's brief as a `note` |
-| `factory`   | Not the builder: the lead lost time to the factory itself               | `factory signal file --repo software-factory`, never a row here     |
+| Class       | The builder                                                             | Fix lands in                                                                                 |
+| ----------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `skill`     | Did not know to do it; the kit could                                    | `packages/basalt-ui/agent/skills/**` or `agent/rules/**`                                     |
+| `primitive` | Knew, and wrote glue because the kit could not                          | The kit, behind a Spec when it adds an export                                                |
+| `doctrine`  | Was stopped or steered wrong by a lint rule, a guard or a rule's text   | A `checkpoint: gate` row against the lint rule, guard or rule text, or `docs/v3/CONTRACT.md` |
+| `rubric`    | Built a defect the reviewer missed, or was marked down for a non-defect | `docs/v3/expression/rubric.md`, then the shipped reviewer                                    |
+| `case`      | Was misled by the case text                                             | `docs/v3/expression/cases.md`                                                                |
+| `planned`   | Hit a gap an open plan row already owns                                 | No new row; the finding is appended to that row's brief as a `note`                          |
+| `factory`   | Not the builder: the lead lost time to the factory itself               | `factory signal file --repo software-factory`, never a row here                              |
 
 A `skill` or `primitive` fix names at least two cases it serves, from this cycle or the bank. A fix that serves one case is a recipe at most.
 
@@ -114,11 +114,3 @@ Until then each cycle adds `v3-cycle-expression-<n+1>` after its fix rows (while
 ## Owner calibration
 
 The reviewers score against the rubric, and the rubric is calibrated against the owner's own verdicts on running builds. The calibration set is every case he has judged: n06, c08, c09 and c07 (`docs/v3/cycles/expression-2.md` § Owner calibration, which added the X items) and n02, n04, n07, n15, n27, n32 and n35 (`docs/v3/expression/calibration-owner-2.md`, which added the R items and the rendering cap). A case he marked down that the rubric passed is a `rubric` finding; the fix is rescored on that case's last-round shots by fresh reviewers before it lands, and it holds only when the case then fails. Each new owner review adds its cases to the set and a calibration page of its own.
-
-## Gate
-
-3.0 is the last chance to change the charts contract: consumers are held until it is published, and no major may follow it. So the structural part of this track gates 3.0, and the rest does not.
-
-- `v3-freeze-g4` waits for cycle 1, and through it so do the teardown and `v3-ga-prep`.
-- A fix row of class `primitive` or `doctrine` joins the `after` of `v3-freeze-g4`. So does the next cycle, as long as the current one has such a P1 open.
-- Once a cycle reports no open `primitive` or `doctrine` P1, later cycles leave the freeze alone. Skill, rubric and case findings ship in minors, and convergence may come after GA.

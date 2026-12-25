@@ -208,7 +208,7 @@ choice card, checkbox matrix, tag input and one-time code; the library site.
 
 **Out.** Whiteboard, network map, map view, a user-arranged dashboard grid, the invoice editor, a runtime font choice.
 
-**Against the stock-take.** `STOCKTAKE.md` found that the design holds and needs no second restructuring. That stands
+**Against the stock-take.** The stock-take of 2026-11-21 found that the design holds and needs no second restructuring. That stands
 for the engine and the API shape. It does not stand for the look: sections 3.1 to 3.3 join its freeze list.
 
 ## 9. Stale docs found, not fixed

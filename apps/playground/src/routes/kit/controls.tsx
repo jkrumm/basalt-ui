@@ -106,7 +106,7 @@ function Photos(): ReactElement {
 /**
  * Page controls: the page bar's tabs switch table and cards, its controls are one `FilterSet` (text, enum,
  * segmented and a date range), and the table keeps saved views. The range's custom span is two native date
- * inputs: `DateRangePicker` cannot bind a range field yet (docs/v3/verdicts/showcase-gaps.md).
+ * inputs: `DateRangePicker` cannot bind a range field yet (`RangeRenderer` in packages/basalt-ui/src/controls/renderers.tsx).
  */
 function ControlsRoute(): ReactElement {
   const { t } = useLingui()

@@ -1,5 +1,7 @@
 # TanStack map: what basalt binds, and how
 
+Record of 2026-11-20. Since the review of 2026-11-30 the engines (Table, Virtual, Charts, Hotkeys) are dependencies of the package; only Router, Query and Form are optional peers (`docs/v3/CONTRACT.md` § 2).
+
 Verdict: basalt takes TanStack Form as a new optional subpath, `basalt-ui/form`, built on `createFormHook`; takes TanStack Start as a host option of `basalt-ui init` with no runtime subpath and no peer; keeps the five bindings it has (Router, Query, Table, Virtual, Charts); takes Hotkeys as a pinned beta peer of `./shell` (Issue 2570), waits on DB until it tags 1.0; and refuses Pacer and Store, which give a UI kit nothing to pre-bind. Every binding stays an optional subpath behind an optional peer, in the pattern of `basalt-ui/router`: the core, `ui/*`, `./charts` and `./tokens` import none of it, and a plain Vite React app without the peer installs, builds and passes `pack-test`.
 
 The page answers the owner's direction of 2026-11-20 (Issue 2525): "we love TanStack and want to use Start, Query, Hotkey, Form, DB, etc. all they have. But BasaltUI may also work with Vite or so." Before it, the kit bound part of the family and stayed neutral on the rest with no written position; `ARCHITECTURE.md` section 10 refused the Form peer and Hotkeys. Four `agw research` runs (standard depth) read the docs listed per library on 2026-11-20, and `npm view` read every version, tag and peer range the same day. The Spec that turns the takes into parts is the factory artifact of Issue 2525.

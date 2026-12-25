@@ -150,7 +150,7 @@ No fleet manifest: which repo migrates when is the held rows' business after 3.0
 
 ## 4. The sequence: one channel (decided 2026-11-09)
 
-Master computes `3.0.0` directly. No `next.N`, no `v2` release line, no dist-tag selection, no 2.29.1 cut. Row-by-row effect: [PLAN-REVISION](../PLAN-REVISION.md). Issue steps keep their numbers so existing citations stay valid; steps 2 and 3 are gone.
+Master computes `3.0.0` directly. No `next.N`, no `v2` release line, no dist-tag selection, no 2.29.1 cut. Issue steps keep their numbers so existing citations stay valid; steps 2 and 3 are gone.
 
 ### 4.1 Order (each step ships alone)
 
@@ -330,7 +330,7 @@ The doctrine failed because nothing checked it: 395 to 104 symbols in 2.0, then 
 
 ## 11. Repo slimming (master only; `v2` and history keep everything; git history is the archive, per BRIEF)
 
-F today: `docs/` 8.9 MB, 134 tracked non-v3 files; `docs/waves` 2.7 MB; `pkg/MIGRATING.md` 6,850 lines / 800 KB, **in the published tarball**. **Skeleton commit:** move `argo-friction.md` to `docs/v3/acceptance/` (it feeds section 6.5), delete `docs/waves/**`, `docs/archive/**`, `MANTINE-THEMING.md`, `FRAMEWORK-FREE.md`, `ASIDE-SPEC.md`, `CONTROLS-SPEC.md`, `STATUS.md`, `MATURATION-LEDGER.md`, `V2-SPEC.md`; `AGENTS.md` citations and the precedence chain change in the same commit; `DESIGN-CORE.md` is the one survivor, rewritten. **First v3 release:** `pkg/MIGRATING.md` restarts as one 2.x-to-3.0 section generated from rows (old content stays on `v2` and the 2.x tarballs). **First gallery Issue:** `apps/playground` to 8 routes, `demo + scenarios <= 10k` lines (P0-13; was 14 route files, 21k lines). **Step 1:** `apps/marketing` frozen, deploy path-scoped, rebuilt late as the docs site (DPO 19). **After GA, at fleet green:** `tools/migrate-v3` and `docs/v3/{evidence,panel}` deleted; contract becomes `docs/V3-SPEC.md`.
+F today: `docs/` 8.9 MB, 134 tracked non-v3 files; `docs/waves` 2.7 MB; `pkg/MIGRATING.md` 6,850 lines / 800 KB, **in the published tarball**. **Skeleton commit:** move `argo-friction.md` to `docs/v3/acceptance/` (it feeds section 6.5), delete `docs/waves/**`, `docs/archive/**`, `MANTINE-THEMING.md`, `FRAMEWORK-FREE.md`, `ASIDE-SPEC.md`, `CONTROLS-SPEC.md`, `STATUS.md`, `MATURATION-LEDGER.md`, `V2-SPEC.md`; `AGENTS.md` citations and the precedence chain change in the same commit; `DESIGN-CORE.md` is the one survivor, rewritten. **First v3 release:** `pkg/MIGRATING.md` restarts as one 2.x-to-3.0 section generated from rows (old content stays on `v2` and the 2.x tarballs). **First gallery Issue:** `apps/playground` to 8 routes, `demo + scenarios <= 10k` lines (P0-13; was 14 route files, 21k lines). **Step 1:** `apps/marketing` frozen, deploy path-scoped, rebuilt late as the docs site (DPO 19). **After GA, at fleet green:** `tools/migrate-v3` and `docs/v3/evidence` deleted; contract becomes `docs/V3-SPEC.md`.
 
 ## 12. How consumers enter at different depths
 

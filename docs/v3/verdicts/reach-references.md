@@ -1,7 +1,7 @@
 # Verdict: the ten ReUI references, rebuilt (reach-reference-pages)
 
 Issue 3999, 2026-12-01. The question: can basalt-ui v3 build the ten references the owner picked after the ReUI benchmark
-(`docs/v3/BENCHMARK-REUI.md`) from its public exports alone, the way a consumer would? Each was built as a playground
+from its public exports alone, the way a consumer would? Each was built as a playground
 page under `apps/playground/src/routes/kit/reach/`, from the shipped skills, with seeded data through a query, every
 control in the URL, loading, empty and error frames, a phone form and both schemes. No ReUI code, data or asset was
 copied; the reference images stay outside git.

@@ -1,6 +1,6 @@
 # Roadmap
 
-What basalt-ui does not ship yet and why. An item moves into `docs/plan.yaml` when an app names it: a public part
+What basalt-ui does not ship yet and why. An item becomes a plan row (`docs/plan/<plan>/<key>.yaml`) when an app names it: a public part
 needs a named consumer (`docs/repo-reference.md`). None of these needs a break in 3.0.0's foundation; each note says
 what it builds on.
 
@@ -67,9 +67,7 @@ TanStack Router is the router ([the contract](v3/CONTRACT.md) § 2): the shell, 
 
 ## Site and consumers
 
-- The landing page of basalt-ui.com gets its own effort after 3.0.0.
-- The owner files each port of a 2.x app with [the port brief](v3/port/port-brief.md): rb first, after the release; the
-  second is chosen after rb's verdict.
+- The owner files each port of a 1.x or 2.x app with [the port brief](v3/port/port-brief.md).
 
 ## Checks
 

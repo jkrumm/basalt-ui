@@ -23,16 +23,13 @@
   a push. When a CI job fails, rerun only what failed (`make quality-matrix
   BASALT_MATRIX_ROUTES=<route,route>`; `make astro-matrix ASTRO_PARTS=<id,id>`; the failing layout file or
   `make layout-fast`), fix and push (`docs/validation.md` § The two quality matrices).
-- The wave process is retired: work comes from Issues and `docs/plan.yaml` only. Leads rest on
-  `docs/v3/ARCHITECTURE.md` and `docs/v3/DIRECTION.md`; superseded specs live in git history and on `v2`.
-- Paths in a facts file's `shared_append_only` are shared aggregators: edit only your own lines; on a rebase
-  conflict keep both sides or re-run the named generator (`export-surface --update`, `gen-ui`, `bun install`);
-  an Issue without the path never edits it.
-- v3 is rewritten in place on master and verified with `apps/playground` and `examples/*`, never against pinned
-  consumers.
+- The wave process is retired. Work comes from Issues and the plan rows `docs/plan/<plan>/<key>.yaml` (done ones under `done/`; `docs/plan.yaml` is empty). Leads rest on
+  `docs/v3/CONTRACT.md`; `docs/v3/ARCHITECTURE.md` and `docs/v3/DIRECTION.md` are history and bind nothing; superseded specs live in git history and on `v2`.
+- On a rebase conflict in a shared aggregator (export-surface shards, `consumers.json`, `bun.lock`) keep both sides or re-run its generator (`export-surface.mjs --update`, `gen-ui`, `bun install`).
+- Verify a change with this repo's apps (`apps/playground`, `apps/expression`, `apps/playground-astro`, `apps/marketing`), never against pinned consumers.
 - A plan row whose facts are only `brief: <path>` (and an optional `note`): that file on master is your complete
   brief. Read it first, ship by stating each of its `acceptance` lines met or not met, and where it conflicts with
-  `docs/v3/ARCHITECTURE.md`, the architecture wins and the PR says so.
+  `docs/v3/CONTRACT.md`, the contract wins and the PR says so.
 
 ## Screenshots and visual checks without a dev server
 
