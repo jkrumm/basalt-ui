@@ -87,7 +87,7 @@ async function send(res: ServerResponse, response: Response): Promise<void> {
   if (response.body && response.headers.get('content-type')?.startsWith('text/event-stream')) {
     // An event stream never ends on its own: hand each chunk on, and cancel it when the page goes.
     res.flushHeaders()
-    await pipeline(Readable.fromWeb(response.body as ReadableStream), res)
+    await pipeline(Readable.fromWeb(response.body as unknown as ReadableStream), res)
     return
   }
   res.end(Buffer.from(await response.arrayBuffer()))
