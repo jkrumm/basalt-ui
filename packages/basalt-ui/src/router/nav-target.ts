@@ -91,6 +91,25 @@ function isPlainClick(event: MouseEvent<HTMLAnchorElement>): boolean {
 }
 
 /**
+ * The address the browser gets for an in-app path: the router's `rewrite` (which carries the base
+ * path) applied input then output, so a path already written with the base does not get it twice.
+ * Without a rewrite the path stays as written.
+ */
+function addressOf(router: AnyRouter | undefined, href: string): string {
+  const rewrite = router?.rewrite
+  if (rewrite === undefined) return href
+  const origin = router?.origin ?? 'http://localhost'
+  let url = new URL(href, origin)
+  for (const step of [rewrite.input, rewrite.output]) {
+    const next = step?.({ url })
+    if (next !== undefined) url = new URL(next, origin)
+  }
+  return url.origin === new URL(origin).origin
+    ? `${url.pathname}${url.search}${url.hash}`
+    : url.href
+}
+
+/**
  * A path string through the router: a real `<a href>` (middle click, copy link, no script) whose
  * plain click navigates in place, so the Query cache, the shell state and in-flight work survive.
  */
@@ -102,7 +121,9 @@ function InAppLink({ href, onClick, ...rest }: LinkProps & { href: string }): Re
     event.preventDefault()
     void router.navigate({ href })
   }
-  return createElement('a', { href, onClick: handle, ...rest })
+  const download = (rest as { download?: unknown }).download
+  const written = download === undefined || download === false ? addressOf(router, href) : href
+  return createElement('a', { href: written, onClick: handle, ...rest })
 }
 
 /**
