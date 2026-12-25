@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/data/unwrap.ts
   - packages/basalt-ui/src/data/synced-runtime.ts
   - packages/basalt-ui/src/data/live/connection.ts
+issue: 11252
+outcome: done
 facts:
   why: |-
     Rests of the row sw-buia-synced-offline (c938f14d1, 6d728c56d), each run on the tree by a second reader.
