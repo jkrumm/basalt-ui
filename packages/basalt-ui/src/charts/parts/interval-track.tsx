@@ -3,7 +3,8 @@
  * hour, the steps of a run by elapsed time, the outages of a line by day). Each row is a band; spans of
  * one row that overlap take a lane each, and a series on the `back` layer spans the row's full height
  * behind the lanes and takes none. A span is a tinted block: its series' registered `{ light, dark }`
- * pair mixed into the card at `TINT`, or outlined; with one lane series the spans paint neutral and the
+ * pair mixed into the card at `TINT`, outlined, or hatched (one grammar with `BandStrip`: solid is
+ * work, hatched waits, outline is to come, a ring is a mark); with one lane series the spans paint neutral and the
  * accent is kept for the focused span. A datum with no end is a point; coincident points take a lane each. A mark
  * draws at least `MIN_MARK_PX`. Labels are placed by the kit's lane pass at the plot's own px width
  * (after, inside, before, else dropped by priority; never cut), so no page writes a breakpoint.
@@ -30,14 +31,14 @@ import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
 import { exactClock, headerDay } from '../chart-dates'
 import { chartLabels } from '../chart-labels'
-import type { ChartName, SeriesColor } from '../contract'
+import type { ChartName, ChartSelection, SeriesColor } from '../contract'
 import type { FocusSource } from '../../core/focus-store'
 import { engineRow, xGuide } from '../core/compile'
 import type { CartesianDefinition } from '../core/compile'
 import { engineTooltip } from '../core/cursor'
 import { cardPortal } from '../core/portal'
 import { xScaleFor } from '../core/scales'
-import { CHART_THEME, CV, GRID_LINE } from '../core/theme'
+import { CHART_THEME, CV, CV_STATUS, GRID_LINE } from '../core/theme'
 import { engineFocusHandler, hostFocusProps, useFocusHandle } from '../focus'
 import { ChartEngine, idPrefixOf } from '../host'
 import { dateTickFormat } from '../date-tick-format'
@@ -45,6 +46,9 @@ import { ChartLegend } from '../legend'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import type { ChartSeries, ChartTooltipRow, ResponsiveChartHeight } from '../types'
 import { cssColor, toChartState } from './cartesian-adapt'
+import { chartSelection, indexMap, withSelection } from './cartesian-selection'
+import { HatchDefs, hatchCss, hatchUrl } from './hatch'
+import type { Hatch } from './hatch'
 import { assignLanes } from '../../core/lanes'
 import { mark } from '../../core/messages/mark'
 import { useMessages } from '../../core/messages/use-messages'
@@ -60,8 +64,16 @@ export type IntervalSeries<K extends string = string> = {
   label: string
   /** A `{ light, dark }` pair from the app's series file. */
   color: SeriesColor
-  /** `solid` (default) tints the span; `outline` draws it hollow (declined, planned, free). */
-  fill?: 'solid' | 'outline' | undefined
+  /**
+   * `solid` (default) tints the span; `hatched` draws diagonal lines in its color on a pale ground
+   * (waiting); `outline` draws it hollow (declined, planned, free).
+   */
+  fill?: 'solid' | 'outline' | 'hatched' | undefined
+  /**
+   * A span of this series with no end (`getEnd` returns `null`) is still running: it runs to the
+   * end of the axis with an open right side, not a point.
+   */
+  open?: boolean | undefined
   /**
    * `back` draws the series' spans the row's full height behind the lanes, taking no lane (a free
    * block, a maintenance window). Default `lane`.
@@ -105,6 +117,15 @@ export type IntervalTrackProps<
     xTitle?: string | undefined
     /** `false` hides the legend. */
     legend?: false | undefined
+    /** A ring round a span in a status tone (a run that was for nothing): `warn`, `bad` or none. */
+    getMark?: ((d: T) => 'warn' | 'bad' | null) | undefined
+    /**
+     * A click and Enter propose the span under the pointer or focus, a click on blank ground
+     * `null`; the selected span takes a ring in the brand color.
+     */
+    selection?: ChartSelection<T> | undefined
+    /** A figure at the end of each row (a sum), right aligned with tabular figures. */
+    rowEnd?: ((row: string) => string) | undefined
     /** Rows after the span row (a status, an owner). `false` turns the tooltip off. */
     tooltip?:
       | false
@@ -151,6 +172,13 @@ const SEAM_PX = 1
 /** The row extent's band: a quiet neutral, under the tint of the quietest span. */
 const BAND_SHARE = 0.08
 
+/** A ring's stroke by tone, px: told apart by weight as well as hue. */
+const MARK_PX = { warn: 1.5, bad: 2.5 } as const
+/** A selected span's ring, px. */
+const SELECT_PX = 2
+/** Air before a row's end figure, px. */
+const ROW_END_AIR = 8
+
 /**
  * The most of a color mixed into the card that still holds `ink` at 4.5:1 for any color at all
  * (black on the light card, white on the dark one): 43 % and 25 % with the shipped tokens, held here
@@ -178,6 +206,8 @@ type Item<T> = {
   start: number
   end: number
   point: boolean
+  /** No end yet, on a series marked `open`: it runs to the end of the axis. */
+  open: boolean
   series: string
   label: string | null
   priority: number
@@ -218,6 +248,7 @@ function trackModel<T>(input: {
   getLabel: ((d: T) => string | null) | undefined
   getPriority: ((d: T) => number) | undefined
   back: ReadonlySet<string>
+  open: ReadonlySet<string>
 }) {
   const { data, rows } = input
   const rowIndex = new Map(rows.map((r, i) => [r, i]))
@@ -226,21 +257,25 @@ function trackModel<T>(input: {
     if (row === undefined) return []
     const start = toNum(input.getStart(d))
     const endX = input.getEnd?.(d) ?? null
-    const end = endX === null ? start : Math.max(start, toNum(endX))
     const series = input.getSeries(d)
-    return [{ i, d, row, start, end, series }]
+    const open = endX === null && input.open.has(series)
+    const end = endX === null ? start : Math.max(start, toNum(endX))
+    return [{ i, d, row, start, end, series, open }]
   })
   const items: Item<T>[] = []
   const laneCounts = rows.map((_, r) => {
     const own = raw.filter((it) => it.row === r)
     const laned = own.filter((it) => !input.back.has(it.series))
-    const { lanes, count } = assignLanes(laned)
+    // An open span holds its lane to the end of the axis.
+    const { lanes, count } = assignLanes(
+      laned.map((it) => (it.open ? { ...it, end: Number.MAX_SAFE_INTEGER } : it)),
+    )
     for (const it of own) {
       const k = laned.indexOf(it)
       items.push({
         ...it,
         lane: k === -1 ? -1 : (lanes[k] ?? 0),
-        point: it.end === it.start,
+        point: it.end === it.start && !it.open,
         label: input.getLabel?.(it.d) ?? null,
         priority: input.getPriority?.(it.d) ?? it.end - it.start,
       })
@@ -285,6 +320,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     legend,
     tooltip,
     focus: focusSource,
+    getMark,
+    selection,
+    rowEnd,
     height,
     phase,
     empty,
@@ -318,11 +356,50 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     () => new Set<string>(series.filter((s) => s.layer === 'back').map((s) => s.key)),
     [series],
   )
+  const open = useMemo(
+    () => new Set<string>(series.filter((s) => s.open === true).map((s) => s.key)),
+    [series],
+  )
   const model = useMemo(
     () =>
-      trackModel({ data, rows, getRow, getStart, getEnd, getSeries, getLabel, getPriority, back }),
-    [data, rows, getRow, getStart, getEnd, getSeries, getLabel, getPriority, back],
+      trackModel({
+        data,
+        rows,
+        getRow,
+        getStart,
+        getEnd,
+        getSeries,
+        getLabel,
+        getPriority,
+        back,
+        open,
+      }),
+    [data, rows, getRow, getStart, getEnd, getSeries, getLabel, getPriority, back, open],
   )
+  // One pattern per hatched series: its paint on the tint a solid span of it would take.
+  const hatches = useMemo(() => {
+    const single = isOneSeries(series)
+    return new Map<string, Hatch>(
+      series.flatMap((s, i) => {
+        if (s.fill !== 'hatched') return []
+        const color = paintOf(s, single)
+        const id = `${idPrefixOf(chartId, 'hatch')}-${i}`
+        return [[s.key, { id, color, ground: tint(color, TINT) }] as const]
+      }),
+    )
+  }, [series, chartId])
+  const indexOf = useMemo(() => indexMap(data), [data])
+  const pick = selection?.onSelect
+  const selected = selection?.selected ?? null
+  const controller = useMemo(
+    () =>
+      pick === undefined ? undefined : chartSelection(data, indexOf, { selected, onSelect: pick }),
+    [data, indexOf, selected, pick],
+  )
+  const markWord = (d: T): string | undefined => {
+    const tone = getMark?.(d) ?? null
+    return tone === null ? undefined : t(tone === 'warn' ? 'mark.warnMark' : 'mark.badMark')
+  }
   const fill = height === 'fill'
   const boxHeight =
     height ??
@@ -363,7 +440,13 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
       (tops[r] ?? 0) + ROW_PAD * 0.5,
       (tops[r] ?? 0) + (laneCounts[r] ?? 1) + ROW_PAD * 1.5,
     ]
-    const header = (it: Item<T>): string => it.label ?? formatRow(rows[it.row] ?? '')
+    const header = (it: Item<T>): string => {
+      const name = it.label ?? formatRow(rows[it.row] ?? '')
+      const tone = getMark?.(it.d) ?? null
+      return tone === null
+        ? name
+        : `${name}, ${t(tone === 'warn' ? 'mark.warnMark' : 'mark.badMark')}`
+    }
 
     const tooltipOptions = showTooltip
       ? {
@@ -376,7 +459,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
             const s = seriesByKey.get(it.series)
             const when = it.point
               ? instantText(it.start)
-              : t('mark.rangeBetween', instantText(it.start), instantText(it.end))
+              : it.open
+                ? t('mark.openFrom', instantText(it.start))
+                : t('mark.rangeBetween', instantText(it.start), instantText(it.end))
             const head: ChartTooltipRow = {
               label: s?.label ?? it.series,
               value: when,
@@ -390,7 +475,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         }
       : (false as const)
 
-    return {
+    const compiled: CartesianDefinition = {
       chart: ({ width, height: boxPx }: ChartBuildContext): StoredChartSpec => {
         const cls = resolveContainerClass(width)
         // Round ticks over the domain (whole hours on a time axis), as many as the class holds.
@@ -423,7 +508,10 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         })
         const widest = Math.max(0, ...rowText.map(measure))
         const left = Math.ceil(widest) + ROW_LABEL_AIR
-        const right = Math.ceil(measure(tickText(hi)) / 2) + 2
+        const endText = rowEnd === undefined ? [] : rows.map(rowEnd)
+        const endRoom =
+          endText.length > 0 ? Math.ceil(Math.max(0, ...endText.map(measure))) + ROW_END_AIR : 0
+        const right = Math.max(Math.ceil(measure(tickText(hi)) / 2) + 2, endRoom)
         const bottom = X_AXIS_PX + (xTitle ? X_TITLE_PX : 0)
         const plotW = Math.max(1, width - left - right)
         const plotH = Math.max(1, boxPx - MARGIN_TOP - bottom)
@@ -432,8 +520,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         // A mark draws at least MIN_MARK_PX: a short span or a point is widened about its time and
         // held inside the plot, so a mark at the edge never reaches the row labels.
         const markX = (it: Item<T>): [number, number] => {
-          if (it.end - it.start >= minSpan) return [it.start, it.end]
-          const mid = (it.start + it.end) / 2
+          const end = it.open ? hi : it.end
+          if (end - it.start >= minSpan) return [it.start, end]
+          const mid = (it.start + end) / 2
           const x1 = Math.max(lo, Math.min(mid - minSpan / 2, hi - minSpan))
           return [x1, x1 + minSpan]
         }
@@ -491,21 +580,55 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
           ...series.filter((s) => s.layer === 'back'),
           ...series.filter((s) => s.layer !== 'back'),
         ]
-        // One interactive mark per series, the same whatever is focused, so the pointer's hit never moves.
+        // One interactive mark per series (two where it has open spans), the same whatever is focused, so the pointer's hit never moves.
         for (const s of ordered) {
           const boxes = items.filter((it) => it.series === s.key).map(boxOf)
           if (boxes.length === 0) continue
           const color = paintOf(s, single)
-          marks.push(
-            rect(boxes, {
-              id: `span:${s.key}`,
-              ...AT_BOX,
-              radius: RADIUS,
-              ...(s.fill === 'outline'
-                ? { fill: CV.surface, stroke: color, strokeWidth: OUTLINE_PX }
-                : { fill: seriesPaint(s, single), stroke: CV.surface, strokeWidth: SEAM_PX }),
-            }),
-          )
+          const hatch = hatches.get(s.key)
+          const paint = hatch ? hatchUrl(hatch.id) : seriesPaint(s, single)
+          // An open span is a mark of its own: cut square at the axis' end and, as an outline, with no
+          // stroke of its own. Its edges are drawn below, three of four.
+          for (const open of [false, true]) {
+            const own = boxes.filter((b) => (b.item?.open === true) === open)
+            if (own.length === 0) continue
+            marks.push(
+              rect(own, {
+                id: open ? `span:${s.key}:open` : `span:${s.key}`,
+                ...AT_BOX,
+                radius: open ? 0 : RADIUS,
+                ...(s.fill === 'outline'
+                  ? { fill: CV.surface, stroke: open ? 'none' : color, strokeWidth: OUTLINE_PX }
+                  : { fill: paint, stroke: CV.surface, strokeWidth: SEAM_PX }),
+              }),
+            )
+          }
+        }
+        // The open right side: an edge above, below and before the span, none after it.
+        const openBoxes = items.filter((it) => it.open).map(boxOf)
+        for (const s of ordered) {
+          const own = openBoxes.filter((b) => b.item?.series === s.key)
+          if (own.length === 0) continue
+          // Three thin boxes: an engine rule spans the whole plot, an edge only its span.
+          const color = paintOf(s, single)
+          const wide = (LIFT_PX * span) / plotW
+          const high = (LIFT_PX * total) / plotH
+          const edges: [string, (b: Box<T>) => Box<T>][] = [
+            ['top', (b) => ({ ...b, y2: b.y1 + high })],
+            ['bottom', (b) => ({ ...b, y1: b.y2 - high })],
+            ['start', (b) => ({ ...b, x2: b.x1 + wide })],
+          ]
+          for (const [side, cut] of edges)
+            marks.push(
+              decorative(
+                rect(own.map(cut), {
+                  id: `open-${side}:${s.key}`,
+                  ...AT_BOX,
+                  inset: 0,
+                  fill: color,
+                }),
+              ),
+            )
         }
         // The focused span takes a ring in its own color (the accent on a one-series track) and a lane
         // span lifts one tone, to the cap; every other span keeps its paint. Decorative: no pointer.
@@ -520,7 +643,11 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
                 ...AT_BOX,
                 radius: RADIUS,
                 // A back span is a ring only: a tint over its full row would cover the lanes on it.
-                fill: s.fill === 'outline' || s.layer === 'back' ? 'none' : tint(ring, TINT_CAP),
+                // A tint would cover a hatched span's lines: it takes the ring only.
+                fill:
+                  s.fill === 'outline' || s.fill === 'hatched' || s.layer === 'back'
+                    ? 'none'
+                    : tint(ring, TINT_CAP),
                 stroke: ring,
                 strokeWidth: LIFT_PX,
               }),
@@ -546,7 +673,14 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
               const sp = spans.find((x) => x.key === it.i)
               return it.label === null || sp === undefined
                 ? []
-                : [{ ...sp, text: it.label, priority: it.priority }]
+                : [
+                    {
+                      ...sp,
+                      text: it.label,
+                      priority: it.priority,
+                      noInside: hatches.has(it.series),
+                    },
+                  ]
             })
             const { placed } = placeLaneLabels(labels, marksOn, {
               width: plotW,
@@ -575,6 +709,63 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
               }),
             ),
           )
+
+        // Rings last, a little outside the span, so no neighbour cuts one.
+        for (const tone of ['warn', 'bad'] as const) {
+          const ringed = items.filter((it) => getMark?.(it.d) === tone).map(boxOf)
+          if (ringed.length > 0)
+            marks.push(
+              decorative(
+                rect(ringed, {
+                  id: `ring-${tone}`,
+                  ...AT_BOX,
+                  radius: RADIUS,
+                  inset: 0,
+                  fill: 'none',
+                  stroke: CV_STATUS[tone],
+                  strokeWidth: MARK_PX[tone],
+                }),
+              ),
+            )
+        }
+        const picked = selected === null ? [] : items.filter((it) => it.d === selected).map(boxOf)
+        if (picked.length > 0)
+          marks.push(
+            decorative(
+              rect(picked, {
+                id: 'selection',
+                ...AT_BOX,
+                radius: RADIUS,
+                inset: -SELECT_PX / 2,
+                fill: 'none',
+                stroke: CV.brand,
+                strokeWidth: SELECT_PX,
+              }),
+            ),
+          )
+        if (endText.length > 0) {
+          const ends = endText.map((value, r) => ({
+            id: r,
+            x: hi,
+            y: (tops[r] ?? 0) + ROW_PAD + (laneCounts[r] ?? 1) / 2,
+            text: value,
+          }))
+          marks.push(
+            decorative(
+              text(ends, {
+                id: 'row-ends',
+                x: 'x',
+                y: 'y',
+                key: 'id',
+                text: 'text',
+                fill: CV.ink,
+                anchor: 'end',
+                dx: right,
+                fontSize: LABEL_SIZE,
+              }),
+            ),
+          )
+        }
 
         const guide = xGuide({
           model: xModel,
@@ -623,8 +814,20 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
       tooltip: tooltipOptions,
       // With `focus` the wrapper is the one tab stop and steps the track itself.
       ...(ownsKeys && { keyboard: false as const }),
+      // With a selection a click names what it is on: blank ground is `null`, not the nearest span.
+      ...(controller !== undefined && { maxFocusDistance: 4 }),
     }
+    return withSelection(
+      compiled,
+      controller as unknown as CartesianDefinition['selection'] | undefined,
+    )
   }, [
+    boxCache,
+    hatches,
+    getMark,
+    selected,
+    rowEnd,
+    controller,
     model,
     rows,
     rowExtent,
@@ -653,6 +856,12 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         // The swatch shows the paint its spans take: neutral on a one-series track, tinted when solid.
         color: seriesPaint(s, isOneSeries(series)),
         mark: s.fill === 'outline' ? ('hollow' as const) : ('bar' as const),
+        ...(s.fill === 'hatched' && {
+          hatch: hatchCss(
+            paintOf(s, isOneSeries(series)),
+            tint(paintOf(s, isOneSeries(series)), TINT),
+          ),
+        }),
         ...(s.legend !== undefined && { legend: s.legend }),
         getValue: () => null,
       })),
@@ -682,15 +891,27 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     >
       {focus !== undefined && resolved === null ? (
         <div
-          {...hostFocusProps(focus, { label: ariaLabel, role: t('mark.chartRole') }, (key, index) =>
-            stepTrack(model.items, key, index === null ? undefined : focus.items[index], (d) =>
-              focus.items.indexOf(d),
-            ),
+          {...hostFocusProps(
+            focus,
+            { label: ariaLabel, role: t('mark.chartRole') },
+            (key, index) => {
+              // The wrapper owns the keys, so Enter proposes the focused span here.
+              if (key === 'Enter' && pick !== undefined && index !== null) {
+                pick(focus.items[index] ?? null)
+                return index
+              }
+              const at = index === null ? undefined : focus.items[index]
+              return stepTrack(model.items, key, at, (d) => focus.items.indexOf(d))
+            },
           )}
           {...(fill && { style: FILL_WRAP })}
         >
           {engine}
           {focus.live}
+          {/* The app words the focus readout; the ring's tone is the track's to say. */}
+          <span aria-live="polite" data-mark-live="" style={SR_ONLY}>
+            {focused === null ? '' : markWord(focused)}
+          </span>
         </div>
       ) : (
         engine
@@ -707,10 +928,19 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
           concealed={resolved !== null}
         />
       )}
+      <HatchDefs hatches={[...hatches.values()]} />
     </div>
   )
 }
 
+const SR_ONLY: CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+}
 const AT_BOX = { x1: 'x1', x2: 'x2', y1: 'y1', y2: 'y2', key: 'id' } as const
 /**
  * Color names a category only when there are two: one lane series paints neutral, and the accent is

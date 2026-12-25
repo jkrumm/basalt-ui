@@ -18,6 +18,7 @@ export {
   type BandStripSeries,
   type BandSpan,
   type BandFold,
+  type BandStretch,
 } from './parts/band-strip'
 export { Heatmap, type HeatmapProps, type HeatmapState } from './parts/heatmap'
 export { Treemap, type TreemapProps, type TreemapShade, type TreemapState } from './parts/treemap'

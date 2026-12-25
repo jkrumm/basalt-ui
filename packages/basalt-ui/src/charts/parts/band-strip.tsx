@@ -2,9 +2,14 @@
  * `BandStrip` — a 1-D state strip: one gap-free band per slot over the shared x axis, no y
  * dimension (`docs/V2-SPEC.md` § 9.3). Each band is in one of the `states`, tinted by the state's
  * color (or an intensity `fill` of the datum's own), optionally carrying an inset `marker`.
- * Absence is a state like any other: a flat, unhatched fill whose color differs from every
- * measured state's, not only by alpha. Name it with `absentState` and a folded band can carry an
- * `absentFraction` share of it.
+ * Absence is a state like any other: a flat fill whose color differs from every measured state's,
+ * not only by alpha, or pale hatching where the page asks for it (`absent: 'hatched'`). Name it
+ * with `absentState` and a folded band can carry an `absentFraction` share of it.
+ *
+ * One grammar with `IntervalTrack`: solid is work, hatched waits. With `labels` the neighbouring
+ * bands of one state read as one stretch that carries its name, and the legend goes once every
+ * stretch is named. `selection` proposes such a stretch. At a height too small for axis words
+ * (`BARE_MAX_PX`) the strip is its bands alone.
  *
  * The rung supplies the legend, cursor, crosshair and tooltip. The visible bands are decorative
  * rects on the rung's `[0, 1]` zone scale (a band scale pads its slots, a strip must not), and an
@@ -23,6 +28,7 @@ import { NON_FINITE } from '../../format/shared'
 import { BASALT, alpha } from '../../tokens'
 import { CV } from '../core/theme'
 import { compileCartesian } from '../core/compile'
+import type { CartesianDefinition } from '../core/compile'
 import { samePlots } from '../core/plot-context'
 import type { PlotSizes } from '../core/plot-context'
 import { ChartEngine, idPrefixOf } from '../host'
@@ -43,6 +49,7 @@ import type {
   ChartEvent,
   ChartName,
   ChartRefLine,
+  ChartSelection,
   ChartTooltipConfig,
   SeriesColor,
   XConfig,
@@ -57,7 +64,11 @@ import {
   toEngineTooltip,
   toEngineXRefLine,
 } from './cartesian-adapt'
-import { emphasis } from '../marks'
+import { emphasis, inkOn } from '../marks'
+import { measure as textWidth } from '../label-widths'
+import { chartSelection, withSelection } from './cartesian-selection'
+import { HatchDefs, hatchCss, hatchUrl } from './hatch'
+import type { Hatch } from './hatch'
 import { rowX } from '../types'
 import type { AxisConfig, ChartMarks, ChartSeries, ChartX, PlotContext, PlotRow } from '../types'
 
@@ -72,7 +83,12 @@ export type BandStripSeries<T> = Omit<NamedChartState, 'color'> & {
    */
   format?: ((d: T) => string | null) | undefined
   color: SeriesColor
+  /** The label in a band where `label` does not fit (`labels`). */
+  short?: string | undefined
 }
+
+/** A stretch of neighbouring bands of one state, by its first and last datum. */
+export type BandStretch<T> = { first: T; last: T }
 
 /** A state as the paint reads it: its color resolved to one CSS value. */
 type PaintedState<T> = Omit<BandStripSeries<T>, 'color'> & { color: string }
@@ -120,12 +136,27 @@ export type BandStripProps<T, K extends string = string> = ChartName & {
   data: readonly T[]
   /** The shared x axis: a slot's value, and its format, domain, ticks and title. */
   x: XConfig<T>
-  /** A pixel height, or `'fill'` for the parent's height. */
+  /** A pixel height, or `'fill'` for the parent's height; at 24 px and under, bands alone with no x axis or words. */
   height?: number | 'fill' | undefined
   /** The load state: a `Phase`, or the query result a frame reads. */
   phase?: Phase | QueryStateLike | undefined
-  /** `false` hides the legend, which otherwise names every state when there are two or more. */
-  legend?: false | undefined
+  /**
+   * `false` hides the legend of two or more states, `true` keeps it; unset, it goes once `labels`
+   * names every stretch.
+   */
+  legend?: boolean | undefined
+  /**
+   * Writes each state's `label` into its stretches of neighbouring bands, left aligned: the `short`
+   * one where the long one does not fit, none where neither does (the tooltip has it).
+   */
+  labels?: boolean | undefined
+  /**
+   * A click and Enter propose the stretch under the pointer or focus as its first and last datum, a
+   * click on blank ground `null`. The strip rings the stretch that starts at `selected.first`.
+   */
+  selection?: ChartSelection<BandStretch<T>> | undefined
+  /** How the `absentState` paints: its flat fill (default) or pale hatching in its color. */
+  absent?: 'flat' | 'hatched' | undefined
   /** Charts with the same cursor name share one hover; a chart that must not share omits it. */
   cursor?: string | undefined
   /**
@@ -147,8 +178,8 @@ export type BandStripProps<T, K extends string = string> = ChartName & {
   /**
    * The `states` key that means "not measured". A band in it is flat-filled like any state; a
    * band in another state paints its `absentFraction` share in this state's color, and the
-   * tooltip adds this state's row. Absent stays a legended, flat state, never a
-   * hatch: it reads as "no data" by hue and by sitting at the band's right edge, not as zero.
+   * tooltip adds this state's row. Absent stays a legended state, flat by default: it reads as
+   * "no data" by hue and by sitting at the band's right edge, not as zero.
    */
   absentState?: K | undefined
 }
@@ -177,6 +208,15 @@ const rootStyle: CSSProperties = {
 }
 const DEFAULT_MIN_BAND_PX = 3
 const DEFAULT_MARKER_INSET = 6
+/** A stated height at or under this holds no axis words: the bands take the whole box. */
+const BARE_MAX_PX = 24
+const LABEL_SIZE = BASALT.text.micro
+/** Air before and after a band's label, px. */
+const LABEL_PAD = 4
+/** Room beyond the width table for a wider face, as the lane labels take (`LABEL_SLACK`). */
+const TEXT_SLACK = 1.2
+/** The share of the absent color in a hatched absence's ground. */
+const HATCH_GROUND = 25
 
 /** The whole strip is one row: a fixed unit domain, no ticks, no grid. */
 const STRIP_AXIS = {
@@ -197,7 +237,28 @@ type Glyph = { f: number; glyph: string }
 /** Cells sharing one paint: a `rect` mark takes a constant fill and opacity. */
 type Layer = { fill: string; opacity: number; cells: Cell[] }
 /** A slot that answers the pointer: its own source datum, and the (possibly merged) one it reads. */
-type Hit<T> = { slot: number; source: T; state: string; datum: T }
+type Hit<T> = {
+  slot: number
+  source: T
+  state: string
+  datum: T
+  /** The first slot of the stretch the slot belongs to. */
+  stretch: number | undefined
+}
+/** A shown primary part of one band, in slot order. */
+type Run = {
+  state: string
+  fill: string
+  f0: number
+  f1: number
+  /** A marker sits on it: no label stands there. */
+  marked: boolean
+  from: number
+  to: number
+}
+/** A stretch: the slots `[from, to)` and the zone `[f0, f1]` of one state's neighbouring bands. */
+type Stretch = { from: number; to: number; f0: number; f1: number; runs: Run[] }
+type Label = { f: number; text: string; ink: string; backing: Cell | undefined }
 
 /** Appends a cell to the layer with this paint, creating it in first-use order. */
 function paintInto(layers: Map<string, Layer>, fill: string, opacity: number, cell: Cell): void {
@@ -219,6 +280,10 @@ type LayoutInput<T> = {
   height: number
   /** Legend-hover dimming for a state key. */
   emphasis: (key: string) => number
+  /** The absent state's paint where it is not its flat fill (a pattern), and its ground. */
+  absentPaint: { fill: string; ground: string } | undefined
+  /** Whether the stretches carry their names. */
+  labels: boolean
 }
 
 /** NaN and out-of-range fractions (a 0/0 on an un-folded slot) must not reach an SVG attribute. */
@@ -266,6 +331,8 @@ type PaintCtx<T> = {
   emphasis: (key: string) => number
   /** The strip's absent state, when it names a real entry of `states`. */
   absentKey: string | undefined
+  absentPaint: LayoutInput<T>['absentPaint']
+  runs: Run[]
 }
 
 /**
@@ -276,6 +343,7 @@ function paintSpan<T>(
   ctx: PaintCtx<T>,
   span: BandSpan,
   cell: { f0: number; f1: number },
+  slots: { from: number; to: number },
 ): { primary: boolean; absent: boolean } {
   const { states, visible, absentKey } = ctx
   const state = states.get(span.state)
@@ -294,17 +362,23 @@ function paintSpan<T>(
   const primary = state ? primaryShown : share < 1
   const absentStyle = absentKey === undefined ? undefined : states.get(absentKey)
   const split = cell.f1 - (cell.f1 - cell.f0) * share
-  if (primary)
-    paintInto(
-      ctx.base,
-      span.fill ?? (state ? alpha(state.color, state.fillOpacity ?? 1) : UNKNOWN_FILL),
-      ctx.emphasis(span.state),
-      { ...cell, f1: split, y0: 0, y1: 1 },
-    )
+  if (primary) {
+    const flat = span.fill ?? (state ? alpha(state.color, state.fillOpacity ?? 1) : UNKNOWN_FILL)
+    const fill = span.state === absentKey ? (ctx.absentPaint?.fill ?? flat) : flat
+    paintInto(ctx.base, fill, ctx.emphasis(span.state), { ...cell, f1: split, y0: 0, y1: 1 })
+    ctx.runs.push({
+      state: span.state,
+      fill,
+      f0: cell.f0,
+      f1: split,
+      marked: span.marker !== undefined,
+      ...slots,
+    })
+  }
   if (share > 0 && absentStyle && absentKey !== undefined)
     paintInto(
       ctx.base,
-      alpha(absentStyle.color, absentStyle.fillOpacity ?? 1),
+      ctx.absentPaint?.fill ?? alpha(absentStyle.color, absentStyle.fillOpacity ?? 1),
       ctx.emphasis(absentKey),
       { f0: split, f1: cell.f1, y0: 0, y1: 1 },
     )
@@ -328,6 +402,70 @@ function paintSpan<T>(
   return { primary: primary && state !== undefined, absent: share > 0 }
 }
 
+/** Neighbouring runs of one state: they abut on the axis and in the data. */
+function stretchesOf(runs: readonly Run[]): Stretch[] {
+  const out: Stretch[] = []
+  for (const run of runs) {
+    const last = out.at(-1)
+    const prev = last?.runs.at(-1)
+    if (last && prev && prev.state === run.state && prev.to === run.from && prev.f1 === run.f0) {
+      last.runs.push(run)
+      last.to = run.to
+      last.f1 = run.f1
+    } else out.push({ from: run.from, to: run.to, f0: run.f0, f1: run.f1, runs: [run] })
+  }
+  return out
+}
+
+/** The ink on a fill: a fill that lets the card through is read as what it shows on the card. */
+function inkOnFill(fill: string): string {
+  const mixed = /^color-mix\(in srgb, (.*) (\d+)%, transparent\)$/.exec(fill)
+  if (!mixed) return inkOn(fill)
+  const color = mixed[1] as string
+  return inkOn(
+    Number(mixed[2]) >= 100 ? color : `color-mix(in srgb, ${color} ${mixed[2]}%, ${CV.surface})`,
+  )
+}
+
+/**
+ * A stretch's label: left aligned on the leading bands of one fill with no marker, so the ink is
+ * chosen for the one color it stands on. The long name, else the short one, else none.
+ */
+function labelOf<T>(input: LayoutInput<T>, stretch: Stretch): Label | undefined {
+  const head = stretch.runs[0]
+  const state = head && input.states.get(head.state)
+  if (!head || !state || head.marked || input.height < LABEL_SIZE + 2) return undefined
+  let end = head.f0
+  for (const run of stretch.runs) {
+    if (run.fill !== head.fill || run.marked) break
+    end = run.f1
+  }
+  const room = (end - head.f0) * input.width - 2 * LABEL_PAD
+  const fits = [state.label, state.short].flatMap((text) => {
+    if (text === undefined) return []
+    const width = textWidth(text, LABEL_SIZE, 400) * TEXT_SLACK
+    return width <= room ? [{ text, width }] : []
+  })[0]
+  if (!fits) return undefined
+  const chip = (LABEL_SIZE + 6) / 2 / input.height
+  // Lines behind text break it: a hatched label stands on a patch of the pattern's own ground.
+  const patched = head.fill === input.absentPaint?.fill
+  return {
+    f: head.f0,
+    text: fits.text,
+    ink: patched ? CV.ink : inkOnFill(head.fill),
+    // A chip behind the words alone, so the stretch still reads as hatched.
+    backing: patched
+      ? {
+          f0: head.f0,
+          f1: head.f0 + (fits.width + 2 * LABEL_PAD) / input.width,
+          y0: Math.max(0, 0.5 - chip),
+          y1: Math.min(1, 0.5 + chip),
+        }
+      : undefined,
+  }
+}
+
 /**
  * Where every band and marker goes, and which slots answer the pointer. Pure: base layers and
  * marker layers come back separately so the caller can paint all markers after all bands (a
@@ -339,6 +477,10 @@ function layoutBands<T>(input: LayoutInput<T>): {
   hits: Hit<T>[]
   glyphs: Glyph[]
   notches: Layer[]
+  stretches: Stretch[]
+  labels: Label[]
+  /** Every drawn color is named in the picture: each stretch labelled, no share or marker. */
+  allLabelled: boolean
 } {
   const { data, getBand, fold, absentState: absentKey } = input
   const cap = Math.floor(input.width / (fold?.minBandPx ?? DEFAULT_MIN_BAND_PX))
@@ -354,17 +496,30 @@ function layoutBands<T>(input: LayoutInput<T>): {
     height: input.height,
     emphasis: input.emphasis,
     absentKey,
+    absentPaint: input.absentPaint,
+    runs: [],
   }
   const hits: Hit<T>[] = []
   const glyphs: Glyph[] = []
   const notches = new Map<string, Layer>()
+  // Per group, what its slots answer with: the stretches are known only once all groups are painted.
+  const answered: {
+    group: Group<T>
+    datum: T
+    state: string
+    primary: boolean
+    absent: boolean
+  }[] = []
+  let unlabelled = false
 
   for (const g of groups) {
     const datum = fold && g.items.length > 1 ? fold.merge(g.items) : g.items[0]
     if (datum === undefined) continue
     const span = getBand(datum)
     const cell = { f0: g.start / data.length, f1: (g.start + g.items.length) / data.length }
-    const answers = paintSpan(ctx, span, cell)
+    const answers = paintSpan(ctx, span, cell, { from: g.start, to: g.start + g.items.length })
+    answered.push({ group: g, datum, state: span.state, ...answers })
+    if (answers.absent || (span.marker && answers.primary)) unlabelled = true
     const named = input.states.get(span.state)
     const glyph = named && glyphOf(named)
     // The primary part's centre: an absent share is taken from the right edge.
@@ -392,19 +547,41 @@ function layoutBands<T>(input: LayoutInput<T>): {
         )
       }
     }
-    g.items.forEach((source, i) => {
-      const slot = g.start + i
-      if (answers.primary) hits.push({ slot, source, state: span.state, datum })
-      if (answers.absent && absentKey !== undefined)
-        hits.push({ slot, source, state: absentKey, datum })
+  }
+  const stretches = stretchesOf(ctx.runs)
+  const stretchAt = new Map(stretches.flatMap((s) => s.runs.map((r) => [r.from, s.from] as const)))
+  for (const { group, datum, state, primary, absent } of answered) {
+    const stretch = stretchAt.get(group.start)
+    group.items.forEach((source, i) => {
+      const slot = group.start + i
+      if (primary) hits.push({ slot, source, state, datum, stretch })
+      if (absent && absentKey !== undefined)
+        hits.push({ slot, source, state: absentKey, datum, stretch })
     })
   }
+  const labels = input.labels
+    ? stretches.flatMap((s) => {
+        const label = labelOf(input, s)
+        if (!label) unlabelled = true
+        return label ? [label] : []
+      })
+    : []
+  // A labelled stretch names its state: its glyphs and notches would only cross the words.
+  const worded = (f: number): boolean =>
+    labels.length > 0 &&
+    stretches.some((s) => f >= s.f0 && f < s.f1 && labels.some((l) => l.f === s.f0))
   return {
+    stretches,
+    labels,
+    allLabelled: input.labels && !unlabelled,
     base: [...ctx.base.values()],
     markers: [...ctx.markers.values()],
     hits,
-    glyphs,
-    notches: [...notches.values()],
+    glyphs: glyphs.filter((g) => !worded(g.f)),
+    notches: [...notches.values()].flatMap((layer) => {
+      const cells = layer.cells.filter((c) => !worded(c.f0))
+      return cells.length > 0 ? [{ ...layer, cells }] : []
+    }),
   }
 }
 
@@ -427,6 +604,9 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
     height,
     phase,
     legend,
+    labels = false,
+    selection,
+    absent = 'flat',
     cursor,
     tooltip,
     events,
@@ -446,10 +626,33 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
     states.map((s) => s.key),
   )
 
-  const series = useMemo<ChartSeries<T>[]>(
+  if (absent === 'hatched' && absentKey === undefined && process.env.NODE_ENV !== 'production')
+    throw new Error(requiredProp('BandStrip', 'absentState', "absent: 'hatched'"))
+  const chartId = useId()
+  // One pattern per strip: the absent state's color on a pale ground of itself.
+  const hatched = useMemo<{ hatch: Hatch; key: string } | undefined>(() => {
+    const state = states.find((s) => s.key === absentKey)
+    if (absent !== 'hatched' || !state) return undefined
+    const color = alpha(state.color, state.fillOpacity ?? 1)
+    const ground = `color-mix(in srgb, ${state.color} ${HATCH_GROUND}%, ${CV.surface})`
+    const id = `${idPrefixOf(chartId, 'hatch')}-absent`
+    return { key: state.key, hatch: { id, color, ground } }
+  }, [states, absentKey, absent, chartId])
+  const absentPaint = useMemo(
+    () => hatched && { fill: hatchUrl(hatched.hatch.id), ground: hatched.hatch.ground },
+    [hatched],
+  )
+  // The stretches as last drawn, by first slot, for a click to name one: `marks` writes it.
+  const stretchEnds = useMemo(() => new Map<number, number>(), [])
+  const stretchKeys = useMemo(() => new WeakMap<object, number>(), [])
+
+  const series = useMemo<(ChartSeries<T> & { hatch?: string })[]>(
     () =>
       states.map((s) => ({
         key: s.key,
+        ...(s.key === hatched?.key && {
+          hatch: hatchCss(hatched.hatch.color, hatched.hatch.ground),
+        }),
         label: s.label,
         color: s.color,
         mark: 'bar' as const,
@@ -465,12 +668,26 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
         },
         formatValue: (_v, d) => stateValue(s, d),
       })),
-    [states, getBand, absentKey],
+    [states, getBand, absentKey, hatched],
   )
 
+  // A strip too low for axis words draws none in its bands either.
+  const bare = typeof height === 'number' && height <= BARE_MAX_PX
+  const worded = labels && !bare
+  const [named, setNamed] = useState(true)
+  const selectedFirst = selection?.selected?.first
   const marks = useCallback(
     (plot: PlotContext<T, ChartX>): ChartMarks => {
-      const { base, markers, hits, glyphs, notches } = layoutBands({
+      const {
+        base,
+        markers,
+        hits,
+        glyphs,
+        notches,
+        stretches,
+        labels: words,
+        allLabelled,
+      } = layoutBands({
         data,
         getBand,
         fold,
@@ -480,11 +697,22 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
         width: plot.width,
         height: plot.height,
         emphasis: (key) => emphasis(plot.highlighted, { key }),
+        absentPaint,
+        labels: worded,
       })
+      if (worded) queueMicrotask(() => setNamed(allLabelled))
+      stretchEnds.clear()
+      for (const s of stretches) stretchEnds.set(s.from, s.to)
+      const picked =
+        selectedFirst === undefined
+          ? undefined
+          : stretches.find((s) => data[s.from] === selectedFirst)
+      const backings = words.flatMap((w) => (w.backing ? [w.backing] : []))
       const rowKeys = new Map<PlotRow<T, ChartX>, string>()
       const rows: PlotRow<T, ChartX>[] = hits.map((h) => {
         const row = { x: x.value(h.source), y: 1, series: h.state, datum: h.datum }
         rowKeys.set(row, `${h.slot}|${h.state}`)
+        if (h.stretch !== undefined) stretchKeys.set(row, h.stretch)
         return row
       })
       return [
@@ -535,6 +763,57 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
               ),
             ]
           : []),
+        ...(backings.length > 0
+          ? [
+              decorative(
+                rect(backings, {
+                  id: 'label-backings',
+                  x1: 'f0',
+                  x2: 'f1',
+                  y1: 'y0',
+                  y2: 'y1',
+                  xScale: 'zx',
+                  fill: absentPaint?.ground ?? 'none',
+                  inset: 0,
+                }),
+              ),
+            ]
+          : []),
+        ...(words.length > 0
+          ? [
+              decorative(
+                text(words, {
+                  id: 'band-labels',
+                  x: 'f',
+                  y: () => 0.5,
+                  xScale: 'zx',
+                  text: 'text',
+                  fill: (l: Label) => l.ink,
+                  fontSize: LABEL_SIZE,
+                  anchor: 'start',
+                  dx: LABEL_PAD,
+                }),
+              ),
+            ]
+          : []),
+        ...(picked
+          ? [
+              decorative(
+                rect([{ f0: picked.f0, f1: picked.f1, y0: 0, y1: 1 }], {
+                  id: 'selection',
+                  x1: 'f0',
+                  x2: 'f1',
+                  y1: 'y0',
+                  y2: 'y1',
+                  xScale: 'zx',
+                  fill: 'none',
+                  stroke: CV.brand,
+                  strokeWidth: 2,
+                  inset: 1,
+                }),
+              ),
+            ]
+          : []),
         ...(rows.length > 0
           ? [
               barY(rows, {
@@ -550,7 +829,19 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
           : []),
       ]
     },
-    [states, getBand, fold, absentKey, data, x],
+    [
+      states,
+      getBand,
+      fold,
+      absentKey,
+      data,
+      x,
+      absentPaint,
+      worded,
+      selectedFirst,
+      stretchEnds,
+      stretchKeys,
+    ],
   )
 
   // `getValue` cannot see the legend, so a fully absent band has no primary row. When the absent
@@ -627,7 +918,6 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
     ...(xRules.length > 0 && { xRefLines: xRules }),
   })
 
-  const chartId = useId()
   const { locale } = useIntl()
   const { ref, coarse } = useChartSize()
   // A strip has no y labels: it takes the panes' shared gutter and reports none of its own.
@@ -640,28 +930,61 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   const onPlot = useCallback((next: PlotSizes) => {
     setPlot((prev) => (samePlots(prev, next) ? prev : next))
   }, [])
-  const definition = useMemo(
-    () =>
-      compileCartesian<T, ChartX>({
-        ...stable,
-        chartId,
-        locale,
-        hidden,
-        highlighted,
-        coarse,
-        plot,
-        band: true,
-        tooltipBelow: true,
-        y: STRIP_AXIS,
-        xZones: ZX_ANCHOR,
-        ...(yGutter !== undefined && { yGutter }),
-      }),
-    [stable, chartId, locale, hidden, highlighted, coarse, plot, yGutter],
-  )
+  const pick = selection?.onSelect
+  const selectedSlot = useMemo(() => {
+    const at = selectedFirst === undefined ? -1 : data.indexOf(selectedFirst)
+    return at === -1 ? null : at
+  }, [data, selectedFirst])
+  // The engine selects a stretch by its first slot; the app is told its first and last datum.
+  const controller = useMemo(() => {
+    if (pick === undefined) return undefined
+    const slots = data.map((_, i) => i)
+    return chartSelection<number>(
+      slots,
+      new Map(slots.map((i) => [i, i])),
+      {
+        selected: selectedSlot,
+        onSelect: (from) => {
+          const to = from === null ? undefined : stretchEnds.get(from)
+          const first = from === null ? undefined : data[from]
+          const last = to === undefined ? undefined : data[to - 1]
+          pick(first === undefined || last === undefined ? null : { first, last })
+        },
+      },
+      (row) => stretchKeys.get(row),
+    )
+  }, [pick, data, selectedSlot, stretchEnds, stretchKeys])
+  const definition = useMemo(() => {
+    const compiled = compileCartesian<T, ChartX>({
+      ...stable,
+      chartId,
+      locale,
+      hidden,
+      highlighted,
+      coarse,
+      plot,
+      band: true,
+      tooltipBelow: true,
+      y: STRIP_AXIS,
+      xZones: ZX_ANCHOR,
+      ...(yGutter !== undefined && { yGutter }),
+      ...(bare && { bare: true, stripTooltip: true }),
+    })
+    return withSelection(
+      compiled,
+      controller as unknown as CartesianDefinition['selection'] | undefined,
+    )
+  }, [stable, chartId, locale, hidden, highlighted, coarse, plot, yGutter, bare, controller])
 
   // The legend names every state: a single entry names nothing the axis and tooltip do not.
   const entryCount = legendEntries(series, false)[0]?.length ?? 0
-  const showLegend = legend !== false && entryCount > 1
+  // With the states named in their bands the legend goes: unless one is not (too narrow, a share, a
+  // marker) or one is toggled off, which only the legend brings back. `marks` reports it from the
+  // laid-out width; until then the names count as fitting.
+  const showLegend =
+    legend !== false &&
+    entryCount > 1 &&
+    (legend === true || !(worded && named && hidden.size === 0))
   const onToggle = useCallback((key: string) => {
     setHidden((prev) => {
       const next = new Set(prev)
@@ -698,6 +1021,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
         <ChartPlaceholder state={chartState} height={height} />
       )}
       {legendNode}
+      {hatched !== undefined && <HatchDefs hatches={[hatched.hatch]} />}
     </div>
   )
 }

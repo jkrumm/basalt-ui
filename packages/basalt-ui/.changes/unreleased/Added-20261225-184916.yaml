@@ -1,0 +1,5 @@
+kind: Added
+body: BandStrip can write state names in the band (short names, the legend goes once all are named), propose a stretch on click or Enter, hatch absence and draw as bare bands at 24 px and under; IntervalTrack has hatched and open series, warn and bad rings, selection and a figure at the end of each row.
+time: 2026-12-25T18:49:16.155286+01:00
+custom:
+    Issues: "11496"

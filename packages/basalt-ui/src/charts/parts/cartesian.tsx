@@ -29,7 +29,6 @@ import {
   zoneLegendSeries,
 } from '../core/compile'
 import type { CartesianDefinition } from '../core/compile'
-import { isRich, markRich } from '../core/rich-tooltip'
 import { labelTieMarks } from '../core/label-ties'
 import { samePlots } from '../core/plot-context'
 import type { PlotSizes } from '../core/plot-context'
@@ -61,7 +60,7 @@ import {
   toneInk,
   SWATCH_MARK,
 } from './cartesian-adapt'
-import { chartSelection, indexMap } from './cartesian-selection'
+import { chartSelection, indexMap, withSelection } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
@@ -1082,17 +1081,4 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       {resolved === null && table === true && <DataTable {...props} />}
     </>
   )
-}
-
-/**
- * The compiled definition with its selection controller. The rich-tooltip flag is keyed on the
- * definition object, so the selected copy carries it on.
- */
-export function withSelection(
-  compiled: CartesianDefinition,
-  controller: CartesianDefinition['selection'] | undefined,
-): CartesianDefinition {
-  if (controller === undefined) return compiled
-  const selected = { ...compiled, selection: controller }
-  return isRich(compiled) ? markRich(selected) : selected
 }

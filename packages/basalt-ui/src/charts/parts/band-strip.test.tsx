@@ -7,6 +7,8 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { alpha, BASALT } from '../../tokens'
+import { contrastRatio } from '../../tokens/hct'
+import { hexToOklab } from '../../tokens/oklab'
 import { CV } from '../core/theme'
 import { cssColor } from './cartesian-adapt'
 import { BandStrip } from './band-strip'
@@ -584,5 +586,161 @@ describe('BandStrip', () => {
     const text = await hover(el)
     expect(text).toContain('Down')
     expect(text).toContain('3% loss')
+  })
+})
+
+describe('labels in the bands', () => {
+  const work: BandStripSeries<Slot> = {
+    key: 'work',
+    label: 'Working',
+    short: 'W',
+    color: { light: '#000000', dark: '#f0f0f0' },
+  }
+  const wait: BandStripSeries<Slot> = {
+    key: 'wait',
+    label: 'Waiting for a review',
+    short: 'Wait',
+    color: { light: '#cccccc', dark: '#222222' },
+  }
+  const two = (workSlots: number, total = 10): BandStripProps<Slot, string> =>
+    props({
+      states: [work, wait],
+      labels: true,
+      data: slots(total, (i) => (i < workSlots ? 'work' : 'wait')),
+    })
+  const words = (root: ParentNode): string[] =>
+    [...root.querySelectorAll('text[data-ts-key^="band-labels"]')].map((t) => t.textContent ?? '')
+
+  test('neighbouring bands of one state are one stretch with one label, left aligned', async () => {
+    const el = await mount(<BandStrip {...two(5)} />)
+    await settle()
+    expect(words(el)).toEqual(['Working', 'Waiting for a review'])
+    const [first] = el.querySelectorAll('text[data-ts-key^="band-labels"]')
+    expect(first?.getAttribute('text-anchor')).not.toBe('end')
+  })
+
+  test('the short label where the long one does not fit, none where that does not either', () => {
+    // 640 px server frame, 100 slots: 9 slots are about 56 px, 2 slots about 12 px.
+    expect(words(html(<BandStrip {...two(91, 100)} />))).toEqual(['Working', 'Wait'])
+    expect(words(html(<BandStrip {...two(98, 100)} />))).toEqual(['Working'])
+  })
+
+  test('the legend goes once every stretch is named, stays when one is not or when asked', async () => {
+    const legends = (el: ParentNode) => el.querySelectorAll('[data-basalt-chart-legend]').length
+    const all = await mount(<BandStrip {...two(5)} />)
+    await settle()
+    expect(legends(all)).toBe(0)
+    act(() => root?.unmount())
+    const dropped = await mount(<BandStrip {...two(98, 100)} />)
+    await settle()
+    expect(legends(dropped)).toBe(1)
+    act(() => root?.unmount())
+    const asked = await mount(<BandStrip {...two(5)} legend />)
+    await settle()
+    expect(legends(asked)).toBe(1)
+  })
+
+  const channel = (hex: string): number[] =>
+    [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
+
+  test('the label ink holds 4.5:1 on its band in both schemes', () => {
+    const doc = html(<BandStrip {...two(5)} />)
+    const inks = [...doc.querySelectorAll('text[data-ts-key^="band-labels"]')].map(
+      (t) => t.getAttribute('fill') ?? '',
+    )
+    expect(inks).toHaveLength(2)
+    for (const [i, state] of [work, wait].entries()) {
+      expect(inks[i]).toContain(`oklch(from light-dark(${state.color.light}, ${state.color.dark}) `)
+      for (const scheme of ['light', 'dark'] as const) {
+        const ground = state.color[scheme]
+        // `inkOn`'s switch: black on a fill lighter than OKLab L 0.565, else white.
+        const ink = hexToOklab(ground).L < 0.565 ? '#ffffff' : '#000000'
+        expect(channel(ground)).toHaveLength(3)
+        expect(contrastRatio(ink, ground)).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+})
+
+describe('selection', () => {
+  const data = slots(10, (i) => (i < 4 ? 'up' : 'down'))
+  test('a click proposes the stretch by its first and last datum, blank ground null', async () => {
+    const calls: unknown[] = []
+    const el = await mount(
+      <BandStrip
+        {...props({ data, height: 100 })}
+        selection={{ selected: null, onSelect: (s) => calls.push(s) }}
+      />,
+    )
+    await settle()
+    const svg = el.querySelector('svg') as SVGSVGElement
+    const at = (type: string, x: number, y: number) =>
+      act(async () => {
+        svg.dispatchEvent(
+          new PointerEvent(type, { clientX: x, clientY: y, bubbles: true, pointerType: 'mouse' }),
+        )
+      })
+    await at('pointermove', 100, 40)
+    await at('pointerdown', 100, 40)
+    await at('pointerup', 100, 40)
+    await act(async () => {
+      svg.dispatchEvent(new MouseEvent('click', { clientX: 100, clientY: 40, bubbles: true }))
+    })
+    expect(calls.at(-1)).toEqual({ first: data[0], last: data[3] })
+  })
+
+  test('Enter proposes the stretch of the focused slot', async () => {
+    const calls: unknown[] = []
+    const el = await mount(
+      <BandStrip
+        {...props({ data })}
+        selection={{ selected: null, onSelect: (s) => calls.push(s) }}
+      />,
+    )
+    await settle()
+    const svg = el.querySelector('svg') as SVGSVGElement
+    const key = (k: string) =>
+      act(async () => {
+        svg.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+      })
+    await key('End')
+    await key('Enter')
+    expect(calls.at(-1)).toEqual({ first: data[4], last: data[9] })
+  })
+
+  test('the selected stretch takes a ring', () => {
+    const doc = html(
+      <BandStrip
+        {...props({ data })}
+        selection={{ selected: { first: data[4] as Slot, last: data[9] as Slot }, onSelect() {} }}
+      />,
+    )
+    expect(doc.querySelectorAll('rect[data-ts-key^="selection"]')).toHaveLength(1)
+  })
+})
+
+describe('hatched absence', () => {
+  test('the absent bands and share paint a pattern, and so does the legend', () => {
+    const doc = html(<BandStrip {...partial(0.25)} absent="hatched" />)
+    const id = doc.querySelector('pattern')?.getAttribute('id')
+    expect(bands(doc).filter((r) => r.getAttribute('fill') === `url(#${id})`)).toHaveLength(4)
+    expect(doc.querySelectorAll('[data-legend-hatch]').length).toBeGreaterThan(0)
+  })
+})
+
+describe('as a pane and at 14 px', () => {
+  test('at 14 px the tooltip still names the state, and the legend stays', async () => {
+    const el = await mount(<BandStrip {...props({ height: 14 })} />)
+    expect(el.textContent).toContain('Down')
+    expect(await hover(el)).toContain('Up')
+    expect(document.querySelector('[data-basalt-slot]')).toBeNull()
+  })
+
+  test('at 14 px the bands take the whole box, with no words', () => {
+    const doc = html(<BandStrip {...props({ height: 14, labels: true, legend: false })} />)
+    expect(bands(doc).map((r) => Number(r.getAttribute('height')))).toEqual(
+      Array.from({ length: 10 }, () => 14),
+    )
+    expect(doc.querySelectorAll('text, [data-basalt-chart-legend]')).toHaveLength(0)
   })
 })
