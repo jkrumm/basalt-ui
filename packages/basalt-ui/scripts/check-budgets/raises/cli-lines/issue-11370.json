@@ -1,0 +1,5 @@
+{
+  "by": 83,
+  "consumer": "sw-buia-init-tokens (Issue 11370): `init` takes an unnamed tokens path and flags from the recorded row (cli/init/index.ts, steps.ts) and `tokens:css --out` notes a recorded sheet written with other flags (cli/tokens-css.ts, index.ts). Consumer: every app with its own accent, which the next sync or a second init reverted.",
+  "repo": "basalt-ui"
+}
