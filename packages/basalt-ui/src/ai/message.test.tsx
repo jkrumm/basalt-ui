@@ -90,13 +90,7 @@ describe('Message and MessageActions', () => {
     )
     const bar = getByRole('toolbar', { name: 'Message actions' })
     const names = [...bar.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'))
-    expect(names).toEqual([
-      'Copy Copy message',
-      'Regenerate',
-      'Good response',
-      'Bad response',
-      'Edit',
-    ])
+    expect(names).toEqual(['Copy message', 'Regenerate', 'Good response', 'Bad response', 'Edit'])
     fireEvent.click(getByRole('button', { name: 'Regenerate' }))
     expect(regenerated).toBe(1)
     const good = getByRole('button', { name: 'Good response' })

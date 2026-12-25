@@ -6,7 +6,7 @@
  * validator refused, or a render that threw, prints one quiet line and reports through `onEvent`;
  * the blocks around it keep rendering.
  */
-import { cloneElement, Fragment, isValidElement, useEffect } from 'react'
+import { cloneElement, Fragment, isValidElement, useEffect, useRef } from 'react'
 import type { FC, ReactElement, ReactNode } from 'react'
 import { ai } from '../../core/messages/ai'
 import { useMessages } from '../../core/messages/use-messages'
@@ -35,9 +35,14 @@ function Unavailable({
 }): ReactElement {
   const t = useMessages(ai)
   const { block, type, payload } = event
+  // A ref, so an inline handler's new identity on every render reports nothing again.
+  const report = useRef(onEvent)
   useEffect(() => {
-    onEvent?.({ block, type, payload })
-  }, [block, type, payload, onEvent])
+    report.current = onEvent
+  })
+  useEffect(() => {
+    report.current?.({ block, type, payload })
+  }, [block, type, payload])
   return (
     <div
       data-slot="ai-block"

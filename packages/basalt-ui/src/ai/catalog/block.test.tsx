@@ -103,6 +103,20 @@ describe('Block', () => {
     expect(String(events[0]?.payload)).toContain('href')
   })
 
+  test('an inline onEvent hears a refusal once over a rerender', () => {
+    const events: BlockEvent[] = []
+    const view = (): ReactElement => (
+      <Block
+        spec={{ block: 'link', href: 'javascript:alert(1)' }}
+        phase="ready"
+        onEvent={(e) => events.push(e)}
+      />
+    )
+    const { rerender } = render(view())
+    rerender(view())
+    expect(events).toHaveLength(1)
+  })
+
   test('a hostile spec still streaming in renders the sample skeleton, never the hostile value', () => {
     rendered = []
     render(<Block spec={{ block: 'link', href: '//h' }} phase="loading" />)

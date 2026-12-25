@@ -46,6 +46,11 @@ describe('rebaseMentions', () => {
     ])
   })
 
+  test('an @ typed right before a token keeps it', () => {
+    const moved = rebaseMentions([token(3, 'Acme')], 'hi @Acme', 'hi @@Acme', 4)
+    expect(moved.map((t) => [t.label, t.start, t.end])).toEqual([['Acme', 4, 9]])
+  })
+
   test('clearing the text drops every token', () => {
     expect(rebaseMentions(tokens, text, '')).toEqual([])
   })

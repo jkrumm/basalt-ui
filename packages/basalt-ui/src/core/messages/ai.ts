@@ -87,7 +87,7 @@ export const ai = {
     `${f.number(n)} ${f.plural(n) === 'one' ? 'model' : 'models'} selected`,
   'ai.models': (f, n) => `${f.number(n)} ${f.plural(n) === 'one' ? 'model' : 'models'}`,
   'ai.actions': 'Message actions',
-  'ai.actionCopy': 'Copy message',
+  'ai.actionCopy': 'message',
   'ai.actionRegenerate': 'Regenerate',
   'ai.actionGood': 'Good response',
   'ai.actionBad': 'Bad response',

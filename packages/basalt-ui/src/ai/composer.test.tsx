@@ -202,6 +202,39 @@ describe('Composer — mentions', () => {
     expect(sent[0]?.mentions).toEqual([])
   })
 
+  test('Enter with no match sends; Tab keeps its default', async () => {
+    const { box, sent, type } = setup({ mentions: { source: people } })
+    type('ask @zzz')
+    await waitFor(() => expect(box.getAttribute('aria-controls')).not.toBeNull())
+    expect(fireEvent.keyDown(box, { key: 'Tab' })).toBe(true)
+    expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(false)
+    expect(sent.map((m) => m.text)).toEqual(['ask @zzz'])
+  })
+
+  test('Enter does nothing while the list still loads', async () => {
+    const { box, sent, type } = setup({ mentions: { source: () => new Promise(noop) } })
+    type('ask @ac')
+    await waitFor(() => expect(box.getAttribute('aria-controls')).not.toBeNull())
+    expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(false)
+    expect(sent).toHaveLength(0)
+    expect(box.value).toBe('ask @ac')
+  })
+
+  test('an @ typed before a mention keeps it', async () => {
+    const { box, sent, type } = setup({ mentions: { source: people } })
+    type('@')
+    await waitFor(() => expect(document.querySelectorAll('[role="option"]')).toHaveLength(4))
+    fireEvent.keyDown(box, { key: 'Enter' })
+    fireEvent.change(box, {
+      target: { value: '@@Acme Bearings ', selectionStart: 1, selectionEnd: 1 },
+    })
+    fireEvent.keyDown(box, { key: 'Escape' })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(sent[0]?.mentions.map((m) => [m.label, m.start, m.end])).toEqual([
+      ['Acme Bearings', 1, 15],
+    ])
+  })
+
   test('a send forgets a dismissed list, so the next draft opens it at the same place', async () => {
     const { box, type } = setup({ mentions: { source: people } })
     type('@nor')

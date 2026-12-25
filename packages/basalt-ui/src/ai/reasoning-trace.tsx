@@ -34,9 +34,6 @@ export type ReasoningTraceProps = {
   onRetry?: ((view: ToolView) => void) | undefined
 }
 
-/** Every `data-slot` this module renders. */
-export const reasoningTraceParts = ['ai-trace', 'ai-trace-step', 'ai-tool'] as const
-
 const LABEL_MAX = 120
 const UNRESOLVED: ReadonlySet<ToolView['state']> = new Set([
   'pending',
@@ -45,7 +42,8 @@ const UNRESOLVED: ReadonlySet<ToolView['state']> = new Set([
 ])
 const STATUS_TONE = { running: 'info', 'awaiting-approval': 'warn', denied: 'neutral' } as const
 
-const short = (value: unknown): string | undefined => {
+/** Wire text bounded for display: a line, never a block. */
+export function short(value: unknown): string | undefined {
   if (typeof value !== 'string' || value === '') return undefined
   return value.length > LABEL_MAX ? `${value.slice(0, LABEL_MAX)}…` : value
 }

@@ -24,9 +24,6 @@ export type ApprovalCardProps = {
   onDeny?: (() => void) | undefined
 }
 
-/** Every `data-slot` this module renders. */
-export const approvalCardParts = ['ai-approval'] as const
-
 /**
  * The approval of one tool call. The result line is a status region that takes focus once, after a
  * click made on this card, unless the person has moved to another control since.
