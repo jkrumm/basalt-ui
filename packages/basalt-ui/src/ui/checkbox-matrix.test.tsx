@@ -180,6 +180,20 @@ describe('checkbox-matrix', () => {
     expect(blurs).toBe(1)
   })
 
+  test('a toggle keeps the ids of a hidden row and a hidden column', () => {
+    let last: MatrixValue = {}
+    const { getByRole } = render(
+      <Grid
+        toggles
+        initial={{ billing: ['export', 'admin'], archive: ['owner'] }}
+        onChange={(v) => (last = v)}
+      />,
+    )
+    fireEvent.click(getByRole('checkbox', { name: 'Billing Owner' }))
+    expect(last['billing']).toEqual(['owner', 'admin', 'export'])
+    expect(last['archive']).toEqual(['owner'])
+  })
+
   test('server render keeps the slot', () => {
     const html = renderToString(<Grid />)
     for (const part of checkboxMatrixParts) expect(html).toContain(`data-slot="${part}"`)
