@@ -1815,8 +1815,8 @@ describe('radiusReading', () => {
       Element.prototype.getBoundingClientRect = original
     }
   })
-  test('measureAnchor reads an opaque colour with a zero blue channel as filled, a zero alpha not', () => {
-    const colours = [
+  test('measureAnchor reads an opaque color with a zero blue channel as filled, a zero alpha not', () => {
+    const colors = [
       'rgb(135, 86, 0)',
       'rgb(255, 0, 0)',
       'rgba(0, 0, 0, 0)',
@@ -1824,7 +1824,7 @@ describe('radiusReading', () => {
       'transparent',
     ]
     const root = document.createElement('div')
-    root.innerHTML = colours
+    root.innerHTML = colors
       .map((c, i) => `<div class="c${i}" style="background-color: ${c}"></div>`)
       .join('')
     document.body.append(root)
