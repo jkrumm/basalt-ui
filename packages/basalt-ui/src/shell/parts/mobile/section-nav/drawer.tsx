@@ -17,6 +17,7 @@ import { Drawer as BaseDrawer } from '../../../../ui/base-drawer'
 import { FavoritesContext } from '../../../../page/favorites'
 import { MOTION_DURATION_MS } from '../../../../tokens/motion'
 import { devAssertOnce } from '../../../core/badges'
+import { useSizeClass } from '../../../../page/use-size-class'
 import { useKeyboardUp } from './chrome-state'
 import { projectionInput, useNavState } from './host'
 import type { PhoneNavProps } from './host'
@@ -153,8 +154,10 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
         `[basalt] AppShell: mobileBar={{ more: false }} leaves these without a way on a phone: ${names}. Give each one a place in the bar or a page that reaches it.`,
     ),
   )
+  // The rail shows all of it from `md` up: the warning is about the phone alone.
+  const compact = useSizeClass() === 'compact'
   useEffect(() => {
-    if (more) return
+    if (more || !compact) return
     const left = leftWithoutWay(props, model, starred)
     if (left.length > 0) warnLeft(left.join(', '))
   })

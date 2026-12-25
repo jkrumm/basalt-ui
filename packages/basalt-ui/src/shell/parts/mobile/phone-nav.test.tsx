@@ -12,6 +12,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
+import { navTarget } from '../../../router/nav-target'
 import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { frame, settle } from '../../../../tests/support/settle'
 import type { ReactElement } from 'react'
@@ -670,6 +671,18 @@ describe('a block at the top and the bar without More', () => {
     const bar = await found('shell-phone-bar')
     expect(places(bar)).toEqual(['Main, 6', 'Admin', 'Home act', 'Ops, new', 'More, 1'])
     expect(screen.getByRole('link', { name: 'Home act' }).hasAttribute('aria-current')).toBe(false)
+  })
+
+  test('a route act on its own page is not current either', async () => {
+    await mount([], {
+      mobileBar: {
+        action: { label: 'Home act', icon: Icon, href: navTarget({ to: '/home' } as never) },
+      },
+    })
+    await found('shell-phone-bar')
+    const link = screen.getByRole('link', { name: 'Home act' })
+    expect(link.getAttribute('href')).toBe('/home')
+    expect(link.hasAttribute('aria-current')).toBe(false)
   })
 
   test('a dev warning names what is left without a way', async () => {
