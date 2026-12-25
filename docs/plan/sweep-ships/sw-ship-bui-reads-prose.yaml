@@ -1,0 +1,25 @@
+title: 'The short-hex rule leaves issue numbers in sentences alone, and a fixture change runs its layout test'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/lint/rules/structure/color-literal.ts
+  - scripts/layout-select.ts
+  - scripts/layout-select.test.ts
+facts:
+  why: |-
+    1. After 427e61cf9 (row sw-buib-lint-rules) short-hex reports "Fixes #123 double submit", "Order #1234 double booked" and "Fixes #123 4px gap": one border word or length beside the number is enough. The release note promises that an issue number in a sentence stays valid. Only a warning while the rule is in grace; afterwards the run fails.
+    2. After 3afd0de97 (row sw-buib-sweeps-see-pages) a change of apps/playground/src/recipes/chat-thread-fixture.tsx selects no layout test: chat-thread-build.ts names it as quoted join segments. A break shows only in the full run on master.
+    A second reader evaluated both. Re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/lint/rules/structure/color-literal.ts:88-93 (BESIDE_CSS) and its fixture short-hex.tsx; scripts/layout-select.ts:178 (namesApp), packages/basalt-ui/tests/layout/chat-thread-build.ts:46.
+  change: |-
+    1. Two CSS values in a row must stand directly before or after the hex, at least one of them a length with a unit or a border style. Do not ask that the whole string is CSS: embedded sheets and markup must still report.
+    2. namesApp also matches the quoted join segments of a path, as readsSrc does.
+  acceptance: |-
+    - The three sentences are valid fixtures, red before; the CSS border and shadow fixtures still report.
+    - layout-select.test.ts: chat-thread-fixture.tsx selects chat-thread.layout.test.ts, red before.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    The grace period of the rule.

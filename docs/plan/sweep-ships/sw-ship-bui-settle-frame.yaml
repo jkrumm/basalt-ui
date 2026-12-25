@@ -1,0 +1,20 @@
+title: 'A live frame that arrives while a saved change settles still refreshes its query'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/data/optimistic.ts
+  - packages/basalt-ui/src/data/live/bind-invalidation.test.ts
+facts:
+  why: |-
+    Since 563c6001e (row sw-buib-live-refetch) a flush skips every query of an optimistic mutation that is still pending, because its settle refetches them. The mutation stays pending while onSettled awaits that very refetch. A frame flushed in this window is held, nothing looks again when the mutation ends, and the query shows the old value unmarked until the next frame, a poll or a focus. Before the change the flush cancelled and restarted the refetch. A second reader confirmed it by walking the code through query-core; not run. Re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/data/optimistic.ts:134-136 (onSettled); packages/basalt-ui/src/data/live/bind-invalidation.ts:186-202 (for reading).
+  change: |-
+    On the last-settle path of onSettled, just before the invalidateQueries calls, take the mutation's snapshots out of `written`, so that it no longer holds its keys. A flush then joins the settle refetch and repeats once after it. Other pending mutations keep their own hold. A changie fragment.
+  acceptance: |-
+    - New test, red before: resolve the mutation, send a change while the settle refetch runs so that the flush fires before it answers: one more fetch and the new value.
+    - The other tests of bind-invalidation stay green. make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    The hold while the mutation itself is in flight.

@@ -1,7 +1,7 @@
 title: 'Delete the chart and core code that only its own test reads'
 kind: chore
 prio: 0
-after: [sw-buia-chart-dead, sw-buia-chart-faults]
+after: [sw-ship-bui-late-writes, sw-buia-chart-dead, sw-buia-chart-faults]
 facts:
   why: |-
     About 1,000 lines have no production caller: prop validation from 2.x, a caption placement of the old sparkline, a tooltip vocabulary the compiler never calls, and two test files that repeat another one line by line. Each is read and kept green for nothing.

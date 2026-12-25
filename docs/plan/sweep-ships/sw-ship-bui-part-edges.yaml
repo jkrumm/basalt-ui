@@ -1,0 +1,32 @@
+title: 'Tabs, tags, files and ranges do what their release notes say in the remaining cases'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/ui/document-tabs.tsx
+  - packages/basalt-ui/src/ui/tag-input.tsx
+  - packages/basalt-ui/src/ui/file-upload.tsx
+  - packages/basalt-ui/src/table/parts/range-editor.tsx
+facts:
+  why: |-
+    Leftovers of row sw-buib-ui-forms (1 to 4) and sw-buib-saved-values (5), each confirmed by a second reader by reading, 4 in part.
+    1. DocumentTabs: Delete on tab A whose save is slow, arrow to D: when A leaves, the focus jumps to B.
+    2. TagInput: disabled by its Field, not by its own prop, it still posts its tags and keeps live remove buttons.
+    3. FileUpload: a form reset empties the input without a render; the list still shows the files and the next submit posts none.
+    4. FileUpload: a render while the file dialog is open puts the files back into the emptied input. Whether a browser then takes the same file as no change was inferred, not tried.
+    5. Range editor: with bounds off the step the last pointer position is below the bound, [7, 5000] gives 4997, so a thumb at the right end writes a closed maximum and hides rows. Re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/ui/document-tabs.tsx:187-205; packages/basalt-ui/src/ui/tag-input.tsx:222-233 with field.tsx:78-95; packages/basalt-ui/src/ui/file-upload.tsx:312-352; packages/basalt-ui/src/table/parts/range-editor.tsx:26 and 98-101.
+  change: |-
+    1. When the closed tab is gone, move the focus only if document.activeElement is null or body. The rule for a move stays.
+    2. Derive disabled once from the own prop or the Field's (Base UI's field context, or a small context of Field) for the hidden inputs, the remove buttons and data-disabled.
+    3. In the same effect listen for reset on input.form and refill in a setTimeout(0): the event comes before the browser empties the input.
+    4. A ref set in open() keeps the effect from refilling until change or cancel.
+    5. The slider's max lies on the step grid at or above the bound, and the shown value is clamped to the bound. Do not test for "last step": a typed 4998 must survive a move of the Min thumb.
+    One commit per point, changie fragments.
+  acceptance: |-
+    - One test per point, red before: focus on D stays on D; a named TagInput in a disabled Field gives an empty FormData; after form.reset() the input holds the listed files; after a click on the zone and a rerender the input is empty and a cancel refills it; a pointer drag to the right end on [7, 5000] and [0, 1234] writes an open maximum and a typed 4998 stays.
+    - The declined-close test stays green. make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    Clearing the file list on a reset: a product choice. The look of the parts.

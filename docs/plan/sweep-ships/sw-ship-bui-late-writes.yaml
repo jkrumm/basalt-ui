@@ -1,0 +1,26 @@
+title: 'Text typed while the next page loads, or a filter reset before it was applied, is not written later'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/core/debounce.ts
+  - packages/basalt-ui/src/table/core/state.ts
+  - packages/basalt-ui/src/router/controls/define.ts
+facts:
+  why: |-
+    1. After 685feb526 (row sw-buib-router-urls) a draft records its page from router.state.location at each keystroke. The router sets that at the start of a navigation, while the old page and its box are still on screen. One letter typed then records the new page as its origin: the text goes into the next page's address, or a page store throws when the box unmounts, which is the error page the row set out to remove.
+    2. After 7672126b3 (row sw-buib-table-wrong-rows) the table's last write is reset only when the committed request changes. A filter picked and then cleared from outside the table before it commits lands on the same request, so the next sort writes the cleared filter back. Before the change the next render healed it.
+    A second reader confirmed both by reading, against the installed router. Re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/core/debounce.ts:38-41 and 77; packages/basalt-ui/src/router/controls/define.ts:280-285, 515-521 and 595-607; packages/basalt-ui/src/table/core/state.ts:193-229.
+  change: |-
+    1. Record (page.state.resolvedLocation ?? page.state.location).pathname and add the optional resolvedLocation to the Page type; draftLeftPage still compares with state.location. Not the pathname at mount: a global box outlives pages. A global box then also drops text typed while the next route loads; the fragment says so.
+    2. The table starts a write from the search the router is heading for, through an internal member of the URL field handle that reads the live search as the field's own setter does; without a URL handle from latest.current as now.
+    One commit per point, each with a changie fragment.
+  acceptance: |-
+    - New tests with a real router, red before, for a page and a global store: start the navigation to a slow route, type, then let the timer fire during the load, and once let the load end first: the address stays clean and the slow page draws.
+    - New test, red before: an awaited loader, pick a filter, clear() before it commits, then sort: the URL holds the sort only. Two picks in a row both stay.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    A refused navigation: a carried pick is the decided behaviour there.

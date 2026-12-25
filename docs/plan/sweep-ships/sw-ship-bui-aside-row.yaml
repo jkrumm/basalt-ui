@@ -1,0 +1,20 @@
+title: 'A row open in the page aside follows edits, as it does in the sheet'
+kind: bug
+prio: 35
+after: [sw-buib-lost-edits, sw-buib-idle-renders]
+paths:
+  - packages/basalt-ui/src/table/use-data-table.ts
+facts:
+  why: |-
+    7672126b3 (row sw-buib-table-wrong-rows) resolves the current row only for the table's own sheet or Peek. Under a Page with a PageAside the aside draws title and body fixed at the click, so an edited row stays old there until it is opened again. The release note says an open detail follows edits. A second reader confirmed it by walking the code; no app has this pair today, only the playground. Re-check each line before acting.
+  what: |-
+    packages/basalt-ui/src/table/use-data-table.ts:862-888 (showDetail, showAuto) and 1024; packages/basalt-ui/src/page/page-aside.tsx:231-234 and packages/basalt-ui/src/table/parts/detail-sheet.tsx:51 (for reading).
+  change: |-
+    Keep the last shown entry with its row object. When the host is not the table's own, is still open on that entry, and the row found by id in the data is another object, show a fresh entry with the same id. Keep the entry when the row is gone. Compare the row object, so that nothing loops. Keep the row-id key of sw-buib-lost-edits, so that a typed form survives.
+  acceptance: |-
+    - New tests under Page with PageAside, red before: edit the open row; title and body follow, for a declared and an automatic detail. Text typed in the open form stays.
+    - make check-fast passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault.
+  not: |-
+    The sheet and the Peek.
