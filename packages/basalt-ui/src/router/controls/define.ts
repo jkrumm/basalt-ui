@@ -10,6 +10,7 @@
 import { useSyncExternalStore } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { useRouter, useRouterState, useSearch } from '@tanstack/react-router'
+import { draftLeftPage, lendPage } from '../../core/debounce'
 import { persisted } from '../../core/persisted'
 import type { ControlHandle, ControlsSlot } from '../../core/ports'
 import { batching, clearTogether, resettingBatch } from '../../core/write-batch'
@@ -233,7 +234,11 @@ type LooseRoute = { id: string; options: { validateSearch?: unknown } }
 /** The router surface the store reads; typed loosely because a store serves every router. */
 export type LooseRouter = {
   navigate: Navigate
-  state: { matches: readonly { routeId: string }[]; location: { search: unknown } }
+  state: {
+    matches: readonly { routeId: string }[]
+    location: { pathname: string; search: unknown }
+  }
+  getMatchedRoutes(pathname: string): readonly [readonly { id: string }[], ...unknown[]]
   routesById: Record<string, LooseRoute | undefined>
 }
 
@@ -261,11 +266,23 @@ function assertGlobalsOnRoot(router: LooseRouter): void {
   }
 }
 
+const carries = (router: LooseRouter, routeId: string, id: string): boolean =>
+  brandOf(router.routesById[routeId]?.options.validateSearch)?.id === id
+
 /** Whether a matched route runs the store (its validator carries the store's brand). */
 const runsStore = (router: LooseRouter, id: string): boolean =>
-  router.state.matches.some(
-    (match) => brandOf(router.routesById[match.routeId]?.options.validateSearch)?.id === id,
-  )
+  router.state.matches.some((match) => carries(router, match.routeId, id))
+
+/**
+ * A debounced draft whose page is gone: it flushes on unmount, or its timer fires while the next
+ * route still loads. Judged by the address, not the matches, which lag behind it then.
+ */
+function isStaleDraft(router: LooseRouter, id: string, scope: Scope): boolean {
+  if (!draftLeftPage(router)) return false
+  if (scope === 'global') return true
+  const [routes] = router.getMatchedRoutes(router.state.location.pathname)
+  return !routes.some((route) => carries(router, route.id, id))
+}
 
 // ---------------------------------------------------------------------- device and memory
 
@@ -477,7 +494,9 @@ export function defineControls<
     useIsomorphicLayoutEffect(() => {
       assertGlobalsOnRoot(router)
       mounts.set(router, (mounts.get(router) ?? 0) + 1)
+      const release = lendPage(router)
       return () => {
+        release()
         const left = (mounts.get(router) ?? 1) - 1
         if (left > 0) mounts.set(router, left)
         else mounts.delete(router)
@@ -493,6 +512,7 @@ export function defineControls<
     resets: Raw = resetPatch,
   ): void => {
     assertGlobalsOnRoot(router)
+    if (isStaleDraft(router, id, scope)) return
     if (scope === 'page' && !runsStore(router, id)) {
       throw new Error(
         `basalt-ui: controls "${id}": a write from a route that does not run the store. Mount ` +
