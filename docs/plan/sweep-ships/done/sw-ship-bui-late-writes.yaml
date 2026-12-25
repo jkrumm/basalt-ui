@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/core/debounce.ts
   - packages/basalt-ui/src/table/core/state.ts
   - packages/basalt-ui/src/router/controls/define.ts
+issue: 11072
+outcome: done
 facts:
   why: |-
     1. After 685feb526 (row sw-buib-router-urls) a draft records its page from router.state.location at each keystroke. The router sets that at the start of a navigation, while the old page and its box are still on screen. One letter typed then records the new page as its origin: the text goes into the next page's address, or a page store throws when the box unmounts, which is the error page the row set out to remove.
