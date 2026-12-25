@@ -1,0 +1,5 @@
+kind: Fixed
+body: A second failed board move of the same card is announced to a screen reader again.
+time: 2026-12-25T13:41:17.1134+01:00
+custom:
+    Issues: "11034"
