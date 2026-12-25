@@ -14,6 +14,7 @@ paths:
   - packages/basalt-ui/src/page/peek.tsx
   - packages/basalt-ui/src/page/dock.tsx
   - packages/basalt-ui/src/router/peek.ts
+  - packages/basalt-ui/src/router/unsaved-guard.ts
   - packages/basalt-ui/src/table/use-data-table.ts
   - packages/basalt-ui/blocks/settings-page/SettingsPage.tsx
 facts:
@@ -24,14 +25,14 @@ facts:
     3. core/form-dirty.ts:37 compares with form.options.defaultValues. react-form copies options once, so after a push or a save the check uses the first defaults: a real edit back to that value counts as saved and is dropped.
     4. blocks/settings-page: after a save form.reset(value) holds until the next render, then the constant defaultValues write the old values back.
   what: |-
-    packages/basalt-ui/src/table/use-data-table.ts, src/router/peek.ts, src/core/leave-guard.ts, src/core/form-dirty.ts, src/page/peek.tsx and dock.tsx, packages/basalt-ui/blocks/settings-page/SettingsPage.tsx and apps/playground/src/routes/settings.tsx:233-245, the test beside each, changie fragments.
+    packages/basalt-ui/src/table/use-data-table.ts, src/router/peek.ts, src/router/unsaved-guard.ts, src/core/leave-guard.ts, src/core/form-dirty.ts, src/page/peek.tsx and dock.tsx, packages/basalt-ui/blocks/settings-page/SettingsPage.tsx and apps/playground/src/routes/settings.tsx:233-245, the test beside each, changie fragments.
   change: |-
     1. One wrapper in every branch: LeaveScope with the row id as its key.
-    2. Peek registers its guard in core/leave-guard.ts as a peek's, Dock as a dock's (both can be up), released on unmount. Only usePeek's own listeners ask: Escape and a swap by link ask the peek's, a link while docked the dock's. The returned close, go and pin stay unasked: an app calls close after its save, while the form still reads dirty. A body without a key keeps the text under the next record even after Discard, so Peek and Dock remount their children on Discard.
+    2. Peek and Dock each register their guard in core/leave-guard.ts by kind (both can be up), released on unmount. Only usePeek's own listeners ask: Escape and a swap by link ask the peek's, a link while docked the dock's. The returned close, go and pin stay unasked: an app calls close after its save, while the form still reads dirty. A body without a key keeps the text under the next record even after Discard, so Peek and Dock remount their children on Discard. A body that also holds useUnsavedGuard (page/peek.tsx:216-218, fix that sentence) must not be asked again by the write after Discard: core/leave-guard marks a discard's synchronous run and the guard passes a same-pathname navigation then.
     3. Read the live defaults through a mounted field's own form (fieldInfo), else form.options; one helper for the panel guard, useUnsavedGuard and useFormDraft.
     4. Hold the saved value in state and pass it as defaultValues.
   acceptance: |-
-    Tests with a real useAppForm, red before and green after: an unkeyed detail form shows B's values after Discard; an edited row that leaves the page keeps its text; a dirty form in a mounted usePeek asks on the second Escape and on another record link, a clean one closes at once; after Discard an unkeyed body shows the next record; the app's own peek.close() still asks nothing; a value typed back to an outdated default asks; the settings block keeps the saved choice after a render of its parent. make check-fast passes.
+    Tests with a real useAppForm, red before and green after: an unkeyed detail form shows B's values after Discard; an edited row that leaves the page keeps its text; a dirty form in a mounted usePeek asks on the second Escape and on another record link, a clean one closes at once; after Discard an unkeyed body shows the next record; with useUnsavedGuard too, a record link asks once and Discard swaps; the app's own peek.close() still asks nothing (green today); a value typed back to an outdated default asks; the settings block keeps the saved choice after a render of its parent. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone. State an app holds inside a detail body no longer survives a step to the next record; the fragment says so.
   not: |-
