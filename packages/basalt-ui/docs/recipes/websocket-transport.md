@@ -10,7 +10,7 @@ A ping is a `beat`: it resets the watchdog and reaches no handler, so `beats` st
 Close code 4401 throws `{ status: 401 }`: the channel goes `unauthorized` and never retries. Any other close backs off and reconnects with the cursor.
 The channel's abort closes the socket, and so does leaving the loop.
 The adapter is receive-only and has no backpressure: a send path stays on the app's own socket.
-Test it against a `Bun.serve` websocket; code that takes a `Channel` also runs on `fakeChannel`.
+Test it against a `Bun.serve` websocket.
 
 ```ts
 import type { Transport, Wire } from 'basalt-ui'

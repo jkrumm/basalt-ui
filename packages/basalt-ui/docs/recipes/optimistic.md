@@ -7,6 +7,7 @@ Spread `optimistic` into `useMutation`: it returns the `mutationKey` and `scope`
 `onMutate` cancels the record's queries, snapshots it and writes `apply(prev, values)`. `onError` restores the snapshot, and an entry with no cached data is skipped.
 Pass the handlers to `useMutation`, never to `mutate()`: a per-call callback does not run for a mutation that was superseded.
 The component reads the same query key, so a page title or a list row changes at submit and moves back if the save throws. A form submits through `mutateAsync` so `toSubmitErrors` can map the thrown error.
+`runsApi`, `runKey`, `Run` and `RunValues` are the app's own: its client, its query key and its types.
 
 ```tsx
 import { useMutation } from '@tanstack/react-query'
