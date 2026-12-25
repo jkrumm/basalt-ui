@@ -213,20 +213,22 @@ function Block({
   )
 }
 
-const SettledBlock = memo(Block)
+// One element type for every block: a block that settles keeps its DOM.
+const MemoBlock = memo(Block)
 
 function StreamingBody({ text, pipeline }: { text: string; pipeline: Pipeline }): ReactNode {
   const blocks = blockSplit(text)
   const lastIndex = blocks.length - 1
   // Block positions are stable during a stream (only the tail is replaced in place), so the index
   // is a safe key.
-  return blocks.map((block, index) =>
-    index === lastIndex ? (
-      <Block key={index} text={remend(block)} pipeline={pipeline} settled={false} />
-    ) : (
-      <SettledBlock key={index} text={block} pipeline={pipeline} />
-    ),
-  )
+  return blocks.map((block, index) => (
+    <MemoBlock
+      key={index}
+      text={index === lastIndex ? remend(block) : block}
+      pipeline={pipeline}
+      settled={index !== lastIndex}
+    />
+  ))
 }
 
 export function Markdown(props: MarkdownProps) {
@@ -236,7 +238,7 @@ export function Markdown(props: MarkdownProps) {
       {props.streaming ? (
         <StreamingBody text={props.children} pipeline={pipeline} />
       ) : (
-        <Block text={props.children} pipeline={pipeline} />
+        <MemoBlock text={props.children} pipeline={pipeline} />
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { NOTIFY_DEDUP_MS, NOTIFY_QUEUE_CAP, connectNotifyHost, notify, resetNotify } from './notify'
 import type { NotifyEntry } from './notify'
 
@@ -286,5 +287,38 @@ describe('no host', () => {
     jest.advanceTimersByTime(10_000)
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+})
+
+describe('a hook or an undo that would strand something', () => {
+  test('a throwing onShow loses no queued toast, and its error is still thrown', () => {
+    const later: (() => void)[] = []
+    const real = globalThis.queueMicrotask
+    notify.onShow('error', () => {
+      throw new Error('hook')
+    })
+    notify('error', { message: 'one' })
+    notify('error', { message: 'two' })
+    globalThis.queueMicrotask = (fn) => void later.push(fn)
+    let shown: unknown[] = []
+    try {
+      shown = host().entries.map((e) => e.message)
+    } finally {
+      globalThis.queueMicrotask = real
+    }
+    expect(shown).toEqual(['one', 'two'])
+    expect(later).toHaveLength(2)
+    expect(() => later[0]?.()).toThrow('hook')
+  })
+
+  test('undo of a queued notification lets go of its payload', async () => {
+    const refs = Array.from({ length: 20 }, (_, i) => {
+      const payload = { message: `m${i}`, undo: { revert: () => undefined } }
+      notify.undo(notify('success', payload))
+      return new WeakRef(payload)
+    })
+    await settle()
+    Bun.gc(true)
+    expect(refs.filter((ref) => ref.deref() !== undefined).length).toBeLessThan(5)
   })
 })

@@ -130,8 +130,26 @@ describe('reading', () => {
   test("another tab's write is applied here", () => {
     const off = subscribeAppearance(() => {})
     localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ accent: 'orange' }))
-    window.dispatchEvent(new StorageEvent('storage', { key: APPEARANCE_KEY }))
+    const newValue = localStorage.getItem(APPEARANCE_KEY)
+    window.dispatchEvent(new StorageEvent('storage', { key: APPEARANCE_KEY, newValue }))
     off()
     expect(root().getAttribute('data-accent')).toBe('orange')
+  })
+
+  test("another tab's write leaves an attribute neither stored value names", () => {
+    const off = subscribeAppearance(() => {})
+    root().setAttribute('data-density', 'comfortable')
+    const write = (oldValue: string | null, newValue: string | null) => {
+      if (newValue === null) localStorage.removeItem(APPEARANCE_KEY)
+      else localStorage.setItem(APPEARANCE_KEY, newValue)
+      window.dispatchEvent(new StorageEvent('storage', { key: APPEARANCE_KEY, oldValue, newValue }))
+    }
+    const orange = JSON.stringify({ accent: 'orange' })
+    write(null, orange)
+    expect(root().getAttribute('data-density')).toBe('comfortable')
+    write(orange, null)
+    off()
+    expect(root().getAttribute('data-accent')).toBeNull()
+    expect(root().getAttribute('data-density')).toBe('comfortable')
   })
 })

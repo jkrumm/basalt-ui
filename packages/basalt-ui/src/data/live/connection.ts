@@ -170,6 +170,8 @@ export function createConnectionStore(
     // Catch up with what happened while nobody listened.
     online = onlineManager.isOnline()
     lastUpdatedAt = newestData(client)
+    // the last detach may have dropped the timer of a held flip
+    settle()
     publish()
     return () => {
       offCache()

@@ -100,7 +100,7 @@ export function BadgeChip({ badge }: { badge: FrameBadge }): ReactElement {
 }
 
 const TOOL =
-  'relative inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-ctrl border-0 text-xs font-medium whitespace-nowrap no-underline focus-ring forced-colors:border forced-colors:border-current after:absolute after:inset-0 pointer-coarse:after:-inset-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50'
+  'relative inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-ctrl border-0 text-xs font-medium whitespace-nowrap no-underline focus-ring forced-colors:border forced-colors:border-current after:absolute after:inset-0 pointer-coarse:after:-inset-2 disabled:pointer-events-none disabled:opacity-50'
 const SECONDARY = 'bg-secondary text-foreground shadow-raised hover:bg-accent'
 const PRIMARY = 'bg-primary text-primary-foreground hover:bg-primary/90'
 const PRESSED = 'aria-pressed:bg-selected aria-pressed:text-foreground aria-pressed:shadow-none'
@@ -141,13 +141,13 @@ function ButtonTool({ action }: { action: HeadButton }): ReactElement {
   const text = readLabel(action.label, useLocale())
   const content = <ToolContent icon={action.icon} label={text} iconOnly={iconOnly} />
   const label = iconOnly ? text : undefined
-  if (action.href !== undefined)
+  // A link that is not live is the disabled button: an anchor would still follow.
+  if (action.href !== undefined && live)
     return (
       <AppLink
         data-slot="card-action"
         href={action.href}
         {...(label !== undefined && { 'aria-label': label })}
-        {...(!live && { 'aria-disabled': true })}
         className={className}
       >
         {content}

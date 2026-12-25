@@ -238,3 +238,27 @@ describe('cn size budget', () => {
     expect(gz).toBeLessThan(BUDGET)
   })
 })
+
+describe('cn: the paren form reads like the bracket form', () => {
+  test.each([
+    ['bg-(--x) bg-card', 'bg-card'],
+    ['bg-card bg-(--x)', 'bg-(--x)'],
+    ['bg-(length:--x) bg-card', 'bg-(length:--x) bg-card'],
+    ['rounded-(--x) rounded-full', 'rounded-full'],
+    ['duration-(--x) duration-200', 'duration-200'],
+    ['ease-(--x) ease-out', 'ease-out'],
+    ['text-good text-(length:--x)', 'text-good text-(length:--x)'],
+    ['text-sm text-(--x)', 'text-sm text-(--x)'],
+    ['font-bold font-(family-name:--x)', 'font-bold font-(family-name:--x)'],
+    ['border-2 border-(--x)', 'border-2 border-(--x)'],
+    ['border-2 border-(length:--x)', 'border-(length:--x)'],
+    ['shadow-card shadow-(--x)', 'shadow-(--x)'],
+    ['shadow-(--x) shadow-good', 'shadow-(--x) shadow-good'],
+    ['shadow-good shadow-(color:--x)', 'shadow-(color:--x)'],
+    ['inset-shadow-(--x) inset-shadow-good', 'inset-shadow-(--x) inset-shadow-good'],
+    ['text-shadow-(--x) text-shadow-good', 'text-shadow-(--x) text-shadow-good'],
+    ['shadow-card shadow-[var(--x)]', 'shadow-card shadow-[var(--x)]'],
+  ])('%s', (input, expected) => {
+    expect(cn(input)).toBe(expected)
+  })
+})

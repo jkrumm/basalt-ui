@@ -59,10 +59,19 @@ export function parseAppearance(raw: unknown): Appearance {
   return out as Appearance
 }
 
+/** The stored JSON as an appearance; `{}` for anything else. */
+function parseStored(raw: string | null): Appearance {
+  try {
+    return parseAppearance(JSON.parse(raw ?? 'null'))
+  } catch {
+    return {}
+  }
+}
+
 /** The stored appearance, or `{}` when nothing valid is stored or storage throws. */
 export function readAppearance(): Appearance {
   try {
-    return parseAppearance(JSON.parse(localStorage.getItem(APPEARANCE_KEY) ?? 'null'))
+    return parseStored(localStorage.getItem(APPEARANCE_KEY))
   } catch {
     return {}
   }
@@ -72,6 +81,16 @@ function applyKey(root: HTMLElement, key: Key, value: string | null | undefined)
   if (value === undefined) return
   if (value === null) root.removeAttribute(attribute(key))
   else root.setAttribute(attribute(key), value)
+}
+
+/** Another tab's write: only the keys its old or new value names are touched. */
+function applyWrite(oldValue: string | null, newValue: string | null): void {
+  const before = parseStored(oldValue)
+  const after = parseStored(newValue)
+  for (const key of KEYS) {
+    const value = after[key] ?? (before[key] === undefined ? undefined : null)
+    applyKey(document.documentElement, key, value)
+  }
 }
 
 function store(value: Appearance): void {
@@ -159,7 +178,7 @@ export function subscribeAppearance(onChange: () => void): () => void {
     attributeFilter: [SCHEME_ATTRIBUTE, ...KEYS.map(attribute)],
   })
   const onStorage = (event: StorageEvent): void => {
-    if (event.key === APPEARANCE_KEY) setAppearance()
+    if (event.key === APPEARANCE_KEY) applyWrite(event.oldValue, event.newValue)
     if (event.key === SCHEME_KEY) setScheme()
   }
   window.addEventListener('storage', onStorage)

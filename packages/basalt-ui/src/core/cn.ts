@@ -91,7 +91,7 @@ exact('ring-inset', 'ring-inset')
 exact('border-collapse', 'border-collapse border-separate')
 
 const LENGTH = /^\[(?:[-+]?[\d.]+[a-z%]*|(?:calc|min|max|clamp)\(.*)\]$/
-const NUMBER = /^(?:\d+(?:\.\d+)?|px|\[.*\])$/
+const NUMBER = /^(?:\d+(?:\.\d+)?|px|\[.*\]|\(.*\))$/
 const STRICT_NUMBER = /^\d+(?:\.\d+)?$/
 // `sidebar*` and `*-foreground` are the shadcn names `bridge.css` adds.
 const PALETTE =
@@ -115,10 +115,13 @@ const BG_KEYWORD: Record<string, string> = {
 }
 const BG_POSITION = /^(?:top|bottom|left|right|center)(?:-(?:left|right|top|bottom))?$/
 
-/** `[length:...]` hint, else guessed from the value; `undefined` for a non-arbitrary name. */
+/** `[value]`, or Tailwind 4's `(--variable)`. */
+const isArbitrary = (rest: string): boolean => rest[0] === '[' || rest[0] === '('
+
+/** `[length:...]` or `(length:...)` hint, else guessed; `undefined` for a non-arbitrary name. */
 function arbitraryKind(rest: string): string | undefined {
-  if (!rest.startsWith('[')) return undefined
-  const hint = /^\[([a-z-]+):/.exec(rest)
+  if (!isArbitrary(rest)) return undefined
+  const hint = /^[[(]([a-z-]+):/.exec(rest)
   if (hint) return hint[1]
   return LENGTH.test(rest) ? 'length' : 'color'
 }
@@ -135,7 +138,7 @@ const always =
 const named =
   (group: string, names: Set<string>): Resolver =>
   (rest) =>
-    names.has(rest) || STRICT_NUMBER.test(rest) || rest.startsWith('[') ? group : undefined
+    names.has(rest) || STRICT_NUMBER.test(rest) || isArbitrary(rest) ? group : undefined
 const either =
   (yes: string, no: string, test: (rest: string) => boolean): Resolver =>
   (rest) =>
@@ -290,29 +293,24 @@ rule('border', (rest) => {
 })
 for (const s of ['x', 'y', ...SIDES, 's', 'e']) rule(`border-${s}`, side('border', s))
 rule('rounded', (rest) =>
-  rest === '' || THEME.radii.has(rest) || STEP.test(rest) || rest[0] === '['
+  rest === '' || THEME.radii.has(rest) || STEP.test(rest) || isArbitrary(rest)
     ? 'rounded'
     : undefined,
 )
 for (const s of ['t', 'r', 'b', 'l', 's', 'e', 'tl', 'tr', 'br', 'bl', 'ss', 'se', 'ee', 'es'])
   rule(`rounded-${s}`, always(`rounded-${s}`))
-rule('shadow', (rest) => {
-  if (rest === '' || THEME.shadows.has(rest) || STEP.test(rest)) return 'shadow'
-  if (!rest.startsWith('[')) return 'shadow-color'
-  return /^\[(?:color:|#|rgb|hsl|oklch|var\()/.test(rest) ? 'shadow-color' : 'shadow'
-})
+// A bare `(--x)` holds the whole shadow; `[var(--x)]` stays a color.
+const SHADOW_COLOR = /^(?:\[(?:color:|#|rgb|hsl|oklch|var\()|\(color:)/
+const shadowRule = (name: string, isSize: (rest: string) => boolean): void =>
+  rule(name, (rest) => {
+    if (isSize(rest)) return name
+    return isArbitrary(rest) && !SHADOW_COLOR.test(rest) ? name : `${name}-color`
+  })
+shadowRule('shadow', (rest) => rest === '' || THEME.shadows.has(rest) || STEP.test(rest))
 const INSET_SHADOW_SIZE = /^(?:|2xs|xs|sm|md|lg|none)$/
-rule('inset-shadow', (rest) => {
-  if (INSET_SHADOW_SIZE.test(rest)) return 'inset-shadow'
-  if (!rest.startsWith('[')) return 'inset-shadow-color'
-  return /^\[(?:color:|#|rgb|hsl|oklch|var\()/.test(rest) ? 'inset-shadow-color' : 'inset-shadow'
-})
+shadowRule('inset-shadow', (rest) => INSET_SHADOW_SIZE.test(rest))
 rule('inset-ring', (rest) => (isWidth(rest) ? 'inset-ring' : 'inset-ring-color'))
-rule('text-shadow', (rest) => {
-  if (INSET_SHADOW_SIZE.test(rest)) return 'text-shadow'
-  if (!rest.startsWith('[')) return 'text-shadow-color'
-  return /^\[(?:color:|#|rgb|hsl|oklch|var\()/.test(rest) ? 'text-shadow-color' : 'text-shadow'
-})
+shadowRule('text-shadow', (rest) => INSET_SHADOW_SIZE.test(rest))
 rule('ring', (rest) => {
   if (rest === 'inset') return 'ring-inset'
   return isWidth(rest) ? 'ring' : 'ring-color'
