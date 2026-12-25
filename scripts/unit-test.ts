@@ -50,7 +50,7 @@ import {
   shardOf,
   shareOf,
 } from './unit-parallelism'
-import { writePending } from './unit-proof'
+import { recordPick } from './unit-proof'
 import { parsePick, pathArgs, pickArgs, pickUnit } from './unit-select'
 import type { UnitPick } from './unit-select'
 
@@ -134,7 +134,7 @@ if (changedFlag > -1) {
   const chosen = pickUnit('.', base, all)
   picked = chosen.pick
   // only `make test-fast` records: a pick a test or a hand makes must not stand in for its pending one. A narrowed run proves nothing
-  if (process.argv.includes('--record')) writePending('.', paths.length > 0 ? null : chosen.pending)
+  if (process.argv.includes('--record')) recordPick('.', paths.length > 0 ? null : chosen.pending)
   say(chosen.reasons.map((reason) => `unit-select: ${reason}`).join('\n'))
   if (picked) {
     say(
