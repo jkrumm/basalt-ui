@@ -302,7 +302,11 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
     <PopoverTrigger
       aria-label={label}
       {...(current === true && { 'data-current': '' })}
-      className={cn(RAIL_TRIGGER, 'data-current:bg-selected data-current:text-foreground')}
+      className={
+        current === true
+          ? cn(RAIL_TRIGGER, 'data-current:bg-selected data-current:text-foreground')
+          : RAIL_TRIGGER
+      }
     >
       <Icon className="size-icon" aria-hidden />
       {tone !== undefined && (
