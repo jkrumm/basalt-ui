@@ -4,7 +4,7 @@
  * the quality matrix's hover guard. Fixture: `fixture/kit-expr14-chip-fixture.tsx`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { chipFindingsNow } from '../quality/matrix/hover-shift'
+import { CHIP_SETTLE_MS, chipFindingsNow } from '../quality/matrix/hover-shift'
 import type { FixtureSpec } from './fixture/spec'
 import { buildExpr12Document } from './expr12-support'
 import type { Expr12Document } from './expr12-support'
@@ -96,7 +96,7 @@ for (const viewport of [WIDE, PHONE]) {
         for (const share of SHARES) {
           await page.raw.mouse.move(box.l + box.w * share, box.t + box.h / 2)
           await frame(page)
-          await page.raw.waitForTimeout(100)
+          await page.raw.waitForTimeout(CHIP_SETTLE_MS)
           drawn += await page.raw.evaluate(
             () =>
               [

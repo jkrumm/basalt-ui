@@ -128,7 +128,7 @@ function cardChange(rest: readonly Item[], now: readonly Item[]): string | null 
 const GLYPH_AIR_X = 1
 const GLYPH_AIR_Y = 2
 /** Wait before the chips are read at a stop, ms: the tick labels' opacity follows the focus a frame or two later. */
-const CHIP_SETTLE_MS = 80
+export const CHIP_SETTLE_MS = 80
 /** Charts this close one above the other (or closer) are one stack, px. */
 const STACK_GAP = 24
 
