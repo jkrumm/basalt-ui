@@ -180,7 +180,17 @@ export function namesApp(text: string, file: string): boolean {
   const path = file.slice(0, file.length - ext.length)
   const recipe = /^apps\/playground\/src\/recipes\/(.+)$/.exec(path)?.[1]
   const names = [path, ...(recipe === undefined ? [] : [`@recipe/${recipe}`])].map(escapeRegExp)
-  return new RegExp(`(?:${names.join('|')})(?:${escapeRegExp(ext)})?(?![\\w/-]|\\.\\w)`).test(text)
+  const byPath = new RegExp(`(?:${names.join('|')})(?:${escapeRegExp(ext)})?(?![\\w/-]|\\.\\w)`)
+  // a join of quoted segments, as `join(root, 'apps', 'playground', 'src', 'recipes', 'x-fixture.tsx')`
+  const segments = path.split('/')
+  const last = segments.pop() ?? ''
+  const quote = (s: string) => `['"]${escapeRegExp(s)}['"]`
+  const joined = new RegExp(
+    [...segments.map(quote), `['"]${escapeRegExp(last)}(?:${escapeRegExp(ext)})?['"]`].join(
+      '\\s*,\\s*',
+    ),
+  )
+  return byPath.test(text) || joined.test(text)
 }
 
 /** Whether a source imports or names the layout file `file`: its base name behind a `/`, the extension optional. */
