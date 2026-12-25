@@ -91,16 +91,8 @@ describe('the history', () => {
     return out
   }
 
-  /**
-   * `legacy-names.ts` lists the file as history to skip, it opens none; `tools/spikes` are the one-time
-   * harnesses of the 2026-11 spike wave (frozen history, `legacy-names.ts` skips them too), and the census
-   * harness is the only one that opens the file.
-   */
-  const EXEMPT = [
-    'packages/basalt-ui/scripts/gen-contract.test.ts',
-    'scripts/legacy-names.ts',
-    'tools/spikes/',
-  ]
+  /** `legacy-names.ts` lists the file as history to skip, it opens none. */
+  const EXEMPT = ['packages/basalt-ui/scripts/gen-contract.test.ts', 'scripts/legacy-names.ts']
 
   test('no script or source reads docs/v3/ARCHITECTURE.md', () => {
     const readers = [
