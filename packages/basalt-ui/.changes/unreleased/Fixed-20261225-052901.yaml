@@ -1,0 +1,5 @@
+kind: Fixed
+body: Tree logs why loadChildren failed, keeps folders opened during an async create open and no longer shows stale sticky parents after a filter is cleared.
+time: 2026-12-25T05:29:01.998204+01:00
+custom:
+    Issues: "10796"

@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { LinkContext } from '../core/link'
@@ -510,4 +510,55 @@ describe('Tree with no row', () => {
     expect(fireEvent.keyDown(button, { key: 'Enter', code: 'Enter' })).toBe(true)
     expect(fireEvent.keyDown(button, { key: ' ', code: 'Space' })).toBe(true)
   })
+})
+
+test('a failed load logs its cause', async () => {
+  const cause = new Error('offline')
+  const logged = spyOn(console, 'error').mockImplementation(() => {})
+  render(<Files load={() => Promise.reject(cause)} />)
+  await act(async () => fireEvent.click(itemOf('docs')))
+  await waitFor(() => expect(logged).toHaveBeenCalledWith(expect.any(String), cause))
+  logged.mockRestore()
+})
+
+test('a folder opened while create is pending stays open', async () => {
+  const made = Promise.withResolvers<string>()
+  render(
+    <Tree
+      label="Files"
+      items={FILES}
+      itemLabel={(f) => f.name}
+      itemChildren={(f) => f.children}
+      edit={{ create: () => made.promise }}
+      defaultExpanded={['src']}
+      active="index"
+    />,
+  )
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'New file' })))
+  await act(async () => fireEvent.click(itemOf('ui')))
+  expect(itemOf('ui').getAttribute('aria-expanded')).toBe('true')
+  await act(async () => made.resolve('made'))
+  expect(itemOf('ui').getAttribute('aria-expanded')).toBe('true')
+})
+
+test('sticky parents follow the scroll position after a filter cleared', async () => {
+  render(
+    <Tree
+      label="Files"
+      items={FILES}
+      itemLabel={(f) => f.name}
+      itemChildren={(f) => f.children}
+      defaultExpanded={['src', 'ui']}
+    />,
+  )
+  const sticky = (): Element | null => document.querySelector('[data-tree="sticky"]')
+  const scroller = document.querySelector<HTMLElement>('[data-slot="virtual-list"]')!
+  scroller.scrollTop = 60
+  await act(async () => fireEvent.scroll(scroller))
+  expect(sticky()).not.toBeNull()
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Filter by name' })))
+  const filter = screen.getByRole('textbox', { name: 'Filter by name' })
+  await act(async () => fireEvent.change(filter, { target: { value: 'zzz' } }))
+  await act(async () => fireEvent.change(filter, { target: { value: '' } }))
+  expect(sticky()).toBeNull()
 })
