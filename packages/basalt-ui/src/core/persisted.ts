@@ -225,7 +225,7 @@ function accept<T>(value: unknown, o: PersistedOptions<T>): Parsed<T> {
 
 /**
  * One parse pass over a raw string: the value, and whether the store ACCEPTED what it found.
- * `accepted` is false for a miss, garbage, a wrong version without `migrate`, or a value the schema
+ * `accepted` is false for a miss, garbage, a newer version, an older one without `migrate`, or a value the schema
  * rejects, so `isSet` never claims a choice that was not honoured. `legacyRaw` is non-null only
  * while the store's own key is absent.
  */
