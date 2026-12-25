@@ -1,55 +1,56 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { generateLlmsTxt } from './gen-llms'
 import { missingSubpaths, versionProblems } from './gen-llms-assert.mjs'
 
 const SCRIPT = join(import.meta.dir, 'gen-llms-assert.mjs')
-const pkgPath = join(import.meta.dir, '..', 'package.json')
-const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as {
-  exports: Record<string, unknown>
-  version: string
-}
-const exportsMap = pkg.exports
+
+// The pack gate runs both functions on the packed llms.txt; these cases pin what they refuse.
+const exportsMap = { '.': {}, './charts': {}, './core/a': {}, './core/b': {}, './internal': null }
+const TEXT = [
+  '# basalt-ui v1.2.3',
+  'Version: 1.2.3',
+  '## basalt-ui',
+  '## basalt-ui/charts',
+  '## basalt-ui/core/*',
+  '',
+].join('\n')
 
 describe('gen-llms tarball assertion', () => {
-  test('the generated file names every package.json export', () => {
-    expect(missingSubpaths(generateLlmsTxt(), exportsMap)).toEqual([])
-  }, 30_000)
+  test('a file naming every export and the version passes', () => {
+    expect(missingSubpaths(TEXT, exportsMap)).toEqual([])
+    expect(versionProblems(TEXT, '1.2.3')).toEqual([])
+  })
 
-  test('a seeded file that lacks a subpath fails, naming it', () => {
-    const seeded = generateLlmsTxt().replace('## basalt-ui/charts\n', '## basalt-ui/chartz\n')
+  test('a file that lacks a subpath names it', () => {
+    const seeded = TEXT.replace('## basalt-ui/charts\n', '## basalt-ui/chartz\n')
     expect(missingSubpaths(seeded, exportsMap)).toEqual(['## basalt-ui/charts'])
+  })
 
-    const llms = join(mkdtempSync(join(tmpdir(), 'llms-assert-')), 'llms.txt')
-    writeFileSync(llms, seeded, 'utf8')
-    const run = Bun.spawnSync(['node', SCRIPT, llms, pkgPath])
-    expect(run.exitCode).toBe(1)
-    expect(run.stderr.toString()).toContain('missing: ## basalt-ui/charts')
-  }, 30_000)
-
-  test('the generated file states the package version', () => {
-    expect(versionProblems(generateLlmsTxt(), pkg.version)).toEqual([])
-  }, 30_000)
-
-  test('a stale llms.txt fails, naming the version it states', () => {
-    const seeded = generateLlmsTxt().replace(`Version: ${pkg.version}`, 'Version: 0.0.1')
-    expect(versionProblems(seeded, pkg.version)).toEqual([
-      `llms.txt states 0.0.1, the package is ${pkg.version}`,
+  test('a stale llms.txt names each version it states', () => {
+    expect(versionProblems(TEXT, '1.2.4')).toEqual([
+      'llms.txt states 1.2.3, the package is 1.2.4',
+      'llms.txt states 1.2.3, the package is 1.2.4',
     ])
-
-    const llms = join(mkdtempSync(join(tmpdir(), 'llms-assert-')), 'llms.txt')
-    writeFileSync(llms, seeded, 'utf8')
-    const run = Bun.spawnSync(['node', SCRIPT, llms, pkgPath])
-    expect(run.exitCode).toBe(1)
-    expect(run.stderr.toString()).toContain('stale llms.txt: llms.txt states 0.0.1')
-  }, 30_000)
+  })
 
   test('a file with no version line states none', () => {
-    const bare = generateLlmsTxt().replace(/^(# basalt-ui v.*|Version: .*)\n/gm, '')
-    expect(versionProblems(bare, pkg.version)).toEqual([
-      `llms.txt states no version (the package is ${pkg.version})`,
+    expect(versionProblems('## basalt-ui\n', '1.2.3')).toEqual([
+      'llms.txt states no version (the package is 1.2.3)',
     ])
-  }, 30_000)
+  })
+
+  test('the CLI exits 1, naming what is missing and stale', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'llms-assert-'))
+    const llms = join(dir, 'llms.txt')
+    const pkg = join(dir, 'package.json')
+    writeFileSync(llms, TEXT)
+    writeFileSync(pkg, JSON.stringify({ version: '1.2.4', exports: { './table': {} } }))
+    const run = Bun.spawnSync(['node', SCRIPT, llms, pkg])
+    rmSync(dir, { recursive: true, force: true })
+    expect(run.exitCode).toBe(1)
+    expect(run.stderr.toString()).toContain('missing: ## basalt-ui/table')
+    expect(run.stderr.toString()).toContain('stale llms.txt: llms.txt states 1.2.3')
+  })
 })

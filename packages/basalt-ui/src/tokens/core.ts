@@ -42,7 +42,7 @@ export { DEFAULT_DERIVE_CONFIG, deriveTokens, resolveDeriveConfig } from './deri
 export type { DeriveConfig, DerivedPalette } from './derive'
 
 // The two responsive tables — MIGRATING recipes and the raw-breakpoint guard messages send
-// consumers here for them; `migrating-imports.test.ts` pins that every documented import resolves.
+// consumers here for them.
 export {
   CONTAINER_CLASSES,
   CONTAINER_GRID_BREAKPOINTS,

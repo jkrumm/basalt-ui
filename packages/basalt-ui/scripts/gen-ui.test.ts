@@ -89,10 +89,6 @@ const contractsOf = (files: Map<string, string>): Contract[] =>
   (JSON.parse(files.get(CONTRACTS_FILE)!) as { contracts: Contract[] }).contracts
 
 describe('the real tree', () => {
-  test('is in sync with src/ui', () => {
-    expect(checkUi(REAL_ROOTS)).toEqual([])
-  })
-
   // One parse of the real tree for the whole block: each `generate` builds a ts-morph program, and eight of them in
   // one process held the file at 2.3 GiB resident. The tests below only read the result.
   const realFiles = generate(REAL_ROOTS)

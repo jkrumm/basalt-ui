@@ -14,10 +14,8 @@ RUN_TMP=$(mktemp -d)
 export BUN_TMPDIR="$RUN_TMP"
 trap 'rm -rf "$RUN_TMP"' EXIT
 
-echo "==> build"
-bun run build
-
-echo "==> pack"
+# One build: `bun pm pack` runs `prepack`, which builds.
+echo "==> build and pack"
 rm -f basalt-ui-*.tgz
 bun pm pack
 TGZ=$(ls basalt-ui-*.tgz)

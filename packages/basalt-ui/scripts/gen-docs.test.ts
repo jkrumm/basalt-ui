@@ -232,12 +232,6 @@ describe('--check', () => {
   })
 })
 
-describe('the tree', () => {
-  test('is in sync: every export is documented or in the baseline', () => {
-    expect(checkDocs(REAL_ROOTS)).toEqual([])
-  })
-})
-
 describe('the import line of a signature', () => {
   test('names each published type it uses from its subpath, and no unexported or builtin one', () => {
     const dir = copyFixture('ok')

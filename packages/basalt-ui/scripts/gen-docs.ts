@@ -909,8 +909,12 @@ export function checkDocs(roots: GenRoots, generated: GenResult = generate(roots
 }
 
 /** Writes the docs, removes orphans, trims the baseline (or, with `record`, replaces it). */
-export function writeDocs(roots: GenRoots, record = false): string[] {
-  const { docs, undocumented } = generate(roots)
+export function writeDocs(
+  roots: GenRoots,
+  record = false,
+  generated: GenResult = generate(roots),
+): string[] {
+  const { docs, undocumented } = generated
   const dir = join(roots.pkgRoot, 'docs')
   const written: string[] = []
   for (const [file, text] of docs) {
@@ -949,8 +953,14 @@ function main(): void {
     return
   }
 
-  for (const file of writeDocs(roots, args.includes('--baseline'))) console.log(`wrote ${file}`)
-  const failures = checkDocs(roots)
+  const generated = generate(roots)
+  const baseline = readBaseline(roots).join()
+  for (const file of writeDocs(roots, args.includes('--baseline'), generated)) {
+    console.log(`wrote ${file}`)
+  }
+  // `generate` reads the baseline, so a rewritten one needs a second pass.
+  const rewritten = readBaseline(roots).join() !== baseline
+  const failures = checkDocs(roots, rewritten ? generate(roots) : generated)
   for (const f of failures) console.error(`✖ gen-docs: ${f}`)
   if (failures.length > 0) process.exit(1)
 }
