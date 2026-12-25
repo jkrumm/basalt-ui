@@ -20,6 +20,9 @@ const AUTOSAVE_MS = 500
 const storeKey = (owner: string | null, key: string): string =>
   owner === null ? `form:${key}` : `form:${owner}:${key}`
 
+const isSame = (values: unknown, defaultValues: unknown): boolean =>
+  isPristine({ state: { values }, options: { defaultValues } })
+
 function draftStore<V>(o: UseFormDraftOptions<V>, key: string) {
   return persisted<V | null>(key, {
     version: o.version,
@@ -52,6 +55,8 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
   const key = storeKey(o.owner, o.key)
   const store = draftStore(o, key)
   const writer = useRef<ReturnType<typeof debounce<[]>> | null>(null)
+  const [pushes, setPushes] = useState(0)
+  const reapply = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     let draft = store.get()
@@ -66,7 +71,7 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
       legacy.reset()
     }
     const defaultValues = liveDefaults(form)
-    if (draft !== null && isPristine({ state: { values: draft }, options: { defaultValues } })) {
+    if (draft !== null && isSame(draft, defaultValues)) {
       // A draft that equals the server value is no draft: a save left it, or the edit was reverted.
       store.reset()
       draft = null
@@ -79,6 +84,11 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
 
     // Subscribed after the restore, so the restore's own notification never reads as an edit.
     let seen: unknown = form.state.values
+    let seenDefaults = defaultValues
+    // True from the restore to the first edit: only then can new defaults overwrite the draft.
+    let restored = draft !== null
+    let pushed = false
+    let applying = false
     let submitting = form.state.isSubmitting
     let unmounted = false
     const save = debounce(() => {
@@ -93,6 +103,7 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
       // TanStack's own flag; the `FormLike` seam does not name it, a form without it never clears.
       const succeeded = (form.state as { isSubmitSuccessful?: boolean }).isSubmitSuccessful === true
       if (submitEnded && succeeded) {
+        restored = false
         // A saved form has no draft: drop the pending write and the key, then re-base the form on
         // what was submitted so it reads pristine without the app's own success step.
         save.cancel()
@@ -112,12 +123,42 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
         return
       }
       // The store also fires for `isSubmitting` and `canSubmit`; only a values change is an edit.
-      if (form.state.values === seen) return
+      if (applying || form.state.values === seen) return
       seen = form.state.values
       // The unmount flush runs after the fields let go of the form, so its defaults are found here.
-      liveDefaults(form)
+      const next = liveDefaults(form)
+      // New defaults written into an untouched form are a push, not an edit: nothing is saved or
+      // deleted, and the draft goes back on after this commit, when the key is known to have stayed.
+      const push =
+        restored &&
+        (form.state as { isTouched?: boolean }).isTouched !== true &&
+        !isSame(next, seenDefaults) &&
+        isSame(form.state.values, next)
+      seenDefaults = next
+      if (push) {
+        pushed = true
+        setPushes((n) => n + 1)
+        return
+      }
+      restored = false
       save.call()
     })
+    reapply.current = () => {
+      if (!pushed) return
+      pushed = false
+      const kept = store.get()
+      if (kept === null) return
+      if (isSame(kept, liveDefaults(form))) {
+        // The server caught up with the draft.
+        store.reset()
+        setStatus('none')
+        return
+      }
+      applying = true
+      form.reset(kept, { keepDefaultValues: true })
+      applying = false
+      seen = form.state.values
+    }
     const flushOnHide = (): void => {
       if (document.visibilityState === 'hidden') save.flush()
     }
@@ -137,6 +178,9 @@ export function useFormDraft<V>(form: FormLike<V>, o: UseFormDraftOptions<V>): U
     // One restore per mounted draft: the key identifies it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
+
+  // Declared after the effect above: on a step to another key, that one has replaced `reapply` first.
+  useEffect(() => reapply.current?.(), [pushes])
 
   return {
     status,

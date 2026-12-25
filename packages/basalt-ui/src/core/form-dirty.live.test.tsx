@@ -2,7 +2,7 @@
  * The dirty check of a real form reads the defaults the form has now, for a panel's question and for
  * a draft, and not the ones it was first rendered with.
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
@@ -17,7 +17,15 @@ afterEach(() => {
   localStorage.clear()
 })
 
-function Edit({ name, draft = false }: { name: string; draft?: boolean }): ReactElement {
+function Edit({
+  name,
+  draft = false,
+  record = 'live',
+}: {
+  name: string
+  draft?: boolean
+  record?: string
+}): ReactElement {
   const form = useAppForm({ defaultValues: { name } })
   return (
     <form.AppForm>
@@ -26,7 +34,10 @@ function Edit({ name, draft = false }: { name: string; draft?: boolean }): React
           {(f) => <f.FormField label="Name">{(bind) => <Input {...bind} />}</f.FormField>}
         </form.AppField>
         <form.Footer actions={[{ label: 'Save', primary: true }]} />
-        {draft && <Draft form={form} />}
+        {draft && <Draft form={form} record={record} />}
+        <button type="button" onClick={() => form.reset()}>
+          Reset
+        </button>
       </form.Form>
     </form.AppForm>
   )
@@ -34,8 +45,14 @@ function Edit({ name, draft = false }: { name: string; draft?: boolean }): React
 
 const SCHEMA = z.object({ name: z.string() })
 
-function Draft({ form }: { form: Parameters<typeof useFormDraft<{ name: string }>>[0] }): null {
-  useFormDraft(form, { key: 'live', version: 1, schema: SCHEMA, owner: null })
+function Draft({
+  form,
+  record,
+}: {
+  form: Parameters<typeof useFormDraft<{ name: string }>>[0]
+  record: string
+}): null {
+  useFormDraft(form, { key: record, version: 1, schema: SCHEMA, owner: null })
   return null
 }
 
@@ -102,5 +119,60 @@ describe('defaults that a push replaced', () => {
       v: 1,
       value: { name: 'Alpha' },
     })
+  })
+})
+
+describe('a restored draft and pushed defaults', () => {
+  const stored = (record = 'live'): unknown =>
+    JSON.parse(localStorage.getItem(`basalt:form:${record}`) ?? 'null')
+  const store = (name: string, record = 'live'): void =>
+    localStorage.setItem(`basalt:form:${record}`, JSON.stringify({ v: 1, value: { name } }))
+  const shown = (): string => screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value
+  // Past the hook's 500 ms autosave.
+  const autosaved = (): Promise<void> => act(() => Bun.sleep(600))
+
+  test('new defaults leave the text and the stored draft, also a second time', async () => {
+    store('Typed')
+    const { rerender, unmount } = render(<Edit name="Alpha" draft />)
+    await settled()
+    for (const name of ['Gamma', 'Delta']) {
+      rerender(<Edit name={name} draft />)
+      await autosaved()
+      expect(shown()).toBe('Typed')
+      expect(stored()).toEqual({ v: 1, value: { name: 'Typed' } })
+    }
+    unmount()
+    expect(stored()).toEqual({ v: 1, value: { name: 'Typed' } })
+  })
+
+  test('new defaults that equal the draft delete it', async () => {
+    store('Typed')
+    const { rerender } = render(<Edit name="Alpha" draft />)
+    await settled()
+    rerender(<Edit name="Typed" draft />)
+    await autosaved()
+    expect(shown()).toBe('Typed')
+    expect(stored()).toBeNull()
+  })
+
+  test("a new key with new defaults shows the new record and keeps the old key's draft", async () => {
+    store('Typed', 'record-a')
+    const { rerender } = render(<Edit name="Alpha" record="record-a" draft />)
+    await settled()
+    rerender(<Edit name="Beta" record="record-b" draft />)
+    await autosaved()
+    expect(shown()).toBe('Beta')
+    expect(stored('record-a')).toEqual({ v: 1, value: { name: 'Typed' } })
+    expect(stored('record-b')).toBeNull()
+  })
+
+  test('a plain reset() deletes the draft', async () => {
+    store('Typed')
+    render(<Edit name="Alpha" draft />)
+    await settled()
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+    await autosaved()
+    expect(shown()).toBe('Alpha')
+    expect(stored()).toBeNull()
   })
 })
