@@ -9,7 +9,7 @@
  * `local` runs up to three shards serially to fit the layout-fast memory budget. It packs them by CI's measured seconds, keeps
  * each shard's files in the order given (a run's earlier failures come first, scripts/failed-first.ts), builds the apps
  * the files serve before the shards start, and writes no log into the checkout. `--bail` ends the whole run at the first
- * failing shard. LAYOUT_LANES=<n> sets the number of shards; a step host's grant narrows it.
+ * failing shard.
  *
  * A layout test spends most of its time waiting for the browser, so one `bun test` leaves most of a hosted runner's four
  * cores idle: the same 47 files took 448 s as one process and 149 s as three (docs/v3/verdicts/ci-cost.md). Each shard is its
@@ -77,22 +77,6 @@ interface LaneResult {
 
 /** A shard of less than this is not worth a process and a browser of its own. */
 const MIN_LANE_SECONDS = 20
-/** What one shard holds, its `bun test` and its browser, rounded up. */
-const LANE_MIB = 1024
-
-/** How many shards a local run may use: LAYOUT_LANES, else what a step host's grant holds, else CI's three. */
-export function laneCount(env: Readonly<Record<string, string | undefined>>): number {
-  const positive = (key: string): number | null => {
-    const value = Number(env[key])
-    return Number.isFinite(value) && value >= 1 ? Math.floor(value) : null
-  }
-  const asked = positive('LAYOUT_LANES')
-  if (asked !== null) return asked
-  const cores = positive('FACTORY_STEP_CORES') ?? LAYOUT_LANES
-  const memory = positive('FACTORY_STEP_MEM_MIB')
-  const held = memory === null ? LAYOUT_LANES : Math.floor(memory / LANE_MIB)
-  return Math.max(1, Math.min(LAYOUT_LANES, cores, held))
-}
 
 /**
  * The shards of a local run: packed by measured seconds, each in the order the files were given. They run one after
@@ -151,10 +135,8 @@ interface LaneRun {
   flags: readonly string[]
   /** shards side by side share the checkout's build outputs, so none may rewrite one */
   prepared: boolean
-  running: Set<{ kill(): void }>
-  /** the first red shard ends the others */
-  bail: boolean
-  serial?: boolean
+  /** one shard after another, and the first red one ends the run */
+  local: boolean
 }
 
 async function runLane(lane: Lane, run: LaneRun): Promise<LaneResult> {
@@ -168,7 +150,7 @@ async function runLane(lane: Lane, run: LaneRun): Promise<LaneResult> {
       'exec "$@" 2>&1',
       'sh',
       process.execPath,
-      ...(run.serial ? ['--smol'] : []),
+      ...(run.local ? ['--smol'] : []),
       `--config=${LAYOUT_BUNFIG}`,
       'test',
       '--timeout',
@@ -182,7 +164,6 @@ async function runLane(lane: Lane, run: LaneRun): Promise<LaneResult> {
       stdout: 'pipe',
     },
   )
-  run.running.add(proc)
   const lines: Stamped[] = []
   let rest = ''
   const decoder = new TextDecoder()
@@ -195,8 +176,6 @@ async function runLane(lane: Lane, run: LaneRun): Promise<LaneResult> {
     for (const line of parts) lines.push({ at, line })
   }
   const code = await proc.exited
-  run.running.delete(proc)
-  if (code !== 0 && run.bail) for (const other of run.running) other.kill()
   await new Promise<void>((done) => log.end(done))
   process.stdout.write(
     `\nci-lanes: shard ${lane.n} (${lane.files.length} files), exit ${code}\n${readFileSync(path, 'utf8')}\n`,
@@ -213,23 +192,18 @@ function compileSheet(): void {
   if (compile.exitCode !== 0) process.exit(compile.exitCode)
 }
 
-async function runLanes(
-  lanes: readonly Lane[],
-  run: Omit<LaneRun, 'running'>,
-): Promise<LaneResult[]> {
+async function runLanes(lanes: readonly Lane[], run: LaneRun): Promise<LaneResult[]> {
   if (run.prepared) compileSheet()
-  console.log(`ci-lanes: ${lanes.length} shards ${run.serial ? 'in sequence' : 'side by side'}`)
-  const running = new Set<{ kill(): void }>()
-  if (run.serial) {
-    const results: LaneResult[] = []
-    for (const lane of lanes) {
-      const result = await runLane(lane, { ...run, running })
-      results.push(result)
-      if (run.bail && result.code !== 0) break
-    }
-    return results
+  console.log(`ci-lanes: ${lanes.length} shards ${run.local ? 'in sequence' : 'side by side'}`)
+  if (!run.local) return Promise.all(lanes.map((lane) => runLane(lane, run)))
+  const results: LaneResult[] = []
+  const bail = run.flags.includes('--bail')
+  for (const lane of lanes) {
+    const result = await runLane(lane, run)
+    results.push(result)
+    if (bail && result.code !== 0) break
   }
-  return Promise.all(lanes.map((lane) => runLane(lane, { ...run, running })))
+  return results
 }
 
 /** Builds what the shards share and none of them may write: the package where a file takes it as built, then the apps. */
@@ -262,7 +236,7 @@ if (import.meta.main) {
   const [command, ...rest] = process.argv.slice(2)
   if (command !== 'local') {
     const lanes = parseLanes(process.env['LANES'])
-    report(await runLanes(lanes, { dir: '.', flags: [], prepared: true, bail: false }))
+    report(await runLanes(lanes, { dir: '.', flags: [], prepared: true, local: false }))
   } else {
     const bail = rest.includes('--bail')
     const files = rest.filter((arg) => !arg.startsWith('--'))
@@ -270,7 +244,7 @@ if (import.meta.main) {
     const { layout } = JSON.parse(readFileSync('scripts/ci-weights.json', 'utf8')) as {
       layout: Weights
     }
-    const lanes = localLanes(files, layout, laneCount(process.env))
+    const lanes = localLanes(files, layout, LAYOUT_LANES)
     if (lanes.length > 1) prepare(files)
     const dir = mkdtempSync(join(tmpdir(), 'basalt-lanes-'))
     try {
@@ -280,8 +254,7 @@ if (import.meta.main) {
           flags: bail ? ['--bail'] : [],
           // one shard rewrites nothing under another's feet, so it builds what it needs as it always did
           prepared: lanes.length > 1,
-          serial: true,
-          bail,
+          local: true,
         }),
       )
     } finally {

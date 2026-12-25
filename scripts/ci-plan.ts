@@ -33,7 +33,6 @@ export type Mode = 'selected' | 'master' | 'full'
 
 export interface LayoutShard {
   n: number
-  of: number
   /** the files this shard runs, repo-relative, `./`-prefixed by the workflow */
   files: string[]
   /** the planned seconds of its files */
@@ -57,8 +56,6 @@ export type MatrixMode = 'skip' | 'all' | 'pages'
 
 export interface Plan {
   mode: Mode
-  /** the unit suite: always whole (scripts/unit-test.ts), on a pull request too; the `--changed` pick is the lead's `make test-fast` only */
-  unit: 'all'
   layout: {
     /** the suite's file count */
     suite: number
@@ -182,7 +179,6 @@ export function packLayout(
 ): LayoutShard[] {
   const shards: LayoutShard[] = Array.from({ length: count }, (_, i) => ({
     n: i + 1,
-    of: count,
     files: [],
     seconds: 0,
   }))
@@ -255,14 +251,14 @@ const MASTER_QUALITY: MatrixAnswer = {
   pages: [],
   core: true,
   cost: CORE.length,
-  reasons: ['a push to master runs the core; the night runs every cell'],
+  reasons: [],
 }
 const MASTER_ASTRO: MatrixAnswer = {
   mode: 'pages',
   pages: [...SMOKE_PARTS],
   core: true,
   cost: SMOKE_PARTS.length,
-  reasons: ['a push to master measures one part per family; the night measures every part'],
+  reasons: [],
 }
 
 /** A push to master: the Astro selection of the pushed range when it is every part, else one part per family. */
@@ -304,17 +300,14 @@ export function buildPlan(input: PlanInput): Plan {
       : input.mode === 'master'
         ? masterAstro(input.pushed)
         : input.astro
-  const because = (own: readonly string[]): string[] =>
-    input.mode === 'full' ? ['the nightly run and a dispatch run everything'] : [...own]
   return {
     mode: input.mode,
-    unit: 'all',
     layout: {
       suite: input.layoutSuite.length,
       selected: layoutFiles.length,
       whole,
       shards: layoutCount === 0 ? [] : packLayout(layoutFiles, input.weights, layoutCount),
-      reasons: full ? ['every file runs on master'] : [...input.layoutReasons],
+      reasons: full ? [] : [...input.layoutReasons],
     },
     browser: { jobs: browser, seconds: input.browserSeconds },
     quality: {
@@ -323,13 +316,13 @@ export function buildPlan(input: PlanInput): Plan {
       core: quality.mode === 'pages' && quality.core,
       cells: quality.mode === 'pages' ? quality.cost : null,
       shards: qualityJobs(quality),
-      reasons: because(quality.reasons),
+      reasons: [...quality.reasons],
     },
     astro: {
       mode: astro.mode,
       parts: astro.mode === 'pages' ? astro.pages : [],
       site: astro.mode === 'all' || astro.site === true,
-      reasons: because(astro.reasons),
+      reasons: [...astro.reasons],
     },
   }
 }
@@ -486,7 +479,6 @@ export function planJobs(plan: Plan): CiJob[] {
 /** The job outputs of a plan: the job list the workflow's matrix reads with fromJSON, and what its steps and `ci` job read. */
 export function outputs(plan: Plan): Record<string, string> {
   return {
-    mode: plan.mode,
     jobs: JSON.stringify(planJobs(plan)),
     layout_jobs: String(layoutGroups(plan.layout.shards).length),
     layout_planned: plan.layout.shards.map((s) => s.files.length).join(','),
