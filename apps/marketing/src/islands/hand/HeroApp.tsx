@@ -56,11 +56,14 @@ export function useBeat(root: RefObject<HTMLElement | null>): number {
   useEffect(() => {
     const element = root.current;
     if (element === null) return;
-    const observer = new MutationObserver(() => {
+    const read = (): void => {
       const stopped = element.closest(HELD) !== null;
       setHeld(stopped);
       if (stopped) setBeat(0);
-    });
+    };
+    // The site script applies a stored pause before the island runs, so no mutation follows it.
+    read();
+    const observer = new MutationObserver(read);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-motion"],
