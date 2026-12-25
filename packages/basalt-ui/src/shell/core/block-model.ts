@@ -69,17 +69,20 @@ export type CoreProgressBlock = {
 export type CoreCustomBlock = {
   kind: 'custom'
   id: string
-  collapsed?: { label: string; icon: IconComponent }
+  collapsed?: { label: string; icon: IconComponent; dot?: BlockTone }
   /** @default 'nav' */
-  placement?: 'nav' | 'bottom'
+  placement?: 'top' | 'nav' | 'bottom'
   /** @default 'icon' when `collapsed` is set, `'hidden'` otherwise */
   rail?: 'icon' | 'hidden'
 }
 
 export type CoreBlock = CoreListBlock | CoreProgressBlock | CoreCustomBlock
 
-/** `'nav'` renders after the sections in the scroll region; `'bottom'` pins above the footer. */
-export function blockPlacement(block: CoreBlock): 'nav' | 'bottom' {
+/**
+ * `'top'` stands above the scroll region (custom blocks only), `'nav'` renders after the sections in
+ * it, `'bottom'` pins above the footer.
+ */
+export function blockPlacement(block: CoreBlock): 'top' | 'nav' | 'bottom' {
   if (block.kind === 'progress') return block.placement ?? 'bottom'
   return block.placement ?? 'nav'
 }

@@ -12,7 +12,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { frame, settle } from '../../../../tests/support/settle'
 import type { ReactElement } from 'react'
 import { createNavRuntimeDouble } from '../../core/nav-runtime'
@@ -21,7 +21,7 @@ import { FavoritesContext } from '../../../page/favorites'
 import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
 import type { BadgeMap, CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
-import type { Account, GlobalAction } from '../../contract'
+import type { Account, GlobalAction, MobileBar, RailBlock } from '../../contract'
 import { raisesKeyboard } from './section-nav/chrome-state'
 import { PhoneDrawer } from './section-nav/drawer'
 import { barModel } from './section-nav/model'
@@ -101,7 +101,11 @@ async function mount(
     account = SIGNED_OUT,
     starred = false,
     badges = BADGES,
+    blocks = [],
+    mobileBar,
   }: {
+    blocks?: readonly RailBlock[]
+    mobileBar?: MobileBar
     nav?: CoreNavConfig
     account?: Account | null
     starred?: boolean
@@ -121,7 +125,8 @@ async function mount(
               material="solid"
               runtime={runtime}
               badges={badges}
-              blocks={[]}
+              blocks={blocks}
+              {...(mobileBar !== undefined && { mobileBar })}
               globalActions={globalActions}
               settings={undefined}
               account={account ?? undefined}
@@ -603,5 +608,85 @@ describe('the focus when More closes', () => {
     await settle()
     await frame()
     expect(document.activeElement).not.toBe(more)
+  })
+})
+
+const places = (bar: HTMLElement): string[] =>
+  [...bar.querySelectorAll('a, button')].map((el) => el.getAttribute('aria-label') ?? '')
+
+describe('a block at the top and the bar without More', () => {
+  const act = { label: 'Record', icon: Icon, onPress: () => {} }
+
+  test('the rail behind More shows a top block at its head', async () => {
+    await mount([], {
+      blocks: [{ kind: 'custom', id: 'state', placement: 'top', render: () => <span>Live</span> }],
+    })
+    await found('shell-phone-bar')
+    fireEvent.click(document.querySelector('[data-slot="shell-phone-more"]')!)
+    const top = await found('shell-rail-top')
+    expect(top.textContent).toBe('Live')
+    expect(top.parentElement?.firstElementChild).toBe(top)
+  })
+
+  test('the default stays four slots and More', async () => {
+    await mount()
+    const bar = await found('shell-phone-bar')
+    expect(places(bar)).toEqual(['Main, 6', 'Admin', 'Ops, new', 'Docs', 'More, 1'])
+  })
+
+  test('without More the five sections are five places', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      await mount([], { account: null, mobileBar: { more: false } })
+      const bar = await found('shell-phone-bar')
+      expect(places(bar)).toEqual(['Main, 6', 'Admin', 'Ops, new', 'Docs', 'Later, 1'])
+      expect(slot('shell-phone-rail')).toBeNull()
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('the act stands in the middle, takes a place and is never current', async () => {
+    const onPress = mock(() => {})
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      await mount([], { account: null, mobileBar: { more: false, action: { ...act, onPress } } })
+      const bar = await found('shell-phone-bar')
+      expect(places(bar)).toEqual(['Main, 6', 'Admin', 'Record', 'Ops, new', 'Docs'])
+      const button = screen.getByRole('button', { name: 'Record' })
+      expect(button.hasAttribute('aria-current')).toBe(false)
+      fireEvent.click(button)
+      expect(onPress).toHaveBeenCalledTimes(1)
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  test('an act with a target on its own page is a link that is not current', async () => {
+    await mount([], {
+      mobileBar: { action: { label: 'Home act', icon: Icon, href: '#record' } },
+    })
+    const bar = await found('shell-phone-bar')
+    expect(places(bar)).toEqual(['Main, 6', 'Admin', 'Home act', 'Ops, new', 'More, 1'])
+    expect(screen.getByRole('link', { name: 'Home act' }).hasAttribute('aria-current')).toBe(false)
+  })
+
+  test('a dev warning names what is left without a way', async () => {
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      await mount([], {
+        blocks: [{ kind: 'custom', id: 'state', render: () => <span /> }],
+        mobileBar: { more: false, action: act },
+      })
+      await found('shell-phone-bar')
+      await waitFor(() => expect(warn).toHaveBeenCalledTimes(1))
+      const message = String(warn.mock.calls[0]?.[0])
+      for (const name of ['Old', 'Older', 'rail block "state"', 'the account']) {
+        expect(message).toContain(name)
+      }
+    } finally {
+      warn.mockRestore()
+    }
   })
 })

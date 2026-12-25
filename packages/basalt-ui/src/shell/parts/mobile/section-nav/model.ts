@@ -20,8 +20,10 @@ import { phoneGroups } from '../../../core/phone-groups'
 import type { PhoneProjectionInput, PhoneRow } from '../../../core/phone-groups'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection, NavBadge } from '../../../core/types'
 
-/** Slots before More: five in a 360 px bar. */
-export const BAR_SECTIONS = 4
+/** Places in the bar: five in a 360 px one. More and the action each take one. */
+export const BAR_PLACES = 5
+/** Slots before More. */
+export const BAR_SECTIONS = BAR_PLACES - 1
 
 function flatten(rows: readonly PhoneRow[], out: PhoneRow[] = []): PhoneRow[] {
   for (const row of rows) {
@@ -37,21 +39,24 @@ export const groupBadge = (rows: readonly PhoneRow[]): NavBadge | null =>
 export const groupActive = (rows: readonly PhoneRow[]): boolean =>
   flatten(rows).some((row) => row.active)
 
-function itemsHidePhone(items: readonly CoreNavItem[]): boolean {
-  return items.some(
-    (item) =>
-      item.mobile === false ||
-      itemsHidePhone(item.children ?? []) ||
-      (item.sections ?? []).some((group) => itemsHidePhone(group.items)),
-  )
+function below(item: CoreNavItem): readonly CoreNavItem[] {
+  return [...(item.children ?? []), ...(item.sections ?? []).flatMap((group) => group.items)]
 }
 
-/** A destination the phone leaves out (a `mobile: false` section or item): only the rail behind More draws it. */
-export function phoneHidesDestinations(nav: CoreNavConfig): boolean {
-  return (
-    nav.sections.some((section) => section.mobile === false || itemsHidePhone(section.items)) ||
-    itemsHidePhone(nav.pinned ?? [])
-  )
+/** The labels of `items` and everything under them that the phone leaves out. */
+function hiddenItems(items: readonly CoreNavItem[], hidden: boolean): string[] {
+  return items.flatMap((item) => {
+    const out = hidden || item.mobile === false
+    return [...(out ? [item.label] : []), ...hiddenItems(below(item), out)]
+  })
+}
+
+/** The destinations the phone leaves out (a `mobile: false` section or item): only the rail behind More draws it. */
+export function phoneHiddenDestinations(nav: CoreNavConfig): string[] {
+  return [
+    ...nav.sections.flatMap((section) => hiddenItems(section.items, section.mobile === false)),
+    ...hiddenItems(nav.pinned ?? [], false),
+  ]
 }
 
 export type BarSection = {
@@ -75,6 +80,8 @@ export type BarModel = {
     readonly active: boolean
     readonly rows: number
   }
+  /** The label of every row no slot holds, children included. */
+  readonly left: readonly string[]
 }
 
 /** An item as its own slot: a link, or a tray of the item and its children. */
@@ -161,5 +168,6 @@ function finish(
       active: groupActive(rest) || hiddenActive,
       rows: rest.length,
     },
+    left: flatten(rest).map((row) => row.label),
   }
 }

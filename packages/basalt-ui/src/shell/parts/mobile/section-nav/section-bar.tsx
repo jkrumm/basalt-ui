@@ -5,8 +5,12 @@
  * text field takes it out of the way of the keyboard.
  */
 import type { ReactElement } from 'react'
+import { useRouter } from '@tanstack/react-router'
 import { cn } from '../../../../core/cn'
 import { useFormat } from '../../../../core/format'
+import { AppLink } from '../../../../core/link'
+import { targetHref } from '../../../../router/nav-target'
+import type { PhoneBarAction } from '../../../contract'
 import { SlotLink } from './host'
 import type { BarModel, BarSection } from './model'
 import { DestinationGlyph, IconBadge, MoreGlyph, badgedLabel } from './parts'
@@ -22,6 +26,45 @@ const PILL =
 
 const LABEL =
   'max-w-full shrink-0 truncate px-1 text-micro leading-none font-medium group-data-active/tab:font-semibold'
+
+const ACT =
+  'group/act inline-flex size-11 touch-manipulation select-none items-center justify-center rounded-full bg-brand-fill text-on-brand shadow-raised outline-none focus-ring active:opacity-80 [-webkit-tap-highlight-color:transparent]'
+
+/** The act: a round 44 px button in its own place of the row. It is no destination, so never current. */
+function ActionPlace({ action }: { action: PhoneBarAction }): ReactElement {
+  const router = useRouter()
+  const Icon = action.icon
+  const glyph = <Icon className="size-6" aria-hidden />
+  // As a path, not a target: the router's Link would call itself current on its own page.
+  const href =
+    action.href === undefined || typeof action.href === 'string'
+      ? action.href
+      : targetHref(router, action.href)
+  return (
+    <div className="flex min-w-0 flex-1 basis-0 items-center justify-center">
+      {href === undefined ? (
+        <button
+          type="button"
+          data-slot="shell-phone-action"
+          aria-label={action.label}
+          className={ACT}
+          onClick={action.onPress}
+        >
+          {glyph}
+        </button>
+      ) : (
+        <AppLink
+          data-slot="shell-phone-action"
+          href={href}
+          aria-label={action.label}
+          className={ACT}
+        >
+          {glyph}
+        </AppLink>
+      )}
+    </div>
+  )
+}
 
 function Face({
   glyph,
@@ -65,6 +108,7 @@ export type SectionBarProps = {
   showMore: boolean
   moreOpen: boolean
   onMore: () => void
+  action?: PhoneBarAction | undefined
   /** A text field has focus: the bar steps out of the keyboard's way. */
   hidden: boolean
   /** The bar's box, for the drawer's geometry: it ends where the bar begins. */
@@ -81,9 +125,48 @@ export function SectionBar({
   hidden,
   hostRef,
   showMore,
+  action,
 }: SectionBarProps): ReactElement {
   const t = useMessages(shell, common)
   const format = useFormat()
+  // The act stands in the middle of the places, More counted.
+  const actionAt = Math.floor((model.sections.length + (showMore ? 1 : 0)) / 2)
+  const places = model.sections.map((section) => {
+    const face = (
+      <Face
+        glyph={<DestinationGlyph icon={section.icon} short={section.caption} />}
+        label={section.caption}
+        badge={section.badge}
+      />
+    )
+    const label = badgedLabel(spokenName(section), section.badge, t, format)
+    if (section.only !== undefined) {
+      return (
+        <SlotLink key={section.id} row={section.only} label={label} className={TAB}>
+          {face}
+        </SlotLink>
+      )
+    }
+    const open = openId === section.id
+    return (
+      <button
+        key={section.id}
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={listId}
+        data-active={section.active ? '' : undefined}
+        data-open={open ? '' : undefined}
+        className={TAB}
+        onClick={(event) => onSection(section, event.currentTarget)}
+      >
+        {face}
+      </button>
+    )
+  })
+  if (action !== undefined) {
+    places.splice(actionAt, 0, <ActionPlace key="basalt:action" action={action} />)
+  }
   return (
     <div
       ref={hostRef}
@@ -98,39 +181,7 @@ export function SectionBar({
           aria-label={t('common.primary')}
           className="flex h-[51px] items-stretch px-1"
         >
-          {model.sections.map((section) => {
-            const face = (
-              <Face
-                glyph={<DestinationGlyph icon={section.icon} short={section.caption} />}
-                label={section.caption}
-                badge={section.badge}
-              />
-            )
-            const label = badgedLabel(spokenName(section), section.badge, t, format)
-            if (section.only !== undefined) {
-              return (
-                <SlotLink key={section.id} row={section.only} label={label} className={TAB}>
-                  {face}
-                </SlotLink>
-              )
-            }
-            const open = openId === section.id
-            return (
-              <button
-                key={section.id}
-                type="button"
-                aria-label={label}
-                aria-expanded={open}
-                aria-controls={listId}
-                data-active={section.active ? '' : undefined}
-                data-open={open ? '' : undefined}
-                className={TAB}
-                onClick={(event) => onSection(section, event.currentTarget)}
-              >
-                {face}
-              </button>
-            )
-          })}
+          {places}
           {showMore && (
             <button
               type="button"

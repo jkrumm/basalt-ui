@@ -25,6 +25,8 @@ export type {
   AppShellProps,
   ColumnFooter,
   GlobalAction,
+  MobileBar,
+  PhoneBarAction,
   SettingsConfig,
   SettingsItem,
   ShellBox,

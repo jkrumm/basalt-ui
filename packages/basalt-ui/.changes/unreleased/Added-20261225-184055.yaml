@@ -1,0 +1,5 @@
+kind: Added
+body: "AppShell can put your block at the top of the rail with `placement: 'top'`, and `mobileBar={{ more: false, action }}` gives the phone bar five places, a round action button in the middle and no More. Without these props nothing changes."
+time: 2026-12-25T18:40:55.698361+01:00
+custom:
+    Issues: "11498"

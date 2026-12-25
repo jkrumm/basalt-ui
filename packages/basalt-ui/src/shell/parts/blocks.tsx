@@ -10,19 +10,22 @@
  * - `progress`: label, percent, a track. Collapsed it paints nothing itself: its ring rides the
  *   settings row (`RailSettings ring`).
  * - `custom`: `render(box)` mounted verbatim. Named by `collapsed`, the collapsed rail shows its icon
- *   opening the same node in a popover.
+ *   (with its status dot) opening the same node in a popover. With `href` the whole node is one link.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import { persisted } from '../../core/persisted'
-import type { IconComponent } from '../../core/ports'
+import { AppLink } from '../../core/link'
+import type { IconComponent, LinkHref } from '../../core/ports'
 import { useSizeClass } from '../../page/use-size-class'
 import { CountBadge } from '../../ui/badge'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../../ui/collapsible'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
 import { Progress } from '../../ui/progress'
+import { Tooltip } from '../../ui/tooltip'
+import { devAssertOnce } from '../core/badges'
 import type { ShellBox } from '../contract'
 import { FoldChevron } from './fold-chevron'
 import { FOLD_VERSION } from '../core/block-model'
@@ -230,8 +233,33 @@ function ProgressBlock({
 
 /** What a custom block carries at runtime: the frozen `RailBlock` has it, `CoreBlock` omits it. */
 type CustomBlockShape = {
-  collapsed?: { label: string; icon: IconComponent }
+  collapsed?: { label: string; icon: IconComponent; dot?: BlockTone }
   render?: (box: ShellBox) => ReactNode
+  href?: LinkHref
+  current?: boolean
+}
+
+const BLOCK_LINK =
+  'block w-full min-w-0 rounded-ctrl text-foreground hover:bg-accent focus-ring aria-[current=page]:bg-selected'
+
+/** What a reader could focus or press: none of it stands inside a block that is itself one link. */
+const CONTROLS =
+  'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [role="button"], [role="link"], [role="switch"], [role="checkbox"], [role="slider"], [role="tab"], [tabindex]:not([tabindex="-1"]), [contenteditable]:not([contenteditable="false"])'
+
+/** The body of a linked block, watched in dev for a control inside the link. */
+function LinkedBody({ id, children }: { id: string; children: ReactNode }): ReactElement {
+  const ref = useRef<HTMLDivElement>(null)
+  const [warn] = useState(() =>
+    devAssertOnce(
+      (tag: string) =>
+        `[basalt] AppShell: rail block "${id}" has an href, so it is one link, but a <${tag}> stands inside it. Remove the control or drop the href.`,
+    ),
+  )
+  useEffect(() => {
+    const control = ref.current?.querySelector(CONTROLS)
+    if (control) warn(control.tagName.toLowerCase())
+  })
+  return <div ref={ref}>{children}</div>
 }
 
 /**
@@ -241,6 +269,7 @@ type CustomBlockShape = {
  */
 function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
   const sizeClass = useSizeClass()
+  const [open, setOpen] = useState(false)
   const block = row.block as unknown as CustomBlockShape
   if (block.render === undefined) {
     if (process.env.NODE_ENV !== 'production') {
@@ -253,6 +282,41 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
   const Icon = row.rail === 'icon' ? block.collapsed?.icon : undefined
   const label = block.collapsed?.label
   const named = Icon !== undefined && label !== undefined
+  const { href, current, render } = block
+  const body = (): ReactNode => {
+    if (href === undefined) return render(box)
+    return (
+      <AppLink
+        data-slot="shell-rail-block-link"
+        href={href}
+        {...(current === true && { 'aria-current': 'page' as const })}
+        className={BLOCK_LINK}
+        onClick={() => setOpen(false)}
+      >
+        <LinkedBody id={row.id}>{render(box)}</LinkedBody>
+      </AppLink>
+    )
+  }
+  const tone = block.collapsed?.dot
+  const trigger = named && (
+    <PopoverTrigger
+      aria-label={label}
+      {...(current === true && { 'data-current': '' })}
+      className={cn(RAIL_TRIGGER, 'data-current:bg-selected data-current:text-foreground')}
+    >
+      <Icon className="size-icon" aria-hidden />
+      {tone !== undefined && (
+        <span
+          aria-hidden="true"
+          data-slot="shell-rail-block-dot"
+          data-tone={tone}
+          className={cn('absolute end-1 top-1 size-2 rounded-full', TONE_DOT[tone])}
+        />
+      )}
+    </PopoverTrigger>
+  )
+  // A block at the top, a linked one and one with a dot say their label on the icon.
+  const tipped = row.placement === 'top' || href !== undefined || tone !== undefined
   return (
     <div
       data-slot="shell-rail-block"
@@ -261,14 +325,18 @@ function CustomBlock({ row }: { row: RailBlockRow }): ReactElement | null {
       data-rail={row.rail}
       className={cn('flex flex-col', !named && '@max-[120px]:hidden')}
     >
-      <div className={cn(named && '@max-[120px]:hidden')}>{block.render(box)}</div>
-      {named && (
-        <Popover>
-          <PopoverTrigger aria-label={label} className={RAIL_TRIGGER}>
-            <Icon className="size-icon" aria-hidden />
-          </PopoverTrigger>
+      <div className={cn(named && '@max-[120px]:hidden')}>{body()}</div>
+      {trigger && (
+        <Popover open={open} onOpenChange={setOpen}>
+          {tipped ? (
+            <Tooltip label={label} side="right">
+              {trigger}
+            </Tooltip>
+          ) : (
+            trigger
+          )}
           <PopoverContent aria-label={label} side="right" align="start" className="w-64 p-2">
-            {block.render(box)}
+            {body()}
           </PopoverContent>
         </Popover>
       )}

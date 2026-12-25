@@ -49,12 +49,39 @@ export type RailBlock =
   | {
       kind: 'custom'
       id: string
-      /** What names it on the collapsed rail: an icon that opens it in a popover. Without it the block leaves the collapsed rail. */
-      collapsed?: { label: string; icon: IconComponent }
-      /** `'nav'` after the sections in the scroll region; `'bottom'` pins it above the rail foot. @default 'nav' */
-      placement?: 'nav' | 'bottom'
+      /**
+       * What names it on the collapsed rail: an icon that opens it in a popover. Without it the block
+       * leaves the collapsed rail. `dot` puts a status dot on the icon; `label` says what it means.
+       */
+      collapsed?: { label: string; icon: IconComponent; dot?: 'good' | 'warn' | 'bad' }
+      /**
+       * `'top'` above the search row and the first section, outside the scroll region; `'nav'` after
+       * the sections in the scroll region; `'bottom'` pins it above the rail foot. @default 'nav'
+       */
+      placement?: 'top' | 'nav' | 'bottom'
+      /** The whole block is one link. No control stands inside `render` then. */
+      href?: LinkHref
+      /** The block's link names the page on screen. */
+      current?: boolean
       render: (box: ShellBox) => ReactNode
     }
+
+/** The act of a phone's section bar: a round button in the row, one of its five places, never current. */
+export type PhoneBarAction = {
+  label: string
+  icon: IconComponent
+  /** @default 'centre' */
+  position?: 'centre'
+} & ({ onPress: () => void; href?: never } | { href: LinkHref; onPress?: never })
+
+export type MobileBar = {
+  /**
+   * `false` draws no More: up to five places, and what only the rail behind More showed (rows past
+   * the places, rail blocks, settings, the account) is the app's to reach. @default true
+   */
+  more?: boolean
+  action?: PhoneBarAction
+}
 
 export type SettingsItem = { id: string; label: string; icon?: IconComponent; onClick: () => void }
 
@@ -171,6 +198,8 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   settings?: SettingsConfig
   account?: Account
   search?: { onOpen: () => void }
+  /** The phone's section bar: without More, with an act in the middle. */
+  mobileBar?: MobileBar | undefined
   /** A workspace switcher in the brand zone; on a phone the rail behind More draws it at its head. */
   workspace?: WorkspaceSwitcher
   /**

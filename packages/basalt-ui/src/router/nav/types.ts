@@ -73,7 +73,7 @@ export type NavItemMeta = {
   defaultCollapsed?: boolean
   /**
    * The item on a phone. `'slot'` makes it a bar slot: once any item is marked, the marked items are
-   * the slots (declared order, at most four) and sections are not. `false` takes the item off the bar
+   * the slots (declared order, at most four; see `AppShell mobileBar`) and sections are not. `false` takes the item off the bar
    * and its tray (its children stay). The rail, behind More on a phone, draws it either way.
    */
   mobile?: false | 'slot'

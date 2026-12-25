@@ -62,7 +62,7 @@ export type RailSection = {
 export type RailBlockRow<B extends CoreBlock = CoreBlock> = {
   readonly id: string
   readonly block: B
-  readonly placement: 'nav' | 'bottom'
+  readonly placement: 'top' | 'nav' | 'bottom'
   /** The collapsed-rail form. */
   readonly rail: 'dot' | 'ring' | 'icon' | 'hidden'
   /** Unnamespaced persisted key, `sidebar-block:<id>`. */
@@ -76,6 +76,7 @@ export type RailModel = {
   /** Rail bottom. */
   readonly pinned: readonly RailRow[]
   readonly blocks: {
+    readonly top: readonly RailBlockRow[]
     readonly nav: readonly RailBlockRow[]
     readonly bottom: readonly RailBlockRow[]
   }
@@ -173,6 +174,7 @@ export function projectRail(input: RailProjectionInput): RailModel {
     sections: input.nav.sections.map((section) => toRailSection(section, ctx, input.folds)),
     pinned: (input.nav.pinned ?? []).map((item) => toRailRow(item, 0, ctx)),
     blocks: {
+      top: blocks.filter((row) => row.placement === 'top'),
       nav: blocks.filter((row) => row.placement === 'nav'),
       bottom: blocks.filter((row) => row.placement === 'bottom'),
     },

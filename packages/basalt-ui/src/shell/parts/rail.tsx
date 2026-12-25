@@ -7,12 +7,14 @@
  * into a width; the rail never reads it. JS reads the collapse only where CSS cannot (tooltips,
  * the popover of a parent row), through `useRailControl()`.
  *
- * It projects the declared nav (`createRailProjector`) and paints the model: the search row, the sections,
+ * It projects the declared nav (`createRailProjector`) and paints the model: the top blocks (above the
+ * scroll region), the search row, the sections,
  * the nav-placed blocks in the one scroll region, then a pinned footer of bottom blocks, pinned
  * rows, settings and the account. The blocks, settings and account are their own parts.
  */
 import { useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
+import { cn } from '../../core/cn'
 import type { Account, SettingsConfig, ShellBrand, RailBlock, WorkspaceSwitcher } from '../contract'
 import type { NavRuntime } from '../core/nav-runtime'
 import { createRailProjector } from '../core/projector'
@@ -137,6 +139,20 @@ export function Rail({
           aria-label={t('common.primary')}
           className="@container relative flex h-full min-h-0 flex-col"
         >
+          {model.blocks.top.length > 0 && (
+            // Outside the scroll region, so a long list of sections never moves it.
+            <div
+              data-slot="shell-rail-top"
+              className={cn(
+                'flex shrink-0 flex-col gap-px px-1.5 pb-2',
+                model.blocks.top.every((row) => row.rail === 'hidden') && '@max-[120px]:hidden',
+              )}
+            >
+              {model.blocks.top.map((row) => (
+                <RailBlockView key={row.id} row={row} />
+              ))}
+            </div>
+          )}
           <div
             data-slot="shell-rail-viewport"
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
