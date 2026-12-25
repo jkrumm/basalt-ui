@@ -532,7 +532,7 @@ export const es: BasaltMessages = {
     `${f.number(n)} ${f.plural(n) === 'one' ? 'modelo seleccionado' : 'modelos seleccionados'}`,
   'ai.models': (f, n) => `${f.number(n)} ${f.plural(n) === 'one' ? 'modelo' : 'modelos'}`,
   'ai.actions': 'Acciones del mensaje',
-  'ai.actionCopy': 'Copiar mensaje',
+  'ai.actionCopy': 'mensaje',
   'ai.actionRegenerate': 'Regenerar',
   'ai.actionGood': 'Buena respuesta',
   'ai.actionBad': 'Mala respuesta',

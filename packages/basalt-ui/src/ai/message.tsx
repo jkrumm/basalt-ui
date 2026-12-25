@@ -41,9 +41,6 @@ export type MessageProps = {
   streaming?: boolean
 }
 
-/** Every `data-slot` this module renders. */
-export const messageParts = ['ai-message', 'ai-message-body', 'ai-message-actions'] as const
-
 function Action({ action }: { action: MessageAction }): ReactNode {
   const t = useMessages(ai, common)
   switch (action.kind) {

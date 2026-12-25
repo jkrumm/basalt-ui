@@ -547,7 +547,7 @@ export const fr: BasaltMessages = {
   'ai.modelsSelected': (f, n) => counted(f, n, 'modèle sélectionné', 'modèles sélectionnés'),
   'ai.models': (f, n) => counted(f, n, 'modèle', 'modèles'),
   'ai.actions': 'Actions sur le message',
-  'ai.actionCopy': 'Copier le message',
+  'ai.actionCopy': 'message',
   'ai.actionRegenerate': 'Régénérer',
   'ai.actionGood': 'Bonne réponse',
   'ai.actionBad': 'Mauvaise réponse',

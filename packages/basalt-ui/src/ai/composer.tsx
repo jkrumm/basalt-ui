@@ -12,7 +12,7 @@
  * Mentions: `@` typed at a word start (or the `@` button) opens the list engine's rows for the text
  * after it, grouped and from a loader alike, in a popover at the caret. Focus stays in the textarea:
  * arrows move the highlight (`aria-activedescendant`), Enter or Tab picks, Escape closes the list
- * and nothing else.
+ * and nothing else. With no option to pick, Enter sends, and does nothing while the list loads.
  */
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
@@ -99,15 +99,6 @@ export type ComposerProps<Value = unknown> = {
   className?: string
 }
 
-/** Every `data-slot` this module renders. */
-export const composerParts = [
-  'composer',
-  'composer-input',
-  'composer-files',
-  'composer-footer',
-  'composer-mentions',
-] as const
-
 type Draft<Value> = { text: string; tokens: readonly Mention<Value>[] }
 
 const isPromise = (value: unknown): value is PromiseLike<unknown> =>
@@ -179,8 +170,9 @@ export function Composer<Value = unknown>({
     area.current.focus()
   })
 
-  const edit = (text: string, at: number): void => {
-    setDraft((before) => ({ text, tokens: rebaseMentions(before.tokens, before.text, text) }))
+  /** `end` is the selection's end: past what the edit wrote, also when it left that selected. */
+  const edit = (text: string, at: number, end = at): void => {
+    setDraft((before) => ({ text, tokens: rebaseMentions(before.tokens, before.text, text, end) }))
     setCaret(at)
     setActive(0)
     if (dismissed !== undefined && (text[dismissed] !== '@' || at <= dismissed))
@@ -246,10 +238,17 @@ export function Composer<Value = unknown>({
       }
       if ((event.key === 'Enter' || event.key === 'Tab') && !event.shiftKey) {
         const option = options[highlighted]
-        if (option === undefined) return
-        event.preventDefault()
-        pick(option)
-        return
+        if (option !== undefined) {
+          event.preventDefault()
+          pick(option)
+          return
+        }
+        if (event.key === 'Tab') return
+        // A half-typed mention is not sent while its options are still on the way.
+        if (list.status === 'loading') {
+          event.preventDefault()
+          return
+        }
       }
       if (event.key === 'Escape') {
         event.preventDefault()
@@ -334,7 +333,7 @@ export function Composer<Value = unknown>({
         value={draft.text}
         placeholder={placeholder}
         disabled={disabled}
-        onChange={(event) => edit(event.currentTarget.value, event.currentTarget.selectionStart)}
+        onChange={({ currentTarget: el }) => edit(el.value, el.selectionStart, el.selectionEnd)}
         onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
         onKeyDown={onKeyDown}
         className="block field-sizing-content max-h-50 min-h-12 w-full resize-none overflow-y-auto bg-transparent px-1 text-sm leading-6 text-foreground outline-none placeholder:text-faint"

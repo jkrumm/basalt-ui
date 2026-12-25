@@ -97,14 +97,18 @@ describe('ToolStep', () => {
       value: { writeText: async (text: string) => void written.push(text) },
       configurable: true,
     })
-    const ui = open(view())
-    await act(async () => {
-      fireEvent.click(ui.getByRole('button', { name: 'Copy Arguments' }))
-    })
-    expect(written).toEqual(['{\n  "city": "Oslo"\n}'])
-    if (secure) Object.defineProperty(window, 'isSecureContext', secure)
-    if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
-    else Reflect.deleteProperty(navigator, 'clipboard')
+    try {
+      const ui = open(view())
+      await act(async () => {
+        fireEvent.click(ui.getByRole('button', { name: 'Copy Arguments' }))
+      })
+      expect(written).toEqual(['{\n  "city": "Oslo"\n}'])
+    } finally {
+      if (secure) Object.defineProperty(window, 'isSecureContext', secure)
+      else Reflect.deleteProperty(window, 'isSecureContext')
+      if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard)
+      else Reflect.deleteProperty(navigator, 'clipboard')
+    }
   })
 
   test('a running step waits for its result', () => {

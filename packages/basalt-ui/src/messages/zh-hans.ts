@@ -517,7 +517,7 @@ export const zhHans: BasaltMessages = {
   'ai.modelsSelected': (f, n) => `已选 ${f.number(n)} 个模型`,
   'ai.models': (f, n) => `${f.number(n)} 个模型`,
   'ai.actions': '消息操作',
-  'ai.actionCopy': '复制消息',
+  'ai.actionCopy': '消息',
   'ai.actionRegenerate': '重新生成',
   'ai.actionGood': '回答得好',
   'ai.actionBad': '回答得不好',

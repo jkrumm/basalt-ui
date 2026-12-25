@@ -21,23 +21,15 @@ import { Fragment } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Markdown } from '../content/markdown'
 import type { MessagePart, PartViewOptions } from './contract'
-import { ReasoningTrace } from './reasoning-trace'
+import { ReasoningTrace, short } from './reasoning-trace'
 import type { TraceStep } from './reasoning-trace'
 import { isToolPart, toolView } from './tool-view'
 import type { ToolPart } from './tool-view'
 
 type DataPart = Extract<MessagePart, { type: `data-${string}` }>
 
-const LABEL_MAX = 120
-
 function isDataPart(part: Exclude<MessagePart, ToolPart>): part is DataPart {
   return part.type.startsWith('data-')
-}
-
-/** Wire text bounded for display: a fallback line, never a block. */
-function short(value: unknown): string | undefined {
-  if (typeof value !== 'string' || value === '') return undefined
-  return value.length > LABEL_MAX ? `${value.slice(0, LABEL_MAX)}…` : value
 }
 
 function Fallback({ type, label }: { type: string; label?: string | undefined }): ReactElement {

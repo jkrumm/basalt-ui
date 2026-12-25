@@ -75,14 +75,19 @@ async function rightClick(target: HTMLElement): Promise<void> {
 
 async function copied(target: HTMLElement): Promise<string | undefined> {
   // The clipboard API is the secure context's; happy-dom's default is not one.
+  const secure = Object.getOwnPropertyDescriptor(window, 'isSecureContext')
   Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
   const write = spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
-  await rightClick(target)
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Copy value' }))
-  await settled()
-  const [value] = write.mock.calls[0] ?? []
-  write.mockRestore()
-  return value
+  try {
+    await rightClick(target)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy value' }))
+    await settled()
+    return write.mock.calls[0]?.[0]
+  } finally {
+    write.mockRestore()
+    if (secure) Object.defineProperty(window, 'isSecureContext', secure)
+    else Reflect.deleteProperty(window, 'isSecureContext')
+  }
 }
 
 const LINK = ['Open in new tab', 'Copy link']

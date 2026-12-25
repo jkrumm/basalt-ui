@@ -222,17 +222,23 @@ describe('CopyButton', () => {
     Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true })
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     const onCopied = mock<(value: string) => void>(() => undefined)
-    const { container } = render(<CopyButton value="sk-123" label="API key" onCopied={onCopied} />)
-    const button = byName(container, 'Copy API key')
-    expect(button.getAttribute('data-slot')).toBe('copy-button')
-    await act(async () => {
-      fireEvent.click(button)
-    })
-    expect(writeText).toHaveBeenCalledWith('sk-123')
-    expect(onCopied).toHaveBeenCalledWith('sk-123')
-    expect(button.getAttribute('aria-label')).toBe('Copied')
-    fireEvent.blur(button)
-    expect(button.getAttribute('aria-label')).toBe('Copy API key')
-    if (restore !== undefined) Object.defineProperty(window, 'isSecureContext', restore)
+    try {
+      const { container } = render(
+        <CopyButton value="sk-123" label="API key" onCopied={onCopied} />,
+      )
+      const button = byName(container, 'Copy API key')
+      expect(button.getAttribute('data-slot')).toBe('copy-button')
+      await act(async () => {
+        fireEvent.click(button)
+      })
+      expect(writeText).toHaveBeenCalledWith('sk-123')
+      expect(onCopied).toHaveBeenCalledWith('sk-123')
+      expect(button.getAttribute('aria-label')).toBe('Copied')
+      fireEvent.blur(button)
+      expect(button.getAttribute('aria-label')).toBe('Copy API key')
+    } finally {
+      if (restore) Object.defineProperty(window, 'isSecureContext', restore)
+      else Reflect.deleteProperty(window, 'isSecureContext')
+    }
   })
 })
