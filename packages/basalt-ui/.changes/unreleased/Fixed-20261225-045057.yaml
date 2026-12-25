@@ -1,0 +1,5 @@
+kind: Fixed
+body: The range filter's slider no longer rounds values from zero, so dragging one thumb keeps the other end as typed.
+time: 2026-12-25T04:50:57.273055+01:00
+custom:
+    Issues: "10753"
