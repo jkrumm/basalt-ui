@@ -10,8 +10,8 @@ slots: []
 
 # useMotionPreset
 
-A preset's `motion` props, collapsed when the user prefers reduced motion or an ancestor
-`<MotionConfig reducedMotion="always">` asks for it: the element then shows its end state at once.
+A preset's `motion` props, collapsed when the system asks for reduced motion or an ancestor
+`<MotionConfig reducedMotion="always">` does: the element then shows its end state at once.
 
 ## Signature
 

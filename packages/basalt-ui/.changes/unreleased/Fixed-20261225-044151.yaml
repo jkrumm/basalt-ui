@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`useMotionPreset` collapses when the system asks for reduced motion, not only when the app `MotionConfig` does.'
+time: 2026-12-25T04:41:51.677491+01:00
+custom:
+    Issues: "10756"

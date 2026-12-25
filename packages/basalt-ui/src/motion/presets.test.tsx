@@ -6,7 +6,7 @@
 import { describe, expect, test } from 'bun:test'
 import { renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { MotionConfig } from 'motion/react'
+import { hasReducedMotionListener, MotionConfig, prefersReducedMotion } from 'motion/react'
 import { MOTION_DURATION, MOTION_EASE_ENTER, MOTION_SPRING, staggerDelay } from '../tokens/motion'
 import { motionPreset, useMotionPreset } from './index'
 import type { MotionPresetProps } from './index'
@@ -48,6 +48,19 @@ describe('motion presets', () => {
       expect(result.current.initial).not.toBe(false)
     })
   }
+
+  test("collapses when the system asks, whatever the app's MotionConfig says", () => {
+    // motion reads the media query once and caches it in these two refs
+    const before = [hasReducedMotionListener.current, prefersReducedMotion.current] as const
+    hasReducedMotionListener.current = true
+    prefersReducedMotion.current = true
+    try {
+      const { result } = renderHook(() => useMotionPreset('card'), { wrapper: wrapper('never') })
+      expectCollapsed(result.current)
+    } finally {
+      ;[hasReducedMotionListener.current, prefersReducedMotion.current] = before
+    }
+  })
 
   test('overlay enters on the fast step and exits scaled', () => {
     const p = motionPreset('overlay')
