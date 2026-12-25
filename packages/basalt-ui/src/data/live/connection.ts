@@ -14,7 +14,7 @@ import { useSyncExternalStore } from 'react'
 import type { ChannelState, ChannelStore, Scheduler } from '../../core/channel'
 import type { ConnectionView } from '../../core/ports'
 import { statusOf } from '../query-client'
-import { NetworkError } from '../unwrap'
+import { isNetworkFailure } from '../unwrap'
 import { liveMetaOf } from './live-query-runtime'
 
 /** Consecutive classified network failures that make the app unreachable. */
@@ -34,10 +34,6 @@ const DEFAULT_SCHEDULER: Scheduler = {
   clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
   now: () => Date.now(),
 }
-
-/** A fetch `TypeError` (the browser's offline failure) or the `NetworkError` `unwrap` rethrows it as. */
-export const isNetworkFailure = (error: unknown): boolean =>
-  error instanceof TypeError || error instanceof NetworkError
 
 type AnyQuery = Query<unknown, Error, unknown, readonly unknown[]>
 

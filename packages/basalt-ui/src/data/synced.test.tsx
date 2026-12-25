@@ -9,6 +9,7 @@ import { QueryClientProvider, onlineManager } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
 import { persisted } from '../core/persisted'
 import type { StorageLike } from '../core/ports'
+import { HYSTERESIS_MS, OFFLINE_AFTER, connectionStoreOf } from './live/connection'
 import { isMutationPaused } from './live/live-query-runtime'
 import { createQueryClient } from './query-client'
 import { createSyncedState } from './synced'
@@ -192,6 +193,67 @@ describe('createSyncedState — Query binding', () => {
     await prefs.preload(client)
     const { container } = mount(client, () => <span>{prefs.useValue().value.theme}</span>)
     expect(container.textContent).toBe('light')
+  })
+
+  test('a 503 turns an unreachable store reachable: the state loads and no save goes out', async () => {
+    let down = true
+    let loads = 0
+    let saves = 0
+    const fail = (): Promise<never> =>
+      Promise.reject(
+        down ? new TypeError('Failed to fetch') : Object.assign(new Error('down'), { status: 503 }),
+      )
+    const prefs = createSyncedState({
+      key: 'reachable',
+      version: 1,
+      schema: accept,
+      initial: INITIAL,
+      owner: () => 'u1',
+      transport: {
+        load: () => {
+          loads += 1
+          return fail()
+        },
+        save: () => {
+          saves += 1
+          return fail()
+        },
+      },
+      debounceMs: 0,
+    })
+    const client = createQueryClient({ defaultOptions: { queries: { retry: false } } })
+    const store = connectionStoreOf(client)
+    jest.useFakeTimers()
+    try {
+      let api: ReturnType<typeof prefs.useValue> | null = null
+      mount(client, () => {
+        api = prefs.useValue()
+        return <span />
+      })
+      const off = store.subscribe(() => {})
+      act(() => api?.set({ theme: 'dark' }))
+      // The save and its retries after 1, 2 and 4 s.
+      for (const ms of [1, 1000, 2000, 4000]) {
+        await act(async () => jest.advanceTimersByTime(ms))
+      }
+      expect(saves).toBe(4)
+      for (let i = 0; i < OFFLINE_AFTER; i += 1) {
+        await act(async () => void (await client.refetchQueries()))
+      }
+      await act(async () => jest.advanceTimersByTime(HYSTERESIS_MS))
+      expect(store.getSnapshot().reachable).toBe(false)
+      down = false
+      const before = loads
+      await act(async () => void (await client.refetchQueries()))
+      await act(async () => jest.advanceTimersByTime(HYSTERESIS_MS))
+      expect(store.getSnapshot().reachable).toBe(true)
+      // The refetch, then the load the store's turn asked for.
+      expect(loads - before).toBe(2)
+      expect(saves).toBe(4)
+      off()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('preload offline returns at once and sends nothing', async () => {

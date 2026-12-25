@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react'
 import { registerOwnedMirror } from '../core/persisted'
 import type { PersistedSchema } from '../core/persisted'
 import type { StorageLike } from '../core/ports'
+import { connectionStoreOf } from './live/connection'
 import { liveQuery } from './live/live-query'
 import type { Freshness } from './live/live-query'
 import { createSyncedSession } from './synced-runtime'
@@ -97,9 +98,11 @@ function deviceStorage(): StorageLike | null {
  * A preference object the server stores per person and every device edits: the one home for a
  * setting that follows the person. `set` shows the value at once, writes a local mirror and saves
  * after `debounceMs` through one serial writer; a 409 or 412 loads, re-applies the unsent patch and
- * retries once; a failed save retries three times. Then, offline, `status` is `'offline'`, the
- * value stays and goes out when the network returns; online, `status` is `'error'`, the fields
- * roll back to the server's value and `retry()` sends them again until the next `set` drops them.
+ * retries once; a failed save retries three times. Then, offline or with the server out of reach (a
+ * fetch `TypeError` or `unwrap`'s `NetworkError`), `status` is `'offline'`, the value stays and goes
+ * out when the network returns or the next load answers; on an error the server answered, `status`
+ * is `'error'`, the fields roll back to the server's value and `retry()` sends them again until the
+ * next `set` drops them.
  * A hidden tab flushes with `keepalive` when the value fits 64 KiB. A remote value replaces a field
  * only when nothing is pending, `editing()` is false and 2 s passed since that field's last edit.
  * An un-seeded server (`load` answers `value: null`) is seeded once from the mirror. An older
@@ -173,6 +176,17 @@ export function createSyncedState<T extends object>(o: SyncedStateOptions<T>): S
         onlineManager.subscribe((online) => {
           if (online) cb()
         }),
+      reachable: (cb) => {
+        const store = connectionStoreOf(client)
+        let was = true
+        const off = store.subscribe(() => {
+          const { reachable } = store.getSnapshot()
+          if (reachable && !was) cb()
+          was = reachable
+        })
+        was = store.getSnapshot().reachable
+        return off
+      },
     })
     sessions.set(client, next)
     return next

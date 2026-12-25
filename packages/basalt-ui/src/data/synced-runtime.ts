@@ -9,6 +9,7 @@
 import type { PersistedSchema } from '../core/persisted'
 import type { StorageLike } from '../core/ports'
 import { statusOf } from './query-client'
+import { isNetworkFailure } from './unwrap'
 
 export type SyncedRev = string | null
 /** `value: null` is an un-seeded server (argo `GET /gym` answers `state: null`). */
@@ -62,6 +63,8 @@ export type SessionEnv<T> = {
   online?: () => boolean
   /** Calls back when the network returns; Query: `onlineManager`. Attached with the first listener. */
   reconnect?: (cb: () => void) => () => void
+  /** Calls back when an unreachable server answers again; Query: the connection store. */
+  reachable?: (cb: () => void) => () => void
 }
 
 export type SyncedSession<T> = {
@@ -74,7 +77,10 @@ export type SyncedSession<T> = {
   set(patch: Partial<T>): void
   /** Sends what failed again: a refused patch is shown and resent, an offline one resent. */
   retry(): void
-  /** The Query `queryFn`: no request while a save is pending or in flight. */
+  /**
+   * The Query `queryFn`: no request while a save is pending or in flight, unless a save failed on
+   * the network; then it asks the server, and an answer sends the pending patch.
+   */
   load(): Promise<SyncedRemote<T>>
   flushHidden(): void
   dispose(): void
@@ -188,6 +194,8 @@ export function createSyncedSession<T extends object>(
   let pending: Partial<T> = {}
   let flight: Partial<T> | null = null
   let failed: 'error' | 'offline' | null = null
+  /** A save failed on the network and nothing has answered since: the next `load()` must ask. */
+  let stranded = false
   /** The patch a refused save rolled back, kept for `retry()` until the next `set`. */
   let held: Partial<T> | null = null
   const touch: Record<string, number> = {} // per-field edit count: a load begun before an edit cannot undo it
@@ -307,12 +315,14 @@ export function createSyncedSession<T extends object>(
     let res: { value: T; rev: string }
     try {
       res = await write(() => attempt(patch, base, keepalive))
-    } catch {
+    } catch (error) {
       if (dead) return
       const lost = flight ?? {}
       flight = null
-      if (!online()) {
-        // Offline: the value stays on screen and goes out when the network returns.
+      const unreached = isNetworkFailure(error)
+      stranded = unreached || !online()
+      if (stranded) {
+        // Offline: the value stays on screen and goes out when the network or the server returns.
         pending = { ...lost, ...pending }
         failed = 'offline'
         emit()
@@ -327,6 +337,7 @@ export function createSyncedSession<T extends object>(
     }
     if (dead) return
     flight = null
+    stranded = false
     saves += 1
     remote = res
     env.onRemote?.(res)
@@ -384,17 +395,28 @@ export function createSyncedSession<T extends object>(
   }
 
   async function load(): Promise<SyncedRemote<T>> {
-    if (dead || mirrorKey === null || flight !== null || hasKeys(pending)) return remote
+    if (dead || mirrorKey === null) return remote
+    // Stranded, never answer from memory: the connection store would count it as the server's answer.
+    if (!stranded && (flight !== null || hasKeys(pending))) return remote
     const seen = { ...touch }
     const at = saves
     const res = await transport.load()
     if (dead) return res
+    const missed = stranded
+    stranded = false
+    apply(res, seen, at)
+    if (missed) flush()
+    return remote
+  }
+
+  /** Takes a loaded remote; `seen` and `at` are the edit and save counts from before the request. */
+  function apply(res: SyncedRemote<T>, seen: Record<string, number>, at: number): void {
     if (res.value === null) {
       if (saves === at) seed()
-      return remote
+      return
     }
     // A save landed since this load began (its rev is newer), or the person is editing: skip.
-    if (saves !== at || flight !== null || def.editing?.()) return remote
+    if (saves !== at || flight !== null || def.editing?.()) return
     remote = res
     const now = clock.now()
     const next = { ...value } as Bag
@@ -405,7 +427,6 @@ export function createSyncedSession<T extends object>(
       if (!busy) next[k] = v
     }
     commit(next as T)
-    return remote
   }
 
   // Cross-tab: memory only, never a pending patch or a mirror write, so it cannot echo.
@@ -436,6 +457,14 @@ export function createSyncedSession<T extends object>(
       offs.push(
         env.reconnect(() => {
           if (failed === 'offline') retry()
+        }),
+      )
+    }
+    if (env.reachable) {
+      offs.push(
+        env.reachable(() => {
+          // A 502 or 503 turns the server reachable too, so only a load that answers may send.
+          if (stranded) void load().catch(() => {})
         }),
       )
     }

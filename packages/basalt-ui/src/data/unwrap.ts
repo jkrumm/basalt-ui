@@ -20,6 +20,10 @@ export class NetworkError extends Error {
   }
 }
 
+/** A fetch `TypeError` (the browser's offline failure) or the `NetworkError` `unwrap` rethrows it as. */
+export const isNetworkFailure = (error: unknown): boolean =>
+  error instanceof TypeError || error instanceof NetworkError
+
 const asNetworkError = (error: unknown): unknown =>
   error instanceof TypeError ? new NetworkError(error) : error
 
