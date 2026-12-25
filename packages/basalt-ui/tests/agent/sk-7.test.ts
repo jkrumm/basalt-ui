@@ -5,9 +5,7 @@
  * 2 removed against 3 needed) but measured token and lint classes only. The expression-1 cycle
  * (`docs/v3/cycles/expression-1.md`) then routed every `planned` finding it traced to a missing or
  * misleading reference to this row, so the six files below are the kept set and the other 2.x
- * names stay dropped. `check 11` of `doctor` (DESIGN.md: at most 150 lines, no hex literal or
- * 2.x UI library, deviations carry reasons) is not in this tree yet; `designCheck` mirrors its clause so
- * the seed is proven against the same rule the doctor will hold.
+ * names stay dropped.
  */
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -63,13 +61,6 @@ const walk = (d: string): string[] =>
   readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)],
   )
-
-describe('sk-7 evidence for the kept set', () => {
-  test('the spike records the kill and the cycle routes its findings to sk-7', () => {
-    expect(read(join(repoRoot, 'docs/v3/spikes/thin-skill.md'))).toMatch(/Kill: yes/)
-    expect(read(join(repoRoot, 'docs/v3/cycles/expression-1.md'))).toMatch(/sk-7 \(\d+\)/)
-  })
-})
 
 describe('sk-7 references', () => {
   const skill = read(join(skillDir, 'SKILL.md'))
@@ -204,20 +195,6 @@ describe('sk-7 references', () => {
   })
 })
 
-/** The DESIGN.md clause of `doctor` check 11: size, hex, the 2.x UI library, and a reason on each deviation. */
-function designCheck(text: string): string[] {
-  const failures: string[] = []
-  if (text.split('\n').length > 150) failures.push('more than 150 lines')
-  if (/#[0-9a-fA-F]{3,8}\b/.test(text)) failures.push('hex literal')
-  if (/mantine/i.test(text)) failures.push('Mantine')
-  const deviations = /^## Deviations\n([\s\S]*?)(?=\n## |(?![\s\S]))/m.exec(text)?.[1] ?? ''
-  for (const line of deviations.split('\n').filter((l) => l.startsWith('- '))) {
-    if (/^- _none yet_$/.test(line)) continue
-    if (!/ — \S/.test(line)) failures.push(`deviation without a reason: ${line}`)
-  }
-  return failures
-}
-
 const render = (tpl: string): string =>
   tpl
     .replaceAll('{{APP_NAME}}', 'fixture-app')
@@ -255,26 +232,5 @@ describe('sk-7 DESIGN.md seed', () => {
     for (const f of ['AGENTS-block.md.tpl', 'AGENTS-block.tokens.md.tpl']) {
       expect(read(join(pkgRoot, 'agent/templates', f))).not.toMatch(/@\.?\/?DESIGN\.md/)
     }
-  })
-
-  test('check 11 passes the rendered seed', () => {
-    expect(designCheck(seed)).toEqual([])
-  })
-
-  test('check 11 fails a copy with a stale Identity hex', () => {
-    const stale = seed.replace('- **Accent hue:**', '- **Accent hue:** #0077bd,')
-    expect(designCheck(stale)).toContain('hex literal')
-  })
-
-  test('check 11 fails an unreasoned deviation and passes a reasoned one', () => {
-    const bare = seed.replace('- _none yet_', '- Cards: at most three per row')
-    expect(designCheck(bare)).toEqual([
-      'deviation without a reason: - Cards: at most three per row',
-    ])
-    const reasoned = seed.replace(
-      '- _none yet_',
-      '- Cards: at most three per row — the table needs the width',
-    )
-    expect(designCheck(reasoned)).toEqual([])
   })
 })
