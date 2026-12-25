@@ -1316,9 +1316,7 @@ describe('init: the budget, the install and the seeds', () => {
     })
     expect(ran).toEqual([dir])
     expect(code).toBe(0)
-    expect(log).toContain(
-      'next: the agent continues with the basalt-app skill (references/setup.md)',
-    )
+    expect(log).toContain('basalt-app/references/setup.md')
   })
 })
 

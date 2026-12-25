@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { BUDGET_PATH, readBudget, seedBudget, writeBudget } from '../budget'
-import { cleanRoot, filesUnder, PROFILE_RANK } from '../doctor/types'
+import { cleanRoot, filesUnder, floorAround, PROFILE_RANK, rootFloor } from '../doctor/types'
 import { detectHarnesses, placedDirs, placementFor } from '../harness'
 import type { Harness } from '../harness'
 import { DESIGN_FILE, readManifest, tokenArgv, writeManifest } from '../manifest'
@@ -347,7 +347,8 @@ export function formatsWithPrettier(root: string): boolean {
 const SCAFFOLD_DEPS: Readonly<Partial<Record<Profile, Readonly<Record<string, string>>>>> = {
   app: { 'lucide-react': '^1.74.0' },
   // `siteMdxComponents` renders the output of the MDX integration, which no basalt peer names.
-  site: { '@astrojs/mdx': '^8.1.6' },
+  // `init` wires `sitemap()`, which doctor check 12 asks of a site.
+  site: { '@astrojs/mdx': '^8.1.6', '@astrojs/sitemap': '^3.7.8' },
 }
 
 /** The dev tools a profile's gate runs that no basalt peer names, kept at any version already declared. */
@@ -663,13 +664,6 @@ export function placeManaged(ctx: Ctx): void {
   if (code !== 0) ctx.problems.push('sync could not place the managed files')
 }
 
-/** The floor an added root gets: its profile, or that of a recorded root around it, if higher. */
-function floorFor(root: string, profile: Profile, floors: Record<string, Profile>): Profile {
-  return Object.entries(floors)
-    .filter(([outer]) => outer === '.' || root.startsWith(`${outer}/`))
-    .reduce((floor, [, own]) => higher(floor, own), profile)
-}
-
 /**
  * `.basalt/budget.json`: seeded once, and the ceiling only moves through a raise row (`eject --raise`),
  * never through `init`. A root this run adds records its own profile floor, and `profileFloor` follows
@@ -686,16 +680,19 @@ export function seedBudgetFile(ctx: Ctx): void {
     cleanRoot(root),
     own,
   ])
+  const declared = before.map(([root]) => root)
   const budget =
     read?.budget ?? seedBudget(before.reduce((floor, [, own]) => lower(floor, own), profile))
   const floors: Record<string, Profile> = {
-    // A root the budget has no entry for was declared at the manifest's profile, never below the floor.
-    ...Object.fromEntries(before.map(([root, own]) => [root, higher(own, budget.profileFloor)])),
+    // An already declared root with no entry is floored as doctor floors it.
+    ...Object.fromEntries(
+      before.map(([root, own]) => [root, higher(own, rootFloor(budget, root, own, declared))]),
+    ),
     ...budget.rootFloors,
   }
   const added = ctx.args.roots.map(cleanRoot).filter((root) => floors[root] === undefined)
   if (exists && added.length === 0) return
-  for (const root of added) floors[root] = floorFor(root, profile, floors)
+  for (const root of added) floors[root] = higher(profile, floorAround(root, floors) ?? profile)
   const profileFloor = added.reduce<Profile>(
     (floor, root) => lower(floor, floors[root] ?? profile),
     budget.profileFloor,
@@ -917,10 +914,10 @@ export function wireFormatterAndLint(ctx: Ctx): void {
  * Something must run `basalt-ui lint` (doctor check 5). With nothing running it, a `package.json`
  * with no `lint` script gets one, create-vite's own `oxlint` becomes it (`basalt-ui lint` runs oxlint
  * over the declared roots, so the two would lint `src` twice) and `eslint .` gains it after it;
- * any other script is the app's own and left for doctor to name.
+ * any other script is the app's own and left for doctor to name. A `tokens` run keeps `oxlint` and
+ * appends: `basalt-ui lint` runs no oxlint on a `tokens` root.
  */
 export function wireLintScript(ctx: Ctx): void {
-  if (ctx.args.profile === 'tokens') return
   const read = readManifest(ctx.root)
   const manifest = read === null || 'error' in read ? null : read.manifest
   if (invokerFiles(manifest).some((f) => LINT_INVOCATION.test(readText(ctx.root, f) ?? ''))) return
@@ -937,7 +934,10 @@ export function wireLintScript(ctx: Ctx): void {
   if (lint !== undefined && lint !== 'oxlint' && lint !== 'eslint .') return
   const scripts = {
     ...pkg.scripts,
-    lint: lint === undefined || lint === 'oxlint' ? 'basalt-ui lint' : `${lint} && basalt-ui lint`,
+    lint:
+      lint === undefined || (lint === 'oxlint' && ctx.args.profile !== 'tokens')
+        ? 'basalt-ui lint'
+        : `${lint} && basalt-ui lint`,
   }
   const indent = /^(\s+)"/m.exec(text)?.[1] ?? '  '
   writeText(ctx.root, 'package.json', `${JSON.stringify({ ...pkg, scripts }, null, indent)}\n`)
@@ -1278,7 +1278,7 @@ function wireSite(ctx: Ctx): void {
     const text = readText(ctx.root, config) ?? ''
     if (isStock('astro.config', text)) {
       if (writeText(ctx.root, config, renderAstroConfig())) {
-        say(`${config}: added basaltAstro() after react()`)
+        say(`${config}: added basaltAstro() after react(), and sitemap()`)
       }
     } else if (!hasBasaltAstro(text)) {
       say(
@@ -1290,7 +1290,7 @@ function wireSite(ctx: Ctx): void {
   ignoreGenerated(ctx, site)
   if (config !== undefined && !hasSiteUrl(readText(ctx.root, config) ?? '')) {
     ctx.todo.push(
-      `set \`site\` in ${config} to the deployed URL: without it SiteHead writes no canonical URL`,
+      `set \`site\` in ${config} to the deployed URL and pass \`crawl: {}\` to basaltAstro(), both at once (\`crawl\` without \`site\` fails the build): without them there is no canonical URL, sitemap or robots.txt`,
     )
   }
   const layout = join(site, SITE_LAYOUT)

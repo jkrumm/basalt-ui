@@ -8,6 +8,7 @@ import type { Dirent } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { cleanRoot } from '../manifest'
+import type { Budget } from '../budget'
 import type { Manifest, Profile } from '../manifest'
 import type { RunLint } from '../../lint/weakened'
 
@@ -72,6 +73,39 @@ export const PROFILE_RANK: Readonly<Record<Profile, number>> = {
 }
 
 export { cleanRoot }
+
+/** The floor of the roots recorded around `root`, or `undefined` when none is. */
+export function floorAround(
+  root: string,
+  floors: Readonly<Record<string, Profile>>,
+): Profile | undefined {
+  return Object.entries(floors)
+    .filter(([outer]) => outer === '.' || root.startsWith(`${outer}/`))
+    .map(([, own]) => own)
+    .toSorted((a, b) => PROFILE_RANK[b] - PROFILE_RANK[a])[0]
+}
+
+/**
+ * The floor of `root`, declared `profile`. A root with no entry is a new one: it takes the floor of the
+ * recorded root around it, else its own profile. That holds only while every root `rootFloors` names is
+ * still declared, or renaming a root (`src` to `.`) would shed its floor; then, and in a budget with no
+ * `rootFloors`, it is `profileFloor`.
+ */
+export function rootFloor(
+  budget: Pick<Budget, 'profileFloor' | 'rootFloors'>,
+  root: string,
+  profile: Profile,
+  declared: readonly string[],
+): Profile {
+  const { rootFloors, profileFloor } = budget
+  const own = rootFloors?.[cleanRoot(root)]
+  if (own !== undefined) return own
+  const roots = new Set(declared.map(cleanRoot))
+  if (rootFloors === undefined || !Object.keys(rootFloors).every((r) => roots.has(r))) {
+    return profileFloor
+  }
+  return floorAround(cleanRoot(root), rootFloors) ?? profile
+}
 
 /** Declared roots with their profile, `src` at the manifest profile when none are declared. */
 export function rootsOf(manifest: Manifest): [string, Profile][] {

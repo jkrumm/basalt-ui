@@ -423,7 +423,10 @@ export async function init(
   console.log(
     args.profile === 'site'
       ? 'next: the agent continues with the basalt-site skill: fix each line doctor printed, then run doctor again until it passes.'
-      : 'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
+      : args.profile === 'tokens'
+        ? // A tokens install gets no skill: the playbook is the packaged one.
+          'next: the agent reads node_modules/basalt-ui/agent/skills/basalt-app/references/setup.md: fix each line doctor printed, then run doctor again until it passes.'
+        : 'next: the agent continues with the basalt-app skill (references/setup.md): fix each line doctor printed, then run doctor again until it passes.',
   )
   const written = readManifest(root)
   const placedBy =

@@ -62,7 +62,7 @@ describe('init --profile site', () => {
   it('wires astro.config, writes the layout, ignores the generated sheet and places the site set', async () => {
     const { dir, log } = await siteRepo()
     const read = (path: string): string => readFileSync(join(dir, path), 'utf8')
-    expect(read('astro.config.mjs')).toContain('integrations: [react(), basaltAstro()]')
+    expect(read('astro.config.mjs')).toContain('integrations: [react(), basaltAstro(), sitemap()]')
     expect(read('src/layouts/Layout.astro')).toContain(
       "import BasaltFonts from 'basalt-ui/astro/BasaltFonts.astro'",
     )

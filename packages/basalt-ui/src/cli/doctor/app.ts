@@ -72,6 +72,9 @@ function astroConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
   return loadConfigs(ctx, candidates)
 }
 
+const SITE_INTEGRATIONS =
+  'integrations: [react(), basaltAstro({ crawl: {} }), sitemap()] with `site` set to the deployed URL'
+
 /** site: `basaltAstro()` from `basalt-ui/astro` sits in the Astro config, after `react()`. */
 function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
   const configs = astroConfigs(ctx, roots)
@@ -79,7 +82,7 @@ function siteFindings(ctx: Ctx, roots: readonly string[]): string[] {
     return [
       'site: no astro.config.* at the install root or a declared root (basalt-app setup: Astro integration)',
     ]
-  const fix = 'integrations: [react(), basaltAstro()] (basalt-app setup: Astro integration)'
+  const fix = `${SITE_INTEGRATIONS} (basalt-app setup: Astro integration)`
   return configs.flatMap((c) => {
     const at = c.text.search(/\bbasaltAstro\s*\(/)
     if (at === -1 || !/['"]basalt-ui\/astro['"]/.test(c.text)) {
@@ -101,7 +104,7 @@ function seoFindings(c: Source): string[] {
   const config = readAstroConfig(c.text)
   if (config === null)
     return [
-      `site: ${c.file} lists no integrations array doctor can read: write integrations: [react(), basaltAstro({ crawl: {} }), sitemap()]`,
+      `site: ${c.file} lists no integrations array doctor can read: write ${SITE_INTEGRATIONS}`,
     ]
   const named = (specifier: string, exportName: string) => {
     const local = config.imports(specifier, exportName)

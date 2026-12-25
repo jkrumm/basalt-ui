@@ -26,6 +26,7 @@ import {
   PROFILE_RANK,
   readJson,
   readText,
+  rootFloor,
   rootsOf,
   verdictOf,
 } from './types'
@@ -81,8 +82,7 @@ const check1 = (name: string): Check => ({
     const budget = readBudget(ctx.root)
     const declared = rootsOf(manifest).map(([r]) => r)
     for (const [root, profile] of rootsOf(manifest)) {
-      const floor =
-        'budget' in budget ? (budget.budget.rootFloors?.[root] ?? budget.budget.profileFloor) : null
+      const floor = 'budget' in budget ? rootFloor(budget.budget, root, profile, declared) : null
       if (floor !== null && PROFILE_RANK[profile] < PROFILE_RANK[floor]) {
         findings.push(`${root} declares ${profile}, below the profileFloor ${floor}`)
       }

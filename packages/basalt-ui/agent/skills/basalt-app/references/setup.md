@@ -64,7 +64,7 @@ Only with two or more manifest `locales`. `init --profile app --locales en,de` w
 
 ### Astro integration
 
-`integrations: [react(), basaltAstro()]`, with `basaltAstro` from `basalt-ui/astro` placed after `react()`. It owns Tailwind, the sources sheet and the head scripts, so a site adds none of them by hand.
+`integrations: [react(), basaltAstro({ crawl: {} }), sitemap()]` and `site`; `basaltAstro` (`basalt-ui/astro`) follows `react()`. It owns Tailwind, the sources sheet and the head scripts, so add none by hand.
 
 ### Root links
 
