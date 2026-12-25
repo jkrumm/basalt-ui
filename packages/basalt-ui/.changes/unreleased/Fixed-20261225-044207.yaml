@@ -1,0 +1,5 @@
+kind: Fixed
+body: Alt, Ctrl or Cmd with an arrow on a tab or header entry of a static site is left to the browser.
+time: 2026-12-25T04:42:07.303255+01:00
+custom:
+    Issues: "10756"

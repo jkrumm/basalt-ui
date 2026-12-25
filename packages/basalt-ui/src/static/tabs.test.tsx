@@ -97,6 +97,21 @@ describe('siteScript tabs', () => {
     expect(tabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false'])
   })
 
+  test('an arrow with Alt, Ctrl or Meta is left to the browser', () => {
+    const [bun] = tabs()
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        bubbles: true,
+        cancelable: true,
+        [modifier]: true,
+      })
+      bun?.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+    expect(bun?.getAttribute('aria-selected')).toBe('true')
+  })
+
   test('the arrow keys, Home and End move the selection and the focus, and wrap', () => {
     const [bun, , pnpm] = tabs()
     key(bun as HTMLElement, 'ArrowLeft')

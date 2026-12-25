@@ -1244,9 +1244,10 @@ describe('siteScript', () => {
   // `SiteDayBarsGroup` or a `client:only` island
   // -> 4480 (Issue 10369): the scheme duty colors the browser bar with the picked scheme, about 85 B
   // -> 4591 (Issue 10427): the index duty marks the resting row once in view, about 110 B
-  test('stays inside the 4591 B gzip budget together with themeScript', () => {
+  // -> 4618 (Issue 10756): a modified arrow on a tab or a nav entry is left to the browser, about 27 B
+  test('stays inside the 4618 B gzip budget together with themeScript', () => {
     const bytes = gzipSync(`${themeScript()};${siteScript()}`).byteLength
-    expect(bytes).toBeLessThanOrEqual(4591)
+    expect(bytes).toBeLessThanOrEqual(4618)
   })
 
   test('the theme boot a page with no part ships stays inside 600 B gzip', () => {

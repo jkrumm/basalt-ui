@@ -84,7 +84,7 @@ export function siteScript(
       `function link(){var gs=d.querySelectorAll("[data-basalt-tabs]");for(var j=0;j<gs.length;j++){var ts=gs[j].querySelectorAll("[role=tab]"),ps=gs[j].querySelectorAll("[role=tabpanel]");`,
       `for(var i=0;i<ts.length;i++)for(var m=0;m<ps.length;m++)if(ps[m].getAttribute("data-label")===ts[i].getAttribute("data-tab")){var k="bt"+j+"-"+i;ts[i].id=k+"t";ps[m].id=k+"p";ts[i].setAttribute("aria-controls",k+"p");ps[m].setAttribute("aria-labelledby",k+"t")}}}`,
       // key-listener: a static page has no React and no hotkey library; the tab strip's arrow keys
-      `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[role=tab]"):null;if(!t)return;var g=t.closest("[data-basalt-tabs]");if(!g)return;`,
+      `d.addEventListener("keydown",function(e){var t=e.target instanceof Element?e.target.closest("[role=tab]"):null;if(!t)return;var g=t.closest("[data-basalt-tabs]");if(!g||e.altKey||e.ctrlKey||e.metaKey)return;`,
       `var ts=g.querySelectorAll("[role=tab]"),i=[].indexOf.call(ts,t),k=e.key,rt=getComputedStyle(g).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?ts.length-1:-9;if(n===-9)return;e.preventDefault();pick(ts[(n+ts.length)%ts.length],1)});`,
     )
   }
@@ -170,7 +170,7 @@ export function siteScript(
       `function pp(b){return d.getElementById(b.getAttribute("popovertarget"))}`,
       // key-listener: a static page has no React and no hotkey library; the site nav's arrow keys
       // Escape also drops a pending hover, which would reopen the panel it has just closed
-      `var x;d.addEventListener("keydown",function(e){x=e.key==="Escape";x&&clearTimeout(tm);var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t)return;`,
+      `var x;d.addEventListener("keydown",function(e){x=e.key==="Escape";x&&clearTimeout(tm);var t=e.target instanceof Element?e.target.closest("[data-basalt-top]"):null;if(!t||e.altKey||e.ctrlKey||e.metaKey)return;`,
       `var l=[].slice.call(t.closest("[data-basalt-nav]").querySelectorAll("[data-basalt-top]")),i=l.indexOf(t),k=e.key,p=t.hasAttribute("popovertarget")?pp(t):null;`,
       `if(k==="ArrowDown"&&p&&p.showPopover){e.preventDefault();p.showPopover();var a=p.querySelector("a");if(a)a.focus();return}`,
       `var rt=getComputedStyle(t).direction==="rtl",nx=rt?"ArrowLeft":"ArrowRight",pv=rt?"ArrowRight":"ArrowLeft",n=k===nx?i+1:k===pv?i-1:k==="Home"?0:k==="End"?l.length-1:-9;if(n===-9)return;e.preventDefault();`,
