@@ -2,6 +2,8 @@ title: 'A shot round measures every fill and says when the API failed'
 kind: bug
 prio: 20
 after: [sw-buia-shot-loads, sw-buib-film-chrome]
+issue: 11265
+outcome: done
 facts:
   why: |-
     The shot loop is the judge of a page an agent built. It reads an opaque color whose blue part is 0 as "no fill", which hits the warn tone (#875600), and a streamed or slow API answer dies after 20 s without a word, so the picture shows a page with missing data and the round looks healthy.
