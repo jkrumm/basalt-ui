@@ -256,7 +256,6 @@
     "packages/basalt-ui/src/charts/core/tooltip-said.test.ts": 0.1,
     "packages/basalt-ui/src/charts/core/tooltip-settle.test.ts": 0.1,
     "packages/basalt-ui/src/charts/csv.test.ts": 0.1,
-    "packages/basalt-ui/src/charts/curves.test.ts": 0.1,
     "packages/basalt-ui/src/charts/custom-marks.type-guard.test.ts": 0.1,
     "packages/basalt-ui/src/charts/custom-seam.type-guard.test.tsx": 0.1,
     "packages/basalt-ui/src/charts/dim-floor.test.ts": 0.1,
