@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { useEffect } from 'react'
+import { act, useEffect } from 'react'
 import type { ReactElement } from 'react'
 import { settled } from '../../testing/settled'
 import { col } from '../core/kinds'
@@ -17,11 +17,15 @@ let latest: TableModel<Row>
 
 afterEach(cleanup)
 
-function Editor(): ReactElement | null {
+function Editor({
+  bounds = [5, 5000],
+}: {
+  bounds?: readonly [number, number]
+}): ReactElement | null {
   const t = useDataTable<Row>({
     id: 'range',
     label: 'Rows',
-    columns: [c.number('amount', { header: 'Amount', filter: 'range', bounds: [5, 5000] })],
+    columns: [c.number('amount', { header: 'Amount', filter: 'range', bounds })],
     data: [{ id: 'a', amount: 15 }],
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
@@ -42,5 +46,42 @@ describe('the range editor slider', () => {
     fireEvent.keyDown(screen.getByRole('slider', { name: 'Max' }), { key: 'ArrowLeft' })
     await settled()
     expect(latest.state.request.filters[0]?.values[0]).toBe('15')
+  })
+})
+
+/** Drags the Max thumb to the right end of a track laid out 100 px wide. */
+function dragMaxToTheEnd(): void {
+  const control = document.querySelector('[data-slot="slider"]')!.firstElementChild as HTMLElement
+  control.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20)
+  act(() => {
+    fireEvent.pointerDown(control, { button: 0, buttons: 1, pointerId: 1, clientX: 100 })
+    fireEvent.pointerUp(document, { button: 0, pointerId: 1, clientX: 100 })
+  })
+}
+
+describe('bounds off the slider step', () => {
+  for (const bounds of [
+    [7, 5000],
+    [0, 1234],
+  ] as const) {
+    test(`a drag to the right end of ${bounds.join('..')} leaves the maximum open`, async () => {
+      render(<Editor bounds={bounds} />)
+      latest.state.setRequest({
+        filters: [{ id: 'amount', op: 'range', values: ['', '100'] }],
+      })
+      await settled()
+      dragMaxToTheEnd()
+      await settled()
+      expect(latest.state.request.filters[0]?.values[1] ?? '').toBe('')
+    })
+  }
+
+  test('a typed maximum below the bound survives a move of the minimum', async () => {
+    render(<Editor bounds={[0, 5000]} />)
+    latest.state.setRequest({ filters: [{ id: 'amount', op: 'range', values: ['', '4998'] }] })
+    await settled()
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Min' }), { key: 'ArrowRight' })
+    await settled()
+    expect(latest.state.request.filters[0]?.values[1]).toBe('4998')
   })
 })
