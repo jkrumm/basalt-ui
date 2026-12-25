@@ -29,11 +29,11 @@ const schema = codec([c.entity('name'), c.status('status', { options: ['open', '
 afterEach(cleanup)
 beforeEach(resetControlsOwnersForTests)
 
-async function mount() {
+async function mount(options?: { history: 'push' }) {
   const store = defineControls({
     id: 'heading',
     scope: 'page',
-    fields: { table: field.composite(tableCodec(schema)) },
+    fields: { table: field.composite(tableCodec(schema), options) },
   })
   let api: TableStateApi | undefined
   let held = false
@@ -84,6 +84,19 @@ describe('a table bound to a URL field while the loader is awaited', () => {
     await act(async () => api().setRequest({ filters: status }))
     expect(search()).toContain('open')
     await act(async () => store.field.table.clear())
+    await act(async () => api().setRequest({ sort: [{ id: 'name', desc: false }] }))
+    await finishLoading()
+    await act(() => settle({ until: () => expect(api().request.sort).toHaveLength(1) }))
+    expect(api().request.filters).toEqual([])
+    expect(search()).not.toContain('open')
+  })
+
+  test('a pick undone by Back before the loader ends stays undone after the next sort', async () => {
+    const { router, search, api, finishLoading } = await mount({ history: 'push' })
+    await act(async () => api().setRequest({ filters: status }))
+    expect(search()).toContain('open')
+    await act(async () => router.history.back())
+    expect(search()).not.toContain('open')
     await act(async () => api().setRequest({ sort: [{ id: 'name', desc: false }] }))
     await finishLoading()
     await act(() => settle({ until: () => expect(api().request.sort).toHaveLength(1) }))

@@ -36,6 +36,21 @@ const sheet = 'border: 1px solid #000;'
 // @invalid
 const svg = <rect style={{ outline: '2px dotted #999' }} />
 
+// @invalid
+const widthSlot = `${width} solid #000`
+
+// @invalid
+const widthVar = 'var(--w) solid #000'
+
+// @invalid
+const widthWord = 'thin solid #000'
+
+// @invalid
+const widthCalc = 'calc(1px + 2px) solid #000'
+
+// @invalid
+const styleFirst = '#000 solid clamp(1px, calc(var(--w) * 2), 3px)'
+
 // @valid
 const issue = 'Fixes #123 in the changelog'
 const several = 'Closes #123, #1042 and #4567'
