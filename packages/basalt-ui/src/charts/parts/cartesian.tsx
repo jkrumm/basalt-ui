@@ -52,8 +52,8 @@ import { takeLabelTies } from '../label-obstacles'
 import { PaneGutterContext } from '../pane-gutter'
 import { PaneToolsContext } from '../pane-tools'
 import { RangeContext } from '../range-context'
-import { RangeBrush } from './range-brush'
 import type { RangeGeometry } from './range-brush'
+import { chunk, useChunk } from '../../core/use-chunk'
 import { applySeams } from '../seams'
 import {
   asMarks,
@@ -81,6 +81,9 @@ import { useText } from '../../core/messages/use-text'
 import { mark } from '../../core/messages/mark'
 import { charts } from '../../core/messages/charts'
 import { common } from '../../core/messages/common'
+
+/** The pointer and keyboard layer of `range`: a chunk only a chart that takes one asks for. */
+const BRUSH = chunk(() => import('./range-brush'))
 
 /** The most points a `table` renders: past it the table is a wall, not an alternative. */
 export const TABLE_MAX_POINTS = 200
@@ -387,6 +390,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const range = props.range ?? sharedRange?.range
   const [ownDraft, setOwnDraft] = useState<ChartStretch<ChartX> | null>(null)
   const ranged = range !== undefined
+  const Brush = useChunk(BRUSH, ranged)?.RangeBrush
   const xFraction = useRef<((v: ChartX) => number | null) | null>(null)
   const engineDatum = useRef<D | null>(null)
   const [frameAt, setFrameAt] = useState<RangeGeometry | null>(null)
@@ -1100,8 +1104,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               {...(ranged && {
                 onFrame,
                 ...(focus === undefined && { onFocusDatum }),
-                overlay: (
-                  <RangeBrush
+                overlay: Brush && (
+                  <Brush
                     range={range}
                     values={stable.data.map(x.value)}
                     format={x.format}

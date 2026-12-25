@@ -21,6 +21,9 @@ export async function mountRange(node: ReactElement): Promise<HTMLElement> {
   root = createRoot(el)
   await act(async () => root?.render(node))
   await settle()
+  // The brush is a chunk of its own, asked for after the first paint.
+  await act(() => import('../../src/charts/parts/range-brush'))
+  await settle()
   return el
 }
 
