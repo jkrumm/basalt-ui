@@ -12,6 +12,8 @@ paths:
   - scripts/unit-select.ts
   - packages/basalt-ui/scripts/check-budgets/build-cache.ts
   - docs/validation.md
+issue: 10601
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. Step records, 7 days to 2026-12-24 22:37, all hosts: basalt-ui unit-fast 89.6 CPU hours in 958 runs, static 37.0 in 1,198 (p50 69 s wall).
