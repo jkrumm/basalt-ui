@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { themeScript } from '../../../src/css/theme-script'
+import { themeScript } from '../src/css/theme-script'
 
-// Runs under the layout bunfig (no happy-dom) because `test/fixtures/**` is hidden from the root loop.
-const pkg = resolve(import.meta.dir, '../../..')
+const pkg = resolve(import.meta.dir, '..')
 const doc = readFileSync(resolve(pkg, 'docs/static-site.md'), 'utf8')
 
 describe('docs/static-site.md (static recipe, drift)', () => {

@@ -5,4 +5,4 @@
  * `test/fixtures/**` is hidden from the root `bun test` loop by design, so a `*.fixture.test.ts` inside
  * it never runs on its own; this file is the runner. Importing a test module registers its tests.
  */
-import '../../../test/fixtures/tokens/tokens.fixture.test'
+import '../test/fixtures/tokens/tokens.fixture.test'
