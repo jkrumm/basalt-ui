@@ -1,0 +1,20 @@
+title: 'The Astro doc says what CI holds an island to'
+kind: docs
+prio: 35
+paths:
+  - packages/basalt-ui/docs/astro.md
+  - packages/basalt-ui/scripts/mdx-island-cost.test.ts
+  - Makefile
+facts:
+  why: |-
+    Since f1cef0cf3 CI holds an Astro island to its budget plus 2,048 bytes. packages/basalt-ui/docs/astro.md, which the npm package ships, still heads its cost table "Further cost, gzip, at most" (line 347) and calls the budget "a ceiling every CI build is held to" (358). An island may now measure 2 kB more than the doc promises with CI green. A second reader walked it; re-check each line before acting.
+  what: |-
+    packages/basalt-ui/docs/astro.md:347 and :358-359; the header comment of packages/basalt-ui/scripts/mdx-island-cost.test.ts:3; the comment at Makefile:347.
+  change: |-
+    Head the column "Further cost, gzip, budget" and say that CI fails a build more than 2 kB past it. The two comments say the same.
+  acceptance: |-
+    rg -n "at most|ceiling" packages/basalt-ui/docs/astro.md names neither line any more (both today). make check-fast passes.
+  decided: |-
+    Words only; the headroom stays: the sweep's.
+  not: |-
+    The figures of the table and matrix.ts.
