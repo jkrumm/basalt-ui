@@ -118,6 +118,31 @@ describe('selectUnit', () => {
     texts.delete(sweep)
   })
 
+  test('film, shot and init list only directories they wrote: the listing picks none of them', () => {
+    const [film, shot, init] = ['shot/film', 'shot/shot', 'init/init'].map(
+      (name) => S + '/cli/' + name + '.test.ts',
+    ) as [string, string, string]
+    const pickOwn = (file: string) =>
+      selectUnit({
+        changed: [file],
+        tests: [...tests, film, shot, init],
+        read: (test) => (test.startsWith(S + '/cli/') ? 'readdirSync(dir)' : read(test)),
+        fields,
+      }).always.filter((test) => test.startsWith(S + '/cli/'))
+    expect(pickOwn(S + '/ui/button.tsx')).toEqual([])
+    // what init copies or reads by path, which no import shows
+    for (const file of [
+      'packages/basalt-ui/agent/rules/basalt-ui.md',
+      'packages/basalt-ui/configs/oxfmt.json',
+      'packages/basalt-ui/tests/fixtures/stock/create-vite-react-ts/index.html',
+      'packages/basalt-ui/package.json',
+      'apps/playground/package.json',
+      S + '/css/tokens.css',
+      S + '/cli/init/index.ts',
+    ])
+      expect(pickOwn(file), file).toEqual([init])
+  })
+
   test('a source change runs the byte tests, which build their own probe; a docs or test change does not', () => {
     const bytes = [S + '/charts/core/bytes.test.ts', S + '/charts/parts/sparkline.bytes.test.ts']
     const pickBytes = (changed: string[]) =>

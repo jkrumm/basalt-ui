@@ -13,7 +13,8 @@
  *     'packages/basalt-ui/src/<folder>/' (the root 'tests/', 'scripts/', 'packages/basalt-ui/scripts' and
  *     'packages/basalt-ui/tests', 'tools/', the files directly in 'src/') is always on, so is every test of 'apps/' once the
  *     package changed (they import it by name, which resolves to dist, never to the changed src), so is a test of a
- *     'src/<folder>/' that lists a directory (it sweeps source files it never imports), so is every byte test ('bytes.test.ts', '*.bytes.test.ts') once
+ *     'src/<folder>/' that lists a directory (it sweeps source files it never imports; OWN_LISTINGS below names the
+ *     three that list only directories they wrote), so is every byte test ('bytes.test.ts', '*.bytes.test.ts') once
  *     a source file changed (it builds its probe itself), and so is any test whose
  *     text names a changed file by its file name ('styles.css', 'dim-floor.tsx') or the folder it sits in.
  *
@@ -103,6 +104,22 @@ const SLOW: readonly RegExp[] = [
 
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
 const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew (?:Bun\.)?Glob\b/
+
+/**
+ * Tests that list only directories they wrote themselves, so the listing says nothing about the package: the graph picks
+ * them, and beside it a change to a path given here, which they read or copy without importing it. A new one is added by hand.
+ */
+const OWN_LISTINGS: ReadonlyMap<string, readonly RegExp[]> = new Map([
+  [SRC + 'cli/shot/film.test.ts', []],
+  [SRC + 'cli/shot/shot.test.ts', []],
+  [
+    SRC + 'cli/init/init.test.ts',
+    [
+      /^packages\/basalt-ui\/(agent|configs|tests\/fixtures\/stock|src\/css|src\/cli)\//,
+      /^(packages\/basalt-ui|apps\/playground)\/package\.json$/,
+    ],
+  ],
+])
 
 /** A byte test bundles a probe with its own build: no import edge leads from the source it measures to the test. */
 const BYTES = /[./]bytes\.test\.tsx?$/
@@ -201,13 +218,18 @@ export function selectUnit({
       }
     }
   }
+  for (const [test, reads] of OWN_LISTINGS) {
+    if (why.has(test) || !tests.includes(test)) continue
+    const file = changed.find((path) => !isTest(path) && reads.some((re) => re.test(path)))
+    if (file) why.set(test, 'reads ' + file)
+  }
   // a src folder test that lists a directory reads source no graph edge or file name leads to
   const code = changed.filter((file) => !isTest(file) && !NOT_THE_PACKAGE.test(file))
   const packageChanged = surface || code.some((file) => file.startsWith(PACKAGE))
   if (packageChanged) {
     for (const test of tests) {
-      if (test.startsWith(SRC) && !why.has(test) && SWEEPS.test(read(test)))
-        why.set(test, 'lists a directory of the package')
+      if (!test.startsWith(SRC) || why.has(test) || OWN_LISTINGS.has(test)) continue
+      if (SWEEPS.test(read(test))) why.set(test, 'lists a directory of the package')
     }
   }
   // any module of the package can grow a bundle a byte test measures, so a source change runs them all (a few seconds)
