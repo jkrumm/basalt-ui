@@ -12,7 +12,7 @@ export type AstroPart = {
   /** The exports the part covers. */
   covers: readonly string[]
   interaction: 'enhance' | 'none' | 'required'
-  best: 'none' | 'static' | 'visible'
+  best: 'idle' | 'none' | 'static' | 'visible'
 }
 
 /**
@@ -392,13 +392,7 @@ export const ASTRO_PARTS: readonly AstroPart[] = [
     interaction: 'required',
     best: 'visible',
   },
-  {
-    id: 'toast-host',
-    family: 'page',
-    covers: ['ToastHost'],
-    interaction: 'enhance',
-    best: 'visible',
-  },
+  { id: 'toast-host', family: 'page', covers: ['ToastHost'], interaction: 'enhance', best: 'idle' },
   { id: 'app-shell', family: 'page', covers: ['AppShell'], interaction: 'enhance', best: 'none' },
   {
     id: 'command-palette',
