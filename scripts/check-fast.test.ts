@@ -157,6 +157,14 @@ describe('the check tiers', () => {
     expect(fast.indexOf('bun run pre:first')).toBeGreaterThan(removed)
   })
 
+  // nothing in check-fast reads an app build, and CI's checks and gate jobs build both
+  test('check-fast builds no app, check and CI do', () => {
+    const app = /bun --filter @basalt-ui\/(playground|expression) build/
+    expect(recipes('check-fast')).not.toMatch(app)
+    expect(recipes('check-pre')).toMatch(app)
+    expect(recipes('ci-gate')).toMatch(app)
+  })
+
   test('check-fast builds the package here, before the static step reads its dist', () => {
     const fast = recipes('check-fast')
     const build = fast.indexOf('cd packages/basalt-ui && bun run build')
