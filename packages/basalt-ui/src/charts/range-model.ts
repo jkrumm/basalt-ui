@@ -113,11 +113,11 @@ export function columnsOf(
 
 /**
  * The bucket whose column holds `px`, else the nearest one on screen: a narrowed `x.domain` leaves
- * the data outside it with no width, and no pointer marks what it cannot see.
+ * the data outside it with no width, and no pointer marks what it cannot see. `-1` with none shown.
  */
 export function bucketAt(columns: readonly Column[], px: number): number {
   const shown = columns.flatMap((c, i) => (c.right > c.left ? [i] : []))
-  return shown.find((i) => px < (columns[i] as Column).right) ?? shown.at(-1) ?? 0
+  return shown.find((i) => px < (columns[i] as Column).right) ?? shown.at(-1) ?? -1
 }
 
 const DAY = 86_400_000
