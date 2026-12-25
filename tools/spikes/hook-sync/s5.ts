@@ -550,7 +550,7 @@ export async function runS5(): Promise<S5Result> {
     const settings = measureSettings()
     let rendererMatches2x: boolean | string = 'unavailable'
     try {
-      const real = await import(resolve(AGENT_DIR, '../src/cli/index.ts'))
+      const real = await import(resolve(AGENT_DIR, '../src/cli/project.ts'))
       const sample = loadManaged(AGENT_DIR).filter((m) => /^paths:/m.test(m.text))
       const sets = [['src'], ['.'], ['apps/dashboard/src', 'packages/ui/src']]
       rendererMatches2x = sample.every((m) =>
