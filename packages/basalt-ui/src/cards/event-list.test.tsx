@@ -303,6 +303,45 @@ describe("EventList body 'fit'", () => {
   })
 })
 
+describe('EventList around a clock change', () => {
+  const headings = (now: string, days: readonly string[]): (string | undefined)[] => {
+    const { container } = render(
+      <IntlScope timeZone="Europe/Berlin">
+        <EventList
+          title="Activity"
+          now={new Date(now)}
+          items={days.map((at) => ({ id: at, at: new Date(at), title: at }))}
+        />
+      </IntlScope>,
+    )
+    return [...container.querySelectorAll('[data-slot="event-list-header"]')].map(
+      (el) => el.firstChild?.textContent ?? undefined,
+    )
+  }
+
+  test('00:30 after spring forward: Yesterday is the 23-hour day, not the one before', () => {
+    // 30 March 2026, 00:30 in Berlin.
+    expect(
+      headings('2026-03-30T00:30:00+02:00', [
+        '2026-03-30T00:10:00+02:00',
+        '2026-03-29T12:00:00+02:00',
+        '2026-03-28T23:45:00+01:00',
+      ]),
+    ).toEqual(['Today', 'Yesterday', 'Sat, Mar 28, 2026'])
+  })
+
+  test('23:30 on the 25-hour day: Yesterday is still the day before', () => {
+    // 25 October 2026, 23:30 in Berlin.
+    expect(
+      headings('2026-10-25T23:30:00+01:00', [
+        '2026-10-25T00:10:00+02:00',
+        '2026-10-24T12:00:00+02:00',
+        '2026-10-23T12:00:00+02:00',
+      ]),
+    ).toEqual(['Today', 'Yesterday', 'Fri, Oct 23, 2026'])
+  })
+})
+
 describe('EventList paging', () => {
   test('shows pageSize rows, then "Show more" adds a page and counts what is left', () => {
     const { container, getByRole } = draw({ items: many(60), pageSize: 25 })

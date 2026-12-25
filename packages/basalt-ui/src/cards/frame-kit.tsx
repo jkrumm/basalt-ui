@@ -7,7 +7,13 @@
  */
 import type { ReactElement } from 'react'
 import { FigureRow } from '../core/frame-figure'
-import { FrameFooterRow, FrameLegend, FrameStripRow, FrameTabsRow } from '../core/frame-regions'
+import {
+  FrameFooterRow,
+  FrameLegend,
+  FrameStripRow,
+  FrameTabsRow,
+  isDashed,
+} from '../core/frame-regions'
 import type { RegionPhase } from '../core/frame-regions'
 import type { FrameFigure, FrameFooter, FrameStrip, FrameTabs, LegendEntry } from '../core/phase'
 
@@ -72,7 +78,7 @@ export function CardFigure({
       figure={figure}
       loading={phase === 'loading'}
       failed={phase === 'error'}
-      blank={phase === 'error' || phase === 'empty'}
+      blank={isDashed(phase)}
     />
   )
 }

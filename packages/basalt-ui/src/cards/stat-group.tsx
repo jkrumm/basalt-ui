@@ -201,15 +201,15 @@ function withContext(children: StatGroupProps['children']): StatCellElement[] {
 }
 
 /**
- * Dev only: a group of three or more cells where none carries a delta, a verdict, a meter or a chart
- * is a row of bare numbers, which reads as four figures on a band and compares nothing.
+ * Dev only: a group with three or more figures where none carries a delta, a verdict, a meter or a chart
+ * is a row of bare numbers, which reads as four figures on a band and compares nothing. A cell that
+ * draws its state shows no figure yet, so it does not count towards the three.
  */
 function warnBare(children: ReactNode): void {
   if (process.env.NODE_ENV === 'production') return
   const cells = Children.toArray(children).flatMap((child) =>
     isValidElement<StatCellProps>(child) ? [child.props] : [],
   )
-  if (cells.length < 3) return
   const bare = cells.every(
     (cell) =>
       cell.delta === undefined &&
@@ -218,9 +218,13 @@ function warnBare(children: ReactNode): void {
       cell.chart === undefined,
   )
   if (!bare) return
+  const figures = cells.filter(
+    (cell) => !DRAWS_ITS_STATE.has(resolveFrame(cell, 'StatCell').tag),
+  ).length
+  if (figures < 3) return
   warnOnce(
     'bare',
-    `A StatGroup of ${cells.length} cells shows bare numbers: give each cell a delta that names its base, a status, a meter or a trend, or put the counts in the footer of the card they belong to.`,
+    `A StatGroup shows ${figures} bare numbers: give each cell a delta that names its base, a status, a meter or a trend, or put the counts in the footer of the card they belong to.`,
   )
 }
 

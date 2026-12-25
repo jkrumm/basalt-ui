@@ -5,8 +5,14 @@ import { cn } from '../../core/cn'
 import { AppLink } from '../../core/link'
 import { FigureRow } from '../../core/frame-figure'
 import { FrameHeadBand } from '../../core/frame-head'
-import { factsIn, FrameFooterRow, FrameStripRow, FrameTabsRow } from '../../core/frame-regions'
-import type { RegionPhase } from '../../core/frame-regions'
+import {
+  factsIn,
+  FrameFooterRow,
+  FrameStripRow,
+  FrameTabsRow,
+  isDashed,
+  regionPhaseOf,
+} from '../../core/frame-regions'
 import { charts as chartsMessages } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
@@ -326,7 +332,11 @@ export function ChartCard(props: ChartCardProps): ReactElement {
   const shownFooter = footer ?? (ready ? undefined : held?.footer)
   // Two or more entries toggle the series of the chart in the box, as a chart's own legend does.
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
-  const entries = legend ?? []
+  const regionPhase = regionPhaseOf(effective)
+  const dashed = isDashed(regionPhase)
+  const entries = (legend ?? []).map((entry) =>
+    dashed && entry.value !== undefined ? { ...entry, value: '–' } : entry,
+  )
   const interactive = entries.length >= 2
   const legendKeys = entries.map((e) => e.key)
   const legendRow =
@@ -340,10 +350,6 @@ export function ChartCard(props: ChartCardProps): ReactElement {
         })}
       />
     )
-  const regionPhase: RegionPhase =
-    effective.tag === 'loading' || effective.tag === 'error' || effective.tag === 'empty'
-      ? effective.tag
-      : 'other'
   // The CSV entry joins the card's menu; it is live only while the card draws its data.
   const csvEntry: Action | undefined =
     csv === undefined
@@ -363,7 +369,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
           figure={shownFigure}
           loading={effective.tag === 'loading'}
           failed={effective.tag === 'error'}
-          blank={effective.tag === 'error' || effective.tag === 'empty'}
+          blank={dashed}
         />
       )}
       {legendAt === 'head' && legendRow !== null && (

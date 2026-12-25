@@ -25,7 +25,8 @@ import { cardVariants } from '../ui/card'
 import { Meter } from '../ui/meter'
 import { Sparkline } from '../core/spark/sparkline'
 import type { CardTarget, StatCellProps as ContractProps, StatRow } from './contract'
-import { StatusMark, formatValue, useStaleText } from './stat-card-parts'
+import { formatValue } from '../core/frame-figure'
+import { StatusMark, useStaleText } from './stat-card-parts'
 import {
   MAX_ROWS,
   StatGroupCollapsedContext,

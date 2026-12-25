@@ -11,7 +11,7 @@ import { applyMove, Board } from './board'
 import type { BoardProps } from './board'
 import type { Move } from './contract'
 import { KanbanCard } from './kanban-card'
-import { settle } from '../../tests/support/settle'
+import { frame, settle } from '../../tests/support/settle'
 
 type Col = 'todo' | 'doing' | 'done'
 type Card = { id: string; title: string }
@@ -547,6 +547,7 @@ describe('Board rows', () => {
       | undefined
     columns?: typeof COLUMNS
     sorted?: boolean
+    reveal?: string | undefined
   }
 
   function Rows({ drag, ...rowProps }: { drag?: DragLike } & RowProps): ReactElement {
@@ -696,6 +697,30 @@ describe('Board rows', () => {
     fireEvent.click(rowHead(1))
     expect(rowHead(1).getAttribute('aria-expanded')).toBe('true')
     expect(cell('r2', 'todo')).not.toBeNull()
+  })
+
+  test('reveal asks a held folded row to open once per reveal, however long it stays folded', async () => {
+    const seen: (readonly string[])[] = []
+    const rows = (reveal: string | undefined): ReactElement => (
+      <StrictMode>
+        <Rows folded={['r1', 'r2']} onFoldedChange={(f) => seen.push(f)} reveal={reveal} />
+      </StrictMode>
+    )
+    const frames = (): Promise<void> =>
+      act(async () => {
+        for (let i = 0; i < 5; i++) await frame()
+      })
+    const { rerender } = render(rows('a0'))
+    await frames()
+    expect(seen).toEqual([['r2']])
+    // `initial()` is a new `items` on every render, which starts the wait again.
+    rerender(rows('a0'))
+    await frames()
+    expect(seen).toEqual([['r2']])
+    rerender(rows(undefined))
+    rerender(rows('a0'))
+    await frames()
+    expect(seen).toEqual([['r2'], ['r2']])
   })
 
   test('onFoldedChange reports the folded ids in row order after a header click', () => {

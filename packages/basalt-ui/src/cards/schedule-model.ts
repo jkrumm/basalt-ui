@@ -45,8 +45,8 @@ export type PlacedEvent<E extends ScheduleEvent> = {
   to: number
   lane: number
   lanes: number
-  /** It started on an earlier day, or runs on past this one. */
-  continues: { before: boolean; after: boolean }
+  /** It started on an earlier day. */
+  continues: { before: boolean }
 }
 
 /** The day's start and end instants in a zone. */
@@ -62,7 +62,7 @@ const overlaps = (e: ScheduleEvent, from: number, to: number): boolean => {
 }
 
 /** Start order, then the longer first, then the id: one order for every view. */
-export function byStart<E extends ScheduleEvent>(a: E, b: E): number {
+function byStart<E extends ScheduleEvent>(a: E, b: E): number {
   return (
     msOf(a.start) - msOf(b.start) ||
     msOf(b.end) - msOf(a.end) ||
@@ -88,7 +88,7 @@ export function placeDay<E extends ScheduleEvent>(
     const end = Math.max(s, msOf(e.end))
     const from = s <= lo ? 0 : zonedDay(s, zone).minutes
     const to = end >= hi ? 1440 : Math.max(from, zonedDay(end, zone).minutes)
-    return { e, from, to, before: s < lo, after: end > hi }
+    return { e, from, to, before: s < lo }
   })
   const packed = packLanes(
     spans.map((sp) => ({ start: sp.from, end: Math.max(sp.to, sp.from + minMinutes) })),
@@ -99,7 +99,7 @@ export function placeDay<E extends ScheduleEvent>(
     to: sp.to,
     lane: packed[i]?.lane ?? 0,
     lanes: packed[i]?.lanes ?? 1,
-    continues: { before: sp.before, after: sp.after },
+    continues: { before: sp.before },
   }))
 }
 

@@ -15,14 +15,9 @@ import { DeltaBadge } from '../ui/badge'
 import { Card, CardPhase, Inset } from '../ui/card'
 import type { StatCardProps } from './contract'
 import { FrameHeadBand } from '../core/frame-head'
-import { FrameFooterRow, FrameLegend } from '../core/frame-regions'
-import {
-  StatSkeleton,
-  StatusMark,
-  formatValue,
-  isLongFigure,
-  useStaleText,
-} from './stat-card-parts'
+import { formatValue, isLongFigure } from '../core/frame-figure'
+import { FrameFooterRow, FrameLegend, regionPhaseOf } from '../core/frame-regions'
+import { StatSkeleton, StatusMark, useStaleText } from './stat-card-parts'
 
 /** The chart box with no label row: the plot, 72 px. The slot draws inside it and cannot grow it. */
 const CHART_HEIGHT = 72
@@ -190,10 +185,7 @@ export function StatCard(props: StatCardProps): ReactElement {
         {sub}
       </p>
     )
-  const regionPhase =
-    resolved.tag === 'loading' || resolved.tag === 'error' || resolved.tag === 'empty'
-      ? resolved.tag
-      : 'other'
+  const regionPhase = regionPhaseOf(resolved)
   const stale = resolved.tag === 'stale' ? resolved : null
   const staleText = useStaleText(stale?.refreshFailed === true)
   // With a `menu` the card's "..." menu answers a right click; without one a linked card does.
