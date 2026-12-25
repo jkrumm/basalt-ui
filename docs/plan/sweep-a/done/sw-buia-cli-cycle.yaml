@@ -5,6 +5,8 @@ seat:
   tier: opus
   effort: medium
   why: 'Seat: opus because 25 modules and their import order move at once.'
+issue: 10623
+outcome: done
 facts:
   why: |-
     25 command modules import helpers from src/cli/index.ts, which imports every command: 36 files form one import cycle. unit-select follows imports, so a change to any of them selects 72 files instead of 40 to 52; by scripts/ci-weights.json that is 175 s of serial test time against 86 to 95 s. shot/harness.test.ts (45 s) is one of the tests it drags in.
