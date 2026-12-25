@@ -182,6 +182,16 @@ describe('lint', () => {
     expect(some.log).not.toContain('src/a.tsx')
   })
 
+  it('--changed lints a file whose name git would quote', async () => {
+    const dir = repo()
+    writeFileSync(join(dir, 'src/Übersicht.tsx'), FOO)
+    const untracked = await lint(dir, '--changed')
+    expect(untracked.log).toContain('src/Übersicht.tsx:1')
+    git(dir, 'add', '-A')
+    const staged = await lint(dir, '--changed')
+    expect(staged.log).toContain('src/Übersicht.tsx:1')
+  })
+
   it('--changed fails when git cannot list the changes, instead of reading as clean', async () => {
     const dir = repo({ 'src/a.tsx': FOO })
     rmSync(join(dir, '.git'), { recursive: true })
@@ -354,6 +364,24 @@ describe('lint', () => {
     expect(
       spawnSync('git', ['status', '--porcelain'], { cwd: dir, encoding: 'utf8' }).stdout,
     ).not.toContain('basalt-recount')
+  })
+
+  it('a left-over recount copy of a killed run does not change the record', async () => {
+    const source = `/* oxlint-disable basalt/no-foo -- deep render */\nexport const a = 'foo'\n`
+    const dir = repo({
+      'src/deep.tsx': source,
+      'src/deep.basalt-recount.tsx': source,
+      [`src/deep.basalt-recount-${process.pid}.tsx`]: source,
+    })
+    const manifest = JSON.parse(readFileSync(join(dir, '.basalt/manifest.json'), 'utf8')) as object
+    writeFileSync(
+      join(dir, '.basalt/manifest.json'),
+      JSON.stringify({ ...manifest, deepRender: ['src/deep.tsx'] }),
+    )
+    expect((await lint(dir, '--stats')).code).toBe(0)
+    expect(recordOf(dir)).toEqual([
+      'waiver basalt/no-foo src/deep.tsx (file-level directive, holds 1 findings) -- deep render',
+    ])
   })
 
   it('rejects an unknown flag with exit 1', async () => {

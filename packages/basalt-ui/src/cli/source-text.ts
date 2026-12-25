@@ -102,11 +102,18 @@ export function stripJsonc(text: string): string {
   return out.replace(/,(\s*[}\]])/g, '$1')
 }
 
-/** Parse a JSONC document, or null when it does not parse at all. */
+/**
+ * Parse a JSONC document, or null when it does not parse at all. Strict JSON is read as it stands:
+ * the trailing-comma strip also reaches into strings, and writers put what was read back.
+ */
 export function parseJsonc(text: string): Record<string, unknown> | null {
-  try {
-    return JSON.parse(stripJsonc(text.replace(/^\uFEFF/, ''))) as Record<string, unknown>
-  } catch {
-    return null
+  const bare = text.replace(/^\uFEFF/, '')
+  for (const source of [() => bare, () => stripJsonc(bare)]) {
+    try {
+      return JSON.parse(source()) as Record<string, unknown>
+    } catch {
+      // the next form
+    }
   }
+  return null
 }

@@ -5,7 +5,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, extname, join, relative, resolve } from 'node:path'
 
 import plugin from '../../lint'
 import { checkTokens } from '../../lint/check-tokens'
@@ -100,13 +100,22 @@ function gitIgnored(project: Project, files: readonly string[]): Set<string> {
   return new Set(run.status === 0 ? run.stdout.split('\0').filter((f) => f !== '') : [])
 }
 
+/** The copy the waiver recount lints, one name per process; a killed run leaves it behind. */
+export const recountCopy = (rel: string): string => {
+  const ext = extname(rel)
+  return join(dirname(rel), `${basename(rel, ext)}.basalt-recount-${process.pid}${ext}`)
+}
+const RECOUNT_COPY = /\.basalt-recount(?:-\d+)?\.[^./]+$/
+
 /** Every lintable file under the declared roots (shot and git-ignored output excepted), relative to the install root, sorted. */
 export function rootFiles(project: Project): string[] {
   const skip = generated(project)
   const seen = new Set<string>()
   for (const [root] of project.roots) {
     for (const file of filesUnder(project.root, root, LINTABLE)) {
-      if (!skip.has(file) && !inShotOut(project.root, file)) seen.add(file)
+      if (!skip.has(file) && !RECOUNT_COPY.test(file) && !inShotOut(project.root, file)) {
+        seen.add(file)
+      }
     }
   }
   const ignored = gitIgnored(project, [...seen])
@@ -193,10 +202,11 @@ export function runOxlint(
         : [...lint.args, '--format', 'json', '-c', config, ...ignore, ...batch],
       project.root,
     )
-    if (/No files found/.test(`${run.stdout}${run.stderr}`)) return []
     try {
       return (JSON.parse(run.stdout) as { diagnostics?: OxlintDiagnostic[] }).diagnostics ?? []
     } catch {
+      // Only without JSON: a finding's own message may quote these words.
+      if (/No files found/.test(`${run.stdout}${run.stderr}`)) return []
       const tool = lint.tool === 'bun' ? 'bun lint' : 'oxlint'
       throw new Error(`${tool} printed no JSON: ${(run.stderr || run.stdout).trim().slice(0, 200)}`)
     }
@@ -392,6 +402,7 @@ export function isScanned(project: Project, rel: string): boolean {
     inRoots(project, rel) &&
     !rel.split('/').some((segment) => SKIPPED_DIRS.has(segment)) &&
     !generated(project).has(rel) &&
+    !RECOUNT_COPY.test(rel) &&
     !inShotOut(project.root, rel) &&
     !gitIgnored(project, [rel]).has(rel)
   )
@@ -409,17 +420,18 @@ const git = (project: Project, args: string[]): Run | null => {
 export function changedFiles(project: Project): string[] {
   const names = (args: string[]): string[] | null => {
     const run = git(project, args)
-    return run === null || run.status !== 0 ? null : run.stdout.split('\n').filter((l) => l !== '')
+    return run === null || run.status !== 0 ? null : run.stdout.split('\0').filter((l) => l !== '')
   }
   // No commit yet: the tree and the index stand in for HEAD. Git failing outright is an error,
   // never an empty list: a check that cannot see what changed must not read as clean.
-  const untracked = names(['ls-files', '--others', '--exclude-standard'])
-  const unstaged = names(['diff', '--name-only', '--relative'])
+  // `-z`: without it git quotes a non-ASCII name, which then matches no file.
+  const untracked = names(['ls-files', '-z', '--others', '--exclude-standard'])
+  const unstaged = names(['diff', '-z', '--name-only', '--relative'])
   const tracked =
-    names(['diff', '--name-only', '--relative', 'HEAD']) ??
+    names(['diff', '-z', '--name-only', '--relative', 'HEAD']) ??
     (unstaged === null
       ? null
-      : [...unstaged, ...(names(['diff', '--name-only', '--relative', '--cached']) ?? [])])
+      : [...unstaged, ...(names(['diff', '-z', '--name-only', '--relative', '--cached']) ?? [])])
   if (untracked === null || tracked === null) {
     throw new Error(
       'git could not list the changed files (not a repository, or git failed): run lint without --changed',

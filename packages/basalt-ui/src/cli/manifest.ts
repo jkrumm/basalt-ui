@@ -214,6 +214,11 @@ const KNOWN = [
   ...LISTS,
 ]
 
+/** The keys a hand edit may change: every known one the CLI does not write. */
+export const CONSUMER_KEYS = KNOWN.filter(
+  (key) => !(CLI_OWNED_KEYS as readonly string[]).includes(key),
+)
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 /** A well-formed BCP 47 tag (`en`, `de-CH`, `zh-Hans`). */
