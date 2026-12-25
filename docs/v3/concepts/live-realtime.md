@@ -81,7 +81,7 @@ export function liveQuery<T extends QueryOptionsLike>(options: T, f: Freshness):
 type Freshness = 'static' | 'standard'                               // static = staleTime Infinity, NOT 'static' (see 4.6)
   | { class: 'standard'; onFocus: true }                             // cross-device data: refetch on focus when stale (30 s)
   | { class: 'ticker'; every: number | ((q: Query) => number | false); pauseWhileMutating?: MutationKey; background?: true; external?: true }   // external: third-party source, never counts toward Offline
-  | { class: 'pushed'; fallback: number | ((q: Query) => number | false); safety: number | false | ((q: Query) => number | false) }   // fallback poll while the stream is not live, safety poll while it is; a function idles one query
+  | { class: 'pushed'; fallback: number | ((q: Query) => number | false); safety: number | false | ((q: Query) => number | false); background?: true }   // fallback poll while the stream is not live, safety poll while it is; a function idles one query; hidden, the poll pauses unless `background` and a frame only marks the query
 export function bindInvalidation<F, R extends string>(client: QueryClient, channel: Channel<F>, o: {
   roots: readonly R[]                                                // every root frames may touch; a pushed query outside it is a dev error
   map: (frame: F, env: { event: string; id?: string }) => Affects<R> // Affects = 'all' | 'none' | R | readonly R[] | ((key: QueryKey) => boolean)
@@ -197,23 +197,23 @@ Any observer with `staleTime:'static'` makes the query immune to `invalidateQuer
 
 **Hard-won invariants, pinned failing-first before the port (`tests/live/invariants.test.ts`):**
 
-| #   | Invariant                                                                                                                                                  | Source                                                         |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| L1  | `maxWait` ceiling: a steady stream cannot starve the refetch                                                                                               | `debounce.ts:12-14`                                            |
-| L2  | Unknown or unparseable frame invalidates all `pushed`, never silently nothing; a `beats` event never reaches `map`, so a heartbeat is never a storm        | `policy.ts:36-113`, shutterflow `to_sse_event`, `heartbeats()` |
-| L3  | First greeting joins boot requests (`cancelRefetch:false`); a later greeting, a 410 or a cursorless reconnect is a gap and applies `onGap`                 | `live.ts:114-119`                                              |
-| L4  | 410 delivers `reset` and restarts without cursor; 401/403 is terminal and never spins; backoff has jitter, caps at 30 s, resets on first byte              | `live.ts:129`, rb 401 loop                                     |
-| L5  | Hidden-tab timers lag: compare `now()` to `lastByteAt` on `visibilitychange`, never trust a timer                                                          | `ext-realtime` section 4                                       |
-| L6  | Snapshot is a first paint, never an answer; `gcTime >= maxAge`; private roots never persisted                                                              | console `main.tsx:25-47`, argo `vault.ts`                      |
-| L7  | A 4xx/5xx, a parse error and an `external` failure are not offline (4.3); paused without data is not Loading                                               | console defect 1, `query-state.tsx:213`                        |
-| L8  | A tick between an optimistic write and its PUT must not overwrite the edit (`pauseWhileMutating` for the PUT, the adopt gate for the debounce window, 4.5) | argo `gym.ts:70-75`                                            |
-| L9  | `staleTime` equals the cadence, one decision                                                                                                               | `gym.ts:36-38`                                                 |
-| L10 | Background pause is the default (a phone in a gym bag); becoming visible pulls once when stale                                                             | `gym.ts:28-43`                                                 |
-| L11 | Edge-detect on a server timestamp, never on observed state; recipe, `onEdge` only if argo shows a third copy                                               | `use-garmin-sync.ts:60-95`                                     |
-| L12 | Refresh on 409 as well as success; absent is not zero; hidden tab is paused, not stale                                                                     | `settle.ts`, `live-chip.tsx`                                   |
-| L13 | SSR: no import-time side effect, no timer on the server, 3-arg stores, no age before mount                                                                 | digest section 3                                               |
-| L14 | Reload only when no field is focused and no textarea non-empty (recipe); a shape mismatch means the server is newer than the bundle                        | `update.ts:1-45`                                               |
-| L15 | A finite stream (`end`) stops retries and completes `frames()`; replay is never hidden by the 256-id filter alone                                          | rollhook `[DONE]`, epos `end`                                  |
+| #   | Invariant                                                                                                                                                      | Source                                                         |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| L1  | `maxWait` ceiling: a steady stream cannot starve the refetch                                                                                                   | `debounce.ts:12-14`                                            |
+| L2  | Unknown or unparseable frame invalidates all `pushed`, never silently nothing; a `beats` event never reaches `map`, so a heartbeat is never a storm            | `policy.ts:36-113`, shutterflow `to_sse_event`, `heartbeats()` |
+| L3  | First greeting joins boot requests (`cancelRefetch:false`); a later greeting, a 410 or a cursorless reconnect is a gap and applies `onGap`                     | `live.ts:114-119`                                              |
+| L4  | 410 delivers `reset` and restarts without cursor; 401/403 is terminal and never spins; backoff has jitter, caps at 30 s, resets on first byte                  | `live.ts:129`, rb 401 loop                                     |
+| L5  | Hidden-tab timers lag: compare `now()` to `lastByteAt` on `visibilitychange`, never trust a timer                                                              | `ext-realtime` section 4                                       |
+| L6  | Snapshot is a first paint, never an answer; `gcTime >= maxAge`; private roots never persisted                                                                  | console `main.tsx:25-47`, argo `vault.ts`                      |
+| L7  | A 4xx/5xx, a parse error and an `external` failure are not offline (4.3); paused without data is not Loading                                                   | console defect 1, `query-state.tsx:213`                        |
+| L8  | A tick between an optimistic write and its PUT must not overwrite the edit (`pauseWhileMutating` for the PUT, the adopt gate for the debounce window, 4.5)     | argo `gym.ts:70-75`                                            |
+| L9  | `staleTime` equals the cadence, one decision                                                                                                                   | `gym.ts:36-38`                                                 |
+| L10 | Background pause is the default (a phone in a gym bag); becoming visible pulls once when stale                                                                 | `gym.ts:28-43`                                                 |
+| L11 | Edge-detect on a server timestamp, never on observed state; recipe, `onEdge` only if argo shows a third copy                                                   | `use-garmin-sync.ts:60-95`                                     |
+| L12 | Refresh on 409 as well as success; absent is not zero; hidden tab is paused, not stale; a `pushed` query a frame changed there is marked and read once on show | `settle.ts`, `live-chip.tsx`                                   |
+| L13 | SSR: no import-time side effect, no timer on the server, 3-arg stores, no age before mount                                                                     | digest section 3                                               |
+| L14 | Reload only when no field is focused and no textarea non-empty (recipe); a shape mismatch means the server is newer than the bundle                            | `update.ts:1-45`                                               |
+| L15 | A finite stream (`end`) stops retries and completes `frames()`; replay is never hidden by the 256-id filter alone                                              | rollhook `[DONE]`, epos `end`                                  |
 
 ## 6. How consumers enter
 
