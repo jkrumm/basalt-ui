@@ -4,16 +4,19 @@ import { Chat, useChat } from '@ai-sdk/react' // basalt-agent-allow: the Chat is
 import type { ChatTransport, UIMessage } from 'ai'
 import { Composer, Message, partView } from 'basalt-ui/ai'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
+import { Status } from 'basalt-ui/ui/status'
 import { useState } from 'react'
 import { useStickToBottom } from './chat-thread-scroll'
 
 type Props = { transport: ChatTransport<UIMessage>; history?: UIMessage[] }
-const textOf = (m: UIMessage): string =>
-  m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('')
+const textOf = (m: UIMessage) => m.parts.map((p) => (p.type === 'text' ? p.text : '')).join('')
 
 export function Thread({ transport, history = [] }: Props) {
   const [chat] = useState(() => new Chat({ transport, messages: history }))
-  const { messages, status, sendMessage, stop } = useChat({ chat, experimental_throttle: 100 })
+  const { messages, status, error, sendMessage, stop } = useChat({
+    chat,
+    experimental_throttle: 100,
+  })
   const scroll = useStickToBottom()
   const busy = status === 'submitted' || status === 'streaming'
   const last = messages.at(-1)
@@ -44,6 +47,7 @@ export function Thread({ transport, history = [] }: Props) {
       </div>
       <output className="sr-only">{!busy && last?.role === 'assistant' && textOf(last)}</output>
       <div className="p-3">
+        {error && last?.role === 'assistant' && <Status tone="bad">{error.message}</Status>}
         {/* oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue */}
         <Composer aria-label="Message" status={status} onStop={() => void stop()} onSend={onSend} />
       </div>

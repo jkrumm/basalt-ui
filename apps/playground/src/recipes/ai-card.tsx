@@ -7,10 +7,11 @@ import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { useEffect } from 'react'
 
 export function AiCard({ api, prompt }: { api: string; prompt: string }) {
-  const { completion, complete, isLoading, error } = useCompletion({ api })
+  const { completion, complete, stop, isLoading, error } = useCompletion({ api })
   useEffect(() => {
     void complete(prompt)
-  }, [complete, prompt])
+    return stop // unmount or a new prompt ends the request
+  }, [complete, prompt, stop])
   const phase = error
     ? { tag: 'error' as const, message: error.message }
     : completion

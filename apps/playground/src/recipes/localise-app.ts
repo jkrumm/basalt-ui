@@ -19,17 +19,21 @@ export const localePrefix: LocationRewrite = {
     new URL(`/${i18n.locale}${url.pathname}${url.search}${url.hash}`, url.origin),
 }
 
-// Activate the language's catalogue first, then hand the provider its locale: the one sink.
+// Catalogue first, then the provider's locale (the one sink). The later of two switches wins.
+let wanted = ''
 export async function switchLanguage(
   next: string,
   load: () => Promise<Messages>,
   set: (l: string) => void,
 ) {
-  i18n.loadAndActivate({ locale: next, messages: await load() })
+  wanted = next
+  const messages = await load()
+  if (wanted !== next) return
+  i18n.loadAndActivate({ locale: next, messages })
   set(next)
 }
 
-// A typed declaration may read a label while it is built (`col()` does), so start in English.
+// `col()` may read a label while a declaration is built, so start in English.
 i18n.loadAndActivate({ locale: 'en', messages: {} })
 // A lazy label: basalt reads it where it draws, after the switch activated the catalogue.
 const label =

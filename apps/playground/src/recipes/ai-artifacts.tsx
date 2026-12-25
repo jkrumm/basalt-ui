@@ -11,8 +11,9 @@ export type Artifact =
   | { kind: 'block'; spec: unknown }
   | { kind: 'markdown' | 'code' | 'html'; lang?: string; body: string }
 
-// The CSP is a meta tag in `srcDoc`: no network, no nested frames. The sandbox has
-// `allow-scripts` only; never add allow-same-origin: model code would read the app.
+// The CSP meta tag blocks fetches and nested frames, not the frame navigating itself: a model
+// script can still send its content out in a URL. Sandbox: `allow-scripts` only, never
+// allow-same-origin: model code would read the app.
 const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">`
 
 function Body({ a, catalog }: { a: Artifact; catalog: Catalog }) {
