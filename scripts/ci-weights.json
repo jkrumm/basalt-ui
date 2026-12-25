@@ -241,7 +241,6 @@
     "packages/basalt-ui/src/charts/chart-labels.test.tsx": 0.1,
     "packages/basalt-ui/src/charts/contract-expr14-tick-format.test.ts": 0.1,
     "packages/basalt-ui/src/charts/core/axis-ext.test.ts": 0.1,
-    "packages/basalt-ui/src/charts/core/bytes.test.ts": 1.1,
     "packages/basalt-ui/src/charts/core/curves.test.ts": 0.1,
     "packages/basalt-ui/src/charts/core/date-ticks.test.ts": 0.1,
     "packages/basalt-ui/src/charts/core/plot-context.test.tsx": 0.5,
