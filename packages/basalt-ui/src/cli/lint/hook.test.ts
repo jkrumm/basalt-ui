@@ -3,6 +3,10 @@
  * binding, a JSX name whose import is still to come) is held to the stop hook, which lints the final
  * state; every other finding blocks at post-edit as before. The sequence is replayed the way the
  * trial wrote it: the import first, its use second.
+ *
+ * It runs the CLI as a process (the hook's shim, which imports src/cli/index.ts), so it is the test of
+ * src/cli/lint: naming that folder here is what makes `scripts/unit-select.ts` run it on a change to
+ * a file there, since no import leads from this file to the lint command.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test'
 import { spawnSync } from 'node:child_process'

@@ -10,6 +10,9 @@
  * folder here is what makes `scripts/unit-select.ts` run this on a pull request that changes one.
  *
  * The second test keeps `require-static-classes` honest outside zone E: the rule stays on in app code.
+ *
+ * Its spawned CLI runs the lint command in src/cli/lint, which no import leads to from here: naming that folder
+ * is what makes `scripts/unit-select.ts` run this on a pull request that changes one.
  */
 import { afterAll, describe, expect, it } from 'bun:test'
 import { spawnSync } from 'node:child_process'
