@@ -43,9 +43,12 @@ const speaksForServer = (query: AnyQuery): boolean => {
   return live !== undefined && live.external !== true
 }
 
-const newestData = (client: QueryClient): number | undefined => {
+const newestData = (
+  client: QueryClient,
+  counts: (query: AnyQuery) => boolean = () => true,
+): number | undefined => {
   let newest = 0
-  for (const query of client.getQueryCache().getAll()) {
+  for (const query of client.getQueryCache().getAll().filter(counts)) {
     newest = Math.max(newest, query.state.dataUpdatedAt)
   }
   return newest === 0 ? undefined : newest
@@ -165,6 +168,11 @@ export function createConnectionStore(
     })
     // Catch up with what happened while nobody listened.
     online = onlineManager.isOnline()
+    // The server answered while nobody listened: a held outage is stale.
+    if (!desired && (newestData(client, speaksForServer) ?? 0) > (lastUpdatedAt ?? 0)) {
+      desired = true
+      failures = 0
+    }
     lastUpdatedAt = newestData(client)
     // the last detach may have dropped the timer of a held flip
     settle()
