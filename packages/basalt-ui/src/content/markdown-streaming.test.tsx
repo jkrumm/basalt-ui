@@ -7,7 +7,7 @@
  *  - settled blocks are not re-rendered while the tail grows.
  */
 import { act, render, waitFor } from '@testing-library/react'
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 import { Markdown } from './markdown'
 
 function ui(text: string, streaming = true) {
@@ -102,6 +102,7 @@ describe('streaming matrix: every prefix is safe', () => {
     test(
       name,
       async () => {
+        const errors = spyOn(console, 'error')
         const { container, rerender } = render(ui(''))
         for (const prefix of prefixes(COMPLETE_REPLY, chunk)) {
           await act(async () => {
@@ -114,6 +115,10 @@ describe('streaming matrix: every prefix is safe', () => {
         const reference = render(ui(COMPLETE_REPLY, false))
         // The fence highlights asynchronously (shiki loads on first use): equal once both settle.
         await waitFor(() => expect(flat(container)).toBe(flat(reference.container)))
+        // a fence that suspended must resume through `use` again, or React reports it
+        const seen = errors.mock.calls.map(String).join('\n')
+        errors.mockRestore()
+        expect(seen).not.toContain('called use() to suspend')
       },
       60_000,
     )
