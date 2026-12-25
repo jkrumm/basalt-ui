@@ -170,6 +170,35 @@ describe('selectLayout', () => {
     ).toEqual(['uses-helper'])
   })
 
+  test('a fixture named by a join of its quoted path segments runs the test that names it', () => {
+    const build = `${L}/chat-thread-build.ts`
+    const testSources = new Map([
+      [build, "join(REPO_ROOT, 'apps', 'playground', 'src', 'recipes', 'chat-thread-fixture.tsx')"],
+    ])
+    const all = [...tests, `${L}/chat-thread.layout.test.ts`]
+    const picked = selectLayout({
+      changed: ['apps/playground/src/recipes/chat-thread-fixture.tsx'],
+      tests: all,
+      testSources,
+    })
+    expect(names(picked.files)).toEqual(['chat-thread'])
+    const other = new Map([
+      [
+        build,
+        "join(REPO_ROOT, 'apps', 'playground', 'src', 'recipes', 'chat-thread-fixture-2.tsx')",
+      ],
+    ])
+    expect(
+      names(
+        selectLayout({
+          changed: ['apps/playground/src/recipes/chat-thread-fixture.tsx'],
+          tests: all,
+          testSources: other,
+        }).files,
+      ),
+    ).toEqual([])
+  })
+
   test('a comment that names a src file is not a read', () => {
     const testSources = new Map([
       [`${L}/page-kit.layout.test.ts`, "// join(dir, 'src', 'css', 'tailwind.css')\nconst x = 1"],
