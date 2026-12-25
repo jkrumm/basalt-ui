@@ -1,7 +1,6 @@
 /**
  * Page contract: the public types of `Page`, `PageBar`, `PageAside`, `Section`, `SplitPage` and
- * `InnerNav`. Types only, no value symbols. Pinned by `check-contract-frozen`; a change needs a
- * `chore: contract amendment` commit. Sketched in docs/v3/concepts/shell-nav-router.md sections
+ * `InnerNav`. Types only, no value symbols. Sketched in docs/v3/concepts/shell-nav-router.md sections
  * 3.2, 3.3 and 3.6, and docs/v3/concepts/ai-mdx.md section 4 (`MDXComponents`).
  */
 import type { ComponentType, ReactNode } from 'react'

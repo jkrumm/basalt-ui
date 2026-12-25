@@ -1,7 +1,6 @@
 /**
  * AI contract: the public types of `partView`, `defineBlock` and `defineCatalog`. Types only,
- * no value symbols. Pinned by `check-contract-frozen`; a change needs a
- * `chore: contract amendment` commit. Sketched in docs/v3/concepts/ai-mdx.md section 4 (the
+ * no value symbols. Sketched in docs/v3/concepts/ai-mdx.md section 4 (the
  * `basalt-ui/ai` block). `CatalogLike` lives in `src/core/ports.ts`.
  */
 import type { FC, ReactNode } from 'react'
@@ -10,7 +9,7 @@ import type { Box, Phase } from '../core/ports'
 // ---- Schema ---------------------------------------------------------------------------------
 
 // Mirrors the Standard Schema spec (and `src/register.ts`) so any schema library's result unifies;
-// declared here because a pinned contract cannot import 2.x implementation files.
+// declared here because a contract cannot import 2.x implementation files.
 export type SchemaIssue = {
   readonly message: string
   readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined

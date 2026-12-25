@@ -1,5 +1,5 @@
 /**
- * The charts contract amendment of expression cycle 4 (`v3-expr-4-contract`) in real Chrome at 1800
+ * The charts contract additions of expression cycle 4 (`v3-expr-4-contract`) in real Chrome at 1800
  * and 390: a custom mark places three labels through `chartLabels.place` at the plot pixels
  * `plot.x`/`plot.y` give, clear of every dot; an x-range zone with a y bound and a caption draws
  * over a time axis and over a log axis. Asserted here because happy-dom has no geometry.
@@ -66,7 +66,7 @@ const captionRect = (page: LayoutPage, testid: string, label: string): Promise<R
     { id: testid, text: label },
   )
 
-describe('charts contract amendment', () => {
+describe('charts contract additions', () => {
   for (const viewport of VIEWPORTS) {
     describe(`${viewport.name}`, () => {
       test('a custom mark places three labels through chartLabels, clear of every dot', async () => {

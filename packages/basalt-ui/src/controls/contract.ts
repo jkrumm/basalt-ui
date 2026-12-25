@@ -1,8 +1,7 @@
 /**
  * Controls contract: the public types of `spec`, `filterSlot`, `FilterSet`, `ViewTabs`,
  * `ControlHome`, `FormField`, `useFormDraft`, `FormFooter` and `toSubmitErrors`. Types only, no
- * value symbols. Pinned by `check-contract-frozen`; a change needs a `chore: contract amendment`
- * commit. Sketched in docs/v3/concepts/controls-url-state.md section 5 and
+ * value symbols. Sketched in docs/v3/concepts/controls-url-state.md section 5 and
  * docs/v3/concepts/state-persistence-forms.md section 6. The handle, slot and structural form
  * types live in `src/core/ports.ts`.
  */
@@ -155,7 +154,7 @@ export type FormFieldProps<T = unknown> = FormFieldBase<T> &
   ({ field: FieldLike<T>; control?: never } | { control: ControlHandle<T>; field?: never })
 
 // Mirrors the Standard Schema spec (and `src/register.ts`) so any schema library's result unifies;
-// declared here because a pinned contract cannot import 2.x implementation files.
+// declared here because a contract cannot import 2.x implementation files.
 export type SchemaIssue = {
   readonly message: string
   readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined

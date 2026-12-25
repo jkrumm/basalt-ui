@@ -1,7 +1,6 @@
 /**
  * Charts contract: the public types of `CartesianChart`, `Sparkline`, `MiniBars` and `ChartCard`.
- * Types only, no value symbols. Pinned by `check-contract-frozen`; a change needs a
- * `chore: contract amendment` commit. Sketched in docs/v3/concepts/charts-cards-kanban.md
+ * Types only, no value symbols. Sketched in docs/v3/concepts/charts-cards-kanban.md
  * section 4 (the `src/charts/contract.ts` block, plus the frame types it names).
  */
 import type {

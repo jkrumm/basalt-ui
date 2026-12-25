@@ -1,7 +1,6 @@
 /**
  * Shell contract: the public types of `AppShell`, the nav declaration and the window chrome.
- * Types only, no value symbols. Pinned by `check-contract-frozen`; a change needs a
- * `chore: contract amendment` commit. Sketched in docs/v3/concepts/shell-nav-router.md sections
+ * Types only, no value symbols. Sketched in docs/v3/concepts/shell-nav-router.md sections
  * 3.1, 3.5 and 8.
  */
 import type { ReactNode } from 'react'

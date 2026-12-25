@@ -1,7 +1,6 @@
 /**
  * Content contract: the public props of `Markdown` and `CodeBlock`. Types only, no value
- * symbols. Pinned by `check-contract-frozen`; a change needs a `chore: contract amendment`
- * commit. Sketched in docs/v3/concepts/ai-mdx.md section 4 (the `basalt-ui/content` block).
+ * symbols. Sketched in docs/v3/concepts/ai-mdx.md section 4 (the `basalt-ui/content` block).
  * `MDXComponents` (the `mdxComponents` type) lives in `src/page/contract.ts`.
  */
 import type { ReactNode } from 'react'
