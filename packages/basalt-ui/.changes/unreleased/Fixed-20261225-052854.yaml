@@ -1,0 +1,5 @@
+kind: Fixed
+body: A native form around FileUpload now posts the files the part lists, including dropped ones and without removed or refused ones.
+time: 2026-12-25T05:28:54.259829+01:00
+custom:
+    Issues: "10796"

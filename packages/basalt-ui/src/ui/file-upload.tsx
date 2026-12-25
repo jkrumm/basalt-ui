@@ -1,6 +1,6 @@
 import { Input as BaseInput } from '@base-ui/react/input'
 import { cva } from 'class-variance-authority'
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
@@ -307,6 +307,21 @@ export function FileUpload({
   const files = value ?? inner
 
   const limits: Limits = { tokens: acceptTokens(accept), multiple, maxSize, maxFiles }
+
+  // A native form posts what the input holds, so it is rewritten to the shown list after every render:
+  // a refused pick or `open()` changes it without changing the list. A cancelled dialog renders nothing.
+  useEffect(() => {
+    const input = inputRef.current
+    if (input === null || typeof DataTransfer === 'undefined') return
+    const hold = (): void => {
+      const held = new DataTransfer()
+      for (const file of files) held.items.add(file)
+      input.files = held.files
+    }
+    hold()
+    input.addEventListener('cancel', hold)
+    return () => input.removeEventListener('cancel', hold)
+  })
 
   const commit = (next: readonly File[]): void => {
     if (value === undefined) setInner(next)

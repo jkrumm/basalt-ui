@@ -306,3 +306,20 @@ describe('file-upload module', () => {
     expect(inputOf(container).getAttribute('name')).toBe('invoice')
   })
 })
+
+test('the hidden input holds the listed files after a drop, a removal, a refusal and a cancel', () => {
+  const { container, getByRole } = render(
+    <FileUpload aria-label="Docs" name="docs" multiple accept=".pdf" />,
+  )
+  const held = (): string[] => [...(inputOf(container).files ?? [])].map((file) => file.name)
+  drop(zoneOf(container), [pdf('a.pdf'), pdf('c.pdf')])
+  expect(held()).toEqual(['a.pdf', 'c.pdf'])
+  fireEvent.click(getByRole('button', { name: 'Remove c.pdf' }))
+  expect(held()).toEqual(['a.pdf'])
+  pick(inputOf(container), [png()])
+  expect(held()).toEqual(['a.pdf'])
+  // Opening empties the input first, and a cancelled dialog changes nothing else.
+  fireEvent.click(zoneOf(container))
+  fireEvent(inputOf(container), new Event('cancel'))
+  expect(held()).toEqual(['a.pdf'])
+})
