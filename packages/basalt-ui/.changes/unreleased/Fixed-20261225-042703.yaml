@@ -1,0 +1,5 @@
+kind: Fixed
+body: Closing a property list editor by Enter, Escape or a pick returns focus to its value instead of leaving it on the page body.
+time: 2026-12-25T04:27:03.536266+01:00
+custom:
+    Issues: "10750"

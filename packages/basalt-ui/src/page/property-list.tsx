@@ -1,5 +1,13 @@
-import { useRef, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
+import {
+  focusBack,
+  focusLost,
+  lastInputWasKey,
+  noteInput,
+  trackInputModality,
+} from '../common/focus'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { bindingOf } from '../core/binding'
 import type { ControlKind } from '../core/ports'
 import { commitsDraft } from '../core/commit-key'
@@ -227,7 +235,7 @@ function ValueButton({
   children,
 }: {
   label: string
-  onOpen(): void
+  onOpen(byKey: boolean): void
   children: ReactNode
 }): ReactElement {
   const t = useMessages(page, common)
@@ -236,8 +244,9 @@ function ValueButton({
       type="button"
       data-slot="property-value"
       aria-label={t('common.editField', label)}
-      onClick={onOpen}
-      className="relative -mx-1.5 -my-0.5 block max-w-full rounded-chip px-1.5 py-0.5 text-left [overflow-wrap:anywhere] text-foreground focus-ring hover:bg-accent after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11"
+      // A click with no press count is a key on the button.
+      onClick={(event) => onOpen(event.detail === 0)}
+      className="relative -mx-1.5 -my-0.5 block max-w-full rounded-chip px-1.5 py-0.5 text-left [overflow-wrap:anywhere] text-foreground focus-ring data-quiet-focus:focus-visible:outline-none hover:bg-accent after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11"
     >
       {children}
     </button>
@@ -412,13 +421,37 @@ const draftOf = (value: number, format: Format): string =>
     numberingSystem: 'latn',
   } as Intl.NumberFormatOptions)
 
+/**
+ * Closing an editor removes the focused control. A frame later, focus that is still in the row or
+ * fell to the document goes back to the row's value; focus that moved on stays where it is.
+ */
+function useReturnToValue(editing: boolean): RefObject<HTMLDivElement | null> {
+  const box = useRef<HTMLDivElement>(null)
+  const wasEditing = useRef(false)
+  useEffect(() => (editing ? trackInputModality() : undefined), [editing])
+  useIsomorphicLayoutEffect(() => {
+    const was = wasEditing.current
+    wasEditing.current = editing
+    if (!was || editing) return undefined
+    const frame = requestAnimationFrame(() => {
+      if (!focusLost() && box.current?.contains(document.activeElement) !== true) return
+      const value = box.current?.querySelector<HTMLElement>('[data-slot="property-value"]')
+      if (value) focusBack(value, lastInputWasKey())
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [editing])
+  return box
+}
+
 function Row({ row }: { row: PropertyRow }): ReactElement {
   const t = useMessages(page, common)
   const f = useFormat()
   const [editing, setEditing] = useState(false)
-  const open = (): void => {
+  const open = (byKey: boolean): void => {
+    noteInput(byKey)
     setEditing(true)
   }
+  const box = useReturnToValue(editing)
   const close = (): void => {
     setEditing(false)
   }
@@ -539,6 +572,7 @@ function Row({ row }: { row: PropertyRow }): ReactElement {
 
   return (
     <div
+      ref={box}
       data-slot="property-row"
       data-kind={row.kind ?? 'fact'}
       data-editing={editing ? '' : undefined}

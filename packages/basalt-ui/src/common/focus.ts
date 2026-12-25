@@ -20,21 +20,47 @@ const byPointer = (): void => {
   keyboardLast = false
 }
 
-/** Follows whether a key or a pointer was used last, which `focusMain` reads. Returns the stop. */
+let trackers = 0
+
+/** Follows whether a key or a pointer was used last, which `lastInputWasKey` reads. Returns the stop. */
 export function trackInputModality(): () => void {
-  // key-listener: which input was used last, for the focus ring on main; no key is read, no command
+  trackers += 1
+  // key-listener: which input was used last, for a returned focus ring; no key is read, no command
   document.addEventListener('keydown', byKey, true)
   document.addEventListener('pointerdown', byPointer, true)
   return () => {
+    trackers -= 1
+    // The listeners are shared: the last tracker takes them off.
+    if (trackers > 0) return
     document.removeEventListener('keydown', byKey, true)
     document.removeEventListener('pointerdown', byPointer, true)
   }
+}
+
+/** Says which input a tracker that starts now missed: the one that started what it follows. */
+export function noteInput(key: boolean): void {
+  keyboardLast = key
+}
+
+/** Whether the last input seen was a key. */
+export function lastInputWasKey(): boolean {
+  return keyboardLast
 }
 
 /** Takes the mark off once focus has left; a window that loses focus keeps main the active element. */
 function dropQuiet(event: Event): void {
   const main = event.target as Element
   if (document.activeElement !== main) main.removeAttribute(QUIET_FOCUS)
+}
+
+/**
+ * Puts focus on `target` without scrolling. After a pointer it is marked quiet, so a target that
+ * honours the mark (`data-quiet-focus:focus-visible:outline-none`) draws no ring.
+ */
+export function focusBack(target: HTMLElement, key: boolean): void {
+  target.toggleAttribute(QUIET_FOCUS, !key)
+  target.addEventListener('blur', dropQuiet)
+  target.focus({ preventScroll: true })
 }
 
 /**
@@ -45,9 +71,7 @@ function dropQuiet(event: Event): void {
 export function focusMain(): void {
   const main = document.getElementById(SHELL_MAIN_ID)
   if (main === null) return
-  main.toggleAttribute(QUIET_FOCUS, !keyboardLast)
-  main.addEventListener('blur', dropQuiet)
-  main.focus({ preventScroll: true })
+  focusBack(main, keyboardLast)
 }
 
 /** An overlay still on screen: the palette's dialog or the section tray, in or on its way out. */
