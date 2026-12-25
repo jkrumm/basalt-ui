@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A search that cannot load now says so: the trigger''s error label shows in a small dialog that a click or Escape closes, and the next click tries the load again.'
+time: 2026-12-25T13:20:25.02828+01:00
+custom:
+    Issues: "11283"
