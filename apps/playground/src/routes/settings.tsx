@@ -24,7 +24,7 @@ import { Select } from 'basalt-ui/ui/select'
 import { Switch } from 'basalt-ui/ui/switch'
 import { Textarea } from 'basalt-ui/ui/textarea'
 import type { ReactElement } from 'react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { LANGUAGES, label, localeStore } from '../demo/i18n'
 import { WORKSPACE_SLUG } from '../demo/untranslated'
@@ -232,14 +232,19 @@ const profileSchema = (t: Translate) =>
     bio: z.string().max(160, t(msg`Keep it under 160 characters.`)),
   })
 
+const PROFILE = { name: 'Ada Lovelace', email: 'ada@example.com', bio: '' }
+
 function ProfilePane({ edited }: { edited: boolean }): ReactElement {
   const { t } = useLingui()
+  // The saved value is the form's default: a constant one would write the old values back.
+  const [saved, setSaved] = useState(PROFILE)
   const form = useAppForm({
-    defaultValues: { name: 'Ada Lovelace', email: 'ada@example.com', bio: '' },
+    defaultValues: saved,
     validationLogic: revalidateLogic({ mode: 'submit', modeAfterSubmission: 'change' }),
     validators: { onDynamic: profileSchema(t) },
     onSubmit: async ({ value, formApi }) => {
       await later(600)
+      setSaved(value)
       formApi.reset(value)
     },
   })
