@@ -1,9 +1,9 @@
+import { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { common } from '../core/messages/common'
 import { runs as runMessages } from '../core/messages/runs'
 import { useMessages } from '../core/messages/use-messages'
-import { useNow } from '../core/use-now'
 import { Alert } from '../ui/alert'
 import { Badge } from '../ui/badge'
 import { Button } from '../ui/button'
@@ -55,7 +55,7 @@ export function RunList<D = unknown>({
 }: RunListProps<D>): ReactElement {
   const t = useMessages(runMessages)
   const list = useRuns(queue)
-  const now = useNow(1000)
+  const [now, setNow] = useState(() => Date.now())
   const shown = list
     .filter((run) => lanes === undefined || run.lanes.some((lane) => lanes.includes(lane)))
     .filter(
@@ -63,6 +63,14 @@ export function RunList<D = unknown>({
         run.phase !== 'done' || run.finishedAt === null || now - run.finishedAt < DONE_VISIBLE_MS,
     )
     .toSorted(order)
+  // Only a running time and a done run's leaving change on their own. An idle list keeps its last
+  // `now`: a run that aged out by it stays gone, and a newer one starts the clock again.
+  const ticking = shown.some((run) => run.phase === 'running' || run.phase === 'done')
+  useEffect(() => {
+    if (!ticking) return
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [ticking])
   return (
     <ul
       data-slot="run-list"
@@ -96,7 +104,7 @@ function RunRow({ run, now, onDismiss }: RunRowProps): ReactElement {
       </Alert>
     )
   }
-  // `now` ticks once a second, so it can be a moment older than a run that started after the tick.
+  // `now` can be older than a run that started after the last tick.
   const spent = run.startedAt === null ? 0 : Math.max(0, (run.finishedAt ?? now) - run.startedAt)
   return (
     <div className="flex flex-col gap-0.5 text-sm" data-run={run.phase}>

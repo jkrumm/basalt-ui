@@ -3,14 +3,16 @@
  * lane, the failure text and its dismissal, and the live region the ticking time stays out of.
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, setSystemTime, test } from 'bun:test'
+import { afterEach, describe, expect, jest, setSystemTime, test } from 'bun:test'
+import { Profiler } from 'react'
 import { RunButton } from './run-button'
-import { RunList } from './run-list'
+import { DONE_VISIBLE_MS, RunList } from './run-list'
 import { createRunQueue } from './run-queue'
 import type { RunQueue, RunResult, RunTask } from './run-queue'
 
 afterEach(() => {
   cleanup()
+  jest.useRealTimers()
   setSystemTime()
 })
 
@@ -123,5 +125,33 @@ describe('RunButton and RunList', () => {
     render(<RunList queue={queue} />)
     expect(row('done')).toBeNull()
     expect(screen.getByRole('alert').textContent).toContain('Bad: failed')
+  })
+
+  test('an idle list stops rendering, keeps an aged run gone and counts a later one', async () => {
+    jest.useFakeTimers({ now: Date.parse('2026-11-11T12:00:00Z') })
+    const queue = createRunQueue()
+    const ok = gated('ok', 'Good')
+    const bad = gated('bad', 'Bad')
+    queue.start(ok.task)
+    queue.start(bad.task)
+    await ok.resolve()
+    await bad.resolve({ error: 'no' })
+    let renders = 0
+    render(
+      <Profiler id="list" onRender={() => (renders += 1)}>
+        <RunList queue={queue} />
+      </Profiler>,
+    )
+    const wait = (ms: number) => act(() => void jest.advanceTimersByTime(ms))
+    wait(DONE_VISIBLE_MS + 1000)
+    expect(row('done')).toBeNull()
+    const settled = renders
+    wait(60_000)
+    expect(renders).toBe(settled)
+    expect(row('done')).toBeNull()
+    act(() => void queue.start(gated('next', 'Next').task))
+    wait(3000)
+    expect(row('running')?.textContent).toContain('3')
+    expect(row('done')).toBeNull()
   })
 })
