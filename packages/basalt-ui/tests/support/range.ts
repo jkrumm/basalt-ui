@@ -65,6 +65,7 @@ export const pointer = (
       pointerId: 1,
       isPrimary: true,
       button: 0,
+      buttons: type === 'pointerup' ? 0 : 1,
       pointerType,
     }),
   )

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import type { Box, BoxSlot } from '../../core/ports'
 import type { ChartPane, ChartRange, ChartStretch } from '../contract'
@@ -86,7 +86,8 @@ export function ChartPanes({
 }): ReactElement {
   const frame = useServerFrame()
   const [draft, setDraft] = useState<ChartStretch<ChartX> | null>(null)
-  const marked = useMemo(() => ({ range, draft, setDraft }), [range, draft])
+  const tapped = useRef<ChartX | null>(null)
+  const marked = useMemo(() => ({ range, draft, setDraft, tapped }), [range, draft])
   // What each pane's labels need now; the widest is the gutter a pane with no `y.gutter` of its own locks,
   // so one x is one column. Held per pane, so it follows the labels when data or the window changes.
   const [needs, setNeeds] = useState<ReadonlyMap<string, number>>(() => new Map())

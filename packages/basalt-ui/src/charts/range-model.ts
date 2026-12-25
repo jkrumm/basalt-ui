@@ -100,20 +100,24 @@ export function columnsOf(
   })
   const clamp = (v: number): number => Math.min(plot.right, Math.max(plot.left, v))
   return spans.map((span, i) => {
+    // Off the axis there is no column to point at.
+    if (span === null) return { left: plot.left, right: plot.left }
     const prev = spans[i - 1]
     const next = spans[i + 1]
-    const here = span ?? { lo: plot.left, hi: plot.left }
     return {
-      left: i === 0 || !prev ? plot.left : clamp((prev.hi + here.lo) / 2),
-      right: i === spans.length - 1 || !next ? plot.right : clamp((here.hi + next.lo) / 2),
+      left: !prev ? plot.left : clamp((prev.hi + span.lo) / 2),
+      right: !next ? plot.right : clamp((span.hi + next.lo) / 2),
     }
   })
 }
 
-/** The bucket whose column holds `px`, else the nearest. */
+/**
+ * The bucket whose column holds `px`, else the nearest one on screen: a narrowed `x.domain` leaves
+ * the data outside it with no width, and no pointer marks what it cannot see.
+ */
 export function bucketAt(columns: readonly Column[], px: number): number {
-  const i = columns.findIndex((c) => px < c.right)
-  return i < 0 ? columns.length - 1 : i
+  const shown = columns.flatMap((c, i) => (c.right > c.left ? [i] : []))
+  return shown.find((i) => px < (columns[i] as Column).right) ?? shown.at(-1) ?? 0
 }
 
 const DAY = 86_400_000
@@ -145,7 +149,8 @@ export function describeSpan(
     return a === b ? words.one(write(from), length) : words.to(write(from), write(last), length)
   }
   const ms = to.getTime() - from.getTime()
-  const days = ms > 0 && ms % DAY === 0
+  // Whole days run midnight to midnight; 24 hours from 14:00 are hours.
+  const days = ms > 0 && ms % DAY === 0 && from.getTime() % DAY === 0
   const unit = days ? 'day' : ms % HOUR === 0 ? 'hour' : 'minute'
   const size = days ? DAY : unit === 'hour' ? HOUR : MINUTE
   const length =

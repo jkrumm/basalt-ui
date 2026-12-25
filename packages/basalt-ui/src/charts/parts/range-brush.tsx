@@ -5,7 +5,7 @@
  * and one that drags never turns into a click. Nothing here changes the domain.
  */
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { CSSProperties, ReactElement } from 'react'
+import type { CSSProperties, ReactElement, RefObject } from 'react'
 import { useFormat } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
 import { charts } from '../../core/messages/charts'
@@ -48,6 +48,8 @@ export type RangeBrushProps = {
   focused: () => ChartX | null
   draft: ChartStretch<ChartX> | null
   setDraft: (draft: ChartStretch<ChartX> | null) => void
+  /** The x one tap marked: a second tap elsewhere takes the stretch between. */
+  tapped: RefObject<ChartX | null>
 }
 
 type Press = {
@@ -101,8 +103,6 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
   const press = useRef<Press | null>(null)
   /** The click a drag's release fires, not to reach the engine. */
   const swallow = useRef(false)
-  /** The bucket one tap marked: a second tap elsewhere takes the stretch between. */
-  const tapped = useRef<number | null>(null)
   /** The keyboard's stretch: it grows from the focused datum until Enter or Escape. */
   const keys = useRef<{ anchor: number; head: number } | null>(null)
   const [said, setSaid] = useState('')
@@ -193,6 +193,11 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
   const onPointerMove = useEffectEvent((event: PointerEvent, root: HTMLElement) => {
     const now = press.current
     if (now === null || now.id !== event.pointerId) return
+    // Released outside the chart before it was a drag: no `pointerup` came, and a hover drags nothing.
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      drop()
+      return
+    }
     if (!now.dragging) {
       // A finger that moves scrolls the page or scrubs the tooltip: touch marks by tapping.
       if (Math.hypot(event.clientX - now.x, event.clientY - now.y) < DRAG_PX) return
@@ -217,7 +222,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
     press.current = null
     if (now.dragging) {
       swallow.current = true
-      tapped.current = null
+      props.tapped.current = null
       commit(spanOf(now.anchor, now.head))
       return
     }
@@ -228,14 +233,15 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
       if (held !== null && !inside) commit(null)
       return
     }
-    const from = tapped.current
-    const single = from !== null && held !== null && held[0] === from && held[1] === from
+    const marked = props.tapped.current
+    const from = marked === null ? -1 : buckets.findIndex((b) => b.xs.some((v) => sameX(v, marked)))
+    const single = held !== null && held[0] === from && held[1] === from
     if (single && from !== now.anchor) {
-      tapped.current = null
+      props.tapped.current = null
       commit(spanOf(from, now.anchor))
       return
     }
-    tapped.current = inside ? null : now.anchor
+    props.tapped.current = inside ? null : ((buckets[now.anchor] as Bucket).xs[0] as ChartX)
     commit(inside ? null : [now.anchor, now.anchor])
   })
 

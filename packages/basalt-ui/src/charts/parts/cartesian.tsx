@@ -390,6 +390,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const range = props.range ?? sharedRange?.range
   const [ownDraft, setOwnDraft] = useState<ChartStretch<ChartX> | null>(null)
   const ranged = range !== undefined
+  const ownTapped = useRef<ChartX | null>(null)
   const Brush = useChunk(BRUSH, ranged)?.RangeBrush
   const xFraction = useRef<((v: ChartX) => number | null) | null>(null)
   const engineDatum = useRef<D | null>(null)
@@ -1116,6 +1117,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
                     }}
                     draft={sharedRange ? sharedRange.draft : ownDraft}
                     setDraft={sharedRange ? sharedRange.setDraft : setOwnDraft}
+                    tapped={sharedRange ? sharedRange.tapped : ownTapped}
                   />
                 ),
               })}

@@ -11,7 +11,15 @@ import { CartesianChart } from './cartesian'
 import { ChartCard } from './chart-card'
 import { ChartPanes, paneHeights, panesFloorPx } from './chart-panes'
 import { RangeNavigator } from './range-navigator'
-import { chartsIn, mountRange, pointer, unmountRange, xOf, yOf } from '../../../tests/support/range'
+import {
+  chartsIn,
+  mountRange,
+  pointer,
+  press,
+  unmountRange,
+  xOf,
+  yOf,
+} from '../../../tests/support/range'
 
 const host = (markup: string): HTMLElement => {
   const el = document.createElement('div')
@@ -138,6 +146,30 @@ describe('range across panes', () => {
     )
     expect(el.querySelector('[data-basalt-navigator]')).not.toBeNull()
     expect(el.querySelector('[data-basalt-range]')).toBeNull()
+  })
+
+  test('a tap in one pane and a second in another take the stretch between', async () => {
+    const seen: (ChartStretch<number | Date | string> | null)[] = []
+    function Card() {
+      const [value, setValue] = useState<ChartStretch<number | Date | string> | null>(null)
+      return (
+        <ChartCard
+          title="Panes"
+          panes={[{ chart: pane }, { chart: pane }]}
+          range={{
+            value,
+            onChange: (next) => {
+              seen.push(next)
+              setValue(next)
+            },
+          }}
+        />
+      )
+    }
+    const [top, bottom] = chartsIn(await mountRange(<Card />))
+    await press(top!, xOf(top!, 1, rows.length), 'touch')
+    await press(bottom!, xOf(bottom!, 3, rows.length), 'touch')
+    expect(seen.at(-1)).toEqual({ from: 'Tue', to: 'Thu' })
   })
 
   test('a drag in one pane marks both and commits once', async () => {
