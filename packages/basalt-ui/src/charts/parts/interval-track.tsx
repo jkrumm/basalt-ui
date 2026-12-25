@@ -97,7 +97,7 @@ export type IntervalTrackProps<
     /** A row's axis label. Default: the row key. Cut with an ellipsis where it does not fit. */
     formatRow?: ((row: string) => string) | undefined
     getStart: (d: T) => X
-    /** The span's end; `null` or omitted draws a point event at the start. */
+    /** The span's end; `null` or omitted draws a point event at the start, on an `open` series a span to the axis' end. */
     getEnd?: ((d: T) => X | null) | undefined
     series: readonly IntervalSeries<K>[]
     getSeries: (d: T) => K
