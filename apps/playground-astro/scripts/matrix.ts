@@ -3,7 +3,8 @@
  *
  *   bun scripts/matrix.ts                judge the fresh results against docs/v3/verdicts/astro-matrix.json: exit 1
  *                                        when a part that was static-clean is not, a page's JavaScript or CSS is past
- *                                        its budget, or a page without an island loads any script
+ *                                        its budget, a page without an island loads any script, or a part's island is
+ *                                        dead or logs an error in a mode BROKEN_ISLANDS does not list
  *   bun scripts/matrix.ts --update [--reason <why>]
  *                                        write the record: new parts, flipped verdicts, and every budget the run
  *                                        exceeds raised to the measured size plus BYTE_SLACK in the branch's raise file
