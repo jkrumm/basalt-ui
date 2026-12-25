@@ -1,0 +1,5 @@
+{
+  "by": 299,
+  "reason": "basalt-ui (Issue 11073): the range editor's slider ends on the step grid at or above the bound and clamps to it, and a FileUpload and TagInput the table reaches keep their state; table own code 305766 B against 305595 (+171 B gz, margin 128 B)",
+  "repo": "basalt-ui"
+}
