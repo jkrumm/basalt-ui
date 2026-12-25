@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { defineControlKind } from '../controls/control-kind'
 import { PropertyList, controlProperty } from './property-list'
 import type { PropertyRow } from './property-list'
@@ -439,5 +440,44 @@ describe('PropertyList during a running save', () => {
     fireEvent.keyDown(input, { key: 'Escape' })
     await act(async () => fail(new Error('offline')))
     expect(screen.getByRole('alert').textContent).toBe('offline')
+  })
+})
+
+describe('PropertyList focus after an editor closes', () => {
+  const rows: PropertyRow[] = [
+    CONTACT,
+    {
+      id: 'terms',
+      kind: 'select',
+      label: 'Terms',
+      value: 'a',
+      options: [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ],
+      onCommit: () => {},
+    },
+  ]
+
+  test('Enter, Escape and a pick give it back to the value; focus that moved on stays', async () => {
+    render(
+      <>
+        <PropertyList rows={rows} />
+        <button type="button">next</button>
+      </>,
+    )
+    for (const key of ['Enter', 'Escape']) {
+      fireEvent.click(editButton('Contact'))
+      fireEvent.keyDown(screen.getByRole('textbox', { name: 'Contact' }), { key })
+      await waitFor(() => expect(document.activeElement).toBe(editButton('Contact')))
+      expect(editButton('Contact').hasAttribute('data-quiet-focus')).toBe(false)
+    }
+    fireEvent.click(editButton('Terms'))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Terms' }), { target: { value: 'b' } })
+    await waitFor(() => expect(document.activeElement).toBe(editButton('Terms')))
+    fireEvent.click(editButton('Contact'))
+    act(() => screen.getByRole('button', { name: 'next' }).focus())
+    await settle()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'next' }))
   })
 })
