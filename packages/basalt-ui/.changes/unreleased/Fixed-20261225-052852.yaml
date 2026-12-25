@@ -1,0 +1,5 @@
+kind: Fixed
+body: Pasting a list into a read-only TagInput no longer adds tags.
+time: 2026-12-25T05:28:52.362948+01:00
+custom:
+    Issues: "10796"

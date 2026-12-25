@@ -150,6 +150,7 @@ export function TagInput({
     }
   }
   const onPaste = (event: ClipboardEvent<HTMLInputElement>): void => {
+    if (readOnly) return
     const text = event.clipboardData.getData('text')
     if (!split.test(text)) return
     event.preventDefault()
