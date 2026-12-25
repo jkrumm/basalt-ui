@@ -78,7 +78,7 @@ The server renders `initial`. The first client render during hydration reads the
 
 ## Versions, migrate, schema
 
-An envelope with another version is ignored and the store reads `initial`. With `migrate(old, from)` it is carried forward and counts as set.
+An envelope with another version is ignored and the store reads `initial`. With `migrate(old, from)` an older one is carried forward and counts as set; a newer one stays ignored.
 
 `schema` validates the value after migration. It follows Standard Schema and must be synchronous. A rejected value, or an async schema, falls back to `initial` and `isSet()` is false.
 
