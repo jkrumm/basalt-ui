@@ -592,6 +592,8 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
   refLines?: readonly ChartRefLine[]
   cursor?: string
   selection?: ChartSelection<D>
+  /** A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}. */
+  range?: ChartRange<X> | undefined
   marks?: CustomMarks<D>
   /** Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows. */
   focus?: FocusSource<D>
@@ -638,6 +640,23 @@ export type {
   SparklineProps,
   MiniBarsProps,
 } from '../core/mark-types'
+
+/**
+ * A stretch of the x axis. On a time or number axis `from` is in it and `to` is not (the end of the
+ * last step: the hours 22, 23 and 0 are `22:00` to `01:00`); on a category axis both are in it.
+ */
+export type ChartStretch<X> = { from: X; to: X }
+
+/**
+ * The stretch a reader marks on the plot by dragging, tapping or Shift and the arrows. It marks and
+ * never zooms: the page decides what a stretch means. `onChange` runs once per gesture, on release.
+ */
+export type ChartRange<X extends number | Date | string = number | Date | string> = {
+  value: ChartStretch<X> | null
+  onChange(value: ChartStretch<X> | null): void
+  /** The step an x belongs to, where the page's is coarser than the data's (days over hours). */
+  snap?(x: X): ChartStretch<X>
+}
 
 // ---- ChartCard panes ----------------------------------------------------------------------
 
@@ -755,7 +774,12 @@ export type ChartCardProps = Omit<FrameState, 'phase'> & {
      * 160 px floor, 4 px apart, and the box grows to hold the floors, so no pane and no page states a
      * pixel height at any width.
      */
-    | (FrameHead & { panes: readonly ChartPane[]; chart?: undefined })
+    | (FrameHead & {
+        panes: readonly ChartPane[]
+        chart?: undefined
+        /** One marked stretch across the panes: a drag in any of them marks all. */
+        range?: ChartRange | undefined
+      })
     /** A Suspense fallback. */
     | (Partial<FrameHead> & { phase: 'loading'; chart?: undefined; panes?: undefined })
   )

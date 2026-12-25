@@ -2,10 +2,15 @@
  * `ChartPanes` (expression cycle 14 contract, Issue 2500): a pane group shares its box by weight.
  * Expression cycle 17 (Issue 2717): above a 160 px floor each, and the group grows to hold the floors.
  */
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import type { Box } from '../../core/ports'
+import type { ChartStretch, Series } from '../contract'
+import { CartesianChart } from './cartesian'
+import { ChartCard } from './chart-card'
 import { ChartPanes, paneHeights, panesFloorPx } from './chart-panes'
+import { chartsIn, mountRange, pointer, unmountRange, xOf, yOf } from '../../../tests/support/range'
 
 const host = (markup: string): HTMLElement => {
   const el = document.createElement('div')
@@ -93,5 +98,46 @@ describe('ChartPanes', () => {
       ),
     )
     expect(el.querySelector<HTMLElement>('[data-slot="chart-panes"]')?.style.height).toBe('320px')
+  })
+})
+
+describe('range across panes', () => {
+  afterEach(unmountRange)
+
+  type Row = { d: string; v: number }
+  const rows: Row[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((d, i) => ({ d, v: i + 1 }))
+  const series: Series<Row> = { mark: 'line', key: 'v', label: 'V', y: (r) => r.v }
+  const pane = () => (
+    <CartesianChart label="V" data={rows} x={{ value: (r: Row) => r.d }} series={[series]} />
+  )
+
+  test('a drag in one pane marks both and commits once', async () => {
+    const seen: (ChartStretch<number | Date | string> | null)[] = []
+    function Card() {
+      const [value, setValue] = useState<ChartStretch<number | Date | string> | null>(null)
+      return (
+        <ChartCard
+          title="Panes"
+          panes={[{ chart: pane }, { chart: pane }]}
+          range={{
+            value,
+            onChange: (next) => {
+              seen.push(next)
+              setValue(next)
+            },
+          }}
+        />
+      )
+    }
+    const [top, bottom] = chartsIn(await mountRange(<Card />))
+    const y = yOf(top!)
+    const clip = top!.querySelector('svg clipPath rect')!
+    expect(clip).not.toBeNull()
+    await pointer(top!, 'pointerdown', xOf(top!, 1, rows.length), y)
+    await pointer(top!, 'pointermove', xOf(top!, 3, rows.length), y)
+    expect(bottom!.querySelectorAll('[data-range-veil]')).toHaveLength(2)
+    await pointer(top!, 'pointerup', xOf(top!, 3, rows.length), y)
+    expect(seen).toEqual([{ from: 'Tue', to: 'Thu' }])
+    expect(bottom!.querySelectorAll('[data-range-veil]')).toHaveLength(2)
   })
 })

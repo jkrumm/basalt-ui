@@ -34,6 +34,7 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
   refLines?: readonly ChartRefLine[]
   cursor?: string
   selection?: ChartSelection<D>
+  range?: ChartRange<X>  // A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}
   marks?: CustomMarks<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
@@ -44,7 +45,7 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`CartesianChartProps`, `ChartEvent`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
+`CartesianChartProps`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

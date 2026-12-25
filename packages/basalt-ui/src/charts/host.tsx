@@ -14,10 +14,10 @@
  */
 import { Chart } from '@tanstack/charts/react/tooltip'
 import type { ChartProps } from '@tanstack/charts/react/tooltip'
-import type { ChartValue } from '@tanstack/charts/types/core'
+import type { ChartBounds, ChartValue } from '@tanstack/charts/types/core'
 import { renderChartSvg } from '@tanstack/charts/svg'
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import type { CSSProperties, ReactElement } from 'react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import type { CartesianDefinition } from './core/compile'
 import {
   measuredPlots,
@@ -57,6 +57,10 @@ export type ChartEngineProps = {
   onPlotLeft?: ((left: number) => void) | undefined
   /** The engine's focused point (pointer or arrow keys) as its datum; `null` when it leaves. */
   onFocusDatum?: ((datum: unknown) => void) | undefined
+  /** Told the plot's place in the box after every layout, px. */
+  onFrame?: ((plot: ChartBounds) => void) | undefined
+  /** A layer drawn over the plot, inside the chart box. */
+  overlay?: ReactNode
 }
 
 /** The engine props of a basalt definition (`CartesianDefinition`'s datum and value types). */
@@ -131,6 +135,8 @@ export function ChartEngine({
   onPlot,
   onPlotLeft,
   onFocusDatum,
+  onFrame,
+  overlay,
   frame: stated,
 }: ChartEngineProps): ReactElement {
   useEffect(() => {
@@ -154,8 +160,9 @@ export function ChartEngine({
         if (readsPlot(definition)) onPlot(sizes)
         const left = naturalLeftOf(context.scene)
         if (left !== undefined) onPlotLeft?.(left)
+        onFrame?.(context.scene.chart)
       }),
-    [onPlot, onPlotLeft, definition],
+    [onPlot, onPlotLeft, onFrame, definition],
   )
   const enclosing = useServerFrame()
   const frame = stated ?? enclosing
@@ -185,6 +192,7 @@ export function ChartEngine({
   return (
     <ChartBox height={height}>
       <Chart {...props} />
+      {overlay}
     </ChartBox>
   )
 }

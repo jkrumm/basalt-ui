@@ -1,0 +1,5 @@
+kind: Added
+body: 'CartesianChart and ChartCard panes take range: the reader drags, taps or uses Shift and the arrows to mark a stretch of the x axis, snapped to the data''s buckets; it marks and never zooms.'
+time: 2026-12-25T18:47:28.047545+01:00
+custom:
+    Issues: "11497"
