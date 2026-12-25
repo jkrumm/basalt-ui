@@ -196,6 +196,7 @@ waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the pack
 waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/field-array.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/forecast-segment.tsx -- recipe code the package docs print; it binds no catalogue

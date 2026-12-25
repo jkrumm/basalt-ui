@@ -15,7 +15,8 @@ export function fromTanStack(parts: TanPart[]): Part[] {
     if (p.type !== 'tool-call') return p satisfies never
     const r = done.get(p.id)
     const open = p.state === 'approval-requested' ? p.state : 'input-available'
-    const state = !r ? open : r.outcome === 'denied' ? 'output-denied' : 'output-available'
+    const ended = r?.outcome === 'cancelled' ? 'output-error' : 'output-available'
+    const state = !r ? open : r.outcome === 'denied' ? 'output-denied' : ended
     return [tool(p.name, p.id, state, { input: p.input, output: r?.content })]
   })
 }

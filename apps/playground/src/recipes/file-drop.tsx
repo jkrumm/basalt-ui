@@ -35,7 +35,10 @@ export function FileDrop(p: {
           multiple
           className="sr-only"
           {...(p.accept !== undefined && { accept: p.accept })}
-          onChange={(event) => p.onFiles([...(event.currentTarget.files ?? [])])}
+          onChange={(event) => {
+            p.onFiles([...(event.currentTarget.files ?? [])])
+            event.currentTarget.value = '' // the same file picked again is a change
+          }}
         />
       </Button>
     </div>

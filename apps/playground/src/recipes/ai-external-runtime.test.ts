@@ -41,6 +41,14 @@ describe('mappers', () => {
     expect(html(parts)).toContain('Looking.')
   })
 
+  test('TanStack AI: a cancelled call is no success', () => {
+    const [call] = fromTanStack([
+      { type: 'tool-call', id: 'a', name: 'rm', input: {}, state: 'complete' },
+      { type: 'tool-result', toolCallId: 'a', content: 'stopped', outcome: 'cancelled' },
+    ])
+    expect(call).toMatchObject({ state: 'output-error' })
+  })
+
   test('AG-UI: toolCalls on the assistant take their result from the tool message', () => {
     const parts = fromAgUi([
       { role: 'user' },
