@@ -1,0 +1,24 @@
+title: 'A table pick undone by Back stays undone, and a border colour is reported whatever its width is written as'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/table/core/state.ts
+  - packages/basalt-ui/src/table/core/state.router.test.tsx
+  - packages/basalt-ui/src/lint/rules/structure/color-literal.ts
+facts:
+  why: |-
+    1. On a table field with history push and a route that awaits its loader: pick a filter, press Back before the loader ends, then sort. The filter comes back into the URL, because the entry's stamp equals the one before the last write, which reads as "the router refused it". Left alive by 7b020cc8b (row sw-ship-bui-late-writes).
+    2. short-hex no longer reports a border whose width is ${width}, var(), calc() or a keyword ("thin solid #000"): c60d33f4d (row sw-ship-bui-reads-prose) counts only numbers, lengths and border styles as values.
+  what: |-
+    packages/basalt-ui/src/table/core/state.ts:205-230; packages/basalt-ui/src/lint/rules/structure/color-literal.ts:85-99 and the rule's fixtures.
+  change: |-
+    1. After setValue in write(), keep the stamp only when the router did not move; an accepted write drops it, so the next one starts from the heading.
+    2. BESIDE_CSS also matches a border style next to a width that is ${}, thin, medium, thick, or var(), calc(), min(), max(), clamp(), in either order. These widths count beside a border style only.
+  acceptance: |-
+    - New test, red before: a push field and a held loader: pick, Back, sort: the URL holds the sort only. The refused-pick tests pass unchanged.
+    - New invalid fixtures, red before: "${width} solid #000", "var(--w) solid #000", "thin solid #000", "calc(1px + 2px) solid #000". The prose sentences of the row before stay valid.
+    - bun run check passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    Shadows with var(); the grace period of the rule.

@@ -1,0 +1,29 @@
+title: 'FileUpload posts the files it lists after a reset or a disabled time, and a range slider reaches its open end'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/ui/file-upload.tsx
+  - packages/basalt-ui/src/ui/file-upload.test.tsx
+  - packages/basalt-ui/src/table/parts/range-editor.tsx
+facts:
+  why: |-
+    Three gaps of the row sw-ship-bui-part-edges.
+    1. The refill after a form reset is a timer that each render clears. A form whose onReset sets state in a parent renders before the browser empties the input: the timer is gone, the list shows the files and the submit posts none.
+    2. In a disabled Field the zone still opens: open() looks at its own disabled prop only, empties the input and marks a pick that never ends, so no later render refills it. Before 458e4bd65 the next render did.
+    3. gridEnd rounds to 12 significant digits. With bounds [1700000000123, 1800000000123] the end falls below the upper bound, so the open maximum becomes a closed one and hides rows, also when only the lower thumb moves.
+  what: |-
+    packages/basalt-ui/src/ui/file-upload.tsx:304-342 (the effect), 365-372 (open); src/ui/tag-input.tsx:105 (how a part reads the Field's disabled); src/table/parts/range-editor.tsx:29-33 and 107.
+  change: |-
+    1. The refill timer lives in a ref that only unmounting clears, and fills from a ref to the latest files; it is still skipped while a pick runs.
+    2. disabled is the own prop or the Field's, as in TagInput.
+    3. gridEnd never returns less than the upper bound.
+  acceptance: |-
+    New tests, red before:
+    - a form whose onReset sets parent state: reset, render, the input emptied: it holds the listed files again.
+    - a listed file in a disabled Field: a click on the zone, the Field enabled again: the input still holds the file.
+    - the bounds above: a drag to the right end, and a move of the lower thumb alone, both leave the maximum open.
+    bun run check passes.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    Look, texts and the public props.
