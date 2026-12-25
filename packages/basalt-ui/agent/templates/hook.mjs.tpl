@@ -5,7 +5,7 @@
 // The skill hint goes out once per session and install. On the first UI pre-edit it refuses that edit (exit 2), so it is read
 // before the edit; a later one rides on post-edit: appended to stderr on exit 2, else as
 // `hookSpecificOutput.additionalContext` JSON on stdout. It needs no install.
-// An event no file of which can hold a finding is answered here, without starting the bin.
+// An edit no file of which can hold a finding, and a stop with no changed lintable file, are answered here without the bin.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs'
@@ -134,9 +134,19 @@ function matters({ install, roots, managed }, file) {
   return event === 'pre-edit' && (rel.split('/').some((part) => part.startsWith('.')) || Object.hasOwn(managed, rel))
 }
 
+/** True when git ran and lists no changed lintable file under the roots; a git that fails or warns never reads as clean. */
+function clean({ install, roots }) {
+  const args = ['--no-optional-locks', 'status', '--porcelain', '-z', '--untracked-files=all', '--', ...roots]
+  const run = spawnSync('git', args, { cwd: install, encoding: 'utf8' })
+  // An entry ends in its path, and a rename adds the old one as its own; only the extension is read.
+  return run.status === 0 && run.stderr === '' && !run.stdout.split('\0').some((entry) => LINTABLE.test(entry))
+}
+
 /** True when the bin has nothing to say, so it is not started. An event that names no file, or deletes one, is always the bin's. */
 function idle(at) {
-  if (process.env.BASALT_CWD || !['pre-edit', 'post-edit'].includes(event)) return false
+  if (process.env.BASALT_CWD) return false
+  if (event === 'stop') return clean(at)
+  if (event !== 'pre-edit' && event !== 'post-edit') return false
   if (at.files.length === 0 || /^\*\*\* Delete File: /m.test(String(input?.tool_input?.command ?? ''))) return false
   return !at.files.some((file) => matters(at, file))
 }
