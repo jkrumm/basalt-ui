@@ -13,12 +13,12 @@ facts:
     - table/invariants/core-state.test.tsx (224 lines) drives a hand-built table: state, selection, keyboard and use-data-table tests hold I1, I3, I4, I10, I17 and I18.
     - table/invariants/parts.test.tsx: I12 and I14 are test.failing on data-slots nothing emits, so they pass for the wrong reason. table/invariants/api.ts casts away the types of exports that exist.
     - table/parts/tick-column.test.tsx:102 (I2 in invariants/parts), header-rest.test.tsx:171 and header-menu.test.tsx:189 (header-door.test.tsx:166-191).
-    - page/panel-core.test.ts (core/docking.test.ts, split-page.test.tsx:212, peek-width.test.tsx:204); page/query-state.test.tsx:291-341, 353, 386 (earlier cases of the file); page/mdx.test.tsx:56 (page-layering.test.ts, which takes the wider pattern).
+    - page/panel-core.test.ts (core/docking.test.ts, split-page.test.tsx:212, peek-width.test.tsx:204); page/query-state.test.tsx:294-305, 313-316, 331-341 (core/phase-settled-empty.test.ts) and 353, 386 (other cases of the file); keep 307 (shows QueryState applies the frame rule), 318 and 324 (the only tests of settled null data, core/phase.ts:616). page/mdx.test.tsx:56: page-layering.test.ts does not read mdx.tsx and bans less; delete it only after adding mdx.tsx there with rehype- and @mdx-js banned.
     - shell/commands/boundary.test.ts:77 (the shell value-symbol budget); messages/packs.test.ts:57 (the BasaltMessages type).
   what: |-
     packages/basalt-ui/src/table/invariants, packages/basalt-ui/src/table/parts, packages/basalt-ui/src/page, packages/basalt-ui/src/shell/commands/boundary.test.ts, packages/basalt-ui/src/messages/packs.test.ts: the test files above only.
   change: |-
-    Delete the repeats. Give I12 a real check (a phone card row has no role=button); drop I14. Then repair three that claim more than they test: bulk-bar.test.tsx:87 (render without selectAll), parts/virtual.test.tsx:159 (make a display change), static/static.test.tsx:103 (PARTS leaves out seven exported parts).
+    Delete the repeats; under table/invariants that is core-state.test.tsx alone (api.ts and harness.tsx serve kept tests in table/parts). Give I12 a real check (the phone card row is the tbody tr, there is no table-card element: it has no role=button); drop the test.failing I14 (toolbar search). Then repair three that claim more than they test: bulk-bar.test.tsx:87 (keep its full-page case and add one without selectAll on a server table with rowCount 120: bulk-bar.tsx:249 offers only when total > count, so on a 3-row client table a missing selectAll proves nothing), parts/virtual.test.tsx:159 (make a display change), static/static.test.tsx:103 (PARTS leaves out seven exported parts).
   acceptance: |-
     Each repaired test fails when the line it guards is broken: name the line. The closing note lists every deleted case with the test that holds it, and test lines before and after. make check-fast passes.
   decided: |-
