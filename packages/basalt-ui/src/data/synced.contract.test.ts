@@ -267,6 +267,7 @@ function session<T extends object>(o: {
   online?: () => boolean
   migrate?: (old: unknown, from: number) => unknown
   reconnect?: (cb: () => void) => () => void
+  reachable?: (cb: () => void) => () => void
 }): SyncedSession<T> {
   const def: SyncedDefinition<T> = {
     key: o.key,
@@ -283,6 +284,7 @@ function session<T extends object>(o: {
     scheduler: o.clock,
     online: o.online ?? (() => true),
     ...(o.reconnect && { reconnect: o.reconnect }),
+    ...(o.reachable && { reachable: o.reachable }),
   })
   s.subscribe(() => {})
   open.push(s as SyncedSession<unknown>)
@@ -893,6 +895,116 @@ describe('synced contract: failed writes', () => {
     await clock.advance(600 + 10_000)
     expect(channel.of('PUT')).toHaveLength(1)
     expect(s.snapshot().status).toBe('offline')
+  })
+})
+
+/** An epos server a device with a network cannot reach (`down`), or one that answers 503. */
+function unreachable() {
+  const server = { mode: 'down' as 'down' | '503' | 'up', values: SETTINGS }
+  const channel = fakeChannel((req) => {
+    if (server.mode === 'down') throw new TypeError('Failed to fetch')
+    if (server.mode === '503') return { status: 503, body: null }
+    if (req.method === 'GET') return { status: 200, body: { ...server.values } }
+    server.values = { ...server.values, ...(req.body as Partial<Settings>) }
+    return { status: 200, body: {} }
+  })
+  const clock = virtualClock()
+  const wake = { reconnect: new Set<() => void>(), reachable: new Set<() => void>() }
+  const on =
+    (set: Set<() => void>) =>
+    (cb: () => void): (() => void) => {
+      set.add(cb)
+      return () => set.delete(cb)
+    }
+  const s = session({
+    key: 'settings',
+    initial: SETTINGS,
+    transport: eposSettingsTransport(channel.http),
+    clock,
+    storage: sharedStorage().tab(),
+    reconnect: on(wake.reconnect),
+    reachable: on(wake.reachable),
+  })
+  const signal = async (name: keyof typeof wake): Promise<void> => {
+    for (const cb of wake[name]) cb()
+    await clock.advance(0)
+  }
+  /** Sets the theme and lets the save and its three retries fail on the network. */
+  const strand = async (): Promise<void> => {
+    s.set({ theme: 'dark' })
+    await clock.advance(600 + 7000)
+  }
+  return { server, channel, clock, s, signal, strand }
+}
+
+describe('synced contract: a server out of reach while the device has a network', () => {
+  test('a TypeError with online true keeps the value and the patch; a reconnect sends it once', async () => {
+    const { server, channel, s, signal, strand } = unreachable()
+    await strand()
+    expect(channel.of('PUT')).toHaveLength(4)
+    expect(s.snapshot()).toMatchObject({ status: 'offline', value: { theme: 'dark' } })
+    server.mode = 'up'
+    await signal('reconnect')
+    await signal('reconnect')
+    expect(channel.of('PUT')).toHaveLength(5)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'dark' } })
+  })
+
+  test('with no signal the next load that answers sends the patch; one that does not rejects', async () => {
+    const { server, channel, clock, s, strand } = unreachable()
+    await strand()
+    await expect(s.load()).rejects.toThrow('Failed to fetch')
+    expect(channel.of('PUT')).toHaveLength(4)
+    server.mode = 'up'
+    await s.load()
+    await clock.advance(0)
+    expect(channel.of('PUT')).toHaveLength(5)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'dark' } })
+  })
+
+  test('a load answered 503 rejects, sends nothing and keeps the patch for the next one', async () => {
+    const { server, channel, clock, s, strand } = unreachable()
+    await strand()
+    server.mode = '503'
+    await expect(s.load()).rejects.toMatchObject({ status: 503 })
+    await clock.advance(0)
+    expect(channel.of('PUT')).toHaveLength(4)
+    expect(s.snapshot()).toMatchObject({ status: 'offline', value: { theme: 'dark' } })
+    server.mode = 'up'
+    await s.load()
+    await clock.advance(0)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'dark' })
+    expect(s.snapshot().status).toBe('saved')
+  })
+
+  test('the server turning reachable loads, and only a load that answers sends the patch', async () => {
+    const { server, channel, s, signal, strand } = unreachable()
+    await strand()
+    server.mode = '503'
+    await signal('reachable')
+    expect(channel.of('GET')).toHaveLength(1)
+    expect(channel.of('PUT')).toHaveLength(4)
+    server.mode = 'up'
+    await signal('reachable')
+    expect(channel.of('PUT')).toHaveLength(5)
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'dark' } })
+    // Nothing is stranded any more: the signal no longer loads.
+    await signal('reachable')
+    expect(channel.of('GET')).toHaveLength(2)
+  })
+
+  test('a second edit made while waiting wins over the first', async () => {
+    const { server, channel, clock, s, strand } = unreachable()
+    await strand()
+    s.set({ theme: 'solar' })
+    server.mode = 'up'
+    await s.load()
+    await clock.advance(600)
+    expect(channel.of('PUT').slice(4)).toHaveLength(1)
+    expect(channel.of('PUT')[4]?.body).toEqual({ theme: 'solar' })
+    expect(s.snapshot()).toMatchObject({ status: 'saved', value: { theme: 'solar' } })
   })
 })
 
