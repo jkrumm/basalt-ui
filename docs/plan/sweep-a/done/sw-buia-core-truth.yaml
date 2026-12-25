@@ -2,6 +2,8 @@ title: 'A disabled link stays shut and a live stream lets go of what it read'
 kind: bug
 prio: 20
 after: [sw-ship-bui-settle-frame, sw-buia-core-edges]
+issue: 10989
+outcome: done
 facts:
   why: |-
     Eleven small faults in the shared core, each with a wrong result and no error. Two weigh more: a live channel leaves memory behind for every chunk it reads until the connection closes, and a menu link that is disabled or loading still opens its page.
