@@ -207,14 +207,15 @@ export function useTableState(options: TableStateOptions): TableStateApi {
     committed.current = key
     latest.current = value
   })
-  /** The router's entry and request before the last write, kept while the router has not moved. */
+  /** The router's entry and request as they stood before the last write. */
   const sent = useRef<string>(undefined)
   /** What the next write starts from, and the stamp it leaves behind. */
   const base = (): { from: TableState; stamp?: string } => {
     const heading = (options.handle as Heading | undefined)?.['~heading']?.()
     if (heading === undefined) return { from: latest.current }
     const stamp = `${heading.at}|${requestKey(heading.value.request)}`
-    // A router that did not move on the last write refused it (or has yet to take it): keep it.
+    // A router whose history has not moved since the last write refused it (or has yet to take it).
+    // Keep that write.
     return { from: stamp === sent.current ? latest.current : heading.value, stamp }
   }
   /** A request the handle has not handed back: still on its way, or refused. */
@@ -225,9 +226,8 @@ export function useTableState(options: TableStateOptions): TableStateApi {
     const next = writeRequest(from, patch)
     if (next === latest.current && !pending(next)) return
     latest.current = next
+    sent.current = stamp
     setValue(next)
-    // An accepted write moves the router: drop the stamp, so a Back to it reads the heading.
-    sent.current = base().stamp === stamp ? stamp : undefined
   }
 
   // oxlint-disable-next-line react/exhaustive-deps -- `key` IS the request's identity
