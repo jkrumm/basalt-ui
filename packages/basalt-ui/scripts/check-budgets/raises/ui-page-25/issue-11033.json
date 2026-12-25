@@ -1,0 +1,5 @@
+{
+  "by": 297,
+  "reason": "the leave guard every panel carries reads each hold when it is asked, counts discards and marks a running one, so typed text is never dropped or handed to another record unasked (Issue 11033)",
+  "repo": "basalt-ui"
+}

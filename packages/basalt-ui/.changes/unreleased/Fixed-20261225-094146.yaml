@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`usePeek`''s own Escape and a link to another record ask `Discard unsaved changes?` before they drop typed text in the open `Peek` or `Dock`, and after Discard a body without a key shows the next record. `close`, `go` and `pin` still ask nothing.'
+time: 2026-12-25T09:41:46.347185+01:00
+custom:
+    Issues: "11033"

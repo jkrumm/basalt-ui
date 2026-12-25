@@ -1,4 +1,4 @@
-import { useContext, useId, useRef } from 'react'
+import { Fragment, useContext, useId, useRef } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
@@ -9,7 +9,7 @@ import type { OverlayPresent } from '../ui/overlay-presenter'
 import { LeaveConfirm } from '../ui/leave-confirm'
 import { Sheet, SheetContent } from '../ui/sheet'
 import { cn } from '../core/cn'
-import { LeaveGuardContext, useLeaveGuard } from '../core/leave-guard'
+import { LeaveGuardContext, useDiscards, useLeaveGuard, usePanelGuard } from '../core/leave-guard'
 import type { IconComponent, RecordSequence, LinkHref } from '../core/ports'
 import type { AvatarEntry } from '../ui/avatar'
 import { DOCK_WIDTH } from './core/docking'
@@ -122,7 +122,9 @@ function DockSheet({
  * owns the `?dock=` address, the click that swaps its record and the pin from a `Peek`.
  *
  * Unsaved edits are guarded: while a basalt form in the body (`useAppForm`, `FormFooter`) differs
- * from its defaults, close, Escape and previous and next first ask `Discard unsaved changes?`.
+ * from its defaults, close, Escape, previous and next, and a link that swaps the docked record first
+ * ask `Discard unsaved changes?`. After Discard the body mounts anew, so one without a `key` drops
+ * the text too.
  *
  * @useWhen a record chosen from a list should stay open beside the screen while the reader keeps working in it, on any page
  * @neverWhen the record is a page's own inspector (`PageAside`), the choice is a quick look that should vanish (`Peek`), or the form must block the page (`Sheet`)
@@ -138,9 +140,12 @@ function DockSheet({
  */
 export function Dock(props: DockProps): ReactElement {
   const { guard, owned } = useLeaveGuard()
-  const { onClose, records } = props
+  usePanelGuard('dock', guard, owned)
+  const { onClose, records, children } = props
+  const discards = useDiscards(guard)
   const guarded: DockProps = {
     ...props,
+    children: <Fragment key={discards}>{children}</Fragment>,
     onClose: () => guard.request(onClose),
     ...(records !== undefined && {
       records: {
