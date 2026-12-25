@@ -865,22 +865,24 @@ export function useDataTable<
     const records = recordsAt(id)
     const entry: DetailEntry = {
       title: detailTitle(model, row),
-      body: (box) => createElement(AutoDetail<T>, { model, row, box }),
+      body: (box) => guarded(id, createElement(AutoDetail<T>, { model, row, box })),
       ...(records !== undefined && { records }),
     }
     shownRows.set(entry, { id, auto: true })
     host.current?.show(entry)
   }
   // A host of its own (a page's aside, a caller's) draws the body: it holds the table's guard there too.
-  const guarded = (body: ReactNode): ReactElement =>
-    createElement(LeaveScope, { guard: leaveGuard }, body)
+  // Keyed by the record in every branch, so a body never carries typed text over to the next record, and
+  // one whose row left the data keeps it.
+  const guarded = (id: string, body: ReactNode): ReactElement =>
+    createElement(LeaveScope, { key: id, guard: leaveGuard }, body)
   const showDetail = (row: T): void => {
     if (activation.kind !== 'detail') return
     const { render } = activation
     const records = recordsAt(getRowId(row))
     const entry: DetailEntry = {
       title: options.detailTitle?.(row) ?? options.label,
-      body: (box) => guarded(render(row, box)),
+      body: (box) => guarded(getRowId(row), render(row, box)),
       ...(records !== undefined && { records }),
     }
     shownRows.set(entry, { id: getRowId(row), auto: false })
@@ -931,7 +933,7 @@ export function useDataTable<
     else if (detailById !== undefined)
       host.current?.show({
         title: options.detailTitleById?.(id) ?? options.label,
-        body: (box) => guarded(detailById(id, box)),
+        body: (box) => guarded(id, detailById(id, box)),
       })
   }
   // The field is the source of truth: a name that arrives from the URL opens its row once the rows
@@ -1024,8 +1026,12 @@ export function useDataTable<
     bodyOf(entry, box) {
       const shown = shownRow(entry)
       if (shown === undefined) return entry.body(box)
-      if (shown.auto) return createElement(AutoDetail<T>, { model, row: shown.row, box })
-      return activation.kind === 'detail' ? activation.render(shown.row, box) : entry.body(box)
+      const id = getRowId(shown.row)
+      if (shown.auto)
+        return guarded(id, createElement(AutoDetail<T>, { model, row: shown.row, box }))
+      return activation.kind === 'detail'
+        ? guarded(id, activation.render(shown.row, box))
+        : entry.body(box)
     },
     titleOf(entry) {
       const shown = shownRow(entry)
