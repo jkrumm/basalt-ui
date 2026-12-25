@@ -3,6 +3,8 @@ kind: bug
 prio: 20
 paths:
   - packages/basalt-ui/src/shell/commands/bindings.ts
+issue: 10810
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. shell/commands/bindings.ts:138-150 checks the area and enabled only; just the command palette suspends the other keys (:190). With a ConfirmDialog open and focus on its Cancel button, a global one-key command still runs: in free-planning-poker R resets the round for everybody while "Remove this person?" is open. An app that knows about it guards each key by hand.
