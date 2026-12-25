@@ -840,6 +840,21 @@ describe('a flush and a fetch that is still running', () => {
     expect(data()).toBe(1)
   })
 
+  test('a frame that flushes while the settle refetch runs is fetched again after it', async () => {
+    const { client, change, data, run, fetches } = await slow()
+    const gate = Promise.withResolvers<void>()
+    const done = mutate(client, () => gate.promise, 42)
+    await settle()
+    gate.resolve()
+    await run(50) // the settle's refetch is in flight; it reads the server as it stood
+    change()
+    await run(3_000) // the flush lands before that refetch answers
+    await done
+    expect(fetches()).toBe(2)
+    expect(data()).toBe(1)
+    expect(client.getQueryState(['needs'])?.isInvalidated).toBe(false)
+  })
+
   test('a frame for another record still refetches while a mutation is pending', async () => {
     const { client, change, run, fetches } = await slow()
     await client.fetchQuery(
