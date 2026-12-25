@@ -4,7 +4,7 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { createElement } from 'react'
+import { createElement, useState } from 'react'
 import { Assistant } from '../../../../packages/basalt-ui/blocks/assistant/Assistant'
 import type { Decision, TurnPart } from '../../../../packages/basalt-ui/blocks/assistant/model'
 
@@ -26,6 +26,10 @@ function mount(part: TurnPart, onDecide: (decision: Decision) => void = () => un
       status: 'ready',
       mentions: [],
       models: [],
+      selectedModels: [],
+      onModelChange: () => undefined,
+      feedback: {},
+      onFeedback: () => undefined,
       onDecide,
       onSend: () => undefined,
       onStop: () => undefined,
@@ -35,6 +39,42 @@ function mount(part: TurnPart, onDecide: (decision: Decision) => void = () => un
     }),
   )
 }
+
+describe('the assistant model pick', () => {
+  test('an own list shows no model chosen until the reader picks one', async () => {
+    const picks: string[][] = []
+    function Own() {
+      const [selected, setSelected] = useState<readonly string[]>([])
+      return createElement(Assistant, {
+        turns: [],
+        status: 'ready',
+        mentions: [],
+        models: [{ value: 'own-1', label: 'Own One' }],
+        selectedModels: selected,
+        onModelChange: (models: string[]) => {
+          picks.push(models)
+          setSelected(models)
+        },
+        feedback: {},
+        onFeedback: () => undefined,
+        onDecide: () => undefined,
+        onSend: () => undefined,
+        onStop: () => undefined,
+        onNew: () => undefined,
+        onRegenerate: () => undefined,
+        onAdd: () => undefined,
+      })
+    }
+    render(createElement(Own))
+    const trigger = screen.getByRole('combobox', { name: 'Models' })
+    expect(trigger.textContent).toBe('Models')
+    expect(picks).toEqual([])
+    fireEvent.click(trigger)
+    fireEvent.click(await screen.findByRole('option', { name: 'Own One' }))
+    expect(picks).toEqual([['own-1']])
+    expect(trigger.textContent).toBe('Own One')
+  })
+})
 
 describe('the assistant approval', () => {
   test('a waiting call shows its arguments and answers with the request id', () => {
