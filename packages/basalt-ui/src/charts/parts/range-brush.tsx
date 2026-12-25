@@ -61,6 +61,8 @@ type Press = {
   dragging: boolean
 }
 
+const EDGES = ['start', 'end'] as const
+
 const veil: CSSProperties = {
   position: 'absolute',
   pointerEvents: 'none',
@@ -348,7 +350,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
               width: plot.right - right,
             }}
           />
-          {(['start', 'end'] as const).map((edge) => {
+          {EDGES.map((edge) => {
             const i = edge === 'start' ? span[0] : span[1]
             return (
               <button
