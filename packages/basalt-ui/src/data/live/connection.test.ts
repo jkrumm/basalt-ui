@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { settle } from '../../../tests/support/settle'
 import type { ChannelState, Scheduler } from '../../core/channel'
 import { createQueryClient } from '../query-client'
-import { NetworkError } from '../unwrap'
+import { NetworkError, unwrap } from '../unwrap'
 import { HYSTERESIS_MS, createConnectionStore } from './connection'
 import type { ConnectionStore } from './connection'
 import type { Freshness } from './live-query'
@@ -101,6 +101,26 @@ describe('classifier', () => {
 
   test('a NetworkError counts as a TypeError does', async () => {
     await repeat(3, () => new NetworkError(fetchFailure()))
+    expect(store.getSnapshot().state).toBe('offline')
+  })
+
+  test("three of Eden's 503 for a failed fetch, through unwrap, go offline", async () => {
+    for (let i = 0; i < 3; i += 1) {
+      await client
+        .fetchQuery(
+          liveQuery(
+            {
+              queryKey: ['eden', i],
+              queryFn: () =>
+                unwrap(
+                  Promise.resolve({ data: null, error: { status: 503, value: fetchFailure() } }),
+                ),
+            },
+            'standard',
+          ),
+        )
+        .catch(() => {})
+    }
     expect(store.getSnapshot().state).toBe('offline')
   })
 
