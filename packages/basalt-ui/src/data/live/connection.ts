@@ -137,6 +137,11 @@ export function createConnectionStore(
   }
 
   const fail = (): void => {
+    // Nobody listened to the answers since the last failure: an answer newer than its mark resets the count.
+    if (listeners.size === 0 && (newestData(client, speaksForServer) ?? 0) > failedAt) {
+      failures = 0
+      desired = true
+    }
     failures += 1
     failedAt = newestData(client, speaksForServer) ?? 0
     if (failures >= OFFLINE_AFTER) desired = false
