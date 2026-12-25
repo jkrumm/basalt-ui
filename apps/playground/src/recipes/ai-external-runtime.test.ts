@@ -46,7 +46,7 @@ describe('mappers', () => {
       { type: 'tool-call', id: 'a', name: 'rm', input: {}, state: 'complete' },
       { type: 'tool-result', toolCallId: 'a', content: 'stopped', outcome: 'cancelled' },
     ])
-    expect(call).toMatchObject({ state: 'output-error' })
+    expect(call).toMatchObject({ state: 'output-error', errorText: 'stopped' })
   })
 
   test('AG-UI: toolCalls on the assistant take their result from the tool message', () => {
@@ -96,6 +96,7 @@ describe('mappers', () => {
       'output-error',
       'source-url',
     ])
+    expect(parts[2]).toMatchObject({ errorText: 'bad' })
     expect(html(parts).length).toBeGreaterThan(0)
   })
 })
