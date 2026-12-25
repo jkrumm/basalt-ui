@@ -11,8 +11,9 @@ slots: []
 # createQueryClient
 
 Builds the QueryClient with the basalt defaults (30 s stale, 5 min gc, no retry on a 4xx except
-408/425/429, no refetch on focus); consumer `config` wins per key. A query that sets `retry`
-replaces the default; call `shouldRetryQuery` inside it to keep it for other failures.
+408/425/429, no refetch on focus) and a mutation that runs while offline, so it fails at once and
+is never sent later; consumer `config` wins per key. A query that sets `retry` replaces the
+default; call `shouldRetryQuery` inside it to keep it for other failures.
 
 ## Signature
 
