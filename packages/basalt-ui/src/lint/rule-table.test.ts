@@ -1,24 +1,17 @@
 /**
  * The table's own gate: a form with no fix or fixture or a duplicate id fails here, and
- * every derived list (ids, waiver ids, preset input, coverage, reference) comes from one table.
+ * every derived list (ids, preset input) comes from one table.
  */
 import { describe, expect, it } from 'bun:test'
 
 import type { ClassForm, RuleEntry, RuleTable } from './rule-table'
 import {
-  COVERAGE_END,
-  COVERAGE_START,
   defineRules,
   formCount,
-  isKnownWaiverId,
-  knownWaiverIds,
   mergeTables,
   presetInput,
-  renderCoverage,
-  renderReference,
   RuleTableError,
   ruleIds,
-  spliceCoverage,
 } from './rule-table'
 
 const form = (id: string, extra: Partial<ClassForm> = {}): ClassForm => ({
@@ -147,18 +140,6 @@ describe('mergeTables', () => {
 })
 
 describe('derived lists', () => {
-  it('knows exactly the table ids as waiver ids', () => {
-    expect(knownWaiverIds(TABLE)).toEqual([
-      'basalt/dark-fork',
-      'basalt/app-spacing',
-      'basalt/router-search',
-      'basalt/no-dev-helper',
-    ])
-    expect(isKnownWaiverId(TABLE, 'basalt/dark-fork')).toBe(true)
-    expect(isKnownWaiverId(TABLE, 'basalt/important-modifier')).toBe(false)
-    expect(isKnownWaiverId(TABLE, 'dark-fork')).toBe(false)
-  })
-
   it('counts enabled forms only', () => {
     expect(formCount(TABLE)).toBe(3)
   })
@@ -230,57 +211,5 @@ describe('profile options', () => {
     expect(
       problemsOf(() => defineRules({ gated: entry({ profileOptions: { bridge: [{}] } }) })),
     ).toEqual(['gated: profile options need a schema'])
-  })
-})
-
-describe('renderCoverage', () => {
-  it('prints a not guarded line for a form marked unguarded and for an id with no form', () => {
-    expect(
-      renderCoverage({ table: TABLE, ids: ['dark-fork', 'app-spacing', 'router-search'] }),
-    ).toBe(
-      [
-        COVERAGE_START,
-        '<!-- GENERATED from src/lint/rule-table.ts. Do not hand-edit. -->',
-        '<!-- guarded: basalt/dark-fork (prefix) · basalt/app-spacing (margin) -->',
-        '<!-- not guarded: basalt/app-spacing/padding: off until a structural F5P retest -->',
-        '<!-- not guarded: basalt/router-search: no live form yet -->',
-        COVERAGE_END,
-      ].join('\n'),
-    )
-  })
-
-  it('adds advisory laws and refuses an unknown id', () => {
-    const block = renderCoverage({ table: TABLE, ids: ['dark-fork'], advisory: ['fake titles'] })
-    expect(block).toContain('<!-- not guarded: fake titles -->')
-    expect(problemsOf(() => renderCoverage({ table: TABLE, ids: ['nope'] }))).toEqual([
-      'nope: not in the rule table',
-    ])
-  })
-
-  it('splices into exactly one block', () => {
-    const block = renderCoverage({ table: TABLE, ids: ['dark-fork'] })
-    const doc = `# Rule\n\n${COVERAGE_START}\nstale\n${COVERAGE_END}\n\n- bullet\n`
-    expect(spliceCoverage(doc, block)).toBe(`# Rule\n\n${block}\n\n- bullet\n`)
-    expect(problemsOf(() => spliceCoverage('# no block', block))).toEqual([
-      'doc needs exactly one coverage block',
-    ])
-    expect(problemsOf(() => spliceCoverage(doc + doc, block))).toEqual([
-      'doc needs exactly one coverage block',
-    ])
-  })
-})
-
-describe('renderReference', () => {
-  it('has one row per form and marks disabled forms off', () => {
-    const reference = renderReference(TABLE)
-    expect(reference.split('\n').slice(0, 2)).toEqual([
-      '| Rule | Form | Profiles | Fix | Next |',
-      '|-|-|-|-|-|',
-    ])
-    expect(reference).toContain(
-      '| `basalt/app-spacing` | padding | parts, app | off: off until a structural F5P retest | A reasoned waiver |',
-    )
-    expect(reference).toContain('| `basalt/router-search` | — | parts, app | — | — |')
-    expect(reference.split('\n')).toHaveLength(2 + 5)
   })
 })
