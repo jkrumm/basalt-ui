@@ -30,7 +30,11 @@ function stepOf([low, high]: readonly [number, number]): number {
 /** The first value of the step grid from `low` at or above `high`: a slider stops only on its grid. */
 function gridEnd([low, high]: readonly [number, number], step: number): number {
   // the tolerance and the precision drop float noise (0.7 / 0.001 is 700.0000000000001)
-  return Number((low + Math.ceil((high - low) / step - 1e-9) * step).toPrecision(12))
+  // never below `high`: rounding a long value (epoch milliseconds) would close an open maximum
+  return Math.max(
+    high,
+    Number((low + Math.ceil((high - low) / step - 1e-9) * step).toPrecision(12)),
+  )
 }
 
 /** The min and max of a numeric column, with a two-thumb slider over its declared `bounds`. */

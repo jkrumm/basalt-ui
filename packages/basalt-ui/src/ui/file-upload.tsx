@@ -1,4 +1,5 @@
 import { Input as BaseInput } from '@base-ui/react/input'
+import { useFieldRootContext } from '@base-ui/react/internals/field-root-context'
 import { cva } from 'class-variance-authority'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from 'react'
@@ -287,7 +288,7 @@ export function FileUpload({
   maxSize,
   maxFiles,
   onReject,
-  disabled = false,
+  disabled: ownDisabled = false,
   hint,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
@@ -297,12 +298,17 @@ export function FileUpload({
   className,
 }: FileUploadProps): ReactElement {
   const t = useMessages(upload, common)
+  // the input takes a Field's `disabled` from Base UI on its own; the zone and the list need it too
+  const disabled = useFieldRootContext().disabled === true || ownDisabled
   const [inner, setInner] = useState<readonly File[]>(defaultValue ?? [])
   const [rejections, setRejections] = useState<readonly FileRejection[]>([])
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   // true from `open()` until the dialog answers: the input stays empty, so the same file is a change
   const picking = useRef(false)
+  // outlive a render: a form's `onReset` may set state before the browser empties the input
+  const refill = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const listed = useRef<readonly File[]>([])
   const format = useFormat()
   const hintId = useId()
   const errorsId = useId()
@@ -316,15 +322,16 @@ export function FileUpload({
   useEffect(() => {
     const input = inputRef.current
     if (input === null || typeof DataTransfer === 'undefined') return
+    listed.current = files
     const hold = (): void => {
       if (picking.current) return
       const held = new DataTransfer()
-      for (const file of files) held.items.add(file)
+      for (const file of listed.current) held.items.add(file)
       input.files = held.files
     }
-    let refill: ReturnType<typeof setTimeout> | undefined
     const reset = (): void => {
-      refill = setTimeout(hold, 0)
+      clearTimeout(refill.current)
+      refill.current = setTimeout(hold, 0)
     }
     const cancel = (): void => {
       picking.current = false
@@ -335,11 +342,12 @@ export function FileUpload({
     input.addEventListener('cancel', cancel)
     form?.addEventListener('reset', reset)
     return () => {
-      clearTimeout(refill)
       input.removeEventListener('cancel', cancel)
       form?.removeEventListener('reset', reset)
     }
   })
+
+  useEffect(() => () => clearTimeout(refill.current), [])
 
   const commit = (next: readonly File[]): void => {
     if (value === undefined) setInner(next)

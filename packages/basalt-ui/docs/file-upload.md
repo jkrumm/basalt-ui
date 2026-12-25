@@ -24,7 +24,7 @@ hidden input is not role `textbox` or a visible control: find the zone by role `
 ### `FileUpload`
 
 ```ts
-FileUpload({ value, defaultValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled, hint, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid, name, className, }: FileUploadProps): ReactElement
+FileUpload({ value, defaultValue, onValueChange, accept, multiple, maxSize, maxFiles, onReject, disabled: ownDisabled, hint, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid, name, className, }: FileUploadProps): ReactElement
   value?: readonly File[]  // The chosen files, to control the part
   defaultValue?: readonly File[]  // The files chosen at the start, when the part keeps its own list
   onValueChange?: (files: File[]) => void  // Fires with the next list of accepted files (single mode: the one file; multiple: all of them)
