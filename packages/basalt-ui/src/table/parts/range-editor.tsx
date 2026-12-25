@@ -27,9 +27,6 @@ function stepOf([low, high]: readonly [number, number]): number {
   return 10 ** (Math.floor(Math.log10(high - low)) - 2)
 }
 
-const snap = (value: number, step: number): number =>
-  Number((Math.round(value / step) * step).toFixed(10))
-
 /** The min and max of a numeric column, with a two-thumb slider over its declared `bounds`. */
 export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
   const t = useMessages(table, common)
@@ -96,12 +93,12 @@ export function NumberRangeEditor<T>({ model, spec }: Props<T>): ReactElement {
           value={[shown[0] ?? bounds[0], shown[1] ?? bounds[1]]}
           onValueChange={(value) => {
             const [a, b] = value as readonly number[]
-            setShown([snap(a ?? bounds[0], step), snap(b ?? bounds[1], step)])
+            setShown([a ?? bounds[0], b ?? bounds[1]])
           }}
           onValueCommitted={(value) => {
             const [a = bounds[0], b = bounds[1]] = value as readonly number[]
             // A thumb at the end of the scale is an open end, so the filter keeps values past it.
-            write(a <= bounds[0] ? null : snap(a, step), b >= bounds[1] ? null : snap(b, step))
+            write(a <= bounds[0] ? null : a, b >= bounds[1] ? null : b)
           }}
         />
       )}
