@@ -234,6 +234,7 @@ type LooseRoute = { id: string; options: { validateSearch?: unknown } }
 /** The router surface the store reads; typed loosely because a store serves every router. */
 export type LooseRouter = {
   navigate: Navigate
+  history: { subscribe(listener: () => void): () => void }
   state: {
     matches: readonly { routeId: string }[]
     location: { pathname: string; search: unknown; state?: { __TSR_key?: string | undefined } }
@@ -241,6 +242,20 @@ export type LooseRouter = {
   }
   getMatchedRoutes(pathname: string): readonly [readonly { id: string }[], ...unknown[]]
   routesById: Record<string, LooseRoute | undefined>
+}
+
+/** History moves seen per router: a Back returns to the same entry, so its key alone cannot say. */
+const moved = new WeakMap<LooseRouter, { count: number }>()
+
+function movesOf(router: LooseRouter): number {
+  const known = moved.get(router)
+  if (known) return known.count
+  const moves = { count: 0 }
+  moved.set(router, moves)
+  router.history.subscribe(() => {
+    moves.count += 1
+  })
+  return 0
 }
 
 type SelectSearch = <T>(options: {
@@ -587,7 +602,7 @@ export function defineControls<
       for (const router of mounts.keys()) {
         if (scope === 'page' && !runsStore(router, id)) continue
         const value = readUrl(entry, liveSearch(router))
-        return { at: router.state.location.state?.__TSR_key, value }
+        return { at: `${movesOf(router)}:${router.state.location.state?.__TSR_key}`, value }
       }
       return undefined
     }

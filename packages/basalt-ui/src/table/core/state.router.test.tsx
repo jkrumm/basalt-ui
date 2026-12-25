@@ -104,6 +104,20 @@ describe('a table bound to a URL field while the loader is awaited', () => {
     expect(search()).not.toContain('open')
   })
 
+  test('the same holds where a history blocker delays each write', async () => {
+    const { router, search, api, finishLoading } = await mount({ history: 'push' })
+    router.history.block({ blockerFn: () => false, enableBeforeUnload: false })
+    await act(async () => api().setRequest({ filters: status }))
+    await act(() => settle({ until: () => expect(search()).toContain('open') }))
+    await act(async () => router.history.back())
+    await act(() => settle({ until: () => expect(search()).not.toContain('open') }))
+    await act(async () => api().setRequest({ sort: [{ id: 'name', desc: false }] }))
+    await finishLoading()
+    await act(() => settle({ until: () => expect(api().request.sort).toHaveLength(1) }))
+    expect(api().request.filters).toEqual([])
+    expect(search()).not.toContain('open')
+  })
+
   test('two picks in a row both stay', async () => {
     const { search, api, finishLoading } = await mount()
     await act(async () => api().setRequest({ filters: status }))
