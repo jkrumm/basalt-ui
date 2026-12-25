@@ -1,0 +1,5 @@
+{
+  "by": 311,
+  "reason": "An app's phone users lose the reader's focus when More closes: the focus return, the touch-safe favorite remove button and the rail popover reset.",
+  "repo": "basalt-ui"
+}
