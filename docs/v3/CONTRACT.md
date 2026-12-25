@@ -136,7 +136,7 @@ waiver exists only for the deep-render paths the manifest declares. An id is nev
 The set of ids is not capped: a new check, or a split of an id, ships in a minor with a migration row.
 
 <!-- generated:rules -->
-30 ids, reported as `basalt/<id>`:
+31 ids, reported as `basalt/<id>`:
 
 | Id | Family | Profiles |
 |-|-|-|
@@ -154,6 +154,7 @@ The set of ids is not capped: a new check, or a split of an id, ships in a minor
 | `import-boundary` | import | parts, app |
 | `primitive-bypass` | structure | parts, app |
 | `color-literal` | structure | bridge, parts, app, site |
+| `short-hex` | structure | bridge, parts, app, site |
 | `motion-literal` | structure | bridge, parts, app, site |
 | `waiver-needs-reason` | structure | bridge, parts, app, site |
 | `waiver-needs-mark` | structure | bridge, parts, app, site |
