@@ -10,12 +10,12 @@ facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. The gate matches imports spelled basalt-ui/ui/<name> (guard-completeness.ts:40), but the composites import ../ui/<name>, 130 files of them. So it collects nothing and is green whatever a composite does; its fixture passes because it uses the package name. It runs in every check-fast and in CI. A wider pattern alone turns it red on about 27 of 45 imported modules, because the guards name only part of what is imported: reviving it means widening many guards.
   what: |-
-    packages/basalt-ui/src/ui/guard-completeness.ts, its test and fixture, Makefile:131 and :181, scripts/check-fast.test.ts:64, packages/basalt-ui/package.json (the null export), packages/basalt-ui/scripts/pack-test.sh:328, packages/basalt-ui/tests/exports-map.test.ts:73, docs/validation.md, docs/v3/concepts/primitives-distribution.md:303.
+    packages/basalt-ui/src/ui/guard-completeness.ts, its test and fixture, Makefile:131 and :181, scripts/check-fast.test.ts:64, scripts/ci-weights.json, .github/workflows/ci.yml:445, packages/basalt-ui/src/core/messages/messages.literals.test.ts:13, docs/validation.md, docs/v3/concepts/primitives-distribution.md:303.
   change: |-
-    Show first that it collects no module on the real tree. Then delete it with its calls, and say in primitives-distribution.md that the guards are held by the eject test and by types only.
+    Show first that it collects no module on the real tree. Then delete it with its calls, and say in primitives-distribution.md that nothing checks that a guard names every axis a composite calls: a requires block holds only the axes it names, through tsc in the package and in an ejected app. Keep "./ui/guard-completeness": null in packages/basalt-ui/package.json with its entries in scripts/pack-test.sh:328 and tests/exports-map.test.ts:73: without the key ./ui/* publishes the removed specifier again (Node resolves it to a missing file). Keep the removal row in migrations/areas/state.json and MIGRATING.md, which apps upgrading from 2.x read.
   acceptance: |-
-    The closing note has the proof run. rg guard-completeness finds only changelogs, plans and records. An ejected primitive that lacks an axis its composite uses still fails src/cli/eject/eject.e2e.test.ts: show it, and if it does not, stop and report. make check-fast passes.
+    The closing note has the proof run. rg guard-completeness finds only changelogs, plans, records, the null export with its two pins and the removal row. The eject tests stay green. make check-fast passes.
   decided: |-
-    The sweep's defaults, one commit per numbered point so each reverts alone. Removing a check that checks nothing loses nothing; reviving it is a row of its own if the stop above fires.
+    The sweep's defaults, one commit per numbered point so each reverts alone. Removing a check that checks nothing loses nothing; reviving it is a row of its own.
   not: |-
     Every *.guard.ts stays: eject and sync ship them.

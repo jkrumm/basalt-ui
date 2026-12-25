@@ -10,15 +10,15 @@ paths:
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
-    1. pseudo-app.ts:23, 88: the pseudo language is meant to lengthen a message by 40 percent, but pads in whole steps of six characters and drops the rest: "Save changes" grows by its two brackets only. The cells that look for cut text test too little.
+    1. pseudo-app.ts:88: pseudoMessage is meant to lengthen a message by 40 percent, but pads in whole steps of six characters and drops the rest: "Save changes" grows by its two brackets only (pseudoText at :23 keeps the remainder). The cells that look for cut text test too little.
     2. matrix.test.ts:269: a KNOWN waiver that matches nothing fails only in a full run without shards, which no CI job does, so a fixed defect keeps its waiver and can come back unseen.
     3. offenders.test.ts:210: "every assertion has an offender" compares with a list written by hand, so a new assertion is not noticed.
   what: |-
     packages/basalt-ui/tests/quality/matrix/pseudo-app.ts, known.ts, matrix.test.ts, offenders.test.ts and known.test.ts in packages/basalt-ui/tests/quality/matrix, scripts/check-matrix-shards.ts and its test.
   change: |-
-    1. One padding function for both places. 2. Each shard prints the waivers it matched, and check-matrix-shards.ts fails the nightly for one no shard matched, after a check that each can match in the two views of a whole run. 3. Derive the list from the steps.
+    1. One padding function for both places. 2. Each shard prints the waivers it matched, and check-matrix-shards.ts fails the nightly for one no shard matched, after a check that each can match in the two views of a whole run. 3. Derive the list in offenders.test.ts from the step names of cellSteps (with pseudo) and languageSteps (export both from assertions.ts), plus Object.keys(quality), plus hoverChips: the steps alone would drop setScheme, textOverflow and hoverChips.
   acceptance: |-
-    pseudo-app.test.ts asserts the length of "Save changes". A made-up waiver fails the nightly check in a test. A dispatched whole run is green: give it. Cells that 1 turns red are real cut text: fix the test page's words, or list the part as a finding.
+    pseudo-app.test.ts asserts that pseudoMessage("Save changes") is at least 17 characters long (14 today). A made-up waiver fails the nightly check in a test. A dispatched whole run is green: give it. Cells that 1 turns red are real cut text: fix the test page's words, or list the part as a finding.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

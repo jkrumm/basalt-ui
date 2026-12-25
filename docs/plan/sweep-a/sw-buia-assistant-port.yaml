@@ -10,9 +10,9 @@ facts:
     - packages/basalt-ui/blocks/assistant/block.json (the ports list)
     - apps/playground/src/routes/ref/assistant.tsx, which mounts it
   change: |-
-    Add the selected models and onModelChange as props and drop the seed. Pass the two ids from the playground page. Do the same for the feedback state at :121 if it needs no new part. Name both in block.json. Block and playground are separate commits.
+    Add the selected models and onModelChange as props and drop the seed. The playground page holds them in state, seeded with the two ids. So must apps/playground/src/recipes/composer-mention-fixture.tsx, which mounts the block too: tests/layout/composer-mention.layout.test.ts waits for '3 models' after one tap, and scripts/layout-select.ts does not pick it for this change, so master CI would be the first to run it. Give apps/playground/src/demo/ref-assistant.test.ts the new props. Do the same for the feedback state at :121 if it needs no new part; the page then holds that state too. Name both in block.json. Block and playground are separate commits.
   acceptance: |-
-    A test with an own list shows no model chosen until the reader picks one and calls onModelChange with the pick. /ref/assistant renders as before. make check-fast passes. A changie fragment (Fixed).
+    A test with an own list shows no model chosen until the reader picks one and calls onModelChange with the pick. /ref/assistant renders as before. The layout test is green, run by name after make browser-shell: bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 composer-mention.layout. make check-fast passes. A changie fragment (Fixed).
   decided: |-
     The scope and each default here are the sweep's, never the owner's. One revert undoes the row.
   not: |-

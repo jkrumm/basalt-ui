@@ -19,9 +19,9 @@ facts:
   what: |-
     packages/basalt-ui/src/tokens/palette.ts, core.ts, table.ts, ramps.ts, oklab.ts and size-classes.ts in packages/basalt-ui/src/tokens, and their tests.
   change: |-
-    Write the shipped values as constants, delete the level laws, the memo, the lists and the test-only exports with the tests of each, build the palette's ramps from ramps.ts, and cut the comments to what explains a rule that still holds.
+    Write the shipped values as constants (what deriveRadius(0) and deriveSpacing(0) return, floors applied, not the base tables), delete the level laws (and their paragraphs in MAINTAINING.md), the memo, the lists and the test-only exports hexToOklch, simulateCvd and SIZE_CLASS_BREAKPOINTS with the tests of each (deltaEOk stays: chart-vars.test.ts:124 holds the chart-4/5 separation with it), keep the shipped-config case of each test that sweeps configs through buildPaletteData, build the palette's ramps from ramps.ts, and cut the comments to what explains a rule that still holds.
   acceptance: |-
-    Every generated token file (tokens.css, static.css, the DTCG output) is byte for byte the same before and after. The closing note gives characters and lines of palette.ts before and after. make check-fast passes.
+    Every generated token file (tokens.css, static.css, the DTCG output) is byte for byte the same before and after. Those files do not read palette.ts, so also: the string buildPaletteCss() returns and the JSON of RADIUS, RADIUS_STEP, SPACE, SPACE_SCALE, SPACE_STEP, ROW_LINE_HEIGHT, BP and BASALT, saved outside the tree before the change, are identical after it; the closing note says so. The closing note gives characters and lines of palette.ts before and after. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-

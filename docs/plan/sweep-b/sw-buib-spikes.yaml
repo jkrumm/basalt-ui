@@ -11,12 +11,12 @@ facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. tools/spikes holds 511 tracked files, 18.4 MB, in every checkout and worktree. No script, test, workflow or workspace runs one; the root lint still reads them. The verdicts are in docs/v3/spikes, which stays.
   what: |-
-    tools/spikes (delete), packages/basalt-ui/scripts/gen-contract.test.ts:77-139, scripts/legacy-names.ts:70, .fallowrc.json:25, packages/basalt-ui/tests/agent/sk-7.test.ts, one line in docs/v3/spikes.
+    tools/spikes (delete), packages/basalt-ui/scripts/gen-contract.test.ts:77-93 and :112-121, scripts/legacy-names.ts:70, .fallowrc.json:25, packages/basalt-ui/tests/agent/sk-7.test.ts, one line in docs/v3/spikes.
   change: |-
     git rm tools/spikes and drop the entries that name it. Write the last commit that holds it once in docs/v3/spikes: packages/basalt-ui/src/lint/rules/class/table.ts:487 keeps a rule off until a retest whose harness is tools/spikes/allow-padding.
-    Delete the tests that can only fail when history is edited: gen-contract.test.ts:77-139, and in sk-7.test.ts the evidence test (67-72) and the copy of doctor check 11 (206-281, the real one is tested in src/cli/doctor/guards.test.ts). In sk-7.test.ts:120 the link pattern matches nothing: point it at the links the skill has and assert that it found some.
+    Delete the tests that can only fail when history is edited: the STOCKTAKE describe (gen-contract.test.ts:77-93), and in sk-7.test.ts the evidence test (67-72) and the copy of doctor check 11, which is only designCheck (207-219), the three tests named 'check 11 ...' (261-280) and the header sentence about them (the real one is tested in src/cli/doctor/guards.test.ts). Keep render and the four other seed tests (227-259): they hold the shipped DESIGN.md.tpl and nothing else does all of it. Keep gen-contract's describe 'the history' (95-141), which holds the CONTRACT.md:13 rule that no code reads ARCHITECTURE.md; drop only its tools/spikes exemption (112-121). In sk-7.test.ts:120 the link pattern matches nothing: the links read (node_modules/basalt-ui/docs/x.md). Assert that it found some. One then fails: [Inset] in concept.md points at card.md, since Inset is a part of Card, so accept a doc that heads it as ### `Inset`.
   acceptance: |-
-    rg "tools/spikes" finds only docs/v3 records. The closing note gives the tracked size and the wall time of bun run lint before and after. make check-fast passes.
+    rg "tools/spikes" finds only docs/v3 records and docs/plan. The closing note gives the tracked size and the wall time of bun run lint before and after. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-
