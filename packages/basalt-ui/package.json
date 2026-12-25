@@ -133,6 +133,11 @@
       "import": "./dist/core/drag-landing.js",
       "default": "./dist/core/drag-landing.js"
     },
+    "./core/file-rules": {
+      "types": "./dist/core/file-rules.d.ts",
+      "import": "./dist/core/file-rules.js",
+      "default": "./dist/core/file-rules.js"
+    },
     "./core/format": {
       "types": "./dist/core/format.d.ts",
       "import": "./dist/core/format.js",

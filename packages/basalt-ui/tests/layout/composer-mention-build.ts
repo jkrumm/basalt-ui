@@ -1,5 +1,5 @@
 /**
- * Node side of the composer-mention layout suite: compiles `composer-mention.css` with the Tailwind
+ * Node side of the composer layout suites: compiles `composer-mention.css` with the Tailwind
  * CLI, bundles the fixture in memory and returns one self-contained document. Call `dispose` in
  * `afterAll`.
  */
@@ -30,7 +30,9 @@ const basaltSource: Bun.BunPlugin = {
 
 const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
-export async function buildComposerMentionDocument(): Promise<{
+export async function buildComposerMentionDocument(
+  fixture = join(REPO_ROOT, 'apps', 'playground', 'src', 'recipes', 'composer-mention-fixture.tsx'),
+): Promise<{
   html: string
   dispose(): void
 }> {
@@ -46,9 +48,7 @@ export async function buildComposerMentionDocument(): Promise<{
   }
 
   const build = await Bun.build({
-    entrypoints: [
-      join(REPO_ROOT, 'apps', 'playground', 'src', 'recipes', 'composer-mention-fixture.tsx'),
-    ],
+    entrypoints: [fixture],
     target: 'browser',
     plugins: [linguiPlugin, basaltSource],
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },

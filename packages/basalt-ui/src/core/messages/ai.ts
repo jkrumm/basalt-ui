@@ -38,6 +38,7 @@ export type AiMessages = Record<
   | 'ai.composerMention'
   | 'ai.composerFiles'
   | 'ai.composerRemoveFile'
+  | 'ai.composerAbout'
   | 'ai.mentions'
   | 'ai.modelSearch'
   | 'ai.actions'
@@ -81,6 +82,7 @@ export const ai = {
   'ai.composerMention': 'Mention',
   'ai.composerFiles': 'Attached files',
   'ai.composerRemoveFile': 'Remove',
+  'ai.composerAbout': 'About',
   'ai.mentions': 'Mentions',
   'ai.modelSearch': 'Search models',
   'ai.modelsSelected': (f, n) =>

@@ -542,6 +542,7 @@ export const fr: BasaltMessages = {
   'ai.composerMention': 'Mentionner',
   'ai.composerFiles': 'Fichiers joints',
   'ai.composerRemoveFile': 'Retirer',
+  'ai.composerAbout': 'Références',
   'ai.mentions': 'Mentions',
   'ai.modelSearch': 'Rechercher des modèles',
   'ai.modelsSelected': (f, n) => counted(f, n, 'modèle sélectionné', 'modèles sélectionnés'),

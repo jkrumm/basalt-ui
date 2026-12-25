@@ -6,6 +6,7 @@
 @import '../../src/css/tailwind.css' source(none);
 @import '../../src/css/prose.css';
 @source '../../../../apps/playground/src/recipes/composer-mention-fixture.tsx';
+@source './composer-box-fixture.tsx';
 @source '../../src/ai';
 @source '../../src/content';
 @source '../../src/page';

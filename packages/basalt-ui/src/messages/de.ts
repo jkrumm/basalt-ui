@@ -527,6 +527,7 @@ export const de: BasaltMessages = {
   'ai.composerMention': 'Erwähnen',
   'ai.composerFiles': 'Angehängte Dateien',
   'ai.composerRemoveFile': 'Entfernen',
+  'ai.composerAbout': 'Bezug',
   'ai.mentions': 'Erwähnungen',
   'ai.modelSearch': 'Modelle suchen',
   'ai.modelsSelected': (f, n) =>

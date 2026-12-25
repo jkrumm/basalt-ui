@@ -4,10 +4,16 @@ import { cva } from 'class-variance-authority'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import {
+  acceptTokens,
+  derivedHint,
+  describeRejection,
+  formatSize,
+  sortFiles,
+} from '../core/file-rules'
+import type { FileRejection, Limits } from '../core/file-rules'
 import { useFormat } from '../core/format'
-import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
-import type { Translate } from '../core/messages/use-messages'
 import { upload } from '../core/messages/upload'
 import { common } from '../core/messages/common'
 
@@ -36,8 +42,7 @@ export const fileUploadVariants = cva(
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const fileUploadParts = ['file-upload'] as const
 
-/** One file the part refused, with why: `type` (not in `accept`), `size` (over `maxSize`) or `count` (over `maxFiles`, or a second file in single mode). */
-export type FileRejection = { file: File; reason: 'type' | 'size' | 'count' }
+export type { FileRejection }
 
 export type FileUploadProps = {
   /** The chosen files, to control the part. Pair with `onValueChange`. */
@@ -69,129 +74,6 @@ export type FileUploadProps = {
   name?: string
   /** Layout only (`max-w-md`, `w-full`). Display belongs to the part. */
   className?: string
-}
-
-const UNITS = ['kilobyte', 'megabyte', 'gigabyte'] as const
-
-/** A byte count as `512 B`, `12 kB` or `5 MB` in the locale: one decimal at most, none when whole. */
-function formatSize(format: Format, bytes: number): string {
-  // Intl spells the byte unit out (`512 byte`), so below a kilobyte the symbol is written here.
-  if (bytes < 1024) return `${format.number(bytes)} B`
-  let value = bytes / 1024
-  let unit = 0
-  while (value >= 1024 && unit < UNITS.length - 1) {
-    value /= 1024
-    unit += 1
-  }
-  return format.number(value, {
-    style: 'unit',
-    unit: UNITS[unit],
-    unitDisplay: 'short',
-    maximumFractionDigits: 1,
-  })
-}
-
-const acceptTokens = (accept: string | undefined): string[] =>
-  (accept ?? '')
-    .split(',')
-    .map((token) => token.trim().toLowerCase())
-    .filter((token) => token !== '')
-
-function matchesAccept(file: File, tokens: readonly string[]): boolean {
-  if (tokens.length === 0) return true
-  const name = file.name.toLowerCase()
-  const type = file.type.toLowerCase()
-  return tokens.some((token) => {
-    if (token.startsWith('.')) return name.endsWith(token)
-    if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1))
-    return type === token
-  })
-}
-
-function tokenLabel(token: string, t: UploadText): string {
-  if (token.startsWith('.')) return token.slice(1).toUpperCase()
-  const [kind = '', sub = ''] = token.split('/')
-  if (sub === '*') return t('upload.fileKind', kind)
-  const subtype = (sub.split('+')[0] ?? '').split('.').pop() ?? ''
-  return subtype.toUpperCase()
-}
-
-/** `['pdf', '.png']` as `PDF or PNG`; empty when nothing is restricted. */
-function typeLabel(tokens: readonly string[], t: UploadText): string {
-  const labels = [
-    ...new Set(tokens.map((token) => tokenLabel(token, t)).filter((label) => label !== '')),
-  ]
-  return labels.length <= 1 ? labels.join('') : t('upload.typeList', ...labels)
-}
-
-const sameFile = (a: File, b: File): boolean =>
-  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
-
-type Limits = {
-  tokens: readonly string[]
-  multiple: boolean
-  maxSize: number | undefined
-  maxFiles: number | undefined
-}
-
-/** Splits a choice into the files to keep and the ones to refuse; pure, so the handler stays flat. */
-function sort(
-  incoming: readonly File[],
-  current: readonly File[],
-  { tokens, multiple, maxSize, maxFiles }: Limits,
-): { accepted: File[]; rejected: FileRejection[] } {
-  const accepted: File[] = []
-  const rejected: FileRejection[] = []
-  const capacity = multiple ? (maxFiles ?? Infinity) : 1
-  const room = multiple ? capacity - current.length : capacity
-  for (const file of incoming) {
-    if (!matchesAccept(file, tokens)) {
-      rejected.push({ file, reason: 'type' })
-      continue
-    }
-    if (maxSize !== undefined && file.size > maxSize) {
-      rejected.push({ file, reason: 'size' })
-      continue
-    }
-    if (multiple && [...current, ...accepted].some((kept) => sameFile(kept, file))) continue
-    if (accepted.length >= room) {
-      rejected.push({ file, reason: 'count' })
-      continue
-    }
-    accepted.push(file)
-  }
-  return { accepted, rejected }
-}
-
-type UploadText = Translate<typeof upload & typeof common>
-
-function describeRejection(
-  { file, reason }: FileRejection,
-  limits: Limits,
-  format: Format,
-  t: UploadText,
-): string {
-  if (reason === 'size') {
-    return t('upload.overSize', file.name, formatSize(format, limits.maxSize ?? 0))
-  }
-  if (reason === 'count') {
-    return t('upload.onlyCount', limits.multiple ? (limits.maxFiles ?? 1) : 1)
-  }
-  return t('upload.notAccepted', file.name, typeLabel(limits.tokens, t))
-}
-
-function derivedHint(
-  { tokens, multiple, maxSize, maxFiles }: Limits,
-  format: Format,
-  t: UploadText,
-): string {
-  return t(
-    'upload.limits',
-    typeLabel(tokens, t),
-    maxSize === undefined ? undefined : formatSize(format, maxSize),
-    multiple,
-    multiple ? maxFiles : undefined,
-  )
 }
 
 /** The drop zone's line with its action word set off, wherever a language puts that word. */
@@ -357,7 +239,7 @@ export function FileUpload({
   const add = (incoming: readonly File[]): void => {
     picking.current = false
     if (disabled || incoming.length === 0) return
-    const { accepted, rejected } = sort(incoming, files, limits)
+    const { accepted, rejected } = sortFiles(incoming, files, limits)
     setRejections(rejected)
     if (rejected.length > 0) onReject?.(rejected)
     if (accepted.length === 0) return

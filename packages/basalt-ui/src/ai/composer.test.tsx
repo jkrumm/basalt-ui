@@ -4,7 +4,9 @@
  */
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { useState } from 'react'
 import type { ListItems } from '../core/list/options'
+import { settle } from '../../tests/support/settle'
 import { Composer } from './composer'
 import type { ComposerMessage, ComposerProps } from './composer'
 
@@ -35,7 +37,7 @@ describe('Composer — sending', () => {
     fireEvent.keyDown(box, { key: 'Enter', shiftKey: true })
     expect(sent).toHaveLength(0)
     fireEvent.keyDown(box, { key: 'Enter' })
-    expect(sent).toEqual([{ text: 'hello', mentions: [], files: [] }])
+    expect(sent).toEqual([{ text: 'hello', mentions: [], files: [], about: [] }])
     expect(box.value).toBe('')
   })
 
@@ -116,6 +118,171 @@ describe('Composer — files', () => {
   })
 })
 
+const png = (name: string, size = 1): File =>
+  new File(['x'.repeat(size)], name, { type: 'image/png', lastModified: size })
+
+/** A paste as the browser gives it: the files and the plain text of one clipboard. */
+const paste = (box: Element, files: File[], text = ''): boolean =>
+  fireEvent.paste(box, { clipboardData: { files, getData: () => text } })
+
+const chips = (slot: string): string[] =>
+  [...document.querySelectorAll(`[data-slot="${slot}"] li`)].map((li) => li.textContent ?? '')
+
+describe('Composer — the draft goes out', () => {
+  const given = (out: string[], last: string) =>
+    settle({ until: () => expect(out.at(-1)).toBe(last) })
+
+  test('at most once in 200 ms while typing, and what is left at unmount', async () => {
+    const out: string[] = []
+    const { type, unmount } = setup({ onDraftChange: (text) => out.push(text) })
+    type('a')
+    type('ab')
+    type('abc')
+    expect(out).toEqual([])
+    await given(out, 'abc')
+    expect(out).toEqual(['abc'])
+    type('abcd')
+    unmount()
+    expect(out).toEqual(['abc', 'abcd'])
+  })
+
+  test('nothing for an untouched start value', () => {
+    const out: string[] = []
+    setup({ defaultValue: 'kept', onDraftChange: (text) => out.push(text) }).unmount()
+    expect(out).toEqual([])
+  })
+
+  test('out and in again over a remount', () => {
+    let kept = ''
+    const keep = (text: string) => void (kept = text)
+    const first = setup({ onDraftChange: keep })
+    first.type('half a tho')
+    first.unmount()
+    expect(setup({ defaultValue: kept }).box.value).toBe('half a tho')
+  })
+
+  test('a dead key gives the composed letter', () => {
+    const out: string[] = []
+    const { box, sent, type, unmount } = setup({ onDraftChange: (text) => out.push(text) })
+    fireEvent.compositionStart(box)
+    type('^')
+    fireEvent.keyDown(box, { key: 'Enter', isComposing: true })
+    type('ê')
+    fireEvent.compositionEnd(box)
+    unmount()
+    expect(sent).toHaveLength(0)
+    expect(out).toEqual(['ê'])
+  })
+
+  test('a send that unmounts the box gives an empty draft', () => {
+    const out: string[] = []
+    let close = noop
+    const view = setup({ onDraftChange: (text) => out.push(text), onSend: () => close() })
+    close = view.unmount
+    view.type('gone')
+    fireEvent.keyDown(view.box, { key: 'Enter' })
+    expect(out.at(-1)).toBe('')
+  })
+
+  test('a failed send gives the text out again', async () => {
+    const out: string[] = []
+    const { box, type } = setup({
+      onDraftChange: (text) => out.push(text),
+      onSend: () => {
+        throw new Error('no')
+      },
+    })
+    type('again')
+    fireEvent.keyDown(box, { key: 'Enter' })
+    await given(out, 'again')
+  })
+})
+
+describe('Composer — paste and drop', () => {
+  test('a pasted picture is attached and sent', () => {
+    const { box, sent } = setup({ files: {} })
+    expect(paste(box, [png('shot.png')])).toBe(false)
+    expect(chips('composer-files')).toEqual(['shot.png'])
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(sent[0]?.files.map((f) => f.name)).toEqual(['shot.png'])
+  })
+
+  test('a clipboard with text and picture pastes the text alone', () => {
+    const { box } = setup({ files: {} })
+    expect(paste(box, [png('cell.png')], 'A1')).toBe(true)
+    expect(chips('composer-files')).toEqual([])
+  })
+
+  test('without files a paste stays the browser’s', () => {
+    const { box } = setup()
+    expect(paste(box, [png('shot.png')])).toBe(true)
+  })
+
+  test('a dropped picture is attached; a file over the limit is refused with the reason', () => {
+    const { box, getByRole } = setup({ files: { maxSize: 4 } })
+    const dataTransfer = { types: ['Files'], files: [png('ok.png', 2), png('big.png', 9)] }
+    expect(fireEvent.dragOver(box, { dataTransfer })).toBe(false)
+    expect(fireEvent.drop(box, { dataTransfer })).toBe(false)
+    expect(chips('composer-files')).toEqual(['ok.png'])
+    expect(getByRole('status').textContent).toBe('big.png is over 4 B.')
+    fireEvent.click(getByRole('button', { name: 'Remove ok.png' }))
+    expect(getByRole('status').textContent).toBe('')
+  })
+
+  test('the count limit holds across pastes, and dragged text is left to the box', () => {
+    const { box } = setup({ files: { maxFiles: 1 } })
+    paste(box, [png('a.png', 1)])
+    paste(box, [png('b.png', 2)])
+    expect(chips('composer-files')).toEqual(['a.png'])
+    expect(fireEvent.dragOver(box, { dataTransfer: { types: ['text/plain'] } })).toBe(true)
+  })
+})
+
+describe('Composer — about', () => {
+  function About({ onSend }: { onSend: ComposerProps['onSend'] }) {
+    const [ids, setIds] = useState(['fig-1', 'fig-2'])
+    const about = ids.map((id) => ({
+      id,
+      label: `Figure ${id}`,
+      onRemove: () => setIds((now) => now.filter((other) => other !== id)),
+    }))
+    return <Composer aria-label="Message" about={about} onSend={onSend} />
+  }
+
+  test('the chips come back in onSend; an empty text does not send them alone', () => {
+    const sent: ComposerMessage[] = []
+    const view = render(<About onSend={(m) => void sent.push(m)} />)
+    const box = view.getByRole('textbox')
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(sent).toHaveLength(0)
+    fireEvent.change(box, { target: { value: 'why?' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(sent[0]?.about).toEqual([
+      { id: 'fig-1', label: 'Figure fig-1' },
+      { id: 'fig-2', label: 'Figure fig-2' },
+    ])
+  })
+
+  test('Backspace in an empty box takes the last chip, a held one and one in text do not', () => {
+    const view = render(<About onSend={noop} />)
+    const box = view.getByRole('textbox')
+    fireEvent.change(box, { target: { value: 'x' } })
+    fireEvent.keyDown(box, { key: 'Backspace' })
+    fireEvent.change(box, { target: { value: '' } })
+    fireEvent.keyDown(box, { key: 'Backspace', repeat: true })
+    expect(chips('composer-about')).toHaveLength(2)
+    fireEvent.keyDown(box, { key: 'Backspace' })
+    expect(chips('composer-about')).toEqual(['Figure fig-1'])
+  })
+
+  test('the chip’s button removes it and gives the box the focus', () => {
+    const view = render(<About onSend={noop} />)
+    fireEvent.click(view.getByRole('button', { name: 'Remove Figure fig-1' }))
+    expect(chips('composer-about')).toEqual(['Figure fig-2'])
+    expect(document.activeElement).toBe(view.getByRole('textbox'))
+  })
+})
+
 describe('Composer — mentions', () => {
   const people: ListItems<string> = [
     {
@@ -181,6 +348,7 @@ describe('Composer — mentions', () => {
         text: 'ask @Acme rotor seal stock?',
         mentions: [{ value: 'p-7', label: 'Acme rotor seal', start: 4, end: 20 }],
         files: [],
+        about: [],
       },
     ])
   })
