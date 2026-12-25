@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/cli/shot/film.test.ts
   - scripts/unit-test.ts
   - scripts/ci-weights.json
+issue: 10602
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. It is the slowest unit file: 2,882 s over 27 recorded runs, 107 s each, and about 138 s on the MacBook step host, where it is the floor of the split unit-fast (208 s median against a goal of 150 s, Issue 10564).
