@@ -3,7 +3,8 @@
  * store per `QueryClient`. Offline means a CLASSIFIED network failure, never "some query errored":
  * only a fetch `TypeError` or `NetworkError` from a `liveQuery` that is not `external` (or the push
  * channel's own connect) counts, three in a row, held 5 s against flapping. A ZodError, a 4xx/5xx
- * (any response resets the count) and a third-party poll do not. The store never flips Query's
+ * answer (any response resets the count; Eden's 503 for a failed fetch is no answer, `unwrap`
+ * rethrows it as `NetworkError`) and a third-party poll do not. The store never flips Query's
  * `onlineManager`. Nothing runs at import, on the server or before the first subscriber: the
  * server snapshot is one constant and the query cache is read only once a component subscribes.
  * Optional peer: @tanstack/react-query.
@@ -252,8 +253,8 @@ export function attachChannel(
 /**
  * Whether the app is live, polling or offline, and how old its stream and data are. Feed it to
  * `<ConnectionIndicator connection={...} />`. `offline` is a classified network failure (three in
- * a row, held 5 s) or the browser reporting offline, never a 4xx/5xx, a parse error or a failing
- * third-party (`external`) poll. Needs a client from `createQueryClient`.
+ * a row, held 5 s) or the browser reporting offline, never a 4xx/5xx the server answered, a parse
+ * error or a failing third-party (`external`) poll. Needs a client from `createQueryClient`.
  *
  * @useWhen a live surface shows whether its data is streaming, polling or cut off
  * @neverWhen the app needs to gate a fetch on the network (read the `onlineManager` of Query; this hook never flips it)

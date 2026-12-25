@@ -15,7 +15,8 @@ setting that follows the person. `set` shows the value at once, writes a local m
 after `debounceMs` through one serial writer; a 409 or 412 loads, re-applies the unsent patch and
 retries once; a failed save retries three times. Then, offline or with the server out of reach (a
 fetch `TypeError` or `unwrap`'s `NetworkError`), `status` is `'offline'`, the value stays and goes
-out when the network returns or the next load answers; on an error the server answered, `status`
+out when the network returns or the next load answers, and until it lands only a 4xx other than
+408, 425 or 429 counts as an answer; on an error the server answered, `status`
 is `'error'`, the fields roll back to the server's value and `retry()` sends them again until the
 next `set` drops them.
 A hidden tab flushes with `keepalive` when the value fits 64 KiB. A remote value replaces a field
