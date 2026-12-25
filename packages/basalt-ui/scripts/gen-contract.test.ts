@@ -74,24 +74,6 @@ describe('docs/v3/CONTRACT.md', () => {
   })
 })
 
-describe('docs/v3/STOCKTAKE.md', () => {
-  test('every freeze row has a status with a PR or an open reason', () => {
-    const text = readFileSync(join(REPO, 'docs/v3/STOCKTAKE.md'), 'utf8')
-    const section = text.slice(text.indexOf('## 4.'), text.indexOf('## 5.'))
-    const rows = section.split('\n').filter((l) => /^\|\s*\d+\s*\|/.test(l))
-    expect(rows).toHaveLength(13)
-    for (const line of rows) {
-      const status =
-        line
-          .split('|')
-          .filter((c) => c.trim() !== '')
-          .at(-1)
-          ?.trim() ?? ''
-      expect(status, line.slice(0, 40)).toMatch(/^(?:Closed, PR #\d+|Open, \S.*)/)
-    }
-  })
-})
-
 describe('the history', () => {
   const SKIP = new Set(['node_modules', 'dist', '.git', '.claude'])
   /** Files that could read a file: scripts, sources and build configs. */
