@@ -115,8 +115,27 @@ export type Bindable = {
 }
 
 /**
+ * The commands of a group that may run now. An open `AlertDialog` asks for an answer, so the page under
+ * it waits: only a command whose `[data-area]` holds focus inside that dialog runs. Focus on its
+ * buttons, or dropped to the body by a press on its backdrop, runs none.
+ */
+function runnable<T extends Bindable>(group: readonly T[]): T[] {
+  const enabled = (item: T): boolean => item.enabled?.() !== false
+  const modal = document.querySelector('[role="alertdialog"][data-open]')
+  if (modal === null) {
+    const scope = currentArea()
+    return group.filter((item) => (item.area === undefined || item.area === scope) && enabled(item))
+  }
+  const area = document.activeElement?.closest('[data-area]')
+  if (!area || !modal.contains(area)) return []
+  const name = area.getAttribute('data-area')
+  return group.filter((item) => item.area === name && enabled(item))
+}
+
+/**
  * Binds every item that has a chord. A command fires when `enabled()` holds (read at the key press)
- * and focus is inside its `area` (or it has none). On one chord an action bound to the reader's
+ * and focus is inside its `area` (or it has none); under an open `AlertDialog` only a command whose
+ * area holds focus inside that dialog fires. On one chord an action bound to the reader's
  * record beats an area command, and an area command beats a global one, whichever was declared
  * first. A chord with no command modifier never fires in a text field or on a control that uses the
  * key itself, and a held key does not repeat.
@@ -136,10 +155,7 @@ export function useChordBindings<T extends Bindable>(items: readonly T[]): void 
     const steps = (group[0] as T).steps
     const first = steps[0] as Chord
     const callback = (event: KeyboardEvent): void => {
-      const scope = currentArea()
-      const hits = group.filter(
-        (item) => (item.area === undefined || item.area === scope) && item.enabled?.() !== false,
-      )
+      const hits = runnable(group)
       if (hits.length === 0) return
       event.preventDefault()
       const hit =
