@@ -20,7 +20,7 @@
  *
  * The always-on set leaves out ONE kind of test: the slow ones (SLOW below, 8 s to 90 s each, ~240 s of the ~330 s the set
  * costs on the mini) whose duty is covered elsewhere in `make check-fast` (a script gate it runs) or reached by the graph
- * when the code they test changes (the CLI, the migration tools). They still run when --changed selects them or when their
+ * when the code they test changes (the CLI, the migration tools, this selection). They still run when --changed selects them or when their
  * text names a changed file or its last two folders ('fixtures/hook', 'src/cli'): the fixtures they read and the bins
  * they spawn are not imports.
  *
@@ -89,6 +89,9 @@ const EVERYTHING: readonly RegExp[] = [
   /^scripts\/(unit-(test|select|order|parallelism|proof)|import-graph|build-gate)\.ts$/,
 ]
 
+/** This selection's own test: every module it tests is in EVERYTHING, and the files its text names are examples. */
+const OWN_TEST = /^scripts\/unit-select\.test\.ts$/
+
 /**
  * Always-on tests that are left to the graph: each costs 8 s or more alone (timings 2026-11-18, mini under load), and its
  * real-tree duty is run by a script gate of 'make check-fast' (gen-oxlint --check)
@@ -100,6 +103,7 @@ const SLOW: readonly RegExp[] = [
   /^packages\/basalt-ui\/scripts\/release-migrating\.test\.ts$/,
   /^commitlint\.config\.test\.ts$/,
   /^scripts\/(release|bump-issues)\.test\.ts$/,
+  OWN_TEST,
 ]
 
 /** A test that lists a directory sweeps files its imports never name (every message key read once, no raw hex). */
@@ -209,7 +213,7 @@ export function selectUnit({
   }
   if (names.size > 0) {
     for (const test of tests) {
-      if (why.has(test)) continue
+      if (why.has(test) || OWN_TEST.test(test)) continue
       const text = read(test)
       for (const [name, file] of names) {
         if (!text.includes(name)) continue
