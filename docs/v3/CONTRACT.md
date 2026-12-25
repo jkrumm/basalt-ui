@@ -240,7 +240,8 @@ release, or by a placement that moved, is removed.
 
 The hook protocol: a harness runs `node .basalt/hook.mjs <event>` with the event JSON on stdin (`cwd`, `session_id`,
 `stop_hook_active`, and `tool_input.file_path` with `content`, `old_string`, `new_string` or `edits`, or
-`tool_input.command` holding an apply_patch body); the shim runs `basalt-ui lint --hook <event>` with the same stdin.
+`tool_input.command` holding an apply_patch body); the shim runs `basalt-ui lint --hook <event>` with the same stdin,
+or allows the event itself where no file of it can hold a finding.
 Exit 0 allows, exit 2 blocks and its stderr reaches the model, any other outcome allows with one line on stderr.
 The install that answers an event is the nearest directory above the edited file with `.basalt/manifest.json`, inside
 the shim's own install (a git worktree is one); a `stop` asks every install the session edited.
