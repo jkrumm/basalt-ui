@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/cards/schedule.tsx
   - apps/playground/src/recipes/ai-external-runtime-types.ts
   - packages/basalt-ui/docs/recipes/ai-external-runtime.md
+issue: 11120
+outcome: done
 facts:
   why: |-
     1. After 51e780458 (row sw-buia-frame-phases) a month cell measures its first event, but only at mount, on a change of the pointer or of the box. The cell mounts while the calendar loads, with no event, and keeps the fallback of 24 or 44 px. With a root font above 16 px more events are drawn than fit.
