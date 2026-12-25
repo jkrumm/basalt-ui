@@ -17,6 +17,8 @@
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
  *   - a changed playground route, demo or auth file runs the sweeps that open every page (`PAGE_SWEEPS`);
+ *   - a changed `apps/` source file runs the tests named for its stem, and those whose test, build script,
+ *     fixture or sheet names it by path or `@recipe/<name>`;
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
  * The files of the Vitest tier (`tests/browser`) are matched the same way but never listed: that tier runs whole in the `browser`
@@ -169,6 +171,26 @@ export function readsSrc(rel: string, text: string): boolean {
   return new RegExp(`${quoted}|(?<![\\w.-])src/${escapeRegExp(rel)}['"\`]`).test(code)
 }
 
+/**
+ * Whether a layout source names the `apps/` file `file`: by its repo path, with or without the extension,
+ * or, for a playground recipe, as `@recipe/<name>`. A folder (an `@source` of all recipes) names no file.
+ */
+export function namesApp(text: string, file: string): boolean {
+  const ext = /\.[a-z]+$/i.exec(file)?.[0] ?? ''
+  const path = file.slice(0, file.length - ext.length)
+  const recipe = /^apps\/playground\/src\/recipes\/(.+)$/.exec(path)?.[1]
+  const names = [path, ...(recipe === undefined ? [] : [`@recipe/${recipe}`])].map(escapeRegExp)
+  return new RegExp(`(?:${names.join('|')})(?:${escapeRegExp(ext)})?(?![\\w/-]|\\.\\w)`).test(text)
+}
+
+/** Whether a source imports or names the layout file `file`: its base name behind a `/`, the extension optional. */
+function namesSource(text: string, file: string): boolean {
+  const base = file.split('/').pop() ?? file
+  const stem = base.replace(/\.[tj]sx?$/, '')
+  const ext = base.slice(stem.length)
+  return new RegExp(`/${escapeRegExp(stem)}(?:${escapeRegExp(ext)})?['"\`]`).test(text)
+}
+
 export interface SelectInput {
   /** repo-relative paths changed on the branch (committed, staged, unstaged, untracked) */
   changed: readonly string[]
@@ -180,6 +202,8 @@ export interface SelectInput {
   fixtureSources?: ReadonlyMap<string, string>
   /** every layout test file (repo-relative) -> its source text: a test that reads a `src/` file by path runs with it */
   testSources?: ReadonlyMap<string, string>
+  /** the `.jsx`, `.js` and `.css` layout files (repo-relative) -> their text: they name `apps/` files too */
+  sheetSources?: ReadonlyMap<string, string>
 }
 
 export function selectLayout({
@@ -188,6 +212,7 @@ export function selectLayout({
   browserTests = [],
   fixtureSources,
   testSources,
+  sheetSources,
 }: SelectInput): Selection {
   const tests = [...layoutTests, ...browserTests]
   const picked = new Map<string, string>()
@@ -212,6 +237,25 @@ export function selectLayout({
     const stem = (file.split('/').pop() ?? '').replace(/-fixture\.tsx$/, '')
     for (const mod of fixtureImports(file, source)) {
       importedBy.set(mod, [...(importedBy.get(mod) ?? []), stem])
+    }
+  }
+
+  const sources = new Map([...(testSources ?? []), ...(sheetSources ?? [])])
+  // the tests that name `file`, directly or through the builds, fixtures and sheets between them
+  const pickNaming = (file: string) => {
+    const seen = new Set<string>()
+    const queue = [...sources].filter(([, text]) => namesApp(text, file)).map(([source]) => source)
+    for (const source of queue) {
+      if (seen.has(source)) continue
+      seen.add(source)
+      const why = `${file} is named by ${source}`
+      if (tests.includes(source)) {
+        pick(source, why)
+        continue
+      }
+      const base = (source.split('/').pop() ?? '').replace(/(-fixture|-build)?(\.d)?\.[a-z]+$/, '')
+      byWords(words(base), why)
+      for (const [user, text] of sources) if (namesSource(text, source)) queue.push(user)
     }
   }
 
@@ -249,6 +293,10 @@ export function selectLayout({
       for (const t of tests)
         if (sweep.tests.includes(testName(t))) pick(t, `${file} is a page it sweeps`)
     }
+    if (file.startsWith('apps/') && /\.([tj]sx?|css|astro)$/.test(file) && !isUnitTest(file)) {
+      byWords(words(file.split('/').pop() ?? ''), `${file} by name`)
+      pickNaming(file)
+    }
     if (!file.startsWith(`${SRC}/`)) continue
     if (isUnitTest(file)) continue
     const rest = file.slice(SRC.length + 1).split('/')
@@ -258,14 +306,14 @@ export function selectLayout({
     const importers = importedBy.get(file.replace(/\.[a-z]+$/, '')) ?? []
     let n = 0
     for (const s of importers) n += byWords(words(s), `${file} is imported by fixture ${s}-fixture`)
-    const sources = testSources ?? new Map<string, string>()
+    const readers = testSources ?? new Map<string, string>()
     let reads = 0
-    for (const [reader, text] of sources) {
+    for (const [reader, text] of readers) {
       if (!readsSrc(rest.join('/'), text)) continue
       // a layout test reads the file itself; a shared helper's readers are the tests that import it
       const users = tests.includes(reader)
         ? [reader]
-        : tests.filter((t) => importsFile(sources.get(t) ?? '', reader))
+        : tests.filter((t) => importsFile(readers.get(t) ?? '', reader))
       for (const test of users) {
         pick(test, `${file} is read by ${reader}`)
         reads++
@@ -302,13 +350,13 @@ function git(args: string[]): string | null {
 }
 
 /** Every layout source file (tests, fixtures and helpers), repo-relative: a helper that reads a `src/` file is one of them. */
-function listSources(dir: string): string[] {
+function listSources(dir: string, pattern = /\.tsx?$/): string[] {
   const out: string[] = []
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (entry.name !== 'node_modules') out.push(...listSources(path))
-    } else if (/\.tsx?$/.test(entry.name)) out.push(path)
+      if (entry.name !== 'node_modules') out.push(...listSources(path, pattern))
+    } else if (pattern.test(entry.name)) out.push(path)
   }
   return out.toSorted()
 }
@@ -361,12 +409,18 @@ if (import.meta.main) {
       (t) => [t, readFileSync(t, 'utf8')] as const,
     ),
   )
+  const sheetSources = new Map(
+    [...listSources(LAYOUT, /\.(jsx?|css)$/), ...listSources(BROWSER, /\.(jsx?|css)$/)].map(
+      (t) => [t, readFileSync(t, 'utf8')] as const,
+    ),
+  )
   const { files, reasons } = selectLayout({
     changed: [...changed],
     tests,
     browserTests: listTests(BROWSER),
     fixtureSources,
     testSources,
+    sheetSources,
   })
   console.error(
     files.length === 0

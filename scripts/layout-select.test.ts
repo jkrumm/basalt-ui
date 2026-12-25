@@ -64,6 +64,30 @@ describe('selectLayout', () => {
     expect(selectLayout({ changed, tests }).files).toEqual([])
   })
 
+  test('a changed apps/ file runs the tests named for its stem', () => {
+    const own = [...tests, `${L}/chat-thread.layout.test.ts`]
+    const changed = ['apps/playground/src/recipes/chat-thread.tsx']
+    expect(names(selectLayout({ changed, tests: own }).files)).toEqual(['chat-thread'])
+  })
+
+  test('a changed apps/ file runs the tests whose fixture or sheet names it, through either', () => {
+    const own = [...tests, `${L}/two-pane.layout.test.ts`, `${L}/marks.layout.test.ts`]
+    const picked = selectLayout({
+      changed: ['apps/playground/src/recipes/card.tsx'],
+      tests: own,
+      testSources: new Map([
+        [`${L}/fixture/other-fixture.tsx`, "import { Card } from '@recipe/card'"],
+        [`${L}/marks.layout.test.ts`, "const SHEET = './other.css'"],
+        [`${L}/two-pane.layout.test.ts`, "const F = './fixture/other-fixture.tsx'"],
+        [`${L}/charts.layout.test.ts`, "import '@recipe/card-fixture'"],
+      ]),
+      sheetSources: new Map([
+        [`${L}/other.css`, "@source '../../../../apps/playground/src/recipes/card.tsx';"],
+      ]),
+    })
+    expect(names(picked.files)).toEqual(['marks', 'two-pane'])
+  })
+
   test('a changed playground route, demo or auth file runs every page sweep', () => {
     const swept = [
       ...tests,
