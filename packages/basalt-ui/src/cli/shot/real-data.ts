@@ -111,7 +111,7 @@ const TIMEOUT_MS = 20_000
 
 export type ApiProxy = {
   handle: (req: Request) => Promise<Response | null>
-  /** The calls since the last drain that make a board untrustworthy: a 3xx, 401, 403, 404, 5xx or no answer. */
+  /** The calls since the last drain that make a board untrustworthy: a 3xx but 304, 401, 403, 404, 5xx or no whole answer. */
   drain: () => string[]
   /** Every later call reaches the origin: the film pass shows the app loading what it loads now. */
   stopCaching: () => void
@@ -139,6 +139,11 @@ export function apiProxy(
   let problems: string[] = []
   let caching = !opts.allowWrites
   const kept = new Map<string, { status: number; headers: Headers; body: ArrayBuffer | null }>()
+  const failed = (label: string, error: unknown): void => {
+    const kind = error instanceof Error ? error.name : 'Error'
+    opts.log(`[shot] api ${label} failed: ${kind}`)
+    problems.push(`${label} ${kind}`)
+  }
   const handle = async (req: Request): Promise<Response | null> => {
     const url = new URL(req.url)
     const route = api.find(
@@ -183,16 +188,17 @@ export function apiProxy(
       for (const name of NOT_RETURNED) back.delete(name)
       // The type is read before the body: an event stream never ends, so it is never buffered.
       const stream = res.headers.get('content-type')?.startsWith('text/event-stream')
-      if (stream) return new Response(res.body, { status: res.status, headers: back })
+      if (stream) {
+        const body = res.body && watched(res.body, (error) => failed(label, error))
+        return new Response(body, { status: res.status, headers: back })
+      }
       // Read here, so a body that stalls is this call's problem. A 204, 205 or 304 carries none:
       // `Response` throws on one, even an empty one.
       const body = [204, 205, 304].includes(res.status) ? null : await res.arrayBuffer()
       if (keepable && res.ok) kept.set(key, { status: res.status, headers: back, body })
       return new Response(body, { status: res.status, headers: back })
     } catch (error) {
-      const kind = error instanceof Error ? error.name : 'Error'
-      opts.log(`[shot] api ${label} failed: ${kind}`)
-      problems.push(`${label} ${kind}`)
+      failed(label, error)
       return new Response('proxy error', { status: 502 })
     } finally {
       clearTimeout(timer)
@@ -209,6 +215,33 @@ export function apiProxy(
       caching = false
     },
   }
+}
+
+/** `body`, telling `broke` when the origin fails it; the page leaving (a cancel) is no failure. */
+function watched(
+  body: ReadableStream<Uint8Array>,
+  broke: (error: unknown) => void,
+): ReadableStream<Uint8Array> {
+  const reader = body.getReader()
+  let left = false
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const { done, value } = await reader.read()
+        if (left) return
+        if (done) controller.close()
+        else controller.enqueue(value)
+      } catch (error) {
+        if (left) return
+        broke(error)
+        controller.error(error)
+      }
+    },
+    cancel(reason) {
+      left = true
+      return reader.cancel(reason)
+    },
+  })
 }
 
 /** The page global the seed script reports through: `origin`, or the keys it could not set. */
