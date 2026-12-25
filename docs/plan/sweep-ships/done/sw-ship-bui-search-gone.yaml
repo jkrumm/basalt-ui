@@ -4,6 +4,8 @@ prio: 35
 paths:
   - packages/basalt-ui/src/astro/search-trigger.client.ts
   - packages/basalt-ui/src/astro
+issue: 11283
+outcome: done
 facts:
   why: |-
     The search trigger loads the palette at the first click. When that fails, after a deploy that replaced the hashed file or on a dropped line, it writes to the console only: the button does nothing, on every try, until the page is loaded again. free-planning-poker's site has it since b58f59dff (row sw-fpp-site-search); before, the palette was already there.
