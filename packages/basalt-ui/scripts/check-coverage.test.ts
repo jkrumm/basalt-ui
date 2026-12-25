@@ -7,7 +7,7 @@
  * `<!-- basalt:coverage -->` header is retired (a rule bullet carries its own tag, held by
  * `check-rule-tags.ts`), so `--write` fails.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -47,7 +47,13 @@ describe('checkCoverage', () => {
   })
 
   it('fails on --write: the generated coverage header is retired', () => {
-    expect(checkCoverage(['--write'])).toBe(1)
+    const error = spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      expect(checkCoverage(['--write'])).toBe(1)
+      expect(error.mock.calls.flat().join('\n')).toContain('--write is retired')
+    } finally {
+      error.mockRestore()
+    }
   })
 
   it('holds every shipped agent-layer file inside its budget, and the layer inside the total', () => {
@@ -94,6 +100,15 @@ describe('checkCoverage', () => {
       resolve(dir, 'agent/rules/basalt-tokens.md'),
       `${'line\n'.repeat(RULES_TOTAL_BUDGET + 1)}`,
     )
-    expect(checkCoverage([], dir)).toBe(1)
+    const error = spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      expect(checkCoverage([], dir)).toBe(1)
+      const report = error.mock.calls.flat().join('\n')
+      expect(report).toContain('failure(s)')
+      expect(report).toContain('basalt-extra.md')
+      expect(report).toContain('basalt-tokens.md')
+    } finally {
+      error.mockRestore()
+    }
   })
 })
