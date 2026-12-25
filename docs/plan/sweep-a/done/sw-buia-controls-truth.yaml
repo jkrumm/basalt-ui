@@ -2,6 +2,8 @@ title: 'Reset, a failed wizard save and hidden labels answer the user'
 kind: bug
 prio: 20
 after: [sw-buia-frame-phases]
+issue: 11014
+outcome: done
 facts:
   why: |-
     A wizard whose save fails shows nothing: the button stops spinning and the user does not learn that the record was not written. Reset all in a row of filters makes one history entry per field and stays absent on a deep link. Three smaller faults of the same kind sit beside them.
