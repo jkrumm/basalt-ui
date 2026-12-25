@@ -121,7 +121,7 @@ export function optimistic<V, T = unknown>(
         if (client.getQueryData(queryKey) === written) client.setQueryData(queryKey, previous)
       }
     },
-    async onSettled(_data, _error, _variables, _snapshots, { client }) {
+    async onSettled(_data, _error, _variables, snapshots, { client }) {
       // The current mutation still counts while its own onSettled runs, so 1 means the last one.
       const groups = owed.get(client) ?? new Map<string, Map<string, QueryKey>>()
       const group = groups.get(hashKey(key)) ?? new Map<string, QueryKey>()
@@ -131,6 +131,9 @@ export function optimistic<V, T = unknown>(
         return
       }
       groups.delete(hashKey(key))
+      // The settle refetch answers what this mutation wrote, so its hold ends here: a frame that flushes
+      // meanwhile joins that refetch, and is fetched again when it ends, while this mutation still runs.
+      if (snapshots) written.delete(snapshots)
       await Promise.all(
         [...group.values()].map((queryKey) => client.invalidateQueries({ queryKey, exact: true })),
       )
