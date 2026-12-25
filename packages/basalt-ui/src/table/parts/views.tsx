@@ -797,26 +797,3 @@ export function ViewsBar<T>({
     </div>
   )
 }
-
-/**
- * The saved views of a table in a bespoke toolbar: the tabs, Edit view and the panel. `view` binds
- * the applied id to the route's own search; omitted, the table keeps it in memory.
- *
- * @useWhen a bespoke toolbar offers personal saved views of the table itself
- * @neverWhen `TableToolbar` fits (it already renders the views), or the views belong in `PageBar` (`useTableViews`)
- *
- * @example
- * <TableViews table={t} />
- */
-export function TableViews<T>({
-  table: instance,
-  view,
-  unsavedDot,
-}: {
-  table: DataTableInstance<T>
-  view?: ViewParam
-  /** The dot on a saved view's tab while it has unsaved changes. Default `true`. */
-  unsavedDot?: boolean
-}): ReactElement {
-  return <ViewsBar model={modelOf(instance)} view={view} unsavedDot={unsavedDot} />
-}
