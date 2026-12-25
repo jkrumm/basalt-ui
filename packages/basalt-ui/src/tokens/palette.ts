@@ -29,6 +29,7 @@
  * `STATUS.excellent`/`STATUS.neutral`) stays hand-authored, unchanged.
  */
 
+import { RAMPS } from './ramps'
 import { SPACE_SCALE_LEVEL0 } from './space-scale'
 import { DEFAULT_DERIVE_CONFIG, deriveTokens } from './derive'
 import type { ColorPair } from './core'
@@ -48,35 +49,7 @@ import type { ColorPair } from './core'
 export const BP = {
   black: '#18181b',
   white: '#ffffff',
-  // Zinc dark-surface ramp: darkest (page bg extreme) → lightest (mid-tone border/text step).
-  // Mirrors Tailwind zinc-900/800/700/600/500.
-  darkGray: ['#18181b', '#27272a', '#3f3f46', '#52525c', '#71717a'],
-  // Zinc mid greys for text / lines (cool-neutral, replaces the old warm-neutral ramp).
-  // Mirrors Tailwind zinc-600/500/400/300/200.
-  gray: ['#52525c', '#71717a', '#a1a1aa', '#d4d4d8', '#e4e4e7'],
-  // Zinc light surfaces: darkest (line/border step) → lightest (panel-hover). Mirrors Tailwind
-  // zinc-300/200, the literal `#e5e5e5` hairline, zinc-100 (panel), zinc-50 (panel-hover).
-  lightGray: ['#d4d4d8', '#e4e4e7', '#e5e5e5', '#f4f4f5', '#fafafa'],
-
-  // Saturated sky-blue accent family (darkest → lightest), built around the exact spec accent
-  // hue. `ramp10` interpolates a 5-stop family across 10 fractional positions, which can't land on
-  // an arbitrary target at an arbitrary index — so `theme/index.ts` pins the exact hexes onto the
-  // two indices that matter (6 = the fill band, 4 = the dark INK accent) after building the ramp.
-  // The family itself only has to read as one coherent hue.
-  blue: ['#0c4a6e', '#0369a1', '#0284c7', '#38bdf8', '#7dd3fc'],
-  green: ['#165a36', '#1c6e42', '#238551', '#32a467', '#72ca9b'],
-  orange: ['#77450d', '#935610', '#c87619', '#ec9a3c', '#fbb360'],
-  red: ['#8e292c', '#ac2f33', '#cd4246', '#e76a6e', '#fa999c'],
-  vermilion: ['#96290d', '#b83211', '#d33d17', '#eb6847', '#ff9980'],
-  rose: ['#a82255', '#c22762', '#db2c6f', '#f5498b', '#ff66a1'],
-  violet: ['#5c255c', '#7c327c', '#9d3f9d', '#bd6bbd', '#d69fd6'],
-  indigo: ['#5642a6', '#634dbf', '#7961db', '#9881f3', '#bdadff'],
-  cerulean: ['#0c5174', '#0f6894', '#147eb3', '#3fa6da', '#68c1ee'],
-  turquoise: ['#004d46', '#007067', '#00a396', '#13c9ba', '#7ae1d8'],
-  forest: ['#1d7324', '#238c2c', '#29a634', '#43bf4d', '#62d96b'],
-  lime: ['#43501b', '#5a701a', '#8eb125', '#b6d94c', '#d4f17e'],
-  gold: ['#5c4405', '#866103', '#d1980b', '#f0b726', '#fbd065'],
-  sepia: ['#5e4123', '#7a542e', '#946638', '#af855a', '#d0b090'],
+  ...RAMPS,
 } as const
 
 /**

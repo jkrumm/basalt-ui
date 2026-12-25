@@ -1,9 +1,7 @@
 /**
- * The 2.x `BP` families, carried hex-identical and kept INTERNAL (tokens-visual 3.8): no `--basalt-*`
- * name, no package export, so `BP` and `p()` can go and no argo/rb series color shifts. The data
- * form `{ hue: 'forest', light: 3, dark: 4 }` of a `basalt.tokens.ts` series entry resolves through
- * {@link rampPair}; `ramps.test.ts` pins every hex against `palette.ts`'s `BP` until that module
- * is deleted.
+ * The raw hue families, the one place their hexes are written. `BP` in `palette.ts` spreads them,
+ * and the data form `{ hue: 'forest', light: 3, dark: 4 }` of a `basalt.tokens.ts` series entry
+ * resolves through {@link rampPair}.
  */
 
 /** Five steps, darkest first for the color families (a grey family runs dark-surface to light). */
