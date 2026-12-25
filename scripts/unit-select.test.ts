@@ -148,7 +148,10 @@ describe('selectUnit', () => {
   })
 
   test('a source change runs the byte tests, which build their own probe; a docs or test change does not', () => {
-    const bytes = [S + '/charts/core/bytes.test.ts', S + '/charts/parts/sparkline.bytes.test.ts']
+    const bytes = [
+      S + '/table/core/features.bytes.test.ts',
+      S + '/charts/parts/sparkline.bytes.test.ts',
+    ]
     const pickBytes = (changed: string[]) =>
       selectUnit({ changed, tests: [...tests, ...bytes], read }).always
     expect(pickBytes([S + '/core/format.ts'])).toEqual(expect.arrayContaining(bytes))
