@@ -119,3 +119,12 @@ test('a disabled field submits nothing with a native form', () => {
   )
   expect([...new FormData(container.querySelector('form')!)]).toEqual([])
 })
+
+test('a list pasted into a read-only field adds nothing', () => {
+  const seen: string[][] = []
+  const { getByRole } = render(
+    <TagInput aria-label="Invitees" readOnly onValueChange={(tags) => seen.push(tags)} />,
+  )
+  paste(getByRole('textbox'), 'a@x.io, b@x.io')
+  expect(seen).toEqual([])
+})
