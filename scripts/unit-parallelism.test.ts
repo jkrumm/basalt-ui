@@ -7,6 +7,7 @@ import {
   longestFirst,
   parallelism,
   MAC_RESIDENT_FACTOR,
+  nestedRunEnv,
   peakBudgetMib,
   pickNext,
   residentMib,
@@ -14,6 +15,14 @@ import {
   shareOf,
 } from './unit-parallelism'
 import { memoryFiles } from './unit-order'
+
+describe('nestedRunEnv', () => {
+  test("keeps a nested run off the outer run's part and JUnit reports", () => {
+    expect(
+      nestedRunEnv({ FACTORY_STEP_SHARD: '1/2', FACTORY_JUNIT_DIR: '/reports', PATH: '/bin' }),
+    ).toEqual({ PATH: '/bin' })
+  })
+})
 
 describe('parallelism', () => {
   test('no grant is the serial default', () => {

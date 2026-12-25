@@ -60,6 +60,18 @@ function secondsOf(
   return (group) => group.reduce((sum, file) => sum + (weights[file] ?? median), 0)
 }
 
+/**
+ * The environment of the test processes. A test that runs scripts/unit-test.ts itself must see a whole run, not the part
+ * its own process belongs to (`FACTORY_STEP_SHARD`), and must not delete the outer run's JUnit reports as files of an
+ * earlier one (`FACTORY_JUNIT_DIR`).
+ */
+export function nestedRunEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): Record<string, string | undefined> {
+  const { FACTORY_STEP_SHARD: _shard, FACTORY_JUNIT_DIR: _junit, ...rest } = env
+  return rest
+}
+
 export interface Shard {
   index: number
   total: number

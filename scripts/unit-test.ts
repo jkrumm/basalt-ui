@@ -42,6 +42,7 @@ import { BUILD_GATE_MIB } from './build-gate'
 import { SWEEPS_FIRST, memoryFiles, orderGroups, parseFailedFiles, underPaths } from './unit-order'
 import {
   longestFirst,
+  nestedRunEnv,
   parallelism,
   peakBudgetMib,
   pickNext,
@@ -204,8 +205,7 @@ if (shard)
   )
 console.log(`unit-test: ${share.flat().length} files in ${groups.length} bun test processes`)
 
-// a test that runs this script must see a whole run, not the part its own process belongs to
-const { FACTORY_STEP_SHARD: _shard, ...testEnv } = process.env
+const testEnv = nestedRunEnv(process.env)
 
 const width = Math.min(lanes, groups.length)
 const budgetMib = peakBudgetMib(process.env)
