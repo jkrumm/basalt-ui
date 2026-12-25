@@ -9,6 +9,8 @@ paths:
   - docs/v3/verdicts/astro-matrix.md
   - packages/basalt-ui/src/astro/parts.ts
   - apps/marketing/src/articles/what-a-static-page-costs.mdx
+issue: 10932
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. The matrix loads every part in four hydrating modes and records whether it hydrates and what it logs, but compare() (matrix.ts:438) never fails on it: a part whose island throws under client:load only changes a note, and one that fails under visible or idle alone changes nothing. So the job is red on bytes and green on a broken part. One is live: toast-host is recorded as best visible, and its client:visible island never hydrates (an empty box that no observer sees).
