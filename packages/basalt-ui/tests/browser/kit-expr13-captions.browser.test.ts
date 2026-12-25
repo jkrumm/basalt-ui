@@ -53,6 +53,7 @@ describe('a zone caption stays in or beside its own zone, and no rule strikes it
   for (const viewport of [WIDE, PHONE]) {
     test(`a zone caption never lies over another zone at ${viewport.width}`, async () => {
       const found = await measure(viewport)
+      expect(found.flatMap(captionsOf).length).toBeGreaterThan(0)
       const over = found.flatMap((c) => {
         const zones = zonesOf(c)
         return captionsOf(c).flatMap((cap) =>
@@ -66,6 +67,7 @@ describe('a zone caption stays in or beside its own zone, and no rule strikes it
 
     test(`a zone caption is inside its zone or wholly beside it at ${viewport.width}`, async () => {
       const found = await measure(viewport)
+      expect(found.flatMap(captionsOf).length).toBeGreaterThan(0)
       const outside = found.flatMap((c) => {
         const zones = zonesOf(c)
         return captionsOf(c).flatMap((cap) => {
@@ -81,6 +83,8 @@ describe('a zone caption stays in or beside its own zone, and no rule strikes it
 
     test(`no reference rule strikes a zone caption at ${viewport.width}`, async () => {
       const found = await measure(viewport)
+      expect(found.flatMap(captionsOf).length).toBeGreaterThan(0)
+      expect(found.flatMap((c) => c.marks.filter((m) => /^ref-\d+:/.test(m.key)))).not.toEqual([])
       const struck = found.flatMap((c) => {
         const rules = c.marks
           .filter((m) => m.tag === 'line' && /^ref-\d+:/.test(m.key))
