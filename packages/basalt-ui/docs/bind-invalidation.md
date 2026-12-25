@@ -20,7 +20,9 @@ It also tells the live runtime whether the stream is live, which moves `pushed` 
 between `fallback` and `safety`. A flush never cancels a running fetch: it joins it and fetches
 once more when it ends, so a fetch slower than the frames still delivers. An entry a pending
 `optimistic` mutation has written is left alone, unmarked, so a window focus does not fetch it
-either; that mutation's settle refetches it.
+either; that mutation's settle refetches it. In a hidden tab a flush starts no fetch: it marks
+the queries, and each mounted one is read once when the tab shows. `patch` still runs there. A
+query that feeds the title or a badge sets `background: true` on its class and polls on.
 It also feeds the channel's state to `useConnection` (stream word, last frame, connect failures)
 until the stop. Beat events are the channel's (`beats`) and never reach `map`;
 pass the channel's `greeting` so the greeting does not reach `map` either.

@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A hidden tab no longer refetches on stream frames: bindInvalidation marks the pushed queries and each mounted one is read once when the tab shows. A pushed query that feeds the title or a badge needs the new background: true, which keeps its fallback or safety poll running while hidden.'
+time: 2026-12-25T13:20:35.015307+01:00
+custom:
+    Issues: "10994"
