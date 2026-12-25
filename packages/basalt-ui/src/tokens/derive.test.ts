@@ -215,3 +215,11 @@ describe('the filled accent hover step', () => {
     })
   }
 })
+
+describe('deriveTokens rejects a malformed accent seed', () => {
+  for (const accent of ['red', '#12', '#zzzzzz']) {
+    test(`${accent} throws`, () => {
+      expect(() => deriveTokens({ ...DEFAULT_DERIVE_CONFIG, accent })).toThrow()
+    })
+  }
+})

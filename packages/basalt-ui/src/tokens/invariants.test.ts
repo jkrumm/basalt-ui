@@ -35,7 +35,7 @@ import { GENERATED_HEADER_LINE, emitTokensCss } from './emit'
 import { PAIRS } from './gates'
 import { FOREGROUND_PAIRS, tokenByName } from './table'
 import { contrastRatio, hexToHct, relativeLuminance } from './hct'
-import { buildPaletteData, SHADOW } from './palette'
+import { PALETTE_DATA, SHADOW } from './palette'
 import { deriveStatusHexes, STATUS_TEXT_SURFACES } from './status-text'
 
 /** Body of a `test.todo`: bun's types require one, and it only runs under `--todo`. */
@@ -181,35 +181,27 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
   })
 
   test('d6 faint opaque axis: axis is the derived opaque faint ink, 4.5:1 on every text surface', () => {
-    for (const config of surfaceGrid()) {
-      const { NEUTRAL, INK, SURFACE } = buildPaletteData(config)
-      expect(NEUTRAL.axis).toEqual(INK.faint)
-      for (const side of SIDES) {
-        expect(NEUTRAL.axis[side]).toMatch(/^#[0-9a-f]{6}$/i)
-        // The contrast floor is the shipped-level claim; an extreme level moves the surfaces under it.
-        if (config.lightLevel !== 0) continue
-        for (const surface of TEXT_SURFACES) {
-          // As in row-surfaces.test.ts: the 2.x dark selected row is deeper than faint reaches.
-          if (side === 'dark' && surface === 'rowSelected') continue
-          expect(contrastRatio(NEUTRAL.axis[side], SURFACE[surface][side])).toBeGreaterThanOrEqual(
-            4.5,
-          )
-        }
+    const { NEUTRAL, INK, SURFACE } = PALETTE_DATA
+    expect(NEUTRAL.axis).toEqual(INK.faint)
+    for (const side of SIDES) {
+      expect(NEUTRAL.axis[side]).toMatch(/^#[0-9a-f]{6}$/i)
+      for (const surface of TEXT_SURFACES) {
+        // As in row-surfaces.test.ts: the 2.x dark selected row is deeper than faint reaches.
+        if (side === 'dark' && surface === 'rowSelected') continue
+        expect(contrastRatio(NEUTRAL.axis[side], SURFACE[surface][side])).toBeGreaterThanOrEqual(
+          4.5,
+        )
       }
     }
   })
 
   test('d7 divider is an ink alpha, not a hex: 9% of the derived ink (light), 8% white (dark)', () => {
-    for (const neutral of NEUTRALS)
-      for (const lightLevel of LEVELS) {
-        const { SURFACE, INK } = buildPaletteData({ ...DEFAULT_DERIVE_CONFIG, neutral, lightLevel })
-        const ink = INK.ink.light
-        const rgb = [1, 3, 5].map((i) => Number.parseInt(ink.slice(i, i + 2), 16)).join(', ')
-        expect(SURFACE.divider.light).toBe(`rgba(${rgb}, 0.09)`)
-        expect(SURFACE.divider.dark).toBe('rgba(255, 255, 255, 0.08)')
-      }
+    const { SURFACE, INK } = PALETTE_DATA
+    const ink = INK.ink.light
+    const rgb = [1, 3, 5].map((i) => Number.parseInt(ink.slice(i, i + 2), 16)).join(', ')
+    expect(SURFACE.divider.light).toBe(`rgba(${rgb}, 0.09)`)
+    expect(SURFACE.divider.dark).toBe('rgba(255, 255, 255, 0.08)')
     // Three line tokens, three roles: the seam, the card ring and the control edge never share a value.
-    const { SURFACE } = buildPaletteData()
     for (const side of SIDES) {
       expect(
         new Set([SURFACE.divider[side], SURFACE.hairline[side], SURFACE.border[side]]).size,

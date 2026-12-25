@@ -30,8 +30,7 @@
  */
 
 import { SPACE_SCALE_LEVEL0 } from './space-scale'
-import { DEFAULT_DERIVE_CONFIG, deriveTokens, isDefaultDeriveConfig } from './derive'
-import type { DeriveConfig } from './derive'
+import { DEFAULT_DERIVE_CONFIG, deriveTokens } from './derive'
 import type { ColorPair } from './core'
 
 /**
@@ -94,7 +93,7 @@ export const p = (fam: readonly string[], light = 2, dark = 3): ColorPair => ({
  * Card / control depth shadows (`docs/DESIGN-SPEC.md` §2) — depth is a whisper shadow + a 1px
  * ring baked into the SAME value (never a separate `border`). The ring embeds
  * `var(--basalt-surface-hairline)` so it stays single-sourced against the hairline pair below.
- * Structural — independent of the derive config, unlike everything `buildPaletteData` below emits.
+ * Structural — independent of the derive config, unlike everything `derivePaletteData` below emits.
  */
 export const SHADOW = {
   card: {
@@ -794,14 +793,10 @@ export const SPACE_FIXED = {
 export const ROW_LINE_HEIGHT = 1.54
 
 /**
- * Assemble every derive-config-dependent palette family from a resolved {@link DeriveConfig},
- * merged with the structural hand-authored tokens (neutrals' chart-chrome rgba()s, the floating
- * overlay surface, the divider fade) that never vary with the config. Pure function of `config` —
- * zero React, zero browser API (the framework-free boundary applies here).
- *
- * `ACCENT` / `FILL` / `SURFACE` / `INK` / `SEMANTIC` / `STATUS` below are GENERATED from
- * `deriveTokens(config)` (`./derive.ts`) — never hand-edit one of those hexes; retune the derive
- * config or its calibrated constants instead. `SHADOW` / `BP` above are structural and unaffected.
+ * Assemble every derived palette family at the default derive config, merged with the hand-authored
+ * tokens (chart-chrome rgba()s, the floating overlay surface, the divider) that never vary with it.
+ * `ACCENT`/`FILL`/`SURFACE`/`INK`/`SEMANTIC`/`STATUS` come from `deriveTokens` (`./derive.ts`):
+ * never hand-edit one of those hexes, retune the derive config or its constants.
  */
 /** Parse a `#rrggbb` hex to an `[r, g, b]` triplet — a local, dependency-free copy (this module
  * can't reach into `theme/index.ts`'s own copy, and `hct.ts`'s is not exported). */
@@ -817,8 +812,8 @@ function inkRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
-function buildPaletteDataUncached(config: DeriveConfig) {
-  const DERIVED = deriveTokens(config)
+function derivePaletteData() {
+  const DERIVED = deriveTokens(DEFAULT_DERIVE_CONFIG)
 
   /** Spec status hues (`docs/DESIGN-SPEC.md` §2) — shared by SEMANTIC + STATUS below. */
   const SUCCESS: ColorPair = DERIVED.status.good
@@ -1012,75 +1007,39 @@ function buildPaletteDataUncached(config: DeriveConfig) {
   return { ACCENT, FILL, SURFACE, INK, NEUTRAL, SEMANTIC, STATUS }
 }
 
-const paletteDataCache = new Map<string, ReturnType<typeof buildPaletteDataUncached>>()
-/** FIFO cap on `paletteDataCache` — bounds memory when a consumer sweeps many distinct configs
- * (e.g. a theme-lab slider drag), evicting the oldest inserted entry on overflow. */
-const PALETTE_DATA_CACHE_MAX = 32
+/** The shape of the derived half of the palette. */
+export type PaletteData = ReturnType<typeof derivePaletteData>
 
-/** The pinned default-config entry — built once and never stored in, or evicted from,
- * `paletteDataCache`. `theme/index.ts`'s `baseTheme` / `cssVariablesResolver` are built from this
- * ONE object at module load (`DEFAULT_PALETTE_DATA`), so this singleton must stay stable forever —
- * a second, distinct object for the same default config would mean two theme builds disagree. */
-let defaultPaletteData: ReturnType<typeof buildPaletteDataUncached> | undefined
-
-/**
- * Build the full derive-config-dependent palette data for `config` (defaults to
- * {@link DEFAULT_DERIVE_CONFIG}, the shipped identity). The default config always resolves to one
- * pinned singleton (see `defaultPaletteData` above); any other config is memoized by value (not
- * reference) in `paletteDataCache`, capped at `PALETTE_DATA_CACHE_MAX` entries (FIFO eviction), so
- * repeated calls with an equal config are a cache hit, not a re-derivation.
- */
-export function buildPaletteData(config: DeriveConfig = DEFAULT_DERIVE_CONFIG): PaletteData {
-  if (isDefaultDeriveConfig(config)) {
-    defaultPaletteData ??= buildPaletteDataUncached(config)
-    return defaultPaletteData
-  }
-  const key = JSON.stringify(config)
-  const cached = paletteDataCache.get(key)
-  if (cached) return cached
-  const data = buildPaletteDataUncached(config)
-  paletteDataCache.set(key, data)
-  if (paletteDataCache.size > PALETTE_DATA_CACHE_MAX) {
-    const oldestKey = paletteDataCache.keys().next().value
-    if (oldestKey !== undefined) paletteDataCache.delete(oldestKey)
-  }
-  return data
-}
-
-/** The shape {@link buildPaletteData} returns — the derive-config-dependent half of the palette. */
-export type PaletteData = ReturnType<typeof buildPaletteDataUncached>
-
-/** The framework's shipped color identity — the generator's output at the default seed/knobs,
- * computed once (memoized) at module load. See `./derive.ts` for the laws. */
-const STATIC_PALETTE_DATA = buildPaletteData(DEFAULT_DERIVE_CONFIG)
+/** The shipped color identity: the derived palette at `DEFAULT_DERIVE_CONFIG`, built once. */
+export const PALETTE_DATA = derivePaletteData()
 
 /** Semantic status hues — solids + the family they fill from (alpha applied in the token layer).
- * GENERATED — see `buildPaletteData` above. */
-export const SEMANTIC = STATIC_PALETTE_DATA.SEMANTIC
+ * GENERATED — see `derivePaletteData` above. */
+export const SEMANTIC = PALETTE_DATA.SEMANTIC
 
 /**
  * Score / zone status scale (excellent → poor). `good`/`warn`/`bad` are the SAME spec
  * success/warning/danger pairs as `SEMANTIC`. `excellent` is fill-only (not AA as text); use `good`
- * for text. GENERATED — see `buildPaletteData` above.
+ * for text. GENERATED — see `derivePaletteData` above.
  */
-export const STATUS = STATIC_PALETTE_DATA.STATUS
+export const STATUS = PALETTE_DATA.STATUS
 
 /**
- * Theme-resolved neutrals (line / axis / grid / tooltip chrome). GENERATED — see `buildPaletteData`
+ * Theme-resolved neutrals (line / axis / grid / tooltip chrome). GENERATED — see `derivePaletteData`
  * above.
  */
-export const NEUTRAL = STATIC_PALETTE_DATA.NEUTRAL
+export const NEUTRAL = PALETTE_DATA.NEUTRAL
 
-/** Ink text ramp (`docs/DESIGN-SPEC.md` §2). GENERATED — see `buildPaletteData` above. */
-export const INK = STATIC_PALETTE_DATA.INK
+/** Ink text ramp (`docs/DESIGN-SPEC.md` §2). GENERATED — see `derivePaletteData` above. */
+export const INK = PALETTE_DATA.INK
 
-/** The one saturated sky-blue accent. GENERATED — see `buildPaletteData` above. */
-export const ACCENT = STATIC_PALETTE_DATA.ACCENT
+/** The one saturated sky-blue accent. GENERATED — see `derivePaletteData` above. */
+export const ACCENT = PALETTE_DATA.ACCENT
 
 /** Filled-surface hexes for the accent families — THE FILL BAND. GENERATED — see
- * `buildPaletteData` above. */
-export const FILL = STATIC_PALETTE_DATA.FILL
+ * `derivePaletteData` above. */
+export const FILL = PALETTE_DATA.FILL
 
 /** App chrome surfaces — the zinc identity for the chrome (`docs/DESIGN-SPEC.md` §2).
- * GENERATED — see `buildPaletteData` above. */
-export const SURFACE = STATIC_PALETTE_DATA.SURFACE
+ * GENERATED — see `derivePaletteData` above. */
+export const SURFACE = PALETTE_DATA.SURFACE

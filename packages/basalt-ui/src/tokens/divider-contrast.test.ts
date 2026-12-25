@@ -1,21 +1,13 @@
 /**
- * The seam is contrast-guaranteed under the knobs (docs/DESIGN-SPEC.md §5 "Region seams") — this
- * file is that claim as code. `--basalt-divider` is a relative alpha over the derived ink (light) /
- * white (dark), not a fixed hex, so a floor here is a floor on every consumer identity, not just
- * the shipped default. If a cell ever fails, raise the alpha in `tokens/palette.ts`'s
- * `SURFACE.divider` — never lower the floor below.
+ * The seam is contrast-guaranteed (docs/DESIGN-SPEC.md §5 "Region seams"): `--basalt-divider` is an
+ * alpha over the derived ink (light) or white (dark). If this fails, raise the alpha in
+ * `tokens/palette.ts`'s `SURFACE.divider`, never lower the floor.
  */
 import { describe, expect, test } from 'bun:test'
-import { DEFAULT_DERIVE_CONFIG } from './derive'
-import type { DeriveConfig } from './derive'
-import { buildPaletteData } from './palette'
+import { PALETTE_DATA } from './palette'
 
-/** The measured floor (docs/DESIGN-SPEC.md §5: "holds ≥1.15:1 over page and panel under every
- * derive knob and neutral seed"). */
+/** The measured floor. */
 const DIVIDER_CONTRAST_MIN = 1.15
-
-const NEUTRALS: readonly DeriveConfig['neutral'][] = ['zinc', 'neutral', 'stone', 'slate']
-const LEVELS = [-5, 0, 5] as const
 
 /** WCAG 2.x relative luminance — a second, independent implementation checked against the
  * standard (same idiom as `theme/contrast.test.ts`, never against the theme's own helper). */
@@ -56,38 +48,24 @@ function compositeOverHex(rgba: string, backgroundHex: string): string {
   return `#${toHex(mix(r, br))}${toHex(mix(g, bgChan))}${toHex(mix(b, bb))}`
 }
 
-describe('the divider seam holds contrast under every derive knob and neutral seed', () => {
-  for (const neutral of NEUTRALS) {
-    for (const lightLevel of LEVELS) {
-      for (const darkLevel of LEVELS) {
-        test(`neutral=${neutral} lightLevel=${lightLevel} darkLevel=${darkLevel}`, () => {
-          const data = buildPaletteData({
-            ...DEFAULT_DERIVE_CONFIG,
-            neutral,
-            lightLevel,
-            darkLevel,
-          })
-          const { divider, bg, panel } = data.SURFACE
+describe('the divider seam holds contrast', () => {
+  test('over page and panel, darker on light and lighter on dark', () => {
+    const { divider, bg, panel } = PALETTE_DATA.SURFACE
 
-          for (const surface of [bg, panel]) {
-            const lightComposite = compositeOverHex(divider.light, surface.light)
-            expect(contrastRatio(lightComposite, surface.light)).toBeGreaterThanOrEqual(
-              DIVIDER_CONTRAST_MIN,
-            )
-            // Polarity: on light the seam reads DARKER than the surface it sits on.
-            expect(relativeLuminance(lightComposite)).toBeLessThan(relativeLuminance(surface.light))
+    for (const surface of [bg, panel]) {
+      const lightComposite = compositeOverHex(divider.light, surface.light)
+      expect(contrastRatio(lightComposite, surface.light)).toBeGreaterThanOrEqual(
+        DIVIDER_CONTRAST_MIN,
+      )
+      // Polarity: on light the seam reads DARKER than the surface it sits on.
+      expect(relativeLuminance(lightComposite)).toBeLessThan(relativeLuminance(surface.light))
 
-            const darkComposite = compositeOverHex(divider.dark, surface.dark)
-            expect(contrastRatio(darkComposite, surface.dark)).toBeGreaterThanOrEqual(
-              DIVIDER_CONTRAST_MIN,
-            )
-            // Polarity: on dark the seam reads LIGHTER than the surface it sits on.
-            expect(relativeLuminance(darkComposite)).toBeGreaterThan(
-              relativeLuminance(surface.dark),
-            )
-          }
-        })
-      }
+      const darkComposite = compositeOverHex(divider.dark, surface.dark)
+      expect(contrastRatio(darkComposite, surface.dark)).toBeGreaterThanOrEqual(
+        DIVIDER_CONTRAST_MIN,
+      )
+      // Polarity: on dark the seam reads LIGHTER than the surface it sits on.
+      expect(relativeLuminance(darkComposite)).toBeGreaterThan(relativeLuminance(surface.dark))
     }
-  }
+  })
 })
