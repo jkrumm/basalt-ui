@@ -60,7 +60,7 @@ import type { UnitPick } from './unit-select'
  * has its cost before the tests ran at once). The film test is there for the same reasons: twelve rounds at once in one
  * Chrome, about 570 MiB with it (container anon on the step host, 2026-12-25). The virtual table body holds about
  * 850 MiB, enough to push a chunk over CHUNK_MIB. The cost lets a parallel run keep the sum of what runs under its
- * budget (scripts/unit-parallelism.ts), so it is the peak on the step host, measured 2026-12-01 (peakNote prints it on
+ * budget (scripts/unit-parallelism.ts), so it is the peak on the step host, measured 2026-12-01 where not said otherwise (peakNote prints it on
  * every run). A rename fails loudly rather than going unnoticed.
  */
 const HEAVY_MIB: Record<string, number> = {
