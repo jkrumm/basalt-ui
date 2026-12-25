@@ -1,5 +1,5 @@
 {
-  "by": 25,
+  "by": 58,
   "reason": "shot measures every fill and reports a failed API answer: the event stream pipe, the body limit and the render cover for the detect table",
   "repo": "basalt-ui"
 }
