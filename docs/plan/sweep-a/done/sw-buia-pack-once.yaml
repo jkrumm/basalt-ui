@@ -2,6 +2,8 @@ title: 'The pack gate builds once and the script tests stop recompiling the tree
 kind: chore
 prio: 30
 after: [sw-buia-tarball]
+issue: 11596
+outcome: done
 facts:
   why: |-
     pack-test.sh builds the package and then packs it, and packing builds it again through prepack; the node-cli step of CI does the same, and pack-consumers.sh builds an app twice to read one log line. gen-llms-assert.test.ts compiles the whole tree for two pure functions (11.3 s in scripts/ci-weights.json). 14 schema cases each make a git repo and start the CLI. Some of these tests cannot fail.
