@@ -149,9 +149,13 @@ export function Calendar(props: CalendarProps): ReactElement {
     ...(disabled !== undefined && { disabled: (d: Date) => disabled(toCalendarDate(d)) }),
     onMonthChange: (d: Date) => onMonthChange?.(startOfMonth(toCalendarDate(d))),
   }
+  // DayPicker reads `defaultMonth` only as it mounts, and today is unknown on the server render: a new
+  // key once it is known opens the grid on the app zone's month.
+  const gridKey = today === undefined ? 'pending' : 'ready'
   const grid =
     props.mode === 'range' ? (
       <DayPicker
+        key={gridKey}
         {...shared}
         mode="range"
         resetOnSelect
@@ -171,6 +175,7 @@ export function Calendar(props: CalendarProps): ReactElement {
       />
     ) : (
       <DayPicker
+        key={gridKey}
         {...shared}
         mode="single"
         required
