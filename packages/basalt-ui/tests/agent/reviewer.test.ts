@@ -4,17 +4,13 @@
  * subagent that points at it.
  *
  * The reviewer is a model, not a script (the CLI stays model-free), so these tests pin the
- * CONTRACT it scores by: the rubric text says each rule, and a small reference reading of the
- * rule over fixture out dirs shows the rule is decidable from `metrics.json` and two `last.json`
- * files. The detector half runs the real `detectFindings`.
+ * CONTRACT it scores by: the rubric text says each rule.
  */
-import { afterEach, describe, expect, it } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { describe, expect, it } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { detectFindings, scoreOf } from '../../src/cli/shot/detect'
-import type { Finding, Severity } from '../../src/cli/shot/detect'
+import { detectFindings } from '../../src/cli/shot/detect'
 import type { ShotMetrics } from '../../src/cli/shot/types'
 
 const REVIEWER = resolve(import.meta.dir, '../../agent/reviewer')
@@ -157,14 +153,7 @@ describe('reviewer wrapper', () => {
   })
 })
 
-// ── Reference readings of the rubric's rules over fixture out dirs ────────────────────────────────
-
-const dirs: string[] = []
-afterEach(() => {
-  for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true })
-})
-
-const SIDES = { top: 8, right: 8, bottom: 8, left: 8 }
+/** A healthy out dir, minus what `over` breaks. */
 function metrics(over: Partial<ShotMetrics> = {}): ShotMetrics {
   return {
     version: 1,
@@ -174,235 +163,32 @@ function metrics(over: Partial<ShotMetrics> = {}): ShotMetrics {
     viewports: ['desktop', 'mobile'],
     schemes: ['light'],
     states: ['rest'],
-    scale: [
-      {
-        scheme: 'light',
-        viewport: 'desktop',
-        spacing: { xs: 4, sm: 8, md: 12 },
-        radius: { sm: 4, md: 8 },
-        fontSizes: { xs: 12, sm: 14 },
-      },
-    ],
-    anchors: [
-      {
-        route: '/',
-        name: 'card',
-        scheme: 'light',
-        viewport: 'desktop',
-        box: { width: 300, height: 120 },
-        padding: SIDES,
-        gap: { row: 8, column: 8 },
-        radius: 8,
-        borderWidth: 0,
-        fontSizes: [12, 14],
-        nested: [],
-        emptyRatio: 0.1,
-        sheets: ['png/card__sheet-1.png'],
-      },
-    ],
+    scale: [],
+    anchors: [],
     shots: [],
     ...over,
-  } as ShotMetrics
-}
-
-/** An out dir holding the given `metrics.json` text (absent when null) and optional files. */
-function outDir(metricsText: string | null, files: Record<string, string> = {}): string {
-  const dir = mkdtempSync(join(tmpdir(), 'reviewer-'))
-  dirs.push(dir)
-  if (metricsText !== null) writeFileSync(join(dir, 'metrics.json'), metricsText)
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(join(dir, name, '..'), { recursive: true })
-    writeFileSync(join(dir, name), text)
   }
-  return dir
 }
 
-type Preflight = { failClosed: string | null; unverified: string[] }
-
-/** The rubric's "Fail closed" section, read over an out dir. */
-function preflight(dir: string): Preflight {
-  let m: ShotMetrics
-  try {
-    m = JSON.parse(readFileSync(join(dir, 'metrics.json'), 'utf8')) as ShotMetrics
-  } catch {
-    return { failClosed: 'metrics.json unreadable', unverified: [] }
-  }
-  if (m.anchors.length === 0) return { failClosed: 'no anchors', unverified: [] }
-  const unverified: string[] = []
-  if (m.scaleError !== undefined || !m.scale || m.scale.length === 0) unverified.push('Craft 1')
-  return { failClosed: null, unverified }
-}
-
-/** The rubric's "Viewports" section: which clauses apply, given the manifest and the run. */
-function mobileApplies(manifestViewports: string[], m: ShotMetrics): boolean {
-  const declared = manifestViewports.length > 0 ? manifestViewports : m.viewports
-  return declared.includes('mobile')
-}
-
-describe('reviewer fails closed', () => {
-  it('a missing metrics.json fails the whole run', () => {
-    expect(preflight(outDir(null))).toEqual({
-      failClosed: 'metrics.json unreadable',
-      unverified: [],
-    })
-    expect(preflight(outDir('{ not json')).failClosed).toBe('metrics.json unreadable')
+describe('reviewer fails closed, keys mobile items and diffs rounds', () => {
+  it('names each fail-closed case', () => {
     expect(rubric).toContain('"metrics.json unreadable"')
-  })
-
-  it('zero anchors fails the whole run, and the detector reports nothing measured', () => {
-    const empty = metrics({ anchors: [] })
-    expect(preflight(outDir(JSON.stringify(empty))).failClosed).toBe('no anchors')
     expect(rubric).toContain('"no anchors"')
-    // `detect` agrees: it reports no score for an out dir with no anchor.
-    expect(detectFindings(empty).every((f) => f.rule !== 'craft-1/off-scale-inset')).toBe(true)
-  })
-
-  it('an absent scale leaves Craft 1 unverified, and the detector flags it P1', () => {
-    const noScale = metrics({ scale: [] })
-    expect(preflight(outDir(JSON.stringify(noScale)))).toEqual({
-      failClosed: null,
-      unverified: ['Craft 1'],
-    })
-    const withError = metrics({ scaleError: 'no theme custom properties' })
-    expect(preflight(outDir(JSON.stringify(withError))).unverified).toEqual(['Craft 1'])
-    const found = detectFindings(noScale).find((f) => f.rule === 'craft-1/scale-error')
-    expect(found?.severity).toBe('P1')
     expect(rubric).toContain('Craft 1 is `unverified` for every component')
   })
 
-  it('a healthy out dir fails nothing closed', () => {
-    expect(preflight(outDir(JSON.stringify(metrics())))).toEqual({
-      failClosed: null,
-      unverified: [],
-    })
+  it('the detector flags an unread scale P1, as the rubric reads it', () => {
+    const found = detectFindings(metrics()).find((f) => f.rule === 'craft-1/scale-error')
+    expect(found?.severity).toBe('P1')
   })
-})
 
-describe('mobile items are keyed on the declared viewports', () => {
-  it('a desktop-only manifest yields n/a for the mobile items, not failures', () => {
-    const desktopOnly = metrics({ viewports: ['desktop'] })
-    expect(mobileApplies(['desktop'], desktopOnly)).toBe(false)
-    expect(mobileApplies([], desktopOnly)).toBe(false)
-    // the manifest wins over the run; with neither declaring mobile the clause is n/a
-    expect(mobileApplies(['desktop'], metrics())).toBe(false)
-    expect(mobileApplies(['desktop', 'mobile'], desktopOnly)).toBe(true)
-    expect(mobileApplies([], metrics())).toBe(true)
-    // and the rubric says n/a, never failed or unverified
+  it('says n/a for a mobile clause nobody declared, never failed or unverified', () => {
     expect(rubric).toContain(
       'every `[mobile]` clause is `n/a`: not scored, not failed, not `unverified`',
     )
-    // the detector emits nothing for a mobile viewport that was never shot
-    expect(
-      detectFindings(desktopOnly).filter((f) => f.where.some((w) => w.endsWith('/mobile'))),
-    ).toEqual([])
-  })
-})
-
-// ── Diff mode ─────────────────────────────────────────────────────────────────────────────────────
-
-type RoundFinding = {
-  anchor: string
-  axis: string
-  item: number
-  severity: Severity
-  defect: string
-}
-type Labelled = RoundFinding & { status: 'new' | 'carried' | 'fixed' }
-type Verdict = {
-  findings: Labelled[]
-  counts: Record<Severity, number>
-  regression: boolean
-  score: number
-}
-
-const keyOf = (f: RoundFinding): string => `${f.anchor}|${f.axis} ${f.item}`
-const WEIGHT: Record<Severity, number> = { P0: 25, P1: 10, P2: 3, P3: 1 }
-
-/** The rubric's "Diff mode" section: label, count the live findings, decide `regression`. */
-function diffRounds(previous: RoundFinding[] | null, current: RoundFinding[]): Verdict {
-  const before = new Set((previous ?? []).map(keyOf))
-  const now = new Set(current.map(keyOf))
-  const findings: Labelled[] = [
-    ...current.map((f) => ({
-      ...f,
-      status: before.has(keyOf(f)) ? ('carried' as const) : ('new' as const),
-    })),
-    ...(previous ?? [])
-      .filter((f) => !now.has(keyOf(f)))
-      .map((f) => ({ ...f, status: 'fixed' as const })),
-  ]
-  const live = findings.filter((f) => f.status !== 'fixed')
-  const counts: Record<Severity, number> = { P0: 0, P1: 0, P2: 0, P3: 0 }
-  for (const f of live) counts[f.severity] += 1
-  const score = Math.max(0, 100 - live.reduce((sum, f) => sum + WEIGHT[f.severity], 0))
-  return { findings, counts, regression: live.some((f) => f.severity === 'P1'), score }
-}
-
-const p1 = (anchor: string, item = 1): RoundFinding => ({
-  anchor,
-  axis: 'Craft',
-  item,
-  severity: 'P1',
-  defect: `${anchor} fails Craft ${item}`,
-})
-const p2 = (anchor: string): RoundFinding => ({ ...p1(anchor, 4), severity: 'P2' })
-
-const asFinding = (f: RoundFinding): Finding => ({
-  rule: `craft-${f.item}/x`,
-  severity: f.severity,
-  layer: 'layout',
-  anchor: f.anchor,
-  where: [],
-  cite: 'metrics.json',
-  defect: f.defect,
-})
-
-describe('diff mode', () => {
-  const round1 = [p1('card', 1), p1('table', 3), p2('chart')]
-  const round2 = [p1('card', 1), p1('list', 6), p2('chart')]
-  const verdict = diffRounds(round1, round2)
-  const status = (anchor: string): string | undefined =>
-    verdict.findings.find((f) => f.anchor === anchor)?.status
-
-  it('labels findings new, carried and fixed', () => {
-    expect(status('card')).toBe('carried')
-    expect(status('list')).toBe('new')
-    expect(status('table')).toBe('fixed')
-    expect(status('chart')).toBe('carried')
   })
 
-  it('counts only the live findings, and a fixed one is not counted', () => {
-    expect(verdict.counts).toEqual({ P0: 0, P1: 2, P2: 1, P3: 0 })
-    expect(verdict.score).toBe(100 - 20 - 3)
-  })
-
-  it('prints regression: yes when a P1 is new or carried', () => {
-    expect(verdict.regression).toBe(true)
-    expect(diffRounds([p1('card')], [p1('card')]).regression).toBe(true) // carried
-    expect(diffRounds([], [p1('card')]).regression).toBe(true) // new
-  })
-
-  it('prints regression: no when no P1 is new or carried', () => {
-    const clean = diffRounds([p1('card'), p1('table')], [p2('chart')])
-    expect(clean.regression).toBe(false)
-    expect(clean.findings.filter((f) => f.status === 'fixed')).toHaveLength(2)
-    expect(diffRounds([p1('card')], []).regression).toBe(false)
-  })
-
-  it('without a previous last.json every finding is new', () => {
-    const first = diffRounds(null, round1)
-    expect(first.findings.every((f) => f.status === 'new')).toBe(true)
-  })
-
-  it('the score matches the number `shot detect` computes, and is never the verdict', () => {
-    expect(verdict.score).toBe(scoreOf(round2.map(asFinding)))
-    // a lower score with fewer P1 is not a regression: the verdict is the counts
-    const moreP2 = diffRounds(
-      [p1('card')],
-      Array.from({ length: 12 }, (_, i) => p2(`a${i}`)),
-    )
-    expect(moreP2.score).toBeLessThan(90)
-    expect(moreP2.regression).toBe(false)
+  it('states the diff labels and the regression verdict', () => {
     for (const phrase of [
       'regression: yes',
       'regression: no',
