@@ -39,7 +39,12 @@ export const tool = (
   id: string,
   state: string,
   io: { input?: unknown; output?: unknown },
-): Part => ({ type: `tool-${name}`, toolCallId: id, state, ...io })
+): Part => {
+  const part = { type: `tool-${name}` as const, toolCallId: id, state, ...io }
+  if (state !== 'output-error') return part
+  const errorText = typeof io.output === 'string' ? io.output : JSON.stringify(io.output)
+  return { ...part, errorText }
+}
 
 /** Tool arguments arrive as a JSON string; a half-streamed one is `undefined`, never a throw. */
 export function parse(json: string): unknown {
