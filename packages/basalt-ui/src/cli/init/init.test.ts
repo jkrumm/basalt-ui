@@ -2183,3 +2183,43 @@ describe('init: a clean app', () => {
     expect(snapshot(dir)).toEqual(once)
   })
 })
+
+describe('init: a second run keeps a retuned accent', () => {
+  const retuned = ['--profile', 'app', '--root', 'src', '--accent', '#0f8a7e']
+
+  it('keeps the sheet, the flags and the order of the token rows through init and sync', async () => {
+    const dir = repo()
+    await runInit(retuned, dir)
+    const rows = manifestOf(dir).tokens
+    const sheet = read(dir, 'src/tokens.css')
+
+    expect((await runInit(['--profile', 'app'], dir)).code).toBe(0)
+    await sync({}, dir)
+
+    expect(manifestOf(dir).tokens).toEqual(rows)
+    expect(read(dir, 'src/tokens.css')).toBe(sheet)
+  })
+
+  it('takes the flags it does not name from the recorded row, one by one', async () => {
+    const dir = repo()
+    await runInit(retuned, dir)
+    await runInit(['--profile', 'app', '--neutral', 'slate'], dir)
+    expect(manifestOf(dir).tokens[0]?.flags).toEqual(['--accent', '#0f8a7e', '--neutral', 'slate'])
+  })
+
+  it('keeps a recorded --tokens-out instead of adding a second sheet', async () => {
+    const dir = repo()
+    await runInit([...retuned, '--tokens-out', 'src/css/theme.css'], dir)
+    await runInit(['--profile', 'app'], dir)
+    expect(manifestOf(dir).tokens.map((t) => t.out)).not.toContain('src/tokens.css')
+    expect(existsSync(join(dir, 'src/tokens.css'))).toBe(false)
+  })
+
+  it('seeds a DESIGN.md that doctor passes', async () => {
+    const dir = repo()
+    await runInit(retuned, dir)
+    expect(read(dir, 'DESIGN.md')).not.toContain('#0f8a7e')
+    const [result] = await runChecks(buildContext(dir, { baseRef: null }), [11])
+    expect(result?.detail ?? '').not.toContain('hex literal')
+  })
+})

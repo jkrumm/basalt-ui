@@ -34,8 +34,6 @@ export type BasaltConfig = {
   shell?: boolean
   /** Source roots the seeds and the lint preset target. Default: `['src']`. Set explicitly for a monorepo layout. */
   roots?: string[]
-  /** Earned accent hue recorded in DESIGN.md `{{ACCENT_HUE}}`. Default: `blue`. */
-  accentHue?: string
   /**
    * Path of the consumer's series file (the `tokens:css --extra` input), for DESIGN.md `{{SERIES_MODULE_PATH}}`.
    * Default: `<first basalt.root>/basalt.tokens.ts` — see `resolveSeriesModulePath`.

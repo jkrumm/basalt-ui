@@ -14,7 +14,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { isAbsolute, resolve } from 'node:path'
+import { dirname, isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { doctor } from '../doctor'
@@ -32,6 +32,7 @@ import {
   MANIFEST_PATH,
   PROFILES,
   readManifest,
+  splitFlags,
 } from '../manifest'
 import { VITE_CONFIGS } from '../router-wiring'
 import { isSiblingApp, undeclaredInstall } from '../resolver'
@@ -240,6 +241,48 @@ function recordedRoots(manifest: Manifest, profile: Profile): string[] {
     .toSorted((a, b) => Number(holdsSheet(b)) - Number(holdsSheet(a)))
 }
 
+/** `--flag value` pairs by name: every flag a css token row holds takes a value. */
+function flagValues(flags: readonly string[]): Map<string, string> {
+  const split = splitFlags(flags)
+  return new Map(split.flatMap((f, i) => (f.startsWith('--') ? [[f, split[i + 1] ?? '']] : [])))
+}
+
+/**
+ * On a root the manifest already records, what the run does not name (the sheet's path and each
+ * identity flag) comes from that root's css row: a second run without `--accent` keeps the accent.
+ * The row is never an `--extra`, `--accents` or `--pick` sheet, nor one inside another declared root.
+ */
+function inheritSheet(args: Args, current: Manifest | undefined, namesOut: boolean): Args {
+  const [root = '.'] = args.roots
+  if (current?.roots[root] === undefined) return args
+  const declared = [...new Set([...Object.keys(current.roots), ...args.roots])]
+  const holds = (dir: string, path: string): boolean => dir === '.' || path.startsWith(`${dir}/`)
+  const depth = (dir: string): number => (dir === '.' ? 0 : dir.length)
+  const rows = current.tokens.filter((row) => {
+    const flags = flagValues(row.flags)
+    if (row.format !== 'css' || ['--extra', '--accents', '--pick'].some((f) => flags.has(f)))
+      return false
+    const [owner] = declared
+      .filter((dir) => holds(dir, row.out))
+      .toSorted((a, b) => depth(b) - depth(a))
+    return owner === undefined || owner === root
+  })
+  const row =
+    rows.find((r) => r.out === args.tokensOut) ??
+    rows.find((r) => holds(root, r.out) || dirname(r.out) === dirname(root)) ??
+    (rows.length === 1 ? rows[0] : undefined)
+  if (row === undefined) return args
+  const flags = new Map([...flagValues(row.flags), ...flagValues(args.identity)])
+  flags.delete('--format')
+  return {
+    ...args,
+    tokensOut: namesOut ? args.tokensOut : row.out,
+    identity: [...flags].flatMap(([name, value]) =>
+      name === '--vibrancy' ? [`${name}=${value}`] : [name, value],
+    ),
+  }
+}
+
 /** The roots a 2.x install declared in `package.json` that still exist. */
 function legacyRoots(root: string): string[] {
   const declared: unknown = readBasaltConfig(root).roots
@@ -287,11 +330,14 @@ export async function init(
       `${app} holds a Vite config or index.html, so it is the app, not its source: use ${app}/src`,
     )
   }
-  // No --extra: the file the manifest already records, else the profile's conventional one.
+  // No --extra: at a profile that takes a series file, the recorded one, else the conventional one.
+  const conventional = defaultExtra(parsed.args.profile, parsed.args.roots)
+  const namesOut = argv.some((arg) => /^--tokens-out(=|$)/.test(arg))
   const args: Args = {
-    ...parsed.args,
+    ...inheritSheet(parsed.args, current, namesOut),
     extra:
-      parsed.args.extra ?? current?.extra ?? defaultExtra(parsed.args.profile, parsed.args.roots),
+      parsed.args.extra ??
+      (conventional === undefined ? undefined : (current?.extra ?? conventional)),
   }
   const ctx: Ctx = {
     root,

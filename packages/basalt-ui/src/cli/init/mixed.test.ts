@@ -253,3 +253,51 @@ describe('two workspace Vite packages', () => {
     expect(readManifest(dir)).toBeNull()
   })
 })
+
+describe('token rows of a second root', () => {
+  it('writes a tokens root its own sheet and no series sheet', async () => {
+    const dir = workspace()
+    await app(dir)
+    const before = manifestOf(dir).tokens
+    await arena(dir)
+    expect(manifestOf(dir).tokens).toEqual([
+      ...before,
+      { out: 'apps/arena/src/tokens.css', format: 'css', flags: [] },
+    ])
+  })
+
+  it('keeps the accent of the app when the app is run again', async () => {
+    const dir = workspace()
+    await run(dir, '--profile', 'app', '--root', 'apps/room/src', '--accent', '#0f8a7e')
+    await arena(dir)
+    const before = manifestOf(dir).tokens
+    await run(dir, '--profile', 'app', '--neutral', 'slate')
+    expect(manifestOf(dir).tokens).toEqual(
+      before.map((row) =>
+        row.out === 'apps/room/src/tokens.css'
+          ? { ...row, flags: ['--accent', '#0f8a7e', '--neutral', 'slate'] }
+          : row,
+      ),
+    )
+  })
+
+  it('gives a recorded root with no sheet its own, and leaves the app row alone', async () => {
+    const dir = workspace()
+    await run(dir, '--profile', 'app', '--root', 'apps/room/src', '--accent', '#0f8a7e')
+    const manifest = JSON.parse(readFileSync(join(dir, '.basalt/manifest.json'), 'utf8')) as {
+      roots: Record<string, string>
+    }
+    manifest.roots['apps/arena/src'] = 'tokens'
+    writeFileSync(join(dir, '.basalt/manifest.json'), json(manifest))
+    const before = manifestOf(dir).tokens
+    const sheet = readFileSync(join(dir, 'apps/room/src/tokens.css'), 'utf8')
+
+    await run(dir, '--profile', 'tokens', '--root', 'apps/arena/src', '--accent', '#aa3377')
+
+    expect(manifestOf(dir).tokens).toEqual([
+      ...before,
+      { out: 'apps/arena/src/tokens.css', format: 'css', flags: ['--accent', '#aa3377'] },
+    ])
+    expect(readFileSync(join(dir, 'apps/room/src/tokens.css'), 'utf8')).toBe(sheet)
+  })
+})

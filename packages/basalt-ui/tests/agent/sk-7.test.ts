@@ -221,7 +221,6 @@ function designCheck(text: string): string[] {
 const render = (tpl: string): string =>
   tpl
     .replaceAll('{{APP_NAME}}', 'fixture-app')
-    .replaceAll('{{ACCENT_HUE}}', 'blue')
     .replaceAll('{{SERIES_MODULE_PATH}}', 'src/lib/series.ts')
 
 describe('sk-7 DESIGN.md seed', () => {
@@ -234,13 +233,13 @@ describe('sk-7 DESIGN.md seed', () => {
   })
 
   test('every placeholder in the seed is one the init renderer fills', () => {
-    const known = new Set(['APP_NAME', 'ACCENT_HUE', 'SERIES_MODULE_PATH'])
+    const known = new Set(['APP_NAME', 'SERIES_MODULE_PATH'])
     for (const m of tpl.matchAll(/\{\{(\w+)\}\}/g)) expect(known.has(m[1] as string)).toBe(true)
     expect(seed).not.toContain('{{')
   })
 
   test('Identity is generated from the config, Direction is written by a person, deviations are empty', () => {
-    expect(seed).toMatch(/## Identity[\s\S]*Accent hue:\*\* blue/)
+    expect(seed).toMatch(/## Identity[\s\S]*Accent hue:\*\* set by `--accent`/)
     const direction = /## Direction\n([\s\S]*?)\n## /.exec(seed)?.[1] ?? ''
     expect(direction).toMatch(/A person's words; a sitting may draft it from their dictation/)
     expect(direction).not.toMatch(/Agents leave it empty/)
@@ -263,7 +262,7 @@ describe('sk-7 DESIGN.md seed', () => {
   })
 
   test('check 11 fails a copy with a stale Identity hex', () => {
-    const stale = seed.replace('- **Accent hue:** blue', '- **Accent hue:** blue (#0077bd)')
+    const stale = seed.replace('- **Accent hue:**', '- **Accent hue:** #0077bd,')
     expect(designCheck(stale)).toContain('hex literal')
   })
 

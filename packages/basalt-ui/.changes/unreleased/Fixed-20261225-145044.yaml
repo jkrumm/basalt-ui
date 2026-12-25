@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A second init and the next sync keep a retuned accent: init takes what the run does not name from the recorded token row, and tokens:css --out says when a recorded sheet will be written back'
+time: 2026-12-25T14:50:44.414139+01:00
+custom:
+    Issues: "11370"

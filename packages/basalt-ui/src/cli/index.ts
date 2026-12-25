@@ -14,12 +14,13 @@ import { eject } from './eject'
 import { EJECT_HELP } from './eject/help'
 import { COMMAND_OPTIONS, SYNOPSIS, USAGE, commandUsage, unknownFlag } from './help'
 import { init } from './init/index'
+import { installRoot } from './init/steps'
 import { isHookCall, lint } from './lint'
 import { migrate } from './migrate'
 import { packageRoot, readFrameworkVersion } from './project'
 import { shot } from './shot'
 import { sync } from './sync'
-import { fontsCss, normalizeColorFunctions, tokensCss } from './tokens-css'
+import { fontsCss, normalizeColorFunctions, noteRecordedSheet, tokensCss } from './tokens-css'
 
 /**
  * CLI dispatcher — parses argv (subcommand + flags) and returns the command's exit code. The bin
@@ -77,8 +78,11 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
       return sync({ remove: true, force: flags.includes('--force') }, cwd)
     case 'doctor':
       return doctor(cwd, flags)
-    case 'tokens:css':
-      return tokensCss(flags, cwd)
+    case 'tokens:css': {
+      const code = tokensCss(flags, cwd)
+      if (code === 0) noteRecordedSheet(flags, cwd, installRoot(cwd))
+      return code
+    }
     case 'fonts:css':
       return fontsCss(flags, cwd)
     case 'diagram':
