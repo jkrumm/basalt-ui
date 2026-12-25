@@ -1,4 +1,5 @@
-# Sourced by node-cli-smoke.sh and pack-agents.sh.
+# shellcheck shell=bash
+# Sourced by node-cli-smoke.sh, pack-agents.sh, pack-test.sh and pack-consumers.sh.
 #
 # cooldown_install <npm install args>: installs only releases at least three days old, and exports
 # that cutoff, so the installs `init` runs later resolve the same way (a fresh upstream release can
@@ -13,6 +14,23 @@ cooldown_install() {
     export npm_config_before
     npm install "$@" && return 0
     echo "cooldown install: failed with releases before $npm_config_before" >&2
+  done
+  return 1
+}
+
+# cooldown_bun <bun args>: the same for bun, whose cooldown is minimumReleaseAge in
+# $XDG_CONFIG_HOME/.bunfig.toml. It also waits between attempts, for a tarball the registry does not
+# serve yet. BASALT_NEWEST_PEERS (the newest-peers job) writes no cooldown and only retries.
+cooldown_bun() {
+  local hours
+  for hours in 72 73 96; do
+    if [ -z "${BASALT_NEWEST_PEERS:-}" ]; then
+      printf '[install]\nminimumReleaseAge = %d\nminimumReleaseAgeExcludes = ["basalt-ui", "basalt-config", "basalt-server"]\n' \
+        "$((hours * 3600))" >"$XDG_CONFIG_HOME/.bunfig.toml"
+    fi
+    bun "$@" && return 0
+    echo "cooldown install: attempt at $hours h of bun $1 failed" >&2
+    [ "$hours" = 96 ] || sleep 20
   done
   return 1
 }

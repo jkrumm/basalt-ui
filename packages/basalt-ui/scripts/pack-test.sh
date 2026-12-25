@@ -123,26 +123,19 @@ node scripts/check-dist-layering.mjs
 # artifact, which is the one thing this script exists to detect. Silence on failure is the worst
 # possible output for a gate.
 #
-# A fresh install resolves under a three-day release cooldown (as in pack-consumers.sh): a registry
-# lists a version before the CDN serves its tarball, and a release of minutes ago failed this gate on
-# master with a 404 (`@ai-sdk/provider` 4.0.42). The newest-peers job wants the newest, so it opts out.
-# Any other failed install is retried up to three times before the gate gives up (bun's error text is
-# no stable thing to match on); a real failure fails all three attempts and costs about 40s more.
-if [ -z "${BASALT_NEWEST_PEERS:-}" ]; then
-  printf '[install]\nminimumReleaseAge = 259200\nminimumReleaseAgeExcludes = ["basalt-ui", "basalt-config", "basalt-server"]\n' >"$RUN_TMP/.bunfig.toml"
-fi
+# A fresh install resolves under a three-day release cooldown: a registry lists a version before the
+# CDN serves its tarball, and a release of minutes ago failed this gate on master with a 404
+# (`@ai-sdk/provider` 4.0.42). `cooldown_bun` (cooldown-install.sh) retries it; a real failure fails all
+# three attempts and costs about 40s more.
+. scripts/cooldown-install.sh
 
 scratch_install() {
-  local log attempt
+  local log
   log=$(mktemp)
-  for attempt in 1 2 3; do
-    if XDG_CONFIG_HOME="$RUN_TMP" bun add "$@" >"$log" 2>&1; then
-      rm -f "$log"
-      return 0
-    fi
-    echo "pack-test: scratch install attempt $attempt of 3 failed" >&2
-    [ "$attempt" -lt 3 ] && sleep 20
-  done
+  if XDG_CONFIG_HOME="$RUN_TMP" cooldown_bun add "$@" >"$log" 2>&1; then
+    rm -f "$log"
+    return 0
+  fi
   echo "pack-test: scratch install FAILED — this is an install error, not a resolution failure:"
   cat "$log"
   rm -f "$log"

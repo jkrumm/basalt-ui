@@ -50,10 +50,8 @@ RUN_TMP=$(mktemp -d)
 export BUN_TMPDIR="$RUN_TMP"
 # A fresh install resolves under a three-day release cooldown, so the gate grades the artifact and not a
 # transitive release of minutes ago (`@astrojs/vite-plugin-astro` 0.1.5 broke the pinned astro 7.4.13).
-# The newest-peers job wants the newest, so it opts out, as pack-test.sh does (BASALT_NEWEST_PEERS).
-if [ -z "${BASALT_NEWEST_PEERS:-}" ]; then
-  printf '[install]\nminimumReleaseAge = 259200\nminimumReleaseAgeExcludes = ["basalt-ui", "basalt-config", "basalt-server"]\n' >"$RUN_TMP/.bunfig.toml"
-fi
+# Every install here goes through `cooldown_bun` (cooldown-install.sh).
+. scripts/cooldown-install.sh
 export XDG_CONFIG_HOME="$RUN_TMP"
 APP=$(mktemp -d)
 ODD=$(mktemp -d)
@@ -89,7 +87,7 @@ no_engine() {
 # What CI and a deploy do: the tree thrown away and installed from the lockfile alone.
 frozen() {
   rm -rf node_modules
-  quiet bun install --frozen-lockfile
+  quiet cooldown_bun install --frozen-lockfile
 }
 
 echo "==> tokens: a bare app, init --profile tokens, frozen reinstall, doctor"
@@ -98,7 +96,7 @@ git init -q
 echo '{ "name": "pack-tokens", "private": true, "type": "module", "scripts": { "lint": "basalt-ui lint" } }' >package.json
 # The app a tokens install is: one stylesheet of its own over the shipped sheet.
 mkdir -p src && printf "@import './tokens.css';\n" >src/app.css
-quiet bun add "$TGZ"
+quiet cooldown_bun add "$TGZ"
 quiet ./node_modules/.bin/basalt-ui init --profile tokens --root src
 no_engine
 frozen
@@ -163,11 +161,11 @@ cat >tsconfig.node.json <<'JSON'
   "include": ["vite.config.ts"]
 }
 JSON
-quiet bun add "react@$REACT" "react-dom@$REACT"
+quiet cooldown_bun add "react@$REACT" "react-dom@$REACT"
 # No typescript here: `init` installs it, and the build below compiles with that one.
-quiet bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" \
+quiet cooldown_bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" \
   "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT"
-quiet bun add "$TGZ"
+quiet cooldown_bun add "$TGZ"
 quiet ./node_modules/.bin/basalt-ui init --profile app --root src
 [ "$(./node_modules/.bin/tsc -v)" = "Version $TS" ] || { echo "FAILED: init did not install TypeScript $TS"; ./node_modules/.bin/tsc -v; exit 1; }
 [ -f src/routes/_app/index.tsx ] || { echo "FAILED: init wrote no start page"; exit 1; }
@@ -207,7 +205,7 @@ node -e "
     fs.writeFileSync(file, block + '\\n')
   }
 "
-quiet bun add --dev --exact "vite@$VITE_FIRST"
+quiet cooldown_bun add --dev --exact "vite@$VITE_FIRST"
 quiet ./node_modules/.bin/basalt-ui tokens:css --extra src/basalt.tokens.ts --out src/basalt.tokens.css
 out=$(bun run build 2>&1) || { echo "FAILED: the first page does not build"; echo "$out"; exit 1; }
 if grep -qF 'chunks are larger than' <<<"$out"; then echo "FAILED: the first page build warns about chunk size"; echo "$out"; exit 1; fi
@@ -311,7 +309,7 @@ export default defineConfig({
 })
 TS
 cp vite.config.ts vite.config.before
-quiet bun add "$TGZ"
+quiet cooldown_bun add "$TGZ"
 quiet ./node_modules/.bin/basalt-ui init --profile app --root src --no-install
 cmp -s vite.config.ts vite.config.before || { echo "FAILED: init edited a vite config that is not stock"; diff vite.config.before vite.config.ts; exit 1; }
 if out=$(./node_modules/.bin/basalt-ui doctor 2>&1); then echo "FAILED: doctor passed with the plugins missing"; exit 1; fi
@@ -348,9 +346,9 @@ cat >package.json <<'JSON'
   "scripts": { "dev": "astro dev", "build": "astro build", "preview": "astro preview", "astro": "astro" }
 }
 JSON
-quiet bun add "astro@$ASTRO"
-quiet bun add "@astrojs/react@$ASTRO_REACT" "react@$REACT" "react-dom@$REACT"
-quiet bun add "$TGZ"
+quiet cooldown_bun add "astro@$ASTRO"
+quiet cooldown_bun add "@astrojs/react@$ASTRO_REACT" "react@$REACT" "react-dom@$REACT"
+quiet cooldown_bun add "$TGZ"
 cp "$PKG/tests/fixtures/stock/create-astro/minimal.astro.config.mjs" astro.config.mjs
 mkdir -p src/pages public
 cp "$PKG/tests/fixtures/stock/create-astro/minimal.index.astro" src/pages/index.astro
@@ -445,7 +443,7 @@ frozen
 quiet ./node_modules/.bin/astro build
 # doctor asks a site for three things init does not write: the deployed address, @astrojs/sitemap and crawl
 # (basaltAstro() then writes robots.txt and sitemap.xml). The consumer adds them, then doctor passes.
-quiet bun add "@astrojs/sitemap@$SITEMAP"
+quiet cooldown_bun add "@astrojs/sitemap@$SITEMAP"
 cat >astro.config.mjs <<'ASTRO'
 // @ts-check
 import react from '@astrojs/react'
@@ -504,9 +502,9 @@ git init -q
 cp -R "$STOCK/." .
 cp "$APP/tsconfig.json" "$APP/tsconfig.app.json" "$APP/tsconfig.node.json" .
 echo '{ "name": "pack-old", "private": true, "type": "module", "scripts": { "build": "tsc -b && vite build", "lint": "oxlint" } }' >package.json
-quiet bun add "react@$REACT" "react-dom@$REACT"
+quiet cooldown_bun add "react@$REACT" "react-dom@$REACT"
 # The fixture is the real thing: 2.x's own `init`, from the one 2.x release the registry cannot change.
-quiet bun add --exact basalt-ui@2.29.0
+quiet cooldown_bun add --exact basalt-ui@2.29.0
 quiet ./node_modules/.bin/basalt-ui init --no-install
 # The hook 2.x told the repo to add by hand, and one edit of the app's own in a 2.x rule.
 mkdir -p .claude
@@ -523,16 +521,16 @@ cat >.claude/settings.json <<'JSON'
 }
 JSON
 echo "- the app's own line" >>.claude/rules/basalt-mantine.md
-quiet bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" "typescript@$TS" \
+quiet cooldown_bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" "typescript@$TS" \
   "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT"
 # A copy that loses .basalt/: the catalog alone knows the real 2.x files, rendered rule paths and all.
 cp -R "$OLD/." "$LOST/"
-quiet bun add --exact "$TGZ"
+quiet cooldown_bun add --exact "$TGZ"
 quiet ./node_modules/.bin/basalt-ui init --profile app
 (
   cd "$LOST"
   rm -rf .basalt node_modules
-  quiet bun add --exact "$TGZ"
+  quiet cooldown_bun add --exact "$TGZ"
   quiet ./node_modules/.bin/basalt-ui init --profile app --no-install
   node -e "if (!('src' in JSON.parse(require('node:fs').readFileSync('.basalt/manifest.json', 'utf8')).roots)) process.exit(1)" ||
     { echo "FAILED: without .basalt/ init did not take the 2.x basalt.roots"; exit 1; }
