@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { deltaE76 } from '../../tokens/hct'
-import { buildPaletteData } from '../../tokens/palette'
+import { PALETTE_DATA } from '../../tokens/palette'
 import { ABSENT_OPACITY, RAMP_FLOOR, RAMP_OPACITIES } from './heatmap-fill'
 
 /** The stated minimum: every ramp step vs the absent fill, ΔE*ab. */
@@ -13,7 +13,7 @@ const MIN_DELTA_E = 10
 /** Adjacent ramp steps must stay tellable apart, or the quantization is decoration. */
 const MIN_STEP_DELTA_E = 5
 
-const data = buildPaletteData()
+const data = PALETTE_DATA
 const channels = (hex: string): number[] =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 const over = (fg: string, a: number, bg: string): string => {

@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'bun:test'
 import { REMOVED_BASALT_NAMES } from './removed-basalt-names'
 import { buildPaletteCss, groupTokens } from '../src/tokens'
-import { buildPaletteData, SPACE, SPACE_STEP } from '../src/tokens/palette'
+import { PALETTE_DATA, SPACE, SPACE_STEP } from '../src/tokens/palette'
 
 /** Every `--basalt-*` NAME declared inside the block a selector opens, in source order (dupes kept). */
 function namesInBlock(css: string, selector: string): string[] {
@@ -55,10 +55,10 @@ describe('buildPaletteCss default output', () => {
   })
 
   it('never emits a hex literal the derived palette data does not already carry', () => {
-    // Proves the emitter sources every color from buildPaletteData() rather than hand-inventing
+    // Proves the emitter sources every color from PALETTE_DATA rather than hand-inventing
     // one — a raw hex slipping into the CSS-assembly code itself would be invisible to the theme
     // guard, which only scans TSX/CSS-module source, not this package's own emitted string.
-    const paletteJson = JSON.stringify(buildPaletteData())
+    const paletteJson = JSON.stringify(PALETTE_DATA)
     const hexes = new Set([...css.matchAll(/#[0-9a-fA-F]{3,8}\b/g)].map((m) => m[0]))
     for (const hex of hexes) {
       if (NON_PALETTE_HEX.has(hex)) continue

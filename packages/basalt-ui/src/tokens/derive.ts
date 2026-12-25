@@ -62,23 +62,12 @@ export const DEFAULT_DERIVE_CONFIG: DeriveConfig = {
   accentBrightness: 0,
 }
 
-const DERIVE_CONFIG_KEYS = Object.keys(DEFAULT_DERIVE_CONFIG) as (keyof DeriveConfig)[]
-
 /**
  * Resolve a partial derive config against {@link DEFAULT_DERIVE_CONFIG} — the single place a
  * consumer-supplied `derive` option becomes a full, six-knob `DeriveConfig`. Omitted knobs fall back to the shipped default for that knob.
  */
 export function resolveDeriveConfig(partial?: Partial<DeriveConfig>): DeriveConfig {
   return { ...DEFAULT_DERIVE_CONFIG, ...partial }
-}
-
-/**
- * Whether a resolved config is identical to {@link DEFAULT_DERIVE_CONFIG} — the gate
- * that keeps a default config on the pre-baked static path (zero extra derivation work) instead of
- * re-deriving the palette.
- */
-export function isDefaultDeriveConfig(config: DeriveConfig): boolean {
-  return DERIVE_CONFIG_KEYS.every((key) => config[key] === DEFAULT_DERIVE_CONFIG[key])
 }
 
 type Side = 'light' | 'dark'

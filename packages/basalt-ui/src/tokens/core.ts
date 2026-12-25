@@ -11,7 +11,7 @@
 
 import { denseCtlBlock } from './ctl-vars'
 import {
-  buildPaletteData,
+  PALETTE_DATA,
   RADIUS,
   RADIUS_STEP,
   ROW_LINE_HEIGHT,
@@ -837,9 +837,7 @@ function mobileLadderBlock(space: SpaceValues): string {
  * built in, so an empty `buildPaletteCss()` already emits every framework var. Consumer
  * `opts.groups` / `opts.derived` append on top (e.g. argo's domain SERIES/ACTIVITY/USAGE).
  *
- * `data` defaults to the static, shipped palette (`buildPaletteData()` at `DEFAULT_DERIVE_CONFIG`)
- * — pass the result of `buildPaletteData(config)` to emit CSS for a retuned derive config instead
- * (this is how a retuned `derive` config reaches the sheet).
+ * `data` defaults to the shipped palette, `PALETTE_DATA`.
  *
  * Dark is the default (`:root`) since the framework defaults to dark; the
  * `[data-theme]` selectors track the scheme toggle on `<html>`.
@@ -857,7 +855,7 @@ function mobileLadderBlock(space: SpaceValues): string {
  */
 export function buildPaletteCss(
   opts: BuildPaletteOpts = {},
-  data: PaletteData = buildPaletteData(),
+  data: PaletteData = PALETTE_DATA,
 ): string {
   const groups = opts.groups ?? []
   const only = opts.only ?? 'all'

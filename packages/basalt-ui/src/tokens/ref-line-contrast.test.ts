@@ -1,22 +1,15 @@
 /**
  * Reference lines (`--basalt-{good,bad,warn}-ref`) are the status solid at `REF_LINE_ALPHA`% over the
  * page. A dashed 1 px line has no label to lean on, so its composite must stay visible against
- * the surface it crosses in BOTH schemes, under every derive knob and neutral seed. The old 20–30%
+ * the surface it crosses in BOTH schemes. The old 20–30%
  * left light-scheme `warn` at 1.25:1.
  */
 import { describe, expect, test } from 'bun:test'
 import { REF_LINE_ALPHA, buildPaletteCss } from './core'
-import { DEFAULT_DERIVE_CONFIG } from './derive'
-import type { DeriveConfig } from './derive'
 import { contrastRatio } from './hct'
-import { buildPaletteData } from './palette'
+import { PALETTE_DATA } from './palette'
 
-/** At the shipped defaults; the knob extremes (a retuned light level, a warm neutral) may sag to the floor. */
-const REF_CONTRAST_DEFAULT = 2
-const REF_CONTRAST_FLOOR = 1.7
-const NEUTRALS: readonly DeriveConfig['neutral'][] = ['zinc', 'neutral', 'stone', 'slate']
-const LEVELS = [-5, 0, 5] as const
-
+const REF_CONTRAST_MIN = 2
 const channels = (hex: string): number[] =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 
@@ -29,45 +22,23 @@ function composite(fg: string, bg: string, alpha: number): string {
   return `#${mixed.map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
-function refContrasts(config: DeriveConfig): number[] {
-  const data = buildPaletteData(config)
-  return (['good', 'bad', 'warn'] as const).flatMap((kind) =>
-    (['light', 'dark'] as const).flatMap((side) =>
-      [data.SURFACE.bg, data.SURFACE.panel].map((surface) =>
-        contrastRatio(
-          composite(data.SEMANTIC[kind][side], surface[side], REF_LINE_ALPHA / 100),
-          surface[side],
-        ),
-      ),
-    ),
-  )
-}
-
 describe('reference lines stay visible in both schemes', () => {
   test('the shipped defaults clear 2:1', () => {
-    for (const c of refContrasts(DEFAULT_DERIVE_CONFIG))
-      expect(c).toBeGreaterThanOrEqual(REF_CONTRAST_DEFAULT)
-  })
-  for (const neutral of NEUTRALS) {
-    for (const lightLevel of LEVELS) {
-      for (const darkLevel of LEVELS) {
-        test(`neutral=${neutral} lightLevel=${lightLevel} darkLevel=${darkLevel}`, () => {
-          for (const c of refContrasts({
-            ...DEFAULT_DERIVE_CONFIG,
-            neutral,
-            lightLevel,
-            darkLevel,
-          }))
-            expect(c).toBeGreaterThanOrEqual(REF_CONTRAST_FLOOR)
-        })
+    for (const kind of ['good', 'bad', 'warn'] as const) {
+      for (const side of ['light', 'dark'] as const) {
+        for (const stop of ['bg', 'panel'] as const) {
+          const surface = PALETTE_DATA.SURFACE[stop][side]
+          const line = composite(PALETTE_DATA.SEMANTIC[kind][side], surface, REF_LINE_ALPHA / 100)
+          expect(contrastRatio(line, surface)).toBeGreaterThanOrEqual(REF_CONTRAST_MIN)
+        }
       }
     }
-  }
+  })
 })
 
 describe('reference lines are not louder than what they annotate', () => {
   test('in the dark scheme a ref line is fainter than its solid and than the primary line', () => {
-    const data = buildPaletteData(DEFAULT_DERIVE_CONFIG)
+    const data = PALETTE_DATA
     const panel = data.SURFACE.panel.dark
     const primary = contrastRatio(data.NEUTRAL.line.dark, panel)
     for (const kind of ['good', 'bad', 'warn'] as const) {

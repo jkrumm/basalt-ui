@@ -9,8 +9,7 @@ import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BASALT } from '../../tokens'
 import { contrastRatio } from '../../tokens/hct'
-import { DEFAULT_DERIVE_CONFIG } from '../../tokens/derive'
-import { buildPaletteData } from '../../tokens/palette'
+import { PALETTE_DATA } from '../../tokens/palette'
 import { DIMMED, DIMMED_TEXT } from '../core/theme'
 import { useChartFocus } from '../focus'
 import { Heatmap } from './heatmap'
@@ -183,7 +182,7 @@ describe('a dimmed stated cell', () => {
   })
 
   test('the label keeps 3:1 against the dimmed fill in both schemes, for every status tone', async () => {
-    const data = buildPaletteData(DEFAULT_DERIVE_CONFIG)
+    const data = PALETTE_DATA
     for (const side of ['light', 'dark'] as const) {
       const card = hex(data.SURFACE.panel[side])
       for (const tone of ['good', 'warn', 'bad'] as const) {
