@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { readShards } from './export-surface-shards.mjs'
-import { DOCS_DIR, PARTS_FILE, generateParts, readParts } from './gen-parts'
+import { DOCS_DIR, PARTS_FILE, readParts } from './gen-parts'
 
 const PKG = join(import.meta.dirname, '..')
 const SKILLS_DIR = join(PKG, 'agent/skills')
@@ -58,11 +58,6 @@ function skillTexts(root: string): string[] {
 }
 
 describe('gen-parts', () => {
-  test('committed parts.md equals the generated text', () => {
-    const generated = generateParts()
-    expect(readFileSync(PARTS_FILE, 'utf8')).toBe(generated)
-  })
-
   test('a part whose subpath has no question throws, naming the subpath', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gen-parts-'))
     try {

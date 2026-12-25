@@ -1,8 +1,8 @@
 /**
  * The recipe channel's drift gate (skills-agent-layer 3.16, 15.9): `docs/recipes/<name>.md` must
  * equal the `// #region recipe:<name>` of its compiled playground file, inside the recipe budget.
- * Runs the real check over the real tree (zero recipes is clean) and over on-disk fixtures, each
- * of which fails for exactly one stated reason.
+ * Runs the check over on-disk fixtures, each of which fails for exactly one stated reason
+ * (`make gen-check` runs it over the real tree).
  *
  * Run: bun test packages/basalt-ui/tests/recipes.drift.test.ts
  */
@@ -16,7 +16,6 @@ import {
   MAX_PROSE_LINES,
   MAX_RECIPE_LINES,
   MAX_RECIPES,
-  REAL_ROOTS,
   writeRecipes,
 } from '../scripts/gen-recipes'
 
@@ -66,16 +65,6 @@ function scratch(opts: { frontmatter?: string[]; prose?: number; fence?: string[
 }
 
 const reasons = (root: string): string[] => checkRecipes(roots(root)).map((p) => p.reason)
-
-describe('recipes drift — real tree', () => {
-  test('the committed tree is clean (zero recipes passes)', () => {
-    expect(checkRecipes(REAL_ROOTS)).toEqual([])
-  })
-
-  test('the CLI exits 0 on the real tree', () => {
-    expect(runCli(['--check']).code).toBe(0)
-  })
-})
 
 describe('recipes drift — fixtures', () => {
   test('ok: exits 0', () => {
