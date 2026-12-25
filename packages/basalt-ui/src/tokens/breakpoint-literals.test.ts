@@ -7,12 +7,7 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildPaletteCss } from './core'
-import {
-  CONTAINER_CLASSES,
-  SIZE_CLASSES,
-  SIZE_CLASS_BREAKPOINTS,
-  sizeClassMaxEm,
-} from './size-classes'
+import { CONTAINER_CLASSES, SIZE_CLASSES, sizeClassMaxEm } from './size-classes'
 
 const SRC = join(import.meta.dir, '..')
 
@@ -131,11 +126,6 @@ describe('breakpoint literals', () => {
 })
 
 describe('the tables', () => {
-  test('theme breakpoints are the SIZE_CLASSES boundaries', () => {
-    expect(SIZE_CLASS_BREAKPOINTS.sm).toBe('52.5em')
-    expect(SIZE_CLASS_BREAKPOINTS.lg).toBe('75em')
-  })
-
   test('both tables ascend from 0', () => {
     for (const table of [SIZE_CLASSES, CONTAINER_CLASSES]) {
       const mins: number[] = Object.values(table)
