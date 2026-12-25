@@ -86,7 +86,7 @@ it carries no fallback colors.
 
 ## Retune the tokens
 
-`tokens.css` is replaced, never stacked on. Emit your own with `tokens:css` and commit the file:
+`tokens.css` is replaced, never stacked on. An install with `.basalt/manifest.json` retunes there: set the flags in the `flags` of the `tokens` row (the `css` and the `json` row alike), run `basalt-ui sync` and commit the files. A page without a manifest emits its own with `tokens:css` and commits the file:
 
 ```sh
 ./node_modules/.bin/basalt-ui tokens:css --accent <hex> --vibrancy 2 --out src/styles/tokens.css
@@ -94,7 +94,7 @@ it carries no fallback colors.
 ```
 
 The JSON carries the resolved hex per opaque role and scheme, for `theme-color` metas and email.
-Add `--check` to either command in CI: it writes nothing and exits 1 when the committed file differs.
+Without a manifest, add `--check` to either command in CI: it writes nothing and exits 1 when the committed file differs. With one, `sync --check` covers it.
 
 The sheet also carries an increased-contrast palette derived from the same config. A reader whose system
 asks for more contrast (`prefers-contrast: more`) gets it with nothing to set up, and `data-contrast="more"`

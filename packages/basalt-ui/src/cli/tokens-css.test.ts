@@ -8,7 +8,15 @@
  * for the framing's guard tests.
  */
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
@@ -679,5 +687,48 @@ describe('tokens:css --accents', () => {
       ['--extra', 'x.ts'],
     ])
       expect(capture(() => tokensCss(['--accents', 'violet', ...extra], dir)).value).toBe(1)
+  })
+})
+
+describe('tokens:css --out on a sheet the manifest records', () => {
+  const note = 'writes it back'
+
+  beforeEach(() => {
+    mkdirSync(resolve(dir, '.basalt'), { recursive: true })
+    writeFileSync(
+      resolve(dir, '.basalt/manifest.json'),
+      JSON.stringify({
+        format: 1,
+        profile: 'tokens',
+        version: '',
+        roots: { '.': 'tokens' },
+        tokens: [{ out: 'out.css', format: 'css', flags: ['--accent', '#0f8a7e'] }],
+      }),
+    )
+  })
+
+  it('says so in one line when the flags differ', async () => {
+    const { log: original } = console
+    const lines: string[] = []
+    console.log = (...args: unknown[]) => lines.push(args.join(' '))
+    try {
+      expect(await run(['tokens:css', '--accent', '#aa3377', '--out', 'out.css'], dir)).toBe(0)
+    } finally {
+      console.log = original
+    }
+    expect(lines.filter((line) => line.includes(note))).toHaveLength(1)
+  })
+
+  it('stays quiet for the recorded flags and for another file', async () => {
+    const { log: original } = console
+    const lines: string[] = []
+    console.log = (...args: unknown[]) => lines.push(args.join(' '))
+    try {
+      await run(['tokens:css', '--accent=#0F8A7E', '--out', './out.css'], dir)
+      await run(['tokens:css', '--out', 'other.css'], dir)
+    } finally {
+      console.log = original
+    }
+    expect(lines.filter((line) => line.includes(note))).toEqual([])
   })
 })

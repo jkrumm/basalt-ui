@@ -10,8 +10,8 @@
 {{APP_NAME}} inherits the basalt-ui identity. Every color is derived by `basalt-ui tokens:css` from
 the flags recorded in `.basalt/manifest.json`, so this region names no value. Silence means "the defaults, unchanged".
 
-- **Accent hue:** {{ACCENT_HUE}} (one accent, spent where a decision turns on it)
-- **Palette flags:** none set. Record a non-default `--accent`, `--neutral`, `--vibrancy` or `--accents` here, with its reason.
+- **Accent hue:** set by `--accent` in the `tokens` rows of `.basalt/manifest.json`, the default where none is (one accent, spent where a decision turns on it)
+- **Palette flags:** for each non-default `--accent`, `--neutral`, `--vibrancy` or `--accents` there, record the reason here and no value.
 - **Density:** the `data-density` default (`dense`, `normal` or `comfortable`) if not `normal`, with its reason. Radius has no knob and the three faces ship in `fonts.css`.
 - **Instead of:** what the reader uses today, named: a product, a stack of tools, nothing.
 - **Their words:** how that reader says the job, quoted from a source.

@@ -14,7 +14,7 @@ import { emitDtcgFiles } from '../tokens/emit-dtcg'
 import { emitJsonText } from '../tokens/emit-json'
 import { packageRoot, readFrameworkVersion, readSource } from './project'
 import { readIfExists } from './source-text'
-import { splitFlags } from './manifest'
+import { MANIFEST_PATH, readManifest, splitFlags, tokenArgv } from './manifest'
 import { emitExtra, loadExtra } from './tokens-css-extra'
 
 /** Read the value that follows a `--flag` in an argv slice; `undefined` when absent or terminal. */
@@ -390,6 +390,35 @@ function readShippedFontBlocks(pkgRoot: string): { selector: string; decls: stri
     )
     return decls.length === 0 ? [] : [{ selector: selector.trim(), decls }]
   })
+}
+
+/** A sheet without its provenance lines: two argv that draw one palette compare equal. */
+const drawn = (content: string): string =>
+  content
+    .split('\n')
+    .filter((line) => !line.includes('basalt-ui tokens:css'))
+    .join('\n')
+
+/**
+ * One line when `--out` names a sheet the manifest of `root` records with other flags: `sync` renders
+ * that sheet from the row and writes these colors away. For the CLI verb; `init` writes the row itself.
+ */
+export function noteRecordedSheet(argv: string[], cwd: string, root: string): void {
+  const flags = splitFlags(argv)
+  const out = flagValue(flags, '--out')
+  const read = readManifest(root)
+  if (out === undefined || flags.includes('--check') || read === null || 'error' in read) return
+  const row = read.manifest.tokens.find((t) => resolve(root, t.out) === resolve(cwd, out))
+  if (row === undefined) return
+  const version = readFrameworkVersion(packageRoot())
+  const wanted = renderTokens([...tokenArgv(row), '--out', row.out], root, version)
+  const written = renderTokens(flags, cwd, version)
+  if (!('files' in wanted) || !('files' in written)) return
+  if (drawn(wanted.files[0]?.content ?? '') === drawn(written.files[0]?.content ?? '')) return
+  console.log(
+    `note: ${MANIFEST_PATH} records ${row.out} with other flags (${row.flags.join(' ') || 'none'}), so ` +
+      '`basalt-ui sync` writes it back: to keep these, set them in its `tokens` row, then run `sync`.',
+  )
 }
 
 /**

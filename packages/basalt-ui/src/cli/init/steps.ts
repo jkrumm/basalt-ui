@@ -264,14 +264,22 @@ export function declareManifest(ctx: Ctx, legacy = false): { error: string } | n
       rest: {},
     } satisfies Manifest)
   const rows = tokenRows(ctx.args)
-  const declared = new Set(rows.map((r) => r.out))
+  // A declared row takes its recorded one's place (and its other keys), so a second run keeps the list.
+  const declared = new Map(rows.map((r) => [r.out, r]))
+  const recorded = new Set(base.tokens.map((t) => t.out))
   const merged = { ...base.roots, ...Object.fromEntries(roots.map((r) => [r, profile])) }
   const manifest: Manifest = {
     ...base,
     // The default profile is the highest declared one: a second root below it never replaces it.
     profile: Object.values(merged).reduce(higher, profile),
     roots: merged,
-    tokens: [...base.tokens.filter((t) => !declared.has(t.out)), ...rows],
+    tokens: [
+      ...base.tokens.map((t) => {
+        const next = declared.get(t.out)
+        return next === undefined ? t : { ...t, ...next }
+      }),
+      ...rows.filter((r) => !recorded.has(r.out)),
+    ],
     harnesses:
       ctx.args.harnesses ?? base.harnesses ?? detectHarnesses(ctx.root, findRepoRoot(ctx.root)),
     ...localeKeys(ctx.args.locales, base.partialLocales),
@@ -1061,10 +1069,8 @@ export function seedDesign(ctx: Ctx): void {
   if (template === null) return void ctx.problems.push(`${ctx.pkgRoot} ships no DESIGN.md.tpl`)
   const [first = '.'] = ctx.args.roots
   const series = ctx.args.extra ?? join(first === '.' ? 'src' : first, 'basalt.tokens.ts')
-  const accent = ctx.args.identity[ctx.args.identity.indexOf('--accent') + 1]
   const vars: Record<string, string> = {
     APP_NAME: appName(ctx.root),
-    ACCENT_HUE: ctx.args.identity.includes('--accent') && accent !== undefined ? accent : 'blue',
     SERIES_MODULE_PATH: series,
   }
   const text = template.replace(/\{\{(\w+)\}\}/g, (all, key: string) => vars[key] ?? all)
