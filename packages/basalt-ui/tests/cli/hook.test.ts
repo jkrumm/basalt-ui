@@ -457,6 +457,66 @@ describe('an edit no file of which can hold a finding starts no bin', () => {
   })
 })
 
+describe('a stop with no changed lintable file starts no bin', () => {
+  const stop = (t: Tree, env?: Record<string, string>) => {
+    const input = { session_id: `stop-${t.root}` }
+    const out = hook(t, { event: 'stop', input, ...(env === undefined ? {} : { env }) })
+    return { ...out, starts: starts(t) }
+  }
+  const quiet = { code: 0, err: '', starts: 0 }
+
+  it('skips a clean tree, and one whose changes are not lintable or under no root', () => {
+    const t = tree('single')
+    expect(stop(t)).toEqual(quiet)
+    writeFileSync(join(t.root, 'src/notes.md'), 'x\n')
+    offender(t, 'scripts/tool.ts')
+    expect(stop(t)).toEqual(quiet)
+  })
+
+  it('asks the bin about a changed, an untracked and a renamed file, which still blocks once', () => {
+    const seeds: ((t: Tree) => void)[] = [
+      (t) => void offender(t, 'src/clean.tsx'),
+      (t) => void offender(t, 'src/new/deep.tsx'),
+    ]
+    for (const seed of seeds) {
+      const t = tree('single')
+      seed(t)
+      const first = stop(t)
+      expect(first).toMatchObject({ code: 2, starts: 1 })
+      expect(first.err).toMatch(FINDING)
+      expect(stop(t)).toMatchObject({ code: 0, starts: 1 })
+    }
+    // Renamed to a name with no lintable extension, only the old name says that a source file changed.
+    for (const to of ['src/moved.tsx', 'src/moved.txt']) {
+      const t = tree('single')
+      spawnSync('git', ['mv', 'src/clean.tsx', to], { cwd: t.root })
+      expect(stop(t)).toMatchObject({ code: 0, starts: 1 })
+    }
+  })
+
+  it('finds a change of an install below the repository root', () => {
+    const t = tree('single')
+    const root = join(t.root, 'apps/web')
+    for (const dir of ['.basalt', 'src', 'node_modules']) {
+      cpSync(join(t.root, dir), join(root, dir), { recursive: true })
+    }
+    spawnSync('git', ['add', 'apps/web/src', 'apps/web/.basalt'], { cwd: t.root })
+    const user = ['-c', 'user.name=t', '-c', 'user.email=t@t']
+    spawnSync('git', [...user, 'commit', '-qm', 'web'], { cwd: t.root })
+    const web = { ...t, root, bin: join(root, 'node_modules/.bin/basalt-ui') }
+    expect(stop(web)).toEqual(quiet)
+    offender(web, 'src/clean.tsx')
+    expect(stop(web).starts).toBe(1)
+  })
+
+  it('asks the bin where git fails, or BASALT_CWD moves the install', () => {
+    const t = tree('single')
+    expect(stop(t, { BASALT_CWD: t.root }).starts).toBe(1)
+    rmSync(join(t.root, '.git'), { recursive: true })
+    expect(stop(t)).toMatchObject({ code: 2, starts: 1 })
+  })
+})
+
 describe('the shim', () => {
   it('carries the extensions and the root rule of the CLI', () => {
     expect(SHIM).toContain(`const LINTABLE = ${String(LINTABLE)}\n`)

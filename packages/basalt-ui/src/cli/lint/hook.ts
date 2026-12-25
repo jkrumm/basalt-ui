@@ -212,6 +212,7 @@ function stop(project: Project, input: HookInput): number {
   if (existsSync(counter)) return 0
   const root = real(project.root)
   const own = changedFiles(project).filter((f) => !nestedInstall(root, join(root, f)))
+  if (own.length === 0) return 0
   const findings = unheld(project, own)
   if (findings.length === 0) return 0
   mkdirSync(dirname(counter), { recursive: true })

@@ -1,0 +1,5 @@
+kind: Changed
+body: The stop hook answers without starting the CLI when git lists no changed lintable file under the declared roots, so a turn that edited none ends about a second sooner. Run basalt-ui sync to take it.
+time: 2026-12-25T11:00:51.484647+01:00
+custom:
+    Issues: "10747"
