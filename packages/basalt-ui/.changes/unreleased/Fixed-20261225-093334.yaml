@@ -1,5 +1,5 @@
 kind: Fixed
-body: labelHidden on a control registered with createAppForm hides the label
+body: "`labelHidden` on a control registered with `createAppForm` now hides the label."
 time: 2026-12-25T09:33:34.374037+01:00
 custom:
     Issues: "11014"
