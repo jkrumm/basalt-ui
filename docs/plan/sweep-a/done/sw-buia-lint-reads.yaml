@@ -2,6 +2,8 @@ title: 'A lint run reports every finding it was given'
 kind: bug
 prio: 20
 after: [sw-buia-cli-cycle, sw-buib-edit-hook]
+issue: 11232
+outcome: done
 facts:
   why: |-
     Four faults make the check that agents and hooks trust say less than it saw. The worst: when any finding of a batch quotes the text "No files found", the whole batch of up to 200 files reads as clean. label-literal quotes the literal, so one emptyText of that wording in an app with two locales hides every other finding.
