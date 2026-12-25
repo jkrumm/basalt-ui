@@ -66,6 +66,18 @@ function writeJson(path: string, value: unknown): void {
 const work = mkdtempSync(join(tmpdir(), 'basalt-upgrade-'))
 // bun extracts each warm `bun add` into $TMPDIR and never removes it: the scratch carries its own, removed in finally.
 process.env['BUN_TMPDIR'] = work
+// cooldown_bun writes its bunfig here (cooldown-install.sh).
+process.env['XDG_CONFIG_HOME'] = work
+
+/** `bun add` under the release cooldown, as every pack-test install. */
+const bunAdd = (cwd: string, specs: string[]) =>
+  must(cwd, [
+    'bash',
+    '-c',
+    '. "$0"; cooldown_bun add "$@"',
+    join(PKG, 'scripts/cooldown-install.sh'),
+    ...specs,
+  ])
 
 function unpack(tgz: string, name: string): string {
   const dir = join(work, name)
@@ -176,10 +188,10 @@ function main(tgz: string): void {
     return JSON.parse(r.out) as MigrateReport
   }
 
-  must(app, ['bun', 'add', first, ...peers, ...types])
+  bunAdd(app, [first, ...peers, ...types])
   const before = tsc()
   expect('on 3.0.0 the app passes tsc', before.code === 0, before.out)
-  must(app, ['bun', 'add', second])
+  bunAdd(app, [second])
   const broken = tsc()
   expect(
     'on 3.1.0 the old prop fails tsc',
