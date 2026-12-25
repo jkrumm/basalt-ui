@@ -1,0 +1,19 @@
+title: 'A disabled or loading action on a KanbanCard looks like one'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/cards/kanban-card.tsx
+  - packages/basalt-ui/src/cards/kanban-card.test.tsx
+facts:
+  why: |-
+    940413c5c (row sw-ship-bui-kanban-live) draws such an action as a disabled button, but the card's button class has no paint for it: full strength, raised, bright under the pointer. The card head and the card menu dim theirs, and the head says aria-busy while loading.
+  what: |-
+    packages/basalt-ui/src/cards/kanban-card.tsx:60-61 (BUTTON), 147-158, 220-236; core/frame-head.tsx:103 (the pattern).
+  change: |-
+    disabled:opacity-50 in BUTTON, and aria-busy while loading on both buttons, as in frame-head. No pointer-events-none: the pointer keeps its not-allowed form.
+  acceptance: |-
+    The table test of the row before also expects the class, and aria-busy for loading; red before. bun run check passes. A changie fragment.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    Any other look of the card.

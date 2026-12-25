@@ -1,0 +1,25 @@
+title: 'A synced setting survives an unreachable server with an Eden transport too'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/data/unwrap.ts
+  - packages/basalt-ui/src/data/synced-runtime.ts
+  - packages/basalt-ui/src/data/live/connection.ts
+facts:
+  why: |-
+    Rests of the row sw-buia-synced-offline (c938f14d1, 6d728c56d), each run on the tree by a second reader.
+    1. Eden answers a failed fetch with an error of status 503 whose value is the TypeError. unwrap passes it on, so it reads as a refusal: the setting jumps back, and the connection store takes it for an answer. The example of createSyncedState uses this transport.
+    2. A setting kept for later is sent when the tab is hidden, into a proxy's 502 or 503, and is then rolled back.
+    3. An outage that the push channel saw while nothing was mounted is dropped when the first indicator mounts, because older data counts as a later answer. New with 6d728c56d.
+  what: |-
+    packages/basalt-ui/src/data/unwrap.ts:24-28, synced-runtime.ts:263-270, 322-335 and 499-501, live/connection.ts:78, 170-176 and 201-208.
+  change: |-
+    1. asNetworkError also maps an error whose value is a TypeError or NetworkError to a NetworkError.
+    2. In send()'s catch a patch that was already kept for later stays so through a transient answer; a 4xx still rolls back.
+    3. fail() remembers the newest own data of that moment, and attach() drops the outage only for data newer than that.
+  acceptance: |-
+    Tests, red before: a save through unwrap with { status: 503, value: TypeError }: kept, offline, sent after the next load that answers, and three of them make the store unreachable; a 503 with a body of the server stays a refusal; kept, then 503 on hiding: kept, and sent later; own data, then three failures of the channel without a subscriber: the first one reads offline. The two tests of a held outage pass unchanged. bun run check passes. A changie fragment.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    Forms and plain mutations.
