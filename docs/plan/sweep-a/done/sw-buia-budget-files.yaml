@@ -2,6 +2,8 @@ title: 'Unit tests stop measuring again what the budget gate measures'
 kind: chore
 prio: 30
 after: [sw-buib-contract-pins]
+issue: 10943
+outcome: done
 facts:
   why: |-
     The unit suite measures every token row again, one through a Tailwind process, and builds the router row with Vite. The gate has just done both. One of these tests cannot fail; another turns red at one byte of growth although the gate grants 128 B. Two tests repeat ceilings, so each raise needs a second edit in a shared line.
