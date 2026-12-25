@@ -1,6 +1,8 @@
 title: 'Clock, stored state, day bounds and frame streams hold at their edges'
 kind: bug
 prio: 20
+issue: 10627
+outcome: done
 facts:
   why: |-
     Five faults in four core modules. Each gives a wrong value or a leak without an error. No consumer report names one yet; the server path is supported (docs/v3/BRIEF.md:41) but no app of ours renders Schedule on a long-running server.
