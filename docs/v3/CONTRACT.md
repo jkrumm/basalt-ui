@@ -198,7 +198,7 @@ verb, from `COMMAND_OPTIONS` and the two help texts:
 - `docs`: no flags
 - `parts`: `--json`
 - `migrate`: `--from`, `--profile`, `--json`, `--check`
-- `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--baseline`, `--rename`, `--hook`
+- `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--baseline`, `--rename`, `--hook`, `--no-oxlint`
 - `tokens:css`: `--out`, `--check`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--accents`, `--pick`, `--extra`, `--format`, `--only`, `--selector-attribute`, `--selector-class`, `--light-class`, `--dark-value`, `--light-value`, `--default-scheme`, `--media-fallback`
 - `fonts:css`: `--out`, `--check`
 - `diagram`: `--out`, `--check`
