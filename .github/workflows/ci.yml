@@ -435,7 +435,7 @@ jobs:
 
       # ---- gate ----
       # What no other job runs: `make check CI_SPLIT=1`, which is `make ci-gate` (generated-file gates, the literal, recipe, README and playground-lint
-      # checks, the guard-completeness gate and the test ledger), then the pack test: it is here and not in `checks` so neither job
+      # checks, check-test-waits, check-managed-lint, the guard-completeness gate and the test ledger), then the pack test: it is here and not in `checks` so neither job
       # takes more than a few minutes and a pull request run ends within five. Every other step of `make check`
       # runs in `checks`, `unit` or a `layout` shard, so the whole of `check` runs once per head. There is no `factory`
       # on a hosted runner, so the slot wrapper is bare. Whole on every run.

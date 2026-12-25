@@ -127,6 +127,8 @@ ci-gate:
 	@bun run check-recipes-lint
 	@bun run check-readme-types
 	@bun run check-playground-lint
+	@bun run check-test-waits
+	@bun packages/basalt-ui/scripts/check-managed-lint.ts
 	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 
 check-pre:
@@ -223,10 +225,10 @@ verify: ## Probe production — exit 0 means https://basalt-ui.com/ is live and 
 deploy: ## No-op — the site is deployed by CI on push (npm publishing is `make release`)
 	@echo "deployed by CI on push"
 
-# Bounded tail, never -f: reads the production marketing container's logs and returns. The compose
+# Bounded tail, never --follow: reads the production marketing service's logs through RollHook and returns. The
 # service name matches the deploy image (basalt-ui-marketing, .github/workflows/deploy.yml).
 logs: ## Print the last 200 lines of the production container's logs, then exit
-	@ssh vps 'docker logs --tail 200 $$(docker ps -q --filter "label=com.docker.compose.service=basalt-ui-marketing" | head -n1)'
+	@rollhook logs --service basalt-ui-marketing --tail 200 --format plain
 
 # The production image build without the push: CI deploys on every apps/marketing/** change, and a root
 # bun.lock change reaches the image too, so a lockfile refresh is checked here before it lands.
