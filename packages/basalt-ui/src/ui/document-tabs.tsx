@@ -142,7 +142,8 @@ export function DocumentTabs({
   const scope = useId()
   const root = useRef<HTMLDivElement>(null)
   const [said, setSaid] = useState('')
-  const focusId = useRef<string | null>(null)
+  // The tab to focus once the strip re-renders; after a close, only once `gone` has left it.
+  const pendingFocus = useRef<{ id: string; gone?: string } | null>(null)
   const pinnedCount = tabs.filter((tab) => tab.pinned === true).length
   const labels: Labels = {
     close: t('common.close'),
@@ -161,7 +162,7 @@ export function DocumentTabs({
     if (final === from) return
     onMove({ id, from, to: final })
     setSaid(t('sortable.moved', tab.label, final + 1, tabs.length))
-    focusId.current = id
+    pendingFocus.current = { id }
   }
 
   const dropped = useEffectEvent((id: string, overId: string, edge: DragEdge): void => {
@@ -184,18 +185,21 @@ export function DocumentTabs({
   // A moved or closed tab re-renders in its new place or is gone; its neighbour or it takes focus
   // back, unless the reader has gone elsewhere since.
   useEffect(() => {
-    const id = focusId.current
-    if (id === null) return
-    focusId.current = null
+    const pending = pendingFocus.current
+    if (pending === null || tabs.some((tab) => tab.id === pending.gone)) return
+    pendingFocus.current = null
     const active = document.activeElement
     if (active !== null && active !== document.body && root.current?.contains(active) !== true)
       return
-    root.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"] [role="tab"]`)?.focus()
+    root.current
+      ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(pending.id)}"] [role="tab"]`)
+      ?.focus()
   }, [tabs])
 
   const close = (id: string): void => {
     const index = tabs.findIndex((tab) => tab.id === id)
-    focusId.current = (tabs[index + 1] ?? tabs[index - 1])?.id ?? null
+    const next = (tabs[index + 1] ?? tabs[index - 1])?.id
+    pendingFocus.current = next === undefined ? null : { id: next, gone: id }
     onClose(id)
   }
 
