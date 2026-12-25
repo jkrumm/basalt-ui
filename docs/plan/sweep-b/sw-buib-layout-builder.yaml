@@ -19,9 +19,9 @@ facts:
   what: |-
     packages/basalt-ui/tests/layout/harness (new helper), packages/basalt-ui/tests/browser/page.ts and shared.ts, and the test files that copy the two blocks.
   change: |-
-    compileFixtureDocument({ name, dir, sheets, define, plugins }) and axeViolations(page, options), and the 1800x1200 viewport in shared.ts. Fold the five partial helpers in. Move the files in commits of at most 40. Keep each file's own sheet order and define form, its entry CSS and its assertions; keep the loud error with stderr.
+    compileFixtureDocument({ name, dir, sheets, define, plugins }) and axeViolations(page, options), and the 1800x1200 viewport in shared.ts. Fold the five partial helpers in. Move the files in commits of at most 40. Keep each file's own sheet order and define form, its entry CSS and its assertions; keep the loud error with stderr. Each test keeps its literal join(..., 'src', 'table', 'table.css') in its own file and passes it in as a sheet path, the users of expr12-support too; the helper names no src/ sheet, because scripts/layout-select.ts picks a test for a sheet change by that literal. axeViolations takes each file's run options and filter (static-article, ui-badge and ui-popups filter no impact, static-code keeps serious only), and what the browser tier imports loads no node or playwright module. A shared viewport keeps each file's viewport name and height: test names carry them.
   acceptance: |-
-    rg -l "tailwind failed" packages/basalt-ui/tests names the helper alone. The list of tests is the same before and after. The pull request's layout and browser jobs are green with no longer sum of seconds. Lines removed are stated; the readers' estimate is 1,200 to 1,800.
+    rg -l "tailwind failed" packages/basalt-ui/tests names the helper alone. The list of tests is the same before and after. The pull request's layout and browser jobs are green with no longer sum of seconds. With an uncommitted edit of src/table/table.css, `bun scripts/layout-select.ts --base HEAD` prints the same files before and after. Lines removed are stated; the readers' estimate is 1,200 to 1,800.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone. If more than half of the files need an option of their own, stop and report: then the copies are cheaper.
   not: |-
