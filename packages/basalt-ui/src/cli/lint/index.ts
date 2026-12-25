@@ -10,7 +10,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { BUDGET_PATH, countedFigure, RAISE_COMMAND, readBudget } from '../budget'
-import { noteRelocation, resolveProjectDir } from '../index'
+import { noteRelocation, resolveProjectDir } from '../project'
 import { installAllCommand } from '../package-manager'
 import {
   applyBaseline,

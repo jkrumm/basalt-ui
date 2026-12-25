@@ -5,7 +5,7 @@
  */
 import { resolve } from 'node:path'
 
-import { collectWorkspacePackages, findRepoRoot } from './index'
+import { collectWorkspacePackages, findRepoRoot } from './project'
 import { hasDependency } from './source-text'
 
 /** In the order tried: `@playwright/test` re-exports `chromium`, and an e2e package declares only it. */

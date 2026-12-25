@@ -16,7 +16,7 @@ import {
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
-import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../index'
+import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../project'
 import { DEFAULT_ROOT } from '../config'
 import { locateInstall, normalizeRoot, pickDeclaredRoot } from '../install-root'
 import { writeManifest } from '../manifest'

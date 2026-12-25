@@ -8,7 +8,7 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
-import { packageRoot, readFrameworkVersion } from '../index'
+import { packageRoot, readFrameworkVersion } from '../project'
 import { cleanupTrees, commitTree, editManifest, HEALTHY, makeTree, runCheck } from './fixture.test'
 import { buildContext } from './index'
 import { versionNotices } from './versions'

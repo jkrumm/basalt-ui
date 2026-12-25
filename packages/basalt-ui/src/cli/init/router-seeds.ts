@@ -9,7 +9,7 @@
 import { readdirSync, rmSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-import { readBasaltConfig, resolveAppDir } from '../index'
+import { readBasaltConfig, resolveAppDir } from '../project'
 import {
   CODE_ROUTED_NOTE,
   LOCALE_SEED_TEMPLATES,

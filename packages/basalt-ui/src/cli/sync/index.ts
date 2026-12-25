@@ -8,7 +8,7 @@
 import { relative } from 'node:path'
 
 import { agentFiles, sessionNote } from '../agent-note'
-import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../index'
+import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../project'
 import { rootsOf } from '../doctor/types'
 import { findManifestAbove } from '../install-root'
 import { BUDGET_FORMAT, BUDGET_PATH, migrateBudget, readBudget } from '../budget'

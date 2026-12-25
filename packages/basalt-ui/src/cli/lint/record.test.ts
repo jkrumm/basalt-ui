@@ -7,7 +7,7 @@ import { readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { cleanupTrees, commitTree, makeTree, quiet, runCheck } from '../doctor/fixture.test'
-import { packageRoot } from '../index'
+import { packageRoot } from '../project'
 import { sync } from '../sync'
 import { loadProject, rootFiles } from './engine'
 import { RECORD_PATH, recordDrift, writeRecord } from './record'

@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url'
 
 import { doctor } from '../doctor'
 import type { DoctorOptions } from '../doctor'
-import { packageRoot, readFrameworkVersion } from '../index'
+import { packageRoot, readFrameworkVersion } from '../project'
 import { init } from '../init'
 import { parseManifest } from '../manifest'
 import { sync } from './index'

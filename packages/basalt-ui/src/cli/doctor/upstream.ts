@@ -7,7 +7,7 @@
  */
 import { spawnSync } from 'node:child_process'
 
-import { readFrameworkVersion } from '../index'
+import { readFrameworkVersion } from '../project'
 import { presetProblems, rootFiles as lintFiles, scan } from '../lint/engine'
 import type { Finding } from '../lint/engine'
 import { designPath } from '../manifest'

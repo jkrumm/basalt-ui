@@ -16,7 +16,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, posix, relative, resolve, sep } from 'node:path'
 
-import { renderRulePaths } from '../index'
+import { renderRulePaths } from '../project'
 import { HARNESS_NAMES, HOOK_ADAPTERS, HOOK_TARGETS, harnessesOf, placementFor } from '../harness'
 import type { Harness, HookAdapter } from '../harness'
 import { hooksObject, mergeSettings, SHIM, stripHookEntries } from '../lint/settings'

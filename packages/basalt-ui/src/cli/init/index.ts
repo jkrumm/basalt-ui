@@ -18,7 +18,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { doctor } from '../doctor'
-import { findRepoRoot, packageRoot, readBasaltConfig, resolveAppDir } from '../index'
+import { findRepoRoot, packageRoot, readBasaltConfig, resolveAppDir } from '../project'
 import { agentFiles, sessionNote } from '../agent-note'
 import { generateRouteTree } from '../route-tree'
 import { parseLegacyLedger } from '../legacy-2x'

@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
-import { findRepoRoot } from '../index'
+import { findRepoRoot } from '../project'
 import { AGENTS_FILE, agentsPath, designPath } from '../manifest'
 import type { Manifest } from '../manifest'
 import { readText } from './types'

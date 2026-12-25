@@ -18,7 +18,7 @@ import { rootsOf } from './doctor/types'
 import { PRESET_FILE } from '../lint/weakened'
 import { SLOTS } from '../ui/slots'
 import { readRow } from './eject/ledger'
-import { packageRoot } from './index'
+import { packageRoot } from './project'
 import type { Manifest, Profile } from './manifest'
 import type { PresetFiles, Unit } from './sync/render'
 

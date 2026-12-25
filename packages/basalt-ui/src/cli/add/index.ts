@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util'
 
 import { SURFACES } from '../../surfaces'
 import type { SurfaceSpec } from '../../surfaces'
-import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../index'
+import { noteRelocation, packageRoot, readFrameworkVersion, resolveProjectDir } from '../project'
 import { DEFAULT_ROOT } from '../config'
 import { locateInstall, pickDeclaredRoot } from '../install-root'
 import { writeManifest } from '../manifest'

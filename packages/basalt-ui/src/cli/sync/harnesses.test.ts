@@ -13,7 +13,8 @@ import { dirname, join, relative } from 'node:path'
 
 import { detectHarnesses, placementOf } from '../harness'
 import { patchFiles } from '../lint/hook'
-import { packageRoot, run } from '../index'
+import { run } from '../index'
+import { packageRoot } from '../project'
 import { sync } from './index'
 import { portableSkill, rulePaths, subagentFor } from './formats'
 

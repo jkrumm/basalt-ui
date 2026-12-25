@@ -6,7 +6,7 @@
  */
 import { basename, relative, resolve } from 'node:path'
 
-import { collectWorkspacePackages, findRepoRoot } from '../index'
+import { collectWorkspacePackages, findRepoRoot } from '../project'
 import { readManifest } from '../manifest'
 import type { Manifest } from '../manifest'
 import { isSiblingApp } from '../resolver'

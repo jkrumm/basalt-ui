@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { renderRulePaths } from '../../src/cli/index'
+import { renderRulePaths } from '../../src/cli/project'
 
 const RULES = resolve(import.meta.dir, '../../agent/rules')
 const SCOPED = ['basalt-page', 'basalt-state', 'basalt-charts'] as const

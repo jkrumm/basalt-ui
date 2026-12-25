@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { designLoopLines } from '../board-freshness'
-import { findBasaltInstall, noteRelocation, packageRoot, resolveProjectDir } from '../index'
+import { findBasaltInstall, noteRelocation, packageRoot, resolveProjectDir } from '../project'
 import { findManifestAbove } from '../install-root'
 import { isSiteManifest, MANIFEST_PATH, readManifest } from '../manifest'
 import { renameRefs, siblingOf } from '../sync/sibling'
