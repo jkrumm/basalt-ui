@@ -1,0 +1,5 @@
+kind: Fixed
+body: A table with thousands of ticked rows no longer searches the whole selection once per row.
+time: 2026-12-25T13:41:23.334735+01:00
+custom:
+    Issues: "11034"
