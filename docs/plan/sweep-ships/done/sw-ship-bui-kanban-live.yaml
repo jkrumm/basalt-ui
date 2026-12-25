@@ -4,6 +4,8 @@ prio: 35
 paths:
   - packages/basalt-ui/src/cards/kanban-card.tsx
   - packages/basalt-ui/src/cards/kanban-card.test.tsx
+issue: 11184
+outcome: done
 facts:
   why: |-
     4ee33f40b (row sw-buia-core-truth) draws a disabled or loading link action as a disabled button in the card head and menu, and the release note says so in general. KanbanCard draws the same actions by itself: its primary link ignores the state, and the only entry of a menu ignores it for links and handlers.
