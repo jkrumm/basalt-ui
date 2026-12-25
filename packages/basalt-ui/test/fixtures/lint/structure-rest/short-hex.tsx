@@ -25,6 +25,12 @@ const edge = `${width}px dashed #222`
 const flipped = '#000 solid 1px'
 
 // @invalid
+const signed = { boxShadow: '0 -2px 4px #000' }
+
+// @invalid
+const leadingDot = 'drop-shadow(0 0 .5rem #333)'
+
+// @invalid
 const sheet = 'border: 1px solid #000;'
 
 // @invalid

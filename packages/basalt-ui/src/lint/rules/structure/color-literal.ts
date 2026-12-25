@@ -82,11 +82,11 @@ function literalIn(text: string): string | undefined {
   return undefined
 }
 
-const CSS_LENGTH =
-  '(?:\\d+(?:\\.\\d+)?|\\$\\{\\})(?:px|r?em|r?ch|r?ex|r?lh|r?cap|r?ic|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|in|pt|pc|q)'
+// a signed or leading-dot number: `-2px`, `.5rem`
+const NUMBER = '[-+]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)'
+const CSS_LENGTH = `(?:${NUMBER}|\\$\\{\\})(?:px|r?em|r?ch|r?ex|r?lh|r?cap|r?ic|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|in|pt|pc|q)`
 const BORDER_STYLE = '(?:solid|dashed|dotted|double|groove|ridge|inset|outset)'
 const SHORT_HEX = '(?<![\\w&#-])(#\\d{3,4})(?![\\w-])'
-const NUMBER = '\\d+(?:\\.\\d+)?'
 /** A value with a unit or a border style: what makes two numbers or words a CSS pair. */
 const UNIT_VALUE = `(?:${CSS_LENGTH}|(?<![\\w-])${BORDER_STYLE}(?![\\w-]))`
 const VALUE = `(?:${UNIT_VALUE}|${NUMBER})`
@@ -95,7 +95,7 @@ const VALUE = `(?:${UNIT_VALUE}|${NUMBER})`
  * `0 1px 2px #0008`, `#000 solid 1px`. A word or a bare number beside it is prose (`Fixes #123 4px gap`).
  */
 const BESIDE_CSS = new RegExp(
-  `(?<![\\w.#-])(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})\\s+${SHORT_HEX}` +
+  `(?<![\\w.#])(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})\\s+${SHORT_HEX}` +
     `|${SHORT_HEX}\\s+(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})(?![\\w-])`,
   'i',
 )
