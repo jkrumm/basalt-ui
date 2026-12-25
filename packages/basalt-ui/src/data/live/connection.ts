@@ -78,6 +78,8 @@ export function createConnectionStore(
   let lastUpdatedAt = newestData(client)
 
   let failures = 0
+  /** The newest data of the app's own server when the last failure was counted. */
+  let failedAt = 0
   let attempt = 0
   let desired = true
   let reachable = true
@@ -135,6 +137,7 @@ export function createConnectionStore(
 
   const fail = (): void => {
     failures += 1
+    failedAt = newestData(client, speaksForServer) ?? 0
     if (failures >= OFFLINE_AFTER) desired = false
     settle()
   }
@@ -169,7 +172,7 @@ export function createConnectionStore(
     // Catch up with what happened while nobody listened.
     online = onlineManager.isOnline()
     // The server answered while nobody listened: a held outage is stale.
-    if (!desired && (newestData(client, speaksForServer) ?? 0) > (lastUpdatedAt ?? 0)) {
+    if (!desired && (newestData(client, speaksForServer) ?? 0) > failedAt) {
       desired = true
       failures = 0
     }

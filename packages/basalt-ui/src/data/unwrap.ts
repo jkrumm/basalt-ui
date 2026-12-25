@@ -2,8 +2,9 @@
  * `unwrap`: the transport-agnostic `{ data, error }` envelope (Eden Treaty, a raw fetch wrapper)
  * to data. Throws the `error` branch (any value that is not `null`/`undefined`; one that carries
  * Eden's body in `value` gets that body's sentence as its `message`) and, when there is no error, on `null`/`undefined` data: a 204 or a silent transport failure must not resolve.
- * A fetch `TypeError` (the browser's offline failure) is rethrown as `NetworkError`, so the live
- * channel can tell a network failure from a shape error or a null-data throw.
+ * A fetch `TypeError` (the browser's offline failure), thrown or carried as the `value` of Eden's
+ * 503, is rethrown as `NetworkError`, so the live channel and a synced setting can tell a network
+ * failure from a refusal, a shape error or a null-data throw.
  *
  * One generic signature with a conditional return, so a bare `.then(unwrap)` callback keeps its
  * type (an overload pair resolves to `unknown` there).
@@ -24,8 +25,12 @@ export class NetworkError extends Error {
 export const isNetworkFailure = (error: unknown): boolean =>
   error instanceof TypeError || error instanceof NetworkError
 
-const asNetworkError = (error: unknown): unknown =>
-  error instanceof TypeError ? new NetworkError(error) : error
+const asNetworkError = (error: unknown): unknown => {
+  if (error instanceof TypeError) return new NetworkError(error)
+  // Eden answers a failed fetch with a 503 whose `value` is the failure; a server's body is never one.
+  const { status, value } = (error ?? {}) as { status?: unknown; value?: unknown }
+  return status === 503 && isNetworkFailure(value) ? new NetworkError(value) : error
+}
 
 /** Rewrites the message of an error that carries its body in `value`; the same object is thrown. */
 function asServerError(error: unknown): unknown {

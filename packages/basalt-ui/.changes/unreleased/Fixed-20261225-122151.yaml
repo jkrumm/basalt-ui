@@ -1,0 +1,5 @@
+kind: Fixed
+body: A synced setting stays when an Eden transport cannot reach the server or a proxy answers a kept save with 502 or 503, and an outage the push channel saw with nothing mounted is no longer dropped.
+time: 2026-12-25T12:21:51.19181+01:00
+custom:
+    Issues: "11252"

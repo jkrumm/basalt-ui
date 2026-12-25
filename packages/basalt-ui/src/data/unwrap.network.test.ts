@@ -67,3 +67,18 @@ describe('unwrap: an error that carries its body', () => {
     expect(apiError.message).toBe('Request failed with status 500')
   })
 })
+
+describe('unwrap: an Eden transport that could not reach the server', () => {
+  test('a 503 whose value is the fetch failure is a NetworkError', () => {
+    const failure = fetchFailure()
+    const thrown = thrownBy({ status: 503, value: failure })
+    expect(thrown).toBeInstanceOf(NetworkError)
+    expect((thrown as NetworkError).cause).toBe(failure)
+  })
+
+  test('a 503 with a body of the server stays a refusal', () => {
+    const apiError = { status: 503, value: { error: 'maintenance' } }
+    expect(thrownBy(apiError)).toBe(apiError)
+    expect(apiError).toMatchObject({ status: 503, message: 'maintenance' })
+  })
+})

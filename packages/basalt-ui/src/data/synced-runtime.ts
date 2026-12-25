@@ -196,6 +196,8 @@ export function createSyncedSession<T extends object>(
   let failed: 'error' | 'offline' | null = null
   /** A save failed on the network and nothing has answered since: the next `load()` must ask. */
   let stranded = false
+  /** The unsent patch outlived a save that did not reach the server; a proxy's 5xx cannot undo that. */
+  let kept = false
   /** The patch a refused save rolled back, kept for `retry()` until the next `set`. */
   let held: Partial<T> | null = null
   const touch: Record<string, number> = {} // per-field edit count: a load begun before an edit cannot undo it
@@ -320,7 +322,9 @@ export function createSyncedSession<T extends object>(
       const lost = flight ?? {}
       flight = null
       const unreached = isNetworkFailure(error)
-      stranded = unreached || !online()
+      const code = statusOf(error)
+      stranded = unreached || !online() || (kept && code !== undefined && !permanent(code))
+      kept = stranded
       if (stranded) {
         // Offline: the value stays on screen and goes out when the network or the server returns.
         pending = { ...lost, ...pending }
@@ -338,6 +342,7 @@ export function createSyncedSession<T extends object>(
     if (dead) return
     flight = null
     stranded = false
+    kept = false
     saves += 1
     remote = res
     env.onRemote?.(res)
