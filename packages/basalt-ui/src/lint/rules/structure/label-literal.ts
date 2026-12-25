@@ -32,7 +32,7 @@ import type { Node, Visitor } from '../../factory'
 import { isTestFile } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, isNode, nameOf, stringOf, templateQuasis, unwrapped } from './ast'
+import { child, children, isNode, nameOf, stringOf, templateQuasis, unwrapped } from '../../ast'
 
 /**
  * The props that print or announce their string: what the preset hands `react/jsx-no-literals` as

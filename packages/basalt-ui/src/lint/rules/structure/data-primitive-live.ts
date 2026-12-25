@@ -18,34 +18,26 @@
  * and one file deep. Known limits: options imported from another file, built by a helper or handed
  * to `useQuery` by name are out of reach; a name is matched by spelling, not scope.
  */
+import { child, children, isNode, nameOf, stringOf } from '../../ast'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const nameOf = (node: unknown): string | undefined =>
-  isNode(node) && (node.type === 'Identifier' || node.type === 'JSXIdentifier')
-    ? (node['name'] as string)
-    : undefined
-
 /** `liveQuery(...)` or `ns.liveQuery(...)`. */
 function isLiveQueryCall(call: Node): boolean {
-  const callee = call['callee']
+  const callee = child(call, 'callee')
   if (nameOf(callee) === 'liveQuery') return true
   return (
-    isNode(callee) &&
-    callee.type === 'MemberExpression' &&
+    callee?.type === 'MemberExpression' &&
     callee['computed'] !== true &&
-    nameOf(callee['property']) === 'liveQuery'
+    nameOf(child(callee, 'property')) === 'liveQuery'
   )
 }
 
 const isInfinity = (value: Node): boolean =>
   nameOf(value) === 'Infinity' ||
   (value.type === 'MemberExpression' &&
-    nameOf(value['object']) === 'Number' &&
-    nameOf(value['property']) === 'POSITIVE_INFINITY')
+    nameOf(child(value, 'object')) === 'Number' &&
+    nameOf(child(value, 'property')) === 'POSITIVE_INFINITY')
 
 /**
  * A non-computed `staleTime: 'static'` property, or any `staleTime` when `live` options are read:
@@ -53,13 +45,9 @@ const isInfinity = (value: Node): boolean =>
  */
 function isStaticStaleTime(node: Node, live: boolean): boolean {
   if (node.type !== 'Property' || node['computed'] === true) return false
-  const key = node['key']
-  const keyName =
-    isNode(key) && key.type === 'Literal' && typeof key['value'] === 'string'
-      ? key['value']
-      : nameOf(key)
-  const value = node['value']
-  if (keyName !== 'staleTime' || !isNode(value)) return false
+  const key = child(node, 'key')
+  const value = child(node, 'value')
+  if ((stringOf(key) ?? nameOf(key)) !== 'staleTime' || !value) return false
   if (live) return true
   return value.type === 'Literal' && value['value'] === 'static'
 }
@@ -91,11 +79,8 @@ const staleTimeSubject = (property: Node): string => {
 /** The names an options object literal spreads in (`{ ...runsQuery, ...freshFor30s }`). */
 function spreadNames(options: Node): { node: Node; name: string }[] {
   if (options.type !== 'ObjectExpression') return []
-  const properties = Array.isArray(options['properties'])
-    ? options['properties'].filter(isNode)
-    : []
-  return properties.flatMap((property) => {
-    const name = property.type === 'SpreadElement' ? nameOf(property['argument']) : undefined
+  return children(options, 'properties').flatMap((property) => {
+    const name = property.type === 'SpreadElement' ? nameOf(child(property, 'argument')) : undefined
     return name === undefined ? [] : [{ node: property, name }]
   })
 }
@@ -114,15 +99,15 @@ export const liveStaticStale: AstForm = {
     const passed: { node: Node; name: string }[] = []
     return {
       VariableDeclarator(node) {
-        const name = nameOf(node['id'])
-        const init = node['init']
-        if (name === undefined || !isNode(init)) return
+        const name = nameOf(child(node, 'id'))
+        const init = child(node, 'init')
+        if (name === undefined || !init) return
         if (init.type === 'CallExpression' && isLiveQueryCall(init)) return
         const [property] = staticStaleTimes(init, true)
         if (property) staticOptions.set(name, property)
       },
       CallExpression(node) {
-        const [options] = Array.isArray(node['arguments']) ? node['arguments'].filter(isNode) : []
+        const [options] = children(node, 'arguments')
         if (!options) return
         if (isLiveQueryCall(node)) {
           const name = nameOf(options)
@@ -134,7 +119,7 @@ export const liveStaticStale: AstForm = {
           }
           return
         }
-        if (!QUERY_HOOKS.has(nameOf(node['callee']) ?? '')) return
+        if (!QUERY_HOOKS.has(nameOf(child(node, 'callee')) ?? '')) return
         for (const property of staticStaleTimes(options)) report(property, "staleTime: 'static'")
       },
       'Program:exit'() {

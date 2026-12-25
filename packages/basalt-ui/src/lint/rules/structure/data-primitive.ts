@@ -28,30 +28,13 @@
  * `import-boundary` (`data-library`), as is `swr`;
  * SWR's `refreshInterval` key still reports here as a `refetch-interval`.
  */
+import { child, children, nameOf, someDescendant } from '../../ast'
 import type { FormContext, Node, Visitor } from '../../factory'
 import { isTestFile, mergeVisitors } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
 import { dataPrimitiveLiveForms } from './data-primitive-live'
 import { CHART_KINDS } from './primitive-bypass'
-
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node | undefined, key: string): Node | undefined => {
-  const value = node?.[key]
-  return isNode(value) ? value : undefined
-}
-
-const nodesIn = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
 
 /** A property key or string literal value read as a plain name. */
 const keyName = (property: Node): string | undefined => {
@@ -115,21 +98,6 @@ function seamTracker(name: string): { visitor: Visitor; declared: () => boolean 
       },
     },
   }
-}
-
-/** Depth-first walk of an AST subtree, skipping the `parent` back-reference. */
-function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
-  const stack: Node[] = [root]
-  while (stack.length > 0) {
-    const node = stack.pop() as Node
-    if (test(node)) return true
-    for (const [key, value] of Object.entries(node)) {
-      if (key === 'parent' || key === 'loc' || key === 'range') continue
-      if (Array.isArray(value)) stack.push(...value.filter(isNode))
-      else if (isNode(value)) stack.push(value)
-    }
-  }
-  return false
 }
 
 /** TanStack Query's polling keys, and SWR's `refreshInterval` (the import itself is import-boundary's). */
@@ -215,7 +183,7 @@ function functionName(fn: Node): string | undefined {
 /** `res.body!.pipeThrough(new TextDecoderStream()).pipeTo(new WritableStream({ … }))`: a chain rooted in `.body` that ends in a hand-written sink. */
 function isBodyPipeToSink(call: Node): boolean {
   if (!isMethodCall(call, 'pipeTo')) return false
-  const [sink] = nodesIn(call, 'arguments')
+  const [sink] = children(call, 'arguments')
   if (sink?.type !== 'NewExpression' || nameOf(child(sink, 'callee')) !== 'WritableStream') {
     return false
   }
@@ -267,7 +235,7 @@ const STREAM_PARAMS: ReadonlySet<string> = new Set(['body', 'stream'])
 /** A `ReadableStream` type annotation (`ReadableStream<Uint8Array>`, or one member of a union). */
 function isStreamType(annotation: Node | undefined): boolean {
   const type = child(annotation, 'typeAnnotation')
-  const members = type?.type === 'TSUnionType' ? nodesIn(type, 'types') : type ? [type] : []
+  const members = type?.type === 'TSUnionType' ? children(type, 'types') : type ? [type] : []
   return members.some(
     (member) =>
       member.type === 'TSTypeReference' && nameOf(child(member, 'typeName')) === 'ReadableStream',
@@ -280,11 +248,11 @@ function isStreamType(annotation: Node | undefined): boolean {
  */
 function streamParams(fn: Node): Set<string> {
   const names = new Set<string>()
-  for (const param of nodesIn(fn, 'params')) {
+  for (const param of children(fn, 'params')) {
     const id = param.type === 'AssignmentPattern' ? child(param, 'left') : param
     if (id?.type === 'ObjectPattern') {
       // `({ body }: Response)`, `({ body: stream = fallback })`: the body of a response handed in
-      for (const property of nodesIn(id, 'properties')) {
+      for (const property of children(id, 'properties')) {
         if (property.type !== 'Property' || keyName(property) !== 'body') continue
         const value = child(property, 'value')
         const target = value?.type === 'AssignmentPattern' ? child(value, 'left') : value
@@ -476,9 +444,9 @@ const unwrapTypes = (node: Node | undefined): Node | undefined => {
  */
 const isEmptyArray = (node: Node | undefined): boolean => {
   const at = unwrapTypes(node)
-  if (at?.type === 'ArrayExpression') return nodesIn(at, 'elements').length === 0
+  if (at?.type === 'ArrayExpression') return children(at, 'elements').length === 0
   if (at?.type !== 'CallExpression' && at?.type !== 'NewExpression') return false
-  if (nodesIn(at, 'arguments').length > 0) return false
+  if (children(at, 'arguments').length > 0) return false
   const callee = child(at, 'callee')
   if (at.type === 'CallExpression' && callee?.type === 'MemberExpression') {
     return globalName(child(callee, 'object')) === 'Array' && methodName(at) === 'of'
@@ -531,13 +499,13 @@ const isConstDeclarator = (node: Node): boolean =>
 /** What a `useMemo(() => expr)` or `useMemo(() => { return expr })` returns. */
 function memoReturn(call: Node): Node | undefined {
   if (methodName(call) !== 'useMemo') return undefined
-  const [factory] = nodesIn(call, 'arguments')
+  const [factory] = children(call, 'arguments')
   if (factory?.type !== 'ArrowFunctionExpression' && factory?.type !== 'FunctionExpression') {
     return undefined
   }
   const body = child(factory, 'body')
   if (body?.type !== 'BlockStatement') return body
-  const statements = nodesIn(body, 'body')
+  const statements = children(body, 'body')
   const [only] = statements
   return statements.length === 1 && only?.type === 'ReturnStatement'
     ? child(only, 'argument')
@@ -575,7 +543,7 @@ export const chartDataFallback: AstForm = {
           sources.set(name, init.type === 'CallExpression' ? (memoReturn(init) ?? init) : init)
         }
         if (id?.type !== 'ObjectPattern' || init?.type !== 'CallExpression') return
-        for (const prop of nodesIn(id, 'properties')) {
+        for (const prop of children(id, 'properties')) {
           const value = child(prop, 'value')
           if (value?.type !== 'AssignmentPattern' || !isEmptyArray(child(value, 'right'))) continue
           const local = nameOf(child(value, 'left'))
@@ -645,7 +613,7 @@ export const timerRefetch: AstForm = {
   id: 'timer-refetch',
   detect: ({ report }: FormContext): Visitor => ({
     CallExpression(node) {
-      const [callback] = nodesIn(node, 'arguments')
+      const [callback] = children(node, 'arguments')
       const hook = methodName(node)
       if (hook !== undefined && INTERVAL_HOOKS.has(hook)) {
         if (refetchesIn(callback)) report(node, `${hook}(… refetch)`)

@@ -19,6 +19,7 @@
  * and called under that import is not read; a `queryClient.query({ queryKey, … })` literal in a
  * loader or a handler is not read; a key built by a same-file function is not followed.
  */
+import { child, children, stringOf } from '../../ast'
 import type { FormContext, Node, Visitor } from '../../factory'
 import { isTestFile } from '../../factory'
 import type { AstForm } from '../../rule-table'
@@ -29,18 +30,6 @@ type HostContext = FormContext['context'] & {
   readonly physicalFilename?: string
 }
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-const child = (node: Node | undefined, key: string): Node | undefined => {
-  const value = node?.[key]
-  return isNode(value) ? value : undefined
-}
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-const text = (node: Node | undefined): string | undefined =>
-  node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
 const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' ? (node['name'] as string) : undefined
 
@@ -68,7 +57,7 @@ const unwrapped = (node: Node | undefined): Node | undefined => {
 const keyName = (property: Node): string | undefined => {
   if (property.type !== 'Property' || property['computed'] === true) return undefined
   const key = child(property, 'key')
-  return nameOf(key) ?? text(key)
+  return nameOf(key) ?? stringOf(key)
 }
 
 const writesQueryKey = (node: Node | undefined): boolean =>
@@ -193,7 +182,7 @@ export const queryDefinition: AstForm = {
     }
     return {
       ImportDeclaration(node) {
-        const definers = definersOf(text(child(node, 'source')) ?? '')
+        const definers = definersOf(stringOf(child(node, 'source')) ?? '')
         if (!definers) return
         for (const specifier of children(node, 'specifiers')) {
           const local = nameOf(child(specifier, 'local'))
@@ -201,7 +190,7 @@ export const queryDefinition: AstForm = {
           if (specifier.type === 'ImportNamespaceSpecifier') namespaces.set(local, definers)
           if (specifier.type !== 'ImportSpecifier') continue
           const imported = child(specifier, 'imported')
-          const name = nameOf(imported) ?? text(imported)
+          const name = nameOf(imported) ?? stringOf(imported)
           if (name !== undefined && definers.has(name)) locals.set(local, name)
         }
       },

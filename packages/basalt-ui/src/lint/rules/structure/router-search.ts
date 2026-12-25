@@ -35,6 +35,7 @@
  * The `<ViewTransition>` around `Outlet` form of the original row was removed on 2026-11-11 (zero
  * consumer hits, allow-padding S2); the router's `defaultViewTransition` owns it.
  */
+import { child, children, isNode, nameOf, someDescendant, stringOf } from '../../ast'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
@@ -107,27 +108,6 @@ function isLocallyBound(node: Node, name: string): boolean {
   return false
 }
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
-
-const stringValue = (node: Node | undefined): string | undefined =>
-  node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
-
 const isFunction = (node: Node | undefined): node is Node =>
   node?.type === 'ArrowFunctionExpression' || node?.type === 'FunctionExpression'
 
@@ -135,7 +115,7 @@ const isFunction = (node: Node | undefined): node is Node =>
 const keyOf = (property: Node): string | undefined => {
   if (property['computed'] === true) return undefined
   const key = child(property, 'key')
-  return nameOf(key) ?? stringValue(key)
+  return nameOf(key) ?? stringOf(key)
 }
 
 const NESTED_FUNCTIONS: ReadonlySet<string> = new Set([
@@ -164,21 +144,6 @@ function returned(fn: Node): Node[] {
     }
   }
   return found
-}
-
-/** Depth-first walk of a subtree, skipping the `parent` back-reference. */
-function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
-  const stack: Node[] = [root]
-  while (stack.length > 0) {
-    const node = stack.pop() as Node
-    if (test(node)) return true
-    for (const [key, value] of Object.entries(node)) {
-      if (key === 'parent' || key === 'loc' || key === 'range') continue
-      if (Array.isArray(value)) stack.push(...value.filter(isNode))
-      else if (isNode(value)) stack.push(value)
-    }
-  }
-  return false
 }
 
 /** A value under `as`, `satisfies`, `!` and parentheses: the cast hides the shape, not the value. */
@@ -251,7 +216,7 @@ const holdsQuery = (node: Node | undefined): boolean => {
       return typeof cooked === 'string' && cooked.includes('?')
     })
   }
-  return stringValue(node)?.includes('?') === true
+  return stringOf(node)?.includes('?') === true
 }
 
 /** `history.x(...)`, `window.history.x(...)`, `globalThis.history.x(...)`, `x` named by the caller. */

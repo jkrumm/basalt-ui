@@ -2,8 +2,9 @@
  * The structure-rest family (guardrails section 4, rows 10-15): `color-literal`,
  * `waiver-needs-reason` and `data-primitive` with every fixture block as a RuleTester case under
  * ESLint and under oxlint's `plugins-dev`; `router-search`, `control-home` and `untrusted-markdown`
- * have their own test files. One file covers the five ids because each id's owned
- * glob would otherwise need its own copy of the harness.
+ * have their own test files. `SUITES` also runs the fixtures of the ids whose test file holds only
+ * their contract rows (`emoji-chrome`, `site-copy`, `inert-control`, `native-title`, `app-copy`,
+ * `waiver-needs-mark`), so none needs its own copy of the harness.
  */
 import { afterAll, describe, expect, it } from 'bun:test'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'

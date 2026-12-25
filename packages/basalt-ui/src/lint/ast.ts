@@ -1,5 +1,5 @@
-/** The small readers the structure rules share over an ESTree node, as oxlint and ESLint hand it over. */
-import type { Node } from '../../factory'
+/** The small readers the lint rules share over an ESTree node, as oxlint and ESLint hand it over. */
+import type { Node } from './factory'
 
 export const isNode = (value: unknown): value is Node =>
   typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
@@ -21,6 +21,21 @@ export const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
     ? (node['name'] as string)
     : undefined
+
+/** Depth-first walk of a subtree, skipping the `parent` back-reference. */
+export function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
+  const stack: Node[] = [root]
+  while (stack.length > 0) {
+    const node = stack.pop() as Node
+    if (test(node)) return true
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'parent' || key === 'loc' || key === 'range') continue
+      if (Array.isArray(value)) stack.push(...value.filter(isNode))
+      else if (isNode(value)) stack.push(value)
+    }
+  }
+  return false
+}
 
 /** Type and grouping wrappers an expression is read through. */
 export const WRAPPERS: ReadonlySet<string> = new Set([

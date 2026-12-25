@@ -15,7 +15,7 @@
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, nameOf, stringOf } from './ast'
+import { child, children, nameOf, stringOf } from '../../ast'
 
 const NATIVE: ReadonlySet<string> = new Set([
   'button',

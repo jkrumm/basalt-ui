@@ -35,7 +35,7 @@ import {
   stringOf,
   templateQuasis,
   WRAPPERS,
-} from './ast'
+} from '../../ast'
 
 const FORMATTERS: ReadonlySet<string> = new Set([
   'NumberFormat',

@@ -15,10 +15,14 @@ import { resolve } from 'node:path'
 import type { LintRule } from '../../factory'
 import { buildRule } from '../../factory'
 import type { Form, RuleTable } from '../../rule-table'
+import { appCopyRules } from './app-copy'
 import { colorLiteralRules } from './color-literal'
 import { dataPrimitiveRules } from './data-primitive'
 import { emojiChromeRules } from './emoji-chrome'
+import { inertControlRules } from './inert-control'
+import { nativeTitleRules } from './native-title'
 import { siteCopyRules } from './site-copy'
+import { waiverMarkRules } from './waiver-needs-mark'
 import { waiverRules } from './waiver-needs-reason'
 
 type CaseBase = {
@@ -116,4 +120,8 @@ export const SUITES: Suite[] = [
   suiteFor(dataPrimitiveRules, 'data-primitive'),
   suiteFor(emojiChromeRules, 'emoji-chrome'),
   suiteFor(siteCopyRules, 'site-copy'),
+  suiteFor(inertControlRules, 'inert-control'),
+  suiteFor(nativeTitleRules, 'native-title'),
+  suiteFor(appCopyRules, 'app-copy'),
+  suiteFor(waiverMarkRules, 'waiver-needs-mark'),
 ]

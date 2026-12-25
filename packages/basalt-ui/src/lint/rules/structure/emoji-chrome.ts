@@ -15,7 +15,7 @@ import { isTestFile, topLevelConsts } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, isNode, nameOf, unwrapped } from './ast'
+import { child, children, isNode, nameOf, unwrapped } from '../../ast'
 
 /** The arrow ranges, in and outside the pictograph blocks, and the three legal marks. */
 const TYPOGRAPHY =

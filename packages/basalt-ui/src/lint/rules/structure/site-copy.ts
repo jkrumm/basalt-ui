@@ -17,7 +17,7 @@ import { isTestFile, TEMPLATE_HOLE } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, nameOf, stringOf, unwrapped } from './ast'
+import { child, children, nameOf, stringOf, unwrapped } from '../../ast'
 
 const WORDS_FILE = /^(?:words|untranslated|site|strings(?:\.[\w-]+)*)\.[cm]?[jt]s$/
 const TRANSLATION = /\.(?:de|es|fr|pt-br|zh)\./

@@ -22,6 +22,7 @@
  * A template literal is read with each `${...}` replaced by {@link TEMPLATE_HOLE}, so
  * `bg-${tone}-600` reaches a pattern as the token `bg-${}-600`.
  */
+import { child, children, nameOf, stringOf } from './ast'
 import type { Form, RuleEntry, RuleTable } from './rule-table'
 import { isClassForm, isEnabled, PLUGIN_NAME } from './rule-table'
 
@@ -96,31 +97,10 @@ export function isClassShaped(text: string): boolean {
 
 export const classTokens = (text: string): string[] => text.split(/\s+/).filter(Boolean)
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const stringValue = (node: Node | undefined): string | undefined =>
-  node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
-
-const identifierName = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
-
 const propertyKey = (property: Node): string | undefined => {
   if (property['computed'] === true) return undefined
   const key = child(property, 'key')
-  return identifierName(key) ?? stringValue(key)
+  return nameOf(key) ?? stringOf(key)
 }
 
 function templateText(node: Node): string {
@@ -152,7 +132,7 @@ export function topLevelConsts(program: Node): ReadonlyMap<string, Node> {
       statement.type === 'ExportNamedDeclaration' ? child(statement, 'declaration') : statement
     if (declaration?.type !== 'VariableDeclaration' || declaration['kind'] !== 'const') continue
     for (const declarator of children(declaration, 'declarations')) {
-      const name = identifierName(child(declarator, 'id'))
+      const name = nameOf(child(declarator, 'id'))
       const init = unwrap(child(declarator, 'init'))
       if (name !== undefined && init) consts.set(name, init)
     }
@@ -172,10 +152,10 @@ const HOLE_CLASS_SHAPES: ReadonlySet<string> = new Set([
 const isJoinWithSpace = (call: Node): boolean => {
   const callee = child(call, 'callee')
   if (callee?.type !== 'MemberExpression' || callee['computed'] === true) return false
-  if (identifierName(child(callee, 'property')) !== 'join') return false
+  if (nameOf(child(callee, 'property')) !== 'join') return false
   if (child(callee, 'object')?.type !== 'ArrayExpression') return false
   const [separator] = children(call, 'arguments')
-  return stringValue(separator) === ' '
+  return stringOf(separator) === ' '
 }
 
 /**
@@ -198,7 +178,7 @@ export function classStringVisitor(onString: (node: Node, text: string) => void)
     if (!node) return
     switch (node.type) {
       case 'Literal': {
-        const text = stringValue(node)
+        const text = stringOf(node)
         if (text !== undefined) scan(node, text)
         return
       }
@@ -215,7 +195,7 @@ export function classStringVisitor(onString: (node: Node, text: string) => void)
         // that reads the element (the focus seam) sees the element that takes the class.
         const init = consts.get(node['name'] as string)
         if (init?.type === 'Literal') {
-          const text = stringValue(init)
+          const text = stringOf(init)
           if (text !== undefined) scan(node, text)
         }
         if (init?.type === 'TemplateLiteral' && children(init, 'expressions').length === 0) {
@@ -298,11 +278,11 @@ export function classStringVisitor(onString: (node: Node, text: string) => void)
       consts = topLevelConsts(node)
     },
     JSXAttribute(node) {
-      const name = identifierName(child(node, 'name'))
+      const name = nameOf(child(node, 'name'))
       if (name !== undefined && CLASS_ATTRIBUTE.test(name)) collect(child(node, 'value'))
     },
     CallExpression(node) {
-      const callee = identifierName(child(node, 'callee'))
+      const callee = nameOf(child(node, 'callee'))
       const args = children(node, 'arguments')
       if (callee === 'cva') {
         const [first, second] = args
@@ -323,16 +303,16 @@ export function classStringVisitor(onString: (node: Node, text: string) => void)
       if (claimed.has(node)) return
       for (const property of children(node, 'properties')) {
         const value = child(property, 'value')
-        const text = stringValue(value)
+        const text = stringOf(value)
         if (value && text !== undefined && isClassShaped(text)) scan(value, text)
       }
     },
     ArrayExpression(node) {
       if (claimed.has(node)) return
-      const strings = children(node, 'elements').filter((el) => stringValue(el) !== undefined)
+      const strings = children(node, 'elements').filter((el) => stringOf(el) !== undefined)
       if (strings.length === 0) return
-      if (!strings.every((el) => isClassShaped(stringValue(el) as string))) return
-      for (const element of strings) scan(element, stringValue(element) as string)
+      if (!strings.every((el) => isClassShaped(stringOf(el) as string))) return
+      for (const element of strings) scan(element, stringOf(element) as string)
     },
   }
 }

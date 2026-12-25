@@ -17,6 +17,7 @@
  * The escape is a line waiver with a reason on the reported root; file-level waivers are refused by
  * `waiver-needs-reason`.
  */
+import { child, children, nameOf, someDescendant } from '../../ast'
 import { isTestFile } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
@@ -29,24 +30,6 @@ const ROUTE_FACTORIES: ReadonlySet<string> = new Set([
   'createLazyRoute',
 ])
 const FRAGMENTS: ReadonlySet<string> = new Set(['Fragment'])
-
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node | undefined, key: string): Node | undefined => {
-  const value = node?.[key]
-  return isNode(value) ? value : undefined
-}
-
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
 
 const isPascal = (name: string | undefined): name is string =>
   name !== undefined && /^[A-Z]/.test(name)
@@ -100,21 +83,6 @@ const routeOptions = (call: Node): Node | undefined => {
   if (!ROUTE_FACTORIES.has(nameOf(factory) ?? '')) return undefined
   const options = children(call, 'arguments')[0]
   return options?.type === 'ObjectExpression' ? options : undefined
-}
-
-/** Depth-first walk of a subtree, skipping the `parent` back-reference. */
-function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
-  const stack: Node[] = [root]
-  while (stack.length > 0) {
-    const node = stack.pop() as Node
-    if (test(node)) return true
-    for (const [key, value] of Object.entries(node)) {
-      if (key === 'parent' || key === 'loc' || key === 'range') continue
-      if (Array.isArray(value)) stack.push(...value.filter(isNode))
-      else if (isNode(value)) stack.push(value)
-    }
-  }
-  return false
 }
 
 const rendersPageBar = (fn: Node): boolean =>
