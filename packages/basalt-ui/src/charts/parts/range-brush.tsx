@@ -174,7 +174,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
     const start = edge?.getAttribute('data-range-handle') === 'start'
     const anchor = held === null ? bucketAt(columns, at.x) : held[start ? 1 : 0]
     const head = held === null ? anchor : held[start ? 0 : 1]
-    keys.current = null
+    if (keys.current !== null) drop()
     press.current = {
       id: event.pointerId,
       x: event.clientX,
@@ -287,7 +287,14 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
         const x = props.focused()
         const at = x === null ? -1 : buckets.findIndex((b) => b.xs.some((v) => sameX(v, x)))
         if (at < 0) return
-        now = { anchor: at, head: at }
+        // In the marked stretch the arrow widens it on that side; elsewhere a new one starts.
+        const held = spanOfValue(buckets, range.value)
+        now =
+          held === null || at < held[0] || at > held[1]
+            ? { anchor: at, head: at }
+            : step > 0
+              ? { anchor: held[0], head: held[1] }
+              : { anchor: held[1], head: held[0] }
       }
       take()
       keys.current = { anchor: now.anchor, head: Math.min(last, Math.max(0, now.head + step)) }
@@ -301,6 +308,11 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
       keys.current = null
       commit(spanOf(anchor, head))
     } else if (step !== 0) drop()
+  })
+
+  /** A keyboard draft does not outlive the focus that made it. */
+  const onFocusOut = useEffectEvent((event: FocusEvent, root: HTMLElement) => {
+    if (keys.current !== null && !root.contains(event.relatedTarget as Node | null)) drop()
   })
 
   useEffect(() => {
@@ -317,6 +329,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
     on('pointercancel', () => onPointerCancel())
     on('click', (event) => onClick(event))
     on('keydown', (event) => onKeyDown(event))
+    on('focusout', (event) => onFocusOut(event, root))
     return () => stop.abort()
   }, [])
 

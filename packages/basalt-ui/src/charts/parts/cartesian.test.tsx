@@ -3,7 +3,7 @@
  * click and Enter and inert on the server, custom `marks`, dot series and the seam registry.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { useState } from 'react'
+import { act, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { applySeams } from '../seams'
 import type { Seam } from '../seams'
@@ -476,6 +476,29 @@ describe('range', () => {
     expect(seen).toHaveLength(1)
     await key(stop, 'Escape')
     expect(seen.at(-1)).toBeNull()
+  })
+
+  test('Shift and an arrow widen a marked stretch from inside it', async () => {
+    const { chart, seen } = await mounted({ focused: true, start: stretch(2, 5) })
+    const stop = chart.querySelector('[data-chart-focus]')!
+    // From rest the first arrow enters at the oldest datum: the fourth reaches 23:00.
+    for (const _ of [0, 1, 2, 3]) await key(stop, 'ArrowRight')
+    await key(stop, 'ArrowRight', true)
+    await key(stop, 'Enter')
+    expect(seen).toEqual([stretch(2, 6)])
+  })
+
+  test('a keyboard draft is dropped when focus leaves the chart', async () => {
+    const { chart, seen } = await mounted({ focused: true })
+    const stop = chart.querySelector('[data-chart-focus]')!
+    await key(stop, 'ArrowRight')
+    await key(stop, 'ArrowRight', true)
+    expect(veils(chart)).toBe(2)
+    await act(async () => {
+      stop.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }))
+    })
+    expect(veils(chart)).toBe(0)
+    expect(seen).toEqual([])
   })
 
   test('a tap marks one bucket, a second the stretch between; a moving finger marks nothing', async () => {

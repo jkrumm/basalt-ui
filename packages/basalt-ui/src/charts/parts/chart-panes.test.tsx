@@ -10,6 +10,7 @@ import type { ChartStretch, Series } from '../contract'
 import { CartesianChart } from './cartesian'
 import { ChartCard } from './chart-card'
 import { ChartPanes, paneHeights, panesFloorPx } from './chart-panes'
+import { RangeNavigator } from './range-navigator'
 import { chartsIn, mountRange, pointer, unmountRange, xOf, yOf } from '../../../tests/support/range'
 
 const host = (markup: string): HTMLElement => {
@@ -110,6 +111,34 @@ describe('range across panes', () => {
   const pane = () => (
     <CartesianChart label="V" data={rows} x={{ value: (r: Row) => r.d }} series={[series]} />
   )
+
+  test('a navigator strip takes no part in the range', async () => {
+    const day = (i: number): Date => new Date(Date.UTC(2026, 8, 1 + i))
+    const days = Array.from({ length: 30 }, (_, i) => ({ t: day(i), v: i }))
+    const el = await mountRange(
+      <ChartCard
+        title="Panes"
+        panes={[
+          {
+            chart: () => (
+              <RangeNavigator
+                label="Window"
+                data={days}
+                x={(d) => d.t}
+                y={(d) => d.v}
+                color={{ light: 'var(--basalt-line)', dark: 'var(--basalt-line)' }}
+                window={{ useValue: () => [{ preset: 'all' }, () => {}] }}
+                spans={{ all: 'all' }}
+              />
+            ),
+          },
+        ]}
+        range={{ value: { from: day(2), to: day(5) }, onChange: () => {} }}
+      />,
+    )
+    expect(el.querySelector('[data-basalt-navigator]')).not.toBeNull()
+    expect(el.querySelector('[data-basalt-range]')).toBeNull()
+  })
 
   test('a drag in one pane marks both and commits once', async () => {
     const seen: (ChartStretch<number | Date | string> | null)[] = []

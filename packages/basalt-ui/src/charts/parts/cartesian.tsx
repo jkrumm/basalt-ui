@@ -412,9 +412,16 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     )
   }, [])
   // Without a `focus` the engine's own focused point is the one the keys widen from.
-  const onFocusDatum = useCallback((datum: unknown) => {
-    engineDatum.current = (datum as { datum?: D } | null)?.datum ?? (datum as D | null)
-  }, [])
+  // The engine reports the datum or the plot row holding it.
+  const onFocusDatum = useCallback(
+    (datum: unknown) => {
+      engineDatum.current =
+        datum === null || props.data.includes(datum as D)
+          ? (datum as D | null)
+          : ((datum as { datum: D }).datum ?? null)
+    },
+    [props.data],
+  )
   // Panes of one card share the widest y gutter unless the page fixed its own (`y.gutter`).
   const pane = useContext(PaneGutterContext)
   const paneTools = useContext(PaneToolsContext)
