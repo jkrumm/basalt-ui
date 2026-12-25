@@ -2,6 +2,8 @@ title: 'doctor passes what init wrote, for the site and tokens profiles and a se
 kind: bug
 prio: 20
 after: [sw-buia-init-tokens]
+issue: 11402
+outcome: done
 facts:
   why: |-
     An agent that sets up a content site, a tokens-only app or a second root follows the documented steps and ends with a failing doctor whose fix line does not fix it. One case cannot be left at all: a lower-profile root added by hand gets a floor it can never meet, and the edit hook refuses to change that file.
