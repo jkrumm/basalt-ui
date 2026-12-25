@@ -359,7 +359,6 @@ export const declaration: AstForm = {
     /** Name to every initialiser declared under it: two scopes share a name, and none is missed. */
     const consts = new Map<string, Node[]>()
     const roots: Node[] = []
-    const strings: { node: Node; what: string }[] = []
     const calls: Node[] = []
 
     const seen = new Set<Node>()
@@ -394,6 +393,8 @@ export const declaration: AstForm = {
         if (found) flag(found, 'labels')
       }
     }
+    /** The key and name pairs being followed: `const a = b; const b = a` ends where it closes. */
+    const following = new Set<string>()
     const label = (key: string, node: Node | undefined, depth: number): void => {
       const at = unwrapped(node)
       if (!at) return
@@ -404,7 +405,11 @@ export const declaration: AstForm = {
       const found = literalText(at, (text) => isLabelField(key, text))
       if (found) return flag(found, key)
       if (at.type === 'Identifier') {
+        const alias = `${key}:${nameOf(at)}`
+        if (following.has(alias)) return
+        following.add(alias)
         follow(at, (init) => label(key, init, depth + 1))
+        following.delete(alias)
         return
       }
       // A lazy label (`LazyLabel`) is its returned value: `label: () => 'Runs'` is as literal.
@@ -594,10 +599,6 @@ export const declaration: AstForm = {
             if (blockSpecs.has(nameOf(child(declarator, 'id')) ?? '')) continue
             moduleScan(child(declarator, 'init'), 0)
           }
-        }
-        for (const { node, what } of strings) {
-          const found = literalText(node)
-          if (found) flag(found, what)
         }
       },
     }

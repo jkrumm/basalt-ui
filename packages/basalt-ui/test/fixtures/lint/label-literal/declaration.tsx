@@ -152,3 +152,17 @@ export const steps = [{ do: 'title', seat: 0, title: TOPIC }, { do: 'title', sea
 export const steps = [{ do: 'title', seat: 0, title: 'Checkout: pay with a saved card' }]
 // @invalid
 export const A = () => <RowList items={[{ label: name, value: age, valueTooltip: '9 Nov 2026' }]} />
+// @valid
+// Two constants that alias each other end the read instead of overflowing the stack.
+const first = second
+const second = first
+export const A = () => <Card footer={[{ label: first }]} />
+// @invalid
+// Two scopes share the names: the alias pair hides no text the other scope declares.
+const first = second
+const second = first
+const inner = () => {
+  const second = 'Runs today'
+  return second
+}
+export const A = () => <Card footer={[{ label: first }]} />
