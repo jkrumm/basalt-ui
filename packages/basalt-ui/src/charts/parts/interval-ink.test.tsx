@@ -105,7 +105,7 @@ describe('the tint cap', () => {
 })
 
 type Span = { id: number; row: string; start: number; end: number; kind: K; label: string | null }
-type K = 'deep' | 'pale' | 'blue' | 'grey' | 'free' | 'block'
+type K = 'deep' | 'pale' | 'blue' | 'grey' | 'free' | 'block' | 'hatch'
 const SERIES: readonly IntervalSeries<K>[] = [
   { key: 'deep', label: 'Deep', color: { light: '#000000', dark: '#1a1a1a' } },
   { key: 'pale', label: 'Pale', color: { light: '#f0f0f0', dark: '#ffffff' } },
@@ -118,6 +118,7 @@ const SERIES: readonly IntervalSeries<K>[] = [
     fill: 'outline',
     layer: 'back',
   },
+  { key: 'hatch', label: 'Hatch', color: { light: '#000000', dark: '#ffffff' }, fill: 'hatched' },
   { key: 'block', label: 'Block', color: { light: '#000000', dark: '#ffffff' }, layer: 'back' },
 ]
 const SPANS: readonly Span[] = [
@@ -128,6 +129,7 @@ const SPANS: readonly Span[] = [
   { id: 4, row: 'Wed', start: 100, end: 500, kind: 'free', label: 'Free' },
   { id: 5, row: 'Thu', start: 300, end: 900, kind: 'block', label: 'Block' },
   { id: 6, row: 'Thu', start: 320, end: 400, kind: 'blue', label: null },
+  { id: 7, row: 'Fri', start: 0, end: 600, kind: 'hatch', label: 'Hatched' },
 ]
 
 let root: ReturnType<typeof createRoot> | undefined
@@ -154,7 +156,7 @@ describe('every label against its own ground', () => {
         <IntervalTrack
           label="Ink"
           data={SPANS}
-          rows={['Mon', 'Tue', 'Wed', 'Thu']}
+          rows={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']}
           getRow={(s) => s.row}
           getStart={(s) => s.start}
           getEnd={(s) => s.end}
@@ -218,6 +220,11 @@ describe('every label against its own ground', () => {
           }
       }
       expect(inside).toBeGreaterThan(0)
+      // Lines are no ground for text: a hatched span's label never stands inside it.
+      const hatch = labels.find((t) => idOf(t.dataset['tsKey'] ?? null) === 7)
+      expect(Number(hatch?.getAttribute('x'))).toBeGreaterThan(
+        Number(span(7)?.getAttribute('x')) + Number(span(7)?.getAttribute('width')),
+      )
       // A back span lifts as a ring only: a tint over its row would cover the lane spans on it.
       if (focusId === 5) expect(lift?.getAttribute('fill')).toBe('none')
       expect(band?.getAttribute('fill')).toContain('8%')

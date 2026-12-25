@@ -193,6 +193,8 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   plot?: PlotSizes | null
   /** The tooltip opens below the chart (a strip of cells), above only when there is no room. */
   tooltipBelow?: boolean
+  /** A `bare` strip that keeps the strip tooltip's rows, not the slot's one-line chip. */
+  stripTooltip?: boolean
   /** The vertical rule under the cursor. Default `true`; a bar kind has none (its hover is the bar). */
   crosshair?: boolean
   /** The engine's point marker on the focused datum. Default `true`; a bar kind has none (its hover is the bar). */
@@ -2381,7 +2383,7 @@ function tooltipSpec<T, X extends ChartX>(opts: {
 }): NonNullable<CartesianDefinition['tooltip']> {
   const { input, axes, visible, keys, visibleKeys, formatX, dayOnly } = opts
   const hidden = input.series.filter((s) => !visibleKeys.has(s.key))
-  const slot = input.tooltipBelow === true && input.bare === true
+  const slot = input.tooltipBelow === true && input.bare === true && input.stripTooltip !== true
   // Columns and points have a body to keep off; a line is crossed by its own tooltip's anchor line.
   const onMarks = visible.length > 0 && visible.every((s) => isBar(s) || s.mark === 'dot')
   const rowSeries = (input.reverseRows ? visible.toReversed() : visible).filter(

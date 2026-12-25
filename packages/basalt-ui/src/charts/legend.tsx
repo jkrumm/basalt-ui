@@ -147,7 +147,12 @@ export type SignedSeries<T> = ChartSeries<T> & { colorNegative?: string | undefi
  * A bar key that carries the mark its cells draw: `glyph` is the text (a `!`, a `×`) and `glyphInk` its
  * color on the swatch's own fill. Only `Heatmap`'s state keys set it, so a stated cell and its key match.
  */
-export type GlyphKey = { glyph?: string | undefined; glyphInk?: string | undefined }
+export type GlyphKey = {
+  glyph?: string | undefined
+  glyphInk?: string | undefined
+  /** A hatched key: the CSS background of `hatchCss`, for a state or series painted hatched. */
+  hatch?: string | undefined
+}
 
 type SwatchStyle = Pick<
   SignedSeries<never>,
@@ -269,6 +274,23 @@ function Swatch({ s, mode }: { s: SwatchStyle; mode: LegendMode }): ReactElement
           boxSizing: 'border-box',
           borderRadius: '50%',
           ...(s.mark === 'dot' ? { background: s.color } : { border: `1.5px solid ${s.color}` }),
+          flex: 'none',
+        }}
+      />
+    )
+  // A hatched mark's key: the bar's square in the mark's own stripes, kept on paper.
+  if (s.hatch !== undefined)
+    return (
+      <span
+        aria-hidden
+        data-legend-hatch=""
+        className={mode === 'dots' ? classes.dot : classes.chip}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: 2,
+          background: s.hatch,
+          printColorAdjust: 'exact',
           flex: 'none',
         }}
       />

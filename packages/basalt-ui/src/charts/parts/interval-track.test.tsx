@@ -6,7 +6,7 @@
  */
 import { fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { act, useEffect } from 'react'
+import { act, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { col } from '../../table/core/kinds'
@@ -355,5 +355,149 @@ describe('IntervalTrack default x text', () => {
   test('without formatX a tooltip keeps every digit of a number', async () => {
     const text = await tooltipOf(0.00042, 0.00098, [0.0004, 0.001])
     expect(text).toContain('0.00042 to 0.00098')
+  })
+})
+
+describe('hatched, marks, selection, open spans and row ends', () => {
+  type Run = { id: string; row: string; from: number; to: number | null; kind: 'work' | 'wait' }
+  const RUNS: readonly Run[] = [
+    { id: 'a', row: 'build', from: 0, to: 40, kind: 'work' },
+    { id: 'b', row: 'build', from: 40, to: 60, kind: 'wait' },
+    { id: 'c', row: 'review', from: 60, to: null, kind: 'work' },
+  ]
+  const KINDS: readonly IntervalSeries<Run['kind']>[] = [
+    { key: 'work', label: 'Work', color: { light: '#2871c7', dark: '#5190f7' }, open: true },
+    {
+      key: 'wait',
+      label: 'Waiting',
+      color: { light: '#9a9a9a', dark: '#7d7d7d' },
+      fill: 'hatched',
+    },
+  ]
+  type More = Partial<Parameters<typeof IntervalTrack<Run>>[0]>
+  const track = (more: More = {}) => (
+    <IntervalTrack<Run>
+      label="Change"
+      data={RUNS}
+      getRow={(r) => r.row}
+      getStart={(r) => r.from}
+      getEnd={(r) => r.to}
+      series={KINDS}
+      getSeries={(r) => r.kind}
+      xDomain={[0, 100]}
+      {...more}
+    />
+  )
+  const keyed = (el: Element, prefix: string) => [
+    ...el.querySelectorAll(`rect[data-ts-key^="${prefix}"]`),
+  ]
+
+  test('a hatched series paints a pattern on its spans and in the legend', async () => {
+    const el = await mount(track())
+    const id = el.querySelector('pattern')?.getAttribute('id')
+    expect(keyed(el, 'span:wait').map((r) => r.getAttribute('fill'))).toEqual([`url(#${id})`])
+    expect(el.querySelectorAll('[data-legend-hatch]').length).toBeGreaterThan(0)
+  })
+
+  test('an open outline span takes no stroke beside a finished one of its series', async () => {
+    const el = await mount(
+      track({ series: KINDS.map((k) => ({ ...k, fill: 'outline' as const, open: true })) }),
+    )
+    const strokes = (prefix: string) => keyed(el, prefix).map((r) => r.getAttribute('stroke'))
+    const open = [...el.querySelectorAll('rect[data-ts-key^="span:work:open"]')]
+    expect(open).toHaveLength(1)
+    expect(open[0]?.getAttribute('stroke')).toBe('none')
+    expect(strokes('span:work').filter((s) => s !== 'none').length).toBeGreaterThan(0)
+  })
+
+  test('getMark rings a span in its tone, drawn after every span, and the ring is worded', async () => {
+    let handle: ChartFocus<Run> | undefined
+    function Marked() {
+      const focus = useChartFocus(RUNS, { announce: (r) => r.id })
+      useEffect(() => {
+        handle = focus
+      })
+      return track({ focus, getMark: (r) => (r.id === 'a' ? 'bad' : null) })
+    }
+    const el = await mount(<Marked />)
+    const all = [...el.querySelectorAll('rect')]
+    const [ring] = keyed(el, 'ring-bad')
+    expect(ring?.getAttribute('stroke')).toBe('var(--basalt-bad)')
+    expect(all.indexOf(ring as SVGRectElement)).toBeGreaterThan(
+      all.indexOf(keyed(el, 'span:').at(-1) as SVGRectElement),
+    )
+    await act(async () => handle?.set(0))
+    expect(el.querySelector('[data-mark-live]')?.textContent).toBe('problem')
+  })
+
+  test('selection: a click proposes the span, blank ground null', async () => {
+    const calls: (Run | null)[] = []
+    function Held() {
+      const [selected, setSelected] = useState<Run | null>(null)
+      const onSelect = (r: Run | null) => {
+        calls.push(r)
+        setSelected(r)
+      }
+      return track({ height: 160, selection: { selected, onSelect } })
+    }
+    const el = await mount(<Held />)
+    const box = keyed(el, 'span:work')[0] as SVGRectElement
+    const x = Number(box.getAttribute('x')) + Number(box.getAttribute('width')) / 2
+    const y = Number(box.getAttribute('y')) + Number(box.getAttribute('height')) / 2
+    const click = async (clientX: number, clientY: number) => {
+      const svg = el.querySelector('svg.ts-chart') as SVGSVGElement
+      for (const type of ['pointermove', 'pointerdown', 'pointerup'])
+        await act(async () => {
+          svg.dispatchEvent(
+            new PointerEvent(type, { clientX, clientY, bubbles: true, pointerType: 'mouse' }),
+          )
+        })
+      await act(async () => {
+        svg.dispatchEvent(new MouseEvent('click', { clientX, clientY, bubbles: true }))
+      })
+    }
+    await click(x, y)
+    expect(calls.at(-1)).toBe(RUNS[0])
+    await click(2, 2)
+    expect(calls.at(-1)).toBeNull()
+  })
+
+  test('selection: Enter proposes the focused span, through the keyboard of a focused track', async () => {
+    const calls: (Run | null)[] = []
+    function Selected() {
+      const focus = useChartFocus(RUNS, { announce: (r) => r.id })
+      return track({ focus, selection: { selected: null, onSelect: (r) => calls.push(r) } })
+    }
+    const el = await mount(<Selected />)
+    const stop = el.querySelector('[data-chart-focus]') as Element
+    await press(stop, 'ArrowRight')
+    await press(stop, 'ArrowRight')
+    await press(stop, 'Enter')
+    expect(calls).toEqual([RUNS[1] as Run])
+  })
+
+  test('the selected span takes a ring', async () => {
+    const el = await mount(track({ selection: { selected: RUNS[1] as Run, onSelect() {} } }))
+    expect(keyed(el, 'selection')).toHaveLength(1)
+  })
+
+  test('an open span runs to the end of the axis, with no right edge', async () => {
+    const el = await mount(track())
+    const right = (r: Element) => Number(r.getAttribute('x')) + Number(r.getAttribute('width'))
+    const plotRight = Math.max(...[...el.querySelectorAll('rect')].map(right))
+    const [open] = keyed(el, 'span:work').slice(-1)
+    expect(right(open as Element)).toBeCloseTo(plotRight, -1)
+    expect(keyed(el, 'open-top')).toHaveLength(1)
+    expect(keyed(el, 'open-bottom')).toHaveLength(1)
+    expect(keyed(el, 'open-start')).toHaveLength(1)
+    expect(keyed(el, 'open-end')).toHaveLength(0)
+  })
+
+  test('rowEnd writes a figure at the end of each row, right aligned', async () => {
+    const el = await mount(track({ rowEnd: (row) => (row === 'build' ? '60 min' : '40 min') }))
+    const ends = [...el.querySelectorAll('text[data-ts-key^="row-ends"]')]
+    expect(ends.map((t) => t.textContent)).toEqual(['60 min', '40 min'])
+    expect(new Set(ends.map((t) => t.getAttribute('text-anchor')))).toEqual(new Set(['end']))
+    expect(new Set(ends.map((t) => t.getAttribute('x'))).size).toBe(1)
   })
 })

@@ -9,13 +9,19 @@ import type { BasaltMessages } from './index'
  *
  * - `mark.chartRole`: the role description of a focus host;
  * - `mark.rangeBetween`: two readings as one range, "low to high";
+ * - `mark.warnMark`, `mark.badMark`: what a ring round a timeline span says;
+ *   `mark.openFrom`: a span that has not ended;
  * - `mark.noData`, `mark.noValue`: an empty chart's sentence and a gap's spoken value;
  * - `mark.summary`: the sentence a small chart carries; `mark.comparedWith`: a reading beside its
  *   comparison;
  * - `mark.pastRuleFor`, `mark.pastRuleShare`: how long, or in how many samples, a sparkline was past its
  *   threshold, joined to the summary.
  */
-export type MarkMessages = Record<'mark.chartRole' | 'mark.noData' | 'mark.noValue', string> &
+export type MarkMessages = Record<
+  'mark.chartRole' | 'mark.noData' | 'mark.noValue' | 'mark.warnMark' | 'mark.badMark',
+  string
+> &
+  Record<'mark.openFrom', (f: Format, from: string) => string> &
   Record<'mark.rangeBetween', (f: Format, from: string, to: string) => string> &
   Record<'mark.comparedWith', (f: Format, reading: string, other: string) => string> &
   Record<'mark.summary', (f: Format, lo: string, hi: string, last: string) => string> &
@@ -29,6 +35,9 @@ export const mark = {
   'mark.chartRole': 'chart',
   'mark.noData': 'Nothing measured',
   'mark.noValue': 'no data',
+  'mark.warnMark': 'warning',
+  'mark.badMark': 'problem',
+  'mark.openFrom': (_f, from) => `from ${from}, still open`,
   'mark.rangeBetween': (_f, from, to) => `${from} to ${to}`,
   'mark.comparedWith': (_f, reading, other) => `${reading}, compared with ${other}`,
   'mark.summary': (_f, lo, hi, last) => `Min ${lo}, max ${hi}, last ${last}`,

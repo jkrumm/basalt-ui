@@ -16,6 +16,8 @@ export type LaneLabel = PxSpan & {
   text: string
   /** Higher is placed first. */
   priority: number
+  /** The mark is no ground for text (hatched): the label goes after or before it only. */
+  noInside?: boolean | undefined
 }
 
 /** Where a label landed: after the mark, inside its end, or before its start. */
@@ -89,7 +91,9 @@ export function placeLaneLabels(
       ['before', { from: label.from - gap - w, to: label.from - gap }],
     ]
     const hit = tries.find(
-      ([spot, box]) => free(box) && (spot !== 'inside' || box.from >= label.from + gap),
+      ([spot, box]) =>
+        free(box) &&
+        (spot !== 'inside' || (label.noInside !== true && box.from >= label.from + gap)),
     )
     if (hit !== undefined) {
       boxes.push(hit[1])

@@ -35,6 +35,9 @@ IntervalTrack<T, X extends IntervalX = IntervalX, K extends string = string>(pro
   xTicks?: number | readonly X[]  // A tick count, or the exact tick values
   xTitle?: string  // The x axis name with its unit
   legend?: false  // `false` hides the legend
+  getMark?: ((d: T) => "warn" | "bad" | null)  // A ring round a span in a status tone (a run that was for nothing): `warn`, `bad` or none
+  selection?: ChartSelection<T>  // A click and Enter propose the span under the pointer or focus, a click on blank ground `null`; the selected span takes a ring in the brand color
+  rowEnd?: ((row: string) => string)  // A figure at the end of each row (a sum), right aligned with tabular figures
   tooltip?: false | { rows?: ((d: T) => readonly Omit<ChartTooltipRow, "status">[]) | undefined; }  // Rows after the span row (a status, an owner)
   focus?: FocusSource<T>  // `useChartFocus(data, …)`: pointing at a span or stepping with the arrow keys focuses it, it takes a ring (a lane span also lifts one tone) while every other span keeps its paint, and `focus.readout` drives a card fact
   height?: number | "fill" | ResponsiveChartHeight  // A fixed height, or `'fill'` (a `ChartCard` box) to take the parent's
@@ -44,4 +47,4 @@ IntervalTrack<T, X extends IntervalX = IntervalX, K extends string = string>(pro
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`FocusSource`, `IntervalSeries`, `IntervalTrackProps`, `IntervalX` import from `basalt-ui/charts`: `import type { FocusSource, IntervalSeries, IntervalTrackProps, IntervalX } from 'basalt-ui/charts'`.
+`ChartSelection`, `FocusSource`, `IntervalSeries`, `IntervalTrackProps`, `IntervalX` import from `basalt-ui/charts`: `import type { ChartSelection, FocusSource, IntervalSeries, IntervalTrackProps, IntervalX } from 'basalt-ui/charts'`.
