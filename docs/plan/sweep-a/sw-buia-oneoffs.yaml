@@ -17,7 +17,7 @@ facts:
     - packages/basalt-ui/scripts/surface-scan/, packages/basalt-ui/scripts/calibrate-record.ts, packages/basalt-ui/tests/agent/calibration.test.ts
     - scripts/rename-legacy.ts and its test; the hint in scripts/check-legacy-names.ts:10 and :84, in AGENTS.md, and two entries of scripts/legacy-names.ts:85-86
   change: |-
-    Delete them with their entries in scripts/ci-weights.json. In paths.ts drop what only the harness used; keep REPO_ROOT and IMG_BENCH. Reword the hint of the legacy-name gate: git history holds the codemod. CYCLES.md and EXPRESSION.md name `bunx basalt-ui shot <routes> --dist dist --out .basalt/shots/<new dir>` from the app's directory instead, and no longer promise that old rounds are removed by themselves. The part under packages/basalt-ui is its own commit.
+    Delete them with their entries in scripts/ci-weights.json. In paths.ts drop what only the harness used; keep REPO_ROOT and IMG_BENCH. Reword the hint of the legacy-name gate: git history holds the codemod. CYCLES.md and EXPRESSION.md name `./node_modules/.bin/basalt-ui shot <routes> --dist dist --out .basalt/shots/<new dir>` from the app's directory instead (the agent block forbids bunx), and no longer promise that old rounds are removed by themselves. That command writes .basalt/last-shot.json beside tracked files: add the line to .gitignore of apps/playground and apps/expression, as init does for an app. The part under packages/basalt-ui is its own commit.
   acceptance: |-
     git grep finds no caller of a deleted file outside docs. State lines removed. make bench, make evidence and scripts/evidence/retain.ts still resolve their imports. make check passes.
   decided: |-

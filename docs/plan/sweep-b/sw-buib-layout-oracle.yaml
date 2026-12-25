@@ -25,7 +25,7 @@ facts:
   change: |-
     Delete the v2 arm, its column, its cases and the guards; setupV3 stays with its env override. Delete the 11 skipped tests with what only they use; keep the PageSummary facts test. No v3 test counts the mounts of an open phone sheet: port that one assertion into shell-frame if it takes few lines (the mount needs a new probe). The scenario fixture/v3/scenarios/cards-exemplar is never mounted: delete both files and registry.ts:10 and 33-34, but keep fixture/cards-exemplar-fixture.tsx, which gallery.tsx:227-238 draws. Delete the 58 fields, AsideSpec.noBar and the types only they use. These 16 stay: sections, density, icons, bodyHeight, article, safeBottom, field, search, bar, w37, aside, sidebar, globals, customAction, moreActions, moreCustomAction.
   acceptance: |-
-    The list of tests that really run is the same before and after but for the v2 case of parts.browser.test.tsx, and with Chrome and WebKit installed none is skipped: compare the two lists in the closing note. The pull request's layout jobs are green. Lines removed are stated.
+    For the test files this row changes, the list of tests that really run is the same before and after but for the v2 case of parts.browser.test.tsx (and a mount test of its own, if you port it so), and with Chrome and WebKit installed none of them is skipped (11 are today): compare the two lists in the closing note. The skipIf of step-rail.layout.test.ts:105 is by design and stays. The pull request's layout jobs are green. Lines removed are stated.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone. The tag oracle/v2 stays.
   not: |-
