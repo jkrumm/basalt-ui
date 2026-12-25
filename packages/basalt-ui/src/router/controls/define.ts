@@ -527,6 +527,9 @@ export function defineControls<
       choice && atFallback(value)
         ? { ...codec.encode(name, value), [KEEP_KEY]: [name] }
         : codec.encode(name, value)
+    /** Choosing a value changes the address: another value, or a push enum not yet written. */
+    const changes = (value: unknown, search: Raw): boolean =>
+      !codec.equals(value, readUrl(entry, search)) || (choice && !inUrl(search))
     const useUrlField = (): [unknown, (v: unknown) => void] => {
       const router = useLooseRouter()
       useLend(router)
@@ -600,7 +603,7 @@ export function defineControls<
         for (const router of mounts.keys()) {
           if (scope === 'page' && !runsStore(router, id)) continue
           const search = liveSearch(router)
-          if (codec.equals(value, readUrl(entry, search)) && (!choice || inUrl(search))) continue
+          if (!changes(value, search)) continue
           commit(router, encodeWrite(value), history)
         }
       },
@@ -609,7 +612,11 @@ export function defineControls<
         replace: history !== 'push',
         resetScroll: false,
       }),
-      useHref: hrefHook(id, name, encodeWrite),
+      useHref: hrefHook(id, name, (value, router) =>
+        changes(value, liveSearch(router))
+          ? { ...resetPatch, ...encodeWrite(value) }
+          : encodeWrite(value),
+      ),
     }
     if (spec.kind === 'range') {
       handle.toWindow = toWindowFor(

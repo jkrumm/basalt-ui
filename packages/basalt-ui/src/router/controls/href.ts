@@ -4,9 +4,10 @@
  * which keeps `basalt-ui/page` free of the router. Off the router the returned function throws.
  */
 import { useRouter } from '@tanstack/react-router'
+import type { LooseRouter } from './define'
 
 type Raw = Record<string, unknown>
-type HrefRouter = {
+type HrefRouter = LooseRouter & {
   buildLocation(options: { to: '.'; search: (prev: Raw) => Raw }): { href: string }
 }
 
@@ -15,11 +16,11 @@ const useOptionalRouter = useRouter as unknown as (options: {
   warn: false
 }) => HrefRouter | undefined
 
-/** The `useHref` hook of one field: `patchOf(value)` is the search a click on its link writes. */
+/** The `useHref` hook of one field: `patchOf(value, router)` is what choosing it writes there. */
 export function hrefHook<V>(
   store: string,
   field: string,
-  patchOf: (value: V) => Raw,
+  patchOf: (value: V, router: LooseRouter) => Raw,
 ): () => (value: V) => string {
   return function useHref() {
     const router = useOptionalRouter({ warn: false })
@@ -30,7 +31,7 @@ export function hrefHook<V>(
             'render it inside a `RouterProvider`',
         )
       }
-      const patch = patchOf(value)
+      const patch = patchOf(value, router)
       return router.buildLocation({ to: '.', search: (prev) => ({ ...prev, ...patch }) }).href
     }
   }

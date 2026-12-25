@@ -1,0 +1,5 @@
+kind: Fixed
+body: A field's useHref() on a store with resets gives the address that choosing the value gives.
+time: 2026-12-25T04:37:54.014611+01:00
+custom:
+    Issues: "10752"
