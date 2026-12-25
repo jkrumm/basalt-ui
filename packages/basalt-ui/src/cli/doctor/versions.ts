@@ -6,7 +6,7 @@
  */
 import { relative, resolve } from 'node:path'
 
-import { findBasaltInstall, findRepoRoot, readFrameworkVersion } from '../index'
+import { findBasaltInstall, findRepoRoot, readFrameworkVersion } from '../project'
 import { AGENTS_FILE, agentsPath } from '../manifest'
 import { filesUnder, readText } from './types'
 import type { Ctx } from './types'

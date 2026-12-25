@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path'
 
 import { readBudget } from '../budget'
 import { buildContext, runChecks } from '../doctor/index'
-import { resolveAppDir } from '../index'
+import { resolveAppDir } from '../project'
 import { readManifest } from '../manifest'
 import type { Manifest } from '../manifest'
 import { init } from './index'

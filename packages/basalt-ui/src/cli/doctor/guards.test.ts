@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { packageRoot, readFrameworkVersion } from '../index'
+import { packageRoot, readFrameworkVersion } from '../project'
 import { renderTokens } from '../tokens-css'
 import { cleanupTrees, commitTree, editManifest, HEALTHY, makeTree, runCheck } from './fixture.test'
 

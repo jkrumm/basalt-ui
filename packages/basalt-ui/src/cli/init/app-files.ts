@@ -9,7 +9,7 @@ import { basename, join, resolve } from 'node:path'
 import { addCommand, execCommand, packageManager } from '../package-manager'
 import { BUN_FMT_ARGS } from '../../lint/bin'
 import { routerSeedDest } from '../router-wiring'
-import { resolveAppDir } from '../index'
+import { resolveAppDir } from '../project'
 import { readIfExists } from '../source-text'
 import {
   addScript,

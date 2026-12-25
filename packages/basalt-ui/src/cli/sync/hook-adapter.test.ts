@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { HOOK_ADAPTERS } from '../harness'
-import { packageRoot } from '../index'
+import { packageRoot } from '../project'
 import { renderAdapter } from './render'
 
 const dirs: string[] = []

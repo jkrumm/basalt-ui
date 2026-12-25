@@ -27,7 +27,7 @@ import { dirname, resolve } from 'node:path'
 
 import { BUN_FMT_ARGS, bunLints, bunVersion } from '../../lint/bin'
 import { DEFAULT_OFFENDER, SEEDED_FILE } from '../../lint/weakened'
-import { findBasaltInstall } from '../index'
+import { findBasaltInstall } from '../project'
 import { installAllCommand } from '../package-manager'
 import { commandFor } from '../lint/settings'
 import {

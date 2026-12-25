@@ -6,7 +6,7 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
-import { collectWorkspacePackages, readBasaltConfig } from '../index'
+import { collectWorkspacePackages, readBasaltConfig } from '../project'
 import { LEGACY_CONFIG_KEYS, REMOVED_VERB_CALL } from '../legacy-2x'
 import { LEGACY_2X_FILES } from '../legacy-2x-files'
 import { hookCommands, SETTINGS_PATH } from '../lint/settings'

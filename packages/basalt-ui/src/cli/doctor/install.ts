@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import { readBudget } from '../budget'
-import { findBasaltInstall } from '../index'
+import { findBasaltInstall } from '../project'
 import { ASTRO_PARTS } from '../../astro/parts'
 import { defaultBaseRef, rootFindings } from '../../lint/weakened'
 import type { Manifest, Profile } from '../manifest'

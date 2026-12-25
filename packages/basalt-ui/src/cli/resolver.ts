@@ -3,7 +3,7 @@
  * root install stays root-owned (`basalt.app`, or a declared root of its manifest); a second install
  * is legal only when its package declares `"basalt": { "sibling": true }` (temporary, for the
  * sibling-app cutover; docs/v3/concepts/migration-release.md 6.1). Any other second install is
- * refused. A leaf over `./index`'s workspace walk, shared by `sync`, `init` and `doctor`.
+ * refused. A leaf over `./project`'s workspace walk, shared by `sync`, `init` and `doctor`.
  */
 import { existsSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
@@ -15,7 +15,7 @@ import {
   hasViteEntry,
   readBasaltConfig,
   resolveAppDir,
-} from './index'
+} from './project'
 import type { Manifest } from './manifest'
 import { hasDependency } from './source-text'
 

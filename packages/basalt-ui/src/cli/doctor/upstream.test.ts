@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { readFileSync, symlinkSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { packageRoot } from '../index'
+import { packageRoot } from '../project'
 import { cleanupTrees, HEALTHY, makeTree } from './fixture.test'
 import type { Patch } from './fixture.test'
 import { buildContext, runChecks } from './index'

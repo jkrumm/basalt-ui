@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { APP_BASE_PRESET } from '../lint/preset'
-import { packageRoot } from './index'
+import { packageRoot } from './project'
 import type { Manifest } from './manifest'
 import { parseManifest, serializeManifest } from './manifest'
 import { renderOxlintPreset, renderStylelintPreset } from './presets'

@@ -16,7 +16,7 @@ import {
 } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
-import { sha256 } from '../index'
+import { sha256 } from '../project'
 import { AGENTS_FILE, agentsPath } from '../manifest'
 import type { Manifest } from '../manifest'
 import { scanBlock, spliceBlock } from './block'

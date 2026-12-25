@@ -1,7 +1,6 @@
 /**
  * `tokens:css` / `fonts:css` — split out of `src/cli/index.ts` (C2) so the dispatcher file holds
- * routing only. Imports its shared plumbing (`readFrameworkVersion`, `packageRoot`, `readSource`,
- * `readIfExists`) back from `./index`, this package's shared CLI helpers.
+ * routing only. Its shared plumbing comes from `./project` and `./source-text`.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
@@ -13,7 +12,8 @@ import type { AccentName } from '../tokens/accents'
 import { GENERATED_HEADER_LINE, emitAccentsCss, emitTokensCss } from '../tokens/emit'
 import { emitDtcgFiles } from '../tokens/emit-dtcg'
 import { emitJsonText } from '../tokens/emit-json'
-import { packageRoot, readFrameworkVersion, readIfExists, readSource } from './index'
+import { packageRoot, readFrameworkVersion, readSource } from './project'
+import { readIfExists } from './source-text'
 import { splitFlags } from './manifest'
 import { emitExtra, loadExtra } from './tokens-css-extra'
 
