@@ -12,9 +12,9 @@ export type Names = readonly string[] | '*'
 export type ModuleImport = { specifier: string; names: Names }
 
 const FROM =
-  /\b(import|export)\s+((?:type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^{}]*\}|\*(?:\s*as\s+[\w$]+)?|[\w$]+))\s*\bfrom\s*(['"])([^'"\n]+)\3/g
+  /\b(import|export)(?:\s+|(?=[{*]))((?:type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^{}]*\}|\*(?:\s*as\s+[\w$]+)?|[\w$]+))\s*\bfrom\s*(['"])([^'"\n]+)\3/g
 const COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
-const BARE = /\bimport\s*(?:\(\s*)?(['"])([^'"\n]+)\1/g
+const BARE = /\bimport\s*(?:\(\s*)?(['"`])([^'"`\n]+)\1/g
 const EXPORT_LIST = /\bexport\s*\{([^}]*)\}(?!\s*from\b)/g
 
 /** `a, type B, c as d` as `[from, to]` pairs, the type-only entries dropped. */
@@ -57,10 +57,12 @@ export function statements(text: string): Statement[] {
   return found
 }
 
-const EXTENSIONS = ['', '.js', '.ts', '.tsx', '/index.js', '/index.ts', '/index.tsx']
+const SUFFIXES = ['.js', '.ts', '.tsx', '.jsx', '.mjs', '.mts']
+const EXTENSIONS = ['', ...SUFFIXES, ...SUFFIXES.map((suffix) => `/index${suffix}`)]
 const MODULE = /\.(?:astro|[cm]?[jt]sx?)$/
 
-function fileAt(path: string): string | null {
+/** The module a path without its extension names; null for a sheet or no file. */
+export function fileAt(path: string): string | null {
   // TypeScript and Astro source name a sibling by the `.js` it is built to.
   const stem = /\.jsx?$/.exec(path)
   const candidates = [
@@ -72,7 +74,8 @@ function fileAt(path: string): string | null {
   for (const file of candidates) {
     // A sheet is no module, and no path lies below one.
     if (!MODULE.test(file) || /\.css(?:\/|$)/.test(path)) continue
-    if (statSync(file, { throwIfNoEntry: false })?.isFile()) return file
+    // `existsSync` first: a path below a file (`team.json/index.js`) makes `statSync` throw.
+    if (existsSync(file) && statSync(file).isFile()) return file
   }
   return null
 }

@@ -1,8 +1,8 @@
 /**
  * `.basalt/sources.css` before a scan. The app's stylesheet entry imports it and only the `basalt()`
  * Vite plugin writes it, so a lint on a fresh checkout read a theme that could not be built and
- * judged named classes (`z-overlay`) against the bundled grammar. The scan writes the same bytes the
- * plugin would (`renderAppSources`), so its verdict is the one a build leaves behind. An app that
+ * judged named classes (`z-overlay`) against the bundled grammar. The scan writes the dev server's
+ * directory lines (`renderAppSources`), a build single files; neither changes the theme. An app that
  * lists its own sources (`basalt({ sources: false })`) keeps a file without the generated mark, and lint never overwrites one.
  */
 import { existsSync, readFileSync } from 'node:fs'
@@ -32,7 +32,7 @@ function importedAppRoots(project: Project): Set<string> {
   return appRoots
 }
 
-/** What `basalt()` would write for `appRoot`, or null when the app cannot be read (`doctor` names why). */
+/** What `basalt()` writes for `appRoot` in dev, or null when the app cannot be read (`doctor` names why). */
 function sourcesOf(appRoot: string): string | null {
   try {
     const pkgRoot = installedPackage(appRoot)

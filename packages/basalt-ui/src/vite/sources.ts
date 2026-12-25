@@ -1,8 +1,10 @@
 /**
  * `<app>/.basalt/sources.css`: the Tailwind `@source` lines for the basalt-ui files this app
- * reaches. `@source` is directory-granular, so the list is positive per reached subpath directory
- * and `@source not` per primitive the app does not reach, plus the npm copy of every ejected one
- * (its local file is the app's own source). Written each run, only when the bytes change.
+ * reaches. A build lists the files its imports run (`reach.ts`), so the sheet carries only the parts
+ * the app draws. The dev server and `basalt-ui lint` list each reached subpath directory and
+ * `@source not` per primitive the app does not reach, so a part added from a subpath in use needs no
+ * restart. Both leave out the npm copy of every ejected primitive (its local file is the app's own
+ * source). Written each run, only when the bytes change.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -11,6 +13,8 @@ import { STYLELINT_PRESET_FILE } from '../lint/stylelint/render'
 import { PRESET_FILE } from '../lint/weakened'
 import type { Closure } from './graph'
 import { packageDir, relativePosix, shippedPrimitives } from './graph'
+import { codeRoot, reachedModules } from './reach'
+import type { ModuleImport } from './reach'
 
 export const SOURCES_PATH = '.basalt/sources.css'
 
@@ -35,31 +39,43 @@ export type SourcesInput = {
   shipped: readonly string[]
   /** Primitives this app ejected. */
   ejected: readonly string[]
+  /** A build's imports (`appModules`): the files they run are listed in place of the directories. */
+  modules?: readonly ModuleImport[]
 }
 
 export function renderSources(input: SourcesInput): string {
-  const { appRoot, pkgRoot, closure, shipped, ejected } = input
+  const { appRoot, pkgRoot, closure, shipped, ejected, modules } = input
   const from = join(appRoot, '.basalt')
   const at = (dir: string): string => relativePosix(from, packageDir(pkgRoot, dir))
   const reached = new Set(closure.primitives)
   const local = new Set(ejected)
 
-  const positive = closure.subpaths
-    .map(dirOf)
-    .filter((dir) => existsSync(packageDir(pkgRoot, dir)))
-    .toSorted()
-  const excluded = shipped.filter((name) => !reached.has(name) || local.has(name))
+  const positive =
+    modules === undefined
+      ? closure.subpaths
+          .map(dirOf)
+          .filter((dir) => existsSync(packageDir(pkgRoot, dir)))
+          .toSorted()
+          .map(at)
+      : reachedModules(pkgRoot, modules).map((file) => relativePosix(from, file))
+  // Tailwind scans every sibling of a listed file in a `node_modules` below the Vite root; the last
+  // matching line wins, so the package is left out first and the files are named after it.
+  const cleared = modules === undefined ? [] : [relativePosix(from, codeRoot(pkgRoot))]
+  const excluded = shipped.filter(
+    (name) => local.has(name) || (modules === undefined && !reached.has(name)),
+  )
 
   return [
     `${GENERATED_MARK} from basalt-ui/vite on every build and dev start; do not edit, do not commit. */`,
-    ...positive.map((dir) => `@source "${at(dir)}";`),
+    ...cleared.map((path) => `@source not "${path}";`),
+    ...positive.map((path) => `@source "${path}";`),
     ...excluded.map((name) => `@source not "${at('ui')}/${name}.*";`),
     ...PRESET_FILES.map((file) => `@source not "../${file}";`),
     '',
   ].join('\n')
 }
 
-/** The file an app's sources are: the one recipe `basalt()` and `basalt-ui lint` both write it from. */
+/** The file an app's sources are: the recipe `basalt()` and `basalt-ui lint` both write it from. */
 export function renderAppSources(
   input: Omit<SourcesInput, 'shipped' | 'ejected'> & {
     ejected: readonly { name: string }[]

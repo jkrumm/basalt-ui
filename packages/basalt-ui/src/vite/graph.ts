@@ -170,13 +170,17 @@ function gatedImports(text: string): string[] {
   )
 }
 
+/** The source files of the app and of the workspace libraries it depends on. */
+export function appFiles(root: string): string[] {
+  return [root, ...workspaceLibraries(root)].flatMap((dir) => walk(dir, [], SKIP_DIRS))
+}
+
 /**
  * Every gated `basalt-ui` subpath the app's own source and the source of the workspace libraries it
  * depends on import, sorted: a library's parts need their utilities in the app's stylesheet too.
  */
 export function scanImports(root: string): string[] {
-  const files = [root, ...workspaceLibraries(root)].flatMap((dir) => walk(dir, [], SKIP_DIRS))
-  const found = new Set(files.flatMap((file) => gatedImports(readFileSync(file, 'utf8'))))
+  const found = new Set(appFiles(root).flatMap((file) => gatedImports(readFileSync(file, 'utf8'))))
   return [...found].toSorted()
 }
 
@@ -185,6 +189,8 @@ export type InstalledConsumer = {
   name: string
   /** The gated subpaths its files import. */
   imports: string[]
+  /** The files that name basalt-ui. */
+  files: string[]
   /** The sheets those imports need beside the stock stylesheet. */
   sheets: string[]
 }
@@ -200,12 +206,14 @@ function installedConsumer(from: string, name: string): string | null {
 /** What the package at `entry` and the consumers it depends on import. */
 function readConsumer(name: string, entry: string): InstalledConsumer {
   const imports = new Set<string>()
+  const files: string[] = []
   const sheets = new Set<string>()
   const dirs = new Set([entry])
   // A Set's iterator visits what the loop adds: the walk over the package's own consumers.
   for (const dir of dirs) {
     for (const file of walk(dir, [], SKIP_INSTALLED)) {
       const text = readFileSync(file, 'utf8')
+      if (text.includes('basalt-ui')) files.push(file)
       for (const key of gatedImports(text)) imports.add(key)
       for (const sheet of sheetsOf(text)) sheets.add(sheet)
     }
@@ -214,7 +222,7 @@ function readConsumer(name: string, entry: string): InstalledConsumer {
       if (next !== null) dirs.add(next)
     }
   }
-  return { name, imports: [...imports].toSorted(), sheets: [...sheets].toSorted() }
+  return { name, imports: [...imports].toSorted(), files, sheets: [...sheets].toSorted() }
 }
 
 /**
