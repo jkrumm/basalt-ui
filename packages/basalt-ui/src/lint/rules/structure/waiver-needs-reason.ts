@@ -8,7 +8,7 @@
  *   eslint spelling) with no `-- <why>`, or whose reason is only a placeholder (`TODO`, `FIXME`,
  *   `TBD`, `XXX`, any case, with trailing punctuation): a reason that says nothing is missing. The
  *   reason text is never read as rule ids.
- * - `file-level-scope`: a file-level `disable` on any rule but `color-literal`,
+ * - `file-level-scope`: a file-level `disable` on any rule but `color-literal`, `short-hex`,
  *   `shadcn/no-inline-styles` or `raw-scroll`, naming no rule at all, or in a file outside the
  *   `deepRender` option (the paths `manifest.deepRender` declares). A line directive
  *   (`disable-next-line`, `disable-line`) must name a rule id too: with none, even a reasoned one
@@ -40,6 +40,7 @@ export type HostContext = FormContext['context'] & {
 /** Rules a deep-rendering file may waive file-wide (guardrails section 6, E3). */
 export const FILE_WAIVABLE: ReadonlySet<string> = new Set([
   'basalt/color-literal',
+  'basalt/short-hex',
   'shadcn/no-inline-styles',
   'basalt/raw-scroll',
   'raw-scroll',

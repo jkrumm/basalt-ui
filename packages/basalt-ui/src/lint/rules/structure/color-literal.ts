@@ -32,6 +32,11 @@
  * passes, a hex-shaped one included: `{ from: '#fff', to: '#000' }` reports only `#fff`, since
  * `#add` and `#000` are the same shape.
  *
+ * A hex of three or four digits inside a longer string (`'Fixes #123'`) is an issue number to
+ * `color-literal`. `short-hex`, in its first release, reports it where the string is CSS: beside a
+ * length with a unit or a border style (`'1px solid #000'`), or among the arguments of a
+ * `gradient(` or `color-mix(`.
+ *
  * Known limit: a named color that reaches its slot through a variable or a function result is not
  * read (`const c = 'white'; ctx.fillStyle = c` reports nothing: only the slot's own literal is). A
  * short hex-alphabet fragment (`'#feed'`, `'#cafe'`) is indistinguishable from a
@@ -74,6 +79,43 @@ function literalIn(text: string): string | undefined {
     if (!isIssueReference(hex[0], text)) return hex[0]
   }
   return undefined
+}
+
+const CSS_LENGTH =
+  '(?:\\d|\\$\\{\\})(?:px|r?em|r?ch|r?ex|r?lh|r?cap|r?ic|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|in|pt|pc|q)'
+const BORDER_STYLE = '(?:solid|dashed|dotted|double|groove|ridge|inset|outset)'
+const SHORT_HEX = '(?<![\\w&#-])(#\\d{3,4})(?![\\w-])'
+/** A short hex next to a length or a border style: `1px solid #000`, `0 1px 2px #0008`, `#000 solid 1px`. */
+const BESIDE_CSS = new RegExp(
+  `(?:${CSS_LENGTH}|(?<![\\w-])${BORDER_STYLE})\\s+${SHORT_HEX}|${SHORT_HEX}\\s+(?:[\\d.]*${CSS_LENGTH}|${BORDER_STYLE})(?![\\w-])`,
+  'i',
+)
+const COLOR_LIST = /(?:gradient|color-mix)\(/gi
+
+/** The arguments of each `gradient(` and `color-mix(` call, to its closing parenthesis. */
+function colorListArguments(text: string): string[] {
+  return [...text.matchAll(COLOR_LIST)].map((call) => {
+    const start = call.index + call[0].length
+    let depth = 1
+    let end = start
+    while (end < text.length && depth > 0) {
+      if (text[end] === '(') depth += 1
+      else if (text[end] === ')') depth -= 1
+      end += 1
+    }
+    return text.slice(start, end)
+  })
+}
+
+/** A hex of three or four digits `literalIn` passes as an issue number, in a string that is CSS. */
+function shortHexIn(text: string): string | undefined {
+  if (literalIn(text) !== undefined) return undefined
+  const beside = BESIDE_CSS.exec(text)
+  if (beside) return beside[1] ?? beside[2]
+  const listed = new RegExp(SHORT_HEX)
+  return colorListArguments(text)
+    .map((list) => listed.exec(list)?.[1])
+    .find((hex) => hex !== undefined)
 }
 
 const templateText = (node: Node): string =>
@@ -221,6 +263,29 @@ export const colorLiteralForm: AstForm = {
   fixture: 'structure-rest/color-literal.tsx',
 }
 
+export const shortHexForm: AstForm = {
+  id: 'short-hex',
+  detect: ({ context, report }) =>
+    isSeriesFile(context)
+      ? {}
+      : {
+          Literal(node) {
+            const text = node['value']
+            if (typeof text !== 'string' || isModuleSource(node)) return
+            // A whole `#000` is color-literal's, or a reference or an anchor by its key.
+            const found = shortHexIn(text)
+            if (found) report(node, found)
+          },
+          TemplateLiteral(node) {
+            const found = shortHexIn(templateText(node))
+            if (found) report(node, found)
+          },
+        },
+  fix: 'A BASALT.* token, alpha(BASALT.x, n) or the series file (src/basalt.tokens.ts) in place of the hex inside the CSS string; a canvas, WebGL or map renderer takes useResolvedTokens() from basalt-ui',
+  next: 'A string that is no CSS, or a color the tokens cannot reach, takes a reasoned per-line waiver',
+  fixture: 'structure-rest/short-hex.tsx',
+}
+
 export const colorLiteralRules = defineRules({
   'color-literal': {
     family: 'structure',
@@ -228,5 +293,13 @@ export const colorLiteralRules = defineRules({
     defect:
       '11 shutterflow canvas waivers (overlay.ts 10, Stage.tsx 1); the regex guard gave the escape and an AST rule replaces it',
     forms: [colorLiteralForm],
+  },
+  'short-hex': {
+    family: 'structure',
+    profiles: ['bridge', 'parts', 'app', 'site'],
+    grace: true,
+    defect:
+      "color-literal passes a hex of three or four digits inside a longer string as an issue number, so '1px solid #000' and 'linear-gradient(#000, #111)' got no finding (sweep of 2026-12-24)",
+    forms: [shortHexForm],
   },
 })

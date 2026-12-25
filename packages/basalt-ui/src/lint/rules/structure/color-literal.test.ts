@@ -73,18 +73,19 @@ describe('forms', () => {
     entry.forms.filter(isEnabled).map((form) => ({ id, form })),
   )
 
-  it('has 22 live forms: color-literal 1, waiver-needs-reason 4, data-primitive 9, untrusted-markdown 4, router-search 3, control-home 1', () => {
+  it('has 23 live forms: color-literal 1, short-hex 1, waiver-needs-reason 4, data-primitive 9, untrusted-markdown 4, router-search 3, control-home 1', () => {
     const counts: Record<string, number> = {}
     for (const { id } of live) counts[id] = (counts[id] ?? 0) + 1
     expect(counts).toEqual({
       'color-literal': 1,
+      'short-hex': 1,
       'waiver-needs-reason': 4,
       'data-primitive': 9,
       'untrusted-markdown': 4,
       'router-search': 3,
       'control-home': 1,
     })
-    expect(formCount(FAMILY)).toBe(22)
+    expect(formCount(FAMILY)).toBe(23)
   })
 
   for (const { id, form } of live) {
@@ -119,6 +120,8 @@ describe('forms', () => {
 describe('profiles', () => {
   it('carries the profiles the contract names', () => {
     expect(FAMILY['color-literal']?.profiles).toEqual(['bridge', 'parts', 'app', 'site'])
+    expect(FAMILY['short-hex']?.profiles).toEqual(['bridge', 'parts', 'app', 'site'])
+    expect(FAMILY['short-hex']?.grace).toBe(true)
     expect(FAMILY['waiver-needs-reason']?.profiles).toEqual(['bridge', 'parts', 'app', 'site'])
     for (const id of ['data-primitive', 'untrusted-markdown', 'router-search', 'control-home']) {
       expect(FAMILY[id]?.profiles).toEqual(['parts', 'app'])

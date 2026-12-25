@@ -1,5 +1,12 @@
 // Blocks: see color-literal.tsx.
 
+// @valid
+// short-hex is color-literal's other half: a deep-rendering file waives both
+// @filename src/stage/overlay.ts
+// @options {"deepRender":["src/stage/overlay.ts"]}
+/* oxlint-disable basalt/color-literal, basalt/short-hex -- the export canvas paints print colors */
+const a = 1
+
 // @invalid
 // raw-scroll is waivable file-wide only on a deepRender path
 // @filename src/pages/photos.tsx

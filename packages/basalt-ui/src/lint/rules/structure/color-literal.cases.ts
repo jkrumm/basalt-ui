@@ -111,6 +111,7 @@ export function suiteFor(table: RuleTable, id: string): Suite {
 
 export const SUITES: Suite[] = [
   suiteFor(colorLiteralRules, 'color-literal'),
+  suiteFor(colorLiteralRules, 'short-hex'),
   suiteFor(waiverRules, 'waiver-needs-reason'),
   suiteFor(dataPrimitiveRules, 'data-primitive'),
   suiteFor(emojiChromeRules, 'emoji-chrome'),
