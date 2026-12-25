@@ -143,6 +143,8 @@ describe('selectUnit', () => {
       S + '/cli/init/index.ts',
     ])
       expect(pickOwn(file), file).toEqual([init])
+    // detect.ts is not imported by film: a change of the shot code picks both all the same
+    expect(pickOwn(S + '/cli/shot/detect.ts')).toEqual([init, film, shot])
   })
 
   test('a source change runs the byte tests, which build their own probe; a docs or test change does not', () => {

@@ -114,8 +114,8 @@ const SWEEPS = /\breaddirSync\b|\bglobSync\b|\bnew (?:Bun\.)?Glob\b/
  * them, and beside it a change to a path given here, which they read or copy without importing it. A new one is added by hand.
  */
 const OWN_LISTINGS: ReadonlyMap<string, readonly RegExp[]> = new Map([
-  [SRC + 'cli/shot/film.test.ts', []],
-  [SRC + 'cli/shot/shot.test.ts', []],
+  [SRC + 'cli/shot/film.test.ts', [/^packages\/basalt-ui\/src\/cli\/shot\//]],
+  [SRC + 'cli/shot/shot.test.ts', [/^packages\/basalt-ui\/src\/cli\/shot\//]],
   [
     SRC + 'cli/init/init.test.ts',
     [
