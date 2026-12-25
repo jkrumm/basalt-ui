@@ -289,6 +289,19 @@ describe('channel', () => {
     expect(store.getSnapshot()).toMatchObject({ state: 'polling', stream: 'retrying' })
   })
 
+  test('an answer before each channel failure, with nobody listening: polling on the next subscriber', async () => {
+    off()
+    for (const attempt of [1, 2, 3]) {
+      // `dataUpdatedAt` counts milliseconds: each answer must be newer than the last failure's mark.
+      const left = Date.now()
+      await settle({ until: () => expect(Date.now()).toBeGreaterThan(left) })
+      await poll('ok')
+      store.feedChannel(state({ status: 'retrying', attempt, error: fetchFailure() }))
+    }
+    off = store.subscribe(() => {})
+    expect(store.getSnapshot().state).toBe('polling')
+  })
+
   test('three network connect failures go offline; the same attempt twice counts once', () => {
     store.feedChannel(state({ status: 'retrying', attempt: 1, error: fetchFailure() }))
     store.feedChannel(state({ status: 'retrying', attempt: 1, error: fetchFailure() }))
