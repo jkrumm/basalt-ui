@@ -45,9 +45,18 @@ const BASALT_QUERY_DEFAULTS = {
 } as const
 
 /**
+ * TanStack's default, `'online'`, pauses a mutation while offline: it neither resolves nor rejects,
+ * and is sent later, behind the back of a reader who saw no result.
+ */
+const BASALT_MUTATION_DEFAULTS = {
+  networkMode: 'always',
+} as const
+
+/**
  * Builds the QueryClient with the basalt defaults (30 s stale, 5 min gc, no retry on a 4xx except
- * 408/425/429, no refetch on focus); consumer `config` wins per key. A query that sets `retry`
- * replaces the default; call `shouldRetryQuery` inside it to keep it for other failures.
+ * 408/425/429, no refetch on focus) and a mutation that runs while offline, so it fails at once and
+ * is never sent later; consumer `config` wins per key. A query that sets `retry` replaces the
+ * default; call `shouldRetryQuery` inside it to keep it for other failures.
  *
  * @useWhen an app or an SSR request needs its QueryClient, built once per router or per request
  * @neverWhen a module-level `new QueryClient()` would be shared across requests or tests
@@ -64,6 +73,7 @@ export function createQueryClient(config?: QueryClientConfig): QueryClient {
     defaultOptions: {
       ...config?.defaultOptions,
       queries: { ...BASALT_QUERY_DEFAULTS, ...config?.defaultOptions?.queries },
+      mutations: { ...BASALT_MUTATION_DEFAULTS, ...config?.defaultOptions?.mutations },
     },
   })
   installLiveRuntime(client)

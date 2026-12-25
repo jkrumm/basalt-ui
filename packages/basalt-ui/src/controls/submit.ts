@@ -16,6 +16,7 @@ import {
   readable,
   statusSentence,
 } from '../common/server-error'
+import { NetworkError } from '../data/unwrap'
 
 /**
  * The form-level message of a throw that carries none: the English sentence, which doubles as the
@@ -42,8 +43,11 @@ function fieldsOf(value: unknown): Record<string, string> | undefined {
 /**
  * Reads a thrown value: an error body, an Eden `{ status, value }` wrapper, an `Error`, a string. A
  * carried body is read instead of the wrapper's `message`, which Eden fills with the body's JSON.
+ * A failed `fetch` (bare, or carried by Eden as its body) gets the form's own sentence, never the
+ * browser's.
  */
 function read(thrown: unknown, depth = 0): SubmitErrors | undefined {
+  if (thrown instanceof TypeError || thrown instanceof NetworkError) return { form: SUBMIT_FAILED }
   if (!isObject(thrown)) {
     const form = readable(thrown)
     return form === undefined ? undefined : { form }

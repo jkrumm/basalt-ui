@@ -1,11 +1,59 @@
 /** `toSubmitErrors`: a resolved save is no error; a thrown one becomes field and form errors. */
-import { describe, expect, test } from 'bun:test'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'bun:test'
+import type { ReactElement } from 'react'
 import { NetworkError, unwrap } from '../data/unwrap'
+import { useAppForm } from '../form'
 import { toSubmitErrors } from './submit'
 
 const eden = (status: number, value: unknown) =>
   Object.assign(new Error(JSON.stringify(value)), { status, value })
 const errorsOf = (thrown: unknown) => toSubmitErrors(() => Promise.reject(thrown))({ value: 1 })
+
+afterEach(cleanup)
+
+/** What a save throws offline: a bare fetch, `unwrap`, and Eden's 503 that carries the `TypeError`. */
+function offlineThrows(): unknown[] {
+  const failure = new TypeError('Failed to fetch')
+  let unwrapped: unknown
+  try {
+    unwrap({ data: null, error: { status: 503, value: failure } })
+  } catch (thrown) {
+    unwrapped = thrown
+  }
+  return [failure, new NetworkError(failure), unwrapped]
+}
+
+function SaveForm({ save }: { save: () => Promise<unknown> }): ReactElement {
+  const form = useAppForm({
+    defaultValues: { name: 'checkout' },
+    validators: { onSubmitAsync: toSubmitErrors(save) },
+  })
+  return (
+    <form.AppForm>
+      <form.Form>
+        <form.Footer actions={[{ label: 'Save', primary: true }]} />
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+describe('a form over toSubmitErrors', () => {
+  test('shows the sentence offline, and Save works again without an edit', async () => {
+    for (const thrown of offlineThrows()) {
+      let calls = 0
+      const view = render(<SaveForm save={() => (calls++, Promise.reject(thrown))} />)
+      const save = view.getByRole('button', { name: 'Save' })
+      fireEvent.click(save)
+      expect(await view.findByText('The request failed. Try again.')).toBeDefined()
+      expect(calls).toBe(1)
+      await waitFor(() => expect(save.getAttribute('aria-busy')).not.toBe('true'))
+      fireEvent.click(save)
+      await waitFor(() => expect(calls).toBe(2))
+      cleanup()
+    }
+  })
+})
 
 describe('toSubmitErrors', () => {
   test('a resolved save returns undefined and receives the value', async () => {
@@ -76,15 +124,14 @@ describe('toSubmitErrors', () => {
     expect(await errorsOf(eden(422, { fieldErrors }))).toEqual({ fields: { name: 'Taken' } })
   })
 
-  test('an Error and a network failure become the form message', async () => {
-    expect(await toSubmitErrors(() => Promise.reject(new Error('Boom')))({ value: 1 })).toEqual({
-      form: 'Boom',
-    })
-    expect(
-      await toSubmitErrors(() => Promise.reject(new NetworkError(new TypeError('x'))))({
-        value: 1,
-      }),
-    ).toEqual({ form: 'Network request failed' })
+  test('an Error becomes the form message', async () => {
+    expect(await errorsOf(new Error('Boom'))).toEqual({ form: 'Boom' })
+  })
+
+  test('a failed fetch is the form sentence, never the browser message', async () => {
+    for (const thrown of offlineThrows()) {
+      expect(await errorsOf(thrown)).toEqual({ form: 'The request failed. Try again.' })
+    }
   })
 
   test('an unreadable throw falls back to a generic message', async () => {

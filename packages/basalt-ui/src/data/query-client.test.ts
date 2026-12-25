@@ -5,7 +5,8 @@
  * `null`), and `createQueryClient`: the retry predicate and the defaults. Copied from the 2.x
  * `src/query-client.test.ts`, which stays with its module until the root barrel retires.
  */
-import { describe, expect, test } from 'bun:test'
+import { onlineManager } from '@tanstack/react-query'
+import { afterEach, describe, expect, test } from 'bun:test'
 import { createQueryClient, shouldRetryQuery } from './query-client'
 import { unwrap } from './unwrap'
 
@@ -140,6 +141,46 @@ describe('createQueryClient — retry default', () => {
     expect(retry(0, { status: '404' })).toBe(true)
     expect(retry(0, null)).toBe(true)
     expect(retry(0, 'weird')).toBe(true)
+  })
+})
+
+describe('createQueryClient — a mutation offline', () => {
+  const offline = async (config?: Parameters<typeof createQueryClient>[0]) => {
+    const client = createQueryClient(config)
+    client.mount()
+    let runs = 0
+    onlineManager.setOnline(false)
+    const mutation = client.getMutationCache().build(client, {
+      mutationFn: async () => {
+        runs++
+        throw new TypeError('Failed to fetch')
+      },
+    })
+    const settled = mutation.execute(undefined).catch((error: unknown) => error)
+    return { client, mutation, settled, runs: () => runs }
+  }
+
+  afterEach(() => onlineManager.setOnline(true))
+
+  test('rejects at once and nothing runs when it goes online again', async () => {
+    const { client, settled, runs } = await offline()
+    expect(await settled).toBeInstanceOf(TypeError)
+    onlineManager.setOnline(true)
+    await client.resumePausedMutations()
+    expect(runs()).toBe(1)
+    client.unmount()
+  })
+
+  test("an app that sets networkMode 'online' keeps the queue", async () => {
+    const { client, mutation, settled, runs } = await offline({
+      defaultOptions: { mutations: { networkMode: 'online' } },
+    })
+    expect(mutation.state.isPaused).toBe(true)
+    expect(runs()).toBe(0)
+    onlineManager.setOnline(true)
+    await settled
+    expect(runs()).toBe(1)
+    client.unmount()
   })
 })
 
