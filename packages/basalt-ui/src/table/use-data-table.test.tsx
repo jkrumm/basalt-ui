@@ -1245,6 +1245,95 @@ describe('a table acts on and shows the rows the reader sees', () => {
   })
 })
 
+describe('a row open in the page aside follows edits', () => {
+  const c = col<Row>()
+  const edited = (id: string, name: string): Row[] =>
+    ROWS.map((r) => (r.id === id ? { ...r, name } : r))
+  const asideText = (): string =>
+    document.querySelector('[data-slot="page-aside"]')?.textContent ?? ''
+  const title = (): string | null | undefined =>
+    document.querySelector('[data-slot="page-aside"]')?.getAttribute('aria-label')
+  const click = (table: number, row: number): void => {
+    const body = document.querySelectorAll('tbody')[table] as HTMLElement
+    fireEvent.click(body.querySelectorAll('tr')[row] as HTMLElement)
+  }
+
+  function Pane({ data, declared }: { data: Row[]; declared: boolean }): ReactElement {
+    const t = useDataTable<Row>({
+      id: 'aside-follow-test',
+      label: 'Rows',
+      columns: [c.entity('name', { header: 'Name' })],
+      // New row objects on every render: following them must not loop.
+      data: data.map((r) => ({ ...r })),
+      getRowId: (r) => r.id,
+      mode: { kind: 'client' },
+      ...(declared && {
+        detail: (row: Row) => (
+          <>
+            <span>{row.name} body</span>
+            <input aria-label="Note" />
+          </>
+        ),
+        detailTitle: (row: Row) => `Edit ${row.name}`,
+      }),
+    })
+    return <DataTable table={t} />
+  }
+
+  const view = (data: Row[], declared: boolean): ReactElement => (
+    <Page>
+      <Pane data={data} declared={declared} />
+      <PageAside title="Inspector">own</PageAside>
+    </Page>
+  )
+
+  test('title and body of a declared detail follow, and typed text stays', async () => {
+    setWidth(1440)
+    const { rerender } = render(view(ROWS, true))
+    click(0, 1)
+    await settle()
+    const note = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Note' })
+    fireEvent.change(note(), { target: { value: 'typed' } })
+    rerender(view(edited('b', 'Renamed'), true))
+    await settle()
+    expect(title()).toBe('Edit Renamed')
+    expect(asideText()).toContain('Renamed body')
+    expect(note().value).toBe('typed')
+  })
+
+  test('title and body of an automatic detail follow', async () => {
+    setWidth(1440)
+    const { rerender } = render(view(ROWS, false))
+    click(0, 1)
+    await settle()
+    rerender(view(edited('b', 'Renamed'), false))
+    await settle()
+    expect(title()).toBe('Renamed')
+    expect(asideText()).toContain('Renamed')
+    expect(asideText()).not.toContain('Project 2')
+  })
+
+  test("an edit of the row one table showed before leaves the other table's row open", async () => {
+    setWidth(1440)
+    const two = (first: Row[]): ReactElement => (
+      <Page>
+        <Pane data={first} declared />
+        <Pane data={ROWS} declared />
+        <PageAside title="Inspector">own</PageAside>
+      </Page>
+    )
+    const { rerender } = render(two(ROWS))
+    click(0, 1)
+    await settle()
+    click(1, 2)
+    await settle()
+    rerender(two(edited('b', 'Renamed')))
+    await settle()
+    expect(title()).toBe('Edit Project 1')
+    expect(asideText()).toContain('Project 1 body')
+  })
+})
+
 describe('a page multi filter whose default is not empty', () => {
   const none: readonly string[] = []
   const picked = externalField<readonly string[]>(

@@ -14,7 +14,7 @@ import { LeaveGuardContext } from '../../core/leave-guard'
 import { SheetToolsContext } from '../../core/sheet-tools'
 import type { DetailEntry, DetailHost } from '../../core/ports'
 import { LeaveConfirm } from '../../ui/leave-confirm'
-import { DetailHostContext, PageHostContext } from '../../page/page'
+import { DetailHostContext, PageContext, PageHostContext } from '../../page/page'
 import { Peek } from '../../page/peek'
 import { PanelSteps } from '../../page/record-panel'
 import { useSizeClass } from '../../page/use-size-class'
@@ -33,6 +33,7 @@ export function useDetailHost<T>(
 ): ReactElement {
   const page = useContext(DetailHostContext)
   const shell = useContext(PageHostContext)
+  const onScreen = useContext(PageContext)?.detail
   const sizeClass = useSizeClass()
   const [entry, setEntry] = useState<DetailEntry | null>(null)
   // A sheet hidden before its open animation finished (a deep link the page's aside took over)
@@ -76,6 +77,11 @@ export function useDetailHost<T>(
       wasOpen.current = false
       model.closeDetail(true)
     }
+    // A page's aside draws the entry as it was shown: an edited row is shown again. The entry on
+    // screen may be another table's, which this one does not know.
+    if (kind !== 'page' || !onScreen) return
+    const next = model.refreshed(onScreen)
+    if (next !== undefined) host.show(next)
   })
   const guard = model.leaveGuard
   // The table re-renders when the reader sorts or filters: the steps read its order of now.

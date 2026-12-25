@@ -235,6 +235,8 @@ export type TableModel<T> = {
   bodyOf(entry: DetailEntry, box: Box): ReactNode
   /** The entry's title over the rows of now. */
   titleOf(entry: DetailEntry): string
+  /** A fresh entry for a shown one whose row is another object now, else `undefined`. */
+  refreshed(entry: DetailEntry): DetailEntry | undefined
   /** Opens the sheet derived from the row's columns (the `table-expand` door). */
   openDetails(id: string): void
   /**
@@ -830,7 +832,9 @@ export function useDataTable<
 
   const [leaveGuard] = useState(createLeaveGuard)
   // The row each shown detail entry came from; `auto` marks the derived sheet.
-  const [shownRows] = useState(() => new WeakMap<DetailEntry, { id: string; auto: boolean }>())
+  const [shownRows] = useState(
+    () => new WeakMap<DetailEntry, { id: string; row: T; auto: boolean }>(),
+  )
   const host = useRef<DetailHost | undefined>(undefined)
   const hostKind = useRef<string | null>(null)
   const byId = new Map(rows.map((row) => [row.id, row.original] as const))
@@ -879,7 +883,7 @@ export function useDataTable<
       body: (box) => guarded(id, createElement(AutoDetail<T>, { model, row, box })),
       ...(records !== undefined && { records }),
     }
-    shownRows.set(entry, { id, auto: true })
+    shownRows.set(entry, { id, row, auto: true })
     host.current?.show(entry)
   }
   // A host of its own (a page's aside, a caller's) draws the body: it holds the table's guard there too.
@@ -896,7 +900,7 @@ export function useDataTable<
       body: (box) => guarded(getRowId(row), render(row, box)),
       ...(records !== undefined && { records }),
     }
-    shownRows.set(entry, { id: getRowId(row), auto: false })
+    shownRows.set(entry, { id: getRowId(row), row, auto: false })
     host.current?.show(entry)
   }
   // The `detailState` field: the id of the open row. `NO_DETAIL_STATE` keeps the hook order fixed.
@@ -1050,6 +1054,18 @@ export function useDataTable<
       return shown.auto
         ? detailTitle(model, shown.row)
         : (options.detailTitle?.(shown.row) ?? options.label)
+    },
+    refreshed(entry) {
+      const before = shownRows.get(entry)
+      const now = shownRow(entry)
+      if (before === undefined || now === undefined || now.row === before.row) return undefined
+      const next: DetailEntry = {
+        ...entry,
+        title: model.titleOf(entry),
+        body: (box) => model.bodyOf(entry, box),
+      }
+      shownRows.set(next, { ...before, row: now.row })
+      return next
     },
     specs: arranged.specs,
     plan: arranged.plan,

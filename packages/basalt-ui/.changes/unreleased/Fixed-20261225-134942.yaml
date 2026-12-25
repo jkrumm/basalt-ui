@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A row open in the page aside follows edits: its title and body take the edited row, as a table''s sheet does.'
+time: 2026-12-25T13:49:42.169056+01:00
+custom:
+    Issues: "11302"
