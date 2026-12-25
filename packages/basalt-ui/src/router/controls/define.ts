@@ -236,7 +236,8 @@ export type LooseRouter = {
   navigate: Navigate
   state: {
     matches: readonly { routeId: string }[]
-    location: { pathname: string; search: unknown }
+    location: { pathname: string; search: unknown; state?: { __TSR_key?: string | undefined } }
+    resolvedLocation?: { pathname: string } | undefined
   }
   getMatchedRoutes(pathname: string): readonly [readonly { id: string }[], ...unknown[]]
   routesById: Record<string, LooseRoute | undefined>
@@ -581,7 +582,16 @@ export function defineControls<
       const [router] = mounts.keys()
       return readUrl(entry, router ? asRecord(router.state.location.search) : {})
     }
-    const handle: FieldHandle<unknown> & { toWindow?: unknown } = {
+    /** `~heading`, internal: what the router is heading for, where a table starts its write. */
+    const heading = (): { at: string | undefined; value: unknown } | undefined => {
+      for (const router of mounts.keys()) {
+        if (scope === 'page' && !runsStore(router, id)) continue
+        const value = readUrl(entry, liveSearch(router))
+        return { at: router.state.location.state?.__TSR_key, value }
+      }
+      return undefined
+    }
+    const handle: FieldHandle<unknown> & { toWindow?: unknown; '~heading'?: typeof heading } = {
       key: name,
       kind: spec.kind,
       options: optionsOf(spec),
@@ -591,6 +601,7 @@ export function defineControls<
       },
       history,
       url: spec.lane.url,
+      ...(spec.lane.url && { '~heading': heading }),
       params: entry.params,
       bounds: spec.bounds,
       useValue: spec.lane.url ? useUrlField : useLocalField,
