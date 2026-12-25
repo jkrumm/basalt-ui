@@ -147,70 +147,6 @@ export const SHADOW = {
 } as const
 
 /**
- * The resolved shape {@link deriveRadius} returns — the two anchors plus every offset that tracks
- * one of them. The independent scale stops (`scaleXs`/`scaleLg`/`scaleXl`) are NOT part of
- * this shape — they never move with the knob (see `RADIUS_STEP` below).
- */
-export type RadiusValues = {
-  card: number
-  ctrl: number
-  floating: number
-  tight: number
-  fine: number
-}
-
-/** Clamp a derived radius number at zero — a corner radius can't go negative. */
-function clampRadius(n: number): number {
-  return Math.max(0, n)
-}
-
-/** `deriveRadius`'s accepted level range — exported (not through the `./tokens` barrel, same
- * precedent as {@link scaleSpace}) so a cross-level test can derive the levels it loops over from
- * the SAME bound `deriveRadius` enforces, instead of a hardcoded literal that silently stops
- * covering the real range if the range ever changes again. */
-export const RADIUS_LEVEL_RANGE = { min: -5, max: 5 } as const
-
-/**
- * Derive the two radius anchors (`card`/`ctrl`) and their dependent offsets from a single integer
- * `level` (`docs/DESIGN-SPEC.md` §4) — the radius analog of `deriveTokens`'s color knobs. `level: 0`
- * reproduces the shipped identity exactly (`card: 10, ctrl: 6, floating: 11, tight: 5, fine: 4`,
- * locked by `theme/radius.test.ts`).
- *
- * The law: `card = 10 + level`, `ctrl = 6 + level`, both clamped to `≥ 0`; every offset then follows
- * its anchor — `floating = card + 1`, `tight = ctrl - 1`, `fine = ctrl - 2` — each ALSO clamped to
- * `≥ 0` (so an aggressive negative level flattens the smaller tiers to square before the larger
- * ones). The three independent scale stops (`RADIUS_STEP.scaleXs/scaleLg/scaleXl`) are not
- * part of this law — they stay fixed regardless of `level`.
- *
- * Throws on a non-integer or out-of-range (`[-5, 5]`) level — same throw-and-propagate discipline
- * as `deriveTokens`'s accent-seed validation.
- */
-export function deriveRadius(level: number): RadiusValues {
-  if (
-    !Number.isInteger(level) ||
-    level < RADIUS_LEVEL_RANGE.min ||
-    level > RADIUS_LEVEL_RANGE.max
-  ) {
-    throw new Error(
-      `deriveRadius: level must be an integer in [${RADIUS_LEVEL_RANGE.min}, ${RADIUS_LEVEL_RANGE.max}], got ${level}`,
-    )
-  }
-  const card = clampRadius(10 + level)
-  const ctrl = clampRadius(6 + level)
-  return {
-    card,
-    ctrl,
-    floating: card + 1,
-    tight: clampRadius(ctrl - 1),
-    fine: clampRadius(ctrl - 2),
-  }
-}
-
-/** `deriveRadius(0)` — the shipped identity's radius values, computed once. `RADIUS`/`RADIUS_STEP`
- * below are defined FROM this so the two can never drift apart. */
-const DEFAULT_RADIUS_VALUES = deriveRadius(0)
-
-/**
  * Corner-radius anchors (`docs/DESIGN-SPEC.md` §4) — the two independent tiers every component radius
  * resolves to. `card` mirrors the `--basalt-radius-card` CSS
  * var, `ctrl` mirrors `--basalt-radius-ctrl` (`tokens/index.ts`'s `frameworkDerived` emits both from
@@ -220,9 +156,9 @@ const DEFAULT_RADIUS_VALUES = deriveRadius(0)
  */
 export const RADIUS = {
   /** Card / Paper / `ChartCard` (chart chrome shares this token too). */
-  card: DEFAULT_RADIUS_VALUES.card,
+  card: 10,
   /** Inputs, buttons, segmented-control track. */
-  ctrl: DEFAULT_RADIUS_VALUES.ctrl,
+  ctrl: 6,
 } as const
 
 /**
@@ -236,13 +172,13 @@ export const RADIUS = {
 export const RADIUS_STEP = {
   /** Tooltip / Popover / Modal / Notification (`docs/DESIGN-SPEC.md` §5 floating tier) — one step
    * above the card radius. */
-  floating: DEFAULT_RADIUS_VALUES.floating, // 11
+  floating: 11,
   /** SegmentedControl's active indicator, Kbd, Code — one step below the control radius. */
-  tight: DEFAULT_RADIUS_VALUES.tight, // 5
+  tight: 5,
   /** Progress bar, and the scale's `sm` step — two steps below the control radius. (No
    * longer the SegmentedControl indicator: that is the track radius − 3 px snapped down onto the
    * scale, set in `theme/index.ts`.) */
-  fine: DEFAULT_RADIUS_VALUES.fine, // 4
+  fine: 4,
   /** The `radius` scale's `xs` step — independent of both anchors. */
   scaleXs: 2,
   /** The `radius` scale's `lg` step — independent of both anchors. */
@@ -279,7 +215,7 @@ const CONTROL_HEIGHT_BASE = 42
  * JS default read one source instead of two that can drift apart. This is the BASE (level-0) table
  * {@link deriveSpacing} scales from.
  */
-const SPACE_ANCHORS_BASE = {
+export const SPACE = {
   /** Horizontal inset of a nav/menu row (NavLink root, Menu item). */
   rowInsetX: 10,
   /** Vertical inset of a nav/menu row (NavLink root, Menu item). */
@@ -329,7 +265,7 @@ const SPACE_ANCHORS_BASE = {
    * actions share one row at 1440. A coarse pointer keeps `ctl` and the 44px hit overlay. Floored at
    * 24px in {@link deriveSpacing} (WCAG 2.5.8). */
   controlHeightDense: 28,
-} as const
+}
 
 /**
  * The `spacing` size-scale (`xs`/`sm`/`md`/`lg`/`xl`) — the app-wide generic rhythm every
@@ -346,7 +282,7 @@ const SPACE_ANCHORS_BASE = {
  * control tier IS the `md` stop, hence `defaultRadius: 'md'` — no such relation exists here). Base
  * table for {@link deriveSpacing}.
  */
-const SPACE_SCALE_BASE = SPACE_SCALE_LEVEL0
+export const SPACE_SCALE = SPACE_SCALE_LEVEL0
 
 /**
  * Density-tracking, genuine one-offs — named insets that fit neither the anchor vertical rhythm/
@@ -371,7 +307,7 @@ const SPACE_SCALE_BASE = SPACE_SCALE_LEVEL0
  * with the SAME "dev slider can't reach it" limitation as `timelineBullet` (see `deriveSpacing`'s
  * doc and the `theme-lab` "known constraint" note).
  */
-const SPACE_STEP_BASE = {
+export const SPACE_STEP = {
   /** Timeline `defaultProps.bulletSize`. */
   timelineBullet: 22,
 
@@ -828,7 +764,10 @@ const SPACE_STEP_BASE = {
   /** `BasaltDataTable`'s body row — one step taller than the header, so the mono uppercase `th`
    *  reads as a label band over roomier data rows rather than as the first row of the data. */
   tableRowHeight: 40,
-} as const
+  /** Breathing room above a scrolled-to heading and a sticky rail: `SPACE.stackMd`, with no chrome
+   * height in it, because the app header sits outside the scrollport. */
+  stickyHeaderClearance: SPACE.stackMd,
+}
 
 /**
  * Density-EXEMPT structurals — unlike `SPACE`/`SPACE_STEP` above, these never move with the density
@@ -851,277 +790,8 @@ export const SPACE_FIXED = {
   segmentedTrackInset: 2,
 } as const
 
-/**
- * The resolved shape {@link deriveSpacing} returns — the two anchor/scale base groups above (as
- * `anchors`/`scale`) PLUS every `SPACE_STEP_BASE` one-off (as `step`) and the NavLink row
- * line-height (as `rowLineHeight`), all scaled together from one integer `level`. Kept as separate
- * groups rather than flattened into one object for the same reason `SPACE_SCALE_BASE`'s doc gives:
- * the law must be free to move an anchor and a scale stop at different rates. The spacing analog of
- * {@link RadiusValues}.
- */
-export type SpaceValues = {
-  anchors: { [K in keyof typeof SPACE_ANCHORS_BASE]: number }
-  scale: { [K in keyof typeof SPACE_SCALE_BASE]: number }
-  /** `SPACE_STEP_BASE`'s one-offs PLUS `stickyHeaderClearance`, which is NOT in that base table —
-   * it is computed after the rest of `step`, from `appShellHeaderHeight`, see
-   * {@link deriveSpacing}'s doc. Kept on this same `step` object (not split into a third group)
-   * because every consumer reads it exactly like any other one-off — only its DERIVATION differs.
-   * ONE key, not the pre-1.26.0 responsive pair: the AppShell header is a single 48px row at every
-   * viewport now (law C14, `docs/CONTROLS-SPEC.md` §2.1), so there is no second header to clear. */
-  step: { [K in keyof typeof SPACE_STEP_BASE]: number } & {
-    stickyHeaderClearance: number
-  }
-  /** NavLink row line-height (`theme/index.ts`'s row-geometry styles) — additive, not
-   * multiplicative; see {@link deriveSpacing}'s doc for why. */
-  rowLineHeight: number
-}
-
-/**
- * Scale one density-tracking spacing number by `multiplier`, rounding to the nearest integer and
- * clamping at an UNCONDITIONAL floor of 1 (an aggressive negative level can never collapse a real
- * inset to 0 or below).
- *
- * At `level === 0` the multiplier is exactly 1 — return `value` verbatim instead of routing it
- * through `Math.round`, so a non-integer base (`proseInlineCodeInsetY: 1.5`) stays byte-identical
- * rather than rounding to `2` (`Math.round(1.5 * 1)` rounds half-up) — the level-0 acceptance gate
- * (`theme/spacing.test.ts`) requires the EXACT shipped number, not merely an equal one.
- *
- * The floor is UNREACHABLE through {@link deriveSpacing}'s public `[-3, 3]` level range TODAY: every
- * `SPACE_ANCHORS_BASE`/`SPACE_SCALE_BASE`/`SPACE_STEP_BASE` value is an integer `>= 1`, the
- * shallowest multiplier `deriveSpacing` ever passes is `0.7` (level `-3`), and `round(v * 0.7)` is
- * already `>= 1` for every `v >= 1` (`round(1 * 0.7)` is `1`, the smallest case) — so the clamp
- * never changes the result on that path YET. It is applied unconditionally (not gated behind
- * `value >= 1`) precisely so a FUTURE base `< 1` doesn't silently round to 0: a gated floor only
- * protects inputs that could never reach 0 in the first place and skips the one case that could
- * (`round(0.5 * 0.7) = round(0.35) = 0` for a hypothetical `0.5` base at level `-3`, unguarded by a
- * `value >= 1` gate). Exported (not re-exported by the `./tokens` barrel — this stays outside the
- * published surface, `scripts/export-surface.json`) purely so `palette.test.ts` can drive the clamp
- * directly with a `multiplier`/`value` pair `deriveSpacing` itself can never produce, and prove the
- * floor still holds if a base or the level range ever changes.
- */
-export function scaleSpace(value: number, level: number, multiplier: number): number {
-  if (level === 0) return value
-  const scaled = Math.round(value * multiplier)
-  return Math.max(1, scaled)
-}
-
-/** Apply {@link scaleSpace} across every value of a base table, preserving its exact key set (a
- * mapped type, not `Record<string, number>`, so a renamed/removed key still fails `tsc` downstream). */
-function mapSpaceGroup<T extends Record<string, number>>(
-  base: T,
-  level: number,
-  multiplier: number,
-): { -readonly [K in keyof T]: number } {
-  const out = {} as { -readonly [K in keyof T]: number }
-  for (const key of Object.keys(base) as (keyof T)[])
-    out[key] = scaleSpace(base[key]!, level, multiplier)
-  return out
-}
-
-/**
- * `rowLineHeight`'s own additive per-level step — see {@link deriveSpacing}'s doc for why it is a
- * SEPARATE, explicitly hand-tuned constant rather than something computed from `deriveSpacing`'s
- * own `multiplier`. A prior version of this law computed it as `(multiplier - 1) / 3` and
- * documented that as "derived from `multiplier` itself... so retuning the multiplier's step can
- * never desync this from it" — that claim was false: `/ 3` was itself a second hand-tuned
- * coefficient (reverse-engineered to reproduce the old `1.25`/`1.45` endpoints), and worse, it
- * silently coupled a unitless typographic ratio (line-height) to a px spacing scale factor, so a
- * future purely-spatial retune of `multiplier`'s own coefficient would have moved NavLink row
- * line-height with no typography decision made anywhere. This constant is the honest version of
- * the same idea: still hand-picked to land on the identical `1.25`..`1.45` envelope the old
- * `1.35 + 0.02 * level` law produced at the pre-narrowing `[-5, 5]` range (`0.02 * 5 ===
- * ROW_LINE_HEIGHT_STEP * 3`), but as its own named number — a future edit to the spacing
- * multiplier's `0.1` cannot silently drag this along with it, and a future edit to typography
- * (this constant) cannot silently distort spacing.
- */
-const ROW_LINE_HEIGHT_STEP = 1 / 30
-
-/**
- * Derive every density-tracking spacing number (anchors, scale stops, one-offs, row line-height)
- * from a single integer `level` (`docs/DESIGN-SPEC.md` §4-adjacent) — the spacing analog of
- * {@link deriveRadius}. `level: 0` reproduces the shipped identity exactly (locked by
- * `theme/spacing.test.ts` and `tokens/density.test.ts`) for every value EXCEPT
- * `step.stickyHeaderClearance` — see the third bullet below for why that one is a deliberate
- * exception.
- *
- * The law: a MULTIPLIER, `1 + 0.1 * level`, applied to every `SPACE_ANCHORS_BASE`/
- * `SPACE_SCALE_BASE`/`SPACE_STEP_BASE` constant, then rounded (see {@link scaleSpace}) — a
- * multiplier rather than an additive step because these values span 1px to 180px; an additive
- * constant would distort small and large insets by wildly different proportions.
- *
- * Three groups deviate from the plain per-value multiplier above:
- *
- *  - `stackXs`..`stackXl` (the 4px vertical rhythm) are rebuilt from ONE scaled unit —
- *    `unit = scaleSpace(4, level, multiplier)`, then `stackXs = unit`, `stackSm = 2 * unit`,
- *    `stackMd = 3 * unit`, `stackLg = 4 * unit`, `stackXl = 6 * unit` — instead of each step
- *    independently rounding its own base. Independent rounding breaks the rhythm at non-zero levels
- *    (level +1 used to land 4/8/13/17/25, no common factor) and silently drifts the documented 2:1
- *    pairs (`stackXl`:`stackMd`, `stackLg`:`stackSm`) by a px at almost every level; the shared-unit
- *    rebuild keeps every step an exact multiple of `unit` and both pairs exactly 2:1, at every level
- *    including 0 (`unit` is 4 there, reproducing 4/8/12/16/24 verbatim). `SPACE_SCALE_BASE`'s own
- *    `xs`/`sm`/`md`/`lg`/`xl` stops do NOT get this treatment — that group's `sm`:`xl` 1:2 coincidence
- *    is documented as incidental (a past density pass landed there), not a law like the stack rhythm's,
- *    so it keeps the plain per-value multiplier.
- *  - `step.railSearchTriggerHeight` is floored at 24px after scaling — WCAG 2.5.8's minimum
- *    interactive-target size. Without the floor, a negative level shrinks the sidebar search trigger
- *    (and, transitively, the collapsed rail's `ActionIcon` variant, which reads this same resolved
- *    value) below the accessible floor (22px at level -3) while also crowding out its fixed-size icon
- *    and `Kbd` chip.
- *  - `step.stickyHeaderClearance` is not scaled off its own base AT ALL — `SPACE_STEP_BASE` has no
- *    such key any more (see that table's doc). It is computed AFTER the rest of `step`, and it is
- *    now exactly `anchors.stackMd` — pure BREATHING ROOM, with no chrome height folded into it.
- *    It used to be `step.appShellHeaderHeight + anchors.stackMd` (60 at level 0), which was correct
- *    while the DOCUMENT scrolled under a fixed 48px app header. It no longer does: `BasaltShell`
- *    makes `AppShell.Main` the scrollport (`shell/app-main.module.css`), and the header sits OUTSIDE
- *    that box — so a clearance that still counted the header parked every scrolled-to heading and
- *    every sticky rail 48px too far down, inside the content instead of above it.
- *    What the two consumers need is the chrome INSIDE the scrollport — but `PageBar` row 2 now
- *    portals into a shell-owned band outside the scrollport (see `shell/page-bar.tsx`), so there is
- *    no page-bar term left to add: both `content/prose.module.css`'s `scroll-margin-top` and
- *    `content/article-layout.module.css`'s `.tocRail` now use `--basalt-space-sticky-header-clearance`
- *    alone. Keeping the token free of any chrome assumption is what makes it honest on a page with
- *    no page bar, which is most of them.
- *    The value still tracks density (it IS a density anchor), so the margin never freezes at one
- *    notch. Level 0: 12 (a second deliberate BREAK from the byte-identity gate — see
- *    `theme/spacing.test.ts` for why `stickyHeaderClearance` alone is exempt from it).
- *    **Consumer coupling (removed, not hidden):** the value no longer assumes ANY header height, so
- *    a `./content` consumer outside `BasaltShell` (e.g. `Prose`/`ArticleLayout` standalone) gets a
- *    number that is correct for it too. A consumer with its OWN fixed chrome above the scrollport
- *    still overrides `--basalt-space-sticky-header-clearance`. Documented on the `./content` surface too
- *    (`docs/CONTENT-SPEC.md` §5), not only here.
- *
- * `rowLineHeight` is the ONE exception to the multiplier entirely: `1.54 + ROW_LINE_HEIGHT_STEP *
- * level`, ADDITIVE, its own gentler, INDEPENDENT coefficient (see {@link ROW_LINE_HEIGHT_STEP}'s own
- * doc for why it must stay independent of `multiplier`). It carries the NavLink row's
- * `lineHeight: '1.54'` (`theme/index.ts`, load-bearing for row height) along with the row's padding,
- * but the multiplier law would overshoot it — `1.54 * 1.3` at level +3 is already a much larger
- * relative move than the padding it accompanies, well past the readable line-height range. The
- * additive step instead lands `1.44`..`1.64` across the full range, a proportionate nudge. Rounded
- * to 2 decimals (`Math.round(x * 100) / 100`) to avoid floating-point noise (`1.54 +
- * ROW_LINE_HEIGHT_STEP * 3` is not exactly `1.64` in raw IEEE-754 arithmetic).
- *
- * `SPACE_FIXED` is NEVER part of this law — see that constant's own doc for why.
- *
- * **What tracks a retuned `level`:** the `--basalt-space-*` custom properties `spaceDecls`
- * (`tokens/core.ts`) emits from THIS function's output, so every stylesheet and `var()` read follows
- * it. `BASALT.legendGap`/`BASALT.margin`/`BASALT.dotR` (chart legend gap, plot-area margins, marker radius) do
- * not: `BASALT` is built once at module load from the frozen level-0 `SPACE_STEP` snapshot, because the
- * chart engine's SVG props read plain JS numbers, not `var()` strings.
- *
- * Throws on a non-integer or out-of-range (`[-3, 3]`) level — same throw-and-propagate discipline as
- * `deriveRadius`/`deriveTokens`'s accent-seed validation.
- *
- * The range is `[-3, 3]`, not `[-5, 5]` like `deriveRadius` — a DELIBERATE, narrower range with a
- * steeper per-notch coefficient (`0.1`, not `0.06`) chosen so the two endpoints reproduce the exact
- * SAME multiplier envelope (`0.7`..`1.3`, `3 * 0.1 === 5 * 0.06`) at fewer, more meaningful notches.
- * At `0.06`/±5, an integer base `v <= 8` (41 of the 108 spacing values, including the entire 4px
- * stack rhythm) is BYTE-IDENTICAL to level 0 at one notch of movement (`0.06 * v < 0.5` rounds back
- * to `v`) — not a dead zone at one notch, but uniform over-quantization across the whole range: the
- * knob advertised more resolution than integer-px rounding could carry. `0.1`/±3 keeps the identical
- * expressive envelope (nothing about how compact/spacious the knob can go changes) while dropping
- * the frozen-at-one-notch count from 43 (at ±1) to 18/22 — see `Fix 7` in
- * `theme/density-relations.test.ts` for the regression guards that pin this down.
- */
-/** `deriveSpacing`'s accepted level range — exported (not through the `./tokens` barrel, same
- * precedent as {@link scaleSpace}) so `density-relations.test.ts`'s `ALL_LEVELS` can derive the
- * levels it loops over from the SAME bound `deriveSpacing` enforces, instead of a hardcoded literal
- * that silently stops covering the real range if the range ever changes again (as it already has
- * once, `[-5, 5]` -> `[-3, 3]` — see this function's own doc above). */
-export const DENSITY_LEVEL_RANGE = { min: -3, max: 3 } as const
-
-export function deriveSpacing(level: number): SpaceValues {
-  if (
-    !Number.isInteger(level) ||
-    level < DENSITY_LEVEL_RANGE.min ||
-    level > DENSITY_LEVEL_RANGE.max
-  ) {
-    throw new Error(
-      `deriveSpacing: level must be an integer in [${DENSITY_LEVEL_RANGE.min}, ${DENSITY_LEVEL_RANGE.max}], got ${level}`,
-    )
-  }
-  const multiplier = 1 + 0.1 * level
-  const anchors = mapSpaceGroup(SPACE_ANCHORS_BASE, level, multiplier)
-  // Rebuild the 4px stack rhythm from one scaled unit so the documented 2:1 pairs hold exactly at
-  // every level, not just level 0 (see this function's doc for why independent rounding broke it).
-  const stackUnit = scaleSpace(4, level, multiplier)
-  anchors.stackXs = stackUnit
-  anchors.stackSm = stackUnit * 2
-  anchors.stackMd = stackUnit * 3
-  anchors.stackLg = stackUnit * 4
-  anchors.stackXl = stackUnit * 6
-  // Control-tier floors (`docs/CONTROLS-SPEC.md` §5, C15) — same "negative level can't collapse a
-  // real control below its accessible/legible minimum" guardrail as `railSearchTriggerHeight`'s
-  // WCAG 2.5.8 floor and the mobile-nav Apple HIG floors below.
-  anchors.controlHeightTag = Math.max(18, anchors.controlHeightTag)
-  anchors.controlHeightWidget = Math.max(22, anchors.controlHeightWidget)
-  anchors.controlHeightCtl = Math.max(28, anchors.controlHeightCtl)
-  anchors.controlHeightDense = Math.max(24, anchors.controlHeightDense)
-
-  const mappedStep = mapSpaceGroup(SPACE_STEP_BASE, level, multiplier)
-  // WCAG 2.5.8 minimum interactive-target size — see this function's doc for why the trigger's
-  // density-tracking height alone can't be trusted to stay accessible at a negative level.
-  mappedStep.railSearchTriggerHeight = Math.max(24, mappedStep.railSearchTriggerHeight)
-  // Touch targets: the 1 + 0.1*level multiplier would take 56 -> 39 and 44 -> 31 at level -3,
-  // silently breaking the minimum interactive-target size. Same guardrail, same reason, as the
-  // sidebar search trigger's 24px floor directly above.
-  //
-  // The floor is 49, not 48: this value feeds `AppShell.Footer`'s `height` prop directly
-  // (shell/index.tsx), and the shell draws the region-seam `border-top` ON THAT BOX
-  // (`[data-with-border]`, docs/DESIGN-SPEC.md §5) under global `box-sizing: border-box`. The
-  // border eats 1px of the box the floor sizes, so `.bar` (height: 100% of the footer's content
-  // box) would render at 47px if the floor stopped at 48. +1 buys back exactly the pixel the seam
-  // claims, so the tappable bar itself still measures >= 48.
-  mappedStep.mobileNavBarHeight = Math.max(49, mappedStep.mobileNavBarHeight)
-  mappedStep.mobileNavRowHeight = Math.max(44, mappedStep.mobileNavRowHeight)
-  // Same floor family, same reason — `sheetRowHeight`'s own doc names it "same floor family as
-  // `mobileNavRowHeight`", but nothing enforced that below level 0 until now.
-  mappedStep.sheetRowHeight = Math.max(44, mappedStep.sheetRowHeight)
-  const step: SpaceValues['step'] = {
-    ...mappedStep,
-    // Density-tracking breathing room and NOTHING else — the app header is outside the scrollport
-    // now, so folding its height in here would push every consumer down by it. See this function's
-    // doc (third bullet) for the full rationale, and `theme/spacing.test.ts` for why
-    // `stickyHeaderClearance` alone is exempt from the level-0 byte-identity gate.
-    stickyHeaderClearance: anchors.stackMd,
-  }
-
-  return {
-    anchors,
-    scale: mapSpaceGroup(SPACE_SCALE_BASE, level, multiplier),
-    step,
-    // Additive, gentler, INDEPENDENT law than the multiplier — see `ROW_LINE_HEIGHT_STEP`'s own doc
-    // for why it must NOT be computed from `multiplier`.
-    rowLineHeight: Math.round((1.54 + ROW_LINE_HEIGHT_STEP * level) * 100) / 100,
-  }
-}
-
-/** `deriveSpacing(0)` — the shipped identity's spacing values, computed once. `SPACE`/`SPACE_SCALE`/
- * `SPACE_STEP`/`ROW_LINE_HEIGHT` below are defined FROM this, the same way `RADIUS`/`RADIUS_STEP`
- * are defined from `DEFAULT_RADIUS_VALUES = deriveRadius(0)` — one source, so the two can never
- * drift. The level-0 values, for a reader
- * that needs the shipped numbers without a resolved config. */
-export const DEFAULT_SPACE_VALUES = deriveSpacing(0)
-
-/** Density-tracking semantic spacing anchors at the shipped identity — see `SPACE_ANCHORS_BASE`'s
- * doc for what each key means. `deriveSpacing(0)`'s `anchors`, UNCHANGED from the pre-density-knob
- * shipped identity (locked by `theme/spacing.test.ts`). */
-export const SPACE = DEFAULT_SPACE_VALUES.anchors
-
-/** The `spacing` size-scale at the shipped identity — see `SPACE_SCALE_BASE`'s doc.
- * `deriveSpacing(0)`'s `scale`, UNCHANGED from the shipped identity (locked by
- * `theme/spacing.test.ts`). */
-export const SPACE_SCALE = DEFAULT_SPACE_VALUES.scale
-
-/** Density-tracking one-offs at the shipped identity — see `SPACE_STEP_BASE`'s doc. `deriveSpacing(0)`'s
- * `step`, UNCHANGED from the shipped identity (locked by `theme/spacing.test.ts`) EXCEPT
- * `stickyHeaderClearance` (originally 84, then a single derived 108, now 60 — derived from the one
- * 48px AppShell header) — the deliberate level-0 break in the density work; see `deriveSpacing`'s
- * doc (third bullet) for why. */
-export const SPACE_STEP = DEFAULT_SPACE_VALUES.step
-
-/** NavLink row line-height at the shipped identity (`1.54`, a 20px line at `sm`) — `deriveSpacing(0)`'s `rowLineHeight`,
- * UNCHANGED from the shipped identity (locked by `theme/spacing.test.ts`). */
-export const ROW_LINE_HEIGHT = DEFAULT_SPACE_VALUES.rowLineHeight
+/** NavLink row line-height, unitless: a 20px line at `sm`. */
+export const ROW_LINE_HEIGHT = 1.54
 
 /**
  * Assemble every derive-config-dependent palette family from a resolved {@link DeriveConfig},
