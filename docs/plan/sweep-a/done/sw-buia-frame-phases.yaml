@@ -5,6 +5,8 @@ seat:
   tier: opus
   effort: medium
   why: 'Seat: opus because one phase rule spans four frames, their byte budgets and the ready output must not move.'
+issue: 10789
+outcome: done
 facts:
   why: |-
     With a paused first load Schedule draws an empty calendar and its rail says "Nothing else is planned"; argo's calendar shows that line while it loads. StatCard, DataPanel and ChartCard count offline as ready, so footers, legends, tiles and the headline figure print whatever the page passed. EventList names the wrong day Yesterday for an hour around a clock change.
