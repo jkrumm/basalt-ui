@@ -617,8 +617,7 @@ function clashes(roots: UiRoots, files: ReadonlyMap<string, string>): string[] {
 }
 
 /** Everything `--check` fails on; empty when the tree is clean. */
-export function checkUi(roots: UiRoots): string[] {
-  const files = generate(roots)
+export function checkUi(roots: UiRoots, files = generate(roots)): string[] {
   const clash = new Set(clashes(roots, files))
   const failures = [
     ...jsdocGaps(roots),
@@ -637,8 +636,7 @@ export function checkUi(roots: UiRoots): string[] {
 }
 
 /** Writes every changed file and removes orphans; returns the paths it touched. */
-export function writeUi(roots: UiRoots): string[] {
-  const files = generate(roots)
+export function writeUi(roots: UiRoots, files = generate(roots)): string[] {
   const clash = new Set(clashes(roots, files))
   const written: string[] = []
   for (const [rel, text] of files) {
@@ -666,8 +664,9 @@ function run(args: readonly string[]): number {
     console.log('gen-ui: 0 drift')
     return 0
   }
-  const written = writeUi(roots)
-  const failures = checkUi(roots)
+  const files = generate(roots)
+  const written = writeUi(roots, files)
+  const failures = checkUi(roots, files)
   for (const f of failures) console.error(`✖ gen-ui: ${f}`)
   if (failures.length > 0) return 1
   console.log(`gen-ui: wrote ${written.length} files`)

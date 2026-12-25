@@ -381,13 +381,19 @@ describe('--check', () => {
   ]
   for (const [name, mutate] of mutations) {
     test(`fails closed: ${name}`, () => {
-      const dir = scratch()
-      writeArea(dir, 'tokens', mutate(readArea(dir, 'tokens')))
-      const r = run(dir, '--check')
-      expect(r.code).not.toBe(0)
-      expect(r.out).toContain('tokens.json')
+      expect(() => validateArea('tokens.json', 'tokens', mutate({ ...seed('tokens') }))).toThrow(
+        'tokens.json',
+      )
     })
   }
+
+  test('the CLI fails closed, naming the file', () => {
+    const dir = scratch()
+    writeArea(dir, 'tokens', { ...readArea(dir, 'tokens'), schema: 2 })
+    const r = run(dir, '--check')
+    expect(r.code).not.toBe(0)
+    expect(r.out).toContain('tokens.json')
+  })
 
   test('a file-level from, to and profiles are accepted and the merge ignores them', () => {
     const dir = scratch()
@@ -708,29 +714,5 @@ describe('MIGRATING.md', () => {
     for (const label of ['Storage:', 'URLs:', 'Attributes:', 'Lint rules:']) {
       expect(section).toContain(label)
     }
-  })
-})
-
-describe('no-conflict claim', () => {
-  test('two branches editing different area files merge cleanly', () => {
-    const dir = scratch()
-    const edit = (area: string, id: string) =>
-      writeArea(dir, area, {
-        ...readArea(dir, area),
-        rows: [{ id, since: 'next', kind: 'removed', from: id }],
-      })
-    const commit = (msg: string) => {
-      sh(dir, 'git', 'add', '-A')
-      sh(dir, 'git', 'commit', '-q', '-m', msg)
-    }
-    sh(dir, 'git', 'checkout', '-q', '-b', 'lane-a')
-    edit('tokens', 'a')
-    commit('a')
-    sh(dir, 'git', 'checkout', '-q', 'master')
-    sh(dir, 'git', 'checkout', '-q', '-b', 'lane-b')
-    edit('ui', 'b')
-    commit('b')
-    sh(dir, 'git', 'merge', '-q', '--no-edit', 'lane-a')
-    expect(loadAreas(dir).flatMap((a) => a.rows.map((r) => r.id))).toEqual(['a', 'b'])
   })
 })

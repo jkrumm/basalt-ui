@@ -178,13 +178,12 @@ quiet ./node_modules/.bin/basalt-ui doctor
 # The gate `init` named `check` (lint, then the build it wired), with nothing installed after it: a peer
 # it missed fails basalt()'s gate here.
 grep -qF '"check": "bun run lint && bun run build"' package.json || { echo "FAILED: init wrote no check script"; exit 1; }
-quiet bun run check
+check_out=$(bun run check 2>&1) || { echo "FAILED: the app's check"; echo "$check_out"; exit 1; }
 [ -f dist/index.html ] || { echo "FAILED: no dist/index.html"; exit 1; }
 # The first build has no chunk over Vite's warning size (500 kB), and none over the budget here: basalt()
 # splits React into a chunk of its own, so the entry chunk keeps room to grow (rc-t3-weight).
 APP_CHUNK_MAX_BYTES=330000
-out=$(bun run build 2>&1)
-if grep -qF 'chunks are larger than' <<<"$out"; then echo "FAILED: the first app build warns about chunk size"; echo "$out"; exit 1; fi
+if grep -qF 'chunks are larger than' <<<"$check_out"; then echo "FAILED: the first app build warns about chunk size"; echo "$check_out"; exit 1; fi
 big=$(find dist/assets -name '*.js' -exec wc -c {} + | awk '$2 != "total" && $1 > m { m = $1; f = $2 } END { print m, f }')
 [ "${big%% *}" -le "$APP_CHUNK_MAX_BYTES" ] || { echo "FAILED: the largest app chunk is over $APP_CHUNK_MAX_BYTES B: $big"; exit 1; }
 ls dist/assets/react-*.js >/dev/null 2>&1 || { echo "FAILED: the build wrote no react chunk"; exit 1; }

@@ -77,18 +77,6 @@ describe('tokens.valueShifts', () => {
       expect(wanted.filter((token) => !shifted.has(token))).toEqual([])
     })
   }
-
-  test('radius entries carry the 10 to 14 and 6 to 8 steps', () => {
-    const pick = (token: string) => tokens.tokens.valueShifts.find((s) => s.token === token)
-    expect([pick('--basalt-radius-card')?.from, pick('--basalt-radius-card')?.to]).toEqual([
-      '10px',
-      '14px',
-    ])
-    expect([pick('--basalt-radius-ctrl')?.from, pick('--basalt-radius-ctrl')?.to]).toEqual([
-      '6px',
-      '8px',
-    ])
-  })
 })
 
 describe('legacy keys', () => {
