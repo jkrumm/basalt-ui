@@ -1,8 +1,8 @@
 /**
- * The lint rules of proof.json grouped by what they guard, for the article on what a linter can refuse. The
+ * The package's lint rules (facts.json) grouped by what they guard, for the article on what a linter can refuse. The
  * grouping is this site's, the ids and their number are the package's: a rule no family names fails the build.
  */
-import proof from "../data/proof.json";
+import facts from "../data/facts.json";
 
 type Family = { name: string; example: string; ids: readonly string[] };
 
@@ -61,14 +61,16 @@ const FAMILIES: readonly Family[] = [
 
 const grouped = FAMILIES.flatMap((family) => family.ids);
 const unknown = [
-  ...proof.lintIds.filter((id) => !grouped.includes(id)),
-  ...grouped.filter((id) => !proof.lintIds.includes(id)),
+  ...facts.lintIds.filter((id) => !grouped.includes(id)),
+  ...grouped.filter((id) => !facts.lintIds.includes(id)),
 ];
-if (unknown.length > 0 || grouped.length !== proof.lintIds.length) {
-  throw new Error(`lint-families: the families and proof.json disagree: ${unknown.join(", ")}`);
+if (unknown.length > 0 || grouped.length !== facts.lintIds.length) {
+  throw new Error(
+    `lint-families: the families and the package's lint rules disagree: ${unknown.join(", ")}`,
+  );
 }
 
-export const RULE_COUNT = proof.lintIds.length;
+export const RULE_COUNT = facts.lintIds.length;
 
 /** One row per family for the article's table, the example in the same cell so it fits a 390 px screen. */
 export const FAMILY_ROWS = FAMILIES.map((family) => ({

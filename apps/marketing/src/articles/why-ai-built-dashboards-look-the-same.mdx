@@ -10,7 +10,7 @@ tags: [agents, design]
 import { SiteTranscript, SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../components/ProofShot.astro'
 import { LINT, lintRuns } from '../lib/lint-runs'
-import proof from '../data/proof.json'
+import facts from '../data/facts.json'
 
 export const runs = lintRuns({
   labels: ['First draft', 'After the rewrite'],
@@ -46,7 +46,7 @@ A failing check is different. The agent cannot finish while it fails, so it has 
   </SiteWindow>
 </Figure>
 
-Each finding names the value it caught and the fix. basalt-ui ships {proof.lintIds.length} lint rules of its own, on top of class rules for Tailwind. Spacing, colour and page structure stop being matters of opinion.
+Each finding names the value it caught and the fix. basalt-ui ships {facts.lintIds.length} lint rules of its own, on top of class rules for Tailwind. Spacing, colour and page structure stop being matters of opinion.
 
 The message matters as much as the refusal. "Bad spacing" leaves the agent guessing. A finding that names the token gets fixed without you.
 

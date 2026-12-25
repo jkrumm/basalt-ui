@@ -166,7 +166,7 @@ app the release is relevant to, and prints one line per app with the verdict and
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**
 (`workflow_dispatch`) runs semantic-release — it computes the version from the commits, tags, and
 creates the GitHub release, using a PAT that bypasses branch protection. Its release commit holds
-`packages/basalt-ui`, the refreshed workspace `bun.lock` and the landing page's `apps/marketing/src/data/proof.json` (it names the release), and the apps' stamps (`prepare` ends in `make sync-self`; the workflow skips `isolated-basalt-ui` (`LEFTHOOK_EXCLUDE`), which refuses the mix). It carries no `[skip ci]`: the push runs CI on it and deploys the site. **Publish to npm** fires on `release: published` and is the one holding
+`packages/basalt-ui`, the refreshed workspace `bun.lock` and the apps' stamps (`prepare` ends in `make sync-self`; the workflow skips `isolated-basalt-ui` (`LEFTHOOK_EXCLUDE`), which refuses the mix). It carries no `[skip ci]`: the push runs CI on it and deploys the site. **Publish to npm** fires on `release: published` and is the one holding
 the OIDC identity that pushes to the registry **with provenance**.
 
 The wrapper adds what a bare dispatch can't: a preflight (on `master` or detached, clean tree, pulled, the release notes, a proof

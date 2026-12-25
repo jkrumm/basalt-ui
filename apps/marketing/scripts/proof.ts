@@ -1,19 +1,27 @@
 #!/usr/bin/env bun
 /**
- * The landing page's proof objects (docs/archive/landing/CONCEPT.md): product pictures, real CLI transcripts and the counts read
- * from the package, written to src/data/proof.json and src/assets/proof/. Everything is committed, because the image has
- * no browser.
+ * The landing page's proof objects (docs/archive/landing/CONCEPT.md): product pictures and real CLI transcripts, written to
+ * src/data/proof.json and src/assets/proof/ and committed, because the image has no browser. The counts read from the
+ * package go to src/data/facts.json, which is ignored: the site's dev, typecheck and build scripts write it first.
  *
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
  *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
- *   bun apps/marketing/scripts/proof.ts --counts   counts, licence and release only (no build, no browser)
+ *   bun apps/marketing/scripts/proof.ts --facts    write src/data/facts.json only (no build, no browser)
  *   bun apps/marketing/scripts/proof.ts --check    compare the committed data with the package; writes nothing; a
  *                                                  picture whose page changed since it was taken is a warning
  *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture fails the run
  *   bun apps/marketing/scripts/proof.ts --stale    retake only the stale pictures (the route's files, or the other repo's app folder)
  *   bun apps/marketing/scripts/proof.ts --rehash   record today's route files as the playground pictures' state; takes nothing
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 
 import { isComponent } from "../src/lib/areas";
@@ -28,6 +36,7 @@ import type { Transcripts } from "./proof/transcripts";
 const ROOT = join(import.meta.dir, "../../..");
 const PACKAGE = join(ROOT, "packages/basalt-ui");
 export const DATA = join(import.meta.dir, "../src/data/proof.json");
+export const FACTS = join(import.meta.dir, "../src/data/facts.json");
 export const ASSETS = join(import.meta.dir, "../src/assets/proof");
 
 /** What the package says about itself. Lists of names, so two branches that each add one merge; the page prints the length. */
@@ -44,7 +53,7 @@ export type Facts = {
   tanstack: string[];
 };
 
-export type Proof = Facts & Transcripts & { pictures: Picture[] };
+export type Proof = Transcripts & { pictures: Picture[] };
 
 const text = (path: string): string => readFileSync(join(PACKAGE, path), "utf8");
 
@@ -91,16 +100,17 @@ export async function readFacts(): Promise<Facts> {
 
 const FIXTURES = join(import.meta.dir, "proof");
 
-/** Every way the committed proof has drifted from the package or from this script, as one line each. */
-export function problems(proof: Proof, facts: Facts, assets = ASSETS): string[] {
+/** Writes the counts the site's pages read; renamed into place, so a build beside it never reads half a file. */
+export async function writeFacts(facts?: Facts): Promise<void> {
+  const next = `${FACTS}.${process.pid}`;
+  mkdirSync(dirname(FACTS), { recursive: true });
+  writeFileSync(next, `${JSON.stringify(facts ?? (await readFacts()), null, 2)}\n`);
+  renameSync(next, FACTS);
+}
+
+/** Every way the committed proof has drifted from this script and its assets, as one line each. */
+export function problems(proof: Proof, assets = ASSETS): string[] {
   const out: string[] = [];
-  for (const key of Object.keys(facts) as (keyof Facts)[]) {
-    if (!Bun.deepEquals(proof[key], facts[key])) {
-      out.push(
-        `${key} no longer matches the package: run bun apps/marketing/scripts/proof.ts --counts`,
-      );
-    }
-  }
 
   const listed = new Set(
     proof.pictures.flatMap((picture) => picture.files.map((file) => file.file)),
@@ -170,9 +180,9 @@ function stalePictures(proof: Proof): Stale[] {
 async function main(args: string[]): Promise<number> {
   if (args.includes("--check")) {
     const proof = readProof();
-    const broken = problems(proof, await readFacts());
+    const broken = problems(proof);
     for (const line of broken) console.error(line);
-    if (broken.length === 0) console.log("proof: the committed objects match the package");
+    if (broken.length === 0) console.log("proof: the committed objects are whole");
     const old = stalePictures(proof);
     for (const { id, why } of old) {
       console.log(`warning: ${id}: ${why}`);
@@ -208,15 +218,15 @@ async function main(args: string[]): Promise<number> {
     save({ ...proof, pictures: mergePictures(proof.pictures, taken) });
     return 0;
   }
-  if (args.includes("--counts")) {
-    save({ ...readProof(), ...(await readFacts()) });
+  if (args.includes("--facts")) {
+    await writeFacts();
     return 0;
   }
   const only = args.length === 2 && args[0] === "--only" ? args[1] : undefined;
   const shots = only === undefined ? SHOTS : SHOTS.filter((shot) => shot.id === only);
   if ((args.length > 0 && only === undefined) || shots.length === 0) {
     console.error(
-      "usage: bun apps/marketing/scripts/proof.ts [--check [--strict] | --counts | --stale | --rehash | --only <id>]",
+      "usage: bun apps/marketing/scripts/proof.ts [--check [--strict] | --facts | --stale | --rehash | --only <id>]",
     );
     console.error(`ids: ${SHOTS.map((shot) => shot.id).join(", ")}`);
     return 2;
@@ -229,8 +239,8 @@ async function main(args: string[]): Promise<number> {
     return 0;
   }
   const { captureTranscripts } = await import("./proof/transcripts");
+  await writeFacts();
   save({
-    ...(await readFacts()),
     ...(await captureTranscripts()),
     pictures: await capturePictures(ASSETS),
   });
