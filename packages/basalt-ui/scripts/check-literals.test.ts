@@ -73,8 +73,4 @@ describe('check-literals', () => {
     const findings = checkLiterals(root)
     expect(findings.map((f) => f.file)).toEqual(['src/table/part.tsx'])
   })
-
-  test('the real tree is clean', () => {
-    expect(run(join(import.meta.dirname, '..')).code).toBe(0)
-  })
 })

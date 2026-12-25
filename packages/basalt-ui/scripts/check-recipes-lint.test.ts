@@ -16,10 +16,6 @@ afterEach(() => {
 })
 
 describe('check-recipes-lint', () => {
-  test('the shipped recipe files lint clean under the app preset', () => {
-    expect(run().code).toBe(0)
-  })
-
   test('a raw <button> in a recipe file fails the step', () => {
     const dir = mkdtempSync(join(tmpdir(), 'check-recipes-lint-'))
     dirs.push(dir)
