@@ -5,6 +5,7 @@ import {
   firstError,
   firstFailingTest,
   fullRunHead,
+  lastGreenHead,
   provesAsMuch,
   render,
 } from './ci-report'
@@ -109,5 +110,23 @@ describe('fullRunHead', () => {
   })
   test('a dispatch without a named sha falls back to its head', () => {
     expect(fullRunHead({ event: 'workflow_dispatch', headSha: sha, displayTitle: 'CI' })).toBe(sha)
+  })
+})
+
+describe('lastGreenHead', () => {
+  test('takes the newest green run of an ancestor, never of a newer commit', () => {
+    const run = (headSha: string, databaseId: number) => ({
+      headSha,
+      databaseId,
+      event: 'push',
+      displayTitle: 'fix: x',
+    })
+    const ports = {
+      isAncestor: (ancestor: string) => ancestor === 'older',
+      stoodOnProof: () => false,
+    }
+    const red = { sha: 'red', event: 'push', runId: '3' }
+    expect(lastGreenHead([run('newer', 4), run('older', 2)], red, ports)).toBe('older')
+    expect(lastGreenHead([run('newer', 4)], red, ports)).toBeNull()
   })
 })

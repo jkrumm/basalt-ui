@@ -87,6 +87,36 @@ export function render(report: Report): string {
   return lines.join('\n') + '\n'
 }
 
+export interface GreenRun {
+  headSha: string
+  event: string
+  databaseId: number
+  displayTitle: string
+}
+
+/**
+ * The head of the newest green run a red one is compared with, or null. The runs come newest first; in a burst of
+ * pushes a newer commit's run is green before an older one's is red, so only an ancestor of the red commit counts.
+ */
+export function lastGreenHead(
+  runs: readonly GreenRun[],
+  red: { sha: string; event: string; runId: string },
+  ports: {
+    isAncestor(ancestor: string, of: string): boolean
+    stoodOnProof(runId: number): boolean | null
+  },
+): string | null {
+  const green = runs.find(
+    (run) =>
+      provesAsMuch(red.event, run.event) &&
+      String(run.databaseId) !== red.runId &&
+      ports.isAncestor(fullRunHead(run), red.sha) &&
+      // a push that stood on its pull request's run proved only that selection
+      (run.event !== 'push' || ports.stoodOnProof(run.databaseId) === false),
+  )
+  return green ? fullRunHead(green) : null
+}
+
 // ── the command line ───────────────────────────────────────────────────────
 
 function gh(args: string[]): string | null {
@@ -175,25 +205,16 @@ if (import.meta.main) {
     '--json',
     'headSha,event,databaseId,displayTitle',
   ])
-  const greenRun = (
-    runs
-      ? (JSON.parse(runs) as {
-          headSha: string
-          event: string
-          databaseId: number
-          displayTitle: string
-        }[])
-      : []
-  ).find(
-    (run) =>
-      provesAsMuch(process.env['GITHUB_EVENT_NAME'] ?? 'push', run.event) &&
-      String(run.databaseId) !== runId &&
-      // a push that stood on its pull request's run proved only that selection
-      (run.event !== 'push' || stoodOnProof(repo, run.databaseId) === false),
+  const green = lastGreenHead(
+    runs ? (JSON.parse(runs) as GreenRun[]) : [],
+    { sha, event: process.env['GITHUB_EVENT_NAME'] ?? 'push', runId },
+    {
+      isAncestor: (ancestor, of) => git(['merge-base', '--is-ancestor', ancestor, of]) !== null,
+      stoodOnProof: (id) => stoodOnProof(repo, id),
+    },
   )
-  const green = greenRun ? { headSha: fullRunHead(greenRun) } : null
   const commits = green
-    ? (git(['log', '--format=%h %an %s', `${green.headSha}..${sha}`]) ?? '')
+    ? (git(['log', '--format=%h %an %s', `${green}..${sha}`]) ?? '')
         .split('\n')
         .filter(Boolean)
         .slice(0, 40)
@@ -203,7 +224,7 @@ if (import.meta.main) {
     sha,
     failed,
     first,
-    lastGreen: green?.headSha ?? null,
+    lastGreen: green,
     commits,
   })
   console.log(text)
