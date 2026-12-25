@@ -5,6 +5,8 @@ after: [sw-buia-cli-cycle, sw-buia-lint-reads]
 paths:
   - packages/basalt-ui/src/cli/lint/engine.ts
   - packages/basalt-ui/src/cli/lint/index.ts
+issue: 11291
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. The lint scripts of argo, basalt-ui-mail, basalt-ui-draw and basalt-ui-obsidian run bun lint over the tree with the basalt preset and then basalt-ui lint, which runs oxlint again over the same roots (cli/lint/engine.ts:169-203, index.ts:228). In one CI run of argo the second command took 27.6 s of a 62 s step; how much of that is oxlint is not measured. engine.ts:396 and 429 also start one git check-ignore for each changed file.
