@@ -74,7 +74,7 @@ layout('Peek over the shell at 1440', () => {
       ({ x, y, main }) => {
         const hit = document.elementFromPoint(x, y)
         return {
-          inMain: hit?.closest(main) !== null,
+          inMain: (hit?.closest(main) ?? null) !== null,
           inert: document.querySelector('[inert]') !== null,
           // Drawn ones only: the section bar keeps its closed tray's backdrop in the DOM, `hidden`.
           scrim: [

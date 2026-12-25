@@ -73,8 +73,7 @@ describe('mono slots for times and ids, expression cycle 6', () => {
         const page = await open(viewport)
         for (const slot of SLOTS) {
           const faces = await facesOf(page, `${slot}-mono`)
-          // The StatCard sub line hides below `narrow`; every other slot shows at both widths.
-          if (slot !== 'card') expect(faces.length, slot).toBeGreaterThan(0)
+          expect(faces.length, slot).toBeGreaterThan(0)
           for (const face of faces) {
             expect(face.family, slot).toContain('JetBrains Mono')
             expect(face.numeric, slot).toContain('tabular-nums')
@@ -87,7 +86,7 @@ describe('mono slots for times and ids, expression cycle 6', () => {
         const page = await open(viewport)
         for (const slot of SLOTS) {
           const faces = await facesOf(page, `${slot}-sans`)
-          if (slot !== 'card') expect(faces.length, slot).toBeGreaterThan(0)
+          expect(faces.length, slot).toBeGreaterThan(0)
           for (const face of faces) expect(face.family, slot).not.toContain('JetBrains Mono')
         }
       })

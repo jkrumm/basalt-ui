@@ -114,6 +114,8 @@ layout('a row list draws its status column at one x', () => {
         await page.settle()
         const { status, figure, height } = await edges(page, list)
         expect(status).toHaveLength(statuses)
+        expect(figure.length).toBeGreaterThan(1)
+        expect(height.length).toBeGreaterThan(1)
         expect(spread(status)).toBeLessThan(0.5)
         expect(spread(figure)).toBeLessThan(0.5)
         expect(spread(height)).toBeLessThan(0.5)

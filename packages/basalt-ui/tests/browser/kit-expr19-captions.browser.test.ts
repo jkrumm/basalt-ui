@@ -62,46 +62,52 @@ describe('the y hover chip never lies on a tick (n97)', () => {
   for (const viewport of [WIDE, PHONE]) {
     test(`no drawn tick label meets the chip over any bar at ${viewport.width}`, async () => {
       const page = await openStory(STORY, viewport, 'reduce', 'fine')
-      await page.raw.waitForSelector('[data-testid="x19-stack"] svg.ts-chart')
+      await page.raw.waitForSelector('[data-testid="x19-focal"] svg.ts-chart')
       await page.settle()
       const plot = await page.raw.evaluate(() => {
         const r = document
-          .querySelector('[data-testid="x19-stack"] svg.ts-chart')!
+          .querySelector('[data-testid="x19-focal"] svg.ts-chart')!
           .getBoundingClientRect()
         return { x: r.x, y: r.y, w: r.width, h: r.height }
       })
       const struck: string[] = []
+      let hovers = 0
       for (const fx of [0.2, 0.5, 0.8]) {
         for (let dy = 12; dy < plot.h - 40; dy += 10) {
           await page.raw.mouse.move(2, 2)
           await page.raw.mouse.move(plot.x + plot.w * fx, plot.y + dy)
           await page.raw.waitForTimeout(30)
           const hit = await page.raw.evaluate(() => {
-            const texts = [
-              ...document.querySelectorAll('[data-testid="x19-stack"] svg.ts-chart text'),
-            ]
-              .map((t) => ({
-                t: t.textContent ?? '',
-                b: t.getBoundingClientRect(),
-                o: Number(getComputedStyle(t).opacity),
-                fw: getComputedStyle(t).fontWeight,
-              }))
-              .filter((x) => x.o > 0.05 && x.b.width > 0 && /^[\d.,]+k?$/.test(x.t))
-            const chips = texts.filter((x) => x.fw === '500' || x.fw === '600')
-            const ticks = texts.filter((x) => x.fw !== '500' && x.fw !== '600')
-            return chips.flatMap((c) =>
-              ticks
-                .filter(
-                  (t) =>
-                    Math.min(c.b.right, t.b.right) > Math.max(c.b.left, t.b.left) &&
-                    Math.min(c.b.bottom, t.b.bottom) > Math.max(c.b.top, t.b.top),
-                )
-                .map((t) => `${c.t} over ${t.t}`),
-            )
+            const root = document.querySelector('[data-testid="x19-focal"]')!
+            const y = '.ts-chart__crosshair-label--y.ts-chart__crosshair-label-text'
+            const drawn = (selector: string) =>
+              [...root.querySelectorAll(selector)]
+                .map((t) => ({
+                  t: t.textContent ?? '',
+                  b: t.getBoundingClientRect(),
+                  o: Number(getComputedStyle(t).opacity),
+                }))
+                .filter((x) => x.o > 0.05 && x.b.width > 0 && /^[\d.,]+k?$/.test(x.t))
+            const chips = drawn(y)
+            const ticks = drawn('svg.ts-chart text:not(.ts-chart__crosshair-label)')
+            return {
+              chips: chips.length,
+              struck: chips.flatMap((c) =>
+                ticks
+                  .filter(
+                    (t) =>
+                      Math.min(c.b.right, t.b.right) > Math.max(c.b.left, t.b.left) &&
+                      Math.min(c.b.bottom, t.b.bottom) > Math.max(c.b.top, t.b.top),
+                  )
+                  .map((t) => `${c.t} over ${t.t}`),
+              ),
+            }
           })
-          for (const h of hit) struck.push(`${h} at ${fx}/${dy}`)
+          if (hit.chips > 0) hovers++
+          for (const h of hit.struck) struck.push(`${h} at ${fx}/${dy}`)
         }
       }
+      expect(hovers, 'hovers that drew the y chip').toBeGreaterThan(0)
       expect(struck).toEqual([])
     })
   }

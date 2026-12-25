@@ -80,7 +80,7 @@ layout('Dock over the shell at 1440', () => {
     const dock = (await page.box('dock', DOCK)).box
     const probe = await page.raw.evaluate(
       ({ x, y, main }) => ({
-        inMain: document.elementFromPoint(x, y)?.closest(main) !== null,
+        inMain: (document.elementFromPoint(x, y)?.closest(main) ?? null) !== null,
         inert: document.querySelector('[inert]') !== null,
         // Drawn ones only: the section bar keeps its closed tray's backdrop in the DOM, `hidden`.
         scrim: [

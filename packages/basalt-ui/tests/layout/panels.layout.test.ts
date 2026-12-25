@@ -183,7 +183,9 @@ async function probe(
 ): Promise<{ inMain: boolean; inert: boolean; scrim: boolean }> {
   return page.raw.evaluate(
     ({ point, main }) => ({
-      inMain: point === null || document.elementFromPoint(point.x, point.y)?.closest(main) !== null,
+      inMain:
+        point === null ||
+        (document.elementFromPoint(point.x, point.y)?.closest(main) ?? null) !== null,
       inert: document.querySelector('[inert]') !== null,
       // drawn only: the closed section tray keeps a hidden scrim in the page
       scrim: [...document.querySelectorAll('.bg-scrim, [data-slot="sheet-content"]')].some(
