@@ -1,5 +1,5 @@
 kind: Fixed
-body: 'short-hex no longer reports an issue number in a sentence that has a bare number or a word beside it, such as Fixes #123 4px gap.'
+body: 'short-hex no longer reports an issue number in a sentence that has a bare number or a word beside it.'
 time: 2026-12-25T08:25:49.714148+01:00
 custom:
     Issues: "11074"
