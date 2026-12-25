@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import type { Box, BoxSlot } from '../../core/ports'
-import type { ChartPane } from '../contract'
+import type { ChartPane, ChartRange, ChartStretch } from '../contract'
+import type { ChartX } from '../types'
 import { PaneGutterContext } from '../pane-gutter'
 import { PaneToolsContext } from '../pane-tools'
 import type { PaneTools } from '../pane-tools'
+import { RangeContext } from '../range-context'
 import { ServerFrameContext, useServerFrame } from '../sizing'
 
 /** A pane's floor: the `short` chart box (`h-40`), the smallest chart the card draws alone. */
@@ -76,11 +78,15 @@ export function paneHeights(outer: number, weights: readonly number[]): number[]
 export function ChartPanes({
   box,
   panes,
+  range,
 }: {
   box: Box
   panes: readonly ChartPane[]
+  range?: ChartRange | undefined
 }): ReactElement {
   const frame = useServerFrame()
+  const [draft, setDraft] = useState<ChartStretch<ChartX> | null>(null)
+  const marked = useMemo(() => ({ range, draft, setDraft }), [range, draft])
   // What each pane's labels need now; the widest is the gutter a pane with no `y.gutter` of its own locks,
   // so one x is one column. Held per pane, so it follows the labels when data or the window changes.
   const [needs, setNeeds] = useState<ReadonlyMap<string, number>>(() => new Map())
@@ -119,38 +125,40 @@ export function ChartPanes({
       : { height: `${Math.max(box.height, panesFloorPx(panes.length))}px` }
   return (
     <PaneGutterContext value={shared}>
-      <div
-        data-slot="chart-panes"
-        className={
-          box.height === 'fill'
-            ? 'flex h-full min-h-0 flex-col gap-1'
-            : 'flex min-h-0 flex-col gap-1'
-        }
-        style={style}
-      >
-        {panes.map((pane, index) => (
-          <div
-            // oxlint-disable-next-line react/no-array-index-key -- a pane is its position in the stack; panes are never reordered
-            key={index}
-            data-slot="chart-pane"
-            // A strip (a `RangeNavigator`) keeps its own height and the other panes take the rest.
-            className="min-h-40 min-w-0 grow-(--basalt-chart-pane-grow) basis-0 has-data-basalt-strip:min-h-0 has-data-basalt-strip:shrink-0 has-data-basalt-strip:grow-0 has-data-basalt-strip:basis-auto [&>[data-basalt-chart]]:h-full"
-            style={{ '--basalt-chart-pane-grow': shareOf(pane.weight) } as CSSProperties}
-          >
-            <ServerFrameContext
-              value={
-                heights === undefined
-                  ? { width: frame.width }
-                  : { width: frame.width, height: heights[index]! }
-              }
+      <RangeContext value={range === undefined ? undefined : marked}>
+        <div
+          data-slot="chart-panes"
+          className={
+            box.height === 'fill'
+              ? 'flex h-full min-h-0 flex-col gap-1'
+              : 'flex min-h-0 flex-col gap-1'
+          }
+          style={style}
+        >
+          {panes.map((pane, index) => (
+            <div
+              // oxlint-disable-next-line react/no-array-index-key -- a pane is its position in the stack; panes are never reordered
+              key={index}
+              data-slot="chart-pane"
+              // A strip (a `RangeNavigator`) keeps its own height and the other panes take the rest.
+              className="min-h-40 min-w-0 grow-(--basalt-chart-pane-grow) basis-0 has-data-basalt-strip:min-h-0 has-data-basalt-strip:shrink-0 has-data-basalt-strip:grow-0 has-data-basalt-strip:basis-auto [&>[data-basalt-chart]]:h-full"
+              style={{ '--basalt-chart-pane-grow': shareOf(pane.weight) } as CSSProperties}
             >
-              <PaneToolsProvider index={index} above={ends[index - 1] ?? null} offer={offer}>
-                <PaneSlot chart={pane.chart} phase={box.phase} />
-              </PaneToolsProvider>
-            </ServerFrameContext>
-          </div>
-        ))}
-      </div>
+              <ServerFrameContext
+                value={
+                  heights === undefined
+                    ? { width: frame.width }
+                    : { width: frame.width, height: heights[index]! }
+                }
+              >
+                <PaneToolsProvider index={index} above={ends[index - 1] ?? null} offer={offer}>
+                  <PaneSlot chart={pane.chart} phase={box.phase} />
+                </PaneToolsProvider>
+              </ServerFrameContext>
+            </div>
+          ))}
+        </div>
+      </RangeContext>
     </PaneGutterContext>
   )
 }

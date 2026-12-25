@@ -20,7 +20,7 @@ multi's `'a'`, a range's `'7d'`), the way its handle lists them.
 ```ts
 spec<T>(handle: WidgetHandle<T>, label: string, options?: SpecOptions<T>): FilterSpec<T, "widget">
   key: string
-  kind: "string" | "number" | "boolean" | "enum" | "multi" | "range"
+  kind: "string" | "number" | "boolean" | "range" | "enum" | "multi"
   options?: readonly { value: T; label: string; }[]
   useValue: () => [T, (v: T) => void]
   useSource: () => { source: "own" | "inherited" | "override"; inherited: T | undefined; }

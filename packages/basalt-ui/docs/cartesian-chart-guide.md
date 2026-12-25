@@ -74,6 +74,23 @@ one stacked series per category. A bar of 0 draws no mark and still takes focus.
 is ringed at its own value, so on stacked or normalized `Bars` the ring does not follow the segment.
 The server render draws the ring and attaches no handler.
 
+## Range
+
+`range={{ value, onChange }}` lets users mark a stretch of the x axis, and your page decides what that stretch means: a filter, a query or a detail list. The marked stretch keeps its paint while the rest dims, and the chart never zooms.
+
+```tsx
+const [hours, setHours] = useState<{ from: Date; to: Date } | null>(null)
+
+<CartesianChart … range={{ value: hours, onChange: setHours }} />
+```
+
+- **Value:** `{ from, to }` or `null`, snapped to the data's buckets. On a time or number axis, `to` is the exclusive end of the last step, so hours 22, 23 and 0 give 22:00 to 01:00. The last datum's step is the median gap. A category axis includes both ends. Use `snap(x)` to return a coarser step, such as days over hourly data.
+- **Commits:** `onChange` runs once per gesture, on release, so a URL field is written once.
+- **Pointer:** Drag to mark, or drag an edge to move it. Click beside the stretch or press Escape to clear. A press under 5 px stays a click for `selection` and `focus`.
+- **Keyboard:** With a datum in focus, Shift+arrow widens the stretch and Enter commits. Escape drops the draft, then clears. A live region reads "22:00 to 01:00, 3 hours", in UTC like the time axis, or formatted through `x.format`.
+- **Touch:** A tap marks one bucket, a second tap marks the stretch between, and a tap inside clears. A moving finger scrolls the page.
+- **Panes:** Give `ChartCard` the `range`, and a drag in any pane marks all panes.
+
 ## Custom marks
 
 `marks={(plot) => marks}` is a plain function, so the datum is typed from `data` with no type argument

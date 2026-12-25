@@ -33,6 +33,7 @@ Lines<D>(props: LinesProps<D>): ReactElement
   refLines?: readonly ChartRefLine[]
   cursor?: string
   selection?: ChartSelection<D>
+  range?: ChartRange<string | number | Date>  // A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
   naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to hold them, the legend below it), `'legend'` or `'endLabels'`
@@ -42,7 +43,7 @@ Lines<D>(props: LinesProps<D>): ReactElement
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartEvent`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `FocusSource`, `LineSeries`, `LinesProps`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { ChartEvent, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, FocusSource, LineSeries, LinesProps, XConfig, YConfig } from 'basalt-ui/charts'`.
+`ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `FocusSource`, `LineSeries`, `LinesProps`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, FocusSource, LineSeries, LinesProps, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

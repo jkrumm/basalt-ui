@@ -41,6 +41,7 @@ import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext } from '../types'
 import type {
   CartesianChartProps,
+  ChartStretch,
   ChartZone,
   CustomMarks,
   LegendEntry,
@@ -50,6 +51,9 @@ import type {
 import { takeLabelTies } from '../label-obstacles'
 import { PaneGutterContext } from '../pane-gutter'
 import { PaneToolsContext } from '../pane-tools'
+import { RangeContext } from '../range-context'
+import { RangeBrush } from './range-brush'
+import type { RangeGeometry } from './range-brush'
 import { applySeams } from '../seams'
 import {
   asMarks,
@@ -378,6 +382,39 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const { data, x, series, refLines, cursor, tooltip, selection, y2, events } = props
   // The host reads the focus itself, so the page that holds the scope never renders for a hover.
   const focus = useFocusHandle(props.focus)
+  // A card's `range` reaches every pane, and so does the stretch a drag holds before it commits.
+  const sharedRange = useContext(RangeContext)
+  const range = props.range ?? sharedRange?.range
+  const [ownDraft, setOwnDraft] = useState<ChartStretch<ChartX> | null>(null)
+  const ranged = range !== undefined
+  const xFraction = useRef<((v: ChartX) => number | null) | null>(null)
+  const engineDatum = useRef<D | null>(null)
+  const [frameAt, setFrameAt] = useState<RangeGeometry | null>(null)
+  const onFrame = useCallback((next: { x: number; y: number; width: number; height: number }) => {
+    const fraction = xFraction.current
+    if (fraction === null) return
+    const at: RangeGeometry = {
+      x: next.x,
+      y: next.y,
+      width: next.width,
+      height: next.height,
+      fraction,
+    }
+    setFrameAt((was) =>
+      was !== null &&
+      was.fraction === fraction &&
+      was.x === at.x &&
+      was.y === at.y &&
+      was.width === at.width &&
+      was.height === at.height
+        ? was
+        : at,
+    )
+  }, [])
+  // Without a `focus` the engine's own focused point is the one the keys widen from.
+  const onFocusDatum = useCallback((datum: unknown) => {
+    engineDatum.current = (datum as { datum?: D } | null)?.datum ?? (datum as D | null)
+  }, [])
   // Panes of one card share the widest y gutter unless the page fixed its own (`y.gutter`).
   const pane = useContext(PaneGutterContext)
   const paneTools = useContext(PaneToolsContext)
@@ -607,6 +644,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
 
   const marks = useCallback(
     (ctx: PlotContext<D, ChartX>): ChartMarks => {
+      xFraction.current = ctx.xFraction
       const paintOn = (mark: ChartMarks[number]): ChartMarks[number] =>
         canvas === undefined ? mark : onCanvas(mark, canvas)
       const byMark = (mark: Series<D>['mark']): ReadonlySet<string> =>
@@ -1052,6 +1090,24 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               coarse={coarse}
               onPlot={onPlot}
               onPlotLeft={reportLeft}
+              {...(ranged && {
+                onFrame,
+                ...(focus === undefined && { onFocusDatum }),
+                overlay: (
+                  <RangeBrush
+                    range={range}
+                    values={stable.data.map(x.value)}
+                    format={x.format}
+                    geometry={frameAt}
+                    focused={() => {
+                      const d = focus === undefined ? engineDatum.current : focus.datum
+                      return d === null ? null : x.value(d)
+                    }}
+                    draft={sharedRange ? sharedRange.draft : ownDraft}
+                    setDraft={sharedRange ? sharedRange.setDraft : setOwnDraft}
+                  />
+                ),
+              })}
             />
           </FocusWrap>
         ) : (

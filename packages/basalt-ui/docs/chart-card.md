@@ -59,11 +59,12 @@ ChartCard(props: ChartCardProps): ReactElement
   badge?: FrameBadge  // The chip beside the title
   chart?: BoxSlot
   panes?: readonly ChartPane[]
+  range?: ChartRange<string | number | Date>  [with panes]  // One marked stretch across the panes: a drag in any of them marks all
 ```
 
 `CardMenu`, `Empty`, `FrameBadge`, `FrameFacts`, `FrameFigure`, `FrameFooter`, `FrameStrip`, `FrameTabs`, `HeadActions`, `HeadControls`, `InfoEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { CardMenu, Empty, FrameBadge, FrameFacts, FrameFigure, FrameFooter, FrameStrip, FrameTabs, HeadActions, HeadControls, InfoEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartCardProps`, `ChartCsv`, `ChartPane`, `LegendEntry` import from `basalt-ui/charts`: `import type { ChartCardProps, ChartCsv, ChartPane, LegendEntry } from 'basalt-ui/charts'`.
+`ChartCardProps`, `ChartCsv`, `ChartPane`, `ChartRange`, `LegendEntry` import from `basalt-ui/charts`: `import type { ChartCardProps, ChartCsv, ChartPane, ChartRange, LegendEntry } from 'basalt-ui/charts'`.
 
 `BoxSlot`, `IconComponent`, `LinkHref` import from `basalt-ui`: `import type { BoxSlot, IconComponent, LinkHref } from 'basalt-ui'`.
 

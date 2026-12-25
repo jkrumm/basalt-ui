@@ -307,7 +307,9 @@ export function ChartCard(props: ChartCardProps): ReactElement {
   const chart =
     panes === undefined
       ? props.chart
-      : (box: Box): ReactNode => <ChartPanes box={box} panes={panes} />
+      : (box: Box): ReactNode => (
+          <ChartPanes box={box} panes={panes} range={props.panes && props.range} />
+        )
   const { phase } = props
   const phased = phase !== undefined
   // A query phase measures emptiness itself: `empty` applies only when its settled `data` is empty.

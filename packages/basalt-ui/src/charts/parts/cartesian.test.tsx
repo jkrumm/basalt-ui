@@ -2,11 +2,25 @@
  * `CartesianChart` behaviour no kind test covers: the hidden summary and data table, `selection` on
  * click and Enter and inert on the server, custom `marks`, dot series and the seam registry.
  */
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { applySeams } from '../seams'
 import type { Seam } from '../seams'
-import type { Series, SeriesColor } from '../contract'
+import type { ChartStretch, Series, SeriesColor } from '../contract'
+import { useChartFocus } from '../focus'
+import {
+  chartsIn,
+  drag,
+  key,
+  mountRange,
+  pointer,
+  press,
+  said,
+  unmountRange,
+  xOf,
+  yOf,
+} from '../../../tests/support/range'
 import { toEngineSpec } from './cartesian-adapt'
 import { chartSelection, indexMap } from './cartesian-selection'
 import { CartesianChart, TABLE_MAX_POINTS, autoSummary } from './cartesian'
@@ -308,5 +322,180 @@ describe('seams', () => {
       (spec) => ({ ...spec, cursorGroup: `${spec.cursorGroup ?? ''}${name}` })
     const spec = toEngineSpec({ label: 'V', ...props })
     expect(applySeams(spec, props, [tag('a'), tag('b')]).cursorGroup).toBe('ab')
+  })
+})
+
+describe('range', () => {
+  afterEach(unmountRange)
+
+  const HOUR = 3_600_000
+  // 20:00 to 03:00, hourly.
+  const hours: Row[] = Array.from({ length: 8 }, (_, i) => ({
+    t: Date.UTC(2026, 8, 1, 20) + i * HOUR,
+    v: i + 1,
+  }))
+  const at = (h: number): Date => new Date(Date.UTC(2026, 8, 1, 20) + h * HOUR)
+  const n = hours.length
+
+  type Seen = (ChartStretch<Date> | null)[]
+
+  function Ranged(props: {
+    seen: Seen
+    start?: ChartStretch<Date>
+    snap?: (x: Date) => ChartStretch<Date>
+    picked?: (Row | null)[]
+    focused?: boolean
+  }) {
+    const [value, setValue] = useState<ChartStretch<Date> | null>(props.start ?? null)
+    const focus = useChartFocus(hours, { announce: (d) => String(d.v) })
+    return (
+      <CartesianChart<Row, Date>
+        label="V"
+        data={hours}
+        x={x}
+        series={[v]}
+        {...(props.focused === true && { focus })}
+        {...(props.picked && {
+          selection: { selected: null, onSelect: (d: Row | null) => props.picked?.push(d) },
+        })}
+        range={{
+          value,
+          onChange: (next) => {
+            props.seen.push(next)
+            setValue(next)
+          },
+          ...(props.snap && { snap: props.snap }),
+        }}
+      />
+    )
+  }
+
+  const mounted = async (
+    props: Omit<Parameters<typeof Ranged>[0], 'seen'> = {},
+  ): Promise<{ chart: HTMLElement; seen: Seen; px: (i: number) => number }> => {
+    const seen: Seen = []
+    const [chart] = chartsIn(await mountRange(<Ranged seen={seen} {...props} />))
+    return { chart: chart!, seen, px: (i) => xOf(chart!, i, n) }
+  }
+
+  const veils = (chart: Element) => chart.querySelectorAll('[data-range-veil]').length
+  const stretch = (a: number, b: number) => ({ from: at(a), to: at(b) })
+
+  test('a chart without range renders the same markup as before', () => {
+    const plain = renderToString(<CartesianChart label="V" data={hours} x={x} series={[v]} />)
+    const none = renderToString(
+      <CartesianChart label="V" data={hours} x={x} series={[v]} range={undefined} />,
+    )
+    expect(plain).not.toContain('data-basalt-range')
+    expect(none).toBe(plain)
+  })
+
+  test('a drag marks whole buckets, paints once and commits on release only', async () => {
+    const { chart, seen, px } = await mounted()
+    const y = yOf(chart)
+    await pointer(chart, 'pointerdown', px(2) + 3, y)
+    await pointer(chart, 'pointermove', px(4) - 3, y)
+    expect(seen).toEqual([])
+    expect(veils(chart)).toBe(2)
+    expect(said(chart)).toBe('22:00 to 01:00, 3 hours')
+    await pointer(chart, 'pointerup', px(4) - 3, y)
+    expect(seen).toEqual([stretch(2, 5)])
+    expect(veils(chart)).toBe(2)
+  })
+
+  test('a drag leftwards marks the same stretch, and no click reaches the engine', async () => {
+    const picked: (Row | null)[] = []
+    const { chart, seen, px } = await mounted({ picked })
+    await drag(chart, px(4), px(2))
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    chart.querySelector('svg')!.dispatchEvent(click)
+    expect(seen).toEqual([stretch(2, 5)])
+    expect(click.defaultPrevented).toBe(true)
+    expect(picked).toEqual([])
+  })
+
+  test('snap marks the steps the page names', async () => {
+    const two = (d: Date): ChartStretch<Date> => {
+      const from = new Date(Math.floor(d.getTime() / (2 * HOUR)) * 2 * HOUR)
+      return { from, to: new Date(from.getTime() + 2 * HOUR) }
+    }
+    const { chart, seen, px } = await mounted({ snap: two })
+    await drag(chart, px(3), px(4))
+    expect(seen).toEqual([stretch(2, 6)])
+  })
+
+  test('a press under 5 px stays a click', async () => {
+    const { chart, seen, px } = await mounted()
+    const y = yOf(chart)
+    await pointer(chart, 'pointerdown', px(3), y)
+    await pointer(chart, 'pointermove', px(3) + 4, y)
+    await pointer(chart, 'pointerup', px(3) + 4, y)
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true })
+    chart.querySelector('svg')!.dispatchEvent(click)
+    expect(seen).toEqual([])
+    expect(click.defaultPrevented).toBe(false)
+  })
+
+  test('a click beside the stretch and Escape clear it; a click inside keeps it', async () => {
+    const { chart, seen, px } = await mounted({ start: stretch(2, 5) })
+    await press(chart, px(3))
+    expect(seen).toEqual([])
+    await press(chart, px(7))
+    expect(seen).toEqual([null])
+    expect(veils(chart)).toBe(0)
+    await drag(chart, px(2), px(4))
+    await key(chart.querySelector('[data-range-handle]')!, 'Escape')
+    expect(seen.at(-1)).toBeNull()
+  })
+
+  test('both edges move by pointer and by arrow', async () => {
+    const { chart, seen, px } = await mounted({ start: stretch(2, 5) })
+    const edge = (name: string) => chart.querySelector(`[data-range-handle="${name}"]`)!
+    const y = yOf(chart)
+    await pointer(edge('end'), 'pointerdown', px(4), y)
+    await pointer(chart, 'pointermove', px(6), y)
+    await pointer(chart, 'pointerup', px(6), y)
+    expect(seen.at(-1)).toEqual(stretch(2, 7))
+    await key(edge('start'), 'ArrowLeft')
+    expect(seen.at(-1)).toEqual(stretch(1, 7))
+    expect(edge('start').getAttribute('aria-valuetext')).toBeTruthy()
+  })
+
+  test('Shift and an arrow widen from the focused datum, Enter commits, Escape drops', async () => {
+    const { chart, seen } = await mounted({ focused: true })
+    const stop = chart.querySelector('[data-chart-focus]')!
+    for (const _ of [0, 1, 2]) await key(stop, 'ArrowRight')
+    await key(stop, 'ArrowRight', true)
+    await key(stop, 'ArrowRight', true)
+    expect(said(chart)).toBe('22:00 to 01:00, 3 hours')
+    expect(seen).toEqual([])
+    await key(stop, 'Enter')
+    expect(seen).toEqual([stretch(2, 5)])
+    await key(stop, 'ArrowLeft', true)
+    await key(stop, 'Escape')
+    expect(seen).toHaveLength(1)
+    await key(stop, 'Escape')
+    expect(seen.at(-1)).toBeNull()
+  })
+
+  test('a tap marks one bucket, a second the stretch between; a moving finger marks nothing', async () => {
+    const { chart, seen, px } = await mounted()
+    await press(chart, px(2), 'touch')
+    expect(seen).toEqual([stretch(2, 3)])
+    expect(said(chart)).toBe('22:00 to 23:00, 1 hour')
+    await press(chart, px(4), 'touch')
+    expect(seen.at(-1)).toEqual(stretch(2, 5))
+    await drag(chart, px(1), px(6), 'touch')
+    expect(seen).toHaveLength(2)
+    await press(chart, px(3), 'touch')
+    expect(seen.at(-1)).toBeNull()
+  })
+
+  test('nothing changes the domain', async () => {
+    const { chart, px } = await mounted()
+    const ticks = () => chart.querySelector('svg .ts-chart__axes')?.textContent
+    const before = ticks()
+    await drag(chart, px(2), px(4))
+    expect(ticks()).toBe(before)
   })
 })
