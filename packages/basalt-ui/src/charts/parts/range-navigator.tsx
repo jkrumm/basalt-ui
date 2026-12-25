@@ -25,6 +25,7 @@ import { PaneToolsContext, useLegendRowEnd } from '../pane-tools'
 import { shortDate } from './tooltip'
 import { CartesianPlot } from './cartesian'
 import classes from './range-navigator.module.css'
+import { RangeContext } from '../range-context'
 import { useMessages } from '../../core/messages/use-messages'
 import { charts } from '../../core/messages/charts'
 
@@ -209,7 +210,10 @@ export function RangeNavigator<D, P extends string>(
   // The strip's own plot offers its legend row to nobody.
   const body = (
     <div className={fill ? `${FILL_SLOT} ${HANDLE_ROOM}` : HANDLE_ROOM}>
-      <PaneToolsContext value={undefined}>{strip}</PaneToolsContext>
+      {/* The strip has its own brush: a card's `range` stops here. */}
+      <RangeContext value={undefined}>
+        <PaneToolsContext value={undefined}>{strip}</PaneToolsContext>
+      </RangeContext>
     </div>
   )
   const presets = props.presets !== false && (
