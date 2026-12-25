@@ -5,6 +5,8 @@ paths:
   - packages/basalt-ui/src/table/core/state.ts
   - packages/basalt-ui/src/table/core/state.router.test.tsx
   - packages/basalt-ui/src/lint/rules/structure/color-literal.ts
+issue: 11144
+outcome: done
 facts:
   why: |-
     1. On a table field with history push and a route that awaits its loader: pick a filter, press Back before the loader ends, then sort. The filter comes back into the URL, because the entry's stamp equals the one before the last write, which reads as "the router refused it". Left alive by 7b020cc8b (row sw-ship-bui-late-writes).
