@@ -39,6 +39,10 @@ describe('no-breaking', () => {
     expect(lint(message).status).toBe(0)
   })
 
+  test('accepts a 200-character footer line', () => {
+    expect(lint(`feat: x\n\nbody line\n\nRefs: ${'a'.repeat(194)}`).status).toBe(0)
+  })
+
   test('accepts a body that only mentions the phrase mid-line', () => {
     expect(lint('feat: x\n\nthe BREAKING CHANGE: marker is banned here').status).toBe(0)
   })
