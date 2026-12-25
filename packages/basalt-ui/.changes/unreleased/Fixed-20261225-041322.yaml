@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A page or global key no longer runs behind an open confirmation dialog: the keys wait until it closes.'
+time: 2026-12-25T04:13:22.506421+01:00
+custom:
+    Issues: "10810"
