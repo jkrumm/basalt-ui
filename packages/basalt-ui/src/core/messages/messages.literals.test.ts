@@ -224,6 +224,7 @@ const EXEMPT: Exemption[] = [
     why: 'capitalised word',
     reason: 'key names as the hotkey library spells them',
   },
+  { file: 'ai/composer.tsx', text: 'Files', reason: 'the DataTransfer type of a dragged file' },
   { file: 'ui/tree.tsx', text: 'Enter', reason: 'a KeyboardEvent key name' },
   { file: 'ui/tree.tsx', text: 'Delete', reason: 'a KeyboardEvent key name' },
   { file: 'ui/segmented.tsx', text: 'Home', reason: 'a KeyboardEvent key name' },

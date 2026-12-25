@@ -524,6 +524,7 @@ export const ptBR: BasaltMessages = {
   'ai.composerMention': 'Mencionar',
   'ai.composerFiles': 'Arquivos anexados',
   'ai.composerRemoveFile': 'Remover',
+  'ai.composerAbout': 'Referências',
   'ai.mentions': 'Menções',
   'ai.modelSearch': 'Buscar modelos',
   'ai.modelsSelected': (f, n) =>

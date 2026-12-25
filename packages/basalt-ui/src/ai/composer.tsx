@@ -9,14 +9,25 @@
  * button calling `onStop`, and Enter sends nothing. It owns no chat: `status` and `onStop` are the
  * app's `useChat` values, passed in.
  *
+ * The draft is the composer's own and `defaultValue` only starts it: `onDraftChange` gives it out,
+ * so an app that keeps one draft per chat keys the composer by the chat. The call at unmount comes
+ * after whatever replaces the box has rendered: a new box under the same key reads it too early.
+ *
+ * With `files` set, a file pasted or dropped on the box is taken like one of the add menu: the same
+ * limits, chips and refusal sentences. A clipboard that also holds text pastes the text alone.
+ *
  * Mentions: `@` typed at a word start (or the `@` button) opens the list engine's rows for the text
  * after it, grouped and from a loader alike, in a popover at the caret. Focus stays in the textarea:
  * arrows move the highlight (`aria-activedescendant`), Enter or Tab picks, Escape closes the list
  * and nothing else. With no option to pick, Enter sends, and does nothing while the list loads.
  */
-import { useId, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import type { ClipboardEvent, DragEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useDebouncedCallback } from '../core/debounce'
+import { acceptTokens, describeRejection, sortFiles } from '../core/file-rules'
+import type { FileRejection, Limits } from '../core/file-rules'
+import { useFormat } from '../core/format'
 import { useOptionList } from '../core/list/engine'
 import {
   ListStatusRow,
@@ -28,6 +39,8 @@ import type { ListOption, ListRow, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 import { ai } from '../core/messages/ai'
+import { common } from '../core/messages/common'
+import { upload } from '../core/messages/upload'
 import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent } from '../core/ports'
 import { Button } from '../ui/button'
@@ -50,6 +63,16 @@ export type ComposerMessage<Value = unknown> = {
   text: string
   mentions: readonly Mention<Value>[]
   files: readonly File[]
+  /** What the message is about: the `about` chips at the send, in their order. */
+  about: readonly Pick<ComposerAbout, 'id' | 'label'>[]
+}
+
+/** A thing the message is about, shown as a chip above the text. The list is the app's. */
+export type ComposerAbout = {
+  id: string
+  label: string
+  /** Takes it off the list: the chip's button, or Backspace in an empty box for the last one. */
+  onRemove: () => void
 }
 
 /** One entry of the add menu: typed data, like a page action. */
@@ -67,7 +90,7 @@ export type ComposerMentions<Value = unknown> = {
   rank?: RankFn<ListOption<Value>> | undefined
 }
 
-/** Files the add menu takes through `FileUpload`; the limits are its own. */
+/** Files the add menu takes through `FileUpload`, and a paste or a drop; the limits are its own. */
 export type ComposerFiles = {
   accept?: string
   maxSize?: number
@@ -86,11 +109,17 @@ export type ComposerProps<Value = unknown> = {
   placeholder?: string
   /** The draft at mount. */
   defaultValue?: string
+  /** The draft as it changes, at most once in 200 ms; what is still unreported comes at unmount. */
+  onDraftChange?: (text: string) => void
+  /** What the message is about, as chips above the text; they come back in `onSend`. */
+  about?: readonly ComposerAbout[]
+  /** Starts the box three lines high instead of two, for a message that invites long text. */
+  tall?: boolean
   /** Turns on `@` mentions over these options. */
   mentions?: ComposerMentions<Value>
   /** The add menu's entries. */
   add?: readonly ComposerAddItem[]
-  /** Turns on attachments through the add menu. */
+  /** Turns on attachments: the add menu, and files pasted or dropped on the box. */
   files?: ComposerFiles
   /** A model picker in the footer. */
   model?: ModelPickerProps
@@ -100,6 +129,12 @@ export type ComposerProps<Value = unknown> = {
 }
 
 type Draft<Value> = { text: string; tokens: readonly Mention<Value>[] }
+
+/** The least time between two `onDraftChange` calls. */
+const DRAFT_MS = 200
+
+const CHIP =
+  'flex h-6 max-w-56 items-center gap-1 rounded-chip border border-border bg-inset pl-1.5 text-xs'
 
 const isPromise = (value: unknown): value is PromiseLike<unknown> =>
   typeof value === 'object' &&
@@ -123,7 +158,21 @@ function pickable<Value>(rows: readonly ListRow<Value>[]): ListOption<Value>[] {
  *
  * @example
  * const { status, stop, sendMessage } = useChat({ chat })
- * <Composer aria-label="Message" status={status} onStop={stop} onSend={({ text }) => sendMessage({ text })} />
+ * <Composer
+ *   key={chat.id}
+ *   aria-label="Message"
+ *   status={status}
+ *   onStop={stop}
+ *   defaultValue={drafts.read(chat.id)}
+ *   onDraftChange={(text) => drafts.write(chat.id, text)}
+ *   about={picked.map((f) => ({ id: f.id, label: f.name, onRemove: () => unpick(f.id) }))}
+ *   files={{ accept: 'image/*', maxSize: 5_000_000 }}
+ *   tall
+ *   onSend={async ({ text, files, about }) => {
+ *     await sendMessage({ text, metadata: { about: about.map((a) => a.id) } })
+ *     clearPicked() // only once it went: a failed send keeps the chips beside the text
+ *   }}
+ * />
  */
 export function Composer<Value = unknown>({
   'aria-label': label,
@@ -132,6 +181,9 @@ export function Composer<Value = unknown>({
   onStop,
   placeholder,
   defaultValue = '',
+  onDraftChange,
+  about = [],
+  tall = false,
   mentions,
   add,
   files: fileRules,
@@ -144,6 +196,20 @@ export function Composer<Value = unknown>({
   const area = useRef<HTMLTextAreaElement | null>(null)
   const [draft, setDraft] = useState<Draft<Value>>({ text: defaultValue, tokens: [] })
   const [files, setFiles] = useState<readonly File[]>([])
+  const [refused, setRefused] = useState<readonly FileRejection[]>([])
+  const [dragging, setDragging] = useState(false)
+  const format = useFormat()
+  const fileText = useMessages(upload, common)
+  // As a throttle: a ceiling of one wait fires in the middle of steady typing, and unmount flushes.
+  const report = useDebouncedCallback((text: string) => onDraftChange?.(text), DRAFT_MS, {
+    maxWait: DRAFT_MS,
+  })
+  const reported = useRef(defaultValue)
+  useEffect(() => {
+    if (reported.current === draft.text) return
+    reported.current = draft.text
+    report.call(draft.text)
+  }, [draft.text, report])
   const [caret, setCaret] = useState(defaultValue.length)
   const [dismissed, setDismissed] = useState<number | undefined>(undefined)
   const [active, setActive] = useState(0)
@@ -206,10 +272,14 @@ export function Composer<Value = unknown>({
         end: token.end - lead,
       })),
       files,
+      about: about.map(({ id, label }) => ({ id, label })),
     }
     const kept = { draft, files }
     setDraft({ text: '', tokens: [] })
     setFiles([])
+    setRefused([])
+    // Here and not only from the effect: `onSend` may unmount the box before it runs.
+    report.call('')
     setCaret(0)
     setDismissed(undefined)
     // A newer edit wins over the stale restore.
@@ -222,7 +292,58 @@ export function Composer<Value = unknown>({
       if (isPromise(result)) result.then(undefined, restore)
     } catch {
       restore()
+      report.call(kept.draft.text)
     }
+  }
+
+  const limits: Limits = {
+    tokens: acceptTokens(fileRules?.accept),
+    multiple: true,
+    maxSize: fileRules?.maxSize,
+    maxFiles: fileRules?.maxFiles,
+  }
+
+  /** Pasted and dropped files, checked as the add menu's are. */
+  const take = (incoming: readonly File[]): void => {
+    if (disabled || incoming.length === 0) return
+    const { accepted, rejected } = sortFiles(incoming, files, limits)
+    setRefused(rejected)
+    if (accepted.length > 0) setFiles([...files, ...accepted])
+  }
+
+  // `contains`: an event from a popover of the box bubbles here through its portal.
+  const onPaste = (event: ClipboardEvent<HTMLDivElement>): void => {
+    if (fileRules === undefined || !event.currentTarget.contains(event.target as Node)) return
+    const { clipboardData } = event
+    if (clipboardData.files.length === 0 || clipboardData.getData('text/plain') !== '') return
+    event.preventDefault()
+    take(Array.from(clipboardData.files))
+  }
+
+  const isFileDrag = (event: DragEvent<HTMLDivElement>): boolean =>
+    fileRules !== undefined &&
+    event.currentTarget.contains(event.target as Node) &&
+    event.dataTransfer.types.includes('Files')
+
+  const onDragOver = (event: DragEvent<HTMLDivElement>): void => {
+    if (!isFileDrag(event)) return
+    // Without this the browser opens the dropped file.
+    event.preventDefault()
+    if (disabled) event.dataTransfer.dropEffect = 'none'
+    else setDragging(true)
+  }
+
+  const onDrop = (event: DragEvent<HTMLDivElement>): void => {
+    if (!isFileDrag(event)) return
+    event.preventDefault()
+    setDragging(false)
+    take(Array.from(event.dataTransfer.files))
+  }
+
+  const removeAbout = (item: ComposerAbout): void => {
+    item.onRemove()
+    // The pressed button goes with its chip.
+    area.current?.focus()
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -257,6 +378,13 @@ export function Composer<Value = unknown>({
         return
       }
     }
+    const last = about.at(-1)
+    // A held Backspace that empties the text stops there.
+    if (event.key === 'Backspace' && !event.repeat && draft.text === '' && last !== undefined) {
+      event.preventDefault()
+      last.onRemove()
+      return
+    }
     if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) {
       return
     }
@@ -289,13 +417,44 @@ export function Composer<Value = unknown>({
     <div
       data-slot="composer"
       data-status={status}
+      data-dragging={dragging ? '' : undefined}
+      onPaste={onPaste}
+      onDragEnter={onDragOver}
+      onDragOver={onDragOver}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
+      }}
+      onDrop={onDrop}
       className={cn(
         // The box draws the one ring of its text box, as a combobox draws the ring of its input.
-        'flex flex-col gap-2 rounded-card border border-border bg-field p-2.5 has-[>textarea:focus-visible]:outline-2 has-[>textarea:focus-visible]:outline-offset-2 has-[>textarea:focus-visible]:outline-brand has-[>textarea:focus-visible]:outline-solid',
+        'flex flex-col gap-2 rounded-card border border-border bg-field p-2.5 has-[>textarea:focus-visible]:outline-2 has-[>textarea:focus-visible]:outline-offset-2 has-[>textarea:focus-visible]:outline-brand has-[>textarea:focus-visible]:outline-solid data-dragging:border-brand data-dragging:bg-accent',
         disabled && 'opacity-50',
         className,
       )}
     >
+      {about.length > 0 && (
+        <ul
+          data-slot="composer-about"
+          aria-label={t('ai.composerAbout')}
+          className="flex flex-wrap gap-1.5"
+        >
+          {about.map((item) => (
+            <li key={item.id} className={CHIP}>
+              <span className="min-w-0 truncate">{item.label}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="icon"
+                disabled={disabled}
+                aria-label={`${t('ai.composerRemoveFile')} ${item.label}`}
+                onClick={() => removeAbout(item)}
+              >
+                <CloseGlyph />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
       {files.length > 0 && (
         <ul
           data-slot="composer-files"
@@ -303,10 +462,7 @@ export function Composer<Value = unknown>({
           className="flex flex-wrap gap-1.5"
         >
           {files.map((file, at) => (
-            <li
-              key={`${file.name}-${at}`}
-              className="flex h-6 max-w-56 items-center gap-1 rounded-chip border border-border bg-inset pl-1.5 text-xs"
-            >
+            <li key={`${file.name}-${at}`} className={CHIP}>
               <FileGlyph />
               <span className="min-w-0 truncate">{file.name}</span>
               <Button
@@ -314,13 +470,31 @@ export function Composer<Value = unknown>({
                 size="sm"
                 shape="icon"
                 aria-label={`${t('ai.composerRemoveFile')} ${file.name}`}
-                onClick={() => setFiles((now) => now.filter((_, i) => i !== at))}
+                onClick={() => {
+                  setRefused([])
+                  setFiles((now) => now.filter((_, i) => i !== at))
+                }}
               >
                 <CloseGlyph />
               </Button>
             </li>
           ))}
         </ul>
+      )}
+      {fileRules !== undefined && (
+        // Always mounted: a live region that appears with its text is not announced.
+        <output
+          data-slot="composer-refused"
+          className={refused.length === 0 ? 'sr-only' : 'flex flex-col px-1 text-xs text-bad'}
+        >
+          {[
+            ...new Set(
+              refused.map((rejection) => describeRejection(rejection, limits, format, fileText)),
+            ),
+          ].map((message) => (
+            <span key={message}>{message}</span>
+          ))}
+        </output>
       )}
       <textarea
         ref={area}
@@ -336,11 +510,22 @@ export function Composer<Value = unknown>({
         onChange={({ currentTarget: el }) => edit(el.value, el.selectionStart, el.selectionEnd)}
         onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
         onKeyDown={onKeyDown}
-        className="block field-sizing-content max-h-50 min-h-12 w-full resize-none overflow-y-auto bg-transparent px-1 text-sm leading-6 text-foreground outline-none placeholder:text-faint"
+        className={cn(
+          'block field-sizing-content max-h-50 w-full resize-none overflow-y-auto bg-transparent px-1 text-sm leading-6 text-foreground outline-none placeholder:text-faint',
+          tall ? 'min-h-18' : 'min-h-12',
+        )}
       />
       <div data-slot="composer-footer" className="flex min-h-8 items-center gap-1">
         {hasAdd && (
-          <AddMenu items={add ?? []} files={fileRules} attached={files} onFiles={setFiles} />
+          <AddMenu
+            items={add ?? []}
+            files={fileRules}
+            attached={files}
+            onFiles={(next) => {
+              setRefused([])
+              setFiles(next)
+            }}
+          />
         )}
         {mentions !== undefined && (
           <Button

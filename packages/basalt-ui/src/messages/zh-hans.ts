@@ -512,6 +512,7 @@ export const zhHans: BasaltMessages = {
   'ai.composerMention': '提及',
   'ai.composerFiles': '已添加的附件',
   'ai.composerRemoveFile': '移除',
+  'ai.composerAbout': '引用内容',
   'ai.mentions': '可提及项',
   'ai.modelSearch': '搜索模型',
   'ai.modelsSelected': (f, n) => `已选 ${f.number(n)} 个模型`,

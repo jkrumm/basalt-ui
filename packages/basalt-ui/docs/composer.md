@@ -5,7 +5,7 @@ never when: 'the text is a field of a form that saves with the form (use Textare
 instead: [Textarea, Input]
 subpath: basalt-ui/ai
 peers: []
-slots: [composer, composer-files, composer-footer, composer-input, composer-mentions]
+slots: [composer, composer-about, composer-files, composer-footer, composer-input, composer-mentions, composer-refused]
 ---
 
 # Composer
@@ -16,16 +16,19 @@ and files come back to `onSend` as data.
 ## Signature
 
 ```ts
-Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeholder, defaultValue, mentions, add, files: fileRules, model, disabled, className, }: ComposerProps<Value>): ReactElement
+Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeholder, defaultValue, onDraftChange, about, tall, mentions, add, files: fileRules, model, disabled, className, }: ComposerProps<Value>): ReactElement
   aria-label: string
   onSend: (message: ComposerMessage<Value>) => unknown  // Sends the message
   status?: ComposerStatus  // `useChat`'s status; `submitted` and `streaming` turn send into stop
   onStop?: () => void  // `useChat`'s `stop`
   placeholder?: string
   defaultValue?: string  // The draft at mount
+  onDraftChange?: (text: string) => void  // The draft as it changes, at most once in 200 ms; what is still unreported comes at unmount
+  about?: readonly ComposerAbout[]  // What the message is about, as chips above the text; they come back in `onSend`
+  tall?: boolean  // Starts the box three lines high instead of two, for a message that invites long text
   mentions?: ComposerMentions<Value>  // Turns on `@` mentions over these options
   add?: readonly ComposerAddItem[]  // The add menu's entries
-  files?: ComposerFiles  // Turns on attachments through the add menu
+  files?: ComposerFiles  // Turns on attachments: the add menu, and files pasted or dropped on the box
   model?: ModelPickerProps  // A model picker in the footer
   disabled?: boolean
   className?: string  // Layout only (`w-full`, `max-w-3xl`)
@@ -37,5 +40,19 @@ Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeho
 
 ```tsx
 const { status, stop, sendMessage } = useChat({ chat })
-<Composer aria-label="Message" status={status} onStop={stop} onSend={({ text }) => sendMessage({ text })} />
+<Composer
+  key={chat.id}
+  aria-label="Message"
+  status={status}
+  onStop={stop}
+  defaultValue={drafts.read(chat.id)}
+  onDraftChange={(text) => drafts.write(chat.id, text)}
+  about={picked.map((f) => ({ id: f.id, label: f.name, onRemove: () => unpick(f.id) }))}
+  files={{ accept: 'image/*', maxSize: 5_000_000 }}
+  tall
+  onSend={async ({ text, files, about }) => {
+    await sendMessage({ text, metadata: { about: about.map((a) => a.id) } })
+    clearPicked() // only once it went: a failed send keeps the chips beside the text
+  }}
+/>
 ```
