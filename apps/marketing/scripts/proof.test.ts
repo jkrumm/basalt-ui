@@ -3,7 +3,15 @@ import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ASSETS, type Facts, mergePictures, problems, readFacts, readProof } from "./proof";
+import {
+  ASSETS,
+  type Facts,
+  mergePictures,
+  problems,
+  readFacts,
+  readProof,
+  writeFacts,
+} from "./proof";
 import { MAX_BYTES, SHOTS, expectedFiles } from "./proof/pictures";
 import { ANSWERS, consoleFixtures } from "./proof/console-fixtures";
 import { resolveSource, sourceRoot } from "./proof/sources";
@@ -19,12 +27,18 @@ const dir = mkdtempSync(join(tmpdir(), "proof-assets-"));
 
 beforeAll(async () => {
   facts = await readFacts();
+  await writeFacts(facts);
   for (const file of expectedFiles()) copyFileSync(join(ASSETS, file), join(dir, file));
 });
 afterAll(() => rmSync(dir, { recursive: true }));
 
-test("the committed proof objects match the package", () => {
-  expect(problems(proof, facts)).toEqual([]);
+test("the committed proof objects are whole", () => {
+  expect(problems(proof)).toEqual([]);
+});
+
+// the module throws on a rule no family names; imported here, after the facts are written, so that is red before CI's site job
+test("every lint rule has a family", async () => {
+  await import("../src/lib/lint-families");
 });
 
 test("every list the page counts is filled", () => {
@@ -77,26 +91,12 @@ test.skipIf(!existsSync(contract))("the Console fixtures parse with the contract
   await expect(consoleFixtures(sourceRoot(), broken)).rejects.toThrow("no PulseModel");
 });
 
-test("a count, the licence or a release that moved is reported", () => {
-  const moved = {
-    ...facts,
-    licence: "MIT",
-    release: { version: "9.9.9", date: "2099-01-01" },
-    lintIds: [...facts.lintIds, "new-rule"],
-  };
-  expect(problems(proof, moved).map((line) => line.split(" ")[0])).toEqual([
-    "licence",
-    "release",
-    "lintIds",
-  ]);
-});
-
 test("a picture that is gone, too big or unlisted is reported", () => {
   const [gone, big] = expectedFiles();
   rmSync(join(dir, gone!));
   writeFileSync(join(dir, big!), new Uint8Array(MAX_BYTES + 1));
   writeFileSync(join(dir, "stray.webp"), "");
-  expect(problems(proof, facts, dir)).toEqual([
+  expect(problems(proof, dir)).toEqual([
     `${gone} does not exist`,
     `${big} is over ${MAX_BYTES} bytes`,
     "stray.webp is in src/assets/proof but not in proof.json",

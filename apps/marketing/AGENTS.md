@@ -26,13 +26,14 @@ bun run reading [-- --strict]                  # every built reading page at 144
 ## Proof objects
 
 The landing page shows only what `scripts/proof.ts` wrote: pictures of built pages, real `init`, `doctor` and
-`lint` output, and the counts read from the package (`src/data/proof.json`, `src/assets/proof/`, both committed because
-the image has no browser). Never type a count or a transcript into a page.
+`lint` output (`src/data/proof.json`, `src/assets/proof/`, both committed because the image has no browser), and the
+counts read from the package (`src/data/facts.json`, ignored: `dev`, `typecheck`, `build` and `proof.test.ts` write it
+first). Never type a count or a transcript into a page.
 
 ```bash
 bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
 bun scripts/proof.ts --only <id>  # retake one picture; the other pictures and the rest of proof.json stay
-bun scripts/proof.ts --counts   # a package change moved a count: no build, no browser (the release runs it too)
+bun scripts/proof.ts --facts    # write facts.json again (a running dev server picks it up): no build, no browser
 bun scripts/proof.ts --check    # the committed data against the package, and a warning per stale picture
 bun scripts/proof.ts --check --strict  # a stale picture fails the run
 bun scripts/proof.ts --stale    # retake only the pictures whose source changed

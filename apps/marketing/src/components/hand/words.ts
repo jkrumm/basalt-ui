@@ -1,5 +1,5 @@
 import type { SiteLink } from "basalt-ui/static";
-import proof from "../../data/proof.json";
+import facts from "../../data/facts.json";
 
 /**
  * The words of /, the design session's landing page (built 2026-12-15 as /lab/hand). A heading names the thing; a
@@ -50,7 +50,7 @@ export const GUIDED = {
     { title: "Rules", text: "One home for every value, read before each edit." },
     {
       title: "Lint",
-      text: `${proof.lintIds.length} rules that refuse a wrong shape and name the fix.`,
+      text: `${facts.lintIds.length} rules that refuse a wrong shape and name the fix.`,
     },
   ],
 } as const;
@@ -62,7 +62,7 @@ export const TABLE = {
 
 export const CHARTS = {
   title: "Expressive charts",
-  text: `${proof.chartKinds.length} chart kinds on one engine, with zones, labels on the marks and a hover that reads every point.`,
+  text: `${facts.chartKinds.length} chart kinds on one engine, with zones, labels on the marks and a hover that reads every point.`,
 } as const;
 
 export const PARTS = {

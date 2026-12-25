@@ -110,6 +110,8 @@ __pycache__/
 
 # Written before the site build (apps/marketing/scripts/lastmod.ts): the sitemap's dates
 apps/marketing/lastmod.json
+# Written before the site's dev server, typecheck, build and tests (apps/marketing/scripts/proof.ts --facts): the page counts
+apps/marketing/src/data/facts.json
 
 # Generated at build and release (scripts/gen-llms.ts); the tarball carries it, git does not
 packages/basalt-ui/llms.txt
