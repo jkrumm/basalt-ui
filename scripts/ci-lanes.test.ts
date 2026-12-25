@@ -48,6 +48,13 @@ describe('localLanes', () => {
     expect(lanes).toHaveLength(2)
   })
 
+  it('runs the shard of the first file first, so an earlier failure leads the whole run', () => {
+    expect(localLanes(['./b', './a'], weights, 2).map((lane) => lane.files)).toEqual([
+      ['./b'],
+      ['./a'],
+    ])
+  })
+
   it('starts no shard for less than twenty seconds of tests', () => {
     expect(localLanes(['./b', './c'], { b: 12, c: 12 }, 3)).toHaveLength(1)
     expect(localLanes(['./a'], weights, 3)).toHaveLength(1)

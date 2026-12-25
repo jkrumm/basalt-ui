@@ -94,15 +94,21 @@ export function laneCount(env: Readonly<Record<string, string | undefined>>): nu
   return Math.max(1, Math.min(LAYOUT_LANES, cores, held))
 }
 
-/** The shards of a local run: packed by measured seconds, each in the order the files were given. */
+/**
+ * The shards of a local run: packed by measured seconds, each in the order the files were given. They run one after
+ * another, so they are returned by their earliest file: the file that failed last then runs first of the whole run.
+ */
 export function localLanes(files: readonly string[], weights: Weights, max: number): Lane[] {
   const bare = files.map((file) => file.replace(/^\.\//, ''))
   const total = packLayout(bare, weights, 1)[0]?.seconds ?? 0
   const count = Math.max(1, Math.min(max, files.length, Math.floor(total / MIN_LANE_SECONDS)))
-  return packLayout(bare, weights, count).map(({ n, files: packed }) => ({
-    n,
-    files: bare.filter((file) => packed.includes(file)).map((file) => `./${file}`),
-  }))
+  const first = (packed: readonly string[]) => Math.min(...packed.map((file) => bare.indexOf(file)))
+  return packLayout(bare, weights, count)
+    .toSorted((a, b) => first(a.files) - first(b.files))
+    .map(({ n, files: packed }) => ({
+      n,
+      files: bare.filter((file) => packed.includes(file)).map((file) => `./${file}`),
+    }))
 }
 
 /**
