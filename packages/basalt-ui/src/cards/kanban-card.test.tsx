@@ -498,7 +498,7 @@ describe('KanbanCard title tooltip', () => {
 describe.each([
   ['disabled', { enabled: () => false }],
   ['loading', { loading: () => true }],
-])('KanbanCard, a %s action', (_, state) => {
+])('KanbanCard, a %s action', (kind, state) => {
   let runs = 0
   const base = { id: 'go', label: 'Go', ...state }
   const actions: [string, NonNullable<KanbanCardProps<Col>['primary']>][] = [
@@ -521,6 +521,8 @@ describe.each([
       const control = container.querySelector<HTMLButtonElement>(`[data-slot="${slot}"]`)
       expect(control?.tagName).toBe('BUTTON')
       expect(control?.disabled).toBe(true)
+      expect(control?.className).toContain('disabled:opacity-50')
+      expect(control?.getAttribute('aria-busy')).toBe(kind === 'loading' ? 'true' : null)
       fireEvent.click(control!)
       expect(runs).toBe(0)
       expect(container.querySelector('a')).toBeNull()

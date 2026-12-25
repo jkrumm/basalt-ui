@@ -1,0 +1,5 @@
+kind: Fixed
+body: A disabled or loading KanbanCard action now dims, and a loading one reads aria-busy, as the card head's buttons do.
+time: 2026-12-25T12:21:00.654865+01:00
+custom:
+    Issues: "11253"
