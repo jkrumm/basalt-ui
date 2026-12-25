@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`DateTimePicker` and `DateRangePicker` drop an uncommitted draft when the parent opens them again.'
+time: 2026-12-25T04:41:59.164647+01:00
+custom:
+    Issues: "10756"

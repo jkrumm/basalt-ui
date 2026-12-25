@@ -465,13 +465,19 @@ export function DateTimePicker({
     open,
     defaultOpen,
     onOpenChange: (next) => {
-      if (next) {
-        setDraftDay(committed?.day ?? null)
-        setDraftTime(committed?.time ?? null)
-      } else onBlur?.()
+      if (!next) onBlur?.()
       onOpenChange?.(next)
     },
   })
+  // Every opening starts from the committed moment, one driven by the parent too.
+  const [wasOpen, setWasOpen] = useState(state.open)
+  if (state.open !== wasOpen) {
+    setWasOpen(state.open)
+    if (state.open) {
+      setDraftDay(committed?.day ?? null)
+      setDraftTime(committed?.time ?? null)
+    }
+  }
   const time = draftTime ?? DEFAULT_TIME
   const draft = draftDay === null ? null : (`${draftDay}T${time}` as LocalDateTime)
   // Same-length wall-time strings sort as the moments they name.
@@ -600,6 +606,12 @@ export function DateRangePicker({
       onOpenChange?.(next)
     },
   })
+  // A parent that closes and opens the popup never passes through `onOpenChange`.
+  const [wasOpen, setWasOpen] = useState(state.open)
+  if (state.open !== wasOpen) {
+    setWasOpen(state.open)
+    if (state.open) setDraft(undefined)
+  }
   const from = fromDate === undefined ? null : toCalendarDate(fromDate)
   const to = toDate === undefined ? null : toCalendarDate(toDate)
   const selected: DateRange | undefined =

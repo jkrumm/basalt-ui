@@ -388,3 +388,32 @@ describe('DateTimePicker', () => {
     expect(trigger().textContent).toContain('5:45')
   })
 })
+
+const cellSelected = (iso: string): boolean =>
+  document.querySelector(`[data-day="${iso}"]`)?.getAttribute('data-selected') === 'true'
+
+describe('a popup the parent opens again', () => {
+  test('DateTimePicker drops the day and time it was left with', async () => {
+    const picker = (open: boolean) => <DateTimePicker aria-label="Send at" open={open} />
+    const { rerender } = render(picker(true))
+    fireEvent.click(dayButton('2026-11-20'))
+    fireEvent.change(document.querySelector('input[type="time"]') as Element, {
+      target: { value: '17:45' },
+    })
+    rerender(picker(false))
+    await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
+    rerender(picker(true))
+    expect(cellSelected('2026-11-20')).toBe(false)
+    expect((document.querySelector('input[type="time"]') as HTMLInputElement).value).toBe('08:00')
+  })
+
+  test('DateRangePicker drops the half range it was left with', async () => {
+    const picker = (open: boolean) => <DateRangePicker aria-label="Window" open={open} />
+    const { rerender } = render(picker(true))
+    fireEvent.click(dayButton('2026-11-20'))
+    rerender(picker(false))
+    await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
+    rerender(picker(true))
+    expect(cellSelected('2026-11-20')).toBe(false)
+  })
+})
