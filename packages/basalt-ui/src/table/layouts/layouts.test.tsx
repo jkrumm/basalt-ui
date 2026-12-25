@@ -300,6 +300,23 @@ describe('the board', () => {
     expect(within(won).queryByText('Bolt')).not.toBeNull()
   })
 
+  test('two failures of one card announce twice', async () => {
+    const drag = fakeDrag()
+    const commit = mock(() => Promise.reject(new Error('no')))
+    render(<Subject layout="board" commit={commit} drag={drag.engine} />)
+    await waitFor(() => expect(document.querySelector('[data-slot="board"]')).not.toBeNull())
+    const live = document.querySelector<HTMLElement>('[data-slot="table-board"] > output')!
+    const said: string[] = []
+    const watch = new MutationObserver(() => void said.push(live.textContent ?? ''))
+    watch.observe(live, { childList: true, characterData: true, subtree: true })
+    const failed = 'Bolt could not move. It is back where it was.'
+    for (const attempt of [1, 2]) {
+      drag.move('b', 'lost')
+      await waitFor(() => expect(said.filter((text) => text === failed)).toHaveLength(attempt))
+    }
+    watch.disconnect()
+  })
+
   test('a drop inside its own column commits nothing: the sort owns the order', async () => {
     const drag = fakeDrag()
     const commit = mock(() => undefined)

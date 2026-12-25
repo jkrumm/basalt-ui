@@ -16,6 +16,7 @@
  *   switch writes the grouping, so the table groups by the same column.
  */
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { ComponentProps, MouseEvent, ReactElement } from 'react'
 import { Board } from '../../cards/board'
 import { RecordAddress } from '../../core/record-address'
@@ -124,6 +125,8 @@ export function BoardLayout<T>({
     const token = (tokens.current += 1)
     const key = flightKey(axis, move.id)
     newest.current.set(key, token)
+    // A live region speaks only a change: the last failure's words go first, so the same ones can return.
+    flushSync(() => setSaid(''))
     const flight = { to: move.to, index: move.index, token, id: move.id, axis, row: row.original }
     setFlights(new Map(kept).set(key, { ...flight, done: false }))
     const land = async (): Promise<void> => {
