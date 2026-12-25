@@ -6,6 +6,8 @@ seat:
   effort: medium
   why: 'Seat: opus because it is a performance change in the chart core with hand-over rules between panes.'
 after: [sw-buia-chart-dead]
+issue: 11587
+outcome: done
 facts:
   why: |-
     On every pointermove each chart of a cursor group repaints. By reading the code: the engine turns the whole scene into an SVG string and compares it with the page, a follower measures every chart box on the page once per y tick, and a resize compiles the chart a second time for a width nobody reads. No cost was measured; the first step is the measurement.
