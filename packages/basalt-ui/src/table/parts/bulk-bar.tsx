@@ -239,8 +239,8 @@ function BulkRowBody<T>({
 
   const target = { rows: selection.rows(bulk.data), selection: selection.selection }
   const allMatching = selection.selection.kind === 'all-matching'
-  // A server table holds only the rows it loaded: their total is not the total of every match.
-  const sum = allMatching && model.server ? null : selectionTotal(model, target.rows)
+  // A total of the ticked rows the table holds is shown only when it holds every one of them.
+  const sum = target.rows.length === selection.count ? selectionTotal(model, target.rows) : null
   const pageIds = model.rows.map((row) => row.id)
   const pageTicked = pageIds.length > 0 && pageIds.every((id) => selection.isSelected(id))
   const total = model.count

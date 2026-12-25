@@ -397,6 +397,14 @@ describe('table codec: named fixtures', () => {
 })
 
 describe('table codec: range filters and category ranks', () => {
+  test('a progress range survives encode and decode', () => {
+    const codecOfProgress = tableCodec(codec([c.progress('amount')], {}))
+    const request = codecOfProgress.decode('table', { 'f.amount': '10..90' })?.request
+    expect(request?.filters).toEqual([{ id: 'amount', op: 'range', values: ['10', '90'] }])
+    const back = codecOfProgress.encode('table', { ...codecOfProgress.fallback, request: request! })
+    expect(back['f.amount']).toBe('10..90')
+  })
+
   const at = (raw: Raw) => url.decode('table', raw)?.request
 
   test('a money range round-trips as from..to, and an open end stays open', () => {

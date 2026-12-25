@@ -321,6 +321,7 @@ function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
   )
   return {
     active: live.length > 0,
+    key: JSON.stringify(values),
     keep: (rows: readonly T[]) =>
       live.length === 0
         ? rows
@@ -562,10 +563,11 @@ export function useDataTable<
   const server = mode.kind === 'server'
   const nestedRows = options.nested !== undefined && !server
   // A nested table shows every row: a page boundary would cut a row from the rows above it.
-  const pager = nestedRows
-    ? 'none'
-    : (options.pager ?? (!server ? 'none' : 'cursor' in mode ? 'more' : 'pages'))
-  const paged = pager !== 'none' && !(server && 'cursor' in mode)
+  const cursored = server && 'cursor' in mode
+  const asked = options.pager ?? (!server ? 'none' : cursored ? 'more' : 'pages')
+  // `Load more` reads a cursor: without one the pages are the way to the rest.
+  const pager = nestedRows ? 'none' : asked === 'more' && !cursored ? 'pages' : asked
+  const paged = pager !== 'none' && !cursored
 
   // A fixed clock wins; otherwise the minute, floored so server and client agree, ticking once a minute.
   const [viewId, setViewId] = useState<string | undefined>(undefined)
@@ -605,6 +607,14 @@ export function useDataTable<
   const selection = useSelection<T>({ getRowId, request })
   useEffect(() => {
     clearRef.current = selection.clear
+  })
+  const pageFilters = usePageFilters<T>(server ? undefined : options.filters)
+  // All-matching belongs to the page filters it was made under, as it does to the request.
+  const filteredBy = useRef(pageFilters.key)
+  useEffect(() => {
+    if (filteredBy.current === pageFilters.key) return
+    filteredBy.current = pageFilters.key
+    if (selection.selection.kind === 'all-matching') selection.clear()
   })
 
   const group = nestedRows ? undefined : groupOf(options.group, specs, server, display.groupBy)
@@ -685,7 +695,6 @@ export function useDataTable<
   )
   const pinnedIds = display.pinned ?? []
 
-  const pageFilters = usePageFilters<T>(server ? undefined : options.filters)
   const data = pageFilters.keep((options.data ?? NO_ROWS) as T[])
   // The engine keeps its sorted rows until the sort state changes identity: a new locale is a new order.
   const sorting = useMemo(
@@ -809,11 +818,18 @@ export function useDataTable<
   })
 
   const [leaveGuard] = useState(createLeaveGuard)
-  // The row each shown detail entry came from.
-  const [shownRows] = useState(() => new WeakMap<DetailEntry, string>())
+  // The row each shown detail entry came from; `auto` marks the derived sheet.
+  const [shownRows] = useState(() => new WeakMap<DetailEntry, { id: string; auto: boolean }>())
   const host = useRef<DetailHost | undefined>(undefined)
   const hostKind = useRef<string | null>(null)
   const byId = new Map(rows.map((row) => [row.id, row.original] as const))
+  /** The row a shown entry names, on the page or off it, with whether the entry is the derived one. */
+  const shownRow = (entry: DetailEntry): { row: T; auto: boolean } | undefined => {
+    const shown = shownRows.get(entry)
+    if (shown === undefined) return undefined
+    const row = byId.get(shown.id) ?? options.data?.find((r) => getRowId(r) === shown.id)
+    return row === undefined ? undefined : { row, auto: shown.auto }
+  }
   const activation: Activation<T> =
     options.detail !== undefined
       ? { kind: 'detail', render: options.detail }
@@ -847,11 +863,13 @@ export function useDataTable<
     const row = byId.get(id)
     if (row === undefined) return
     const records = recordsAt(id)
-    host.current?.show({
+    const entry: DetailEntry = {
       title: detailTitle(model, row),
       body: (box) => createElement(AutoDetail<T>, { model, row, box }),
       ...(records !== undefined && { records }),
-    })
+    }
+    shownRows.set(entry, { id, auto: true })
+    host.current?.show(entry)
   }
   // A host of its own (a page's aside, a caller's) draws the body: it holds the table's guard there too.
   const guarded = (body: ReactNode): ReactElement =>
@@ -865,7 +883,7 @@ export function useDataTable<
       body: (box) => guarded(render(row, box)),
       ...(records !== undefined && { records }),
     }
-    shownRows.set(entry, getRowId(row))
+    shownRows.set(entry, { id: getRowId(row), auto: false })
     host.current?.show(entry)
   }
   // The `detailState` field: the id of the open row. `NO_DETAIL_STATE` keeps the hook order fixed.
@@ -991,6 +1009,11 @@ export function useDataTable<
     axisSpecs.some((spec) => spec.edit !== undefined),
   )
 
+  const matchedOf = (all: readonly T[]): readonly T[] => {
+    const ids = new Set(matched.map(getRowId))
+    return all.filter((row) => ids.has(getRowId(row)))
+  }
+
   const model: TableModel<T> = {
     id: options.id,
     rowIds: rowOrder,
@@ -999,16 +1022,17 @@ export function useDataTable<
     detailDefaultPresent: options.detailDefaultPresent,
     leaveGuard,
     bodyOf(entry, box) {
-      const id = shownRows.get(entry)
-      const row = id === undefined ? undefined : byId.get(id)
-      return row !== undefined && activation.kind === 'detail'
-        ? activation.render(row, box)
-        : entry.body(box)
+      const shown = shownRow(entry)
+      if (shown === undefined) return entry.body(box)
+      if (shown.auto) return createElement(AutoDetail<T>, { model, row: shown.row, box })
+      return activation.kind === 'detail' ? activation.render(shown.row, box) : entry.body(box)
     },
     titleOf(entry) {
-      const id = shownRows.get(entry)
-      const row = id === undefined ? undefined : byId.get(id)
-      return row === undefined ? entry.title : (options.detailTitle?.(row) ?? options.label)
+      const shown = shownRow(entry)
+      if (shown === undefined) return entry.title
+      return shown.auto
+        ? detailTitle(model, shown.row)
+        : (options.detailTitle?.(shown.row) ?? options.label)
     },
     specs: arranged.specs,
     plan: arranged.plan,
@@ -1154,7 +1178,8 @@ export function useDataTable<
         : {
             actions: options.selection.bulk,
             selectAll: options.selection.selectAll === true,
-            data,
+            // All-matching is the rows the reader sees as matching; ticked ids keep hidden ones.
+            data: !server && selection.selection.kind === 'all-matching' ? matchedOf(data) : data,
           },
     activation,
     keyboard,

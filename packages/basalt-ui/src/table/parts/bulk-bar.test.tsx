@@ -200,3 +200,29 @@ describe('BulkBar list form', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 })
+
+function Paged({ data }: { data: Ledger[] }): ReactElement {
+  const c = col<Ledger>()
+  const t = useDataTable<Ledger>({
+    id: 'paged-ledger',
+    label: 'Ledger',
+    columns: [c.entity('payee'), c.money('amount', { currency: 'EUR', footer: 'sum' })],
+    data,
+    getRowId: (r) => r.id,
+    mode: { kind: 'server', rowCount: 3 },
+    selection: { bulk: [] },
+  } as UseDataTable<Ledger>)
+  return <DataTable table={t} />
+}
+
+describe('BulkBar total', () => {
+  test('a server table drops the total once a ticked row is not loaded', () => {
+    const view = render(<Paged data={LEDGER.slice(0, 1)} />)
+    fireEvent.click(tick(0))
+    expect(within(bar() as HTMLElement).queryByText(/^Amount \(EUR\):/)).not.toBeNull()
+    view.rerender(<Paged data={LEDGER.slice(1, 2)} />)
+    fireEvent.click(tick(0))
+    expect(within(bar() as HTMLElement).getByRole('status').textContent).toBe('2 selected')
+    expect(within(bar() as HTMLElement).queryByText(/^Amount \(EUR\):/)).toBeNull()
+  })
+})

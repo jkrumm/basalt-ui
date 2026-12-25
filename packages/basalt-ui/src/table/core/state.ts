@@ -190,18 +190,25 @@ export function useTableState(options: TableStateOptions): TableStateApi {
   const store = useMemo(() => displayStore(options.id), [options.id])
   const [display, writeDisplay] = store.useValue()
 
-  // Writes in one tick compose: each starts from the previous write, not from the last render.
+  const key = requestKey(value.request)
+  // Writes compose: each starts from the previous write, not from the last render. A URL field
+  // commits late, so the last write stands until the committed request itself moves.
   const latest = useRef(value)
+  const committed = useRef(key)
   useEffect(() => {
+    if (committed.current === key) return
+    committed.current = key
     latest.current = value
   })
+  /** A write the handle has not handed back: still on its way, or refused. */
+  const pending = (): boolean => requestKey(latest.current.request) !== key
+  // The same value again goes to the handle while pending, so a refused pick can be made again.
   const write = (next: TableState): void => {
-    if (next === latest.current) return
+    if (next === latest.current && !pending()) return
     latest.current = next
     setValue(next)
   }
 
-  const key = requestKey(value.request)
   // oxlint-disable-next-line react/exhaustive-deps -- `key` IS the request's identity
   const request = useMemo(() => value.request, [key])
 
@@ -215,9 +222,10 @@ export function useTableState(options: TableStateOptions): TableStateApi {
   })
 
   useEffect(() => {
-    if (options.paged === false || options.count === undefined) return
-    const page = correctedPage(request.page, options.count, request.pageSize)
-    if (page !== request.page) write(writeRequest(latest.current, { page }))
+    if (options.paged === false || options.count === undefined || pending()) return
+    const { page, pageSize } = latest.current.request
+    const corrected = correctedPage(page, options.count, pageSize)
+    if (corrected !== page) write(writeRequest(latest.current, { page: corrected }))
   })
 
   return {
