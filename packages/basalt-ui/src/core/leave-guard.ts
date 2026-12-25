@@ -3,7 +3,15 @@
  * another record, switching how it opens. A form inside the panel holds the guard while it is dirty
  * (`useUnsaved`), the panel asks it before it proceeds, and the confirm dialog answers.
  */
-import { createContext, createElement, useContext, useEffect, useMemo, useState } from 'react'
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { isUnsaved } from './form-dirty'
 import type { FormLike } from './ports'
@@ -28,12 +36,23 @@ export type LeaveGuard = {
   discard(): void
   /** Runs `run` with every request it triggers passing unasked: an inner panel's discard. */
   pass(run: () => void): void
+  /** How often the reader discarded here: a panel keys its body by it, so the dropped text goes. */
+  discards(): number
 }
+
+let discarding = false
+
+/**
+ * Whether a discard runs right now, in this call stack: what it writes was answered, so a second
+ * guard over the same edits (`useUnsavedGuard`) lets it through.
+ */
+export const isDiscarding = (): boolean => discarding
 
 export function createLeaveGuard(): LeaveGuard {
   const holds = new Set<{ unsaved: () => boolean }>()
   let waiting: { proceed: () => void; onKeep: (() => void) | undefined } | null = null
   let passing = false
+  let discards = 0
   const listeners = new Set<() => void>()
   const set = (next: typeof waiting): void => {
     waiting = next
@@ -74,10 +93,18 @@ export function createLeaveGuard(): LeaveGuard {
     },
     discard() {
       const request = waiting
+      discards += 1
       set(null)
-      pass(() => request?.proceed())
+      const was = discarding
+      discarding = true
+      try {
+        pass(() => request?.proceed())
+      } finally {
+        discarding = was
+      }
     },
     pass,
+    discards: () => discards,
   }
 }
 
@@ -144,6 +171,39 @@ export function useLeaveGuard({ share = false }: { share?: boolean } = {}): {
   )
   if (share && inherited !== null) return { guard: inherited, owned: false }
   return { guard: chained, owned: true }
+}
+
+type PanelKind = 'peek' | 'dock'
+
+const panels: Record<PanelKind, Set<LeaveGuard>> = { peek: new Set(), dock: new Set() }
+
+/**
+ * Lends an open panel's guard to what closes or swaps the panel from outside it: `usePeek`'s window
+ * Escape and its record links. `owned: false` lends nothing: that panel is a table's, which
+ * `usePeek` does not close.
+ */
+export function usePanelGuard(kind: PanelKind, guard: LeaveGuard, owned = true): void {
+  useEffect(() => {
+    if (!owned) return undefined
+    panels[kind].add(guard)
+    return () => {
+      panels[kind].delete(guard)
+    }
+  }, [kind, guard, owned])
+}
+
+/** Runs `proceed` once every open panel of `kind` lets go of what it holds; at once with none. */
+export function requestLeave(kind: PanelKind, proceed: () => void): void {
+  const ask = [...panels[kind]].reduce<() => void>(
+    (next, guard) => () => guard.request(next),
+    proceed,
+  )
+  ask()
+}
+
+/** The count of discards a panel keys its body by: one with no key of its own drops the text too. */
+export function useDiscards(guard: LeaveGuard): number {
+  return useSyncExternalStore(guard.subscribe, guard.discards, guard.discards)
 }
 
 /**

@@ -7,7 +7,7 @@
 import { useBlocker } from '@tanstack/react-router'
 import { useState } from 'react'
 import { isUnsaved } from '../core/form-dirty'
-import { createLeaveGuard, useFormHold } from '../core/leave-guard'
+import { createLeaveGuard, isDiscarding, useFormHold } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import type { FormLike } from '../core/ports'
 
@@ -42,8 +42,10 @@ export function useUnsavedGuard(form: FormLike<unknown>): LeaveGuard {
   useFormHold(guard, form)
   useBlocker({
     // Blocked while the question is open; Discard lets the navigation through, Keep editing stops it.
-    shouldBlockFn: () =>
-      isUnsaved(form)
+    // A panel's Discard that writes the address of the same page (the next record, the close) was
+    // the answer already.
+    shouldBlockFn: ({ current, next }) =>
+      isUnsaved(form) && !(isDiscarding() && current.pathname === next.pathname)
         ? new Promise<boolean>((settle) =>
             guard.request(
               () => settle(false),

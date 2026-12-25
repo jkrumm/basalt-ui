@@ -1,11 +1,11 @@
-import { useContext, useEffect, useId, useRef, useState } from 'react'
+import { Fragment, useContext, useEffect, useId, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { PANEL_MAX, PanelHandle, usePanelWidth } from '../core/panel'
 import { SheetToolsContext } from '../core/sheet-tools'
 import { cn } from '../core/cn'
-import { LeaveGuardContext, useLeaveGuard } from '../core/leave-guard'
+import { LeaveGuardContext, useDiscards, useLeaveGuard, usePanelGuard } from '../core/leave-guard'
 import type { LeaveGuard } from '../core/leave-guard'
 import { page } from '../core/messages/page'
 import { useMessages } from '../core/messages/use-messages'
@@ -214,8 +214,10 @@ function PresentMenu({
  *
  * Unsaved edits are guarded: while a basalt form in the body (`useAppForm`, `FormFooter`) differs
  * from its defaults, close, Escape, previous and next, the pin, `Open as` and minimise first ask
- * `Discard unsaved changes?`. A link or Back that changes the record or the page is the router's to
- * block (`useUnsavedGuard` from `basalt-ui/router`).
+ * `Discard unsaved changes?`, and so do `usePeek`'s own Escape and a link to another record. After
+ * Discard the body mounts anew, so one without a `key` drops the text too. A link or Back that leaves
+ * the page is the router's to block: a body that also holds `useUnsavedGuard` (`basalt-ui/router`) is
+ * asked once.
  *
  * The header is the one panel anatomy `Dock`, `PageAside` and a right `Sheet` share: `icon` or
  * `avatar`, `tag` and `title`, previous and next from `records`, the record's typed `actions`,
@@ -246,10 +248,13 @@ export function Peek(props: PeekProps): ReactElement | null {
   const host = useContext(PageHostContext)
   const sizeClass = useSizeClass()
   // A table that asks before its row switches hands its guard down, so one question covers both.
-  const { guard } = useLeaveGuard({ share: true })
-  const { onClose, onPin, records } = props
+  const { guard, owned } = useLeaveGuard({ share: true })
+  usePanelGuard('peek', guard, owned)
+  const { onClose, onPin, records, children } = props
+  const discards = useDiscards(guard)
   const guarded: PeekProps = {
     ...props,
+    children: <Fragment key={discards}>{children}</Fragment>,
     onClose: () => guard.request(onClose),
     ...(onPin !== undefined && { onPin: () => guard.request(onPin) }),
     ...(records !== undefined && {

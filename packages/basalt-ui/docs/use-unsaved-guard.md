@@ -13,7 +13,7 @@ slots: []
 Blocks leaving the route and closing the tab while `form` differs from its default values, and
 returns the guard `LeaveConfirm` (`basalt-ui/ui/leave-confirm`) asks the reader about. A blocked
 navigation waits for Discard (it proceeds) or Keep editing (the page stays).
-The values are compared structurally to `options.defaultValues` when the navigation happens, so a
+The values are compared structurally to the form's current defaults when the navigation happens, so a
 field that never mounted (a lazy tab) still counts and a form saved a moment ago is not asked
 about. The browser's own prompt on a closing tab carries its generic text.
 
@@ -26,13 +26,14 @@ useUnsavedGuard(form: FormLike<unknown>): LeaveGuard
   store: { subscribe(cb: () => void): { unsubscribe(): void; }; }
   reset: (values: unknown, o?: { keepDefaultValues?: boolean; }) => void
   returns LeaveGuard:
-    hold(): () => void
+    hold(unsaved?: () => boolean): () => void
     request(proceed: () => void, onKeep?: () => void): void
     pending(): boolean
     subscribe(listener: () => void): () => void
     keep(): void
     discard(): void
     pass(run: () => void): void
+    discards(): number
 ```
 
 `FormLike` import from `basalt-ui/controls`: `import type { FormLike } from 'basalt-ui/controls'`.

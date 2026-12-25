@@ -7,6 +7,7 @@ import { useRouter, useRouterState } from '@tanstack/react-router'
 import type { AnyRouter, LocationRewrite } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
+import { isDiscarding, requestLeave } from '../core/leave-guard'
 import type { ControlHandle, NavTarget } from '../core/ports'
 import { navTarget } from './nav-target'
 
@@ -182,6 +183,9 @@ const isField = (target: EventTarget | null): target is HTMLElement =>
  * replaces it, so Escape, the close button and Back all leave the page exactly as it was. After a
  * later push on the same page (a tab), Escape and the close button replace, and keep that entry.
  * Escape belongs to an open popover, menu or listbox first; inside a field it only leaves the field.
+ * Escape and a swap by link ask `Discard unsaved changes?` first while a form in the open `Peek` (or,
+ * for a link while docked, the `Dock`) has unsaved edits. `close`, `go`, `pin` and `dock.close` never
+ * ask: a save calls `close` while its form still reads dirty.
  * The peek belongs to the page it was opened on: on another pathname it is closed with a replace.
  *
  * With `dockField` the same hook serves the shell's `Dock`: `pin()` moves an open peek's record into
@@ -243,7 +247,8 @@ export function usePeek<const K extends PeekKinds>({
     const own = pushed.current
     pushed.current = null
     if (own === router.history.location.state.__TSR_index) {
-      router.history.back()
+      // The browser reports a step back later, when the discard is over: it is passed here instead.
+      router.history.back({ ignoreBlocker: isDiscarding() })
       return
     }
     write(null, true)
@@ -328,13 +333,18 @@ export function usePeek<const K extends PeekKinds>({
       // No stopPropagation: the link's own onClick still runs and sees the click as taken.
       event.preventDefault()
       if (now.docked) {
-        if (now.dockValue !== format(next)) now.writeDock(format(next))
+        if (now.dockValue !== format(next))
+          requestLeave('dock', () => latest.current.writeDock(format(next)))
         return
       }
       if (now.open && now.value === format(next)) return
+      if (now.open) {
+        requestLeave('peek', () => latest.current.write(format(next), true))
+        return
+      }
       // Read before the write: with a history blocker mounted the push lands later.
-      if (!now.open) pushed.current = router.history.location.state.__TSR_index + 1
-      now.write(format(next), now.open)
+      pushed.current = router.history.location.state.__TSR_index + 1
+      now.write(format(next), false)
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
@@ -353,7 +363,7 @@ export function usePeek<const K extends PeekKinds>({
         return
       }
       if (document.querySelector(OTHER_POPUP) !== null) return
-      latest.current.close()
+      requestLeave('peek', () => latest.current.close())
     }
     // key-listener: the open panel's own dismissal, not a command: a field keeps its first Escape
     // and an open popup its own, and the palette's capture listener closes the palette first
