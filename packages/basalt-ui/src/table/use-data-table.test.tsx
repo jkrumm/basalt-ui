@@ -11,6 +11,7 @@ import type { ControlHandle } from '../core/ports'
 import { Page } from '../page/page'
 import { PageAside } from '../page/page-aside'
 import { installLayoutDoubles, restoreLayoutDoubles, setWidth } from '../page/page.test-support'
+import { tableEngine } from './core/features'
 import { col } from './core/kinds'
 import { useMemoryHandle } from './core/state'
 import { DataTable } from './parts/data-table'
@@ -1063,6 +1064,20 @@ describe('page filters bound to the table', () => {
     expect(names()).toHaveLength(2)
     act(() => name.set('Project 1'))
     expect(names()).toEqual(['Project 1'])
+  })
+
+  test('a re-render with the same kept rows gives the engine the same array', () => {
+    const spy = spyOn(tableEngine, 'useAppTable')
+    const last = (): unknown => (spy.mock.calls.at(-1) as unknown as [{ data: unknown }])[0].data
+    act(() => state.set('Engineering'))
+    const view = render(<Bound />)
+    const first = last()
+    view.rerender(<Bound />)
+    expect(last()).toBe(first)
+    act(() => state.set('Eng'))
+    expect(last()).not.toBe(first)
+    expect(names()).toEqual(['Project 2'])
+    spy.mockRestore()
   })
 
   test('no row left draws Clear filters, which clears exactly the bound fields', () => {

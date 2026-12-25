@@ -311,7 +311,7 @@ const NO_DETAIL_STATE = {
  * any list of hooks.
  */
 // oxlint-disable-next-line typescript/no-explicit-any -- entries of different value types share one list; `UseDataTable` types each pair
-function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
+function usePageFilters<T>(rows: readonly T[], filters: readonly PageFilter<T, any>[] = []) {
   // oxlint-disable-next-line react/rules-of-hooks -- one `useValue()` per entry, the list is fixed for the table's life
   const values = filters.map((filter) => filter.state.useValue()[0])
   const live = filters.flatMap((filter, i) => {
@@ -321,13 +321,19 @@ function usePageFilters<T>(filters: readonly PageFilter<T, any>[] = []) {
       ? [{ filter, value: values[i] }]
       : []
   })
+  // The engine redoes its rows for every new array, so the last one stays while it holds the same rows.
+  const [last] = useState<{ rows: readonly T[] }>(() => ({ rows: NO_ROWS }))
+  let kept = rows
+  if (live.length > 0) {
+    const next = rows.filter((row) => live.every(({ filter, value }) => filter.match(row, value)))
+    const same = next.length === last.rows.length && next.every((row, i) => row === last.rows[i])
+    if (!same) last.rows = next
+    kept = last.rows
+  }
   return {
     active: live.length > 0,
     key: JSON.stringify(values),
-    keep: (rows: readonly T[]) =>
-      live.length === 0
-        ? rows
-        : rows.filter((row) => live.every(({ filter, value }) => filter.match(row, value))),
+    rows: kept,
     clear: () => clearTogether(filters.map((filter) => filter.state)),
   }
 }
@@ -610,7 +616,10 @@ export function useDataTable<
   useEffect(() => {
     clearRef.current = selection.clear
   })
-  const pageFilters = usePageFilters<T>(server ? undefined : options.filters)
+  const pageFilters = usePageFilters<T>(
+    (options.data ?? NO_ROWS) as readonly T[],
+    server ? undefined : options.filters,
+  )
   // All-matching belongs to the page filters it was made under, as it does to the request.
   const filteredBy = useRef(pageFilters.key)
   useEffect(() => {
@@ -697,7 +706,7 @@ export function useDataTable<
   )
   const pinnedIds = display.pinned ?? []
 
-  const data = pageFilters.keep((options.data ?? NO_ROWS) as T[])
+  const data = pageFilters.rows as T[]
   // The engine keeps its sorted rows until the sort state changes identity: a new locale is a new order.
   const sorting = useMemo(
     () => ({ locale: format.locale, by: [...request.sort] }),
