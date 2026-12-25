@@ -1,0 +1,5 @@
+kind: Fixed
+body: "basalt/label-literal no longer overflows the stack on two constants that alias each other."
+time: 2026-12-25T04:30:02.000000+01:00
+custom:
+    Issues: "10749"
