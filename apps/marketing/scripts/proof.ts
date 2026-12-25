@@ -2,30 +2,20 @@
 /**
  * The landing page's proof objects (docs/archive/landing/CONCEPT.md): product pictures and real CLI transcripts, written to
  * src/data/proof.json and src/assets/proof/ and committed, because the image has no browser. The counts read from the
- * package go to src/data/facts.json, which is ignored: the site's dev, typecheck and build scripts write it first.
+ * package are not here: scripts/facts.ts writes them into an ignored file.
  *
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
  *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
- *   bun apps/marketing/scripts/proof.ts --facts    write src/data/facts.json only (no build, no browser)
- *   bun apps/marketing/scripts/proof.ts --check    compare the committed data with the package; writes nothing; a
+ *   bun apps/marketing/scripts/proof.ts --check    whether the committed pictures and transcripts are whole; writes nothing; a
  *                                                  picture whose page changed since it was taken is a warning
  *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture fails the run
  *   bun apps/marketing/scripts/proof.ts --stale    retake only the stale pictures (the route's files, or the other repo's app folder)
  *   bun apps/marketing/scripts/proof.ts --rehash   record today's route files as the playground pictures' state; takes nothing
  */
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  renameSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { isComponent } from "../src/lib/areas";
-import { sourceParts } from "./package-parts";
+import { writeFacts } from "./facts";
 import { MAX_BYTES, SHOTS, capturePictures, expectedFiles } from "./proof/pictures";
 import type { Picture } from "./proof/pictures";
 import { run, sourceRoot } from "./proof/sources";
@@ -36,77 +26,11 @@ import type { Transcripts } from "./proof/transcripts";
 const ROOT = join(import.meta.dir, "../../..");
 const PACKAGE = join(ROOT, "packages/basalt-ui");
 export const DATA = join(import.meta.dir, "../src/data/proof.json");
-export const FACTS = join(import.meta.dir, "../src/data/facts.json");
 export const ASSETS = join(import.meta.dir, "../src/assets/proof");
-
-/** What the package says about itself. Lists of names, so two branches that each add one merge; the page prints the length. */
-export type Facts = {
-  licence: string;
-  release: { version: string; date: string };
-  /** Components of `basalt-ui parts`: PascalCase names, so no hook, helper, constant or guide. */
-  parts: string[];
-  /** The chart components of basalt-ui/charts, without the base (CartesianChart) and the card (ChartCard). */
-  chartKinds: string[];
-  tableLayouts: string[];
-  lintIds: string[];
-  /** The TanStack libraries the package depends on or binds as an optional peer. */
-  tanstack: string[];
-};
 
 export type Proof = Transcripts & { pictures: Picture[] };
 
-const text = (path: string): string => readFileSync(join(PACKAGE, path), "utf8");
-
-const found = <T>(value: T | null | undefined, what: string): T => {
-  if (value === null || value === undefined) throw new Error(`proof: cannot read ${what}`);
-  return value;
-};
-
-/** Reads the package's source, never its dist, so the check runs on a fresh checkout. */
-export async function readFacts(): Promise<Facts> {
-  // a computed path: the site's typecheck must not follow into the package's source
-  const lint = (await import(join(PACKAGE, "src/lint/index.ts"))) as {
-    default: { rules: Record<string, unknown> };
-  };
-  const manifest = JSON.parse(text("package.json")) as {
-    license: string;
-    dependencies: Record<string, string>;
-    peerDependencies: Record<string, string>;
-  };
-  const surface = JSON.parse(text("scripts/export-surface/charts.json")) as string[];
-  const layouts = found(
-    /export type BuiltinLayout = (.+)/.exec(text("src/table/contract.ts"))?.[1],
-    "BuiltinLayout in src/table/contract.ts",
-  );
-  const heading = found(
-    /^## \[([\d.]+)\]\([^)]*\) \((\d{4}-\d{2}-\d{2})\)/m.exec(text("CHANGELOG.md")),
-    "the newest release in CHANGELOG.md",
-  );
-  // the release commit refreshes this file (.releaserc.json), so the newest heading is the last release
-  return {
-    licence: manifest.license,
-    release: { version: heading[1]!, date: heading[2]! },
-    parts: (await sourceParts()).map((part) => part.name).filter(isComponent),
-    chartKinds: surface.filter(
-      (name) => isComponent(name) && name !== "CartesianChart" && name !== "ChartCard",
-    ),
-    tableLayouts: [...layouts.matchAll(/'([a-z]+)'/g)].map((match) => match[1]!),
-    lintIds: Object.keys(lint.default.rules),
-    tanstack: Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })
-      .filter((name) => name.startsWith("@tanstack/"))
-      .toSorted(),
-  };
-}
-
 const FIXTURES = join(import.meta.dir, "proof");
-
-/** Writes the counts the site's pages read; renamed into place, so a build beside it never reads half a file. */
-export async function writeFacts(facts?: Facts): Promise<void> {
-  const next = `${FACTS}.${process.pid}`;
-  mkdirSync(dirname(FACTS), { recursive: true });
-  writeFileSync(next, `${JSON.stringify(facts ?? (await readFacts()), null, 2)}\n`);
-  renameSync(next, FACTS);
-}
 
 /** Every way the committed proof has drifted from this script and its assets, as one line each. */
 export function problems(proof: Proof, assets = ASSETS): string[] {
@@ -218,15 +142,11 @@ async function main(args: string[]): Promise<number> {
     save({ ...proof, pictures: mergePictures(proof.pictures, taken) });
     return 0;
   }
-  if (args.includes("--facts")) {
-    await writeFacts();
-    return 0;
-  }
   const only = args.length === 2 && args[0] === "--only" ? args[1] : undefined;
   const shots = only === undefined ? SHOTS : SHOTS.filter((shot) => shot.id === only);
   if ((args.length > 0 && only === undefined) || shots.length === 0) {
     console.error(
-      "usage: bun apps/marketing/scripts/proof.ts [--check [--strict] | --facts | --stale | --rehash | --only <id>]",
+      "usage: bun apps/marketing/scripts/proof.ts [--check [--strict] | --stale | --rehash | --only <id>]",
     );
     console.error(`ids: ${SHOTS.map((shot) => shot.id).join(", ")}`);
     return 2;

@@ -3,15 +3,8 @@ import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import {
-  ASSETS,
-  type Facts,
-  mergePictures,
-  problems,
-  readFacts,
-  readProof,
-  writeFacts,
-} from "./proof";
+import { type Facts, readFacts, writeFacts } from "./facts";
+import { ASSETS, mergePictures, problems, readProof } from "./proof";
 import { MAX_BYTES, SHOTS, expectedFiles } from "./proof/pictures";
 import { ANSWERS, consoleFixtures } from "./proof/console-fixtures";
 import { resolveSource, sourceRoot } from "./proof/sources";
