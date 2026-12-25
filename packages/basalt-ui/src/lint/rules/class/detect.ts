@@ -3,6 +3,7 @@
  * `viewport-keyed` (an AST form) and the profile gate for `tw-off-law` forms that exist only from
  * `parts` upward (guardrails section 4, row 6: "(b, c, h) parts+; rest bridge+").
  */
+import { child, children, isNode, nameOf } from '../../ast'
 import type { FormContext, Node, Visitor } from '../../factory'
 import {
   CLASS_CALLEES,
@@ -17,20 +18,12 @@ import type { AstForm, ClassForm } from '../../rule-table'
 /** Calls whose first argument is a media query string. */
 const QUERY_CALLEES: ReadonlySet<string> = new Set(['matchMedia', 'useMediaQuery'])
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const field = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
 /** `matchMedia(..)`, `window.matchMedia(..)` and `useMediaQuery(..)` by their final name. */
 function calleeName(call: Node): string | undefined {
-  const callee = field(call, 'callee')
+  const callee = child(call, 'callee')
   if (callee?.type === 'Identifier') return callee['name'] as string
   if (callee?.type === 'MemberExpression' && callee['computed'] !== true) {
-    const property = field(callee, 'property')
+    const property = child(callee, 'property')
     return property?.type === 'Identifier' ? (property['name'] as string) : undefined
   }
   return undefined
@@ -102,12 +95,12 @@ export function mediaQueryForm({ report }: FormContext): Visitor {
         consts = topLevelConsts(node)
       },
       ImportDeclaration(node) {
-        if (field(node, 'source')?.['value'] !== DEVICE_DETECT) return
-        for (const specifier of nodesOf(node, 'specifiers')) {
-          const importedNode = field(specifier, 'imported')
+        if (child(node, 'source')?.['value'] !== DEVICE_DETECT) return
+        for (const specifier of children(node, 'specifiers')) {
+          const importedNode = child(specifier, 'imported')
           if (importedNode !== undefined) skip.add(importedNode)
           const imported = nameOf(importedNode)
-          const local = field(specifier, 'local')
+          const local = child(specifier, 'local')
           if (imported === undefined || !DEVICE_FLAGS.has(imported)) continue
           const name = nameOf(local)
           if (name !== undefined && local !== undefined) {
@@ -117,7 +110,7 @@ export function mediaQueryForm({ report }: FormContext): Visitor {
         }
       },
       MemberExpression(node) {
-        const property = field(node, 'property')
+        const property = child(node, 'property')
         if (property !== undefined && node['computed'] !== true) skip.add(property)
         const sniff = userAgentTest(node, resolve)
         if (sniff !== undefined && !sniff.platform) report(node, sniff.subject)
@@ -127,8 +120,8 @@ export function mediaQueryForm({ report }: FormContext): Visitor {
         else if (position.kind === 'choice') report(node, HINT)
       },
       Property(node) {
-        const key = field(node, 'key')
-        if (key !== undefined && node['computed'] !== true && key !== field(node, 'value')) {
+        const key = child(node, 'key')
+        if (key !== undefined && node['computed'] !== true && key !== child(node, 'value')) {
           skip.add(key)
         }
       },
@@ -138,12 +131,12 @@ export function mediaQueryForm({ report }: FormContext): Visitor {
         const imported = deviceFlags.get(name)
         if (imported !== undefined) report(node, imported)
         const parent = node['parent'] as Node | undefined
-        const declares = parent?.type === 'VariableDeclarator' && field(parent, 'id') === node
+        const declares = parent?.type === 'VariableDeclarator' && child(parent, 'id') === node
         if (hints.has(name) && !declares && flagPosition(node).kind === 'choice') report(node, HINT)
       },
       ImportSpecifier(node) {
-        if (WINDOW_SIZE_HOOKS.has(nameOf(field(node, 'imported')) ?? '')) {
-          const local = nameOf(field(node, 'local'))
+        if (WINDOW_SIZE_HOOKS.has(nameOf(child(node, 'imported')) ?? '')) {
+          const local = nameOf(child(node, 'local'))
           if (local !== undefined) sizes.hooks.add(local)
         }
       },
@@ -153,10 +146,10 @@ export function mediaQueryForm({ report }: FormContext): Visitor {
         if (hint === undefined) return
         hints.add(hint)
         // The pattern's own `mobile` declares the binding; it is no read of it.
-        for (const p of nodesOf(field(node, 'id') as Node, 'properties')) {
-          const value = field(p, 'value')
+        for (const p of children(child(node, 'id') as Node, 'properties')) {
+          const value = child(p, 'value')
           skip.add(
-            value?.type === 'AssignmentPattern' ? (field(value, 'left') as Node) : (value as Node),
+            value?.type === 'AssignmentPattern' ? (child(value, 'left') as Node) : (value as Node),
           )
         }
       },
@@ -185,11 +178,11 @@ export function mediaQueryForm({ report }: FormContext): Visitor {
 function touchProbe(node: Node | undefined): string | undefined {
   const test = bare(node)
   if (test?.type === 'UnaryExpression' && test['operator'] === '!') {
-    return touchProbe(field(test, 'argument'))
+    return touchProbe(child(test, 'argument'))
   }
   if (isNavigatorField(test, 'maxTouchPoints')) return 'navigator.maxTouchPoints'
   if (test?.type !== 'BinaryExpression') return undefined
-  const left = field(test, 'left')
+  const left = child(test, 'left')
   if (test['operator'] === 'in') {
     return left?.type === 'Literal' && left['value'] === 'ontouchstart'
       ? "'ontouchstart' in window"
@@ -201,7 +194,7 @@ function touchProbe(node: Node | undefined): string | undefined {
   ) {
     return undefined
   }
-  return touchProbe(left) ?? touchProbe(field(test, 'right'))
+  return touchProbe(left) ?? touchProbe(child(test, 'right'))
 }
 
 /**
@@ -243,14 +236,14 @@ const AGENT_METHODS: ReadonlySet<string> = new Set([
 /** `navigator.<property>` or `window.navigator.<property>`, bare or through `?.`. */
 function isNavigatorField(node: Node | undefined, property: string): boolean {
   if (node?.type !== 'MemberExpression' || node['computed'] === true) return false
-  if (nameOf(field(node, 'property')) !== property) return false
+  if (nameOf(child(node, 'property')) !== property) return false
   // `(navigator as Navigator & UAData).userAgentData`: the cast TS's DOM lib needs for the hint.
-  const object = bare(field(node, 'object'))
+  const object = bare(child(node, 'object'))
   if (nameOf(object) === 'navigator') return true
   if (object?.type !== 'MemberExpression' || object['computed'] === true) return false
   return (
-    nameOf(field(object, 'property')) === 'navigator' &&
-    GLOBALS.has(nameOf(field(object, 'object')) ?? '')
+    nameOf(child(object, 'property')) === 'navigator' &&
+    GLOBALS.has(nameOf(child(object, 'object')) ?? '')
   )
 }
 
@@ -260,8 +253,8 @@ const isUserAgent = (node: Node | undefined): boolean => isNavigatorField(node, 
 /** The client-hints mobile flag, `navigator.userAgentData?.mobile`: a device verdict, a layout guess. */
 const isMobileHint = (node: Node): boolean =>
   node['computed'] !== true &&
-  nameOf(field(node, 'property')) === 'mobile' &&
-  isNavigatorField(bare(field(node, 'object')), 'userAgentData')
+  nameOf(child(node, 'property')) === 'mobile' &&
+  isNavigatorField(bare(child(node, 'object')), 'userAgentData')
 
 /** The wrappers a flag is read through before its position decides: TS, `?.`, `!`, `??`, a comparison. */
 const FLAG_WRAPPERS: ReadonlySet<string> = new Set([
@@ -298,26 +291,26 @@ function flagPosition(node: Node): { kind: 'data' | 'choice' } | { kind: 'bindin
     at = up
     up = at['parent'] as Node | undefined
   }
-  if (up?.type === 'Property' && field(up, 'value') === at) {
+  if (up?.type === 'Property' && child(up, 'value') === at) {
     const owner = up['parent'] as Node | undefined
     if (owner?.type !== 'ObjectExpression') return { kind: 'choice' }
     // A class-key object of cn()/clsx/cva (`cn({ 'p-2': mobile })`, also under `&&`, a
     // conditional or an array: `cn(ready && { 'p-2': mobile })`): the value chooses the class.
     let call = owner['parent'] as Node | undefined
     while (call && CLASS_ARG_WRAPPERS.has(call.type)) call = call['parent'] as Node | undefined
-    const callee = call?.type === 'CallExpression' ? nameOf(field(call, 'callee')) : undefined
+    const callee = call?.type === 'CallExpression' ? nameOf(child(call, 'callee')) : undefined
     return { kind: callee !== undefined && CLASS_CALLEES.has(callee) ? 'choice' : 'data' }
   }
   if (
     (up?.type === 'CallExpression' || up?.type === 'NewExpression') &&
-    field(up, 'callee') !== at
+    child(up, 'callee') !== at
   ) {
     return { kind: 'data' }
   }
   if (up?.type === 'ArrayExpression') return { kind: 'data' }
   const name =
-    up?.type === 'VariableDeclarator' && field(up, 'init') === at
-      ? nameOf(field(up, 'id'))
+    up?.type === 'VariableDeclarator' && child(up, 'init') === at
+      ? nameOf(child(up, 'id'))
       : undefined
   return name !== undefined ? { kind: 'binding', name } : { kind: 'choice' }
 }
@@ -327,23 +320,23 @@ function flagPosition(node: Node): { kind: 'data' | 'choice' } | { kind: 'bindin
  * (navigator as Navigator & UAData).userAgentData ?? { mobile: false }`.
  */
 function destructuredHint(declarator: Node): string | undefined {
-  const pattern = field(declarator, 'id')
+  const pattern = child(declarator, 'id')
   if (pattern?.type !== 'ObjectPattern') return undefined
-  let init = bare(field(declarator, 'init'))
+  let init = bare(child(declarator, 'init'))
   while (init?.type === 'LogicalExpression' && init['operator'] !== '&&')
-    init = bare(field(init, 'left'))
+    init = bare(child(init, 'left'))
   if (!isNavigatorField(init, 'userAgentData')) return undefined
-  const property = nodesOf(pattern, 'properties').find(
-    (p) => p.type === 'Property' && p['computed'] !== true && nameOf(field(p, 'key')) === 'mobile',
+  const property = children(pattern, 'properties').find(
+    (p) => p.type === 'Property' && p['computed'] !== true && nameOf(child(p, 'key')) === 'mobile',
   )
-  const value = property ? field(property, 'value') : undefined
-  return nameOf(value?.type === 'AssignmentPattern' ? field(value, 'left') : value)
+  const value = property ? child(property, 'value') : undefined
+  return nameOf(value?.type === 'AssignmentPattern' ? child(value, 'left') : value)
 }
 
 /** A user-agent method test: `navigator.userAgent.includes(..)`, `.match`, `.indexOf`, `.search`, `.startsWith`, `.endsWith`. */
 function userAgentSniff(node: Node): string | undefined {
-  if (!isUserAgent(field(node, 'object'))) return undefined
-  const method = nameOf(field(node, 'property'))
+  if (!isUserAgent(child(node, 'object'))) return undefined
+  const method = nameOf(child(node, 'property'))
   return method !== undefined && AGENT_METHODS.has(method)
     ? `navigator.userAgent.${method}`
     : undefined
@@ -387,10 +380,10 @@ function userAgentTest(
   resolve: (node: Node | undefined) => Node | undefined,
 ): { subject: string; platform: boolean } | undefined {
   if (node.type === 'CallExpression') {
-    const callee = field(node, 'callee')
+    const callee = child(node, 'callee')
     const args = Array.isArray(node['arguments']) ? node['arguments'].filter(isNode) : []
     if (calleeName(node) !== 'test' || !isUserAgent(args[0])) return undefined
-    const pattern = callee?.type === 'MemberExpression' ? field(callee, 'object') : undefined
+    const pattern = callee?.type === 'MemberExpression' ? child(callee, 'object') : undefined
     return {
       subject: 'test(navigator.userAgent)',
       platform: isPlatformPattern(patternText(resolve(pattern))),
@@ -400,7 +393,7 @@ function userAgentTest(
   if (subject === undefined) return undefined
   const parent = node['parent'] as Node | undefined
   const call =
-    parent?.type === 'CallExpression' && field(parent, 'callee') === node ? parent : undefined
+    parent?.type === 'CallExpression' && child(parent, 'callee') === node ? parent : undefined
   const args = call && Array.isArray(call['arguments']) ? call['arguments'].filter(isNode) : []
   return { subject, platform: isPlatformPattern(patternText(resolve(args[0]))) }
 }
@@ -442,12 +435,12 @@ function picksInstaller(sniff: Node): boolean {
   let at = sniff
   let up = at['parent'] as Node | undefined
   while (up?.type === 'CallExpression' || up?.type === 'ChainExpression') {
-    if (up.type === 'CallExpression' && field(up, 'callee') !== at) return false
+    if (up.type === 'CallExpression' && child(up, 'callee') !== at) return false
     at = up
     up = at['parent'] as Node | undefined
   }
-  if (up?.type !== 'ConditionalExpression' || field(up, 'test') !== at) return false
-  return [field(up, 'consequent'), field(up, 'alternate')].every((branch) => {
+  if (up?.type !== 'ConditionalExpression' || child(up, 'test') !== at) return false
+  return [child(up, 'consequent'), child(up, 'alternate')].every((branch) => {
     const text = literalText(branch)
     return text !== undefined && INSTALLER.test(text)
   })
@@ -479,7 +472,7 @@ const WRAPPERS: ReadonlySet<string> = new Set([
 
 const bare = (node: Node | undefined): Node | undefined => {
   let at = node
-  while (at && WRAPPERS.has(at.type)) at = field(at, 'expression')
+  while (at && WRAPPERS.has(at.type)) at = child(at, 'expression')
   return at
 }
 
@@ -487,7 +480,7 @@ const bare = (node: Node | undefined): Node | undefined => {
 function lastName(node: Node | undefined): string | undefined {
   const at = bare(node)
   return at?.type === 'MemberExpression' && at['computed'] !== true
-    ? nameOf(field(at, 'property'))
+    ? nameOf(child(at, 'property'))
     : nameOf(at)
 }
 
@@ -505,17 +498,17 @@ const COLOR_SCHEME_QUERY = /prefers-color-scheme:\s*(?:dark|light)/i
  */
 function colorSchemeQuery(test: Node | undefined): string | undefined {
   if (test?.type === 'CallExpression' && calleeName(test) === 'useMediaQuery') {
-    const [arg] = nodesOf(test, 'arguments')
+    const [arg] = children(test, 'arguments')
     const text = literalText(arg) ?? objectQueryText(arg, (node) => node)
     return text !== undefined && COLOR_SCHEME_QUERY.test(text)
       ? `useMediaQuery('${text}')`
       : undefined
   }
-  if (test?.type !== 'MemberExpression' || nameOf(field(test, 'property')) !== 'matches') {
+  if (test?.type !== 'MemberExpression' || nameOf(child(test, 'property')) !== 'matches') {
     return undefined
   }
-  const call = bare(field(test, 'object'))
-  const [arg] = call?.type === 'CallExpression' ? nodesOf(call, 'arguments') : []
+  const call = bare(child(test, 'object'))
+  const [arg] = call?.type === 'CallExpression' ? children(call, 'arguments') : []
   const text = call && calleeName(call) === 'matchMedia' ? literalText(arg) : undefined
   return text !== undefined && /prefers-color-scheme/i.test(text)
     ? `matchMedia('${text}').matches`
@@ -532,13 +525,13 @@ function choiceChain(node: Node): Choice[] {
   const chain: Choice[] = []
   let at = node
   for (let up = at['parent'] as Node | undefined; up; up = up['parent'] as Node | undefined) {
-    if (up.type === 'ConditionalExpression' && field(up, 'test') !== at) {
-      chain.push({ up, test: field(up, 'test') })
+    if (up.type === 'ConditionalExpression' && child(up, 'test') !== at) {
+      chain.push({ up, test: child(up, 'test') })
     } else if (up.type === 'LogicalExpression' && up['operator'] === '&&') {
-      if (field(up, 'right') === at) chain.push({ up, test: field(up, 'left') })
-    } else if (up.type === 'Property' && field(up, 'key') === at) {
+      if (child(up, 'right') === at) chain.push({ up, test: child(up, 'left') })
+    } else if (up.type === 'Property' && child(up, 'key') === at) {
       // A class key of a clsx-style object: its value is the condition.
-      chain.push({ up, test: field(up, 'value') })
+      chain.push({ up, test: child(up, 'value') })
       break
     } else if (up.type !== 'LogicalExpression') break
     at = up
@@ -549,7 +542,7 @@ function choiceChain(node: Node): Choice[] {
 /** A property's key as written: `dark`, `'dark'`. */
 function propertyName(property: Node): string | undefined {
   if (property.type !== 'Property' || property['computed'] === true) return undefined
-  const key = field(property, 'key')
+  const key = child(property, 'key')
   if (key?.type === 'Literal') return typeof key['value'] === 'string' ? key['value'] : undefined
   return nameOf(key)
 }
@@ -564,7 +557,7 @@ function isVariantGroup(group: Node): boolean {
   if (holder?.type !== 'Property' || propertyName(holder) !== 'variants') return false
   const config = holder['parent'] as Node | undefined
   const call = config?.['parent'] as Node | undefined
-  if (call?.type !== 'CallExpression' || !nodesOf(call, 'arguments').includes(config as Node)) {
+  if (call?.type !== 'CallExpression' || !children(call, 'arguments').includes(config as Node)) {
     return false
   }
   const callee = calleeName(call)
@@ -578,10 +571,10 @@ const MEMO_HOOKS: ReadonlySet<string> = new Set(['useMemo', 'useCallback'])
 function returnedBody(callback: Node | undefined): Node | undefined {
   const fn = bare(callback)
   if (fn?.type !== 'ArrowFunctionExpression' && fn?.type !== 'FunctionExpression') return undefined
-  const body = field(fn, 'body')
+  const body = child(fn, 'body')
   if (body?.type !== 'BlockStatement') return body
-  const returns = nodesOf(body, 'body').filter((s) => s.type === 'ReturnStatement')
-  return returns.length === 1 ? field(returns[0] as Node, 'argument') : undefined
+  const returns = children(body, 'body').filter((s) => s.type === 'ReturnStatement')
+  return returns.length === 1 ? child(returns[0] as Node, 'argument') : undefined
 }
 
 /**
@@ -597,7 +590,7 @@ function boundSchemeTest(
   const call = bare(init)
   const hook = call?.type === 'CallExpression' ? calleeName(call) : undefined
   if (call === undefined || hook === undefined || !MEMO_HOOKS.has(hook)) return undefined
-  const subject = schemeTest(returnedBody(nodesOf(call, 'arguments')[0]))
+  const subject = schemeTest(returnedBody(children(call, 'arguments')[0]))
   return subject === undefined
     ? undefined
     : { subject: `${hook}(() => ${subject})`, callable: hook === 'useCallback' }
@@ -614,7 +607,7 @@ function schemeTest(
 ): string | undefined {
   const test = bare(node)
   if (test?.type === 'UnaryExpression' && test['operator'] === '!') {
-    return schemeTest(field(test, 'argument'), bound)
+    return schemeTest(child(test, 'argument'), bound)
   }
   const query = colorSchemeQuery(test)
   if (query !== undefined) return query
@@ -624,14 +617,14 @@ function schemeTest(
   if (test?.type === 'Identifier' && binding !== undefined && !binding.callable) {
     return `${name}, bound to ${binding.subject}`
   }
-  const callee = test?.type === 'CallExpression' ? field(test, 'callee') : undefined
+  const callee = test?.type === 'CallExpression' ? child(test, 'callee') : undefined
   const called = callee?.type === 'Identifier' ? bound.get(callee['name'] as string) : undefined
   if (called?.callable === true) return `${nameOf(callee)}(), bound to ${called.subject}`
   if (test?.type !== 'BinaryExpression') return undefined
   const operator = test['operator'] as string
   if (!EQUALITY.has(operator)) return undefined
-  const left = field(test, 'left')
-  const right = field(test, 'right')
+  const left = child(test, 'left')
+  const right = child(test, 'right')
   for (const [value, other] of [
     [left, right],
     [right, left],
@@ -653,26 +646,26 @@ const ROOT_ELEMENTS: ReadonlySet<string> = new Set(['documentElement', 'body'])
 function rootElement(node: Node | undefined): string | undefined {
   const at = bare(node)
   if (at?.type !== 'MemberExpression' || at['computed'] === true) return undefined
-  const property = nameOf(field(at, 'property'))
+  const property = nameOf(child(at, 'property'))
   if (property === undefined || !ROOT_ELEMENTS.has(property)) return undefined
-  const object = bare(field(at, 'object'))
+  const object = bare(child(at, 'object'))
   const isDocument =
     nameOf(object) === 'document' ||
     (object?.type === 'MemberExpression' &&
-      nameOf(field(object, 'property')) === 'document' &&
-      GLOBALS.has(nameOf(field(object, 'object')) ?? ''))
+      nameOf(child(object, 'property')) === 'document' &&
+      GLOBALS.has(nameOf(child(object, 'object')) ?? ''))
   return isDocument ? `document.${property}` : undefined
 }
 
 /** A type annotation that is a union of `'dark'`, `'light'` and `'system'` literals only. */
 function isSchemeType(annotation: Node | undefined): boolean {
   const type =
-    annotation?.type === 'TSTypeAnnotation' ? field(annotation, 'typeAnnotation') : annotation
-  const members = type?.type === 'TSUnionType' ? nodesOf(type, 'types') : type ? [type] : []
+    annotation?.type === 'TSTypeAnnotation' ? child(annotation, 'typeAnnotation') : annotation
+  const members = type?.type === 'TSUnionType' ? children(type, 'types') : type ? [type] : []
   return (
     members.length > 0 &&
     members.every((member) => {
-      const literal = member.type === 'TSLiteralType' ? field(member, 'literal') : undefined
+      const literal = member.type === 'TSLiteralType' ? child(member, 'literal') : undefined
       return (
         typeof literal?.['value'] === 'string' && /^(?:dark|light|system)$/.test(literal['value'])
       )
@@ -726,7 +719,7 @@ export function schemeForkForm({ report }: FormContext): Visitor {
     const literal = arg.type === 'Literal' ? arg['value'] : undefined
     if (typeof literal === 'string') return SCHEME_VALUES.has(literal)
     if (arg.type === 'ConditionalExpression') {
-      return [field(arg, 'consequent'), field(arg, 'alternate')].some(
+      return [child(arg, 'consequent'), child(arg, 'alternate')].some(
         (branch) => branch !== undefined && isSchemeArg(branch),
       )
     }
@@ -746,34 +739,34 @@ export function schemeForkForm({ report }: FormContext): Visitor {
     classStringVisitor(onString),
     {
       VariableDeclarator(node) {
-        const name = nameOf(field(node, 'id'))
+        const name = nameOf(child(node, 'id'))
         if (name === undefined) return
-        const init = field(node, 'init')
+        const init = child(node, 'init')
         if (rootElement(init) !== undefined) roots.add(name)
         const declaration = node['parent'] as Node | undefined
         const test = declaration?.['kind'] === 'const' ? boundSchemeTest(init) : undefined
         if (test !== undefined) bound.set(name, test)
       },
       Identifier(node) {
-        if (isSchemeType(field(node, 'typeAnnotation'))) typed.add(node['name'] as string)
+        if (isSchemeType(child(node, 'typeAnnotation'))) typed.add(node['name'] as string)
       },
       Property(node) {
         // A cva/tv variant group keyed by the scheme forks by itself: `variants: { scheme: { dark:
         // 'invert', light: '' } }`, chosen by `logo({ scheme: resolvedTheme })`.
-        const group = field(node, 'value')
+        const group = child(node, 'value')
         if (group?.type !== 'ObjectExpression' || !isVariantGroup(node)) return
-        const keys = new Set(nodesOf(group, 'properties').map((p) => propertyName(p)))
+        const keys = new Set(children(group, 'properties').map((p) => propertyName(p)))
         if (keys.has('dark') && keys.has('light')) {
           report(node, `variants.${propertyName(node) ?? '…'}: { dark, light }`)
         }
       },
       AssignmentExpression(node) {
         // A root store written by hand: `root.className = …'dark'…`, `root.dataset.theme = next`.
-        const target = field(node, 'left')
+        const target = child(node, 'left')
         if (target?.type !== 'MemberExpression' || target['computed'] === true) return
-        const property = nameOf(field(target, 'property'))
-        const object = bare(field(target, 'object'))
-        const right = field(node, 'right')
+        const property = nameOf(child(target, 'property'))
+        const object = bare(child(target, 'object'))
+        const right = child(node, 'right')
         if (property === 'className' && right !== undefined && isSchemeArg(bare(right) as Node)) {
           const root = rootOf(object)
           if (root !== undefined)
@@ -782,20 +775,20 @@ export function schemeForkForm({ report }: FormContext): Visitor {
         if (
           property === 'theme' &&
           object?.type === 'MemberExpression' &&
-          nameOf(field(object, 'property')) === 'dataset'
+          nameOf(child(object, 'property')) === 'dataset'
         ) {
-          const root = rootOf(field(object, 'object'))
+          const root = rootOf(child(object, 'object'))
           if (root !== undefined)
             writes.push({ node, target: `${root}.dataset.theme`, args: [], judged: true })
         }
       },
       CallExpression(node) {
-        const callee = field(node, 'callee')
+        const callee = child(node, 'callee')
         if (callee?.type !== 'MemberExpression' || callee['computed'] === true) return
-        const method = nameOf(field(callee, 'property'))
+        const method = nameOf(child(callee, 'property'))
         if (method === 'setAttribute') {
-          const [name] = nodesOf(node, 'arguments')
-          const root = rootOf(field(callee, 'object'))
+          const [name] = children(node, 'arguments')
+          const root = rootOf(child(callee, 'object'))
           if (root !== undefined && name?.type === 'Literal' && name['value'] === 'data-theme') {
             writes.push({
               node,
@@ -807,11 +800,11 @@ export function schemeForkForm({ report }: FormContext): Visitor {
           return
         }
         if (method === undefined || !CLASS_LIST_WRITES.has(method)) return
-        const list = bare(field(callee, 'object'))
-        if (list?.type !== 'MemberExpression' || nameOf(field(list, 'property')) !== 'classList') {
+        const list = bare(child(callee, 'object'))
+        if (list?.type !== 'MemberExpression' || nameOf(child(list, 'property')) !== 'classList') {
           return
         }
-        const owner = bare(field(list, 'object'))
+        const owner = bare(child(list, 'object'))
         const root = nameOf(owner)
         const target =
           rootElement(owner) ?? (root !== undefined && roots.has(root) ? root : undefined)
@@ -819,7 +812,7 @@ export function schemeForkForm({ report }: FormContext): Visitor {
           writes.push({
             node,
             target: `${target}.classList.${method}`,
-            args: nodesOf(node, 'arguments'),
+            args: children(node, 'arguments'),
           })
         }
       },
@@ -855,11 +848,11 @@ function objectQueryText(
   resolve: (node: Node | undefined) => Node | undefined,
 ): string | undefined {
   if (arg?.type !== 'ObjectExpression') return undefined
-  for (const property of nodesOf(arg, 'properties')) {
+  for (const property of children(arg, 'properties')) {
     if (property.type !== 'Property') continue
-    const key = nameOf(field(property, 'key'))
+    const key = nameOf(child(property, 'key'))
     if (key !== undefined && OBJECT_QUERY_WIDTH.test(key)) return `{ ${key} }`
-    if (key === 'query') return literalText(resolve(field(property, 'value')))
+    if (key === 'query') return literalText(resolve(child(property, 'value')))
   }
   return undefined
 }
@@ -880,17 +873,17 @@ const isWindowSizeCall = (node: Node | undefined, sizes: WindowSizes): boolean =
 
 /** `const size = useWindowSize()` or `const { width: w } = useWindowSize()`. */
 function bindWindowSize(declarator: Node, sizes: WindowSizes): void {
-  if (!isWindowSizeCall(field(declarator, 'init'), sizes)) return
-  const id = field(declarator, 'id')
+  if (!isWindowSizeCall(child(declarator, 'init'), sizes)) return
+  const id = child(declarator, 'id')
   if (id?.type === 'Identifier') {
     sizes.objects.add(id['name'] as string)
     return
   }
   if (id?.type !== 'ObjectPattern') return
-  for (const property of nodesOf(id, 'properties')) {
-    if (property.type !== 'Property' || nameOf(field(property, 'key')) !== 'width') continue
-    const value = field(property, 'value')
-    const local = nameOf(value?.type === 'AssignmentPattern' ? field(value, 'left') : value)
+  for (const property of children(id, 'properties')) {
+    if (property.type !== 'Property' || nameOf(child(property, 'key')) !== 'width') continue
+    const value = child(property, 'value')
+    const local = nameOf(value?.type === 'AssignmentPattern' ? child(value, 'left') : value)
     if (local !== undefined) sizes.widths.add(local)
   }
 }
@@ -902,8 +895,8 @@ function windowSizeRead(node: Node | undefined, sizes: WindowSizes): string | un
     return sizes.widths.has(name) ? name : undefined
   }
   if (node?.type !== 'MemberExpression' || node['computed'] === true) return undefined
-  if (nameOf(field(node, 'property')) !== 'width') return undefined
-  const object = field(node, 'object')
+  if (nameOf(child(node, 'property')) !== 'width') return undefined
+  const object = child(node, 'object')
   if (isWindowSizeCall(object, sizes)) return `${calleeName(object as Node) ?? ''}().width`
   const name = nameOf(object)
   return name !== undefined && sizes.objects.has(name) ? `${name}.width` : undefined
@@ -922,8 +915,8 @@ function viewportObject(node: Node | undefined): string | undefined {
   const bare = nameOf(node)
   if (bare !== undefined) return VIEWPORT_OBJECTS.has(bare) ? bare : undefined
   if (node?.type !== 'MemberExpression' || node['computed'] === true) return undefined
-  const global = nameOf(field(node, 'object'))
-  const name = nameOf(field(node, 'property'))
+  const global = nameOf(child(node, 'object'))
+  const name = nameOf(child(node, 'property'))
   return global !== undefined &&
     GLOBALS.has(global) &&
     name !== undefined &&
@@ -939,10 +932,10 @@ function viewportObject(node: Node | undefined): string | undefined {
 function operand(node: Node | undefined): Node | undefined {
   if (node === undefined) return undefined
   if (['ParenthesizedExpression', 'ChainExpression', 'TSNonNullExpression'].includes(node.type)) {
-    return operand(field(node, 'expression'))
+    return operand(child(node, 'expression'))
   }
   if (node.type === 'LogicalExpression' && ['??', '||'].includes(node['operator'] as string)) {
-    return operand(field(node, 'left'))
+    return operand(child(node, 'left'))
   }
   return node
 }
@@ -954,9 +947,9 @@ function operand(node: Node | undefined): Node | undefined {
  */
 function viewportRead(node: Node | undefined): string | undefined {
   if (node?.type !== 'MemberExpression' || node['computed'] === true) return undefined
-  const property = field(node, 'property')
+  const property = child(node, 'property')
   const prop = property?.type === 'Identifier' ? (property['name'] as string) : undefined
-  const object = field(node, 'object')
+  const object = child(node, 'object')
   if (prop === 'innerWidth' || prop === 'outerWidth') {
     const global = object?.type === 'Identifier' ? (object['name'] as string) : undefined
     return global !== undefined && GLOBALS.has(global) ? `${global}.${prop}` : undefined
@@ -966,8 +959,8 @@ function viewportRead(node: Node | undefined): string | undefined {
     return viewport === undefined ? undefined : `${viewport}.${prop}`
   }
   if (prop !== 'clientWidth' || object?.type !== 'MemberExpression') return undefined
-  const root = field(object, 'object')
-  const mid = field(object, 'property')
+  const root = child(object, 'object')
+  const mid = child(object, 'property')
   const isDocument = root?.type === 'Identifier' && root['name'] === 'document'
   return isDocument && mid?.type === 'Identifier' && mid['name'] === 'documentElement'
     ? 'document.documentElement.clientWidth'
@@ -984,8 +977,8 @@ function widthComparison(
 ): string | undefined {
   const operator = node['operator'] as string
   if (!WIDTH_COMPARISONS.has(operator)) return undefined
-  const rawLeft = operand(field(node, 'left'))
-  const rawRight = operand(field(node, 'right'))
+  const rawLeft = operand(child(node, 'left'))
+  const rawRight = operand(child(node, 'right'))
   const read = (raw: Node | undefined): string | undefined =>
     windowSizeRead(raw, sizes) ?? viewportRead(resolve(raw))
   const left = resolve(rawLeft)
@@ -1035,7 +1028,7 @@ export function partsOnly(
       const elements: (string | undefined)[] = []
       const tracker: Visitor = {
         JSXOpeningElement(node) {
-          elements.push(nameOf(field(node, 'name')))
+          elements.push(nameOf(child(node, 'name')))
         },
         'JSXOpeningElement:exit'() {
           elements.pop()
@@ -1082,7 +1075,7 @@ export function partsOnlyExceptStyleVar({ pattern, ...base }: ClassForm): AstFor
         }),
         {
           Property(node) {
-            const key = field(node, 'key')
+            const key = child(node, 'key')
             const name = key?.type === 'Literal' ? key['value'] : undefined
             if (typeof name === 'string' && name.startsWith('--')) set.add(name)
           },
@@ -1221,16 +1214,6 @@ export function wholeString(
 /** The hooks whose result is a focus a mark spreads `.item(i)` of: the handle, and the page's scope. */
 export const FOCUS_HOOKS: ReadonlySet<string> = new Set(['useChartFocus', 'useFocusScope'])
 
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
-
-const nodesOf = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
 /** A physical side key a `style` object sets: one edge's margin, padding or border, or an inset. */
 const PHYSICAL_STYLE_KEY =
   /^(?:margin|padding)(?:Left|Right)$|^border(?:Left|Right)|^(?:left|right)$/
@@ -1244,19 +1227,19 @@ const literalOf = (node: Node | undefined): unknown => node?.['value']
 export function inlineStyleForm({ report }: FormContext): Visitor {
   return {
     JSXAttribute(node) {
-      if (nameOf(field(node, 'name')) !== 'style') return
-      const container = field(node, 'value')
+      if (nameOf(child(node, 'name')) !== 'style') return
+      const container = child(node, 'value')
       const object =
-        container?.type === 'JSXExpressionContainer' ? field(container, 'expression') : undefined
+        container?.type === 'JSXExpressionContainer' ? child(container, 'expression') : undefined
       if (object?.type !== 'ObjectExpression') return
-      for (const property of nodesOf(object, 'properties')) {
+      for (const property of children(object, 'properties')) {
         if (property.type !== 'Property' || property['computed'] === true) continue
-        const key = field(property, 'key')
+        const key = child(property, 'key')
         const text = literalOf(key)
         const name = nameOf(key) ?? (typeof text === 'string' ? text : undefined)
         if (name === undefined) continue
         if (name === 'textAlign') {
-          const align = literalOf(field(property, 'value'))
+          const align = literalOf(child(property, 'value'))
           if (align === 'left' || align === 'right') report(property, name)
         } else if (PHYSICAL_STYLE_KEY.test(name)) {
           report(property, name)
@@ -1269,11 +1252,11 @@ export function inlineStyleForm({ report }: FormContext): Visitor {
 /** `focus.item(i)` as a spread attribute: the handle's name, or undefined for any other spread. */
 function itemSpreadHandle(attr: Node): string | undefined {
   if (attr.type !== 'JSXSpreadAttribute') return undefined
-  const call = field(attr, 'argument')
-  const callee = call?.type === 'CallExpression' ? field(call, 'callee') : undefined
+  const call = child(attr, 'argument')
+  const callee = call?.type === 'CallExpression' ? child(call, 'callee') : undefined
   if (callee?.type !== 'MemberExpression' || callee['computed'] === true) return undefined
-  if (nameOf(field(callee, 'property')) !== 'item') return undefined
-  return nameOf(field(callee, 'object'))
+  if (nameOf(child(callee, 'property')) !== 'item') return undefined
+  return nameOf(child(callee, 'object'))
 }
 
 /**
@@ -1295,15 +1278,15 @@ export function partsOnlyExceptSeamMark(form: ClassForm, exempt: RegExp): AstFor
       let wired = 0
       const seam: Visitor = {
         VariableDeclarator(node) {
-          const init = field(node, 'init')
+          const init = child(node, 'init')
           if (init?.type !== 'CallExpression') return
-          if (!FOCUS_HOOKS.has(nameOf(field(init, 'callee')) ?? '')) return
-          const name = nameOf(field(node, 'id'))
+          if (!FOCUS_HOOKS.has(nameOf(child(init, 'callee')) ?? '')) return
+          const name = nameOf(child(node, 'id'))
           if (name !== undefined) handles.add(name)
         },
         JSXElement(node) {
-          const open = field(node, 'openingElement')
-          const item = nodesOf(open ?? node, 'attributes').some((attr) => {
+          const open = child(node, 'openingElement')
+          const item = children(open ?? node, 'attributes').some((attr) => {
             const handle = itemSpreadHandle(attr)
             return handle !== undefined && handles.has(handle)
           })

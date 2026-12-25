@@ -22,7 +22,7 @@ import { isTestFile, TEMPLATE_HOLE } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, nameOf, stringOf, unwrapped } from './ast'
+import { child, children, nameOf, stringOf, unwrapped } from '../../ast'
 
 const TITLE_PARTS: ReadonlySet<string> = new Set([
   'StatCard',

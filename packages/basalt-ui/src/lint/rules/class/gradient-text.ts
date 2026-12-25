@@ -9,7 +9,7 @@
 import type { Node, Visitor } from '../../factory'
 import { classTokens, topLevelConsts } from '../../factory'
 import type { AstForm } from '../../rule-table'
-import { child, children, isNode, nameOf } from '../structure/ast'
+import { child, children, isNode, nameOf } from '../../ast'
 import { elementClassVisitor } from './element-classes'
 
 const CLIP = /(?:^|:)!?(?:bg-clip-text|\[(?:-webkit-)?background-clip:text\])!?$/

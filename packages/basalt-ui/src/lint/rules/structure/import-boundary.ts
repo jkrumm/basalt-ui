@@ -32,6 +32,7 @@
  * `@/components/ui/<name>` specifier or a file path under `components/ui/`. An ejected file is the
  * primitive's owned copy, so its own `@base-ui` import is the one thing it exists to hold.
  */
+import { child, children, stringOf } from '../../ast'
 import type { Node, RuleContext, Visitor } from '../../factory'
 import { mergeVisitors } from '../../factory'
 import type { AstForm, RuleEntry } from '../../rule-table'
@@ -101,22 +102,6 @@ const STORAGE_NAMES: Readonly<Record<string, ReadonlySet<string>>> = {
   'react-use': new Set(['useLocalStorage', 'useSessionStorage']),
 }
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const stringValue = (node: Node | undefined): string | undefined =>
-  node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
-
 const nameOf = (node: Node | undefined): string | undefined =>
   node?.type === 'Identifier' ? (node['name'] as string) : undefined
 
@@ -166,7 +151,7 @@ const isIconSet = (source: string): boolean => {
  */
 function sourceVisitor(onSource: (node: Node, source: string) => void): Visitor {
   const fromSource = (node: Node): void => {
-    const source = stringValue(child(node, 'source'))
+    const source = stringOf(child(node, 'source'))
     if (source !== undefined) onSource(node, source)
   }
   return {
@@ -174,12 +159,12 @@ function sourceVisitor(onSource: (node: Node, source: string) => void): Visitor 
     ExportAllDeclaration: fromSource,
     ExportNamedDeclaration: fromSource,
     ImportExpression(node) {
-      const source = stringValue(child(node, 'source'))
+      const source = stringOf(child(node, 'source'))
       if (source !== undefined) onSource(node, source)
     },
     CallExpression(node) {
       if (nameOf(child(node, 'callee')) !== 'require') return
-      const source = stringValue(children(node, 'arguments')[0])
+      const source = stringOf(children(node, 'arguments')[0])
       if (source !== undefined) onSource(node, source)
     },
   }
@@ -310,7 +295,7 @@ function reactTableHook(report: (node: Node, subject: string) => void): Visitor 
     },
     // A re-export from a module reads the hook; `export { useReactTable }` of a local is not one.
     ExportNamedDeclaration(node) {
-      if (stringValue(child(node, 'source')) === undefined) return
+      if (stringOf(child(node, 'source')) === undefined) return
       for (const specifier of children(node, 'specifiers')) {
         if (nameOf(child(specifier, 'local')) === 'useReactTable')
           report(specifier, 'useReactTable')
@@ -446,7 +431,7 @@ const carriesChat = (object: Node): boolean =>
   children(object, 'properties').some((property) => {
     if (property.type === 'SpreadElement') return true
     const key = child(property, 'key')
-    return property['computed'] !== true && (nameOf(key) ?? stringValue(key)) === 'chat'
+    return property['computed'] !== true && (nameOf(key) ?? stringOf(key)) === 'chat'
   })
 
 /**

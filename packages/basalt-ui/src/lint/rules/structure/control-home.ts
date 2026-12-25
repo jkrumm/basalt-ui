@@ -32,10 +32,10 @@
  * each control outside a home is a product signal. A line waiver with a reason is the counted
  * escape; above 5 per app the homes are redesigned, never the rule widened (spikes/control-home).
  */
+import { child, children, nameOf, sameNode, someDescendant } from '../../ast'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { sameNode } from './ast'
 
 const CONTROL_PRIMITIVES: ReadonlySet<string> = new Set([
   'select',
@@ -92,24 +92,6 @@ const VALUE_ATTRIBUTES: ReadonlySet<string> = new Set([
 const HOMES: ReadonlySet<string> = new Set(['FormField', 'FilterSet', 'ViewTabs', 'ControlHome'])
 const HANDLE_ATTRIBUTES: ReadonlySet<string> = new Set(['handle', 'control', 'field'])
 const STATE_HOOKS: ReadonlySet<string> = new Set(['useState', 'useReducer'])
-
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
 
 /** The component a source imports a control from: `basalt-ui/ui/select` and `@/components/ui/select`. */
 const controlPrimitive = (source: unknown): boolean => {
@@ -197,21 +179,6 @@ function bindingRenders(call: Node): Node[] {
       .filter(isFunction)
   }
   return []
-}
-
-/** Depth-first walk of a subtree, skipping the `parent` back-reference. */
-function someDescendant(root: Node, test: (node: Node) => boolean): boolean {
-  const stack: Node[] = [root]
-  while (stack.length > 0) {
-    const node = stack.pop() as Node
-    if (test(node)) return true
-    for (const [key, value] of Object.entries(node)) {
-      if (key === 'parent' || key === 'loc' || key === 'range') continue
-      if (Array.isArray(value)) stack.push(...value.filter(isNode))
-      else if (isNode(value)) stack.push(value)
-    }
-  }
-  return false
 }
 
 /** False for a name that reads no variable: `.value` in `form.state.value`, the key in `{ value: 1 }`. */

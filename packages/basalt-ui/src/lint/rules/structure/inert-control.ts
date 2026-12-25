@@ -15,7 +15,7 @@ import { isTestFile, topLevelConsts } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, nameOf } from './ast'
+import { child, children, nameOf } from '../../ast'
 
 const HANDLERS: ReadonlySet<string> = new Set(['onClick', 'onSelect'])
 /** jsx-a11y reads these. */

@@ -7,7 +7,7 @@
  */
 import type { Node, Visitor } from '../../factory'
 import { CLASS_CALLEES, classStringVisitor, classTokens, mergeVisitors } from '../../factory'
-import { child, nameOf } from '../structure/ast'
+import { child, nameOf } from '../../ast'
 
 /** The attribute, or else the outermost class call, a class string belongs to. */
 function ownerOf(node: Node): Node {

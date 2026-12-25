@@ -41,6 +41,7 @@
  *
  * Option: `{ authoredContent: string[] }`, path suffixes or globs (`*`, `**`) matched on the file.
  */
+import { child, children, nameOf, stringOf } from '../../ast'
 import type { FormContext, Node } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
@@ -50,23 +51,6 @@ type HostContext = FormContext['context'] & {
   readonly physicalFilename?: string
 }
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-const child = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-const text = (node: Node | undefined): string | undefined =>
-  node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
-
 const FIX =
   'Render model or agent text with <Markdown contentTrust="untrusted">; contentTrust="trusted" is for text the app authors (a literal, an import or a path in manifest authoredContent), and the untrusted tier shows no raw HTML and no images'
 const NEXT =
@@ -74,13 +58,13 @@ const NEXT =
 
 /** A string literal, or a template without holes. */
 function isLiteralText(node: Node): boolean {
-  if (text(node) !== undefined) return true
+  if (stringOf(node) !== undefined) return true
   return node.type === 'TemplateLiteral' && children(node, 'expressions').length === 0
 }
 
 /** The string a literal or hole-free template holds. */
 function literalValue(node: Node): string | undefined {
-  const direct = text(node)
+  const direct = stringOf(node)
   if (direct !== undefined) return direct
   if (node.type !== 'TemplateLiteral' || children(node, 'expressions').length > 0) return undefined
   const [quasi] = children(node, 'quasis')
@@ -107,10 +91,10 @@ function inAuthoredContent(context: FormContext['context']): boolean {
 
 /** The module a `require('x')` or `import('x')` names, for a node that is one. */
 function loadedModule(node: Node): string | undefined {
-  if (node.type === 'ImportExpression') return text(child(node, 'source'))
+  if (node.type === 'ImportExpression') return stringOf(child(node, 'source'))
   if (node.type !== 'CallExpression') return undefined
   if (nameOf(child(node, 'callee')) !== 'require') return undefined
-  return text(children(node, 'arguments')[0])
+  return stringOf(children(node, 'arguments')[0])
 }
 
 /** `compile` returns code a caller runs (`new Function(code)`); it reports beside such a run. */
@@ -155,7 +139,7 @@ function isIsolatedFrame(opening: Node): boolean {
   if (!sandbox) return false
   const value = child(sandbox, 'value')
   if (value === undefined) return true
-  const tokens = text(value)
+  const tokens = stringOf(value)
   return tokens !== undefined && !tokens.toLowerCase().split(/\s+/).includes('allow-same-origin')
 }
 
@@ -169,7 +153,7 @@ const dangerousHtml: AstForm = {
         return
       }
       const value = child(node, 'value')
-      if (value && text(value) !== undefined) return
+      if (value && stringOf(value) !== undefined) return
       const expression =
         value?.type === 'JSXExpressionContainer' ? child(value, 'expression') : undefined
       if (expression && isLiteralText(expression)) return
@@ -187,7 +171,7 @@ const dangerousHtml: AstForm = {
         if (value?.type === 'ObjectExpression') {
           const html = children(value, 'properties').find((property) => {
             const key = child(property, 'key')
-            return property.type === 'Property' && (nameOf(key) ?? text(key)) === '__html'
+            return property.type === 'Property' && (nameOf(key) ?? stringOf(key)) === '__html'
           })
           const body = html ? child(html, 'value') : undefined
           if (body && isLiteralText(body)) return
@@ -260,7 +244,7 @@ const allowsDangerousHtml = (node: Node | undefined): boolean =>
     const key = child(property, 'key')
     const value = child(property, 'value')
     return (
-      (nameOf(key) ?? text(key)) === 'allowDangerousHtml' &&
+      (nameOf(key) ?? stringOf(key)) === 'allowDangerousHtml' &&
       value?.type === 'Literal' &&
       value['value'] === true
     )
@@ -292,7 +276,7 @@ const rehypeRaw: AstForm = {
         }
       },
       ImportDeclaration(node) {
-        const source = text(child(node, 'source'))
+        const source = stringOf(child(node, 'source'))
         if (source === 'rehype-raw') report(node, 'rehype-raw')
         if (source !== 'remark-rehype') return
         for (const specifier of children(node, 'specifiers')) {
@@ -302,10 +286,10 @@ const rehypeRaw: AstForm = {
       },
       // `export { default as rehypeRawPlugin } from 'rehype-raw'`, `export * from 'rehype-raw'`
       ExportNamedDeclaration(node) {
-        if (text(child(node, 'source')) === 'rehype-raw') report(node, 'rehype-raw')
+        if (stringOf(child(node, 'source')) === 'rehype-raw') report(node, 'rehype-raw')
       },
       ExportAllDeclaration(node) {
-        if (text(child(node, 'source')) === 'rehype-raw') report(node, 'rehype-raw')
+        if (stringOf(child(node, 'source')) === 'rehype-raw') report(node, 'rehype-raw')
       },
       ImportExpression(node) {
         if (loadedModule(node) === 'rehype-raw') report(node, 'rehype-raw')
@@ -354,14 +338,14 @@ const mdxEvaluate: AstForm = {
         if (runs) for (const { node, subject } of compiles) reportNow(node, subject)
       },
       ImportDeclaration(node) {
-        const source = text(child(node, 'source'))
+        const source = stringOf(child(node, 'source'))
         if (isNextMdxRemote(source)) return report(node, source as string)
         const names = MDX_NAMES[source ?? '']
         if (!names) return
         for (const specifier of children(node, 'specifiers')) {
           if (specifier.type === 'ImportSpecifier') {
             const imported =
-              nameOf(child(specifier, 'imported')) ?? text(child(specifier, 'imported'))
+              nameOf(child(specifier, 'imported')) ?? stringOf(child(specifier, 'imported'))
             if (imported && names.has(imported)) report(specifier, imported)
           } else if (specifier.type === 'ImportNamespaceSpecifier') {
             const local = nameOf(child(specifier, 'local'))
@@ -432,7 +416,7 @@ const trustedContent: AstForm = {
         if (name === undefined || init?.type !== 'ObjectExpression') return
         const trust = children(init, 'properties').find((property) => {
           const key = child(property, 'key')
-          return property.type === 'Property' && (nameOf(key) ?? text(key)) === 'contentTrust'
+          return property.type === 'Property' && (nameOf(key) ?? stringOf(key)) === 'contentTrust'
         })
         const value = trust ? child(trust, 'value') : undefined
         if (value && literalValue(value) !== 'untrusted') trustProps.add(name)
@@ -458,7 +442,7 @@ const trustedContent: AstForm = {
         const expression =
           value?.type === 'JSXExpressionContainer' ? child(value, 'expression') : undefined
         // `contentTrust={trust}` hides the tier from the reader: it counts as trusted
-        const literal = text(value) ?? (expression && literalValue(expression))
+        const literal = stringOf(value) ?? (expression && literalValue(expression))
         if (literal === 'trusted' || (expression && literal === undefined)) pending.push(node)
       },
       'Program:exit'() {

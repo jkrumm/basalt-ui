@@ -77,6 +77,7 @@
  *   marks component split into its own file); a `.map` of marks under a root a helper component
  *   renders (`<Dots />` returning bare `<circle>`s with no `<g>`) is not read.
  */
+import { child, children, isNode, nameOf, stringOf } from '../../ast'
 import type { Node, Visitor } from '../../factory'
 import { mergeVisitors } from '../../factory'
 import type { AstForm, RuleEntry } from '../../rule-table'
@@ -138,27 +139,6 @@ const SVG_MARKS: ReadonlySet<string> = new Set([
 ])
 const ROW_CHAIN: ReadonlySet<string> = new Set(['sort', 'toSorted', 'slice'])
 
-const isNode = (value: unknown): value is Node =>
-  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string'
-
-const child = (node: Node, key: string): Node | undefined => {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
-const children = (node: Node, key: string): Node[] => {
-  const value = node[key]
-  return Array.isArray(value) ? value.filter(isNode) : []
-}
-
-const stringValue = (node: Node | undefined): string | undefined =>
-  node?.type === 'Literal' && typeof node['value'] === 'string' ? node['value'] : undefined
-
-const nameOf = (node: Node | undefined): string | undefined =>
-  node?.type === 'Identifier' || node?.type === 'JSXIdentifier'
-    ? (node['name'] as string)
-    : undefined
-
 /** The tag of an intrinsic or component element: `button`, `DataPanel`; `a.b` has none. */
 const tagOf = (opening: Node): string | undefined => nameOf(child(opening, 'name'))
 
@@ -170,8 +150,8 @@ const attribute = (opening: Node, name: string): Node | undefined =>
 /** The string an attribute is statically set to: `type="radio"` and `type={'radio'}`. */
 const attributeText = (opening: Node, name: string): string | undefined => {
   const value = child(attribute(opening, name) ?? { type: '' }, 'value')
-  if (value?.type === 'JSXExpressionContainer') return stringValue(child(value, 'expression'))
-  return stringValue(value)
+  if (value?.type === 'JSXExpressionContainer') return stringOf(child(value, 'expression'))
+  return stringOf(value)
 }
 
 const parentOf = (node: Node): Node | undefined => node['parent'] as Node | undefined
@@ -343,11 +323,11 @@ const checkableInput = form(
     return mergeVisitors([
       {
         ImportDeclaration(node) {
-          if (stringValue(child(node, 'source')) !== INPUT_PRIMITIVE_SOURCE) return
+          if (stringOf(child(node, 'source')) !== INPUT_PRIMITIVE_SOURCE) return
           for (const spec of children(node, 'specifiers')) {
             if (spec.type !== 'ImportSpecifier') continue
             const imported = child(spec, 'imported')
-            if ((nameOf(imported) ?? stringValue(imported)) !== 'Input') continue
+            if ((nameOf(imported) ?? stringOf(imported)) !== 'Input') continue
             const local = nameOf(child(spec, 'local'))
             if (local !== undefined) primitives.add(local)
           }
@@ -423,7 +403,7 @@ const rawHeading = form(
         if (calleeName(node) !== 'createElement') return
         const first = children(node, 'arguments')[0]
         if (!isHeadingTag(first)) return
-        report(node, `createElement(${stringValue(unwrapped(first)) ?? 'a heading tag'})`)
+        report(node, `createElement(${stringOf(unwrapped(first)) ?? 'a heading tag'})`)
       },
     }
   },
@@ -444,7 +424,7 @@ function isHeadingTag(written: Node | undefined): boolean {
     const text = (first?.['value'] as { cooked?: string | null; raw: string } | undefined)?.cooked
     return text === 'h' && children(init, 'expressions').length === 1
   }
-  const text = stringValue(init)
+  const text = stringOf(init)
   return text !== undefined && HEADINGS.has(text)
 }
 
@@ -967,7 +947,7 @@ const computedSizeProperty = (opening: Node, holder: Node = opening): string | u
   for (const prop of children(style, 'properties')) {
     if (prop.type !== 'Property' || prop['computed'] === true) continue
     const key = child(prop, 'key')
-    const keyName = nameOf(key) ?? stringValue(key)
+    const keyName = nameOf(key) ?? stringOf(key)
     if (keyName === undefined || !keyName.startsWith('--')) continue
     if (isComputed(child(prop, 'value')) && sizedByProperty(opening, keyName)) return keyName
   }
@@ -988,7 +968,7 @@ const datumGeometry = (opening: Node, names: ReadonlySet<string>): string | unde
   for (const prop of children(style, 'properties')) {
     if (prop.type !== 'Property' || prop['computed'] === true) continue
     const key = child(prop, 'key')
-    const keyName = nameOf(key) ?? stringValue(key)
+    const keyName = nameOf(key) ?? stringOf(key)
     if (keyName === undefined) continue
     const geometry =
       GEOMETRY_STYLE.has(keyName) ||
@@ -1013,7 +993,7 @@ const percentWidth = (opening: Node): boolean => {
   return children(style, 'properties').some((prop) => {
     if (prop.type !== 'Property' || prop['computed'] === true) return false
     const key = child(prop, 'key')
-    if ((nameOf(key) ?? stringValue(key)) !== 'width') return false
+    if ((nameOf(key) ?? stringOf(key)) !== 'width') return false
     const expression = unwrapped(child(prop, 'value'))
     if (expression?.type === 'TemplateLiteral') {
       const quasis = children(expression, 'quasis')
@@ -1021,7 +1001,7 @@ const percentWidth = (opening: Node): boolean => {
       return children(expression, 'expressions').length > 0 && (last?.cooked ?? last?.raw) === '%'
     }
     if (expression?.type === 'BinaryExpression' && expression['operator'] === '+') {
-      return stringValue(child(expression, 'right')) === '%'
+      return stringOf(child(expression, 'right')) === '%'
     }
     return false
   })
@@ -1107,8 +1087,8 @@ const roleTableOrGrid = form(
       const value = child(attribute, 'value')
       const text =
         value?.type === 'JSXExpressionContainer'
-          ? stringValue(child(value, 'expression'))
-          : stringValue(value)
+          ? stringOf(child(value, 'expression'))
+          : stringOf(value)
       return text === undefined ? [] : text.split(/\s+/)
     }
     const isWhole = (token: string): boolean =>
@@ -1402,7 +1382,7 @@ const chartBodyRoot = form(
     return mergeVisitors([
       {
         ImportDeclaration(node) {
-          const source = stringValue(child(node, 'source'))
+          const source = stringOf(child(node, 'source'))
           if (source !== undefined && !isBasaltSource(source)) {
             for (const spec of children(node, 'specifiers')) {
               const local = nameOf(child(spec, 'local'))
