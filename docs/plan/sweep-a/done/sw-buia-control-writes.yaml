@@ -2,6 +2,8 @@ title: 'A control writes once when the user is done, and a draft stays with its 
 kind: bug
 prio: 20
 after: [sw-buia-controls-truth, sw-buia-doctor-agrees, sw-buib-router-urls]
+issue: 11435
+outcome: done
 facts:
   why: |-
     A slider on a URL field navigates on every step of a drag, and a date field writes a half-typed year. A draft written while signed out moves into the form of whoever signs in next on that device, because the key kept for reading 1.x drafts is the key a signed-out draft has today.
