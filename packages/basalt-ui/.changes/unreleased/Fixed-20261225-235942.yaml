@@ -1,0 +1,5 @@
+kind: Fixed
+body: A pointer move over linked charts reads each chart's box on the page once instead of once per tick label, and a resize compiles a chart once instead of twice.
+time: 2026-12-25T23:59:42.21246+01:00
+custom:
+    Issues: "11587"

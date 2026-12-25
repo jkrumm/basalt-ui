@@ -143,10 +143,11 @@ export function isForeign(group: string | undefined, chartId: string): boolean {
  * no leader to explain its panes, so it prints one chip of its own, on its lowest pane that draws one.
  */
 export function followsChart(group: string | undefined, chartId: string): boolean {
-  const { owner } = ownerOf(group)
-  if (owner === undefined || owner.chartId === chartId) return false
-  if (stackedWith(owner.chartId, chartId)) return owner.xChip
-  return !printsForStack(group, chartId)
+  const { state, owner } = ownerOf(group)
+  if (state === null || owner === undefined || owner.chartId === chartId) return false
+  const boxes = chartBoxes(state)
+  if (stackedWith(boxes, owner.chartId, chartId)) return owner.xChip
+  return !printsForStack(boxes, group, chartId)
 }
 
 /** Charts this close one above the other (or closer), in one column, are one stack, px. */
@@ -155,15 +156,27 @@ export const STACK_GAP = 24
 const sameColumn = (a: DOMRect, b: DOMRect): boolean =>
   Math.abs(a.left - b.left) < 1 && Math.abs(a.width - b.width) < 1
 
-const chartBoxes = (): Map<string, DOMRect> => {
+type Boxes = ReadonlyMap<string, DOMRect>
+const boxesAt = new WeakMap<object, Boxes>()
+
+/**
+ * Every chart's box on the page, read once per published state: each follower asks per tick label, so a move
+ * would otherwise measure the page a hundred times. A layout change under a resting pointer shows on the next move.
+ * `null` without a page (a server render).
+ */
+function chartBoxes(state: object): Boxes | null {
+  if (typeof document === 'undefined') return null
+  const held = boxesAt.get(state)
+  if (held !== undefined) return held
   const boxes = new Map<string, DOMRect>()
   for (const el of document.querySelectorAll('[data-chart-id]'))
     boxes.set(el.getAttribute('data-chart-id') ?? '', el.getBoundingClientRect())
+  boxesAt.set(state, boxes)
   return boxes
 }
 
 /** The ids of the charts in one stack with `startId`: the same column, each within {@link STACK_GAP} of the next. */
-function stackOf(boxes: Map<string, DOMRect>, startId: string): Set<string> {
+function stackOf(boxes: Boxes, startId: string): Set<string> {
   const reached = new Set<string>([startId])
   const start = boxes.get(startId)
   const queue = start === undefined ? [] : [start]
@@ -186,10 +199,8 @@ function stackOf(boxes: Map<string, DOMRect>, startId: string): Set<string> {
  * card would draw a chip no pane of its own explains). Charts the page does not hold (a server render,
  * an unmounted one) count as stacked, which keeps the hand-over.
  */
-function stackedWith(ownerId: string, chartId: string): boolean {
-  if (typeof document === 'undefined') return true
-  const boxes = chartBoxes()
-  if (!boxes.has(ownerId) || !boxes.has(chartId)) return true
+function stackedWith(boxes: Boxes | null, ownerId: string, chartId: string): boolean {
+  if (boxes === null || !boxes.has(ownerId) || !boxes.has(chartId)) return true
   return stackOf(boxes, ownerId).has(chartId)
 }
 
@@ -198,10 +209,8 @@ function stackedWith(ownerId: string, chartId: string): boolean {
  * chart that draws an x chip, so its panes show the hovered value once, not once per pane. A page that does
  * not hold the chart, or a stack with no chip to draw, leaves the chart to print.
  */
-function printsForStack(group: string | undefined, chartId: string): boolean {
-  if (typeof document === 'undefined') return true
-  const boxes = chartBoxes()
-  if (!boxes.has(chartId)) return true
+function printsForStack(boxes: Boxes | null, group: string | undefined, chartId: string): boolean {
+  if (boxes === null || !boxes.has(chartId)) return true
   let lowest: string | undefined
   for (const id of stackOf(boxes, chartId)) {
     if (!views.get(`${group ?? 'default'}\u0000${id}`)?.config.xChip()) continue
