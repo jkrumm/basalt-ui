@@ -8,10 +8,12 @@
  * import or at `bindInvalidation`; the subscription exists between `start()` and the stop it returns.
  * Optional peer: @tanstack/react-query.
  */
-import type { Query, QueryClient, QueryKey } from '@tanstack/react-query'
+import { hashKey, notifyManager } from '@tanstack/react-query'
+import type { Query, QueryCacheNotifyEvent, QueryClient, QueryKey } from '@tanstack/react-query'
 import type { Channel, Delivered, Scheduler } from '../../core/channel'
 import { attachChannel } from './connection'
 import { liveMetaOf, setStreamLive } from './live-query-runtime'
+import { optimisticPendingKeys } from '../optimistic'
 
 /** What a frame (or a gap) can alter: every pushed query, none, one root, several roots, or any key a predicate accepts. */
 export type Affects<R extends string = string> =
@@ -98,8 +100,11 @@ function toTest<R extends string>(affects: Affects<R>): KeyTest {
  * time the stream goes live joins the boot requests (`cancelRefetch: false`); every later
  * live, and every `reset` (a 410 or a cursorless reconnect), is a gap and applies `onGap`.
  * It also tells the live runtime whether the stream is live, which moves `pushed` queries
- * between `fallback` and `safety`, and feeds the channel's state to `useConnection` (stream word,
- * last frame, connect failures) until the stop. Beat events are the channel's (`beats`) and never reach `map`;
+ * between `fallback` and `safety`. A flush never cancels a running fetch: it joins it and fetches
+ * once more when it ends, so a fetch slower than the frames still delivers. An entry a pending
+ * `optimistic` mutation has written is only marked stale; that mutation's settle refetches it.
+ * It also feeds the channel's state to `useConnection` (stream word, last frame, connect failures)
+ * until the stop. Beat events are the channel's (`beats`) and never reach `map`;
  * pass the channel's `greeting` so the greeting does not reach `map` either.
  * Console wiring (software-factory apps/console; replaces its live.ts, policy.ts and debounce.ts):
  * `createChannel({ url: '/v1/stream', greeting: 'hello', schema })`, then
@@ -167,21 +172,53 @@ export function bindInvalidation<F, R extends string>(
 
     let listTests: KeyTest[] = []
     let aggregateTests: KeyTest[] = []
+    // Queries that were fetching when a flush matched them: their answer may predate the frame.
+    const behind = new Set<AnyQuery>()
+    const invalidate = (match: (query: AnyQuery) => boolean) => {
+      const pending = optimisticPendingKeys(client)
+      const held = new Set<AnyQuery>()
+      for (const query of client.getQueryCache().findAll() as AnyQuery[]) {
+        if (!match(query)) continue
+        if (query.state.fetchStatus !== 'idle') behind.add(query)
+        else {
+          behind.delete(query)
+          if (pending.has(hashKey(query.queryKey))) held.add(query)
+        }
+      }
+      for (const query of held) query.invalidate()
+      void client.invalidateQueries(
+        { predicate: (q) => match(q as AnyQuery) && !held.has(q as AnyQuery) },
+        { cancelRefetch: false },
+      )
+    }
+
+    const onFetchEnd = (event: QueryCacheNotifyEvent) => {
+      const query = event.query as AnyQuery
+      if (event.type === 'removed') behind.delete(query)
+      if (event.type !== 'updated' || !behind.has(query)) return
+      const { action } = event
+      if ((action.type === 'success' && !action.manual) || action.type === 'error') {
+        behind.delete(query)
+        invalidate((other) => other === query)
+      } else if (action.type === 'setState' && query.state.fetchStatus === 'idle') {
+        // Cancelled, mostly to write the entry (`optimistic`): a refetch would undo that, so only mark
+        // it. Cache listeners run inside the cancel, and the write that follows would clear the mark.
+        behind.delete(query)
+        notifyManager.schedule(() => query.invalidate())
+      }
+    }
+
     const flush = (aggregates: boolean) => {
       const tests = aggregates ? aggregateTests : listTests
       if (aggregates) aggregateTests = []
       else listTests = []
       if (tests.length === 0) return
-      void client.invalidateQueries({
-        predicate: (query) => {
-          const key = query.queryKey
-          return (
-            isPushed(query as AnyQuery) &&
-            aggregateSet.has(String(key[0])) === aggregates &&
-            tests.some((test) => test(key))
-          )
-        },
-      })
+      invalidate(
+        (query) =>
+          isPushed(query) &&
+          aggregateSet.has(String(query.queryKey[0])) === aggregates &&
+          tests.some((test) => test(query.queryKey)),
+      )
     }
     const lists = tier(() => flush(false), LIST_DEBOUNCE_MS, LIST_MAX_WAIT_MS, sched)
     const aggregates = tier(() => flush(true), AGGREGATE_DEBOUNCE_MS, AGGREGATE_MAX_WAIT_MS, sched)
@@ -239,6 +276,7 @@ export function bindInvalidation<F, R extends string>(
       if (event.type === 'added' && process.env.NODE_ENV !== 'production') {
         checkRoot(event.query as AnyQuery)
       }
+      onFetchEnd(event)
     })
     const offStore = channel.store.subscribe(onStore)
     const offConnection = attachChannel(client, channel)

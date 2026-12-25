@@ -5,7 +5,12 @@
  * cannot refetch one another's optimistic state away.
  */
 import { hashKey } from '@tanstack/react-query'
-import type { MutationFunctionContext, MutationKey, QueryKey } from '@tanstack/react-query'
+import type {
+  MutationFunctionContext,
+  MutationKey,
+  QueryClient,
+  QueryKey,
+} from '@tanstack/react-query'
 
 type OptimisticTarget<V, T> = {
   /** The cache entry to update, matched exactly. */
@@ -24,6 +29,20 @@ type OptimisticOptions<V, T> = {
 }
 
 type Snapshot = { queryKey: QueryKey; previous: unknown; written: unknown }
+
+/** Every `onMutate` result of these handlers: how a pending mutation says which entries it wrote. */
+const written = new WeakSet<object>()
+
+/** The hashed keys a pending mutation has written ahead of the server. A refetch now would undo them. */
+export function optimisticPendingKeys(client: QueryClient): ReadonlySet<string> {
+  const keys = new Set<string>()
+  for (const { state } of client.getMutationCache().findAll({ status: 'pending' })) {
+    const context = state.context
+    if (typeof context !== 'object' || context === null || !written.has(context)) continue
+    for (const { queryKey } of context as readonly Snapshot[]) keys.add(hashKey(queryKey))
+  }
+  return keys
+}
 
 type OptimisticHandlers<V> = {
   mutationKey: MutationKey
@@ -83,6 +102,7 @@ export function optimistic<V, T = unknown>(
     scope,
     async onMutate(variables, { client }) {
       const snapshots: Snapshot[] = []
+      written.add(snapshots)
       for (const { queryKey, apply } of targets) {
         await client.cancelQueries({ queryKey, exact: true })
         const previous = client.getQueryData<T>(queryKey)
