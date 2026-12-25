@@ -265,3 +265,14 @@ describe('Select on the list engine', () => {
     expect(queries).toEqual(['', 'ui'])
   })
 })
+
+test('the parts form hands its size to the trigger', () => {
+  const { getByRole } = render(
+    <Select size="sm">
+      <SelectTrigger aria-label="Stage">
+        <SelectValue placeholder="Pick" />
+      </SelectTrigger>
+    </Select>,
+  )
+  expect(getByRole('combobox', { name: 'Stage' }).classList).toContain('h-6')
+})

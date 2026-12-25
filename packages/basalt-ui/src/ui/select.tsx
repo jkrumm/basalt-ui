@@ -2,6 +2,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
+import { createContext, useContext } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
@@ -236,6 +237,9 @@ function SelectRow<Value>({
   )
 }
 
+/** The root's `size`, for a trigger composed from parts. */
+const SelectSize = createContext<VariantProps<typeof selectTriggerVariants>['size']>(undefined)
+
 /**
  * A single-choice select on Base UI. Which job, which part: fewer than 10 known values, `Select`;
  * row-level or an OS picker on phones, `NativeSelect`; search, async, multi or 50+ options,
@@ -321,7 +325,7 @@ export function Select<Value = string>(props: SelectProps<Value>): ReactElement 
           items={flat === undefined ? items : flat.map(triggerItem)}
         >
           {options === undefined || typeof options === 'function' ? (
-            children
+            <SelectSize value={size}>{children}</SelectSize>
           ) : (
             <>
               <SelectTrigger size={size} {...name}>
@@ -534,11 +538,12 @@ export function SelectTrigger({
   ...props
 }: SelectTriggerProps): ReactElement {
   const scope = useControlScope()
+  const rootSize = useContext(SelectSize)
   return (
     <BaseSelect.Trigger
       {...props}
       data-slot="select-trigger"
-      className={cn(selectTriggerVariants({ size: size ?? scope?.size }), className)}
+      className={cn(selectTriggerVariants({ size: size ?? rootSize ?? scope?.size }), className)}
     >
       {children}
       <BaseSelect.Icon render={<Chevron />} />
