@@ -4,6 +4,8 @@ prio: 35
 paths:
   - packages/basalt-ui/src/data/optimistic.ts
   - packages/basalt-ui/src/data/live/bind-invalidation.test.ts
+issue: 11075
+outcome: done
 facts:
   why: |-
     Since 563c6001e (row sw-buib-live-refetch) a flush skips every query of an optimistic mutation that is still pending, because its settle refetches them. The mutation stays pending while onSettled awaits that very refetch. A frame flushed in this window is held, nothing looks again when the mutation ends, and the query shows the old value unmarked until the next frame, a poll or a focus. Before the change the flush cancelled and restarted the refetch. A second reader confirmed it by walking the code through query-core; not run. Re-check each line before acting.
