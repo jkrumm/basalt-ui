@@ -87,7 +87,7 @@ const [hours, setHours] = useState<{ from: Date; to: Date } | null>(null)
 - **Value:** `{ from, to }` or `null`, snapped to the data's buckets. On a time or number axis, `to` is the exclusive end of the last step, so hours 22, 23 and 0 give 22:00 to 01:00. The last datum's step is the median gap. A category axis includes both ends. Use `snap(x)` to return a coarser step, such as days over hourly data.
 - **Commits:** `onChange` runs once per gesture, on release, so a URL field is written once.
 - **Pointer:** Drag to mark, or drag an edge to move it. Click beside the stretch or press Escape to clear. A press under 5 px stays a click for `selection` and `focus`.
-- **Keyboard:** With a datum in focus, Shift+arrow widens the stretch and Enter commits. Escape drops the draft, then clears. A live region reads "22:00 to 01:00, 3 hours", in UTC like the time axis, or formatted through `x.format`.
+- **Keyboard:** With a datum in focus, Shift+arrow marks from it, or widens the stretch it stands in, and Enter commits. Escape drops the draft, then clears. A live region reads "22:00 to 01:00, 3 hours", in UTC like the time axis, or formatted through `x.format`.
 - **Touch:** A tap marks one bucket, a second tap marks the stretch between, and a tap inside clears. A moving finger scrolls the page.
 - **Panes:** Give `ChartCard` the `range`, and a drag in any pane marks all panes.
 
