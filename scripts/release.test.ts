@@ -493,7 +493,16 @@ case "$*" in
     # another session moves the checkout the run was started from
     [ ! -e "$ROOT/switch-checkout" ] || git -C "$ROOT/checkout" switch --quiet -c other-session origin/master
     echo fresh > ${proof}; [ ! -e "$ROOT/break-retake" ] ;;
-  *merge-guard.ts*) [ ! -e "$ROOT/break-guard" ] ;;
+  *merge-guard.ts*)
+    # someone who holds no lock merges a file while CI is on its way. The flag file holds the path.
+    if [ -e "$ROOT/guard-merge" ]; then
+      path=$(cat "$ROOT/guard-merge"); rm "$ROOT/guard-merge"
+      git clone --quiet "$ROOT/origin.git" "$ROOT/other"
+      (cd "$ROOT/other" && mkdir -p "$(dirname "$path")" && echo theirs > "$path" && git add -A &&
+        git commit -qm "feat: unread" && git push --quiet origin master)
+    fi
+    if [ -e "$ROOT/guard-refuses-once" ]; then rm "$ROOT/guard-refuses-once"; exit 1; fi
+    [ ! -e "$ROOT/break-guard" ] ;;
   *"release-plugin.ts notes"*) [ ! -e "$ROOT/break-notes" ] ;;
   *"release-plugin.ts next") [ -e "$ROOT/nothing-next" ] || echo "minor 3.1.0" ;;
 esac`,
@@ -925,6 +934,16 @@ describe('before the merge line', () => {
   }, 60_000)
 })
 
+/** The waits, lock holds, last looks and merges of a run, in order. */
+const merging = (box: Sandbox): string[] =>
+  box.calls().flatMap((call) => {
+    if (call.includes('merge-guard.ts --wait')) return ['wait']
+    if (call.includes('merge-guard.ts')) return ['guard']
+    if (call.startsWith('factory merge-lock')) return ['lock']
+    if (call.startsWith('gh pr merge')) return ['merge']
+    return call === 'lock released' ? ['released'] : []
+  })
+
 describe('make proofs', () => {
   it('opens the pull request again while GitHub sees no commit', () => {
     const box = releaseSandbox()
@@ -988,11 +1007,60 @@ describe('make proofs', () => {
     expectCleanedUp(box)
   }, 60_000)
 
+  it('waits for CI without the merge lock and takes it once, for the merge', () => {
+    const box = releaseSandbox()
+    expect(box.proofs().exitCode).toBe(0)
+    expect(merging(box)).toEqual(['wait', 'lock', 'guard', 'merge', 'released'])
+    expectCleanedUp(box)
+  }, 60_000)
+
+  it('waits again without the lock after the wait refuses', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'guard-refuses-once'), '')
+    expect(box.proofs().exitCode).toBe(0)
+    expect(merging(box)).toEqual(['wait', 'wait', 'lock', 'guard', 'merge', 'released'])
+    expectCleanedUp(box)
+  }, 60_000)
+
+  it('leaves the lock and rebases when master moved during the wait', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'guard-merge'), 'foreign.txt')
+    expect(box.proofs().exitCode).toBe(0)
+    expect(merging(box)).toEqual([
+      'wait',
+      'lock',
+      'released',
+      'wait',
+      'lock',
+      'guard',
+      'merge',
+      'released',
+    ])
+    expect(box.git('log -2 --format=%s origin/master')).toBe(
+      'chore: retake the stale proof pictures\nfeat: unread',
+    )
+    expectCleanedUp(box)
+  }, 60_000)
+
+  it('aborts a conflicting rebase and closes the pull request', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'guard-merge'), box.proof)
+    const result = box.proofs()
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain('conflict with origin/master')
+    expect(box.calls().filter((call) => call.startsWith('gh pr merge'))).toEqual([])
+    expect(box.calls().filter((call) => call.startsWith('gh pr close chore/proofs-'))).toHaveLength(
+      1,
+    )
+    expectCleanedUp(box)
+  }, 60_000)
+
   it("closes the pictures' pull request when it cannot be merged", () => {
     const box = releaseSandbox()
     writeFileSync(join(box.root, 'break-guard'), '')
     const result = box.proofs()
     expect(result.exitCode).toBe(1)
+    expect(merging(box)).toEqual(['wait', 'wait', 'wait'])
     expectCleanedUp(box)
     expect(box.calls().filter((call) => call.startsWith('gh pr close chore/proofs-'))).toHaveLength(
       1,
