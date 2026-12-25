@@ -7,6 +7,8 @@ paths:
   - packages/basalt-ui/scripts/contract-pins.json
   - packages/basalt-ui/scripts/check-budgets/g1.test.ts
   - packages/basalt-ui/scripts/check-budgets/g2.test.ts
+issue: 10912
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. check-contract-frozen holds the sha256 of 20 files; an edit needs a new hash and a commit named "chore: contract amendment". It kept types still while several leads built 3.0 in parallel; 3.0.0 shipped on 2 December. In 60 days 257 commits touched the pins and 101 touched nothing else, each written by the lead who made the change. No record was found of it stopping a mistake. Removed exports are held by the export-surface shards (pack test) and release-migrating --check. What goes: the only gate that names a type-only change of a contract file; the review sees the diff.
