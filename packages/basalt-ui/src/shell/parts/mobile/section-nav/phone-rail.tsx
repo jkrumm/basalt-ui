@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { PointerEvent, ReactElement } from 'react'
 import { createPortal } from 'react-dom'
+import { focusBack, focusLost } from '../../../../common/focus'
 import { cn } from '../../../../core/cn'
 import { useSizeClass } from '../../../../page/use-size-class'
 import { Rail } from '../../rail'
@@ -47,6 +48,19 @@ const useClient = (): boolean =>
 
 const shellOf = (el: Element | null): HTMLElement | null =>
   el?.closest<HTMLElement>('[data-slot="shell"]') ?? null
+
+/**
+ * Escape and the shifted app close More without going anywhere, so focus goes back to the More
+ * button: a frame later, and only if it is still in the rail or fell to the document. A link and the
+ * back gesture are not here; the shell puts focus on the new page.
+ */
+function returnToMore(anchor: HTMLElement | null, rail: HTMLElement | null, byKey: boolean): void {
+  requestAnimationFrame(() => {
+    if (!focusLost() && rail?.contains(document.activeElement) !== true) return
+    const more = shellOf(anchor)?.querySelector<HTMLElement>('[data-slot="shell-phone-more"]')
+    if (more) focusBack(more, byKey)
+  })
+}
 
 export function PhoneRail({
   open,
@@ -110,12 +124,14 @@ export function PhoneRail({
   useEffect(() => {
     if (!open) return undefined
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') onOpenChange(false)
+      if (event.key !== 'Escape') return
+      onOpenChange(false)
+      returnToMore(anchor, panel.current, true)
     }
     // key-listener: the More rail's own dismissal while it is open, not a command
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [open, onOpenChange])
+  }, [open, onOpenChange, anchor])
 
   // The back gesture steps the history back: More goes with it rather than staying over the old page.
   useEffect(() => {
@@ -158,6 +174,7 @@ export function PhoneRail({
     const tap = Math.abs(state.dx) < TAP_SLOP
     if (tap || -state.dx > width() * RETURN_SHARE) {
       onOpenChange(false)
+      returnToMore(anchor, panel.current, false)
       return
     }
     shell?.style.setProperty('--basalt-phone-rail-x', `${width()}px`)

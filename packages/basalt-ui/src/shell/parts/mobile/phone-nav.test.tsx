@@ -13,7 +13,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { settle } from '../../../../tests/support/settle'
+import { frame, settle } from '../../../../tests/support/settle'
 import type { ReactElement } from 'react'
 import { createNavRuntimeDouble } from '../../core/nav-runtime'
 import type { FavoritesApi } from '../../../page/favorites'
@@ -566,5 +566,42 @@ describe("the global actions marked mobile: 'more'", () => {
     expect(railClosed()).toBe(false)
     fireEvent.click(link)
     await waitFor(() => expect(railClosed()).toBe(true))
+  })
+})
+
+describe('the focus when More closes', () => {
+  async function openMore(): Promise<{ rail: HTMLElement; more: HTMLElement }> {
+    await mount()
+    await found('shell-phone-bar')
+    const rail = await found('shell-phone-rail')
+    const more = await found('shell-phone-more')
+    fireEvent.click(more)
+    await waitFor(() => expect(rail.contains(document.activeElement)).toBe(true))
+    return { rail, more }
+  }
+
+  test('Escape and a tap on the shifted app return it to the More button', async () => {
+    const { rail, more } = await openMore()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    await waitFor(() => expect(document.activeElement).toBe(more))
+    expect(more.hasAttribute('data-quiet-focus')).toBe(false)
+    act(() => more.blur())
+    fireEvent.click(more)
+    await waitFor(() => expect(rail.contains(document.activeElement)).toBe(true))
+    const scrim = await found('shell-phone-rail-scrim')
+    scrim.setPointerCapture = () => {}
+    fireEvent.pointerDown(scrim, { clientX: 300 })
+    fireEvent.pointerUp(scrim, { clientX: 300 })
+    await waitFor(() => expect(document.activeElement).toBe(more))
+    expect(more.hasAttribute('data-quiet-focus')).toBe(true)
+  })
+
+  test('a link tap leaves it alone, for the new page to take', async () => {
+    const { rail, more } = await openMore()
+    fireEvent.click(rail.querySelector('a[href="/old"]')!)
+    await waitFor(() => expect(rail.hasAttribute('inert')).toBe(true))
+    await settle()
+    await frame()
+    expect(document.activeElement).not.toBe(more)
   })
 })

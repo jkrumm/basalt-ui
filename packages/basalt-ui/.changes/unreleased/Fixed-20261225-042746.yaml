@@ -1,0 +1,5 @@
+kind: Fixed
+body: Closing the phone More rail by Escape or a tap or drag on the page returns focus to the More button.
+time: 2026-12-25T04:27:46.251752+01:00
+custom:
+    Issues: "10750"
