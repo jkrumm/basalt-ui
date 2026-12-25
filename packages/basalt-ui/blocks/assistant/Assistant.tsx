@@ -10,7 +10,6 @@ import { Page, PageBar } from 'basalt-ui/page'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { Status } from 'basalt-ui/ui/status'
 import { ClipboardList, FileSpreadsheet, SquarePen } from 'lucide-react'
-import { useState } from 'react'
 import type { ReactElement } from 'react'
 import type { Decision, MentionTarget, Turn, TurnPart } from './model'
 import { ASSISTANT_WORDS } from './words'
@@ -19,7 +18,7 @@ import type { AssistantWords } from './words'
 /** The tool's name as the model calls it: an identifier, not a word. */
 const PLACE_ORDER = 'place_order'
 
-type Feedback = Extract<MessageAction, { kind: 'feedback' }>['value']
+export type Feedback = Extract<MessageAction, { kind: 'feedback' }>['value']
 type Mentions = NonNullable<ComposerProps<MentionTarget>['mentions']>['source']
 type Models = NonNullable<ComposerProps['model']>['options']
 
@@ -44,6 +43,14 @@ export type AssistantProps = {
   mentions: Mentions
   /** The models the picker offers, grouped. */
   models: Models
+  /** The ids of the models picked, empty while none is. */
+  selectedModels: readonly string[]
+  /** The reader picked other models: every id now picked. */
+  onModelChange: (models: string[]) => void
+  /** The reader's rating of each rated answer, by turn id. */
+  feedback: Readonly<Record<string, Feedback>>
+  /** The reader rated an answer, or took the rating back (`null`). */
+  onFeedback: (turnId: string, value: Feedback) => void
   /** The draft the composer opens with. */
   draft?: string
   /** The words the thread writes; the English default when none is passed. */
@@ -115,11 +122,13 @@ export function Assistant({
   onAdd,
   mentions,
   models,
+  selectedModels,
+  onModelChange,
+  feedback,
+  onFeedback,
   draft,
   words = ASSISTANT_WORDS,
 }: AssistantProps): ReactElement {
-  const [feedback, setFeedback] = useState<Readonly<Record<string, Feedback>>>({})
-  const [chosen, setChosen] = useState<string[]>(['atlas-4', 'swift-2'])
   const busy = status === 'submitted' || status === 'streaming'
   const last = turns.at(-1)
   const actionsOf = (turn: Turn): MessageAction[] =>
@@ -130,7 +139,7 @@ export function Assistant({
           {
             kind: 'feedback',
             value: feedback[turn.id] ?? null,
-            onChange: (value) => setFeedback((before) => ({ ...before, [turn.id]: value })),
+            onChange: (value) => onFeedback(turn.id, value),
           },
           { kind: 'regenerate', onSelect: () => onRegenerate(turn.id), disabled: busy },
         ]
@@ -189,8 +198,8 @@ export function Assistant({
               'aria-label': words.composer.models,
               multiple: true,
               options: models,
-              value: chosen,
-              onValueChange: setChosen,
+              value: selectedModels,
+              onValueChange: onModelChange,
             }}
           />
         </div>

@@ -1,0 +1,5 @@
+kind: Fixed
+body: The assistant block takes the picked models and the answer ratings from the app (selectedModels, onModelChange, feedback, onFeedback) instead of holding them inside, seeded with two demo ids.
+time: 2026-12-25T10:54:03.718808+01:00
+custom:
+    Issues: "10656"
