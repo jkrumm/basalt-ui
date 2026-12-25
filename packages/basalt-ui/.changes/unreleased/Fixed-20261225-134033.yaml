@@ -1,0 +1,5 @@
+kind: Fixed
+body: A table duration from 23.5 hours up reads as a day instead of 24 hr.
+time: 2026-12-25T13:40:33.53736+01:00
+custom:
+    Issues: "11034"

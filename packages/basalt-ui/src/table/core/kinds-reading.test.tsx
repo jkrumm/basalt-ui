@@ -212,6 +212,8 @@ describe('durationText', () => {
     expect(durationText(f, 59 * 60_000 + 50_000)).toBe('1 hr')
     expect(durationText(f, 1.4 * HOUR)).toBe('1.4 hr')
     expect(durationText(f, 13 * HOUR)).toBe('13 hr')
+    expect(durationText(f, 23.4 * HOUR)).toBe('23 hr')
+    expect(durationText(f, 23.6 * HOUR)).toBe('1 day')
     expect(durationText(f, 2.1 * 24 * HOUR)).toBe('2.1 days')
     expect(durationText(f, 12 * 24 * HOUR)).toBe('12 days')
     expect(durationText(f, Number.NaN)).toBe('–')
