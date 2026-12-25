@@ -10,7 +10,7 @@ facts:
   what: |-
     packages/basalt-ui/src/data/query-client.ts, packages/basalt-ui/src/controls/submit.ts:46-86, their tests, one changie fragment.
   change: |-
-    Default mutations to networkMode "always"; the app's own config wins per key, as for queries. In submit.ts turn a network failure (isNetworkFailure, data/live/connection.ts:39) into the library's own readable sentence instead of the browser's "Failed to fetch". If the layering check refuses that import, stop at the default and report it.
+    Default mutations to networkMode "always"; the app's own config wins per key, as for queries. In submit.ts a thrown TypeError or NetworkError (data/unwrap.ts) becomes SUBMIT_FAILED, the sentence useShownError already translates, instead of the browser's "Failed to fetch"; add no message key. Do not import data/live/connection.ts: it imports @tanstack/react-query, which would then reach ./controls and turn the peer gate red (scripts/surface-gates.ts). Update submit.test.tsx:79-87, which expects "Network request failed".
   acceptance: |-
     Tests: with onlineManager offline, a mutation rejects at once and nothing runs when it goes online again; a form with toSubmitErrors shows the sentence and Save works again; an app that sets networkMode "online" keeps the queue. make check-fast passes.
   decided: |-

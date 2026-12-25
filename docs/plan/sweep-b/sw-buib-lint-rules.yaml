@@ -20,10 +20,10 @@ facts:
   what: |-
     packages/basalt-ui/src/lint/rules/structure/color-literal.ts, control-home.ts, label-literal.ts and ast.ts, packages/basalt-ui/src/lint/rule-table.ts, the rule files that copy the readers and their tests, packages/basalt-ui/MAINTAINING.md:367, a changie fragment for 1 and 2.
   change: |-
-    Points 1 to 3 first, each with invalid and valid fixtures ('Fixes #123' stays valid). Then move ast.ts to src/lint/ast.ts and delete the identical copies; keep the ones that differ (the Identifier-only nameOf of import-boundary.ts:120 and query-home.ts:44, unwrapped in data-primitive). Put emoji-chrome, site-copy, inert-control, native-title, app-copy and waiver-needs-mark into SUITES and delete their loops. Delete 5 with its tests.
+    Points 1 to 3 first, each with invalid and valid fixtures ('Fixes #123' stays valid). 1 makes the lint reject code it accepted, which MAINTAINING.md 'Guards' ships at warn for one minor: color-literal reports what it reports today, and the newly caught short hex gets its own rule id with grace: true (presets and docs regenerated), firing only where the string is CSS (a length with a unit, a border style, gradient( or color-mix(). Then move ast.ts to src/lint/ast.ts and delete the identical copies; keep the ones that differ (the Identifier-only nameOf of import-boundary.ts:120 and query-home.ts:44, unwrapped in data-primitive). Put inert-control, native-title, app-copy and waiver-needs-mark into SUITES (emoji-chrome and site-copy are in it already) and delete the loops of all six. Delete 5 with its tests.
   acceptance: |-
     New fixtures red before and green after; every other fixture verdict unchanged. bun run lint gives no new finding in the repo, or each new one is fixed. The closing note gives lines before and after for src/lint. make check-fast passes.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-
-    Rule ids, messages, grace and profiles.
+    The ids, messages, grace and profiles of the existing rules.

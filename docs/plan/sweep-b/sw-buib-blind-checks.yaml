@@ -19,9 +19,9 @@ facts:
   what: |-
     packages/basalt-ui/src/testing/quality.ts and its tests, the three browser tests and tests/quality/{print,webkit}/controls.test.ts in packages/basalt-ui, tests/oxlint-preset-sync.test.ts, docs/v3/concepts/quality-contract.md:5 and :71, scripts/ci-weights.json:1016 and :1020.
   change: |-
-    1. One coordinate system; assert the count before the loop, and the focused index. 2. Mark what is visible before the click and wait for something new; compare elements, not strings. 3. Expect exit code 0. 4. Correct the lines and delete the two skipped files; keep the offenders, which make evidence uses.
+    1. One coordinate system; before each loop assert the number of captions the chart draws at that width (0 where the kit drops one; never change a chart to make one appear), and the focused index. 2. Mark what is visible before the click and wait for something new; compare elements, not strings. 3. oxlint exits 1 there today, because .oxlintrc.json ignores tests/fixtures/** and so nothing is linted: lint a temp copy of the fixture with a copy of the whole config, then expect exit code 0; leave ignorePatterns as it is. 4. Correct the lines and delete the two skipped files; keep the offenders, which make evidence uses.
   acceptance: |-
-    Show once each: a dot moved under the caption fails; an opener that opens nothing on a page with tabs fails; a box clipped beforehand passes while the offender cases still fail. The browser jobs and one dispatched whole matrix are green, or the real fault is reported.
+    Show once each: a dot moved under the caption fails; an opener that opens nothing on a page with tabs fails; a box clipped beforehand passes while the offender cases still fail. The browser jobs and one dispatched whole matrix are green; a case that turns red on a real chart fault stays as test.fails naming it, and is reported.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-
