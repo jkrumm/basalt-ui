@@ -1,6 +1,8 @@
 title: 'Shipped recipes save, stop and report what they promise'
 kind: bug
 prio: 20
+issue: 10775
+outcome: done
 facts:
   why: |-
     A recipe is what an agent copies into an app, so a fault in one is copied with it. The field-array recipe has no submit and can never save. The chat thread shows nothing when a stream fails halfway. The export writes cells that a spreadsheet runs as formulas, which the library's own chart export already guards. Found by reading; none is reported by an app.
