@@ -162,3 +162,15 @@ describe('the default store', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 })
+
+describe('the remove button on touch', () => {
+  test('takes no tap while it is invisible', async () => {
+    await mount(<Host />)
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('button', { name: 'Add to favorites' })[0]!)
+    })
+    const remove = await screen.findByRole('button', { name: 'Remove Run 12 from favorites' })
+    expect(remove.className).toContain('pointer-coarse:pointer-events-none')
+    expect(remove.className).toContain('pointer-coarse:group-focus-within/fav:pointer-events-auto')
+  })
+})

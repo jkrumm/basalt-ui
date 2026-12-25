@@ -119,7 +119,8 @@ function ExpandedRows({ api, here }: { api: FavoritesApi; here: string }): React
             shape="icon"
             aria-label={t('shell.removeFavorite', entry.label)}
             data-slot="shell-favorite-remove"
-            className="absolute end-1 opacity-0 group-focus-within/fav:opacity-100 group-hover/fav:opacity-100"
+            // Invisible on touch, it must not take the tap that lands on the end of the row.
+            className="absolute end-1 opacity-0 group-focus-within/fav:opacity-100 group-hover/fav:opacity-100 pointer-coarse:pointer-events-none pointer-coarse:group-focus-within/fav:pointer-events-auto pointer-coarse:group-hover/fav:pointer-events-auto"
             onClick={() => api.remove(entry.id)}
           >
             <StarGlyph filled />
