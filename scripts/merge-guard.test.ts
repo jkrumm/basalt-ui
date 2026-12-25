@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import type { CiRun, GuardPorts } from './merge-guard'
-import { awaitHead, evaluate, headNotGreen, realPorts } from './merge-guard'
+import { awaitHead, evaluate, guard, headNotGreen, realPorts } from './merge-guard'
 
 const green: CiRun = {
   status: 'completed',
@@ -194,5 +194,32 @@ describe('awaitHead', () => {
     let calls = 0
     await awaitHead(ports({ ciRuns: () => (calls++, null) }), { minutes: 10, ...clock() })
     expect(calls).toBe(1)
+  })
+})
+
+describe('guard', () => {
+  const fetching = (result: string | null, calls: string[]): GuardPorts['git'] => {
+    const real = realPorts(work)
+    return (args) => (args[0] === 'fetch' ? (calls.push('fetch'), result) : real.git(args))
+  }
+
+  test('fetches after the wait for CI, so a master that moved meanwhile is seen', async () => {
+    const calls: string[] = []
+    await guard(
+      ports({
+        git: fetching('', calls),
+        ciRuns: () => (calls.push('ci'), [green]),
+      }),
+      { fetch: true, wait: { minutes: 1, sleep: async () => {}, now: () => 0, log: () => {} } },
+    )
+    expect(calls).toEqual(['ci', 'fetch', 'ci'])
+  })
+
+  test('refuses a failed fetch and names the command; --no-fetch does not fetch', async () => {
+    const calls: string[] = []
+    const failing = ports({ git: fetching(null, calls) })
+    expect((await guard(failing, { fetch: true }))[0]).toContain('git fetch --quiet origin master')
+    expect(await guard(failing, { fetch: false })).toEqual([])
+    expect(calls).toEqual(['fetch'])
   })
 })

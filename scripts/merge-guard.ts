@@ -15,6 +15,7 @@
  * signal they file. A branch behind a green master
  * by commits on other files merges without another 17 min CI round; requiring a rebase there made every lead re-run
  * CI after each landing.
+ * The guard fetches origin/master itself, after any wait, and refuses when that fails (`--no-fetch`: it does not fetch).
  * `--wait` first polls the head's PR CI until its newest non-cancelled run has finished (`--wait-minutes <n>`, default
  * 45), so a lead can run the guard right after pushing. Exit 0 when clear, 1 on a refusal (the reasons on stderr), 2 on
  * a usage error.
@@ -138,6 +139,26 @@ export function evaluate(ports: GuardPorts): string[] {
   return refusals
 }
 
+const FETCH = ['fetch', '--quiet', 'origin', 'master']
+
+/**
+ * One guard run. The fetch comes after the wait: CI takes up to 45 minutes, and master moving during them is what
+ * `behindMaster` is there to see. A failed fetch refuses, because origin/master may then be old.
+ */
+export async function guard(
+  ports: GuardPorts,
+  options: { fetch: boolean; wait?: WaitOptions },
+): Promise<string[]> {
+  if (options.wait) await awaitHead(ports, options.wait)
+  const unfetched =
+    options.fetch && ports.git(FETCH) === null
+      ? [
+          `origin/master may be stale: \`git ${FETCH.join(' ')}\` failed. Run it, fix what it says, then run the guard again`,
+        ]
+      : []
+  return [...unfetched, ...evaluate(ports)]
+}
+
 export function realPorts(cwd: string = process.cwd()): GuardPorts {
   return {
     git(args) {
@@ -226,16 +247,17 @@ if (import.meta.main) {
     console.error(`merge-guard: unknown argument ${unknown[0]}`)
     process.exit(2)
   }
-  const ports = realPorts()
-  if (!rest.includes('--no-fetch')) ports.git(['fetch', '--quiet', 'origin', 'master'])
-  if (rest.includes('--wait'))
-    await awaitHead(ports, {
-      minutes: waitMinutes,
-      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      now: () => Date.now(),
-      log: (line) => console.error(line),
-    })
-  const refusals = evaluate(ports)
+  const refusals = await guard(realPorts(), {
+    fetch: !rest.includes('--no-fetch'),
+    wait: rest.includes('--wait')
+      ? {
+          minutes: waitMinutes,
+          sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+          now: () => Date.now(),
+          log: (line) => console.error(line),
+        }
+      : undefined,
+  })
   if (refusals.length > 0) {
     for (const reason of refusals) console.error(`merge-guard: refused: ${reason}`)
     process.exit(1)
