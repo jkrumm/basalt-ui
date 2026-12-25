@@ -342,7 +342,7 @@ quality-matrix: browser-shell ## Quality matrix in a real browser: make quality-
 # The Astro matrix (docs/validation.md § Astro matrix): apps/playground-astro renders every part in every render mode
 # on the built package; scripts/measure.ts measures each page in the headless shell and scripts/matrix.ts judges the run
 # against docs/v3/verdicts/astro-matrix.json, which holds verdicts and byte budgets, never a measured size: a part that
-# was static-clean and is not, a page past its budget or a page without an island that loads a script fails. The whole
+# was static-clean and is not, a page more than 2 KiB past its budget or a page without an island that loads a script fails. The whole
 # measured run is apps/playground-astro/.astro-matrix/matrix.md (CI keeps it as an artifact). ASTRO_PARTS picks the parts:
 #   unset     what the branch's changes reach (scripts/matrix-select.ts --astro); nothing reached runs nothing
 #   <id,id>   those parts and their families' pages, judged alone (UPDATE=1 rewrites only their lines)
