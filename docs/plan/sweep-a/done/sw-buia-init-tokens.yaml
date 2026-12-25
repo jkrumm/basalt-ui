@@ -2,6 +2,8 @@ title: 'A retuned accent survives the next sync and a second init'
 kind: bug
 prio: 20
 after: [sw-buia-cli-cycle, sw-buia-lint-reads, sw-buia-cli-answers]
+issue: 11370
+outcome: done
 facts:
   why: |-
     An app that sets its own accent the way the docs teach loses it without a word. The docs teach tokens:css --accent, which writes the sheet and not the manifest; the next sync renders the sheet from the manifest and writes the stock blue back. A second init without the flag clears the recorded flags too, and doctor itself sends people to a second init.
