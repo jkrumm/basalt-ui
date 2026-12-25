@@ -56,8 +56,6 @@ export type TokenDef = {
   readonly value: (derived: DerivedV3) => SchemePair | string
   /** Tailwind theme variables this token feeds directly, e.g. `--color-background`. */
   readonly tw?: readonly string[]
-  /** 2.x names this replaces: the migration rows are generated from here. */
-  readonly from?: readonly string[]
   /** Hue-bearing: the zone A `tw-off-law` denial is generated from every earned bridge target. */
   readonly earned?: true
   /**
@@ -121,7 +119,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Page, table head',
     value: color('canvas'),
     tw: ['--color-background'],
-    from: ['surface-bg', 'surface-subtle'],
   },
   {
     name: 'inset',
@@ -143,7 +140,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'The shell surface a page sits on, and the panels beside it',
     value: color('card'),
     tw: ['--color-card'],
-    from: ['surface-panel', 'surface-field'],
   },
   {
     name: 'card-face',
@@ -158,7 +154,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Controls, tiles, popovers, chips',
     value: color('raised'),
     tw: ['--color-popover'],
-    from: ['surface-elevated', 'surface-overlay', 'tooltip-bg'],
   },
   {
     name: 'segment',
@@ -181,7 +176,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Row/control hover: an ink mix, so one value works on card and inset',
     value: inkMix('hover'),
     tw: ['--color-accent'],
-    from: ['surface-row-hover', 'surface-panel-hover'],
     premixed: true,
   },
   {
@@ -190,7 +184,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Selected row/segment: one ink step above hover, never blue',
     value: inkMix('selected'),
     tw: ['--color-selected'],
-    from: ['surface-row-selected'],
     premixed: true,
   },
   {
@@ -222,7 +215,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'The ring and every seam: an ink alpha (9%, the 2.x divider), never a hex',
     value: inkMix('hairline'),
     tw: ['--color-border'],
-    from: ['surface-border', 'surface-hairline', 'divider', 'tooltip-border'],
     premixed: true,
   },
   {
@@ -239,7 +231,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Primary text; `primary` is ink, so action is ink and blue is data',
     value: color('ink'),
     tw: ['--color-foreground'],
-    from: ['ink', 'ink2', 'tooltip-text'],
   },
   {
     name: 'ink-muted',
@@ -247,7 +238,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Secondary text',
     value: color('ink-muted'),
     tw: ['--color-muted-foreground'],
-    from: ['muted', 'legend-text', 'line2', 'neutral', 'tooltip-muted'],
   },
   {
     name: 'ink-faint',
@@ -255,7 +245,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Tertiary text and the opaque chart axis; not gated on raised',
     value: color('ink-faint'),
     tw: ['--color-faint'],
-    from: ['faint', 'axis', 'axis-stroke'],
   },
   // ── Brand ─────────────────────────────────────────────────────────────────────────────────────
   {
@@ -264,7 +253,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Blue as ink: links, focus ring, active-nav icon; >= 4.5 on canvas, inset, card',
     value: color('brand'),
     tw: ['--color-brand', '--color-ring'],
-    from: ['accent', 'accent-hover'],
     earned: true,
   },
   {
@@ -273,7 +261,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Blue as fill, one value in both schemes; legal on canvas and inset only',
     value: color('brand-fill'),
     tw: ['--color-brand-fill'],
-    from: ['accent-fill'],
     earned: true,
     fillOnly: true,
   },
@@ -283,7 +270,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Label on brand-fill, >= 4.5',
     value: color('on-brand'),
     tw: ['--color-on-brand'],
-    from: ['on-accent'],
     earned: true,
   },
   // ── Status (+ tint) ───────────────────────────────────────────────────────────────────────────
@@ -293,7 +279,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: `${name}: ink solved to 4.5:1 on every text surface and on its own tint`,
     value: color(name),
     tw: name === 'bad' ? ['--color-bad', '--color-destructive'] : [`--color-${name}`],
-    from: [`status-${name}`, `${name}-soft`],
     earned: true,
   })),
   {
@@ -366,7 +351,6 @@ export const TOKENS: readonly TokenDef[] = [
       dark: '0 1px 2px rgba(0, 0, 0, 0.3)',
     }),
     tw: ['--shadow-card'],
-    from: ['shadow-card'],
   },
   {
     name: 'card-lit',
@@ -395,7 +379,6 @@ export const TOKENS: readonly TokenDef[] = [
       dark: '0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent)',
     }),
     tw: ['--shadow-raised'],
-    from: ['shadow-ctrl'],
   },
   {
     name: 'shadow-overlay',
@@ -406,7 +389,6 @@ export const TOKENS: readonly TokenDef[] = [
       dark: '0 8px 24px rgba(0, 0, 0, 0.5)',
     }),
     tw: ['--shadow-overlay'],
-    from: ['tooltip-shadow'],
   },
   // ── Radius ────────────────────────────────────────────────────────────────────────────────────
   // 14/10/8/5, no knob in 3.0 (DPO 5e): the owner's pick edits these four rows and nothing else.
@@ -423,7 +405,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Inset (flush edges are not concentric)',
     value: scalar('10px'),
     tw: ['--radius-inset'],
-    from: ['radius-floating'],
   },
   {
     name: 'radius-ctrl',
@@ -438,7 +419,6 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Chips, segmented indicator',
     value: scalar('5px'),
     tw: ['--radius-chip'],
-    from: ['radius-tight'],
   },
   // ── Size (density values live in DENSITY / COARSE) ────────────────────────────────────────────
   { name: 'ctl-h', family: 'size', role: 'Control height (`h-ctl`)', value: scalar('1.75rem') },

@@ -53,19 +53,6 @@ export function resolveContainerClass(px: number): ContainerClass {
   return 'micro'
 }
 
-/**
- * `theme.breakpoints`, derived — a consumer cannot retune it. It carries all five keys:
- * `base` (no key) is compact, `xs`/`sm` open the medium class, `md`/`lg`/`xl` the expanded one, so
- * every `visibleFrom`/`hiddenFrom` in the package stays "desktop chrome" from `sm` up.
- */
-export const SIZE_CLASS_BREAKPOINTS = {
-  xs: `${SIZE_CLASSES.medium / 16}em`,
-  sm: `${SIZE_CLASSES.medium / 16}em`,
-  md: `${SIZE_CLASSES.expanded / 16}em`,
-  lg: `${SIZE_CLASSES.expanded / 16}em`,
-  xl: `${SIZE_CLASSES.expanded / 16}em`,
-} as const
-
 /** A px width as the `em` length media queries use (16px root). */
 export function toEm(px: number): string {
   return `${Number((px / 16).toFixed(5))}em`
