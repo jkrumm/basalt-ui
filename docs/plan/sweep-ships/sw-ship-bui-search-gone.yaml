@@ -1,0 +1,21 @@
+title: 'A search that cannot load says so instead of doing nothing'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/astro/search-trigger.client.ts
+  - packages/basalt-ui/src/astro
+facts:
+  why: |-
+    The search trigger loads the palette at the first click. When that fails, after a deploy that replaced the hashed file or on a dropped line, it writes to the console only: the button does nothing, on every try, until the page is loaded again. free-planning-poker's site has it since b58f59dff (row sw-fpp-site-search); before, the palette was already there.
+  what: |-
+    packages/basalt-ui/src/astro/search-trigger.client.ts (show, the catch), its test. The trigger already carries errorLabel in data-basalt-search.
+  change: |-
+    In the catch show the trigger's errorLabel in a small native dialog that a click or Escape closes, with the focus back on the trigger. The next click tries again.
+  acceptance: |-
+    - New test, red before: an import that fails shows the label, and a second click tries the import again.
+    - The bytes the page loads before a click grow by less than 0.3 kB gzip; the ship gives the figure. bun run check passes. A changie fragment.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+    No reload by itself: the reader may have typed something on the page.
+  not: |-
+    The palette and its own message for a failed index.
