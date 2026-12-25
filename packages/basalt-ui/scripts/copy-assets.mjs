@@ -32,7 +32,11 @@ function walk(dir, out = []) {
 }
 
 let n = 0
+// The generator's inputs: the committed sheets beside them are what ships.
+const TEMPLATES = join(SRC, 'css', 'templates', '/')
+
 for (const f of walk(SRC)) {
+  if (f.startsWith(TEMPLATES)) continue
   if (
     f.endsWith('.css') ||
     f.endsWith('.css.d.ts') ||

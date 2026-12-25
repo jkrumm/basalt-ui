@@ -31,11 +31,17 @@ export default defineConfig({
     'src/**/*.{ts,tsx}',
     '!src/**/*.d.ts',
     '!src/**/*.test.{ts,tsx}',
-    '!src/**/*.type-guard.tsx',
+    '!src/**/*.type-guard.{ts,tsx}',
     '!src/**/*.type-test.ts',
     // Shared test cases (e.g. one RuleTester suite run by two hosts): test-only, never shipped.
     '!src/**/*.cases.ts',
     '!src/table/invariants/**',
+    // Test support and the CSS generator: nothing exports them (the list: scripts/pack-test.sh).
+    '!src/**/*.test-support.tsx',
+    '!src/shell/parts/rail-test-kit.tsx',
+    '!src/ui/primitive.contract.ts',
+    '!src/ui/guard-completeness.ts',
+    '!src/css/generate.ts',
   ],
   format: ['esm'],
   bundle: false,
