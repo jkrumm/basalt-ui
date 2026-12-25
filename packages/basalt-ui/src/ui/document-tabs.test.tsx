@@ -380,3 +380,24 @@ test('a declined close moves no focus on a later change; it moves once the tab i
   rerender(view(TABS.filter((tab) => tab.id !== 'plan')))
   expect(document.activeElement).toBe(tabOf('Drawing'))
 })
+
+test('a slow close leaves focus on the tab the reader moved to', () => {
+  const view = (tabs: DocumentTab[]): ReactElement => (
+    <DocumentTabs
+      label="Open files"
+      tabs={tabs}
+      activeId="plan"
+      onSelect={() => {}}
+      onClose={() => {}}
+      onMove={() => {}}
+      onPin={() => {}}
+    />
+  )
+  const { rerender } = render(view(TABS))
+  act(() => tabOf('Plan').focus())
+  fireEvent.keyDown(tabOf('Plan'), { key: 'Delete' })
+  const elsewhere = tabOf('Log')
+  act(() => elsewhere.focus())
+  rerender(view(TABS.filter((tab) => tab.id !== 'plan')))
+  expect(document.activeElement).toBe(elsewhere)
+})

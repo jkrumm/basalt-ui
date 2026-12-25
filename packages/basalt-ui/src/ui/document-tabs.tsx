@@ -182,14 +182,18 @@ export function DocumentTabs({
     [scope],
   )
 
-  // A moved or closed tab re-renders in its new place or is gone; its neighbour or it takes focus
-  // back, unless the reader has gone elsewhere since.
+  // A moved or closed tab re-renders in its new place or is gone; it or its neighbour takes focus
+  // back, unless the reader has gone elsewhere since: after a close, anywhere at all.
   useEffect(() => {
     const pending = pendingFocus.current
     if (pending === null || tabs.some((tab) => tab.id === pending.gone)) return
     pendingFocus.current = null
     const active = document.activeElement
-    if (active !== null && active !== document.body && root.current?.contains(active) !== true)
+    if (
+      active !== null &&
+      active !== document.body &&
+      (pending.gone !== undefined || root.current?.contains(active) !== true)
+    )
       return
     root.current
       ?.querySelector<HTMLElement>(`[data-id="${CSS.escape(pending.id)}"] [role="tab"]`)
