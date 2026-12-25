@@ -33,9 +33,10 @@
  * `#add` and `#000` are the same shape.
  *
  * A hex of three or four digits inside a longer string (`'Fixes #123'`) is an issue number to
- * `color-literal`. `short-hex`, in its first release, reports it where the string is CSS: beside a
- * length with a unit or a border style (`'1px solid #000'`), or among the arguments of a
- * `gradient(` or `color-mix(`.
+ * `color-literal`. `short-hex`, in its first release, reports it where the string is CSS: beside two CSS
+ * values in a row, one a length with a unit or a border style (`'1px solid #000'`, `'0 1px 2px #0008'`),
+ * or among the arguments of a `gradient(` or `color-mix(`. `'Fixes #123 double submit'` and
+ * `'Fixes #123 4px gap'` are prose: one word or length beside the number names no color.
  *
  * Known limit: a named color that reaches its slot through a variable or a function result is not
  * read (`const c = 'white'; ctx.fillStyle = c` reports nothing: only the slot's own literal is). A
@@ -82,12 +83,20 @@ function literalIn(text: string): string | undefined {
 }
 
 const CSS_LENGTH =
-  '(?:\\d|\\$\\{\\})(?:px|r?em|r?ch|r?ex|r?lh|r?cap|r?ic|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|in|pt|pc|q)'
+  '(?:\\d+(?:\\.\\d+)?|\\$\\{\\})(?:px|r?em|r?ch|r?ex|r?lh|r?cap|r?ic|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|in|pt|pc|q)'
 const BORDER_STYLE = '(?:solid|dashed|dotted|double|groove|ridge|inset|outset)'
 const SHORT_HEX = '(?<![\\w&#-])(#\\d{3,4})(?![\\w-])'
-/** A short hex next to a length or a border style: `1px solid #000`, `0 1px 2px #0008`, `#000 solid 1px`. */
+const NUMBER = '\\d+(?:\\.\\d+)?'
+/** A value with a unit or a border style: what makes two numbers or words a CSS pair. */
+const UNIT_VALUE = `(?:${CSS_LENGTH}|(?<![\\w-])${BORDER_STYLE}(?![\\w-]))`
+const VALUE = `(?:${UNIT_VALUE}|${NUMBER})`
+/**
+ * A short hex beside two CSS values in a row, one of them with a unit or a border style: `1px solid #000`,
+ * `0 1px 2px #0008`, `#000 solid 1px`. A word or a bare number beside it is prose (`Fixes #123 4px gap`).
+ */
 const BESIDE_CSS = new RegExp(
-  `(?:${CSS_LENGTH}|(?<![\\w-])${BORDER_STYLE})\\s+${SHORT_HEX}|${SHORT_HEX}\\s+(?:[\\d.]*${CSS_LENGTH}|${BORDER_STYLE})(?![\\w-])`,
+  `(?<![\\w.#-])(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})\\s+${SHORT_HEX}` +
+    `|${SHORT_HEX}\\s+(?:${UNIT_VALUE}\\s+${VALUE}|${NUMBER}\\s+${UNIT_VALUE})(?![\\w-])`,
   'i',
 )
 const COLOR_LIST = /(?:gradient|color-mix)\(/gi

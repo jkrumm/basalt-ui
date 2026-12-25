@@ -33,6 +33,9 @@ const svg = <rect style={{ outline: '2px dotted #999' }} />
 // @valid
 const issue = 'Fixes #123 in the changelog'
 const several = 'Closes #123, #1042 and #4567'
+const doubleSubmit = 'Fixes #123 double submit'
+const doubleBooked = 'Order #1234 double booked'
+const gapAfter = 'Fixes #123 4px gap'
 
 // @valid
 // A length or a border word elsewhere in a sentence names no color.
