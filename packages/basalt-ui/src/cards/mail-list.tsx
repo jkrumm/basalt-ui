@@ -223,6 +223,7 @@ function MailRow({
     live: boolean
   } | null>(null)
   const swiping = swipe !== undefined && (swipe.start !== undefined || swipe.end !== undefined)
+  const { run, dialog } = useActionRunScope()
   const sideAction = (logical: number): MailRowAction | undefined =>
     logical > 0 ? swipe?.start : swipe?.end
   const swipeHandlers = swiping
@@ -278,7 +279,7 @@ function MailRow({
             Math.abs(drag) >= g.width * SWIPE_FIRE &&
             actionEnabled(action, item)
           )
-            void action.run(item)
+            run(action, item)
         },
         onTouchCancel: () => {
           menu.onTouchCancel?.()
@@ -289,7 +290,6 @@ function MailRow({
     : {}
   const pulled = sideAction(drag)
   const t = useMessages(lists, common)
-  const { run, dialog } = useActionRunScope()
   const numbers = useFormat()
   const { locale } = useIntl()
   const unread = item.unread === true
@@ -480,7 +480,6 @@ function MailRow({
             compact ? 'top-1' : 'top-2',
           )}
         >
-          {dialog}
           {actions.slice(0, 3).map((action) => {
             const Icon = action.icon
             return (
@@ -501,8 +500,16 @@ function MailRow({
       )}
     </div>
   )
-  if (!swiping) return row
-  return (
+  // The dialog sits beside the row, never in it: React events bubble through its portal, and a drag
+  // or long press on it would otherwise swipe the row or open its menu.
+  if (!swiping)
+    return (
+      <>
+        {row}
+        {dialog}
+      </>
+    )
+  const swipeFrame = (
     <div data-slot="mail-swipe" className="relative overflow-clip">
       {pulled !== undefined && (
         <div
@@ -522,6 +529,12 @@ function MailRow({
       {row}
     </div>
   )
+  return (
+    <>
+      {swipeFrame}
+      {dialog}
+    </>
+  )
 }
 
 function MoreRow({
@@ -530,14 +543,14 @@ function MoreRow({
   onLoad,
 }: {
   compact: boolean
-  pageKey: number
+  pageKey: string
   onLoad: () => void
 }): ReactElement {
   const load = useRef(onLoad)
   useEffect(() => {
     load.current = onLoad
   })
-  // One ask per page: the key is the loaded count, so the next page asks again.
+  // One ask per page: the key names the loaded rows, so the next page asks again.
   useEffect(() => load.current(), [pageKey])
   const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
   return (
@@ -719,11 +732,13 @@ export function MailList({
           start: actions.find((a) => a.id === swipe.start),
           end: actions.find((a) => a.id === swipe.end),
         }
-  // One ask per loaded count, even when the sentinel row unmounts and mounts again.
-  const asked = useRef(-1)
+  // One ask per loaded page, even when the sentinel row unmounts and mounts again. The last id tells
+  // apart two lists of one length.
+  const pageKey = `${items.length}:${items.at(-1)?.id ?? ''}`
+  const asked = useRef<string | null>(null)
   const loadMore = (): void => {
-    if (asked.current === items.length) return
-    asked.current = items.length
+    if (asked.current === pageKey) return
+    asked.current = pageKey
     onLoadMore?.()
   }
   const headers = entries.flatMap((e, i) => (e.kind === 'header' ? [i] : []))
@@ -758,6 +773,13 @@ export function MailList({
     if (button === null || button === undefined) return
     button.focus({ preventScroll: true })
   }, [pending])
+
+  // A reveal is applied once: the window scrolls again while one is set and the row count changes, which
+  // would pull a reader who has scrolled away back to it. The window's effect runs before this one.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the reveal is consumed by the window's effect in this commit, then cleared
+    if (reveal !== undefined) setReveal(undefined)
+  }, [reveal])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement
@@ -851,7 +873,7 @@ export function MailList({
                   const e = virtual === undefined ? undefined : entries[virtual.index]
                   if (e === undefined) return null
                   if (e.kind === 'more') {
-                    return <MoreRow compact={compact} pageKey={items.length} onLoad={loadMore} />
+                    return <MoreRow compact={compact} pageKey={pageKey} onLoad={loadMore} />
                   }
                   if (e.kind === 'header') {
                     return (

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A swipe on a mail row now asks an action's confirm question before it runs, a mail list no longer jumps back to the last keyboard row when mail arrives, and a swapped list of the same length is asked for its next page.
+time: 2026-12-25T05:10:12.231165+01:00
+custom:
+    Issues: "10790"

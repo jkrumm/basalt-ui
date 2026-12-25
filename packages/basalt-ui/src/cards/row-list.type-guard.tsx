@@ -60,7 +60,7 @@ export const rowLinkAndButton: ReactElement = (
     title="Open Issues"
     items={[
       // @ts-expect-error a row is a link or a button, never both
-      { label: 'a', href: '/a', onClick: () => undefined },
+      { label: 'a', href: 'https://example.com/a', onClick: () => undefined },
     ]}
   />
 )
