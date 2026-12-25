@@ -1,0 +1,30 @@
+title: 'A hidden tab does not refetch on stream frames; it reads once when it shows again'
+kind: chore
+seat:
+  {
+    tier: opus,
+    effort: medium,
+    why: 'Seat: opus because it changes when every pushed query of every app refetches',
+  }
+prio: 10
+after: [sw-buib-live-refetch]
+paths:
+  - packages/basalt-ui/src/data/live/bind-invalidation.ts
+  - packages/basalt-ui/src/data/live/live-query.ts
+facts:
+  why: |-
+    Read at ff1780d58 and again at 19da8ad62 (10x hunt of 25 December 2026); a second reader computed the figure again. Re-check each line before acting.
+    A poll pauses in a hidden tab, but flush() in bind-invalidation.ts calls invalidateQueries there too, and that starts fetches. One factory Console tab left in the background sent about 143,000 requests in 91 hours (19 to 23 December) on 5 routes, about 17,400 s of server span time. Hidden is inferred: browsers align the timers of a hidden page to whole seconds, and those requests kept one phase for days. None since 23 December 13:00 UTC: it happens only while a tab is left open. docs/v3/concepts/live-realtime.md (L10, L12) says a hidden tab is paused.
+  what: |-
+    packages/basalt-ui/src/data/live/bind-invalidation.ts and its test, packages/basalt-ui/src/data/live/live-query.ts, packages/basalt-ui/src/data/live/freshness.test.tsx, packages/basalt-ui/docs/bind-invalidation.md, packages/basalt-ui/docs/live-query.md, packages/basalt-ui/agent/skills/basalt-app/references/live.md, one changie fragment (Changed).
+  change: |-
+    1. flush() passes refetchType 'none' while Query's focusManager.isFocused() is false. The query stays invalidated, and refetchOnWindowFocus: true of the pushed class reads it once when the tab shows. Read the visibility when the flush fires, not when the frame arrives. The repeat after a running fetch, which sw-buib-live-refetch adds, follows the same rule: a fetch that was running at a hidden flush clears the mark when it succeeds, so mark the query again after it settles, without a fetch.
+    2. The pushed class takes `background?: true`, as the ticker has it, and it means refetchIntervalInBackground: true and nothing else: the query's own safety or fallback poll runs on while hidden. It is for a value that shows outside the page, as a count in the tab title.
+    The fragment tells apps: a pushed query that feeds the title or a badge needs `background: true`. Of our apps that is the factory Console's needs query (the title count in its shell).
+  acceptance: |-
+    New tests, red before and green after: with focusManager.setFocused(false), three frames start no fetch; setFocused(true) then starts exactly one per mounted pushed query, also when a fetch was running at the first frame; a flush still pending when the tab shows does fetch; a gap while hidden marks every pushed query. A pushed query with background: true polls at its safety cadence while hidden, one without does not.
+    `patch` still runs for every frame. The existing tier, greeting and refetch tests stay green. make check-fast passes.
+  decided: |-
+    The scope and each default are the sweep's, never the owner's. One revert undoes the row. A visible window without focus stays live: isFocused reads the visibility. A tab that returns shows the old value for one round trip.
+  not: |-
+    The stream and its cursor stay open while hidden. The debounce figures, the first greeting, the ticker class. The Console itself: it sets the flag when it takes the release.
