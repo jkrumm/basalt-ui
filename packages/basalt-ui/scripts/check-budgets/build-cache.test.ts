@@ -24,7 +24,13 @@ import { bundleApp } from './provider-v3'
 import type { AppBundle } from './provider-v3'
 import { bundleSource } from './ui-bundle'
 
-const SWITCHES = ['CI', 'BASALT_NO_CACHE', 'BASALT_CACHE_DIR'] as const
+const SWITCHES = [
+  'CI',
+  'GITHUB_ACTIONS',
+  'FACTORY_STEP_CORES',
+  'BASALT_NO_CACHE',
+  'BASALT_CACHE_DIR',
+] as const
 const ENTRY = 'build-cache-test-entry'
 const ENTRY_DIR = 'b'.repeat(64)
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -367,6 +373,16 @@ describe('bundle cache: pruning and switches', () => {
     await bundle([a])
     expect(builds).toBe(2)
     expect(records()).toEqual([])
+  })
+
+  test('a step host keeps the records in its cache volume, a hosted runner with the same grant keeps none', () => {
+    delete process.env['BASALT_CACHE_DIR']
+    process.env['CI'] = 'true'
+    process.env['FACTORY_STEP_CORES'] = '4'
+    expect(cacheRoot(cacheDir)).toBe(join(cacheDir, 'basalt-ui/check-budgets/bundles'))
+    expect(cacheRoot(join(cacheDir, 'absent'))).toBeNull()
+    process.env['GITHUB_ACTIONS'] = 'true'
+    expect(cacheRoot(cacheDir)).toBeNull()
   })
 
   test('the default root sits outside every git directory', () => {

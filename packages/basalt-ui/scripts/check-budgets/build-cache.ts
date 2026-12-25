@@ -1,6 +1,7 @@
 /**
  * Bundles by the content of what built them, shared by every clone and worktree of this host. The records live
- * outside every `.git`: `$BASALT_CACHE_DIR`, else `basalt-ui/check-budgets/bundles` under `$XDG_CACHE_HOME` or `~/.cache`.
+ * outside every `.git`: `$BASALT_CACHE_DIR`, else `basalt-ui/check-budgets/bundles` under `$XDG_CACHE_HOME` or `~/.cache`
+ * (on a step host under `/cache`).
  *
  * A build's inputs are known only after it ran, so a record is looked up in two steps, as ccache's direct mode does:
  * the entry, the options, the tool versions and the code that measures name a folder; each record in it lists every file
@@ -10,8 +11,10 @@
  * listed file's stem too.
  *
  * Never stored: a build that failed, and one whose inputs were written while it ran (it may have read either version).
- * Never read or written: `BASALT_NO_CACHE=1` and `CI`, which build everything. Records unused for 14 days, and any past
- * 512 MiB in all (least recently used first), are pruned.
+ * Never read or written: `BASALT_NO_CACHE=1`, `GITHUB_ACTIONS`, and `CI` outside a factory step, which build everything. A
+ * factory step container sets `CI` too, and `FACTORY_STEP_CORES`: its home is gone with it, so the records live in the
+ * volume the step host keeps at `/cache`, and without one there is no cache. Records unused for 14 days, and any past 512 MiB
+ * in all (least recently used first), are pruned.
  */
 import {
   appendFileSync,
@@ -166,15 +169,16 @@ const fingerprint = (path: string): string => `${hashOf(path)} ${rivals(path)}`
 type Record_ = { readonly inputs: Readonly<Record<string, string>>; readonly bundle: AppBundle }
 
 /** Where the records live, or null when this run neither reads nor writes them. */
-export function cacheRoot(): string | null {
-  if (process.env['BASALT_NO_CACHE'] === '1' || process.env['CI']) return null
-  if (process.env['BASALT_CACHE_DIR']) return process.env['BASALT_CACHE_DIR']
-  return join(
-    process.env['XDG_CACHE_HOME'] || join(homedir(), '.cache'),
-    'basalt-ui',
-    'check-budgets',
-    'bundles',
-  )
+export function cacheRoot(stepCache = '/cache'): string | null {
+  const env = process.env
+  // The hosted runners set FACTORY_STEP_CORES as well: GITHUB_ACTIONS tells them from a step host.
+  if (env['BASALT_NO_CACHE'] === '1' || env['GITHUB_ACTIONS']) return null
+  const onStepHost = Boolean(env['CI'] && env['FACTORY_STEP_CORES'])
+  if (env['CI'] && !onStepHost) return null
+  if (env['BASALT_CACHE_DIR']) return env['BASALT_CACHE_DIR']
+  if (onStepHost && !existsSync(stepCache)) return null
+  const base = onStepHost ? stepCache : env['XDG_CACHE_HOME'] || join(homedir(), '.cache')
+  return join(base, 'basalt-ui', 'check-budgets', 'bundles')
 }
 
 /** A tool's install as its store path names it, version included; `absent` when it does not resolve from the package. */
