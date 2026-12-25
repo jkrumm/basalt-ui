@@ -6,6 +6,8 @@ paths:
   - apps/playground-astro/scripts/matrix.ts
   - docs/validation.md
   - apps/marketing/src/articles/what-a-static-page-costs.mdx
+issue: 10911
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24); the lines moved since, so re-check each one before acting. The Astro matrix is the most frequent red job of a pull request: 10 of 22 sampled failed runs since 20 December. The overshoots read were 1 to 585 B, no broken part among them. In the factory it took 9.9 CPU hours in 133 runs that week, 54 of them red.
