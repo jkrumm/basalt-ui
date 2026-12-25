@@ -24,7 +24,7 @@ IntervalTrack<T, X extends IntervalX = IntervalX, K extends string = string>(pro
   rows?: readonly string[]  // Explicit row order, top to bottom
   formatRow?: ((row: string) => string)  // A row's axis label
   getStart: (d: T) => X
-  getEnd?: ((d: T) => X | null)  // The span's end; `null` or omitted draws a point event at the start
+  getEnd?: ((d: T) => X | null)  // The span's end; `null` or omitted draws a point event at the start, on an `open` series a span to the axis' end
   series: readonly IntervalSeries<K>[]
   getSeries: (d: T) => K
   getLabel?: ((d: T) => string | null)  // A span's label, placed by the lane pass; `null` for none
