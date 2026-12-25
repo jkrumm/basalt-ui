@@ -45,6 +45,7 @@ import { seedScript } from './real-data'
 import { assertRoutesBuilt, serveDist } from './serve'
 import { NO_STATES_NOTE, parseViewport, SITE_ANCHORS } from './types'
 import type { Measurement, ShotMetrics, ShotRecord, ViewportSpec } from './types'
+import { PICTURE } from './words'
 
 const DESKTOP = '1800x1200'
 const PHONE = '390x844'
@@ -1814,6 +1815,33 @@ describe('radiusReading', () => {
       Element.prototype.getBoundingClientRect = original
     }
   })
+  test('measureAnchor reads an opaque colour with a zero blue channel as filled, a zero alpha not', () => {
+    const colours = [
+      'rgb(135, 86, 0)',
+      'rgb(255, 0, 0)',
+      'rgba(0, 0, 0, 0)',
+      'rgb(0 0 0 / 0)',
+      'transparent',
+    ]
+    const root = document.createElement('div')
+    root.innerHTML = colours
+      .map((c, i) => `<div class="c${i}" style="background-color: ${c}"></div>`)
+      .join('')
+    document.body.append(root)
+    const original = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () =>
+      ({ width: 100, height: 40, top: 0, bottom: 40, left: 0, right: 100 }) as DOMRect
+    try {
+      expect(measureAnchor(root).nested.map((n) => n.path)).toEqual(['div.c0', 'div.c1'])
+    } finally {
+      Element.prototype.getBoundingClientRect = original
+      root.remove()
+    }
+  })
+  test('every picture selector of the words reading is also in the anchor measurement', () => {
+    const source = readFileSync(join(import.meta.dir, 'measure.ts'), 'utf8')
+    for (const selector of PICTURE.split(', ')) expect(source).toContain(selector)
+  })
   test('measureAnchor marks a phone frame body and its screen as device, and a child keeps the screen as parent', () => {
     const root = document.createElement('div')
     root.innerHTML =
@@ -2583,8 +2611,12 @@ describe('real-data run', () => {
       console.log(JSON.stringify({ ...result, seen, logs }))
       process.exit(0)`
     const run = Bun.spawn(['bun', '-e', script], { stdout: 'pipe', stderr: 'pipe' })
-    const out = await new Response(run.stdout).text()
-    await run.exited
+    const [out, err, code] = await Promise.all([
+      new Response(run.stdout).text(),
+      new Response(run.stderr).text(),
+      run.exited,
+    ])
+    if (code !== 0) throw new Error(`bun -e exited ${code}: ${err}`)
     return JSON.parse(out) as Record<string, unknown>
   }
   const HEAD = "const base = 'http://127.0.0.1:' + api.port"
@@ -2723,6 +2755,82 @@ describe('real-data run', () => {
     )
     expect(r['problems']).toEqual(['GET /api +1 302', 'GET /api +2 404', 'GET /api +1 500'])
     expect(String(r['logs'])).not.toMatch(/9f8e7d|missing|boom/)
+  })
+
+  test('a body that stalls after its headers is a named problem, kept or not', async () => {
+    const r = await inBun(
+      dist(),
+      `const stall = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: (req) => new Response(
+        new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('{')) }),
+        { status: new URL(req.url).pathname === '/api/broken' ? 500 : 200 }) })
+      const origin = 'http://127.0.0.1:' + stall.port
+      const a = await up([{ prefix: '/api', origin }], [], { timeoutMs: 200 })
+      result.kept = (await fetch(a.server.origin + '/api/x')).status
+      result.ranged = (await fetch(a.server.origin + '/api/x', { headers: { range: 'bytes=0-' } })).status
+      result.broken = (await fetch(a.server.origin + '/api/broken')).status
+      result.problems = a.proxy.drain()`,
+    )
+    expect([r['kept'], r['ranged'], r['broken']]).toEqual([502, 502, 502])
+    expect(r['problems']).toEqual([
+      'GET /api +1 TimeoutError',
+      'GET /api +1 TimeoutError',
+      'GET /api +1 500',
+      'GET /api +1 TimeoutError',
+    ])
+  })
+
+  test('an event stream reaches the page past the time limit and ends with it', async () => {
+    const r = await inBun(
+      dist(),
+      `let send, finish
+      let cancelled = false
+      const events = Bun.serve({ port: 0, hostname: '127.0.0.1', idleTimeout: 0, fetch: () => new Response(
+        new ReadableStream({
+          start(c) {
+            send = (text) => c.enqueue(new TextEncoder().encode(text))
+            finish = () => c.close()
+            send('data: 1\\n\\n')
+          },
+          cancel() { cancelled = true },
+        }), { headers: { 'content-type': 'text/event-stream' } }) })
+      const origin = 'http://127.0.0.1:' + events.port
+      const a = await up([{ prefix: '/api', origin }], [], { timeoutMs: 100 })
+      const text = (chunk) => new TextDecoder().decode(chunk.value)
+      const first = (await fetch(a.server.origin + '/api/events')).body.getReader()
+      result.first = text(await first.read())
+      await Bun.sleep(300)
+      send('data: 2\\n\\n')
+      result.second = text(await first.read())
+      finish()
+      result.done = (await first.read()).done
+      const gone = new AbortController()
+      const second = (await fetch(a.server.origin + '/api/events', { signal: gone.signal })).body.getReader()
+      await second.read()
+      gone.abort()
+      for (let i = 0; i < 100 && !cancelled; i++) await Bun.sleep(20)
+      result.cancelled = cancelled
+      result.problems = a.proxy.drain()`,
+    )
+    expect([r['first'], r['second'], r['done']]).toEqual(['data: 1\n\n', 'data: 2\n\n', true])
+    expect(r['cancelled']).toBe(true)
+    expect(r['problems']).toEqual([])
+  }, 20_000)
+
+  test('a 304 revalidation leaves the round trusted, a redirect does not', async () => {
+    const r = await inBun(
+      dist(),
+      `const back = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: (req) => {
+        const status = Number(new URL(req.url).pathname.slice('/api/'.length))
+        return new Response(null, { status, headers: { location: '/login' } })
+      } })
+      const a = await up([{ prefix: '/api', origin: 'http://127.0.0.1:' + back.port }], [])
+      result.statuses = []
+      for (const s of [304, 301, 302, 307])
+        result.statuses.push((await fetch(a.server.origin + '/api/' + s, { redirect: 'manual' })).status)
+      result.problems = a.proxy.drain()`,
+    )
+    expect(r['statuses']).toEqual([304, 301, 302, 307])
+    expect(r['problems']).toEqual(['GET /api +1 301', 'GET /api +1 302', 'GET /api +1 307'])
   })
 
   test('with a proxy live, a foreign Host or Origin is refused', async () => {

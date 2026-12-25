@@ -53,7 +53,8 @@ export function measureAnchor(root: Element): Reading {
   }
   const shown = (s: CSSStyleDeclaration): boolean =>
     s.visibility !== 'hidden' && s.display !== 'none' && s.opacity !== '0'
-  const filled = (c: string): boolean => c !== 'transparent' && !/(,|\/)\s*0\)$/.test(c)
+  // A zero alpha only (`rgba(…, 0)`, `/ 0)`): a zero blue channel, `rgb(135, 86, 0)`, is opaque.
+  const filled = (c: string): boolean => c !== 'transparent' && !/(rgba\([^)]*,|\/)\s*0\)$/.test(c)
   const fills = (s: CSSStyleDeclaration): boolean =>
     shown(s) && s.content !== 'none' && filled(s.backgroundColor)
   const pathOf = (el: Element): string => {

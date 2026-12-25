@@ -3,6 +3,9 @@ import { createServer } from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { extname, join, normalize, resolve, sep } from 'node:path'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import type { ReadableStream } from 'node:stream/web'
 
 import { ShotError } from './playwright'
 
@@ -81,6 +84,12 @@ async function send(res: ServerResponse, response: Response): Promise<void> {
   const cookies = response.headers.getSetCookie()
   if (cookies.length > 0) headers['set-cookie'] = cookies
   res.writeHead(response.status, headers)
+  if (response.body && response.headers.get('content-type')?.startsWith('text/event-stream')) {
+    // An event stream never ends on its own: hand each chunk on, and cancel it when the page goes.
+    res.flushHeaders()
+    await pipeline(Readable.fromWeb(response.body as ReadableStream), res)
+    return
+  }
   res.end(Buffer.from(await response.arrayBuffer()))
 }
 
@@ -161,7 +170,9 @@ export function serveDist(
       })
       createReadStream(file).pipe(res)
     } catch {
-      if (!res.headersSent) res.writeHead(400)
+      // A stream the page left, or the origin broke, is already on the wire: drop the connection.
+      if (res.headersSent) return void res.destroy()
+      res.writeHead(400)
       res.end('bad request')
     }
   }
