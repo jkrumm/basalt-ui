@@ -5,6 +5,8 @@ after: [sw-buib-lost-edits, sw-buib-idle-renders]
 paths:
   - packages/basalt-ui/src/table/use-data-table.ts
   - packages/basalt-ui/src/table/parts/detail-sheet.tsx
+issue: 11302
+outcome: done
 facts:
   why: |-
     7672126b3 (row sw-buib-table-wrong-rows) resolves the current row only for the table's own sheet or Peek. Under a Page with a PageAside the aside draws title and body fixed at the click, so an edited row stays old there until it is opened again. The release note says an open detail follows edits. No app has this pair today, only the playground. Re-check each line before acting.
