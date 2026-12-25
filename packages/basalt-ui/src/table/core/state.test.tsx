@@ -223,6 +223,69 @@ describe('useTableState', () => {
   })
 })
 
+describe('useTableState over a handle that commits late', () => {
+  /** A URL field as a route with a loader has it: a write is taken, the value moves on `commit`. */
+  function lateHandle(initial: TableState) {
+    const writes: TableState[] = []
+    let move: (next: TableState) => void = () => undefined
+    const handle: StateHandle<TableState> = {
+      useValue() {
+        const [value, setValue] = useState(initial)
+        move = setValue
+        return [value, (next) => void writes.push(next)]
+      },
+    }
+    return { handle, writes, commit: () => act(() => move(writes.at(-1) as TableState)) }
+  }
+
+  test('resetOn with a smaller count lands on page 1, also when the reset re-renders first', () => {
+    const late = lateHandle(onPage(9))
+    const { result, rerender } = renderHook(
+      (p: { resetOn: string[]; count: number }) => {
+        const [cleared, setCleared] = useState(0)
+        const api = useTableState({
+          id: 'late',
+          handle: late.handle,
+          ...p,
+          onReset: () => setCleared(cleared + 1),
+        })
+        return api
+      },
+      { initialProps: { resetOn: ['a'], count: 250 } },
+    )
+    rerender({ resetOn: ['b'], count: 30 })
+    rerender({ resetOn: ['b'], count: 30 })
+    late.commit()
+    expect(result.current.request.page).toBe(1)
+    expect(late.writes.map((w) => w.request.page)).toEqual([1])
+  })
+
+  test('two filter picks with a render between them both stay', () => {
+    const late = lateHandle(createState())
+    const { result, rerender } = renderHook(() =>
+      useTableState({ id: 'late', handle: late.handle }),
+    )
+    act(() => result.current.setRequest({ q: 'acme' }))
+    rerender()
+    act(() => result.current.setRequest({ sort: [{ id: 'x', desc: true }] }))
+    expect(late.writes.at(-1)?.request).toMatchObject({
+      q: 'acme',
+      sort: [{ id: 'x', desc: true }],
+    })
+  })
+
+  test('a refused write is sent again when the reader makes the same pick', () => {
+    const late = lateHandle(createState())
+    const { result, rerender } = renderHook(() =>
+      useTableState({ id: 'late', handle: late.handle }),
+    )
+    act(() => result.current.setRequest({ q: 'acme' }))
+    rerender()
+    act(() => result.current.setRequest({ q: 'acme' }))
+    expect(late.writes).toHaveLength(2)
+  })
+})
+
 describe('useSearchDraft', () => {
   beforeEach(() => {
     jest.useFakeTimers()

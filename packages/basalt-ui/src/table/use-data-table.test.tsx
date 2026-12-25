@@ -14,7 +14,7 @@ import { col } from './core/kinds'
 import { useMemoryHandle } from './core/state'
 import { DataTable } from './parts/data-table'
 import { modelOf, useDataTable } from './use-data-table'
-import type { UseDataTable } from './contract'
+import type { BulkTarget, UseDataTable } from './contract'
 import { settle } from '../../tests/support/settle'
 
 beforeEach(installLayoutDoubles)
@@ -1140,5 +1140,91 @@ describe('the empty sentence of a table the page filtered', () => {
     )
     act(() => state.set('Eng'))
     expect(sentence()).toContain('No rows match the current search and filters')
+  })
+})
+
+describe('a table acts on and shows the rows the reader sees', () => {
+  /** A client table of one row a page, so ticking the page offers every matching row. */
+  const onePerPage = (q: string) => {
+    const state = {
+      v: 1,
+      request: { q, filters: [], sort: [], page: 1, pageSize: 1 },
+      display: { visibility: {} },
+    }
+    return { useValue: () => [state, () => undefined] as never }
+  }
+  const selectEveryRow = (total: number): void => {
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all rows on this page' }))
+    fireEvent.click(screen.getByRole('button', { name: `Select all ${total} rows` }))
+  }
+
+  test('select all with a search hands run() only the matching rows', () => {
+    const run = mock((_target: BulkTarget<Row>) => undefined)
+    render(
+      <Subject
+        options={{
+          state: onePerPage('project 1'),
+          pager: 'pages',
+          selection: { selectAll: true, bulk: [{ id: 'x', label: 'Archive', run }] },
+        }}
+      />,
+    )
+    selectEveryRow(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
+    expect(run.mock.calls[0]?.[0].rows.map((r) => r.id)).toEqual(['a', 'c'])
+  })
+
+  test('a changed page filter clears all-matching', () => {
+    const field = urlField('')
+    render(
+      <Subject
+        options={{
+          state: onePerPage(''),
+          pager: 'pages',
+          selection: { selectAll: true, bulk: [] },
+          filters: [
+            {
+              state: { ...field, isDefault: false },
+              match: (row: Row, state: string) => state === '' || row.state === state,
+            },
+          ] as never,
+        }}
+      />,
+    )
+    selectEveryRow(3)
+    expect(screen.getByRole('status').textContent).toBe('All 3 rows selected')
+    act(() => field.set('Engineering'))
+    expect(document.querySelector('[data-slot="table-bulk"]')).toBeNull()
+  })
+
+  test.each([
+    ['a declared detail', { detail: (row: Row) => <span>{row.name} body</span> }],
+    ['the auto detail', {}],
+  ])('%s follows a row that sorts off the page', async (_name, detail) => {
+    const state = {
+      v: 1,
+      request: { q: '', filters: [], sort: [{ id: 'amount', desc: false }], page: 1, pageSize: 1 },
+      display: { visibility: {} },
+    }
+    const options = {
+      state: { useValue: () => [state, () => undefined] as never },
+      pager: 'pages' as const,
+      ...detail,
+    }
+    const view = render(<Subject options={options} />)
+    fireEvent.click(document.querySelector('tbody tr') as HTMLElement)
+    await settle()
+    const edited = ROWS.map((r) => (r.id === 'c' ? { ...r, name: 'Renamed', amount: 99 } : r))
+    view.rerender(<Subject options={{ ...options, data: edited }} />)
+    expect(names()).toEqual(['Project 10'])
+    expect(screen.getByRole('dialog').textContent).toContain('Renamed')
+  })
+
+  test.each([
+    ['a client table', { kind: 'client' }],
+    ['a server table with a row count', { kind: 'server', rowCount: 3 }],
+  ])("pager 'more' with no cursor draws the pages on %s", (_name, mode) => {
+    render(<Subject options={{ pager: 'more', pageSize: 1, mode: mode as never }} />)
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeTruthy()
   })
 })

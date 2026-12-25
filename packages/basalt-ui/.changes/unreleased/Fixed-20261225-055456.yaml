@@ -1,0 +1,5 @@
+kind: Fixed
+body: "Tables act on the rows the reader sees: select-all runs on matching rows only, a partial server total is hidden, two quick filter picks both stay, a progress range survives the URL, an open detail follows edits, and pager 'more' without a cursor draws pages"
+time: 2026-12-25T05:54:56.277032+01:00
+custom:
+    Issues: "10607"
