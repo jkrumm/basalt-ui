@@ -1058,3 +1058,18 @@ describe('PageAside bound to a string field (the open record id)', () => {
     expect(trigger()).toBeNull()
   })
 })
+
+describe('PageAside without state, across the tiers', () => {
+  test('a dismissed sheet does not take the column away', () => {
+    setWidth(NARROW)
+    render(
+      <Page>
+        <PageAside title="Notes">body</PageAside>
+      </Page>,
+    )
+    fireEvent.click(trigger()!)
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    resizeTo(WIDE)
+    expect(aside()).not.toBeNull()
+  })
+})

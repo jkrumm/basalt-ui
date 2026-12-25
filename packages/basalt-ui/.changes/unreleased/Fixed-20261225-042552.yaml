@@ -1,0 +1,5 @@
+kind: Fixed
+body: A page aside without a state field shows its column again after its sheet was dismissed on a narrow page.
+time: 2026-12-25T04:25:52.639556+01:00
+custom:
+    Issues: "10750"
