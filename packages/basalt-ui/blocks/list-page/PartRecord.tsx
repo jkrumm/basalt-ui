@@ -1,4 +1,5 @@
 import { useFormat } from 'basalt-ui'
+import type { CalendarDate } from 'basalt-ui'
 import { useAppForm } from 'basalt-ui/form'
 import { Facts } from 'basalt-ui/page'
 import { Button } from 'basalt-ui/ui/button'
@@ -126,7 +127,7 @@ export function PartRecord({
               label: words.facts.stockValue,
               value: f.money(part.value, 'EUR', { maximumFractionDigits: 0 }),
             },
-            { label: words.facts.nextDelivery, value: f.date(Date.parse(part.nextDelivery)) },
+            { label: words.facts.nextDelivery, value: f.date(part.nextDelivery as CalendarDate) },
             { label: words.facts.replenishment, value: words.plan[part.plan] },
           ]}
         />
