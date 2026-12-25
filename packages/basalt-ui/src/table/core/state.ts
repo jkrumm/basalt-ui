@@ -155,6 +155,11 @@ function displayStore(id: string) {
   return persisted<TableDisplay>(`table:${id}`, { version: 1, initial: EMPTY_DISPLAY })
 }
 
+/** The internal member of a URL field handle: what the router is heading for, and on which entry. */
+type Heading = {
+  readonly '~heading'?: () => { at: string | undefined; value: TableState } | undefined
+}
+
 // ---- The hook -----------------------------------------------------------------------------
 
 export type TableStateOptions = {
@@ -192,7 +197,9 @@ export function useTableState(options: TableStateOptions): TableStateApi {
 
   const key = requestKey(value.request)
   // Writes compose: each starts from the previous write, not from the last render. A URL field
-  // commits late, so the last write stands until the committed request itself moves.
+  // commits late, so it starts from the search the router is heading for, which a `clear()` or a
+  // reset outside the table moves too. Any other handle keeps the last write until the committed
+  // request itself moves.
   const latest = useRef(value)
   const committed = useRef(key)
   useEffect(() => {
@@ -200,12 +207,25 @@ export function useTableState(options: TableStateOptions): TableStateApi {
     committed.current = key
     latest.current = value
   })
-  /** A write the handle has not handed back: still on its way, or refused. */
-  const pending = (): boolean => requestKey(latest.current.request) !== key
+  /** The router's entry and request as they stood before the last write. */
+  const sent = useRef<string>(undefined)
+  /** What the next write starts from, and the stamp it leaves behind. */
+  const base = (): { from: TableState; stamp?: string } => {
+    const heading = (options.handle as Heading | undefined)?.['~heading']?.()
+    if (heading === undefined) return { from: latest.current }
+    const stamp = `${heading.at}|${requestKey(heading.value.request)}`
+    // A router that has not moved since the last write refused it (or has yet to take it): keep it.
+    return { from: stamp === sent.current ? latest.current : heading.value, stamp }
+  }
+  /** A request the handle has not handed back: still on its way, or refused. */
+  const pending = (from: TableState): boolean => requestKey(from.request) !== key
   // The same value again goes to the handle while pending, so a refused pick can be made again.
-  const write = (next: TableState): void => {
-    if (next === latest.current && !pending()) return
+  const write = (patch: Partial<TableRequest>): void => {
+    const { from, stamp } = base()
+    const next = writeRequest(from, patch)
+    if (next === latest.current && !pending(next)) return
     latest.current = next
+    sent.current = stamp
     setValue(next)
   }
 
@@ -218,21 +238,23 @@ export function useTableState(options: TableStateOptions): TableStateApi {
     prevResetOn.current = options.resetOn
     if (options.resetOn === undefined || sameList(before, options.resetOn)) return
     options.onReset?.()
-    write(writeRequest(latest.current, { page: 1 }))
+    write({ page: 1 })
   })
 
   useEffect(() => {
-    if (options.paged === false || options.count === undefined || pending()) return
-    const { page, pageSize } = latest.current.request
+    if (options.paged === false || options.count === undefined) return
+    const { from } = base()
+    if (pending(from)) return
+    const { page, pageSize } = from.request
     const corrected = correctedPage(page, options.count, pageSize)
-    if (corrected !== page) write(writeRequest(latest.current, { page: corrected }))
+    if (corrected !== page) write({ page: corrected })
   })
 
   return {
     state: { ...value, request, display },
     request,
     display,
-    setRequest: (patch) => write(writeRequest(latest.current, patch)),
+    setRequest: write,
     setDisplay: (patch) => writeDisplay((prev) => ({ ...prev, ...patch })),
     updateDisplay: (next) => writeDisplay(next),
   }
