@@ -10,9 +10,9 @@ facts:
   what: |-
     packages/basalt-ui/src/data/query-client.ts, packages/basalt-ui/src/controls/submit.ts:46-86, their tests, one changie fragment.
   change: |-
-    Default mutations to networkMode "always"; the app's own config wins per key, as for queries. In submit.ts a thrown TypeError or NetworkError (data/unwrap.ts) becomes SUBMIT_FAILED, the sentence useShownError already translates, instead of the browser's "Failed to fetch"; add no message key. Do not import data/live/connection.ts: it imports @tanstack/react-query, which would then reach ./controls and turn the peer gate red (scripts/surface-gates.ts). Update submit.test.tsx:79-87, which expects "Network request failed".
+    Default mutations to networkMode "always"; the app's own config wins per key, as for queries. In submit.ts a thrown TypeError or NetworkError (data/unwrap.ts) becomes SUBMIT_FAILED, the sentence useShownError already translates, instead of the browser's "Failed to fetch"; add no message key. Test for it at the top of read(), so a nested one counts too: Eden answers an offline fetch with an error of status 503 whose `value` is the TypeError, and unwrap rethrows that error as it is. Do not import data/live/connection.ts: it imports @tanstack/react-query, which would then reach ./controls and turn the peer gate red (scripts/surface-gates.ts). Update submit.test.tsx:79-87, which expects "Network request failed".
   acceptance: |-
-    Tests: with onlineManager offline, a mutation rejects at once and nothing runs when it goes online again; a form with toSubmitErrors shows the sentence and Save works again; an app that sets networkMode "online" keeps the queue. make check-fast passes.
+    Tests: with onlineManager offline, a mutation rejects at once and nothing runs when it goes online again; a form with toSubmitErrors shows the sentence and Save works again without an edit, for a thrown TypeError, a NetworkError and an unwrapped { status: 503, value: new TypeError('Failed to fetch') }; an app that sets networkMode "online" keeps the queue. make check-fast passes.
   decided: |-
     The sweep's default: a failed save the reader sees, over a queue the reader does not. One revert. The fragment names the way back for an app that wants the queue.
   not: |-

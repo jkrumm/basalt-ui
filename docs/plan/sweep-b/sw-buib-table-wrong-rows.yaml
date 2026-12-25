@@ -22,13 +22,13 @@ facts:
     Write the failing test first for each, then:
     1. All-matching on a client table resolves data by the ids of the matched rows (keep data order); a changed page filter clears all-matching. Ticked ids keep rows a filter hides, as today.
     2. The correction reads page and pageSize from the last request written and waits while a written request has not come back through the handle. No write while count is undefined.
-    3. bodyOf and titleOf (use-data-table.ts:1001-1012) look the shown id up in options.data when it is not on the page: one lookup, no index over all rows, byId stays. The auto detail (:846-855) does the same. A row no longer loaded falls back as today.
+    3. bodyOf and titleOf (use-data-table.ts:1001-1012) look the shown id up in options.data when it is not on the page: one lookup, no index over all rows, byId stays. The auto detail (:846-855) does the same, but keeps its own body (AutoDetail) and its own title (detailTitle(model, row)): bodyOf and titleOf only know the declared detail. A row no longer loaded falls back as today.
     4. Show the total only when the loaded ticked rows are all of the selection.
     5. Add progress to NUMERIC_KINDS.
     6. 'more' with no cursor falls back to 'pages', on a client table and on a server table with rowCount.
-    7. Move the last written request only when the committed one changed (requestKey), and also when a navigation is refused.
+    7. Move the last written request only when the committed one changed (requestKey). Build no detection of a refused navigation: the handle's setter returns nothing and router.navigate's promise stays open when a blocker says no. Instead a write equal to the last written request still goes to the handle while that request is not the committed one, so the reader can make the same pick again. A later pick then carries the refused one along: name that in the closing note.
   acceptance: |-
-    New tests are red before and green after: client selectAll with q set hands run() only matching rows; a changed page filter clears all-matching; resetOn plus a smaller count lands on page 1, also with a handle that commits one render late and a non-empty selection; two filter picks with a render between them both stay, and a refused navigation resets; an edited row that sorts off the page updates in the open detail; the server total is absent on a partly loaded selection; a progress range survives encode and decode; 'more' with no cursor draws the pages. make check-fast passes.
+    New tests are red before and green after: client selectAll with q set hands run() only matching rows; a changed page filter clears all-matching; resetOn plus a smaller count lands on page 1, also with a handle that commits one render late and a non-empty selection; two filter picks with a render between them both stay; with a handle whose setter does nothing (a refused navigation) the same pick made twice reaches the setter twice; an edited row that sorts off the page updates in the open detail; the server total is absent on a partly loaded selection; a progress range survives encode and decode; 'more' with no cursor draws the pages. make check-fast passes.
   decided: |-
     The sweep's defaults: a wrong total is hidden, not estimated; server selection and the Selection shape stay as they are.
   not: |-
