@@ -20,8 +20,11 @@ export type Debounced<A extends unknown[]> = {
   pending(): boolean
 }
 
-/** What a draft reads off a router: where the reader is, from the moment a navigation starts. */
-type Page = { readonly state: { readonly location: { readonly pathname: string } } }
+/** What a draft reads off a router: the page on screen and the one a navigation is heading for. */
+type Address = { readonly pathname: string }
+type Page = {
+  readonly state: { readonly location: Address; readonly resolvedLocation?: Address | undefined }
+}
 type Origin = ReadonlyMap<Page, string>
 
 const lent: Page[] = []
@@ -34,7 +37,7 @@ export function lendPage(router: Page): () => void {
   return () => void lent.splice(lent.indexOf(router), 1)
 }
 
-/** Whether the write now running is a draft typed on another pathname than `router` is on. */
+/** Whether the write now running is a draft typed on another pathname than `router` is heading for. */
 export function draftLeftPage(router: Page): boolean {
   const from = running?.get(router)
   return from !== undefined && from !== router.state.location.pathname
@@ -74,7 +77,10 @@ export function debounce<A extends unknown[]>(
   return {
     call(...a) {
       args = a
-      origin = new Map(lent.map((page) => [page, page.state.location.pathname]))
+      // The page on screen: `location` already names the next one while it still loads.
+      origin = new Map(
+        lent.map((page) => [page, (page.state.resolvedLocation ?? page.state.location).pathname]),
+      )
       if (trailing !== null) clearTimeout(trailing)
       trailing = setTimeout(flush, ms)
       if (o?.maxWait !== undefined && ceiling === null) ceiling = setTimeout(flush, o.maxWait)

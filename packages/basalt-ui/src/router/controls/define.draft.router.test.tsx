@@ -103,5 +103,23 @@ for (const scope of ['page', 'global'] as const) {
       await screen.findByText('slow page')
       expect(address(router)).toBe('/slow')
     })
+
+    test.each(['during the load', 'after the load'])(
+      'typed while the next route loads is dropped when its timer fires %s',
+      async (when) => {
+        const { router, type, finishLoading } = await mount(scope)
+        jest.useFakeTimers()
+        await act(async () => {
+          void router.navigate({ to: '/slow' } as never)
+        })
+        type('abc')
+        const fire = () => act(() => void jest.advanceTimersByTime(DELAY))
+        if (when === 'during the load') fire()
+        jest.useRealTimers()
+        await finishLoading()
+        await screen.findByText('slow page')
+        expect(address(router)).toBe('/slow')
+      },
+    )
   })
 }
