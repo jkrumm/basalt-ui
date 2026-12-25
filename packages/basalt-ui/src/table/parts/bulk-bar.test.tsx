@@ -9,6 +9,7 @@ import type { ReactElement } from 'react'
 import type { Action } from '../../core/action'
 import type { BulkTarget, UseDataTable } from '../contract'
 import { col } from '../core/kinds'
+import { BulkBar } from './bulk-bar'
 import { DataTable } from './data-table'
 import { TableToolbar } from './toolbar'
 import { useDataTable } from '../use-data-table'
@@ -171,5 +172,31 @@ describe('BulkBar with a TableToolbar', () => {
     const total = within(bar() as HTMLElement).getByText(/^Amount \(EUR\):/)
     expect(total.className).toContain('tabular-nums')
     expect(total.textContent).toBe('Amount (EUR): 40.00')
+  })
+})
+
+describe('BulkBar list form', () => {
+  test('renders nothing at 0 and the count and actions otherwise', () => {
+    const onClick = mock(() => undefined)
+    const { container, rerender } = render(
+      <BulkBar
+        count={0}
+        onClear={() => undefined}
+        actions={[{ id: 'a', label: 'Archive', run: onClick }]}
+      />,
+    )
+    expect(container.firstChild).toBeNull()
+    rerender(
+      <BulkBar
+        count={2}
+        onClear={() => undefined}
+        actions={[{ id: 'a', label: 'Archive', run: onClick }]}
+      />,
+    )
+    expect(screen.getByRole('toolbar', { name: 'Bulk actions' }).textContent).toContain(
+      '2 selected',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
+    expect(onClick).toHaveBeenCalledTimes(1)
   })
 })

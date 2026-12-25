@@ -129,7 +129,7 @@ function FileCard({ file }: { file: MailAttachment }): ReactElement {
  * @instead MailList, Message
  *
  * @example
- * <MailThread label={thread.subject} messages={thread.messages} reply={<ReplyBar />} />
+ * <MailThread key={thread.id} label={thread.subject} messages={thread.messages} reply={<ReplyBar />} />
  */
 export function MailThread({
   label,

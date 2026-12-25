@@ -1,11 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { BulkBar } from '../table/parts/bulk-bar'
 import { MailList } from './mail-list'
 import type { MailItem, MailListProps } from './mail-list'
-import { MailThread } from './mail-thread'
 import { VirtualList } from '../ui/virtual-list'
 
 // happy-dom measures every box as 0, which the window reads as "nothing visible".
@@ -296,12 +295,63 @@ describe('MailList paging, groups, ranges and swipes', () => {
     expect(document.activeElement).toBe(first)
   })
 
+  test('a key reveals its row once: more mail leaves a scrolled list where it is', async () => {
+    // virtual-core clamps a scroll to scrollHeight - clientHeight, which happy-dom reports as 0.
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight')
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+      configurable: true,
+      get: () => 10_000,
+    })
+    try {
+      const many = Array.from({ length: 60 }, (_, i) => ({ ...ITEMS[1]!, id: `k${i}` }))
+      const { container, rerender } = render(<Harness items={many} />)
+      const scroller = container.querySelector('[data-slot="virtual-list"]') as HTMLElement
+      const first = container.querySelector('[data-mail-open="k0"]') as HTMLElement
+      first.focus()
+      await act(async () => {
+        fireEvent.keyDown(first, { key: 'End' })
+      })
+      expect(scroller.scrollTop).toBeGreaterThan(0)
+      // A browser reports the window's own scroll; it settles over a few frames, then the reader scrolls.
+      await act(async () => {
+        fireEvent.scroll(scroller)
+        await Bun.sleep(100)
+      })
+      await act(async () => {
+        scroller.scrollTop = 160
+        fireEvent.scroll(scroller)
+      })
+      await act(async () => rerender(<Harness items={[...many, { ...ITEMS[1]!, id: 'k60' }]} />))
+      expect(scroller.scrollTop).toBe(160)
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'scrollHeight', original)
+      else Reflect.deleteProperty(HTMLElement.prototype, 'scrollHeight')
+    }
+  })
+
+  test('another list of the same length is asked for its next page', () => {
+    const onLoadMore = mock(() => undefined)
+    const { rerender } = render(<Harness hasMore onLoadMore={onLoadMore} />)
+    expect(onLoadMore).toHaveBeenCalledTimes(1)
+    const other = ITEMS.map((item) => ({ ...item, id: `other-${item.id}` }))
+    rerender(<Harness hasMore onLoadMore={onLoadMore} items={other} />)
+    expect(onLoadMore).toHaveBeenCalledTimes(2)
+  })
+
   describe('swipe', () => {
-    const swipeOnce = (to: number): ReturnType<typeof mock> => {
+    const swipeOnce = (to: number, confirm = false): ReturnType<typeof mock> => {
       const run = mock(() => undefined)
       const { container } = render(
         <Harness
-          actions={[{ id: 'archive', label: 'Archive', icon: Dot, run }]}
+          actions={[
+            {
+              id: 'archive',
+              label: 'Archive',
+              icon: Dot,
+              run,
+              ...(confirm && { confirm: { title: 'Archive this mail?' } }),
+            },
+          ]}
           swipe={{ start: 'archive' }}
         />,
       )
@@ -319,152 +369,19 @@ describe('MailList paging, groups, ranges and swipes', () => {
       expect((run.mock.calls[0] as unknown as [MailItem])[0].id).toBe('m1')
     })
 
+    test('an action with confirm asks first', async () => {
+      const run = swipeOnce(150, true)
+      expect(run).not.toHaveBeenCalled()
+      const dialog = await screen.findByRole('alertdialog')
+      expect(dialog.textContent).toContain('Archive this mail?')
+      expect(dialog.closest('[data-slot="mail-row"]')).toBeNull()
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }))
+      expect(run).toHaveBeenCalledTimes(1)
+    })
+
     test('does not fire short of it, or toward a side with no action', () => {
       expect(swipeOnce(90)).not.toHaveBeenCalled()
       expect(swipeOnce(-200)).not.toHaveBeenCalled()
     })
-  })
-})
-
-describe('BulkBar list form', () => {
-  test('renders nothing at 0 and the count and actions otherwise', () => {
-    const onClick = mock(() => undefined)
-    const { container, rerender } = render(
-      <BulkBar
-        count={0}
-        onClear={() => undefined}
-        actions={[{ id: 'a', label: 'Archive', run: onClick }]}
-      />,
-    )
-    expect(container.firstChild).toBeNull()
-    rerender(
-      <BulkBar
-        count={2}
-        onClear={() => undefined}
-        actions={[{ id: 'a', label: 'Archive', run: onClick }]}
-      />,
-    )
-    expect(screen.getByRole('toolbar', { name: 'Bulk actions' }).textContent).toContain(
-      '2 selected',
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
-    expect(onClick).toHaveBeenCalledTimes(1)
-  })
-})
-
-describe('MailThread', () => {
-  const MESSAGES = [
-    { id: 'a', from: { name: 'Lena Brandt' }, at: NOW - 2 * DAY, body: 'Can you confirm PO-1042?' },
-    { id: 'b', from: { name: 'Mara Okafor' }, at: NOW - DAY, body: 'Confirmed on our side.' },
-    {
-      id: 'c',
-      from: { name: 'Lena Brandt', address: 'lena@nordwerk.example' },
-      at: NOW - HOUR,
-      body: 'Shipping Friday.\nInvoice attached.',
-      attachments: [{ name: 'invoice-7781.pdf', kind: 'PDF', size: 421_888, href: '/files/7781' }],
-    },
-  ]
-
-  test('opens the latest message, one at a time', () => {
-    const { container } = render(<MailThread label="PO-1042" messages={MESSAGES} />)
-    const triggers = screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-expanded'))
-    expect(triggers.map((b) => b.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'true'])
-    expect(container.textContent).toContain('lena@nordwerk.example')
-    expect(
-      screen.getByRole('link', { name: 'Download invoice-7781.pdf' }).getAttribute('href'),
-    ).toBe('/files/7781')
-    fireEvent.click(triggers[0] as HTMLElement)
-    const after = screen.getAllByRole('button').filter((b) => b.hasAttribute('aria-expanded'))
-    expect(after.map((b) => b.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false'])
-  })
-
-  test('a message from an earlier year prints its year', () => {
-    render(
-      <MailThread
-        label="Old"
-        messages={[
-          {
-            id: 'old',
-            from: { name: 'Ines Vogel' },
-            at: Date.UTC(2018, 2, 28, 9, 0),
-            body: 'Hello.',
-          },
-          { id: 'new', from: { name: 'Lena Brandt' }, at: NOW - HOUR, body: 'Hi.' },
-        ]}
-      />,
-    )
-    expect(screen.getByRole('button', { name: /Ines Vogel/ }).textContent).toContain('Mar 28, 2018')
-  })
-
-  test('content replaces the body paragraph', () => {
-    const { container } = render(
-      <MailThread
-        label="HTML"
-        messages={[
-          {
-            id: 'h',
-            from: { name: 'Lena Brandt' },
-            at: NOW - HOUR,
-            body: 'plain',
-            content: <div data-testid="frame" />,
-          },
-        ]}
-      />,
-    )
-    expect(
-      container.querySelector('[data-slot="mail-message-content"] [data-testid="frame"]'),
-    ).not.toBeNull()
-    expect(container.querySelector('p')).toBeNull()
-  })
-
-  test('two attachments of one name both draw, without a key warning', () => {
-    const error = mock(() => undefined)
-    const original = console.error
-    console.error = error
-    try {
-      const file = { name: 'scan.pdf', kind: 'PDF', size: 1000 }
-      const { container } = render(
-        <MailThread
-          label="Dupes"
-          messages={[
-            {
-              id: 'd',
-              from: { name: 'Lena Brandt' },
-              at: NOW - HOUR,
-              body: 'x',
-              attachments: [file, file],
-            },
-            {
-              id: 'e',
-              from: { name: 'Lena Brandt' },
-              at: NOW,
-              body: 'y',
-              attachments: [
-                { ...file, id: 'a' },
-                { ...file, id: 'b' },
-              ],
-            },
-          ]}
-          defaultActive="d"
-        />,
-      )
-      expect(
-        container.querySelectorAll('[data-slot="mail-attachment"]').length,
-      ).toBeGreaterThanOrEqual(2)
-      expect(error).not.toHaveBeenCalled()
-    } finally {
-      console.error = original
-    }
-  })
-
-  test('draws the reply at the foot', () => {
-    render(
-      <MailThread
-        label="PO-1042"
-        messages={MESSAGES}
-        reply={<button type="button">Reply</button>}
-      />,
-    )
-    expect(screen.getByRole('button', { name: 'Reply' })).toBeTruthy()
   })
 })

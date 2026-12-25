@@ -34,5 +34,5 @@ MailThread({ label, messages, defaultActive, reply, detail, }: MailThreadProps):
 ## Example
 
 ```tsx
-<MailThread label={thread.subject} messages={thread.messages} reply={<ReplyBar />} />
+<MailThread key={thread.id} label={thread.subject} messages={thread.messages} reply={<ReplyBar />} />
 ```
