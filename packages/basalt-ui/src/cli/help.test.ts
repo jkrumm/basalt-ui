@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { EJECT_HELP } from './eject/help'
-import { unknownFlag, USAGE } from './help'
+import { COMMAND_OPTIONS, unknownFlag, USAGE } from './help'
 import { run } from './index'
 import { MANIFEST_PATH } from './manifest'
 
@@ -163,6 +163,34 @@ describe('run() --version and the unknown-flag gate', () => {
     const { code, log } = capture(() => run(['doctor', '--json', '--help'], dir))
     expect(code).toBe(0)
     expect(log).toContain('Usage: basalt')
+  })
+})
+
+describe('per-command help', () => {
+  it('prints one block for <command> --help, the synopsis for an unknown command, all for --help', () => {
+    const all = capture(() => run(['--help'], dir)).log
+    const doctor = capture(() => run(['doctor', '--help'], dir)).log
+    expect(doctor).toStartWith('Usage: basalt-ui doctor')
+    expect(doctor).toContain('checks on THIS install')
+    expect(doctor).not.toContain('tokens:css')
+    expect(doctor.length).toBeLessThan(all.length / 5)
+    const shot = capture(() => run(['shot', '--help'], dir)).log
+    for (const flag of ['--api', '--local-storage', '--header', 'shot detect [--out'])
+      expect(shot).toContain(flag)
+    const unknown = capture(() => run(['bogus'], dir)).log
+    expect(unknown).toContain("unknown command 'bogus'")
+    expect(unknown).not.toContain('checks on THIS install')
+  })
+
+  it('every dispatched verb has its own help', () => {
+    const all = capture(() => run(['--help'], dir)).log
+    for (const verb of Object.keys(COMMAND_OPTIONS)) {
+      const help = capture(() => run([verb, '--help'], dir)).log
+      expect({ verb, own: help.length < all.length / 2 && help.includes(verb) }).toEqual({
+        verb,
+        own: true,
+      })
+    }
   })
 })
 

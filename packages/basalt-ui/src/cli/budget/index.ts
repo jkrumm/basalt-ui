@@ -137,6 +137,32 @@ export function writeBudget(dir: string, budget: Budget): void {
   writeFileSync(path, serializeBudget(budget), 'utf8')
 }
 
+export type Ceiling = 'ejects' | 'adopted'
+
+/** The budget after a raise: `field` at `max(ceiling, needed)` and one `raises` row appended. */
+export function raiseBudget(
+  budget: Budget,
+  field: Ceiling,
+  needed: number,
+  consumer: string,
+): Budget {
+  const from = budget[field]
+  const to = Math.max(from, needed)
+  return { ...budget, [field]: to, raises: [...budget.raises, { field, from, to, consumer }] }
+}
+
+/**
+ * The budget after a lowering: each ceiling set to the most any root holds (never below a count that
+ * is there, never above the ceiling it had). Null when both ceilings already match.
+ */
+export function lowerBudget(budget: Budget, counts: Record<Ceiling, number>): Budget | null {
+  const ejects = Math.min(budget.ejects, counts.ejects)
+  const adopted = Math.min(budget.adopted, counts.adopted)
+  return ejects === budget.ejects && adopted === budget.adopted
+    ? null
+    : { ...budget, ejects, adopted }
+}
+
 /** `1 eject is` / `2 ejects are`: the counted figure and its verb agreeing in number (`adopted` has no plural). */
 export function countedFigure(name: string, count: number): string {
   const noun = name === 'adopted' || count !== 1 ? name : name.replace(/s$/, '')

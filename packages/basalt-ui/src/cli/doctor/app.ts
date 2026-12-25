@@ -40,6 +40,12 @@ type Source = { file: string; text: string }
 const load = (ctx: Ctx, files: readonly string[]): Source[] =>
   files.map((file) => ({ file, text: readText(ctx.root, file) ?? '' }))
 
+/** Vite and Astro configs as code: a commented-out plugin is not wired. */
+const loadConfigs = (ctx: Ctx, files: readonly string[]): Source[] =>
+  load(ctx, files)
+    .filter((s) => s.text !== '')
+    .map(({ file, text }) => ({ file, text: tokenize(text).code }))
+
 const parentOf = (root: string): string =>
   root.includes('/') ? root.slice(0, root.lastIndexOf('/')) : '.'
 /** The install root and `mine`, less a directory only `theirs` names. */
@@ -63,7 +69,7 @@ function astroConfigs(ctx: Ctx, roots: readonly string[]): Source[] {
       dir === '.' ? `astro.config.${ext}` : `${dir}/astro.config.${ext}`,
     ),
   )
-  return load(ctx, candidates).filter((s) => s.text !== '')
+  return loadConfigs(ctx, candidates)
 }
 
 /** site: `basaltAstro()` from `basalt-ui/astro` sits in the Astro config, after `react()`. */
@@ -161,7 +167,7 @@ function viteConfigs(ctx: Ctx, roots: readonly string[], others: readonly string
       dir === '.' ? `vite.config.${ext}` : `${dir}/vite.config.${ext}`,
     ),
   )
-  return load(ctx, candidates).filter((s) => s.text !== '')
+  return loadConfigs(ctx, candidates)
 }
 
 const ROUTER_STEP = '(basalt-app setup: Router entry)'

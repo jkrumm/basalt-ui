@@ -155,6 +155,19 @@ describe('check 12: app wiring', () => {
     )
   })
 
+  it('reads a commented-out basalt() and tailwindcss() as not wired', async () => {
+    const config =
+      "import basalt from 'basalt-ui/vite'\n// plugins: [basalt(), tailwindcss()]\nexport default { plugins: [tanstackRouter({ autoCodeSplitting: true }), react()] }\n"
+    const r = await runCheck(makeTree('app', { 'vite.config.ts': config }), 12)
+    expect(r.detail).toContain('the plugins must be [')
+  })
+
+  it('reads no site wiring order from a comment above the integrations', async () => {
+    const config = `// basaltAstro() goes after react()\n${SITE}`
+    const r = await runCheck(makeTree('site', { 'astro.config.mjs': config }), 12)
+    expect(r.status).toBe('pass')
+  })
+
   it('fails notify without a ToastHost, and passes with one', async () => {
     const notifying = "import { notify } from 'basalt-ui'\nnotify({ message: 'x' })\n"
     const r = await runCheck(makeTree('app', { 'src/toast.tsx': notifying }), 12)

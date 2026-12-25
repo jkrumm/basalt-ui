@@ -1,11 +1,8 @@
 /**
  * The eject half of the ledger (primitives-distribution section 5): the typed `manifest.ejected`
- * row the shared manifest reader keeps as an opaque object, the per-root base copy, and
- * `.basalt/budget.json`, which `eject` writes only through `--raise` (CE4).
+ * row the shared manifest reader keeps as an opaque object, and the per-root base copy. The ceiling
+ * those rows count against is `../budget`.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-
 import type { Manifest } from '../manifest'
 
 export const ORIGINS = ['seed', 'adopted', 'local'] as const
@@ -20,10 +17,6 @@ export type EjectedRow = {
   reason: string
   origin: Origin
 }
-
-/** Starting ceiling per root when no budget.json exists (ARCHITECTURE 4.2, J). */
-export const DEFAULT_EJECTS = 3
-export const BUDGET_PATH = '.basalt/budget.json'
 
 export const rowKey = (root: string, name: string): string => `${root}#${name}`
 
@@ -104,71 +97,4 @@ export function countRows(rows: ReadonlyMap<string, EjectedRow>): Counts {
     else ejects++
   }
   return { ejects, adopted }
-}
-
-export type Raise = { field: string; from: unknown; to: unknown; consumer: string }
-
-/** budget.json as written, key order kept; null when the install has none. */
-export type BudgetRead = { data: Record<string, unknown> } | { error: string } | null
-
-export function readBudget(installRoot: string): BudgetRead {
-  const path = join(installRoot, BUDGET_PATH)
-  if (!existsSync(path)) return null
-  try {
-    const data: unknown = JSON.parse(readFileSync(path, 'utf8'))
-    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-      return { error: `${BUDGET_PATH} must be a JSON object` }
-    }
-    return { data: data as Record<string, unknown> }
-  } catch {
-    return { error: `${BUDGET_PATH} is not valid JSON` }
-  }
-}
-
-/** The ceiling a field holds, or its starting value when unset. */
-export function ceilingOf(budget: Record<string, unknown> | null, field: keyof Counts): number {
-  const value = budget?.[field]
-  if (typeof value === 'number') return value
-  return field === 'ejects' ? DEFAULT_EJECTS : 0
-}
-
-/**
- * The budget after a raise: `field` set to `max(ceiling, needed)` and one `raises` row appended.
- * A missing budget.json starts as `{ ejects, raises }` only; `migrate` owns the other fields.
- */
-export function raiseBudget(
-  budget: Record<string, unknown> | null,
-  field: keyof Counts,
-  needed: number,
-  consumer: string,
-): Record<string, unknown> {
-  const from = ceilingOf(budget, field)
-  const to = Math.max(from, needed)
-  const next: Record<string, unknown> = budget === null ? { ejects: DEFAULT_EJECTS } : { ...budget }
-  next[field] = to
-  const raises = Array.isArray(next['raises']) ? [...(next['raises'] as unknown[])] : []
-  raises.push({ field, from, to, consumer } satisfies Raise)
-  next['raises'] = raises
-  return next
-}
-
-/**
- * The budget after a lowering: each ceiling set to the most any root holds (never below a count that
- * is there, never above the ceiling it had). `next` is null when both ceilings already match.
- */
-export function lowerBudget(
-  budget: Record<string, unknown>,
-  counts: Counts,
-): Record<string, unknown> | null {
-  const next = { ...budget }
-  for (const field of ['ejects', 'adopted'] as const) {
-    if (counts[field] < ceilingOf(budget, field)) next[field] = counts[field]
-  }
-  return next['ejects'] === budget['ejects'] && next['adopted'] === budget['adopted'] ? null : next
-}
-
-export function writeBudget(installRoot: string, budget: Record<string, unknown>): void {
-  const path = join(installRoot, BUDGET_PATH)
-  mkdirSync(dirname(path), { recursive: true })
-  writeFileSync(path, `${JSON.stringify(budget, null, 2)}\n`)
 }

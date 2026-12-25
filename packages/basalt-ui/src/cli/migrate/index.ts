@@ -149,6 +149,60 @@ function importKeys(census: Census, from: ImportFrom): string[] {
   })
 }
 
+/** A comment or a quoted string starting here, as the index after it; `from` when neither does. */
+function skipped(text: string, from: number, spansLines: boolean): number {
+  const two = text.slice(from, from + 2)
+  if (two === '//') {
+    const end = text.indexOf('\n', from)
+    return end === -1 ? text.length : end
+  }
+  if (two === '/*') {
+    const end = text.indexOf('*/', from + 2)
+    return end === -1 ? text.length : end + 2
+  }
+  const quote = text[from] as string
+  if (!'"\'`'.includes(quote)) return from
+  for (let i = from + 1; i < text.length; i++) {
+    if (text[i] === '\\') i++
+    else if (text[i] === quote) return i + 1
+    // Inside braces an unclosed quote on its line is JSX text (`<b>don't</b>`), not a string.
+    else if (text[i] === '\n' && !spansLines && quote !== '`') break
+  }
+  return from
+}
+
+/**
+ * The attribute names of the opening tag whose element name ends at `from`: what sits outside every
+ * brace, type argument, string and comment, up to the closing `>`.
+ */
+function tagAttributes(text: string, from: number): string {
+  let names = ''
+  let braces = 0
+  let angles = 0
+  for (let i = from; i < text.length; i++) {
+    const end = skipped(text, i, braces === 0 && angles === 0)
+    if (end !== i) {
+      names += ' '
+      i = end - 1
+      continue
+    }
+    const ch = text[i] as string
+    if (ch === '=' && text[i + 1] === '>') i++
+    else if ('{(['.includes(ch)) braces++
+    else if ('})]'.includes(ch)) braces--
+    else if (braces === 0 && ch === '<') angles++
+    else if (braces === 0 && ch === '>') {
+      if (angles === 0) break
+      angles--
+    } else if (braces === 0 && angles === 0) {
+      names += ch
+      continue
+    }
+    names += ' '
+  }
+  return names
+}
+
 /**
  * Whether an importing file still writes the removed member: for a prop row, the attribute inside
  * the component's own opening tag; for a compound member, `Local.member`.
@@ -158,10 +212,14 @@ function memberStillUsed(census: Census, key: string, member: string, kind: stri
   for (const [file, local] of census.importers.get(key) ?? []) {
     const text = census.text.get(file) ?? ''
     const at = escapeRe(local)
-    const pattern = REMOVING_PROP.has(kind)
-      ? new RegExp(`<${at}(?![\\w$])[^>]*(?<![\\w$-])${name}\\s*=`)
-      : new RegExp(`(?<![\\w$])${at}\\.${name}(?![\\w$])`)
-    if (pattern.test(text)) return true
+    if (!REMOVING_PROP.has(kind)) {
+      if (new RegExp(`(?<![\\w$])${at}\\.${name}(?![\\w$])`).test(text)) return true
+      continue
+    }
+    const attribute = new RegExp(`(?<![\\w$:-])${name}(?![\\w$:-])`)
+    for (const tag of text.matchAll(new RegExp(`<${at}(?![\\w$])`, 'g'))) {
+      if (attribute.test(tagAttributes(text, tag.index + tag[0].length))) return true
+    }
   }
   return false
 }
@@ -393,6 +451,9 @@ function formatReport(report: MigrateReport): string {
     lines.push(
       `  selector ${a.from}]${a.to === undefined ? '' : ` -> ${a.to}`}  at ${a.at[0] ?? ''}`,
     )
+  for (const r of report.rules)
+    lines.push(`  rule ${r.old}${r.new === undefined ? '' : ` -> ${r.new}`}`)
+  for (const u of report.urls) lines.push(`  url ${u.store}`)
   lines.push(...classLines(report))
   if (report.unmapped.length > 0) {
     lines.push(`unmapped (imported, no row): ${report.unmapped.map((u) => u.symbol).join(', ')}`)

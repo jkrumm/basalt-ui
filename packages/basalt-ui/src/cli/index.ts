@@ -12,7 +12,7 @@ import { add } from './add'
 import { ADD_HELP } from './add/help'
 import { eject } from './eject'
 import { EJECT_HELP } from './eject/help'
-import { COMMAND_OPTIONS, USAGE, unknownFlag } from './help'
+import { COMMAND_OPTIONS, SYNOPSIS, USAGE, commandUsage, unknownFlag } from './help'
 import { init } from './init/index'
 import { isHookCall, lint } from './lint'
 import { migrate } from './migrate'
@@ -40,17 +40,15 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
     flags.includes('--help') ||
     flags.includes('-h')
   ) {
-    // A command with its own help text prints it; the rest print the one usage.
-    // `init`'s help is its own block of the one usage, from its line to the next command's.
-    // The blank line is the anchor: the synopsis at the top names every command too.
-    const start = USAGE.indexOf('\n\ninit --profile')
-    const initHelp = USAGE.slice(start, USAGE.indexOf('\n\nsync [--check]', start)).trim()
-    const own: Partial<Record<string, string>> = {
-      add: ADD_HELP,
-      eject: EJECT_HELP,
-      init: initHelp,
+    // A command prints its own help, an unknown one the synopsis, no command everything.
+    if (cmd === undefined || cmd === 'help' || cmd === '--help' || cmd === '-h') console.log(USAGE)
+    else if (cmd === 'add') console.log(ADD_HELP)
+    else if (cmd === 'eject') console.log(EJECT_HELP)
+    else {
+      const block = commandUsage(cmd)
+      const usage = cmd === 'init' ? block : `Usage: basalt-ui ${block}`
+      console.log(block === null ? SYNOPSIS : usage)
     }
-    console.log(own[cmd ?? ''] ?? USAGE)
     return 0
   }
   // Before dispatch, like --help: it answers "which basalt-ui is running" as one bare line.
@@ -108,7 +106,7 @@ export function run(argv: string[], cwd: string = process.cwd()): number | Promi
           ? 'basalt-ui: no command given.\n'
           : `basalt-ui: unknown command '${cmd}'.\n`,
       )
-      console.error(USAGE)
+      console.error(SYNOPSIS)
       return 1
   }
 }

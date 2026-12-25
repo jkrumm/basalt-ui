@@ -11,14 +11,15 @@
  */
 import { spawnSync } from 'node:child_process'
 import {
+  copyFileSync,
   cpSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   rmSync,
   rmdirSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -287,10 +288,13 @@ export function shadowInstall(root: string, roots: readonly string[]): string {
     if (rootHeads.has(name) && name !== '.basalt') continue
     const from = resolve(root, name)
     const to = resolve(shadow, name)
-    if (name === 'node_modules' || (lstatSync(from).isSymbolicLink() && entry.isDirectory())) {
+    if (name === 'node_modules') {
       symlinkSync(from, to)
     } else if (name === '.basalt' || (entry.isFile() && CONFIG_FILE.test(name))) {
       cpSync(from, to, { recursive: true })
+    } else if (entry.isSymbolicLink() && CONFIG_FILE.test(name) && linksToFile(from)) {
+      // Copied by its target: the link itself would point into the real tree, or nowhere.
+      copyFileSync(from, to)
     }
   }
   for (const r of roots) {
@@ -303,6 +307,16 @@ export function shadowInstall(root: string, roots: readonly string[]): string {
     }
   }
   return shadow
+}
+
+/** False for a link to a directory or to nothing. */
+function linksToFile(path: string): boolean {
+  try {
+    return statSync(path).isFile()
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false
+    throw error
+  }
 }
 
 /** The top-level files lint and the hook read: dotfiles and config-like `json`, `jsonc`, `mjs`, `cjs` and `ts` files. */
