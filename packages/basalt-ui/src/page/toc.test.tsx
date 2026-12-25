@@ -383,6 +383,29 @@ describe('Toc — a clicked entry', () => {
   })
 })
 
+describe('Toc — the browser’s history and clicks', () => {
+  test('a contents click keeps the history state it found', () => {
+    installFakeIntersectionObserver()
+    render(<PortHarness items={TWO_ITEMS} />)
+    history.replaceState({ seeded: 7 }, '')
+    fireEvent.click(linkFor('Section B'))
+    expect(window.location.hash).toBe('#sec-b')
+    expect(history.state).toEqual({ seeded: 7 })
+  })
+
+  test.each([
+    { metaKey: true },
+    { ctrlKey: true },
+    { shiftKey: true },
+    { altKey: true },
+    { button: 1 },
+  ])('a click with %p is left to the browser', (init) => {
+    installFakeIntersectionObserver()
+    render(<PortHarness items={TWO_ITEMS} />)
+    expect(fireEvent.click(linkFor('Section B'), init)).toBe(true)
+  })
+})
+
 describe('Toc — collected labels', () => {
   test("a heading with a definition is named by its own words, not the panel's", async () => {
     installFakeIntersectionObserver()
