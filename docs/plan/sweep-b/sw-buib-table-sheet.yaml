@@ -15,9 +15,9 @@ facts:
   what: |-
     packages/basalt-ui/src/table/table.css, a small generator beside the others in packages/basalt-ui/scripts with a --check in gen-check and its write form in make regen, table-css.test.ts.
   change: |-
-    1. A generator with one template for each tier and the four thresholds. The sheet stays committed at the same path; selectors, order and the lint waivers stay. 2. Add the missing 'always' rules.
+    1. A generator with one template for each tier and the four thresholds. The sheet stays committed at the same path; selectors, order and the lint waivers stay. 'always' also differs elsewhere: its skeleton rules stand before the cards rules (table.css:2343; at :908 they follow them), and it has none of the data-phone='scroll' and grid-unpin rules (:918-958). The template keeps both differences. 2. Add only the two mono-id 'fields' rules to 'always'; name the absent scroll rules in the pull request and leave them absent.
   acceptance: |-
-    The first commit leaves the formatted sheet byte-identical. The second names the bytes it adds: the gate at table-css.test.ts is about 15 B from its limit. A hand edit of the sheet fails --check. The browser and layout jobs are green.
+    The first commit leaves the formatted sheet byte-identical. The second adds about 50 B gzipped to today's 12,485, over the 12,500 gate at table-css.test.ts: raise that limit with a comment line naming the bytes, as earlier additions did; shorten no waiver or comment in the sheet to fit. A hand edit of the sheet fails --check. The browser and layout jobs are green.
   decided: |-
     The sweep's defaults, one commit per numbered point so each reverts alone.
   not: |-
