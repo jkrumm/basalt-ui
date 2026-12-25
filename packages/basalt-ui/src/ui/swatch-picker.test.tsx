@@ -144,3 +144,19 @@ describe('swatch-picker', () => {
     for (const part of swatchPickerParts) expect(html).toContain(`data-slot="${part}"`)
   })
 })
+
+test('menu: a disabled picker submits nothing with a native form', () => {
+  const { container } = render(
+    <form>
+      <SwatchPicker
+        aria-label="Stage color"
+        display="menu"
+        name="color"
+        options={options}
+        value="good"
+        disabled
+      />
+    </form>,
+  )
+  expect([...new FormData(container.querySelector('form')!)]).toEqual([])
+})

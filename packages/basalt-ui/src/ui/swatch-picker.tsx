@@ -265,7 +265,9 @@ export function SwatchPicker({
       >
         {grid}
       </PopoverContent>
-      {name !== undefined && <input type="hidden" name={name} value={picked?.value ?? ''} />}
+      {name !== undefined && (
+        <input type="hidden" name={name} value={picked?.value ?? ''} disabled={disabled} />
+      )}
     </Popover>
   )
 }

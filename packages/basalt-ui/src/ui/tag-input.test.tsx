@@ -110,3 +110,12 @@ describe('tag-input', () => {
     for (const part of tagInputParts) expect(html).toContain(`data-slot="${part}"`)
   })
 })
+
+test('a disabled field submits nothing with a native form', () => {
+  const { container } = render(
+    <form>
+      <TagInput aria-label="Invitees" name="to" defaultValue={['a@x.io']} disabled />
+    </form>,
+  )
+  expect([...new FormData(container.querySelector('form')!)]).toEqual([])
+})
