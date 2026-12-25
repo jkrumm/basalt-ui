@@ -28,6 +28,16 @@ export function isSelected(selection: Selection, id: string): boolean {
   return selection.kind === 'ids' ? selection.ids.includes(id) : !selection.excluded.includes(id)
 }
 
+/** `isSelected` for one pass over many rows: one `Set`, so the list is not searched once per row. */
+function lookup(selection: Selection): (id: string) => boolean {
+  if (selection.kind === 'ids') {
+    const ticked = new Set(selection.ids)
+    return (id) => ticked.has(id)
+  }
+  const excluded = new Set(selection.excluded)
+  return (id) => !excluded.has(id)
+}
+
 /** Rows ticked: the ids, or the matching count less the excluded ones. */
 export function selectedCount(selection: Selection): number {
   return selection.kind === 'ids'
@@ -61,7 +71,7 @@ export function toggleRow(selection: Selection, id: string): Selection {
 /** The header tick for the rows on screen: all of them selected unticks them, else ticks them. */
 export function toggleRows(selection: Selection, ids: readonly string[]): Selection {
   if (ids.length === 0) return selection
-  const all = ids.every((id) => isSelected(selection, id))
+  const all = ids.every(lookup(selection))
   if (selection.kind === 'ids') {
     return {
       kind: 'ids',
@@ -92,7 +102,8 @@ export function selectedRows<T>(
   data: readonly T[],
   getRowId: (row: T) => string,
 ): T[] {
-  return data.filter((row) => isSelected(selection, getRowId(row)))
+  const selected = lookup(selection)
+  return data.filter((row) => selected(getRowId(row)))
 }
 
 // ---- The hook -----------------------------------------------------------------------------
@@ -124,6 +135,7 @@ export function useSelection<T>(options: SelectionOptions<T>): SelectionApi<T> {
   const [own, setOwn] = useState<Selection>(EMPTY_SELECTION)
   const stored = controlled ? controlled.value : own
   const selection = useMemo(() => reconcile(stored, request), [stored, request])
+  const selected = useMemo(() => lookup(selection), [selection])
 
   const commit = useCallback(
     (next: Selection): void => {
@@ -144,7 +156,7 @@ export function useSelection<T>(options: SelectionOptions<T>): SelectionApi<T> {
   return {
     selection,
     count: selectedCount(selection),
-    isSelected: (id) => isSelected(selection, id),
+    isSelected: selected,
     toggle: (id) => commit(toggleRow(selection, id)),
     togglePage: (ids) => commit(toggleRows(selection, ids)),
     selectAllMatching: (count) => commit(selectAllMatching(request, count)),
