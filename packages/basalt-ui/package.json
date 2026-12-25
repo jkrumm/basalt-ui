@@ -604,7 +604,7 @@
     "motion": "14.14.0",
     "oxfmt": "0.81.0",
     "pagefind": "1.6.0",
-    "playwright": "1.66.0",
+    "playwright": "1.65.1",
     "postcss-html": "2.0.1",
     "publint": "0.3.25",
     "satori": "0.63.2",
