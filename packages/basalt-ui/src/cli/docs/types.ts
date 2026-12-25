@@ -24,7 +24,7 @@ export type TypeDecl = {
 }
 
 const SOURCE = /\.tsx?$/
-const SKIPPED = /(\.d\.ts|\.test\.tsx?|\.cases\.ts|\.oxlint\.mjs)$/
+const SKIPPED = /(\.d\.ts|\.(test(-support)?|type-(guard|test))\.tsx?|\.cases\.ts|\.oxlint\.mjs)$/
 
 /** Every shipped source file of the package, sorted: `src/` minus tests and declarations. */
 export function sourceFiles(pkgRoot: string): string[] {

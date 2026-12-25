@@ -17,9 +17,15 @@
     "tests",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
+    "src/**/*.type-guard.ts",
     "src/**/*.type-guard.tsx",
     "src/**/*.type-test.ts",
     "src/**/*.cases.ts",
-    "src/table/invariants"
+    "src/table/invariants",
+    "src/**/*.test-support.tsx",
+    "src/shell/parts/rail-test-kit.tsx",
+    "src/ui/primitive.contract.ts",
+    "src/ui/guard-completeness.ts",
+    "src/css/generate.ts"
   ]
 }
