@@ -1,0 +1,20 @@
+title: 'An indicator that mounts late does not read offline while polls are answered'
+kind: bug
+prio: 35
+paths:
+  - packages/basalt-ui/src/data/live/connection.ts
+  - packages/basalt-ui/src/data/live/connection.test.ts
+facts:
+  why: |-
+    c754c726e (row sw-ship-bui-eden-offline) compares later answers with the newest data at the last failure. While nothing is mounted, answered polls do not reset the count, but each failure of the push channel adds to it and moves that mark on. Three failures with answers between them then read as an outage, and the first indicator shows offline until the next poll.
+  what: |-
+    packages/basalt-ui/src/data/live/connection.ts:139-144 (fail), 167-179 (attach), 209 and 239-246.
+  change: |-
+    fail() reads the newest own data first. When nobody is subscribed and it is newer than the mark, the count and the held outage are cleared; then the failure counts and the mark moves.
+  acceptance: |-
+    - New test, red before: without a subscriber an answer and a failure three times over, then the first subscriber: polling. One answer followed by four failures still reads offline.
+    - The tests of the two rows before pass unchanged. bun run check passes. A changie fragment.
+  decided: |-
+    The sweep's: the smallest change that closes the fault. A second reader confirmed it by walking the code. Re-check each line before acting; drop a point that no longer holds and say so.
+  not: |-
+    A listener on the query cache while nothing is mounted.
