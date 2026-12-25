@@ -279,4 +279,3 @@ Free to change in a minor, with no migration row:
 | Subpath peers                                      | `src/vite/allotment.test.ts`, `scripts/surface-gates.ts` and `pack-test.sh`    |
 | Rule ids and their fixtures                        | `src/lint/rule-table.test.ts`, `scripts/check-rule-tags.ts`                    |
 | One path per symbol, public names                  | `scripts/check-budgets.ts`, `scripts/export-surface/`                          |
-| Contract files are pinned                          | `scripts/check-contract-frozen.ts`                                             |

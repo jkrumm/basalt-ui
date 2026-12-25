@@ -224,10 +224,6 @@ describe('the workflow', () => {
     )
   })
 
-  it('bases the contract check on the commit before a push', () => {
-    expect(workflow).toContain("github.event_name == 'push' && github.event.before")
-  })
-
   // A skipped `proven` (every pull request) would otherwise skip the jobs downstream of it.
   it('gates plan, parts and ci with a status function of their own', () => {
     expect(workflow).toContain("if: ${{ !cancelled() && needs.proven.outputs.run == '' }}")

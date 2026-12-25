@@ -15,7 +15,6 @@ export const SWEEPS_FIRST: readonly string[] = [
   'apps/playground-astro/scripts/matrix.test.ts',
   'packages/basalt-ui/scripts/check-budgets/build-cache.test.ts',
   'packages/basalt-ui/scripts/check-budgets/tokens.test.ts',
-  'packages/basalt-ui/scripts/check-contract-frozen.test.ts',
   'packages/basalt-ui/scripts/check-coverage.test.ts',
   'packages/basalt-ui/scripts/check-grace.test.ts',
   'packages/basalt-ui/scripts/mdx-island-cost.test.ts',

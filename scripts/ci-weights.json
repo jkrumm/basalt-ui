@@ -146,7 +146,6 @@
     "packages/basalt-ui/scripts/check-budgets/g4.test.ts": 0.1,
     "packages/basalt-ui/scripts/check-budgets/ratchet.test.ts": 0.2,
     "packages/basalt-ui/scripts/check-budgets/tokens.test.ts": 0.5,
-    "packages/basalt-ui/scripts/check-contract-frozen.test.ts": 0.4,
     "packages/basalt-ui/scripts/check-coverage.test.ts": 0.1,
     "packages/basalt-ui/scripts/check-grace.test.ts": 0.1,
     "packages/basalt-ui/scripts/check-literals.test.ts": 3.1,

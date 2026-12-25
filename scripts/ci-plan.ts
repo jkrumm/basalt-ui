@@ -434,7 +434,6 @@ export function planJobs(plan: Plan): CiJob[] {
     { name: 'node-cli', kind: 'node-cli', history: '1' },
     // doctor's budget ratchet compares .basalt/budget.json with origin/master
     { name: 'site', kind: 'site', history: '0' },
-    // check-contract-frozen diffs against origin/master
     { name: 'gate', kind: 'gate', history: '0' },
   ]
   const groups = layoutGroups(plan.layout.shards)

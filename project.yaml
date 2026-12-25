@@ -42,7 +42,7 @@ lanes:
 # step read the checkout with git; `unit-fast`'s files are picked in front of the slot.
 # `static` and `pack` are verdicts alone (Makefile `check-static`, `check-pack`): the `build` step builds the package on a step host and returns
 # its dist, and `carry` takes that dist to `static`'s step host (`pack` carries it as every step does and builds the package
-# itself). `git`: the contract-frozen gate reads origin/master. `network`: the pack test's scratch installs read the registry.
+# itself). `network`: the pack test's scratch installs read the registry.
 steps:
   defaults:
     image: tools/step-image/Dockerfile
