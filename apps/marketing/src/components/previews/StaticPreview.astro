@@ -1,6 +1,31 @@
 ---
 // One static part of /components at its real size, named under it: rendered to HTML, no script.
-import { SiteBento, SiteCodeBlock, SiteComparison, SiteFeature, SiteTab, SiteTabs } from 'basalt-ui/static'
+import {
+  AccentSwitch,
+  SiteAgentRun,
+  SiteBand,
+  SiteBento,
+  SiteCallToAction,
+  SiteCodeBlock,
+  SiteComparison,
+  SiteDataTable,
+  SiteFacts,
+  SiteFeature,
+  SiteField,
+  SiteForm,
+  SitePhoneFrame,
+  SitePlanCard,
+  SiteQuestionList,
+  SiteSection,
+  SiteSplit,
+  SiteStory,
+  SiteStoryStep,
+  SiteSubmit,
+  SiteTab,
+  SiteTabs,
+  SiteTrace,
+  SiteTranscript,
+} from 'basalt-ui/static'
 import { Tile, type PartLinks } from '../../islands/wall/tile'
 import type { AREA_PREVIEWS } from '../components-lab/words'
 
@@ -41,6 +66,112 @@ const { name, links } = Astro.props
         { label: 'HTML before script', values: { static: true, spa: false } },
         { label: 'One token set', values: { static: true, spa: true } },
       ]}
+    />
+  )}
+  {name === 'AccentSwitch' && (
+    <AccentSwitch
+      label="Accent"
+      persist={false}
+      options={[
+        { accent: null, label: 'Default' },
+        { accent: 'violet', label: 'Violet' },
+        { accent: 'teal', label: 'Teal' },
+      ]}
+    />
+  )}
+  {name === 'SiteBand' && (
+    <SiteBand tone="raised" backdrop="dots">
+      <p class="m-0 p-8 text-center text-sm">A full-width band behind a section, with a backdrop.</p>
+    </SiteBand>
+  )}
+  {name === 'SiteCallToAction' && (
+    <SiteCallToAction title="Start in one command" actions={[{ href: '/docs/introduction/', label: 'Read the docs', primary: true }]} />
+  )}
+  {name === 'SiteSection' && (
+    <SiteSection title="A section of your own" description="The shared heading, then your body.">
+      <p class="m-0 text-sm text-muted-foreground">Anything goes here.</p>
+    </SiteSection>
+  )}
+  {name === 'SiteSplit' && (
+    <SiteSplit title="One claim, one picture" text="The words on one side." points={['No script', 'One token set']}>
+      <SiteCodeBlock slot="media" copyLabel="Copy" copiedLabel="Copied">
+        <pre><code>bun add basalt-ui</code></pre>
+      </SiteCodeBlock>
+    </SiteSplit>
+  )}
+  {name === 'SiteStory' && (
+    <SiteStory title="A page in two steps">
+      <SiteStoryStep title="Install" text="Add the package.">
+        <p class="m-0 p-4 font-mono text-sm">bun add basalt-ui</p>
+      </SiteStoryStep>
+      <SiteStoryStep title="Set up" text="Write the rules and the preset.">
+        <p class="m-0 p-4 font-mono text-sm">bunx basalt-ui init</p>
+      </SiteStoryStep>
+    </SiteStory>
+  )}
+  {name === 'SiteFacts' && (
+    <SiteFacts
+      facts={[
+        { value: '0 kB', label: 'module script on a static page' },
+        { value: 'MIT', label: 'licence' },
+        { value: '2', label: 'color schemes' },
+      ]}
+    />
+  )}
+  {name === 'SiteDataTable' && (
+    <SiteDataTable
+      label="Deploys per week"
+      columns={[{ key: 'week', label: 'Week', rowHeader: true }, { key: 'deploys', label: 'Deploys', kind: 'number' }]}
+      rows={[{ week: '8 Sep', deploys: 14 }, { week: '15 Sep', deploys: 18 }, { week: '22 Sep', deploys: 21 }]}
+    />
+  )}
+  {name === 'SiteForm' && (
+    <SiteForm action="/components/" method="get">
+      <SiteField label="Email" name="email" type="email" autoComplete="email" required />
+      <SiteSubmit>Subscribe</SiteSubmit>
+    </SiteForm>
+  )}
+  {name === 'SiteQuestionList' && (
+    <SiteQuestionList questions={[{ question: 'Is it free?', answer: 'Yes, and open source.' }, { question: 'Does it need script?', answer: 'Static parts do not.' }]} />
+  )}
+  {name === 'SitePhoneFrame' && (
+    <SitePhoneFrame>
+      <p class="m-0 px-4 py-24 text-center text-sm">Your app's phone picture goes in the frame.</p>
+    </SitePhoneFrame>
+  )}
+  {name === 'SitePlanCard' && (
+    <SitePlanCard
+      title="Fix the failing check"
+      status={{ label: 'Running', tone: 'neutral' }}
+      steps={[
+        { label: 'Read the log', state: 'done', stateLabel: 'Done' },
+        { label: 'Edit the page', state: 'running', stateLabel: 'Running' },
+        { label: 'Run the check', state: 'queued', stateLabel: 'Queued' },
+      ]}
+    />
+  )}
+  {name === 'SiteTrace' && (
+    <SiteTrace
+      label="Run trace"
+      unit="s"
+      total={12}
+      spans={[{ label: 'Agent', kind: 'agent', start: 0, duration: 12, children: [{ label: 'Plan', kind: 'model', start: 0, duration: 3 }, { label: 'Run tests', start: 3, duration: 9 }] }]}
+    />
+  )}
+  {name === 'SiteAgentRun' && (
+    <SiteAgentRun
+      label="Agent run"
+      roleLabels={{ user: 'You', agent: 'Agent' }}
+      turns={[
+        { role: 'user', text: 'The check fails. Fix it.' },
+        { tool: 'bash', input: 'make check', output: '1 finding in src/page.tsx', state: 'failed', stateLabel: 'Failed', duration: '4.1 s' },
+        { role: 'agent', text: 'One color literal. I replace it with the token.' },
+      ]}
+    />
+  )}
+  {name === 'SiteTranscript' && (
+    <SiteTranscript
+      runs={[{ command: 'basalt-ui lint', lines: [{ location: ':12', rule: 'basalt/color-literal', caught: '#0077bd', fix: 'Use a token' }], exit: { code: 1, label: 'Exit 1', note: '1 finding left' } }]}
     />
   )}
 </Tile>

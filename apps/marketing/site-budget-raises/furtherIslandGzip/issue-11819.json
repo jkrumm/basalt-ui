@@ -1,0 +1,4 @@
+{
+  "by": 1700,
+  "reason": "/components now draws the parts no page showed (tables, Sankey, Treemap, page and control parts), and the chunks it shares with this closure grew"
+}

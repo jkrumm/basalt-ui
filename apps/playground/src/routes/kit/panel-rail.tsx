@@ -2,7 +2,7 @@ import { msg } from '@lingui/core/macro'
 import { Plural, Trans, useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { useControl } from 'basalt-ui'
-import { PanelRail, useRailLink } from 'basalt-ui/page'
+import { BarTitle, PanelRail, useRailLink } from 'basalt-ui/page'
 import type { RailPanel } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { useHotkey } from 'basalt-ui/shell'
@@ -102,9 +102,7 @@ function PanelRailRoute(): ReactElement {
       state={state}
       header={
         <div className="flex h-14 items-center gap-3 border-b border-border bg-background px-4">
-          <span className="min-w-0 flex-1 truncate font-head text-sm font-semibold">
-            <Trans>Checkout estimates</Trans>
-          </span>
+          <BarTitle title={t`Checkout estimates`} className="flex-1" />
           <Button shape="icon" variant="ghost" aria-label={t`Help`} onClick={() => toggle('help')}>
             <CircleHelp aria-hidden="true" />
           </Button>

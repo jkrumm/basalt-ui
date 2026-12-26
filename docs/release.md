@@ -171,7 +171,7 @@ verdict and the reason, and files a factory Issue in each app the release has to
 Each release reads recently shipped parts and files one signal for those no public page shows. After the bump Issues, `bun scripts/shown.ts --file` does this, and a failure only warns.
 
 - Recently shipped means shipped between 30 and 7 days ago: PascalCase keys of `consumers.json`, still present today, that the newest tag older than 7 days has and the newest tag older than 30 days lacks.
-- A part's page is the first one reaching an app file that imports it from `basalt-ui` or `basalt-ui/*`. Demo pages (`apps/playground/src/routes`, without test fixtures) precede site pages (`apps/marketing/src/pages`, without `lab/` and `404`).
+- A part's page is the first one reaching an app file that imports it from `basalt-ui` or `basalt-ui/*`; a shipped block the page reaches and the demo's root layout count too, because the page draws them. Demo pages (`apps/playground/src/routes`, without test fixtures) precede site pages (`apps/marketing/src/pages`, without `lab/` and `404`).
 - A part drawn only by a content collection's article reads as `no page`, because no page imports the article.
 - `--part <Name>` prints one part's page. Without `--file`, nothing is filed. `--file --dry-run` prints the signal.
 

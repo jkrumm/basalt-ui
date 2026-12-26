@@ -1,14 +1,15 @@
 /**
  * Which public page draws each part (docs/release.md § Parts no page shows). The pages are the playground's routes,
  * served under basalt-ui.com/demo/, without its test fixtures, and the marketing pages without the lab and the 404.
- * A part's page is derived from imports: the first page that reaches an app file importing it from basalt-ui.
+ * A part's page is derived from imports: the first page that reaches an app file or a shipped block importing it from
+ * basalt-ui; the demo's root layout counts for every demo page.
  *
  *   bun scripts/shown.ts --part DataTable     DataTable: /demo/...   (or: no page)
  *   bun scripts/shown.ts                      the parts shipped between 30 and 7 days ago, one line each
  *   bun scripts/shown.ts --file [--dry-run]   the same, and one factory signal for those no page shows
  */
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import ts from 'typescript'
@@ -102,6 +103,11 @@ export function basaltNames(file: string, text: string): string[] {
   })
 }
 
+/** The demo's root layout, drawn around every demo page, which no page imports. */
+const DEMO_ROOT = `${DEMO_ROUTES}/__root.tsx`
+/** A shipped block is source an app renders: what it imports, the page that reaches it draws. */
+const BLOCKS = 'packages/basalt-ui/blocks/'
+
 /** Part name to the URL of the first public page that reaches an import of it. */
 export function shownParts(root: string): Map<string, string> {
   const graph = createImportGraph(root)
@@ -117,9 +123,10 @@ export function shownParts(root: string): Map<string, string> {
     return known
   }
   const shown = new Map<string, string>()
+  const layout = existsSync(join(root, DEMO_ROOT)) ? [DEMO_ROOT] : []
   for (const { url, file } of publicPages(root)) {
-    for (const reached of graph.reach([file])) {
-      if (!reached.startsWith('apps/')) continue
+    for (const reached of graph.reach(file.startsWith(DEMO_ROUTES) ? [file, ...layout] : [file])) {
+      if (!reached.startsWith('apps/') && !reached.startsWith(BLOCKS)) continue
       for (const name of namesOf(reached)) if (!shown.has(name)) shown.set(name, url)
     }
   }
