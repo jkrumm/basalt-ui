@@ -2,11 +2,8 @@
  * Area: charts-g4 — the Heatmap and BandStrip byte marginals, frozen by v3-freeze-g4 (docs/v3/
  * concepts/quality-contract.md section 6, ARCHITECTURE.md section 3: +4 KB each). A marginal is the
  * three-kind fixture (`charts-three-kind` in `charts.ts`: Sparkline, Lines, Bars) plus the kind,
- * minus the same fixture without it, each gzip over a build with peers bundled. Ceiling = measured
- * +5% rounded up to 0.5 KB, at most 4000 B until Issue 1627 raised the heat grid to 4150 B, Issue 1872 to 4250 B and Issue 2468 to 4500 B (above that is an amendment, not a raise). Ratcheted down only.
- * BandStrip and Heatmap compose `core/compile`, the host and the card portal like the v3 kinds (Issue 1417), so
- * the Issue 1227 and 1407 amendments are gone: Heatmap measures 3969 B (ceiling at the 4000 B cap), BandStrip
- * 2438 B (3000 B).
+ * minus the same fixture without it, each gzip over a build with peers bundled. A new kind's ceiling is the
+ * measured marginal plus 5 percent, rounded up to 0.5 KB; above the 4.0 KB kind cap is an amendment.
  */
 import { reExportNamed, measureSource } from '../ui-bundle'
 import type { RowDef } from '../lib'
