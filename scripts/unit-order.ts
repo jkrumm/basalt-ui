@@ -16,7 +16,6 @@ export const SWEEPS_FIRST: readonly string[] = [
   'packages/basalt-ui/scripts/check-budgets/build-cache.test.ts',
   'packages/basalt-ui/scripts/check-budgets/tokens.test.ts',
   'packages/basalt-ui/scripts/check-coverage.test.ts',
-  'packages/basalt-ui/scripts/check-grace.test.ts',
   'packages/basalt-ui/scripts/mdx-island-cost.test.ts',
   'packages/basalt-ui/scripts/part-docs.test.ts',
   'packages/basalt-ui/src/charts/parts/chart-card.test.tsx',

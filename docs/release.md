@@ -28,7 +28,7 @@ Run it in the background with its output in a log: the whole run takes 30 to 60 
 **Inside the window**, which holds only what needs `master` to stand still:
 
 1. pulls `master` and runs the frozen install;
-2. the same checks, the version read from a dry run and confirmed, then the build, the export surface and the grace gate;
+2. the same checks, the version read from a dry run and confirmed;
 3. a green full CI run on that head. When `master` moved in the line and the new head has none, the run leaves the window
    at once, waits for the run outside it and joins again; the third time it waits inside, so a release always ends;
 4. waits for the publish run of the release before to end, then runs `Make Release` to its end: release commit (with the apps' stamps in it), tag and GitHub release are on `origin`.

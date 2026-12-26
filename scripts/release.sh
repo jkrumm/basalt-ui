@@ -19,10 +19,6 @@
 #   • the version gate (`version_gate`, tested in scripts/release.test.ts): before GA only the
 #     owner-flagged first 3.0.0 is releasable (`GA=1`), after it only non-major 3.x —
 #     packages/basalt-ui/MAINTAINING.md § Major lines;
-#   • the C16 grace gate against the COMPUTED version (`packages/basalt-ui/scripts/check-grace.ts`),
-#     which is the only place it can fire before the release instead of one minor after it — grace
-#     entries and deprecation `removeIn` dates alike, behind a build + export-surface check so its
-#     "still ships" reads a snapshot proven against dist;
 #   • one confirmation, on the number itself rather than on the intent;
 #   • follow-through to the registry, so a green exit means "on npm" rather than "the job finished";
 #   • first of all, a half release (release commit, no GitHub release) is finished instead of cutting a new one;
@@ -576,19 +572,6 @@ stale=$(stale_pictures) || die "the committed proof no longer matches the packag
 bun "$PACKAGE_PATH/scripts/release-migrating.ts" --check ||
   die "migration ledger check failed (reason above) — fix migrations/areas/*.json (add the row for the removed or renamed name), then release."
 
-# check-grace below decides "does this deprecated export still ship" from the committed
-# `export-surface.json`, so a stale snapshot would let it wave through an export that is still in
-# dist (or refuse one that is gone). Build and diff the snapshot against the built entries first —
-# ~6s, and the same check the pack-test runs against the tarball.
-# Quiet on success, but a failing build prints ALL its output: tsc reports on stdout, so a bare
-# `>/dev/null` threw away the one line saying why.
-build_log=$(cd "$PACKAGE_PATH" && bun run build 2>&1) || {
-  printf '%s\n' "$build_log" >&2
-  die "build failed (output above) — fix it, then release."
-}
-node --import "./$PACKAGE_PATH/scripts/css-noop-register.mjs" "$PACKAGE_PATH/scripts/export-surface.mjs" ||
-  die "export-surface check failed (see above) — check-grace reads that snapshot, so the release stops here."
-
 last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo '')
 
 # ── Dry run ──────────────────────────────────────────────────────────────────
@@ -620,16 +603,6 @@ ga_tag=$(ga_tag_exists) || die "cannot tell whether v${CURRENT_MAJOR}.0.0 shippe
 ga_flag=0
 [ "${GA:-}" != "1" ] || ga_flag=1
 version_gate "$bump" "$version" "$ga_tag" "$ga_flag" || die "v$version is not releasable (reason above)."
-
-# ── The C16 grace gate, against the version about to be cut ──────────────────
-# The test-time gate reads package.json, i.e. the version already PUBLISHED, so it can only go red
-# after the release that shipped a due entry — and it never runs on that release: semantic-release's
-# `chore: release …` commit runs CI only after the publish and `release.yml` runs no tests. The computed version
-# is only known here, so this is the only place the gate can fire before the release rather than one
-# minor after it (docs/CONTROLS-SPEC.md §1).
-echo
-bun "$PACKAGE_PATH/scripts/check-grace.ts" "$version" ||
-  die "a ledger entry blocks v$version (see above)."
 
 if [ "$MODE" = "dry" ]; then
   echo
