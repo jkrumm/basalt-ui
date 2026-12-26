@@ -1,7 +1,8 @@
 /**
  * The chat-thread recipe (docs/recipes/chat-thread.md; docs/v3/concepts/ai-mdx.md rows 1 and 13, P12)
- * in real Chrome, mounted as the playground file exports it. One 900-tick mock stream drives the spike's
- * timeline: the thread sticks to the bottom, a user scroll-up is not yanked back, returning to the
+ * in real Chrome, mounted as the playground file exports it. One 1400-tick mock stream drives the spike's
+ * timeline on `Conversation`: the sent message stands near the top while the answer grows, the button
+ * leads to the end, the thread follows there, a user scroll-up is not yanked back, returning to the
  * bottom re-pins, a late image and a 390 px keyboard resize keep the last line visible. Short
  * streams cover the composer laws (Enter, Shift+Enter, IME, optimistic restore), the one polite
  * live region, `data-state` / `aria-busy`, and axe in both schemes at both viewports.
@@ -26,9 +27,12 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
-const SCROLLER = '[aria-label="Conversation"]'
+const SCROLLER = 'section[aria-label="Conversation"]'
+const LATEST = '[data-slot="ai-conversation-latest"] button'
 const BOX = 'textarea[aria-label="Message"]'
-const LIVE = 'output:not([data-slot="code-block"] *)'
+const LIVE = '[data-slot="ai-conversation"] > [aria-live]'
+const TURN = '[data-message-id] > [data-state]'
+const STREAMING = '[data-message-id] > [data-state="streaming"]'
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 let html = ''
@@ -147,10 +151,10 @@ const status = (page: LayoutPage): Promise<string> =>
 
 const waitSettled = (page: LayoutPage): Promise<unknown> =>
   page.raw.waitForFunction(
-    (sel) =>
-      document.querySelector(sel)?.textContent !== '' &&
-      document.querySelector('[data-state="streaming"]') === null,
-    LIVE,
+    ([live, streaming]) =>
+      document.querySelector(live!)?.textContent !== '' &&
+      document.querySelector(streaming!) === null,
+    [LIVE, STREAMING],
     { timeout: 20_000 },
   )
 
@@ -166,12 +170,30 @@ async function axeSerious(page: LayoutPage): Promise<string[]> {
   )
 }
 
-layout('chat-thread: the scroller over a 900-tick stream (P12)', () => {
-  test('sticks, releases on scroll-up, re-pins, follows a late image and a keyboard resize', async () => {
-    // The spike's 90 s timeline at a quarter of its tick: the same 900 words arrive in 22.5 s.
+layout('chat-thread: the scroller over a long stream (P12)', () => {
+  test('holds the sent message, then follows, releases on scroll-up, re-pins, follows a late image and a keyboard resize', async () => {
+    // The spike's timeline at a quarter of its tick, after the answer outgrew the view.
     const tickMs = 25
-    const page = await open(PHONE, { tickMs, ticks: 900 })
+    const page = await open(PHONE, { tickMs, ticks: 1400 })
     await send(page, 'Stream a long answer.')
+    await page.raw.mouse.move(PHONE.width / 2, PHONE.height / 3)
+
+    // The sent message stands near the top and stays there while the answer grows below it.
+    const sentTop = (): Promise<number> =>
+      page.raw.evaluate((sel) => {
+        const view = document.querySelector(sel)!
+        const rows = [...view.querySelectorAll('[data-message-id]')]
+        const sent = rows.findLast((row) => row.textContent?.includes('Stream a long answer.'))!
+        return sent.getBoundingClientRect().top - view.getBoundingClientRect().top
+      }, SCROLLER)
+    await page.raw.waitForSelector(STREAMING)
+    const held = await sentTop()
+    expect(held, 'the sent message near the top').toBeGreaterThanOrEqual(0)
+    expect(held, 'the sent message near the top').toBeLessThanOrEqual(24)
+    await page.raw.waitForSelector(LATEST, { timeout: 20_000 })
+    expect(Math.abs((await sentTop()) - held), 'the sent message stays').toBeLessThanOrEqual(2)
+    await page.raw.click(LATEST)
+    // Back over the thread: the button shows again on a scroll-up, and a wheel over it does not scroll.
     await page.raw.mouse.move(PHONE.width / 2, PHONE.height / 3)
     const start = Date.now()
     // `s` is the spike's timeline, in seconds at its 100 ms tick. The waits between a step and its
@@ -179,11 +201,11 @@ layout('chat-thread: the scroller over a 900-tick stream (P12)', () => {
     const at = (s: number): Promise<void> =>
       sleep(Math.max(0, start + s * 10 * tickMs - Date.now()))
     const streaming = async (step: string): Promise<void> =>
-      expect(await page.count('li[data-state="streaming"]'), `streaming ${step}`).toBe(1)
+      expect(await page.count(STREAMING), `streaming ${step}`).toBe(1)
     const pinnedGaps: number[] = []
     const sample = async (): Promise<void> => void pinnedGaps.push(await pinnedGap(page))
 
-    // Pinned from the first line: every sample is within 1 px of the bottom.
+    // At the end it follows: every sample is within 1 px of the bottom.
     for (let s = 2; s <= 9; s++) {
       await at(s)
       await sample()
@@ -202,18 +224,18 @@ layout('chat-thread: the scroller over a 900-tick stream (P12)', () => {
     ).toBeLessThanOrEqual(2)
     expect(await gap(page), 'gap while released').toBeGreaterThan(8)
 
-    // t=14: back to 6 px above the bottom re-pins. The stream is held for the wheel: unheld, one
-    // render adds a line and the wheel misses the 8 px.
+    // t=14: back to the bottom re-pins. The stream is held for the wheel: unheld, one render adds
+    // a line and the wheel stops short of the end.
     await at(14)
     await page.raw.evaluate(() => {
       ;(window as never as { chatMock: { pauseAfter?: number } }).chatMock.pauseAfter = 0
     })
     await heldHeight(page)
-    await page.raw.mouse.wheel(0, (await gap(page)) - 6)
+    await page.raw.mouse.wheel(0, (await gap(page)) + 100)
     await page.raw.waitForFunction(
       (sel) => {
         const el = document.querySelector(sel)!
-        return el.scrollHeight - el.scrollTop - el.clientHeight <= 8
+        return el.scrollHeight - el.scrollTop - el.clientHeight < 2
       },
       SCROLLER,
       { timeout: 10_000 },
@@ -267,13 +289,9 @@ layout('chat-thread: the scroller over a 900-tick stream (P12)', () => {
     expect(Math.max(...pinnedGaps), `pinned samples ${pinnedGaps.join(',')}`).toBeLessThanOrEqual(1)
 
     // The stream ends: it settles, the block drops aria-busy, the live region speaks once.
-    await page.raw.waitForFunction(
-      () => document.querySelector('[data-state="streaming"]') === null,
-      undefined,
-      {
-        timeout: 20_000,
-      },
-    )
+    await page.raw.waitForFunction((sel) => document.querySelector(sel) === null, STREAMING, {
+      timeout: 20_000,
+    })
     expect(await pinnedGap(page, 4000), 'gap once settled').toBeLessThanOrEqual(1)
     expect((await status(page)).length).toBeGreaterThan(500)
   }, 150_000)
@@ -286,7 +304,7 @@ layout('chat-thread: composer, live region and axe', () => {
     await page.raw.keyboard.press('Shift+Enter')
     await page.raw.keyboard.type('line two')
     expect(await page.raw.inputValue(BOX)).toBe('line one\nline two')
-    expect(await page.count('[data-state="streaming"]')).toBe(0)
+    expect(await page.count(STREAMING)).toBe(0)
 
     await page.raw.evaluate((sel) => {
       document.querySelector(sel)!.dispatchEvent(
@@ -302,15 +320,15 @@ layout('chat-thread: composer, live region and axe', () => {
     expect(await page.raw.inputValue(BOX), 'an IME Enter leaves the draft').toBe(
       'line one\nline two',
     )
-    expect(await page.count('li[data-state]'), 'no message was sent').toBe(5)
+    expect(await page.count(TURN), 'no message was sent').toBe(5)
 
     await page.raw.keyboard.press('Enter')
-    await page.raw.waitForSelector('li[data-state="streaming"]')
+    await page.raw.waitForSelector(STREAMING)
     expect(await page.raw.inputValue(BOX), 'the draft clears on send').toBe('')
-    expect(await page.raw.getAttribute('li[data-state="streaming"]', 'aria-busy')).toBe('true')
+    expect(await page.raw.getAttribute(STREAMING, 'aria-busy')).toBe('true')
     await release(page)
     await waitSettled(page)
-    expect(await page.count('li[aria-busy="true"]')).toBe(0)
+    expect(await page.count('[data-message-id] > [aria-busy="true"]')).toBe(0)
   })
 
   test('a failed send gives the text back', async () => {
@@ -349,7 +367,7 @@ layout('chat-thread: composer, live region and axe', () => {
         expect(await axeSerious(page), 'seeded thread').toEqual([])
 
         await send(page, 'Go.')
-        await page.raw.waitForSelector('li[data-state="streaming"]')
+        await page.raw.waitForSelector(STREAMING)
         expect(await status(page), 'silent while streaming').toBe('')
         expect(await axeSerious(page), 'streaming').toEqual([])
 
