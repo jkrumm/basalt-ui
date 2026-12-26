@@ -24,7 +24,7 @@ import { de } from '../../../src/messages/de'
 import { es } from '../../../src/messages/es'
 import { fr } from '../../../src/messages/fr'
 import { zhHans } from '../../../src/messages/zh-hans'
-import { classify, KNOWN, KNOWN_CHIPS } from './known'
+import { classify, KNOWN, KNOWN_CHIPS, waiverLine } from './known'
 import type { KnownFinding } from './known'
 import { bootMatrix } from './harness'
 import { hoverFindings, KNOWN_SHIFTS, REBUILT_PAGES, TRIAL_PAGES } from './hover-shift'
@@ -96,6 +96,9 @@ afterAll(async () => {
   await harness?.close()
   // `scripts/check-matrix-shards.ts` sums these lines over the shard logs: the shards ran every cell.
   if (harness !== null) process.stdout.write(`${shardLine(shard, ran, total)}\n`)
+  // The same script fails a whole run for a waiver that no shard matched.
+  if (harness !== null && mode === 'whole' && only === null)
+    process.stdout.write(`${waiverLine(used, usedChips)}\n`)
   if (harness !== null && only !== null)
     process.stdout.write(`matrix-routes ${[...only].join(',')}\n`)
 }, 30_000)
@@ -266,8 +269,8 @@ describe.skipIf(harness === null)('hover changes the readout, never the chart or
   )
 })
 
-// Only the full run visits every cell in every view, so only it can say an entry no longer matches anything.
-// A shard sees a part of the cells, so the stale check belongs to the whole run.
+// The stale check of an unsharded full run. A shard sees a part of the cells, so a whole run's check reads
+// every shard's waiver line instead (scripts/check-matrix-shards.ts).
 describe.skipIf(harness === null || mode !== 'full' || shard !== null)('known findings', () => {
   test('every entry still matches a failing item', () => {
     const stale = KNOWN.filter((entry) => !used.has(entry)).map(
