@@ -599,12 +599,16 @@ export function useDataTable<
   const clearRef = useRef<() => void>(() => undefined)
   const recheckRef = useRef<() => void>(() => undefined)
   const [clientCount, setClientCount] = useState<number | undefined>(undefined)
+  // A shot's forced empty reads no rows and counts none, so pager and footer agree with the empty arm.
+  const emptied = forcedPhase(options.phase) === 'empty'
+  const shownData = emptied ? undefined : options.data
+  const serverCount = emptied ? 0 : countOf(mode)
   const state = useTableState({
     id: options.id,
     // The handle is typed by the columns' ids; the state machine reads ids as plain strings.
     handle: options.state as StateHandle<TableState> | undefined,
     defaults: options.pageSize === undefined ? undefined : { pageSize: options.pageSize },
-    count: server ? countOf(mode) : clientCount,
+    count: server ? serverCount : clientCount,
     paged,
     resetOn: options.resetOn,
     onReset: () => {
@@ -618,10 +622,8 @@ export function useDataTable<
   useEffect(() => {
     clearRef.current = selection.clear
   })
-  // A shot's forced empty reads no rows, so the pager and the footer agree with the empty arm.
-  const emptied = forcedPhase(options.phase) === 'empty'
   const pageFilters = usePageFilters<T>(
-    ((emptied ? undefined : options.data) ?? NO_ROWS) as readonly T[],
+    (shownData ?? NO_ROWS) as readonly T[],
     server ? undefined : options.filters,
   )
   // All-matching belongs to the page filters it was made under, as it does to the request.
@@ -658,8 +660,8 @@ export function useDataTable<
     )
     .join('|')
   // With no rows (a refetch, an empty result, an error) the last measurement stays, so the columns do.
-  const measured = contentWidths(specs, options.data)
-  const hasData = (options.data?.length ?? 0) > 0
+  const measured = contentWidths(specs, shownData)
+  const hasData = (shownData?.length ?? 0) > 0
   const [lastCh, setLastCh] = useState(measured)
   if (hasData && JSON.stringify(measured) !== JSON.stringify(lastCh)) setLastCh(measured)
   const contentCh = hasData ? measured : lastCh
@@ -690,9 +692,9 @@ export function useDataTable<
   // The number column fits the largest number it can print, as it prints it: every row of a client
   // table; the counted rows of a server one, else the rows it has loaded (a cursor table's Load more)
   // or reached by paging.
-  const loaded = options.data?.length ?? 0
+  const loaded = shownData?.length ?? 0
   const largest = server
-    ? (countOf(mode) ?? Math.max(loaded, request.page * request.pageSize))
+    ? (serverCount ?? Math.max(loaded, request.page * request.pageSize))
     : loaded
   const numberPx = numbers ? rowNumberPx(format.number(Math.max(1, largest))) : 0
   const lead = {
@@ -1177,10 +1179,10 @@ export function useDataTable<
       plannedRows(
         paged,
         request,
-        server ? countOf(mode) : settled ? matching : undefined,
+        server ? serverCount : settled ? matching : undefined,
         options.bodyRows,
       ),
-    count: server ? countOf(mode) : matching,
+    count: server ? serverCount : matching,
     pager,
     pageSizes: options.pageSizes,
     variant,
@@ -1194,7 +1196,7 @@ export function useDataTable<
     enterDelay: options.enterDelay,
     phone,
     cardsBelow: options.cardsBelow ?? 'regular',
-    cursor: server && 'cursor' in mode ? mode.cursor : undefined,
+    cursor: !emptied && server && 'cursor' in mode ? mode.cursor : undefined,
     // A folded or declared-hidden column reads as hidden to every part (the columns menu too) until a
     // reader decides; a part that writes back the visibility it read does not store that hide as the
     // reader's choice.
