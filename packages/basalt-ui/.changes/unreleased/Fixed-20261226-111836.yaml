@@ -1,0 +1,3 @@
+kind: Fixed
+body: In a stack of charts, the pane that holds the focused datum keeps its hover chip, and a pane that tracks a focus draws none for another pane's datum.
+time: 2026-12-26T11:18:36.977392+01:00
