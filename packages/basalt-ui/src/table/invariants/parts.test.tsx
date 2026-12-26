@@ -57,10 +57,16 @@ describe('parts invariants', () => {
   })
 
   // 2.x: data-table-state.ts:198-209, tests :618-737
-  test('I11 first paint is the table; cards never appear from viewport width alone', () => {
+  test('I11 first paint is the table; the width tier it reads is on the root', () => {
     const { container } = renderTable({ phone: 'cards' })
-    expect(container.querySelector('[data-slot="table-card"]')).toBeNull()
+    // The cards are a container query over the table's own width: the root carries the tier it
+    // reads, set from props alone, so the first paint already holds it.
+    const root = container.querySelector('[data-slot="table-root"]')
+    expect(root?.getAttribute('data-phone')).toBe('cards')
+    expect(root?.getAttribute('data-below')).toMatch(/^(480|700|800)$/)
+    // First paint is the table: the card is the body row, not a separate element.
     expect(container.querySelector('table')).not.toBeNull()
+    expect(container.querySelectorAll('tbody tr')).toHaveLength(ROWS.length)
   })
 
   // 2.x: data-table.tsx:761-767
