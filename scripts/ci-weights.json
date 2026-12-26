@@ -757,7 +757,6 @@
     "packages/basalt-ui/src/table/layouts/layouts.type-guard.test.ts": 0.1,
     "packages/basalt-ui/src/table/lazy-labels.test.tsx": 0.1,
     "packages/basalt-ui/src/table/parts/bulk-bar.test.tsx": 0.4,
-    "packages/basalt-ui/src/table/parts/cell-filter.test.tsx": 0.1,
     "packages/basalt-ui/src/table/parts/chips.test.tsx": 0.1,
     "packages/basalt-ui/src/table/parts/column-actions.test.tsx": 0.6,
     "packages/basalt-ui/src/table/parts/column-order.test.tsx": 1.8,
