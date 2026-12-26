@@ -105,6 +105,8 @@ test.skipIf(unbuilt)("the components page draws and names every preview", () => 
         [...section.matchAll(/data-tile="([A-Za-z]+)"/g)].map((m) => m[1] ?? ""),
       ]),
   );
+  // An area with no component says only its helper count; the hidden zero is for head.test.ts.
+  expect(html).not.toMatch(/>0<\/span> components/);
   for (const [area, names] of Object.entries(AREA_PREVIEWS))
     expect({ area, drawn: drawn[area] }).toEqual({ area, drawn: [...names] });
 });
