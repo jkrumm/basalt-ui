@@ -3,7 +3,7 @@
  *
  * It mounts `AppShell` under a memory router with a `Page` inside, and provides the slots the frame
  * stamps. The rail and the section bar are stubs until their Issues land, so the rail's inner slots
- * (`shell-rail-row`, `shell-rail-footer`) are NOT declared and the 2.x chrome cases stay skipped.
+ * (`shell-rail-row`, `shell-rail-footer`) are NOT declared.
  * The render lives in `shell-frame-mount.tsx`, loaded on mount.
  */
 import type { FixtureSpec } from '../../spec'
