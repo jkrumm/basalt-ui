@@ -56,3 +56,32 @@ export function Tile({
     </figure>
   );
 }
+
+/** How one part is drawn in a wall. */
+export type Preview = { wide?: boolean; bare?: boolean; body: () => ReactElement };
+
+/** The tiles of one area, in the order of `names`: one column, two where the wall has room. */
+export function Wall<N extends string>({
+  names,
+  previews,
+  links,
+}: {
+  names: readonly N[];
+  previews: Record<N, Preview>;
+  links: PartLinks;
+}): ReactElement {
+  return (
+    <div className="@container">
+      <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2">
+        {names.map((name) => {
+          const { body: Body, ...tile } = previews[name];
+          return (
+            <Tile key={name} name={name} links={links} {...tile}>
+              <Body />
+            </Tile>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

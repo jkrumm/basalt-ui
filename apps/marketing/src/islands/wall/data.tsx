@@ -6,10 +6,9 @@ import type { ReactElement } from "react";
 import { AREA_PREVIEWS } from "../../components/components-lab/words";
 import { ACCOUNTS, LATENCY, SIGNUPS, TODAY } from "../../components/hand/data";
 import type { Account } from "../../components/hand/data";
-import { Tile } from "./tile";
-import type { PartLinks } from "./tile";
+import { Wall } from "./tile";
+import type { PartLinks, Preview } from "./tile";
 
-type Preview = { wide?: boolean; bare?: boolean; body: () => ReactElement };
 export type DataArea = "cards" | "table" | "charts";
 
 const series = (n: number) => ({
@@ -229,46 +228,30 @@ export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[DataArea][number], Preview>
   },
 };
 
-const GRID = "grid grid-cols-1 gap-4 @regular:grid-cols-2";
-
 /** The live parts of one data area, at their real size. */
 export function DataWall({ area, links }: { area: DataArea; links: PartLinks }): ReactElement {
-  return (
-    <div className="@container">
-      <div className={GRID}>
-        {AREA_PREVIEWS[area].map((name) => {
-          const { body: Body, ...tile } = PREVIEWS[name];
-          return (
-            <Tile key={name} name={name} links={links} {...tile}>
-              <Body />
-            </Tile>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return <Wall names={AREA_PREVIEWS[area]} previews={PREVIEWS} links={links} />;
 }
+
+const WAITING: Record<(typeof AREA_PREVIEWS)["charts"][number], Preview> = {
+  ChartCard: {
+    bare: true,
+    wide: true,
+    body: () => (
+      <ChartCard
+        title="API latency"
+        figure={{ value: null, period: "worst p95" }}
+        height="tall"
+        phase="loading"
+      />
+    ),
+  },
+  Lines: { wide: true, body: () => <div className="h-56" /> },
+  Bars: { wide: true, body: () => <div className="h-56" /> },
+  Sparkline: { wide: true, body: () => <div className="h-14" /> },
+};
 
 /** What the chart wall waits behind: the same tiles, each as tall as the drawn one. */
 export function ChartsFallback({ links }: { links: PartLinks }): ReactElement {
-  return (
-    <div className="@container">
-      <div className={GRID}>
-        {AREA_PREVIEWS.charts.map((name) => (
-          <Tile key={name} name={name} links={links} wide bare={name === "ChartCard"}>
-            {name === "ChartCard" ? (
-              <ChartCard
-                title="API latency"
-                figure={{ value: null, period: "worst p95" }}
-                height="tall"
-                phase="loading"
-              />
-            ) : (
-              <div className={name === "Sparkline" ? "h-14" : "h-56"} />
-            )}
-          </Tile>
-        ))}
-      </div>
-    </div>
-  );
+  return <Wall names={AREA_PREVIEWS.charts} previews={WAITING} links={links} />;
 }
