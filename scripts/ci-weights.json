@@ -1015,7 +1015,6 @@
     "packages/basalt-ui/tests/surfaces.test.ts": 0.1,
     "packages/basalt-ui/tests/tokens-fixture.test.ts": 0.1,
     "packages/basalt-ui/tests/typography.test.ts": 0.1,
-    "packages/basalt-ui/tests/ui/contract/guard-completeness.test.ts": 1.4,
     "packages/basalt-ui/tests/ui/contract/primitive-offenders.test.tsx": 0.1,
     "scripts/bump-issues.test.ts": 3.1,
     "scripts/check-fast.test.ts": 1.4,

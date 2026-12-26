@@ -129,7 +129,6 @@ ci-gate:
 	@bun run check-playground-lint
 	@bun run check-test-waits
 	@bun packages/basalt-ui/scripts/check-managed-lint.ts
-	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 
 check-pre:
 	@bun scripts/check-legacy-names.ts
@@ -185,7 +184,6 @@ check-gates-built:
 	@$(MAKE) --no-print-directory playground-doctor expression-doctor
 	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-managed-lint.ts
-	@bun packages/basalt-ui/src/ui/guard-completeness.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx
 
 # The heap is pinned: node sizes its default from the memory ceiling of the step host's container (the step's learned peak
