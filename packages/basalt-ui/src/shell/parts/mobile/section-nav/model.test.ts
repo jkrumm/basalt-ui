@@ -26,6 +26,21 @@ describe('barModel', () => {
     expect(model.more.active).toBe(false)
   })
 
+  test.each([undefined, ''])(
+    'a second section with label %p takes its first destination as its name',
+    (label) => {
+      const nav = {
+        sections: [
+          { id: 'one', label: 'One', items: [item('a'), item('b')] },
+          { id: 'two', label, items: [item('c'), item('d')] },
+        ],
+      } as unknown as CoreNavConfig
+      const model = barModel(input(nav), nav.sections)
+      expect(model.sections.map((s) => s.label)).toEqual(['One', 'C'])
+      expect(model.sections.map((s) => s.caption)).toEqual(['One', 'C'])
+    },
+  )
+
   test("an item slot's caption is its short name, and the label stays whole", () => {
     const nav: CoreNavConfig = {
       sections: [{ id: 'main', label: 'Main', items: [{ ...item('a'), short: 'Ay' }, item('b')] }],
