@@ -7,14 +7,11 @@
  *
  * - `Facts`: one label-and-value column in a container under the `regular` tier, two from it, and
  *   nothing overflows, whatever the viewport is.
- *
- * v3 only: the 2.x oracle has no `CardGrid`, and its `PageSummary` case is `shell-page-kit`'s.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import { providedSlots } from './fixture/v3/registry'
 import type { PageKitSpec } from './fixture/v3/scenarios/page-kit'
-import { LAYOUT_TARGET } from './shell-slots'
 import {
   DESKTOP_1440,
   LAPTOP_900,
@@ -33,9 +30,7 @@ const ready = await initLayoutSuite()
 afterAll(closeLayoutSuite)
 
 const runnable =
-  ready &&
-  LAYOUT_TARGET === 'v3' &&
-  ['card-grid', 'page-summary-fact', 'facts'].every((s) => providedSlots().has(s))
+  ready && ['card-grid', 'page-summary-fact', 'facts'].every((s) => providedSlots().has(s))
 const layout = runnable ? describe : describe.skip
 
 const base = { sections: [] }

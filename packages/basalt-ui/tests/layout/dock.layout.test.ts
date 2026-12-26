@@ -10,7 +10,7 @@
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
-import { LAYOUT_TARGET, PANEL_END, PANEL_WIDTH_LOSS } from './shell-slots'
+import { PANEL_END, PANEL_WIDTH_LOSS } from './shell-slots'
 import {
   DESKTOP_1440,
   LAPTOP_1024,
@@ -26,7 +26,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 const specOf = (shellFrame: NonNullable<ShellFrameSpec['shellFrame']>): ShellFrameSpec => ({
   sections: [],

@@ -1,7 +1,7 @@
 /**
  * Selector handles that name NO component library: the `data-slot` attribute every v3 composite
  * stamps on its parts, the `data-basalt-*` handles consumers are promised, and the few structural
- * selectors (`aria-label`, `data-testid`, CSS-module locals) the suite has always keyed to.
+ * selectors (`aria-label`, `data-testid`) the suite has always keyed to.
  *
  * Nothing here imports a composite. A test grades a composite by its slot name, so the engine stays
  * able to measure a document that has no composite on it at all.
@@ -50,24 +50,3 @@ export const CONTENT_END = '[data-testid="content-end"]'
 /** The shell's main region — THE scrollport, by its own declared handle, because that attribute is
  * the thing consumers are promised. */
 export const MAIN = handle('scrollport')
-
-/**
- * A CSS-MODULE class, by the local name it is authored under.
- *
- * `Bun.build` compiles `*.module.css` to `<local>_<per-file hash>` (VERIFIED in the fixture's own
- * bundle: `.bar_Gdyk4Q`, `.menuDropdown_7QmWJg`), and the hash tracks the file's CONTENTS — it moves
- * every time the module is edited, so it can never be written down here.
- *
- * The match is ANCHORED (`^` for a sole class, `" "` for one in a list) rather than a bare
- * `[class*="bar_"]`, which also matches a `.sidebar_…` or a `.toolbar_…` that does not exist today
- * and would be found by the wrong test on the day it does.
- *
- * ALWAYS SCOPE IT to a library static class or a `data-basalt-*` handle. Local names repeat across
- * modules by design: `.lead` is declared by BOTH `shell/app-header.module.css` (the breadcrumb side
- * of the header row, floored at `min-width: 96px`) and `shell/page-bar.module.css` (row 1's own
- * lead, `min-width: 0`), and `.bar` by three modules. An unscoped match resolves to whichever
- * happens to come first in document order, which is how a geometry assertion goes quietly vacuous.
- */
-export function moduleClass(local: string): string {
-  return `:is([class^="${local}_"],[class*=" ${local}_"])`
-}

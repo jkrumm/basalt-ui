@@ -5,8 +5,6 @@
  *
  * The seeded offender rewrites the footer's bottom padding to 2 px, below the rail's horizontal
  * padding, which is the shutterflow defect the footer-inset rule was written for.
- *
- * v3 only: the 2.x oracle has no `AppShell`.
  */
 import { afterAll, describe, expect, test } from 'bun:test'
 import { expectShellInvariants } from '../../src/testing/shell-invariants'
@@ -15,7 +13,6 @@ import type { ShellChromeSpec } from './fixture/v3/scenarios/shell-chrome'
 import { providedSlots } from './fixture/v3/registry'
 import { closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { Viewport } from './harness'
-import { LAYOUT_TARGET } from './shell-slots'
 import { acquireShellTarget } from './shell-target'
 
 acquireShellTarget()
@@ -25,7 +22,6 @@ afterAll(closeLayoutSuite)
 
 const runnable =
   ready &&
-  LAYOUT_TARGET === 'v3' &&
   ['shell-rail', 'shell-rail-footer', 'shell-rail-row', 'shell-header'].every((name) =>
     providedSlots().has(name),
   )

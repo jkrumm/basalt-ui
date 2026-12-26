@@ -8,8 +8,6 @@
  * - `SplitPage` at 390 shows the list while unset and the pane once set, and the pane scrolls the
  *   page, not an inner scroller; at 1440 both show and the list is sticky;
  * - axe finds nothing serious or critical.
- *
- * v3 only: the 2.x oracle has neither part.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
@@ -17,7 +15,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { providedSlots } from './fixture/v3/registry'
 import type { InnerNavSpec } from './fixture/v3/scenarios/inner-nav'
-import { LAYOUT_TARGET } from './shell-slots'
 import {
   DESKTOP_1440,
   PHONE,
@@ -34,10 +31,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const runnable =
-  ready &&
-  LAYOUT_TARGET === 'v3' &&
-  ['inner-nav', 'split-page'].every((s) => providedSlots().has(s))
+const runnable = ready && ['inner-nav', 'split-page'].every((s) => providedSlots().has(s))
 const layout = runnable ? describe : describe.skip
 
 const specOf = (mode: 'standalone' | 'split'): InnerNavSpec => ({

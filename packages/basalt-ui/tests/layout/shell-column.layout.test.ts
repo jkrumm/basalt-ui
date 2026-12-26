@@ -11,7 +11,6 @@ import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import { providedSlots } from './fixture/v3/registry'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
-import { LAYOUT_TARGET } from './shell-slots'
 import {
   DESKTOP_1440,
   LAPTOP_1024,
@@ -29,7 +28,6 @@ afterAll(closeLayoutSuite)
 
 const runnable =
   ready &&
-  LAYOUT_TARGET === 'v3' &&
   ['shell-column', 'shell-top-nav', 'shell-surface'].every((name) => providedSlots().has(name))
 const layout = runnable ? describe : describe.skip
 

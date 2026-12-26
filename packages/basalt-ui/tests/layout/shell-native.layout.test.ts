@@ -10,8 +10,6 @@
  * - the palette opens on Mod+K inside the viewport at desktop and phone width, with no sideways
  *   overflow, and Escape closes it while the dialog under it stays;
  * - the search field stays where it is while the query narrows the list.
- *
- * v3 only: the 2.x oracle has no `AppShell`.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
@@ -19,7 +17,7 @@ import { expectShellInvariants } from '../../src/testing/shell-invariants'
 import type { ShellInvariantsPage } from '../../src/testing/shell-invariants'
 import { providedSlots } from './fixture/v3/registry'
 import type { ShellNativeSpec } from './fixture/v3/scenarios/shell-native'
-import { LAYOUT_TARGET, S } from './shell-slots'
+import { S } from './shell-slots'
 import { PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { LayoutPage, Viewport } from './harness'
 import { slot } from './harness/slots'
@@ -31,7 +29,6 @@ afterAll(closeLayoutSuite)
 
 const runnable =
   ready &&
-  LAYOUT_TARGET === 'v3' &&
   ['shell-header', 'shell-titlebar', 'command-palette'].every((name) => providedSlots().has(name))
 const layout = runnable ? describe : describe.skip
 

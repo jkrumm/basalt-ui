@@ -138,7 +138,7 @@ function densityStep(level: number | undefined): 'dense' | 'normal' | 'comfortab
   return level > 0 ? 'comfortable' : 'normal'
 }
 
-/** The 2.x oracle's scrollport handle, so the shared harness finds `shell-main` on both targets. */
+/** The harness reads Main through the consumer handle, so `shell-main` carries it here. */
 function ScrollportHandle(): null {
   useEffect(() => {
     document.querySelector('[data-slot="shell-main"]')?.setAttribute('data-basalt-scrollport', '')

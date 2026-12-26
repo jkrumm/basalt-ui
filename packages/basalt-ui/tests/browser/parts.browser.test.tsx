@@ -619,16 +619,8 @@ describe('shell-slots', () => {
     }
 
     test('every v3 selector is exactly its own data-slot', () => {
-      for (const [name, entry] of Object.entries(SHELL_SLOTS)) {
-        expect(entry.v3, name).toBe(`[data-slot="${name}"]`)
-      }
-    })
-
-    test('every v2 selector is a non-empty string or null', () => {
-      for (const [name, entry] of Object.entries(SHELL_SLOTS)) {
-        if (entry.v2 === null) continue
-        expect(typeof entry.v2, name).toBe('string')
-        expect(entry.v2.length, name).toBeGreaterThan(0)
+      for (const [name, selector] of Object.entries(SHELL_SLOTS)) {
+        expect(selector, name).toBe(`[data-slot="${name}"]`)
       }
     })
   })

@@ -4,12 +4,12 @@
  *
  * At 1024, 1200 and 1440 with the rail expanded and collapsed: nothing wraps, nothing is lost (every
  * action is in the row or in the kebab), labels are long from 1200 and short below, and a yielded
- * action never outranks a shown one. v3 only: the 2.x header had no tiers.
+ * action never outranks a shown one.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellChromeSpec } from './fixture/v3/scenarios/shell-chrome'
-import { LAYOUT_TARGET, S } from './shell-slots'
+import { S } from './shell-slots'
 import { closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { Viewport } from './harness'
 
@@ -18,7 +18,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 const ITEMS = ['status', 'progress', 'import', 'tag'] as const
 

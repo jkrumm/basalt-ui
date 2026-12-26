@@ -10,12 +10,9 @@
  * The home indicator is `--basalt-shell-safe-bottom: 34px` on `<html>` (the fixture's `safeBottom`): the
  * phone nav reads `max(env(safe-area-inset-bottom), var(--basalt-shell-safe-bottom))`, and a headless
  * browser's `env()` is always 0. Assertions are relations and bounds, never exact pixels.
- *
- * v3 only: the 2.x oracle has no section bar, so under `LAYOUT_TARGET=v2` the file skips.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
-import { LAYOUT_TARGET } from './shell-slots'
 import type { FixtureSpec } from './fixture/spec'
 import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { LayoutPage, Viewport } from './harness'
@@ -24,7 +21,7 @@ import { heightSpread, onlyRises, onlySinks, recordFrames } from './sheet-frames
 
 acquireShellTarget()
 const ready = await initLayoutSuite()
-const suite = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const suite = ready ? describe : describe.skip
 
 const PHONE_430: Viewport = { name: 'iPhone Pro Max', width: 430, height: 932 }
 const INSET = 34
