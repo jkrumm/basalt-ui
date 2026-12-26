@@ -1,6 +1,10 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
+import { ai } from '../core/messages/ai'
+import { IntlScope } from '../core/provider-props'
+import { de } from '../messages/de'
+import { zhHans } from '../messages/zh-hans'
 import { Button } from './button'
 import { CopyButton } from './copy-button'
 import {
@@ -214,6 +218,23 @@ describe('CopyButton', () => {
       el.getAttribute('aria-label'),
     )
     expect(names).toEqual(['Copy API key', 'Copy Webhook URL'])
+  })
+
+  test.each([
+    ['en', {}, 'Copy message', 'Copy API key'],
+    ['de', de, 'Nachricht kopieren', 'API key kopieren'],
+    ['zh-Hans', zhHans, '复制消息', '复制 API key'],
+  ])('the %s pack orders the name', (locale, pack, message, key) => {
+    const { container } = render(
+      <IntlScope locale={locale} messages={pack}>
+        <CopyButton value="hi" label={{ ...ai, ...pack }['ai.actionCopy']} />
+        <CopyButton value="sk-123" label="API key" />
+      </IntlScope>,
+    )
+    const names = [...container.querySelectorAll('[data-slot="copy-button"]')].map((el) =>
+      el.getAttribute('aria-label'),
+    )
+    expect(names).toEqual([message, key])
   })
 
   test('writes the value, then names itself Copied until focus leaves', async () => {

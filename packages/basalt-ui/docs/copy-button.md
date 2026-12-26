@@ -24,7 +24,7 @@ CopyButton({ value, label, showLabel, onCopied, variant, size, className, onPoin
   variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   size?: "sm" | "md" | null  // Control height; the remote sizes `key` and `pad` are `Button`'s alone
   value: string  // The text written to the clipboard
-  label?: string  // What is copied, for the accessible name: "Copy API key"
+  label?: string  // What is copied, for the accessible name: "Copy API key" (`common.copyNamed` orders it)
   showLabel?: boolean  // Draws the word beside the glyph; without it the button is icon-only
   onCopied?: (value: string) => void  // Fires after the clipboard took the value
   className?: string  // Layout only (`ml-auto`)

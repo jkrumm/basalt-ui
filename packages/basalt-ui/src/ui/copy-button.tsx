@@ -25,7 +25,7 @@ export type CopyButtonProps = Omit<
   } & {
     /** The text written to the clipboard. */
     value: string
-    /** What is copied, for the accessible name: "Copy API key". Without it the name is "Copy". */
+    /** What is copied, for the accessible name: "Copy API key" (`common.copyNamed` orders it). Without it the name is "Copy". */
     label?: string
     /** Draws the word beside the glyph; without it the button is icon-only. */
     showLabel?: boolean
@@ -51,6 +51,14 @@ function CopyGlyph({ done }: { done: boolean }): ReactElement {
       )}
     </svg>
   )
+}
+
+/** `label` in the pack's template. Han meets Han without the space a template keeps before a Latin label. */
+function named(template: string, label: string): string {
+  const seamed = /^\p{sc=Han}/u.test(label)
+    ? template.replace(/(\p{sc=Han}) (?=\{label\})/u, '$1')
+    : template
+  return seamed.replace('{label}', () => label)
 }
 
 /**
@@ -81,7 +89,7 @@ export function CopyButton({
   const t = useText(baseMessages, common)
   const [done, setDone] = useState(false)
   const word = done ? t('common.copied') : t('common.copy')
-  const name = label === undefined || done ? word : `${word} ${label}`
+  const name = label === undefined || done ? word : named(t('common.copyNamed'), label)
   const copy = async (): Promise<void> => {
     if (!(await writeClipboard(value))) return
     setDone(true)
@@ -93,7 +101,7 @@ export function CopyButton({
   return (
     <BaseButton
       {...props}
-      // The name leads with the visible word, so a label beside it still meets label-in-name.
+      // The name holds the visible word in every pack's order, so a drawn word meets label-in-name.
       aria-label={name}
       data-slot="copy-button"
       data-copied={done ? '' : undefined}
