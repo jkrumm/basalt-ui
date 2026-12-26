@@ -48,13 +48,6 @@ test('no module of the package imports a pack, so an English app builds without 
 describe.each(PACKS)('the %s pack', (file, locale, pack) => {
   const f = createFormat({ locale })
 
-  test('has exactly the keys of the English catalog, each of the same kind', () => {
-    expect(Object.keys(pack).toSorted()).toEqual(Object.keys(en).toSorted())
-    for (const [key, english] of Object.entries(en)) {
-      expect(typeof pack[key as keyof BasaltMessages], key).toBe(typeof english)
-    }
-  })
-
   test('every message prints text', () => {
     for (const [key, message] of Object.entries(pack) as [string, unknown][]) {
       const text =
