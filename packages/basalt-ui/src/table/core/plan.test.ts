@@ -662,3 +662,28 @@ describe('tiers', () => {
     expect(specOf(c.number('tax', { header: 'Q' })).width).toEqual({ ch: 10, flex: false })
   })
 })
+
+describe('a grid sizes its name column to the names', () => {
+  type Row = { name: string; n: number }
+  const c = col<Row>()
+  const columns = [c.entity('name'), c.number('n')]
+  const contentCh = { name: 40 }
+  const nameOf = (options: Parameters<typeof planTable>[1]) =>
+    planTable(columns, options).columns[0]!
+
+  test('the grid identity entity takes its content width; a numeric width wins', () => {
+    expect(nameOf({ ...quiet, variant: 'grid', contentCh }).widthPx).toBe(
+      widthPx({ ch: 40, flex: false }),
+    )
+    const fixed = planTable([c.entity('name', { width: 20 }), c.number('n')], {
+      ...quiet,
+      variant: 'grid',
+      contentCh,
+    })
+    expect(fixed.columns[0]!.widthPx).toBeLessThan(widthPx({ ch: 40, flex: false }))
+  })
+
+  test('the reading plan is unchanged', () => {
+    expect(planTable(columns, { ...quiet, contentCh })).toEqual(planTable(columns, quiet))
+  })
+})

@@ -6,8 +6,10 @@
  * - `te-activate`: `onRowActivate`, so activating a row calls the app;
  * - `te-none`: neither, so a row is inert and the table alone carries the data;
  * - `te-fields`: neither, with `phone: 'fields'`, the label-and-value grid of every column.
+ * - `te-grid`: the grid look with selection and an icon status, for the row line and the phone rules.
  * Every activation lands in `window.basaltLog` for the test to read.
  */
+import { CircleCheck } from 'lucide-react'
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { col } from '../../src/table/core/kinds'
@@ -103,6 +105,23 @@ function Fields({ id }: { id: string }): ReactElement {
   return <DataTable table={t} />
 }
 
+function Grid({ id }: { id: string }): ReactElement {
+  const t = useDataTable<Row>({
+    ...base,
+    id,
+    label: `${id} rows`,
+    variant: 'grid',
+    phone: 'cards',
+    selection: { bulk: [] },
+    columns: [
+      c.entity('payee', { header: 'Payee' }),
+      c.status('state', { header: 'State', options: [...STATES], icon: () => CircleCheck }),
+      c.money('amount', { currency: 'EUR', header: 'Amount' }),
+    ],
+  })
+  return <DataTable table={t} />
+}
+
 function Fixture(): ReactElement {
   return (
     // theme-allow -- the wrappers are the probe's payload (tables in a column)
@@ -118,6 +137,9 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="te-fields" className="min-w-0">
         <Fields id="te-fields" />
+      </div>
+      <div data-testid="te-grid" className="min-w-0">
+        <Grid id="te-grid" />
       </div>
     </main>
   )

@@ -83,8 +83,18 @@ const fieldsRules = (
       padding: 0 !important;
       overflow: visible;
       border-bottom-width: 0 !important;
+      border-inline-end-width: 0 !important;
       white-space: normal !important;
       overflow-wrap: anywhere;
+    }
+    /* a filled grid closes its last column with a rule; a phone row has no columns */
+    [data-slot='table-root'][data-below='${below}']:is(
+        [data-phone='cards'],
+        [data-phone='fields']
+      )[data-variant='grid'][data-fill]
+      [data-slot='table-row']
+      > :last-child {
+      border-inline-end-width: 0 !important;
     }
     [data-slot='table-root'][data-below='${below}']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-cell'][data-priority='3'] {

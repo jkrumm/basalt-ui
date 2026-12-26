@@ -15,6 +15,7 @@ import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
+  DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
   expectNoHorizontalOverflow,
@@ -228,6 +229,35 @@ layout('Table exemplar at the phone widths', () => {
       }
     })
   }
+
+  describe('the grid look', () => {
+    test('1440: tick, icon status and name sit on the row line', async () => {
+      const page = await open(DESKTOP_1440)
+      const centres = await page.raw.evaluate(() => {
+        const row = document.querySelector('[data-testid="te-grid"] tbody tr')!
+        return [
+          '[data-slot="table-select"] [role="checkbox"]',
+          '[data-slot="table-status"]',
+          '[data-slot="table-entity"]',
+        ].map((part) => {
+          const box = row.querySelector(part)!.getBoundingClientRect()
+          return box.top + box.height / 2
+        })
+      })
+      expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(1)
+    })
+
+    test('390: a phone row draws no vertical rule', async () => {
+      const page = await open(PHONE)
+      const widths = await page.raw.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="te-grid"] tbody td')].map(
+          (cell) => getComputedStyle(cell).borderInlineEndWidth,
+        ),
+      )
+      expect(widths.length).toBeGreaterThan(0)
+      expect(widths.filter((width) => width !== '0px')).toEqual([])
+    })
+  })
 
   describe('acting on a row', () => {
     test('detail: a tap hands the host the row detail', async () => {

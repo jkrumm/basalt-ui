@@ -307,7 +307,7 @@ describe('the grid look', () => {
     expect(opened).toEqual(['a'])
     act(() => menu.focus())
     fireEvent.keyDown(menu, { key: 'Enter' })
-    const trigger = within(menu).getByRole('button', { name: 'Row actions' })
+    const trigger = within(menu).getByRole('button', { name: /^Actions for / })
     expect(document.activeElement).toBe(trigger)
     expect(trigger.getAttribute('tabindex')).toBe('-1')
     fireEvent.keyDown(trigger, { key: 'Escape' })

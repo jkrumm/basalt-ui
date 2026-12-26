@@ -1544,20 +1544,21 @@ export function col<T>(): Col<T> {
           ...(typeof o?.width === 'number' && {
             width: floorOf({ ch: o.width, flex: true }, labelOf(o.header) ?? humanize(o.id ?? key)),
           }),
-          ...(o?.width === 'content' && {
+          ...((o?.width === 'content' || o?.width === undefined) && {
             content: {
+              ...(o?.width === undefined && { gridOnly: true as const }),
               measure: (row: T) =>
                 Math.max(
                   String(read<T>(key)(row) ?? '').length +
-                    (o.icon === undefined && o.image === undefined
+                    (o?.icon === undefined && o?.image === undefined
                       ? 0
                       : o.stacked === true
                         ? 5
                         : 3) +
-                    ((o.ref?.(row)?.length ?? -1) + 1) +
+                    ((o?.ref?.(row)?.length ?? -1) + 1) +
                     // a chip: its words and its padding
-                    ((o.tag?.(row)?.label.length ?? -3) + 3),
-                  o.sub?.(row)?.length ?? 0,
+                    ((o?.tag?.(row)?.label.length ?? -3) + 3),
+                  o?.sub?.(row)?.length ?? 0,
                 ),
             },
           }),

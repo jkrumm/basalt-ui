@@ -107,7 +107,7 @@ export function GroupRow<T>({
     >
       {selection !== undefined && (
         <TableCell role="cell" aria-colindex={1} data-kind="tick">
-          <span data-slot="table-select">
+          <span data-slot="table-select" className="flex items-center">
             <Checkbox
               aria-label={t('table.selectGroup', item.value)}
               checked={ticked === 'all'}

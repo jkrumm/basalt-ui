@@ -49,7 +49,7 @@ function Subject({
 const bar = (): HTMLElement | null =>
   document.querySelector<HTMLElement>('[data-slot="table-bulk"]')
 const tick = (index: number): HTMLElement =>
-  screen.getAllByRole('checkbox', { name: 'Select row' })[index] as HTMLElement
+  screen.getAllByRole('checkbox', { name: /^Select (?!all)/ })[index] as HTMLElement
 
 describe('BulkBar', () => {
   test('selecting rows shows the count and the bulk actions; clearing hides it', () => {

@@ -159,7 +159,7 @@ describe('confirm on a bulk action', () => {
         ],
       },
     })
-    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select row' })[0] as HTMLElement)
+    fireEvent.click(screen.getAllByRole('checkbox', { name: /^Select (?!all)/ })[0] as HTMLElement)
     fireEvent.click(screen.getByRole('button', { name: 'Delete rows' }))
     await waitFor(() => expect(dialog()).not.toBeNull())
     expect(run).not.toHaveBeenCalled()

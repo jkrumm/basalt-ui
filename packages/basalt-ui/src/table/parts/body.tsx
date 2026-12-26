@@ -10,6 +10,7 @@ import { useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { enterOf } from '../../core/enter'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { PhaseBoundary } from '../../core/phase-boundary'
 import { toneColor } from '../../core/phase'
@@ -24,6 +25,7 @@ import { useRowMenu } from './row-menu'
 import type { Action } from '../../core/action'
 import type { DataTableInstance } from '../contract'
 import { cellAttributes, isAbsent, tintTone } from '../core/kinds-cells'
+import { shownText } from '../core/kinds-spec'
 import type { CellEnv, KindSpec } from '../core/kinds-spec'
 import type { PlannedColumn } from '../core/plan'
 import { modelOf } from '../use-data-table'
@@ -68,12 +70,16 @@ function RowActions<T>({
   row,
   actions,
   tabbable,
+  name,
 }: {
   row: T
   actions: readonly Action<T>[]
   tabbable: boolean
+  name: string
 }): ReactElement {
-  const label = useActionsLabel()
+  const fallback = useActionsLabel()
+  const t = useMessages(common)
+  const label = name ? t('common.actionsFor', name) : fallback
   return (
     // The menu is portaled, but React still bubbles its clicks through this wrapper to the row, so
     // a click on a menu item must stop here or it activates the row too (I2).
@@ -188,12 +194,13 @@ function content<T>(
   row: T,
   env: CellEnv,
   tabbable: boolean,
-  grid = false,
+  grid: boolean,
+  name: string,
 ): ReactNode {
   // The row menu stays a tab stop on every row of a reading table, as before the grid look; a grid
   // reaches it through its cell.
   if (spec.kind === 'actions')
-    return <RowActions row={row} actions={spec.actions ?? []} tabbable={!grid} />
+    return <RowActions row={row} actions={spec.actions ?? []} tabbable={!grid} name={name} />
   if (spec.kind === 'select' && spec.edit !== undefined) {
     const value = spec.value(row)
     return (
@@ -293,6 +300,12 @@ export function DataRow<T>({
   // grid roves its cells, so a control is reached through its cell (Enter or F2), never by Tab.
   const grid = model.variant === 'grid'
   const rowTag = useRowTag(model.id, row.original, rowProps.ref)
+  // What the row's tick and menu are named by: its identity cell's text.
+  const identity = columns.find(({ planned }) => planned.identity)
+  const name =
+    identity === undefined
+      ? ''
+      : shownText(identity.spec, row.original, model.format, model.now, model.zone)
   const tabbable = !grid && rowProps.tabIndex !== -1
   const lead = model.lead.cols
   const actions = model.rowMenu ?? []
@@ -359,6 +372,7 @@ export function DataRow<T>({
           id={row.id}
           ticked={ticked}
           tabbable={!grid}
+          name={name}
           {...(grid && { cellProps: keyboard.cellProps(row.id, 0) })}
         />
       )}
@@ -412,7 +426,7 @@ export function DataRow<T>({
               <div className="flex min-w-0 items-center gap-1">
                 <TreeLead tree={tree} onToggle={() => model.toggleRow(row.id)} />
                 <div className="min-w-0 flex-1 overflow-hidden text-ellipsis">
-                  {content(spec, row.original, env, tabbable, grid)}
+                  {content(spec, row.original, env, tabbable, grid, name)}
                 </div>
                 {model.expandable && (
                   <ExpandButton onOpen={() => model.openDetails(row.id)} tabbable={tabbable} />
@@ -421,7 +435,7 @@ export function DataRow<T>({
             ) : planned.identity && model.expandable ? (
               <div className="flex min-w-0 items-center gap-1">
                 <div className="min-w-0 flex-1 overflow-hidden text-ellipsis">
-                  {content(spec, row.original, env, tabbable, grid)}
+                  {content(spec, row.original, env, tabbable, grid, name)}
                 </div>
                 <ExpandButton onOpen={() => model.openDetails(row.id)} tabbable={tabbable} />
               </div>
@@ -430,7 +444,7 @@ export function DataRow<T>({
                 {stateText}
               </span>
             ) : blank ? null : (
-              content(spec, row.original, env, tabbable, grid)
+              content(spec, row.original, env, tabbable, grid, name)
             )}
           </TableCell>
         )

@@ -47,7 +47,7 @@ function Subject(): ReactElement {
 const header = (): HTMLElement =>
   screen.getByRole('checkbox', { name: 'Select all rows on this page' })
 const rowTick = (index: number): HTMLElement =>
-  screen.getAllByRole('checkbox', { name: 'Select row' })[index] as HTMLElement
+  screen.getByRole('checkbox', { name: `Select ${ROWS[index]!.payee}` })
 const state = (el: HTMLElement): string =>
   el.getAttribute('aria-checked') === 'mixed'
     ? 'some'
@@ -104,5 +104,33 @@ describe('tick column', () => {
     fireEvent.click(rowTick(1))
     expect(container.querySelector('tbody tr[data-selected]')).not.toBeNull()
     expect(container.querySelectorAll('tbody tr[data-selected]')).toHaveLength(1)
+  })
+})
+
+function Named({ rows }: { rows: readonly Row[] }): ReactElement {
+  const c = col<Row>()
+  const t = useDataTable<Row>({
+    id: 'named',
+    label: 'Bookings',
+    columns: [c.entity('payee'), c.actions([{ id: 'open', label: 'Open', run: () => undefined }])],
+    data: rows,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    selection: { bulk: [] },
+  } as UseDataTable<Row>)
+  return <DataTable table={t} />
+}
+
+describe('a row is named', () => {
+  test('its tick and its menu carry the text of the identity cell', () => {
+    render(<Named rows={ROWS.slice(0, 1)} />)
+    expect(screen.getByRole('checkbox', { name: 'Select Rent' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Actions for Rent' })).toBeTruthy()
+  })
+
+  test('a row with no name keeps the fixed words', () => {
+    render(<Named rows={[{ id: 'x', payee: '', category: 'Food' }]} />)
+    expect(screen.getByRole('checkbox', { name: 'Select row' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Row actions' })).toBeTruthy()
   })
 })
