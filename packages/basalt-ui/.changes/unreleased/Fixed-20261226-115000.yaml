@@ -1,0 +1,5 @@
+kind: Fixed
+body: DocumentTabs reveals the shown tab as the page bar does, clear of the strip's padding, and leaves a tab wider than the strip where it is while part of it shows.
+time: 2026-12-26T11:50:00.000000+01:00
+custom:
+    Issues: "11837"
