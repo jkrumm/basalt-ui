@@ -7,6 +7,8 @@ paths:
   - packages/basalt-ui/src/page/panel-core.test.ts
   - packages/basalt-ui/src/page/query-state.test.tsx
   - packages/basalt-ui/src/shell/commands/boundary.test.ts
+issue: 11746
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. Each case names the test that holds the same behaviour; read both before deleting.
