@@ -44,6 +44,20 @@ describe('input module', () => {
     expect(el.hasAttribute('size')).toBe(false)
   })
 
+  test('mono sets the mono face, bare and inside the group, and stays off the DOM', () => {
+    const { getByLabelText } = render(
+      <>
+        <Input mono aria-label="Bare" />
+        <Input mono aria-label="Grouped" end="ms" />
+        <Input aria-label="Plain" />
+      </>,
+    )
+    expect(getByLabelText('Bare').className).toContain('font-mono')
+    expect(getByLabelText('Grouped').className).toContain('font-mono')
+    expect(getByLabelText('Plain').className).not.toContain('font-mono')
+    expect(getByLabelText('Bare').hasAttribute('mono')).toBe(false)
+  })
+
   test('is controlled through onValueChange', () => {
     let value = ''
     const { getByLabelText } = render(

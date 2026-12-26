@@ -19,7 +19,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { normalizeColorFunctions, tokensCss } from '../cli/tokens-css'
 import { REMOVED_BASALT_NAMES } from '../../tests/removed-basalt-names'
-import { buildPaletteCss, seriesTokens, BASALT } from './core'
+import { buildPaletteCss, groupTokens, seriesTokens, BASALT } from './core'
+import { STATUS_TONES } from '../common/basalt-family'
 import {
   DEFAULT_DERIVE_CONFIG,
   DEFAULT_DERIVE_V3_CONFIG,
@@ -35,7 +36,7 @@ import { GENERATED_HEADER_LINE, emitTokensCss } from './emit'
 import { PAIRS } from './gates'
 import { FOREGROUND_PAIRS, tokenByName } from './table'
 import { contrastRatio, hexToHct, relativeLuminance } from './hct'
-import { PALETTE_DATA, SHADOW } from './palette'
+import { PALETTE_DATA, SHADOW, STATUS } from './palette'
 import { deriveStatusHexes, STATUS_TEXT_SURFACES } from './status-text'
 
 /** Body of a `test.todo`: bun's types require one, and it only runs under `--todo`. */
@@ -380,6 +381,27 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
       )
       process.env.NODE_ENV = 'production'
       expect(() => seriesTokens({ bg: { light: 'x', dark: 'x' } }, 'surface-')).not.toThrow()
+    } finally {
+      if (previous === undefined) delete process.env.NODE_ENV
+      else process.env.NODE_ENV = previous
+    }
+  })
+
+  test('status is shared: the group and the five tones are basalt’s, other status-* names a consumer’s', () => {
+    const previous = process.env.NODE_ENV
+    const entry = { light: 'x', dark: 'x' }
+    try {
+      process.env.NODE_ENV = 'development'
+      for (const group of ['status', 'status-good'])
+        expect(() => groupTokens(group, { open: entry })).toThrow(/--basalt-status family/)
+      expect(() => seriesTokens({ status: entry })).toThrow(/--basalt-status family/)
+      for (const tone of Object.keys(STATUS))
+        expect(() => seriesTokens({ [`status-${tone}`]: entry })).toThrow(/--basalt-status family/)
+      expect(Object.keys(STATUS)).toEqual([...STATUS_TONES])
+      expect<string>(groupTokens('status-page', { open: entry }).open).toBe(
+        'var(--basalt-status-page-open)',
+      )
+      expect(() => seriesTokens({ statusPage: entry, 'status-goodbye': entry })).not.toThrow()
     } finally {
       if (previous === undefined) delete process.env.NODE_ENV
       else process.env.NODE_ENV = previous

@@ -8,6 +8,9 @@ export function basaltFamilyOf(name: string): string {
   return /^--basalt-([a-z]*)/.exec(name)?.[1] ?? ''
 }
 
+/** The tones basalt's own `--basalt-status-*` names start with: `STATUS` in the palette. */
+export const STATUS_TONES = ['excellent', 'good', 'warn', 'bad', 'neutral'] as const
+
 /**
  * Families a consumer extends without any factory: the theme emits `--basalt-on-<color>` for EVERY
  * `theme.colors` entry, a consumer's own colors included, so `on` is never basalt's alone.

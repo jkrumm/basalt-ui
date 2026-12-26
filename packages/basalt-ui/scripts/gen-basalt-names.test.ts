@@ -65,6 +65,8 @@ describe('BASALT_NAMES', () => {
 describe('basalt-owned families', () => {
   it.each(BASALT_FAMILIES.map((f) => [f]))('the factories refuse a %s group', (family) => {
     expect(() => groupTokens(family, { x: p(BP.gray) })).toThrow(`--basalt-${family}-x`)
+    // `status` is shared: a longer name starting with it is a consumer's (tokens/invariants.test.ts).
+    if (family === 'status') return
     expect(() => seriesTokens({ [`${family}2`]: p(BP.gray) })).toThrow(`--basalt-${family}2`)
   })
 

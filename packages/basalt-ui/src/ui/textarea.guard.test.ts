@@ -26,10 +26,10 @@ export const removed: Accepts<WithoutRows> = requires
 
 export const added: Accepts<WithMoreRows> = requires
 
-// Growing with content adds no prop: every key is a native textarea attribute, `onValueChange` or
-// the `size` every field takes.
+// Growing with content adds no prop: every key is a native textarea attribute, `onValueChange`, the
+// `size` every field takes or the `mono` face.
 type NewProps = Exclude<keyof TextareaProps, keyof ComponentProps<'textarea'> | 'onValueChange'>
-export const noNewProp: [NewProps] extends ['size'] ? true : false = true
+export const noNewProp: [NewProps] extends ['size' | 'mono'] ? true : false = true
 
 describe('textarea guard', () => {
   test('every called prop is accepted and the table resolves', () => {

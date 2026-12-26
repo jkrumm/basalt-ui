@@ -26,7 +26,7 @@ import { PROSE_MEASURE } from './measure'
 import { HIT_COARSE, HIT_FINE } from '../common/hit-floor'
 import { BASALT_FAMILIES } from '../common/basalt-families'
 import type { RampHue, RampStep } from './ramps'
-import { basaltFamilyOf } from '../common/basalt-family'
+import { basaltFamilyOf, STATUS_TONES } from '../common/basalt-family'
 
 // The raw hue families + pair-picker — the building blocks a consumer's series module composes
 // (`hrv: p(BP.blue)`). The doctrine sends every consumer to `basalt-ui/tokens`, so they are public
@@ -610,6 +610,8 @@ function frameworkDerived(data: PaletteData, only: 'core' | 'all'): string {
   return canonical
 }
 
+const OWN_STATUS_NAME = new RegExp(`^--basalt-status(?:$|-(?:${STATUS_TONES.join('|')})(?![a-z]))`)
+
 /**
  * Throw on a consumer series/group name inside a basalt-owned `--basalt-*` family (`surface`, `space`,
  * `ink`, …): a consumer name there would shadow
@@ -617,9 +619,12 @@ function frameworkDerived(data: PaletteData, only: 'core' | 'all'): string {
  * are the generated `BASALT_FAMILIES`. Checked on the refs, not in `buildPaletteCss`, which runs on every first
  * paint.
  */
-function assertConsumerBasaltName(name: string): void {
+function assertConsumerBasaltName(prefix: string, key: string): void {
+  const name = `--basalt-${prefix}${key}`
   const family = basaltFamilyOf(name)
   if (!BASALT_FAMILIES.includes(family)) return
+  // `status` is shared: basalt owns the group itself and its tones, not every `status-*` name.
+  if (family === 'status' && prefix !== 'status-' && !OWN_STATUS_NAME.test(name)) return
   throw new Error(
     `[basalt] ${name} is inside basalt's own --basalt-${family} family — name your series group something basalt does not own (groupTokens('app', …)).`,
   )
@@ -643,8 +648,7 @@ export function seriesTokens<const T extends SeriesInput>(
   const out = {} as { [K in keyof T]: string }
   for (const key of Object.keys(map) as (keyof T)[]) {
     // Literal read at the branch, so a production bundle drops the check (common/dev-gate.test.ts).
-    if (process.env.NODE_ENV !== 'production')
-      assertConsumerBasaltName(`--basalt-${prefix}${String(key)}`)
+    if (process.env.NODE_ENV !== 'production') assertConsumerBasaltName(prefix, String(key))
     out[key] = `var(--basalt-${prefix}${String(key)})`
   }
   return out

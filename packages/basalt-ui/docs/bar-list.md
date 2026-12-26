@@ -44,7 +44,7 @@ BarList<I = unknown>(props: BarListProps<I>): ReactElement
   mono?: boolean  // Draw every label in the mono face with tabular figures: ids, hashes, paths
 ```
 
-`Action`, `BarListProps`, `Empty`, `FrameBadge`, `FrameFacts`, `InfoEntry`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, BarListProps, Empty, FrameBadge, FrameFacts, InfoEntry, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Action`, `BarListItem`, `BarListProps`, `Empty`, `FrameBadge`, `FrameFacts`, `InfoEntry`, `LegendEntry`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, BarListItem, BarListProps, Empty, FrameBadge, FrameFacts, InfoEntry, LegendEntry, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 `IconComponent` import from `basalt-ui`: `import type { IconComponent } from 'basalt-ui'`.
 

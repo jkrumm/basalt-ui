@@ -75,6 +75,8 @@ export type TextareaProps = Omit<
   onValueChange?: BaseInput.Props['onValueChange']
   /** Layout only (`max-w-md`, `resize-none`, a taller ceiling `max-h-96`). The floor belongs to `rows`. */
   className?: string
+  /** Draw the text in the mono face: ids, snippets, config. */
+  mono?: boolean
 } & VariantProps<typeof textareaVariants>
 
 /**
@@ -87,10 +89,12 @@ export type TextareaProps = Omit<
  * @instead Input
  * @example
  * <Textarea value={note} onValueChange={setNote} rows={4} aria-label="Note" />
+ * <Textarea mono aria-label="Config" />
  */
 export function Textarea({
   size,
   className,
+  mono,
   rows = 3,
   style,
   onFocus,
@@ -109,7 +113,11 @@ export function Textarea({
         revealOnFocus(event.currentTarget)
       }}
       data-slot="textarea"
-      className={cn(textareaVariants({ size: size ?? scope?.size }), className)}
+      className={cn(
+        textareaVariants({ size: size ?? scope?.size }),
+        mono === true && 'font-mono',
+        className,
+      )}
     />
   )
 }

@@ -34,6 +34,8 @@ defineBlock<S extends StandardSchemaV1>(b: DefineBlockOptions<S>): Block<S>
 
 `Block`, `DefineBlockOptions`, `Infer` import from `basalt-ui/ai`: `import type { Block, DefineBlockOptions, Infer } from 'basalt-ui/ai'`.
 
+`StandardSchemaV1` import from `basalt-ui/router`: `import type { StandardSchemaV1 } from 'basalt-ui/router'`.
+
 `Box` import from `basalt-ui`: `import type { Box } from 'basalt-ui'`.
 
 ## Example

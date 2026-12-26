@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "reason": "`BarListItem` from `./cards` and `StandardSchemaV1` from `./router`: public signatures name both and an app could not import them (Issue 10854).",
+  "repo": "basalt-ui"
+}
