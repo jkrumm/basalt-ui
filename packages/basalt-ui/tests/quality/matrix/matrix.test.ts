@@ -101,6 +101,11 @@ afterAll(async () => {
     process.stdout.write(`${waiverLine(used, usedChips)}\n`)
   if (harness !== null && only !== null)
     process.stdout.write(`matrix-routes ${[...only].join(',')}\n`)
+  // A green run of named routes must not read as a pass of their language cells.
+  if (harness !== null && only !== null && mode === 'sampled')
+    process.stdout.write(
+      "matrix-routes ran no language cell beyond the core's: QUALITY_MATRIX=whole runs them\n",
+    )
 }, 30_000)
 
 describe.skipIf(harness === null)(`quality matrix (${mode})`, () => {
