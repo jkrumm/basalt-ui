@@ -1,6 +1,8 @@
 title: 'An install brings no unused tool and one playwright-core'
 kind: chore
 prio: 10
+issue: 11595
+outcome: done
 after: [sw-buia-tarball]
 facts:
   why: |-
