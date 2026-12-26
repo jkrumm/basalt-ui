@@ -98,8 +98,9 @@ describe('Schedule week', () => {
 
   test('a past event dims; the all-day row holds the all-day event', () => {
     const { getByLabelText, container } = render(<Harness now={NOW} />)
-    expect(getByLabelText(/^Seal delivery/).className).toContain('opacity-60')
-    expect(getByLabelText(/^Bearing delivery/).className).not.toContain('opacity-60')
+    expect(getByLabelText(/^Seal delivery/).className).toContain('text-muted-foreground')
+    expect(getByLabelText(/^Seal delivery/).className).not.toContain('opacity-60')
+    expect(getByLabelText(/^Bearing delivery/).className).not.toContain('text-muted-foreground')
     const allDay = container.querySelector('[data-slot="schedule-all-day"]')
     expect(allDay?.textContent).toContain('Audit')
   })

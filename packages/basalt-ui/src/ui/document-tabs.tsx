@@ -54,7 +54,7 @@ export const documentTabsParts = ['document-tabs'] as const
 /** One open document: the host's record of it, drawn as a tab. */
 export type DocumentTab = {
   id: string
-  /** The tab's name, the close button's description and the move announcement. */
+  /** The tab's name and the move announcement. */
   label: string
   icon?: IconComponent | undefined
   /** A pinned tab keeps to the leading end, draws a pin where the close button would be and cannot be closed. */
@@ -78,7 +78,7 @@ export type DocumentTabsProps = {
   /** The id of the shown document, or one no tab has when none is shown. */
   activeId: string
   onSelect(id: string): void
-  /** The reader closes this tab: its button, Delete, a middle click. Never called for a pinned tab. */
+  /** The reader closes this tab: its button, Delete, a middle click or a menu's Close. Never called for a pinned tab. */
   onClose(id: string): void
   /** Called once per finished move with the tab's final index, clamped to its own side of the pinned boundary. */
   onMove(move: SortableMove): void
@@ -102,10 +102,13 @@ type Labels = { close: string; pin: string; unpin: string; removed: string }
 
 /**
  * A strip of open-document tabs on `Tabs`: each tab names a document, closes (a button beside it,
- * Delete on the focused tab, a middle click), pins (its context menu: right click, long press or
+ * Delete on the focused tab, a middle click, Close on its context menu or, for the shown tab, in the
+ * trailing menu), pins (its context menu: right click, long press or
  * Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
  * tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
  * draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
+ * The button beside a tab is for the pointer and touch alone: it is hidden from assistive technology,
+ * since a tab list may hold only tabs, and never takes focus.
  * A name up to about 20 rem is whole (on a narrow screen, up to the viewport less 10 rem); a longer
  * one is cut, and hover or keyboard focus shows it in full, as the head of the tab's context menu
  * does on a long press.
@@ -207,6 +210,15 @@ export function DocumentTabs({
     onClose(id)
   }
 
+  // The shown tab's Close in the trailing menu: a touch screen reader has no Delete key and no sure long press.
+  const shown = tabs.find((tab) => tab.id === activeId && tab.pinned !== true)
+  const trailing: readonly Action[] = [
+    ...(shown === undefined
+      ? []
+      : [{ id: 'document-tabs-close', label: labels.close, run: () => close(shown.id) }]),
+    ...(menuActions ?? []),
+  ]
+
   return (
     <div
       ref={root}
@@ -272,10 +284,10 @@ export function DocumentTabs({
                 </MenuRadioItem>
               ))}
             </MenuRadioGroup>
-            {menuActions !== undefined && menuActions.length > 0 && (
+            {trailing.length > 0 && (
               <>
                 {tabs.length > 0 && <MenuSeparator />}
-                {actionMenuItems(menuActions, undefined)}
+                {actionMenuItems(trailing, undefined)}
               </>
             )}
           </MenuContent>
@@ -369,6 +381,7 @@ function DocumentTabItem({
   const actions: Action[] = [
     ...(tab.actions ?? []),
     { id: 'pin', label: pinned ? labels.unpin : labels.pin, run: onPin },
+    ...(pinned ? [] : [{ id: 'close', label: labels.close, run: onClose }]),
   ]
   const removed = tab.removed === true
 
@@ -386,6 +399,7 @@ function DocumentTabItem({
           id={domId}
           data-pinned={pinned ? '' : undefined}
           data-removed={removed ? '' : undefined}
+          aria-keyshortcuts={pinned ? undefined : 'Delete'}
           actions={actions}
           menuTitle={cut ? tab.label : undefined}
           onPointerDown={measure}
@@ -461,15 +475,17 @@ function DocumentTabItem({
       )}
       {closable && (
         <Button
-          shape="icon"
+          // The sizes of an icon button, whose type asks for a name this hidden one must not have.
+          shape="round"
           variant="ghost"
           size="sm"
           tabIndex={-1}
-          aria-label={labels.close}
-          aria-describedby={domId}
+          aria-hidden="true"
           data-document-tab="close"
+          // A press never focuses it: a hidden element must not hold the focus.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={onClose}
-          className={cn('absolute end-1', compact && 'end-0 size-11')}
+          className={cn('absolute end-1 rounded-ctrl', compact && 'end-0 size-11')}
         >
           <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
             <path
