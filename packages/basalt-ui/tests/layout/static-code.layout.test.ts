@@ -4,6 +4,7 @@
  * the text the copy button reads keeps its blank lines.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -13,6 +14,7 @@ import { basaltShiki } from '../../src/astro/shiki'
 import { siteScript } from '../../src/static/site-script'
 import { SiteCodeBlock } from '../../src/static/code-block'
 import type { SiteCodeBlockProps } from '../../src/static/code-block'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -264,14 +266,11 @@ layout('a code block wider than its frame', () => {
     await page.raw.waitForSelector('#wide pre:not([tabindex]):not([role])')
     await page.raw.evaluate(() => document.querySelector('#wide pre')?.removeAttribute('style'))
     await page.raw.waitForSelector('#wide pre[tabindex="0"]')
-    await page.raw.addScriptTag({ path: join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js') })
-    const serious = await page.raw.evaluate(async () => {
-      const { axe } = window as unknown as {
-        axe: { run: () => Promise<{ violations: { id: string; impact: string }[] }> }
-      }
-      const { violations } = await axe.run()
-      return violations.filter((v) => v.impact === 'serious').map((v) => v.id)
-    })
-    expect(serious).not.toContain('scrollable-region-focusable')
+    const axeSource = readFileSync(
+      join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'),
+      'utf8',
+    )
+    const serious = await axeViolations(page, axeSource, { impacts: ['serious'] })
+    expect(serious.map((v) => v.id)).not.toContain('scrollable-region-focusable')
   })
 })

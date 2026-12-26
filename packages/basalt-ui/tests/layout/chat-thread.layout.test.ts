@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -153,31 +154,16 @@ const waitSettled = (page: LayoutPage): Promise<unknown> =>
     { timeout: 20_000 },
   )
 
-type AxeViolation = {
-  id: string
-  impact: string
-  nodes: { target: string[]; html: string }[]
-}
-
 async function axeSerious(page: LayoutPage): Promise<string[]> {
-  await page.raw.addScriptTag({ content: axeSource })
-  const violations = await page.raw.evaluate(async () => {
-    const axe = (
-      window as unknown as {
-        axe: { run: (c: Document, o: object) => Promise<{ violations: unknown[] }> }
-      }
-    ).axe
-    const result = await axe.run(document, {
+  const violations = await axeViolations(page, axeSource, {
+    options: {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-    })
-    return result.violations
+    },
   })
-  return (violations as AxeViolation[])
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map(
-      (v) =>
-        `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')} ${JSON.stringify(v.nodes.map((n) => n.html.slice(0, 160)))}`,
-    )
+  return violations.map(
+    (v) =>
+      `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')} ${JSON.stringify(v.nodes.map((n) => n.html.slice(0, 160)))}`,
+  )
 }
 
 layout('chat-thread: the scroller over a 900-tick stream (P12)', () => {

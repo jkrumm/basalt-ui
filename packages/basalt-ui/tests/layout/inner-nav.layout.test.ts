@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { providedSlots } from './fixture/v3/registry'
 import type { InnerNavSpec } from './fixture/v3/scenarios/inner-nav'
+import { axeViolations } from '../browser/axe'
 import {
   DESKTOP_1440,
   PHONE,
@@ -159,26 +160,13 @@ for (const viewport of [DESKTOP_1440, PHONE]) {
     test('axe finds nothing serious or critical', async () => {
       for (const mode of ['standalone', 'split'] as const) {
         const page = await openFixture(specOf(mode), viewport)
-        await page.raw.addScriptTag({ content: axeSource })
-        const violations = await page.raw.evaluate(async () => {
-          const axe = (
-            window as unknown as {
-              axe: {
-                run: () => Promise<{
-                  violations: { id: string; impact: string; nodes: { html: string }[] }[]
-                }>
-              }
-            }
-          ).axe
-          const result = await axe.run()
-          return result.violations
-            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-            .map(
-              (v) =>
-                `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html.slice(0, 160)).join(' | ')}`,
-            )
-        })
-        expect(violations, mode).toEqual([])
+        const violations = await axeViolations(page, axeSource)
+        expect(
+          violations.map(
+            (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html.slice(0, 160)).join(' | ')}`,
+          ),
+          mode,
+        ).toEqual([])
       }
     })
 

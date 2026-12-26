@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { linguiPlugin } from '../../../../apps/playground/scripts/lingui-bun'
 import type { FixtureSpec } from './fixture/spec'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -114,19 +115,8 @@ layout('playground overview route', () => {
 
       test('axe finds nothing serious or critical', async () => {
         const page = await open(viewport)
-        await page.raw.evaluate(axeSource)
-        const violations = await page.raw.evaluate(async () => {
-          const axe = (
-            window as unknown as {
-              axe: { run: () => Promise<{ violations: { id: string; impact: string }[] }> }
-            }
-          ).axe
-          const result = await axe.run()
-          return result.violations
-            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-            .map((v) => v.id)
-        })
-        expect(violations).toEqual([])
+        const violations = await axeViolations(page, axeSource)
+        expect(violations.map((v) => v.id)).toEqual([])
       })
     })
   }

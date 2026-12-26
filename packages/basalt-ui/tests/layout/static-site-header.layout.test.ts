@@ -10,6 +10,7 @@ import { Fragment, createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { SiteHeader } from '../../src/static/site-header'
 import { siteScript } from '../../src/static/site-script'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -88,24 +89,15 @@ const finishedOn = (page: LayoutPage, id: string): Promise<void> =>
     }
   })
 
-type AxeViolation = { id: string; impact: string; nodes: { target: string[] }[] }
-
 async function axeSerious(page: LayoutPage): Promise<string[]> {
-  await page.raw.addScriptTag({ content: axeSource })
-  const violations = await page.raw.evaluate(async () => {
-    const axe = (
-      window as unknown as {
-        axe: { run: (c: Document, o: object) => Promise<{ violations: unknown[] }> }
-      }
-    ).axe
-    const result = await axe.run(document, {
+  const violations = await axeViolations(page, axeSource, {
+    options: {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-    })
-    return result.violations
+    },
   })
-  return (violations as AxeViolation[])
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+  return violations.map(
+    (v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+  )
 }
 
 layout('site header menus', () => {
