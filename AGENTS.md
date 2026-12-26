@@ -27,9 +27,7 @@ sells: `basalt-site` rule), and general charting advice by the shipped `basalt-c
 
 ## Working Instructions
 
-The full S0→S5 argo extraction is **implemented and on `master`** — `packages/basalt-ui/src/**` is
-real code, not stubs (see `packages/basalt-ui/MAINTAINING.md`'s Status section). Do what is explicitly requested — don't
-autonomously execute large roadmap phases.
+Do what is explicitly requested — don't autonomously execute large roadmap phases.
 
 Before a consolidation PR (deleting or adopting exports) or touching the stack and structure, Read `docs/repo-reference.md`: adopt-or-delete, net-negative waves, one doctrine one home.
 
@@ -49,9 +47,9 @@ Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/A
 - **TypeScript**: strict mode, no `any`, type inference preferred, explicit types on public exports. Two compilers: `tsc` is 7 (tests spawn it, and it emits the package's declarations), while `typescript` is an alias of the 6.0 API for what imports it (generators, tsup, `astro check`, so the two Astro apps check on 6).
 - **Git**: conventional commits, **empty scope** (commitlint `scope-empty: always`), `master` branch
 - **Exports**: named only, **no default exports**
-- **Files**: `kebab-case.ts`; components `PascalCase.tsx`
+- **Files**: `kebab-case.ts` and `kebab-case.tsx` in the package (the exported component is PascalCase); an app keeps the form of its folder (`apps/marketing/src/islands` is PascalCase)
 - **basalt-ui is ALWAYS a separate commit** (NPM published — lefthook `isolated-basalt-ui` guard)
-- **Published subpaths**: `./query` and `./connectivity` were dropped in 1.29.0; the list is `docs/v3/CONTRACT.md` § 2; symbol-level mapping in `packages/basalt-ui/MIGRATING.md` § 3.0.0.
+- **Published subpaths**: the list is `docs/v3/CONTRACT.md` § 2; what broke, and how to migrate it, is `packages/basalt-ui/MIGRATING.md`.
 - **Content pages**: a page that is content (docs, marketing, guide, README-like) is Astro on the `basalt-ui/static` parts and the `--basalt-*` tokens (MDX where it embeds a part, plain Markdown where not, same typography), so one token set serves app and site. A Spec that proposes another stack names why `basalt-ui/static` does not fit.
 
 ## Charts
@@ -73,7 +71,7 @@ bun install                # install all workspaces
 bun run lint               # bun lint: the repo's own config, then apps/playground, apps/expression and the shipped blocks on the v3 app preset (loads dist: build first)
 bun run typecheck          # bun check, astro check on the Astro apps
 bun run pre                # fmt:check, literals, budgets, lint, typecheck, then `make test`: the unit suite in a host test slot; `make check` also runs `make test-build`, the ts-morph script tests (`scripts/build-gate.ts`)
-make check                 # build + pre + the layout suite + pack-test — the full local gate
+make check                 # the local gate: build, pre, test-build, the layout suite, both matrices, gates, pack-test (with `factory` installed the browser suites run on what the branch reaches; CHECK_WHOLE=1: whole)
 make check-fast            # the lead's check, red-first, run bare (it takes its own slots): cheap gates, reached unit tests; browser suites and the pack test run in CI
 make test-fast             # just that unit step (BASE=<ref>, default origin/master): what changed since the last green run, else since BASE; scripts/unit-select.ts
 make layout-fast           # by hand: only the layout files the branch reaches (BASE=<ref>, default origin/master)
@@ -116,7 +114,7 @@ The marketing/docs site (basalt-ui.com) deploys via RollHook (`.github/workflows
   `node_modules → dist/*.d.ts`, so a new or widened export stays invisible until `make check` builds.
   Never trust a bare `bun run typecheck` on a cold tree — `make check` builds FIRST on purpose.
 - **Basalt-ui package changes are their own commit.** The lefthook `isolated-basalt-ui` hook fails a
-  staging set that mixes `packages/basalt-ui/` and non-package files.
+  staging set that mixes `packages/basalt-ui/` with other files; `.oxlintrc.json`, root `tests/`, `bunfig.toml`, the root `package.json` and `bun.lock` may go in with it.
 - **No browser suite runs in `pre` or `make check-fast`.** Layout and the two matrices run in the pull request's CI and in `make check` on what the branch reaches (`CHECK_WHOLE=1`: whole); rerun one only to reproduce a red CI job (`docs/validation.md`). The whole quality matrix runs only in the nightly and a dispatch; the whole Astro matrix also in a whole `make check`.
 - **A workspace-set change carries its `apps/marketing/Dockerfile` COPY edit** — the image copies each
   workspace's `package.json` by name.
@@ -135,10 +133,6 @@ chore: bump dev dep
 ```
 
 `commitlint.config.ts` enforces `scope-empty: always` — never `feat(scope):`.
-
-**The basalt-ui separate-commit rule (critical):** `packages/basalt-ui/**` changes must be
-committed **separately** from everything else. The lefthook `isolated-basalt-ui` pre-commit hook
-fails a mixed staging set.
 
 **Commit type discipline** (which types release, and when `feat!:` / `BREAKING CHANGE:` may appear): Read `docs/release.md` before committing a `feat`, `fix` or breaking change.
 
