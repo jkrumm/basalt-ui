@@ -55,3 +55,20 @@ describe('the reference assistant', () => {
     for (const { sku } of lines) expect(PARTS.find((p) => p.sku === sku)?.supplierId).toBe(supplier)
   })
 })
+
+describe('the mailed order dates', () => {
+  const orderOf = (number: string) => ORDERS.find((o) => o.number === number)
+
+  test("PO-2026-0142 is due 4 December and totals its 400 bearings at BR-2204's 3.90 EUR", () => {
+    expect(orderOf('PO-2026-0142')?.due).toBe('2026-12-04')
+    expect(orderOf('PO-2026-0142')?.total).toBe(1560)
+  })
+
+  test('PO-2026-0139 ships 15 December', () => {
+    expect(orderOf('PO-2026-0139')?.due).toBe('2026-12-15')
+  })
+
+  test('PO-2026-0128 has an ETA of 18 December', () => {
+    expect(orderOf('PO-2026-0128')?.due).toBe('2026-12-18')
+  })
+})
