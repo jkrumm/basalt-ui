@@ -353,7 +353,6 @@ msgid "Failed"
 msgstr "失败"
 
 #: src/demo/cbbi.ts
-#: src/demo/charts-gallery.ts
 msgid "Halving"
 msgstr "减半"
 
@@ -364,10 +363,6 @@ msgstr "14天"
 #: src/auth/stub.ts
 msgid "An account with this address exists. Sign in instead."
 msgstr "该地址已有账户，请直接登录。"
-
-#: src/routes/__root.tsx
-msgid "Getting started"
-msgstr "快速开始"
 
 #: src/demo/kit-projects.ts
 msgid "Personal"
@@ -766,9 +761,17 @@ msgstr "取消"
 msgid "Hello from a sequence!"
 msgstr "来自序列的问候。"
 
+#: src/components/route-missing.tsx
+msgid "Go to start page"
+msgstr "前往首页"
+
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issue"
 msgstr "工单"
+
+#: src/demo/unwired.ts
+msgid "Sample page: this action does nothing"
+msgstr "示例页面：此操作不会执行任何功能"
 
 #: src/demo/peek-layer.tsx
 msgid "Done"
@@ -2386,10 +2389,6 @@ msgstr "最多160个字符。"
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Factory"
 msgstr "工厂"
-
-#: src/components/route-missing.tsx
-msgid "Go to start page"
-msgstr "前往首页"
 
 #: src/routes/peek.$id.tsx
 msgid "Peek"

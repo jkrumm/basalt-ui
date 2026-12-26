@@ -1,21 +1,22 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { shotState } from 'basalt-ui/data'
 import { CardGrid, Page } from 'basalt-ui/page'
 import { CartesianChart, ChartCard, Heatmap, RangeNavigator, Waterfall } from 'basalt-ui/charts'
 import type { ChartFigure, ChartWindowSpans, Series } from 'basalt-ui/charts'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
+import { useMemo } from 'react'
 import type { ReactElement } from 'react'
 import { BASALT } from 'basalt-ui/tokens'
 import { createFormat, useControl, useFormat } from 'basalt-ui'
 import {
   DEPLOYS,
   dayContext,
-  HALVINGS,
   HOURS,
   INCOME_BRIDGE,
   INCOME_Q2,
-  PRICE_HISTORY,
   RHR_BASELINE,
   TRAINING,
   WEEKDAYS,
@@ -24,8 +25,17 @@ import {
   CUT_START,
   weekdayName,
 } from '../demo/charts-gallery'
-import type { DeployCell, PriceDay, TrainingDay, WeighIn } from '../demo/charts-gallery'
+import type { DeployCell, TrainingDay, WeighIn } from '../demo/charts-gallery'
+import {
+  buildDays,
+  DEFAULT_METRICS,
+  HALVINGS,
+  NO_SNAPSHOT,
+  verdictOf as cycleVerdictOf,
+} from '../demo/cbbi'
+import type { Day } from '../demo/cbbi'
 import { useFixture } from '../demo/fixture'
+import { cbbiQuery } from '../queries/cbbi'
 import { label } from '../demo/i18n'
 import { CURRENCY_USD, QUARTER_Q2, SPAN_10Y, SPAN_1Y, SPAN_4Y, SPAN_6M } from '../demo/untranslated'
 import { BarsBySeries } from '../demo/charts/bars-by-series'
@@ -83,15 +93,13 @@ const SPANS: ChartWindowSpans<'6m' | '1y' | '4y' | '10y' | 'all'> = {
   all: 'all',
 }
 
-/** Where the score puts the price: a bottom, a top, or neither. */
-function verdictOf(score: number, t: Translate): ChartFigure['status'] {
-  if (score >= 75) return { tone: 'bad', label: t(msg`Overheated`) }
-  if (score <= 25) return { tone: 'good', label: t(msg`Undervalued`) }
-  return { tone: 'warn', label: t(msg`Mid-cycle`) }
-}
-
 // #region price-cycle
-function priceSeriesOf(t: Translate): Series<PriceDay>[] {
+/** A reading of the index that has a confidence: the card colors the price by it. */
+type ScoredDay = Day & { score: number }
+
+const scored = (day: Day): day is ScoredDay => day.score !== null
+
+function priceSeriesOf(t: Translate): Series<ScoredDay>[] {
   return [
     {
       mark: 'line',
@@ -119,16 +127,23 @@ function priceSeriesOf(t: Translate): Series<PriceDay>[] {
         label: t(msg`Cycle score`),
         format: (v) => FORMAT.number(v, { digits: 0 }),
       },
-      status: (_, d) => verdictOf(d.score, t),
+      status: (_, d) => cycleVerdictOf(d.score, t),
     },
   ]
 }
 
 function PriceCycle(): ReactElement {
   const { t } = useLingui()
-  const history = useFixture(['charts', 'price'], PRICE_HISTORY)
+  // The dashboard's snapshot and its default metrics, so both pages read one price and one confidence.
+  const history = shotState(useQuery(cbbiQuery), { empty: NO_SNAPSHOT })
   const [range] = useControl(gallery.field.window)
-  const rows = history.data
+  const rows = useMemo(
+    () =>
+      history.data === undefined
+        ? undefined
+        : buildDays(history.data, { selected: DEFAULT_METRICS, diminishing: true }).filter(scored),
+    [history.data],
+  )
   const view =
     rows === undefined ? undefined : RangeNavigator.window(rows, (d) => d.t, range, SPANS)
   const last = rows?.at(-1)
@@ -147,15 +162,15 @@ function PriceCycle(): ReactElement {
             polarity: 'up-good',
             label: t`in a year`,
           },
-          status: verdictOf(last.score, t),
+          status: cycleVerdictOf(last.score, t),
         }
-  const halvings = HALVINGS.map((h) => ({ at: h.at, label: t(h.label) }))
+  const halvings = HALVINGS.map((h) => ({ at: h.at, label: t(h.label), note: t(h.note) }))
   return (
     <ChartCard
       phase={history}
       title={t`Is Bitcoin cheap or expensive right now?`}
       subtitle={t`price on a log scale, colored by its cycle score`}
-      info={t`The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot.`}
+      info={t`The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot.`}
       figure={figure}
       menu={[
         {

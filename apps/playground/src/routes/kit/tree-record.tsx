@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro'
 import type { MessageDescriptor } from '@lingui/core'
 import { notify, useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
-import { Facts, Page, PageBar, PropertyList, Section, SplitPage, ToastHost } from 'basalt-ui/page'
+import { Facts, Page, PageBar, PropertyList, Section, SplitPage } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { DataPanel } from 'basalt-ui/cards'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
@@ -354,7 +354,6 @@ function TreeRecordRoute(): ReactElement {
           )
         }
       />
-      <ToastHost />
     </Page>
   )
 }

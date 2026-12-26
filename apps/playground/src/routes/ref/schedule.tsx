@@ -16,6 +16,7 @@ import { TODAY } from '../../demo/ref-inventory'
 import { VISIT_LABELS, visitsShown } from '../../demo/ref-schedule'
 import { visitsQuery } from '../../queries/ref-schedule'
 import type { Visit } from '../../demo/ref-schedule'
+import { unwired } from '../../demo/unwired'
 
 /** The view and the shown day live in the address: a shared link opens the same week. */
 const store = defineControls({
@@ -60,8 +61,7 @@ function ScheduleRoute(): ReactElement {
             label: t`Book delivery`,
             icon: Truck,
             primary: true,
-            // oxlint-disable-next-line basalt/inert-control -- reference page with no booking flow behind it; no basalt-ui gap
-            onClick: () => undefined,
+            onClick: unwired,
           },
         ]}
       />
@@ -80,7 +80,7 @@ function ScheduleRoute(): ReactElement {
               run: (visit) => void navigator.clipboard?.writeText(visit.title),
             },
           ]}
-          onSlot={() => undefined}
+          onSlot={unwired}
           focus={focus}
           rail={{
             month: Calendar,

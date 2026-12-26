@@ -28,6 +28,7 @@ import {
   Zap,
 } from 'lucide-react'
 import type { ReactElement } from 'react'
+import { unwired } from '../../demo/unwired'
 
 /**
  * The panel's open state lives in the address, so a shared link opens the builder as it was left: docked
@@ -46,8 +47,8 @@ type Translate = ReturnType<typeof useLingui>['t']
 
 const groupMenu = (rename: string, remove: string) =>
   [
-    { id: 'rename', label: rename, run: () => undefined },
-    { id: 'remove', label: remove, run: () => undefined },
+    { id: 'rename', label: rename, run: unwired },
+    { id: 'remove', label: remove, run: unwired },
   ] as const
 
 /** The reorder workflow of the parts inventory, one stage a column: a trigger, its conditions, an approval and the purchase order. */
@@ -208,8 +209,7 @@ function FlowRoute(): ReactElement {
             icon: PanelRight,
             onClick: () => setOpen(!open),
           },
-          // oxlint-disable-next-line basalt/inert-control -- reference page with no run to start; no basalt-ui gap
-          { id: 'run', label: t`Run now`, icon: Play, primary: true, onClick: () => undefined },
+          { id: 'run', label: t`Run now`, icon: Play, primary: true, onClick: unwired },
         ]}
       />
       <div data-shot="flow" className="flex min-h-0 flex-1 flex-col">

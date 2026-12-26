@@ -93,10 +93,6 @@ msgstr "否"
 msgid "When"
 msgstr "时间"
 
-#: src/routes/charts.tsx
-msgid "The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
-msgstr "该评分将价格与长期趋势进行对比：0 为周期底部，100 为顶部。可选择时间窗口，或拖动图表下方的色带。"
-
 #: src/demo/charts/small-marks.tsx
 msgid "10 of 30 accounts show high intent"
 msgstr "30 个账户中有 10 个显示高购买意向"
@@ -241,10 +237,6 @@ msgstr "{0}：{summary}"
 msgid "Queued"
 msgstr "排队中"
 
-#: src/routes/charts.tsx
-msgid "Mid-cycle"
-msgstr "周期中段"
-
 #: src/demo/charts/small-marks.tsx
 msgid "Revenue"
 msgstr "收入"
@@ -294,10 +286,6 @@ msgstr "负荷"
 #: src/routes/table.tsx
 msgid "Archive"
 msgstr "归档"
-
-#: src/routes/charts.tsx
-msgid "Undervalued"
-msgstr "低估"
 
 #: src/routes/kit/content.tsx
 #: src/routes/kit/states.tsx
@@ -537,10 +525,6 @@ msgstr "比特币价格（对数刻度）及其周期评分"
 msgid "last 20 runs"
 msgstr "最近 20 次运行"
 
-#: src/routes/charts.tsx
-msgid "Overheated"
-msgstr "过热"
-
 #: src/demo/charts/interval-track.tsx
 msgid "Events this week"
 msgstr "本周事件"
@@ -663,6 +647,10 @@ msgstr "2/3 达成"
 #: src/demo/charts/interval-track.tsx
 msgid "Longest free block"
 msgstr "最长空闲时段"
+
+#: src/routes/charts.tsx
+msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "评分即 CBBI Confidence，是仪表盘各项指标的平均值：0 为周期底部，100 为顶部。选择一个时间范围，或拖动图表下方的滑条。"
 
 #: src/routes/table.tsx
 msgid "Make rule"

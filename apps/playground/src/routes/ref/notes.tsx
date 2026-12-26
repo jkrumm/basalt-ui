@@ -12,6 +12,7 @@ import { label } from '../../demo/i18n'
 import { TODAY } from '../../demo/ref-inventory'
 import { useNotesWords } from '../../demo/ref-words'
 import { notesQuery } from '../../queries/ref-inventory'
+import { unwired } from '../../demo/unwired'
 
 function NotesRoute(): ReactElement {
   const query = shotState(useQuery(notesQuery))
@@ -23,7 +24,7 @@ function NotesRoute(): ReactElement {
       supplierHref={(supplierId) =>
         navTarget(linkOptions({ to: '/ref/suppliers/$id', params: { id: supplierId } }))
       }
-      onNew={() => undefined}
+      onNew={unwired}
       words={words}
     />
   )

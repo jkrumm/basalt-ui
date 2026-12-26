@@ -353,7 +353,6 @@ msgid "Failed"
 msgstr "Failed"
 
 #: src/demo/cbbi.ts
-#: src/demo/charts-gallery.ts
 msgid "Halving"
 msgstr "Halving"
 
@@ -364,10 +363,6 @@ msgstr "14 days"
 #: src/auth/stub.ts
 msgid "An account with this address exists. Sign in instead."
 msgstr "An account with this address exists. Sign in instead."
-
-#: src/routes/__root.tsx
-msgid "Getting started"
-msgstr "Getting started"
 
 #: src/demo/kit-projects.ts
 msgid "Personal"
@@ -766,9 +761,17 @@ msgstr "Cancel"
 msgid "Hello from a sequence!"
 msgstr "Hello from a sequence!"
 
+#: src/components/route-missing.tsx
+msgid "Go to start page"
+msgstr "Go to start page"
+
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issue"
 msgstr "Issue"
+
+#: src/demo/unwired.ts
+msgid "Sample page: this action does nothing"
+msgstr "Sample page: this action does nothing"
 
 #: src/demo/peek-layer.tsx
 msgid "Done"
@@ -2386,10 +2389,6 @@ msgstr "Up to 160 characters."
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Factory"
 msgstr "Factory"
-
-#: src/components/route-missing.tsx
-msgid "Go to start page"
-msgstr "Go to start page"
 
 #: src/routes/peek.$id.tsx
 msgid "Peek"

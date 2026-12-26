@@ -93,10 +93,6 @@ msgstr "Nein"
 msgid "When"
 msgstr "Wann"
 
-#: src/routes/charts.tsx
-msgid "The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
-msgstr "Der Wert setzt den Kurs in Bezug zu seinem langfristigen Trend: 0 ist ein Zyklustief, 100 ein Hoch. Wählen Sie ein Zeitfenster oder ziehen Sie den Streifen unter dem Diagramm."
-
 #: src/demo/charts/small-marks.tsx
 msgid "10 of 30 accounts show high intent"
 msgstr "10 von 30 Konten zeigen hohe Kaufabsicht"
@@ -241,10 +237,6 @@ msgstr "{0}: {summary}"
 msgid "Queued"
 msgstr "In Warteschlange"
 
-#: src/routes/charts.tsx
-msgid "Mid-cycle"
-msgstr "Zyklusmitte"
-
 #: src/demo/charts/small-marks.tsx
 msgid "Revenue"
 msgstr "Umsatz"
@@ -294,10 +286,6 @@ msgstr "Last"
 #: src/routes/table.tsx
 msgid "Archive"
 msgstr "Archivieren"
-
-#: src/routes/charts.tsx
-msgid "Undervalued"
-msgstr "Unterbewertet"
 
 #: src/routes/kit/content.tsx
 #: src/routes/kit/states.tsx
@@ -537,10 +525,6 @@ msgstr "Bitcoin-Kurs in logarithmischer Skala mit seinem Zyklus-Wert"
 msgid "last 20 runs"
 msgstr "letzte 20 Läufe"
 
-#: src/routes/charts.tsx
-msgid "Overheated"
-msgstr "Überhitzt"
-
 #: src/demo/charts/interval-track.tsx
 msgid "Events this week"
 msgstr "Ereignisse diese Woche"
@@ -663,6 +647,10 @@ msgstr "2/3 erreicht"
 #: src/demo/charts/interval-track.tsx
 msgid "Longest free block"
 msgstr "Längster freier Block"
+
+#: src/routes/charts.tsx
+msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "Der Wert ist die CBBI Confidence, der Mittelwert der Kennzahlen des Dashboards: 0 ist ein Zyklustief, 100 ein Hoch. Wählen Sie ein Zeitfenster oder ziehen Sie den Streifen unter dem Diagramm."
 
 #: src/routes/table.tsx
 msgid "Make rule"

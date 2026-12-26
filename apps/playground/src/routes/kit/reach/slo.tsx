@@ -44,6 +44,7 @@ import { label } from '../../../demo/i18n'
 import { readSlos, SLO_AS_OF, SLO_NOW, SLO_TEAMS } from '../../../demo/reach-slo'
 import type { SloReading, SloService, SloState } from '../../../demo/reach-slo'
 import { slosQuery } from '../../../queries/reach-slo'
+import { unwired } from '../../../demo/unwired'
 
 const COLOR = tokens.series.reachSlo
 
@@ -360,12 +361,10 @@ function ReliabilityIndex(): ReactElement {
       subtitle={paging === undefined ? '' : t`${paging} paging`}
       phase={query}
       empty={empty}
-      actions={[
-        { id: 'new-slo', label: t`New SLO`, icon: Plus, primary: true, run: () => undefined },
-      ]}
+      actions={[{ id: 'new-slo', label: t`New SLO`, icon: Plus, primary: true, run: unwired }]}
       menu={[
         { id: 'copy-csv', label: t`Copy as CSV`, run: copyCsv },
-        { id: 'mute-all', label: t`Mute all alerts`, run: () => undefined },
+        { id: 'mute-all', label: t`Mute all alerts`, run: unwired },
       ]}
       tabs={frameTabs(
         spec(store.field.state, t`SLO state`, {

@@ -25,7 +25,7 @@ import {
 import type { QueryClient } from '@tanstack/react-query'
 import { AppearanceSwitcher } from 'basalt-ui/controls'
 import { useConnection } from 'basalt-ui/data'
-import { ConnectionIndicator, OverlayHost } from 'basalt-ui/page'
+import { ConnectionIndicator, OverlayHost, ToastHost } from 'basalt-ui/page'
 import { AppShell, CommandPalette } from 'basalt-ui/shell'
 import { Building2, Globe, Palette } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -45,7 +45,6 @@ import { ACCENTS } from '../lib/accents'
 import { onPaletteRequest } from '../lib/palette-open'
 
 type ShellProps = ComponentProps<typeof AppShell>
-type Blocks = NonNullable<ShellProps['blocks']>
 
 /**
  * Live per-destination badges. Static here, so it is hoisted: a fresh literal per render would be a
@@ -58,11 +57,6 @@ const OWN_FRAME_PATHS = ['/kit/panel-rail']
 
 /** The fixture page that draws the shell's top layout (`routes/kit/top-layout.tsx`), reached by URL. */
 const TOP_LAYOUT_PATH = '/kit/top-layout'
-
-/** Rail blocks: a progress row pinned at the bottom of the rail. */
-const blocksOf = (t: Translate): Blocks => [
-  { kind: 'progress', id: 'getting-started', label: t(msg`Getting started`), value: 0.2 },
-]
 
 /** The app's data connection, read where it renders so the strip re-renders alone. */
 function ConnectionStatus(): ReactElement {
@@ -132,6 +126,7 @@ function RootLayout() {
     return (
       <div className="min-h-dvh bg-background font-sans text-foreground">
         <Outlet />
+        <ToastHost />
       </div>
     )
   }
@@ -146,7 +141,7 @@ function RootLayout() {
       nav={NAV}
       brand={{ name: BRAND, logo: BasaltMark }}
       badges={BADGES}
-      {...(top ? { layout: 'top' as const } : { blocks: blocksOf(t) })}
+      {...(top && { layout: 'top' as const })}
       search={{ onOpen: () => setPaletteOpen(true) }}
       globalActions={globalActions(t)}
       settings={{
@@ -181,6 +176,7 @@ function RootLayout() {
       <Outlet />
       <PeekLayer />
       <OverlayHost overlays={OVERLAYS} />
+      <ToastHost />
       <CommandPalette
         commands={COMMANDS}
         sources={PALETTE_SOURCES}

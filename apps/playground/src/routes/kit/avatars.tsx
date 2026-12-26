@@ -11,6 +11,7 @@ import { Building2, Users } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { label } from '../../demo/i18n'
 import { AVATAR_LITERALS as LIT } from '../../demo/untranslated'
+import { unwired } from '../../demo/unwired'
 
 const SIZES = ['xs', 'sm', 'md', 'lg'] as const
 
@@ -149,13 +150,13 @@ function AvatarsRoute(): ReactElement {
               label={LIT.acmeIndustries}
               href={navTarget(linkOptions({ to: '/overview' }))}
               avatar={{ shape: 'object', icon: Building2 }}
-              onRemove={() => undefined}
+              onRemove={unwired}
             />
             <EntityChip
               label={LIT.ada}
               href={navTarget(linkOptions({ to: '/overview' }))}
               avatar={{}}
-              onRemove={() => undefined}
+              onRemove={unwired}
             />
             <EntityChip label={LIT.platformTeam} avatar={{ shape: 'object', icon: Users }} />
             <EntityChip label={t`No face`} href={navTarget(linkOptions({ to: '/overview' }))} />

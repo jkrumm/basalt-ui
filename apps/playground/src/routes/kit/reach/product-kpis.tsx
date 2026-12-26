@@ -25,6 +25,7 @@ import { RANGE_CODES } from '../../../demo/untranslated'
 import { AS_OF, RANGE_WEEKS, score } from '../../../demo/reach-product-kpis'
 import type { ScoredProduct, Verdict, WeekMark } from '../../../demo/reach-product-kpis'
 import { productKpisQuery } from '../../../queries/reach-product-kpis'
+import { unwired } from '../../../demo/unwired'
 
 /** What `useLingui` gives: the message tag of the active language. */
 type Translate = ReturnType<typeof useLingui>['t']
@@ -148,7 +149,7 @@ function columnsFor(t: Translate) {
       card: 'meta',
     }),
     c.actions([
-      { id: 'promote', label: t(msg`Plan a promotion`), run: () => undefined },
+      { id: 'promote', label: t(msg`Plan a promotion`), run: unwired },
       {
         id: 'copy-sku',
         label: t(msg`Copy SKU`),
@@ -253,7 +254,7 @@ function ProductsPanel(): ReactElement {
         ? undefined
         : { state: 'muted', text: row.state === 'returned' ? t`Returned` : t`No sales` },
     selection: {
-      bulk: [{ id: 'promote', label: t`Plan a promotion`, run: () => undefined }],
+      bulk: [{ id: 'promote', label: t`Plan a promotion`, run: unwired }],
     },
   })
   const weeks = RANGE_WEEKS[range]
@@ -265,9 +266,7 @@ function ProductsPanel(): ReactElement {
       title={t`Products`}
       subtitle={t`${weeks} weeks to ${day(AS_OF)}, vs the ${weeks} before`}
       controls={filterSlot([spec(store.widget.products.range, t`Range`, { as: 'segmented' })])}
-      actions={[
-        { id: 'add', label: t`Add product`, icon: Plus, primary: true, run: () => undefined },
-      ]}
+      actions={[{ id: 'add', label: t`Add product`, icon: Plus, primary: true, run: unwired }]}
       strip={stripOf(t, scored)}
       toolbar={filterSlot([
         spec(store.widget.rails.target, t`Sales target, $ a week`, { as: 'slider' }),

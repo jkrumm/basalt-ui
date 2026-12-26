@@ -13,6 +13,7 @@ import { label } from '../../demo/i18n'
 import { PARTS, SUPPLIERS, TODAY, supplierOf } from '../../demo/ref-inventory'
 import { useNewOrderWords, useRecordWords } from '../../demo/ref-words'
 import { supplierRecordsQuery } from '../../queries/ref-inventory'
+import { unwired } from '../../demo/unwired'
 
 /** The supplier list's order: the record page steps through it with `k` and `j`. */
 const SUPPLIER_IDS = SUPPLIERS.map((supplier) => supplier.id)
@@ -55,8 +56,8 @@ function SupplierRoute(): ReactElement {
           words={orderWords}
         />
       )}
-      onEmail={() => undefined}
-      onEdit={() => undefined}
+      onEmail={unwired}
+      onEdit={unwired}
       words={words}
     />
   )

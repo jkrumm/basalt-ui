@@ -9,11 +9,13 @@ import type { ReactElement } from 'react'
 import {
   ListPage,
   createPartViews,
+  partsControls,
 } from '../../../../../packages/basalt-ui/blocks/list-page/ListPage'
 import type { ListPageWords } from '../../../../../packages/basalt-ui/blocks/list-page/words'
 import { BASELINE, PARTS, TODAY } from '../../demo/ref-inventory'
 import { label } from '../../demo/i18n'
 import { usePartsWords } from '../../demo/ref-words'
+import { unwired } from '../../demo/unwired'
 import { partsQuery } from '../../queries/ref-inventory'
 
 /** The saved views per language, counted over the fixture's parts: an in-memory stand-in for the server. */
@@ -52,6 +54,9 @@ function PartsRoute(): ReactElement {
           prev?.map((x) => (x.id === part.id ? { ...x, ...part } : x)),
         )
       }}
+      onImport={unwired}
+      onNew={unwired}
+      onOrder={unwired}
       words={words}
     />
   )
@@ -59,5 +64,7 @@ function PartsRoute(): ReactElement {
 
 export const Route = createFileRoute('/ref/parts')({
   staticData: { title: label(msg`Parts`) },
+  validateSearch: partsControls.validateSearch,
+  search: { middlewares: partsControls.middlewares },
   component: PartsRoute,
 })

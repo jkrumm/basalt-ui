@@ -45,6 +45,7 @@ import {
 } from '../../../demo/reach-prospects'
 import type { Industry, Intent, Owner, Prospect, Status } from '../../../demo/reach-prospects'
 import { prospectsApi, prospectsKey, prospectsQuery } from '../../../queries/reach-prospects'
+import { unwired } from '../../../demo/unwired'
 
 /** What `useLingui` gives: the message tag of the active language. */
 type Translate = ReturnType<typeof useLingui>['t']
@@ -324,13 +325,13 @@ function ProspectsRoute(): ReactElement {
           subtitle={t`Companies that fit your customer profile`}
           phase={query}
           actions={[
-            { id: 'hand-over', label: t`Hand over`, icon: ArrowLeftRight, run: () => undefined },
+            { id: 'hand-over', label: t`Hand over`, icon: ArrowLeftRight, run: unwired },
             {
               id: 'add-company',
               label: t`Add company`,
               icon: Plus,
               primary: true,
-              run: () => undefined,
+              run: unwired,
             },
           ]}
           tiles={frameTiles(
