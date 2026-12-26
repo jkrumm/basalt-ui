@@ -8,7 +8,6 @@ import { DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
 import {
   emitDerived,
   emitTokensCss,
-  emitBasaltTypes,
   GENERATED_HEADER_LINE,
   provenanceHeader,
   tokenNames,
@@ -218,24 +217,11 @@ describe('tenant sheets', () => {
   })
 })
 
-describe('BASALT types, names, zone A', () => {
+describe('names, zone A', () => {
   test('tokenNames lists every public name once', () => {
     const names = tokenNames()
     expect(new Set(names).size).toBe(names.length)
     expect(names.every((n) => n.startsWith('--basalt-'))).toBe(true)
-  })
-
-  test('snapshot: BASALT types', () => {
-    expect(emitBasaltTypes(OPTIONS)).toMatchSnapshot()
-  })
-
-  test('BASALT keys are camelCase refs to the same names, one per token', () => {
-    const source = emitBasaltTypes(OPTIONS)
-    expect(source.startsWith(GENERATED_HEADER_LINE)).toBe(true)
-    expect(source).toContain("inkMuted: 'var(--basalt-ink-muted)',")
-    expect(source).toContain("chart1: 'var(--basalt-chart-1)',")
-    expect(source).toContain("textSmLh: 'var(--basalt-text-sm-lh)',")
-    expect([...source.matchAll(/^ {2}\w+: 'var\(/gm)]).toHaveLength(tokenNames().length)
   })
 
   test('snapshot: zone A denial', () => {

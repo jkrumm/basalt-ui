@@ -20,7 +20,7 @@ import {
 } from './chart-vars'
 import { COLOR_NAMES_V3, DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
 import type { DerivedV3 } from './derive'
-import { emitDerived, emitTokensCss, emitBasaltTypes, tokenNames } from './emit'
+import { emitDerived, emitTokensCss, tokenNames } from './emit'
 import { checkGates, GateError } from './gates'
 import { contrastRatio, hctToHex, hexToHct } from './hct'
 import { deltaEOk, hexToOklab } from './oklab'
@@ -208,14 +208,6 @@ describe('emit', () => {
         }
     })
   }
-
-  test('chart-N and seq-N appear in the BASALT types exactly once each', () => {
-    const source = emitBasaltTypes(OPTIONS)
-    for (const n of [...CHARTS, ...SEQ]) {
-      expect(count(source, `'var(--basalt-${n})'`)).toBe(1)
-      expect(count(source, `| '--basalt-${n}'`)).toBe(1)
-    }
-  })
 
   test('the default emit carries the default derived values', () => {
     const css = emitTokensCss(OPTIONS)

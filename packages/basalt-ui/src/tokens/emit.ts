@@ -3,8 +3,7 @@
  * into the generated outputs. Everything here is pure and deterministic - no clock, no filesystem,
  * no environment - so emitting twice is byte-identical and the output can be snapshotted.
  *
- * Outputs: `emitTokensCss` (tokens.css and tenant sheets), `emitBasaltTypes` (the `BASALT` constant and its
- * name union), `tokenNames` (the `check-tokens` name list) and `zoneADenial` (the generated half of
+ * Outputs: `emitTokensCss` (tokens.css and tenant sheets), `tokenNames` (the `check-tokens` name list) and `zoneADenial` (the generated half of
  * `tw-off-law`). The Tailwind bridge file, the CLI and the JSON format consume the same table in
  * their own Issues.
  */
@@ -329,21 +328,6 @@ export function emitAccentsCss(options: EmitAccentsOptions): string {
 /** The public `--basalt-*` names, in table order. */
 export function tokenNames(): string[] {
   return TOKENS.map((t) => `--basalt-${t.name}`)
-}
-
-const camel = (name: string): string =>
-  name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())
-
-/** TypeScript source for `BASALT` (each key a `var(--basalt-*)` ref) and its name unions. */
-export function emitBasaltTypes(options: Pick<EmitOptions, 'version' | 'command'>): string {
-  const rows = TOKENS.map((t) => `  ${camel(t.name)}: 'var(--basalt-${t.name})',`)
-  const names = tokenNames().map((n) => `  | '${n}'`)
-  return (
-    provenanceHeader(options.version, options.command ?? 'basalt-ui tokens:css') +
-    `export const BASALT = {\n${rows.join('\n')}\n} as const\n\n` +
-    `export type BasaltKey = keyof typeof BASALT\n\n` +
-    `export type BasaltVar =\n${names.join('\n')}\n`
-  )
 }
 
 /** Utility prefixes the zone A color denial applies to (tokens-visual 3.5). */

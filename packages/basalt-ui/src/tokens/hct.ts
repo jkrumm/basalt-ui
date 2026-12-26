@@ -193,15 +193,6 @@ export function hctToHex(hct: HCT): string {
   return bestHex
 }
 
-// ── Tonal palette ────────────────────────────────────────────────────────────────────────────
-
-const PALETTE_TONES = [0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99, 100]
-
-/** Generate a tonal palette: hex colors at standard tones for a given hue and chroma. */
-export function tonalPalette(hue: number, chroma: number): { tone: number; hex: string }[] {
-  return PALETTE_TONES.map((tone) => ({ tone, hex: hctToHex({ hue, chroma, tone }) }))
-}
-
 // ── WCAG helpers ─────────────────────────────────────────────────────────────────────────────
 
 /** WCAG relative luminance (0-1) of a hex color — the same linear-light weighted sum as XYZ Y. */
