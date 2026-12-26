@@ -76,6 +76,10 @@ const OWNERS = [
 ] as const;
 const PRICE: Record<Plan, number> = { Team: 24, Business: 49, Enterprise: 89 };
 
+/** The share of the month's revenue the listed accounts carry: the rest sits in accounts the table does not show. */
+const LISTED_SHARE = 0.5;
+const listed = (euros: number): number => Math.round(euros * LISTED_SHARE);
+
 export const ACCOUNTS: readonly Account[] = NAMES.map(([name, domain, plan, stage], i) => {
   const seatsBought =
     plan === "Enterprise"
@@ -86,10 +90,11 @@ export const ACCOUNTS: readonly Account[] = NAMES.map(([name, domain, plan, stag
   const fill =
     stage === "risk" ? 0.35 + rand() * 0.25 : stage === "churned" ? 0 : 0.7 + rand() * 0.3;
   const seats = Math.round(seatsBought * fill);
-  const mrr = stage === "churned" ? 0 : stage === "trial" ? 0 : seatsBought * PRICE[plan];
+  const mrr = stage === "churned" ? 0 : stage === "trial" ? 0 : listed(seatsBought * PRICE[plan]);
   const drift =
     stage === "risk" ? -0.12 - rand() * 0.1 : stage === "churned" ? 0 : 0.02 + rand() * 0.12;
-  const mrrBefore = stage === "churned" ? seatsBought * PRICE[plan] : Math.round(mrr / (1 + drift));
+  const mrrBefore =
+    stage === "churned" ? listed(seatsBought * PRICE[plan]) : Math.round(mrr / (1 + drift));
   const base = Math.max(1, seats);
   const slope =
     stage === "risk" ? -0.06 : stage === "churned" ? -0.2 : stage === "trial" ? 0.12 : 0.02;
@@ -189,10 +194,10 @@ export const ACTIVITY: readonly Cell[] = WEEKDAYS.flatMap((day, d) =>
 /** Net new monthly revenue this month by source, in thousands of euros: what moved since last month. */
 export const BRIDGE_START = 0;
 export const BRIDGE = [
-  { name: "New", value: 9.8 },
-  { name: "Expansion", value: 6.1 },
-  { name: "Contraction", value: -2.3 },
-  { name: "Churn", value: -1.8 },
+  { name: "New", value: 5.0 },
+  { name: "Expansion", value: 3.1 },
+  { name: "Contraction", value: -1.2 },
+  { name: "Churn", value: -0.9 },
 ] as const;
 
 /** Daily uptime for the last 60 days: every day met the objective but two. */

@@ -9,6 +9,7 @@ import type { ReactElement, RefObject } from "react";
 import { ACCOUNTS, MRR, PAYMENTS, RATES, TODAY } from "../../components/hand/data";
 import type { Payment } from "../../components/hand/data";
 import { APP } from "../../components/hand/app-words";
+import { addedBy, CYCLE, SEEDED } from "../../components/hand/hero-figures";
 
 const SERIES = {
   enterprise: { light: "var(--basalt-chart-1)", dark: "var(--basalt-chart-1)" },
@@ -22,11 +23,7 @@ const SPANS = Object.keys(SPAN) as Span[];
 
 /** How often a payment lands while the window is on screen. */
 const EVERY_MS = 2800;
-/** The payments the feed holds when the page loads; one more lands on each beat. */
-const SEEDED = 3;
 const SHOWN = 5;
-/** Two passes through the payments, then the afternoon starts over, so the figures stay believable. */
-const CYCLE = PAYMENTS.length * 2;
 const MINUTE = 60_000;
 /** The afternoon the feed runs on: the made-up company's day, 14:00 UTC. */
 const OPENED = TODAY + 14 * 60 * MINUTE;
@@ -101,8 +98,7 @@ export function HeroApp(): ReactElement {
   const beat = useBeat(root);
   const [span, setSpan] = useState<Span>("12M");
   const landed = Array.from({ length: SEEDED + (beat % CYCLE) }, (_, n) => paymentAt(n));
-  const added = { Enterprise: 0, Business: 0, Team: 0 };
-  for (const p of landed) added[p.plan] += p.amount / 1000;
+  const added = addedBy(beat);
   const newAccounts = landed.filter((p) => p.kind === "new").length;
   const now = (last?.total ?? 0) + added.Enterprise + added.Business + added.Team;
   const months = MRR.slice(-SPAN[span]).map((m, i, all) =>
