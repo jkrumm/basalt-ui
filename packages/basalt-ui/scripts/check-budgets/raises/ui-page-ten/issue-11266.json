@@ -1,0 +1,5 @@
+{
+  "by": 498,
+  "reason": "Every frame obeys basalt-ui shot's ?shot-state on its own query, so an app's page needs no shotState to be scored (Issue 11266, plan row deep-lib-shot)",
+  "repo": "basalt-ui"
+}
