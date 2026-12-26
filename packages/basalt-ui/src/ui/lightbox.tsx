@@ -213,6 +213,8 @@ export function Lightbox({
   const at = clamp(index, last)
   const item = items[at]
   const showStrip = (thumbnails ?? items.length > 1) && items.length > 1
+  // One picture has no neighbour to page to: no arrows and no "1 of 1" counter.
+  const lone = items.length === 1
   // The thumbnail in the middle of the drawn window: the shown one, until the strip is scrolled away.
   const [scrolled, setScrolled] = useState({ at, middle: at })
   if (scrolled.at !== at || (!(open && showStrip) && scrolled.middle !== at)) {
@@ -399,29 +401,38 @@ export function Lightbox({
               )}
             >
               <DialogTitle className="min-w-0 flex-1 truncate">{label}</DialogTitle>
-              <span
-                aria-live="polite"
-                className="shrink-0 text-xs text-muted-foreground tabular-nums"
-              >
-                {t('lightbox.position', at + 1, items.length)}
-              </span>
+              {lone ? null : (
+                <span
+                  aria-live="polite"
+                  className="shrink-0 text-xs text-muted-foreground tabular-nums"
+                >
+                  {t('lightbox.position', at + 1, items.length)}
+                </span>
+              )}
               {actions === undefined ? null : (
                 <div className="flex shrink-0 items-center gap-1">{actions}</div>
               )}
               <DialogClose />
             </header>
-            <div className="grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-              <Button
-                variant="ghost"
-                shape="icon"
-                aria-label={t('common.previous')}
-                disabled={at === 0}
-                onClick={() => go(at - 1)}
-                inert={!chromeShown}
-                className={cn('transition-opacity duration-fast', chromeClass)}
-              >
-                <Chevron turn="start" />
-              </Button>
+            <div
+              className={cn(
+                'grid min-h-0 flex-1 items-center gap-2',
+                lone ? 'grid-cols-1' : 'grid-cols-[auto_minmax(0,1fr)_auto]',
+              )}
+            >
+              {lone ? null : (
+                <Button
+                  variant="ghost"
+                  shape="icon"
+                  aria-label={t('common.previous')}
+                  disabled={at === 0}
+                  onClick={() => go(at - 1)}
+                  inert={!chromeShown}
+                  className={cn('transition-opacity duration-fast', chromeClass)}
+                >
+                  <Chevron turn="start" />
+                </Button>
+              )}
               <figure
                 className={cn(
                   'm-0 flex h-full min-h-0 flex-col items-center justify-center gap-2',
@@ -449,17 +460,19 @@ export function Lightbox({
                   </figcaption>
                 )}
               </figure>
-              <Button
-                variant="ghost"
-                shape="icon"
-                aria-label={t('common.next')}
-                disabled={at === last}
-                onClick={() => go(at + 1)}
-                inert={!chromeShown}
-                className={cn('transition-opacity duration-fast', chromeClass)}
-              >
-                <Chevron turn="end" />
-              </Button>
+              {lone ? null : (
+                <Button
+                  variant="ghost"
+                  shape="icon"
+                  aria-label={t('common.next')}
+                  disabled={at === last}
+                  onClick={() => go(at + 1)}
+                  inert={!chromeShown}
+                  className={cn('transition-opacity duration-fast', chromeClass)}
+                >
+                  <Chevron turn="end" />
+                </Button>
+              )}
             </div>
             {showStrip && (
               // The drag is heard here, around the list, as its thumbnails' events pass through.

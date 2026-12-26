@@ -186,6 +186,28 @@ describe('lightbox', () => {
     expect(document.querySelector('ul[aria-label="Pictures"]')).toBeNull()
   })
 
+  test('one picture draws neither arrow nor counter; two keep both', () => {
+    const { unmount } = render(
+      <Lightbox
+        label="One"
+        items={[photos[0] as LightboxItem]}
+        open
+        index={0}
+        onIndexChange={() => undefined}
+        onOpenChange={() => undefined}
+      />,
+    )
+    expect(document.querySelector('[data-slot="lightbox"] [aria-label="Previous"]')).toBeNull()
+    expect(document.querySelector('[data-slot="lightbox"] [aria-label="Next"]')).toBeNull()
+    expect(document.querySelector('[aria-live="polite"]')).toBeNull()
+    expect(shownSrc()).toBe('one.png')
+    unmount()
+    render(<Page />)
+    expect(button('Previous')).toBeDefined()
+    expect(button('Next')).toBeDefined()
+    expect(position()).toBe('1 of 3')
+  })
+
   test('Escape and the corner close ask the caller to close', () => {
     const closed: boolean[] = []
     render(
