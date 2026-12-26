@@ -1,6 +1,7 @@
 /**
- * The emitter (tokens-visual 3.1, 4): deterministic, two-line provenance header, a snapshot as the
- * guarantee of the whole sheet, and a refusal when a gate fails.
+ * The emitter (tokens-visual 3.1, 4): deterministic, two-line provenance header and a refusal
+ * when a gate fails. The whole default sheet is pinned once, as the committed `src/css/tokens.css`
+ * (`src/css/generate.test.ts`).
  */
 import { describe, expect, test } from 'bun:test'
 import { DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
@@ -33,10 +34,6 @@ describe('emitTokensCss', () => {
     expect(provenanceHeader('1.2.3', 'basalt-ui tokens:css --accent #0f8a7e')).toBe(
       `${GENERATED_HEADER_LINE}\n/* basalt-ui 1.2.3 — \`basalt-ui tokens:css --accent #0f8a7e\` */\n`,
     )
-  })
-
-  test('snapshot: the whole default sheet', () => {
-    expect(css).toMatchSnapshot()
   })
 
   test('dark sits in `not print`; auto is the attribute absent plus the OS media block', () => {
