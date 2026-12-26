@@ -40,13 +40,17 @@ beforeAll(async () => {
 })
 
 layout('Page fill="last"', () => {
-  for (const block of ['chart', 'section', 'built']) {
+  for (const block of ['chart', 'section', 'built', 'live', 'built-live', 'section-built-live']) {
     test(`${block}: ends at the bottom, and scrolls only when the floor does not fit`, async () => {
       const page = await openFixture(EMPTY_SPEC, DESKTOP_1440, documentPath, 'reduce', 'fine')
       await page.raw.evaluate((hash) => {
         location.hash = hash
       }, block)
       await page.raw.waitForSelector(`body[data-block="${block}"] [data-slot="card"]`)
+      // The live region is in the flow where the block says so, or the case proves nothing.
+      expect(await page.raw.locator('[data-chart-focus-live]').count()).toBe(
+        block.endsWith('live') ? 1 : 0,
+      )
       const at = async (height: number) => {
         await page.raw.setViewportSize({ width: 1440, height })
         await page.settle()

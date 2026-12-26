@@ -88,10 +88,10 @@ const readServer = (): boolean => false
 /**
  * `fill="last"`: the last block's basis is the floor, it grows over the free height and never shrinks;
  * `min-height: auto` keeps taller content from being cut. The spans and inputs a popup leaves in the
- * flow (focus guards) are no block. A `Section` hands the height on to its body.
+ * flow (focus guards) and a focus's live region are no block. A `Section` hands the height on to its body.
  */
 const FILL_LAST =
-  '[&>:nth-last-child(1_of_:not(span,input,template,[hidden]))]:flex-[1_0_var(--page-fill-min,20rem)] [&>[data-slot=section]:nth-last-child(1_of_:not(span,input,template,[hidden]))>:last-child]:flex-1'
+  '[&>:nth-last-child(1_of_:not(span,input,template,[hidden],[data-chart-focus-live]))]:flex-[1_0_var(--page-fill-min,20rem)] [&>[data-slot=section]:nth-last-child(1_of_:not(span,input,template,[hidden],[data-chart-focus-live]))>:nth-last-child(1_of_:not([data-chart-focus-live]))]:flex-1'
 
 type FillStyle = CSSProperties & { '--page-fill-min'?: string }
 

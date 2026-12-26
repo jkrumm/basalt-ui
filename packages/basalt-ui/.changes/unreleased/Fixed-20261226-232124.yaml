@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`Page fill="last"` skips a chart focus''s live region when it picks the last block, so `{focus.live}` after a card no longer takes the leftover height from it.'
+time: 2026-12-26T23:21:24.358128+01:00
+custom:
+    Issues: "11940"
