@@ -47,6 +47,7 @@ const ports = (over: Partial<ProvenPorts> = {}): ProvenPorts => ({
   ranLess: () => false,
   jobsOf: () => [],
   change: () => change(['src/a.ts']),
+  fullRuns: () => [],
   fullRunGreen: () => true,
   releaseAssets: () =>
     releaseAssetsIn(readFileSync(join(import.meta.dir, '../.releaserc.json'), 'utf8')),
@@ -209,6 +210,56 @@ describe('judge', () => {
   it('sees a red run behind a newer one that stood on a proof', () => {
     const branchRuns = () => [run({ id: 3 }), run({ id: 4, conclusion: 'failure' })]
     expect(verdict({ branchRuns, ranLess: (id) => id === 3 }).stands).toBe(false)
+  })
+})
+
+describe('a window of runs that all stood on proofs', () => {
+  const proofs = Array.from({ length: 30 }, (_, i) =>
+    run({ id: 100 - i, headSha: i === 29 ? 'oldest' : `p${i}` }),
+  )
+  const nightly = run({ id: 200, event: 'schedule', headSha: 'nightly' })
+  const whole = STATIC_JOBS.map((name) => ({ name, status: 'completed', conclusion: 'success' }))
+  // master in order: ancient, oldest, nightly, sha, later
+  const order = ['ancient', 'oldest', 'nightly', 'sha', 'later']
+  const window = (over: Partial<ProvenPorts> = {}) =>
+    verdict({
+      branchRuns: () => proofs,
+      ranLess: () => true,
+      fullRuns: () => [nightly],
+      jobsOf: () => whole,
+      contains: (head, ancestor) =>
+        head === 'head' || order.indexOf(ancestor) <= order.indexOf(head),
+      ...over,
+    })
+
+  it('stands a proven merge on a newer green full run', () => {
+    expect(window()).toMatchObject({ stands: true, pull: 7 })
+  })
+
+  it('passes over an unfinished full run and a dispatch that left jobs out', () => {
+    const fullRuns = () => [
+      run({ id: 202, status: 'in_progress', conclusion: '' }),
+      run({ id: 201, event: 'workflow_dispatch', headSha: 'nightly' }),
+      nightly,
+    ]
+    expect(window({ fullRuns, jobsOf: (id) => (id === 201 ? [] : whole) }).stands).toBe(true)
+  })
+
+  it.each<[string, Partial<ProvenPorts>]>([
+    ['a red one', { fullRuns: () => [run({ id: 201, conclusion: 'failure' }), nightly] }],
+    ['none', { fullRuns: () => [] }],
+    ['an unreadable list', { fullRuns: () => null }],
+    ['unreadable jobs', { jobsOf: () => null }],
+    ['one that left the static jobs out', { jobsOf: () => [] }],
+    ['one older than the window', { fullRuns: () => [{ ...nightly, headSha: 'ancient' }] }],
+    ['one the pushed commit does not hold', { fullRuns: () => [{ ...nightly, headSha: 'later' }] }],
+  ])('runs every job with %s', (_, over) => {
+    expect(window(over).stands).toBe(false)
+  })
+
+  it('runs every job on a red push run in the window, whatever the full run says', () => {
+    const branchRuns = () => [...proofs, run({ id: 1, conclusion: 'failure' })]
+    expect(window({ branchRuns }).stands).toBe(false)
   })
 })
 

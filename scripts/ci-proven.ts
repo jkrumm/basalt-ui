@@ -14,7 +14,10 @@
  *   - master's last finished push run that ran the jobs is a success. A run that stood on a proof is passed over. An
  *     unfinished one that may run the jobs does not count against the proof above: its red is filed on the newest master
  *     head when it ends (ci.yml, `Mark the newest master head`). Without such a proof it is a doubt, so a late red is not
- *     hidden behind a green this push does not run. On a red master everything runs.
+ *     hidden behind a green this push does not run. On a red master everything runs. Where none of the runs read ran the
+ *     jobs (all stood on a proof), a green full run vouches for master instead: the newest finished one (nightly or
+ *     dispatch) is not red, and one that ran the static jobs and the unit suite tested an ancestor of the pushed commit that
+ *     holds the commit of the oldest run read.
  * A commit that is no longer master's tip when it is judged, and that the tip contains, stands without jobs: the tip's
  * own push judges a tree that holds it (one verdict for the tip, not one per commit of a burst). Only on a green master:
  * on a red one it runs everything, because `make merge-guard` reads a jobless success as a green master. Not when all the
@@ -105,6 +108,8 @@ export interface ProvenPorts {
   jobsOf(runId: number): RunJob[] | null
   /** what `head` adds over `base`; null when it cannot be read */
   change(base: string, head: string): Change | null
+  /** master's full runs of this workflow (nightly and dispatch), newest first, `headSha` the commit tested; null when they cannot be read */
+  fullRuns(): Run[] | null
   /** whether a full run titled with the commit is green; null when the runs cannot be read */
   fullRunGreen(sha: string): boolean | null
   /** the paths a release commit may hold (.releaserc.json) */
@@ -141,7 +146,21 @@ interface MasterState {
   pending: Run | null
 }
 
-function masterState(ports: ProvenPorts): MasterState {
+/** For runs of master that all ran less: whether a green full run since the oldest of them judged master in their place. */
+function vouched(ports: ProvenPorts, sha: string, oldest: Run): boolean {
+  for (const run of ports.fullRuns() ?? []) {
+    if (run.status !== 'completed' || run.conclusion === 'cancelled') continue
+    if (run.conclusion !== 'success') return false
+    const jobs = ports.jobsOf(run.id)
+    if (jobs === null) return false
+    // a dispatch that left the static jobs and the unit suite out vouches for nothing
+    if (!staticGreen(jobs)) continue
+    if (ports.contains(sha, run.headSha) && ports.contains(run.headSha, oldest.headSha)) return true
+  }
+  return false
+}
+
+function masterState(ports: ProvenPorts, sha: string): MasterState {
   const runs = ports.branchRuns()
   if (runs === null) return { doubt: "master's runs cannot be read", pending: null }
   let pending: Run | null = null
@@ -160,7 +179,13 @@ function masterState(ports: ProvenPorts): MasterState {
     if (done) return { doubt: null, pending, cancelled }
     pending ??= run
   }
-  return { doubt: 'no recent run of master ran the jobs', idle: true, pending }
+  const oldest = runs.at(-1)
+  if (oldest && vouched(ports, sha, oldest)) return { doubt: null, pending, cancelled }
+  return {
+    doubt: 'no recent run of master ran the jobs, and no green full run since vouches for it',
+    idle: true,
+    pending,
+  }
 }
 
 const green = (run: Run): boolean => run.status === 'completed' && run.conclusion === 'success'
@@ -249,7 +274,7 @@ interface Push {
 
 /** How much the push of `sha` over `before` runs. The first doubt wins. */
 export function judge({ ports, sha, before }: Push): Verdict {
-  const master = masterState(ports)
+  const master = masterState(ports, sha)
   const verdict = master.doubt ? full(master.doubt) : standing({ ports, sha, before }, master)
   if (verdict.stands || (master.doubt && !master.idle)) return verdict
   // The parent's full run is proof of its own, so a master with no recent judged run does not matter here.
@@ -422,13 +447,24 @@ function listRuns(repo: string, filter: string[]): Run[] | null {
     '--limit',
     '30',
     '--json',
-    'databaseId,status,conclusion,url,event,headSha',
+    'databaseId,status,conclusion,url,event,headSha,displayTitle',
   ])
   if (!Array.isArray(listed)) return null
-  return (listed as (Omit<Run, 'id'> & { databaseId: number })[]).map(({ databaseId, ...run }) => ({
-    id: databaseId,
-    ...run,
-  }))
+  return (listed as (Omit<Run, 'id'> & { databaseId: number; displayTitle: string })[]).map(
+    ({ databaseId, displayTitle, ...run }) => ({
+      id: databaseId,
+      ...run,
+      // a dispatch that names a commit tests that one, not the head it was started on (ci.yml `run-name`)
+      headSha: /CI full run of ([0-9a-f]{40})/.exec(displayTitle)?.[1] ?? run.headSha,
+    }),
+  )
+}
+
+/** Both kinds of full run, newest first. */
+function listFullRuns(repo: string, ref: string): Run[] | null {
+  const nightly = listRuns(repo, ['--branch', ref, '--event', 'schedule'])
+  const dispatched = listRuns(repo, ['--branch', ref, '--event', 'workflow_dispatch'])
+  return nightly && dispatched && [...nightly, ...dispatched].toSorted((a, b) => b.id - a.id)
 }
 
 interface ListedRun {
@@ -545,6 +581,7 @@ export function ghPorts({
     ranLess: (id) => runRanLess(repo, id),
     jobsOf: (id) => jobsOf(repo, id),
     change: (base, head) => changeOf(gh(['api', `repos/${repo}/compare/${base}...${head}`])),
+    fullRuns: () => listFullRuns(repo, ref),
     fullRunGreen: (sha) => {
       // as scripts/release.sh `full_runs` finds them, by the title
       const found = gh([
