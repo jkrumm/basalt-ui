@@ -188,25 +188,25 @@ function captionBox(
 }
 
 /**
- * The offsets of a caption with no clear spot: today's, unless that lies over another series'
- * caption. Then it steps down or up by whole lines to the nearest free one inside the plot, and keeps
+ * The offsets of a caption with no clear spot: today's, unless that lies over a dot or a caption
+ * already placed. Then it steps down or up by whole lines to the nearest free one inside the plot, and keeps
  * today's spot when there is none.
  */
 function stepOff(
   today: CaptionPos,
   boxOf: (pos: CaptionPos) => LabelBox,
-  others: readonly LabelBox[],
-  taken: readonly LabelBox[],
+  blocked: readonly LabelBox[],
   plotHeight: number,
 ): CaptionPos {
+  const free = (box: LabelBox): boolean => !blocked.some((other) => overlaps(box, other))
   const start = boxOf(today)
-  if (!taken.some((other) => overlaps(start, other))) return today
+  if (free(start)) return today
   for (let step = start.height; step <= plotHeight; step += start.height) {
     for (const move of [step, -step]) {
       const pos = { ...today, dy: today.dy + move }
       const box = boxOf(pos)
       if (box.top < 0 || box.top + box.height > plotHeight) continue
-      if (![...others, ...taken].some((other) => overlaps(box, other))) return pos
+      if (free(box)) return pos
     }
   }
   return today
@@ -229,8 +229,8 @@ export type ExtremePlan<D> = {
  * The captions go through the shared label pass against the host's boxes (the line, the rules, the bars)
  * and both dots: a caption takes the first clear spot, today's side first, and one with no clear spot
  * keeps today's spot, so it is never dropped. `taken` are the captions of the series already placed: a
- * caption keeps clear of them, and one with no clear spot whose today's spot lies over one steps down or
- * up by whole lines while the plot has a line free.
+ * caption keeps clear of them. One with no clear spot whose today's spot lies over a dot or a placed
+ * caption steps down or up by whole lines while the plot has a line free.
  * A flat line, or one with fewer than two points in view, names neither: `undefined`.
  */
 export function extremePlan<D>(
@@ -329,7 +329,7 @@ export function extremePlan<D>(
       if (hit === undefined) {
         const label = `${word} ${format(row)}`
         const boxOf = (pos: CaptionPos): LabelBox => captionBox(pointAt(row), label, pos)
-        const pos = stepOff(fixed(row), boxOf, [...dotBoxes, ...drawn], taken, plot.plotHeight)
+        const pos = stepOff(fixed(row), boxOf, [...dotBoxes, ...drawn, ...taken], plot.plotHeight)
         drawn.push(boxOf(pos))
         return { id, label, row, ...pos, box: undefined }
       }
