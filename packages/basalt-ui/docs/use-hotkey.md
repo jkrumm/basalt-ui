@@ -14,11 +14,14 @@ A key of the app's own that is no command: `useHotkey(key, handler, options)`, t
 An app with the shell imports it from `basalt-ui/shell`, never from the engine
 (`basalt/import-boundary` at `app`), so the app and the palette share one key manager and an open
 palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
-Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
-stops the arrow, Home, End and Page keys before a default listener sees them.
+A `Dialog` leaves the arrow, Home and End keys alone: a key with the popup as `target` gets
+them, and a page key on `window` or `document` fires behind the open dialog, as a letter does, so
+gate it with `enabled`. A `defineCommands` chord on one of those keys with no `area` fires there
+too; give it an `area` or an `enabled`. A menu, and a dialog or popup inside a menu, toolbar or tab list, stops
+them first: pass `capture: true` with the popup as `target` there.
 While an `AlertDialog` (a `ConfirmDialog`) is open, a key that types a character (`5`, `Shift+K`,
-`Space`, the last step of `G E`) rests, unless its `target` is inside that dialog. Enter, Escape, the
-arrows and chords with `Mod`, `Ctrl`, `Meta` or `Alt` fire as before.
+`Space`, the last step of `G E`) and an arrow, Home or End key rest, unless the `target` is
+inside that dialog. Enter, Escape and chords with `Mod`, `Ctrl`, `Meta` or `Alt` fire as before.
 A second shell in one document may bind the same key: `conflictBehavior` defaults to `'allow'` here
 (as for the shell's own chords), so no "already registered" warning; pass `'warn'` to get it back.
 A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
@@ -46,6 +49,6 @@ useHotkey('[', narrow, { meta: { name: 'Narrow the window', group: 'Chart' } })
 ## Example
 
 ```tsx
-// Arrow keys in a dialog: the popup ref is the target, `capture` runs before the popup's handler
-useHotkey('ArrowRight', next, { target: popupRef, capture: true, enabled: open })
+// Arrow keys of a viewer dialog: the popup ref is the target
+useHotkey('ArrowRight', next, { target: popupRef, enabled: open })
 ```

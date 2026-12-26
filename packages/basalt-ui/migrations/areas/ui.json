@@ -3,6 +3,17 @@
   "area": "ui",
   "rows": [
     {
+      "id": "ui-dialog-composite-keys",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/dialog",
+      "to": "Dialog passes arrow, Home and End keys through, so a page's own key on them fires behind an open dialog",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app with its own useHotkey or keydown handler, or a defineCommands chord with no area, on arrow, Home or End keys on a page that also opens a Dialog: gate it with enabled while the dialog is open (a command may take an area instead). capture: true is no longer needed in a plain dialog",
+      "verify": "open a dialog on that page and press the key: the page behind does not move"
+    },
+    {
       "id": "ui-preview-card",
       "since": "3.0.0",
       "kind": "removed",

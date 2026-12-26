@@ -1,8 +1,7 @@
 /**
- * A key of the app's own inside a `Dialog`: Base UI's popup stops the composite keys (arrows, Home,
- * End, Page Up and Down) in a React handler, and `useHotkey` listens after React's delegated
- * handlers, so a plain element target never sees them. `capture: true` listens on the target before
- * React runs: the one way to bind those keys in a dialog.
+ * A key of the app's own inside a `Dialog`: a plain dialog lets the composite keys (arrows, Home,
+ * End) through to `useHotkey`, with and without `capture`. Base UI stops them only
+ * in a popup inside a menu or a composite root, where `capture: true` still reaches them.
  */
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
@@ -40,10 +39,10 @@ describe('useHotkey inside a Dialog', () => {
     expect(onKey).toHaveBeenCalledTimes(1)
   })
 
-  test('without capture the popup swallows the arrow key before the engine sees it', async () => {
+  test('without capture the arrow key reaches the popup target too', async () => {
     const onKey = mock(() => {})
     render(<Lightbox onKey={onKey} capture={false} />)
     await pressInDialog('ArrowRight')
-    expect(onKey).toHaveBeenCalledTimes(0)
+    expect(onKey).toHaveBeenCalledTimes(1)
   })
 })
