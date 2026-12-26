@@ -82,7 +82,7 @@ type Row = {
   optionalPeers: string[]
   /** true for non-JS assets (tailwind.css, configs/*, llms.txt) — no import line emitted */
   isAsset?: boolean
-  /** The one `bun add` line for this subpath's subpath-required peers (V2-SPEC § 1 "Peers"). */
+  /** The one `bun add` line for this subpath's subpath-required peers (the "Peers" rule). */
   install?: string
   /** One-line signature per public value export, generated from source. */
   signatures?: readonly string[]

@@ -1,5 +1,5 @@
 /**
- * V2-SPEC § 5 source pin: `base.css` removes view-transition animation under
+ * Source pin: `base.css` removes view-transition animation under
  * `prefers-reduced-motion: reduce`, and the block sits inside `@layer basalt` (React does not do it).
  */
 import { readFileSync } from 'node:fs'

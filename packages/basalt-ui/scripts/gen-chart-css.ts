@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Write the charts layer's `:root` block (`chartEngineCss()`, `docs/V2-SPEC.md` § 9.5) into
+ * Write the charts layer's `:root` block (`chartEngineCss()`) into
  * `src/css/base.css` between its two markers. The block lives in the SOURCE stylesheet, not only in
  * `dist/`, because a Vite alias to `src/` (the playground) and the layout fixture serve the source
  * file; `copy-assets.mjs` then ships it unchanged as `dist/css/base.css`.

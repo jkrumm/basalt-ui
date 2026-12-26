@@ -186,7 +186,7 @@
   }
 }
 
-/* View transitions (V2-SPEC § 5). React names the pseudo-elements and runs the UA cross-fade; under
+/* View transitions. React names the pseudo-elements and runs the UA cross-fade; under
  * reduced motion we remove it, which React does not do itself. */
 @layer basalt {
   @media (prefers-reduced-motion: reduce) {
