@@ -507,7 +507,9 @@ function SheetFrame({
           <BaseDrawer.Viewport
             {...(inset !== null && { style: { bottom: inset } })}
             className={cn(
-              'fixed inset-0 z-overlay flex overflow-hidden data-ending-style:pointer-events-none',
+              // `clip`, not `hidden`: a popup resting below its full height reaches past the edge, and
+              // a hidden box would still scroll to a control down there, lifting the sheet.
+              'fixed inset-0 z-overlay flex overflow-clip data-ending-style:pointer-events-none',
               // A drawer that leaves the page live lets the taps outside its popup through.
               modeless && 'pointer-events-none',
             )}

@@ -1,0 +1,7 @@
+/* The sheet-scroll fixture's Tailwind entry: preflight like a consumer's. */
+@import '../../src/css/tailwind.css' source(none);
+@source './sheet-scroll-fixture.tsx';
+@source '../../src/ui/sheet.tsx';
+@source '../../src/ui/scroll-area.tsx';
+@source '../../src/ui/button.tsx';
+@source '../../src/core/panel.tsx';
