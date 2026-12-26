@@ -10,7 +10,10 @@ import { join } from 'node:path'
 
 import { SRC, bundleSource, reExportNamed } from '../../scripts/check-budgets/ui-bundle'
 
-const POPUP = /@base-ui\/react\/tooltip\/|core\/(?:rich-tooltip-popup|chord-keys)\.tsx/
+// Base UI's own `utils/popups/element` reads two attribute names from the tooltip's constants module,
+// so every button loads it: it holds no tooltip code.
+const POPUP =
+  /@base-ui\/react\/tooltip\/(?!trigger\/TooltipTriggerDataAttributes\.)|core\/(?:rich-tooltip-popup|chord-keys)\.tsx/
 
 type Chunk = {
   fileName: string

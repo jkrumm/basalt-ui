@@ -1,0 +1,5 @@
+kind: Breaking
+body: "Base UI 1.10: `Dialog` passes arrow, Home and End keys through, so your page's keys and area-less commands on them fire behind it; gate them with `enabled`. Under an `AlertDialog` your `useHotkey` on them rests. Run `basalt-ui migrate --from 3.60.0 --profile app`."
+time: 2026-12-26T15:45:00.000000+01:00
+custom:
+    Issues: "11906"

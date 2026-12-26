@@ -1,5 +1,5 @@
 /**
- * An open `AlertDialog` rests an app's own one-character `useHotkey` keys, as it does the commands.
+ * An open `AlertDialog` rests an app's own one-character and arrow `useHotkey` keys, as it does the commands.
  */
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, mock, test } from 'bun:test'
@@ -25,9 +25,10 @@ function press(key: string): KeyboardEvent {
   return event
 }
 
-type Keys = Record<'single' | 'space' | 'last' | 'enter', () => void>
+type Keys = Record<'single' | 'space' | 'last' | 'enter' | 'arrow', () => void>
 
-function Keys({ single, space, last, enter }: Keys): null {
+function Keys({ single, space, last, enter, arrow }: Keys): null {
+  useHotkey('ArrowRight', arrow)
   useHotkey('5', single, { ignoreInputs: true, requireReset: true })
   useHotkey('Space', space, { ignoreInputs: false })
   useHotkey(['G', 'E'], last)
@@ -40,6 +41,7 @@ const spies = () => ({
   space: mock(() => {}),
   last: mock(() => {}),
   enter: mock(() => {}),
+  arrow: mock(() => {}),
 })
 
 function Confirm(): ReactElement {
@@ -72,11 +74,13 @@ describe('useHotkey under an AlertDialog', () => {
     expect(press(' ').defaultPrevented).toBe(false)
     press('g')
     press('e')
+    expect(press('ArrowRight').defaultPrevented).toBe(false)
     ;(document.activeElement as HTMLElement).blur()
     press('5')
     expect(keys.single).toHaveBeenCalledTimes(0)
     expect(keys.space).toHaveBeenCalledTimes(0)
     expect(keys.last).toHaveBeenCalledTimes(0)
+    expect(keys.arrow).toHaveBeenCalledTimes(0)
     press('Enter')
     expect(keys.enter).toHaveBeenCalledTimes(1)
   })

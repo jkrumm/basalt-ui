@@ -1,0 +1,5 @@
+{
+  "by": 334,
+  "reason": "Base UI 1.10 with @base-ui/utils 0.6 ships more code in this part; every app takes it with the upgrade",
+  "repo": "basalt-ui"
+}
