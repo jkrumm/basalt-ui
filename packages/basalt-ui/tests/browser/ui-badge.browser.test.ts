@@ -7,6 +7,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { DESKTOP_1440 } from './shared'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
@@ -24,30 +25,15 @@ describe('Badge contrast', () => {
     for (const ground of ['page', 'card'] as const)
       test(`axe color-contrast passes for every chip on the ${ground}, ${scheme}`, async () => {
         const page = await open(scheme)
-        await page.raw.addScriptTag({ content: axeSource })
-        const violations = await page.raw.evaluate(async (testid) => {
-          const axe = (
-            window as unknown as {
-              axe: {
-                run: (
-                  ctx: string,
-                  opts: { runOnly: string[] },
-                ) => Promise<{
-                  violations: {
-                    id: string
-                    nodes: { html: string; any: { message: string }[] }[]
-                  }[]
-                }>
-              }
-            }
-          ).axe
-          const result = await axe.run(`[data-testid="${testid}"]`, {
-            runOnly: ['color-contrast'],
-          })
-          return result.violations.flatMap((v) =>
+        const violations = await axeViolations(page, axeSource, {
+          context: `[data-testid="ui-badge-${ground}"]`,
+          options: { runOnly: ['color-contrast'] },
+          impacts: 'all',
+        })
+        expect(
+          violations.flatMap((v) =>
             v.nodes.map((n) => `${n.html} :: ${n.any.map((a) => a.message).join('; ')}`),
-          )
-        }, `ui-badge-${ground}`)
-        expect(violations).toEqual([])
+          ),
+        ).toEqual([])
       })
 })

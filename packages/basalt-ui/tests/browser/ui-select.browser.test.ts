@@ -10,6 +10,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
@@ -49,8 +50,6 @@ async function openCombobox(page: LayoutPage): Promise<void> {
   await page.settle()
 }
 
-type AxeResult = { violations: { id: string; impact: string; nodes: { html: string }[] }[] }
-
 /**
  * While a popup is open Base UI keeps focus inside it and marks the rest of the page
  * `aria-hidden` (`data-base-ui-inert`), and parks focusable `aria-hidden` sentinels beside the
@@ -60,19 +59,12 @@ type AxeResult = { violations: { id: string; impact: string; nodes: { html: stri
  */
 const BASE_UI_FOCUS_MACHINERY = ['[data-base-ui-focus-guard]', '[data-base-ui-inert]']
 
-const axeViolations = async (page: LayoutPage): Promise<string[]> => {
-  await page.raw.addScriptTag({ content: axeSource })
-  return page.raw.evaluate(async (machinery) => {
-    const axe = (
-      window as unknown as {
-        axe: { run: (context: { exclude: string[][] }) => Promise<AxeResult> }
-      }
-    ).axe
-    const result = await axe.run({ exclude: machinery.map((selector) => [selector]) })
-    return result.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-  }, BASE_UI_FOCUS_MACHINERY)
+const openViolations = async (page: LayoutPage): Promise<string[]> => {
+  return (
+    await axeViolations(page, axeSource, {
+      context: { exclude: BASE_UI_FOCUS_MACHINERY.map((selector) => [selector]) },
+    })
+  ).map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
 }
 
 describe('Select, NativeSelect, Combobox and Autocomplete', () => {
@@ -162,13 +154,13 @@ describe('Select, NativeSelect, Combobox and Autocomplete', () => {
 
         test('axe finds nothing serious or critical with the page closed, the Select open, and the Combobox open', async () => {
           const closed = await open(viewport, pointer)
-          expect(await axeViolations(closed), 'closed').toEqual([])
+          expect(await openViolations(closed), 'closed').toEqual([])
           const select = await open(viewport, pointer)
           await openSelect(select)
-          expect(await axeViolations(select), 'select open').toEqual([])
+          expect(await openViolations(select), 'select open').toEqual([])
           const combobox = await open(viewport, pointer)
           await openCombobox(combobox)
-          expect(await axeViolations(combobox), 'combobox open').toEqual([])
+          expect(await openViolations(combobox), 'combobox open').toEqual([])
         })
       })
     }

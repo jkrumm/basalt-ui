@@ -9,6 +9,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { DESKTOP_1440, PHONE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
@@ -269,23 +270,10 @@ describe('form parts', () => {
 
       test('axe finds nothing serious or critical', async () => {
         const page = await open(viewport)
-        await page.raw.addScriptTag({ content: axeSource })
-        const violations = await page.raw.evaluate(async () => {
-          const axe = (
-            window as unknown as {
-              axe: {
-                run: () => Promise<{
-                  violations: { id: string; impact: string; nodes: { html: string }[] }[]
-                }>
-              }
-            }
-          ).axe
-          const result = await axe.run()
-          return result.violations
-            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-            .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-        })
-        expect(violations).toEqual([])
+        const violations = await axeViolations(page, axeSource)
+        expect(
+          violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
+        ).toEqual([])
       })
     })
   }

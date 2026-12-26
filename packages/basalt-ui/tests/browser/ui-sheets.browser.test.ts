@@ -7,6 +7,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { DESKTOP_1440, PHONE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
@@ -31,21 +32,13 @@ const focusSlot = (page: LayoutPage): Promise<string> =>
 const count = (page: LayoutPage, selector: string): Promise<number> =>
   page.raw.evaluate((sel) => document.querySelectorAll(sel).length, selector)
 
-type AxeResult = { violations: { id: string; impact: string; nodes: { html: string }[] }[] }
 const BASE_UI_FOCUS_MACHINERY = ['[data-base-ui-focus-guard]', '[data-base-ui-inert]']
-const axeViolations = async (page: LayoutPage): Promise<string[]> => {
-  await page.raw.addScriptTag({ content: axeSource })
-  return page.raw.evaluate(async (machinery) => {
-    const axe = (
-      window as unknown as {
-        axe: { run: (context: { exclude: string[][] }) => Promise<AxeResult> }
-      }
-    ).axe
-    const result = await axe.run({ exclude: machinery.map((selector) => [selector]) })
-    return result.violations
-      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-  }, BASE_UI_FOCUS_MACHINERY)
+const openViolations = async (page: LayoutPage): Promise<string[]> => {
+  return (
+    await axeViolations(page, axeSource, {
+      context: { exclude: BASE_UI_FOCUS_MACHINERY.map((selector) => [selector]) },
+    })
+  ).map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
 }
 
 describe('list overlays on a phone', () => {
@@ -171,7 +164,7 @@ describe('list overlays on a phone', () => {
       await page.raw.tap(TRIGGER('us-select'))
       await page.raw.waitForSelector(`${SHEET} [role="option"]`)
       await page.settle()
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
     })
 
     test('a Select inside a Sheet opens a nested sheet and the two close in order', async () => {
@@ -230,7 +223,7 @@ describe('list overlays on a phone', () => {
       await page.raw.tap(MENU_TRIGGER)
       await page.raw.waitForSelector(`${SHEET} [role="menuitem"]`)
       await page.settle()
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
     })
 
     test('a Combobox opens a sheet with the search field on top; a row is chosen by touch', async () => {
@@ -272,7 +265,7 @@ describe('list overlays on a phone', () => {
       await page.raw.tap('[data-testid="us-combo"] [data-slot="combobox-input"]')
       await page.raw.waitForSelector(`${SHEET} [role="option"]`)
       await page.settle()
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
     })
 
     test('a Popover that fits stays anchored; one that does not becomes a sheet', async () => {
@@ -287,7 +280,7 @@ describe('list overlays on a phone', () => {
       await page.raw.waitForSelector(`${SHEET} [data-slot="popover-content"]`)
       await page.settle()
       expect(await count(page, SHEET)).toBe(1)
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
       await page.raw.keyboard.press('Escape')
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       expect(await focusSlot(page)).toBe('Tall')
@@ -309,7 +302,7 @@ describe('list overlays on a phone', () => {
       })
       expect(geo.cell).toBeGreaterThanOrEqual(44)
       expect(geo.gridRight).toBeLessThanOrEqual(page.viewport.width)
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
       await page.raw.tap(`${SHEET} button:has-text("Done")`)
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       expect(await page.raw.evaluate(() => document.activeElement?.getAttribute('data-slot'))).toBe(
@@ -352,7 +345,7 @@ describe('list overlays on a phone', () => {
       expect(form.right).toBe(page.viewport.width)
       expect(form.bottom).toBeCloseTo(form.vh, 0)
       expect(form.top).toBeLessThan(form.vh * 0.1)
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
     })
 
     test('a Dock with a short record opens at its content height, one with a tall record rests at half', async () => {
@@ -367,7 +360,7 @@ describe('list overlays on a phone', () => {
       // the content fits the first snap, so it has no snap points: it hugs and its foot is the viewport's
       expect(short.top).toBeGreaterThan(short.vh * 0.6)
       expect(short.bottom).toBeCloseTo(short.vh, 0)
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
       await page.raw.keyboard.press('Escape')
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       expect(await focusSlot(page)).toBe('Open dock')
@@ -383,7 +376,7 @@ describe('list overlays on a phone', () => {
       expect(tall.top).toBeLessThan(tall.vh * 0.6)
       // a snapped sheet is 90dvh tall and rests with its top at half, so its foot is past the viewport
       expect(tall.bottom).toBeGreaterThan(tall.vh)
-      expect(await axeViolations(page)).toEqual([])
+      expect(await openViolations(page)).toEqual([])
       await page.raw.keyboard.press('Escape')
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       expect(await focusSlot(page)).toBe('Open tall dock')

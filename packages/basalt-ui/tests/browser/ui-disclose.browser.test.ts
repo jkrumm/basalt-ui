@@ -11,6 +11,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
 import type { Viewport } from './shared'
 import { expectNoHorizontalOverflow, openStory } from './page'
@@ -33,25 +34,16 @@ const tabSel = (box: string, name: string): string =>
 const focusedName = (page: LayoutPage): Promise<string> =>
   page.raw.evaluate(() => document.activeElement?.textContent ?? '')
 
-type AxeViolation = { id: string; impact: string; nodes: { target: string[] }[] }
-
 /** Serious and critical axe violations of the whole document, printed with their targets. */
 async function axeSerious(page: LayoutPage): Promise<string[]> {
-  await page.raw.addScriptTag({ content: axeSource })
-  const violations = await page.raw.evaluate(async () => {
-    const axe = (
-      window as unknown as {
-        axe: { run: (c: Document, o: object) => Promise<{ violations: unknown[] }> }
-      }
-    ).axe
-    const result = await axe.run(document, {
+  const violations = await axeViolations(page, axeSource, {
+    options: {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-    })
-    return result.violations
+    },
   })
-  return (violations as AxeViolation[])
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
+  return violations.map(
+    (v) => `${v.impact} ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
+  )
 }
 
 describe('ui disclosure group', () => {

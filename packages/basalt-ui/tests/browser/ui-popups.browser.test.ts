@@ -11,6 +11,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
@@ -78,43 +79,25 @@ const rectOf = (page: LayoutPage, selector: string): Promise<Rect> =>
     }
   }, selector)
 
-/** The portal nodes axe's `region` rule reports, with axe already on the page. */
+/** The portal nodes axe's `region` rule reports. */
 const outsideLandmarks = (page: LayoutPage): Promise<string[]> =>
-  page.raw.evaluate(async () => {
-    const axe = (
-      window as unknown as {
-        axe: {
-          run: (
-            context: Document,
-            options: object,
-          ) => Promise<{ violations: { nodes: { html: string }[] }[] }>
-        }
-      }
-    ).axe
-    const result = await axe.run(document, { runOnly: { type: 'rule', values: ['region'] } })
-    return result.violations
+  axeViolations(page, axeSource, {
+    options: { runOnly: { type: 'rule', values: ['region'] } },
+    impacts: 'all',
+  }).then((violations) =>
+    violations
       .flatMap((v) => v.nodes.map((n) => n.html))
-      .filter((html) => html.includes('data-base-ui-portal'))
-  })
+      .filter((html) => html.includes('data-base-ui-portal')),
+  )
 
-/** The two rules an open list popup can break, with axe already on the page. */
+/** The two rules an open list popup can break. */
 const openViolations = (page: LayoutPage): Promise<string[]> =>
-  page.raw.evaluate(async () => {
-    const axe = (
-      window as unknown as {
-        axe: {
-          run: (
-            context: Document,
-            options: object,
-          ) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }>
-        }
-      }
-    ).axe
-    const result = await axe.run(document, {
-      runOnly: { type: 'rule', values: ['aria-hidden-focus', 'aria-dialog-name'] },
-    })
-    return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)
-  })
+  axeViolations(page, axeSource, {
+    options: { runOnly: { type: 'rule', values: ['aria-hidden-focus', 'aria-dialog-name'] } },
+    impacts: 'all',
+  }).then((violations) =>
+    violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`),
+  )
 
 const activeTestId = (page: LayoutPage): Promise<string | null> =>
   page.raw.evaluate(() => {
@@ -149,7 +132,6 @@ describe('list popups', () => {
       if (list.key !== undefined) await page.raw.keyboard.press(list.key)
       await page.raw.waitForSelector('[role="option"]')
       await page.settle()
-      await page.raw.addScriptTag({ content: axeSource })
       expect(await outsideLandmarks(page)).toEqual([])
     })
 
@@ -159,7 +141,6 @@ describe('list popups', () => {
       if (list.key !== undefined) await page.raw.keyboard.press(list.key)
       await page.raw.waitForSelector('[role="option"]')
       await page.settle()
-      await page.raw.addScriptTag({ content: axeSource })
       expect(await openViolations(page)).toEqual([])
     })
   }
@@ -180,7 +161,6 @@ describe('list popups over the page', () => {
     await page.settle()
     expect(await hidden(page, byId('up-open-menu'))).toBe(true)
     expect(await hidden(page, byId('up-nested-popover'))).toBe(false)
-    await page.raw.addScriptTag({ content: axeSource })
     expect(await openViolations(page)).toEqual([])
   })
 
@@ -231,27 +211,12 @@ describe('Popover, Tooltip and Menu', () => {
           test('axe finds nothing serious or critical while it is open', async () => {
             const page = await open(viewport)
             await show(page, popup)
-            await page.raw.addScriptTag({ content: axeSource })
-            const violations = await page.raw.evaluate(async () => {
-              const axe = (
-                window as unknown as {
-                  axe: {
-                    run: () => Promise<{
-                      violations: {
-                        id: string
-                        impact: string
-                        nodes: { html: string }[]
-                      }[]
-                    }>
-                  }
-                }
-              ).axe
-              const result = await axe.run()
-              return result.violations
-                .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-                .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-            })
-            expect(violations).toEqual([])
+            const violations = await axeViolations(page, axeSource)
+            expect(
+              violations.map(
+                (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`,
+              ),
+            ).toEqual([])
             // A popup portals to <body>: outside every landmark, `region` reports its portal node.
             expect(await outsideLandmarks(page)).toEqual([])
           })
