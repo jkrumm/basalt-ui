@@ -1,0 +1,10 @@
+{
+  "reason": "Issue 10904: dependency refresh, react-virtual 3.15, resizable-panels 4.27 and react-day-picker 10.0.3 grew upstream; an app gets the same bytes on a fresh install",
+  "by": {
+    "virtual-list.js": 4843,
+    "virtual-list.further": 5233,
+    "family:ui.idle": 7125,
+    "family:ui.load": 7125,
+    "family:ui.only": 7125
+  }
+}
