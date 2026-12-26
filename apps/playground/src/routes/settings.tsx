@@ -28,6 +28,7 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { LANGUAGES, label, localeStore } from '../demo/i18n'
 import { WORKSPACE_SLUG } from '../demo/untranslated'
+import { unwired } from '../demo/unwired'
 import { INITIAL, Prefs, refuseNextSave, settingsTransport } from '../demo/settings-server'
 import { LeaveConfirm } from 'basalt-ui/ui/leave-confirm'
 
@@ -322,7 +323,7 @@ function WorkspacePane(): ReactElement {
             label={t`Export data`}
             description={t`A CSV of every run and its logs, mailed when it is ready.`}
             action={
-              <Button>
+              <Button onClick={unwired}>
                 <Trans>Export</Trans>
               </Button>
             }
@@ -336,7 +337,7 @@ function WorkspacePane(): ReactElement {
           description={t`Sign in through your identity provider.`}
           locked={t`Upgrade the plan to turn it on.`}
           action={
-            <Button>
+            <Button onClick={unwired}>
               <Trans>See plans</Trans>
             </Button>
           }
@@ -359,7 +360,7 @@ function WorkspacePane(): ReactElement {
             label={t`Transfer ownership`}
             description={t`The new owner can remove you.`}
             action={
-              <Button variant="danger">
+              <Button variant="danger" onClick={unwired}>
                 <Trans>Transfer</Trans>
               </Button>
             }
@@ -370,7 +371,7 @@ function WorkspacePane(): ReactElement {
             description={t`Removes every project, run and member.`}
             confirmText={WORKSPACE_SLUG}
             actionLabel={t`Delete workspace`}
-            onConfirm={() => later(600)}
+            onConfirm={async () => unwired()}
           />
         </FormSection>
       </div>

@@ -12,6 +12,7 @@ import { Card } from 'basalt-ui/ui/card'
 import { ChartColumn, CircleHelp, ListTodo, Users } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { label } from '../../demo/i18n'
+import { unwired } from '../../demo/unwired'
 
 /** The open panel on this device, and the `?panel=` a link names. */
 const store = defineControls({
@@ -114,7 +115,7 @@ function PanelRailRoute(): ReactElement {
         <Badge>{t`Round 3 · voting`}</Badge>
         <div className="flex max-w-md flex-wrap justify-center gap-2">
           {CARDS.map((card) => (
-            <Button key={card} variant="secondary" className="min-w-11">
+            <Button key={card} variant="secondary" className="min-w-11" onClick={unwired}>
               {card}
             </Button>
           ))}
