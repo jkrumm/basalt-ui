@@ -21,7 +21,7 @@ export const rows: readonly RowDef[] = [
     id: 'duplicate-symbols',
     order: 60,
     label: 'symbols under more than one subpath (one import path per symbol)',
-    ceiling: 3, // `themeScript` (., ./static), `BasaltProvider` (., ./router) and `Prose` (./content, ./static)
+    ceiling: 3, // `themeScript` (./static, ./theme-script), `BasaltProvider` (., ./router) and `Prose` (./page, ./static)
     measure: () => gate(duplicateSymbols(readGatedSurface())),
   },
   {
