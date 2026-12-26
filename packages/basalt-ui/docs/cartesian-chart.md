@@ -35,6 +35,7 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
   cursor?: string
   selection?: ChartSelection<D>
   range?: ChartRange<X>  // A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}
+  compare?: { zoom?: ChartZoomTarget | undefined; }  // On a time x: the reader marks a stretch (drag, or Shift and the arrows) and a read-out over the plot gives, for up to three shown series, the change, the percent (where the start is not zero) and the mean, beside the stretch's two ends; Escape clears, and the tooltip hides while it is marked
   marks?: CustomMarks<D>
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
@@ -46,7 +47,7 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`CartesianChartProps`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
+`CartesianChartProps`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `CustomMarks`, `FocusSource`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, CustomMarks, FocusSource, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

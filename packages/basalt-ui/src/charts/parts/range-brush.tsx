@@ -8,6 +8,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement, RefObject } from 'react'
 import { useFormat } from '../../core/format'
 import { useMessages } from '../../core/messages/use-messages'
+import type { Translate } from '../../core/messages/use-messages'
 import { charts } from '../../core/messages/charts'
 import type { ChartRange, ChartStretch } from '../contract'
 import { DIMMED } from '../core/theme'
@@ -20,7 +21,7 @@ import {
   spanOfValue,
   valueOfSpan,
 } from '../range-model'
-import type { Bucket, Span } from '../range-model'
+import type { Bucket, RangeWords, Span } from '../range-model'
 import type { ChartX } from '../types'
 
 /** Under this much movement, px, a press is a click. */
@@ -50,6 +51,8 @@ export type RangeBrushProps = {
   setDraft: (draft: ChartStretch<ChartX> | null) => void
   /** The x one tap marked: a second tap elsewhere takes the stretch between. */
   tapped: RefObject<ChartX | null>
+  /** `false`: a touch on the plot marks nothing (`compare`, whose tap stays the tooltip's). */
+  taps?: boolean | undefined
 }
 
 type Press = {
@@ -95,6 +98,13 @@ const srOnly: CSSProperties = {
   whiteSpace: 'nowrap',
 }
 
+/** The sentences of a stretch in the reader's words. */
+export const rangeWords = (t: Translate<typeof charts>): RangeWords => ({
+  to: (from, to, length) => t('charts.rangeSpan', from, to, length),
+  one: (at, length) => t('charts.rangeStep', at, length),
+  points: (n) => t('charts.rangePoints', n),
+})
+
 export function RangeBrush(props: RangeBrushProps): ReactElement {
   const { range, values, geometry, draft, setDraft } = props
   const t = useMessages(charts)
@@ -129,11 +139,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
         : describeSpan(buckets, next, {
             format: props.format,
             f,
-            words: {
-              to: (from, to, length) => t('charts.rangeSpan', from, to, length),
-              one: (at, length) => t('charts.rangeStep', at, length),
-              points: (n) => t('charts.rangePoints', n),
-            },
+            words: rangeWords(t),
           }),
     )
   }
@@ -162,7 +168,10 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
   const onPointerDown = useEffectEvent((event: PointerEvent, root: HTMLElement) => {
     swallow.current = false
     if (geometry === null || columns.length === 0 || event.button > 0 || !event.isPrimary) return
+    if (inReadout(event)) return
     const at = local(event)
+    // `compare` alone leaves a finger to scroll and the tooltip, on an edge handle too.
+    if (props.taps === false && event.pointerType === 'touch') return
     const edge = (event.target as Element).closest('[data-range-handle]')
     const inPlot =
       at.x >= geometry.x &&
@@ -261,6 +270,10 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
   })
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    // The read-out's button keeps its own keys, Escape aside.
+    if (inReadout(event) && event.key !== 'Escape') return
+    // A draft dropped from outside (the read-out's zoom) takes the keys' stretch with it.
+    if (draft === null) keys.current = null
     const take = (): void => {
       event.preventDefault()
       event.stopPropagation()
@@ -393,6 +406,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
                 )}
                 style={{
                   ...handle,
+                  ...(props.taps === false && { touchAction: 'pan-y' }),
                   top: geometry.y,
                   height: geometry.height,
                   left: edge === 'start' ? left : right,
@@ -408,6 +422,9 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
     </div>
   )
 }
+
+const inReadout = (event: Event): boolean =>
+  (event.target as Element).closest('[data-range-readout]') !== null
 
 const sameX = (a: ChartX, b: ChartX): boolean =>
   a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b

@@ -54,6 +54,7 @@ import { PaneGutterContext } from '../pane-gutter'
 import { PaneToolsContext } from '../pane-tools'
 import { RangeContext } from '../range-context'
 import type { RangeGeometry } from './range-brush'
+import { changeOf } from '../core/rich-tooltip'
 import { chunk, useChunk } from '../../core/use-chunk'
 import { applySeams } from '../seams'
 import {
@@ -85,6 +86,7 @@ import { common } from '../../core/messages/common'
 
 /** The pointer and keyboard layer of `range`: a chunk only a chart that takes one asks for. */
 const BRUSH = chunk(() => import('./range-brush'))
+const COMPARE = chunk(() => import('./range-compare'))
 
 /** The most points a `table` renders: past it the table is a wall, not an alternative. */
 export const TABLE_MAX_POINTS = 200
@@ -399,11 +401,29 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const focus = useFocusHandle(props.focus)
   // A card's `range` reaches every pane, and so does the stretch a drag holds before it commits.
   const sharedRange = useContext(RangeContext)
-  const range = props.range ?? sharedRange?.range
+  const pageRange = props.range ?? sharedRange?.range
+  // `compare` without a `range` holds the stretch itself.
+  const xIsDate = data[0] === undefined ? undefined : x.value(data[0]) instanceof Date
+  const comparing = props.compare !== undefined && xIsDate === true
+  const refused = props.compare !== undefined && xIsDate === false
+  useEffect(() => {
+    if (refused && process.env.NODE_ENV !== 'production')
+      // oxlint-disable-next-line no-console -- the development warning for a prop the chart ignores
+      console.warn('[basalt] CartesianChart: `compare` needs a `Date` x; ignored')
+  }, [refused])
+  const [compared, setCompared] = useState<ChartStretch<ChartX> | null>(null)
+  const ownRange = pageRange === undefined && comparing
+  const range = ownRange ? { value: compared, onChange: setCompared } : pageRange
   const [ownDraft, setOwnDraft] = useState<ChartStretch<ChartX> | null>(null)
+  const shared = ownRange ? undefined : sharedRange
+  const draft = shared ? shared.draft : ownDraft
+  // The read-out says when it stands: a stretch the data no longer covers hides no tooltip.
+  const [readout, setReadout] = useState(false)
+  const marked = comparing && readout
   const ranged = range !== undefined
   const ownTapped = useRef<ChartX | null>(null)
-  const Brush = useChunk(BRUSH, ranged)?.RangeBrush
+  const Brush = useChunk(BRUSH, ranged && !comparing)?.RangeBrush
+  const Compare = useChunk(COMPARE, comparing)?.RangeCompare
   const xFraction = useRef<((v: ChartX) => number | null) | null>(null)
   const engineDatum = useRef<D | null>(null)
   const [frameAt, setFrameAt] = useState<RangeGeometry | null>(null)
@@ -931,7 +951,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   }, [stable.series, stable.data])
   const reduced = isReduced(pointCount, width)
   const tooltipConfig = useMemo(() => {
-    const own = spec.tooltip
+    // The read-out of a marked stretch takes the tooltip's place.
+    const own = marked ? false : spec.tooltip
     if (!reduced || own === false) return own
     // A row with no value is a note: the rich body spans it, the plain one gives it the whole row.
     const note = { label: t('charts.reduced', pointCount), value: '' }
@@ -942,7 +963,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
         note,
       ],
     }
-  }, [spec.tooltip, reduced, t, pointCount])
+  }, [spec.tooltip, marked, reduced, t, pointCount])
   const [drawnSize, setDrawnSize] = useState('')
   const glides = useGlide(useShallowStable({ stable, hidden, highlighted, focused }), drawnSize)
   // The engine reads the system setting only: a subtree the app stilled is said here, and a chart
@@ -1093,6 +1114,42 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   ) : null
 
   const text = summary ?? autoSummary(stable, locale, t)
+  const overlay = (): ReactNode => {
+    if (range === undefined) return null
+    const brush = {
+      range,
+      values: stable.data.map(x.value),
+      format: x.format,
+      geometry: frameAt,
+      focused: () => {
+        const d = focus === undefined ? engineDatum.current : focus.datum
+        return d === null ? null : x.value(d)
+      },
+      draft,
+      setDraft: shared ? shared.setDraft : setOwnDraft,
+      tapped: shared ? shared.tapped : ownTapped,
+    }
+    if (!comparing) return Brush && <Brush {...brush} />
+    // A touch on the plot stays the tooltip's and the page's scroll where only `compare` marks.
+    return (
+      Compare && (
+        <Compare
+          {...brush}
+          taps={!ownRange}
+          data={stable.data}
+          series={stable.series}
+          colors={spec.series}
+          hidden={hidden}
+          y={stable.y}
+          y2={stable.y2}
+          zoom={props.compare?.zoom}
+          percentOf={changeOf}
+          onShown={setReadout}
+        />
+      )
+    )
+  }
+
   return (
     <>
       <div
@@ -1123,21 +1180,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               {...(ranged && {
                 onFrame,
                 ...(focus === undefined && { onFocusDatum }),
-                overlay: Brush && (
-                  <Brush
-                    range={range}
-                    values={stable.data.map(x.value)}
-                    format={x.format}
-                    geometry={frameAt}
-                    focused={() => {
-                      const d = focus === undefined ? engineDatum.current : focus.datum
-                      return d === null ? null : x.value(d)
-                    }}
-                    draft={sharedRange ? sharedRange.draft : ownDraft}
-                    setDraft={sharedRange ? sharedRange.setDraft : setOwnDraft}
-                    tapped={sharedRange ? sharedRange.tapped : ownTapped}
-                  />
-                ),
+                overlay: overlay(),
               })}
             />
           </FocusWrap>
