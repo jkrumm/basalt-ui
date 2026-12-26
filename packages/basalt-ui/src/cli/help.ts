@@ -184,9 +184,8 @@ export const USAGE =
   '  separate arguments (zsh does not word-split $ROUTES).\n' +
   '  --out is required and must not exist yet: every round writes a fresh dir (shots-1, shots-2, …).\n' +
   '  .basalt/last-shot.json records the latest round (at, out, round, ok).\n' +
-  '  empty, loading and error reload the route with ?shot-state=<state>; a frame whose phase is the query obeys by itself, and text\n' +
-  '  a page draws outside a frame obeys when its query result goes through\n' +
-  "  shotState() from basalt-ui/data (it acts under the runner, never on a production URL; its empty keeps the loaded data's shape). A state crop equal to rest is `states-ignored`, or a P2 where rest already draws that state.\n" +
+  '  empty, loading and error reload the route with ?shot-state=<state>; a frame whose phase is the query obeys, other text through\n' +
+  "  shotState() from basalt-ui/data (only under the runner; its empty keeps the data's shape). A state crop equal to rest is `states-ignored`, or a P2 where rest already draws that state.\n" +
   '  A real, signed-in app: [--local-storage <key>=<@env:NAME|@file:path>]… seeds localStorage (app origin\n' +
   '  only) before any page script; [--api <prefix>=<origin>]… (with --dist) proxies GET/HEAD under that\n' +
   '  prefix to the origin (other methods get 405 unless --api-allow-writes); a round asks each 2xx GET answer once (not event\n' +
