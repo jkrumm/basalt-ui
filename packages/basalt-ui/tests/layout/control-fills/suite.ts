@@ -82,7 +82,11 @@ async function withPage<T>(
     return await run(page, async (path, form = true) => {
       await page.goto(server!.url.origin + path)
       // A form route waits for its first control; any other page for its main region and a beat to render.
-      if (form) await page.waitForSelector('main :is(input, button, [role="radio"]):visible')
+      // Base UI's own input of a checkbox or switch has no size, so the drawn control is named too.
+      if (form)
+        await page.waitForSelector(
+          'main :is(input, button, [role="radio"], [role="checkbox"], [role="switch"]):visible',
+        )
       else await page.waitForSelector('main')
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       // A phone opens on a settings page's section list: wait for the pane the URL names.
