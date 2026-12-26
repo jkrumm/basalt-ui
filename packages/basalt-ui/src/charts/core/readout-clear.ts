@@ -70,7 +70,7 @@ const Y_CHIP_REACH = 6
 
 /** Air kept beside a readout, px: its halo and one clear pixel. */
 const READOUT_AIR = CHIP_HALO + 1
-/** Air round a chip that is dropped for a tick, px: its plot width is an estimate (`chipCoversTick`). */
+/** Air round a chip that is dropped for a tick, px: a platform's glyphs run wider than the estimate. */
 const DROPPED_CHIP_AIR = 5
 /** Air a band name's chip keeps from the tick labels beside it, px: a chip bolder than its tick never touches the neighbour the thinning placed against the regular name. */
 const BAND_CHIP_GAP = 1
@@ -215,25 +215,42 @@ export function xTickOpacity(opts: {
  * Whether the x readout of `value` would cover one of the tick labels. The engine blanks a tick under the
  * readout only for a chart that holds the focus: a chart that merely follows the shared cursor (the
  * labelled pane under panes with no x axis, a chart the keys moved) is handed no focus, so its readout
- * is dropped where it would cover a tick. Positions are read from the axis' own shares of `plotWidth`.
+ * is dropped where it would cover a tick label: one of those `drawn` on the laid-out plot, else of the
+ * axis' own `ticks` placed by their shares of `plotWidth`.
  */
-export function chipCoversTick(opts: {
-  value: ChartValue
-  readoutText: string
-  fontSize: number
-  plotWidth: number
-  share: EdgeShare
-  ticks: readonly XTickLabel[]
-}): boolean {
-  const { value, readoutText, fontSize, plotWidth, share, ticks } = opts
+export function chipCoversTick(
+  opts: {
+    value: ChartValue
+    readoutText: string
+    fontSize: number
+    plotWidth: number
+    share: EdgeShare
+  } & (
+    | { ticks: readonly XTickLabel[]; drawn?: undefined }
+    | {
+        /** The axis as laid out: where the plot starts in the chart, the chart's width and each label's span from the plot's left edge, px. */
+        drawn: { left: number; width: number; labels: readonly Span[] }
+      }
+  ),
+): boolean {
+  const { value, readoutText, fontSize, plotWidth, share, drawn } = opts
   const at = share(value)
   if (at === null || plotWidth <= 0) return false
-  const half = captionWidth(readoutText, fontSize) / 2
-  const readout: Span = [
-    at * plotWidth - half - DROPPED_CHIP_AIR,
-    at * plotWidth + half + DROPPED_CHIP_AIR,
-  ]
-  return ticks.some((tick) => {
+  // Against drawn labels the chip is measured as they were, by the engine's table at its own weight.
+  const half =
+    drawn === undefined
+      ? captionWidth(readoutText, fontSize) / 2
+      : measuredWidth(readoutText, fontSize, CHIP_WEIGHT) / 2
+  let centre = at * plotWidth
+  if (drawn !== undefined) {
+    // The engine pushes a chip in from the chart's edge (`clampLabel`).
+    const low = EDGE_INSET + half
+    centre =
+      clamp(drawn.left + centre, low, Math.max(low, drawn.width - EDGE_INSET - half)) - drawn.left
+  }
+  const readout: Span = [centre - half - DROPPED_CHIP_AIR, centre + half + DROPPED_CHIP_AIR]
+  if (drawn !== undefined) return drawn.labels.some((label) => meet(readout, label))
+  return opts.ticks.some((tick) => {
     const position = share(tick.value)
     if (position === null) return false
     return meet(

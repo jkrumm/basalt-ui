@@ -4,7 +4,8 @@
  *
  * Probes, each in a `data-testid` box: `or-stack` (three panels on one hour axis, the upper two with no
  * x tick labels: n04), `or-zero` (stacked bars with a day of zeros: the fleet overview) and `or-title`
- * (a chart with a y title, for the keyboard focus ring).
+ * (a chart with a y title, for the keyboard focus ring). `or-price` and `or-training` are two charts on
+ * one cursor group with different date ranges (issue 11697).
  */
 import { createRoot } from 'react-dom/client'
 import { Bars } from '../../../src/charts/parts/bars'
@@ -27,6 +28,17 @@ const DAYS: readonly Day[] = [4, 3, 0, 5, 2, 1].map((n, i) => ({
   ok: n === 0 ? 0 : n - 1,
   failed: n === 0 ? 0 : 1,
 }))
+
+/** Two card-like charts on one cursor group with different date ranges (issue 11697). */
+type Close = { at: Date; price: number; score: number }
+const closes = (from: number, to: number): Close[] =>
+  Array.from({ length: Math.floor((to - from) / (7 * 24 * HOUR_MS)) + 1 }, (_, i) => ({
+    at: new Date(from + i * 7 * 24 * HOUR_MS),
+    price: 200 * 1.012 ** i,
+    score: 20 + ((i * 7) % 60),
+  }))
+const PRICE = closes(Date.UTC(2018, 0, 1), Date.UTC(2026, 8, 28))
+const TRAINING = closes(Date.UTC(2023, 0, 2), Date.UTC(2026, 11, 21))
 
 const blue = { light: 'var(--basalt-chart-1)', dark: 'var(--basalt-chart-1)' }
 const red = { light: 'var(--basalt-chart-2)', dark: 'var(--basalt-chart-2)' }
@@ -104,6 +116,46 @@ function Fixture() {
           ]}
         />
       </section>
+      <div className="flex flex-col gap-12">
+        <section data-testid="or-price" className={`h-56 ${PANEL}`}>
+          <CartesianChart
+            label="Price"
+            height="fill"
+            cursor="or-follow"
+            data={PRICE}
+            // Two ticks: on a phone a yearly axis leaves a date chip no room between its labels.
+            x={{
+              value: (d: Close): Date => d.at,
+              ticks: [new Date(Date.UTC(2019, 0, 1)), new Date(Date.UTC(2025, 0, 1))],
+            }}
+            y={{ domain: [0, 100], title: 'Score' }}
+            y2={{ scale: 'log', title: 'USD', format: (v) => `US$${Math.round(v)}` }}
+            series={[
+              { mark: 'line', key: 'score', label: 'Score', color: blue, y: (d: Close) => d.score },
+              {
+                mark: 'line',
+                key: 'price',
+                label: 'Price',
+                color: red,
+                axis: 'right',
+                y: (d: Close) => d.price,
+              },
+            ]}
+          />
+        </section>
+        <section data-testid="or-training" className={`h-56 ${PANEL}`}>
+          <CartesianChart
+            label="Training load"
+            height="fill"
+            cursor="or-follow"
+            data={TRAINING}
+            x={{ value: (d: Close): Date => d.at }}
+            series={[
+              { mark: 'line', key: 'score', label: 'Load', color: blue, y: (d: Close) => d.score },
+            ]}
+          />
+        </section>
+      </div>
     </main>
   )
 }

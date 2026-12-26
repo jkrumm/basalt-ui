@@ -38,11 +38,42 @@ export function samePlots(a: PlotSizes | null, b: PlotSizes): boolean {
   )
 }
 
+/** A single chart's x axis as drawn: where its plot starts in the frame and each tick label's span from there, px. */
+export type DrawnXAxis = { left: number; labels: readonly (readonly [from: number, to: number])[] }
+
+/** The x tick labels the engine kept after thinning, off the rendered scene (no DOM is read). */
+export function drawnXAxisOf(scene: Pick<ChartScene, 'chart' | 'nodes'>): DrawnXAxis {
+  const { x: left, y, height } = scene.chart
+  const labels: [number, number][] = []
+  const walk = (nodes: readonly SceneNode[], shift: number): void => {
+    for (const node of nodes) {
+      if (node.kind === 'group') walk(node.children, shift + (node.translateX ?? 0))
+      // The tick labels under the plot: a y tick label never stands below the plot's floor.
+      else if (
+        node.kind === 'label' &&
+        node.text !== '' &&
+        String(node.key).includes('-tick-label:')
+      ) {
+        if (node.y <= y + height) continue
+        const box = labelBox(node)
+        const from = shift + node.x + box.x - left
+        labels.push([from, from + box.width])
+      }
+    }
+  }
+  walk(
+    find(scene.nodes, (g) => g.className === AXES),
+    0,
+  )
+  return { left, labels }
+}
+
 /** Per definition: did any `marks` read the plot size, and who to tell when that read comes late. */
 type PlotReads = {
   read: boolean
   onLateRead: (() => void) | undefined
   measured: PlotSizes | null
+  xAxis?: DrawnXAxis
 }
 const READS = new WeakMap<object, PlotReads>()
 const readsOf = (definition: object): PlotReads => {
@@ -65,9 +96,13 @@ export function watchPlotReads(definition: object, onLateRead: (() => void) | un
 }
 
 /** The host records what it measured for a definition, so a late read can be answered at once. */
-export const recordPlots = (definition: object, sizes: PlotSizes): void => {
-  readsOf(definition).measured = sizes
+export const recordPlots = (definition: object, sizes: PlotSizes, xAxis?: DrawnXAxis): void => {
+  const reads = readsOf(definition)
+  reads.measured = sizes
+  if (xAxis !== undefined) reads.xAxis = xAxis
 }
+export const drawnXAxis = (definition: object): DrawnXAxis | undefined =>
+  READS.get(definition)?.xAxis
 export const measuredPlots = (definition: object): PlotSizes | null =>
   READS.get(definition)?.measured ?? null
 
@@ -154,6 +189,17 @@ const size = (width: number, height: number): PlotSize => ({ width, height })
 const GUIDE_INSET = 4
 const AXES = 'ts-chart__axes'
 
+/** A label's box from its own x, as the engine measures it. */
+const labelBox = (node: Extract<SceneNode, { kind: 'label' }>): { x: number; width: number } =>
+  measureChartText(node.text, {
+    fontSize: node.fontSize ?? 16,
+    fontWeight: node.fontWeight,
+    anchor: node.anchor ?? 'start',
+    fontScale: 1,
+    letterSpacing: 0,
+    direction: 'inherit',
+  } as Parameters<typeof measureChartText>[1])
+
 /** The leftmost edge of any label under `nodes`, in the scene's px; `Infinity` with none. */
 function labelsLeft(nodes: readonly SceneNode[], shift: number): number {
   let left = Number.POSITIVE_INFINITY
@@ -161,15 +207,7 @@ function labelsLeft(nodes: readonly SceneNode[], shift: number): number {
     if (node.kind === 'group')
       left = Math.min(left, labelsLeft(node.children, shift + (node.translateX ?? 0)))
     else if (node.kind === 'label' && node.text !== '') {
-      const { x } = measureChartText(node.text, {
-        fontSize: node.fontSize ?? 16,
-        fontWeight: node.fontWeight,
-        anchor: node.anchor ?? 'start',
-        fontScale: 1,
-        letterSpacing: 0,
-        direction: 'inherit',
-      } as Parameters<typeof measureChartText>[1])
-      left = Math.min(left, shift + node.x + x)
+      left = Math.min(left, shift + node.x + labelBox(node).x)
     }
   }
   return left

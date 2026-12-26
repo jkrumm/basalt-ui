@@ -208,6 +208,22 @@ describe('the x chip and the tick labels (n80, n67)', () => {
     expect(covers(0.032, ticks)).toBe(false)
   })
 
+  test('against the drawn labels, a chip is read where the engine puts it (issue 11697)', () => {
+    const drawn = { left: 40, width: 350, labels: [[244, 270]] as const }
+    const at = (share: number): boolean =>
+      chipCoversTick({
+        value: share,
+        readoutText: '25 Sep',
+        fontSize: 11,
+        plotWidth: 310,
+        share: (v) => Number(v),
+        drawn,
+      })
+    expect(at(0.9), 'on the label').toBe(true)
+    expect(at(1), 'pushed in from the chart edge, onto the label').toBe(true)
+    expect(at(0.3), 'between labels').toBe(false)
+  })
+
   test('a focused band whose tick names it replaces that tick and blanks none beside it (n75 at 390)', () => {
     const names = ['Site', 'Request page', 'Form started', 'Request sent']
     const band: XTickLabel[] = names.map((text) => ({

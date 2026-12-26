@@ -13,6 +13,7 @@ import type { Page } from 'playwright-core'
 import { chipFindingsNow } from '../quality/matrix/hover-shift'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
+import { PHONE } from './shared'
 import type { Viewport } from './shared'
 
 const DESKTOP: Viewport = { name: 'desktop', width: 1800, height: 1200 }
@@ -75,6 +76,21 @@ describe('owner review 2 rerun: chart hover chips and focus ring', () => {
       )
     }
     expect(drawn, 'the labelled panel draws the x chip').toBeGreaterThan(0)
+  })
+
+  test('a chart following another date range at 390 px draws no chip over its ticks', async () => {
+    const page = await openStory('charts-owner2-rerun', PHONE, 'reduce')
+    await page.raw.waitForSelector('[data-testid="or-training"] svg')
+    await page.settle()
+    let followed = 0
+    const findings = new Set<string>()
+    for (let share = 0.1; share <= 0.99; share += 0.008) {
+      await hoverAt(page, 'or-training', share)
+      followed += (await chipsOf(page, 'or-price', 'x')).filter((text) => text !== '').length
+      for (const found of await chipFindingsNow(page.raw as unknown as Page)) findings.add(found)
+    }
+    expect([...findings]).toEqual([])
+    expect(followed, 'the follower still draws its chip between ticks').toBeGreaterThan(0)
   })
 
   test('a day of zeros draws no mark and reads 0 under the keyboard', async () => {

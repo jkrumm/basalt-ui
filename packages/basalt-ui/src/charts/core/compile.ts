@@ -35,7 +35,13 @@ import { compact } from '../../format/number'
 import { NON_FINITE, numberFormat } from '../../format/shared'
 import { BASALT } from '../../tokens'
 import type { ContainerClass } from '../../tokens/size-classes'
-import { cursorBinding, followerOptions, followsChart, quietWhileFollowing } from './cursor'
+import {
+  cursorBinding,
+  followerOptions,
+  followsChart,
+  isForeign,
+  quietWhileFollowing,
+} from './cursor'
 import { cursorDots } from '../marks'
 import { changeOf, markRich, rampColor, rampShare } from './rich-tooltip'
 import type { RichRow, RowDetail } from './rich-tooltip'
@@ -53,7 +59,7 @@ import {
 } from './axis-ext'
 import { barValueLabels } from './bar-values'
 import { groupSlot } from '../parts/bars-marks'
-import { MAIN_PANE, measuredPlots, plotAccess, plotContext } from './plot-context'
+import { drawnXAxis, MAIN_PANE, measuredPlots, plotAccess, plotContext } from './plot-context'
 import { spreadPoints } from './spread'
 import type { SpreadPlace } from './spread'
 import { claimedLabelBoxes, endLabelGutter } from '../labels'
@@ -1957,10 +1963,12 @@ function buildScales<T, X extends ChartX>(opts: {
   zoneScale: boolean
   /** The chart's width in px. */
   width?: number
+  /** What the drawn x chip prints (`chipTextOf`); absent, the x format. */
+  chipText?: ((v: ChartValue) => string | null) | undefined
   /** The laid-out plot's size, px: the hover's corner is measured on it. */
   plotSize: () => PlotSize
 }): StoredChartSpec['scales'] {
-  const { input, model, axes, formatX, cls, zoneScale, width, plotSize } = opts
+  const { input, model, axes, formatX, cls, zoneScale, width, plotSize, chipText } = opts
   const edgesOn = (side: 'left' | 'right'): number[] => zoneEdgesOn(input, axes, side)
   const strongOn = (side: 'left' | 'right'): number[] =>
     (input.refLines ?? []).flatMap((r) =>
@@ -2011,7 +2019,8 @@ function buildScales<T, X extends ChartX>(opts: {
     width,
     yRoom: yRoomPx(yInsideOf(input, cls, right !== null)),
     // Without a chip the ticks still give way to the y chip over the corner.
-    readout: cls === 'micro' ? undefined : input.xReadout === false ? () => null : formatX,
+    readout:
+      cls === 'micro' ? undefined : input.xReadout === false ? () => null : (chipText ?? formatX),
     corner: right === null ? corner : undefined,
   })
   return {
@@ -2582,6 +2591,7 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
             // drawing a chip (a follower, a chart the keys moved) drops it where it would cover a tick, or
             // sit over the tick that already prints the reading.
             if (clash === undefined || clash === null) return text
+            if (isForeign(input.cursorGroup, input.chartId)) return ''
             // The engine blanks a tick under the chip only while this chart holds the focus. A chart that tracks
             // its focus (a `focus` owns its keys: `keyboard` is `false`) and holds none (the pointer is between
             // its data, or the focused datum is another pane's) has no callback to blank the tick: no chip there.
@@ -2614,6 +2624,19 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
           label: { ...GUIDE_LABEL, format: (v: ChartValue) => formatY(Number(v)) },
         }
   return { x, y }
+}
+
+/** What the guide's x chip prints for a value (`null`: no chip), or `undefined` with no chip to ask. */
+function chipTextOf(
+  guide: ReturnType<typeof crosshairGuide>,
+): ((v: ChartValue) => string | null) | undefined {
+  const x = guide?.x as
+    | { label?: false | { format: (v: ChartValue) => string } }
+    | false
+    | undefined
+  if (!x || !x.label) return undefined
+  const { format } = x.label
+  return (v) => format(v) || null
 }
 
 /** Whether a column is two or more bar segments, which one y value cannot name. */
@@ -3427,6 +3450,21 @@ export function compileCartesian<T, X extends ChartX>(
         formatX,
         formatY: axes.right === null ? axes.axisOf('left').format : null,
         clashOf: (v, text) => {
+          const share = (value: ChartValue) => model.fraction(value as X)
+          // The labels as the engine drew them, thinned, on the laid-out plot; before a layout, the ones asked for.
+          const plot = measuredPlots(definition)?.[MAIN_PANE]
+          const axis = drawnXAxis(definition)
+          if (plot !== undefined && axis !== undefined)
+            return chipCoversTick({
+              value: v,
+              readoutText: text,
+              fontSize: TICK_FONT,
+              plotWidth: plot.width,
+              share,
+              drawn: { ...axis, width },
+            })
+              ? 'covers'
+              : null
           tickLabels ??= xTickLabelList({
             model,
             xTicks: input.xTicks,
@@ -3442,7 +3480,7 @@ export function compileCartesian<T, X extends ChartX>(
             readoutText: text,
             fontSize: TICK_FONT,
             plotWidth: Math.max(0, width - yRoomPx(yInsideOf(laid, cls, axes.right !== null))),
-            share: (value) => model.fraction(value as X),
+            share,
             ticks: tickLabels,
           })
             ? 'covers'
@@ -3518,6 +3556,8 @@ export function compileCartesian<T, X extends ChartX>(
           formatX,
           cls,
           width,
+          // A tick gives way only to a chip that is drawn: a follower that drops its chip keeps the tick.
+          chipText: chipTextOf(guide),
           plotSize: () =>
             measuredPlots(definition)?.[MAIN_PANE] ?? {
               width: Math.max(0, width - yRoomPx(yInsideOf(laid, cls, axes.right !== null))),
