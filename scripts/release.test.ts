@@ -527,9 +527,17 @@ case "$1 $2" in
             git add -A && git commit -qm "feat: unread" && git push --quiet origin master)
         fi
         sha=\${7#sha=}; echo "[{\\"databaseId\\":7,\\"event\\":\\"workflow_dispatch\\",\\"status\\":\\"completed\\",\\"conclusion\\":\\"success\\",\\"displayTitle\\":\\"CI full run of $sha\\"}]" > "$ROOT/ci.json" ;;
-      *) bump release; [ "$7" = dry_run=true ] || bump publish ;;
+      *)
+        bump release; [ "$7" = dry_run=true ] || bump publish
+        [ ! -e "$ROOT/flaky-list" ] || touch "$ROOT/fail-next-list" ;;
     esac ;;
   "run list")
+    # "unlisted" names the workflow whose listing fails; "fail-next-list" fails one listing
+    if [ "$(cat "$ROOT/unlisted" 2>/dev/null)" = "$4" ]; then echo "HTTP 502" >&2; exit 1; fi
+    if [ -e "$ROOT/fail-next-list" ]; then rm "$ROOT/fail-next-list"; exit 1; fi
+    if [ "$4" = "Publish to npm" ] && [ -e "$ROOT/unlisted-second-publish" ]; then
+      bump publish-lists; [ "$(count publish-lists)" != 2 ] || exit 1
+    fi
     case "$4" in
       CI) cat "$ROOT/ci.json" 2>/dev/null || echo "[]" ;;
       "Make Release") count release ;;
@@ -537,7 +545,7 @@ case "$1 $2" in
     esac ;;
   "run view")
     case "$*" in
-      *--log*) printf "Analysis of 1 commits complete: minor release\\nThe next release version is 3.1.0\\n" ;;
+      *--log*) [ -e "$ROOT/no-version" ] && { echo "an unexpected log"; exit 0; }; printf "Analysis of 1 commits complete: minor release\\nThe next release version is 3.1.0\\n" ;;
       *conclusion*) echo success ;;
       *) if [ "$3" = 4 ] && [ -e "$ROOT/publish-busy" ]; then rm "$ROOT/publish-busy"; echo in_progress; else echo completed; fi ;;
     esac ;;
@@ -762,6 +770,49 @@ describe('a whole release run', () => {
     expect(result.out).toContain('runs the full CI')
     expect(box.calls().filter((call) => /ci\.yml|signal file/.test(call))).toEqual([])
     expect(landing(box)).toEqual([])
+  }, 60_000)
+
+  it.each<[string, string[]]>([
+    ['CI', ['workflow run ci.yml']],
+    ['Make Release', ['workflow run Make Release']],
+  ])(
+    'stops with a sentence when the %s runs cannot be listed before it starts one',
+    (workflow, never) => {
+      const box = releaseSandbox()
+      writeFileSync(join(box.root, 'unlisted'), workflow)
+      const result = box.release()
+      expect(result.exitCode).toBe(1)
+      expect(result.out).toContain(`cannot list the '${workflow}' runs`)
+      for (const call of never) expect(box.calls().join('\n')).not.toContain(call)
+    },
+    60_000,
+  )
+
+  it('publishes nothing when the publish runs cannot be listed before the publish', () => {
+    const box = releaseSandbox()
+    // the first listing is the wait for the release before, which retries on its own
+    writeFileSync(join(box.root, 'unlisted-second-publish'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain("cannot list the 'Publish to npm' runs")
+    expect(published(box)).toEqual([])
+  }, 60_000)
+
+  it('keeps asking when a listing fails while it waits for the new run', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'flaky-list'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(0)
+    expect(result.out).toContain('registry serves 3.1.0')
+  }, 60_000)
+
+  it('says what is missing when the dry run log holds no version', () => {
+    const box = releaseSandbox()
+    writeFileSync(join(box.root, 'no-version'), '')
+    const result = box.release()
+    expect(result.exitCode).toBe(1)
+    expect(result.out).toContain('could not read the next version out of the dry run')
+    expect(published(box)).toEqual([])
   }, 60_000)
 
   it('publishes nothing when a merge it never judged lands on master during the run', () => {
