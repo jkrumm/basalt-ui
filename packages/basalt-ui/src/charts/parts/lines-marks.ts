@@ -11,7 +11,7 @@ import { CV } from '../core/theme'
 import { BASALT } from '../../tokens'
 import { chartCurve } from '../core/curves'
 import type { LabelBox, LabelSpot } from '../chart-labels'
-import { estimateWidth, placeWith } from '../label-place'
+import { estimateWidth, lineHeight, overlaps, placeWith } from '../label-place'
 import { insideTicksOf } from '../label-obstacles'
 import { claimLabelBoxes, endLabelMarks, endLabelPlan } from '../labels'
 import type { LinesNaming } from '../labels'
@@ -77,6 +77,8 @@ export function lineMarks<D>(plot: PlotContext<D, ChartX>, input: LineMarksInput
   const lines = plot.visible.filter((s) => keys.has(s.key))
   const plotted = lines.filter((s) => plot.rows(s.key).some(hasValue))
   const out: ChartMarks[number][] = []
+  // The extreme captions of the series drawn so far: the next series places its own round them.
+  const captionBoxes: LabelBox[] = []
   for (const s of lines) {
     if (!s.area) continue
     const yScale = yScaleOf(plot, s)
@@ -101,7 +103,7 @@ export function lineMarks<D>(plot: PlotContext<D, ChartX>, input: LineMarksInput
     out.push(lineMark(plot, s, ramp))
     out.push(...loneDots(s, drawnRows(plot, s), yScale, plot.highlighted))
     out.push(...markersOf(s, plot.rows(s.key), yScale))
-    if (s.extremes === true) out.push(...extremeMarks(plot, s, input.extremeWords))
+    if (s.extremes === true) out.push(...extremeMarks(plot, s, input.extremeWords, captionBoxes))
   }
   out.push(...focusDots(plot, plotted))
   const labelled = plotted.filter((s) => s.role !== 'reference')
@@ -173,11 +175,50 @@ export type ExtremeCaption<D> = {
   box: LabelBox | undefined
 }
 
+/** Where a caption's text lands, in the plot's px: the engine centres a text mark on its y. */
+function captionBox(
+  point: { x: number; y: number },
+  label: string,
+  { anchor, dx, dy }: CaptionPos,
+): LabelBox {
+  const width = estimateWidth(label, BASALT.text.micro)
+  const height = lineHeight(BASALT.text.micro)
+  const lead = anchor === 'start' ? 0 : anchor === 'end' ? width : width / 2
+  return { left: point.x + dx - lead, top: point.y + dy - height / 2, width, height }
+}
+
+/**
+ * The offsets of a caption with no clear spot: today's, unless that lies over another series'
+ * caption. Then it steps down or up by whole lines to the nearest free one inside the plot, and keeps
+ * today's spot when there is none.
+ */
+function stepOff(
+  today: CaptionPos,
+  boxOf: (pos: CaptionPos) => LabelBox,
+  others: readonly LabelBox[],
+  taken: readonly LabelBox[],
+  plotHeight: number,
+): CaptionPos {
+  const start = boxOf(today)
+  if (!taken.some((other) => overlaps(start, other))) return today
+  for (let step = start.height; step <= plotHeight; step += start.height) {
+    for (const move of [step, -step]) {
+      const pos = { ...today, dy: today.dy + move }
+      const box = boxOf(pos)
+      if (box.top < 0 || box.top + box.height > plotHeight) continue
+      if (![...others, ...taken].some((other) => overlaps(box, other))) return pos
+    }
+  }
+  return today
+}
+
 /** The highest and the lowest drawn point of a series, with the captions placed beside them. */
 export type ExtremePlan<D> = {
   high: PlotRow<D, ChartX>
   low: PlotRow<D, ChartX>
   captions: ExtremeCaption<D>[]
+  /** Where each caption is drawn, today's spot included: what the next series' captions avoid. */
+  drawn: LabelBox[]
 }
 
 /**
@@ -187,13 +228,15 @@ export type ExtremePlan<D> = {
  * standing inside the plot starts right of that label.
  * The captions go through the shared label pass against the host's boxes (the line, the rules, the bars)
  * and both dots: a caption takes the first clear spot, today's side first, and one with no clear spot
- * keeps today's spot, so it is never dropped.
+ * keeps today's spot, so it is never dropped. `taken` are the captions of the series already placed: no
+ * caption lies over one while the plot has a line free above or below it.
  * A flat line, or one with fewer than two points in view, names neither: `undefined`.
  */
 export function extremePlan<D>(
   plot: PlotContext<D, ChartX>,
   s: ChartSeries<D>,
   words: ExtremeWords,
+  taken: readonly LabelBox[] = [],
 ): ExtremePlan<D> | undefined {
   const inView = plot.rows(s.key).filter((r) => {
     const f = plot.xFraction(r.x)
@@ -264,15 +307,31 @@ export function extremePlan<D>(
       spots: (plot.xFraction(row.x) ?? 0) > EXTREME_FLIP ? FLIPPED_CAPTION_SPOTS : CAPTION_SPOTS,
     })),
     { width: plot.plotWidth, height: plot.plotHeight },
-    { gap: EXTREME_DX, size: BASALT.text.micro, obstacles: [...dotBoxes, ...insideTicksOf(plot)] },
+    {
+      gap: EXTREME_DX,
+      size: BASALT.text.micro,
+      obstacles: [...dotBoxes, ...insideTicksOf(plot), ...taken],
+    },
   )
+  const drawn: LabelBox[] = placed.map(({ left, top, width, height }) => ({
+    left,
+    top,
+    width,
+    height,
+  }))
   return {
     high,
     low,
+    drawn,
     captions: captions.map(({ row, word, id }) => {
       const hit = placed.find((p) => p.key === id)
-      if (hit === undefined)
-        return { id, label: `${word} ${format(row)}`, row, ...fixed(row), box: undefined }
+      if (hit === undefined) {
+        const label = `${word} ${format(row)}`
+        const boxOf = (pos: CaptionPos): LabelBox => captionBox(pointAt(row), label, pos)
+        const pos = stepOff(fixed(row), boxOf, [...dotBoxes, ...drawn], taken, plot.plotHeight)
+        drawn.push(boxOf(pos))
+        return { id, label, row, ...pos, box: undefined }
+      }
       return {
         id,
         label: `${word} ${format(row)}`,
@@ -291,9 +350,11 @@ export function extremeMarks<D>(
   plot: PlotContext<D, ChartX>,
   s: ChartSeries<D>,
   words: ExtremeWords,
+  taken: LabelBox[] = [],
 ): ChartMarks {
-  const plan = extremePlan(plot, s, words)
+  const plan = extremePlan(plot, s, words, taken)
   if (plan === undefined) return []
+  taken.push(...plan.drawn)
   const yScale = yScaleOf(plot, s)
   return [
     decorative(
