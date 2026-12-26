@@ -132,6 +132,7 @@ export function NewOrderDialog<R>({
   words = NEW_ORDER_WORDS,
 }: NewOrderDialogProps<R>): ReactElement {
   const { timeZone } = useCalendarDefaults()
+  const f = useFormat()
   const schema = valuesOf(words.validation)
   const SUPPLIER_STEP = schema.pick({ supplierId: true, reference: true })
   const lineStep = schema
@@ -276,7 +277,7 @@ export function NewOrderDialog<R>({
           label: words.summary.deliverTo,
           value: words.warehouse[v.warehouse].label,
         },
-        { label: words.summary.due, value: v.due ?? words.summary.none },
+        { label: words.summary.due, value: v.due === null ? words.summary.none : f.date(v.due) },
       ],
       render: () => (
         <>
