@@ -307,7 +307,7 @@ export type ShotMetrics = {
   shots: ShotRecord[]
 }
 
-/** The two named viewports `scripts/evidence` drives through `openContext`. */
+/** The two viewports `openContext` takes by name. */
 export const VIEWPORT_SPECS = {
   desktop: { label: '1440x900', width: 1440, height: 900, mobile: false },
   mobile: { label: '390x844', width: 390, height: 844, mobile: true },
