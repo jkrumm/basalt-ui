@@ -288,6 +288,12 @@ export type NumberOptions<T = unknown> = CommonOptions &
   AgeOption<T> & {
     unit?: string
     digits?: number
+    /**
+     * The cell's ground in a tone's tint, for the exception (`bad` on an overrun); `undefined` or
+     * `neutral` for the common value, which stays plain. Only `good`, `warn`, `bad` and `info` tint.
+     * With `of`, `value` is the part, not the share.
+     */
+    tint?: (value: number, row: T) => Tone | undefined
     /** The value is a span in this unit, written in its one largest unit: `30 min`, `1.4 hr`, `2 days`. */
     duration?: 'ms' | 's'
     trend?: TrendOption<T>
@@ -328,6 +334,8 @@ export type DateOptions<T = unknown> = CommonOptions &
   CellIconOption<T> & {
     /** `short` by default; `time` prints the time of day and `dateTime` the day with its time. */
     style?: DateColumnStyle
+    /** The column's width in `ch`, never under its header. Default 12; 20 with `style: 'dateTime'`. */
+    width?: number
     /** The date is an id-like time: drawn in the mono face with tabular numerals, in the cell and on its phone card line. Default: the body face with tabular numerals, like a date elsewhere on the page. */
     mono?: boolean | undefined
   }
@@ -878,6 +886,7 @@ const OPTION_KEYS: Readonly<
       'sub',
       'delta',
       'compact',
+      'tint',
     ],
     required: [],
   },
@@ -897,7 +906,10 @@ const OPTION_KEYS: Readonly<
     ],
     required: ['currency'],
   },
-  date: { allowed: [...COMMON, 'style', 'filter', 'picker', 'icon', 'mono'], required: [] },
+  date: {
+    allowed: [...COMMON, 'style', 'width', 'filter', 'picker', 'icon', 'mono'],
+    required: [],
+  },
   relativeTime: { allowed: [...COMMON, 'filter', 'picker', 'icon', 'mono'], required: [] },
   status: {
     allowed: [
@@ -1312,6 +1324,9 @@ const TREND_CH = 3
 const SELECT_CHROME_CH = 5
 /** The widest a select sizes itself to its options, in `ch`; `width` goes past it. */
 const SELECT_MAX_CH = 32
+/** The width of a `dateTime` column that names none, in `ch`. */
+const DATE_TIME_CH = 20
+
 /** A status icon is wider than the dot it replaces by this many `ch`. */
 const STATUS_ICON_EXTRA_CH = 1
 
@@ -1887,6 +1902,13 @@ export function col<T>(): Col<T> {
           }),
           ...(whole !== undefined && { value: shareOf }),
           ...((slotted || whole !== undefined) && { width: floorOf({ ch, flex: false }, header) }),
+          // a part without its whole draws the dash, which takes no ground
+          ...(o?.tint !== undefined && {
+            tint: tintOf<T>(
+              (row) => (whole !== undefined && wholeOf(row) === null ? null : part(row)),
+              o.tint as Tint<T>,
+            ),
+          }),
           drawTotal: (v, env) => write(env.format, v),
           ...footerOf<T>(o?.footer, (v, env) => write(env.format, v)).spec,
           ...rangeFilter<T>(o),
@@ -1932,8 +1954,10 @@ export function col<T>(): Col<T> {
         },
       )
     },
-    date: (key, o) =>
-      keyed<T>(
+    date: (key, o) => {
+      // A day and its time is longer than the kind's 12 ch.
+      const ch = o?.width ?? (o?.style === 'dateTime' ? DATE_TIME_CH : undefined)
+      return keyed<T>(
         'date',
         key,
         o,
@@ -1949,9 +1973,15 @@ export function col<T>(): Col<T> {
         ),
         {
           text: (v, _row, format) => dateText(v, format, o?.style ?? 'short'),
-          spec: dateFilter<T>(o),
+          spec: {
+            ...dateFilter<T>(o),
+            ...(ch !== undefined && {
+              width: floorOf({ ch, flex: false }, labelOf(o?.header) ?? humanize(o?.id ?? key)),
+            }),
+          },
         },
-      ),
+      )
+    },
     relativeTime: (key, o) =>
       keyed<T>(
         'relativeTime',

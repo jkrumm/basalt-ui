@@ -531,7 +531,7 @@ const insideDisplayTable = (node: Node): boolean => {
  */
 const rawTable = form(
   'raw-table',
-  'Use ui/table for a static table, DataTable for data and Facts from basalt-ui/page for key-value rows',
+  "Use ui/table for a static table, DataTable for data and Facts from basalt-ui/page for key-value rows. A matrix that must keep every column is DataTable with variant: 'grid'",
   'Eject ui/table to change its structure',
   ({ report }) =>
     opening((node) => {
@@ -1078,7 +1078,7 @@ const INTRINSIC_ONLY_PARTS: ReadonlySet<string> = new Set(['row', 'gridcell', 'c
 
 const roleTableOrGrid = form(
   'role-table',
-  'Use ui/table, or DataTable for data, which carry the table semantics',
+  "Use ui/table, or DataTable for data, which carry the table semantics. A matrix that must keep every column is DataTable with variant: 'grid'",
   'Eject ui/table to change its structure',
   ({ report }) => {
     // `row`, `gridcell`, `rowgroup` and the headers are the parts of a table; one outside an element with a table
@@ -1184,8 +1184,8 @@ const shapedInit = (init: Node | undefined): boolean => {
  */
 const tableRows = form(
   'table-rows',
-  'Use DataTable: sorting, paging and the header menu are its columns',
-  'Rows an author or an API supplies that need no sorting are StaticTable (head and rows as data); a matrix that draws every column and scrolls sideways beside its pinned name is DataTable with variant: "grid"; ui/table stays for rows that are fixed content',
+  "Use DataTable: sorting, paging and the header menu are its columns. A matrix that must keep every column is DataTable with variant: 'grid'",
+  'Rows an author or an API supplies that need no sorting are StaticTable (head and rows as data); ui/table stays for rows that are fixed content',
   ({ report }) => {
     const bodies: Node[] = []
     const shaped = new Set<string>()

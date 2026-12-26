@@ -38,7 +38,7 @@ import type { ViewParam } from './views'
 import { isBulkShown, ToolbarBulkBar, useToolbarSlot } from './bulk-bar'
 
 function Search<T>({ model }: { model: TableModel<T> }): ReactElement {
-  const searchLabel = useSearchLabel(model.label)
+  const searchLabel = useSearchLabel(model)
   const search = useSearchDraft(model.state.request.q, (q) => model.state.setRequest({ q }))
   // An IME composition is not a phrase yet: the box shows it, nothing is written until it ends.
   const [composed, setComposed] = useState<string | null>(null)

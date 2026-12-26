@@ -229,6 +229,18 @@ layout('Table exemplar at the phone widths', () => {
       expect(await nameWidth(PHONE)).toBeLessThanOrEqual(170)
     })
 
+    // The column width decides here; a phone card's meta line ellipsizes by its own rule.
+    test('1440: no dateTime cell is cut', async () => {
+      const page = await open(DESKTOP_1440)
+      const overflows = await page.raw.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="te-grid"] tbody td')]
+          .filter((cell) => cell.querySelector('time') !== null)
+          .map((cell) => cell.scrollWidth - cell.clientWidth),
+      )
+      expect(overflows.length).toBeGreaterThan(0)
+      expect(overflows.filter((over) => over > 0)).toEqual([])
+    })
+
     test('390: a phone row draws no vertical rule', async () => {
       const page = await open(PHONE)
       const widths = await page.raw.evaluate(() =>

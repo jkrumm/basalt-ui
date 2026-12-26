@@ -28,6 +28,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   id: string
   label: string
   errorTitle?: string  // The error arm's line, printed as written
+  searchPlaceholder?: string  // The quick search box's placeholder, printed as written
   columns: C & readonly KindColumn<T, string, string>[]  // The kind columns, in declared order
   data?: readonly T[]  // Optional while `phase` is a pending query: the table shows its loading phase until rows arrive
   getRowId: (row: T) => string

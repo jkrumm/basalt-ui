@@ -27,6 +27,7 @@ type Row = {
   amount: number
   count: number
   at: string
+  stamp: string
   open: boolean
 }
 
@@ -41,6 +42,8 @@ const ROWS: Row[] = Array.from({ length: 4 }, (_, i) => ({
   amount: 100 + i * 17,
   count: 3 + i,
   at: `2026-11-0${i + 1}`,
+  // two-digit day, hour and minute: about the longest a `dateTime` cell writes
+  stamp: `2026-09-2${i + 1}T12:58:00Z`,
   open: i % 2 === 0,
 }))
 
@@ -118,6 +121,7 @@ function Grid({ id, phone }: { id: string; phone?: 'cards' }): ReactElement {
       c.entity('payee', { header: 'Payee' }),
       c.status('state', { header: 'State', options: [...STATES], icon: () => CircleCheck }),
       c.money('amount', { currency: 'EUR', header: 'Amount' }),
+      c.date('stamp', { header: 'Changed', style: 'dateTime' }),
     ],
   })
   return <DataTable table={t} />

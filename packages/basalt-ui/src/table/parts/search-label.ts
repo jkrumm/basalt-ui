@@ -5,7 +5,13 @@
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 
-export function useSearchLabel(label: string): { name: string; placeholder: string } {
+export function useSearchLabel(model: { label: string; searchPlaceholder?: string | undefined }): {
+  name: string
+  placeholder: string
+} {
   const t = useMessages(table)
-  return { name: t('table.search'), placeholder: t('table.searchIn', label) }
+  return {
+    name: t('table.search'),
+    placeholder: model.searchPlaceholder ?? t('table.searchIn', model.label),
+  }
 }
