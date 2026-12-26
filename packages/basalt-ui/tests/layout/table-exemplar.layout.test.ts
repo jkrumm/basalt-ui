@@ -9,8 +9,6 @@
  * bundles in memory.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
@@ -18,6 +16,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileFixtureDocument,
   expectNoHorizontalOverflow,
   initLayoutSuite,
   openFixture,
@@ -31,7 +30,6 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = import.meta.dirname
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const PHONE_360: Viewport = { name: 'Android 360', width: 360, height: 780 }
 const VIEWPORTS: Viewport[] = [PHONE, PHONE_360]
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
@@ -42,45 +40,16 @@ const FIRST_CELL = (probe: string): string =>
   `[data-testid="${probe}"] tbody tr:first-child td:first-child`
 
 let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'table-exemplar-'))
-  const cssOut = join(scratch, 'table-exemplar.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'table-exemplar.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`table-exemplar: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'table-exemplar-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`table-exemplar: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  const tiers = readFileSync(
-    join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
-    'utf8',
-  )
-
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>table-exemplar</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${tiers}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'table-exemplar',
+      css: join(FIXTURE_DIR, 'table-exemplar.css'),
+      entry: join(FIXTURE_DIR, 'table-exemplar-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css')],
+    }),
   )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(viewport: Viewport): Promise<LayoutPage> {

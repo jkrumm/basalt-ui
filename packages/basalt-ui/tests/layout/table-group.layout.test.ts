@@ -10,8 +10,7 @@
  * memory.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
@@ -20,6 +19,7 @@ import {
   PHONE,
   TABLET_768,
   closeLayoutSuite,
+  compileFixtureDocument,
   expectNoHorizontalOverflow,
   initLayoutSuite,
   openFixture,
@@ -40,45 +40,17 @@ const ROOT = '[data-testid="tg-main"] [data-slot="table-root"]'
 
 let documentPath = ''
 let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'table-group-'))
-  const cssOut = join(scratch, 'table-group.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'table-group.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`table-group: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'table-group-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`table-group: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  const tiers = readFileSync(
-    join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
-    'utf8',
-  )
-
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>table-group</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${tiers}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'table-group',
+      css: join(FIXTURE_DIR, 'table-group.css'),
+      entry: join(FIXTURE_DIR, 'table-group-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css')],
+    }),
   )
   axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(viewport: Viewport): Promise<LayoutPage> {

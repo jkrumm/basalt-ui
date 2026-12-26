@@ -7,14 +7,13 @@
  * a temp directory and `fixture/page-fill-last-fixture.tsx` is bundled in memory.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -26,40 +25,18 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
 let documentPath = ''
-let scratch = ''
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'page-fill-last-'))
-  const cssOut = join(scratch, 'page-fill-last.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'page-fill-last.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`page-fill-last: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'page-fill-last-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`page-fill-last: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" ` +
-      `/><meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>page-fill-last</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${js.replaceAll('</script', '<\\/script')}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'page-fill-last',
+      css: join(FIXTURE_DIR, 'page-fill-last.css'),
+      entry: join(FIXTURE_DIR, 'page-fill-last-fixture.tsx'),
+    }),
   )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 layout('Page fill="last"', () => {
