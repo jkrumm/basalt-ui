@@ -100,6 +100,12 @@ describe('TabsScroller and a late count', () => {
     expect(boxOf(tabsOf()[4]!).left).toBeGreaterThanOrEqual(0)
   })
 
+  test('leaves a selected tab wider than the strip where it is', async () => {
+    strip(260)
+    await settle()
+    expect(scroll).toBe(0)
+  })
+
   test('leaves the strip where the reader scrolled it', async () => {
     strip(60)
     await settle()

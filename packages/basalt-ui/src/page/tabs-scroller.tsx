@@ -37,17 +37,21 @@ function measure(home: HTMLElement): Cut {
 }
 
 /**
- * Brings the selected tab whole into the strip's view, the nearer edge first. A tab wider than the
- * strip stays where it is: it shows from the side the reader came to.
+ * Brings the selected tab whole into the window the list shows past its scroll padding, the nearer
+ * edge first. A tab wider than that window stays where it is: scrolling it either way would only
+ * move the cut from one edge to the other.
  */
 function reveal(list: HTMLElement, home: HTMLElement): void {
   const tab = home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
   if (tab === null) return
+  const style = getComputedStyle(list)
   const view = list.getBoundingClientRect()
+  const left = view.left + (Number.parseFloat(style.scrollPaddingLeft) || 0)
+  const right = view.right - (Number.parseFloat(style.scrollPaddingRight) || 0)
   const own = tab.getBoundingClientRect()
-  const cutLeft = own.left - view.left
-  const cutRight = own.right - view.right
-  if (cutLeft < 0 && cutRight > 0) return
+  if (own.width > right - left) return
+  const cutLeft = own.left - left
+  const cutRight = own.right - right
   const shift = cutLeft < 0 ? cutLeft : Math.max(cutRight, 0)
   if (shift !== 0) list.scrollBy?.({ left: shift, behavior: 'instant' })
 }
@@ -132,8 +136,12 @@ export function TabsScroller({
     }
   }, [home])
 
-  const step = (way: -1 | 1): void => {
+  const touch = (): void => {
     touched.current = true
+  }
+
+  const step = (way: -1 | 1): void => {
+    touch()
     const list = home === null ? null : listOf(home)
     list?.scrollBy({ left: way * list.clientWidth * STEP })
   }
@@ -142,15 +150,9 @@ export function TabsScroller({
     <div
       ref={setHome}
       data-slot={slot}
-      onPointerDown={() => {
-        touched.current = true
-      }}
-      onWheel={() => {
-        touched.current = true
-      }}
-      onTouchStart={() => {
-        touched.current = true
-      }}
+      onPointerDown={touch}
+      onWheel={touch}
+      onTouchStart={touch}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
       // below `regular` it keeps the fade's width free at its end instead.
       className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"
