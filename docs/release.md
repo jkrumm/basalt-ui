@@ -147,7 +147,7 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
 
 ## Bump Issues
 
-The last step of `make release`, once npm serves the version: `scripts/bump-issues.ts` files a factory Issue in each
+A step of `make release`, once npm serves the version: `scripts/bump-issues.ts` files a factory Issue in each
 app the release is relevant to, and prints one line per app with the verdict and the reason.
 
 - **Apps** are the repos under `~/SourceRoot` with any `package.json` on basalt-ui 3.x, read from the default branch on

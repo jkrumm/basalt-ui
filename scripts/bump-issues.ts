@@ -683,7 +683,7 @@ function signalled(factory: Factory, repo: string, version: string, facts: Facts
 }
 
 /** What intake did with a signal: filed, or merged into an open Issue. Any other answer is not filed: an error. */
-function answered(answer: SignalAnswer): string {
+export function answered(answer: SignalAnswer): string {
   if (answer.outcome === 'filed') return `signal filed as ${answer.issue ?? 'an Issue'}`
   if (answer.outcome === 'amended') {
     return `signal merged into open ${answer.issue ?? 'an Issue'} (${answer.detail})`
@@ -703,7 +703,7 @@ function factoryCli(args: string[], input?: string): unknown {
   return JSON.parse(run.stdout)
 }
 
-const cli: Factory = {
+export const cli: Factory = {
   openIssues: (repo) => {
     const answer = factoryCli([
       'issue',
