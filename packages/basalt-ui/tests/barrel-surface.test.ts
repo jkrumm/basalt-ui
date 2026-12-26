@@ -7,8 +7,7 @@
  * raw palette data (`ACCENT`, `FILL`, `INK`, `NEUTRAL`, `SEMANTIC`, `SHADOW`, `STATUS`,
  * `SURFACE`) stays internal. Locks down that boundary so a future re-export of the internal data
  * is a red test, not a silent surface-area leak — and so BP/p can never silently drop off the
- * barrel again (they were missing at 1.0.0 and hard-failed argo's build). `./charts` (2.0,
- * docs/V2-SPEC.md § 9) is exactly its five values and re-exports nothing from `./tokens`,
+ * barrel again (they were missing at 1.0.0 and hard-failed argo's build). `./charts` (2.0) is exactly its five values and re-exports nothing from `./tokens`,
  * `./format` or the engine.
  */
 import { describe, expect, it } from 'bun:test'

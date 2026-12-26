@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Dist-layering guard: walks the built dist/ graph of the UI-free subpaths and
 // fails on any 2.x UI-stack or @visx/* import reachable from them, holds the ./charts graph to its
-// docs/V2-SPEC.md § 9.8 import set (the engine's subpaths, d3-scale, react), and asserts the root
+// import set (the engine's subpaths, d3-scale, react), and asserts the root
 // barrel (dist/index.js) never RE-EXPORTS the ./charts or ./tokens entry.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'

@@ -1,5 +1,5 @@
 /**
- * The three gates `docs/V2-SPEC.md` § 1 "Rules" promises, as pure functions over data so the tests
+ * The three gates the "Rules" promise, as pure functions over data so the tests
  * run on fixtures while `check-budgets.ts` feeds them the real snapshot, manifest and dist:
  *
  * 1. one import path per symbol — no name under two subpaths;
@@ -16,7 +16,7 @@ import { isEjectPath } from './export-keys'
 /** A `Record<subpath, exported names>` — the shape of `scripts/export-surface/*.json`. */
 export type Surface = Readonly<Record<string, readonly string[]>>
 
-/** The chart layer's subpath (§ 9): its symbols are budgeted apart from the non-chart ones. */
+/** The chart layer's subpath: its symbols are budgeted apart from the non-chart ones. */
 export const CHART_SUBPATH = './charts'
 
 let realLegacy: ReadonlySet<string> | undefined
@@ -123,7 +123,7 @@ export const REQUIRED_PEERS: readonly string[] = []
 export const REACT_PEERS: readonly string[] = ['react', 'react-dom']
 
 /**
- * § 1 "Peers": per subpath, the optional-in-`package.json` peers its consumers must install because
+ * The "Peers" rule: per subpath, the optional-in-`package.json` peers its consumers must install because
  * the subpath imports them statically or names them in its public `.d.ts`.
  */
 export const SUBPATH_REQUIRED_PEERS: Readonly<Record<string, readonly string[]>> = {
@@ -145,9 +145,9 @@ export const SUBPATH_REQUIRED_PEERS: Readonly<Record<string, readonly string[]>>
 
 /**
  * Spec-vs-landed gaps, each owned by a later wave; an entry is deleted in the commit that closes it.
- * `unreached`: classified subpath-required (V2-SPEC § 1) but the graph does not reach the peer yet
+ * `unreached`: classified subpath-required but the graph does not reach the peer yet
  * (only `import()` reaches it, or the public type that would name it is not typed that way yet).
- * `tolerated`: reached from a subpath that § 1 does not allow it on.
+ * `tolerated`: reached from a subpath the "Peers" rule does not allow it on.
  */
 const DEFERRED_PEER_GAPS: {
   readonly unreached: Readonly<Record<string, readonly string[]>>

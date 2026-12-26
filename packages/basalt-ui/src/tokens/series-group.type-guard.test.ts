@@ -1,5 +1,5 @@
 /**
- * V2-SPEC §3: `groupTokens` returns a branded `SeriesGroup` and `BuildPaletteOpts.groups` takes
+ * `groupTokens` returns a branded `SeriesGroup` and `BuildPaletteOpts.groups` takes
  * `SeriesGroup[]`, so the `${name}-` key that emits the variables is the one that references them.
  */
 import { expect, test } from 'bun:test'

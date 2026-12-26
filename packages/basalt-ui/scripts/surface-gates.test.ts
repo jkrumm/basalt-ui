@@ -1,4 +1,4 @@
-/** Fixture-driven tests for the three § 1 gates; no real dist or snapshot is read. */
+/** Fixture-driven tests for the three public-surface gates; no real dist or snapshot is read. */
 import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

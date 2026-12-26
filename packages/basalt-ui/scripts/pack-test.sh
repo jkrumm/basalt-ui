@@ -148,7 +148,7 @@ scratch_install() {
   exit 1
 }
 
-# The peer classes of docs/V2-SPEC.md § 1 "Peers": scripts/surface-gates.ts holds the one list (the
+# The peer classes (the "Peers" rule): scripts/surface-gates.ts holds the one list (the
 # graph-side assertion reads it too), `scripts/surface-peers.ts` prints it for this script, so the
 # shell cannot drift from the gate. Scratch installs take each peer at the range the tarball declares,
 # so a range bump in package.json is exercised here without a second edit.
@@ -606,7 +606,7 @@ echo "page: no-router tsc OK"
 bun build page.tsx --target node --outdir out >/dev/null
 node --import "$PKGDIR/scripts/css-noop-register.mjs" out/page.js
 
-echo "==> subpath-required peers: installed vs absent (docs/V2-SPEC.md § 1 Peers)"
+echo "==> subpath-required peers: installed vs absent"
 # `peerDependenciesMeta` marks every subpath-required peer optional, and npm has no per-subpath
 # optionality, so the ONLY proof that a classification holds is a pair of installs: the required
 # peers alone (every subpath-required peer ABSENT), then the same tree plus the subpath-required
@@ -631,7 +631,7 @@ for absent in "${SUBPATH_PEER_NAMES[@]}"; do
   fi
 done
 cat >peers.mjs <<'JS'
-// subpath -> the peers whose absence may legitimately break it (V2-SPEC.md § 1 Peers). The
+// subpath -> the peers whose absence may legitimately break it. The
 // subpath-required half is printed by scripts/surface-peers.ts from surface-gates.ts (OWN_PEERS);
 // the peer-free subpaths are listed here so they are still imported.
 const own = {
@@ -669,7 +669,7 @@ peer_array SUBPATH_PEERS "${INSTALL_PEER_NAMES[@]}"
 scratch_install "$ABS_TGZ" "${SUBPATH_PEERS[@]}" "vite@8.0.16"
 node --import "$PKGDIR/scripts/css-noop-register.mjs" peers.mjs present
 
-# V2-SPEC § 8 Store row: Router, Table and Hotkeys all depend on @tanstack/react-store (and it on
+# Store row: Router, Table and Hotkeys all depend on @tanstack/react-store (and it on
 # @tanstack/store); the cost of Table v9 is only the one-off +4 kB if the tree dedupes them. A nested
 # second copy means a consumer pays twice and holds two stores, so fail loudly on any.
 for store_pkg in react-store store; do
