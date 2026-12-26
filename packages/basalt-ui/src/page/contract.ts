@@ -81,9 +81,10 @@ export type PageAction = PageButtonAction | PageTextAction
 
 /**
  * What a tab carries beside its label: a count in muted tabular figures (`attention` draws it in
- * the bad tone, for the tab that needs the reader) and a dot in a tone before the label.
+ * the bad tone, for the tab that needs the reader) and a dot in a tone before the label. A count above
+ * `max` draws as `99+` (for `max: 99`); a screen reader still gets the full number. Unset draws every count.
  */
-export type PageTabBadge = { count?: number; attention?: boolean; tone?: Tone }
+export type PageTabBadge = { count?: number; max?: number; attention?: boolean; tone?: Tone }
 
 /**
  * A page's or section's view switch: a tab strip drawn from an enum field (`label` is its

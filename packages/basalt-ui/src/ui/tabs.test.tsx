@@ -160,6 +160,25 @@ describe('tabs module', () => {
     expect(container.querySelectorAll('[role="tab"]')[2]?.querySelector('[data-badge]')).toBeNull()
   })
 
+  test('a count above max reads 99+, with the full number for a screen reader', () => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Sections">
+          <TabsTrigger value="a" count={1204} max={99}>
+            Alpha
+          </TabsTrigger>
+          <TabsTrigger value="b" count={99} max={99}>
+            Beta
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    const [over, at] = [...container.querySelectorAll('[data-badge="count"]')]
+    expect(over?.querySelector('[aria-hidden="true"]')?.textContent).toBe('99+')
+    expect(over?.querySelector('.sr-only')?.textContent).toBe('1,204')
+    expect(at?.textContent).toBe('99')
+  })
+
   test('keepMounted keeps a hidden panel in the DOM', () => {
     const { container, queryByText } = render(<Sample keepMounted />)
     expect(queryByText('Beta panel')).toBeTruthy()
