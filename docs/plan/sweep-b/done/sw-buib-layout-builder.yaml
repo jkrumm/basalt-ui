@@ -13,6 +13,8 @@ paths:
   - packages/basalt-ui/tests/layout/harness
   - packages/basalt-ui/tests/browser/page.ts
   - packages/basalt-ui/tests/browser/shared.ts
+issue: 11745
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. 84 files under packages/basalt-ui/tests each spawn the Tailwind CLI, bundle a fixture, write the HTML page and clean up, about 30 lines a file, beside five partial helpers. The copies have drifted (the order of table.css, the define form). 24 browser files and about 20 layout files write the same axe run and filter.
