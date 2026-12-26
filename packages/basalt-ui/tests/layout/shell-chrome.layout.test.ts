@@ -19,7 +19,7 @@
  * `tokens/palette.ts`'s. This file only asks whether the boxes landed where those say they should.
  */
 import { describeShell, acquireShellTarget } from './shell-target'
-import { afterAll, expect } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
 import { S, SHELL_GEOMETRY } from './shell-slots'
 import { SPACE, SPACE_STEP } from '../../src/tokens/palette'
 import type { FixtureSpec } from './fixture/spec'
@@ -202,7 +202,7 @@ describeShell(
     'shell-rail-viewport',
     'shell-trail',
   ],
-  (test) => {
+  () => {
     afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
     /**

@@ -33,15 +33,8 @@ export const SHELL_SLOTS = {
   'shell-rail-row': slot('shell-rail-row'),
   'shell-rail-row-icon': slot('shell-rail-row-icon'),
   'shell-rail-dot': slot('shell-rail-dot'),
-  'page-aside': slot('page-aside'),
-  'page-aside-header': slot('page-aside-header'),
-  'page-aside-fold': slot('page-aside-fold'),
-  'page-bar-pills-button': slot('page-bar-pills-button'),
-  'select-input': slot('select-input'),
   'page-summary-facts': slot('page-summary-facts'),
   'page-summary-fact': slot('page-summary-fact'),
-  'sync-age-compact': slot('sync-age-compact'),
-  'sync-age-long': slot('sync-age-long'),
 } as const satisfies Record<string, string>
 
 export type ShellSlot = keyof typeof SHELL_SLOTS

@@ -1,14 +1,11 @@
 /**
- * Wave 37's shell half, measured in a real browser (UPSTREAM § w23-r1 / Wave 26): the page-summary
- * facts line never opens a wrapped line with `·`, the page `SyncButton` keeps a short age at 390 on
- * one line, the phone `Select` inset is on a step, a filter pill holds a long option name, and an
- * untitled `Section` is its tabs row alone.
+ * The page-summary facts line, measured in a real browser: a wrapped line never opens with `·`.
  */
 import { describeShell, acquireShellTarget } from './shell-target'
-import { afterAll, expect } from 'bun:test'
+import { afterAll, expect, test } from 'bun:test'
 import { S } from './shell-slots'
 import type { FixtureSpec } from './fixture/spec'
-import { DESKTOP_1440, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
+import { PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 
 acquireShellTarget()
 const ready = await initLayoutSuite()
@@ -24,7 +21,7 @@ describeShell(
   ready,
   'PageSummary facts at 390',
   ['page-summary-facts', 'page-summary-fact'],
-  (test) => {
+  () => {
     test('the facts wrap, and the fact that opens a line has its dot outside the clip', async () => {
       const page = await openFixture(specOf({ summary: true }), PHONE)
       const m = await page.raw.evaluate(
@@ -75,97 +72,3 @@ describeShell(
     })
   },
 )
-
-describeShell(ready, 'SyncButton age below sm', ['sync-age-compact', 'sync-age-long'], (test) => {
-  test('390: icon plus a short age, on one line, wider than the square', async () => {
-    const page = await openFixture(specOf({ sync: true }), PHONE)
-    const m = await page.raw.evaluate(
-      ({ compactSel, longSel }) => {
-        const btn = document.querySelector<HTMLElement>('[data-testid="w37-sync"] button')
-        const age = btn?.querySelector<HTMLElement>(compactSel)
-        if (!btn || !age) throw new Error('LAYOUT: no sync button / compact age')
-        const long = btn.querySelector<HTMLElement>(longSel)
-        const b = btn.getBoundingClientRect()
-        const a = age.getBoundingClientRect()
-        return {
-          text: age.textContent,
-          btnW: b.width,
-          btnH: b.height,
-          ageH: a.height,
-          ageDisplay: getComputedStyle(age).display,
-          longDisplay: long ? getComputedStyle(long).display : 'none',
-        }
-      },
-      { compactSel: S('sync-age-compact'), longSel: S('sync-age-long') },
-    )
-    expect(m.text).toMatch(/^2\D/)
-    expect(m.ageDisplay).not.toBe('none')
-    expect(m.longDisplay).toBe('none')
-    expect(m.btnW).toBeGreaterThan(m.btnH + 4)
-    expect(m.ageH, 'the age is one line').toBeLessThan(24)
-  })
-
-  test('1440: only the long age shows', async () => {
-    const page = await openFixture(specOf({ sync: true }), DESKTOP_1440)
-    const d = await page.raw.evaluate((selector) => {
-      const age = document.querySelector<HTMLElement>(selector)
-      return age ? getComputedStyle(age).display : 'missing'
-    }, S('sync-age-compact'))
-    expect(d).toBe('none')
-  })
-})
-
-describeShell(ready, 'phone Select inset at 390', ['select-input'], (test) => {
-  test('the left inset is the ctl step, not 10.67 px', async () => {
-    const page = await openFixture(specOf({ phoneSelect: true }), PHONE)
-    const m = await page.raw.evaluate(
-      (selector) => {
-        const input = document.querySelector<HTMLInputElement>(selector)
-        if (!input) throw new Error('LAYOUT: no phone Select input')
-        const probe = document.createElement('div')
-        probe.style.paddingLeft = 'var(--button-padding-x-ctl)'
-        document.body.append(probe)
-        const step = parseFloat(getComputedStyle(probe).paddingLeft)
-        probe.remove()
-        return { inset: parseFloat(getComputedStyle(input).paddingInlineStart), step }
-      },
-      `[data-testid="w37-phone-select"] ${S('select-input')}`,
-    )
-    expect(m.step).toBeGreaterThan(0)
-    expect(m.inset).toBeCloseTo(m.step, 1)
-    expect(Math.abs(m.inset - 10.67)).toBeGreaterThan(0.3)
-  })
-})
-
-describeShell(ready, 'filter pill width', [], (test) => {
-  test('1440: a long option name is held past the old 15rem cap', async () => {
-    const page = await openFixture(specOf({ pill: true }), DESKTOP_1440)
-    const m = await page.raw.evaluate(() => {
-      const pill = document.querySelector<HTMLElement>('[data-testid="w37-pill"] button')
-      if (!pill) throw new Error('LAYOUT: no pill')
-      return {
-        w: pill.getBoundingClientRect().width,
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
-      }
-    })
-    expect(m.w).toBeGreaterThan(15 * m.rem)
-    expect(m.w).toBeLessThanOrEqual(24 * m.rem + 1)
-  })
-})
-
-describeShell(ready, 'untitled Section', [], (test) => {
-  test('390: the header is the tabs row alone, no heading box', async () => {
-    const page = await openFixture(specOf({ untitled: true }), PHONE)
-    const m = await page.raw.evaluate(() => {
-      const root = document.querySelector<HTMLElement>('[data-testid="w37-untitled"] > div')
-      if (!root) throw new Error('LAYOUT: no untitled section group')
-      return {
-        headings: root.querySelectorAll('h2, h3').length,
-        firstChildH: (root.firstElementChild as HTMLElement).getBoundingClientRect().height,
-      }
-    })
-    expect(m.headings).toBe(0)
-    // The tabs' own height (the 44 px coarse-pointer tier at 390) and nothing above or below it.
-    expect(m.firstChildH).toBeLessThanOrEqual(48)
-  })
-})

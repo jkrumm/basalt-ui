@@ -370,6 +370,18 @@ function GuardHarness({
   )
 }
 
+/** The aside's content; it counts its mounts, so a second copy of the panel is visible to the test. */
+function AsideBody(): ReactElement {
+  useEffect(() => {
+    window.basaltAsideMounts.total += 1
+    window.basaltAsideMounts.live += 1
+    return () => {
+      window.basaltAsideMounts.live -= 1
+    }
+  }, [])
+  return <p data-testid="aside-body">Facts</p>
+}
+
 function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> }): ReactElement {
   const { rows = 12, aside = false, bar = true, detailTable = false } = options
   const { state, record, ...asideProps } = typeof aside === 'object' ? aside : {}
@@ -450,7 +462,7 @@ function Body({ options }: { options: NonNullable<ShellFrameSpec['shellFrame']> 
           {...asideProps}
           {...(handle !== undefined && { state: handle })}
         >
-          <p data-testid="aside-body">Facts</p>
+          <AsideBody />
         </PageAside>
       )}
     </Page>

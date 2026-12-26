@@ -2,9 +2,8 @@
  * The v3 fixture's scenario registry — pure data, no DOM work, no `src/**` imports.
  *
  * A scenario is one mountable page shape. It DECLARES the shell slots it provides, and that
- * declaration is what un-skips a shell layout test: `shell-target.ts` runs a describe on v3 only when
- * every slot it needs is provided here. Empty today, so every v3 case skips; the Issues that build the
- * v3 shell add scenarios (and their slots) as they land.
+ * declaration is what lets a shell layout test run: `shell-target.ts` throws for a describe that needs
+ * a slot no scenario provides.
  */
 import type { FixtureSpec } from '../spec'
 import { cardsExemplarScenario } from './scenarios/cards-exemplar'

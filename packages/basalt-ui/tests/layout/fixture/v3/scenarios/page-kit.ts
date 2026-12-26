@@ -1,9 +1,8 @@
 /**
  * The page-kit scenario's declaration: pure data, so the test process can import the registry.
  *
- * It provides the slots `PageSummary`, `CardGrid` and `Facts` stamp, which is what un-skips the shell suite's
- * facts case on v3. It matches the 2.x spec shape (`w37.summary`) so that case runs unchanged, and
- * its own `pageKit` field for the grid. The render lives in `page-kit-mount.tsx`, loaded on mount.
+ * It provides the slots `PageSummary`, `CardGrid` and `Facts` stamp. It matches `w37.summary` for the
+ * shell suite's facts case, and its own `pageKit` field for the grid. The render lives in `page-kit-mount.tsx`, loaded on mount.
  */
 import type { FixtureSpec } from '../../spec'
 import type { Scenario } from '../registry'

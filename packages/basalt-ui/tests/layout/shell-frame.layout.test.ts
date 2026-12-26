@@ -297,6 +297,12 @@ layout('AppShell frame — real layout', () => {
       HEADER,
     )
     expect(triggers).toBe(1)
+    const mounts = () => p.raw.evaluate(() => window.basaltAsideMounts)
+    expect(await mounts(), 'a closed sheet mounts no content').toEqual({ total: 0, live: 0 })
+    await p.raw.locator(`${HEADER} button`, { hasText: 'Run details' }).click()
+    await p.waitFor('[data-testid="aside-body"]')
+    await p.quiesce()
+    expect(await mounts(), 'an open sheet mounts its content once').toEqual({ total: 1, live: 1 })
   })
 
   test('a bound aside on a phone: state true shows the sheet, Escape writes false, the header button opens it again', async () => {
