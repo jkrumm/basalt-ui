@@ -10,6 +10,8 @@ import { areaGradientId, defaultNumberFormat, rampGradientId } from '../core/com
 import { CV } from '../core/theme'
 import { BASALT } from '../../tokens'
 import { chartCurve } from '../core/curves'
+import type { LabelBox, LabelSpot } from '../chart-labels'
+import { estimateWidth, placeWith } from '../label-place'
 import { insideTicksOf } from '../label-obstacles'
 import { claimLabelBoxes, endLabelMarks, endLabelPlan } from '../labels'
 import type { LinesNaming } from '../labels'
@@ -121,6 +123,31 @@ const EXTREME_FLIP = 0.72
 /** Within this many px of the plot's top or bottom a caption moves inside by as much. */
 const EXTREME_EDGE = 10
 
+/** The spots an extreme's caption tries, its side of the point first. */
+const CAPTION_SPOTS: readonly LabelSpot[] = [
+  'right',
+  'left',
+  'above-right',
+  'below-right',
+  'above-left',
+  'below-left',
+  'above',
+  'below',
+]
+/** A caption flipped at the right edge tries the left side first. */
+const FLIPPED_CAPTION_SPOTS: readonly LabelSpot[] = [
+  'left',
+  'right',
+  'above-left',
+  'below-left',
+  'above-right',
+  'below-right',
+  'above',
+  'below',
+]
+
+type CaptionPos = { anchor: 'start' | 'middle' | 'end'; dx: number; dy: number }
+
 /** Air a caption keeps from an inside y label, px. */
 const TICK_AIR = 4
 
@@ -135,31 +162,51 @@ function clearOfTicks(plot: object, x: number, mid: number): number {
   return dx
 }
 
+/** A caption as it lands: its words, the offsets of its `text` mark, and the box it lands in (none where it keeps today's spot). */
+export type ExtremeCaption<D> = {
+  id: string
+  label: string
+  row: PlotRow<D, ChartX>
+  anchor: 'start' | 'middle' | 'end'
+  dx: number
+  dy: number
+  box: LabelBox | undefined
+}
+
+/** The highest and the lowest drawn point of a series, with the captions placed beside them. */
+export type ExtremePlan<D> = {
+  high: PlotRow<D, ChartX>
+  low: PlotRow<D, ChartX>
+  captions: ExtremeCaption<D>[]
+}
+
 /**
  * The highest and the lowest drawn point of a line inside the x domain, each with a ringed dot and a
- * caption (`High 69.0k`, `Low 3.2k`) level with it, on the side of the point the plot has room on: a
+ * caption (`High 69.0k`, `Low 3.2k`) beside it, on the side of the point the plot has room on: a
  * point on the plot's top or bottom edge keeps its caption inside, and one level with a y label
  * standing inside the plot starts right of that label.
- * A flat line, or one with fewer than two points in view, names neither.
+ * The captions go through the shared label pass against the host's boxes (the line, the rules, the bars)
+ * and both dots: a caption takes the first clear spot, today's side first, and one with no clear spot
+ * keeps today's spot, so it is never dropped.
+ * A flat line, or one with fewer than two points in view, names neither: `undefined`.
  */
-export function extremeMarks<D>(
+export function extremePlan<D>(
   plot: PlotContext<D, ChartX>,
   s: ChartSeries<D>,
   words: ExtremeWords,
-): ChartMarks {
+): ExtremePlan<D> | undefined {
   const inView = plot.rows(s.key).filter((r) => {
     const f = plot.xFraction(r.x)
     return r.y !== null && Number.isFinite(r.y) && f !== null && f >= 0 && f <= 1
   })
-  if (inView.length < 2) return []
+  if (inView.length < 2) return undefined
   let high = inView[0] as PlotRow<D, ChartX>
   let low = high
   for (const r of inView) {
     if ((r.y as number) > (high.y as number)) high = r
     if ((r.y as number) < (low.y as number)) low = r
   }
-  if (high.y === low.y) return []
-  const yScale = yScaleOf(plot, s)
+  if (high.y === low.y) return undefined
   const format = (r: PlotRow<D, ChartX>): string => {
     const v = s.getValue(r.datum) ?? (r.y as number)
     return s.formatValue ? s.formatValue(v, r.datum) : defaultNumberFormat(v, plot.locale)
@@ -178,7 +225,12 @@ export function extremeMarks<D>(
     if (plot.plotHeight - depth < EXTREME_EDGE) return EXTREME_DY - EXTREME_EDGE
     return EXTREME_DY
   }
-  const caption = (r: PlotRow<D, ChartX>, word: string, id: string) => {
+  const pointAt = (r: PlotRow<D, ChartX>): { x: number; y: number } => ({
+    x: (plot.xFraction(r.x) ?? 0) * plot.plotWidth,
+    y: depthPx(r.y as number),
+  })
+  // Today's spot: beside its point, flipped at the right edge, and moved inside at a plot edge.
+  const fixed = (r: PlotRow<D, ChartX>): CaptionPos => {
     const fraction = plot.xFraction(r.x) ?? 0
     const flip = fraction > EXTREME_FLIP
     const dy = dyAt(r.y as number)
@@ -186,24 +238,60 @@ export function extremeMarks<D>(
     const dx = flip
       ? -EXTREME_DX
       : clearOfTicks(plot, fraction * plot.plotWidth, depthPx(r.y as number) + dy - EXTREME_DY)
-    return decorative(
-      text([r], {
-        id,
-        x: rowX,
-        y: 'y',
-        text: () => `${word} ${format(r)}`,
-        fill: CV.ink,
-        fontSize: BASALT.text.micro,
-        anchor: flip ? 'end' : 'start',
-        dx,
-        dy,
-        ...(yScale !== undefined && { yScale }),
-      }),
-    )
+    return { anchor: flip ? 'end' : 'start', dx, dy }
   }
+  const captions = [
+    { row: high, word: words.high, id: `${s.key}-high` },
+    { row: low, word: words.low, id: `${s.key}-low` },
+  ]
+  const reach = BASALT.dotR + 1.5
+  const dotBoxes = [high, low].map((r) => {
+    const p = pointAt(r)
+    return { left: p.x - reach, top: p.y - reach, width: 2 * reach, height: 2 * reach }
+  })
+  const { placed } = placeWith(
+    estimateWidth,
+    captions.map(({ row, word, id }) => ({
+      key: id,
+      text: `${word} ${format(row)}`,
+      ...pointAt(row),
+      size: BASALT.text.micro,
+      spots: (plot.xFraction(row.x) ?? 0) > EXTREME_FLIP ? FLIPPED_CAPTION_SPOTS : CAPTION_SPOTS,
+    })),
+    { width: plot.plotWidth, height: plot.plotHeight },
+    { gap: EXTREME_DX, size: BASALT.text.micro, obstacles: [...dotBoxes, ...insideTicksOf(plot)] },
+  )
+  return {
+    high,
+    low,
+    captions: captions.map(({ row, word, id }) => {
+      const hit = placed.find((p) => p.key === id)
+      if (hit === undefined)
+        return { id, label: `${word} ${format(row)}`, row, ...fixed(row), box: undefined }
+      return {
+        id,
+        label: `${word} ${format(row)}`,
+        row,
+        anchor: hit.textAnchor,
+        dx: hit.dx,
+        dy: hit.baselineY - pointAt(row).y,
+        box: { left: hit.left, top: hit.top, width: hit.width, height: hit.height },
+      }
+    }),
+  }
+}
+
+export function extremeMarks<D>(
+  plot: PlotContext<D, ChartX>,
+  s: ChartSeries<D>,
+  words: ExtremeWords,
+): ChartMarks {
+  const plan = extremePlan(plot, s, words)
+  if (plan === undefined) return []
+  const yScale = yScaleOf(plot, s)
   return [
     decorative(
-      dot([high, low], {
+      dot([plan.high, plan.low], {
         id: `${s.key}-extremes`,
         x: rowX,
         y: 'y',
@@ -214,8 +302,22 @@ export function extremeMarks<D>(
         ...(yScale !== undefined && { yScale }),
       }),
     ),
-    caption(high, words.high, `${s.key}-high`),
-    caption(low, words.low, `${s.key}-low`),
+    ...plan.captions.map((c) =>
+      decorative(
+        text([c.row], {
+          id: c.id,
+          x: rowX,
+          y: 'y',
+          text: () => c.label,
+          fill: CV.ink,
+          fontSize: BASALT.text.micro,
+          anchor: c.anchor,
+          dx: c.dx,
+          dy: c.dy,
+          ...(yScale !== undefined && { yScale }),
+        }),
+      ),
+    ),
   ]
 }
 

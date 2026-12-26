@@ -1,0 +1,5 @@
+{
+  "by": 545,
+  "reason": "Sparkline threshold name takes the roomier edge off the line (Issue 10853): the table's sparkline kind reaches core/spark/sparkline, which grew 516 B gz; table own code measured 306944 B against 306527 (417 B over), +545 B raise.",
+  "repo": "basalt-ui"
+}

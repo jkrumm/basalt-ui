@@ -1,4 +1,6 @@
 import { useId } from 'react'
+import type { ThresholdEdge } from './threshold-name'
+import { thresholdNameEdge } from './threshold-name'
 import type { ReactElement } from 'react'
 import { cn } from '../cn'
 import { MARK_FULL } from '../mark-tone'
@@ -48,6 +50,13 @@ const DIMMED = 0.5
 const COMPARE_INK = 0.45
 /** The smallest plot, px, that names its threshold. */
 const LABELLED_PLOT = 40
+/** A threshold name's text: 11 px (text-micro), about 0.62 em a glyph, 4 px off its rule. */
+const NAME_PX = 11
+const NAME_CHAR_EM = 0.62
+const NAME_AIR = 4
+/** The plot a fluid sparkline is estimated at, px wide and tall, for the name's box. */
+const ASSUMED_FLUID_PX = 200
+const ASSUMED_FILL_PX = 120
 /** The line and the area's ink per tone: the svg stays muted, so only these elements take the tone. */
 const SPARK_INK: Readonly<Record<Tone, string>> = {
   neutral: 'text-muted-foreground',
@@ -290,6 +299,25 @@ export function SparklineView(
   const named = fill || plotH >= LABELLED_PLOT
   // The name sits on the side of the rule with more room.
   const nameBelow = limit !== undefined && g.y(limit) < plotH / 2
+  // The name's box is estimated in px and mapped onto the plot's units: a fluid plot is taken as
+  // ASSUMED_FLUID_PX wide, a plot with a set height is already in px.
+  const pxToX = (px: number): number =>
+    typeof width === 'number' ? px : (px * plotW) / ASSUMED_FLUID_PX
+  const pxToY = (px: number): number => (fill ? (px * plotH) / ASSUMED_FILL_PX : px)
+  const nameEdge: ThresholdEdge =
+    threshold === undefined || limit === undefined
+      ? 'start'
+      : (thresholdNameEdge({
+          points: values.map((v, i) =>
+            v === null || v === undefined ? null : { x: g.x(i), y: g.y(v) },
+          ),
+          ruleY: g.y(limit),
+          plotWidth: plotW,
+          textWidth: pxToX([...threshold.label].length * NAME_PX * NAME_CHAR_EM),
+          textHeight: pxToY(NAME_PX),
+          air: pxToY(NAME_AIR),
+          below: nameBelow,
+        }) ?? 'start')
   const reading = (row: Row | undefined, i: number, say: typeof readoutOf): string => {
     const own = say(row, fmt, f)
     const other = before[i]?.v
@@ -483,8 +511,9 @@ export function SparklineView(
               <span
                 data-slot="spark-threshold-label"
                 className={cn(
-                  'pointer-events-none absolute start-0 max-w-full truncate text-micro leading-none text-muted-foreground',
-                  nameBelow ? 'mt-0.5' : '-translate-y-full pb-0.5',
+                  'pointer-events-none absolute max-w-full truncate text-micro leading-none text-muted-foreground',
+                  nameEdge === 'end' ? 'end-0' : 'start-0',
+                  nameBelow ? 'mt-1' : '-translate-y-full pb-1',
                 )}
                 style={{ top: `${(g.y(limit) / plotH) * 100}%` }}
               >

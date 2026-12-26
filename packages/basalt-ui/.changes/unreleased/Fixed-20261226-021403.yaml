@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A chart''s highest and lowest captions and a sparkline''s threshold name take a clear spot: a caption moves off a line, a rule or a dot instead of crossing it.'
+time: 2026-12-26T02:14:03.139219+01:00
+custom:
+    Issues: "10853"
