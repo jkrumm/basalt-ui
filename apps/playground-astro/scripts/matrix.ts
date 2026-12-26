@@ -116,7 +116,7 @@ function modeOf(m: ModeResult & { further: number }): ModeVerdict {
   }
 }
 
-const kb = (n: number): string => (n === 0 ? '0' : `${(n / 1024).toFixed(1)} kB`)
+export const kb = (n: number): string => (n === 0 ? '0' : `${(n / 1024).toFixed(1)} kB`)
 
 /** The view that differs most and its verdict. */
 function worstOf(views: Record<View, ViewVerdict>): [string, ViewVerdict] {
@@ -443,6 +443,21 @@ export function toRecord(
     record: { browser: run.browser, slack: BYTE_SLACK, runtime, parts, families },
     raised,
     by,
+  }
+}
+
+/**
+ * The record with each part's why figure for its further island written at the further budget the part now holds. decide()
+ * writes that figure from the budget a record was made with, so a raise folded in would leave the why at the old figure.
+ */
+export function withFurtherWhy(rec: MatrixRecord): MatrixRecord {
+  return {
+    ...rec,
+    parts: rec.parts.map((p) =>
+      /up to \d+\.\d kB/.test(p.why)
+        ? { ...p, why: p.why.replace(/up to \d+\.\d kB/g, () => `up to ${kb(p.budget.further)}`) }
+        : p,
+    ),
   }
 }
 
@@ -840,7 +855,7 @@ if (import.meta.main) {
   const recorded = JSON.parse(await readFile(jsonPath, 'utf8')) as MatrixRecord
   const raises = readRaises()
   if (values.fold) {
-    const folded = withRaises(recorded, raises)
+    const folded = withFurtherWhy(withRaises(recorded, raises))
     await writeFile(jsonPath, serialize(folded))
     await writeFile(mdPath, render(folded, FINDINGS))
     for (const name of raises.keys()) await rm(join(RAISES_DIR, name))
