@@ -1,7 +1,8 @@
 /**
  * The bundle cache's proofs (`build-cache.ts`): each input a record must notice, a warm hit, a build that changes its own
  * input, a record that cannot be read, two processes writing one entry, pruning, and the switches that build everything.
- * Fixtures sit under the repo's `node_modules`: `cached` reads inputs only from inside the repo.
+ * Each test builds in a tree of its own under the temp folder, passed to `cached` as its roots: a folder another process
+ * writes into while a build runs is never recorded, and this checkout's root and package folder are shared.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import {
@@ -10,15 +11,17 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  realpathSync,
   rmSync,
   statSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, isAbsolute, join } from 'node:path'
 
 import { cacheRoot, cached, inRoot, pruneCache, SCRIPTS, stats, toolchainKey } from './build-cache'
+import type { Roots } from './build-cache'
 import { REPO_ROOT } from './lib'
 import { bundleApp } from './provider-v3'
 import type { AppBundle } from './provider-v3'
@@ -36,6 +39,7 @@ const ENTRY_DIR = 'b'.repeat(64)
 const DAY_MS = 24 * 60 * 60 * 1000
 
 let fixture = ''
+let roots: Roots = { repo: '', real: '', pkg: '' }
 let cacheDir = ''
 let builds = 0
 const saved = new Map<string, string | undefined>()
@@ -60,11 +64,12 @@ function records(): string[] {
 function bundle(graph: readonly string[], onBuild?: () => void): Promise<AppBundle> {
   // A coarse file clock can stamp a write and the next probe in one tick: a gap keeps a build's start after the last write.
   Bun.sleepSync(25)
-  return cached(ENTRY, async () => {
+  const build = async () => {
     builds++
     onBuild?.()
     return { chunks: [{ fileName: 'entry.js', code: 'export {}', moduleIds: [] }], graph }
-  })
+  }
+  return cached(ENTRY, build, roots)
 }
 
 beforeEach(() => {
@@ -74,8 +79,11 @@ beforeEach(() => {
   }
   cacheDir = mkdtempSync(join(tmpdir(), 'budget-cache-'))
   process.env['BASALT_CACHE_DIR'] = cacheDir
-  mkdirSync(join(REPO_ROOT, 'node_modules'), { recursive: true })
-  fixture = mkdtempSync(join(REPO_ROOT, 'node_modules', '.budget-cache-'))
+  fixture = realpathSync(mkdtempSync(join(tmpdir(), 'budget-tree-')))
+  roots = { repo: fixture, real: fixture, pkg: join(fixture, 'pkg') }
+  // Made here, not by the first build: a folder created as a build starts counts as written while it ran.
+  mkdirSync(join(fixture, 'node_modules', '.budget-cache'), { recursive: true })
+  mkdirSync(roots.pkg)
   builds = 0
   stats.hit = 0
   stats.built = 0
@@ -189,15 +197,19 @@ describe('bundle cache: what a record must notice', () => {
   test('a build whose text holds the root token is not recorded', async () => {
     const a = put('src/a.ts', 'export const a = 1')
     const token = () =>
-      cached(ENTRY, async () => {
-        builds++
-        return {
-          chunks: [
-            { fileName: 'entry.js', code: 'export const token = "@@repo-root@@"', moduleIds: [] },
-          ],
-          graph: [a],
-        }
-      })
+      cached(
+        ENTRY,
+        async () => {
+          builds++
+          return {
+            chunks: [
+              { fileName: 'entry.js', code: 'export const token = "@@repo-root@@"', moduleIds: [] },
+            ],
+            graph: [a],
+          }
+        },
+        roots,
+      )
     await token()
     await token()
     expect(builds).toBe(2)
@@ -257,10 +269,26 @@ describe('bundle cache: failures and writers', () => {
     expect(builds).toBe(2)
   })
 
-  test('bundleApp and bundleSource store their builds', async () => {
-    await bundleSource(`export const probe = ${Math.random()}`)
-    await bundleApp(put('probe/entry.ts', `export const probe = ${Math.random()}`))
-    expect(records().filter((name) => name.endsWith('.zst')).length).toBe(2)
+  // These two read this checkout, where another process may write while they build, so whether a record lands is not
+  // asserted: only that each goes through the cache and reads nothing that would keep it out.
+  test('bundleApp and bundleSource build through the cache, from inside the repo', async () => {
+    const folder = mkdtempSync(join(REPO_ROOT, 'node_modules', '.budget-cache-'))
+    try {
+      const entry = join(folder, 'entry.ts')
+      writeFileSync(entry, `export const probe = ${Math.random()}`)
+      const built = [
+        await bundleSource(`export const probe = ${Math.random()}`),
+        await bundleApp(entry),
+      ]
+      expect(stats.built).toBe(2)
+      for (const { graph } of built) {
+        const files = graph.filter((id) => isAbsolute(id))
+        expect(files.length).toBeGreaterThan(0)
+        expect(files.filter((id) => inRoot(id) === null)).toEqual([])
+      }
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
   })
 
   test('an unreadable record is a miss, not an error', async () => {
@@ -275,7 +303,7 @@ describe('bundle cache: failures and writers', () => {
   test('two processes writing one entry leave readable records and a hit', async () => {
     const a = put('src/a.ts', 'export const a = 1')
     const script = `const { cached } = await import(${JSON.stringify(join(import.meta.dir, 'build-cache.ts'))});
-await cached(${JSON.stringify(ENTRY)}, async () => ({ chunks: [], graph: [${JSON.stringify(a)}] }));`
+await cached(${JSON.stringify(ENTRY)}, async () => ({ chunks: [], graph: [${JSON.stringify(a)}] }), ${JSON.stringify(roots)});`
     const procs = [1, 2].map(() =>
       Bun.spawn([process.execPath, '-e', script], {
         env: process.env,
