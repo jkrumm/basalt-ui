@@ -1,5 +1,0 @@
-{
-  "by": 48,
-  "consumer": "ui/tree renders SwatchPicker (tree.tsx), so the size map is in its bundle. The size prop is for basalt-ui's landing variant C seed switch (Issue 6980), which imports Segmented today and moves to SwatchPicker at size large in its own change",
-  "repo": "basalt-ui"
-}

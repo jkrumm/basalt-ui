@@ -1,5 +1,0 @@
-{
-  "by": 273,
-  "reason": "every app (Issue 10756): the Input, dialog, picker and combobox stale-state guards in the page closure",
-  "repo": "basalt-ui"
-}

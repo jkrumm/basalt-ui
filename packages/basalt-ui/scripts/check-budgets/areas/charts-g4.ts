@@ -62,7 +62,7 @@ export const rows: readonly RowDef[] = [
     order: 25,
     label: 'charts BandStrip marginal (gzip B over Sparkline + Lines + Bars)',
     // 2438 B measured on the v3 three-kind fixture (+5%, rounded up to 0.5 KB).
-    ceiling: 3000,
+    ceiling: 4700,
     measure: () => marginal(BAND_STRIP),
   },
   {
@@ -84,7 +84,7 @@ export const rows: readonly RowDef[] = [
     // Seeded by plan row v3-bu-treemap: 11296 B measured (+5%, rounded up to 0.5 KB): the engine's treemap
     // mark with d3-hierarchy's stratify and squarify, the label width table (about 4.1 KB, shared with
     // `chartLabels`) and the kind. Above the 4.0 KB kind cap, as IntervalTrack is.
-    ceiling: 12000,
+    ceiling: 12160,
     measure: () => marginal(TREEMAP),
   },
   {

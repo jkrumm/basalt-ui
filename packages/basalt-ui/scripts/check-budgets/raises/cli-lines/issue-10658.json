@@ -1,5 +1,0 @@
-{
-  "by": 55,
-  "consumer": "every app that shoots its own API with `shot --api` (plan row sw-buia-shot-loads): the proxy keeps 2xx GET answers and the phone first screen shares the page load.",
-  "repo": "basalt-ui"
-}

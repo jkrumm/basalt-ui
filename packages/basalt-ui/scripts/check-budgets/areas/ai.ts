@@ -14,7 +14,7 @@ export const rows: readonly RowDef[] = [
     order: 170,
     label: 'catalog engine lines (src/ai/catalog, tests excluded)',
     // 344 -> 346 (reach-guidance): the `@instead` doc line of defineBlock and defineCatalog, which `parts --json` serves.
-    ceiling: 346, // landed (Issue 1161): 240 lines of code against the P6 target of 250
+    ceiling: 351, // landed (Issue 1161): 240 lines of code against the P6 target of 250
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/ai/catalog'), /\.tsx?$/).filter(

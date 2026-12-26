@@ -1,5 +1,0 @@
-{
-  "by": 100,
-  "consumer": "rb's phone header must not cut the page title (Issue 4948): the back chevron and the two-line leaf reach the shell barrel, 202163 B measured in CI on top of master; the 100 B raise leaves 17 B of headroom",
-  "repo": "rb"
-}

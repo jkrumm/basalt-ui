@@ -1,5 +1,0 @@
-{
-  "by": 40,
-  "consumer": "Combobox keepOnEscape (Issue 8738, argo task tags): the Escape guard in the shared list engine and the keep handlers grow this row by 40 B gz measured; ui/select shares the list engine's change path",
-  "repo": "basalt-ui"
-}

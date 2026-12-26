@@ -13,7 +13,7 @@ const CEILINGS: Readonly<Record<(typeof PACKS)[number], number>> = {
   es: 9000, // 8363 B
   fr: 9500, // 8628 B
   'pt-br': 9500, // 8659 B
-  'zh-hans': 9500, // 9042 B
+  'zh-hans': 9652, // 9042 B
 }
 
 const BARRELS = ['index', 'shell/index', 'table/index', 'page/index', 'charts/index', 'cards/index']

@@ -1,5 +1,0 @@
-{
-  "by": 347,
-  "reason": "a synced setting that failed on the network stays pending, asks the server on the next load or reachable turn, and sends once it answers",
-  "repo": "basalt-ui"
-}

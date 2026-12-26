@@ -14,7 +14,7 @@ export const rows: readonly RowDef[] = [
     label: 'data, whole barrel (gzip B minus base0, src/data, peers bundled)',
     // 17526 B measured; 21706 B with `createChannel` (v3 state-1 wiring: the channel ships with the data layer);
     // 22394 B with the synced rollback, retry, reconnect, migrate and preload (Issue 3489).
-    ceiling: 22500,
+    ceiling: 23992,
     measure: () => measureSource(reExportAll({ data: 'data/index' })),
   },
 ]

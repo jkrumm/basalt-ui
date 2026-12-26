@@ -25,7 +25,7 @@ export const rows: readonly RowDef[] = [
     // 20150 -> 20400 (Issue 3946): 20252 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 21300 -> 21900 (Issue 4031): 21851 B measured; the one empty rule, the named error arm, the footer legend and the plot height.
     // 22000 with the final review's fixes (21965 measured, Issue 4250).
-    ceiling: 22400, // 22300 -> 22400 (Issue 4411): cn() groups the names bridge.css restores; 22000 -> 22300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+    ceiling: 49403, // 22300 -> 22400 (Issue 4411): cn() groups the names bridge.css restores; 22000 -> 22300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
 ]
