@@ -47,6 +47,10 @@ msgstr "Notifica"
 msgid "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
 msgstr "Primero los rodamientos por debajo de su punto de pedido; después, la fecha de la próxima entrega de cada uno frente al consumo diario."
 
+#: src/demo/ref-assistant.ts
+msgid "{orderedCount, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
+msgstr "{orderedCount, plural, one {Un solo proveedor, así que un pedido con # línea, repuesta hasta el doble de su punto de pedido.} other {Un solo proveedor, así que un pedido con # líneas, cada una repuesta hasta el doble de su punto de pedido.}}"
+
 #: src/demo/ref-words.ts
 msgid "Type"
 msgstr "Tipo"
@@ -303,10 +307,6 @@ msgstr "Con la etiqueta Crítica o Importada"
 msgid "Account"
 msgstr "Cuenta"
 
-#: src/demo/ref-assistant.ts
-msgid "All of them come from **{supplier}**, whose quoted lead time is {days} days."
-msgstr "Todos proceden de **{supplier}**, cuyo plazo de entrega ofertado es de {days} días."
-
 #: src/demo/ref-words.ts
 msgid "Replenishment"
 msgstr "Reposición"
@@ -371,10 +371,6 @@ msgstr "Manual"
 #: src/demo/ref-words.ts
 msgid "Discard"
 msgstr "Descartar"
-
-#: src/demo/ref-assistant.ts
-msgid "Reorder them from @{supplier}, one order."
-msgstr "Vuelve a pedirlos a @{supplier} en un solo pedido."
 
 #: src/demo/ref-schedule.ts
 msgid "Supplier call"
@@ -501,6 +497,10 @@ msgstr "El comprador de la pieza aprueba"
 #: src/routes/ref/flow.tsx
 msgid "Active"
 msgstr "Activo"
+
+#: src/demo/ref-assistant.ts
+msgid "Reorder the ones from @{supplier}, in one order."
+msgstr "Vuelve a pedir los de @{supplier}, en un solo pedido."
 
 #: src/routes/ref/flow.tsx
 msgid "Rename steps"
@@ -657,10 +657,6 @@ msgstr "Nuevo pedido de compra"
 #: src/demo/ref-words.ts
 msgid "Reply"
 msgstr "Responder"
-
-#: src/demo/ref-assistant.ts
-msgid "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
-msgstr "{count, plural, one {Un solo proveedor, así que un pedido con # línea, repuesta hasta el doble de su punto de pedido.} other {Un solo proveedor, así que un pedido con # líneas, cada una repuesta hasta el doble de su punto de pedido.}}"
 
 #: src/demo/ref-words.ts
 msgid "Optional, up to 40 characters."
@@ -985,6 +981,7 @@ msgstr "Eliminar inventario"
 msgid "New order"
 msgstr "Nuevo pedido"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-visit.tsx
 #: src/demo/ref-words.ts
 #: src/routes/ref/suppliers.$id.tsx
@@ -1299,6 +1296,10 @@ msgstr "Nuevo correo"
 #: src/demo/ref-words.ts
 msgid "The morning after the due day."
 msgstr "La mañana después del día de vencimiento."
+
+#: src/demo/ref-assistant.ts
+msgid "The quoted lead time is {days} days at **{supplier}** and {otherDays} days at **{otherSupplier}**."
+msgstr "El plazo de entrega indicado es de {days} días en **{supplier}** y de {otherDays} días en **{otherSupplier}**."
 
 #: src/demo/ref-words.ts
 msgid "Search mail"

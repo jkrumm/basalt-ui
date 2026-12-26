@@ -20,6 +20,10 @@ const lowBearings = PARTS.filter((p) => p.category === 'bearings' && p.stock !==
   3,
 )
 const nordlager = SUPPLIERS.find((s) => s.name === 'Nordlager Bearings') ?? SUPPLIERS[0]!
+const kaneda = SUPPLIERS.find((s) => s.name === 'Kaneda Precision') ?? SUPPLIERS[0]!
+/** The one order covers what Nordlager supplies; the rest of the answer stays open. */
+const ordered = lowBearings.filter((p) => p.supplierId === nordlager.id)
+const orderedCount = ordered.length
 
 /**
  * The two seeded exchanges in the active language: a tour stop reads no English. SKUs, the supplier and
@@ -31,19 +35,23 @@ export function useSeedTurns(): readonly Turn[] {
   const count = lowBearings.length
   const supplier = nordlager.name
   const days = nordlager.leadDays
+  const otherSupplier = kaneda.name
+  const otherDays = kaneda.leadDays
   /** A due day as `Nov 29`, held on one line. */
   const dueOf = (day: string): string =>
     format.date(Date.parse(`${day}T00:00:00Z`), 'day').replace(' ', '\u00a0')
   const table = [
-    `| ${t`Part`} | ${t`Stock`} | ${t`Due`} |`,
-    '| --- | ---: | ---: |',
-    ...lowBearings.map((p) => `| ${p.sku} | ${p.onHand} | ${dueOf(p.nextDelivery)} |`),
+    `| ${t`Part`} | ${t`Supplier`} | ${t`Stock`} | ${t`Due`} |`,
+    '| --- | --- | ---: | ---: |',
+    ...lowBearings.map(
+      (p) => `| ${p.sku} | ${p.supplier} | ${p.onHand} | ${dueOf(p.nextDelivery)} |`,
+    ),
   ].join('\n')
   const short = plural(count, {
     one: '# bearing runs short before its next delivery lands:',
     other: '# bearings run short before their next delivery lands:',
   })
-  const source = t`All of them come from **${supplier}**, whose quoted lead time is ${days} days.`
+  const source = t`The quoted lead time is ${days} days at **${supplier}** and ${otherDays} days at **${otherSupplier}**.`
 
   return [
     {
@@ -79,7 +87,7 @@ export function useSeedTurns(): readonly Turn[] {
     {
       id: 't3',
       from: 'user',
-      parts: [{ type: 'text', text: t`Reorder them from @${supplier}, one order.` }],
+      parts: [{ type: 'text', text: t`Reorder the ones from @${supplier}, in one order.` }],
     },
     {
       id: 't4',
@@ -87,7 +95,7 @@ export function useSeedTurns(): readonly Turn[] {
       parts: [
         {
           type: 'reasoning',
-          text: plural(count, {
+          text: plural(orderedCount, {
             one: 'One supplier, so one purchase order with # line, topped up to twice its reorder point.',
             other:
               'One supplier, so one purchase order with # lines, each topped up to twice its reorder point.',
@@ -100,7 +108,7 @@ export function useSeedTurns(): readonly Turn[] {
           approval: { id: 'a1' },
           input: {
             supplier: nordlager.id,
-            lines: lowBearings.map((p) => ({ sku: p.sku, qty: p.reorderAt * 2 })),
+            lines: ordered.map((p) => ({ sku: p.sku, qty: p.reorderAt * 2 })),
           },
         },
         { type: 'text', text: t`The order is drafted. Nothing goes out without your approval.` },

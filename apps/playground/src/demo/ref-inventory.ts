@@ -483,10 +483,26 @@ export type Order = {
   total: number
 }
 
+/** The orders the reference mail names (`ref-mail.ts`): the supplier who writes, and the state their mail tells. */
+const MAILED: Readonly<Record<number, { supplierId: string; state: OrderState }>> = {
+  142: { supplierId: 'sup-2', state: 'confirmed' },
+  139: { supplierId: 'sup-3', state: 'confirmed' },
+  136: { supplierId: 'sup-1', state: 'received' },
+  131: { supplierId: 'sup-4', state: 'received' },
+  128: { supplierId: 'sup-6', state: 'confirmed' },
+  124: { supplierId: 'sup-3', state: 'received' },
+  120: { supplierId: 'sup-4', state: 'partial' },
+  117: { supplierId: 'sup-5', state: 'received' },
+  115: { supplierId: 'sup-2', state: 'confirmed' },
+}
+
 export const ORDERS: readonly Order[] = Array.from({ length: 30 }, (_, i) => {
-  const supplier = SUPPLIERS[i % SUPPLIERS.length]!
+  const mailed = MAILED[142 - i]
+  const supplier =
+    mailed === undefined ? SUPPLIERS[i % SUPPLIERS.length]! : supplierOf(mailed.supplierId)!
   const age = 2 + ((i * 11) % 70)
-  const state = ORDER_STATES[age < 6 ? 0 : age < 14 ? 1 : age < 28 ? 2 : age < 40 ? 3 : 4]
+  const state =
+    mailed?.state ?? ORDER_STATES[age < 6 ? 0 : age < 14 ? 1 : age < 28 ? 2 : age < 40 ? 3 : 4]
   return {
     id: `po-${142 - i}`,
     number: `PO-2026-${String(142 - i).padStart(4, '0')}`,

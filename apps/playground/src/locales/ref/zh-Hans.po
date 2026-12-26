@@ -47,6 +47,10 @@ msgstr "通知"
 msgid "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
 msgstr "先找出低于再订货点的轴承，再将各自下次到货日期与日消耗量对比。"
 
+#: src/demo/ref-assistant.ts
+msgid "{orderedCount, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
+msgstr "{orderedCount, plural, other {只有一家供应商，因此下一个含 # 行的订单，每行补足到再订货点的两倍。}}"
+
 #: src/demo/ref-words.ts
 msgid "Type"
 msgstr "类型"
@@ -303,10 +307,6 @@ msgstr "标记为关键或已导入"
 msgid "Account"
 msgstr "账户"
 
-#: src/demo/ref-assistant.ts
-msgid "All of them come from **{supplier}**, whose quoted lead time is {days} days."
-msgstr "它们全部来自 **{supplier}**，其报价交货周期为 {days} 天。"
-
 #: src/demo/ref-words.ts
 msgid "Replenishment"
 msgstr "补货"
@@ -371,10 +371,6 @@ msgstr "手动"
 #: src/demo/ref-words.ts
 msgid "Discard"
 msgstr "放弃"
-
-#: src/demo/ref-assistant.ts
-msgid "Reorder them from @{supplier}, one order."
-msgstr "向 @{supplier} 补货，合并为一个订单。"
 
 #: src/demo/ref-schedule.ts
 msgid "Supplier call"
@@ -501,6 +497,10 @@ msgstr "零件的采购员批准"
 #: src/routes/ref/flow.tsx
 msgid "Active"
 msgstr "启用"
+
+#: src/demo/ref-assistant.ts
+msgid "Reorder the ones from @{supplier}, in one order."
+msgstr "向 @{supplier} 补订其供应的那些，合为一张订单。"
 
 #: src/routes/ref/flow.tsx
 msgid "Rename steps"
@@ -657,10 +657,6 @@ msgstr "新建采购订单"
 #: src/demo/ref-words.ts
 msgid "Reply"
 msgstr "回复"
-
-#: src/demo/ref-assistant.ts
-msgid "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
-msgstr "{count, plural, other {只有一家供应商，因此下一个含 # 行的订单，每行补足到再订货点的两倍。}}"
 
 #: src/demo/ref-words.ts
 msgid "Optional, up to 40 characters."
@@ -985,6 +981,7 @@ msgstr "删除库存"
 msgid "New order"
 msgstr "新建订单"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-visit.tsx
 #: src/demo/ref-words.ts
 #: src/routes/ref/suppliers.$id.tsx
@@ -1299,6 +1296,10 @@ msgstr "新邮件"
 #: src/demo/ref-words.ts
 msgid "The morning after the due day."
 msgstr "到期日次日上午。"
+
+#: src/demo/ref-assistant.ts
+msgid "The quoted lead time is {days} days at **{supplier}** and {otherDays} days at **{otherSupplier}**."
+msgstr "**{supplier}** 的报价交期为 {days} 天，**{otherSupplier}** 为 {otherDays} 天。"
 
 #: src/demo/ref-words.ts
 msgid "Search mail"

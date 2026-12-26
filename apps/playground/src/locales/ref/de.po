@@ -47,6 +47,10 @@ msgstr "Benachrichtigt"
 msgid "Bearings below their reorder point first, then the due day of each one’s next delivery against the daily draw."
 msgstr "Zuerst die Lager unter ihrem Meldebestand, dann der Termin der jeweils nächsten Lieferung im Vergleich zum Tagesverbrauch."
 
+#: src/demo/ref-assistant.ts
+msgid "{orderedCount, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
+msgstr "{orderedCount, plural, one {Ein Lieferant, also eine Bestellung mit # Position, aufgefüllt auf das Doppelte des Meldebestands.} other {Ein Lieferant, also eine Bestellung mit # Positionen, jede aufgefüllt auf das Doppelte ihres Meldebestands.}}"
+
 #: src/demo/ref-words.ts
 msgid "Type"
 msgstr "Typ"
@@ -303,10 +307,6 @@ msgstr "Markiert als Kritisch oder Importiert"
 msgid "Account"
 msgstr "Konto"
 
-#: src/demo/ref-assistant.ts
-msgid "All of them come from **{supplier}**, whose quoted lead time is {days} days."
-msgstr "Alle stammen von **{supplier}**, dessen angegebene Lieferzeit {days} Tage beträgt."
-
 #: src/demo/ref-words.ts
 msgid "Replenishment"
 msgstr "Nachschub"
@@ -371,10 +371,6 @@ msgstr "Manuell"
 #: src/demo/ref-words.ts
 msgid "Discard"
 msgstr "Verwerfen"
-
-#: src/demo/ref-assistant.ts
-msgid "Reorder them from @{supplier}, one order."
-msgstr "Bestellen Sie sie bei @{supplier} nach, in einer Bestellung."
 
 #: src/demo/ref-schedule.ts
 msgid "Supplier call"
@@ -501,6 +497,10 @@ msgstr "Der Einkäufer des Teils genehmigt"
 #: src/routes/ref/flow.tsx
 msgid "Active"
 msgstr "Aktiv"
+
+#: src/demo/ref-assistant.ts
+msgid "Reorder the ones from @{supplier}, in one order."
+msgstr "Bestellen Sie die von @{supplier} dort nach, in einer Bestellung."
 
 #: src/routes/ref/flow.tsx
 msgid "Rename steps"
@@ -657,10 +657,6 @@ msgstr "Neue Bestellung"
 #: src/demo/ref-words.ts
 msgid "Reply"
 msgstr "Antworten"
-
-#: src/demo/ref-assistant.ts
-msgid "{count, plural, one {One supplier, so one purchase order with # line, topped up to twice its reorder point.} other {One supplier, so one purchase order with # lines, each topped up to twice its reorder point.}}"
-msgstr "{count, plural, one {Ein Lieferant, also eine Bestellung mit # Position, aufgefüllt auf das Doppelte des Meldebestands.} other {Ein Lieferant, also eine Bestellung mit # Positionen, jede aufgefüllt auf das Doppelte ihres Meldebestands.}}"
 
 #: src/demo/ref-words.ts
 msgid "Optional, up to 40 characters."
@@ -985,6 +981,7 @@ msgstr "Bestand löschen"
 msgid "New order"
 msgstr "Neue Bestellung"
 
+#: src/demo/ref-assistant.ts
 #: src/demo/ref-visit.tsx
 #: src/demo/ref-words.ts
 #: src/routes/ref/suppliers.$id.tsx
@@ -1299,6 +1296,10 @@ msgstr "Neue E-Mail"
 #: src/demo/ref-words.ts
 msgid "The morning after the due day."
 msgstr "Am Morgen nach dem Fälligkeitstag."
+
+#: src/demo/ref-assistant.ts
+msgid "The quoted lead time is {days} days at **{supplier}** and {otherDays} days at **{otherSupplier}**."
+msgstr "Die angegebene Lieferzeit beträgt {days} Tage bei **{supplier}** und {otherDays} Tage bei **{otherSupplier}**."
 
 #: src/demo/ref-words.ts
 msgid "Search mail"
