@@ -69,6 +69,12 @@ const CASES: Case[] = [
     fails: /button-name[\s\S]*|with the dialog open/,
   },
   {
+    assertion: 'axe (opener opens nothing)',
+    offender: 'axe-overlay-none',
+    run: (p) => quality.axe(like(p), { overlays: ['dialog'] }),
+    fails: /the dialog opener opened nothing/,
+  },
+  {
     assertion: 'overflow',
     offender: 'overflow',
     run: (p) => quality.overflow(like(p)),
@@ -229,6 +235,15 @@ describe.skipIf(harness === null)('seeded offenders', () => {
     const page = await openOffender('text-overflow-clean')
     try {
       await quality.textOverflow(like(page), { allow: ['.deliberate'] })
+    } finally {
+      await page.context().close()
+    }
+  }, 170_000)
+
+  test('textSpacing passes a box that was clipped before the spacing', async () => {
+    const page = await openOffender('text-spacing-before')
+    try {
+      await quality.textSpacing(like(page))
     } finally {
       await page.context().close()
     }

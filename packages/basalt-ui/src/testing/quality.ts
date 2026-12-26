@@ -219,6 +219,26 @@ const OPENERS: Record<OverlayKind, string> = {
   toast: '[data-quality-open~="toast"]',
 }
 
+/** What an opened overlay draws. An open tabs panel is a `*-content` slot too, so only a new one counts. */
+const POPUPS =
+  '[role="dialog"], [role="menu"], [role="listbox"], [role="alertdialog"], [data-slot$="-content"], [data-slot="toast"]'
+
+/** Marks the popups already on screen, so the wait after the click cannot be met by one of them. */
+async function markOpenPopups(page: PageLike): Promise<void> {
+  await run(
+    page,
+    (sel: string) => {
+      for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+        const shown =
+          el.getBoundingClientRect().width > 0 &&
+          el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+        el.toggleAttribute('data-quality-was-open', shown)
+      }
+    },
+    POPUPS,
+  )
+}
+
 /** Marks the first visible opener `data-quality-target` (a click by selector must hit exactly one element). */
 async function markOpener(page: PageLike, selector: string): Promise<boolean> {
   return run(
@@ -254,17 +274,23 @@ async function axe(page: PageLike, options: AxeOptions = {}): Promise<AxeReport>
       report.overlays[kind] = 'absent'
       continue
     }
+    await markOpenPopups(page)
     await page.click('[data-quality-target]')
-    await page.waitForFunction(
-      (() =>
-        Array.from(
-          document.querySelectorAll<HTMLElement>(
-            '[role="dialog"], [role="menu"], [role="listbox"], [role="alertdialog"], [data-slot$="-content"], [data-slot="toast"]',
-          ),
-        ).some((el) => el.getBoundingClientRect().width > 0)) as never,
-      undefined,
-      { timeout: 5000 },
-    )
+    try {
+      await page.waitForFunction(
+        ((sel: string) =>
+          Array.from(document.querySelectorAll<HTMLElement>(sel)).some(
+            (el) =>
+              !el.hasAttribute('data-quality-was-open') &&
+              el.getBoundingClientRect().width > 0 &&
+              el.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+          )) as never,
+        POPUPS,
+        { timeout: 5000 },
+      )
+    } catch (error) {
+      throw new Error(`quality.axe: the ${kind} opener opened nothing within 5 s`, { cause: error })
+    }
     report.overlays[kind] = await scan(page, `with the ${kind} open`, options)
     await page.keyboard.press('Escape')
   }
@@ -792,7 +818,7 @@ async function textSpacing(page: PageLike): Promise<void> {
     style.textContent =
       '*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important}'
     document.head.append(style)
-    const names: string[] = []
+    const found = new Map<Element, string>()
     const measure = (): void => {
       for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
         const s = getComputedStyle(el)
@@ -817,22 +843,22 @@ async function textSpacing(page: PageLike): Promise<void> {
           (n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '',
         )
         if (clips && hasText) {
-          names.push(
+          found.set(
+            el,
             `${el.tagName.toLowerCase()}${el.getAttribute('data-slot') ? `[${el.getAttribute('data-slot')}]` : ''} "${(el.textContent ?? '').trim().slice(0, 24)}" ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}`,
           )
         }
       }
     }
-    const before = (() => {
-      style.disabled = true
-      measure()
-      const base = names.splice(0)
-      style.disabled = false
-      return new Set(base)
-    })()
+    // Elements, not their lines: a box clipped without the spacing changes size with it.
+    style.disabled = true
+    measure()
+    const before = new Set(found.keys())
+    found.clear()
+    style.disabled = false
     measure()
     style.remove()
-    return names.filter((n) => !before.has(n))
+    return Array.from(found).flatMap(([el, line]) => (before.has(el) ? [] : [line]))
   })
   if (clipped.length > 0)
     throw new Error(`quality.textSpacing: text clipped\n  ${clipped.slice(0, 8).join('\n  ')}`)
