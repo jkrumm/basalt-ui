@@ -418,7 +418,6 @@ export const fr: BasaltMessages = {
       ? `Sélectionner ${f.number(count)} ligne`
       : `Sélectionner les ${f.number(count)} lignes`,
   'table.chipRemove': (_f, subject) => `Retirer le filtre ${subject}`,
-  'table.columnActions': (_f, header) => `Actions de la colonne ${header}`,
   'table.resizeColumn': (_f, header) => `Redimensionner la colonne ${header}`,
   'table.groupBy': (_f, header) => `Grouper par ${header}`,
   'table.summaryOf': (_f, header) => `Synthèse\u00a0: ${header}`,
@@ -432,7 +431,6 @@ export const fr: BasaltMessages = {
   'table.panelRemoveConfirm': (_f, name) =>
     `Supprimer la vue «\u00a0${name}\u00a0»\u00a0? Cette action est irréversible.`,
   'table.panelFilterOf': (_f, header) => `Filtre\u00a0: ${header}`,
-  'table.cellFilter': (_f, header, value) => `Filtrer par ${header}\u00a0: ${value}`,
   'table.rangeBetween': (_f, from, to) => `${from} – ${to}`,
   'table.rangeFrom': (_f, value) => `≥ ${value}`,
   'table.rangeTo': (_f, value) => `≤ ${value}`,

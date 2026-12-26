@@ -1,5 +1,5 @@
 /**
- * `FilterChips`: one chip per active filter, `subject operator value` and a remove control. The
+ * `ChipList`: one chip per active filter, `subject operator value` and a remove control. The
  * same chips render in the toolbar and inside the `Filters (n)` sheet, so they hold no state.
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
@@ -9,7 +9,7 @@ import type { ReactElement } from 'react'
 import { col } from '../core/kinds'
 import { useDataTable, modelOf } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
-import { FilterChips } from './chips'
+import { ChipList } from './chips'
 
 afterEach(cleanup)
 
@@ -37,10 +37,10 @@ function Subject(): ReactElement {
   useEffect(() => {
     latest = built
   })
-  return <FilterChips table={t} />
+  return <ChipList model={built} />
 }
 
-describe('FilterChips', () => {
+describe('ChipList', () => {
   test('renders nothing while no filter is active', () => {
     const { container } = render(<Subject />)
     expect(container.querySelector('[data-slot="table-chips"]')).toBeNull()

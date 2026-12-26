@@ -1,5 +1,5 @@
 kind: Breaking
-body: 'The message keys shell.showMore and shell.showLess are gone: their only reader was a list rail block that AppShell never accepted. Delete them from your BasaltProvider messages.'
+body: "The message keys shell.showMore, shell.showLess, table.cellFilter and table.columnActions are gone: no app could reach the parts that read them. Delete them from your BasaltProvider messages."
 time: 2026-12-26T04:47:47.498044+01:00
 custom:
     Issues: "11374"

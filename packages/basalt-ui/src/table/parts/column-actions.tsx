@@ -12,7 +12,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { HOLD_BELOW, holdsBelow } from '../../core/popup-position'
-import { Button, Pressable } from '../../ui/button'
+import { Pressable } from '../../ui/button'
 import {
   Menu,
   MenuContent,
@@ -64,8 +64,8 @@ const SORTS = ['asc', 'desc', 'none'] as const
 
 /**
  * The column menu of one header: sort ascending, descending or none, filter, move, pin (grid), group
- * and summarise, reset the width, hide, reset. With `children` the trigger is that content as one
- * button (`DataTableHead` passes the header's icon, label and state marks); without, a caret button.
+ * and summarise, reset the width, hide, reset. The trigger is `children` as one button
+ * (`DataTableHead` passes the header's icon, label and state marks).
  * The menu opens below its trigger and scrolls inside the room there; it flips above only when almost
  * none is left.
  *
@@ -73,7 +73,7 @@ const SORTS = ['asc', 'desc', 'none'] as const
  * @neverWhen `DataTableHead` already offers them (it renders this menu), or for the actions column (it renders nothing)
  *
  * @example
- * <ColumnActionsMenu table={t} column="payee" />
+ * <ColumnActionsMenu table={t} column="payee">Payee</ColumnActionsMenu>
  */
 export function ColumnActionsMenu<T>({
   table: instance,
@@ -92,9 +92,9 @@ export function ColumnActionsMenu<T>({
   column: string
   /** Layout of the trigger (where it sits in its header). */
   className?: string
-  /** The trigger's content (the header's label); absent, the trigger is a caret button. */
-  children?: ReactNode
-  /** The trigger's accessible name when `children` is given; default the column's header. */
+  /** The trigger's content (the header's label). */
+  children: ReactNode
+  /** The trigger's accessible name; default the column's header. */
   label?: string
   /** Adds `Filter column...`, which calls it: the caller opens the column's filter editor. */
   onFilter?: () => void
@@ -153,39 +153,19 @@ export function ColumnActionsMenu<T>({
         onOpenChange?.(next)
       }}
     >
-      {children === undefined ? (
-        <MenuTrigger
-          ref={trigger}
-          render={
-            <Button
-              {...(triggerRef !== undefined && { ref: triggerRef })}
-              size="sm"
-              shape="icon"
-              variant="ghost"
-              {...(className !== undefined && { className })}
-              aria-label={t('table.columnActions', spec.header)}
-            />
-          }
-        >
-          <svg viewBox="0 0 16 16" className="size-3" fill="currentColor" aria-hidden="true">
-            <path d="M3 5l5 6 5-6z" />
-          </svg>
-        </MenuTrigger>
-      ) : (
-        <MenuTrigger
-          ref={trigger}
-          data-column-menu=""
-          render={
-            <Pressable
-              {...(triggerRef !== undefined && { ref: triggerRef })}
-              {...(className !== undefined && { className })}
-              aria-label={label ?? spec.header}
-            />
-          }
-        >
-          {children}
-        </MenuTrigger>
-      )}
+      <MenuTrigger
+        ref={trigger}
+        data-column-menu=""
+        render={
+          <Pressable
+            {...(triggerRef !== undefined && { ref: triggerRef })}
+            {...(className !== undefined && { className })}
+            aria-label={label ?? spec.header}
+          />
+        }
+      >
+        {children}
+      </MenuTrigger>
       <MenuContent align="end" {...(holdBelow && { collisionAvoidance: HOLD_BELOW })}>
         {sortable && (
           <>

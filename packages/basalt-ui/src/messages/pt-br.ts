@@ -402,7 +402,6 @@ export const ptBR: BasaltMessages = {
   'table.allMatching': (f, count) => `Seleção: todas as linhas (${f.number(count)})`,
   'table.selectAllMatching': (f, count) => `Selecionar todas as linhas (${f.number(count)})`,
   'table.chipRemove': (_f, subject) => `Remover filtro: ${subject}`,
-  'table.columnActions': (_f, header) => `Ações da coluna ${header}`,
   'table.resizeColumn': (_f, header) => `Redimensionar ${header}`,
   'table.groupBy': (_f, header) => `Agrupar por ${header}`,
   'table.summaryOf': (_f, header) => `Resumo de ${header}`,
@@ -414,7 +413,6 @@ export const ptBR: BasaltMessages = {
   'table.panelRemoveConfirm': (_f, name) =>
     `Excluir a visualização ${name}? Não será possível recuperá-la.`,
   'table.panelFilterOf': (_f, header) => `Filtro: ${header}`,
-  'table.cellFilter': (_f, header, value) => `Filtrar ${header} por ${value}`,
   'table.rangeBetween': (_f, from, to) => `${from} – ${to}`,
   'table.rangeFrom': (_f, value) => `≥ ${value}`,
   'table.rangeTo': (_f, value) => `≤ ${value}`,

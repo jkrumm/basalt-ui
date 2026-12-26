@@ -510,6 +510,28 @@
       "profiles": ["parts", "app"],
       "manual": true,
       "note": "the values are unchanged (peek, window, page, drawer, corner), and so is the choice a reader stored per table under basalt:panel:<kind>:present: nothing migrates and nothing resets"
+    },
+    {
+      "id": "table-cell-filter-message",
+      "since": "next",
+      "kind": "removed",
+      "from": "table.cellFilter",
+      "to": "nothing: the cell filter that read it was exported by no subpath",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete this key from the messages you pass to BasaltProvider",
+      "verify": "tsc: an override of table.cellFilter is an excess-property error"
+    },
+    {
+      "id": "table-column-actions-message",
+      "since": "next",
+      "kind": "removed",
+      "from": "table.columnActions",
+      "to": "nothing: the caret trigger of the column menu that read it was never drawn",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete this key from the messages you pass to BasaltProvider",
+      "verify": "tsc: an override of table.columnActions is an excess-property error"
     }
   ],
   "tokens": {

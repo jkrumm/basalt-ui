@@ -110,6 +110,5 @@ describe('column actions menu', () => {
   test('the actions column has no menu: only the two data headers carry a header button', () => {
     const { container } = render(<Subject />)
     expect(container.querySelectorAll('th button')).toHaveLength(2)
-    expect(container.querySelectorAll('th button[aria-label$="column actions"]')).toHaveLength(0)
   })
 })

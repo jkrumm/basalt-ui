@@ -7,7 +7,7 @@
  * is already right and no observer runs before hydration.
  *
  * Law: the toolbar holds no filter state. Every control reads `model.state` and writes it back
- * through `setRequest` / `setDisplay`, so the chips, the header menu and a cell filter stay in
+ * through `setRequest` / `setDisplay`, so the chips and the header menu stay in
  * step with it. A write that changes the scope returns to page 1 (`core/state`).
  */
 import { useId, useRef, useState } from 'react'
