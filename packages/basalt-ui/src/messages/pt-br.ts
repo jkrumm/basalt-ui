@@ -544,6 +544,8 @@ export const ptBR: BasaltMessages = {
   'ai.actionRegenerate': 'Gerar novamente',
   'ai.actionGood': 'Boa resposta',
   'ai.actionBad': 'Resposta ruim',
+  'ai.conversationLatest': 'Mensagens mais recentes',
+  'ai.conversationNew': (f, n) => `${f.number(n)} ${f.plural(n) === 'one' ? 'nova' : 'novas'}`,
 
   // page
   'page.kindInfo': 'Informação',

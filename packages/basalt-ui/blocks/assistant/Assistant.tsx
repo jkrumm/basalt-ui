@@ -1,4 +1,4 @@
-import { ApprovalCard, Composer, Message, partView } from 'basalt-ui/ai'
+import { ApprovalCard, Composer, Conversation, Message, partView } from 'basalt-ui/ai'
 import type {
   ComposerMessage,
   ComposerProps,
@@ -7,7 +7,6 @@ import type {
   ToolView,
 } from 'basalt-ui/ai'
 import { Page, PageBar } from 'basalt-ui/page'
-import { ScrollArea } from 'basalt-ui/ui/scroll-area'
 import { Status } from 'basalt-ui/ui/status'
 import { ClipboardList, FileSpreadsheet, SquarePen } from 'lucide-react'
 import type { ReactElement } from 'react'
@@ -130,7 +129,6 @@ export function Assistant({
   words = ASSISTANT_WORDS,
 }: AssistantProps): ReactElement {
   const busy = status === 'submitted' || status === 'streaming'
-  const last = turns.at(-1)
   const actionsOf = (turn: Turn): MessageAction[] =>
     turn.from === 'user'
       ? [{ kind: 'copy', text: textOf(turn) }]
@@ -149,25 +147,23 @@ export function Assistant({
       <PageBar actions={[{ id: 'new', label: words.newChat, icon: SquarePen, onClick: onNew }]} />
       <div data-shot="assistant" className="flex min-h-0 flex-1 flex-col">
         <div className="grid min-h-0 flex-1 grid-rows-1 p-1">
-          <ScrollArea aria-label={words.conversation}>
-            <ol className="flex flex-col items-center gap-6 py-6">
-              {turns.map((turn) => {
-                const live = busy && turn === last && turn.from === 'assistant'
-                return (
-                  <li key={turn.id} className="flex w-full max-w-3xl flex-col px-4">
-                    <Message from={turn.from} streaming={live} actions={actionsOf(turn)}>
-                      {turn.from === 'user'
-                        ? textOf(turn)
-                        : partView(turn.parts, {
-                            settled: !live,
-                            toolRenderers: { [PLACE_ORDER]: orderRenderer(turn.parts, onDecide) },
-                          })}
-                    </Message>
-                  </li>
-                )
-              })}
-            </ol>
-          </ScrollArea>
+          <Conversation aria-label={words.conversation} items={turns} streaming={busy}>
+            {(turn, { streaming }) => {
+              const live = streaming && turn.from === 'assistant'
+              return (
+                <div className="mx-auto flex w-full max-w-3xl flex-col px-1">
+                  <Message from={turn.from} streaming={live} actions={actionsOf(turn)}>
+                    {turn.from === 'user'
+                      ? textOf(turn)
+                      : partView(turn.parts, {
+                          settled: !live,
+                          toolRenderers: { [PLACE_ORDER]: orderRenderer(turn.parts, onDecide) },
+                        })}
+                  </Message>
+                </div>
+              )
+            }}
+          </Conversation>
         </div>
         <div className="flex justify-center px-4 pb-4">
           <Composer<MentionTarget>
