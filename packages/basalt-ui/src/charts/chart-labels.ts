@@ -139,7 +139,8 @@ export const chartLabels = {
    * Sans Variable, tabular figures, no kerning), measured once in Chrome and checked in, so this
    * never touches canvas or DOM and a server render equals a client render. An app that retunes
    * `--basalt-chart-font` (or `--basalt-font-sans`) gets an estimate of that face, still identical
-   * on the server and the client. A glyph the table lacks counts as the table's mean advance.
+   * on the server and the client. A full-width CJK glyph the table
+   * lacks counts as one em, any other missing glyph as the table's mean advance.
    */
   width(text: string, options: { size?: number; weight?: LabelWeight } = {}): number {
     return measure(text, options.size ?? DEFAULT_SIZE, options.weight ?? 400)

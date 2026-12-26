@@ -47,7 +47,7 @@ describe('width', () => {
     for (let i = 1; i < w.length; i++) expect(w[i] ?? 0).toBeGreaterThanOrEqual(w[i - 1] ?? 0)
   })
   test('an unknown glyph counts as a mean-width glyph, not zero', () => {
-    expect(chartLabels.width('中')).toBeGreaterThan(0)
+    expect(chartLabels.width('Ω')).toBeGreaterThan(0)
   })
 })
 
