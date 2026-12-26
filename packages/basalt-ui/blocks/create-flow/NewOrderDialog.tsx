@@ -3,6 +3,7 @@ import type { CalendarDate } from 'basalt-ui'
 import { WizardDialog } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Facts } from 'basalt-ui/page'
+import { addDays, todayIn, useCalendarDefaults } from 'basalt-ui/core/zoned'
 import { DatePicker } from 'basalt-ui/ui/date-picker'
 import { Dialog, DialogContent } from 'basalt-ui/ui/dialog'
 import { EntityTitle } from 'basalt-ui/ui/entity'
@@ -17,8 +18,6 @@ import { WAREHOUSES } from './model'
 import type { Part, Supplier } from './model'
 import { NEW_ORDER_WORDS } from './words'
 import type { NewOrderWords } from './words'
-
-const DAY = 86_400_000
 
 /** A calendar day as `YYYY-MM-DD`: the value `DatePicker` binds. */
 const DAY_TEXT = /^\d{4}-\d{2}-\d{2}$/
@@ -48,9 +47,6 @@ const ok =
   (schema: z.ZodType) =>
   (v: Values): boolean =>
     schema.safeParse(v).success
-
-const dayAfter = (now: number, days: number): CalendarDate =>
-  new Date(now + days * DAY).toISOString().slice(0, 10) as CalendarDate
 
 /** The order as it takes shape: every line follows the form. */
 function OrderPreview({
@@ -128,6 +124,7 @@ export function NewOrderDialog({
   onOpenChange,
   words = NEW_ORDER_WORDS,
 }: NewOrderDialogProps): ReactElement {
+  const { timeZone } = useCalendarDefaults()
   const schema = valuesOf(words.validation)
   const SUPPLIER_STEP = schema.pick({ supplierId: true, reference: true })
   const lineStep = schema
@@ -142,7 +139,7 @@ export function NewOrderDialog({
     part: '',
     quantity: null,
     warehouse: 'main',
-    due: dayAfter(now, supplier.leadDays),
+    due: addDays(todayIn(now, timeZone), supplier.leadDays),
   }
   const form = useAppForm({
     defaultValues: start,
