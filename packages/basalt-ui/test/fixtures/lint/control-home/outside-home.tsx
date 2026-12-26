@@ -342,3 +342,33 @@ export function Search() {
   const [value, setValue] = useState('')
   return <Input value={format({ value })} />
 }
+
+// @valid
+// One row's control in a table cell, held by a field of the page store.
+import { Segmented } from 'basalt-ui/ui/segmented'
+export const column = c.cell('state', (row) => (
+  <ControlHome home="cell">
+    <Segmented aria-label="State" value={row.state} options={STATES} />
+  </ControlHome>
+))
+
+// @valid
+// A grid of choice cards that is the page body's content.
+import { RadioGroup } from 'basalt-ui/ui/radio-group'
+export const Picker = () => (
+  <Page>
+    <ControlHome home="picker">
+      <RadioGroup aria-label="Scenario" value={scenario}>
+        <ChoiceCard value="base" />
+      </RadioGroup>
+    </ControlHome>
+  </Page>
+)
+
+// @valid
+import { Segmented } from 'basalt-ui/ui/segmented'
+export const ViewMode = () => (
+  <ControlHome home="view-mode">
+    <Segmented aria-label="View" value={mode} />
+  </ControlHome>
+)

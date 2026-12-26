@@ -5,7 +5,7 @@ never when: 'you want a different look for one control: the home decides the loo
 instead: [filterSlot, FilterSet]
 subpath: basalt-ui/controls
 peers: []
-slots: [control-command]
+slots: []
 ---
 
 # ControlHome
@@ -14,7 +14,9 @@ Hosts controls and gives them the presentation of its `home`. A `FilterSet` or a
 inside reads it; with no home around, a control is a `pill`. A home with nothing to draw renders
 nothing, so an empty slot leaves no gap. A control that sends a request and holds no stored value
 (an absolute volume sent on release) goes in `home="command"`: it is named by its own label, and
-the app owns the shown value (the reported one, or the pick until the request answers).
+the app owns the shown value (the reported one, or the pick until the request answers). A view
+switch inside your own toolbar goes in `home="view-mode"`, a per-row control in `home="cell"`
+and a card picker in the page body in `home="picker"`.
 
 ## Signature
 
