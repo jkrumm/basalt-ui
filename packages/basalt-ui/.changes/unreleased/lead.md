@@ -1,1 +1,1 @@
-An app can now draw a fixed black photo viewer with `Lightbox` and cap the count on a tab, and apps with many lazy routes preload far fewer files. Chart, table, mail list and combobox display faults are fixed.
+An app can now show a chat with `Conversation` and one file's changes, also on a phone, with `DiffView`. Time-axis charts can compare a marked stretch, `Lightbox` can draw a fixed black photo viewer, and apps with many lazy routes preload far fewer files. A tab count can be capped, and display faults in charts, tabs and the combobox are fixed.

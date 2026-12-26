@@ -1,5 +1,5 @@
 kind: Added
-body: 'basalt-ui/diff: New DiffView part shows the changes of one file, from its unified diff text, and also reads on a phone. It marks changed words and folds unchanged stretches. Above 840 px of its own width, two columns are available on request.'
+body: "`DiffView` in `basalt-ui/diff` shows the changes of one file from its unified diff text, also on a phone: it marks changed words, folds unchanged stretches and, above 840 px of its own width, offers two columns."
 time: 2026-12-26T12:19:00.808015+01:00
 custom:
     Issues: "11859"
