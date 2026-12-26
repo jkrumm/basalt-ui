@@ -8,10 +8,11 @@
   non-package commit. Never edit `CHANGELOG.md`.
 - **After a rebase, run `make regen`** (under a minute, the package build; no slot, no browser): it rewrites every
   generated file the tree derives, the dogfood links in `.claude/`, apps/marketing's manifest digests and presets, the
-  Astro matrix `.md` and the oxlint presets.
+  Astro matrix `.md`, the phone tiers of `table.css` and the oxlint presets.
   Commit what it writes, then land. Nothing measured is committed, so a rebase never needs a matrix run: the Astro
   record holds budgets, and a size inside its budget changes no file (`docs/validation.md` § Astro matrix). On a
   conflict in a generated file, take either side and run `make regen`; `make merge-guard` refuses a stale one.
+  `table.css` is generated only in its card and columns tiers (`scripts/gen-table-css.ts`): merge its other rules by hand.
   Never give `MIGRATING.md` `merge=union`, in `.gitattributes` or in the clone's `info/attributes`: it keeps both digest
   lines, which `make gen-check` refuses.
   apps/marketing's manifest merges key by key (`scripts/merge-json.ts`, a git merge driver `bun install` registers),
