@@ -5,7 +5,7 @@ never when: 'the rows are compared by columns (use DataTable), or a feed of even
 instead: [RowList, DataTable, EventList]
 subpath: basalt-ui/cards
 peers: []
-slots: [mail-list, mail-list-bulk, mail-list-header, mail-more, mail-row, mail-row-actions, mail-sender, mail-subject, mail-swipe, mail-unread]
+slots: [mail-list, mail-list-bulk, mail-list-header, mail-more, mail-row, mail-row-actions, mail-sender, mail-subject, mail-swipe, mail-swipe-underlay, mail-unread]
 ---
 
 # MailList
@@ -18,7 +18,7 @@ inside the list's box. Rows sit under sticky period headers and are windowed, so
 thousands mounts a screenful. ArrowUp, ArrowDown, Home and End (or j and k) move between rows; `x` selects
 the focused one, Shift-click or Shift plus an arrow extends the selection from the last toggled row.
 `groupOf` swaps the period headers for the caller's groups; `hasMore` with `onLoadMore` pages the
-list; `density="compact"` is one 40 px line; `swipe` runs two of the `actions` on a touch swipe. Without `onSelectedChange` the list has no selection: no checkbox, no `x`, no `bulk`.
+list; `density="compact"` is one 40 px line; `swipe` runs two of the `actions` on a touch swipe, each side in an optional status `tone`. Without `onSelectedChange` the list has no selection: no checkbox, no `x`, no `bulk`.
 The list fills its parent's height and scrolls itself: place it in a bounded
 pane (`SplitPage scroll="panes"`).
 Context menu: a right click or a long press on a row lists its `actions`, then Open.
@@ -37,7 +37,7 @@ MailList({ label, items, now, weekStartsOn, groupOf, hasMore, onLoadMore, densit
   hasMore?: boolean  // More mail exists past `items`: a skeleton row ends the list and `onLoadMore` is asked
   onLoadMore?: (() => void)  // Called once per page, when the window nears the end of the loaded rows
   density?: "regular" | "compact"  // `compact` is one 40 px line (sender, subject, snippet, time)
-  swipe?: { start?: string | undefined; end?: string | undefined; }  // Touch swipes on a row, each naming an id in `actions`: `start` runs when the row is dragged toward the end side, `end` toward the start side (logical, so right-to-left mirrors)
+  swipe?: { start?: MailSwipeSide | undefined; end?: MailSwipeSide | undefined; }  // Touch swipes on a row, each naming an id in `actions`: `start` runs when the row is dragged toward the end side, `end` toward the start side (logical, so right-to-left mirrors)
   active?: string | null  // The id shown in the reader: its row is marked current
   onActiveChange: (id: string) => void  // A click, Enter or Space on a row
   selected?: readonly string[]  // The selected ids
