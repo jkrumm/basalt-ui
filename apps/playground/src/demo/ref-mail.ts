@@ -205,10 +205,10 @@ const SEEDS: readonly Seed[] = [
   },
   {
     supplierId: 'sup-2',
-    subject: 'Order confirmation PO-2026-0112',
-    order: 'PO-2026-0112',
+    subject: 'Order confirmation PO-2026-0115',
+    order: 'PO-2026-0115',
     folder: 'sent',
-    lines: [[false, 400, 'Erik, PO-2026-0112 attached. Thank you.']],
+    lines: [[false, 400, 'Erik, PO-2026-0115 attached. Thank you.']],
   },
 ]
 
@@ -220,7 +220,10 @@ const MONTHLY: readonly [subject: string, body: string][] = [
   ['Credit note', 'For the short delivery we credit the difference, see attached.'],
 ]
 
-/** Older mail, two to three per week back into last year, so the list scrolls past several months. */
+/**
+ * Older mail, two to three per week back into last year, so the list scrolls past several months. It
+ * names orders from before the order list starts, so none of its numbers is in `ORDERS`.
+ */
 const OLDER: readonly Seed[] = Array.from({ length: 60 }, (_, i) => {
   const supplier = SUPPLIERS[i % SUPPLIERS.length]!
   const [subject, body] = MONTHLY[i % MONTHLY.length]!
