@@ -16,6 +16,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ai } from '../core/messages/ai'
 import { useMessages } from '../core/messages/use-messages'
+import { forwardWheel } from '../core/wheel-forward'
 import { Button } from '../ui/button'
 import {
   ROW_ID,
@@ -379,6 +380,17 @@ export function Conversation<T extends ConversationItem>({
     setSaid((before) => [...before, ...texts].slice(-4))
   }, [items, streaming, last])
 
+  // The button sits over the scroller, not in it: a wheel on it goes to the thread, as one over the
+  // thread would, and the page around it stays still. Native, because React's wheel listener is passive.
+  const latestButton = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const button = latestButton.current
+    if (button === null) return
+    const forward = (e: WheelEvent): void => forwardWheel(e, button, scroller.current ?? undefined)
+    button.addEventListener('wheel', forward, { passive: false })
+    return () => button.removeEventListener('wheel', forward)
+  }, [below])
+
   const latest = (): void => {
     stand.current = { at: 'end' }
     written.current = scroller.current!.scrollTop
@@ -414,6 +426,7 @@ export function Conversation<T extends ConversationItem>({
       </section>
       {below && (
         <div
+          ref={latestButton}
           data-slot="ai-conversation-latest"
           className="absolute bottom-2 left-1/2 -translate-x-1/2"
         >

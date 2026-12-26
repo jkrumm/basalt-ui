@@ -229,6 +229,26 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     await page.close()
   }, 120_000)
 
+  test('a wheel over the latest button moves the thread toward the end', async () => {
+    const page = await ready()
+    await scrollBy(page, -3000)
+    const button = page.locator(BUTTON)
+    await button.waitFor()
+    const before = await gap(page)
+    if (engine === 'webkit') {
+      // Mobile WebKit has no mouse wheel: the same turn is dispatched at the button.
+      await page.$eval(BUTTON, (el) =>
+        el.dispatchEvent(new WheelEvent('wheel', { deltaY: 400, bubbles: true, cancelable: true })),
+      )
+    } else {
+      await button.hover()
+      await page.mouse.wheel(0, 400)
+    }
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(before)
+    await page.close()
+  }, 120_000)
+
   test('older messages on top, and a picture or a card above the view, move nothing', async () => {
     const page = await ready()
     await scrollBy(page, -(await page.$eval(SCROLLER, (el) => el.scrollHeight / 2)))
