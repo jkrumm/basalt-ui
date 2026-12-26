@@ -1,7 +1,7 @@
 /**
  * The G4 freeze (v3-freeze-g4): the `./charts` value-export list is frozen at 13 (12, amended by
- * Issue 2306 for `IntervalTrack`), and the Heatmap and BandStrip marginals hold a ceiling no higher
- * than 4.0 KB that only a raise file can lift; the IntervalTrack marginal is seeded at its own.
+ * Issue 2306 for `IntervalTrack`), and the Heatmap and BandStrip marginals hold a capped ceiling
+ * that only a raise file can lift; the IntervalTrack marginal is seeded at its own.
  */
 import { describe, expect, test } from 'bun:test'
 import { tmpdir } from 'node:os'
@@ -35,12 +35,20 @@ describe('charts-api', () => {
   })
 })
 
+const CAPS: Readonly<Record<string, number>> = {
+  'charts-heatmap-marginal': 7660,
+  'charts-band-strip-marginal': 4700,
+}
+
 describe('charts-g4', () => {
-  test('both marginals hold their cap; the heat grid floor is 4700 B or less (raised in Issues 1627, 1872, 2468, 3760 and 4032)', () => {
+  test('both marginals hold their cap: BandStrip 4700 B, Heatmap 7660 B since the fixture no longer brings d3-scale for it (Issue 11871)', () => {
     const frozen = raisedRows(g4.rows).filter(
       (r) => !/interval-track|treemap|sankey|waffle|gauge|scatter/.test(r.id),
     )
-    for (const row of frozen) expect(row.ceiling).toBeLessThanOrEqual(4700)
+    expect(Object.fromEntries(frozen.map((r) => [r.id, r.ceiling <= (CAPS[r.id] ?? 0)]))).toEqual({
+      'charts-heatmap-marginal': true,
+      'charts-band-strip-marginal': true,
+    })
     expect(g4.rows.map((r) => r.id)).toEqual([
       'charts-heatmap-marginal',
       'charts-band-strip-marginal',

@@ -6,7 +6,18 @@ import { describe, expect, test } from 'bun:test'
 import { buildPaletteCss, BASALT } from './core'
 import { ROW_LINE_HEIGHT, SPACE, SPACE_STEP } from './palette'
 
-describe('BASALT chart geometry (single-sourced from SPACE_STEP)', () => {
+describe('BASALT chart geometry', () => {
+  test('its literals are the SPACE_STEP chart steps', () => {
+    expect(BASALT.dotR).toBe(SPACE_STEP.chartDotR)
+    expect(BASALT.legendGap).toBe(SPACE_STEP.chartLegendGap)
+    expect(BASALT.margin).toEqual({
+      top: SPACE_STEP.chartMarginTop,
+      right: SPACE_STEP.chartMarginRight,
+      bottom: SPACE_STEP.chartMarginBottom,
+      left: SPACE_STEP.chartMarginLeft,
+    })
+  })
+
   // Locks the shipped identity so a SPACE_STEP edit can't silently move chart geometry.
   test('dotR is 5', () => expect(BASALT.dotR).toBe(5))
   test('legendGap is 22', () => expect(BASALT.legendGap).toBe(22))

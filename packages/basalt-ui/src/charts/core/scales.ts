@@ -10,7 +10,6 @@ import type { LinearScale } from '@tanstack/charts/scales/linear'
 import { scalePoint } from '@tanstack/charts/scales/point'
 import { scaleUtc } from '@tanstack/charts/scales/time'
 import type { ChartPositionScaleOptions } from '@tanstack/charts/types/core'
-import { scaleLog } from 'd3-scale'
 import { reportOnce } from '../../common/validate'
 import { logExtent, logFraction, logHalfStep } from '../axis-gaps'
 import type { AxisConfig, ChartSeries, ChartX, XZoneSpec } from '../types'
@@ -184,13 +183,81 @@ export const warpFor = (log: boolean | undefined, turned?: boolean): Warp => {
   return turned === true ? TURNED_LINEAR : LINEAR_WARP
 }
 
-/** A configured y scale instance for a resolved domain: d3's log scale on `scale: 'log'` (the one the x axis takes), else linear. */
+/** What the engine asks of a configured scale, on a base-10 logarithm. It takes no `tickFormat`: every axis brings its own. */
+export type LogScale = {
+  (value: number | null | undefined): number | undefined
+  domain(): [number, number]
+  domain(values: Iterable<number>): LogScale
+  range(): [number, number]
+  range(values: Iterable<number>): LogScale
+  invert(position: number): number
+  ticks(count?: number): number[]
+  copy(): LogScale
+}
+
+/** `10 ** e` read as a decimal literal, so a negative power is the nearest double in every engine. */
+const pow10 = (e: number): number => Number(`1e${e}`)
+
+/** The round values of a log axis from `lo` to `hi`, ascending: the digits 1 to 9 of each decade, or
+ * whole decades when there are `count` or more, or linear ticks inside a domain too short for digits. */
+function logScaleTicks(lo: number, hi: number, count: number): number[] {
+  const [from, to] = [Math.log10(lo), Math.log10(hi)]
+  if (!(to - from < count))
+    return scaleLinear()
+      .domain([from, to])
+      .ticks(Math.min(to - from, count))
+      .map(pow10)
+  const out: number[] = []
+  for (let e = Math.floor(from); e <= Math.ceil(to); e++)
+    for (let digit = 1; digit < 10; digit++) {
+      const tick = e < 0 ? digit / pow10(-e) : digit * pow10(e)
+      if (tick >= lo && tick <= hi) out.push(tick)
+    }
+  return out.length * 2 < count ? scaleLinear().domain([lo, hi]).ticks(count) : out
+}
+
+/**
+ * A log scale over a positive domain, either way round. Our own because d3-scale's brings d3-color,
+ * d3-format and d3-interpolate into every chart; `scales.test.ts` compares the two.
+ */
+export function scaleLog(
+  domain: readonly [number, number] = [1, 10],
+  range: readonly [number, number] = [0, 1],
+): LogScale {
+  let [d0, d1] = domain
+  let [r0, r1] = range
+  const scale = ((value: number | null | undefined) => {
+    if (value === null || value === undefined || Number.isNaN(Number(value))) return undefined
+    const span = Math.log(d1) - Math.log(d0)
+    const t = span === 0 ? 0.5 : (Math.log(value) - Math.log(d0)) / span
+    return r0 * (1 - t) + r1 * t
+  }) as LogScale
+  scale.domain = ((values?: Iterable<number>) => {
+    if (values === undefined) return [d0, d1]
+    ;[d0, d1] = Array.from(values, Number) as [number, number]
+    return scale
+  }) as LogScale['domain']
+  scale.range = ((values?: Iterable<number>) => {
+    if (values === undefined) return [r0, r1]
+    ;[r0, r1] = Array.from(values, Number) as [number, number]
+    return scale
+  }) as LogScale['range']
+  scale.invert = (position) => {
+    const t = r1 === r0 ? 0.5 : (position - r0) / (r1 - r0)
+    return Math.exp(Math.log(d0) * (1 - t) + Math.log(d1) * t)
+  }
+  scale.ticks = (count = 10) =>
+    d1 < d0 ? logScaleTicks(d1, d0, count).toReversed() : logScaleTicks(d0, d1, count)
+  scale.copy = () => scaleLog([d0, d1], [r0, r1])
+  return scale
+}
+
+/** A configured y scale instance for a resolved domain: a log scale on `scale: 'log'` (the one the x axis takes), else linear. */
 export function yScaleFor<T>(
   cfg: AxisConfig<T> | undefined,
   domain: readonly [number, number],
-): LinearScale {
-  if (cfg?.scale === 'log')
-    return scaleLog().domain([domain[0], domain[1]]) as unknown as LinearScale
+): LinearScale | LogScale {
+  if (cfg?.scale === 'log') return scaleLog(domain)
   const linear = scaleLinear().domain([domain[0], domain[1]])
   return cfg?.nice ? linear.nice() : linear
 }
@@ -423,7 +490,7 @@ export function xScaleFor<X extends ChartX>(
     return {
       kind,
       band: false,
-      scale: scaleLog().domain(reversed ? [hi, lo] : [lo, hi]),
+      scale: scaleLog(reversed ? [hi, lo] : [lo, hi]),
       ...(reversed && { reversed: true as const }),
       values,
       halfStep: logHalfStep(nums, lo, hi),

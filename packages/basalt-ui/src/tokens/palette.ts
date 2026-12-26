@@ -407,18 +407,19 @@ function derivePaletteData() {
 
 export type PaletteData = ReturnType<typeof derivePaletteData>
 
-export const PALETTE_DATA = derivePaletteData()
+// Pure calls and pure reads: a bare property read would keep the derivation in a bundle that imports only `BP` or `p`.
+export const PALETTE_DATA = /* @__PURE__ */ derivePaletteData()
 
-export const SEMANTIC = PALETTE_DATA.SEMANTIC
+export const SEMANTIC = /* @__PURE__ */ (() => PALETTE_DATA.SEMANTIC)()
 
-export const STATUS = PALETTE_DATA.STATUS
+export const STATUS = /* @__PURE__ */ (() => PALETTE_DATA.STATUS)()
 
-export const NEUTRAL = PALETTE_DATA.NEUTRAL
+export const NEUTRAL = /* @__PURE__ */ (() => PALETTE_DATA.NEUTRAL)()
 
-export const INK = PALETTE_DATA.INK
+export const INK = /* @__PURE__ */ (() => PALETTE_DATA.INK)()
 
-export const ACCENT = PALETTE_DATA.ACCENT
+export const ACCENT = /* @__PURE__ */ (() => PALETTE_DATA.ACCENT)()
 
-export const FILL = PALETTE_DATA.FILL
+export const FILL = /* @__PURE__ */ (() => PALETTE_DATA.FILL)()
 
-export const SURFACE = PALETTE_DATA.SURFACE
+export const SURFACE = /* @__PURE__ */ (() => PALETTE_DATA.SURFACE)()

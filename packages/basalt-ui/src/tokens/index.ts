@@ -23,12 +23,11 @@ export {
   type MotionPresetName,
   type MotionSpring,
 } from './motion'
+export { alpha, BASALT } from './basalt'
 export {
-  alpha,
   buildPaletteCss,
   groupTokens,
   seriesTokens,
-  BASALT,
   type ColorPair,
   type RampEntry,
   type SeriesEntry,
