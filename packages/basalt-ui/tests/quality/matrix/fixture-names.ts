@@ -136,11 +136,16 @@ export const FIXTURE_TEXTS: ReadonlySet<string> = new Set([
   // the argument names of the assistant's tool call
   'supplier',
   'lines',
+  // the scatter chart's model lines
+  'Atlas',
+  'Nova',
 ])
 
 /** Whole texts that are a fixture record with a number. */
 export const FIXTURE_TEXT_PATTERNS: readonly RegExp[] = [
   /^(Floor|Booking) \d+$/,
+  // a scatter point's name: a model and its effort level
+  /^(Atlas [12]|Nova (Code|Mini)) (low|medium|high)$/,
   // the argument values of the assistant's tool call: a supplier id and its order lines
   /^sup-\d+$/,
   /^(\{"sku":"[\w-]+","qty":\d+\} ?)+$/,
