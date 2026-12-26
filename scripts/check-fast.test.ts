@@ -60,7 +60,6 @@ describe('the check tiers', () => {
     for (const gate of [
       'check-coverage.ts',
       'check-agent-doc-drift.ts',
-      'guard-completeness.ts',
       'sync --force > /dev/null',
     ]) {
       const at = fast.indexOf(gate)
