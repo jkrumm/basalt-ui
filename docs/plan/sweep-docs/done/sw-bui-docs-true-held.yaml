@@ -14,6 +14,8 @@ paths:
   - 'docs/release.md'
   - 'docs/validation.md'
   - 'tools/spikes/thin-skill-s7/fixture/AGENTS.md'
+issue: 11821
+outcome: done
 facts:
   why: |-
     Agents take these pages for the truth. 30 passages are wrong, repeated or needless; 2 of them make an agent act wrongly. AGENTS.md:52 asks for components in PascalCase files, while all 811 .tsx files of the package are kebab-case; docs/validation.md:8 and :30-32 name a smoke set and a test ledger that do not exist so.
