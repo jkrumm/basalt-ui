@@ -5,7 +5,7 @@
  * fades so a cut tab reads as more. The arrows are for a pointer alone: the arrow keys of the tab
  * list already walk every tab into view.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { cn } from '../core/cn'
@@ -34,6 +34,22 @@ function measure(home: HTMLElement): Cut {
     left: from > 1 ? box.left - origin : null,
     right: from + list.clientWidth < list.scrollWidth - 1 ? box.right - origin : null,
   }
+}
+
+/**
+ * Brings the selected tab whole into the strip's view, the nearer edge first. A tab wider than the
+ * strip stays where it is: it shows from the side the reader came to.
+ */
+function reveal(list: HTMLElement, home: HTMLElement): void {
+  const tab = home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+  if (tab === null) return
+  const view = list.getBoundingClientRect()
+  const own = tab.getBoundingClientRect()
+  const cutLeft = own.left - view.left
+  const cutRight = own.right - view.right
+  if (cutLeft < 0 && cutRight > 0) return
+  const shift = cutLeft < 0 ? cutLeft : Math.max(cutRight, 0)
+  if (shift !== 0) list.scrollBy?.({ left: shift, behavior: 'instant' })
 }
 
 function Arrow({
@@ -89,10 +105,14 @@ export function TabsScroller({
 }): ReactElement {
   const [home, setHome] = useState<HTMLDivElement | null>(null)
   const [cut, setCut] = useState<Cut>(WHOLE)
+  // Once the reader has scrolled the strip it is theirs: the selected tab is not brought back.
+  const touched = useRef(false)
 
   useIsomorphicLayoutEffect(() => {
     if (home === null) return undefined
     const read = (): void => {
+      const list = listOf(home)
+      if (list !== null && !touched.current) reveal(list, home)
       const next = measure(home)
       setCut((last) => (last.left === next.left && last.right === next.right ? last : next))
     }
@@ -113,6 +133,7 @@ export function TabsScroller({
   }, [home])
 
   const step = (way: -1 | 1): void => {
+    touched.current = true
     const list = home === null ? null : listOf(home)
     list?.scrollBy({ left: way * list.clientWidth * STEP })
   }
@@ -121,6 +142,15 @@ export function TabsScroller({
     <div
       ref={setHome}
       data-slot={slot}
+      onPointerDown={() => {
+        touched.current = true
+      }}
+      onWheel={() => {
+        touched.current = true
+      }}
+      onTouchStart={() => {
+        touched.current = true
+      }}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
       // below `regular` it keeps the fade's width free at its end instead.
       className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"

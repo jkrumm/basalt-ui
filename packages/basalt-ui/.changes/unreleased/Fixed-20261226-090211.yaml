@@ -1,0 +1,5 @@
+kind: Fixed
+body: The page bar's tab strip brings the selected tab back into view when a late count widens it, unless the reader has scrolled the strip.
+time: 2026-12-26T09:02:11.431754+01:00
+custom:
+    Issues: "11828"
