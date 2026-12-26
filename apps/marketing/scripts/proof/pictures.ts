@@ -53,26 +53,11 @@ export const SHOTS: readonly Shot[] = [
     watch: ["apps/playground/src/routes/kit/dashboard.tsx", ...TOKENS],
     alt: "Dashboard with a price chart colored by a score and a table of cycle returns",
   },
-  // the accent seeds are shown on the overview: the Dashboard's chart colors barely follow the accent
   {
     id: "overview",
     route: "/",
     watch: ["apps/playground/src/routes/index.tsx", ...TOKENS],
     alt: "Company overview with key figures, a bar chart and lists",
-  },
-  {
-    id: "overview-violet",
-    route: "/",
-    accent: "violet",
-    watch: ["apps/playground/src/routes/index.tsx", "apps/playground/src/accents.css", ...TOKENS],
-    alt: "The same overview with a violet accent",
-  },
-  {
-    id: "overview-orange",
-    route: "/",
-    accent: "orange",
-    watch: ["apps/playground/src/routes/index.tsx", "apps/playground/src/accents.css", ...TOKENS],
-    alt: "The same overview with an orange accent",
   },
   {
     id: "table",
@@ -98,24 +83,6 @@ export const SHOTS: readonly Shot[] = [
     route: "/ref/assistant",
     watch: ["apps/playground/src/routes/ref/assistant.tsx", ...TOKENS],
     alt: "AI chat that answers with a table and asks for approval",
-  },
-  {
-    id: "phone-list",
-    route: "/ref/mail",
-    watch: ["apps/playground/src/routes/ref/mail.tsx", ...TOKENS],
-    alt: "Mail list, with the open conversation beside it on a wide screen",
-    prepare: async (page, viewport) => {
-      if (viewport === "desktop") await page.locator('[data-mail-open="mail-1"]').click();
-    },
-  },
-  {
-    id: "form",
-    route: "/kit/forms/whole",
-    watch: ["apps/playground/src/routes/kit/forms/whole.tsx", ...TOKENS],
-    alt: "A dialog form that creates a record, over the list it adds to",
-    prepare: async (page) => {
-      await page.getByRole("button", { name: "New service" }).click();
-    },
   },
   {
     id: "forms",
