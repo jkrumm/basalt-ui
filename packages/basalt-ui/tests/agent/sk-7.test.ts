@@ -109,10 +109,17 @@ describe('sk-7 references', () => {
       const name = /^name: (.+)$/m.exec(read(join(pkgRoot, 'docs', f)))?.[1]
       if (name) docs.set(name.trim(), f)
     }
+    let linked = 0
     for (const name of CONTENT) {
       const text = refText(name)
-      for (const m of text.matchAll(/\[([A-Za-z]\w*)\]\(docs\/([\w-]+\.md)\)/g)) {
-        expect(docs.get(m[1] as string)).toBe(m[2] as string)
+      for (const m of text.matchAll(
+        /\[([A-Za-z]\w*)\]\(node_modules\/basalt-ui\/docs\/([\w-]+\.md)\)/g,
+      )) {
+        const [, id = '', file = ''] = m
+        linked++
+        // A part of a composite has no doc of its own: its parent's doc heads it.
+        const heads = read(join(pkgRoot, 'docs', file)).includes(`\n### \`${id}\`\n`)
+        expect({ id, file, ok: docs.get(id) === file || heads }).toEqual({ id, file, ok: true })
       }
       const prose = text.replace(/\[[^\]]*\]\([^)]*\)/g, '')
       for (const m of prose.matchAll(/`([A-Za-z]\w*)(?:\(\))?`/g)) {
@@ -123,6 +130,7 @@ describe('sk-7 references', () => {
         }
       }
     }
+    expect(linked).toBeGreaterThan(0)
   })
 
   test('every playground region a reference cites exists', () => {
