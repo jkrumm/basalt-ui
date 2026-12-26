@@ -19,6 +19,9 @@ import type { PaletteItem } from './rank'
  * palette suspends the app's keys. A key that runs an action is a `defineCommands` entry instead.
  * Inside a `Dialog` or another popup, pass `capture: true` with the popup as `target`: the popup
  * stops the arrow, Home, End and Page keys before a default listener sees them.
+ * While an `AlertDialog` (a `ConfirmDialog`) is open, a key that types a character (`5`, `Shift+K`,
+ * `Space`, the last step of `G E`) rests, unless its `target` is inside that dialog. Enter, Escape, the
+ * arrows and chords with `Mod`, `Ctrl`, `Meta` or `Alt` fire as before.
  * A second shell in one document may bind the same key: `conflictBehavior` defaults to `'allow'` here
  * (as for the shell's own chords), so no "already registered" warning; pass `'warn'` to get it back.
  * A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
@@ -39,16 +42,49 @@ import type { PaletteItem } from './rank'
  * // Arrow keys in a dialog: the popup ref is the target, `capture` runs before the popup's handler
  * useHotkey('ArrowRight', next, { target: popupRef, capture: true, enabled: open })
  */
-export const useHotkey = ((
-  hotkey: unknown,
-  callback: unknown,
-  options?: { conflictBehavior?: 'warn' | 'error' | 'replace' | 'allow' | undefined },
-): void =>
+export const useHotkey = ((hotkey: unknown, callback: AppCallback, options?: AppOptions): void => {
+  // The engine prevents and stops a chord before the callback, so a resting key needs both done here.
+  // It still counts a prevention made in the callback as its own, so its other bindings fire as before.
+  // A sequence keeps the engine's: it also prevents the steps before the last one.
+  const chord = !Array.isArray(hotkey)
   engineUseHotkey(
     hotkey as never,
-    callback as never,
-    { ...options, conflictBehavior: options?.conflictBehavior ?? 'allow' } as never,
-  )) as typeof engineUseHotkey
+    ((event: KeyboardEvent, context: unknown): void => {
+      if (restsUnderQuestion(event, options?.target)) return
+      if (chord && (options?.preventDefault ?? true)) event.preventDefault()
+      if (chord && (options?.stopPropagation ?? true)) event.stopPropagation()
+      callback(event, context)
+    }) as never,
+    {
+      ...options,
+      ...(chord && { preventDefault: false, stopPropagation: false }),
+      conflictBehavior: options?.conflictBehavior ?? 'allow',
+    } as never,
+  )
+}) as typeof engineUseHotkey
+
+type AppCallback = (event: KeyboardEvent, context: unknown) => void
+
+type AppOptions = {
+  target?: EventTarget | { readonly current: EventTarget | null } | null | undefined
+  preventDefault?: boolean | undefined
+  stopPropagation?: boolean | undefined
+  conflictBehavior?: 'warn' | 'error' | 'replace' | 'allow' | undefined
+}
+
+/** The open `AlertDialog`, which asks for an answer: the keys of the page under it wait. */
+function openQuestion(): Element | null {
+  return document.querySelector('[role="alertdialog"][data-open]')
+}
+
+/** Whether an app key that types a character waits for an open question it is not bound inside. */
+function restsUnderQuestion(event: KeyboardEvent, target: AppOptions['target']): boolean {
+  if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return false
+  const modal = openQuestion()
+  if (modal === null) return false
+  const node = target && 'current' in target ? target.current : target
+  return !(node instanceof Node && modal.contains(node))
+}
 
 /** A key of the app's own as the shortcut list takes it. */
 export type AppShortcut = Pick<PaletteItem, 'id' | 'label' | 'group' | 'steps'>
@@ -121,7 +157,7 @@ export type Bindable = {
  */
 function runnable<T extends Bindable>(group: readonly T[]): T[] {
   const enabled = (item: T): boolean => item.enabled?.() !== false
-  const modal = document.querySelector('[role="alertdialog"][data-open]')
+  const modal = openQuestion()
   if (modal === null) {
     const scope = currentArea()
     return group.filter((item) => (item.area === undefined || item.area === scope) && enabled(item))
