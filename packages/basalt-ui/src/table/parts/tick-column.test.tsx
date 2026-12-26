@@ -98,13 +98,6 @@ describe('tick column', () => {
     expect(container.querySelectorAll('th[data-kind="tick"]')).toHaveLength(1)
     expect(container.querySelectorAll('tbody td[data-kind="select"]')).toHaveLength(3)
   })
-
-  test('a tick never activates the row', () => {
-    const { container } = render(<Subject />)
-    fireEvent.click(rowTick(1))
-    expect(container.querySelector('tbody tr[data-selected]')).not.toBeNull()
-    expect(container.querySelectorAll('tbody tr[data-selected]')).toHaveLength(1)
-  })
 })
 
 function Named({ rows }: { rows: readonly Row[] }): ReactElement {

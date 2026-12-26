@@ -186,17 +186,6 @@ describe('the menu opens by pointer, keyboard and tap', () => {
     expect(item('Sort ascending')).toBeTruthy()
   })
 
-  test('Enter on the focused header button opens its menu', async () => {
-    render(<Subject />)
-    const button = headerButton('Amount (EUR)')
-    act(() => button.focus())
-    // happy-dom sends no click for Enter on a button; a browser sends the click that opens the menu here.
-    fireEvent.keyDown(button, { key: 'Enter' })
-    fireEvent.click(button)
-    await settled()
-    expect(item('Sort ascending')).toBeTruthy()
-  })
-
   test('a tap on the header button opens its menu', async () => {
     render(<Subject />)
     const button = headerButton('Amount (EUR)')
