@@ -191,8 +191,9 @@ describe('rendered', () => {
     document.body.innerHTML = ''
   })
 
-  const chart = (onMarks: (p: ChartPlot<Row>) => void, height = 200) => (
+  const chart = (onMarks: (p: ChartPlot<Row>) => void, height = 200, selectable = false) => (
     <CartesianChart
+      {...(selectable && { selection: { selected: null, onSelect: () => {} } })}
       label="C"
       data={data}
       x={{ value: x }}
@@ -247,6 +248,12 @@ describe('rendered', () => {
     expect(seen.length).toBe(settled)
     // One frame-sized pass, then the measured one(s): never an unbounded chase.
     expect(settled).toBeLessThan(8)
+  })
+
+  test('a chart with selection gets the measured plot too', async () => {
+    const seen: number[] = []
+    await mount(chart((p) => seen.push(p.plotHeight), 200, true))
+    await settle({ until: () => expect(seen.at(-1) as number).toBeLessThan(seen[0] as number) })
   })
 
   test('a chart that never reads the plot size builds once', async () => {

@@ -9,7 +9,6 @@ import { keyedSelection } from '@tanstack/charts/selection'
 import type { KeyedSelection } from '@tanstack/charts/selection'
 import type { CartesianDefinition } from '../core/compile'
 import type { ChartSelection } from '../contract'
-import { isRich, markRich } from '../core/rich-tooltip'
 import type { ChartX } from '../types'
 
 /** What the engine hands a selection: the plotted row, which carries its datum. */
@@ -39,14 +38,13 @@ export function chartSelection<D>(
 }
 
 /**
- * The compiled definition with its selection controller. The rich-tooltip flag is keyed on the
- * definition object, so the selected copy carries it on.
+ * The compiled definition with its selection controller, set on the object the compiler returned:
+ * plot reads and the rich-tooltip flag are keyed on it, so a copy would lose them.
  */
 export function withSelection(
   compiled: CartesianDefinition,
   controller: CartesianDefinition['selection'] | undefined,
 ): CartesianDefinition {
   if (controller === undefined) return compiled
-  const selected = { ...compiled, selection: controller }
-  return isRich(compiled) ? markRich(selected) : selected
+  return Object.assign(compiled, { selection: controller })
 }
