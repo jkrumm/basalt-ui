@@ -432,6 +432,10 @@ after_publish() {
   rerun="git fetch --tags && bun scripts/bump-issues.ts --from $last_tag --to $to"
   { git fetch origin --tags --quiet && bun scripts/bump-issues.ts --from "$last_tag" --to "$to"; } ||
     die "v$version is published, but the bump Issues are not all filed (above). Do not release again; rerun: $rerun"
+
+  # One signal for the parts shipped a week ago that no public page shows (docs/release.md § Parts no page shows).
+  bun scripts/shown.ts --file ||
+    echo "warning: the parts no page shows were not filed (above): rerun bun scripts/shown.ts --file" >&2
 }
 
 # finish_release <version> <sha>

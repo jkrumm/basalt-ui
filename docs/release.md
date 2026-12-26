@@ -166,6 +166,15 @@ app the release is relevant to, and prints one line per app with the verdict and
   `git fetch --tags && bun scripts/bump-issues.ts --from <previous tag> --to <new tag>`.
 - `--dry-run` prints the verdicts and the facts and files nothing; `make release-dry` runs it against `HEAD`.
 
+## Parts no page shows
+
+Each release reads recently shipped parts and files one signal for those no public page shows. After the bump Issues, `bun scripts/shown.ts --file` does this, and a failure only warns.
+
+- Recently shipped means shipped between 30 and 7 days ago: PascalCase keys of `consumers.json`, still present today, that the newest tag older than 7 days has and the newest tag older than 30 days lacks.
+- A part's page is the first one reaching an app file that imports it from `basalt-ui` or `basalt-ui/*`. Demo pages (`apps/playground/src/routes`, without test fixtures) precede site pages (`apps/marketing/src/pages`, without `lab/` and `404`).
+- A part drawn only by a content collection's article reads as `no page`, because no page imports the article.
+- `--part <Name>` prints one part's page. Without `--file`, nothing is filed. `--file --dry-run` prints the signal.
+
 ## The wrapper
 
 `scripts/release.sh` is the front door to two workflows, and replaces neither. **Make Release**
