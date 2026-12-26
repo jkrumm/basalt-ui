@@ -153,9 +153,11 @@ export function useCursorFocus<D>(
     y?: ((d: D) => number | null) | undefined
     descending?: boolean | undefined
     label: string
+    /** Enter on the focused item: the wrapper owns the keys, so the engine's own Enter is off. */
+    select?: ((d: D) => void) | undefined
   },
 ): HostFocusProps | undefined {
-  const { group, x, y, descending, label } = options
+  const { group, x, y, descending, label, select } = options
   const role = useText(mark)('mark.chartRole')
   const follow = useEffectEvent(() => {
     if (focus === undefined) return
@@ -189,7 +191,7 @@ export function useCursorFocus<D>(
   }
   // From rest ArrowLeft enters at the oldest point, as the engine's own keyboard does for a chart
   // without a `focus` (a list or a heat grid, stepping by `focus.step`, still enters it at the last).
-  return hostFocusProps(
+  const wrapper = hostFocusProps(
     focus,
     { label, role },
     (key, index) =>
@@ -203,6 +205,21 @@ export function useCursorFocus<D>(
       ),
     publish,
   )
+  if (select === undefined) return wrapper
+  return {
+    ...wrapper,
+    onKeyDown: (event) => {
+      if (event.key !== 'Enter') return wrapper.onKeyDown(event)
+      // A control inside the chart keeps its own Enter.
+      if (event.target !== event.currentTarget) return
+      // A held run is no single datum; the store's index, as a key may not have rendered yet.
+      const { index, indexes } = storeOf(focus).read(focus.items)
+      const d = index === null || indexes.length > 1 ? undefined : focus.items[index]
+      if (d === undefined) return
+      event.preventDefault()
+      select(d)
+    },
+  }
 }
 
 /**

@@ -501,6 +501,11 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     y: pointY,
     descending: props.nearest?.descending,
     label: ariaLabel,
+    select:
+      selection &&
+      ((d: D): void => {
+        if (data.includes(d)) selection.onSelect(selection.selected === d ? null : d)
+      }),
   })
   const ownsKeys = hostFocus !== undefined
   // A held span (a list row that stands for a run of items) is drawn as one x band in the row
