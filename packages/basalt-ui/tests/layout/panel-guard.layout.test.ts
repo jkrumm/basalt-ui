@@ -10,7 +10,6 @@
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
-import { LAYOUT_TARGET } from './shell-slots'
 import { closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { Viewport } from './harness'
 
@@ -19,7 +18,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 type Frame = NonNullable<ShellFrameSpec['shellFrame']>
 const specOf = (shellFrame: Frame): ShellFrameSpec => ({ sections: [], shellFrame })

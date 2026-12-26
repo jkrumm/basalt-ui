@@ -24,21 +24,6 @@ import { FACES_LOADED, withFaces } from './faces'
 import { carriedFixture, sharedChrome } from './shared'
 import { MAIN } from './slots'
 
-// ── Overlay census registry ───────────────────────────────────────────────────────────────────
-
-/**
- * The selectors `census()` counts. The engine knows only the framework-neutral one; a selector that
- * belongs to a component library is REGISTERED by the module that owns that library's names, so the
- * engine never has to import a composite to count its overlays.
- */
-const overlaySelectors: string[] = ['[role="dialog"]']
-
-export function registerOverlaySelectors(...selectors: readonly string[]): void {
-  for (const selector of selectors) {
-    if (!overlaySelectors.includes(selector)) overlaySelectors.push(selector)
-  }
-}
-
 // ── Types ─────────────────────────────────────────────────────────────────────────────────────
 
 export type Viewport = { readonly name: string; readonly width: number; readonly height: number }
@@ -142,9 +127,8 @@ export type LayoutPage = {
 
 // ── Build + serve + launch ────────────────────────────────────────────────────────────────────
 
-// Read when a suite boots, not at module load: `shell-target.ts` sets these per shell file to point
-// the suite at the 2.x oracle checkout or the v3 fixture, and a whole-directory run shares this
-// module across files. Unset, they fall back to this tree's fixture.
+// Read when a suite boots, not at module load: `shell-target.ts` sets these per shell file, and a
+// whole-directory run shares this module across files. Unset, they fall back to this tree's fixture.
 const fixtureEntry = (): string =>
   process.env['LAYOUT_FIXTURE_ENTRY'] ?? new URL('../fixture/v3/main.tsx', import.meta.url).pathname
 const fixtureHtmlPath = (): string =>
@@ -652,11 +636,11 @@ async function openPage({
       ),
     census: () =>
       page.evaluate(
-        (sels) => ({
-          counts: Object.fromEntries(sels.map((s) => [s, document.querySelectorAll(s).length])),
+        (sel) => ({
+          counts: { [sel]: document.querySelectorAll(sel).length },
           bodyOverflow: getComputedStyle(document.body).overflow,
         }),
-        [...overlaySelectors],
+        '[role="dialog"]',
       ),
     navigations: () => page.evaluate(() => [...window.basaltNavigations]),
     async tap(selector) {

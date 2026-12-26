@@ -5,14 +5,11 @@
  *   band under the header, where only the primary stays and the other folds into the one overflow menu;
  * - at 1800 the first content row starts one page gutter under the chrome's last rule, the band's
  *   when the page has one and the header's when it has none (owner review 1: the page top).
- *
- * v3 only: the 2.x oracle has neither the `mobile` fold nor the page inset.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import { providedSlots } from './fixture/v3/registry'
 import type { FixtureSpec } from './fixture/spec'
-import { LAYOUT_TARGET } from './shell-slots'
 import { PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { Viewport } from './harness'
 import { slot } from './harness/slots'
@@ -22,8 +19,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const runnable =
-  ready && LAYOUT_TARGET === 'v3' && ['shell-header-row'].every((s) => providedSlots().has(s))
+const runnable = ready && ['shell-header-row'].every((s) => providedSlots().has(s))
 const layout = runnable ? describe : describe.skip
 
 const DESKTOP_1800: Viewport = { name: 'wide desktop', width: 1800, height: 1200 }

@@ -10,15 +10,13 @@
  * - the skip link is the first tab stop and moves focus into `Main`;
  * - a table row's `detail` opens in the page's `PageAside` with no host wired, under `detailTitle(row)`;
  * - a 100-row page prints every page, not the 24 rows a clipped scrollport showed.
- *
- * v3 only: the 2.x oracle has no `AppShell`.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { providedSlots } from './fixture/v3/registry'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
-import { LAYOUT_TARGET, PANEL_WIDTH_LOSS, S, SHELL_GEOMETRY } from './shell-slots'
+import { PANEL_WIDTH_LOSS, S, SHELL_GEOMETRY } from './shell-slots'
 import {
   DESKTOP_1440,
   LAPTOP_1024,
@@ -37,7 +35,6 @@ afterAll(closeLayoutSuite)
 
 const runnable =
   ready &&
-  LAYOUT_TARGET === 'v3' &&
   ['shell-header', 'shell-main', 'shell-aside', 'shell-rail', 'shell-phone-bar'].every((name) =>
     providedSlots().has(name),
   )

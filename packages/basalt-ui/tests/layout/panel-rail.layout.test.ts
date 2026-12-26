@@ -11,7 +11,6 @@
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { PanelRailSpec } from './fixture/v3/scenarios/panel-rail'
-import { LAYOUT_TARGET } from './shell-slots'
 import { PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { Viewport } from './harness'
 
@@ -20,7 +19,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 const SPEC: PanelRailSpec = { sections: [], panelRail: {} }
 const STRIP = '[data-slot="panel-rail-strip"]'

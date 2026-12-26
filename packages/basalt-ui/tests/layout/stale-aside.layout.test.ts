@@ -12,7 +12,6 @@
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { StaleAsideSpec } from './fixture/v3/scenarios/stale-aside'
-import { LAYOUT_TARGET } from './shell-slots'
 import { closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { Viewport } from './harness'
 
@@ -21,7 +20,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 const WIDE: Viewport = { name: 'wide', width: 1800, height: 900 }
 const SPEC: StaleAsideSpec = { sections: [], staleAside: {} }

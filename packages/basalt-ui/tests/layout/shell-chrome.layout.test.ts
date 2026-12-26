@@ -1,22 +1,18 @@
 /**
- * The SHELL'S OWN CHROME, measured across the width range — the header row, the page gutter and the
- * sidebar's footer rhythm.
+ * The SHELL'S OWN CHROME, measured across the width range — the header row and the sidebar's
+ * footer rhythm.
  *
  * WHY THIS FILE EXISTS, and why it is not more cases in `no-horizontal-overflow`. That guard owns
  * ONE property ("the page does not scroll sideways") and owns it well; what it cannot say is WHERE
- * the width went. Three of the current chrome round's changes are exactly that kind of claim:
+ * the width went. Two claims are exactly of that kind:
  *
  *  - the header row folds by MEASURED width (`planBarFold`: icon-only, then into `More`) against
  *    `.lead`'s 96px floor — a pair that is only correct TOGETHER (`shell/app-header.module.css`
  *    states the arithmetic), and was measured on a real page but never pinned;
- *  - the page gutter became RESPONSIVE (`{ base: appShellInsetMobile, sm: appShellInset, md: appShellInsetExpanded }` on both
- *    `AppShell` and `AppShell.Header`), so the header, the band and Main now all have to land on
- *    ONE number and step at ONE width;
  *  - the sidebar footer stopped stacking flush on the scroll region.
  *
- * None of the three is observable in happy-dom: two are decided by a media query it answers with a
- * single hard-coded width, and the third is a `getBoundingClientRect` on boxes it reports as
- * `new DOMRect()`.
+ * Neither is observable in happy-dom: it answers a media query with a single hard-coded width and
+ * reports every `getBoundingClientRect` as `new DOMRect()`. The page gutter is `shell-frame`'s.
  *
  * SCOPE, same discipline as every file here: geometry, computed box, viewport-driven state. Which
  * TIER a control resolves to is `theme/spacing.test.ts`'s; which token carries which number is
@@ -24,12 +20,10 @@
  */
 import { describeShell, acquireShellTarget } from './shell-target'
 import { afterAll, expect } from 'bun:test'
-import { LAYOUT_TARGET, S, SHELL_GEOMETRY } from './shell-slots'
-import type { ShellSlot } from './shell-slots'
+import { S, SHELL_GEOMETRY } from './shell-slots'
 import { SPACE, SPACE_STEP } from '../../src/tokens/palette'
-import { SIZE_CLASSES } from '../../src/tokens/size-classes'
 import type { FixtureSpec } from './fixture/spec'
-import type { LayoutPage, Named, Viewport } from './harness'
+import type { LayoutPage } from './harness'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -93,13 +87,6 @@ const HEADER_PAGE: FixtureSpec = {
 /** Every width this suite claims to cover, narrowest first — the sweep the guard used to skip. */
 const SWEEP = [PHONE_SMALL, PHONE, TABLET_768, LAPTOP_900, LAPTOP_1024] as const
 
-/**
- * `theme.breakpoints.sm` in pixels — the medium size class's floor (`SIZE_CLASSES`). Every CSS module
- * writes its max-width twin as a literal (`breakpoint-literals.test.ts` pins them), so the two sides
- * of the step are one px apart.
- */
-const SM_PX = SIZE_CLASSES.medium
-
 /** A resolved computed length, in px. Throws rather than returning `NaN` on a value that is not one. */
 async function computedPx(p: LayoutPage, selector: string, property: string): Promise<number> {
   const raw = await p.computed(selector, property)
@@ -111,46 +98,6 @@ async function computedPx(p: LayoutPage, selector: string, property: string): Pr
     )
   }
   return value
-}
-
-/**
- * Both inline sides of one box's padding, asserted against ONE expected number.
- *
- * Both sides, not one: the gutter is an ALIGNMENT constraint (the page's first column on the
- * sidebar nav icon column's x) and a one-sided check would pass a `padding-inline-start` that was
- * moved on its own — which is exactly the shape `app-main.module.css`'s `display-mode: standalone`
- * rule already writes deliberately on the right.
- */
-async function expectInlinePadding(
-  p: LayoutPage,
-  name: string,
-  selector: string,
-  expected: number,
-  why: string,
-): Promise<void> {
-  const left = await computedPx(p, selector, 'padding-left')
-  const right = await computedPx(p, selector, 'padding-right')
-  if (Math.abs(left - expected) <= 0.5 && Math.abs(right - expected) <= 0.5) return
-  throw new Error(
-    `\nLAYOUT INVARIANT VIOLATED — ${why}\n\n` +
-      `  ${name} padding-left  = ${left.toFixed(1)}px\n` +
-      `  ${name} padding-right = ${right.toFixed(1)}px\n` +
-      `  viewport ${p.viewport.width}x${p.viewport.height} (${p.viewport.name})\n\n` +
-      `  expected: both = ${expected.toFixed(1)}px\n`,
-  )
-}
-
-/** The slice of the header row to the RIGHT of the breadcrumb — where every control must live. */
-function rightOfLead(row: Named, lead: Named): Named {
-  return {
-    name: 'right of the crumb',
-    box: {
-      ...row.box,
-      x: lead.box.right,
-      left: lead.box.right,
-      width: Math.max(0, row.box.right - lead.box.right),
-    },
-  }
 }
 
 /**
@@ -168,14 +115,6 @@ async function collapseSidebar(p: LayoutPage): Promise<void> {
       document.getAnimations().every((a) => a.playState !== 'running'),
     [S('shell-rail'), SHELL_GEOMETRY.railCollapsed] as const,
   )
-  await p.settle()
-}
-
-/** Publishes the opt-in native title-bar inset the way a consumer does — on the root element. */
-async function setLeadInset(p: LayoutPage, value: string): Promise<void> {
-  await p.raw.evaluate((v) => {
-    document.documentElement.style.setProperty('--basalt-shell-lead-inset', v)
-  }, value)
   await p.settle()
 }
 
@@ -217,21 +156,6 @@ const UNLABELLED: FixtureSpec = {
   sidebar: { account: true, settings: 2 },
 }
 
-/**
- * v3 measures the page-bar band by its own slot (`page-bar`, in-flow under the header), where 2.x had
- * a band element of the shell's (`shell-band`).
- */
-const BAND: ShellSlot = LAYOUT_TARGET === 'v3' ? 'page-bar' : 'shell-band'
-
-/**
- * Cases that grade a 2.x-only road and are not registered on v3: the shell's padding on `Main` and
- * the header (v3's gutter lives on `Page` and is pinned by `shell-frame`: 8, 12, 16 beside the 240,
- * 48, 0 rail), the `headerHeight` prop and `--basalt-shell-lead-inset` (both retired by concept
- * section 7; `chrome="native-overlay"` replaces them in v3-shell-i8-commands). Registering nothing,
- * not a skip, keeps the printed skip count honest.
- */
-const V2_ONLY = LAYOUT_TARGET === 'v2'
-
 /** A foldable parent with a count, and one with a child active. */
 const FOLDING_RAIL: FixtureSpec = {
   sections: [
@@ -262,7 +186,7 @@ describeShell(
   'shell chrome — the header row, the gutter, the sidebar footer',
   [
     'shell-aside',
-    BAND,
+    'page-bar',
     'shell-brand-zone',
     'shell-breadcrumb',
     'shell-header',
@@ -284,19 +208,8 @@ describeShell(
     /**
      * THE HEADER ROW FITS ITS BAND, at every width — including the 768–1024 band nothing sampled.
      *
-     * Two failures, deliberately separate, because the row can break in two directions and only one
-     * of them is visible from the outside.
-     *
-     * OUTWARD: the row's items overflow to the RIGHT (`.bar` is a plain `flex-start` row), so the
-     * globals leave the band. That is the shape the page-level overflow guard also catches, one
-     * region up, and it is asserted here so the failure names the header instead of the document.
-     *
-     * INWARD: the controls overflow LEFTWARD out of `.pageBar`, because that box is
-     * `justify-content: flex-end` and a flex container overflows towards its start. That one is
-     * INVISIBLE to every document-width reading — nothing gets wider, the sync button simply paints
-     * on top of the page title (MEASURED once, in Chrome: title 119.7–197.1, sync button 158.3–188.3).
-     * `.pageBar` is `flex: 0 0 auto` with no `min-width: 0` beneath it precisely so this cannot
-     * happen; this is the assertion that says so.
+     * The row does not wrap, so items that do not fit leave the band on the right. The page-level
+     * overflow guard also catches that, one region up; asserted here so the failure names the header.
      */
     for (const viewport of SWEEP) {
       test(`the header row fits its band (${viewport.width}px, ${viewport.name})`, async () => {
@@ -306,28 +219,12 @@ describeShell(
         const row = await p.box('header row', S('shell-header-row'))
         const lead = await p.box('crumb side', S('shell-lead'))
         const globals = await p.box('globals', S('shell-trail'))
-        // v3 hosts no page action in the header: a page's actions end its band, under the strip.
-        const hosted = (await p.count(S('shell-page-bar-host'))) > 0
-        const pageBar = hosted ? [await p.box('page actions', S('shell-page-bar-host'))] : []
-
-        for (const slot of [lead, ...pageBar, globals]) {
+        for (const slot of [lead, globals]) {
           expectFullyInside(
             slot,
             row,
             'every slot of the header row stays inside the row — the row does not fold, so a row ' +
               'that does not fit spills its LAST item out of the band instead of shrinking',
-            viewport,
-          )
-        }
-
-        const bounds = rightOfLead(row, lead)
-        for (const box of hosted ? await p.boxes(`${S('shell-page-bar-host')} > *`) : []) {
-          expectFullyInside(
-            { name: 'row-1 content', box },
-            bounds,
-            "row 1's controls may never paint over the breadcrumb — `.pageBar` is " +
-              '`justify-content: flex-end`, so content it cannot fit overflows LEFTWARD and nothing ' +
-              'about the page gets wider when it does',
             viewport,
           )
         }
@@ -377,118 +274,6 @@ describeShell(
             'BEFORE `.lead` goes under its own `min-width`\n',
         )
       })
-    }
-
-    if (V2_ONLY) {
-      /**
-       * THE RESPONSIVE PAGE GUTTER — one number, three boxes, one step.
-       *
-       * THE DECISION, since the brief asked for it explicitly: the expected values are READ FROM THE
-       * TOKEN TABLE (`SPACE_STEP.appShellInset` / `.appShellInsetMobile`), not hardcoded here.
-       *
-       * Hardcoding 20 and 8 would make this file fail on a deliberate retune, and that failure would be
-       * NOISE — `theme/spacing.test.ts` already pins both literals by value, beside the var names they
-       * emit, which is the right home for "the token is 20". A second copy buys no coverage and makes
-       * one intended change red in two places, which is how a test earns a reputation for being
-       * something you edit rather than something you believe.
-       *
-       * What is asserted instead is the part no value test can see, and the part that actually broke
-       * here: that the number REACHES the box, that all three boxes get the SAME one, and that the pair
-       * really is a pair. `expectPairIsResponsive` below is what keeps this from being unfalsifiable —
-       * a "responsive" gutter whose two halves collapsed to one value would satisfy every reading below
-       * and is a real regression, so it is checked directly rather than implied.
-       *
-       * The two props take DIFFERENT roads — `AppShell padding` through
-       * the shell padding var, the header `px` through its own style prop — and only
-       * agree because both resolve `sm` from one breakpoint table. That is exactly the kind of
-       * agreement that can drift, and exactly what a real browser is for.
-       */
-      test('the mobile and desktop gutters are a genuine pair', () => {
-        const mobile = SPACE_STEP.appShellInsetMobile
-        const desktop = SPACE_STEP.appShellInset
-        if (mobile < desktop) return
-        throw new Error(
-          'LAYOUT: the page gutter is declared as a responsive pair, and the pair collapsed — ' +
-            `appShellInsetMobile = ${mobile}, appShellInset = ${desktop}. Every assertion below would ` +
-            'still pass with one value at both widths, which is why this is checked on its own.',
-        )
-      })
-
-      for (const [viewport, expected] of [
-        [
-          { name: 'one px under sm', width: SM_PX - 1, height: 720 },
-          SPACE_STEP.appShellInsetMobile,
-        ],
-        [{ name: 'sm exactly', width: SM_PX, height: 720 }, SPACE_STEP.appShellInset],
-        // The expanded class widens the gutter (SPEC D7 trial): `md` is the expanded floor.
-        [
-          { name: 'one px under expanded', width: SIZE_CLASSES.expanded - 1, height: 720 },
-          SPACE_STEP.appShellInset,
-        ],
-        [
-          { name: 'expanded exactly', width: SIZE_CLASSES.expanded, height: 720 },
-          SPACE_STEP.appShellInsetExpanded,
-        ],
-      ] as const satisfies readonly (readonly [Viewport, number])[]) {
-        test(`the gutter is ${expected}px at ${viewport.width}px (${viewport.name})`, async () => {
-          const p = await openFixture(HEADER_PAGE, viewport)
-          await p.settle()
-
-          await expectInlinePadding(
-            p,
-            'AppShell.Main',
-            S('shell-main'),
-            expected,
-            'the page gutter steps at `theme.breakpoints.sm` and nowhere else — below it the phone ' +
-              "gets 10px more line width a side, at and above it the page's first column lands on " +
-              "the sidebar nav icon column's x across the seam",
-          )
-          await expectInlinePadding(
-            p,
-            'AppShell.Header',
-            S('shell-header'),
-            expected,
-            'the header takes the SAME gutter as Main by a different road (a style prop, ' +
-              "not the shell padding var) — the breadcrumb's left edge and the globals' right edge " +
-              "land on the card column's edges only while the two agree",
-          )
-        })
-      }
-
-      /**
-       * THE GUTTER IS SPLIT BY AXIS — inline is the responsive pair, block is a rung of the stack scale.
-       *
-       * `.main`'s padding is not a shorthand of one value: inline tracks `--app-shell-padding` (an
-       * ALIGNMENT constraint — the header's breadcrumb and globals land on the same edges), block is
-       * breathing room under the band's divider and nothing aligns to it. Phone: 12 (`stack-md`), from
-       * `sm` up one rung down, `stack-sm` — 8. The numbers are read from the token table so a retune
-       * moves the test with it; what is pinned is WHICH rung each width uses and that the inline half
-       * is the gutter at the same time.
-       */
-      for (const [viewport, inline, block] of [
-        [
-          { name: 'one px under sm', width: SM_PX - 1, height: 720 },
-          SPACE_STEP.appShellInsetMobile,
-          SPACE.stackMd,
-        ],
-        [
-          { name: 'sm exactly', width: SM_PX, height: 720 },
-          SPACE_STEP.appShellInset,
-          SPACE.stackSm,
-        ],
-      ] as const satisfies readonly (readonly [Viewport, number, number])[]) {
-        test(`Main's inner box starts ${inline}px from the seam and ${block}px under the header (${viewport.name})`, async () => {
-          const p = await openFixture(HEADER_PAGE, viewport)
-          await p.settle()
-          const blockActual = await computedPx(p, S('shell-main'), 'padding-top')
-          const inlineActual = await computedPx(p, S('shell-main'), 'padding-left')
-          if (Math.abs(blockActual - block) <= 0.5 && Math.abs(inlineActual - inline) <= 0.5) return
-          throw new Error(
-            `LAYOUT: Main's inset is ${inlineActual.toFixed(1)}px inline / ${blockActual.toFixed(1)}px ` +
-              `block at ${viewport.width}px; expected ${inline} / ${block}`,
-          )
-        })
-      }
     }
 
     /**
@@ -794,13 +579,8 @@ describeShell(
     })
 
     /**
-     * `--basalt-shell-lead-inset` — the opt-in native title-bar leading inset.
-     *
-     * UNSET is the contract's default and must be byte-identical to before: the zone is the navbar
-     * offset wide (256 / 48), the rail's toggle is centred on the 48px rail, the expanded zone
-     * starts its content at the page gutter. SET to a macOS traffic-light span (70px), the content
-     * moves right of it in both forms and the rail grows just enough to hold inset + toggle, so the
-     * toggle is never clipped by the zone's `overflow: hidden`.
+     * The brand zone is as wide as the rail (240 / 48); expanded, its content starts on the nav icon
+     * column, and collapsed its toggle is centred on the rail.
      */
     test('with the inset unset the zone is exactly as it was', async () => {
       const p = await openFixture(UNLABELLED, DESKTOP_1440)
@@ -836,127 +616,58 @@ describeShell(
       }
     })
 
-    if (V2_ONLY) {
-      const TRAFFIC_LIGHTS_PX = 70
-
-      test('a lead inset pushes the expanded brand clear of the traffic lights', async () => {
-        const p = await openFixture(UNLABELLED, DESKTOP_1440)
+    /**
+     * ONE header height, expanded and in the rail: the navbar's and aside's top and the page-bar band
+     * all follow the header, so nothing kept a copy of the number, and the row's content (brand, toggle,
+     * breadcrumb) stays vertically centred in it.
+     */
+    const ASIDE_HEADER_SPEC: FixtureSpec = { ...HEADER_PAGE, aside: { title: 'Inspector' } }
+    for (const collapsed of [false, true]) {
+      test(`the header is ${SHELL_GEOMETRY.headerHeight}px and everything under it starts there (default, ${collapsed ? 'rail' : 'expanded'})`, async () => {
+        const expected = SHELL_GEOMETRY.headerHeight
+        const p = await openFixture(ASIDE_HEADER_SPEC, DESKTOP_1440)
         await p.settle()
-        await setLeadInset(p, `${TRAFFIC_LIGHTS_PX}px`)
+        if (collapsed) await collapseSidebar(p)
 
-        const zone = await p.box('zone', S('shell-brand-zone'))
-        const toggle = await p.box('toggle', S('shell-rail-toggle'))
-        const brand = await p.box('brand', `${S('shell-brand-zone')} > :first-child`)
-        expectFullyInside(toggle, zone, 'the toggle stays inside the zone', p.viewport)
-        if (
-          Math.abs(zone.box.width - SPACE_STEP.appShellNavbarWidth) > 0.5 ||
-          brand.box.left < zone.box.left + TRAFFIC_LIGHTS_PX - 0.5
-        ) {
+        const header = await p.box('header', S('shell-header'))
+        const navbar = await p.box('navbar', S('shell-rail'))
+        const band = await p.box('page-bar band', S('page-bar'))
+        const aside = await p.box('aside', S('shell-aside'))
+        const row = await p.box('header row', S('shell-header-row'))
+
+        // The header is the frame's top row beside the brand zone; the rail starts under the brand
+        // zone, the band and the aside start under the header.
+        const tops = [
+          ['header height', header.box.height, expected],
+          ['navbar top', navbar.box.top, expected],
+          ['page-bar band top', band.box.top, header.box.bottom],
+          ['aside top', aside.box.top, header.box.bottom],
+        ] as const
+        for (const [name, value, want] of tops) {
+          if (Math.abs(value - want) <= 0.5) continue
           throw new Error(
-            `LAYOUT: expanded zone ${zone.box.width}px wide (expected the 256px navbar offset), ` +
-              `brand content starts at ${(brand.box.left - zone.box.left).toFixed(1)}px — it must ` +
-              `start at or right of the ${TRAFFIC_LIGHTS_PX}px inset`,
+            `LAYOUT: ${name} = ${value.toFixed(1)}px, expected ${want}px — something ` +
+              'under the header kept its own copy of the header height',
+          )
+        }
+        const rowCentre = row.box.top + row.box.height / 2
+        for (const [name, selector] of [
+          ['brand zone', S('shell-brand-zone')],
+          ['collapse toggle', S('shell-rail-toggle')],
+          ['breadcrumb', S('shell-lead')],
+        ] as const) {
+          const box = (await p.box(name, selector)).box
+          // The brand zone is a frame cell whose top padding is the panel's inset: its content
+          // centre is the centre of the box below that padding.
+          const pad = parseFloat(await p.computed(selector, 'padding-top')) || 0
+          const centre = box.top + pad + (box.height - pad) / 2
+          if (Math.abs(centre - rowCentre) <= 1) continue
+          throw new Error(
+            `LAYOUT: ${name} centre y=${centre.toFixed(1)} is off the header row centre ` +
+              `y=${rowCentre.toFixed(1)}`,
           )
         }
       })
-
-      test('a lead inset keeps the rail toggle right of the traffic lights, unclipped', async () => {
-        const p = await openFixture(UNLABELLED, DESKTOP_1440)
-        await p.settle()
-        await setLeadInset(p, `${TRAFFIC_LIGHTS_PX}px`)
-        await collapseSidebar(p)
-
-        const zone = await p.box('rail zone', S('shell-brand-zone'))
-        const toggle = await p.box('toggle', S('shell-rail-toggle'))
-        expectFullyInside(
-          toggle,
-          zone,
-          'the rail zone grows to hold inset + toggle — a 48px rail would clip the toggle under ' +
-            '`overflow: hidden`',
-          p.viewport,
-        )
-        if (toggle.box.left >= zone.box.left + TRAFFIC_LIGHTS_PX - 0.5) return
-        throw new Error(
-          `LAYOUT: rail toggle starts ${(toggle.box.left - zone.box.left).toFixed(1)}px into the zone, ` +
-            `under the ${TRAFFIC_LIGHTS_PX}px traffic-light span`,
-        )
-      })
-    }
-
-    /**
-     * `BasaltShell headerHeight` — ONE deliberate header height, expanded and in the rail.
-     *
-     * Default (prop omitted) is the token, unchanged. Overridden to a native unified-toolbar 52, the
-     * header, the navbar's and aside's top, the page-bar band and Main all follow it — they derive
-     * from the same var, so this measures that nothing kept a copy of 44 — and the row's
-     * content (brand, toggle, breadcrumb) stays vertically centred in it.
-     */
-    const ASIDE_HEADER_SPEC: FixtureSpec = { ...HEADER_PAGE, aside: { title: 'Inspector' } }
-    for (const [headerHeight, label] of V2_ONLY
-      ? ([
-          [undefined, 'default'],
-          [52, '52px override'],
-        ] as const)
-      : ([[undefined, 'default']] as const)) {
-      const expected = headerHeight ?? SHELL_GEOMETRY.headerHeight
-      for (const collapsed of [false, true]) {
-        test(`the header is ${expected}px and everything under it starts there (${label}, ${collapsed ? 'rail' : 'expanded'})`, async () => {
-          const p = await openFixture(
-            { ...ASIDE_HEADER_SPEC, ...(headerHeight !== undefined && { headerHeight }) },
-            DESKTOP_1440,
-          )
-          await p.settle()
-          if (collapsed) await collapseSidebar(p)
-
-          const header = await p.box('header', S('shell-header'))
-          const navbar = await p.box('navbar', S('shell-rail'))
-          const band = await p.box('page-bar band', S(BAND))
-          const aside = await p.box('aside', S('shell-aside'))
-          const main = await p.box('main', S('shell-main'))
-          const row = await p.box('header row', S('shell-header-row'))
-
-          // The header is the frame's top row beside the brand zone; the rail starts under the brand
-          // zone, the band and the aside start under the header.
-          const tops = [
-            ['header height', header.box.height, expected],
-            [
-              'navbar top',
-              navbar.box.top,
-              V2_ONLY ? expected + SHELL_GEOMETRY.panelInset : expected,
-            ],
-            ['page-bar band top', band.box.top, header.box.bottom],
-            ['aside top', aside.box.top, header.box.bottom],
-          ] as const
-          for (const [name, value, want] of tops) {
-            if (Math.abs(value - want) <= 0.5) continue
-            throw new Error(
-              `LAYOUT: ${name} = ${value.toFixed(1)}px, expected ${want}px (${label}) — something ` +
-                'under the header kept its own copy of the header height',
-            )
-          }
-          if (V2_ONLY && Math.abs(main.box.top - band.box.bottom) > 0.5) {
-            throw new Error('LAYOUT: Main does not start at the band bottom — the column is broken')
-          }
-
-          const rowCentre = row.box.top + row.box.height / 2
-          for (const [name, selector] of [
-            ['brand zone', S('shell-brand-zone')],
-            ['collapse toggle', S('shell-rail-toggle')],
-            ['breadcrumb', S('shell-lead')],
-          ] as const) {
-            const box = (await p.box(name, selector)).box
-            // The brand zone is a frame cell whose top padding is the panel's inset: its content
-            // centre is the centre of the box below that padding.
-            const pad = parseFloat(await p.computed(selector, 'padding-top')) || 0
-            const centre = box.top + pad + (box.height - pad) / 2
-            if (Math.abs(centre - rowCentre) <= 1) continue
-            throw new Error(
-              `LAYOUT: ${name} centre y=${centre.toFixed(1)} is off the header row centre ` +
-                `y=${rowCentre.toFixed(1)} (${label})`,
-            )
-          }
-        })
-      }
     }
 
     test('the chevron sits inside its row, clear of the badge, and leaves with the rail', async () => {

@@ -11,7 +11,7 @@ import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
 import { DOCK_WIDTH } from '../../src/page/core/docking'
-import { LAYOUT_TARGET, PANEL_END } from './shell-slots'
+import { PANEL_END } from './shell-slots'
 import { DESKTOP_1440, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 
 acquireShellTarget()
@@ -19,7 +19,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 const SPEC: ShellFrameSpec = { sections: [], shellFrame: { peek: true, rows: 60 } }
 const PREFIXED: ShellFrameSpec = { sections: [], shellFrame: { prefix: '/de', rows: 4 } }

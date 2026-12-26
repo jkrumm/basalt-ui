@@ -10,22 +10,19 @@
  *
  * Each tap starts on a fresh page: WebKit stops matching `:focus-visible` once anything has taken
  * focus by a click, which would hide the defect for every later tap.
- *
- * v3 only: the 2.x oracle has no section bar.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { devices } from 'playwright-core'
 import type { Browser, Page } from 'playwright-core'
 import { launchWebkit } from '../quality/webkit/webkit'
-import { LAYOUT_TARGET } from './shell-slots'
 import type { FixtureSpec } from './fixture/spec'
 import { CLOSE_BUDGET_MS, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import { slot } from './harness/slots'
 
 acquireShellTarget()
 const ready = await initLayoutSuite()
-const suite = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const suite = ready ? describe : describe.skip
 
 const BAR = slot('shell-phone-bar')
 

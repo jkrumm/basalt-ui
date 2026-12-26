@@ -17,7 +17,7 @@ import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdirSync } from 'node:fs'
 import { providedSlots } from './fixture/v3/registry'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
-import { LAYOUT_TARGET, S } from './shell-slots'
+import { S } from './shell-slots'
 import { DESKTOP_1440, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
 import type { LayoutPage, Viewport } from './harness'
 import { slot } from './harness/slots'
@@ -29,7 +29,6 @@ afterAll(closeLayoutSuite)
 
 const runnable =
   ready &&
-  LAYOUT_TARGET === 'v3' &&
   ['shell-header', 'shell-main', 'shell-phone-bar'].every((name) => providedSlots().has(name))
 const layout = runnable ? describe : describe.skip
 

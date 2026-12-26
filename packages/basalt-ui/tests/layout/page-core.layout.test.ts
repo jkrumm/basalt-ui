@@ -6,14 +6,11 @@
  * - the aside: a second column from the `wide` container tier, a `Sheet` below it, and with no
  *   `PageAside` mounted no column and no ghost;
  * - one `h1`.
- *
- * v3 only: the 2.x oracle has no `Page`. The shell-measured docked seam is I5's.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import { providedSlots } from './fixture/v3/registry'
 import type { PageCoreSpec } from './fixture/v3/scenarios/page-core'
-import { LAYOUT_TARGET } from './shell-slots'
 import {
   DESKTOP_1440,
   PHONE,
@@ -30,10 +27,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const runnable =
-  ready &&
-  LAYOUT_TARGET === 'v3' &&
-  ['page-bar', 'section', 'page-aside'].every((s) => providedSlots().has(s))
+const runnable = ready && ['page-bar', 'section', 'page-aside'].every((s) => providedSlots().has(s))
 const layout = runnable ? describe : describe.skip
 
 const specOf = (pageCore: NonNullable<PageCoreSpec['pageCore']> = {}): PageCoreSpec => ({

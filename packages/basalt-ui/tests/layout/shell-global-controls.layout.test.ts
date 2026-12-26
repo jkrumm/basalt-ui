@@ -7,7 +7,7 @@
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellChromeSpec } from './fixture/v3/scenarios/shell-chrome'
-import { LAYOUT_TARGET, S } from './shell-slots'
+import { S } from './shell-slots'
 import {
   DESKTOP_1440,
   PHONE,
@@ -25,7 +25,7 @@ const ready = await initLayoutSuite()
 
 afterAll(closeLayoutSuite)
 
-const layout = ready && LAYOUT_TARGET === 'v3' ? describe : describe.skip
+const layout = ready ? describe : describe.skip
 
 const SPEC: ShellChromeSpec = {
   sections: [
