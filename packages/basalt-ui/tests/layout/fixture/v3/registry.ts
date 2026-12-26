@@ -6,7 +6,6 @@
  * a slot no scenario provides.
  */
 import type { FixtureSpec } from '../spec'
-import { cardsExemplarScenario } from './scenarios/cards-exemplar'
 import { innerNavScenario } from './scenarios/inner-nav'
 import { pageCoreScenario } from './scenarios/page-core'
 import { pageKitScenario } from './scenarios/page-kit'
@@ -29,8 +28,6 @@ export interface Scenario {
 }
 
 export const SCENARIOS: Readonly<Record<string, Scenario>> = {
-  // Before shell-mobile: the exemplar spec carries sections, which that scenario claims.
-  'cards-exemplar': cardsExemplarScenario,
   'page-kit': pageKitScenario,
   'page-core': pageCoreScenario,
   'inner-nav': innerNavScenario,
