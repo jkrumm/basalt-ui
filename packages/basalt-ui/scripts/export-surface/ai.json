@@ -1,6 +1,7 @@
 [
   "ApprovalCard",
   "Composer",
+  "Conversation",
   "Message",
   "MessageActions",
   "ModelPicker",

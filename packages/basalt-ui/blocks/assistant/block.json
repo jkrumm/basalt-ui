@@ -3,14 +3,7 @@
   "archetype": "assistant",
   "summary": "An assistant thread: user bubbles, answers with a folded reasoning trace and actions, and a composer with mentions, attachments and a model picker.",
   "files": ["Assistant.tsx", "model.ts", "words.ts"],
-  "imports": [
-    "basalt-ui/ai",
-    "basalt-ui/page",
-    "basalt-ui/ui/scroll-area",
-    "basalt-ui/ui/status",
-    "lucide-react",
-    "react"
-  ],
+  "imports": ["basalt-ui/ai", "basalt-ui/page", "basalt-ui/ui/status", "lucide-react", "react"],
   "ports": [
     "turns: the conversation as Turn[] (id, from, parts), oldest first; map useChat messages onto it, a tool part keeping its approval record",
     "status, onStop: useChat status and stop; the composer turns send into stop while a reply streams",

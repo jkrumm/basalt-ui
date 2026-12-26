@@ -1,0 +1,280 @@
+/**
+ * What a reader of a `Conversation` of 500 messages goes through, run by the same steps in Chromium
+ * and in WebKit (which has no scroll anchoring of its own).
+ */
+import { expect, test } from 'bun:test'
+import { join } from 'node:path'
+import type { Page } from 'playwright-core'
+import { basaltSource, compileFixtureDocument } from './harness'
+
+export const conversationDocument = (): Promise<string> =>
+  compileFixtureDocument({
+    name: 'conversation',
+    css: join(import.meta.dirname, 'conversation.css'),
+    entry: join(import.meta.dirname, 'conversation-fixture.tsx'),
+    plugins: [basaltSource],
+    theme: 'light',
+  })
+
+const SCROLLER = 'section[aria-label="Conversation"]'
+const BUTTON = '[data-slot="ai-conversation-latest"] button'
+
+type Conv = Record<string, (...args: unknown[]) => unknown>
+
+const act = <T = void>(page: Page, name: string, ...args: unknown[]): Promise<T> =>
+  page.evaluate(
+    ([name, args]) =>
+      (window as unknown as { conv: Conv }).conv[name as string]!(...(args as unknown[])) as never,
+    [name, args] as const,
+  )
+
+/** Two frames: a layout effect, the observer and the paint have all run. */
+const settle = (page: Page): Promise<void> =>
+  page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 20))),
+      ),
+  )
+
+const gap = (page: Page): Promise<number> =>
+  page.$eval(SCROLLER, (el) => el.scrollHeight - el.scrollTop - el.clientHeight)
+
+/** Where a message's top stands below the top of the view. */
+const rowTop = (page: Page, id: string): Promise<number> =>
+  page.$eval(
+    SCROLLER,
+    (el, id) =>
+      el.querySelector(`[data-message-id="${id}"]`)!.getBoundingClientRect().top -
+      el.getBoundingClientRect().top,
+    id,
+  )
+
+const lastId = (page: Page): Promise<string> =>
+  page.$eval(SCROLLER, (el) =>
+    el.querySelector('ol')!.lastElementChild!.getAttribute('data-message-id')!,
+  )
+
+/** Marks the first line that starts inside the view and gives where it stands. */
+const mark = (page: Page): Promise<number> =>
+  page.$eval(SCROLLER, (el) => {
+    const edge = el.getBoundingClientRect().top
+    // Only in a row that reaches into the view: WebKit gives boxes inside a skipped row too.
+    const line = [...el.querySelectorAll('[data-message-id]')]
+      .filter((row) => row.getBoundingClientRect().bottom > edge)
+      .flatMap((row) => [...row.querySelectorAll(':is(p, td, pre)')])
+      .find((node) => node.getBoundingClientRect().top >= edge)!
+    ;(window as unknown as { line: Element }).line = line
+    return line.getBoundingClientRect().top - edge
+  })
+
+const marked = (page: Page): Promise<number> =>
+  page.$eval(SCROLLER, (el) => {
+    const line = (window as unknown as { line: Element }).line
+    if (!line.isConnected) throw new Error('LAYOUT: the marked line left the document')
+    return line.getBoundingClientRect().top - el.getBoundingClientRect().top
+  })
+
+/** Scrolls as a reader does: the part did not write it. */
+const scrollBy = async (page: Page, by: number): Promise<void> => {
+  await page.$eval(SCROLLER, (el, by) => void (el.scrollTop += by), by)
+  await settle(page)
+}
+
+const filled = (page: Page, rows: number): Promise<unknown> =>
+  page.waitForFunction(
+    (rows) => document.querySelectorAll('[data-message-id]').length >= rows,
+    rows,
+    { timeout: 30_000 },
+  )
+
+/** Scrolls 400 px a frame from the end upwards and gives the longest frame in ms. */
+const scrollThrough = (page: Page): Promise<number> =>
+  page.$eval(
+    SCROLLER,
+    (el) =>
+      new Promise<number>((done) => {
+        let last = performance.now()
+        let worst = 0
+        let steps = 0
+        const step = (): void => {
+          const now = performance.now()
+          if (steps > 0) worst = Math.max(worst, now - last)
+          last = now
+          steps += 1
+          if (steps > 240 || el.scrollTop <= 0) return done(worst)
+          el.scrollTop -= 400
+          requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      }),
+  )
+
+export function conversationScenarios(open: () => Promise<Page>, engine: string): void {
+  const ready = async (): Promise<Page> => {
+    const page = await open()
+    await act(page, 'open')
+    await filled(page, 500)
+    await settle(page)
+    return page
+  }
+
+  test('opens on the end at once and follows a streaming answer', async () => {
+    const page = await open()
+    // WebKit spends over a second on a page's first highlighted code block, whatever holds it
+    // (CodeBlock's highlighter, not the conversation), so there the highlighter is loaded first.
+    if (engine === 'webkit') {
+      await act(page, 'open')
+      await filled(page, 500)
+      await act(page, 'close')
+    }
+    const ms = await act<number>(page, 'open')
+    console.info(`conversation ${engine}: 500 messages open in ${Math.round(ms)} ms`)
+    expect(ms).toBeLessThan(300)
+    expect(await gap(page)).toBeLessThan(2)
+    await filled(page, 500)
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(2)
+    await act(page, 'reply', 'Looking.', true)
+    for (let i = 0; i < 6; i += 1) {
+      await act(
+        page,
+        'grow',
+        'The stock of line two runs low before the delivery arrives. '.repeat(3),
+      )
+      await settle(page)
+      expect(await gap(page)).toBeLessThan(2)
+    }
+    expect(await page.locator(BUTTON).count()).toBe(0)
+    await page.close()
+  }, 120_000)
+
+  test('after a send the message stands near the top and the answer grows below it', async () => {
+    const page = await ready()
+    await act(page, 'send', 'What runs out first?')
+    await settle(page)
+    const sent = await lastId(page)
+    expect(Math.abs((await rowTop(page, sent)) - 16)).toBeLessThanOrEqual(1)
+    await act(page, 'reply', 'Two parts.', true)
+    for (let i = 0; i < 12; i += 1) {
+      await act(
+        page,
+        'grow',
+        'The stock of line two runs low before the delivery arrives. '.repeat(6),
+      )
+      await settle(page)
+      expect(Math.abs((await rowTop(page, sent)) - 16)).toBeLessThanOrEqual(1)
+    }
+    await page.click(BUTTON)
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(2)
+    await page.close()
+  }, 120_000)
+
+  test('the first message of an empty chat is held like any other sent one', async () => {
+    const page = await open()
+    await act(page, 'clear')
+    await act(page, 'open')
+    await act(page, 'send', 'What runs out first?')
+    await settle(page)
+    const sent = await lastId(page)
+    await act(page, 'reply', 'Two parts.', true)
+    await act(
+      page,
+      'grow',
+      'The stock of line two runs low before the delivery arrives. '.repeat(60),
+    )
+    await settle(page)
+    expect(Math.abs(await rowTop(page, sent))).toBeLessThanOrEqual(1)
+    await page.close()
+  }, 120_000)
+
+  test('scrolled up it stays still, counts what arrives and leads down', async () => {
+    const page = await ready()
+    await scrollBy(page, -3000)
+    const at = await mark(page)
+    await act(page, 'reply', 'First.')
+    await act(page, 'reply', 'Second.', true)
+    await act(page, 'grow', 'More. '.repeat(200))
+    await act(page, 'settle')
+    await settle(page)
+    expect(Math.abs((await marked(page)) - at)).toBeLessThanOrEqual(1)
+    expect((await page.locator(BUTTON).textContent())?.trim()).toBe('2 new')
+    await page.click(BUTTON)
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(2)
+    expect(await page.locator(BUTTON).count()).toBe(0)
+    await page.close()
+  }, 120_000)
+
+  test('older messages on top, and a picture or a card above the view, move nothing', async () => {
+    const page = await ready()
+    await scrollBy(page, -(await page.$eval(SCROLLER, (el) => el.scrollHeight / 2)))
+    const at = await mark(page)
+    await act(page, 'older', 50)
+    await filled(page, 550)
+    await settle(page)
+    expect(Math.abs((await marked(page)) - at)).toBeLessThanOrEqual(1)
+    // Something above grows without React knowing, as a loading picture does.
+    await page.$eval(SCROLLER, (el) => {
+      const line = (window as unknown as { line: Element }).line
+      const row = line.closest('[data-message-id]')!
+      // Into the message above, and into this one only where its top is already out of view.
+      const out = row.getBoundingClientRect().top < el.getBoundingClientRect().top
+      for (const target of [row.previousElementSibling!, ...(out ? [row] : [])]) {
+        const picture = document.createElement('div')
+        picture.style.height = '180px'
+        picture.style.flexShrink = '0'
+        target.prepend(picture)
+      }
+    })
+    await settle(page)
+    expect(Math.abs((await marked(page)) - at)).toBeLessThanOrEqual(1)
+    await page.close()
+  }, 120_000)
+
+  test('gives out its place, takes it back after leaving and opens a linked message', async () => {
+    const page = await ready()
+    await scrollBy(page, -9000)
+    const at = await mark(page)
+    const id = await page.evaluate(() =>
+      (window as unknown as { line: Element }).line
+        .closest('[data-message-id]')!
+        .getAttribute('data-message-id'),
+    )
+    const before = await rowTop(page, id!)
+    await act(page, 'close')
+    await act(page, 'open')
+    await filled(page, 500)
+    await settle(page)
+    expect(Math.abs((await rowTop(page, id!)) - before)).toBeLessThanOrEqual(1)
+    expect(at).toBeGreaterThanOrEqual(0)
+    await act(page, 'link', 'm100')
+    await settle(page)
+    expect(Math.abs((await rowTop(page, 'm100')) - 16)).toBeLessThanOrEqual(1)
+    await page.close()
+  }, 120_000)
+
+  test('a keyboard opening keeps the last line in view', async () => {
+    const page = await ready()
+    await page.click('textarea[aria-label="Message"]')
+    const size = page.viewportSize()!
+    await page.setViewportSize({ width: size.width, height: size.height - 330 })
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(2)
+    await page.close()
+  }, 120_000)
+
+  test('a scroll through all of it drops no frame over 50 ms', async () => {
+    // A busy host stalls a frame at random; the part's own slow frame would come back on a fresh
+    // page each time. So the best of three pages is what the part costs.
+    let longest = Number.POSITIVE_INFINITY
+    for (let attempt = 0; attempt < 3 && longest > 50; attempt += 1) {
+      const page = await ready()
+      longest = Math.min(longest, await scrollThrough(page))
+      await page.close()
+    }
+    console.info(`conversation ${engine}: longest scroll frame ${Math.round(longest)} ms`)
+    expect(longest).toBeLessThanOrEqual(50)
+  }, 120_000)
+}

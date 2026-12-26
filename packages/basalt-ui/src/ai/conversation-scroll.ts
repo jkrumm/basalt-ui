@@ -1,0 +1,91 @@
+/**
+ * Where a `Conversation` stands, in plain DOM: the arithmetic of holding a reader's place while
+ * the content around it changes. The browser's own scroll anchoring is switched off on the scroller
+ * and never relied on (WebKit has none), so every move is one of these.
+ */
+
+/** A message and how far its top is above the top of the view, in px; negative is below the top. */
+export type ConversationPlace = { id: string; offset: number }
+
+/** The elements at the top of the view, deepest first, each with its distance from that edge. */
+export type Held = readonly { node: Element; top: number }[]
+
+/** Every row of a conversation carries its message's id in this attribute. */
+export const ROW_ID = 'data-message-id'
+
+export const rowId = (row: Element): string => row.getAttribute(ROW_ID) ?? ''
+
+export const rowOf = (list: Element, id: string): Element | null =>
+  list.querySelector(`:scope > [${ROW_ID}="${CSS.escape(id)}"]`)
+
+export const edgeOf = (scroller: Element): number => scroller.getBoundingClientRect().top
+
+export const gapOf = (scroller: Element): number =>
+  scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight
+
+/** The first row that reaches below the top of the view; a search by halves, rows stand in order. */
+export function firstRow(list: Element, edge: number): Element | null {
+  const rows = list.children
+  let low = 0
+  let high = rows.length - 1
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if (rows[middle]!.getBoundingClientRect().bottom > edge) high = middle
+    else low = middle + 1
+  }
+  return rows[low] ?? null
+}
+
+/**
+ * What the reader has at the top of the view: the row, then the first child that reaches into the
+ * view, and so on down, until one starts inside it. Holding the deepest of them holds the line he
+ * reads, also when something opens higher up in the same message.
+ */
+export function holdAt(list: Element, edge: number, view: number): Held {
+  const row = firstRow(list, edge)
+  if (row === null) return []
+  // A row cut by the edge with the next one starting high in the view: hold the next one. The cut
+  // row may only now get its height (a row that was skipped), and that has to open upwards.
+  const next = row.nextElementSibling
+  if (next !== null && row.getBoundingClientRect().top < edge) {
+    const top = next.getBoundingClientRect().top - edge
+    if (top < view / 2) return [{ node: next, top }]
+  }
+  const chain: { node: Element; top: number }[] = []
+  let node: Element | undefined = row
+  while (node !== undefined) {
+    const top: number = node.getBoundingClientRect().top - edge
+    chain.unshift({ node, top })
+    if (top >= 0) break
+    node = [...node.children].find((child) => {
+      const box = child.getBoundingClientRect()
+      return box.height > 1 && box.width > 1 && box.bottom > edge
+    })
+  }
+  // What starts next below the edge comes first: an element cut by the edge may still grow (a row
+  // that is only now laid out), and everything he reads stands after it.
+  const [deepest] = chain
+  if (deepest !== undefined && deepest.top < 0) {
+    let at: Element = deepest.node
+    while (at.nextElementSibling === null && at !== row) at = at.parentElement!
+    const next = at.nextElementSibling
+    if (next !== null) chain.unshift({ node: next, top: next.getBoundingClientRect().top - edge })
+  }
+  return chain
+}
+
+/** How far the view has to move for the held element to be where it was; 0 when none is left. */
+export function drift(held: Held, edge: number): number {
+  const still = held.find(({ node }) => node.isConnected)
+  return still === undefined ? 0 : still.node.getBoundingClientRect().top - edge - still.top
+}
+
+/** Tells what an update of the messages brought: the ids added after the last one already known. */
+export function appendedTo(before: readonly string[], after: readonly string[]): string[] {
+  if (before.length === 0) return []
+  const known = new Set(before)
+  let from = after.length
+  while (from > 0 && !known.has(after[from - 1]!)) from -= 1
+  // Nothing known is left: another conversation, not new messages.
+  return from === 0 ? [] : after.slice(from)
+}
