@@ -188,8 +188,8 @@ function captionBox(
 }
 
 /**
- * The offsets of a caption with no clear spot: today's, unless that lies over a dot or a caption
- * already placed. Then it steps down or up by whole lines to the nearest free one inside the plot, and keeps
+ * The offsets of a caption with no clear spot: today's, unless that lies over a dot, an inside y
+ * label or a caption already placed. Then it steps down or up by whole lines to the nearest free one inside the plot, and keeps
  * today's spot when there is none.
  */
 function stepOff(
@@ -329,7 +329,12 @@ export function extremePlan<D>(
       if (hit === undefined) {
         const label = `${word} ${format(row)}`
         const boxOf = (pos: CaptionPos): LabelBox => captionBox(pointAt(row), label, pos)
-        const pos = stepOff(fixed(row), boxOf, [...dotBoxes, ...drawn, ...taken], plot.plotHeight)
+        const pos = stepOff(
+          fixed(row),
+          boxOf,
+          [...dotBoxes, ...insideTicksOf(plot), ...drawn, ...taken],
+          plot.plotHeight,
+        )
         drawn.push(boxOf(pos))
         return { id, label, row, ...pos, box: undefined }
       }
