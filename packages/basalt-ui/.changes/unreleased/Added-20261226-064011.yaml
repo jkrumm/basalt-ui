@@ -1,0 +1,5 @@
+kind: Added
+body: '`ControlHome` takes `home="cell"` for one table row''s control and `home="picker"` for a choice grid in the page body. Both pass `basalt/control-home` without a waiver.'
+time: 2026-12-26T06:40:11.419032+01:00
+custom:
+    Issues: "11687"

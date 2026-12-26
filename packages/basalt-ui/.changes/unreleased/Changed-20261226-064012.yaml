@@ -1,0 +1,5 @@
+kind: Changed
+body: '`ControlHome home="view-mode"` now draws a plain box instead of a toolbar named "Filters", so a view switch can sit inside your own toolbar. Each control there is now its own tab stop.'
+time: 2026-12-26T06:40:12.063194+01:00
+custom:
+    Issues: "11687"

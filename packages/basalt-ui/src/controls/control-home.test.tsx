@@ -26,8 +26,8 @@ const enumSpec = (key: string) =>
 describe('home to presentation', () => {
   const expected: Record<ControlPresentation, HomeName[]> = {
     pill: ['page-bar', 'section-header', 'view-mode'],
-    inline: ['card-header', 'tool'],
-    row: ['form-row', 'aside', 'sheet', 'side-panel', 'overlay', 'command'],
+    inline: ['card-header', 'tool', 'cell'],
+    row: ['form-row', 'aside', 'sheet', 'side-panel', 'overlay', 'command', 'picker'],
   }
   for (const [presentation, list] of Object.entries(expected)) {
     for (const home of list) {
@@ -68,21 +68,23 @@ describe('home to presentation', () => {
     expect(slot('page-bar')).toBe('filter-pill')
     expect(slot('aside')).toBe('filter-row')
     expect(slot('card-header')).toBe('filter-inline')
-    expect(slot('view-mode')).toBe('toolbar')
     expect(slot('tool')).toBe('toolbar')
   })
 
-  test('a command home names no group: its control carries its own name', () => {
-    const { container, queryByRole } = render(
-      <ControlHome home="command">
-        <button type="button">Mute</button>
-      </ControlHome>,
-    )
-    expect(queryByRole('group')).toBeNull()
-    expect(container.querySelector('[data-home="command"]')?.getAttribute('data-slot')).toBe(
-      'control-command',
-    )
-  })
+  for (const home of ['command', 'view-mode', 'cell', 'picker'] as const) {
+    test(`a ${home} home adds no toolbar and no group name`, () => {
+      const { container, queryByRole } = render(
+        <ControlHome home={home}>
+          <button type="button">Mute</button>
+        </ControlHome>,
+      )
+      expect(queryByRole('group')).toBeNull()
+      expect(queryByRole('toolbar')).toBeNull()
+      expect(container.querySelector(`[data-home="${home}"]`)?.getAttribute('data-slot')).toBe(
+        `control-${home}`,
+      )
+    })
+  }
 
   test('with no home a control is a pill', () => {
     const { container } = render(<>{filterSlot([enumSpec('s')]).render()}</>)
@@ -136,7 +138,7 @@ describe('Reset all', () => {
     expect(b.clears.count).toBe(1)
   })
 
-  test('a toolbar pill home never draws it', () => {
+  test('a view-mode home never draws it', () => {
     const { a, slot } = two()
     const { queryByRole } = render(<ControlHome home="view-mode">{slot.render()}</ControlHome>)
     act(() => {
@@ -165,7 +167,7 @@ describe('filterSlot in a pill home', () => {
     expect(container.querySelector('[data-slot="filter-set"] .\\@container')).toBeNull()
   })
 
-  test('a toolbar home (view-mode) and a card (no home) keep one ControlView per spec', () => {
+  test('a pill home that does not fold (view-mode) and a card (no home) keep one ControlView per spec', () => {
     const toolbar = render(<ControlHome home="view-mode">{two().render()}</ControlHome>)
     expect(toolbar.container.querySelector('[data-slot="filter-set"]')).toBeNull()
     expect(toolbar.container.querySelectorAll('[data-slot="control-view"]')).toHaveLength(2)
