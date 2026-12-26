@@ -102,6 +102,16 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
       <div data-testid="w37-summary" className="p-4">
         <PageSummary sentence="12 open, 3 need you" facts={FACTS} aside="Today" />
       </div>
+    ) : grid.split !== undefined ? (
+      <div data-testid="grid-host" className="p-4">
+        <CardGrid split={grid.split}>
+          <div data-testid="grid-card" className="min-h-20 rounded-card bg-card" />
+          <div data-testid="grid-card" className="flex min-w-0 flex-col gap-3">
+            <div className="h-20 rounded-card bg-card" />
+            <div className="h-20 rounded-card bg-card" />
+          </div>
+        </CardGrid>
+      </div>
     ) : grid.stat === true ? (
       // The host stands for `Page`, the one container a stat row keys on.
       <div data-testid="grid-host" className="@container p-4">

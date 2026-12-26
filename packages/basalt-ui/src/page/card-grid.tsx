@@ -72,7 +72,17 @@ const SCROLL =
 const ROW =
   '@max-regular:flex @max-regular:[&>*]:w-[85cqw] @max-regular:[&>*]:shrink-0 @max-regular:[&>*]:snap-start'
 
-export type CardGridProps = {
+/**
+ * The uneven row: one column, and from `wide` a lead and a side on tracks of the written ratio. The
+ * first child spans the lead's tracks, the last the side's.
+ */
+const SPLIT = {
+  '2:1': '@wide:grid-cols-3 @wide:[&>:first-child]:col-span-2',
+  '3:2': '@wide:grid-cols-5 @wide:[&>:first-child]:col-span-3 @wide:[&>:last-child]:col-span-2',
+}
+
+type EqualTracks = {
+  split?: never
   /**
    * The narrowest a card may get. A container tier, never a column count. `tile` is for image cards
    * (a catalogue of covers): two on a phone. `list` is for cards that each hold a list (a band of
@@ -87,8 +97,20 @@ export type CardGridProps = {
    * (a chart card is a plot and does not scroll).
    */
   narrow?: 'stack' | 'scroll'
-  children?: ReactNode
 }
+
+type UnevenRow = {
+  /**
+   * A lead and a side on one row, `2:1` or `3:2` as wide, stacked while the grid is narrower than
+   * `wide`. Takes two children, the lead first and the side second; a side of two cards is one
+   * wrapper element (`<div className="flex min-w-0 flex-col gap-3">`). No `min` or `narrow` beside it.
+   */
+  split: '2:1' | '3:2'
+  min?: never
+  narrow?: never
+}
+
+export type CardGridProps = (EqualTracks | UnevenRow) & { children?: ReactNode }
 
 /**
  * A keyboard stop on a card brings the whole card into view. The browser's own focus scroll leaves a
@@ -111,9 +133,10 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
  * Cards that each hold a list take `min="list"`: four across a 1800 px page, two on a tablet, and a
  * short row keeps the track's width. Image cards take `min="tile"`,
  * two to a phone row, and hold their loading height with `<Skeleton ratio={1} />` for the cover.
+ * Where one card leads, `split` gives it two thirds (`2:1`) or three fifths (`3:2`) of the row instead.
  *
  * @useWhen cards of one kind sit side by side and the column count should follow the space they get
- * @neverWhen the layout needs a fixed column count or an asymmetric split (compose the page with `Section`s)
+ * @neverWhen the layout needs a fixed column count (compose the page with `Section`s)
  * @instead Section
  *
  * @example
@@ -122,8 +145,22 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
  *   <ChartCard title="Errors" chart={...} />
  * </CardGrid>
  * <CardGrid min="tile">{albums.map((album) => <AlbumCard key={album.id} album={album} />)}</CardGrid>
+ * <CardGrid split="2:1">
+ *   <ChartCard title="This month" chart={...} />
+ *   <Card>...</Card>
+ * </CardGrid>
  */
-export function CardGrid({ min, narrow, children }: CardGridProps): ReactElement {
+export function CardGrid({ min, narrow, split, children }: CardGridProps): ReactElement {
+  if (split !== undefined) {
+    // Its own container, so the row stacks by the grid's width in an aside as on a page.
+    return (
+      <div className="@container min-w-0">
+        <div data-slot="card-grid" className={cn(GRID, 'grid-cols-1 *:min-w-0', SPLIT[split])}>
+          {children}
+        </div>
+      </div>
+    )
+  }
   if ((narrow ?? (isStatRow(children) ? 'scroll' : 'stack')) === 'stack') {
     return (
       <div data-slot="card-grid" className={cn(cardGridVariants({ min }))}>

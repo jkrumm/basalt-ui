@@ -39,6 +39,13 @@ export const gridClassName: ReactElement = (
   <CardGrid className="grid-cols-3" />
 )
 
+export const validSplit: ReactElement = <CardGrid split="3:2" />
+
+export const gridSplitWithMin: ReactElement = (
+  // @ts-expect-error a split sets its own tracks, so it takes no `min`
+  <CardGrid split="2:1" min="regular" />
+)
+
 export const validEmpty: ReactElement = <EmptyState cause="No runs yet." />
 
 export const emptyWithoutCause: ReactElement = (

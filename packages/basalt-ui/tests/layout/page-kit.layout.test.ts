@@ -212,6 +212,42 @@ layout('CardGrid shares the row among its cards', () => {
   })
 })
 
+layout('CardGrid split draws a lead and a side', () => {
+  const read = async (split: '2:1' | '3:2', viewport: Viewport) => {
+    const spec: PageKitSpec = { ...base, pageKit: { grid: 'narrow', split } }
+    const page = await openFixture(spec, viewport)
+    return page.raw.evaluate(() => {
+      const [lead, side] = [
+        ...document.querySelectorAll<HTMLElement>('[data-testid="grid-card"]'),
+      ].map((card) => card.getBoundingClientRect())
+      if (!lead || !side) throw new Error('LAYOUT: no lead and side')
+      return {
+        lead: { width: lead.width, top: lead.top, bottom: lead.bottom },
+        side: { width: side.width, top: side.top, bottom: side.bottom },
+      }
+    })
+  }
+
+  test.each([
+    ['2:1', 2 / 1],
+    ['3:2', 3 / 2],
+  ] as const)(
+    '1440px, %s: the lead is wider by the ratio and both end on one line',
+    async (split, ratio) => {
+      const { lead, side } = await read(split, DESKTOP_1440)
+      expect(Math.abs(lead.width - ratio * side.width), 'within one gap').toBeLessThanOrEqual(GAP)
+      expect(side.top).toBeCloseTo(lead.top, 0)
+      expect(side.bottom).toBeCloseTo(lead.bottom, 0)
+    },
+  )
+
+  test('390px: the side sits under the lead at full width', async () => {
+    const { lead, side } = await read('2:1', PHONE)
+    expect(side.top).toBeGreaterThanOrEqual(lead.bottom)
+    for (const box of [lead, side]) expect(box.width).toBeCloseTo(PHONE.width - 2 * PAD, 0)
+  })
+})
+
 layout('CardGrid min tile holds image cards', () => {
   const read = async (media: 'loading' | 'ready', cards: number, viewport: Viewport) => {
     const spec: PageKitSpec = { ...base, pageKit: { grid: 'tile', cards, media } }
