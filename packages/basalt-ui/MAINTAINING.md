@@ -35,7 +35,7 @@ Named exports only — **no default exports**. Files `kebab-case`, components `P
 `MIGRATING.md` § 3.0.0.
 
 `src/surfaces.ts` is the SSOT behind that table, `llms.txt`, `AGENTS.md`, the oxlint boundary globs
-and the doctrine triad; `check-coverage` and `tests/{agents-sync,llms-sync}.test.ts`
+and the doctrine triad; `check-coverage` and `packages/basalt-ui/tests/drift.test.ts`
 fail on any drift. Add a subpath there first, or the gates will tell you.
 
 ## Common primitives (`src/common/**`)
