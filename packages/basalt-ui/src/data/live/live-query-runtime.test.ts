@@ -1,5 +1,8 @@
-import { QueryObserver, queryOptions } from '@tanstack/react-query'
+import { QueryObserver, focusManager, onlineManager, queryOptions } from '@tanstack/react-query'
+import type { MutationOptions } from '@tanstack/react-query'
 import { describe, expect, test } from 'bun:test'
+import { settle } from '../../../tests/support/settle'
+import { optimistic } from '../optimistic'
 import { createQueryClient } from '../query-client'
 import { liveQuery } from './live-query'
 import { isStreamLive, setStreamLive } from './live-query-runtime'
@@ -22,5 +25,55 @@ describe('a query created before its liveQuery observer', () => {
     off()
     client.clear()
     expect(live).toBe(true)
+  })
+})
+
+describe('an optimistic write in flight', () => {
+  test('window focus and reconnect do not refetch a pushed query over it', async () => {
+    const client = createQueryClient()
+    client.mount()
+    let fetches = 0
+    const options = liveQuery(
+      queryOptions({
+        queryKey: ['run'],
+        queryFn: () => {
+          fetches += 1
+          return Promise.resolve('server')
+        },
+      }),
+      { class: 'pushed', fallback: () => false, safety: false },
+    )
+    client.setQueryData(['run'], 'server', { updatedAt: 0 })
+    const off = new QueryObserver(client, { ...options, refetchOnMount: false }).subscribe(() => {})
+    let resolve = () => {}
+    const mutation = {
+      mutationFn: () => new Promise<void>((done) => (resolve = done)),
+      ...optimistic<string, string>({
+        key: ['run'],
+        targets: [{ queryKey: ['run'], apply: (_prev, next) => next }],
+      }),
+    } as MutationOptions<unknown, Error, string>
+    try {
+      const pending = client.getMutationCache().build(client, mutation).execute('written')
+      await settle()
+      // Older than the class's staleTime, so only the hold stands between these events and a fetch.
+      client.setQueryData(['run'], 'written', { updatedAt: 1 })
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+      await settle()
+      onlineManager.setOnline(false)
+      onlineManager.setOnline(true)
+      await settle()
+      expect(fetches).toBe(0)
+      expect(client.getQueryData<string>(['run'])).toBe('written')
+      resolve()
+      await pending
+      expect(fetches).toBe(1)
+    } finally {
+      focusManager.setFocused(undefined)
+      onlineManager.setOnline(true)
+      off()
+      client.unmount()
+    }
   })
 })

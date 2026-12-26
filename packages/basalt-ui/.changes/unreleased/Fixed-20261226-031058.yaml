@@ -1,0 +1,5 @@
+kind: Fixed
+body: A window focus or reconnect no longer refetches a ticker or pushed liveQuery while a mutation holds it, so the server's old value cannot replace a pending optimistic write; optimistic() also refetches the targets of a shorter key when a longer key under it settles last.
+time: 2026-12-26T03:10:58.193538+01:00
+custom:
+    Issues: "10993"

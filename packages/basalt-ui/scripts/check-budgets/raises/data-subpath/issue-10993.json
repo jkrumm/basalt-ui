@@ -1,0 +1,5 @@
+{
+  "by": 474,
+  "reason": "pushed and ticker queries hold their focus and reconnect refetch over a pending optimistic() write, and a settle refetches every key it was the last to settle (Issue 10993)",
+  "repo": "basalt-ui"
+}

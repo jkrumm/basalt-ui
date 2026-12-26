@@ -7,7 +7,14 @@
  */
 import type { DataTag, MutationKey, Query, QueryKey } from '@tanstack/react-query'
 import { statusOf } from '../query-client'
-import { isLiveClient, isMutationPaused, isStreamLive, liveMetaOf } from './live-query-runtime'
+import {
+  isLiveClient,
+  isMutationPaused,
+  isStreamLive,
+  isWriteHeld,
+  liveMetaOf,
+  reconnectDefault,
+} from './live-query-runtime'
 import type { LiveClass, LiveMeta } from './live-query-runtime'
 
 /** Staleness of an idle query (a cadence function returned `false`): 30 s. */
@@ -95,10 +102,20 @@ const outranked = (query: AnyQuery, own: LiveClass): boolean => {
 const skipsTimer = (query: AnyQuery, own: LiveClass): boolean =>
   isMutationPaused(query) || isUnauthorized(query) || outranked(query, own)
 
+/** `refetchOnWindowFocus` and `refetchOnReconnect` of a polled class: what was set, unless a write is in flight. */
+const unlessWriteHeld =
+  (set: unknown, fallback?: (query: AnyQuery) => unknown) =>
+  (query: AnyQuery): boolean | 'always' => {
+    if (isWriteHeld(query)) return false
+    const chosen = set ?? fallback?.(query)
+    const value = typeof chosen === 'function' ? chosen(query) : chosen
+    return value === undefined ? true : (value as boolean | 'always')
+  }
+
 type Plan = {
   staleTime: unknown
   refetchInterval: unknown
-  refetchOnWindowFocus: boolean
+  refetchOnWindowFocus: unknown
   refetchIntervalInBackground?: boolean
   live: Omit<LiveMeta, 'owned'>
 }
@@ -134,7 +151,7 @@ function planOf(freshness: Freshness): Plan {
         skipsTimer(query, 'pushed')
           ? false
           : resolveCadence(isStreamLive(query) ? safety : fallback, query),
-      refetchOnWindowFocus: true,
+      refetchOnWindowFocus: unlessWriteHeld(true),
       refetchIntervalInBackground: background === true,
       live: { class: 'pushed' },
     }
@@ -148,7 +165,7 @@ function planOf(freshness: Freshness): Plan {
     },
     refetchInterval: (query: AnyQuery) =>
       skipsTimer(query, 'ticker') ? false : resolveCadence(every, query),
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: unlessWriteHeld(true),
     refetchIntervalInBackground: background === true,
     live: {
       class: 'ticker',
@@ -199,7 +216,8 @@ function withDevAsserts(options: QueryOptionsLike): unknown {
  * Either may be a function `(query) => number | false`, as a ticker's `every`: `false` sets no timer
  * for that query (frames still invalidate it), and with no number from either it is stale after 30 s,
  * like an idle ticker. In a hidden tab a `pushed` query pauses its poll and frames only mark it; it is
- * read once when the tab shows. `background: true` keeps the poll running there. Needs a client from `createQueryClient`.
+ * read once when the tab shows. A `ticker` or `pushed` query does not refetch on window focus or reconnect
+ * while its `pauseWhileMutating` mutation, or an `optimistic` write to its entry, is in flight. `background: true` keeps the poll running there. Needs a client from `createQueryClient`.
  *
  * @useWhen a query is polled, pushed, cross-device or static and its cadence belongs in the factory, not the component
  * @neverWhen an observer would set its own `staleTime` or `refetchInterval`; the class owns both
@@ -245,6 +263,12 @@ export function liveQuery<T extends QueryOptionsLike>(
     staleTime: plan.staleTime,
     refetchInterval: plan.refetchInterval,
     refetchOnWindowFocus: plan.refetchOnWindowFocus,
+    ...((plan.live.class === 'pushed' || plan.live.class === 'ticker') && {
+      refetchOnReconnect: unlessWriteHeld(
+        (options as { refetchOnReconnect?: unknown }).refetchOnReconnect,
+        reconnectDefault,
+      ),
+    }),
     ...(plan.refetchIntervalInBackground !== undefined && {
       refetchIntervalInBackground: plan.refetchIntervalInBackground,
     }),
