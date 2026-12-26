@@ -41,11 +41,12 @@ function measure(home: HTMLElement): Cut {
 /**
  * Brings the selected tab whole into the window the list shows past its scroll padding, the nearer
  * edge first. A tab wider than that window stays where it is: scrolling it either way would only
- * move the cut from one edge to the other.
+ * move the cut from one edge to the other. Focus inside the strip wins: the reader's own focus is
+ * not scrolled away from.
  */
 function reveal(list: HTMLElement, home: HTMLElement): void {
   const tab = home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-  if (tab === null) return
+  if (tab === null || home.contains(document.activeElement)) return
   const style = getComputedStyle(list)
   const view = list.getBoundingClientRect()
   // The end padding and the scroll padding both keep a tab clear of the arrow or the fade.

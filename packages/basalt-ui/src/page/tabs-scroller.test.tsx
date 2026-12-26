@@ -133,6 +133,16 @@ describe('TabsScroller and a late count', () => {
     expect(scroll).toBe(0)
   })
 
+  test('leaves the strip alone while focus is on the selected tab', async () => {
+    strip(60)
+    await settle()
+    tabsOf()[4]!.focus()
+    tabsOf()[4]!.setAttribute('data-w', '90')
+    tabsOf()[4]!.textContent = 'Mail 4'
+    await settle()
+    expect(scroll).toBe(0)
+  })
+
   test('leaves the strip where the reader scrolled it', async () => {
     strip(60)
     await settle()
