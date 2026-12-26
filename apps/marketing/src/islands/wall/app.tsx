@@ -18,10 +18,9 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { AREA_PREVIEWS } from "../../components/components-lab/words";
 import { ACCOUNTS, TODAY } from "../../components/hand/data";
-import { Tile } from "./tile";
-import type { PartLinks } from "./tile";
+import { Wall } from "./tile";
+import type { PartLinks, Preview } from "./tile";
 
-type Preview = { wide?: boolean; bare?: boolean; body: () => ReactElement };
 export type AppArea = "page" | "controls" | "form" | "ai";
 
 const ACCOUNT = ACCOUNTS[0];
@@ -253,18 +252,5 @@ export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[AppArea][number], Preview> 
 
 /** The live parts of one app area, at their real size. */
 export function AppWall({ area, links }: { area: AppArea; links: PartLinks }): ReactElement {
-  return (
-    <div className="@container">
-      <div className="grid grid-cols-1 gap-4 @regular:grid-cols-2">
-        {AREA_PREVIEWS[area].map((name) => {
-          const { body: Body, ...tile } = PREVIEWS[name];
-          return (
-            <Tile key={name} name={name} links={links} {...tile}>
-              <Body />
-            </Tile>
-          );
-        })}
-      </div>
-    </div>
-  );
+  return <Wall names={AREA_PREVIEWS[area]} previews={PREVIEWS} links={links} />;
 }
