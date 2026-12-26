@@ -74,6 +74,9 @@ const YEAR_SERIES = [
   { mark: 'line', key: 'b', label: 'Visits', color: amber, y: (d: Row) => d.b },
 ] as const
 
+/** A share that varies near 50 % from the first day on (Issue 11948). */
+const NEAR_HALF: Row[] = rows.map((r, i) => ({ ...r, a: Math.round(50 + Math.sin(i / 2) * 5) }))
+
 type Day = { day: string; v: number }
 const WEEK: Day[] = [
   'Monday',
@@ -140,6 +143,22 @@ function Fixture() {
               x={x}
               y={{ domain: { floor: 0 } }}
               series={YEAR_SERIES}
+            />
+          )}
+        />
+      </div>
+      <div data-testid="pd-half">
+        <ChartCard
+          {...FRAME}
+          phase="ready"
+          chart={(box) => (
+            <CartesianChart
+              label="Share left"
+              height={box.height}
+              data={NEAR_HALF}
+              x={x}
+              y={{ domain: [0, 100], ticks: [0, 50, 100], format: (n: number) => `${n} %` }}
+              series={[lineA]}
             />
           )}
         />

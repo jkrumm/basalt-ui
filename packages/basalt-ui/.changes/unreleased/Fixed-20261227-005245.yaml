@@ -1,0 +1,5 @@
+kind: Fixed
+body: The lowest y tick label drawn inside a narrow chart's plot now stands 2 px higher, so it no longer cuts the x axis under it.
+time: 2026-12-27T00:52:45.585713+01:00
+custom:
+    Issues: "11948"

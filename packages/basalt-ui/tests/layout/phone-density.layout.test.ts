@@ -160,6 +160,40 @@ layout('phone density at 390', () => {
     }
   })
 
+  test('the y label on the x axis stands off it, so its halo never cuts the line', async () => {
+    const page = await open()
+    const gaps = await page.raw.evaluate(() => {
+      const svg = document.querySelector('[data-testid="pd-chart"] svg.ts-chart')!
+      const axis = Math.max(
+        ...[...svg.querySelectorAll('line')]
+          .map((l) => l.getBoundingClientRect())
+          .filter((r) => r.height === 0 && r.width > 100)
+          .map((r) => r.top),
+      )
+      const lowest = Math.max(
+        ...[...svg.querySelectorAll('text[data-ts-key^="y-tick-label"]')].map(
+          (t) => t.getBoundingClientRect().bottom,
+        ),
+      )
+      return axis - lowest
+    })
+    expect(gaps).toBeGreaterThanOrEqual(-1)
+  })
+
+  test('a series near 50 from the first day has no line through a y label and no label cut', async () => {
+    const page = await open()
+    const p = await plotOf(page, 'pd-half')
+    expect(p.labels.length).toBe(3)
+    for (const l of p.labels) {
+      expect(l.left).toBeGreaterThanOrEqual(p.frame.left)
+      expect(l.right).toBeLessThanOrEqual(p.plot.left)
+    }
+    if (process.env['PD_SHOTS'])
+      await page.raw
+        .locator('[data-testid="pd-half"]')
+        .screenshot({ path: `${process.env['PD_SHOTS']}/half-390.png` })
+  })
+
   for (const [name, viewport] of [
     ['390', PHONE],
     ['1440', { name: '1440', width: 1440, height: 900 }],

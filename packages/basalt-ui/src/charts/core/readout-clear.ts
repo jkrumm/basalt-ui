@@ -274,7 +274,7 @@ export function yTickOpacity(opts: {
   chip: boolean
   corner?: Corner | undefined
   /** Where a label stands from its grid line, px: a label inside the plot is on the chip's row by its own place, not its line's. */
-  shift?: ((position: number) => number) | undefined
+  shift?: ((position: number, value: ChartValue) => number) | undefined
 }): (context: { value: ChartValue; position: number; focus: ReadoutFocus }) => number {
   const { fontSize, chip, corner, shift } = opts
   // Centres a line box apart or more, the chip and the label do not meet.
@@ -284,7 +284,7 @@ export function yTickOpacity(opts: {
     if (
       chip &&
       Number.isFinite(focus.primary.y) &&
-      Math.abs(position + (shift?.(position) ?? 0) - focus.primary.y) < reach
+      Math.abs(position + (shift?.(position, value) ?? 0) - focus.primary.y) < reach
     )
       return 0
     if (corner === undefined || corner.inside || corner.xChip?.() === false) return 1
