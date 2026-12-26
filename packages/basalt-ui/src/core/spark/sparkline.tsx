@@ -54,13 +54,6 @@ const LABELLED_PLOT = 40
 const NAME_PX = 11
 const NAME_CHAR_EM = 0.62
 const NAME_AIR = 4
-/**
- * The plot a fluid sparkline is estimated at, px wide and tall, for the name's box. The name's share of a
- * plot is taken on the narrow side (a smaller plot makes it a larger share), so a crossing is not missed on a
- * plot near the narrowest a sparkline is drawn at. An estimate: the real width needs layout.
- */
-const ASSUMED_FLUID_PX = 100
-const ASSUMED_FILL_PX = 60
 /** The line and the area's ink per tone: the svg stays muted, so only these elements take the tone. */
 const SPARK_INK: Readonly<Record<Tone, string>> = {
   neutral: 'text-muted-foreground',
@@ -303,13 +296,10 @@ export function SparklineView(
   const named = fill || plotH >= LABELLED_PLOT
   // The name sits on the side of the rule with more room.
   const nameBelow = limit !== undefined && g.y(limit) < plotH / 2
-  // The name's box is estimated in px and mapped onto the plot's units: a fluid plot is taken as
-  // ASSUMED_FLUID_PX wide, a plot with a set height is already in px.
-  const pxToX = (px: number): number =>
-    typeof width === 'number' ? px : (px * plotW) / ASSUMED_FLUID_PX
-  const pxToY = (px: number): number => (fill ? (px * plotH) / ASSUMED_FILL_PX : px)
+  // The name's box is set in px, so the picker runs only where the plot's px size is known: a set width
+  // and a set height. A fluid or fill plot keeps the start edge, as it always has.
   const nameEdge: ThresholdEdge =
-    threshold === undefined || limit === undefined
+    threshold === undefined || limit === undefined || typeof width !== 'number' || fill
       ? 'start'
       : (thresholdNameEdge({
           points: values.map((v, i) =>
@@ -317,9 +307,9 @@ export function SparklineView(
           ),
           ruleY: g.y(limit),
           plotWidth: plotW,
-          textWidth: pxToX([...threshold.label].length * NAME_PX * NAME_CHAR_EM),
-          textHeight: pxToY(NAME_PX),
-          air: pxToY(NAME_AIR),
+          textWidth: [...threshold.label].length * NAME_PX * NAME_CHAR_EM,
+          textHeight: NAME_PX,
+          air: NAME_AIR,
           below: nameBelow,
         }) ?? 'start')
   const reading = (row: Row | undefined, i: number, say: typeof readoutOf): string => {

@@ -1,7 +1,8 @@
 /**
  * Which edge a sparkline's threshold name takes: the start or the end of its rule. The roomier edge is
  * tried first (the one whose end of the line lies farther from the rule), then the other; the first
- * whose text box no drawn segment of the line crosses wins. Pure, in the sparkline's own units.
+ * whose text box no drawn segment of the line crosses wins. Pure. Every size is in px: the caller passes
+ * them only where the plot's px size is known.
  */
 export type ThresholdEdge = 'start' | 'end'
 
@@ -11,6 +12,8 @@ type Box = { left: number; top: number; right: number; bottom: number }
 /** A segment is sampled at this many steps; a corner a box only grazes between two samples can be missed. */
 const SAMPLES = 32
 
+// core/spark keeps its own segment test rather than import the label pass: the sparkline's byte budget
+// does not carry the label placer.
 function crossesBox(a: Point, b: Point, box: Box): boolean {
   for (let i = 0; i <= SAMPLES; i++) {
     const x = a.x + ((b.x - a.x) * i) / SAMPLES

@@ -137,6 +137,7 @@ const nameClass = (points: (number | null)[]): string =>
       points={points}
       sentence="S"
       height={48}
+      width={200}
       threshold={{ value: 40, label: 'SLO 40%', breach: 'below' }}
     />,
   )
@@ -147,6 +148,21 @@ describe('Sparkline threshold name', () => {
   test('a series along the top left moves the name to a clear spot, the end edge', () => {
     // The line drops through the start edge under the rule; the end of it runs clear along the top.
     expect(nameClass([10, 50, 50, 50, 50])).toContain('end-0')
+  })
+
+  test('a fluid plot, with no px size to measure the name by, keeps the start edge', () => {
+    const fluid =
+      dom(
+        <Sparkline
+          points={[10, 50, 50, 50, 50]}
+          sentence="S"
+          height={48}
+          threshold={{ value: 40, label: 'SLO 40%', breach: 'below' }}
+        />,
+      )
+        .querySelector('[data-slot="spark-threshold-label"]')
+        ?.getAttribute('class') ?? ''
+    expect(fluid).toContain('start-0')
   })
 
   test('a series clear of the start keeps the name on the start edge', () => {

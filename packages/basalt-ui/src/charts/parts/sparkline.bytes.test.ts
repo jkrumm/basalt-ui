@@ -37,10 +37,10 @@ const S2 = { sparkline: 40_699, bar: 42_344 } as const
  * 2026-12-07 (Issue 5533): the now dot sits inside the plot, its line inset by the dot's radius and each dot placed by a calc() (+74 B sparkline, +99 B both).
  * 2026-12-14 (Issue 7078): the shared format core both load gains `bytes` and the compact `relative` (+~0.4 KB).
  * 2026-12-16 (Issue 7365): the frame's tooltip (`spark-tip`): name over value in the top layer, on every hover (+~0.8 KB).
- * 2026-12-26 (Issue 10853): a threshold name takes the roomier edge off the line (+574 B sparkline, +646 B both over the record before).
+ * 2026-12-26 (Issue 10853): a threshold name takes the roomier edge off the line (+539 B sparkline, +610 B both over the record before).
  * 2026-12-18 (Issue 8197): a run of breaches is one toned stretch and the summary says how long the series was past the rule (+620 B sparkline, +82 B mini bars for the two messages).
  */
-const MEASURED = { sparkline: 14702, miniBars: 13148, both: 16934 }
+const MEASURED = { sparkline: 14667, miniBars: 13148, both: 16898 }
 const CEILING_KB = { sparkline: 15.5, miniBars: 14, both: 17.5 }
 
 async function gzOf(entry: string): Promise<number> {
