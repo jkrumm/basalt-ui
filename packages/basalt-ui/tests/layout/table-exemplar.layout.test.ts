@@ -247,6 +247,19 @@ layout('Table exemplar at the phone widths', () => {
       expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(1)
     })
 
+    test('the pinned name takes the width of the names, and its kind width on a phone', async () => {
+      const nameWidth = async (viewport: Viewport): Promise<number> => {
+        const page = await open(viewport)
+        return page.raw.evaluate(
+          () =>
+            document.querySelector('[data-testid="te-scroll"] tbody td[data-identity]')!
+              .clientWidth,
+        )
+      }
+      expect(await nameWidth(DESKTOP_1440)).toBeGreaterThanOrEqual(340)
+      expect(await nameWidth(PHONE)).toBeLessThanOrEqual(170)
+    })
+
     test('390: a phone row draws no vertical rule', async () => {
       const page = await open(PHONE)
       const widths = await page.raw.evaluate(() =>
