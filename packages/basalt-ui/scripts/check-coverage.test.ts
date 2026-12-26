@@ -5,7 +5,7 @@
  * The fs half runs against a TEMP package root, never the real `agent/**`: a test that wrote into
  * the shipped rules would break the very gate it exercises. The 2.x generated
  * `<!-- basalt:coverage -->` header is retired (a rule bullet carries its own tag, held by
- * `check-rule-tags.ts`), so `--write` fails.
+ * `check-rule-tags.ts`).
  */
 import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
