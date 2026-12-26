@@ -6,6 +6,7 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
+import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { Checkbox } from '../../ui/checkbox'
 import { Skeleton } from '../../ui/skeleton'
@@ -28,6 +29,7 @@ export function TickCell<T>({
   ticked,
   tabbable = true,
   cellProps,
+  name,
 }: {
   selection: SelectionApi<T>
   id: string
@@ -36,8 +38,10 @@ export function TickCell<T>({
   tabbable?: boolean
   /** The grid look's cell wiring (`keyboard.cellProps`): the cell is then a grid cell. */
   cellProps?: CellProps
+  /** The row's name (its identity cell's text): the checkbox is then "Select <name>". */
+  name?: string
 }): ReactElement {
-  const t = useMessages(table)
+  const t = useMessages(table, common)
   return (
     <TableCell
       role={cellProps === undefined ? 'cell' : 'gridcell'}
@@ -45,10 +49,10 @@ export function TickCell<T>({
       data-kind="tick"
       {...cellProps}
     >
-      <span data-slot="table-select">
+      <span data-slot="table-select" className="flex items-center">
         <Checkbox
           {...(!tabbable && { tabIndex: -1 })}
-          aria-label={t('table.selectRow')}
+          aria-label={name ? t('common.selectNamed', name) : t('table.selectRow')}
           checked={ticked}
           onCheckedChange={() => selection.toggle(id)}
         />

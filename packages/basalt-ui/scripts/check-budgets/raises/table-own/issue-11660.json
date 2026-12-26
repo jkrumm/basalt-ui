@@ -1,0 +1,5 @@
+{
+  "by": 333,
+  "reason": "DataTable names each row's tick and menu after its identity cell, levels the tick, and sizes a grid's name column to the loaded names (kinds gridOnly measure, plan drop).",
+  "repo": "basalt-ui"
+}

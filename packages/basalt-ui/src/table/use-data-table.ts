@@ -667,7 +667,7 @@ export function useDataTable<
     )
     .join('|')
   // With no rows (a refetch, an empty result, an error) the last measurement stays, so the columns do.
-  const measured = contentWidths(specs, shownData)
+  const measured = contentWidths(specs, shownData, options.variant === 'grid')
   const hasData = (shownData?.length ?? 0) > 0
   const [lastCh, setLastCh] = useState(measured)
   if (hasData && JSON.stringify(measured) !== JSON.stringify(lastCh)) setLastCh(measured)
@@ -1444,16 +1444,18 @@ const CONTENT_SAMPLE = 1000
 /**
  * The widest loaded value in `ch` of each `width: 'content'` column, by id; `{}` when none. An empty list has no
  * loaded value to measure: a zero width would size a text column to its header, so the empty table packed its
- * columns to the start and the cause centred in the first ones, where the ready table spreads them.
+ * columns to the start and the cause centred in the first ones, where the ready table spreads them. A
+ * `gridOnly` measure is read for the grid look alone.
  */
 function contentWidths<T>(
   specs: readonly KindSpec<T>[],
   data: readonly T[] | undefined,
+  grid: boolean,
 ): Record<string, number> {
   const widths: Record<string, number> = {}
   if (data === undefined || data.length === 0) return widths
   for (const spec of specs) {
-    if (spec.content === undefined) continue
+    if (spec.content === undefined || (spec.content.gridOnly === true && !grid)) continue
     let widest = 0
     for (const row of data.slice(0, CONTENT_SAMPLE))
       widest = Math.max(widest, spec.content.measure(row))

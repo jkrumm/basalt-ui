@@ -194,7 +194,12 @@ export type KindSpec<T> = {
    * (loading, empty, error) the column counts at `minCh` for the tiers and is drawn there where a tier may
    * hide it or the room is tight, else at its kind width; after a first load the last measurement stays.
    */
-  content?: { measure: (row: T) => number; short?: { minCh: number; maxCh: number } }
+  content?: {
+    measure: (row: T) => number
+    short?: { minCh: number; maxCh: number }
+    /** Only the grid look's identity column is sized by it (an `entity` with no `width`). */
+    gridOnly?: true
+  }
   /** `entity` with a sub line under its name: the title column may grow wider before the filler column takes the rest. */
   sub?: boolean
   /**

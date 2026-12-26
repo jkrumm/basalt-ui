@@ -77,7 +77,7 @@ export type PlanInput = Pick<
   /** The caller named a card slot (`card` option): placed before the columns left to a default. */
   cardFirst?: boolean
   /** Sized to its widest loaded value; the ch comes from `PlanOptions.contentCh`. */
-  content?: { short?: { minCh: number; maxCh: number } }
+  content?: { short?: { minCh: number; maxCh: number }; gridOnly?: true }
 }
 
 export type PlannedColumn = {
@@ -314,9 +314,16 @@ function fullAtFor(total: number): FullAt | null {
 }
 
 /** The plan over pure inputs, in declaration order. Deterministic: same input, same plan. */
-export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = {}): TablePlan {
+export function planInputs(declared: readonly PlanInput[], options: PlanOptions = {}): TablePlan {
   const warn = options.warn ?? defaultWarn
-  const identity = identityIndex(inputs)
+  const identity = identityIndex(declared)
+  const grid = options.variant === 'grid'
+  // A `gridOnly` measure sizes the grid's identity column and nothing else.
+  const inputs = declared.map((input, index): PlanInput => {
+    if (input.content?.gridOnly !== true || (grid && index === identity)) return input
+    const { content: _unused, ...rest } = input
+    return rest
+  })
   const visible = inputs.map(
     (c, index) => index === identity || options.visibility?.[c.id] !== false,
   )
@@ -330,7 +337,6 @@ export function planInputs(inputs: readonly PlanInput[], options: PlanOptions = 
   // A width the reader set wins; a resized flexible column is fixed at it, the filler takes the rest.
   const resized = inputs.map((c) => resizedWidth(c, options.widths?.[c.id]))
   const content = inputs.map((c) => contentWidth(c, options.contentCh?.[c.id]))
-  const grid = options.variant === 'grid'
   // The pinned identity keeps its floor: the room it holds over the sideways scroll is room every other
   // column loses (at 390 a 30 ch title left a scrolled column 46 px).
   const widths = inputs.map(

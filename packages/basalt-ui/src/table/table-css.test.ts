@@ -149,7 +149,8 @@ describe('table.css', () => {
   // 12,466 with a phone group row and summary row on one line each, six rules in each of the four card tiers (Issue 9675).
   // 12,485 with a columns table's value sub line wrapping, one selector in each of the four columns tiers (Issue 10332).
   // 12,534 with a mono entity's id on the title line of a fields row in the `always` tier, as in the other three (Issue 10812).
-  test('stays small: under 12,550 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(12_550)
+  // 12,601 with no vertical rule on a phone row, the filled grid's last cell included, in each card tier (Issue 11660).
+  test('stays small: under 12,650 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(12_650)
   })
 })

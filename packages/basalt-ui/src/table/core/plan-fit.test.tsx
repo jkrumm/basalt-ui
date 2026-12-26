@@ -47,7 +47,8 @@ describe("entity width: 'content'", () => {
   })
 
   test('a plain entity stays flexible and unmeasured', () => {
-    expect(specOf(c.entity('name')).content).toBeUndefined()
+    // its measure is the grid look's alone
+    expect(specOf(c.entity('name')).content?.gridOnly).toBe(true)
     expect(planTable([c.entity('name')], quiet).columns[0]?.widthPx).toBe(
       widthPx({ ch: 18, flex: true }),
     )
