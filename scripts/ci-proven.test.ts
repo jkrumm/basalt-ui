@@ -13,6 +13,7 @@ import {
   report,
   reportDispatch,
   runsOfPull,
+  testedCommit,
 } from './ci-proven'
 import type { Change, ProvenPorts, PullRun, Run, RunJob } from './ci-proven'
 
@@ -260,6 +261,21 @@ describe('a window of runs that all stood on proofs', () => {
   it('runs every job on a red push run in the window, whatever the full run says', () => {
     const branchRuns = () => [...proofs, run({ id: 1, conclusion: 'failure' })]
     expect(window({ branchRuns }).stands).toBe(false)
+  })
+})
+
+describe('testedCommit', () => {
+  const sha = 'a'.repeat(40)
+  const of = (event: string, displayTitle: string) =>
+    testedCommit({ event, displayTitle, headSha: 'tip' })
+
+  it('takes the commit a dispatch names, and none when its title names no full sha', () => {
+    expect(of('workflow_dispatch', `CI full run of ${sha}`)).toBe(sha)
+    expect(of('workflow_dispatch', 'CI full run of aaaaaaa')).toBe('')
+  })
+
+  it('keeps the head of a push run, whatever its title says', () => {
+    expect(of('push', `CI full run of ${sha}`)).toBe('tip')
   })
 })
 

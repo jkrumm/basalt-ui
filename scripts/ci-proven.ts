@@ -155,6 +155,7 @@ function vouched(ports: ProvenPorts, sha: string, oldest: Run): boolean {
     if (jobs === null) return false
     // a dispatch that left the static jobs and the unit suite out vouches for nothing
     if (!staticGreen(jobs)) continue
+    if (!run.headSha) continue
     if (ports.contains(sha, run.headSha) && ports.contains(run.headSha, oldest.headSha)) return true
   }
   return false
@@ -454,10 +455,22 @@ function listRuns(repo: string, filter: string[]): Run[] | null {
     ({ databaseId, displayTitle, ...run }) => ({
       id: databaseId,
       ...run,
-      // a dispatch that names a commit tests that one, not the head it was started on (ci.yml `run-name`)
-      headSha: /CI full run of ([0-9a-f]{40})/.exec(displayTitle)?.[1] ?? run.headSha,
+      headSha: testedCommit({ ...run, displayTitle }),
     }),
   )
+}
+
+/**
+ * The commit a run tested. A dispatch runs on the tip of its ref while it checks out the sha it was given, which its title
+ * names (ci.yml `run-name`); empty when the title of a dispatch names no full sha, so that run's commit is not known.
+ */
+export function testedCommit(run: {
+  event: string
+  headSha: string
+  displayTitle: string
+}): string {
+  if (run.event !== 'workflow_dispatch') return run.headSha
+  return /^CI full run of ([0-9a-f]{40})$/.exec(run.displayTitle)?.[1] ?? ''
 }
 
 /** Both kinds of full run, newest first. */
