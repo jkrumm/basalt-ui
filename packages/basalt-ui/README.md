@@ -55,7 +55,7 @@ No peer is required: every peer above is optional, `react` included. Your own so
 imports: a custom chart mark imports `@tanstack/charts/*` and an ejected primitive imports its engine, so
 add that one line at basalt-ui's range (a strict linker resolves nothing else). `basalt-ui doctor` holds
 that range, and for an engine line nothing imports it says the line can go. The three faces are files
-inside the package, declared by `basalt-ui/fonts.css`.
+inside the package, declared by the package's fonts export.
 
 **No React?** The token system needs no bundler either; after `bun add basalt-ui`, the package's local bin emits the stylesheet:
 
@@ -88,7 +88,7 @@ plugin, no marketplace and no second version to track. `init` writes at the git 
 - `site` (static pages on Astro) writes no router scaffold: an untouched create-astro `astro.config` becomes one with `integrations: [react(), basaltAstro(), sitemap()]`, and `init` prints the to-do that sets `site` and `crawl`; any other config is left and `doctor` names the step
 - with `app`, the router scaffold (the files in the tree below), each written once and never touched by `sync`; a `main.tsx` that is create-vite's untouched entry is replaced and its demo `App.tsx` and `App.css` deleted; any other entry is left and `doctor` names it
 - `.basalt/sources.css`, `shots-*/` and `.basalt/last-shot.json` in the `.gitignore` beside the Vite or Astro config (once each; `basalt()` regenerates the sources file on every run, and `doctor` reports it when git tracks it; `shots-*/` holds the `shot` rounds; an app below the install root gets the two `shot` lines in the root `.gitignore` too). `init` does not install Playwright, which `shot` needs and which downloads a browser: `doctor` prints a note with the install line until `playwright`, `@playwright/test` or `playwright-core` resolves in the app or in a workspace package that declares it
-- an untouched create-vite (9.x `react-ts`) `vite.config.ts`, `src/index.css` and `index.html` are replaced whole by wired ones: the plugins in their order, the one stylesheet entry, the viewport meta. `init` recognises a stock file by the hash of its text, so a file you changed is left byte for byte, with a `kept` line, and `doctor` names the step of the `basalt-app` skill's setup playbook that wires it
+- an untouched create-vite (9.x `react-ts`) `vite.config.ts`, the stylesheet and `index.html` are replaced whole by wired ones: the plugins in their order, the one stylesheet entry, the viewport meta. `init` recognises a stock file by the hash of its text, so a file you changed is left byte for byte, with a `kept` line, and `doctor` names the step of the `basalt-app` skill's setup playbook that wires it
 
 ```text
 src/
@@ -126,7 +126,7 @@ commented file you copy them from `.oxlintrc.basalt.json` yourself.
 
 `.oxlintrc.basalt.json` itself extends the shared `basalt-config` base (`eqeqeq`, `no-eval`, `no-unused-vars`,
 `no-var`, `import/no-duplicates`), as the shipped `configs/oxlint-<profile>.json` files do. The path,
-`./node_modules/basalt-config/oxlint.json`, is followed as written by `bun lint`, so the folder that holds the file (the workspace root in a monorepo) declares `basalt-config` itself: basalt-ui declares it an optional peer at `^1.1.1 || ^2.0.0`, and `doctor` names a missing one and holds your copy to that range. Where an isolated workspace installs it only in the app, the path reaches that copy (`./apps/room/node_modules/basalt-config/oxlint.json`). Type-aware rules and the `suspicious` category stay off;
+`./node_modules/basalt-config/oxlint.json`, is followed as written by `bun lint`, so the folder that holds the file (the workspace root in a monorepo) declares `basalt-config` itself: basalt-ui declares it an optional peer at `^1.1.1 || ^2.0.0`, and `doctor` names a missing one and holds your copy to that range. Where an isolated workspace installs it only in the app, the path reaches that copy (`./apps/<app>/node_modules/basalt-config/oxlint.json`). Type-aware rules and the `suspicious` category stay off;
 `options.typeAware` in your own `.oxlintrc.json` turns the first on once `oxlint-tsgolint` and TypeScript 7 are there.
 
 The preset covers the declared roots only: its top level turns every basalt rule off and each root switches its profile on, so the server, CLI and test code of a monorepo that sits outside the roots stays on the `basalt-config` base and the root `.oxlintrc.json` can extend the preset repo-wide. Declare each interface directory as a root (`roots` in `.basalt/manifest.json`). The linter loads `jsPlugins` relative to the config, so `basalt-ui` and `@shadcn/lint` must be dependencies of the root `package.json`; `basalt-ui lint` exits 1 and names the one that does not resolve, and one whose `.oxlintrc.json` does not extend the preset.
