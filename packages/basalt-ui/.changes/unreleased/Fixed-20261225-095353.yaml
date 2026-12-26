@@ -1,5 +1,0 @@
-kind: Fixed
-body: A table filter undone by the browser's Back button before the page finished loading stays undone after the next sort.
-time: 2026-12-25T09:53:53.931424+01:00
-custom:
-    Issues: "11144"

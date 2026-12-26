@@ -1,5 +1,0 @@
-kind: Fixed
-body: A live frame that arrives while a saved change settles refetches its query once the settle has answered.
-time: 2026-12-25T08:21:35.287241+01:00
-custom:
-    Issues: "11075"

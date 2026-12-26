@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Past `Schedule` events, the `KanbanCard` chip with choices and `DocumentTabs` pass axe in both themes. A tab''s close button has no accessible name now: tests find it by `[data-document-tab="close"]`. Close is also in the tab''s context menu and, for the shown tab, the trailing menu.'
-time: 2026-12-26T05:42:16.712858+01:00
-custom:
-    Issues: "11439"

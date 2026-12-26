@@ -1,5 +1,0 @@
-kind: Fixed
-body: Resizing a peek window by its north edge stops at the top of the screen, so its header stays reachable.
-time: 2026-12-25T04:25:58.270442+01:00
-custom:
-    Issues: "10750"

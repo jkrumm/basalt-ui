@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui shot --profile app` takes `--own-states`, which limits a round to the manifest states on the path of a route you pass, instead of adding every state.'
-time: 2026-12-25T15:32:29.117448+01:00
-custom:
-    Issues: "11394"

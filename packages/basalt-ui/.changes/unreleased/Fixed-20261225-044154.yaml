@@ -1,5 +1,0 @@
-kind: Fixed
-body: A `ConfirmDialog` that the parent opens again no longer shows the last rejection.
-time: 2026-12-25T04:41:54.289139+01:00
-custom:
-    Issues: "10756"

@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'Removed the message keys `shell.showMore`, `shell.showLess`, `table.cellFilter` and `table.columnActions`, which no app could reach. Delete any overrides of them in BasaltProvider messages: `basalt-ui migrate --from 3.59.0 --profile app`.'
-time: 2026-12-26T04:47:47.498044+01:00
-custom:
-    Issues: "11374"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Recipes: the field-array form saves, chat shows a mid-stream error, a cancelled tool call reads as an error, the AI card aborts its request on unmount, CSV export neutralises formula cells, file drop takes the same file again, and the later language switch wins.'
-time: 2026-12-25T04:46:48.234953+01:00
-custom:
-    Issues: "10775"

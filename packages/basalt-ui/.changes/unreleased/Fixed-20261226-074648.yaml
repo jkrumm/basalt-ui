@@ -1,5 +1,0 @@
-kind: Fixed
-body: quality.axe no longer counts a popup that was already on screen as the one its opener should open, and quality.textSpacing no longer reports a box that was clipped before the spacing was added.
-time: 2026-12-26T07:46:48.898378+01:00
-custom:
-    Issues: "11764"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: A table with phone="fields" and cardsBelow="always" puts a mono entity's id on the row's title line, as it does at the other card widths, instead of on a labelled line of its own.
-time: 2026-12-26T01:23:29.969807+01:00
-custom:
-    Issues: "10812"

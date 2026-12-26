@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'doctor now passes what init wrote: a tokens install gets its lint script and the setup playbook, a site gets sitemap() wired and one to-do for site and crawl, and a root added by hand is floored at its own profile or that of the root around it'
-time: 2026-12-25T15:52:52.130522+01:00
-custom:
-    Issues: "11402"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`slider` controls now show their own value while dragged and write once on release or key step, so a URL field no longer navigates on every step.'
-time: 2026-12-25T16:43:21.675218+01:00
-custom:
-    Issues: "11435"

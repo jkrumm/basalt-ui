@@ -1,5 +1,0 @@
-kind: Fixed
-body: useFormDraft keeps a restored draft when new default values reach the untouched form, instead of replacing the text and deleting the stored draft.
-time: 2026-12-25T11:35:40.62365+01:00
-custom:
-    Issues: "11224"

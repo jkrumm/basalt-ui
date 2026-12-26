@@ -1,5 +1,0 @@
-kind: Fixed
-body: A client table under a page filter no longer re-filters and re-sorts its rows when a re-render keeps the same ones.
-time: 2026-12-25T13:20:13.181466+01:00
-custom:
-    Issues: "11032"

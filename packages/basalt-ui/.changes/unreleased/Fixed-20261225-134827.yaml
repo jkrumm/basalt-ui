@@ -1,5 +1,0 @@
-kind: Fixed
-body: An offline indicator that mounts late no longer reads offline while the server answers the polls; an answer with nobody listening now clears a held outage.
-time: 2026-12-25T13:48:27.668747+01:00
-custom:
-    Issues: "11301"

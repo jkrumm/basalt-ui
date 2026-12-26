@@ -1,5 +1,0 @@
-kind: Added
-body: lint --no-oxlint leaves out the oxlint pass for a script whose own lint runs the preset over the same roots with --report-unused-disable-directives-severity=error and no basalt rule at warn. lint --changed asks git once for ignored files.
-time: 2026-12-25T13:34:11.91178+01:00
-custom:
-    Issues: "11291"

@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'A Markdown twin from `crawl.twins` writes each `{…}` in MDX prose as the built page shows it, and the build fails where the page shows no single value: `basalt-ui migrate --from 3.59.0 --profile site`.'
-time: 2026-12-26T02:44:21.883569+01:00
-custom:
-    Issues: "10933"

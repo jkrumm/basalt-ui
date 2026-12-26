@@ -1,5 +1,0 @@
-kind: Fixed
-body: "DataTable rows are now level, and each row's checkbox and menu are named after the record (\"Select Rent\", \"Actions for Rent\"). Grid-variant tables size the name column to the names unless a width is set, and phone card rows draw no vertical rules."
-time: 2026-12-26T06:15:24.872268+01:00
-custom:
-    Issues: "11660"

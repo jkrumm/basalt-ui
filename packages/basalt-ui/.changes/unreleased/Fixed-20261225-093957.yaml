@@ -1,5 +1,0 @@
-kind: Fixed
-body: The unsaved changes question and `useFormDraft` compare a form with its current defaults, so a value typed back to a default that a push or a save replaced counts as an edit.
-time: 2026-12-25T09:39:57.629664+01:00
-custom:
-    Issues: "11033"

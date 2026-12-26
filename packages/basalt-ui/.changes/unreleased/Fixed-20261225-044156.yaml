@@ -1,5 +1,0 @@
-kind: Fixed
-body: A creatable `Combobox` lists a created value once when the caller also adds it to `items`.
-time: 2026-12-25T04:41:56.683961+01:00
-custom:
-    Issues: "10756"

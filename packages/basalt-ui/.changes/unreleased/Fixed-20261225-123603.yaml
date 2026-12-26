@@ -1,5 +1,0 @@
-kind: Fixed
-body: A shot round no longer reads an opaque color with a zero blue channel as no fill, names an API answer that stalls, passes event streams to the page, trusts a 304, and prints all in the detect table only for a finding in every viewport and scheme.
-time: 2026-12-25T12:36:03.075208+01:00
-custom:
-    Issues: "11265"

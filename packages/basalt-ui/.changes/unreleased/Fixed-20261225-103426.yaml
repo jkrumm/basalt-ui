@@ -1,5 +1,0 @@
-kind: Fixed
-body: An outage that was still held back when the last connection listener left no longer shows as offline if the server answered in the meantime
-time: 2026-12-25T10:34:26.286718+01:00
-custom:
-    Issues: "11162"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: A page action with a link now takes `disabled` and `loading`, and while either holds it draws a disabled button or menu item instead of a link that still navigates.
-time: 2026-12-26T03:31:16.894034+01:00
-custom:
-    Issues: "11134"

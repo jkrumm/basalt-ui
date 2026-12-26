@@ -1,5 +1,0 @@
-kind: Fixed
-body: The short-hex lint rule reports a border colour again when the width is a variable, a CSS function or a keyword such as thin.
-time: 2026-12-25T09:53:56.01314+01:00
-custom:
-    Issues: "11144"

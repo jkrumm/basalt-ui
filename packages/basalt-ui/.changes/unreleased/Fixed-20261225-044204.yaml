@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`Input` keeps focus and caret when `start` or `end` appears while typing; passing either prop, even as `undefined`, draws the wrapper.'
-time: 2026-12-25T04:42:04.550631+01:00
-custom:
-    Issues: "10756"

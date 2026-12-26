@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A `useLocalControl` multi-select or range set back to its starting value now reads as unchanged."
-time: 2026-12-25T09:33:35.720854+01:00
-custom:
-    Issues: "11014"

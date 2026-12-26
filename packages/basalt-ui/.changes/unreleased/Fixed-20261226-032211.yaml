@@ -1,5 +1,0 @@
-kind: Fixed
-body: A `Tree` fetches a `'load'` folder again after an edit inside it, so it no longer shows the list from before; an `edit` handler that writes asynchronously returns its promise so the fetch waits for it.
-time: 2026-12-26T03:22:11.364172+01:00
-custom:
-    Issues: "11028"

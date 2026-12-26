@@ -1,5 +1,0 @@
-kind: Added
-body: 'The Composer message box now attaches pasted or dropped files when `files` is set, and `onDraftChange` gives out the draft so your app can keep it. `about` shows removable chips above the text, returned in `onSend`, and `tall` starts the box three lines high.'
-time: 2026-12-25T18:53:51.773942+01:00
-custom:
-    Issues: "11505"

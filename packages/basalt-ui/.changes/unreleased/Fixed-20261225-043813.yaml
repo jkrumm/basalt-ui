@@ -1,5 +1,0 @@
-kind: Fixed
-body: Text typed in a search or filter box just before a Back key or gesture is no longer written to the next page's address, and no longer draws the error page.
-time: 2026-12-25T04:38:13.040362+01:00
-custom:
-    Issues: "10752"

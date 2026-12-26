@@ -1,5 +1,0 @@
-kind: Fixed
-body: An in-app path link's href carries the router base path, so middle click, Cmd click and copy link open the right page.
-time: 2026-12-25T04:37:47.911404+01:00
-custom:
-    Issues: "10752"

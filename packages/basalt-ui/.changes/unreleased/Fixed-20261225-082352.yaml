@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'FileUpload: after a form reset the input still holds the listed files, so the next submit posts them.'
-time: 2026-12-25T08:23:52.176352+01:00
-custom:
-    Issues: "11073"

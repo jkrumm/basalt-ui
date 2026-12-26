@@ -1,5 +1,0 @@
-kind: Fixed
-body: useNow is current on every server render; zonedInstant lands a skipped wall time after the gap; persisted never migrates a newer envelope; leaving a frames() loop early ends the run and idles the store.
-time: 2026-12-25T04:18:38.696525+01:00
-custom:
-    Issues: "10627"

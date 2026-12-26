@@ -1,5 +1,0 @@
-kind: Added
-body: The create-flow block's NewOrderDialog takes an optional onCreate, called when the reader places the order.
-time: 2026-12-26T03:31:22.687348+01:00
-custom:
-    Issues: "11000"

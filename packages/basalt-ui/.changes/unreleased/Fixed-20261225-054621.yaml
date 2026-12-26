@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'ASTRO_PARTS names idle as the best render mode of ToastHost: its client:visible island never hydrated.'
-time: 2026-12-25T05:46:21.224131+01:00
-custom:
-    Issues: "10932"

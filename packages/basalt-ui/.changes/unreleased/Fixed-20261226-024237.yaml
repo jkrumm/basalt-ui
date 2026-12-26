@@ -1,5 +1,0 @@
-kind: Fixed
-body: A CopyButton's name follows each language's word order (`Nachricht kopieren`, `复制消息`), ordered by the new message `common.copyNamed`; a pack of your own adds that key, and overriding `common.copy` alone no longer changes a labelled button's name.
-time: 2026-12-26T02:42:37.37771+01:00
-custom:
-    Issues: "10984"

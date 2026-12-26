@@ -1622,7 +1622,7 @@
     },
     {
       "id": "ui-copy-button-named",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "manual",
       "from": "basalt-ui/ui/copy-button",
       "to": "an app that overrides common.copy also sets common.copyNamed, such as '{label} kopieren'",

@@ -513,7 +513,7 @@
     },
     {
       "id": "table-cell-filter-message",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "removed",
       "from": "table.cellFilter",
       "to": "nothing: the cell filter that read it was exported by no subpath",
@@ -524,7 +524,7 @@
     },
     {
       "id": "table-column-actions-message",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "removed",
       "from": "table.columnActions",
       "to": "nothing: the caret trigger of the column menu that read it was never drawn",

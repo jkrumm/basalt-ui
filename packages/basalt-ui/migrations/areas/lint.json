@@ -48,7 +48,7 @@
     },
     {
       "id": "lint-short-hex",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/short-hex at warn",

@@ -1,5 +1,0 @@
-kind: Fixed
-body: Text typed while the next page loads is dropped even when the debounce fires or the box unmounts later, so it no longer lands on that page; a global search box drops it too.
-time: 2026-12-25T08:25:11.96534+01:00
-custom:
-    Issues: "11072"

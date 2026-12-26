@@ -1,5 +1,0 @@
-kind: Fixed
-body: cn merges the paren variable forms like their bracket forms, shadow-(--x) as the shadow value
-time: 2026-12-25T09:24:35.418851+01:00
-custom:
-    Issues: "10989"

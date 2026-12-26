@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A chart's High and Low captions move off lines, rules and dots, and are never hidden. A sparkline's threshold name sits 4 px off its rule, on the edge its line leaves clear, fluid sparklines included; a server render keeps the start edge."
-time: 2026-12-26T02:14:03.139219+01:00
-custom:
-  Issues: '10853'

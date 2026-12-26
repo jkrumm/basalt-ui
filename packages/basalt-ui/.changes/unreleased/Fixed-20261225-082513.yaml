@@ -1,5 +1,0 @@
-kind: Fixed
-body: A table bound to a URL field no longer writes back a filter cleared outside the table before the previous pick had committed.
-time: 2026-12-25T08:25:13.33639+01:00
-custom:
-    Issues: "11072"

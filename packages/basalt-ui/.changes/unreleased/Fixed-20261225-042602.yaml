@@ -1,5 +1,0 @@
-kind: Fixed
-body: Escape in a property list editor no longer closes it while a save is running, so a failed save is still shown.
-time: 2026-12-25T04:26:02.846723+01:00
-custom:
-    Issues: "10750"

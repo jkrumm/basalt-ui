@@ -233,7 +233,7 @@
     },
     {
       "id": "content-twin-expressions",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "manual",
       "from": "peer:astro",
       "to": "a `{…}` in the prose of an .mdx file under crawl.twins is written as the built page shows it",

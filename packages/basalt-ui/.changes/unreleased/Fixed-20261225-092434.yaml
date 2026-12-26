@@ -1,5 +1,0 @@
-kind: Fixed
-body: A live channel no longer keeps every chunk it has read in memory until the connection closes
-time: 2026-12-25T09:24:34.180664+01:00
-custom:
-    Issues: "10989"

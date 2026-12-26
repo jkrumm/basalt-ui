@@ -467,7 +467,7 @@
     },
     {
       "id": "shell-rail-show-more",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "removed",
       "from": "shell.showMore",
       "to": "nothing: the rail block with a list kind that read it was never reachable through AppShell",
@@ -478,7 +478,7 @@
     },
     {
       "id": "shell-rail-show-less",
-      "since": "next",
+      "since": "3.60.0",
       "kind": "removed",
       "from": "shell.showLess",
       "to": "nothing: the rail block with a list kind that read it was never reachable through AppShell",

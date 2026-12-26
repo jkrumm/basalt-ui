@@ -1,5 +1,0 @@
-kind: Changed
-body: shot --api asks each 2xx GET answer once per round (not event streams, writes runs or --film), and takes the phone's first screen from the page's own load.
-custom:
-    Issues: "10658"
-time: 2026-12-25T10:54:56.209848+01:00

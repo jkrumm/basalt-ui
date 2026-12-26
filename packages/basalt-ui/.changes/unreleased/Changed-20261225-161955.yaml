@@ -1,5 +1,0 @@
-kind: Changed
-body: "An app build with basalt() scans only the basalt-ui files the app's imports run, so the stylesheet carries the parts it draws. The dev server still scans whole subpaths. App source outside the Vite root is read through a relative import or a workspace dependency, not through a path alias alone."
-time: 2026-12-25T16:19:55.380691+01:00
-custom:
-    Issues: "10657"

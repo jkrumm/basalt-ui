@@ -1,5 +1,0 @@
-kind: Fixed
-body: A synced setting changed while the server is unreachable stays on screen and is sent once the server answers again, instead of jumping back as if the server had refused it
-time: 2026-12-25T10:11:44.816372+01:00
-custom:
-    Issues: "11162"

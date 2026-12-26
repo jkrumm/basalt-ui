@@ -1,5 +1,0 @@
-kind: Fixed
-body: A clearable string pick now keeps focus on first pick and on clear, and a numeric pick says why an option is disabled.
-time: 2026-12-25T16:43:25.372525+01:00
-custom:
-    Issues: "11435"

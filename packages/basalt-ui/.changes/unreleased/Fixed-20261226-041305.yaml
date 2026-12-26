@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A commented JSONC config keeps its strings as written: a string holding ",]" or ",}" is no longer altered when the CLI reads the file.'
-time: 2026-12-26T04:13:05.916365+01:00
-custom:
-    Issues: "11289"

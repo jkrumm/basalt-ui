@@ -1,5 +1,0 @@
-kind: Fixed
-body: "migrate --check finds a removed prop behind an arrow or written bare. eject --raise writes a budget every command accepts. doctor skips commented-out config and copies a symlinked config file. fonts:css writes to --out=fonts.css. A command's --help prints that command alone."
-time: 2026-12-25T13:41:12.605444+01:00
-custom:
-    Issues: "11290"

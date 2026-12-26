@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'DocumentTabs: closing a tab with a slow save no longer pulls focus back from the tab you moved to meanwhile.'
-time: 2026-12-25T08:23:45.813397+01:00
-custom:
-    Issues: "11073"

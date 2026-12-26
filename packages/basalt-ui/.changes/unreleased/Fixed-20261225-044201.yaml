@@ -1,5 +1,0 @@
-kind: Fixed
-body: A server-rendered `Calendar` with no month and no value opens on the month of the app time zone, not the server one.
-time: 2026-12-25T04:42:01.767062+01:00
-custom:
-    Issues: "10756"

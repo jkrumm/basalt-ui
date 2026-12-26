@@ -1,5 +1,0 @@
-kind: Fixed
-body: Lint no longer reads a batch as clean when a finding quotes No files found, --changed and the stop hook check files with non-ASCII names. A left-over recount copy no longer zeroes a waiver's held count, and sync keeps commas inside strings of the oxlint config.
-time: 2026-12-25T11:46:07.536784+01:00
-custom:
-    Issues: "11232"

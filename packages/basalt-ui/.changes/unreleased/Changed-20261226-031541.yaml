@@ -1,5 +1,0 @@
-kind: Changed
-body: The list-page and settings-page blocks draw Import, New part, Add to order, Export and Delete only when the matching port is passed, and the list page keeps search, filters, sort and the saved view in the address (partsControls).
-time: 2026-12-26T03:15:41.207526+01:00
-custom:
-    Issues: "11000"

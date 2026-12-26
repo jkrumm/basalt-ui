@@ -1,3 +1,0 @@
-kind: Added
-body: '`BarListItem` is exported from `basalt-ui/cards` and `StandardSchemaV1` from `basalt-ui/router`. `Input`, `PasswordInput` and `Textarea` take `mono`. `DateStepper` takes `showDate` to print the shown day in its calendar button.'
-time: 2026-12-26T02:10:43.472862+01:00

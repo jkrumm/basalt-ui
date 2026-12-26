@@ -1,5 +1,0 @@
-kind: Added
-body: "basalt/short-hex at warn: a hex color of three or four digits inside a longer CSS string, such as a border, a shadow or a gradient, is a finding; color-literal passes it as an issue number. An issue number in a sentence stays valid. Run basalt-ui sync to take it."
-time: 2026-12-25T04:30:00.000000+01:00
-custom:
-    Issues: "10749"

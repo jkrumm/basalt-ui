@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Doctor check 12 asks for a ToastHost only in app roots: a parts library leaves the host to the consuming app, and a ToastHost named in a comment no longer counts.'
-time: 2026-12-26T05:46:35.684361+01:00
-custom:
-    Issues: "11580"

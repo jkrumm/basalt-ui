@@ -1,5 +1,0 @@
-kind: Fixed
-body: Chart axes and labels measure Chinese, Japanese and Korean characters at full width, so date ticks in those languages no longer draw over each other.
-time: 2026-12-26T06:22:24.994933+01:00
-custom:
-    Issues: "11669"

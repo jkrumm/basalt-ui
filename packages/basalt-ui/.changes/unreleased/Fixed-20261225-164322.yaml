@@ -1,5 +1,0 @@
-kind: Fixed
-body: A custom date range no longer writes a half-typed year such as `0002`.
-time: 2026-12-25T16:43:22.903647+01:00
-custom:
-    Issues: "11435"

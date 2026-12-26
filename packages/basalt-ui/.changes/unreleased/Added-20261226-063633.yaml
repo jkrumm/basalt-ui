@@ -1,5 +1,0 @@
-kind: Added
-body: '`CartesianChart`, `Lines` and `Bars` take `morph`, off by default: the marks glide to new data in 200 ms, and stay immediate on the first draw, a resize, a canvas chart and under reduced motion.'
-time: 2026-12-26T06:36:33.375426+01:00
-custom:
-    Issues: "11611"

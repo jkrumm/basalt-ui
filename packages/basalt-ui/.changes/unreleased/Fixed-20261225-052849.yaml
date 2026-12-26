@@ -1,5 +1,0 @@
-kind: Fixed
-body: A disabled TagInput and a disabled menu SwatchPicker no longer submit their value with a native form.
-time: 2026-12-25T05:28:49.824218+01:00
-custom:
-    Issues: "10796"

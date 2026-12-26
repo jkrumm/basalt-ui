@@ -1,5 +1,0 @@
-kind: Added
-body: '`CardGrid` takes `split="2:1"` or `split="3:2"`: a lead card beside a narrower side, stacked while the grid is narrower than `wide`.'
-time: 2026-12-26T02:11:49.335224+01:00
-custom:
-    Issues: "10855"
