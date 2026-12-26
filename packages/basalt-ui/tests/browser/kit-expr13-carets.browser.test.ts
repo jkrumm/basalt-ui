@@ -7,11 +7,10 @@
 import { describe, expect, test } from 'vitest'
 import { charts, meet } from './expr13-support'
 import type { Chart } from './expr13-support'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const IDS = ['x13-spike', 'x13-src', 'x13-same'] as const
 /** The true value each chart writes past its cap: one per clamped point, and one for two equal ones. */
 const TRUE_VALUES: Record<string, readonly string[]> = {

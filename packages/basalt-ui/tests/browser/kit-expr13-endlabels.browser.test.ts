@@ -7,11 +7,10 @@
 import { describe, expect, test } from 'vitest'
 import { charts } from './expr13-support'
 import type { Box, Chart } from './expr13-support'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const IDS = ['x13-stub', 'x13-cluster'] as const
 /** The top of each chart's left axis, and where each series ends (its last value). */
 const AXIS_TOP = { 'x13-stub': 100, 'x13-cluster': 60 } as const

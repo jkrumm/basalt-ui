@@ -13,13 +13,12 @@ import { describe, expect, test } from 'vitest'
 import { HIT_FINE } from '../../src/common/hit-floor'
 import { finishMeasurement, measureAnchor } from '../../src/cli/shot/measure'
 import type { Scheme, ShotMetrics } from '../../src/cli/shot/types'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { detectFindings, openStory, readScale } from './page'
 import type { LayoutPage } from './page'
 
 /** The two viewports `shot` renders by default (`DEFAULT_VIEWPORTS`). */
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const VIEWPORTS = [PHONE, WIDE] as const
 const KINDS = ['p-lines', 'p-bars', 'p-heat', 'p-cartesian', 'p-track'] as const
 const CARDS = ['p-lines', 'p-bars', 'p-heat'] as const

@@ -7,11 +7,10 @@
 import { describe, expect, test } from 'vitest'
 import { charts, meet } from './expr13-support'
 import type { Box, Chart } from './expr13-support'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const IDS = ['x13-n57', 'x13-n62', 'x13-n59', 'x13-pegged'] as const
 
 const STORY = 'kit-expr13-captions'

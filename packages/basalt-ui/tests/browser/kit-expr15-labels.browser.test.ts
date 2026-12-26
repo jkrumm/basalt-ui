@@ -6,11 +6,10 @@
 import { describe, expect, test } from 'vitest'
 import { charts, meet } from './expr13-support'
 import type { Chart } from './expr13-support'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const IDS = ['x15-net', 'x15-stars', 'x15-picks', 'x15-months'] as const
 
 const STORY = 'kit-expr15-labels'

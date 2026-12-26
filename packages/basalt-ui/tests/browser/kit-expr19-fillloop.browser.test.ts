@@ -6,11 +6,10 @@
  */
 import { describe, expect, test } from 'vitest'
 import type { Load } from '../layout/fixture/kit-expr19-fillloop-fixture'
-import type { Viewport } from './shared'
+import { WIDE } from './shared'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 /** The dense row pitch: one load per px of it. */
 const ROW = 32
 /** How long a page with an idle main thread may take over one frame before it counts as wedged. */

@@ -3,12 +3,10 @@
  * Fixture: `../layout/fixture/kit-expr18-focus-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
-
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 
 const STORY = 'kit-expr18-focus'
 

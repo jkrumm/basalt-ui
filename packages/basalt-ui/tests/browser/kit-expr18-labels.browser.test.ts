@@ -3,12 +3,10 @@
  * Fixture: `../layout/fixture/kit-expr18-labels-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
-import { DESKTOP_1440, PHONE } from './shared'
+import { DESKTOP_1440, PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
-
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 
 const STORY = 'kit-expr18-labels'
 
