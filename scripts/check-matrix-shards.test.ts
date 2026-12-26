@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { checkShards, parseShardLog } from './check-matrix-shards'
 
+const waivers = (declared: string[], matched: string[]) =>
+  `matrix-waivers ${JSON.stringify({ declared, matched })}\n`
+
 const log = (index: number, count: number, ran: number, total: number, files = 6) =>
-  ` ${ran} pass\n 0 fail\nmatrix-shard ${index}/${count} ran=${ran} total=${total}\nRan ${ran} tests across ${files} files. [41.00s]\n`
+  ` ${ran} pass\n 0 fail\nmatrix-shard ${index}/${count} ran=${ran} total=${total}\n${waivers([], [])}Ran ${ran} tests across ${files} files. [41.00s]\n`
 
 const good = [log(1, 4, 51, 200), log(2, 4, 50, 200), log(3, 4, 50, 200), log(4, 4, 49, 200)]
 
@@ -14,6 +17,7 @@ describe('parseShardLog', () => {
       ran: 50,
       total: 200,
       files: 6,
+      waivers: { declared: [], matched: [] },
     })
   })
   test('is null without the summary or without the shard line', () => {
@@ -63,5 +67,21 @@ describe('checkShards', () => {
     const r = checkShards([log(1, 1, 5, 6)], 1, 6, 6)
     expect(r.ok).toBe(false)
     expect(r.message).toContain('shards ran 5 cells')
+  })
+  test('a whole run: a waiver one shard matched passes, a made-up one that none matched fails', () => {
+    const real = '/charts axe /contrast/'
+    const madeUp = '/charts axe /never there/'
+    const shardsWith = (declared: string[]) =>
+      good.map((text, i) => text.replace(waivers([], []), waivers(declared, i === 2 ? [real] : [])))
+    expect(checkShards(shardsWith([real]), 4, 6).ok).toBe(true)
+    const r = checkShards(shardsWith([real, madeUp]), 4, 6)
+    expect(r.ok).toBe(false)
+    expect(r.message).toContain(madeUp)
+    expect(r.message).not.toContain(real)
+  })
+  test('a whole run without a waiver line fails; a selection needs none', () => {
+    const bare = [log(1, 1, 6, 6).replace(waivers([], []), '')]
+    expect(checkShards(bare, 1, 6).ok).toBe(false)
+    expect(checkShards(bare, 1, 6, 6).ok).toBe(true)
   })
 })
