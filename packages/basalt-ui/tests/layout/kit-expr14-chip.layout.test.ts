@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { CHIP_SETTLE_MS, chipFindingsNow } from '../quality/matrix/hover-shift'
 import type { FixtureSpec } from './fixture/spec'
+import { WIDE } from '../browser/shared'
 import {
   BUNDLE_CSS,
   CLOSE_BUDGET_MS,
@@ -18,7 +19,7 @@ import {
   openFixture,
   serveDocument,
 } from './harness'
-import type { LayoutPage, Viewport } from './harness'
+import type { LayoutPage } from './harness'
 
 const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
@@ -27,7 +28,6 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const SHARES = Array.from({ length: 41 }, (_, i) => 0.03 + (0.94 * i) / 40)
 
 let documentPath = ''

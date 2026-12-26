@@ -8,11 +8,10 @@
 import { describe, expect, test } from 'vitest'
 import { charts, meet, paths, strikes } from './expr13-support'
 import type { Box, Chart, Path } from './expr13-support'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const IDS = ['x13-cpu', 'x13-disk', 'x13-pools', 'x13-wind', 'x13-storm', 'x13-night'] as const
 
 const STORY = 'kit-expr13-real'

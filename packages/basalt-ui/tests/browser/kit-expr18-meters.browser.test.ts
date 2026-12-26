@@ -6,11 +6,11 @@
  * At 1800 and 390. Fixture: `../layout/fixture/kit-expr18-meters-fixture.tsx`.
  */
 import { describe, expect, test } from 'vitest'
+import { WIDE } from './shared'
 import type { Viewport } from './shared'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const PHONE: Viewport = { name: 'phone 390', width: 390, height: 1200 }
 
 const STORY = 'kit-expr18-meters'

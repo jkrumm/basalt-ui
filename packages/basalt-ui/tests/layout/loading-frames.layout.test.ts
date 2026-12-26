@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
+import { WIDE } from '../browser/shared'
 import {
   BUNDLE_CSS,
   CLOSE_BUDGET_MS,
@@ -28,7 +29,6 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 
 let documentPath = ''
 

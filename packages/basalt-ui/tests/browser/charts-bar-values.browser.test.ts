@@ -8,10 +8,9 @@
 import { describe, expect, test } from 'vitest'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
-import { PHONE } from './shared'
+import { PHONE, WIDE } from './shared'
 import type { Viewport } from './shared'
 
-const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [WIDE, PHONE]
 
 async function open(viewport: Viewport): Promise<LayoutPage> {
