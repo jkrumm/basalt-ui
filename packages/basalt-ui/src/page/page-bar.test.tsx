@@ -436,6 +436,48 @@ describe('PageBar actions', () => {
     expect(screen.queryByRole('button', { name: 'Log' })).toBeNull()
   })
 
+  test('a disabled or loading link action draws a disabled button, not an anchor', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            {
+              id: 'off',
+              label: 'Off',
+              primary: true,
+              href: 'https://example.com/off',
+              disabled: true,
+            },
+            {
+              id: 'busy',
+              label: 'Busy',
+              mobile: 'bar',
+              href: 'https://example.com/busy',
+              loading: true,
+            },
+          ]}
+        />
+      </Page>,
+    )
+    expect(document.querySelector('a[data-action-id="off"]')).toBeNull()
+    expect(document.querySelector('a[data-action-id="busy"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Off' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Busy' }).getAttribute('aria-busy')).toBe('true')
+  })
+
+  test('a live link action keeps its anchor even beside a disabled one', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[{ id: 'live', label: 'Live', primary: true, href: 'https://example.com/live' }]}
+        />
+      </Page>,
+    )
+    expect(screen.getByRole('link', { name: 'Live' }).getAttribute('href')).toBe(
+      'https://example.com/live',
+    )
+  })
+
   test('a link action in the overflow menu is a menu item that links to its href', () => {
     render(
       <Page>
@@ -450,6 +492,26 @@ describe('PageBar actions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
     const item = screen.getByRole('menuitem', { name: 'Docs' })
     expect(item.getAttribute('href')).toBe('https://example.com/docs')
+  })
+
+  test('a disabled or loading link action in the More menu is an inert item with no href', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            action('a', { primary: true }),
+            { id: 'off', label: 'Off', href: 'https://example.com/off', disabled: true },
+            { id: 'busy', label: 'Busy', href: 'https://example.com/busy', loading: true },
+          ]}
+        />
+      </Page>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    for (const name of ['Off', 'Busy Loading…']) {
+      const item = screen.getByRole('menuitem', { name })
+      expect(item.getAttribute('aria-disabled')).toBe('true')
+      expect(item.hasAttribute('href')).toBe(false)
+    }
   })
 
   test('a loading action draws the busy state, does not run and keeps its width', () => {

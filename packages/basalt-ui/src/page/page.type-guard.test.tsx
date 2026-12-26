@@ -48,12 +48,12 @@ export const busyAction: PageAction = {
   loading: true,
 }
 
-// @ts-expect-error a link takes neither loading nor disabled: it has no busy or inert state
 export const busyLink: PageAction = {
   id: 'log',
   label: 'Log',
   href: 'https://example.com/log',
   loading: true,
+  disabled: true,
 }
 
 export const validFiveActions: ReactElement = (

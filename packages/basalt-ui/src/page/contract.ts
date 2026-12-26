@@ -56,7 +56,8 @@ export type PageActionMobile = 'bar' | 'more' | 'hidden'
  * Items sharing a `group` render joined and fold together. An action runs `onClick`, or with `href`
  * it is a link (a typed route or a URL that leaves the app): middle-click, copy link and the link role.
  * `loading` draws the button's busy state (a spinner, the width kept) and `disabled` its inert one;
- * both stop `onClick` from running, in the bar and in the More menu. A link takes neither.
+ * both stop `onClick` from running, in the bar and in the More menu. A link takes both too: while
+ * either holds, it draws the inert button (or menu item) and no anchor, so nothing navigates.
  */
 export type PageButtonAction = {
   id: string
@@ -65,10 +66,9 @@ export type PageButtonAction = {
   primary?: boolean
   group?: string
   mobile?: PageActionMobile
-} & (
-  | { onClick: () => void; href?: never; loading?: boolean; disabled?: boolean }
-  | { href: LinkHref; onClick?: never; loading?: never; disabled?: never }
-)
+  loading?: boolean
+  disabled?: boolean
+} & ({ onClick: () => void; href?: never } | { href: LinkHref; onClick?: never })
 
 export type PageTextAction = {
   kind: 'text'
