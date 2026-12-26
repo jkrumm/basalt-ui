@@ -1,0 +1,5 @@
+{
+  "by": 955,
+  "reason": "Sparkline threshold name measures itself and takes the edge off the line (Issue 10853): the table's sparkline kind reaches core/spark/sparkline and threshold-name; table own code measured 307794 B in CI after the rebase, 227 B over the ceiling a 600 B raise gave.",
+  "repo": "basalt-ui"
+}
