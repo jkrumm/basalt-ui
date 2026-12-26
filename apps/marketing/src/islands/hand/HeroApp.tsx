@@ -6,10 +6,9 @@ import { Segmented } from "basalt-ui/ui/segmented";
 import { Status } from "basalt-ui/ui/status";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
-import { ACCOUNTS, MRR, PAYMENTS, RATES, TODAY } from "../../components/hand/data";
-import type { Payment } from "../../components/hand/data";
+import { ACCOUNTS, MRR, RATES } from "../../components/hand/data";
 import { APP } from "../../components/hand/app-words";
-import { addedBy, CYCLE, SEEDED } from "../../components/hand/hero-figures";
+import { addedBy, landedAt, monthTotal } from "../../components/hand/hero-figures";
 
 const SERIES = {
   enterprise: { light: "var(--basalt-chart-1)", dark: "var(--basalt-chart-1)" },
@@ -24,20 +23,10 @@ const SPANS = Object.keys(SPAN) as Span[];
 /** How often a payment lands while the window is on screen. */
 const EVERY_MS = 2800;
 const SHOWN = 5;
-const MINUTE = 60_000;
-/** The afternoon the feed runs on: the made-up company's day, 14:00 UTC. */
-const OPENED = TODAY + 14 * 60 * MINUTE;
 
-const last = MRR.at(-1) ?? MRR[0];
 const before = MRR.at(-2) ?? MRR[0];
 const paying = ACCOUNTS.filter((a) => a.stage === "active" || a.stage === "risk");
 const atRisk = ACCOUNTS.filter((a) => a.stage === "risk");
-
-/** The payment that lands on beat n (the list repeats), stamped a few minutes after the one before. */
-function paymentAt(n: number): Payment & { id: string; at: number } {
-  const p = PAYMENTS[n % PAYMENTS.length] ?? PAYMENTS[0];
-  return { ...p, id: `pay-${n}`, at: OPENED + n * 4 * MINUTE + (n % 3) * MINUTE };
-}
 
 /** The attribute that stops the motion under it: SiteMotionToggle sets it on the page's main. */
 const HELD = '[data-motion="reduced"]';
@@ -97,10 +86,10 @@ export function HeroApp(): ReactElement {
   const root = useRef<HTMLDivElement>(null);
   const beat = useBeat(root);
   const [span, setSpan] = useState<Span>("12M");
-  const landed = Array.from({ length: SEEDED + (beat % CYCLE) }, (_, n) => paymentAt(n));
-  const added = addedBy(beat);
+  const landed = landedAt(beat);
+  const added = addedBy(landed);
   const newAccounts = landed.filter((p) => p.kind === "new").length;
-  const now = (last?.total ?? 0) + added.Enterprise + added.Business + added.Team;
+  const now = monthTotal(landed);
   const months = MRR.slice(-SPAN[span]).map((m, i, all) =>
     i === all.length - 1
       ? {

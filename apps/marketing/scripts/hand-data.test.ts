@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { ACCOUNTS, BRIDGE, BRIDGE_START, MRR } from "../src/components/hand/data";
-import { addedBy } from "../src/components/hand/hero-figures";
+import { landedAt, monthTotal } from "../src/components/hand/hero-figures";
 
 const last = MRR.at(-1)?.total ?? 0;
 const before = MRR.at(-2)?.total ?? 0;
@@ -17,8 +17,6 @@ describe("home page revenue figures", () => {
   });
 
   test("the hero's gain at rest equals BRIDGE", () => {
-    const added = addedBy(0);
-    const now = last + added.Enterprise + added.Business + added.Team;
-    expect(now - before).toBeCloseTo(bridge, 6);
+    expect(monthTotal(landedAt(0)) - before).toBeCloseTo(bridge, 6);
   });
 });
