@@ -41,6 +41,7 @@ Bars<D>(props: BarsProps<D>): ReactElement
   range?: ChartRange<string | number | Date>  // A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
+  morph?: boolean  // The marks glide for 200 ms instead of jumping when the chart redraws: new data (a filter, a window), a legend toggle, a linked focus or a highlighted entry
   label: string
   series: readonly BarsSeries<D>[]
   y?: Omit<YConfig, "scale">  // A bar stands on zero, so `y` takes no `scale`: a log y is a type error here

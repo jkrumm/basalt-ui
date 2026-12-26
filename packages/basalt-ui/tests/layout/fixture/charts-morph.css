@@ -1,0 +1,7 @@
+/*
+ * The `charts-morph` fixture's Tailwind v4 entry, compiled WITH preflight like `charts-card.css`.
+ * `charts-morph.browser.test.ts` shows it in its gallery story.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './charts-morph-fixture.tsx';
+@source '../../../src/charts/parts';

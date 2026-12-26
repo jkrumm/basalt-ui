@@ -21,6 +21,7 @@ import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { useIntl } from '../../core/provider-props'
 import type { Verdict } from '../../core/ports'
 import { BASALT } from '../../tokens'
+import { inStillSubtree } from '../../common/motion-still'
 import { useCardHidden, useInChartCard } from '../card-context'
 import {
   compileCartesian,
@@ -194,6 +195,17 @@ function useShallowStable<V extends Record<string, unknown>>(next: V): V {
   return same ? kept : next
 }
 
+/**
+ * Whether a redraw glides (`morph`): from a change of what the chart shows until its next resize.
+ * The mount and a resize recompile the definition on the measured plot, which must not move.
+ */
+function useGlide(content: object, size: string): boolean {
+  const [seen, setSeen] = useState({ content, size, glide: false })
+  if (seen.content !== content) setSeen({ content, size, glide: true })
+  else if (seen.size !== size) setSeen({ content, size, glide: false })
+  return seen.glide
+}
+
 const finite = (v: number | null): v is number => v !== null && Number.isFinite(v)
 
 /** The most categories the summary of a `colorOf` bar series names; past it, the range reads better. */
@@ -361,7 +373,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   const height = props.height ?? (inCard ? 'fill' : undefined)
   const axes = props.axes ?? 'all'
   const bare = axes === 'none'
-  const { ref, width: measured, coarse } = useChartSize()
+  const { ref, node, width: measured, coarse } = useChartSize()
   const cardFrame = useServerFrame()
   const { initialSize } = props
   // The caller's size beats the card's guess for the server picture and the first frame.
@@ -931,6 +943,11 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       ],
     }
   }, [spec.tooltip, reduced, t, pointCount])
+  const [drawnSize, setDrawnSize] = useState('')
+  const glides = useGlide(useShallowStable({ stable, hidden, highlighted, focused }), drawnSize)
+  // The engine reads the system setting only: a subtree the app stilled is said here, and a chart
+  // that paints a canvas stays immediate (the engine would crossfade its whole frames).
+  const morphs = props.morph === true && glides && canvas === undefined && !inStillSubtree(node)
   const definition = useMemo(() => {
     const compiled = compileCartesian<D, ChartX>({
       ...spec,
@@ -964,6 +981,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
       }),
       ...(stable.bare && { bare: true, tooltipBelow: true }),
       ...(stable.axes === 'x' && { yAxis: false }),
+      ...(morphs && { morph: true }),
       ...(controls !== undefined && {
         controls,
         yAxis: false,
@@ -1000,6 +1018,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
     controller,
     pane,
     controls,
+    morphs,
   ])
 
   // ── legend: micro has none, compact shows dots, regular and wide show chips (CSS) ──────────────
@@ -1100,6 +1119,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               coarse={coarse}
               onPlot={onPlot}
               onPlotLeft={reportLeft}
+              {...(props.morph === true && { onSize: setDrawnSize })}
               {...(ranged && {
                 onFrame,
                 ...(focus === undefined && { onFocusDatum }),
