@@ -704,8 +704,6 @@ export const ptBR: BasaltMessages = {
   'shell.signOut': 'Sair',
   'shell.accountMenu': 'menu da conta',
   'shell.settings': 'Configurações',
-  'shell.showMore': 'Mostrar mais',
-  'shell.showLess': 'Mostrar menos',
   'shell.paletteHint': 'Digite um comando ou uma página',
   'shell.searchCommands': 'Buscar comandos',
   'shell.commandPalette': 'Paleta de comandos',

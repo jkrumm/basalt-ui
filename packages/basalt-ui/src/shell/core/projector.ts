@@ -9,14 +9,8 @@
  */
 import { badgeTone, devAssertOnce, litAttentionIds, rollupBadges } from './badges'
 import type { BadgeTone } from './badges'
-import {
-  blockFoldKey,
-  blockPlacement,
-  blockRail,
-  blockVisibleCount,
-  sectionFoldKey,
-} from './block-model'
-import type { CoreBlock } from './block-model'
+import { blockFoldKey, blockPlacement, blockRail, sectionFoldKey } from './block-model'
+import type { RailBlock } from '../contract'
 import type { PhoneProjectionInput } from './phone-groups'
 import type { NavState } from './nav-runtime'
 import type { IconComponent } from '../../core/ports'
@@ -59,16 +53,14 @@ export type RailSection = {
   readonly rows: readonly RailRow[]
 }
 
-export type RailBlockRow<B extends CoreBlock = CoreBlock> = {
+export type RailBlockRow = {
   readonly id: string
-  readonly block: B
+  readonly block: RailBlock
   readonly placement: 'top' | 'nav' | 'bottom'
   /** The collapsed-rail form. */
-  readonly rail: 'dot' | 'ring' | 'icon' | 'hidden'
+  readonly rail: 'ring' | 'icon' | 'hidden'
   /** Unnamespaced persisted key, `sidebar-block:<id>`. */
   readonly foldKey: string
-  /** A list's rows before "Show more"; `undefined` for other kinds. */
-  readonly visibleCount: number | undefined
 }
 
 export type RailModel = {
@@ -83,7 +75,7 @@ export type RailModel = {
 }
 
 export type RailProjectionInput = PhoneProjectionInput & {
-  blocks?: readonly CoreBlock[]
+  blocks?: readonly RailBlock[]
   /**
    * Draw an item's section column as its children, after its own. The phone's More rail sets it: the
    * phone has no second column, so a column item behind More is reachable only as a child row there.
@@ -151,15 +143,13 @@ function toRailSection(
   }
 }
 
-function toBlockRow<B extends CoreBlock>(block: B): RailBlockRow<B> {
+function toBlockRow(block: RailBlock): RailBlockRow {
   return {
     id: block.id,
     block,
     placement: blockPlacement(block),
     rail: blockRail(block),
     foldKey: blockFoldKey(block.id),
-    visibleCount:
-      block.kind === 'list' ? blockVisibleCount(block.items.length, block.max) : undefined,
   }
 }
 

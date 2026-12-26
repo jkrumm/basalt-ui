@@ -704,8 +704,6 @@ export const es: BasaltMessages = {
   'shell.signOut': 'Cerrar sesión',
   'shell.accountMenu': 'menú de la cuenta',
   'shell.settings': 'Ajustes',
-  'shell.showMore': 'Mostrar más',
-  'shell.showLess': 'Mostrar menos',
   'shell.paletteHint': 'Escribe un comando o una página',
   'shell.searchCommands': 'Buscar comandos',
   'shell.commandPalette': 'Paleta de comandos',

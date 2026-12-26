@@ -20,7 +20,6 @@ import type { NavRuntime } from '../core/nav-runtime'
 import { createRailProjector } from '../core/projector'
 import type { RailBlockRow } from '../core/projector'
 import type { BadgeMap, CoreNavConfig } from '../core/types'
-import type { CoreBlock } from '../core/block-model'
 import { RailAccount } from './account'
 import { RailBlockView } from './blocks'
 import { Button } from '../../ui/button'
@@ -118,7 +117,7 @@ export function Rail({
     nav,
     state,
     ...(badges !== undefined && { badges: badges as BadgeMap }),
-    blocks: blocks as readonly CoreBlock[],
+    blocks,
     folds,
     ...(columnInline === true && { columnInline: true }),
   })

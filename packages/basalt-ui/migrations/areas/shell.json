@@ -464,6 +464,28 @@
       "manual": true,
       "note": "only a selector or query for the shell surface (data-slot=\"shell-surface\") changes; a card keeps data-surface=\"card\"",
       "verify": "the page: a style or query aimed at the shell surface still applies"
+    },
+    {
+      "id": "shell-rail-show-more",
+      "since": "next",
+      "kind": "removed",
+      "from": "shell.showMore",
+      "to": "nothing: the rail block with a list kind that read it was never reachable through AppShell",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete this key from the messages you pass to BasaltProvider",
+      "verify": "tsc: an override of shell.showMore is an excess-property error"
+    },
+    {
+      "id": "shell-rail-show-less",
+      "since": "next",
+      "kind": "removed",
+      "from": "shell.showLess",
+      "to": "nothing: the rail block with a list kind that read it was never reachable through AppShell",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete this key from the messages you pass to BasaltProvider",
+      "verify": "tsc: an override of shell.showLess is an excess-property error"
     }
   ],
   "tokens": {
