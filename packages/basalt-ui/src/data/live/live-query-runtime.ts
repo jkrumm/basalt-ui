@@ -1,8 +1,8 @@
 /**
  * The per-client live runtime behind `liveQuery`: which QueryClients were built by
- * `createQueryClient`, and the two flags a function-form `refetchInterval` cannot read for itself
- * (Query hands it the `Query`, never the client): a mutation is in flight (`pauseWhileMutating`) and
- * the push stream is live (`pushed`). The flags live in WeakSets keyed by `Query`; when one changes
+ * `createQueryClient`, and the flags a function-form `refetchInterval` cannot read for itself
+ * (Query hands it the `Query`, never the client): a mutation is in flight (`pauseWhileMutating`), an
+ * `optimistic` one has written the entry, and the push stream is live (`pushed`). The flags live in WeakSets keyed by `Query`; when one changes
  * the runtime nudges the query's observers so Query re-evaluates the interval. No timer, no
  * subscription outside the client's own caches, nothing runs at import (SSR-safe).
  */
@@ -27,6 +27,7 @@ type AnyQuery = Query<unknown, Error, unknown, readonly unknown[]>
 const runtimes = new WeakMap<QueryClient, Runtime>()
 const mutationPaused = new WeakSet<object>()
 const streamLive = new WeakSet<object>()
+const writtenAhead = new WeakSet<object>()
 /** Query hands its option functions the `Query`, never the client. */
 const clients = new WeakMap<object, QueryClient>()
 
@@ -71,7 +72,12 @@ const nudge = (query: AnyQuery): void => {
   for (const observer of query.observers) observer.setOptions(observer.options)
 }
 
-const refresh = (client: QueryClient, runtime: Runtime, query: AnyQuery): void => {
+const refresh = (
+  client: QueryClient,
+  runtime: Runtime,
+  query: AnyQuery,
+  pending = optimisticPendingKeys(client),
+): void => {
   const live = liveMetaOf(query.meta)
   if (!live) return
   clients.set(query, client)
@@ -81,6 +87,10 @@ const refresh = (client: QueryClient, runtime: Runtime, query: AnyQuery): void =
     changed = toggle(mutationPaused, query, mutating)
   }
   if (live.class === 'pushed') changed = toggle(streamLive, query, runtime.streamLive) || changed
+  // `isWriteHeld` reads the writes itself; this only tracks the change, so the timer stops and re-arms.
+  if (live.class === 'pushed' || live.class === 'ticker') {
+    changed = toggle(writtenAhead, query, pending.has(hashKey(query.queryKey))) || changed
+  }
   if (changed) nudge(query)
 }
 
@@ -100,7 +110,8 @@ export function installLiveRuntime(client: QueryClient): void {
   })
   client.getMutationCache().subscribe((event) => {
     if (event.type !== 'updated') return
-    for (const query of queries.getAll()) refresh(client, runtime, query as AnyQuery)
+    const pending = optimisticPendingKeys(client)
+    for (const query of queries.getAll()) refresh(client, runtime, query as AnyQuery, pending)
   })
 }
 

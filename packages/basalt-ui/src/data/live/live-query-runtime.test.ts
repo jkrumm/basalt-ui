@@ -29,6 +29,48 @@ describe('a query created before its liveQuery observer', () => {
 })
 
 describe('an optimistic write in flight', () => {
+  test('a pushed query does not poll over it, and polls again once it settled', async () => {
+    const client = createQueryClient()
+    setStreamLive(client, true)
+    let fetches = 0
+    const options = liveQuery(
+      queryOptions({
+        queryKey: ['run'],
+        queryFn: () => {
+          fetches += 1
+          return Promise.resolve('server')
+        },
+      }),
+      { class: 'pushed', fallback: () => false, safety: 20 },
+    )
+    client.setQueryData(['run'], 'server')
+    const off = new QueryObserver(client, { ...options, refetchOnMount: false }).subscribe(() => {})
+    let resolve = () => {}
+    const mutation = {
+      mutationFn: () => new Promise<void>((done) => (resolve = done)),
+      ...optimistic<string, string>({
+        key: ['run'],
+        targets: [{ queryKey: ['run'], apply: (_prev, next) => next }],
+      }),
+    } as MutationOptions<unknown, Error, string>
+    try {
+      const pending = client.getMutationCache().build(client, mutation).execute('written')
+      await settle()
+      const before = fetches
+      await Bun.sleep(100)
+      expect(fetches).toBe(before)
+      expect(client.getQueryData<string>(['run'])).toBe('written')
+      resolve()
+      await pending
+      const settledAt = fetches
+      await Bun.sleep(100)
+      expect(fetches).toBeGreaterThan(settledAt)
+    } finally {
+      off()
+      client.clear()
+    }
+  })
+
   test('window focus and reconnect do not refetch a pushed query over it', async () => {
     const client = createQueryClient()
     client.mount()

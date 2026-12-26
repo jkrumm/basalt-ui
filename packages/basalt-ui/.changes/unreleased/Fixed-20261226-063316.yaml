@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `pushed` or `ticker` `liveQuery` no longer polls while an `optimistic` write to it is pending, so it cannot show the old server value over the new one; polling resumes when the write settles.
+time: 2026-12-26T06:33:16.212227+01:00
+custom:
+    Issues: "11678"
