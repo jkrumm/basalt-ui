@@ -85,8 +85,14 @@ describe('BulkBar', () => {
     expect(bar()).toBeNull()
   })
 
-  test('no all-matching offer without selectAll, or when the page is every row', () => {
+  test('no all-matching offer when the page is every row', () => {
     render(<Subject bulk={[]} selectAll />)
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all rows on this page' }))
+    expect(screen.queryByRole('button', { name: /Select all \d+ rows/ })).toBeNull()
+  })
+
+  test('no all-matching offer without selectAll, though the table holds more rows', () => {
+    render(<Subject bulk={[]} mode={{ kind: 'server', rowCount: 120 }} />)
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select all rows on this page' }))
     expect(screen.queryByRole('button', { name: /Select all \d+ rows/ })).toBeNull()
   })
