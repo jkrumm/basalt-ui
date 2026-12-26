@@ -1,9 +1,7 @@
 /**
- * Doc-drift meta-tests, merged into one file (C2 consolidation) — each `describe` below is a
- * former standalone test file (`agents-sync`, `llms-sync`, `gen-llms-check`, `jsdoc-specifiers`,
- * `lefthook-preset`), moved here verbatim with its own assertions unchanged, plus
- * `release-migrating` which was written into it. One place for "does
- * a committed doc/config still match its generator or its SSOT", rather than five.
+ * Doc-drift meta-tests in one file: `agents-sync`, `jsdoc-specifiers`, the shipped lefthook preset
+ * and `sync-self`. One place for "does a committed doc/config still match its generator or its
+ * SSOT".
  *
  * Run: bun test packages/basalt-ui/tests/drift.test.ts
  */
