@@ -107,6 +107,8 @@ export type NewOrderDialogProps = {
   now: number
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Places the order the reader confirmed; without it the dialog only closes. */
+  onCreate?: (() => void) | undefined
   /** The words the dialog writes; the English default when none is passed. */
   words?: NewOrderWords
 }
@@ -122,6 +124,7 @@ export function NewOrderDialog({
   now,
   open,
   onOpenChange,
+  onCreate,
   words = NEW_ORDER_WORDS,
 }: NewOrderDialogProps): ReactElement {
   const { timeZone } = useCalendarDefaults()
@@ -144,6 +147,7 @@ export function NewOrderDialog({
   const form = useAppForm({
     defaultValues: start,
     onSubmit: async () => {
+      onCreate?.()
       onOpenChange(false)
       form.reset(start)
     },
