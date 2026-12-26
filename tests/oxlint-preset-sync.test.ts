@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { CHART_HOST_FILE, projectBanList } from '../packages/basalt-ui/scripts/gen-oxlint'
@@ -89,15 +89,17 @@ describe('repo oxlint config sync contract', () => {
   })
 
   it('the repo config actually parses in oxlint', () => {
-    const result = Bun.spawnSync([
-      OXLINT_BIN,
-      '--config',
-      join(root, '.oxlintrc.json'),
-      FIXTURE_PATH,
-    ])
-    const output = `${result.stdout}${result.stderr}`
-    expect(output).not.toContain('Failed to parse')
-    expect(output).not.toContain('unknown field')
+    // A copy outside the repo: its ignorePatterns leave tests/fixtures/** unlinted.
+    const dir = mkdtempSync(join(tmpdir(), 'basalt-parse-'))
+    try {
+      copyFileSync(join(root, '.oxlintrc.json'), join(dir, '.oxlintrc.json'))
+      copyFileSync(FIXTURE_PATH, join(dir, 'fixture.ts'))
+      const result = Bun.spawnSync([OXLINT_BIN, '-c', '.oxlintrc.json', 'fixture.ts'], { cwd: dir })
+      expect(`${result.stdout}${result.stderr}`).not.toContain('Failed to parse')
+      expect(result.exitCode).toBe(0)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })
 
