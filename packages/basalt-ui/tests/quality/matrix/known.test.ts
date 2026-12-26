@@ -107,6 +107,17 @@ describe('cycle waivers', () => {
     })
   })
 
+  test('every waiver that covers an item matched it', () => {
+    const known = [/no focus/, /outline/].map((item) => ({
+      route: '/x',
+      assertion: 'ringWalk',
+      item,
+      owner: 'row',
+    }))
+    const failure = 'ringWalk: 1 finding\n  button "Go": no focus outline'
+    expect(classify('/x', [failure], known).matched).toEqual(known)
+  })
+
   test('classify covers an item by route and assertion', () => {
     const failure = 'axe: 1 violation\n  color-contrast (serious) on x'
     const known = [{ route: '/charts', assertion: 'axe', item: /^color-contrast/, owner: 'row' }]
