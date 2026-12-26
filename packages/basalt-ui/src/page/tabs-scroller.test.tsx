@@ -45,9 +45,13 @@ function model(el: HTMLElement): void {
   })
 }
 
+let boxes: ReturnType<typeof spyOn> | undefined
+
 beforeEach(() => {
   scroll = 0
-  spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+  boxes = spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: Element,
+  ) {
     const el = this as HTMLElement
     if (el.getAttribute('data-slot') === 'tabs-list') {
       return { left: 0, right: VIEW, top: 0, bottom: 40, width: VIEW, height: 40 } as DOMRect
@@ -62,6 +66,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  boxes?.mockRestore()
 })
 
 function strip(width: number): void {
@@ -131,7 +136,7 @@ describe('TabsScroller and a late count', () => {
   test('leaves the strip where the reader scrolled it', async () => {
     strip(60)
     await settle()
-    fireEvent.wheel(list().parentElement!)
+    fireEvent.wheel(list(), { deltaX: 40 })
     tabsOf()[4]!.setAttribute('data-w', '90')
     tabsOf()[4]!.textContent = 'Mail 4'
     await settle()

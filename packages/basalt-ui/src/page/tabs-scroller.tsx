@@ -6,7 +6,7 @@
  * list already walk every tab into view.
  */
 import { useRef, useState } from 'react'
-import type { FocusEvent, ReactElement, ReactNode } from 'react'
+import type { FocusEvent, PointerEvent, ReactElement, ReactNode, TouchEvent } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { cn } from '../core/cn'
 import { buttonVariants } from '../ui/button'
@@ -21,6 +21,8 @@ const STEP = 0.75
 
 const listOf = (home: HTMLElement): HTMLElement | null =>
   home.querySelector<HTMLElement>('[data-slot="tabs-list"]')
+
+const px = (length: string): number => Number.parseFloat(length) || 0
 
 function measure(home: HTMLElement): Cut {
   const list = listOf(home)
@@ -46,8 +48,9 @@ function reveal(list: HTMLElement, home: HTMLElement): void {
   if (tab === null) return
   const style = getComputedStyle(list)
   const view = list.getBoundingClientRect()
-  const left = view.left + (Number.parseFloat(style.scrollPaddingLeft) || 0)
-  const right = view.right - (Number.parseFloat(style.scrollPaddingRight) || 0)
+  // The end padding and the scroll padding both keep a tab clear of the arrow or the fade.
+  const left = view.left + Math.max(px(style.scrollPaddingLeft), px(style.paddingLeft))
+  const right = view.right - Math.max(px(style.scrollPaddingRight), px(style.paddingRight))
   const own = tab.getBoundingClientRect()
   if (own.width > right - left) return
   const cutLeft = own.left - left
@@ -145,6 +148,15 @@ export function TabsScroller({
     touched.current = true
   }
 
+  // A press or a touch on the strip itself; the rest of the bar (a page scroll, a control) is not the strip.
+  const onStripInput = (event: PointerEvent<HTMLDivElement> | TouchEvent<HTMLDivElement>): void => {
+    if (
+      event.target instanceof Node &&
+      home?.querySelector('[data-slot="tabs-list"]')?.contains(event.target)
+    )
+      touch()
+  }
+
   // Focus moved to another tab is the reader moving the strip; the selected tab taking focus is not.
   const focusMoved = (event: FocusEvent<HTMLDivElement>): void => {
     if (event.target instanceof Element && event.target.getAttribute('aria-selected') !== 'true')
@@ -161,9 +173,11 @@ export function TabsScroller({
     <div
       ref={setHome}
       data-slot={slot}
-      onPointerDown={touch}
-      onWheel={touch}
-      onTouchStart={touch}
+      onPointerDown={onStripInput}
+      onWheel={(event) => {
+        if (event.deltaX !== 0) touch()
+      }}
+      onTouchStart={onStripInput}
       onFocus={focusMoved}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
       // below `regular` it keeps the fade's width free at its end instead.
