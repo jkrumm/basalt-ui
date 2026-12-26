@@ -136,12 +136,20 @@ export function TabsScroller({
     const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(settle)
     sizes?.observe(home)
     home.addEventListener('scroll', read, { capture: true, passive: true })
+    // Focus leaving the strip is a change too: a count that widened the selected tab while focus was
+    // in the strip is revealed then.
+    const leave = (event: Event): void => {
+      const next = (event as globalThis.FocusEvent).relatedTarget
+      if (!(next instanceof Node) || !home.contains(next)) settle()
+    }
+    home.addEventListener('focusout', leave)
     // A DOM shim has a `fonts` set with no `ready`.
     void document.fonts?.ready?.then(settle)
     return () => {
       mutations.disconnect()
       sizes?.disconnect()
       home.removeEventListener('scroll', read, { capture: true })
+      home.removeEventListener('focusout', leave)
     }
   }, [home])
 
