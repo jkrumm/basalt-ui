@@ -11,7 +11,7 @@ import type {
   Tone,
   Verdict,
 } from './ports'
-import { askedShot, FORCED_ERROR } from './shot-flag'
+import { askedShot, FORCED_EMPTY, FORCED_ERROR } from './shot-flag'
 import type { ShotPhase } from './shot-flag'
 
 /** A card action: a link or a handler, never both (`CardTarget` in the cards contract). */
@@ -687,9 +687,6 @@ export function shotPhase(phase: Phase | QueryStateLike | undefined): ShotPhase 
   return data === undefined || data === null ? null : asked
 }
 
-/** The empty arm of a forced empty whose frame wrote no `empty`: only a shot ever draws it. */
-const SHOT_EMPTY: Empty = { cause: 'Nothing here yet.' }
-
 /**
  * The one phase resolver every frame shares. Precedence: offline, loading, error, empty, stale, ready; a
  * pending query is loading (offline when its fetch is paused) even when `empty` is set, and `isPlaceholderData` is stale. `empty`
@@ -701,7 +698,8 @@ const SHOT_EMPTY: Empty = { cause: 'Nothing here yet.' }
 export function resolvePhase({ phase, empty }: FrameState): ResolvedPhase {
   const forced = shotPhase(phase)
   if (forced === 'loading') return { tag: 'loading', body: false }
-  if (forced === 'empty') return { tag: 'empty', body: false, empty: empty ?? SHOT_EMPTY }
+  if (forced === 'empty')
+    return { tag: 'empty', body: false, empty: empty ?? { cause: FORCED_EMPTY } }
   const base =
     forced === 'error'
       ? resolveQuery({

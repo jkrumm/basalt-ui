@@ -15,6 +15,9 @@ const FORCED = ['empty', 'loading', 'error'] as const
 /** The message of the error a forced `error` phase carries: a server's cause, not the parameter's name. */
 export const FORCED_ERROR = 'The server did not answer. Try again in a minute.'
 
+/** The cause of a forced `empty` whose frame wrote no `empty`: only a shot ever draws it. */
+export const FORCED_EMPTY = 'Nothing here yet.'
+
 export type ShotPhase = (typeof FORCED)[number]
 
 /** What the runner asked for, or null: not a shot, no parameter, or a value that is not a phase. */
