@@ -1,7 +1,7 @@
 /**
  * The v3 layout fixture host — plain DOM, no React, no basalt `src` imports.
  *
- * Same contract as `../main.tsx`: the harness calls `window.basaltMountFixture(spec)` and measures
+ * The harness calls `window.basaltMountFixture(spec)` and measures
  * the page. A registered scenario does the rendering; with none for the spec the mount throws.
  */
 import type { FixtureSpec } from '../spec'
