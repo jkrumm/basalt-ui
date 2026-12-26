@@ -249,12 +249,21 @@ WAIT_INSIDE=3  # the first round that waits for that run inside the window
 
 # ── Run helpers ──────────────────────────────────────────────────────────────
 # latest_run <workflow> [sha] — with a sha, the newest full CI run of that commit.
+# Returns 1 when the runs cannot be listed: an unreadable listing is not "no run".
 latest_run() {
+  local runs
   if [ -n "${2:-}" ]; then
-    { full_runs "$BRANCH" "$2" || true; } | awk 'NR == 1 { print $1 }'
+    runs=$(full_runs "$BRANCH" "$2") || return 1
+    awk 'NR == 1 { print $1 }' <<<"$runs"
     return 0
   fi
-  gh run list --workflow "$1" --limit 1 --json databaseId --jq '.[0].databaseId // empty' 2>/dev/null || true
+  gh run list --workflow "$1" --limit 1 --json databaseId --jq '.[0].databaseId // empty'
+}
+
+# The run that is newest before a dispatch or publish. Without it the previous run would pass for the new one, so a
+# failed listing stops the release. Call it as `x=$(run_before …) || exit 1`.
+run_before() {
+  latest_run "$@" || die "cannot list the '$1' runs — $REPO_URL/actions"
 }
 
 # Wait for a run id to appear that is NOT the one that was newest before the trigger. Taking "the
@@ -263,7 +272,7 @@ latest_run() {
 await_new_run() {
   local workflow="$1" before="$2" sha="${3:-}" deadline=$((SECONDS + START_TIMEOUT)) id
   while :; do
-    id=$(latest_run "$workflow" "$sha")
+    id=$(latest_run "$workflow" "$sha") || id=''
     if [ -n "$id" ] && [ "$id" != "$before" ]; then
       echo "$id"
       return 0
@@ -336,9 +345,10 @@ await_registry() {
 
 release_run() {
   local dry="$1" before id
-  before=$(latest_run "$RELEASE_WORKFLOW")
-  gh workflow run "$RELEASE_WORKFLOW" --ref "$BRANCH" -f dry_run="$dry" >/dev/null
-  id=$(await_new_run "$RELEASE_WORKFLOW" "$before")
+  # the dry run calls this inside $( ), where bash drops errexit
+  before=$(run_before "$RELEASE_WORKFLOW") || exit 1
+  gh workflow run "$RELEASE_WORKFLOW" --ref "$BRANCH" -f dry_run="$dry" >/dev/null || exit 1
+  id=$(await_new_run "$RELEASE_WORKFLOW" "$before") || exit 1
   echo "  run: $REPO_URL/actions/runs/$id" >&2
   await_completion "$id" "$RELEASE_WORKFLOW"
   echo "$id"
@@ -370,11 +380,11 @@ await_full_ci() {
   case "$state" in
     "" | completed/*)
       echo "▸ dispatching the full CI run on ${head:0:8}…" >&2
-      before=$(latest_run CI "$head")
+      before=$(run_before CI "$head") || exit 1
       gh workflow run ci.yml --ref "$BRANCH" -f sha="$head" >/dev/null
       id=$(await_new_run CI "$before" "$head")
       ;;
-    *) id=$(latest_run CI "$head") ;;
+    *) id=$(run_before CI "$head") || exit 1 ;;
   esac
   echo "▸ waiting for the full CI run: $REPO_URL/actions/runs/$id" >&2
   await_completion "$id" CI "$CI_TIMEOUT"
@@ -454,7 +464,7 @@ finish_release() {
   fi
 
   await_prior_publish
-  publish_before=$(latest_run "$PUBLISH_WORKFLOW")
+  publish_before=$(run_before "$PUBLISH_WORKFLOW") || exit 1
   gh release create "v$version" --target "$sha" --title "${title:-v$version}" --notes "$notes" >&2 ||
     die "cannot create the GitHub release v$version (above) — run the command again."
   released "$publish_before" "$version"
@@ -576,17 +586,19 @@ last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo '')
 
 # ── Dry run ──────────────────────────────────────────────────────────────────
 echo "▸ dry run…" >&2
-log=$(gh run view "$(release_run true)" --log)
+dry_id=$(release_run true) || exit 1
+log=$(gh run view "$dry_id" --log)
 
 if grep -q "no new version is released" <<<"$log"; then
   echo "No release: nothing since ${last_tag:-the beginning} bumps the version."
   exit 0
 fi
 
+# A line the log lacks leaves the value empty, so the checks below say what is missing.
 version=$(grep -oE 'The next release version is [0-9]+\.[0-9]+\.[0-9]+[^ ]*' <<<"$log" |
-  head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^ ]*')
+  head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^ ]*') || version=''
 bump=$(grep -oE 'Analysis of [0-9]+ commits complete: [a-z]+ release' <<<"$log" |
-  head -1 | awk '{print $(NF-1)}')
+  head -1 | awk '{print $(NF-1)}') || bump=''
 [ -n "$version" ] || die "could not read the next version out of the dry run"
 
 echo
@@ -645,7 +657,7 @@ ci_green "$BRANCH" || die "no green full CI run on the head being released (abov
 
 await_prior_publish
 # Captured BEFORE the release so the publish run this waits on is provably the one it triggered.
-publish_before=$(latest_run "$PUBLISH_WORKFLOW")
+publish_before=$(run_before "$PUBLISH_WORKFLOW") || exit 1
 
 echo "▸ releasing…" >&2
 release_run false >/dev/null
