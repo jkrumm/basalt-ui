@@ -406,7 +406,7 @@ acceptance: \`bun apps/marketing/scripts/proof.ts --check\` on master prints no 
 }
 
 # after_publish <publish run before> <version>
-# Follows the publish run the GitHub release triggered, then the registry, then tells the apps. Reads last_tag, the
+# Follows the publish run the GitHub release triggered, then the registry, then tells the apps and the factory. Reads last_tag, the
 # tag before this release.
 after_publish() {
   local publish_before="$1" version="$2" publish_id rerun to
@@ -425,7 +425,7 @@ after_publish() {
   echo
   echo "✔ basalt-ui v$version published — registry serves $version"
 
-  # The last step: the apps hear of the release (docs/release.md § Bump Issues). The new tag is on origin only.
+  # The apps hear of the release (docs/release.md § Bump Issues). The new tag is on origin only.
   echo
   # A later release that overtook this one has told the apps already: name its version, never turn them back.
   to="v${overtaken_by:-$version}"

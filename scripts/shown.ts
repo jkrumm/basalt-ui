@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import ts from 'typescript'
 
+import { answered, cli } from './bump-issues'
 import { createImportGraph } from './import-graph'
 
 const CONSUMERS = 'packages/basalt-ui/scripts/consumers.json'
@@ -193,30 +194,9 @@ export function signalFor(parts: readonly string[]): Signal {
   }
 }
 
-/** Files through the factory; throws unless intake answers `filed` or `amended` (it also exits 0 on `dropped`, `held`). */
+/** Files through the factory; throws unless intake answers `filed` or `amended`. */
 function fileSignal({ title, text }: Signal): void {
-  const out = spawnSync(
-    'factory',
-    [
-      'signal',
-      'file',
-      '--from',
-      'agent:basalt-ui',
-      '--repo',
-      'basalt-ui',
-      '--title',
-      title,
-      '--text',
-      text,
-      '--format',
-      'json',
-    ],
-    { encoding: 'utf8' },
-  )
-  const answer = `${out.stdout ?? ''}${out.stderr ?? ''}${out.error?.message ?? ''}`.trim()
-  console.error(answer)
-  if (out.status !== 0 || !/"outcome": *"(?:filed|amended)"/.test(out.stdout))
-    throw new Error(`no signal filed: ${title}`)
+  console.error(answered(cli.signal('basalt-ui', title, text)))
 }
 
 export interface Options {
