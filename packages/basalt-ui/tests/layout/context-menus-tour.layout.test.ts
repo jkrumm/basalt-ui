@@ -93,7 +93,8 @@ const PARTS: readonly Part[] = [
   {
     name: 'board card',
     path: '/kit/board',
-    object: '[data-slot="kanban-card"]',
+    // A phone draws the active stage alone: the other columns' cards are in the DOM, hidden.
+    object: '[data-slot="kanban-card"]:visible',
     items: ['Move down'],
   },
   {
