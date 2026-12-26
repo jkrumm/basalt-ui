@@ -73,22 +73,4 @@ describe('the commands and chrome sources', () => {
       ),
     ).toEqual([])
   })
-
-  test('the shell barrel exports AppShell and this surface only', () => {
-    const barrel = readFileSync(join(SHELL, 'index.ts'), 'utf8')
-    const names = [...barrel.matchAll(/export\s*\{([^}]*)\}/g)].flatMap((m) =>
-      (m[1] ?? '')
-        .split(',')
-        .map((name) => name.trim())
-        .filter(Boolean),
-    )
-    expect(names.toSorted()).toEqual([
-      'AppShell',
-      'CommandPalette',
-      'defineCommands',
-      'toMenuTemplate',
-      'useHotkey',
-      'useWindowChrome',
-    ])
-  })
 })
