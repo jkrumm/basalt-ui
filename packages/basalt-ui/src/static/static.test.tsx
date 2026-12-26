@@ -25,8 +25,11 @@ import {
   SiteCallout,
   SiteCodeBlock,
   SiteDataTable,
+  SiteDayBars,
+  SiteDayBarsGroup,
   SiteFacts,
   SiteIndex,
+  SiteIndexGroup,
   SiteIndexRow,
   SiteField,
   SiteForm,
@@ -53,6 +56,8 @@ import {
   SiteHeader,
   SiteHero,
   SiteHighlight,
+  SiteMotionToggle,
+  SiteTimeline,
   siteMdxComponents,
   SiteSubmit,
   SiteTab,
@@ -64,6 +69,7 @@ import {
   ThemeSwitch,
   AccentSwitch,
 } from './index'
+import * as parts from './index'
 import { siteScript } from './site-script'
 import { SiteToc } from './toc'
 
@@ -172,6 +178,41 @@ const PARTS: Record<string, ReactElement> = {
     </SiteFooter>
   ),
   ThemeSwitch: <ThemeSwitch {...switchProps} />,
+  SiteMotionToggle: <SiteMotionToggle pause={S('pause')} play={S('play')} />,
+  SiteIndex: (
+    <SiteIndex>
+      <SiteIndexGroup label={S('group')}>
+        <SiteIndexRow href="/a" title={S('title')} line={S('line')} fact={S('fact')}>
+          <p>{S('preview')}</p>
+        </SiteIndexRow>
+      </SiteIndexGroup>
+    </SiteIndex>
+  ),
+  SiteTimeline: (
+    <SiteTimeline
+      label={S('axis')}
+      locale="en"
+      from="2025-01"
+      to="2027-01"
+      lanes={[[{ label: S('span'), note: S('note'), start: '2025-03', open: true }]]}
+      pins={[{ label: S('pin'), note: S('pin-note'), at: '2026-02', href: '/a' }]}
+    />
+  ),
+  SiteDayBars: (
+    <SiteDayBarsGroup>
+      <SiteDayBars
+        title={S('title')}
+        locale="en"
+        dates={['2026-03-01', '2026-03-02']}
+        series={[
+          { label: S('first'), values: [1, 2] },
+          { label: S('second'), values: [3, 4] },
+        ]}
+        format={String}
+        resting={S('resting')}
+      />
+    </SiteDayBarsGroup>
+  ),
   AccentSwitch: (
     <AccentSwitch
       label={S('accent')}
@@ -595,6 +636,14 @@ const PARTS: Record<string, ReactElement> = {
 
 const markup = (node: ReactElement): string => renderToStaticMarkup(<>{expand(node)}</>)
 
+/** A month a part formats from a date in the page's locale (every case here is `en`): data, as `TIME` is. */
+const MONTHS = new RegExp(
+  `\\b(${Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(Date.UTC(2026, i, 1)),
+  ).join('|')})\\b`,
+  'g',
+)
+
 /** Every visible text node plus every accessible-name and announced-label attribute. */
 function words(html: string): string[] {
   const host = document.createElement('div')
@@ -743,7 +792,25 @@ describe('SiteField: length limits reach the control', () => {
   })
 })
 
+/** Every component type a case puts in the tree, through its children. */
+function used(node: ReactNode, types: Set<unknown>): Set<unknown> {
+  if (Array.isArray(node)) for (const child of node) used(child, types)
+  else if (isValidElement<{ children?: ReactNode }>(node)) {
+    types.add(node.type)
+    used(node.props.children, types)
+  }
+  return types
+}
+
 describe('basalt-ui/static: (a) static, no hook, no script', () => {
+  test('PARTS has a case for every exported part', () => {
+    const types = used(Object.values(PARTS), new Set())
+    const missing = Object.entries(parts)
+      .filter(([name, part]) => /^[A-Z][a-z]/.test(name) && !types.has(part))
+      .map(([name]) => name)
+    expect(missing).toEqual([])
+  })
+
   for (const [name, node] of Object.entries(PARTS)) {
     test(`${name} renders as a pure function of its props`, () => {
       const html = markup(node)
@@ -757,7 +824,7 @@ describe('basalt-ui/static: (b) no baked string', () => {
   for (const [name, node] of Object.entries(PARTS)) {
     test(`${name} shows and announces only the words it was given`, () => {
       const left = words(markup(node))
-        .map((w) => w.replaceAll(/«[^»]*»/g, ''))
+        .map((w) => w.replaceAll(/«[^»]*»/g, '').replaceAll(MONTHS, ''))
         .filter((w) => /\p{L}/u.test(w))
       expect(left).toEqual([])
     })
