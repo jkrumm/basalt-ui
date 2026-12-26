@@ -5,7 +5,6 @@
  */
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 
 import { filesUnder, readText } from './types'
 import type { Ctx } from './types'
@@ -95,7 +94,8 @@ async function clashes(ctx: Ctx, roots: readonly string[], sheet: Sheet | null):
   const classes = siteClasses(ctx, roots)
   const entry = resolveFrom(ctx, 'tailwindcss')
   if (sheet === null || classes.size === 0 || entry === null) return []
-  const tailwind = (await import(pathToFileURL(entry).href)) as Tailwind
+  // Required, not imported: Node's import of Tailwind's CommonJS build has no named export.
+  const tailwind = createRequire(entry)(entry) as Tailwind
   const design = await tailwind.__unstable__loadDesignSystem(sheet.text, {
     base: dirname(sheet.path),
     loadStylesheet: async (id, base) => {
