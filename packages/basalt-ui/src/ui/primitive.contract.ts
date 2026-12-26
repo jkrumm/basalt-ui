@@ -269,6 +269,26 @@ function tableAncestry(
   )
 }
 
+/**
+ * A module built on another module's parts writes their `data-slot`s too (the matrix is a
+ * `Table`), so only the rest of what its parts write has to match its `SLOTS` entry.
+ */
+const COMPOSED: Record<string, readonly string[]> = {
+  tree: ['button'],
+  'remote-pad': ['button'],
+  lightbox: ['dialog-title', 'dialog-close', 'button'],
+  'document-list': ['button'],
+  'document-tabs': ['tabs', 'tabs-list', 'tabs-trigger', 'button', 'menu-trigger'],
+  'checkbox-matrix': [
+    'table',
+    'table-header',
+    'table-body',
+    'table-row',
+    'table-head',
+    'table-cell',
+  ],
+}
+
 /** Props a part needs to render at all. Keyed by slot; an unlisted part renders with none. */
 const PART_PROPS: Record<string, Record<string, unknown>> = {
   'field-error': { match: true },
@@ -434,6 +454,12 @@ export async function checkPrimitive(
   const parts = componentEntries(mod.exports)
   if (parts.length === 0) return [`${mod.name}: exports no component`]
   if (mod.slots === undefined) violations.push(`${mod.name}: missing from SLOTS`)
+  const exported = new Set(parts.map(([exportName]) => kebab(exportName)))
+  for (const slot of mod.slots ?? []) {
+    if (!exported.has(slot)) violations.push(`${mod.name}: SLOTS lists "${slot}", not exported`)
+  }
+  // Every data-slot the listed parts write; a rootless root renders another module's, so it is not one.
+  const written = new Set<string>()
   for (const [exportName, Part] of parts) {
     const slot = kebab(exportName)
     const label = `${mod.name}.${exportName}`
@@ -448,6 +474,11 @@ export async function checkPrimitive(
           violations.push(`${label}: data-slot "${slot}" is not listed in SLOTS.${mod.name}`)
         }
       }
+      if (mod.slots?.includes(slot)) {
+        for (const el of container.ownerDocument.querySelectorAll('[data-slot]')) {
+          written.add(el.getAttribute('data-slot') ?? '')
+        }
+      }
       cleanup()
       const errors = await hydrationErrors(() => partElement(Part, slot, bare, false, wrap))
       if (errors > 0) violations.push(`${label}: ${errors} recoverable hydration error(s)`)
@@ -460,6 +491,12 @@ export async function checkPrimitive(
     } catch (error) {
       cleanup()
       violations.push(`${label}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+  const allowed = new Set([...(mod.slots ?? []), ...(COMPOSED[mod.name] ?? [])])
+  if (mod.slots !== undefined) {
+    for (const slot of [...written].filter((slot) => !allowed.has(slot))) {
+      violations.push(`${mod.name}: writes data-slot "${slot}", not listed in SLOTS.${mod.name}`)
     }
   }
   return violations
