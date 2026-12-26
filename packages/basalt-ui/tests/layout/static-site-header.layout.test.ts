@@ -93,6 +93,17 @@ const waitOpen = async (page: LayoutPage, id: string): Promise<void> => {
   )
 }
 
+/** Every transition on the panel over, so a leaving one is read at its end. */
+const finishedOn = (page: LayoutPage, id: string): Promise<void> =>
+  page.raw.locator(`#${id}`).evaluate(async (node) => {
+    // A retargeted transition is cancelled and replaced, so ask again until none runs.
+    for (;;) {
+      const running = node.getAnimations({ subtree: true })
+      if (running.length === 0) return
+      await Promise.allSettled(running.map((a) => a.finished))
+    }
+  })
+
 type AxeViolation = { id: string; impact: string; nodes: { target: string[] }[] }
 
 async function axeSerious(page: LayoutPage): Promise<string[]> {
@@ -299,11 +310,11 @@ layout('site header menus', () => {
     await waitOpen(page, 'basalt-site-menu-p1')
     await page.raw.click(trigger('Resources'))
     await waitOpen(page, 'basalt-site-menu-p2')
-    await page.raw.waitForTimeout(400)
+    await finishedOn(page, 'basalt-site-menu-p1')
     expect(parseFloat(await leaving('basalt-site-menu-p1'))).toBeLessThan(0)
     await page.raw.click(trigger('Product'))
     await waitOpen(page, 'basalt-site-menu-p1')
-    await page.raw.waitForTimeout(400)
+    await finishedOn(page, 'basalt-site-menu-p2')
     expect(parseFloat(await leaving('basalt-site-menu-p2'))).toBeGreaterThan(0)
   })
 

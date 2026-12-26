@@ -108,6 +108,17 @@ const finished = {
   clip: 'visible',
 }
 
+/** Every transition under `id` over: a hover's glow and slide at their end values. */
+const finishedUnder = (page: LayoutPage, id: string): Promise<void> =>
+  page.raw.locator(id).evaluate(async (node) => {
+    // A retargeted transition is cancelled and replaced, so ask again until none runs.
+    for (;;) {
+      const running = node.getAnimations({ subtree: true })
+      if (running.length === 0) return
+      await Promise.allSettled(running.map((a) => a.finished))
+    }
+  })
+
 /** The beam's angle in two frames 500 ms apart, read off the ring itself. */
 const beamAngles = async (page: LayoutPage): Promise<[string, string]> => {
   const angle = (): Promise<string> =>
@@ -201,7 +212,7 @@ layout('static motion', () => {
       await page.raw.locator('#cta').scrollIntoViewIfNeeded()
       const rest = await read(page)
       await page.raw.hover('#cta')
-      await page.raw.waitForTimeout(1500)
+      await finishedUnder(page, '#cta')
       const hovered = await read(page)
       expect(hovered.glow, reducedMotion).not.toBe(rest.glow)
       expect(hovered.slide, reducedMotion).toBe(reducedMotion === 'reduce' ? rest.slide : '-50%')
@@ -209,7 +220,7 @@ layout('static motion', () => {
       await page.raw.locator('#cta-night').scrollIntoViewIfNeeded()
       const nightRest = await read(page, '#cta-night')
       await page.raw.hover('#cta-night')
-      await page.raw.waitForTimeout(1500)
+      await finishedUnder(page, '#cta-night')
       const night = await read(page, '#cta-night')
       expect(night.glow, `night ${reducedMotion}`).not.toBe(nightRest.glow)
       expect(night.glow, `night ${reducedMotion}`).not.toBe(hovered.glow)
