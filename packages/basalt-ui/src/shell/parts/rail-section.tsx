@@ -19,6 +19,7 @@ import { isLit } from '../core/badges'
 import type { RailSection } from '../core/projector'
 import { ActiveCueDot, FoldChevron } from './fold-chevron'
 import { RailRowView } from './rail-rows'
+import { dotFill } from './rail-text'
 import { setSectionFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
@@ -30,7 +31,6 @@ const LABEL =
 function Rollup({ section }: { section: RailSection }): ReactElement | null {
   const { rollup } = section
   if (!isLit(rollup)) return null
-  const attention = section.tone === 'warn'
   if ('dot' in rollup) {
     return (
       <span
@@ -38,14 +38,14 @@ function Rollup({ section }: { section: RailSection }): ReactElement | null {
         aria-hidden="true"
         className={cn(
           'ms-auto size-1.5 rounded-full',
-          attention ? 'bg-warn' : 'bg-muted-foreground',
+          dotFill(section.tone, 'bg-muted-foreground'),
         )}
       />
     )
   }
   return (
     <span data-slot="shell-rail-section-rollup" aria-hidden="true" className="ms-auto flex">
-      <CountBadge count={rollup.count} attention={attention} />
+      <CountBadge count={rollup.count} attention={rollup.attention === true} />
     </span>
   )
 }

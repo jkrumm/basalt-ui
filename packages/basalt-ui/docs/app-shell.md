@@ -34,7 +34,9 @@ Copy link and (in the rail) Pin or Unpin; on the header kebab it opens the kebab
 inside the top layout's open dropdown is a plain link and keeps the browser menu.
 A `badges` dot that is not about new items says what it means with `label`
 (`{ settings: { dot: true, label: 'Connection lost' } }`): the item's accessible name then reads
-"Settings, Connection lost", and nothing visible changes.
+"Settings, Connection lost", and nothing visible changes. A dot's `tone` (`'warn'` or `'bad'`)
+colors it for a state, in the rail, on the phone bar and in its lists; give it a `label` too, so
+color is not the only sign. A section draws its worst dot tone (`bad` over `warn`).
 
 ## Signature
 

@@ -8,13 +8,22 @@
  * keys on that object (concept section 4, invariant 25): a copied item remounts its link.
  */
 import type { IconComponent } from '../../core/ports'
+/** The state tones a dot takes: the ones a collapsed rail block's dot has, less `good`. */
+export type DotTone = 'warn' | 'bad'
+
 /**
  * A count (optionally attention-tinted) or a dot. Wider than the badge an app passes: a rollup's dot
- * carries the attention of the rows it sums. `count: 0` is not lit and renders nothing.
+ * carries the attention of the rows it sums, and a rollup carries the worst tone of the dots under it.
+ * `count: 0` is not lit and renders nothing.
  */
 export type NavBadge =
-  | { count: number; attention?: boolean; label?: never }
-  | { dot: true; attention?: boolean; label?: string | ((locale: string) => string) }
+  | { count: number; attention?: boolean; tone?: DotTone; label?: never }
+  | {
+      dot: true
+      attention?: boolean
+      tone?: DotTone
+      label?: string | ((locale: string) => string)
+    }
 
 /** The badges an `AppShell` receives, keyed by nav item id. */
 export type BadgeMap = Readonly<Partial<Record<string, NavBadge>>>

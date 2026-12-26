@@ -3,11 +3,18 @@ import { readOptionalLabel } from '../../core/label'
 import type { shell } from '../../core/messages/shell'
 import type { Translate } from '../../core/messages/use-messages'
 import { isLit } from '../core/badges'
+import type { BadgeTone } from '../core/badges'
 import type { NavBadge } from '../core/types'
 
 /** The sidebar's toggle word: "Expand sidebar" folded, "Collapse sidebar" open. */
 export function sidebarToggleName(text: Translate<typeof shell>, collapsed: boolean): string {
   return collapsed ? text('shell.expand') : text('shell.collapse')
+}
+
+/** A dot's fill: its tone's color, else the place's own `neutral`. */
+export function dotFill(tone: BadgeTone, neutral: string): string {
+  if (tone === 'bad') return 'bg-bad'
+  return tone === 'warn' ? 'bg-warn' : neutral
 }
 
 /** A dot's own words at the locale; `undefined` for a count, an unlabelled dot or no badge. */

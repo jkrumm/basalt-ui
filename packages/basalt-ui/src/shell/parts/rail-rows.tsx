@@ -22,7 +22,7 @@ import { useFormat } from '../../core/format'
 import { CountBadge } from '../../ui/badge'
 import { Popover, PopoverContent } from '../../ui/popover'
 import { RichTooltip, Tooltip } from '../../ui/tooltip'
-import { isLit } from '../core/badges'
+import { badgeTone, isLit } from '../core/badges'
 import { activeRowId } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import { navAnchor } from '../../router/nav/anchor'
@@ -32,7 +32,7 @@ import { railTipDelay, useRailControl } from './grid'
 import { useItemFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
-import { monogramOf, rowName } from './rail-text'
+import { dotFill, monogramOf, rowName } from './rail-text'
 
 export const RAIL_ROW =
   'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
@@ -50,7 +50,7 @@ function Dot({ row }: { row: RailRow }): ReactElement | null {
       data-tone={row.tone}
       className={cn(
         'absolute end-0 top-0 hidden size-1.5 rounded-full @max-[120px]:block',
-        row.tone === 'warn' ? 'bg-warn' : 'bg-muted-foreground',
+        dotFill(row.tone, 'bg-muted-foreground'),
       )}
     />
   )
@@ -91,7 +91,7 @@ function EndBadge({ row }: { row: RailRow }): ReactElement | null {
         aria-hidden="true"
         className={cn(
           'ms-auto size-1.5 shrink-0 rounded-full @max-[120px]:hidden',
-          attention ? 'bg-warn' : 'bg-muted-foreground',
+          dotFill(badgeTone(badge), 'bg-muted-foreground'),
         )}
       />
     )

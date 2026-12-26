@@ -9,11 +9,11 @@ import { useFormat } from '../../../../core/format'
 import { CountBadge } from '../../../../ui/badge'
 import { requestMainFocus } from '../../../../common/focus'
 import { navAnchor } from '../../../../router/nav/anchor'
-import { isLit } from '../../../core/badges'
+import { badgeTone, isLit } from '../../../core/badges'
 import type { PhoneRow } from '../../../core/phone-groups'
 import type { NavBadge } from '../../../core/types'
 import { NavRowMenu } from '../../nav-row-menu'
-import { dotWords, rowName } from '../../rail-text'
+import { dotFill, dotWords, rowName } from '../../rail-text'
 import { retap } from '../retap'
 
 /** A destination's own row height: above the 44 px touch floor, below nothing. */
@@ -26,7 +26,7 @@ function RowBadge({ badge }: { badge: NavBadge | null }): ReactElement | null {
     return (
       <span
         aria-hidden="true"
-        className={cn('size-2 rounded-full', badge.attention === true ? 'bg-warn' : 'bg-muted')}
+        className={cn('size-2 rounded-full', dotFill(badgeTone(badge), 'bg-muted'))}
       />
     )
   }
