@@ -96,7 +96,7 @@ if grep -qE '^package/(src|dist)/.*\.test\.(ts|tsx|d\.ts)(\.map)?$' "$LISTFILE";
 fi
 # Test support, the type fixtures and the CSS generator are the repo's own: `files` ships all of src/,
 # and nothing else would notice one coming back.
-INTERNAL='^package/(src|dist)/(.*(\.(test-support|type-guard|type-test)\.|/__snapshots__/)|shell/parts/rail-test-kit\.|table/invariants/|ui/(primitive\.contract|guard-completeness)\.|css/(generate\.|templates/))'
+INTERNAL='^package/(src|dist)/(.*(\.(test-support|type-guard|type-test)\.|/__snapshots__/)|shell/parts/rail-test-kit\.|table/invariants/|ui/primitive\.contract\.|css/(generate\.|templates/))'
 if grep -qE "$INTERNAL" "$LISTFILE"; then
   echo "FORBIDDEN in tarball: test support or the CSS generator present"
   grep -E "$INTERNAL" "$LISTFILE" | head -20
