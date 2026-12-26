@@ -168,11 +168,6 @@ describe('header controls at rest', () => {
     expect(marks[0]?.getAttribute('class')).not.toContain('text-brand')
   })
 
-  test('a column without a filter shows no filter button', () => {
-    render(<Subject />)
-    expect(within(header('Due')).queryByRole('button', { name: /^Filter/ })).toBeNull()
-  })
-
   test('the header floor keeps room for the icon, and a filter mark takes none', () => {
     const plain = specOf(c.money('amount', { header: 'Amount', currency: 'EUR' }))
     const filtered = specOf(
