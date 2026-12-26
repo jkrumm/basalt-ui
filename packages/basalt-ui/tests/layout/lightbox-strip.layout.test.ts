@@ -153,3 +153,58 @@ layout('Lightbox strip over 10,000 pictures', () => {
     expect(await shownName(page)).toBe('Picture 5004')
   })
 })
+
+/** The same document with the fixture's stage viewer: black stage, ratio thumbnails. */
+async function openStage(viewport: Viewport, pointer: 'coarse' | 'fine'): Promise<LayoutPage> {
+  const page = await openDocument(
+    html.replace('<html lang="en">', '<html lang="en" data-viewer="stage" data-theme="light">'),
+    viewport,
+    { pointer },
+  )
+  await page.raw.waitForSelector(SHOWN)
+  await page.settle()
+  return page
+}
+
+layout('Lightbox as a fixed black photo viewer', () => {
+  for (const [name, viewport, pointer] of [
+    ['a fine pointer', DESKTOP_1440, 'fine'],
+    ['a touch phone', PHONE, 'coarse'],
+  ] as const) {
+    test(`${name}: black with white ink in the light scheme, 40 px thumbnails at their ratio`, async () => {
+      const page = await openStage(viewport, pointer)
+      const seen = await page.raw.evaluate((selector) => {
+        const popup = document.querySelector<HTMLElement>('[data-slot="lightbox"]')!
+        const thumb = document.querySelector<HTMLElement>(selector)!.getBoundingClientRect()
+        const arrow = document.querySelector<HTMLElement>('[aria-label="Next"]')!
+        return {
+          surface: getComputedStyle(popup).backgroundColor,
+          ink: getComputedStyle(popup).color,
+          width: thumb.width,
+          height: thumb.height,
+          arrow: getComputedStyle(arrow).display,
+        }
+      }, SHOWN)
+      expect(seen.surface).toBe('rgb(0, 0, 0)')
+      expect(seen.ink).toBe('rgb(255, 255, 255)')
+      expect(seen.height).toBe(40)
+      expect(seen.width).toBe(30)
+      expect(seen.arrow === 'none').toBe(pointer === 'coarse')
+    })
+  }
+
+  test('a scroll to the landscape half draws the thumbnails there', async () => {
+    const page = await openStage(DESKTOP_1440, 'fine')
+    await page.raw.evaluate((selector) => {
+      const strip = document.querySelector<HTMLElement>(selector)!
+      strip.scrollLeft = strip.scrollWidth - strip.clientWidth
+    }, STRIP)
+    await page.raw.waitForSelector(`${STRIP} [aria-label="Picture 200"]`)
+    const width = await page.raw.evaluate(
+      (selector) => document.querySelector<HTMLElement>(selector)!.scrollWidth,
+      STRIP,
+    )
+    // 100 at 30 px, 100 at 60 px, 199 gaps of 8 px, 4 px padding each side.
+    expect(Math.abs(width - 10_600)).toBeLessThan(10)
+  })
+})

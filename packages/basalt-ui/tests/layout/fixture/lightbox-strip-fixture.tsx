@@ -10,8 +10,34 @@ const ITEMS: LightboxItem[] = Array.from({ length: 10_000 }, (_, i) => ({
   alt: `Picture ${i + 1}`,
 }))
 
+const PHOTOS: LightboxItem[] = Array.from({ length: 200 }, (_, i) => ({
+  src: PIXEL,
+  alt: `Picture ${i + 1}`,
+  ratio: i < 100 ? 0.75 : 1.5,
+}))
+
 function App() {
   const [at, setAt] = useState(5000)
+  const [photo, setPhoto] = useState(0)
+  // `<html data-viewer="stage">`: the fixed black photo viewer over mixed portrait and landscape.
+  if (document.documentElement.dataset['viewer'] === 'stage') {
+    return (
+      <Lightbox
+        label="Gallery"
+        labelHidden
+        variant="stage"
+        arrows="fine"
+        arrowsAtEnds="hidden"
+        thumbShape="ratio"
+        thumbSize="sm"
+        items={PHOTOS}
+        open
+        index={photo}
+        onIndexChange={setPhoto}
+        onOpenChange={() => undefined}
+      />
+    )
+  }
   return (
     <Lightbox
       label="Gallery"
