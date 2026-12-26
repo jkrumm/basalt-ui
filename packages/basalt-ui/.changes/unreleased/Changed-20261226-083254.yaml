@@ -1,0 +1,5 @@
+kind: Changed
+body: basalt() groups what the entry imports into a few chunks (React, engines, charts, initial), so an app with many lazy routes no longer preloads hundreds of small files
+time: 2026-12-26T08:32:54.744172+01:00
+custom:
+    Issues: "11756"

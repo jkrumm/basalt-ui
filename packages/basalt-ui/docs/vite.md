@@ -47,12 +47,15 @@ With ejects (manifest.ejected rows whose root lies inside this Vite root) it add
                          is frozen into .vite/deps
 With no ejects it adds none of these.
 
-In a client build it also splits three vendor groups off the app's code: react-*.js (React and
-react-dom, about 220 kB raw), engines-*.js (Base UI, Floating UI, the TanStack chart, table and virtual
-engines, d3) and charts-*.js (basalt-ui's tokens and charts). A first app build with a chart and a table
-stays under Vite's 500 kB chunk warning, and an app release leaves those chunks cached. Parts that load
-on demand stay out of the first load. An app that sets build.rolldownOptions.output.codeSplitting or
-manualChunks keeps its own, and a library build (build.lib) is left alone.
+In a client build the first load (what the entry imports statically) is a handful of files: react-*.js
+(React and react-dom, about 220 kB raw), engines-*.js (Base UI, Floating UI, the TanStack chart, table and
+virtual engines, d3), charts-*.js (basalt-ui's tokens and charts) and initial-*.js (the rest of it), so an
+app with many lazy routes does not preload hundreds of small files. A first app build with a chart and a
+table stays under Vite's 500 kB chunk warning, and an app release leaves the vendor chunks cached. Parts
+that load on demand stay out of the first load, their engines and charts split by who imports them. A Vite
+release whose rolldown is a release candidate (8.0.0) gets the vendor groups alone. An app that sets
+build.rolldownOptions.output.codeSplitting or manualChunks keeps its own, and a library build (build.lib)
+is left alone.
 
 Every run it rewrites <root>/.basalt/sources.css (gitignored) when its bytes change, from the
 imports of this root, of the workspace libraries it depends on (linked packages outside node_modules)

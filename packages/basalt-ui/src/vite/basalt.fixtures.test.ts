@@ -168,6 +168,68 @@ describe('one basalt-ui copy', () => {
   })
 })
 
+describe('first load', () => {
+  type Chunk = {
+    type: string
+    fileName: string
+    isEntry?: boolean
+    imports?: string[]
+    code?: string
+  }
+
+  /** An entry over three engines, each also read by one lazy page: a split by importer set. */
+  const lazyApp = (): App => {
+    const app = makeApp('parts')
+    const write = (file: string, code: string): void => {
+      mkdirSync(dirname(join(app.dir, file)), { recursive: true })
+      writeFileSync(join(app.dir, file), code)
+    }
+    const names = ['a', 'b', 'c']
+    for (const name of names) {
+      write(
+        `node_modules/d3-${name}/package.json`,
+        `{ "name": "d3-${name}", "module": "index.js" }`,
+      )
+      write(`node_modules/d3-${name}/index.js`, `export const ${name} = 'engine-${name}'\n`)
+      write(
+        `src/page-${name}.ts`,
+        `import { ${name} } from 'd3-${name}'\nconsole.log('page', ${name})\n`,
+      )
+    }
+    write(
+      'src/main.tsx',
+      names.map((name) => `import { ${name} } from 'd3-${name}'`).join('\n') +
+        '\nconsole.log(a, b, c)\n' +
+        names.map((name) => `void import('./page-${name}')`).join('\n'),
+    )
+    return app
+  }
+
+  it('what the entry imports of a group is one chunk, the lazy pages stay out', async () => {
+    const out = (await build(config(lazyApp(), { build: { write: false } }))) as { output: Chunk[] }
+    const entry = out.output.find((file) => file.isEntry)
+    expect(entry?.imports).toHaveLength(1)
+    const engines = out.output.find((file) => file.fileName === entry?.imports?.[0])
+    expect(engines?.fileName).toContain('engines-')
+    expect(engines?.code).not.toContain('page')
+  })
+
+  it('a rolldown release candidate, which ignores tags, gets the vendor groups alone', () => {
+    const [main] = basalt() as { configEnvironment: (...args: unknown[]) => unknown }[]
+    const split = (rolldownVersion: string): string =>
+      JSON.stringify(
+        main?.configEnvironment.call(
+          { meta: { rolldownVersion } },
+          'client',
+          {},
+          { command: 'build' },
+        ),
+      )
+    expect(split('1.2.6')).toContain('$initial')
+    expect(split('1.0.0-rc.9')).not.toContain('$initial')
+  })
+})
+
 describe('table tiers', () => {
   it('an app importing basalt-ui/table and not table.css builds with the tier sheet', async () => {
     const app = makeApp('table', [...PARTS_PEERS, '@tanstack/react-table'])
