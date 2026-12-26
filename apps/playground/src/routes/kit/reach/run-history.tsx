@@ -292,6 +292,8 @@ function RunHistory(): ReactElement {
 
   return (
     <>
+      {/* first, so the panel is the page's last block: `fill="last"` grows whatever comes last */}
+      {focus.live}
       <DataPanel
         title={t`Run history`}
         subtitle={all === undefined ? '' : t`Synced ${synced}`}
@@ -362,7 +364,6 @@ function RunHistory(): ReactElement {
         legendAt="foot"
         footer={{ line: t`Bar height is run duration` }}
       />
-      {focus.live}
     </>
   )
 }
