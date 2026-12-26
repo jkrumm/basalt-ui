@@ -49,6 +49,14 @@ export const MAILBOX_WORDS = {
   nothingToRead: 'Nothing to read.',
   unreadInInbox: (unread: string) =>
     `${unread} unread in the inbox. Pick a conversation to read it here.`,
+  toast: {
+    archived: (count: number) =>
+      count === 1 ? 'Conversation archived.' : `${count} conversations archived.`,
+    deleted: (count: number) =>
+      count === 1 ? 'Conversation deleted.' : `${count} conversations deleted.`,
+    undoKey: 'Press Z to undo.',
+    undo: 'Undo',
+  },
   bulk: {
     archive: 'Archive',
     markRead: 'Mark read',

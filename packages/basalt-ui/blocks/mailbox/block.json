@@ -11,6 +11,7 @@
     "basalt-ui/form",
     "basalt-ui/page",
     "basalt-ui/router",
+    "basalt-ui/shell",
     "basalt-ui/table",
     "basalt-ui/ui/button",
     "basalt-ui/ui/entity",
@@ -19,6 +20,7 @@
     "basalt-ui/ui/card",
     "basalt-ui/ui/skeleton",
     "basalt-ui/ui/virtual-list",
+    "basalt-ui/ui/tooltip",
     "lucide-react",
     "react",
     "zod"
