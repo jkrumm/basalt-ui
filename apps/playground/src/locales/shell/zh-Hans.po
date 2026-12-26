@@ -761,6 +761,10 @@ msgstr "取消"
 msgid "Hello from a sequence!"
 msgstr "来自序列的问候。"
 
+#: src/demo/overlays.tsx
+msgid "Words, dates and numbers follow it."
+msgstr "文字、日期和数字都随之切换。"
+
 #: src/components/route-missing.tsx
 msgid "Go to start page"
 msgstr "前往首页"
@@ -1358,10 +1362,6 @@ msgstr "峰值"
 #: src/components/route-missing.tsx
 msgid "Not found"
 msgstr "未找到"
-
-#: src/demo/overlays.tsx
-msgid "The package's words, dates and numbers follow it; the playground's own words are still English."
-msgstr "演练场自身的文字仍为英文。"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Kind"

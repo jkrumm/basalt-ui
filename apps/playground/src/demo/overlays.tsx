@@ -63,9 +63,7 @@ export const OVERLAYS = defineOverlays({
       return i18n._(msg`Language`)
     },
     get description() {
-      return i18n._(
-        msg`The package's words, dates and numbers follow it; the playground's own words are still English.`,
-      )
+      return i18n._(msg`Words, dates and numbers follow it.`)
     },
     size: 'sm',
     render: () => <LanguageChoice />,

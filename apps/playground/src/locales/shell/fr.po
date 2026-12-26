@@ -761,6 +761,10 @@ msgstr "Annuler"
 msgid "Hello from a sequence!"
 msgstr "Bonjour depuis une séquence !"
 
+#: src/demo/overlays.tsx
+msgid "Words, dates and numbers follow it."
+msgstr "Les mots, les dates et les nombres la suivent."
+
 #: src/components/route-missing.tsx
 msgid "Go to start page"
 msgstr "Aller à la page d’accueil"
@@ -1358,10 +1362,6 @@ msgstr "Pic"
 #: src/components/route-missing.tsx
 msgid "Not found"
 msgstr "Introuvable"
-
-#: src/demo/overlays.tsx
-msgid "The package's words, dates and numbers follow it; the playground's own words are still English."
-msgstr "Les mots, dates et nombres du paquet le suivent ; les mots propres au playground restent en anglais."
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Kind"

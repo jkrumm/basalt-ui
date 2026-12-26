@@ -761,6 +761,10 @@ msgstr "Abbrechen"
 msgid "Hello from a sequence!"
 msgstr "Hallo aus einer Sequenz!"
 
+#: src/demo/overlays.tsx
+msgid "Words, dates and numbers follow it."
+msgstr "Wörter, Daten und Zahlen folgen ihr."
+
 #: src/components/route-missing.tsx
 msgid "Go to start page"
 msgstr "Zur Startseite"
@@ -1358,10 +1362,6 @@ msgstr "Spitze"
 #: src/components/route-missing.tsx
 msgid "Not found"
 msgstr "Nicht gefunden"
-
-#: src/demo/overlays.tsx
-msgid "The package's words, dates and numbers follow it; the playground's own words are still English."
-msgstr "Die Wörter, Daten und Zahlen des Pakets folgen ihm; die Wörter des Playgrounds selbst bleiben Englisch."
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Kind"
