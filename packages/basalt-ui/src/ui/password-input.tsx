@@ -40,7 +40,12 @@ function EyeGlyph({ open }: { open: boolean }): ReactElement {
  * @example
  * <PasswordInput autoComplete="current-password" aria-label="Password" />
  */
-export function PasswordInput({ size, className, ...props }: PasswordInputProps): ReactElement {
+export function PasswordInput({
+  size,
+  className,
+  mono,
+  ...props
+}: PasswordInputProps): ReactElement {
   const t = useMessages(baseMessages)
   const scope = useControlScope()
   const [shown, setShown] = useState(false)
@@ -53,7 +58,11 @@ export function PasswordInput({ size, className, ...props }: PasswordInputProps)
         {...props}
         type={shown ? 'text' : 'password'}
         data-slot="password-input"
-        className={cn(inputVariants({ size: size ?? scope?.size }), 'pe-8')}
+        className={cn(
+          inputVariants({ size: size ?? scope?.size }),
+          mono === true && 'font-mono',
+          'pe-8',
+        )}
       />
       <span className="absolute inset-y-0 end-0 flex items-center pe-2.5 text-muted-foreground">
         <BaseButton

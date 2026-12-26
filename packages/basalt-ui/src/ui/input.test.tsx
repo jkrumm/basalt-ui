@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { Input, inputParts } from './input'
+import { PasswordInput } from './password-input'
 
 afterEach(cleanup)
 
@@ -56,6 +57,12 @@ describe('input module', () => {
     expect(getByLabelText('Grouped').className).toContain('font-mono')
     expect(getByLabelText('Plain').className).not.toContain('font-mono')
     expect(getByLabelText('Bare').hasAttribute('mono')).toBe(false)
+  })
+
+  test('PasswordInput takes mono too, and it stays off the DOM', () => {
+    const { getByLabelText } = render(<PasswordInput mono aria-label="Token" />)
+    expect(getByLabelText('Token').className).toContain('font-mono')
+    expect(getByLabelText('Token').hasAttribute('mono')).toBe(false)
   })
 
   test('is controlled through onValueChange', () => {
