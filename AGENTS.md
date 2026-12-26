@@ -51,7 +51,7 @@ Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/A
 - **Exports**: named only, **no default exports**
 - **Files**: `kebab-case.ts`; components `PascalCase.tsx`
 - **basalt-ui is ALWAYS a separate commit** (NPM published — lefthook `isolated-basalt-ui` guard)
-- **Published subpaths**: `./query` and `./connectivity` were dropped in 1.29.0 and `./data` was rebuilt in v3 (a live export); the list is `docs/v3/CONTRACT.md` § 2; symbol-level mapping in `packages/basalt-ui/MIGRATING.md` § 3.0.0, history in `docs/repo-reference.md`.
+- **Published subpaths**: the list is `docs/v3/CONTRACT.md` § 2; symbol-level mapping in `packages/basalt-ui/MIGRATING.md` § 3.0.0; dropped subpaths and their history in `docs/repo-reference.md`.
 - **Content pages**: a page that is content (docs, marketing, guide, README-like) is Astro on the `basalt-ui/static` parts and the `--basalt-*` tokens (MDX where it embeds a part, plain Markdown where not, same typography), so one token set serves app and site. A Spec that proposes another stack names why `basalt-ui/static` does not fit.
 
 ## Charts
@@ -62,10 +62,7 @@ the engine's react entry outside `src/charts/host.tsx`. Ground truth: `docs/v3/C
 
 ## Layer Boundary
 
-`src/charts/**`/`src/tokens/**` stay free of React UI code (`check-dist-layering.mjs` walks the built graph);
-`@tanstack/charts/react` is imported by `src/charts/host.tsx` alone (a `no-restricted-imports` override
-`gen-oxlint.ts` projects). Full layering + packaging rationale
-(repo-internal, not a consumer contract): `packages/basalt-ui/MAINTAINING.md` § Layering.
+`src/charts/**` and `src/tokens/**` stay free of React UI code (`check-dist-layering.mjs`); only `src/charts/host.tsx` imports `@tanstack/charts/react`. Why: `packages/basalt-ui/MAINTAINING.md` § Layering.
 
 ## Commands
 
@@ -73,12 +70,7 @@ the engine's react entry outside `src/charts/host.tsx`. Ground truth: `docs/v3/C
 
 ```bash
 bun install                # install all workspaces
-bun run dev                # = dev:playground
-bun run dev:playground     # start the playground consumer
-bun run dev:expression     # start the expression scenarios app
 bun run lint               # bun lint: the repo's own config, then apps/playground, apps/expression and the shipped blocks on the v3 app preset (loads dist: build first)
-bun run fmt                # bun fmt (write)
-bun run fmt:check          # bun fmt (check only)
 bun run typecheck          # bun check, astro check on the Astro apps
 bun run pre                # fmt:check, literals, budgets, lint, typecheck, then `make test`: the unit suite in a host test slot; `make check` also runs `make test-build`, the ts-morph script tests (`scripts/build-gate.ts`)
 make check                 # build + pre + the layout suite + pack-test — the full local gate
@@ -115,11 +107,8 @@ The marketing/docs site (basalt-ui.com) deploys via RollHook (`.github/workflows
 
 ## Verify & Monitor
 
-- **Health URL**: https://basalt-ui.com/ — `make verify` curls it with `-fsS`; exit 0 means live. The
-  image is static nginx, so there is no application `/health` endpoint to probe.
-- **Uptime Kuma monitor**: none recorded here — this repo declares no monitor, and the monitor list
-  lives in a separate infra repo outside this checkout, so it could not be confirmed from here.
-- **OTel `service.name`**: none — this repository ships no OpenTelemetry instrumentation.
+- **Health URL**: https://basalt-ui.com/ — `make verify` curls it with `-fsS`; exit 0 means live. Static nginx: no `/health` endpoint.
+- **Uptime Kuma monitor**: none declared in this repo (the list lives in an infra repo outside this checkout). **OTel**: none; no instrumentation ships.
 
 ## Gotchas
 
