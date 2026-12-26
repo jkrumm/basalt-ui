@@ -405,6 +405,7 @@ function MailRow({
         >
           <span
             data-slot="mail-sender"
+            data-shot-cut="a row holds one line"
             className={cn(
               'min-w-0 truncate text-sm',
               heavy ? 'font-medium text-foreground' : 'text-muted-foreground',
@@ -440,6 +441,7 @@ function MailRow({
         </span>
         <span
           data-slot="mail-subject"
+          data-shot-cut="a row holds one line"
           className={cn(
             'truncate text-sm',
             compact ? 'max-w-2/5 shrink-0' : 'h-5 shrink-0',
@@ -454,7 +456,9 @@ function MailRow({
             compact ? 'flex-1' : 'h-4 shrink-0',
           )}
         >
-          <span className="min-w-0 truncate">{item.snippet}</span>
+          <span className="min-w-0 truncate" data-shot-cut="a row holds one line">
+            {item.snippet}
+          </span>
           {item.attachments === true && <ClipGlyph label={t('lists.mailAttachment')} />}
         </span>
         {compact && timeNode}
