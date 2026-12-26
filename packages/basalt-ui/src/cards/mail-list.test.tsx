@@ -369,6 +369,40 @@ describe('MailList paging, groups, ranges and swipes', () => {
       return run
     }
 
+    const both = [
+      { id: 'done', label: 'Done', icon: Dot, run: () => undefined },
+      { id: 'snooze', label: 'Snooze', icon: Dot, run: () => undefined },
+    ]
+    const underlay = '[data-slot="mail-swipe-underlay"]'
+
+    test('a resting row has no underlay', () => {
+      const { container } = render(
+        <Harness actions={both} swipe={{ start: 'done', end: 'snooze' }} />,
+      )
+      expect(container.querySelector(underlay)).toBeNull()
+    })
+
+    test('the underlay follows the drag, in the tone of its side', () => {
+      const { container } = render(
+        <Harness
+          actions={both}
+          swipe={{ start: { action: 'done', tone: 'good' }, end: 'snooze' }}
+        />,
+      )
+      const row = container.querySelector('[data-slot="mail-row"]') as HTMLElement
+      row.getBoundingClientRect = () => ({ width: 300 }) as DOMRect
+      fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] })
+      fireEvent.touchMove(row, { touches: [{ clientX: 60, clientY: 2 }] })
+      const drawn = container.querySelector(underlay)
+      expect(drawn?.textContent).toBe('Done')
+      expect(drawn?.className).toContain('bg-good-tint')
+      fireEvent.touchMove(row, { touches: [{ clientX: -60, clientY: 2 }] })
+      expect(container.querySelector(underlay)?.textContent).toBe('Snooze')
+      expect(container.querySelector(underlay)?.getAttribute('data-tone')).toBeNull()
+      fireEvent.touchCancel(row)
+      expect(container.querySelector(underlay)).toBeNull()
+    })
+
     test('fires past 40 % of the width', () => {
       const run = swipeOnce(150)
       expect(run).toHaveBeenCalledTimes(1)

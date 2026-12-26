@@ -29,7 +29,7 @@ import { common } from '../core/messages/common'
 import { itemsEmpty } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import { useIntl } from '../core/provider-props'
-import type { IconComponent, VirtualLike, LinkHref } from '../core/ports'
+import type { IconComponent, VirtualLike, LinkHref, Tone } from '../core/ports'
 import { Avatar } from '../ui/avatar'
 import type { AvatarEntry } from '../ui/avatar'
 import { Button } from '../ui/button'
@@ -80,6 +80,9 @@ export type MailItem = {
 /** A row action, shown as an icon button in a small cluster on the row while it is hovered or holds focus. */
 type MailRowAction = Extract<Action<MailItem>, { run: unknown }> & { icon: IconComponent }
 
+/** One swipe side: an id in `actions`, or the id with the tone its underlay is drawn in. */
+type MailSwipeSide = string | { action: string; tone?: Tone | undefined }
+
 export type MailListProps = FrameState & {
   /** Names the list for assistive tech: the folder (`Inbox`). */
   label: string
@@ -103,9 +106,10 @@ export type MailListProps = FrameState & {
   /**
    * Touch swipes on a row, each naming an id in `actions`: `start` runs when the row is dragged
    * toward the end side, `end` toward the start side (logical, so right-to-left mirrors). It fires
-   * past 40 % of the row's width.
+   * past 40 % of the row's width. `{ action, tone: 'good' }` draws that side's underlay, seen only
+   * while the row is dragged, in a status tone; a bare id draws it neutral.
    */
-  swipe?: { start?: string | undefined; end?: string | undefined } | undefined
+  swipe?: { start?: MailSwipeSide | undefined; end?: MailSwipeSide | undefined } | undefined
   /** The id shown in the reader: its row is marked current. */
   active?: string | null | undefined
   /** A click, Enter or Space on a row. */
@@ -143,6 +147,19 @@ const ROW_COMPACT_H = 40
 const SWIPE_FIRE = 0.4
 /** Pixels of sideways travel that make a touch a swipe, and of vertical travel that make it a scroll. */
 const SWIPE_SLOP = 10
+
+/** A swipe side as the row draws it. */
+type SwipeSide = { action: MailRowAction; tone?: Tone | undefined }
+
+/** The underlay of a toned swipe side: its tint while pulled, a stronger fill once it will fire. */
+const UNDERLAY_TONE: Readonly<Record<Tone, string>> = {
+  neutral: 'bg-accent data-armed:bg-foreground/15',
+  accent: 'bg-brand/10 data-armed:bg-brand/25',
+  good: 'bg-good-tint data-armed:bg-good/30 [&>svg]:text-good',
+  warn: 'bg-warn-tint data-armed:bg-warn/30 [&>svg]:text-warn',
+  bad: 'bg-bad-tint data-armed:bg-bad/30 [&>svg]:text-bad',
+  info: 'bg-info-tint data-armed:bg-info/30 [&>svg]:text-info',
+}
 
 type Entry =
   | { kind: 'header'; id: string; label: string; count: number }
@@ -196,7 +213,7 @@ type RowProps = {
   compact: boolean
   /** Extends the selection from the last toggled row to this one. */
   onRange?: ((id: string) => void) | undefined
-  swipe?: { start?: MailRowAction | undefined; end?: MailRowAction | undefined } | undefined
+  swipe?: { start?: SwipeSide | undefined; end?: SwipeSide | undefined } | undefined
 }
 
 function MailRow({
@@ -224,8 +241,11 @@ function MailRow({
   } | null>(null)
   const swiping = swipe !== undefined && (swipe.start !== undefined || swipe.end !== undefined)
   const { run, dialog } = useActionRunScope()
-  const sideAction = (logical: number): MailRowAction | undefined =>
-    logical > 0 ? swipe?.start : swipe?.end
+  // No travel is no side: a resting row pulls nothing.
+  const sideOf = (logical: number): SwipeSide | undefined => {
+    if (logical === 0) return undefined
+    return logical > 0 ? swipe?.start : swipe?.end
+  }
   const swipeHandlers = swiping
     ? {
         onTouchStart: (event: TouchEvent<HTMLDivElement>) => {
@@ -262,7 +282,7 @@ function MailRow({
             menu.onTouchCancel?.()
           }
           const logical = dx * g.dir
-          setDrag(sideAction(logical) === undefined ? 0 : logical)
+          setDrag(sideOf(logical) === undefined ? 0 : logical)
         },
         onTouchEnd: (event: TouchEvent<HTMLDivElement>) => {
           menu.onTouchEnd?.(event)
@@ -271,7 +291,7 @@ function MailRow({
           if (g === null || !g.live) return
           // The tap after a swipe is not a click on the row.
           event.preventDefault()
-          const action = sideAction(drag)
+          const action = sideOf(drag)?.action
           setDrag(0)
           if (
             action !== undefined &&
@@ -288,7 +308,7 @@ function MailRow({
         },
       }
     : {}
-  const pulled = sideAction(drag)
+  const pulled = sideOf(drag)
   const t = useMessages(lists, common)
   const numbers = useFormat()
   const { locale } = useIntl()
@@ -518,16 +538,21 @@ function MailRow({
       {pulled !== undefined && (
         <div
           aria-hidden="true"
+          data-slot="mail-swipe-underlay"
+          data-tone={pulled.tone}
           data-armed={
             Math.abs(drag) >= SWIPE_FIRE * (gesture.current?.width ?? Infinity) ? '' : undefined
           }
           className={cn(
-            'absolute inset-0 flex items-center gap-2 bg-accent px-4 text-sm text-foreground data-armed:bg-brand/15',
+            'absolute inset-0 flex items-center gap-2 px-4 text-sm text-foreground',
+            pulled.tone === undefined
+              ? 'bg-accent data-armed:bg-brand/15'
+              : UNDERLAY_TONE[pulled.tone],
             drag > 0 ? 'justify-start' : 'justify-end',
           )}
         >
-          <pulled.icon className="size-icon" />
-          {readLabel(pulled.label, locale)}
+          <pulled.action.icon className="size-icon" />
+          {readLabel(pulled.action.label, locale)}
         </div>
       )}
       {row}
@@ -651,7 +676,7 @@ function MailSkeleton(): ReactElement {
  * thousands mounts a screenful. ArrowUp, ArrowDown, Home and End (or j and k) move between rows; `x` selects
  * the focused one, Shift-click or Shift plus an arrow extends the selection from the last toggled row.
  * `groupOf` swaps the period headers for the caller's groups; `hasMore` with `onLoadMore` pages the
- * list; `density="compact"` is one 40 px line; `swipe` runs two of the `actions` on a touch swipe. Without `onSelectedChange` the list has no selection: no checkbox, no `x`, no `bulk`.
+ * list; `density="compact"` is one 40 px line; `swipe` runs two of the `actions` on a touch swipe, each side in an optional status `tone`. Without `onSelectedChange` the list has no selection: no checkbox, no `x`, no `bulk`.
  * The list fills its parent's height and scrolls itself: place it in a bounded
  * pane (`SplitPage scroll="panes"`).
  * Context menu: a right click or a long press on a row lists its `actions`, then Open.
@@ -729,13 +754,12 @@ export function MailList({
       : groupRuns(items, groupOf)
   const entries: Entry[] = hasMore === true ? [...rowEntries, { kind: 'more' }] : rowEntries
   const rowIds = entries.flatMap((e) => (e.kind === 'row' ? [e.item.id] : []))
-  const swipeActions =
-    swipe === undefined
-      ? undefined
-      : {
-          start: actions.find((a) => a.id === swipe.start),
-          end: actions.find((a) => a.id === swipe.end),
-        }
+  const swipeSide = (side: MailSwipeSide | undefined): SwipeSide | undefined => {
+    const { action: id, tone } = typeof side === 'string' ? { action: side } : (side ?? {})
+    const action = actions.find((a) => a.id === id)
+    return action && { action, tone }
+  }
+  const swipeActions = swipe && { start: swipeSide(swipe.start), end: swipeSide(swipe.end) }
   // One ask per loaded page, even when the sentinel row unmounts and mounts again. The last id tells
   // apart two lists of one length.
   const pageKey = `${items.length}:${items.at(-1)?.id ?? ''}`

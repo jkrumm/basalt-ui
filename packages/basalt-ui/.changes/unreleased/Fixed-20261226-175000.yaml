@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`MailList` with a swipe set draws the underlay only while a row is dragged: with an `end` side every resting row showed it. A swipe side also takes a status tone, `{ action, tone: ''good'' }`.'
+time: 2026-12-26T17:50:00.000000+01:00
+custom:
+    Issues: "11924"
