@@ -41,8 +41,8 @@ describe('allotment', () => {
     expect(SURFACES['./ui/*']).not.toHaveProperty('optionalPeers')
   })
 
-  it('reads the fifteen runtime subpaths and their declared edges', () => {
-    expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(15)
+  it('reads the sixteen runtime subpaths and their declared edges', () => {
+    expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(16)
     expect(ALLOTMENT.subpaths['ai']?.reaches).toEqual(['.', 'content'])
     expect(ALLOTMENT.subpaths['shell']?.reaches).toEqual(['.', 'page', 'router'])
   })

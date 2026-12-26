@@ -23,6 +23,8 @@ const pkgRoot = join(import.meta.dir, '..')
  * Every other dependency is one `basalt/import-boundary` refuses in app code.
  */
 const APP_MAY_IMPORT: Readonly<Record<string, string>> = {
+  '@pierre/diffs':
+    'DiffView draws one file from its patch; comments on lines and views over many files are the renderer, which an app drives itself',
   '@shikijs/langs': 'a site config names grammars for its own build-time highlighting',
   '@shikijs/themes': 'a site config names themes for its own build-time highlighting',
   '@shikijs/transformers':

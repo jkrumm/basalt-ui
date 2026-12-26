@@ -16,7 +16,7 @@ const STATIC_IMPORT =
   /(?:^|[;}\s])(?:import|export)\s*(?:[^'"()]*?from\s*)?["']\.\/([^"']+\.js)["']/g
 
 /** Gzip bytes of the entry chunk and every chunk it reaches by a static import, minus `base0`. */
-async function staticClosure(source: string): Promise<number> {
+export async function staticClosure(source: string): Promise<number> {
   const app = await bundleSource(source)
   const byName = new Map(app.chunks.map((chunk) => [chunk.fileName, chunk]))
   const entry = app.chunks.find((chunk) => chunk.fileName.startsWith('basalt-ui'))

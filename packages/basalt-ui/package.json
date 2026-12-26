@@ -388,6 +388,11 @@
       "import": "./dist/table/index.js",
       "default": "./dist/table/index.js"
     },
+    "./diff": {
+      "types": "./dist/diff/index.d.ts",
+      "import": "./dist/diff/index.js",
+      "default": "./dist/diff/index.js"
+    },
     "./content": {
       "types": "./dist/content/index.d.ts",
       "import": "./dist/content/index.js",
@@ -556,6 +561,7 @@
     "@atlaskit/pragmatic-drag-and-drop": "^4.0.0",
     "@base-ui/react": "~1.9.0",
     "@headless-tree/core": "~1.8.1",
+    "@pierre/diffs": "1.7.3",
     "@shikijs/langs": "^4.5.0",
     "@shikijs/themes": "^4.5.0",
     "@shikijs/transformers": "^4.5.0",

@@ -723,6 +723,17 @@ export const es: BasaltMessages = {
   // content
   'content.diagram': 'Diagrama',
 
+  // diff
+  'diff.binary': (_f, name) => `${name}: archivo binario, no se muestra.`,
+  'diff.empty': (_f, name) => `${name}: no hay cambios que mostrar.`,
+  'diff.tooLarge': (_f, name, size) =>
+    `${name}: el diff ocupa ${size} y es demasiado grande para mostrarlo.`,
+  'diff.renamed': (_f, from, to) => `Renombrado de ${from} a ${to}, contenido sin cambios.`,
+  'diff.unmodified': '{count, plural, one {# línea sin cambios} other {# líneas sin cambios}}',
+  'diff.moreContext': 'Líneas sin cambios no mostradas',
+  'diff.noNewline': 'Sin salto de línea al final del archivo',
+  'diff.file': 'Archivo',
+
   // keys
   'keys.ctrl': 'Ctrl',
   'keys.alt': 'Alt',

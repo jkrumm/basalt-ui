@@ -740,6 +740,17 @@ export const fr: BasaltMessages = {
   // content
   'content.diagram': 'Diagramme',
 
+  // diff
+  'diff.binary': (_f, name) => `${name} : fichier binaire, non affiché.`,
+  'diff.empty': (_f, name) => `${name} : aucune modification à afficher.`,
+  'diff.tooLarge': (_f, name, size) =>
+    `${name} : le diff pèse ${size}, trop volumineux pour être affiché.`,
+  'diff.renamed': (_f, from, to) => `Renommé de ${from} en ${to}, contenu inchangé.`,
+  'diff.unmodified': '{count, plural, one {# ligne inchangée} other {# lignes inchangées}}',
+  'diff.moreContext': 'Lignes inchangées non affichées',
+  'diff.noNewline': 'Pas de saut de ligne à la fin du fichier',
+  'diff.file': 'Fichier',
+
   // keys
   'keys.ctrl': 'Ctrl',
   'keys.alt': 'Alt',

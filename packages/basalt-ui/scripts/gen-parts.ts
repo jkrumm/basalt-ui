@@ -45,6 +45,7 @@ export const SUBPATH_QUESTIONS: Record<string, string> = {
   'basalt-ui/data': 'Fetch, cache and sync the data a page shows',
   'basalt-ui/router': 'Move the reader between pages and links',
   'basalt-ui/content': 'Render prose, markdown or code, or show a PDF',
+  'basalt-ui/diff': 'Read the changes of a file',
   'basalt-ui/ai': 'Show a conversation with a model',
   'basalt-ui/motion': 'Animate an entrance, an exit or a stagger',
   'basalt-ui/testing': 'Check the shipped surface in a test',

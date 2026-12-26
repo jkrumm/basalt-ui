@@ -1,0 +1,4 @@
+/* The `diff` fixture's Tailwind entry: compiled by `diff.layout.test.ts` into a temp directory. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './diff-fixture.tsx';
+@source '../../../src/diff';

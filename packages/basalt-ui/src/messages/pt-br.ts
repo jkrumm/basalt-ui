@@ -723,6 +723,16 @@ export const ptBR: BasaltMessages = {
   // content
   'content.diagram': 'Diagrama',
 
+  // diff
+  'diff.binary': (_f, name) => `${name}: arquivo binário, não exibido.`,
+  'diff.empty': (_f, name) => `${name}: nenhuma alteração para mostrar.`,
+  'diff.tooLarge': (_f, name, size) => `${name}: o diff tem ${size}, grande demais para exibir.`,
+  'diff.renamed': (_f, from, to) => `Renomeado de ${from} para ${to}, conteúdo inalterado.`,
+  'diff.unmodified': '{count, plural, one {# linha inalterada} other {# linhas inalteradas}}',
+  'diff.moreContext': 'Linhas inalteradas não exibidas',
+  'diff.noNewline': 'Sem quebra de linha no fim do arquivo',
+  'diff.file': 'Arquivo',
+
   // keys
   'keys.ctrl': 'Ctrl',
   'keys.alt': 'Alt',
