@@ -28,7 +28,6 @@ import {
   Layers,
   Lock,
   Mail,
-  PanelRight,
   Plus,
   Receipt,
   Scale,
@@ -118,12 +117,6 @@ const STATE_LABEL = {
 } as const satisfies Record<SloState, MessageDescriptor>
 
 /** A state as a readout names it, mid-line: lowercase. */
-const STATE_PHRASE: Readonly<Record<SloState, MessageDescriptor>> = {
-  exhausted: msg`exhausted`,
-  risk: msg`at risk`,
-  healthy: msg`healthy`,
-}
-
 type Translate = ReturnType<typeof useLingui>['t']
 
 const s = col<SloReading>()
@@ -364,6 +357,11 @@ function ReliabilityIndex(): ReactElement {
       actions={[{ id: 'new-slo', label: t`New SLO`, icon: Plus, primary: true, run: unwired }]}
       menu={[
         { id: 'copy-csv', label: t`Copy as CSV`, run: copyCsv },
+        {
+          id: 'details',
+          label: t`Details`,
+          run: () => setOpen(focus.datum?.id ?? rows?.[0]?.id ?? ''),
+        },
         { id: 'mute-all', label: t`Mute all alerts`, run: unwired },
       ]}
       tabs={frameTabs(
@@ -396,26 +394,25 @@ function ReliabilityIndex(): ReactElement {
               : newly.map((r) => r.name).join(', ')
             : '',
         },
+        {
+          label: t`At risk`,
+          value: ready ? count('risk') : null,
+          unit: t`SLOs`,
+        },
+        {
+          label: t`Paging`,
+          value: ready ? (paging ?? 0) : null,
+          unit: t`SLOs`,
+        },
       ]}
       toolbar={toolbar}
       bodySize={{ rows: 11 }}
       body={() => <DataTable table={table} focus={focus} height="fill" />}
-      pane={{
-        title: t`Budget index`,
-        subtitle: t`Worst first`,
-        readout: focus.readout('', (r) => {
-          const name = r.name
-          const left = percent(r.left)
-          const state = t(STATE_PHRASE[r.state])
-          return t`${name}: ${left} left, ${state}`
-        }),
-        action: {
-          id: 'details',
-          label: t`Details`,
-          icon: PanelRight,
-          run: () => setOpen(focus.datum?.id ?? rows?.[0]?.id ?? ''),
-        },
-        legend,
+      legend={legend}
+      legendAt="foot"
+      chart={{
+        label: t`Budget left per SLO`,
+        height: 160,
         chart: (box) => (
           <CartesianChart
             label={t`Error budget left per SLO, worst first, each dot in its state`}

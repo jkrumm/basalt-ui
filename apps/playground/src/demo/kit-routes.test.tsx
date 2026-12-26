@@ -110,6 +110,14 @@ describe('the tree pages', () => {
   })
 })
 
+describe('the rebuilt references', () => {
+  test('reliability index: four strip figures and the table', async () => {
+    mount('/kit/reach/slo')
+    expect(await screen.findByRole('table')).toBeDefined()
+    expect(document.querySelectorAll('[data-slot="card-strip-stat"]').length).toBe(4)
+  })
+})
+
 describe('the settings menu', () => {
   afterEach(() => {
     OVERLAYS.close({ all: true })
