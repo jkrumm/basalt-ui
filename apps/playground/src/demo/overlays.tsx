@@ -15,6 +15,7 @@ import { RadioGroup } from 'basalt-ui/ui/radio-group'
 import type { ReactElement } from 'react'
 import { LANGUAGES, localeStore } from './i18n'
 import { stepsOf } from './deploys'
+import { unwired } from './unwired'
 import type { Deploy } from './deploys'
 
 /** The reader's language, checked; a pick writes `localeStore` and every page's built-in words follow. */
@@ -41,7 +42,13 @@ function RollbackActions({ deploy, close }: { deploy: Deploy; close: () => void 
       <Button variant="ghost" onClick={close}>
         {t`Keep ${version}`}
       </Button>
-      <Button variant="danger" onClick={close}>
+      <Button
+        variant="danger"
+        onClick={() => {
+          close()
+          unwired()
+        }}
+      >
         {t`Roll back ${service}`}
       </Button>
     </div>

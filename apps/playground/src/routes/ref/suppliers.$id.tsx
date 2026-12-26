@@ -49,6 +49,7 @@ function SupplierRoute(): ReactElement {
       }}
       newOrder={(dialog) => (
         <NewOrderDialog
+          onCreate={unwired}
           {...dialog}
           suppliers={SUPPLIERS}
           parts={PARTS}
