@@ -1,0 +1,5 @@
+kind: Fixed
+body: "The create-flow block now saves the order through a `save` port and passes the saved record to `onCreated`. A refused save keeps the dialog open and shows why. Both ports are required and replace `onCreate`."
+time: 2026-12-26T10:12:38.253432+01:00
+custom:
+    Issues: "11842"
