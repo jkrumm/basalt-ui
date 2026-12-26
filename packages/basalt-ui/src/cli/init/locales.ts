@@ -15,7 +15,7 @@ import { readIfExists } from '../source-text'
 import type { Manifest } from '../manifest'
 
 /** The one Lingui version the scaffold installs and `apps/playground` runs (a test holds them equal). */
-export const LINGUI_VERSION = '6.12.0'
+export const LINGUI_VERSION = '6.13.0'
 
 /** Runtime packages the catalogue wiring imports, saved exact. */
 export const LOCALE_RUNTIME: Readonly<Record<string, string>> = {
