@@ -138,4 +138,22 @@ layout('the looks pair at 1440', () => {
     const { today, proposed } = await measure('dark')
     expect(proposed).toEqual(today)
   })
+
+  test('German: the inventory words of the parts table are translated', async () => {
+    const context = await browser!.newContext({ viewport: { width: 1440, height: 900 } })
+    try {
+      const page = await context.newPage()
+      const stored = JSON.stringify(JSON.stringify({ v: 1, value: 'de-DE' }))
+      await page.addInitScript(`localStorage.setItem('basalt:playground:locale', ${stored})`)
+      await page.goto(`${server!.url.origin}/kit/looks`)
+      // "In stock" is a word of the reference pages' catalogue, not of the kit's.
+      await page
+        .locator('[data-looks="proposed"] [data-slot="table-root"]')
+        .getByText('Auf Lager')
+        .first()
+        .waitFor({ timeout: 10_000 })
+    } finally {
+      await context.close()
+    }
+  })
 })
