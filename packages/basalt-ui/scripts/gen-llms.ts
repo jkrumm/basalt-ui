@@ -153,6 +153,7 @@ export function generateLlmsTxt(): string {
   const lines: string[] = [
     `# ${pkg.name} v${pkg.version}`,
     `# ${pkg.description ?? 'Opinionated framework for React apps on Base UI, Tailwind 4 and TanStack'}`,
+    '# Site: https://basalt-ui.com/ · live demo: https://basalt-ui.com/demo/ · every component: https://basalt-ui.com/components/',
     '# Entry points (the v3 app; the `basalt-ui` root holds the state seams: `persisted`, `externalField`, `notify`, `useNow`, `useFormat`):',
     ...appEntryLines(),
     '# Peers of an `app` profile install: react, react-dom, @tanstack/react-router, @tanstack/react-query,',
