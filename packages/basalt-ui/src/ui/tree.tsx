@@ -546,7 +546,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       if (owners.length === 0) return
       // Edits of one batch gather until the effect has read them.
       setEdited((old) => ({
-        ids: old === null || old === refetched.current ? owners : union(old.ids, owners),
+        ids: union(old === null || old === refetched.current ? NONE : old.ids, owners),
       }))
     }
     if (!isThenable(done)) {
@@ -583,9 +583,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     onRename: (item, value) => {
       const name = value.trim()
       const found = node(item.getId())
-      const rename = edit?.rename
-      if (rename && found !== undefined && name !== '' && name !== itemLabel(found))
-        void refetchAfter(parentsOf([found]), rename(found, name))
+      if (edit?.rename && found !== undefined && name !== '' && name !== itemLabel(found))
+        void refetchAfter(parentsOf([found]), edit.rename(found, name))
     },
     hotkeys: {
       ...(selection === 'single' && singleSelectionHotkeys),
