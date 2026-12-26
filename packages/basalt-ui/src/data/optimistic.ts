@@ -4,7 +4,7 @@
  * closed over), and the final settle is the only one that invalidates, so two overlapping writes
  * cannot refetch one another's optimistic state away.
  */
-import { hashKey } from '@tanstack/react-query'
+import { hashKey, partialMatchKey } from '@tanstack/react-query'
 import type {
   MutationFunctionContext,
   MutationKey,
@@ -33,8 +33,23 @@ type Snapshot = { queryKey: QueryKey; previous: unknown; written: unknown }
 /** Every `onMutate` result of these handlers: how a pending mutation says which entries it wrote. */
 const written = new WeakSet<object>()
 
-/** Targets of mutations that settled while another with their key was pending: the last settle's to refetch. */
-const owed = new WeakMap<QueryClient, Map<string, Map<string, QueryKey>>>()
+/** Targets of mutations that settled while another under their key was pending, grouped by that key. */
+type Owed = { key: MutationKey; targets: Map<string, QueryKey> }
+const owed = new WeakMap<QueryClient, Map<string, Owed>>()
+
+/** `onMutate` results whose `onSettled` has started: their mutation still reads as pending while it runs. */
+const settled = new WeakSet<object>()
+
+/** The settling mutation: its key, and the `onMutate` result that marks it in `settled`. */
+type Settling = { mutationKey: MutationKey; snapshots: object | undefined }
+
+/** Whether no other mutation under `key` (a prefix) is still to settle. */
+function isSettled(client: QueryClient, key: MutationKey, self: Settling): boolean {
+  const pending = client.getMutationCache().findAll({ mutationKey: key, status: 'pending' })
+  const open = pending.filter(({ state }) => !settled.has(state.context as object)).length
+  // An `onMutate` that threw left no result to mark: the running mutation counts itself.
+  return open <= (!self.snapshots && partialMatchKey(self.mutationKey, key) ? 1 : 0)
+}
 
 /** The hashed keys a pending mutation has written ahead of the server. A refetch now would undo them. */
 export function optimisticPendingKeys(client: QueryClient): ReadonlySet<string> {
@@ -68,7 +83,7 @@ type OptimisticHandlers<V> = {
 
 /**
  * Optimistic cache writes for one mutation: cancel, snapshot, write; restore on error; invalidate
- * the targets when the last mutation with this key settles.
+ * the targets when the last mutation with this key, or with a longer key under it, settles.
  *
  * `T` types the cached value of the targets, so `apply` reads `prev` without a cast. It defaults to
  * `unknown`, which is what a mix of cache shapes needs; name it when the targets share one
@@ -121,21 +136,28 @@ export function optimistic<V, T = unknown>(
         if (client.getQueryData(queryKey) === written) client.setQueryData(queryKey, previous)
       }
     },
-    async onSettled(_data, _error, _variables, snapshots, { client }) {
-      // The current mutation still counts while its own onSettled runs, so 1 means the last one.
-      const groups = owed.get(client) ?? new Map<string, Map<string, QueryKey>>()
-      const group = groups.get(hashKey(key)) ?? new Map<string, QueryKey>()
-      for (const { queryKey } of targets) group.set(hashKey(queryKey), queryKey)
-      if (client.isMutating({ mutationKey: key }) !== 1) {
-        owed.set(client, groups.set(hashKey(key), group))
-        return
+    async onSettled(_data, _error, _variables, snapshots, { client, mutationKey }) {
+      // Spread without the returned key, `isMutating` cannot tell which writes are still in flight.
+      if (!mutationKey) return
+      if (snapshots) settled.add(snapshots)
+      const groups = owed.get(client) ?? new Map<string, Owed>()
+      owed.set(client, groups)
+      const own = hashKey(key)
+      const group = groups.get(own) ?? { key, targets: new Map<string, QueryKey>() }
+      for (const { queryKey } of targets) group.targets.set(hashKey(queryKey), queryKey)
+      groups.set(own, group)
+      // Keys match by prefix, so this settle can also be the last one an earlier, shorter key waited for.
+      const due = new Map<string, QueryKey>()
+      for (const [hash, owing] of groups) {
+        if (!isSettled(client, owing.key, { mutationKey, snapshots })) continue
+        groups.delete(hash)
+        for (const [target, queryKey] of owing.targets) due.set(target, queryKey)
       }
-      groups.delete(hashKey(key))
       // The settle refetch answers what this mutation wrote, so its hold ends here: a frame that flushes
       // meanwhile joins that refetch, and is fetched again when it ends, while this mutation still runs.
-      if (snapshots) written.delete(snapshots)
+      if (snapshots && !groups.has(own)) written.delete(snapshots)
       await Promise.all(
-        [...group.values()].map((queryKey) => client.invalidateQueries({ queryKey, exact: true })),
+        [...due.values()].map((queryKey) => client.invalidateQueries({ queryKey, exact: true })),
       )
     },
   }

@@ -4,7 +4,7 @@
  */
 import { describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
-import type { MutationOptions } from '@tanstack/react-query'
+import type { MutationOptions, MutationKey, QueryKey } from '@tanstack/react-query'
 import { settle } from '../../tests/support/settle'
 import { optimistic } from './optimistic'
 
@@ -148,6 +148,64 @@ describe('optimistic', () => {
       { queryKey: KEY, exact: true },
       { queryKey: other, exact: true },
     ])
+  })
+
+  test('a longer key pending under a shorter one does not drop the shorter key’s refetch', async () => {
+    const { client, invalidate } = setup()
+    const execute = (key: MutationKey, queryKey: QueryKey, mutationFn: () => Promise<void>) => {
+      const handlers = optimistic<string>({ key, targets: [{ queryKey, apply: (prev) => prev }] })
+      const options = { mutationFn, ...handlers } as MutationOptions<unknown, Error, string>
+      return client.getMutationCache().build(client, options).execute('v')
+    }
+    const a = deferred()
+    const b = deferred()
+    const pendingA = execute(['run'], ['runs'], () => a.promise)
+    const pendingB = execute(['run', 1], ['run-detail'], () => b.promise)
+    await settle()
+    a.resolve()
+    await pendingA
+    expect(invalidate).not.toHaveBeenCalled()
+    b.resolve()
+    await pendingB
+    expect(invalidate.mock.calls.map(([filters]) => filters)).toEqual([
+      { queryKey: ['runs'], exact: true },
+      { queryKey: ['run-detail'], exact: true },
+    ])
+  })
+
+  test('a throwing onMutate under another key does not flush a group still waiting', async () => {
+    const { client, invalidate, run } = setup()
+    const a = deferred()
+    const pendingA = run(() => a.promise, 'A')
+    void client
+      .getMutationCache()
+      .build(client, { mutationKey: [...KEY, 2], mutationFn: () => new Promise<void>(() => {}) })
+      .execute(undefined)
+    await settle()
+    a.resolve()
+    await pendingA
+    client.setQueryData(['elsewhere'], 'server')
+    const broken = optimistic<string>({
+      key: ['elsewhere'],
+      targets: [
+        {
+          queryKey: ['elsewhere'],
+          apply: () => {
+            throw new Error('apply')
+          },
+        },
+      ],
+    })
+    const options = { mutationFn: () => Promise.resolve(), ...broken } as MutationOptions<
+      unknown,
+      Error,
+      string
+    >
+    await expect(client.getMutationCache().build(client, options).execute('v')).rejects.toThrow()
+    expect(invalidate.mock.calls.map(([filters]) => filters)).not.toContainEqual({
+      queryKey: KEY,
+      exact: true,
+    })
   })
 
   test('an unrelated pending mutation does not block the invalidate', async () => {

@@ -6,7 +6,9 @@
  * the runtime nudges the query's observers so Query re-evaluates the interval. No timer, no
  * subscription outside the client's own caches, nothing runs at import (SSR-safe).
  */
+import { hashKey } from '@tanstack/react-query'
 import type { MutationKey, Query, QueryClient } from '@tanstack/react-query'
+import { optimisticPendingKeys } from '../optimistic'
 
 export type LiveClass = 'static' | 'standard' | 'pushed' | 'ticker'
 
@@ -25,6 +27,8 @@ type AnyQuery = Query<unknown, Error, unknown, readonly unknown[]>
 const runtimes = new WeakMap<QueryClient, Runtime>()
 const mutationPaused = new WeakSet<object>()
 const streamLive = new WeakSet<object>()
+/** Query hands its option functions the `Query`, never the client. */
+const clients = new WeakMap<object, QueryClient>()
 
 /** `meta.basalt.live` of a meta object, or undefined for a query that is not a liveQuery. */
 export function liveMetaOf(meta: unknown): LiveMeta | undefined {
@@ -38,6 +42,19 @@ export const isLiveClient = (client: QueryClient): boolean => runtimes.has(clien
 
 /** A mutation with the query's `pauseWhileMutating` key is in flight: the query has no timer. */
 export const isMutationPaused = (query: object): boolean => mutationPaused.has(query)
+
+export const reconnectDefault = (query: object): unknown =>
+  clients.get(query)?.getDefaultOptions().queries?.refetchOnReconnect
+
+/**
+ * A refetch now would show the server's value from before a write in flight: the query's
+ * `pauseWhileMutating` mutation, or an `optimistic` one that has written this entry.
+ */
+export const isWriteHeld = (query: AnyQuery): boolean => {
+  if (mutationPaused.has(query)) return true
+  const client = clients.get(query)
+  return client !== undefined && optimisticPendingKeys(client).has(hashKey(query.queryKey))
+}
 
 /** The push stream is live for this client: a `pushed` query polls at `safety`, not `fallback`. */
 export const isStreamLive = (query: object): boolean => streamLive.has(query)
@@ -57,6 +74,7 @@ const nudge = (query: AnyQuery): void => {
 const refresh = (client: QueryClient, runtime: Runtime, query: AnyQuery): void => {
   const live = liveMetaOf(query.meta)
   if (!live) return
+  clients.set(query, client)
   let changed = false
   if (live.pauseWhileMutating) {
     const mutating = client.isMutating({ mutationKey: live.pauseWhileMutating }) > 0

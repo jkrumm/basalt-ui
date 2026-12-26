@@ -11,7 +11,7 @@ slots: []
 # optimistic
 
 Optimistic cache writes for one mutation: cancel, snapshot, write; restore on error; invalidate
-the targets when the last mutation with this key settles.
+the targets when the last mutation with this key, or with a longer key under it, settles.
 
 ## Signature
 

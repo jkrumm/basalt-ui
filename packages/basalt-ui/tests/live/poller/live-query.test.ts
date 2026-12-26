@@ -148,9 +148,11 @@ describe('L10: background pause is the default, visible pulls once when stale', 
       refetchIntervalInBackground: boolean
     }
     expect(b.refetchIntervalInBackground).toBe(true)
-    expect(
-      (ticker(async () => 1) as unknown as { refetchOnWindowFocus: boolean }).refetchOnWindowFocus,
-    ).toBe(true)
+    const client = createQueryClient()
+    const f = ticker(async () => 1) as unknown as {
+      refetchOnWindowFocus: (q: core.Query) => unknown
+    }
+    expect(f.refetchOnWindowFocus(client.getQueryCache().build(client, f as never))).toBe(true)
   })
 })
 
@@ -160,7 +162,7 @@ describe('class mapping', () => {
     liveQuery(base(), f) as unknown as {
       staleTime: unknown
       refetchInterval: unknown
-      refetchOnWindowFocus: boolean
+      refetchOnWindowFocus: unknown
       meta: { basalt: { live: { class: string; external?: true } } }
     }
 
