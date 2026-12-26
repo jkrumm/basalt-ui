@@ -6,7 +6,7 @@
  * list already walk every tab into view.
  */
 import { useRef, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { FocusEvent, ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { cn } from '../core/cn'
 import { buttonVariants } from '../ui/button'
@@ -141,6 +141,12 @@ export function TabsScroller({
     touched.current = true
   }
 
+  // Focus moved to another tab is the reader moving the strip; the selected tab taking focus is not.
+  const focusMoved = (event: FocusEvent<HTMLDivElement>): void => {
+    if (event.target instanceof Element && event.target.getAttribute('aria-selected') !== 'true')
+      touch()
+  }
+
   const step = (way: -1 | 1): void => {
     touch()
     const list = home === null ? null : listOf(home)
@@ -154,6 +160,7 @@ export function TabsScroller({
       onPointerDown={touch}
       onWheel={touch}
       onTouchStart={touch}
+      onFocus={focusMoved}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
       // below `regular` it keeps the fade's width free at its end instead.
       className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"
