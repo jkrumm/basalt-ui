@@ -134,13 +134,12 @@ describe('toSubmitErrors', () => {
     })
   })
 
-  test('a field that is not mounted keeps its error, and its message is the form message', async () => {
+  test('a field that is not mounted gives its message to the form and keeps fields clear', async () => {
     const formApi = { fieldInfo: { step2: { instance: null } } }
     const thrown = { detail: 'Could not save', fieldErrors: { step2: 'Pick a plan' } }
     const validate = toSubmitErrors(() => Promise.reject(thrown))
     expect(await validate({ value: {}, formApi } as Parameters<typeof validate>[0])).toEqual({
       form: 'Pick a plan',
-      fields: { step2: 'Pick a plan' },
     })
   })
 

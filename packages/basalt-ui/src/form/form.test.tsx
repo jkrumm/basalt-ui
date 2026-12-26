@@ -5,6 +5,7 @@
  */
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { toSubmitErrors } from '../controls/submit'
 import { Input } from '../ui/input'
@@ -189,7 +190,46 @@ function UnknownFieldForm({ save }: { save: () => Promise<unknown> }): ReactElem
   )
 }
 
+function StepForm({ save }: { save: () => Promise<unknown> }): ReactElement {
+  const [step, setStep] = useState(1)
+  const form = useAppForm({
+    defaultValues: { name: 'checkout', plan: 'free' },
+    validators: { onSubmitAsync: toSubmitErrors(save) },
+  })
+  return (
+    <form.AppForm>
+      <form.Form>
+        {step === 1 && (
+          <form.AppField name="plan">
+            {(f) => <f.FormField label="Plan">{(bind) => <Input {...bind} />}</f.FormField>}
+          </form.AppField>
+        )}
+        <button type="button" onClick={() => setStep(step === 1 ? 2 : 1)}>
+          Step
+        </button>
+        <form.Footer actions={[{ label: 'Save', primary: true }]} />
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
 describe('a server field error that no field shows', () => {
+  test('a field of another step does not hold the next Save', async () => {
+    let calls = 0
+    const save = (): Promise<unknown> => {
+      calls++
+      return Promise.reject({ detail: 'Refused', fieldErrors: { plan: 'Pick a plan' } })
+    }
+    const view = render(<StepForm save={save} />)
+    fireEvent.click(view.getByRole('button', { name: 'Step' }))
+    const button = view.getByRole('button', { name: 'Save' })
+    fireEvent.click(button)
+    await waitFor(() => expect(calls).toBe(1))
+    await waitFor(() => expect(button.getAttribute('aria-busy')).not.toBe('true'))
+    fireEvent.click(button)
+    await waitFor(() => expect(calls).toBe(2))
+  })
+
   test('becomes the form message, and Save submits again', async () => {
     let calls = 0
     const save = (): Promise<unknown> => {
