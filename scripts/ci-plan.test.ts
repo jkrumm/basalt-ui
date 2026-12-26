@@ -420,9 +420,12 @@ bun() { ${night ? `echo ${night}` : 'return 1'}; }`
     expect(writes('older')).toBe('')
   })
 
-  it('is written by a push only while its commit is still the tip', () => {
+  it('is written green by a push on the tip, or on its own commit once it is no longer the tip', () => {
     expect(writes('', 'push', 'tip')).toBe('repos/o/r/statuses/tip')
-    expect(writes('', 'push', 'older')).toBe('')
+    expect(writes('', 'push', 'older')).toBe('repos/o/r/statuses/older')
+    expect(writes('', 'push', 'older', undefined, { state: 'failure' })).toBe(
+      'repos/o/r/statuses/tip',
+    )
   })
 
   it("is not written by a release commit's green, and is by its red", () => {
