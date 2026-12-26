@@ -1,5 +1,5 @@
 /*
- * The chart box — the one place a chart's height is decided (docs/V2-SPEC.md § 9.6, W10 SSR
+ * The chart box — the one place a chart's height is decided (docs/v3/concepts/charts-cards-kanban.md, W10 SSR
  * contract). The box is sized by CSS from its container's own width, so the server HTML, the first
  * paint and the hydrated page all agree before any script runs. In the browser the engine MEASURES
  * this box; only the server pass hands it the height this stylesheet resolves to (`boxHeightAt` in

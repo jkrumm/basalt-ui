@@ -1,5 +1,5 @@
 /**
- * The shared cursor (`docs/V2-SPEC.md` § 9.4). One TanStack `createChartCursor()` per group in a
+ * The shared cursor (`docs/v3/concepts/charts-cards-kanban.md`). One TanStack `createChartCursor()` per group in a
  * module map — no provider. Every chart joins `'default'` unless it names a `cursorGroup`.
  *
  * CLIENT-ONLY BY CONSTRUCTION. The map is module state, so on a server it would be shared by every

@@ -1,5 +1,5 @@
 /**
- * Scales basalt owns (`docs/V2-SPEC.md` § 9.1): every y domain, and the x scale by value type
+ * Scales basalt owns (`docs/v3/concepts/charts-cards-kanban.md`): every y domain, and the x scale by value type
  * (§ 9.4). TanStack receives CONFIGURED instances, never a factory: a factory infers its domain from
  * every scale-contributing mark (a 60–100 zone widened a 30–70 line's axis to 0–100) and cannot see
  * a legend-hidden series.

@@ -1,5 +1,5 @@
 /**
- * `Heatmap` — a band × band matrix of `cell` marks (`docs/V2-SPEC.md` § 9.3). Intensity is ABSOLUTE:
+ * `Heatmap` — a band × band matrix of `cell` marks (`docs/v3/concepts/charts-cards-kanban.md`). Intensity is ABSOLUTE:
  * the color scale spans `domain` (default `[0, max]`), never each row's own range, so two grids on
  * one page read against the same ink. A cell with a datum but a `null` value is ABSENT: a flat
  * `--basalt-line` fill, no hatch; a cell the consumer names a `states` entry for (failed, idle, …)

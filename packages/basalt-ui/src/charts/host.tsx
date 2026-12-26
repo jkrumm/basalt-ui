@@ -1,7 +1,7 @@
 /**
  * The bare engine mount — the ONLY module that imports `@tanstack/charts/react`
  * (a `no-restricted-imports` override in `/.oxlintrc.json`). It knows a compiled definition, a size and an accessible name, and
- * nothing about legends, placeholders or cards (`docs/V2-SPEC.md` § 9.2).
+ * nothing about legends, placeholders or cards (`docs/v3/concepts/charts-cards-kanban.md`).
  *
  * The engine fills a CSS-owned {@link ChartBox} and measures it, so the box is final in the server
  * HTML and hydration only redraws the svg inside it (W10). The server svg is drawn for the server

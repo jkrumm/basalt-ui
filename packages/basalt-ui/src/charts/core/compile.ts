@@ -1,5 +1,5 @@
 /**
- * `compileCartesian` — basalt's chart spec in, a TanStack definition out (`docs/V2-SPEC.md` § 9.2).
+ * `compileCartesian` — basalt's chart spec in, a TanStack definition out (`docs/v3/concepts/charts-cards-kanban.md`).
  * Pure and React-free: the host memoizes it, the tests call it directly. It owns the scales and
  * domains, the theme bridge, zones / x-zones / reference lines, the crosshair, the shared cursor
  * binding, the tooltip content, and the container-class guide ladder.

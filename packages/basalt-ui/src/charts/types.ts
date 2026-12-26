@@ -1,5 +1,5 @@
 /**
- * The public prop vocabulary of `basalt-ui/charts` (`docs/V2-SPEC.md` § 9). React-free and
+ * The public prop vocabulary of `basalt-ui/charts` (`docs/v3/concepts/charts-cards-kanban.md`). React-free and
  * engine-light: the only engine type named here is the mark array `marks` returns.
  */
 import type { StoredChartSpec } from '@tanstack/charts/types/core'

@@ -2,7 +2,7 @@
  * Shared low-level pieces of the formatters: the {@link NON_FINITE} sentinel, the memoized `Intl`
  * caches and the number-input guard. A call that names no locale formats in {@link DEFAULT_LOCALE},
  * never the runtime's: the chart layer passes the provider's. The subpath is the single
- * implementation; the chart layer imports it directly (`docs/V2-SPEC.md` § 9).
+ * implementation; the chart layer imports it directly (`docs/v3/concepts/charts-cards-kanban.md`).
  */
 import { DEFAULT_LOCALE } from './locale'
 
