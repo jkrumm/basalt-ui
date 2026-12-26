@@ -27,7 +27,7 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   `SiteHeader`, `SiteFooter`, `ThemeSwitch`. The links and the parts' labels live in `src/lib/site.ts`, a page's own words in its `words.ts` or the page;
   a part takes its words as props, never from basalt.
 - Under `/docs/`, `/guides/` and `/articles/` the layout puts `SiteSearch.astro` (`basalt-ui/astro`: a static button, React only once it is used) first in the header's actions, over the index `basaltSearch()` writes (an article with no island of its own turns it off, below). Every other page stays without it and at zero module JavaScript.
-- Route bullets (`/docs`, `/guides`, `/articles`, `/`, `/components`, `/charts`, `/lab`) live in `src/pages/AGENTS.md`: before changing a page under `src/pages/`, Read it.
+- Route bullets (`/docs`, `/guides`, `/articles`, `/`, `/components`, `/charts`, `/lab`) live in `src/route-rules.md`: before changing a page under `src/pages/`, Read it.
 - `Layout.astro` writes the head with `SiteHead` (canonical, Open Graph, icons, theme color; `SITE` as structured data on `/`; article and breadcrumb JSON-LD for a guide).
 - Umami events on `/` are `data-umami-event` attributes on the page's own links and buttons, with `data-umami-event-section` (`hero`, `close`, `header`) naming where each sits; no script of ours. The main rate is `copy_agent_prompt` per visit. Live on `/`: `copy_agent_prompt` and `open_demo` (sections `hero` and `close`), `github_click` and `docs_open` (section `header`: the header's links; `SiteLink` passes `data-*` through). `scripts/events.test.ts` checks the built page.
 - MDX pages take `Tabs`, `Tab`, `Form`, `Field` and `SubmitButton` from `siteMdxComponents(...)`, which render

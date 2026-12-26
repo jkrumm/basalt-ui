@@ -1,6 +1,6 @@
-# apps/marketing/src/pages: the routes
+# apps/marketing/src: the route rules
 
-Paths are from `apps/marketing/src/`, except `scripts/`, `public/` and `astro.config.mjs` (from `apps/marketing/`) and `apps/`, `packages/` and `docs/` (from the repo root). The route bullets of `src/AGENTS.md`, moved here so they load with the page files. Before adding, moving or deleting a route, Read this file: the route, its collection, its parts and the tests that name it.
+Paths are from `apps/marketing/src/`, except `scripts/`, `public/` and `astro.config.mjs` (from `apps/marketing/`) and `apps/`, `packages/` and `docs/` (from the repo root). The route bullets of `src/AGENTS.md`, moved here. Not an AGENTS.md, on purpose: Astro builds every file under `src/pages/` as a page, so the notes sit beside that folder. Before adding, moving or deleting a route, Read this file: the route, its collection, its parts and the tests that name it.
 
 ## Routes
 
