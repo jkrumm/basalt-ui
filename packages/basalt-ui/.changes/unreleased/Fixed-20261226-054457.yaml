@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt/untrusted-markdown` no longer refuses an iframe `srcDoc` whose `sandbox` holds `allow-same-origin` without `allow-scripts`: that frame runs no script, so a mail reader can size it and listen to its keys.'
+time: 2026-12-26T05:44:57.206568+01:00
+custom:
+    Issues: "11573"

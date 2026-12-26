@@ -69,6 +69,9 @@ const a = <iframe title="Preview" sandbox="allow-scripts" srcDoc={CSP + a.body} 
 // @valid
 const a = <iframe sandbox srcDoc={m.html} />
 
+// @valid
+const a = <iframe sandbox="allow-same-origin allow-popups" srcDoc={m.html} />
+
 // @invalid
 const a = <iframe sandbox="allow-scripts allow-same-origin" srcDoc={m.html} />
 
