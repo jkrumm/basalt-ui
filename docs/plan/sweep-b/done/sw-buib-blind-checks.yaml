@@ -9,6 +9,8 @@ paths:
   - packages/basalt-ui/tests/browser/kit-expr14-chart-focus.browser.test.ts
   - packages/basalt-ui/tests/quality/print/controls.test.ts
   - packages/basalt-ui/tests/quality/webkit/controls.test.ts
+issue: 11764
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run.
