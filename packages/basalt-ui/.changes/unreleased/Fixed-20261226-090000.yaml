@@ -1,5 +1,5 @@
 kind: Fixed
-body: "A `variant: 'grid'` table wider than 1800 px no longer warns that it stays in the reduced tier. That warning, the `col` docs and the `basalt/primitive-bypass` help for mapped table rows now name `variant: 'grid'` for a matrix that must draw every column."
+body: "A `variant: 'grid'` table wider than 1800 px no longer warns that it stays in the reduced tier. The `col` docs and the `basalt/primitive-bypass` help for mapped table rows now name `variant: 'grid'` for a matrix that must draw every column."
 time: 2026-12-26T09:00:00.000000+02:00
 custom:
     Issues: "11755"
