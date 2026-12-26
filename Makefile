@@ -409,7 +409,7 @@ sync-self: ## Link basalt-ui's own shipped rules + skills into this repo's /.cla
 # The one command after a rebase (docs/factory-leads.md): every committed file a script derives from the tree, written
 # again. No slot, no browser. First every generator that writes source, in the order they read each other (css/generate
 # writes static.css, which gen-site-classes reads; gen-parts reads the docs, and the sibling manifests hold the digest of
-# parts.md, so it runs before sync-self). A measured number is no committed record, so nothing here measures. The
+# parts.md and copies of the oxlint presets, so both run before sync-self). A measured number is no committed record, so nothing here measures. The
 # marketing sync renders its presets from the built package, and a rebase leaves dist behind the source, so it builds
 # before it (about 30 s in all).
 regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md, sync-self, the marketing manifest, the Astro matrix .md, the oxlint presets); no slot, no browser
@@ -426,10 +426,10 @@ regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md,
 	@bun packages/basalt-ui/scripts/gen-recipes.ts
 	@bun packages/basalt-ui/scripts/gen-docs.ts
 	@bun packages/basalt-ui/scripts/gen-parts.ts
+	@bun packages/basalt-ui/scripts/gen-oxlint.ts
 	@cd packages/basalt-ui && bun run build > /dev/null
 	@$(MAKE) --no-print-directory sync-self
 	@bun apps/playground-astro/scripts/matrix.ts --render
-	@bun packages/basalt-ui/scripts/gen-oxlint.ts
 	@bun packages/basalt-ui/scripts/release-migrating.ts --render
 	@cd apps/playground && ./node_modules/.bin/basalt-ui tokens:css --accents violet,rose,orange,green,teal --out src/accents.css > /dev/null
 	@cd apps/expression && ./node_modules/.bin/basalt-ui tokens:css --accents violet,rose,orange,green,teal --out src/accents.css > /dev/null
