@@ -11,6 +11,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { openStory } from './page'
 import type { LayoutPage } from './page'
 import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
@@ -37,8 +38,6 @@ const sizeOf = (page: LayoutPage, selector: string): Promise<Box> =>
     const r = document.querySelector(sel)!.getBoundingClientRect()
     return { w: r.width, h: r.height }
   }, selector)
-
-type AxeResult = { violations: { id: string; impact: string; nodes: { html: string }[] }[] }
 
 describe('Sparkline and MiniBars', () => {
   for (const viewport of VIEWPORTS) {
@@ -150,15 +149,12 @@ describe('Sparkline and MiniBars', () => {
       for (const scheme of [undefined, 'dark'] as const) {
         test(`axe finds nothing serious or critical${scheme ? ` in ${scheme}` : ''}`, async () => {
           const page = await open(viewport, scheme)
-          await page.raw.addScriptTag({ content: axeSource })
-          const violations = await page.raw.evaluate(async () => {
-            const axe = (window as unknown as { axe: { run: () => Promise<AxeResult> } }).axe
-            const result = await axe.run()
-            return result.violations
-              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-              .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-          })
-          expect(violations).toEqual([])
+          const violations = await axeViolations(page, axeSource)
+          expect(
+            violations.map(
+              (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`,
+            ),
+          ).toEqual([])
         })
       }
     })

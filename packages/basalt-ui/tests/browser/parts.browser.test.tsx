@@ -13,6 +13,8 @@ import { closeFrames, mountStory, openFrame } from './frame'
 import type { Frame } from './frame'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
+import type { AxePage } from './axe'
 import { SHELL_SLOTS } from '../layout/shell-slots'
 import { DESKTOP_1440, PHONE, PHONE_SMALL, TABLET_768 } from './shared'
 import type { Viewport } from './shared'
@@ -39,6 +41,18 @@ async function story(
 }
 
 afterEach(closeFrames)
+
+/** The frame as the page `axeViolations` reads: axe and its run belong to the frame's window, not the test's. */
+const axePage = ({ win, doc }: Frame): AxePage => ({
+  raw: {
+    async addScriptTag({ content }) {
+      const script = doc.createElement('script')
+      script.textContent = content
+      doc.head.append(script)
+    },
+    evaluate: (fn, run) => new win.Function('run', `return (${fn.toString()})(run)`)(run),
+  },
+})
 
 const settle = ({ win }: Frame): Promise<void> =>
   new Promise<void>((r) => win.requestAnimationFrame(() => win.requestAnimationFrame(() => r())))
@@ -428,23 +442,12 @@ describe('ui-date', () => {
           test(`${trigger}: axe finds nothing serious or critical with the popover open`, async () => {
             const frame = await open(viewport)
             await show(frame, trigger)
-            const script = frame.doc.createElement('script')
-            script.textContent = axeSource
-            frame.doc.head.append(script)
-            const axe = (
-              frame.win as unknown as {
-                axe: {
-                  run: () => Promise<{
-                    violations: { id: string; impact: string; nodes: { html: string }[] }[]
-                  }>
-                }
-              }
-            ).axe
-            const result = await axe.run()
-            const violations = result.violations
-              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-              .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-            expect(violations).toEqual([])
+            const violations = await axeViolations(axePage(frame), axeSource)
+            expect(
+              violations.map(
+                (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`,
+              ),
+            ).toEqual([])
           })
         }
 

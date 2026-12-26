@@ -10,6 +10,7 @@
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
 import axeSource from '../../../../node_modules/axe-core/axe.min.js?raw'
+import { axeViolations } from './axe'
 import { PHONE } from './shared'
 import type { Viewport } from './shared'
 import { openStory, expectNoHorizontalOverflow } from './page'
@@ -163,19 +164,8 @@ describe('the projects table at 1800', () => {
   for (const scheme of ['light', 'dark'] as const) {
     test(`axe finds nothing serious or critical, ${scheme}`, async () => {
       const page = await open(DESKTOP, '', scheme)
-      await page.raw.addScriptTag({ content: axeSource })
-      const violations = await page.raw.evaluate(async () => {
-        const axe = (
-          window as unknown as {
-            axe: { run: () => Promise<{ violations: { id: string; impact: string }[] }> }
-          }
-        ).axe
-        const result = await axe.run()
-        return result.violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => v.id)
-      })
-      expect(violations).toEqual([])
+      const violations = await axeViolations(page, axeSource)
+      expect(violations.map((v) => v.id)).toEqual([])
     })
   }
 })
@@ -202,18 +192,7 @@ describe('the projects table at 390', () => {
 
   test('axe finds nothing serious or critical on the cards', async () => {
     const page = await open(PHONE)
-    await page.raw.addScriptTag({ content: axeSource })
-    const violations = await page.raw.evaluate(async () => {
-      const axe = (
-        window as unknown as {
-          axe: { run: () => Promise<{ violations: { id: string; impact: string }[] }> }
-        }
-      ).axe
-      const result = await axe.run()
-      return result.violations
-        .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-        .map((v) => v.id)
-    })
-    expect(violations).toEqual([])
+    const violations = await axeViolations(page, axeSource)
+    expect(violations.map((v) => v.id)).toEqual([])
   })
 })
