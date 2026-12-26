@@ -183,7 +183,12 @@ export function DateCell({
   const label = dateLabel(value, format, style)
   if (label === null) return <Absent />
   return (
-    <time dateTime={label.iso} {...monoProps(mono)}>
+    <time
+      dateTime={label.iso}
+      // the day and the time: a phone card gives it the value's room on the meta line (table.css)
+      data-with-time={style === 'dateTime' && !CALENDAR_DATE.test(String(value)) ? '' : undefined}
+      {...monoProps(mono)}
+    >
       {label.text}
     </time>
   )

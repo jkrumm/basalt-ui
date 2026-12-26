@@ -414,6 +414,17 @@ const cardsRules = (
       white-space: nowrap !important;
       text-align: end !important;
     }
+    /* a date with its time reads whole on the meta line: the value moves up to the title's line (Issue 11946) */
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='2'] time[data-with-time])
+      [data-slot='table-cell'][data-phone-meta='2'] {
+      grid-column: 3 / span 2;
+    }
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='2'] time[data-with-time])
+      [data-slot='table-cell'][data-phone-value] {
+      grid-row: 1;
+    }
     /* the title keeps the name whole: a sub with under 8ch left takes a second line, which is clipped */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
