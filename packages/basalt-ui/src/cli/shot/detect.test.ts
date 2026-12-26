@@ -601,6 +601,19 @@ describe('detect command', () => {
     expect(written).toMatchObject({ excluded: [{ route: '/draw', name: 'editor' }] })
   })
 
+  test('lists a data-shot-short reason once a route, in the output and detect.json', async () => {
+    const page = { route: '/mail', scheme: 'light', viewport: DESKTOP, overflowX: 0 } as const
+    const pages = [
+      { ...page, short: ['one mail'] },
+      { ...page, scheme: 'dark' as const, short: ['one mail'] },
+    ]
+    const { cwd, out } = setup(metrics({ pages }))
+    const { text } = await run(['--out', out], cwd)
+    expect(text).toContain('[detect] declared short, no empty region inside: /mail one mail')
+    const written = JSON.parse(readFileSync(join(out, 'detect.json'), 'utf8')) as object
+    expect(written).toMatchObject({ short: [{ route: '/mail', name: 'one mail' }] })
+  })
+
   test('the table says "all" only for a finding seen in every viewport and scheme', async () => {
     const over = { viewports: [DESKTOP, PHONE, '1024x768', '1280x800'] }
     const at = (scheme: 'light' | 'dark', viewport: string) =>

@@ -242,6 +242,8 @@ export const USAGE =
   '  A card gone in the empty state only, while another anchor of the page is still drawn (a card shown only\n' +
   '  with data), is recorded `skipped`, with that full-page shot too. Gone in loading or error it is an `error`.\n' +
   '  data-shot-cut="<reason>" marks a cut meant to be there (a prompt bar), which detect else names as craft-6/cut-text.\n' +
+  '  data-shot-short="<reason>" on a reading pane that holds one short document fills its box for craft-3/empty-region\n' +
+  '  alone: every other check reads it, detect lists it by reason, and an empty reason declares nothing.\n' +
   '  data-shot-exclude="<name>" takes a subtree the app cannot restyle (an embedded editor) out of the measured\n' +
   '  checks: no anchor and no craft-1 or craft-2 finding from anything in it; metrics.json and detect list it by name.\n' +
   "  The document's overflow (craft-6) still counts what the subtree widens.\n\n" +

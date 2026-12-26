@@ -597,10 +597,17 @@ export function measureAnchor(root: Element): Reading {
   }
 
   // emptyRatio: the largest vertical run (edges included) with nothing painted in it.
+  // A `data-shot-short` box (a reading pane holding one short document) counts as filled here and in no other check.
+  const declared = [root, ...Array.from(root.querySelectorAll('[data-shot-short]'))]
+    .filter((el) => el.getAttribute('data-shot-short')?.trim() && shown(getComputedStyle(el)))
+    .map((el): [number, number] => {
+      const r = el.getBoundingClientRect()
+      return [r.top, r.bottom]
+    })
   const { top, bottom } = rect
   let cursor = top
   let longest = 0
-  for (const [a, b] of painted.toSorted((x, y) => x[0] - y[0])) {
+  for (const [a, b] of [...painted, ...declared].toSorted((x, y) => x[0] - y[0])) {
     longest = Math.max(longest, Math.min(a, bottom) - cursor)
     cursor = Math.max(cursor, Math.min(b, bottom))
   }
