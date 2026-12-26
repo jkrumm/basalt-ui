@@ -1,0 +1,5 @@
+kind: Breaking
+body: "The create-flow block's NewOrderDialog requires `save` and `onCreated` in place of `onCreate`, and a refused save keeps it open and says why. If `sync` updates your copy, pass both: `basalt-ui migrate --from 3.60.0 --profile app`."
+time: 2026-12-26T10:12:38.253432+01:00
+custom:
+    Issues: "11842"

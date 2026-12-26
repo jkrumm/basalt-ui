@@ -394,6 +394,17 @@
       "manual": true,
       "note": "the prop and its handler share the noun: step, onStepChange",
       "verify": "tsc: current is an excess property on Stepper"
+    },
+    {
+      "id": "ctl-create-flow-save-port",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:basalt-ui",
+      "to": "the create-flow block's NewOrderDialog takes save and onCreated in place of onCreate",
+      "profiles": ["app"],
+      "manual": true,
+      "note": "only for an app that added the create-flow block and takes its update through sync: save(order) stores the order and resolves to the record, a rejection keeps the dialog open and says why; onCreated(record) runs after the dialog closed. Both are required",
+      "verify": "tsc passes, and placing an order saves it"
     }
   ],
   "tokens": {
