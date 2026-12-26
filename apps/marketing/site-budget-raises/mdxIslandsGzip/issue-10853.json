@@ -1,0 +1,4 @@
+{
+  "by": 900,
+  "reason": "A sparkline's threshold name now measures itself and takes the edge its line leaves clear (Issue 10853), so the sparkline grows about 0.9 kB gz; CI measured the MDX islands at 415925 B against 415483."
+}
