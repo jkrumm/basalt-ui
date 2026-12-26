@@ -215,6 +215,27 @@ describe('under the shot runner a frame obeys ?shot-state on its own query', () 
     )
   })
 
+  test('a forced empty counts no rows on a server table', () => {
+    mark(true)
+    at('?shot-state=empty')
+    function Server(): ReactElement {
+      const t = useDataTable<Run>({
+        id: 'server',
+        label: 'Runs',
+        columns: [c.entity('name', { header: 'Run' })],
+        data: rows,
+        phase: loaded,
+        getRowId: (r) => r.id,
+        mode: { kind: 'server', rowCount: 1204 },
+      })
+      return <DataTable table={t} />
+    }
+    expect(render(<Server />).container.textContent).not.toContain('1,204')
+    cleanup()
+    mark(false)
+    expect(render(<Server />).container.textContent).toContain('1,204')
+  })
+
   test('a forced empty reads no rows in a table', () => {
     mark(true)
     at('?shot-state=empty')
