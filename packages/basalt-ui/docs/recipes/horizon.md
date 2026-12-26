@@ -7,7 +7,7 @@ A horizon chart cuts one series into bands of one `step` and lays them over each
 
 A value of 2.5 steps reads as 1, 1 and 0.5 steps; a taller value is a darker place. A value below zero draws as zero: this recipe has no negative bands.
 
-The first band's `format` writes the true value in the tooltip, the other two have `tooltip: false`, and all three have `legend: false`. The chart box is a row: `height={56}` and `axes="none"`.
+The first band's `format` writes the true value in the tooltip, the other two have `tooltip: false`, and all three have `legend: false`. The row is a short card (`ChartCard height="short"`, 160 px), and the chart takes its box with `height={box.height}` and `axes="none"`, so no area of the card is left empty under the bands.
 
 ```tsx
 import { areaY } from 'basalt-ui/charts'
