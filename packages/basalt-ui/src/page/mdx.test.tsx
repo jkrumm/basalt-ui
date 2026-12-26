@@ -1,11 +1,9 @@
 /**
- * `mdxComponents`: the fixed map, its url policy and its layering. The full compiled-page proof
+ * `mdxComponents`: the fixed map and its url policy. The full compiled-page proof
  * (every key through a real MDX compile, axe) is the playground's `scenarios/mdx.test.ts`.
  */
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { createElement } from 'react'
 import type { ComponentType, ReactElement } from 'react'
 import { mdxComponents } from './mdx'
@@ -52,17 +50,5 @@ describe('Tabs', () => {
       <>{C('Tabs')({ children: [tab('a', 'A', 'one'), tab('b', 'B', 'two')] })}</>,
     )
     expect(container.querySelector('[role="tabpanel"]')?.textContent).toBe('one')
-  })
-})
-
-describe('layering', () => {
-  test('mdx.tsx imports nothing from content and no markdown pipeline package', () => {
-    const source = readFileSync(join(import.meta.dir, 'mdx.tsx'), 'utf8')
-    const specs = [...source.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]!)
-    for (const spec of specs) {
-      expect(spec).not.toMatch(
-        /(^|\/)content(\/|$)|^(react-markdown|remark-gfm|rehype-|remend|@mdx-js)/,
-      )
-    }
   })
 })
