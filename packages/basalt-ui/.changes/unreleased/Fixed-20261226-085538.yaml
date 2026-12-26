@@ -1,0 +1,5 @@
+kind: Fixed
+body: "A chart with `selection` now recompiles on its measured plot, so bars and custom marks that read `plot.plotWidth` or `plot.plotHeight` get the plot size, not the frame size."
+time: 2026-12-26T08:55:38.134454+01:00
+custom:
+    Issues: "11793"
