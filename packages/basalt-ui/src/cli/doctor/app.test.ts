@@ -177,6 +177,20 @@ describe('check 12: app wiring', () => {
     expect((await runCheck(makeTree('app', { 'src/toast.tsx': host }), 12)).status).toBe('pass')
   })
 
+  it('does not ask a parts library to render a ToastHost', async () => {
+    const notifying = "import { notify } from 'basalt-ui'\nnotify({ message: 'x' })\n"
+    const r = await runCheck(makeTree('parts', { 'src/toast.tsx': notifying }), 12)
+    expect(r.status).toBe('pass')
+  })
+
+  it('does not count a ToastHost named in a comment', async () => {
+    const notifying =
+      "import { notify } from 'basalt-ui'\nnotify({ message: 'x' })\n// <ToastHost />\n"
+    const r = await runCheck(makeTree('app', { 'src/toast.tsx': notifying }), 12)
+    expect(r.status).toBe('fail')
+    expect(r.detail).toContain('no ToastHost')
+  })
+
   it('fails an <html> with no lang', async () => {
     const html = '<!doctype html>\n<html data-theme="dark">\n<body></body>\n</html>\n'
     const r = await runCheck(makeTree('app', { 'index.html': html }), 12)

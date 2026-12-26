@@ -403,10 +403,11 @@ const check12 = (name: string): Check => ({
     }
 
     const sources = allSources
-    const notifies = sources.some((s) =>
+    // A parts library leaves the host to the consuming app: only an app root owes a rendered ToastHost.
+    const notifies = appSources.some((s) =>
       /import[^;]*\bnotify\b[^;]*from\s*['"]basalt-ui/s.test(s.text),
     )
-    if (notifies && !sources.some((s) => /<ToastHost\b/.test(s.text))) {
+    if (notifies && !appSources.some((s) => /<ToastHost\b/.test(tokenize(s.text).code))) {
       findings.push('notify is imported but no ToastHost is rendered')
     }
 
