@@ -16,6 +16,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -203,23 +204,12 @@ layout('ControlView', () => {
       for (const scheme of [undefined, 'dark'] as const) {
         test(`axe finds nothing serious or critical${scheme ? ` in ${scheme}` : ''}`, async () => {
           const page = await open(viewport, scheme)
-          await page.raw.addScriptTag({ content: axeSource })
-          const violations = await page.raw.evaluate(async () => {
-            const axe = (
-              window as unknown as {
-                axe: {
-                  run: () => Promise<{
-                    violations: { id: string; impact: string; nodes: { html: string }[] }[]
-                  }>
-                }
-              }
-            ).axe
-            const result = await axe.run()
-            return result.violations
-              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-              .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-          })
-          expect(violations).toEqual([])
+          const violations = await axeViolations(page, axeSource)
+          expect(
+            violations.map(
+              (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`,
+            ),
+          ).toEqual([])
         })
       }
     })

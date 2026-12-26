@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs'
 import { providedSlots } from './fixture/v3/registry'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
 import { PANEL_WIDTH_LOSS, S, SHELL_GEOMETRY } from './shell-slots'
+import { axeViolations } from '../browser/axe'
 import {
   DESKTOP_1440,
   LAPTOP_1024,
@@ -171,28 +172,14 @@ layout('AppShell frame — real layout', () => {
 
       test('axe finds no serious or critical landmark, region or heading violation', async () => {
         const p = await openFixture(specOf({ rows: 30 }), viewport)
-        await p.raw.addScriptTag({ content: axeSource })
-        const violations = await p.raw.evaluate(async () => {
-          const axe = (
-            window as unknown as {
-              axe: {
-                run: (
-                  context: Document,
-                  options: { rules: Record<string, { enabled: boolean }> },
-                ) => Promise<{
-                  violations: { id: string; impact: string; nodes: { html: string }[] }[]
-                }>
-              }
-            }
-          ).axe
-          const result = await axe.run(document, {
+        const violations = await axeViolations(p, axeSource, {
+          options: {
             rules: { 'color-contrast': { enabled: false } },
-          })
-          return result.violations
-            .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-            .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
+          },
         })
-        expect(violations).toEqual([])
+        expect(
+          violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
+        ).toEqual([])
       })
     })
   }

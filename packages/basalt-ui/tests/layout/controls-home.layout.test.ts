@@ -15,6 +15,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -408,23 +409,14 @@ layout('ControlHome', () => {
           const page = await open(viewport, scheme)
           await page.raw.click('[data-testid="ch-page-bound"] [data-slot="select-trigger"]')
           await page.raw.waitForSelector('[data-slot="option-row"]')
-          await page.raw.addScriptTag({ content: axeSource })
-          const violations = await page.raw.evaluate(async (machinery) => {
-            const axe = (
-              window as unknown as {
-                axe: {
-                  run: (context: { exclude: string[][] }) => Promise<{
-                    violations: { id: string; impact: string; nodes: { html: string }[] }[]
-                  }>
-                }
-              }
-            ).axe
-            const result = await axe.run({ exclude: machinery.map((selector) => [selector]) })
-            return result.violations
-              .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-              .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-          }, BASE_UI_FOCUS_MACHINERY)
-          expect(violations).toEqual([])
+          const violations = await axeViolations(page, axeSource, {
+            context: { exclude: BASE_UI_FOCUS_MACHINERY.map((selector) => [selector]) },
+          })
+          expect(
+            violations.map(
+              (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`,
+            ),
+          ).toEqual([])
         })
       }
     })

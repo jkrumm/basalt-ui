@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   bundleFixture,
@@ -26,8 +27,6 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const WIDE: Viewport = { name: 'wide', width: 1280, height: 800 }
-
-type AxeResult = { violations: { id: string; impact: string; nodes: { html: string }[] }[] }
 
 let html = ''
 let routed = ''
@@ -108,15 +107,10 @@ layout('tree', () => {
       expect(await page.raw.locator('[role="tree"]').getAttribute('aria-label')).toBe('Files')
       expect(await item(page, 'src').getAttribute('aria-expanded')).toBe('true')
       expect(await item(page, 'ui').getAttribute('aria-level')).toBe('2')
-      await page.raw.addScriptTag({ content: axeSource })
-      const violations = await page.raw.evaluate(async () => {
-        const axe = (window as unknown as { axe: { run: () => Promise<AxeResult> } }).axe
-        const result = await axe.run()
-        return result.violations
-          .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-          .map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
-      })
-      expect(violations).toEqual([])
+      const violations = await axeViolations(page, axeSource)
+      expect(
+        violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
+      ).toEqual([])
     })
   }
 

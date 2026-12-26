@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
+import { axeViolations } from '../browser/axe'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
@@ -42,20 +43,8 @@ const document_ = (scheme: 'light' | 'dark'): string =>
   `<style>${css}</style></head><body>${renderToString(createElement(Parts, {}))}</body></html>`
 
 async function violations(page: LayoutPage): Promise<string[]> {
-  await page.raw.addScriptTag({ content: axeSource })
-  return page.raw.evaluate(async () => {
-    const { axe } = window as unknown as {
-      axe: {
-        run: (
-          c: Document,
-        ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>
-      }
-    }
-    const result = await axe.run(document)
-    return result.violations.map(
-      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,
-    )
-  })
+  const found = await axeViolations(page, axeSource, { impacts: 'all' })
+  return found.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)
 }
 
 /** What the article's type renders at, and which blocks are wider than a paragraph. */
