@@ -118,9 +118,10 @@ describe('StatGroup strip errors on a phone', () => {
         crossed,
       }
     })
-    // The message alone: the fixture's one `retry` draws its button on another group. A group under one
-    // message draws no column rule, so what is looked at is the message over four cells in two columns.
-    expect(looked).toEqual({ parts: 1, cells: 4, columns: 2 })
+    // The message and its Retry: the four cells share one retry of their own, so the group draws one button
+    // under the message. A group under one message draws no column rule, so what is looked at is the message
+    // and the button over four cells in two columns.
+    expect(looked).toEqual({ parts: 2, cells: 4, columns: 2 })
     expect(crossed).toEqual([])
   })
 
