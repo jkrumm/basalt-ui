@@ -70,6 +70,16 @@ const HEAVY_MIB: Record<string, number> = {
   'packages/basalt-ui/src/table/parts/virtual.test.tsx': 850,
 }
 
+/**
+ * `bun test --max-concurrency` for a file that runs alone and would otherwise start 20 tests at once. The shot harness
+ * drives one Chrome, and `capture` gives each step a wall-clock budget (5 s for a probe, 15 s for a screenshot): with
+ * every test at once on the 4-vCPU hosted runner each took 40 to 97 s, and a step that overran recorded an `error`
+ * shot, which failed tests on code the branch did not touch (2026-12-25). Bun starts a test's timeout when it starts.
+ */
+const MAX_CONCURRENCY: Record<string, number> = {
+  'packages/basalt-ui/src/cli/shot/harness.test.ts': 4,
+}
+
 /** A chunk of 40 files peaks at about 800 MiB at most on the step host (measured 2026-12-01). */
 const CHUNK_MIB = 900
 
@@ -105,10 +115,15 @@ for await (const file of new Bun.Glob(
 }
 all.sort()
 
-for (const file of [...Object.keys(HEAVY_MIB), ...Object.keys(BUILD_GATE_MIB), ...SWEEPS_FIRST]) {
+for (const file of [
+  ...Object.keys(HEAVY_MIB),
+  ...Object.keys(BUILD_GATE_MIB),
+  ...Object.keys(MAX_CONCURRENCY),
+  ...SWEEPS_FIRST,
+]) {
   if (!existsSync(file) || !all.includes(file))
     throw new Error(
-      `unit-test.ts: HEAVY_MIB, BUILD_GATE_MIB or SWEEPS_FIRST lists ${file}, which is not a test file`,
+      `unit-test.ts: HEAVY_MIB, BUILD_GATE_MIB, MAX_CONCURRENCY or SWEEPS_FIRST lists ${file}, which is not a test file`,
     )
 }
 const suite = all.filter((file) => buildGate === file in BUILD_GATE_MIB)
@@ -260,12 +275,15 @@ async function run(index: number, group: string[]): Promise<boolean> {
   const serial = width === 1
   if (serial) console.log(`\nunit-test: ${label}`)
   const started = Date.now()
+  // only a file that runs alone: the flag holds for the whole process
+  const cap = group.length === 1 ? MAX_CONCURRENCY[group[0] as string] : undefined
   const proc = Bun.spawn(
     [
       process.execPath,
       'test',
       '--timeout',
       String(TEST_TIMEOUT_MS),
+      ...(cap === undefined ? [] : [`--max-concurrency=${cap}`]),
       ...(keepGoing || process.env.CI ? [] : ['--bail']),
       ...(junitDir
         ? ['--reporter=junit', `--reporter-outfile=${junitDir}/unit-${index + 1}.xml`]

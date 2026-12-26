@@ -35,7 +35,7 @@ belongs to `ci-gate` unless the `checks`, `unit` or `quality-matrix` job already
 non-zero on the first failure and writes only gitignored output (`dist/`, `*.tgz`). `pre` alone is
 the fast inner loop. Its last step, the unit suite, is `scripts/unit-test.ts`: consecutive `bun test` processes (first the repo-wide sweeps in one, `SWEEPS_FIRST` in
 `scripts/unit-order.ts`: the record, pin, catalogue and budget tests that a red run most often names, under a minute; then the
-heaviest files alone, the rest in chunks of 40), where one process held 6.1 GiB. The tests of the build scripts that parse the whole
+heaviest files alone, the rest in chunks of 40), where one process held 6.1 GiB. A file that runs alone may cap its concurrent tests (`MAX_CONCURRENCY`): the shot harness runs four at a time, because `capture` times each step by the wall clock and an oversubscribed runner turns a slow step into an `error` shot. The tests of the build scripts that parse the whole
 package with ts-morph or the TypeScript checker are not in it: they are the **build gate** (`scripts/build-gate.ts`,
 `make test-build`, one process each through the same runner), which `make check` runs after `make test` and CI's `unit` job
 as a step of its own. `make check-fast` and `pre` do not run it. It runs through
