@@ -296,11 +296,7 @@ basalt that can hard-fail their build.
   `warn` in the preset first and promotes in its own commit. A table entry says so with `grace: true`,
   which the preset writes at `warn`; `basalt-ui lint` prints its findings without failing and the edit hook ignores them; removing the
   line promotes. In grace since the release after 3.3.0: `gradient-text`, `emoji-chrome`, `inert-control`; since the release after 3.20.0: `native-title`; since the release after 3.34.0: `waiver-needs-mark`; since the release after 3.59.0: `short-hex`. `site-copy` and `no-eyebrow` (grace since the release after 3.29.0) promoted to error in rock-lay-promote; `app-copy` (grace since the release after 3.35.0) promoted to error in the release after 3.47.1.
-  The 2.x plugin's `PLUGIN_RULE_GRACE` ledger retired with it, and `scripts/check-grace.ts` still takes any
-  ledger (`scripts/release.sh` runs it against the version the dry run COMPUTED). The release gate
-  exists because the test-time half reads the version already PUBLISHED, so it can only go red on the
-  first push AFTER the release that shipped a due entry (`release.yml` runs no tests and the
-  `chore: release …` commit only gets CI after the publish). Restore a ledger from git when the first entry needs one.
+  No release gate holds a date: a gate over a ledger comes back with the first deprecation.
 - **A rule the current minor WIDENS does not promote in that minor** — widening restarts the grace.
   Narrowing restarts nothing.
 - **Catching a new FORM means a new rule id.** A level is per-id, so widening an existing `error`
@@ -323,7 +319,7 @@ them: the 2.x aliases are gone in 3.0 (`cards.json` rows `cards-frame-types-*`).
 
 ## Deprecation lifecycle
 
-Returns with the first deprecation after 3.0.0 (the `DEPRECATED_EXPORTS` ledger, `basalt/deprecated-export` and `check-grace.ts`'s removal gate); 3.0.0 ships none.
+Returns with the first deprecation after 3.0.0 (the `DEPRECATED_EXPORTS` ledger, `basalt/deprecated-export` and a release gate on the computed version that refuses a due removal); 3.0.0 ships none.
 
 ## Shipping a rendering change — what a minor may move
 
