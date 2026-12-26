@@ -9,7 +9,7 @@
   "managed": {
     "repo:.claude/agents/basalt-v3-expression-design-reviewer.md": "0fe84910c195edbc8bd319a8b44d8825cfac6e072020af7bb1e8f4cb7aaf57e9",
     "repo:.claude/rules/basalt-v3-expression-charts.md": "847e4dffa52ffb45fbcd277f68dc5e4040a0838b35c41abdad2310ce3075fd69",
-    "repo:.claude/rules/basalt-v3-expression-page.md": "e9d8e22dbe91e313fdf9e6c167c7c6d4c641169562133d30a1d9929958ef9798",
+    "repo:.claude/rules/basalt-v3-expression-page.md": "3aa780637b56244d0c9712f8fbd7a942def0032d91e7884875a40342c16a31de",
     "repo:.claude/rules/basalt-v3-expression-state.md": "5766864335e22729e28584b02fedb06ad091b7d62b8d663d8c9f997901a965af",
     "repo:.claude/rules/basalt-v3-expression-tokens.md": "15593ca5c66937cf6ef6b83e55c48ca23e0b3e375db515bfc38bc0faec2534b5",
     "repo:.claude/rules/basalt-v3-expression-ui.md": "0d40257e644bebb2fb9519a037ac772c0129ab13d9dcdb66a8bf4ed30d9cba08",
@@ -23,7 +23,7 @@
     "repo:.claude/skills/basalt-v3-expression-app/SKILL.md": "7316782acea7b3175462f7386cfaa27ab815dabbcf0b1de048032b8d9a0e8625",
     "repo:.claude/skills/basalt-v3-expression-charts/references/advanced.md": "fab0a9217c1a5637a3c66ce85b94a5837c1ae75799173aa92276254a7c47b8c7",
     "repo:.claude/skills/basalt-v3-expression-charts/references/custom-marks.md": "1d5edf5025dfe3f61dc33835574766a9de8031e3606b4cd2b718811b254fa9ba",
-    "repo:.claude/skills/basalt-v3-expression-charts/references/linked-parts.md": "ccda19efea7ad7e863a73fa9cd0e488906b2c809f1ea69d94e362f9d6d1c487f",
+    "repo:.claude/skills/basalt-v3-expression-charts/references/linked-parts.md": "9f1594f634840e23b57fa53a4f822238092d9199f1cd960da4717afc437dc7f0",
     "repo:.claude/skills/basalt-v3-expression-charts/SKILL.md": "4151c93cd1b35ee954a57228b8bdc8c79cfac70c5e83137f98b091637d04dc5e",
     "repo:.claude/skills/basalt-v3-expression-design/references/ai.md": "8e6cbfdc62ef951d1bf952c661d4d7194149acdadcb9458e9201c254d8648791",
     "repo:.claude/skills/basalt-v3-expression-design/references/anti-defaults.md": "c21af711d712bddde2d2267a817bd0f67951627f73c0bc854819acac57a842e1",

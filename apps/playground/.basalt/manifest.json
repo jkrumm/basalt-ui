@@ -9,7 +9,7 @@
   "managed": {
     "repo:.claude/agents/basalt-v3-playground-design-reviewer.md": "f82b4033e103b31af719a5d046857ab8dee5b638bc9ef86abb0a29646d751d9f",
     "repo:.claude/rules/basalt-v3-playground-charts.md": "6afd28adbc8fac7e83a290f0df9d771cbb9932d60bd4629b1fef07e1efa7fad0",
-    "repo:.claude/rules/basalt-v3-playground-page.md": "03dc084a9c34025834c82e62c9ba5c6a1b13b17fe703454ffeb9ce56abaaf76a",
+    "repo:.claude/rules/basalt-v3-playground-page.md": "fd9a3cff9f3d3970736a5a2d93f222ca38948cd6f8972ecbee30d4f40d04f63c",
     "repo:.claude/rules/basalt-v3-playground-state.md": "79606662980b3802ba0b9d5d7ec9ccbadbc7c65f3bb32d0b8b8ccc20321d753f",
     "repo:.claude/rules/basalt-v3-playground-tokens.md": "0589099aa74e18e932c8ce4b23192e385f6ebc2fdcc1a3e423ab0b33fa59ebea",
     "repo:.claude/rules/basalt-v3-playground-ui.md": "d984f2ac7794edc510458f0f1c7075858b6f420672a5b9ef1b30dfeef9925153",
@@ -23,7 +23,7 @@
     "repo:.claude/skills/basalt-v3-playground-app/SKILL.md": "95890f9151fa930f3e8ad5c2b6bbe4d6a75be176385db1ad95fc2be0e6154608",
     "repo:.claude/skills/basalt-v3-playground-charts/references/advanced.md": "fab0a9217c1a5637a3c66ce85b94a5837c1ae75799173aa92276254a7c47b8c7",
     "repo:.claude/skills/basalt-v3-playground-charts/references/custom-marks.md": "1d5edf5025dfe3f61dc33835574766a9de8031e3606b4cd2b718811b254fa9ba",
-    "repo:.claude/skills/basalt-v3-playground-charts/references/linked-parts.md": "dbbd04736e32769bc4aef2711923ad108fcb1465b73142c3df424ee968b82129",
+    "repo:.claude/skills/basalt-v3-playground-charts/references/linked-parts.md": "f0f64110f3232691e6271121a8bf0dca82fb71840feba1c81f2ffc7b768c0e3a",
     "repo:.claude/skills/basalt-v3-playground-charts/SKILL.md": "dcad895f4ac9ee26e6a32f2c9cdc4df836803b1eb90b536c170c3950ff442573",
     "repo:.claude/skills/basalt-v3-playground-design/references/ai.md": "8e6cbfdc62ef951d1bf952c661d4d7194149acdadcb9458e9201c254d8648791",
     "repo:.claude/skills/basalt-v3-playground-design/references/anti-defaults.md": "65015df0531026b5ca00c63e9ea2e44eb200bf6a20d018e8f7c712af0d924631",
