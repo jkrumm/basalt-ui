@@ -8,6 +8,8 @@ import { cleanupTrees, editManifest, makeTree, runCheck, VITE_CONFIG } from './f
 
 afterEach(cleanupTrees)
 
+const PKG_ROOT = join(import.meta.dirname, '../../..')
+
 const router = (
   defaults: string[],
 ): string => `import { createRouter } from '@tanstack/react-router'
@@ -474,6 +476,24 @@ describe('check 12: a site class that is also a utility', () => {
       'src/components/Icon.astro:3: .outline',
       'src/styles/site.css:3: .reveal',
     ])
+  })
+
+  // The bin runs under Node, whose import of a CommonJS module differs from Bun's.
+  it('asks Tailwind under Node too', async () => {
+    const dir = makeTree('site', { 'src/styles/site.css': '.underline { color: red }\n' })
+    const built = await Bun.build({
+      entrypoints: [join(import.meta.dirname, 'utility-clash.ts')],
+      outdir: join(dir, 'out'),
+      target: 'node',
+      naming: '[name].mjs',
+    })
+    const sheet = { path: join(dir, 'sheet.css'), text: "@import 'tailwindcss';\n" }
+    const script = `
+      import { utilityClashes } from ${JSON.stringify(built.outputs[0]?.path)}
+      const ctx = { root: ${JSON.stringify(dir)}, pkgRoot: ${JSON.stringify(PKG_ROOT)} }
+      console.log(JSON.stringify(await utilityClashes(ctx, ['src'], ${JSON.stringify(sheet)})))`
+    const out = execFileSync('node', ['--input-type=module', '-e', script], { encoding: 'utf8' })
+    expect(JSON.parse(out)).toEqual([expect.stringContaining('.underline is also a Tailwind')])
   })
 
   it('passes with a warning when the sheet cannot be asked', async () => {
