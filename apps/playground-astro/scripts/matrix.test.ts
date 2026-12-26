@@ -11,10 +11,12 @@ import {
   compare,
   decide,
   judge,
+  kb,
   render,
   renderRun,
   serialize,
   toRecord,
+  withFurtherWhy,
 } from './matrix'
 import type { MatrixRecord, ModeVerdict, Run, Verdict, ViewVerdict } from './matrix'
 import { readRaises, withRaises, writeRaise } from './raises'
@@ -317,6 +319,24 @@ describe('toRecord', () => {
     })
     expect(record.parts.map((p) => p.id)).toEqual(['button', 'badge'])
     expect(record.parts[1]).toEqual(rec.parts[1]!)
+  })
+})
+
+describe('withFurtherWhy', () => {
+  test('writes a why figure at the further budget a fold leaves the part with', () => {
+    const rec = recordOf(run([part('button')]))
+    const was = rec.parts[0]!
+    const stale: MatrixRecord = {
+      ...rec,
+      parts: [{ ...was, why: `client:visible, up to ${kb(was.budget.further)} further.` }],
+    }
+    const folded = withRaises(
+      stale,
+      new Map([['issue-1.json', { reason: 'grew', by: { 'button.further': 5000 } }]]),
+    )
+    const [line] = withFurtherWhy(folded).parts
+    expect(line!.budget.further).toBe(was.budget.further + 5000)
+    expect(line!.why).toBe(`client:visible, up to ${kb(was.budget.further + 5000)} further.`)
   })
 })
 
