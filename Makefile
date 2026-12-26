@@ -416,10 +416,12 @@ sync-self: ## Link basalt-ui's own shipped rules + skills into this repo's /.cla
 	@cd apps/expression && ./node_modules/.bin/basalt-ui sync
 
 # The one command after a rebase (docs/factory-leads.md): every committed file a script derives from the tree, written
-# again. No slot, no browser: the dogfood links, the marketing install's manifest digests, the Astro matrix's .md and
-# the oxlint presets. A measured number is no committed record, so nothing here measures. The marketing sync renders
-# its presets from the built package, and a rebase leaves dist behind the source, so it builds first (about 45 s).
-regen: ## After a rebase: rewrite every generated file (sync-self, the marketing manifest, the Astro matrix .md, the oxlint presets); no slot, no browser
+# again. No slot, no browser: the dogfood links, the marketing install's manifest digests, the Astro matrix's .md,
+# the phone tiers of table.css and the oxlint presets. A measured number is no committed record, so nothing here
+# measures. The marketing sync renders its presets from the built package, and a rebase leaves dist behind the source,
+# so it builds first (about 45 s).
+regen: ## After a rebase: rewrite every generated file (table.css's phone tiers, sync-self, the marketing manifest, the Astro matrix .md, the oxlint presets); no slot, no browser
+	@bun packages/basalt-ui/scripts/gen-table-css.ts
 	@bun packages/basalt-ui/src/lint/generated/gen-site-classes.ts --write
 	@cd packages/basalt-ui && bun run build > /dev/null
 	@$(MAKE) --no-print-directory sync-self
@@ -435,7 +437,7 @@ regen: ## After a rebase: rewrite every generated file (sync-self, the marketing
 merge-guard: ## Refuse unless PR CI is green for HEAD, generated files are in sync and master did not move under the branch (MERGE_GUARD_ARGS=--wait waits for the head's CI first)
 	@bun scripts/merge-guard.ts $(MERGE_GUARD_ARGS)
 
-gen-check: ## Generated files in sync: gen-docs --check (JSDoc gate), gen-ui (primitive docs), gen-recipes, gen-parts, the eight css/ entries, one digest line in MIGRATING.md
+gen-check: ## Generated files in sync: gen-docs --check (JSDoc gate), gen-ui (primitive docs), table.css's phone tiers, gen-recipes, gen-parts, the eight css/ entries, one digest line in MIGRATING.md
 	@bun packages/basalt-ui/scripts/gen-check.ts $(GEN_CHECK_FLAGS)
 	@bun packages/basalt-ui/scripts/gen-recipes.ts --check
 	@bun packages/basalt-ui/scripts/gen-parts.ts --check
