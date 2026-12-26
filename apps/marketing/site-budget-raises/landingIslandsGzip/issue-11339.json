@@ -1,4 +1,4 @@
 {
-  "by": 2200,
-  "reason": "/components imports more parts for its live previews and the parts wall's tile moved to islands/wall, so the shared chunks split differently and the landing islands' closure grows 2107 B over the ceiling."
+  "by": 3200,
+  "reason": "/components imports more parts for its live previews and the parts wall's tile moved to islands/wall, so the shared chunks split differently and the landing islands' closure grows about 2.4 kB over the ceiling."
 }
