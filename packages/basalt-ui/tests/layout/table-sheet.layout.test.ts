@@ -6,8 +6,6 @@
  * second is the cycle-1 failure the plugin removes, a phone table that is still a table.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { build } from 'vite'
 import type { Plugin } from 'vite'
@@ -17,7 +15,9 @@ import {
   CLOSE_BUDGET_MS,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
+  inlineScript,
   openFixture,
   serveDocument,
 } from './harness'
@@ -30,14 +30,10 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = import.meta.dirname
 const PACKAGE_ROOT = join(FIXTURE_DIR, '..', '..')
-const REPO_ROOT = join(PACKAGE_ROOT, '..', '..')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const ROOT = '[data-testid="orders"]'
 
 const documents: Record<'with' | 'without', string> = { with: '', without: '' }
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 /** The app's imports of `basalt-ui/table`, resolved to this checkout's source like a workspace app. */
 const workspaceAlias: Plugin = {
@@ -85,16 +81,7 @@ async function bundle(withPlugin: boolean): Promise<{ js: string; css: string }>
 }
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'table-sheet-'))
-  const cssOut = join(scratch, 'table-sheet.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const tailwind = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'table-sheet.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (tailwind.exitCode !== 0)
-    throw new Error(`table-sheet: tailwind failed:\n${tailwind.stderr.toString()}`)
-  const base = readFileSync(cssOut, 'utf8')
+  const base = compileSheet('table-sheet', join(FIXTURE_DIR, 'table-sheet.css'))
 
   for (const key of ['with', 'without'] as const) {
     const { js, css } = await bundle(key === 'with')
@@ -105,10 +92,6 @@ beforeAll(async () => {
         `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
     )
   }
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(key: 'with' | 'without'): Promise<LayoutPage> {

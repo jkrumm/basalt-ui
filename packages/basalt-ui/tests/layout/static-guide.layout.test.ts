@@ -5,8 +5,6 @@
  * page does not scroll sideways.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -20,6 +18,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -29,33 +28,16 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-
 const LINE =
   "const room = await join(code, { player: 'ada', role: 'voter', reveal: 'facilitator', round: 1 })"
 const CODE = ['import { join } from "./room"', '', LINE, 'await room.vote(5)'].join('\n')
 
-let scratch = ''
 let css = ''
 let pre = ''
 
 beforeAll(async () => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-guide-'))
-  const out = join(scratch, 'static-guide.generated.css')
-  const built = Bun.spawnSync(
-    [
-      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
-      '--input',
-      join(import.meta.dirname, 'fixture', 'static-article.css'),
-      '--output',
-      out,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-guide: tailwind failed:\n${built.stderr.toString()}`)
-  css = readFileSync(out, 'utf8')
+  css = compileSheet('static-guide', join(import.meta.dirname, 'fixture', 'static-article.css'))
   const highlighter = await createHighlighter({
     themes: Object.values(basaltShiki.themes),
     langs: ['ts'],
@@ -70,10 +52,6 @@ beforeAll(async () => {
     })
     .replace(/class="shiki[^"]*"/, 'class="astro-code"')
   highlighter.dispose()
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 const paragraph = (text: string) => createElement('p', null, text)

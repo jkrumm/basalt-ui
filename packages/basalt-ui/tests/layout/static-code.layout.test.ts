@@ -4,8 +4,6 @@
  * the text the copy button reads keeps its blank lines.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -20,6 +18,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -45,27 +44,12 @@ const CODE = [
 
 const VARIANTS = ['plain', 'file', 'terminal', 'diff'] as const
 
-let scratch = ''
 let css = ''
 let pre = ''
 
 beforeAll(async () => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-code-'))
-  const out = join(scratch, 'static-code.generated.css')
-  const built = Bun.spawnSync(
-    [
-      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
-      '--input',
-      join(import.meta.dirname, 'fixture', 'static-article.css'),
-      '--output',
-      out,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-code: tailwind failed:\n${built.stderr.toString()}`)
-  css = readFileSync(out, 'utf8')
+  css = compileSheet('static-code', join(import.meta.dirname, 'fixture', 'static-article.css'))
   const highlighter = await createHighlighter({
     themes: Object.values(basaltShiki.themes),
     langs: ['ts'],
@@ -80,10 +64,6 @@ beforeAll(async () => {
     })
     .replace(/class="shiki[^"]*"/, 'class="astro-code"')
   highlighter.dispose()
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 function block(variant: NonNullable<SiteCodeBlockProps['variant']>): string {

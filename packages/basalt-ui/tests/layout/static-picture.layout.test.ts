@@ -4,8 +4,6 @@
  * can say what a hidden lazy image fetches, and what height a box has before its file decodes.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -16,6 +14,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -25,33 +24,13 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"/>'
 
-let scratch = ''
 let css = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-picture-'))
-  const out = join(scratch, 'static-picture.generated.css')
-  const built = Bun.spawnSync(
-    [
-      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
-      '--input',
-      join(import.meta.dirname, 'fixture', 'static-picture.css'),
-      '--output',
-      out,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-picture: tailwind failed:\n${built.stderr.toString()}`)
-  css = readFileSync(out, 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+  css = compileSheet('static-picture', join(import.meta.dirname, 'fixture', 'static-picture.css'))
 })
 
 const shot = (name: string) => ({ src: `/shot/${name}.svg`, width: 800, height: 500 })

@@ -3,8 +3,6 @@
  * picture follows the scroll, cuts under reduced motion, and reads without a script.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -17,6 +15,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -28,29 +27,13 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
-let scratch = ''
 let html = ''
 let bare = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-diagram-'))
-  const cssOut = join(scratch, 'static-diagram.generated.css')
-  const built = Bun.spawnSync(
-    [
-      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
-      '--input',
-      join(FIXTURE_DIR, 'static-diagram.css'),
-      '--output',
-      cssOut,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-diagram: tailwind failed:\n${built.stderr.toString()}`)
-  const css = readFileSync(cssOut, 'utf8')
+  const css = compileSheet('static-diagram', join(FIXTURE_DIR, 'static-diagram.css'))
   const body = renderToString(createElement(Parts))
   const page = (head: string): string =>
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
@@ -58,10 +41,6 @@ beforeAll(() => {
     `<style>${css}</style>${head}</head><body>${body}</body></html>`
   html = page(`<script>${siteScript({}, ['diagram'])}</script>`)
   bare = page('')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 type Page = Awaited<ReturnType<typeof openDocument>>

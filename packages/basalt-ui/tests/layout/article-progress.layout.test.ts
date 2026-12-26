@@ -5,13 +5,14 @@
  * `content.layout.test.ts`; `fixture/content.css` supplies the Tailwind sheet.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
+  bundleFixture,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -22,41 +23,23 @@ const ready = await initLayoutSuite()
 const layout = ready ? describe : describe.skip
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const WINDOW: Viewport = { name: 'desktop', width: 1000, height: 700 }
 // The fixture's column: a 300px spacer, a 2000px target, a 200px tail; the port is 600px tall.
 const [SPACER, ARTICLE, TAIL, PORT] = [300, 2000, 200, 600]
 
 let documentPath = ''
-let scratch = ''
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
-afterAll(() => scratch && rmSync(scratch, { recursive: true, force: true }))
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'article-progress-'))
-  const cssOut = join(scratch, 'out.css')
-  const css = Bun.spawnSync(
-    [
-      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
-      '--input',
-      join(FIXTURE_DIR, 'content.css'),
-      '--output',
-      cssOut,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`article-progress: tailwind failed:\n${css.stderr}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'article-progress-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
+  const sheet = compileSheet('article-progress', join(FIXTURE_DIR, 'content.css'))
+  const { js } = await bundleFixture({
+    name: 'article-progress',
+    entry: join(FIXTURE_DIR, 'article-progress-fixture.tsx'),
+    define: DEFINE_PROCESS_ENV,
   })
-  if (!build.success)
-    throw new Error(`article-progress: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = (await build.outputs[0]!.text()).replaceAll('</script', '<\\/script')
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" /><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
+    `<!doctype html><html lang="en"><head><meta charset="utf-8" /><style>${sheet}</style></head>` +
       `<body style="margin:0"><div id="root"></div><script type="module">${js}</script></body></html>`,
   )
 })

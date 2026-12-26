@@ -5,13 +5,14 @@
  * puts the attribute on `<html>`; the subtree case covers what stays inside the subtree.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
   DESKTOP_1440,
+  bundleFixture,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -23,39 +24,19 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
 let css = ''
 let js = ''
-let scratch = ''
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'motion-still-'))
-  const cssOut = join(scratch, 'motion-still.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const built = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'motion-still.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`motion-still: tailwind failed:\n${built.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'motion-still-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
+  const bundle = await bundleFixture({
+    name: 'motion-still',
+    entry: join(FIXTURE_DIR, 'motion-still-fixture.tsx'),
+    define: DEFINE_PROCESS_ENV,
   })
-  if (!build.success)
-    throw new Error(`motion-still: the fixture did not build:\n${build.logs.join('\n')}`)
   // The chart's own CSS module (the bar arrival) comes out of the bundle, beside the script.
-  const modules = await Promise.all(
-    build.outputs.filter((output) => output.path.endsWith('.css')).map((output) => output.text()),
-  )
-  css = [readFileSync(cssOut, 'utf8'), ...modules].join('\n')
-  js = (await build.outputs[0]!.text()).replaceAll('</script', '<\\/script')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+  css = `${compileSheet('motion-still', join(FIXTURE_DIR, 'motion-still.css'))}\n${bundle.css}`
+  js = bundle.js
 })
 
 async function open(still: 'html' | 'subtree' | 'off'): Promise<LayoutPage> {

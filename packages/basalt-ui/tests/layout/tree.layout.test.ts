@@ -8,7 +8,14 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CLOSE_BUDGET_MS, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
+import {
+  CLOSE_BUDGET_MS,
+  bundleFixture,
+  closeLayoutSuite,
+  compileSheet,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
 import type { LayoutPage, Viewport } from './harness'
 
 const ready = await initLayoutSuite()
@@ -27,34 +34,15 @@ let routed = ''
 let scratch = ''
 let axeSource = ''
 
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
 /** One fixture as a self-contained document: its Tailwind sheet and its bundled script. */
 async function documentOf(name: string): Promise<string> {
-  const cssOut = join(scratch, `${name}.generated.css`)
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, `${name}.css`), '--output', cssOut],
-    {
-      cwd: REPO_ROOT,
-      stdout: 'pipe',
-      stderr: 'pipe',
-    },
-  )
-  if (css.exitCode !== 0) throw new Error(`${name}: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, `${name}-fixture.tsx`)],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`${name}: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
+  const css = compileSheet(name, join(FIXTURE_DIR, `${name}.css`))
+  const { js } = await bundleFixture({ name, entry: join(FIXTURE_DIR, `${name}-fixture.tsx`) })
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
     `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-    `<title>tree</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-    `<body><div id="root"></div><script>window.TREE_MODE = "MODE"</script><script type="module">${inlineScript(js)}</script></body></html>`
+    `<title>tree</title><style>${css}</style></head>` +
+    `<body><div id="root"></div><script>window.TREE_MODE = "MODE"</script><script type="module">${js}</script></body></html>`
   )
 }
 
