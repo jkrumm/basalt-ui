@@ -40,10 +40,9 @@ const HAS_EXT = /\.(js|mjs|cjs|json|css)$/
 /** For a dist file, the on-disk target a specifier should resolve to. */
 function resolveSuffix(fromFile, spec, isDts) {
   const fileExt = isDts ? '.d.ts' : '.js'
-  const emit = isDts ? '/index.js' : '/index.js' // specifier is always .js even in .d.ts
   const base = resolve(dirname(fromFile), spec)
   if (existsSync(base + fileExt)) return spec + '.js'
-  if (existsSync(join(base, `index${fileExt}`))) return spec + emit
+  if (existsSync(join(base, `index${fileExt}`))) return spec + '/index.js' // the specifier is always .js, even in a .d.ts
   // Fallback: a .js sibling may exist even when checking from a .d.ts (rare); try both.
   if (existsSync(base + '.js')) return spec + '.js'
   if (existsSync(join(base, 'index.js'))) return spec + '/index.js'

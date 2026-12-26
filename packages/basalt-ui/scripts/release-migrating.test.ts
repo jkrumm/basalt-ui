@@ -565,9 +565,29 @@ describe('findUncovered', () => {
     )
   })
 
+  test('a removed subpath that exports no names needs a row naming the module', () => {
+    const before = { './lint': [], '.': [] }
+    expect(findUncovered(before, { '.': [] }, [], [], none)).toEqual(['basalt-ui/lint'])
+    const row = withRows([{ id: 'l', since: 'next', kind: 'removed', from: 'basalt-ui/lint' }])
+    expect(findUncovered(before, { '.': [] }, [], [], row)).toEqual([])
+  })
+
+  test('symbol rows do not cover the removed subpath itself', () => {
+    const rows = withRows(
+      ['C', 'D'].map((name) => ({
+        id: name,
+        since: 'next',
+        kind: 'removed',
+        from: `basalt-ui/x#${name}`,
+      })),
+    )
+    expect(findUncovered(prev, { '.': ['A', 'B'] }, [], [], rows)).toEqual(['basalt-ui/x'])
+  })
+
   test('result is sorted', () => {
     expect(findUncovered({ '.': ['Z', 'M'] }, {}, ['--basalt-q'], [], none)).toEqual([
       '--basalt-q',
+      'basalt-ui',
       'basalt-ui#M',
       'basalt-ui#Z',
     ])

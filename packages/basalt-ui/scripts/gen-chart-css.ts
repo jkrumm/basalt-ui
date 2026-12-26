@@ -5,7 +5,7 @@
  * `dist/`, because a Vite alias to `src/` (the playground) and the layout fixture serve the source
  * file; `copy-assets.mjs` then ships it unchanged as `dist/css/base.css`.
  *
- * `--check` exits 1 on drift instead of writing; `src/charts/engine.test.tsx` asserts the same.
+ * `--check` exits 1 on drift instead of writing; `build:dist` runs it.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
