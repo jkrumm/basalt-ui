@@ -688,8 +688,6 @@ export const zhHans: BasaltMessages = {
   'shell.signOut': '退出登录',
   'shell.accountMenu': '账户菜单',
   'shell.settings': '设置',
-  'shell.showMore': '显示更多',
-  'shell.showLess': '收起',
   'shell.paletteHint': '输入命令或页面名称',
   'shell.searchCommands': '搜索命令',
   'shell.commandPalette': '命令面板',

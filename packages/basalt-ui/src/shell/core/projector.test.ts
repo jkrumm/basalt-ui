@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import type { Mock } from 'bun:test'
 import { badgeTone, isLit, rollupBadges } from './badges'
-import type { CoreBlock } from './block-model'
+import type { RailBlock } from '../contract'
 import { phoneGroups } from './phone-groups'
 import type { PhoneRow } from './phone-groups'
 import { createNavRuntimeDouble } from './nav-runtime'
@@ -115,28 +115,18 @@ describe('projectRail', () => {
     expect(rail.sections[1]?.rollup).toBeNull()
   })
 
-  test('blocks split by placement and carry their rail form, fold key and visible count', () => {
-    const blocks: CoreBlock[] = [
-      {
-        kind: 'list',
-        id: 'awaiting',
-        label: 'Awaiting',
-        icon: () => null,
-        count: 2,
-        max: 1,
-        items: [
-          { id: 'a', label: 'A' },
-          { id: 'b', label: 'B' },
-        ],
-      },
+  test('blocks split by placement and carry their rail form and fold key', () => {
+    const blocks: RailBlock[] = [
       { kind: 'progress', id: 'quota', label: 'Quota', value: 0.7 },
-      { kind: 'custom', id: 'tree', collapsed: { label: 'Library', icon: () => null } },
+      {
+        kind: 'custom',
+        id: 'tree',
+        collapsed: { label: 'Library', icon: () => null },
+        render: () => null,
+      },
     ]
     const rail = projectRail({ nav: NAV, state: NO_STATE, blocks })
-    expect(rail.blocks.nav.map((b) => [b.id, b.rail, b.visibleCount])).toEqual([
-      ['awaiting', 'dot', 1],
-      ['tree', 'icon', undefined],
-    ])
+    expect(rail.blocks.nav.map((b) => [b.id, b.rail])).toEqual([['tree', 'icon']])
     expect(rail.blocks.bottom.map((b) => [b.id, b.rail, b.foldKey])).toEqual([
       ['quota', 'ring', 'sidebar-block:quota'],
     ])

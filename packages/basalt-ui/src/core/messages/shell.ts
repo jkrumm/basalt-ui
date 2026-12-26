@@ -27,8 +27,6 @@ export type ShellMessages = Record<
   | 'shell.signOut'
   | 'shell.accountMenu'
   | 'shell.settings'
-  | 'shell.showMore'
-  | 'shell.showLess'
   | 'shell.paletteHint'
   | 'shell.searchCommands'
   | 'shell.commandPalette'
@@ -63,8 +61,6 @@ export const shell = {
   'shell.signOut': 'Sign out',
   'shell.accountMenu': 'account menu',
   'shell.settings': 'Settings',
-  'shell.showMore': 'Show more',
-  'shell.showLess': 'Show less',
   'shell.paletteHint': 'Type a command or a page',
   'shell.searchCommands': 'Search commands',
   'shell.commandPalette': 'Command palette',
