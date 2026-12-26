@@ -2,6 +2,8 @@ title: 'The release gate notices a removed subpath, and the gate scripts lose th
 kind: chore
 prio: 0
 after: [sw-buia-pack-once, sw-buib-release-grace]
+issue: 11833
+outcome: done
 facts:
   why: |-
     Removing ./lint or ./stylelint from the package asks for no migration row, because the gate compares names and these subpaths export none; its header promises the opposite. The duplicate-symbol gate still exempts names by a 2.x list and would let a second home of such a name pass. Several branches wait for waves that ended.
