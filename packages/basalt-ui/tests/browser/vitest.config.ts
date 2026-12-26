@@ -82,7 +82,9 @@ export default defineConfig({
       screenshotFailures: false,
       viewport: { width: 1440, height: 900 },
       provider: playwright({
-        launchOptions: { executablePath, args: ['--js-flags=--expose-gc'] },
+        // `--optimize-for-size` holds the renderer's heap down under the layout steps' 2048 MiB budget: without it one file
+        // (`charts-canvas`) took the renderer to 1400 MiB, and it stays that large for the rest of its shard.
+        launchOptions: { executablePath, args: ['--js-flags=--expose-gc --optimize-for-size'] },
         contextOptions: { deviceScaleFactor: 2, reducedMotion: 'reduce' },
         actionTimeout: 10_000,
       }),
