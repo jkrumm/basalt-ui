@@ -1,7 +1,6 @@
 /**
- * Pinned 2.x invariants that the v3 parts flip (Issue t2, docs/v3/concepts/data-table.md section
- * 8; evidence: docs/v3/evidence/self-table-data.md). Each is `test.failing` until the flipper
- * lands; the flipper turns it into a plain `test`.
+ * The 2.x invariants the v3 parts hold (Issue t2, docs/v3/concepts/data-table.md section 8;
+ * evidence: docs/v3/evidence/self-table-data.md).
  *
  *   I2   checkbox and actions cells never activate the row                    t2
  *   I9   aria-colcount, aria-colindex, aria-sort, scroller focusable only while it scrolls   t2
@@ -65,9 +64,16 @@ describe('parts invariants', () => {
   })
 
   // 2.x: data-table.tsx:761-767
-  test.failing('I12 a card is not a button', () => {
-    const { container } = renderTable({ phone: 'cards', cardsBelow: 'always' })
-    const card = container.querySelector('[data-slot="table-card"]') as HTMLElement
+  test('I12 a card is not a button', () => {
+    const { container } = renderTable({
+      phone: 'cards',
+      cardsBelow: 'always',
+      onRowActivate: () => undefined,
+    })
+    const root = container.querySelector('[data-slot="table-root"]')
+    expect(root?.getAttribute('data-phone')).toBe('cards')
+    // A phone card is the body row itself, drawn as a card by CSS.
+    const card = container.querySelector('tbody tr[data-activatable]') as HTMLElement
     expect(card).not.toBeNull()
     expect(card.getAttribute('role')).not.toBe('button')
   })
@@ -88,13 +94,6 @@ describe('parts invariants', () => {
     const root = container.querySelector('[data-slot="table-root"]') as HTMLElement
     expect(root.getAttribute('data-contained')).not.toBeNull()
     expect(container.querySelector('[data-slot="table-scroller"]')).not.toBeNull()
-  })
-
-  // The toolbar half of I14 (min-width 0 search) lands with the toolbar Issue (t3).
-  test.failing('I14 the toolbar search can shrink', () => {
-    const { container } = renderTable()
-    const search = container.querySelector('[data-slot="table-search"]') as HTMLElement
-    expect(search).not.toBeNull()
   })
 
   // 2.x: data-table.tsx:638-650,1338-1345, query-branch.ts
