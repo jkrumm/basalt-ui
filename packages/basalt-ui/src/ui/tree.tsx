@@ -447,7 +447,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   // Folders whose fetch after an edit failed: they keep the old list until they close.
   const stale = useRef(new Set<string>())
   // Folders an edit changed, fetched again in the render after it, with that render's loader.
-  const [edited, setEdited] = useState<readonly string[]>(NONE)
+  const [edited, setEdited] = useState<{ ids: readonly string[] } | null>(null)
+  const refetched = useRef<{ ids: readonly string[] } | null>(null)
   const frame = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
 
@@ -542,7 +543,11 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       return owner === undefined ? [] : [owner]
     })
     const mark = (): void => {
-      if (owners.length > 0) setEdited((old) => union(old, owners))
+      if (owners.length === 0) return
+      // Edits of one batch gather until the effect has read them.
+      setEdited((old) => ({
+        ids: old === null || old === refetched.current ? owners : union(old.ids, owners),
+      }))
     }
     if (!isThenable(done)) {
       mark()
@@ -710,6 +715,19 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     )
   }
 
+  // After an edit: a folder that holds a list or is being fetched is asked again, and one that
+  // failed is forgotten, so the effect below retries it.
+  useEffect(() => {
+    if (edited === null || refetched.current === edited) return
+    refetched.current = edited
+    for (const id of edited.ids) {
+      failed.current.delete(id)
+      const item = index.byId.get(id)
+      if (item !== undefined && (loaded.has(id) || loading.has(id))) fetchKids(id, item)
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- follows an edit alone; the rest is read as it is then
+  }, [edited])
+
   // A 'load' folder fetches its children the first time it opens. A failed fetch is not retried
   // until the folder is closed and opened again, so a rejecting loader never loops.
   useEffect(() => {
@@ -733,21 +751,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       fetchKids(id, item)
     }
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- `fetchKids` follows `loadChildren`
-  }, [engineExpanded, index, loading, loadChildren])
-
-  // An edited folder that was fetched, is being fetched or failed to: its answer is out of date.
-  useEffect(() => {
-    if (edited.length === 0) return
-    setEdited(NONE)
-    for (const id of edited) {
-      const item = index.byId.get(id)
-      const held = loaded.has(id)
-      if (item === undefined || !(failed.current.delete(id) || held || loading.has(id))) continue
-      if (!held) setLoading((old) => new Set(old).add(id))
-      fetchKids(id, item)
-    }
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- follows an edit alone; the rest is read as it is then
-  }, [edited])
+  }, [engineExpanded, index, loading, loadChildren, edited])
 
   // A node `create` named starts renaming once both have happened: the id is set after `create`
   // resolves, which can be before or after its node reaches `items`.
