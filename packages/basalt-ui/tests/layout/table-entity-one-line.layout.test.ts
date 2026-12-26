@@ -1,8 +1,17 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildExpr12Document } from './expr12-support'
-import type { Expr12Document } from './expr12-support'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
+import {
+  BUNDLE_CSS,
+  CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
+  PHONE,
+  closeLayoutSuite,
+  compileFixtureDocument,
+  initLayoutSuite,
+  openFixture,
+  serveDocument,
+} from './harness'
 import type { LayoutPage, Viewport } from './harness'
 
 const ready = await initLayoutSuite()
@@ -10,13 +19,21 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
+const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
-let doc: Expr12Document | undefined
+let documentPath = ''
 beforeAll(async () => {
-  doc = await buildExpr12Document('entity-one-line', 'expr14')
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'kit-expr14 entity-one-line',
+      css: join(FIXTURE_DIR, 'kit-expr14.css'),
+      entry: join(FIXTURE_DIR, 'kit-expr14-entity-one-line-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'), BUNDLE_CSS],
+      define: DEFINE_PROCESS_ENV,
+    }),
+  )
 })
-afterAll(() => doc?.cleanup())
 
 /** The phone, a tablet tier under 800 px, a table over it and the desk. */
 const WIDTHS: readonly Viewport[] = [
@@ -29,8 +46,7 @@ const WIDTHS: readonly Viewport[] = [
 const ONE_LINE = ['cards', 'fields', 'columns', 'cards-stacked', 'columns-stacked', 'cards-always']
 
 async function open(viewport: Viewport): Promise<LayoutPage> {
-  if (!doc) throw new Error('fixture not built')
-  const page = await openFixture(EMPTY_SPEC, viewport, doc.path, 'reduce', 'fine')
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="wraps"] tbody tr')
   await page.settle()
   return page

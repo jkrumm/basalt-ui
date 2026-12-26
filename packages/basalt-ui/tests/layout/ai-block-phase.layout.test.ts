@@ -5,12 +5,14 @@
  * composite's own skeleton holds the height; no block declares `reserve`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildAiBlockDocument } from './ai-block-build'
 import type { CaseReport } from './ai-block-fixture'
 import {
   CLOSE_BUDGET_MS,
+  basaltSource,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -31,15 +33,17 @@ const DRIFT_PX = 2
 const CASES = ['stat-0', 'stat-1', 'list-0', 'list-1']
 
 let documentPath = ''
-let dispose = (): void => undefined
 
 beforeAll(async () => {
-  const built = await buildAiBlockDocument('ai-block-fixture.tsx', 'ai-block-phase')
-  documentPath = serveDocument(built.html)
-  dispose = built.dispose
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'ai-block-phase',
+      css: join(import.meta.dirname, 'ai-block.css'),
+      entry: join(import.meta.dirname, 'ai-block-fixture.tsx'),
+      plugins: [basaltSource],
+    }),
+  )
 })
-
-afterAll(() => dispose())
 
 async function measure(viewport: Viewport): Promise<CaseReport[]> {
   const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')

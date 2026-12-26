@@ -6,12 +6,15 @@
  * which this fixture does not mount.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { buildComposerMentionDocument } from './composer-mention-build'
+import { join } from 'node:path'
+import { linguiPlugin } from '../../../../apps/playground/scripts/lingui-bun'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   PHONE,
+  basaltSource,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -27,14 +30,27 @@ const ROW = '[data-slot="composer-mentions"] [role="option"]'
 const MODEL = 'button[aria-label="Models"]'
 
 let html = ''
-let dispose = (): void => undefined
 beforeAll(async () => {
   if (!ready) return
-  const built = await buildComposerMentionDocument()
-  html = built.html
-  dispose = built.dispose
+  html = await compileFixtureDocument({
+    name: 'composer-mention',
+    css: join(import.meta.dirname, 'composer-mention.css'),
+    entry: join(
+      import.meta.dirname,
+      '..',
+      '..',
+      '..',
+      '..',
+      'apps',
+      'playground',
+      'src',
+      'recipes',
+      'composer-mention-fixture.tsx',
+    ),
+    plugins: [linguiPlugin, basaltSource],
+    theme: 'light',
+  })
 })
-afterAll(() => dispose())
 
 type Pointer = 'coarse' | 'fine'
 const cases: readonly { name: string; viewport: Viewport; pointer: Pointer }[] = [

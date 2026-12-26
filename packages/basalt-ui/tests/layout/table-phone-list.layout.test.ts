@@ -5,10 +5,19 @@
  * Fixture: `fixture/kit-expr14-phone-list-fixture.tsx`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildExpr12Document } from './expr12-support'
-import type { Expr12Document } from './expr12-support'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
+import {
+  BUNDLE_CSS,
+  CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
+  PHONE,
+  closeLayoutSuite,
+  compileFixtureDocument,
+  initLayoutSuite,
+  openFixture,
+  serveDocument,
+} from './harness'
 import type { LayoutPage } from './harness'
 import type { Viewport } from './harness/engine'
 
@@ -17,17 +26,24 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
+const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
-let doc: Expr12Document | undefined
+let documentPath = ''
 beforeAll(async () => {
-  doc = await buildExpr12Document('phone-list', 'expr14')
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'kit-expr14 phone-list',
+      css: join(FIXTURE_DIR, 'kit-expr14.css'),
+      entry: join(FIXTURE_DIR, 'kit-expr14-phone-list-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'), BUNDLE_CSS],
+      define: DEFINE_PROCESS_ENV,
+    }),
+  )
 })
-afterAll(() => doc?.cleanup())
 
 async function open(): Promise<LayoutPage> {
-  if (!doc) throw new Error('fixture not built')
-  const page = await openFixture(EMPTY_SPEC, PHONE, doc.path, 'reduce', 'fine')
+  const page = await openFixture(EMPTY_SPEC, PHONE, documentPath, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="pl-list"] tbody tr')
   await page.settle()
   return page
@@ -211,8 +227,7 @@ layout('phone: cards keeps a money change whole at 390', () => {
 const PHONE_360: Viewport = { name: 'android 360', width: 360, height: 800 }
 
 async function openMarket(viewport: Viewport): Promise<LayoutPage> {
-  if (!doc) throw new Error('fixture not built')
-  const page = await openFixture(EMPTY_SPEC, viewport, doc.path, 'reduce', 'fine')
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="pl-market"] tbody tr')
   await page.settle()
   return page
@@ -334,8 +349,7 @@ layout('phone: cards keeps every change whole beside another meta value at 390',
 layout('phone: cards never clips a meta value beside a wide answer', () => {
   for (const viewport of [PHONE, PHONE_360]) {
     test(`a stage and a change both read whole at ${viewport.width} px`, async () => {
-      if (!doc) throw new Error('fixture not built')
-      const page = await openFixture(EMPTY_SPEC, viewport, doc.path, 'reduce', 'fine')
+      const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
       await page.raw.waitForSelector('[data-testid="pl-accounts"] tbody tr')
       await page.settle()
       const cut = await page.raw.evaluate(() =>

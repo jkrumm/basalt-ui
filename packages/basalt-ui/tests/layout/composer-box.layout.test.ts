@@ -6,8 +6,16 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
-import { buildComposerMentionDocument } from './composer-mention-build'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
+import { linguiPlugin } from '../../../../apps/playground/scripts/lingui-bun'
+import {
+  CLOSE_BUDGET_MS,
+  PHONE,
+  basaltSource,
+  closeLayoutSuite,
+  compileFixtureDocument,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
 import type { LayoutPage } from './harness'
 
 const ready = await initLayoutSuite()
@@ -20,16 +28,16 @@ const FILES = '[data-slot="composer-files"] li'
 const ABOUT = '[data-slot="composer-about"] li'
 
 let html = ''
-let dispose = (): void => undefined
 beforeAll(async () => {
   if (!ready) return
-  const built = await buildComposerMentionDocument(
-    join(import.meta.dirname, 'composer-box-fixture.tsx'),
-  )
-  html = built.html
-  dispose = built.dispose
+  html = await compileFixtureDocument({
+    name: 'composer-mention',
+    css: join(import.meta.dirname, 'composer-mention.css'),
+    entry: join(import.meta.dirname, 'composer-box-fixture.tsx'),
+    plugins: [linguiPlugin, basaltSource],
+    theme: 'light',
+  })
 })
-afterAll(() => dispose())
 
 async function open(): Promise<LayoutPage> {
   const page = await openDocument(html, PHONE, { pointer: 'coarse' })
