@@ -6,7 +6,6 @@
  *
  * Usage: bun packages/basalt-ui/scripts/gen-docs.ts             rewrite the docs, trim the baseline
  *        bun packages/basalt-ui/scripts/gen-docs.ts --check     exit 1 on drift or a JSDoc gap
- *        bun packages/basalt-ui/scripts/gen-docs.ts --baseline  also record every undocumented export
  *        --root <dir>   treat <dir> as the package (fixtures): src, docs, playground, baseline in it
  *
  * Out of scope here: `./ui/*` (gen-ui's), the CSS and config entries (no types), and any hand-written
@@ -908,12 +907,8 @@ export function checkDocs(roots: GenRoots, generated: GenResult = generate(roots
   return failures
 }
 
-/** Writes the docs, removes orphans, trims the baseline (or, with `record`, replaces it). */
-export function writeDocs(
-  roots: GenRoots,
-  record = false,
-  generated: GenResult = generate(roots),
-): string[] {
+/** Writes the docs, removes orphans, trims the baseline. */
+export function writeDocs(roots: GenRoots, generated: GenResult = generate(roots)): string[] {
   const { docs, undocumented } = generated
   const dir = join(roots.pkgRoot, 'docs')
   const written: string[] = []
@@ -930,8 +925,8 @@ export function writeDocs(
   for (const file of orphans(roots, docs)) unlinkSync(join(dir, file))
 
   const gaps = new Set(undocumented)
-  const next = record ? undocumented : readBaseline(roots).filter((e) => gaps.has(e))
-  if (record || next.length !== readBaseline(roots).length) {
+  const next = readBaseline(roots).filter((e) => gaps.has(e))
+  if (next.length !== readBaseline(roots).length) {
     writeFileSync(roots.baselinePath, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
   }
   return written
@@ -955,7 +950,7 @@ function main(): void {
 
   const generated = generate(roots)
   const baseline = readBaseline(roots).join()
-  for (const file of writeDocs(roots, args.includes('--baseline'), generated)) {
+  for (const file of writeDocs(roots, generated)) {
     console.log(`wrote ${file}`)
   }
   // `generate` reads the baseline, so a rewritten one needs a second pass.

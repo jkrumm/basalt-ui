@@ -140,9 +140,7 @@ export function propShapeLines(
   const literalOf = (i: number, name: string): string | undefined => {
     const e = perMember[i]!.find((x) => x.sym.name === name && x.has)
     const t = e && checker.getTypeOfSymbolAtLocation(e.sym, node)
-    const literal =
-      ts.TypeFlags.StringLiteral | ts.TypeFlags.NumberLiteral | ts.TypeFlags.BooleanLiteral
-    return t && t.flags & literal ? checker.typeToString(t, node, flags) : undefined
+    return t && t.flags & SCALAR_LITERAL ? checker.typeToString(t, node, flags) : undefined
   }
   const discriminant = [...new Set(perMember.flat().map((e) => e.sym.name))].find((name) => {
     const values = perMember.map((_, i) => literalOf(i, name))
@@ -339,7 +337,10 @@ const isPlainBody = (decl: ts.TypeAliasDeclaration | ts.InterfaceDeclaration): b
   ts.isInterfaceDeclaration(decl) || isPlainNode(decl.type)
 
 /** The own object-ish alias or interface a type names, looking through `| undefined`, unions and arrays. */
-export function namedOptionTypes(checker: ts.TypeChecker, type: ts.Type): ts.Declaration[] {
+export function namedOptionTypes(
+  checker: ts.TypeChecker,
+  type: ts.Type,
+): (ts.TypeAliasDeclaration | ts.InterfaceDeclaration)[] {
   const t = checker.getNonNullableType(type)
   const direct = t.aliasSymbol ?? t.getSymbol()
   const decl = direct?.declarations?.find(
@@ -347,14 +348,13 @@ export function namedOptionTypes(checker: ts.TypeChecker, type: ts.Type): ts.Dec
       ts.isTypeAliasDeclaration(d) || ts.isInterfaceDeclaration(d),
   )
   if (decl !== undefined && direct !== undefined && isOwn(direct)) {
-    const shape = ts.isInterfaceDeclaration(decl) || ts.isTypeAliasDeclaration(decl)
     const callable = t.getCallSignatures().length > 0
     const literals = ts.isTypeAliasDeclaration(decl) && literalUnionText(decl) !== undefined
     // A generic shape reads as a puzzle unless its body is a plain member list (`ChartSeries<T>`),
     // a `Pick`/`Omit` of one, or an intersection of those (`BarsBar<T>`): a conditional or mapped
     // alias (`EmitArgs<K>`) stays out.
     const plain = decl.typeParameters === undefined || isPlainBody(decl)
-    if (shape && !callable && !literals && plain) return [decl]
+    if (!callable && !literals && plain) return [decl]
   }
   if (checker.isArrayType(t))
     return checker
@@ -399,10 +399,7 @@ export function readOptionTypes(
         const listedAsProps =
           i === 0 &&
           propShapeLines(checker, paramType, node, ts.TypeFormatFlags.NoTruncation).length > 0
-        for (const decl of listedAsProps ? [] : named) {
-          if (ts.isTypeAliasDeclaration(decl) || ts.isInterfaceDeclaration(decl))
-            found.set(decl.name.text, decl)
-        }
+        for (const decl of listedAsProps ? [] : named) found.set(decl.name.text, decl)
         if (listedAsProps) {
           const members = checker.getNonNullableType(paramType)
           for (const m of (members.isUnion() ? members.types : [members])
@@ -412,8 +409,7 @@ export function readOptionTypes(
               checker,
               checker.getTypeOfSymbolAtLocation(m, node),
             )) {
-              if (ts.isTypeAliasDeclaration(decl) || ts.isInterfaceDeclaration(decl))
-                found.set(decl.name.text, decl)
+              found.set(decl.name.text, decl)
             }
           }
         }

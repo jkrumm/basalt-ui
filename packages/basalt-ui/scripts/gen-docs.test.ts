@@ -135,12 +135,14 @@ describe('an export without JSDoc', () => {
     expect(docs.size).toBe(0)
   })
 
-  test('is a baseline entry when recorded, and a stale one once documented', () => {
+  test('passes while baselined, and the entry is stale once documented', () => {
     const dir = copyFixture('bare')
     expect(checkDocs(fixtureRoots(dir)).join('\n')).toContain('Bare: JSDoc is required')
 
-    writeDocs(fixtureRoots(dir), true)
-    expect(readBaseline(fixtureRoots(dir))).toEqual(['fixture-ui#Bare', 'fixture-ui#Half'])
+    writeFileSync(
+      fixtureRoots(dir).baselinePath,
+      JSON.stringify(['fixture-ui#Bare', 'fixture-ui#Half']),
+    )
     expect(checkDocs(fixtureRoots(dir))).toEqual([])
 
     writeFileSync(
