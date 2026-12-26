@@ -17,7 +17,7 @@ import type { Format } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { table } from '../core/messages/table'
-import { resolvePhase, shotPhase } from '../core/phase'
+import { resolvePhase, forcedPhase } from '../core/phase'
 import type { Empty, ResolvedPhase } from '../core/phase'
 import type { Box, DetailEntry, DetailHost, RecordSequence } from '../core/ports'
 import { resolveLayouts } from './layouts/specs'
@@ -619,7 +619,7 @@ export function useDataTable<
     clearRef.current = selection.clear
   })
   // A shot's forced empty reads no rows, so the pager and the footer agree with the empty arm.
-  const emptied = shotPhase(options.phase) === 'empty'
+  const emptied = forcedPhase(options.phase) === 'empty'
   const pageFilters = usePageFilters<T>(
     ((emptied ? undefined : options.data) ?? NO_ROWS) as readonly T[],
     server ? undefined : options.filters,

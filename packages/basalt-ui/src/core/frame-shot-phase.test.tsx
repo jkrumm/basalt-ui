@@ -220,5 +220,7 @@ describe('under the shot runner a frame obeys ?shot-state on its own query', () 
     at('?shot-state=empty')
     const { container } = render(<Table phase={loaded} />)
     expect(container.textContent).not.toContain('Morning')
+    // The table's own cause, not the frame's fallback: it saw no rows.
+    expect(container.textContent).toContain('The source returned no rows.')
   })
 })

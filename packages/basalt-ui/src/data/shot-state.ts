@@ -80,33 +80,22 @@ export function keepShotState(search: object): { [SHOT_PARAM]?: string } {
  * idle pending query too (a query restoring from a persisted cache, or one that never ran). A query that failed, or
  * returns a scalar, has no shape to keep, so its empty is `[]`.
  *
- * @useWhen a page feeds a query result to a frame (`phase`, a chart, a table) and `basalt-ui shot` must score its empty, loading and error states
- * @neverWhen the page has no query to force, or a state the frame already derives from fixed props
+ * @useWhen a page draws a figure or sentence of its own from a query, outside any frame, and `basalt-ui shot` must score its empty, loading and error states
+ * @neverWhen the query is only a frame's `phase` (the frame obeys by itself), or the state is derived from fixed props
  * @instead QueryState
  *
  * @example
  * // @check
  * import { queryOptions, useQuery } from '@tanstack/react-query'
  * import { shotState } from 'basalt-ui/data'
- * import { col, DataTable, useDataTable } from 'basalt-ui/table'
  *
- * type Run = { id: string; name: string; km: number }
+ * type Run = { id: string; km: number }
  * // an app defines this under src/queries/ and imports it
  * const runsQuery = queryOptions({ queryKey: ['runs'], queryFn: async (): Promise<Run[]> => [] })
- * const c = col<Run>()
  *
- * export function Runs() {
+ * export function RunCount() {
  *   const result = shotState(useQuery(runsQuery))
- *   const t = useDataTable({
- *     id: 'runs',
- *     label: 'Runs',
- *     columns: [c.entity('name'), c.number('km', { unit: 'km' })],
- *     data: result.data,
- *     phase: result,
- *     getRowId: (run) => run.id,
- *     mode: { kind: 'client' },
- *   })
- *   return <DataTable table={t} />
+ *   return <p>{result.data === undefined ? '…' : `${result.data.length} runs`}</p>
  * }
  */
 export function shotState<T extends QueryStateLike & { data?: unknown }>(
