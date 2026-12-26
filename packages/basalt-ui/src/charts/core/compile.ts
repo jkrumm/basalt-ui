@@ -235,14 +235,20 @@ const MORPH_MS = 200
 const INSIDE_DX = 4
 /** An inside label's lift above its grid line, px (negative is up). */
 const INSIDE_ABOVE = -4
+/** The lift of the label on the axis' lower end, px: that line is the solid x axis, which its halo would cut. */
+const INSIDE_ON_AXIS = -6
 /** A label this close to the plot's top edge, px, sits under its line instead, so the plot's edge never clips it. */
 const INSIDE_TOP_PX = 14
 /** An inside label drawn under its line, px. */
 const INSIDE_BELOW = 11
 
 /** Where an inside label stands from its grid line at `position`, px: the top one under its line, the rest above theirs. */
-const insideShift = (position: number): number =>
-  position < INSIDE_TOP_PX ? INSIDE_BELOW : INSIDE_ABOVE
+const insideShift = (position: number, onAxis = false): number =>
+  position < INSIDE_TOP_PX ? INSIDE_BELOW : onAxis ? INSIDE_ON_AXIS : INSIDE_ABOVE
+
+/** The value a y axis draws on the x axis: its lower end, the upper one on a turned axis. */
+const axisEnd = ({ domain, turned }: Pick<YAxis, 'domain' | 'turned'>): number =>
+  turned === true ? Math.max(...domain) : Math.min(...domain)
 
 /** The weight of a y tick that writes a reference line's value (`onAxis`): the value reads before the scale. */
 const STRONG_TICK_WEIGHT = 600
@@ -295,13 +301,16 @@ const yInsideOf = (
   input.bare !== true &&
   input.yGutter === undefined
 
+/** How far under the lifted axis label's box data still counts as under it, px: the lift, so the check decides as if unlifted. */
+const STRIKE_BELOW = INSIDE_ABOVE - INSIDE_ON_AXIS
+
 /** The boxes of the y labels standing inside a plot `height` px tall, in plot px. */
 function insideTickBoxes<T, X extends ChartX>(
   input: CartesianInput<T, X>,
   axes: Axes<T>,
   cls: ContainerClass,
   height: number,
-): PxBox[] {
+): (PxBox & { reach: number })[] {
   const warp = warpFor(axes.left.log, axes.left.turned)
   const [lo, hi] = [
     Math.min(...warp.domain(axes.left.domain)),
@@ -311,11 +320,13 @@ function insideTickBoxes<T, X extends ChartX>(
   const edges = zoneEdgesOn(input, axes, 'left')
   return yTickValues({ cfg: input.y, axis: axes.left, cls, edges }).map((value) => {
     const position = ((hi - warp.to(value)) / (hi - lo)) * height
+    const shift = insideShift(position, value === axisEnd(axes.left))
     return {
       left: INSIDE_DX,
-      top: position + insideShift(position) - TICK_FONT / 2,
+      top: position + shift - TICK_FONT / 2,
       width: captionWidth(axes.left.format(value), TICK_FONT),
       height: TICK_FONT,
+      reach: shift === INSIDE_ON_AXIS ? STRIKE_BELOW : 0,
     }
   })
 }
@@ -341,7 +352,7 @@ function insideLabelsStruck<T, X extends ChartX>(opts: {
   const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
   if (width <= 0) return false
   return insideTickBoxes(input, axes, cls, height).some((box) => {
-    const [top, bottom] = [box.top, box.top + box.height].map(
+    const [top, bottom] = [box.top, box.top + box.height + box.reach].map(
       (px) => hi - (px / height) * (hi - lo),
     ) as [number, number]
     return lines.some((points) => {
@@ -701,6 +712,9 @@ export function yGuide<T>(opts: {
             ? withEdgeTicks(axis, planned, edges)
             : planned
   const gridLine = grid ? { grid: GRID_LINE } : {}
+  // One place for an inside label: where it is drawn and where the hover chip looks for it.
+  const placed = (position: number, value: ChartValue): number =>
+    insideShift(position, value === axisEnd(axis))
   if (cls === 'micro') return { ...gridLine, axis: false }
   const [lo, hi] = [Math.min(...axis.domain), Math.max(...axis.domain)]
   const strong = (opts.strong ?? []).filter((v) => v > lo && v < hi)
@@ -737,13 +751,13 @@ export function yGuide<T>(opts: {
                 fontSize: TICK_FONT,
                 chip: readout,
                 corner,
-                shift: inside === true ? insideShift : undefined,
+                shift: inside === true ? placed : undefined,
               })
             : 1,
         ...(inside === true && {
           anchor: 'start' as const,
           dx: INSIDE_DX,
-          dy: ({ position }: { position: number }) => insideShift(position),
+          dy: ({ position, value }: { position: number; value: number }) => placed(position, value),
         }),
         ...(strong.length > 0 && {
           fontWeight: ({ value }: { value: number }) =>
