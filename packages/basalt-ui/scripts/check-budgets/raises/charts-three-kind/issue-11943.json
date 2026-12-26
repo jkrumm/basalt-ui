@@ -1,0 +1,5 @@
+{
+  "by": 288,
+  "reason": "Issue 11943: eight chart fixes land in the cartesian host every chart app loads: the hidden zone in marks and ticks, the self-colored tooltip row, the held item in the cursor focus and the legend title over its texts.",
+  "repo": "basalt-ui"
+}

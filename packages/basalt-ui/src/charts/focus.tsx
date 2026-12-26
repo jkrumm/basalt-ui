@@ -112,15 +112,18 @@ function chartSet<D>(focus: ChartFocus<D>): (next: number | null, byKey?: boolea
 
 const timeOf = (v: unknown): unknown => (v instanceof Date ? v.getTime() : v)
 
-/** The item a cursor at (`x`, `y`) names: the one at that x, and by `y` the nearest of those sharing it
- * (`held` when it is one of the nearest, so coincident points never steal each other's focus). */
+/** The item a cursor at (`x`, `y`) names: the one at that x, and by `y` the nearest of those sharing it.
+ * `held` wins where the cursor names it too, so items at one place never steal each other's focus. */
 function itemAt<D>(
   items: readonly D[],
   at: { x: unknown; y: unknown },
   read: { x: (d: D) => unknown; y: ((d: D) => number | null) | undefined },
   held: number | null,
 ): number {
-  if (read.y === undefined) return items.findIndex((d) => timeOf(read.x(d)) === at.x)
+  if (read.y === undefined) {
+    const holds = held !== null && held < items.length && timeOf(read.x(items[held] as D)) === at.x
+    return holds ? held : items.findIndex((d) => timeOf(read.x(d)) === at.x)
+  }
   let best = -1
   let distance = Number.POSITIVE_INFINITY
   items.forEach((d, i) => {
@@ -161,7 +164,9 @@ export function useCursorFocus<D>(
     if (state === null) return set(null)
     if (state.anchor !== 'value' || state.value.x === undefined) return
     const at = { x: timeOf(state.value.x), y: state.value.y }
-    const index = itemAt(focus.items, at, { x, y }, focus.index)
+    // The store's index, not the rendered one: a key sets the focus and publishes its x in one press.
+    const held = storeOf(focus).read(focus.items).index
+    const index = itemAt(focus.items, at, { x, y }, held)
     // Another chart of the group stepped by key: this focus's lists scroll to it, a pointer's does not.
     set(index >= 0 ? index : null, state.source === 'keyboard')
   })

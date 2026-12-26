@@ -158,7 +158,6 @@ const EXEMPT: Exemption[] = [
     text: 'a stack',
     reason: 'a developer-facing description of a gap kind',
   },
-  { file: 'charts/parts/chart-card.tsx', text: 'fill', reason: 'a size prop value' },
   {
     file: 'charts/parts/chart-card-frame.tsx',
     text: 'default',

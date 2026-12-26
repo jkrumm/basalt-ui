@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { act } from 'react'
+import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import type { BoxSlot } from '../../core/ports'
@@ -439,6 +439,73 @@ describe('a throwing slot', () => {
   })
 })
 
+describe('the expanded chart', () => {
+  const dialogOf = (el: HTMLElement) =>
+    el.querySelector<HTMLDialogElement>('[data-slot="chart-expand-dialog"]')!
+  const open = (el: HTMLElement) =>
+    act(async () => el.querySelector<HTMLButtonElement>('[data-slot="chart-expand"]')?.click())
+
+  test('a slot that throws only there lands in the dialog, Retry runs it again, the card keeps its chart', async () => {
+    let calls = 0
+    let fail = true
+    const original = console.error
+    console.error = () => {}
+    try {
+      const el = await mount(
+        <ChartCard
+          title="Requests"
+          expand
+          chart={() => {
+            calls += 1
+            if (calls > 1 && fail) throw new Error('boom')
+            return <svg data-testid="plot" />
+          }}
+        />,
+      )
+      expect(calls).toBe(1)
+      await open(el)
+      expect(dialogOf(el).querySelector('[role="alert"]')?.textContent).toContain('Requests')
+      expect(el.querySelector('[data-slot="chart-box"] [role="alert"]')).toBeNull()
+      fail = false
+      await act(async () =>
+        dialogOf(el).querySelector<HTMLButtonElement>('[role="alert"] button')?.click(),
+      )
+      expect(dialogOf(el).querySelector('[data-testid="plot"]')).not.toBeNull()
+    } finally {
+      console.error = original
+    }
+  })
+
+  test('a slot that calls a hook draws in the dialog, only while it is open', async () => {
+    const original = console.error
+    const said: unknown[] = []
+    console.error = (...args: unknown[]) => said.push(args[0])
+    try {
+      const el = await mount(
+        <ChartCard
+          title="Requests"
+          expand
+          chart={() => {
+            const [name] = useState('plot')
+            return <svg data-testid={name} />
+          }}
+        />,
+      )
+      const plot = () => dialogOf(el).querySelector('[data-testid="plot"]')
+      expect(plot()).toBeNull()
+      await open(el)
+      expect(plot()).not.toBeNull()
+      await act(async () => {
+        dialogOf(el).dispatchEvent(new Event('close'))
+      })
+      expect(plot()).toBeNull()
+      expect(said).toEqual([])
+    } finally {
+      console.error = original
+    }
+  })
+})
+
 describe('chart context', () => {
   test('a chart inside the card knows it', () => {
     function Probe(): React.ReactNode {
@@ -605,6 +672,25 @@ describe('the ready frame declares the slots a loading, empty or failed frame ho
     )
     act(() => view.unmount())
     root.remove()
+  })
+
+  test('a loading card holds the footer of the last ready frame: gained, renamed and gone', async () => {
+    const el = await mount(null)
+    const frame = (props: Pick<ChartCardProps, 'phase' | 'footer'>) =>
+      act(async () => root?.render(<ChartCard title="R" chart={() => null} {...props} />))
+    const held = async (footer: ChartCardProps['footer']) => {
+      await frame({ footer })
+      await frame({ phase: 'loading' })
+      return el.querySelector('[data-slot="chart-footer"]')?.textContent ?? null
+    }
+    expect(await held(undefined)).toBeNull()
+    expect(
+      await held({ line: ['18 of 18'], end: { label: 'Evaluated', value: '14:20' } }),
+    ).toContain('Evaluated')
+    expect(await held({ line: ['18 of 18'], end: { label: 'Checked', value: '14:20' } })).toContain(
+      'Checked',
+    )
+    expect(await held(undefined)).toBeNull()
   })
 
   test('a card that was never ready has nothing to hold', () => {

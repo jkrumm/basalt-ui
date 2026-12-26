@@ -257,6 +257,20 @@ describe('chartWindow', () => {
     expect(view.domain).toEqual([day(0), day(10)])
   })
 
+  test('a custom window keeps every point of its last day and none of the next', () => {
+    const HOUR = 3_600_000
+    const at = (i: number, hours: number) => ({ t: new Date(day(i).getTime() + hours * HOUR) })
+    const custom = { preset: 'custom', from: '2026-01-02', to: '2026-01-04' } as const
+    const noons = Array.from({ length: 10 }, (_, i) => at(i, 12))
+    expect(chartWindow<{ t: Date }, '1m' | 'all'>(noons, (d) => d.t, custom, spans).domain).toEqual(
+      [at(1, 12).t, at(3, 12).t],
+    )
+    const midnights = Array.from({ length: 10 }, (_, i) => at(i, 0))
+    expect(
+      chartWindow<{ t: Date }, '1m' | 'all'>(midnights, (d) => d.t, custom, spans).domain,
+    ).toEqual([day(1), day(3)])
+  })
+
   test('no data is no window', () => {
     expect(chartWindow([], (d: { t: Date }) => d.t, { preset: 'all' }, spans).data).toEqual([])
   })

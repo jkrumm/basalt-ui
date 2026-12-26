@@ -68,6 +68,21 @@ describe('y ticks on the edges of a zone', () => {
     expect(ticks({ zones: [{ ...zone, from: -10, to: Number.POSITIVE_INFINITY }] })).toEqual([])
   })
 
+  test('a zone the legend toggled off has no edge tick, and the axis keeps its range', () => {
+    const named = { ...zone, to: 40, legend: { label: 'Normal' } }
+    const other = { ...zone, from: 6, to: 8 }
+    const scales = (hidden: ReadonlySet<string>) =>
+      scalesOf({ zones: [named, other], hidden }) as unknown as {
+        y: { scale: { domain: () => number[] }; axis: { ticks: { values: number[] } } }
+      }
+    const [shown, off] = [scales(new Set()), scales(new Set(['__zone-0']))]
+    expect(shown.y.axis.ticks.values).toContain(-4)
+    expect(off.y.axis.ticks.values).not.toContain(-4)
+    expect(off.y.axis.ticks.values).toContain(6)
+    expect(off.y.scale.domain()).toEqual(shown.y.scale.domain())
+    expect(off.y.scale.domain()[1]).toBeGreaterThanOrEqual(40)
+  })
+
   test('a tick list the page wrote is its own', () => {
     expect(ticks({ zones: [zone], y: { domain: [-10, 10], ticks: [-10, -5, 0, 5, 10] } })).toEqual([
       -10, -5, 0, 5, 10,

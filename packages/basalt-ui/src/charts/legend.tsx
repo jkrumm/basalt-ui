@@ -423,13 +423,14 @@ export function ChartLegend<T>(props: ChartLegendProps<T>): ReactElement | null 
   const auto = props.mode === 'auto'
   // A row that ellipsizes names what it cut in `title`: `auto` and a one-row legend.
   const titled = auto || props.oneRow === true
-  // Re-title when the entries change; a resize re-titles through the observer.
+  // Re-title when an entry or its text changes (a value may follow the focus); a resize re-titles through the observer.
   const signature = props.series.map((s) => s.key).join('|')
-  // `signature` is intentionally an extra dep: the titles must re-run when the entries change.
+  const texts = props.series.map((s) => [s.label, s.note, s.legendValue].join('|')).join('|')
+  // Both are intentionally extra deps: the titles must re-run when what the row prints changes.
   useLayoutEffect(() => {
     if (titled && rowRef.current !== null) titleClipped(rowRef.current)
-  }, [titled, signature])
-  // Same: `signature` re-subscribes the observer to the re-rendered row.
+  }, [titled, signature, texts])
+  // The keys alone re-subscribe the observer to the re-rendered row: a new text keeps it.
   useEffect(() => {
     const row = rowRef.current
     if (!titled || row === null || typeof ResizeObserver === 'undefined') return

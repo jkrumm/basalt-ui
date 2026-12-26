@@ -52,7 +52,7 @@ const dayOf = (iso: string): number => Date.parse(`${iso}T00:00:00Z`)
 
 /**
  * The window a range value picks out of `data` (sorted by `x`): a preset's span back from the last
- * datum (`'all'` the whole), a custom value its two days, both clamped to the data and snapped to the
+ * datum (`'all'` the whole), a custom value its two days, the last one whole, both clamped to the data and snapped to the
  * nearest data inside. `data` keeps the rows inside plus one on each side, so the line runs to the
  * plot's edges. An empty `data` gives the epoch and no rows.
  *
@@ -75,7 +75,7 @@ export function chartWindow<D, P extends string>(
   let [lo, hi] = [first, last]
   if (value.preset === 'custom' && value.from !== undefined && value.to !== undefined) {
     lo = dayOf(value.from)
-    hi = dayOf(value.to)
+    hi = dayOf(value.to) + DAY_MS - 1
   } else {
     const span = spans[value.preset as P]
     if (typeof span === 'number') lo = last - span * DAY_MS

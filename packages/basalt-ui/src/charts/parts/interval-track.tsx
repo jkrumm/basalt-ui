@@ -410,17 +410,17 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
 
   const definition = useMemo<CartesianDefinition>(() => {
     const { items, laneCounts, tops, total } = model
-    const extents = rows.map((r) => {
-      const e = rowExtent?.(r) ?? null
-      return e === null ? null : ([toNum(e[0]), toNum(e[1])] as const)
-    })
+    const given = rows.map((r) => rowExtent?.(r) ?? null)
+    const extents = given.map((e) => (e === null ? null : ([toNum(e[0]), toNum(e[1])] as const)))
     const xs = [
       ...items.flatMap((it) => [it.start, it.end]),
       ...extents.flatMap((e) => (e === null ? [] : [...e])),
     ]
     const first = data[0]
     const isDate =
-      (first !== undefined && getStart(first) instanceof Date) || xDomain?.[0] instanceof Date
+      (first !== undefined && getStart(first) instanceof Date) ||
+      xDomain?.[0] instanceof Date ||
+      given.find((e) => e !== null)?.[0] instanceof Date
     const domain =
       xDomain === undefined ? undefined : ([toNum(xDomain[0]), toNum(xDomain[1])] as const)
     const xModel = xScaleFor<number>(xs.length > 0 ? xs : [0, 1], false, domain)

@@ -305,6 +305,26 @@ describe('IntervalTrack default x text', () => {
     expect(ticks.filter((t) => /[km]$/.test(t))).toEqual([])
   })
 
+  test('row extents that are dates make a date axis before any span is there', async () => {
+    const at = (h: number) => new Date(Date.UTC(2026, 10, 13, h))
+    const el = await mount(
+      <IntervalTrack<Span, Date>
+        label="Day"
+        data={[]}
+        rows={['Sun', 'Mon']}
+        getRow={(d) => d.day}
+        getStart={() => at(0)}
+        getEnd={() => null}
+        rowExtent={(row) => (row === 'Sun' ? null : [at(8), at(18)])}
+        series={SERIES}
+        getSeries={(d) => d.kind}
+      />,
+    )
+    const ticks = axisText(el)
+    expect(ticks.filter((t) => /^\d\d:\d\d$/.test(t)).length).toBeGreaterThan(1)
+    expect(ticks.filter((t) => /\d{4,}|\d,\d{3}/.test(t))).toEqual([])
+  })
+
   test('hourly dates on one day read as clock times, not one repeated day', async () => {
     const at = (h: number) => new Date(Date.UTC(2026, 10, 13, h))
     const el = await mount(

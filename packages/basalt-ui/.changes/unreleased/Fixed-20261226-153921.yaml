@@ -1,0 +1,5 @@
+kind: Fixed
+body: The arrow keys step through chart items that share an x value on a chart with `focus`; ArrowRight no longer sticks on the first.
+time: 2026-12-26T15:39:21.677437+01:00
+custom:
+    Issues: "11943"

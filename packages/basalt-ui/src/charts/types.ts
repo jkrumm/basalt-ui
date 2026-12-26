@@ -198,7 +198,8 @@ export type ZoneSpec = {
    * Names the band in the legend (its fill as the swatch, a bar by default), so a zone chart keeps
    * a key at 390 and needs no always-`null` series. `mark` is the swatch shape. `color` is the
    * swatch when the fill is a whisper-alpha wash a 10px swatch would lose (default: the fill, a
-   * status tint mapped to its solid).
+   * status tint mapped to its solid). A toggle hides the band and its edge ticks; the axis keeps
+   * its range.
    */
   legend?:
     | { label: string; mark?: 'line' | 'bar' | undefined; color?: string | undefined }

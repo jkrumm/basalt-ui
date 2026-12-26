@@ -95,11 +95,25 @@ describe("a colorBy ramp that is another series' row adds no row of its own", ()
     const labels = content([{ ...score, colorBy: { ...colorBy, ramp: 'good-bad' } }]).rows.map(
       (r) => r.label,
     )
-    expect(labels).toEqual(['Score', 'Score'])
+    expect(labels).toEqual(['Score'])
     const both = content([score, { ...price, colorBy: { ...colorBy, ramp: 'good-bad' } }]).rows.map(
       (r) => r.label,
     )
     expect(both).toEqual(['Score', 'Price'])
+  })
+
+  test('a line colored by its own value keeps a ramp row that prints something else', () => {
+    const graded = { ...colorBy, format: (n: number) => (n > 10 ? 'high' : 'low') }
+    expect(content([{ ...score, colorBy: graded }]).rows.map((r) => r.label)).toEqual([
+      'Score',
+      'Score',
+    ])
+  })
+
+  test('a line colored by another reading keeps the ramp row where both print one number', () => {
+    // Row 2 has score 20: the two readings meet there alone.
+    const meets = { ...price, getValue: (d: Row) => (d.t === 2 ? 20 : d.price) }
+    expect(content([{ ...meets, colorBy }]).rows.map((r) => r.label)).toEqual(['Price', 'Score'])
   })
 
   test('a price colored by a score the chart does not draw keeps the ramp row', () => {
