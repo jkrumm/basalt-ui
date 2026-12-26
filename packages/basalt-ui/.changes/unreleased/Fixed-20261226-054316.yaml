@@ -1,0 +1,5 @@
+kind: Fixed
+body: A build of a standalone Astro site, with basalt-ui in its own node_modules, no longer ships classes of basalt-ui files the site never reaches.
+time: 2026-12-26T05:43:16.233692+01:00
+custom:
+    Issues: "11444"
