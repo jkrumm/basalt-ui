@@ -522,6 +522,9 @@ export const unknownBadgeKey: NavBadges<typeof NAV> = {
 // ── 17. two badges on a row ──────────────────────────────────────────────────────────────────────
 
 export const countBadge: NavBadge = { count: 2, attention: true }
+export const tonedDot: NavBadge = { dot: true, tone: 'bad', label: 'Factory down' }
+// @ts-expect-error `tone` belongs to the dot only: a count has `attention`
+export const toneOnCount: NavBadge = { count: 2, tone: 'warn' }
 export const dotBadge: NavBadge = { dot: true }
 export const labelledDot: NavBadge = { dot: true, label: (locale) => locale }
 // @ts-expect-error a row carries ONE badge: a count or a dot, never both

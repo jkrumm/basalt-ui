@@ -191,6 +191,28 @@ describe('badges', () => {
     expect(tone('Plain, 2')).toBe('neutral')
   })
 
+  test('a dot takes a warn or bad tone, collapsed and expanded; without one it stays muted', async () => {
+    await renderRows(
+      rowOf([item('w', 'Warn'), item('b', 'Bad'), item('n', 'None')], {
+        badges: {
+          w: { dot: true, tone: 'warn' },
+          b: { dot: true, tone: 'bad' },
+          n: { dot: true },
+        },
+      }),
+    )
+    for (const [name, fill] of [
+      ['Warn', 'bg-warn'],
+      ['Bad', 'bg-bad'],
+      ['None', 'bg-muted-foreground'],
+    ] as const) {
+      const row = screen.getByRole('link', { name })
+      for (const slot of ['shell-rail-dot', 'shell-rail-row-badge']) {
+        expect(row.querySelector(`[data-slot="${slot}"]`)?.className).toContain(fill)
+      }
+    }
+  })
+
   test('a parent shows the dot for a badge that only a child carries', async () => {
     const rows = rowOf([item('p', 'Parent', { children: [item('k', 'Kid')] })], {
       badges: { k: { count: 1 } },

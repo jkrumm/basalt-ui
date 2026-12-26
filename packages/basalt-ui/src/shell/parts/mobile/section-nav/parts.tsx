@@ -7,9 +7,9 @@ import { cn } from '../../../../core/cn'
 import type { Format } from '../../../../core/format'
 import type { IconComponent } from '../../../../core/ports'
 import { CountBadge } from '../../../../ui/badge'
-import { isLit } from '../../../core/badges'
+import { badgeTone, isLit } from '../../../core/badges'
 import type { NavBadge } from '../../../core/types'
-import { dotWords, monogramOf, rowName } from '../../rail-text'
+import { dotFill, dotWords, monogramOf, rowName } from '../../rail-text'
 import { shell } from '../../../../core/messages/shell'
 import type { Translate } from '../../../../core/messages/use-messages'
 
@@ -85,7 +85,7 @@ export function IconBadge({
         className={cn(
           'absolute end-1.5 -top-0.5 size-2.5 rounded-full ring-2',
           ringClass,
-          attention ? 'bg-warn' : 'bg-brand-fill',
+          dotFill(badgeTone(badge), 'bg-brand-fill'),
         )}
       />
     )

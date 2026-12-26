@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import type { Mock } from 'bun:test'
-import { badgeTone, isLit, rollupBadges } from './badges'
+import { badgeTone, isLit, litAttentionIds, rollupBadges } from './badges'
 import type { RailBlock } from '../contract'
 import { phoneGroups } from './phone-groups'
 import type { PhoneRow } from './phone-groups'
@@ -44,6 +44,19 @@ describe('rollupBadges', () => {
   test('counts sum, dots alone give a dot, nothing lit gives null', () => {
     expect(rollupBadges([{ count: 2 }, { count: 3 }])).toEqual({ count: 5 })
     expect(rollupBadges([{ dot: true }, null, undefined])).toEqual({ dot: true })
+    // The worst tone of the dots under it, on a count too; a tone is no attention badge.
+    expect(
+      rollupBadges([
+        { dot: true, tone: 'bad' },
+        { dot: true, tone: 'warn' },
+      ]),
+    ).toEqual({ dot: true, tone: 'bad' })
+    expect(rollupBadges([{ count: 2 }, { dot: true, tone: 'warn' }])).toEqual({
+      count: 2,
+      tone: 'warn',
+    })
+    expect(badgeTone({ dot: true, tone: 'bad', attention: true })).toBe('bad')
+    expect(litAttentionIds({ a: { dot: true, tone: 'bad' } })).toEqual([])
     expect(rollupBadges([{ dot: true }, { count: 1 }])).toEqual({ count: 1 })
     expect(rollupBadges([{ count: 0 }, null])).toBeNull()
     expect(rollupBadges([])).toBeNull()

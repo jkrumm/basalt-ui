@@ -254,6 +254,27 @@ describe('the section bar', () => {
     expect(screen.getByRole('button', { name: 'Main, 6' })).not.toBeNull()
   })
 
+  test('a toned dot is drawn in its tone on the bar and in the tray; a section takes the worst', async () => {
+    await mount([], {
+      badges: {
+        users: { dot: true, tone: 'warn' },
+        alerts: { dot: true, tone: 'warn' },
+        jobs: { dot: true, tone: 'bad' },
+      },
+    })
+    await found('shell-phone-bar')
+    const fill = (name: RegExp, role: 'link' | 'button') =>
+      screen.getByRole(role, { name }).querySelector('[aria-hidden="true"].size-2\\.5')?.className
+    expect(fill(/^Admin, new/, 'link')).toContain('bg-warn')
+    expect(fill(/^Ops, new/, 'button')).toContain('bg-bad')
+    fireEvent.click(screen.getByRole('button', { name: /^Ops, new/ }))
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Jobs' })).not.toBeNull())
+    const tray = (name: string) =>
+      screen.getByRole('link', { name }).querySelector('.size-2')?.className
+    expect(tray('Alerts')).toContain('bg-warn')
+    expect(tray('Jobs')).toContain('bg-bad')
+  })
+
   test('a dot says "new", or its own words in the slot and the tray row', async () => {
     await mount([], { badges: { jobs: { dot: true } } })
     await found('shell-phone-bar')

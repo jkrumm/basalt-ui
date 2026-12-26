@@ -3,14 +3,14 @@
  * learn what their subtree carries (concept section 1 row "Nav badges").
  *
  * A badge is a count, a dot or nothing. It is neutral unless `attention: true`, which maps to ONE
- * fixed warn color: attention never escalates with how many badges carry it. Two attention badges
+ * fixed warn color, or a dot says its own `tone`: attention never escalates with how many badges carry it. Two attention badges
  * lit at once is a "never" (concept section 8, rung 8): attention that marks two places marks none,
  * so the projector raises a dev assertion once.
  */
-import type { BadgeMap, NavBadge } from './types'
+import type { BadgeMap, DotTone, NavBadge } from './types'
 
-/** The two colors a badge has. `warn` is the one attention color. */
-export type BadgeTone = 'neutral' | 'warn'
+/** The colors a badge's dot has. `warn` is the attention color; `bad` only a dot's own tone gives. */
+export type BadgeTone = 'neutral' | DotTone
 
 /** Lit: a dot, or a count above zero. `count: 0` renders nothing and rolls up as nothing. */
 export function isLit(badge: NavBadge | null | undefined): badge is NavBadge {
@@ -19,25 +19,30 @@ export function isLit(badge: NavBadge | null | undefined): badge is NavBadge {
 }
 
 export function badgeTone(badge: NavBadge | null | undefined): BadgeTone {
-  return isLit(badge) && badge.attention === true ? 'warn' : 'neutral'
+  if (!isLit(badge)) return 'neutral'
+  return badge.tone ?? (badge.attention === true ? 'warn' : 'neutral')
 }
 
 /**
  * Folds badges into one: the sum of the lit counts, else a dot when only dots are lit, else `null`.
  * `attention` is set when any lit badge carries it, so the rollup shows the one warn color. A dot
  * keeps a `label` only when every lit dot carries that same one: two meanings have no one word.
+ * The rollup carries the worst `tone` (`bad` over `warn`), on a count too, so the collapsed rail's
+ * dot keeps it.
  */
 export function rollupBadges(badges: Iterable<NavBadge | null | undefined>): NavBadge | null {
   let count = 0
   const dots = new Set<Extract<NavBadge, { dot: true }>['label']>()
   let attention = false
+  let tone: DotTone | undefined
   for (const badge of badges) {
     if (!isLit(badge)) continue
     if (badge.attention === true) attention = true
+    if (badge.tone !== undefined && tone !== 'bad') tone = badge.tone
     if ('dot' in badge) dots.add(badge.label)
     else count += badge.count
   }
-  const tint = attention ? { attention: true } : {}
+  const tint = { ...(attention && { attention: true }), ...(tone !== undefined && { tone }) }
   if (count > 0) return { count, ...tint }
   if (dots.size === 0) return null
   const [label] = dots

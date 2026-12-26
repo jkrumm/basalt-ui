@@ -155,11 +155,12 @@ export type DefinedNav = AnyNavConfig & { readonly [builtByDefineNav]: true }
 /**
  * One badge per row: a count (optionally attention-tinted) or a dot, never both. A dot's `label` is
  * what it means, said after the row's name ("Settings, connection lost"); never drawn. Without one
- * the phone bar says "new".
+ * the phone bar says "new". A dot's `tone` colors it for a state (`warn` or `bad`); give it a
+ * `label` too, so the state is not told by color alone.
  */
 export type NavBadge =
-  | { count: number; attention?: boolean; dot?: never; label?: never }
-  | { dot: true; count?: never; attention?: never; label?: LazyLabel }
+  | { count: number; attention?: boolean; dot?: never; label?: never; tone?: never }
+  | { dot: true; count?: never; attention?: never; label?: LazyLabel; tone?: 'warn' | 'bad' }
 
 /** Keys are typed from the declared nav; a typo is a compile error. */
 export type NavBadges<N> = Partial<Record<NavItemId<N>, NavBadge>>
