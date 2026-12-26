@@ -109,7 +109,8 @@ describe('cycle waivers', () => {
 
   test('classify covers an item by route and assertion', () => {
     const failure = 'axe: 1 violation\n  color-contrast (serious) on x'
-    const { unexpected } = classify('/charts', [failure])
+    const known = [{ route: '/charts', assertion: 'axe', item: /^color-contrast/, owner: 'row' }]
+    const { unexpected } = classify('/charts', [failure], known)
     expect(unexpected).toEqual([])
   })
 })

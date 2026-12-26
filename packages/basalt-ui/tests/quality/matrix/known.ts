@@ -12,6 +12,7 @@ const CYCLE_DIRS: readonly string[] = [join(PLAYGROUND, 'src/cycle'), join(EXPRE
  * stands; the item stays visible in the run output. Nothing is waived by assertion or route alone: a
  * failure with any item no entry covers fails the cell. In a whole run (and the full one) an entry that
  * matched nothing fails too, so a fix removes its line instead of leaving a waiver behind.
+ * So a waiver has to match in a whole run's cells: a finding only `full` sees cannot be waived.
  */
 export interface KnownFinding {
   /** Route path, or `*` for every route. */
@@ -105,41 +106,6 @@ export const KNOWN: readonly KnownFinding[] = [
       'forms: the checkbox matrix scrolls sideways under the pseudo-locale and clips the last column rings',
   },
   {
-    route: '/overview',
-    assertion: 'ringWalk',
-    // The pseudo catalog prints `Filters` as `[Ƒîļţéŕš~~~]`.
-    item: /(select-trigger\] "Range"|button\[button\] "(Filters|\[Ƒîļţéŕš~+\])").*outline is clipped/,
-    owner: 'controls: the range select and Filters button rings are clipped by the page bar',
-  },
-  {
-    route: '/overview',
-    assertion: 'ringWalk',
-    item: /filter-set-pill\]>button\[button\] "Region: All regions".*outline is clipped by main/,
-    owner:
-      'playground /overview: the page body holds a FilterSet with no `Page` gutter, so its first pill sits on the edge of main',
-  },
-  {
-    route: '/overview',
-    assertion: 'ringWalk',
-    item: /svg "Requests per day, 30 day.*outline contrast 1\.8\d:1/,
-    owner: 'charts: focusable plot ring contrast (as /charts)',
-  },
-  {
-    route: '/scenarios/mdx',
-    assertion: 'axe',
-    item: /^color-contrast \(serious\)|^\.text_/,
-    owner: 'provider: the fallback text contrast the mdx scenario renders (not owned here)',
-  },
-  // The three entries below were hidden while the playground mounted the 2.x provider: under it the
-  // route threw in the matrix's Bun bundle (an uncompiled .mdx) and the cells graded the error shell.
-  {
-    route: '/scenarios/mdx',
-    assertion: 'ringWalk',
-    item: /div\[prose\]>div\[tabs\]>div\[tabs-list\]>button\[tabs-trigger\] "bun".*outline is clipped by div/,
-    owner:
-      'ui/tabs: the tab list scrolls sideways, so its overflow clips the trigger ring (as /overview)',
-  },
-  {
     route: '/scenarios/mdx',
     assertion: 'forcedColors',
     item: /\[code-block\] div \d+x\d+/,
@@ -160,46 +126,6 @@ export const KNOWN: readonly KnownFinding[] = [
     item: /\[code-block\] div \d+x\d+/,
     owner:
       'content: the CodeBlock frame has no border or outline under forced-colors (as /scenarios/mdx)',
-  },
-  {
-    route: '/overview',
-    assertion: 'ringWalk',
-    item: /button "More information": no focus outline/,
-    owner: 'cards: info button has no focus ring',
-  },
-  {
-    route: '*',
-    assertion: 'ringWalk',
-    item: /shell-rail-toggle.*outline is clipped by div/,
-    owner: 'shell: brand zone clips the rail toggle ring',
-  },
-  {
-    route: '/charts',
-    assertion: 'axe',
-    item: /^color-contrast \(serious\)/,
-    owner: 'charts: legend label contrast (light)',
-  },
-  {
-    route: '/charts',
-    assertion: 'ringWalk',
-    item: /svg ".*outline contrast 1\.74:1/,
-    owner: 'charts: focusable plot ring contrast',
-  },
-  // /kit/tree is the tree proof (Issue 3826).
-  {
-    route: '/kit/tree',
-    assertion: 'ringWalk',
-    item: /tfoot\[table-footer\]>tr\[table-row\]>td\[table-cell\]>button\[pressable\] ".*outline is clipped by div/,
-    owner:
-      'table: a footer sum button sits flush at the bottom of the body scrollport, which clips its ring',
-  },
-  // /table is the v3 DataTable exemplar (v3-table-t5-exemplar); its other findings are fixed in src/table.
-  {
-    route: '/table',
-    assertion: 'ringWalk',
-    item: /td\[table-cell\]>span\[table-select-cell\]>div\[select\]>button\[select-trigger\] ".*outline is clipped by div/,
-    owner:
-      'table: the inline select in a cell sits flush in the scrollport, which clips its ring; the 390 walk reaches it now that the page bar folds its filters into one Filters button (fewer stops before the table)',
   },
 ]
 
