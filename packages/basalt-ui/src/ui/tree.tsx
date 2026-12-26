@@ -249,7 +249,7 @@ export type TreeProps<T extends { id: string }> = {
   itemLabel: (item: T) => string
   /** A folder's children, `'load'` for children `loadChildren` fetches on first open, `undefined` for a leaf. Read with `items`: a new array of nodes is new data. */
   itemChildren: (item: T) => TreeChildren<NoInfer<T>>
-  /** Fetches a `'load'` folder's children the first time it opens; a loading row shows meanwhile. */
+  /** Fetches a `'load'` folder's children the first time it opens (a loading row shows meanwhile) and again after an edit inside it (the old list shows meanwhile). */
   loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>) | undefined
   /** A node's own page: its row is a link through the installed `LinkComponent`, so Cmd or middle click opens a new tab, Enter follows it and only the chevron and the arrows open such a folder. With no router, a path from data is `inAppHref(path)`. */
   itemHref?: ((item: T) => LinkHref | undefined) | undefined
@@ -702,6 +702,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         if (!latest()) return
         if (loaded.has(id)) stale.current.add(id)
         else failed.current.add(id)
+        // A node `create` named did not arrive: a later fetch must not open its rename box.
+        setPendingRename(null)
         console.error(`basalt-ui: the children of "${id}" did not load.`, error)
         setLoading((old) => without(old, id))
       },
