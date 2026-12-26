@@ -1,0 +1,5 @@
+kind: Fixed
+body: Enter selects the focused datum of a CartesianChart that takes both focus and selection; on the selected one it proposes null.
+time: 2026-12-26T23:16:17.813703+01:00
+custom:
+    Issues: "11929"

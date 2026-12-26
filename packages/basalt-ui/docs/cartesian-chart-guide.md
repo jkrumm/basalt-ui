@@ -70,7 +70,8 @@ one stacked series per category. A bar of 0 draws no mark and still takes focus.
 ## Selection
 
 `selection={{ selected, onSelect }}` makes a click and the Enter key on a point propose that datum to
-`onSelect`; a click on the blank plot proposes `null` while something is selected. The selected datum
+`onSelect`; a click on the blank plot proposes `null` while something is selected. With `focus`,
+Enter proposes the focused datum, and `null` on the selected one. The selected datum
 is ringed at its own value, so on stacked or normalized `Bars` the ring does not follow the segment.
 The server render draws the ring and attaches no handler.
 

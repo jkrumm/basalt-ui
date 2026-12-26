@@ -5,7 +5,7 @@
  * wrapper is the one tab stop; the engine's own keyboard is off.
  */
 import { afterEach, describe, expect, test } from 'bun:test'
-import { act } from 'react'
+import { act, useState } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { settle } from '../../tests/support/settle'
@@ -230,5 +230,52 @@ describe('two items at one x', () => {
     }
     expect(await walk('ArrowRight', 4)).toEqual(['a', 'b', 'c', 'd'])
     expect(await walk('ArrowLeft', 3)).toEqual(['c', 'b', 'a'])
+  })
+})
+
+function Selecting(props: { picked: (Stage | null)[] }) {
+  const focus = useChartFocus(STAGES, { announce: (d) => d.stage })
+  const [selected, setSelected] = useState<Stage | null>(null)
+  return (
+    <CartesianChart
+      label="Pace"
+      data={STAGES}
+      x={{ value: (d) => d.stage }}
+      series={[{ key: 'behind', label: 'Behind', color: COLOR, mark: 'bar', y: (d) => d.behind }]}
+      cursor="focus-select"
+      focus={focus}
+      selection={{
+        selected,
+        onSelect: (d) => {
+          props.picked.push(d)
+          setSelected(d)
+        },
+      }}
+    />
+  )
+}
+
+describe('CartesianChart focus with selection', () => {
+  test('Enter proposes the stepped datum, and null on the selected one', async () => {
+    const picked: (Stage | null)[] = []
+    const el = await mount(<Selecting picked={picked} />)
+    const wrap = el.querySelector('[data-chart-focus]') as Element
+    await press(wrap, 'Enter')
+    expect(picked).toEqual([])
+    await press(wrap, 'ArrowRight')
+    await press(wrap, 'ArrowRight')
+    await press(wrap, 'Enter')
+    expect(picked).toEqual([STAGES[1]!])
+    await press(wrap, 'Enter')
+    expect(picked).toEqual([STAGES[1]!, null])
+  })
+
+  test('a control inside the chart keeps its own Enter', async () => {
+    const picked: (Stage | null)[] = []
+    const el = await mount(<Selecting picked={picked} />)
+    const wrap = el.querySelector('[data-chart-focus]') as Element
+    await press(wrap, 'ArrowRight')
+    await press(el.querySelector('svg') as Element, 'Enter')
+    expect(picked).toEqual([])
   })
 })
