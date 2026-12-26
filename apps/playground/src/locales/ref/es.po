@@ -280,6 +280,10 @@ msgid "No schedule entry has the id {id}."
 msgstr "No hay ninguna entrada de calendario con el id {id}."
 
 #: src/demo/ref-words.ts
+msgid "Undo"
+msgstr "Deshacer"
+
+#: src/demo/ref-words.ts
 msgid "Straight to the line, no inspection."
 msgstr "Directo a línea, sin inspección."
 
@@ -797,6 +801,10 @@ msgid "Top up to the maximum whenever stock falls below the minimum."
 msgstr "Reponer hasta el máximo cada vez que las existencias bajen del mínimo."
 
 #: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation deleted.} other {# conversations deleted.}}"
+msgstr "{count, plural, one {Conversación eliminada.} other {# conversaciones eliminadas.}}"
+
+#: src/demo/ref-words.ts
 msgid "Write the mail. Shift and Enter start a new line."
 msgstr "Escribe el correo. Mayús y Intro crean una nueva línea."
 
@@ -905,6 +913,10 @@ msgstr "Plazo de entrega indicado"
 #: src/demo/ref-words.ts
 msgid "Email"
 msgstr "Correo"
+
+#: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation archived.} other {# conversations archived.}}"
+msgstr "{count, plural, one {Conversación archivada.} other {# conversaciones archivadas.}}"
 
 #: src/demo/ref-words.ts
 msgid "Long lead"
@@ -1093,6 +1105,10 @@ msgstr "Entrega"
 #: src/demo/ref-words.ts
 msgid "Order confirmations from these domains match their order on their own."
 msgstr "Las confirmaciones de pedido de estos dominios se asocian solas a su pedido."
+
+#: src/demo/ref-words.ts
+msgid "Press Z to undo."
+msgstr "Pulsa Z para deshacer."
 
 #: src/demo/ref-words.ts
 msgid "Events and channels"

@@ -280,6 +280,10 @@ msgid "No schedule entry has the id {id}."
 msgstr "没有 ID 为 {id} 的日程条目。"
 
 #: src/demo/ref-words.ts
+msgid "Undo"
+msgstr "撤销"
+
+#: src/demo/ref-words.ts
 msgid "Straight to the line, no inspection."
 msgstr "直送产线，不作检验。"
 
@@ -797,6 +801,10 @@ msgid "Top up to the maximum whenever stock falls below the minimum."
 msgstr "库存低于最低值时，补足到最高值。"
 
 #: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation deleted.} other {# conversations deleted.}}"
+msgstr "{count, plural, other {已删除 # 个对话。}}"
+
+#: src/demo/ref-words.ts
 msgid "Write the mail. Shift and Enter start a new line."
 msgstr "撰写邮件。Shift 加 Enter 换行。"
 
@@ -905,6 +913,10 @@ msgstr "报价交货周期"
 #: src/demo/ref-words.ts
 msgid "Email"
 msgstr "邮箱"
+
+#: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation archived.} other {# conversations archived.}}"
+msgstr "{count, plural, other {已归档 # 个对话。}}"
 
 #: src/demo/ref-words.ts
 msgid "Long lead"
@@ -1093,6 +1105,10 @@ msgstr "到货"
 #: src/demo/ref-words.ts
 msgid "Order confirmations from these domains match their order on their own."
 msgstr "来自这些域名的订单确认函将自动与订单匹配。"
+
+#: src/demo/ref-words.ts
+msgid "Press Z to undo."
+msgstr "按 Z 撤销。"
 
 #: src/demo/ref-words.ts
 msgid "Events and channels"

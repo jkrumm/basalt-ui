@@ -416,6 +416,14 @@ export function useMailboxWords(): MailboxWords {
     nothingToRead: t`Nothing to read.`,
     unreadInInbox: (unread) =>
       t`${unread} unread in the inbox. Pick a conversation to read it here.`,
+    toast: {
+      archived: (count) =>
+        plural(count, { one: 'Conversation archived.', other: '# conversations archived.' }),
+      deleted: (count) =>
+        plural(count, { one: 'Conversation deleted.', other: '# conversations deleted.' }),
+      undoKey: t`Press Z to undo.`,
+      undo: t`Undo`,
+    },
     bulk: {
       archive: t`Archive`,
       markRead: t`Mark read`,
