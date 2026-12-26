@@ -925,6 +925,7 @@ const digest = (dir: string, file: string): string | null => {
 }
 
 const REPLACED_NOTE = 'replaced by the wrapper that holds its data-phase'
+const NOT_DRAWN_NOTE = 'not drawn when empty'
 
 /** `empty`/`loading`/`error`: reload with `shot-state=<state>` once an anchor declares it and crop each that does; a crop identical to its ready crop is `ignored`, unless the ready crop already draws that state. */
 async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
@@ -966,6 +967,8 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
     return
   }
   c.facts = here
+  // A card drawn only with data: the page still draws other anchors, so the empty state itself rendered.
+  const hides = state === 'empty' && rest.anchors.some((n) => here.anchors.includes(n))
   for (const name of new Set([...rest.anchors, ...here.anchors])) {
     const inRest = rest.anchors.includes(name)
     if (inRest && !declaring.includes(name)) {
@@ -976,7 +979,9 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
         ? { status: 'absent', note: 'declared absent in this state' }
         : rest.inherited?.includes(name)
           ? { status: 'absent', note: REPLACED_NOTE }
-          : { status: 'error', note: 'anchor absent in this state' }
+          : hides
+            ? { status: 'skipped', note: NOT_DRAWN_NOTE }
+            : { status: 'error', note: 'anchor absent in this state' }
       record(c, { name, state, ...gone } as Outcome)
     } else {
       const note = inRest ? undefined : 'anchor only present in this state'
@@ -994,8 +999,10 @@ async function captureUrlState(c: Ctx, state: ShotState): Promise<void> {
       }
     }
   }
-  // The wrapper's own state is in no anchor's crop: the full page is its frame.
-  if (c.shots.some((s) => s.state === state && s.note === REPLACED_NOTE))
+  // What stands there instead (a wrapper's state, or nothing) is in no anchor's crop: the full page is its frame.
+  if (
+    c.shots.some((s) => s.state === state && [REPLACED_NOTE, NOT_DRAWN_NOTE].includes(s.note ?? ''))
+  )
     await attempt(c, PAGE_ANCHOR, state, (path) => fullPage(c, path))
   c.facts = rest
 }

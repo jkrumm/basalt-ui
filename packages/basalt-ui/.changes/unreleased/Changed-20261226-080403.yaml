@@ -1,0 +1,5 @@
+kind: Changed
+body: '`basalt-ui shot` records a card that the empty state does not draw as skipped, not failed, when the page still draws another anchor; it adds that state''s full-page shot.'
+time: 2026-12-26T08:04:03.577603+01:00
+custom:
+    Issues: "11712"
