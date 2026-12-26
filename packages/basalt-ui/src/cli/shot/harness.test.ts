@@ -478,7 +478,8 @@ async function shoot(
       // leaves `loading` later needs a wait: `anchorWaitMs` bounds that poll too.
       anchorWaitMs: 0,
       settleMs: 0,
-      log: () => undefined,
+      // An `error` shot logs its reason (which step ran out of time): a red run has to show it.
+      log: (line) => console.log(line),
     })
     const context = await browser.newContext({
       viewport: { width: 800, height: 600 },
