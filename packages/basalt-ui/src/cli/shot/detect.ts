@@ -12,7 +12,7 @@
  * | craft-7/states-ignored          | content | P1; P2 when rest already draws the state    |
  * | craft-1/scale-error             | layout  | P1                                          |
  * | craft-1/off-scale-inset, -gap   | layout  | P1; P3 when every off value is within 1 px  |
- * | craft-3/empty-region            | layout  | P1 (not on a site)                          |
+ * | craft-3/empty-region            | layout  | P1 (not on a site; data-shot-short)         |
  * | craft-6/overlap, -hit-floor, -document-overflow | layout | P1                      |
  * | craft-6/control-overlap         | layout  | P1                                          |
  * | craft-6/picture-over-text, -leaves-tile | layout | P1                             |
@@ -34,6 +34,9 @@
  * A site round (`metrics.json` `rubric: "content"`, written when the root the shot runs under is a `site`, or every served page is one in a directory holding a site and an app) is read by the content
  * rubric: no text or figure size cap, no empty region, and no nested radius step where
  * the parent's padding on every side is at least its radius; every other rule stays.
+ *
+ * A box marked `data-shot-short="<reason>"` (a reading pane holding one short document) counts as filled for craft-3/empty-region
+ * alone; its content is measured as any other, and an empty reason declares nothing. The run lists it.
  *
  * A subtree under `data-shot-exclude="<name>"` takes no craft-1 or craft-2 finding; the document's overflow (craft-6) still counts it. The run lists it.
  *
@@ -555,13 +558,17 @@ export function detectFindings(m: ShotMetrics, lint?: LintReport): Finding[] {
   return sortFindings([...grouped.values()])
 }
 
-/** The subtrees `data-shot-exclude` left unmeasured, one entry a route and name. */
-export function excludedOf(m: ShotMetrics): { route: string; name: string }[] {
-  const entries = (m.pages ?? []).flatMap(({ route, excluded = [] }) =>
-    excluded.map((name) => ({ route, name })),
+/** What a page declared away, one entry a route and name. */
+function declaredOf(m: ShotMetrics, key: 'excluded' | 'short'): { route: string; name: string }[] {
+  const entries = (m.pages ?? []).flatMap((page) =>
+    (page[key] ?? []).map((name) => ({ route: page.route, name })),
   )
   return [...new Map(entries.map((e) => [`${e.route} ${e.name}`, e])).values()]
 }
+
+/** The subtrees `data-shot-exclude` left unmeasured. */
+export const excludedOf = (m: ShotMetrics): { route: string; name: string }[] =>
+  declaredOf(m, 'excluded')
 
 /** Content, then layout, then style; within a layer the most severe first. */
 function sortFindings(findings: Finding[]): Finding[] {
@@ -780,6 +787,7 @@ export async function detect(
       : facts
     const counts = countsOf(findings)
     const excluded = metrics ? excludedOf(metrics) : []
+    const short = metrics ? declaredOf(metrics, 'short') : []
     const score = metrics && metrics.anchors.length > 0 ? scoreOf(findings) : null
     const scoreText =
       score !== null
@@ -803,6 +811,7 @@ export async function detect(
               score,
               findings,
               ...(excluded.length > 0 && { excluded }),
+              ...(short.length > 0 && { short }),
             },
             null,
             2,
@@ -827,6 +836,8 @@ export async function detect(
     for (const line of table(findings, metrics)) log(line)
     for (const { route, name } of excluded)
       log(`[detect] excluded from the measured checks: ${route} ${name}`)
+    for (const { route, name } of short)
+      log(`[detect] declared short, no empty region inside: ${route} ${name}`)
     return counts.P0 + counts.P1 > 0 ? 2 : 0
   } catch (error) {
     if (!(error instanceof DetectError)) throw error

@@ -136,6 +136,8 @@ type PageFacts = {
   cut?: CutFigure[]
   /** The outermost `data-shot-exclude` subtrees, by name, when there is one. */
   excluded?: string[]
+  /** The reasons of the `data-shot-short` boxes, when there is one. */
+  short?: string[]
 }
 
 /** Everything one page visit shares. */
@@ -427,6 +429,10 @@ export function readFactsInPage(slots: string[]): PageFacts {
         [el.tagName.toLowerCase(), el.classList.item(0)].filter(Boolean).join('.'),
     )
   if (excluded.length > 0) facts.excluded = excluded
+  const short = Array.from(document.querySelectorAll('[data-shot-short]')).flatMap(
+    (el) => el.getAttribute('data-shot-short')?.trim() || [],
+  )
+  if (short.length > 0) facts.short = short
   const root = document.documentElement
   facts.content = document.body ? document.body.innerText : ''
   facts.overflowX = Math.max(0, root.scrollWidth - root.clientWidth)
@@ -1139,7 +1145,7 @@ async function capturePage(args: Visit): Promise<PageRun> {
     if (c.problems.length > 0) spoil(out.fold, c.problems.join('; '))
   }
   if (c.facts.content) out.content = hash(c.facts.content)
-  const { overflowX, cut, excluded } = c.facts
+  const { overflowX, cut, excluded, short } = c.facts
   out.page = {
     route,
     scheme,
@@ -1147,6 +1153,7 @@ async function capturePage(args: Visit): Promise<PageRun> {
     overflowX,
     ...(cut && { cutFigures: cut }),
     ...(excluded && { excluded }),
+    ...(short && { short }),
   }
   try {
     out.scale = await c.page.evaluate(readScaleInPage, undefined)

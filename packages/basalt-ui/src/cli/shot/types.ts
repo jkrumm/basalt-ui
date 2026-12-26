@@ -187,6 +187,8 @@ export type PageMetrics = {
   cutFigures?: CutFigure[]
   /** The names of the subtrees `data-shot-exclude` took out of the measured checks. Absent: none. */
   excluded?: string[]
+  /** The reasons of the `data-shot-short` boxes, filled for the empty-region rule only. Absent: none. */
+  short?: string[]
   /** Read on a route that sells only. */
   words?: PageWords
 }

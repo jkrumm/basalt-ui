@@ -1001,6 +1001,25 @@ describe.concurrent('measured layout', () => {
     expect(clean.cutText).toEqual([])
   }, 120_000)
 
+  test('data-shot-short: its box is no empty region, and every other check still reads it', async () => {
+    const pane = (mark: string) =>
+      `<div style="height:800px" ${mark}><p style="margin:0">One short mail</p><div class="cut">${long}</div></div>`
+    const plain = await measure(pane(''))
+    const blank = await measure(pane('data-shot-short=" "'))
+    const marked = await measure(pane('data-shot-short="one mail"'))
+    // A void beside the pane is not the pane's: it still counts.
+    const beside = await measure(
+      '<div data-shot-short="one mail" style="height:100px">a</div><div style="height:700px"></div>',
+    )
+    if (!plain || !blank || !marked || !beside) return
+    expect(plain.emptyRatio).toBeGreaterThanOrEqual(0.4)
+    expect(blank.emptyRatio).toBe(plain.emptyRatio)
+    expect(marked.emptyRatio).toBe(0)
+    expect(beside.emptyRatio).toBeGreaterThanOrEqual(0.4)
+    expect(marked.cutText).toHaveLength(1)
+    expect(marked.fontSizes).toEqual(plain.fontSizes)
+  }, 120_000)
+
   test('empty tile: a void is named; a painted box with children fills its tile', async () => {
     const backs =
       '<div style="margin-top:60px;height:120px;border:1px solid #999"><span></span></div>'

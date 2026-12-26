@@ -1,0 +1,5 @@
+kind: Added
+body: '`basalt-ui shot detect` takes `data-shot-short="<reason>"` on a reading pane that holds one short document: its box is no empty region, every other check still reads it, and the run lists it.'
+time: 2026-12-26T23:13:30.555786+01:00
+custom:
+    Issues: "11925"

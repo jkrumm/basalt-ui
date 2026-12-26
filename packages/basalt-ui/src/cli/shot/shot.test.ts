@@ -2009,6 +2009,15 @@ describe('data-shot-exclude', () => {
       document.body.replaceChildren()
     }
   })
+
+  test('the facts name each data-shot-short reason, never an empty one', () => {
+    document.body.innerHTML = '<div data-shot-short="one mail"></div><div data-shot-short=""></div>'
+    try {
+      expect(readFactsInPage([]).short).toEqual(['one mail'])
+    } finally {
+      document.body.replaceChildren()
+    }
+  })
 })
 
 describe('capture helpers', () => {
