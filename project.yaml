@@ -122,6 +122,30 @@ steps:
 # the daily readme probe asks for a picture before the first command
 hygiene:
   readme: sells
+  holds:
+    # basalt reads Base UI's behaviour; 1.10 lets arrow keys leave a plain dialog and loads tooltip code up front
+    - {
+        name: '@base-ui/react',
+        version: '1.10',
+        reason: '1.10 changes dialog key handling and the tooltip closure; taken on its own with the parts adapted',
+      }
+    # package.json overrides rolldown to 1.2.13, which the bundle ceilings are measured with; vite 8.4 needs rolldown 1.5
+    - {
+        name: vite,
+        version: '8.4',
+        reason: 'needs rolldown 1.5; the root override holds 1.2.13 for the bundle ceilings',
+      }
+    # a new Playwright moves the headless shell, so the layout tier and the step image change Chrome
+    - {
+        name: playwright,
+        version: '1.66',
+        reason: 'moves the layout tier and the step image to another Chrome',
+      }
+    - {
+        name: playwright-core,
+        version: '1.66',
+        reason: 'moves the layout tier and the step image to another Chrome',
+      }
 
 # The about record: the one home for the line and the facts the site, the README and the GitHub About share.
 about:
