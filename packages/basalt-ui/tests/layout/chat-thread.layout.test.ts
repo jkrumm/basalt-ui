@@ -1,6 +1,6 @@
 /**
  * The chat-thread recipe (docs/recipes/chat-thread.md; docs/v3/concepts/ai-mdx.md rows 1 and 13, P12)
- * in real Chrome, mounted as the playground file exports it. One 90 s mock stream drives the spike's
+ * in real Chrome, mounted as the playground file exports it. One 900-tick mock stream drives the spike's
  * timeline: the thread sticks to the bottom, a user scroll-up is not yanked back, returning to the
  * bottom re-pins, a late image and a 390 px keyboard resize keep the last line visible. Short
  * streams cover the composer laws (Enter, Shift+Enter, IME, optimistic restore), the one polite
@@ -77,6 +77,20 @@ async function pinnedGap(page: LayoutPage, within = 2000): Promise<number> {
 const scrollTop = (page: LayoutPage): Promise<number> =>
   page.raw.evaluate((sel) => document.querySelector(sel)!.scrollTop, SCROLLER)
 
+/** Wait until a held stream has rendered all it sent: `scrollHeight` the same 150 ms apart. */
+async function heldHeight(page: LayoutPage): Promise<void> {
+  const height = (): Promise<number> =>
+    page.raw.evaluate((sel) => document.querySelector(sel)!.scrollHeight, SCROLLER)
+  let last = await height()
+  for (let i = 0; i < 40; i++) {
+    await sleep(150)
+    const now = await height()
+    if (now === last) return
+    last = now
+  }
+  throw new Error('the held stream still grows')
+}
+
 /**
  * The wheel's scroll animation runs on the compositor and a loaded host stretches it past any fixed
  * sleep, start included: wait (at most 3 s) for `scrollTop` to drop below `from`, the value before
@@ -151,17 +165,24 @@ async function axeSerious(page: LayoutPage): Promise<string[]> {
     )
 }
 
-layout('chat-thread: the scroller over a 90 s stream (P12)', () => {
+layout('chat-thread: the scroller over a 900-tick stream (P12)', () => {
   test('sticks, releases on scroll-up, re-pins, follows a late image and a keyboard resize', async () => {
-    const page = await open(PHONE, { tickMs: 100, ticks: 900 })
+    // The spike's 90 s timeline at a quarter of its tick: the same 900 words arrive in 22.5 s.
+    const tickMs = 25
+    const page = await open(PHONE, { tickMs, ticks: 900 })
     await send(page, 'Stream a long answer.')
     await page.raw.mouse.move(PHONE.width / 2, PHONE.height / 3)
     const start = Date.now()
-    const at = (s: number): Promise<void> => sleep(Math.max(0, start + s * 1000 - Date.now()))
+    // `s` is the spike's timeline, in seconds at its 100 ms tick. The waits between a step and its
+    // read are the page's own time and do not scale with the tick.
+    const at = (s: number): Promise<void> =>
+      sleep(Math.max(0, start + s * 10 * tickMs - Date.now()))
+    const streaming = async (step: string): Promise<void> =>
+      expect(await page.count('li[data-state="streaming"]'), `streaming ${step}`).toBe(1)
     const pinnedGaps: number[] = []
     const sample = async (): Promise<void> => void pinnedGaps.push(await pinnedGap(page))
 
-    // Pinned from the first line: every one-second sample is within 1 px of the bottom.
+    // Pinned from the first line: every sample is within 1 px of the bottom.
     for (let s = 2; s <= 9; s++) {
       await at(s)
       await sample()
@@ -169,20 +190,35 @@ layout('chat-thread: the scroller over a 90 s stream (P12)', () => {
 
     // t=10: a user scroll-up releases the pin and nothing scrolls the thread back.
     await at(10)
+    await streaming('at the scroll-up')
     const beforeWheel = await scrollTop(page)
     await page.raw.mouse.wheel(0, -700)
     const released = await settledScrollTop(page, beforeWheel)
-    await at(13)
+    await sleep(1000)
     expect(
       Math.abs((await scrollTop(page)) - released),
       'scrollTop while released',
     ).toBeLessThanOrEqual(2)
     expect(await gap(page), 'gap while released').toBeGreaterThan(8)
 
-    // t=14: back to 6 px above the bottom re-pins; a second later the thread is at the bottom.
+    // t=14: back to 6 px above the bottom re-pins. The stream is held for the wheel: unheld, one
+    // render adds a line and the wheel misses the 8 px.
     await at(14)
+    await page.raw.evaluate(() => {
+      ;(window as never as { chatMock: { pauseAfter?: number } }).chatMock.pauseAfter = 0
+    })
+    await heldHeight(page)
     await page.raw.mouse.wheel(0, (await gap(page)) - 6)
-    await at(15.2)
+    await page.raw.waitForFunction(
+      (sel) => {
+        const el = document.querySelector(sel)!
+        return el.scrollHeight - el.scrollTop - el.clientHeight <= 8
+      },
+      SCROLLER,
+      { timeout: 10_000 },
+    )
+    await release(page)
+    await sleep(1200)
     expect(await pinnedGap(page, 4000), 'gap after the return').toBeLessThanOrEqual(1)
     for (let s = 16; s <= 29; s += 1) {
       await at(s)
@@ -191,6 +227,7 @@ layout('chat-thread: the scroller over a 90 s stream (P12)', () => {
 
     // t=30: a late image above the stream grows from 0 to 220 px (reflow React did not cause).
     await at(30)
+    await streaming('at the late image')
     await page.raw.evaluate((sel) => {
       const list = document.querySelector(`${sel} ol`)!
       const img = document.createElement('img')
@@ -200,7 +237,10 @@ layout('chat-thread: the scroller over a 90 s stream (P12)', () => {
       list.insertBefore(img, list.children[1] ?? null)
       setTimeout(() => (img.style.height = '220px'), 400)
     }, SCROLLER)
-    await at(31.6)
+    await sleep(1600)
+    await page.raw.waitForFunction(
+      () => document.querySelector('#late')!.getBoundingClientRect().height === 220,
+    )
     expect(await pinnedGap(page, 4000), 'gap after the image reflow').toBeLessThanOrEqual(1)
     for (let s = 33; s <= 49; s += 1) {
       await at(s)
@@ -209,12 +249,14 @@ layout('chat-thread: the scroller over a 90 s stream (P12)', () => {
 
     // t=50: the soft keyboard opens (390x484), t=60 it closes; the last line stays visible both ways.
     await at(50)
+    await streaming('at the keyboard')
     await page.raw.setViewportSize({ width: PHONE.width, height: 484 })
-    await at(51.2)
+    await sleep(1200)
     expect(await pinnedGap(page, 4000), 'gap with the keyboard open').toBeLessThanOrEqual(1)
     await at(60)
+    await streaming('as the keyboard closes')
     await page.raw.setViewportSize({ width: PHONE.width, height: PHONE.height })
-    await at(61.6)
+    await sleep(1600)
     expect(await pinnedGap(page, 4000), 'gap after the keyboard closes').toBeLessThanOrEqual(1)
     for (let s = 63; s <= 88; s += 1) {
       await at(s)
