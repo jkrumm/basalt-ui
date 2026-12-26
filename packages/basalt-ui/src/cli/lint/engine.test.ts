@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { isScanned, rootFiles, runOxlint } from './engine'
+import { ARG_BYTES, batches, isScanned, rootFiles, runOxlint } from './engine'
 import type { Project } from './engine'
 
 const OXLINT = resolve(
@@ -63,6 +63,28 @@ describe('what git ignores', () => {
     git('init', '-q')
     git('add', '-f', 'out/kept.css')
     expect(rows(project)).toEqual({ files: ['b.css', 'out/kept.css'], ignored: false })
+  })
+})
+
+describe('batches', () => {
+  it('starts the linter once for 700 short paths', () => {
+    const files = Array.from({ length: 700 }, (_, i) => `src/features/f${i}.tsx`)
+    expect(batches(files, ['--format', 'json'])).toEqual([files])
+  })
+
+  it('splits a list over the argument limit, in order, each batch under it', () => {
+    const files = Array.from({ length: 3000 }, (_, i) => `src/${'d'.repeat(120)}/f${i}.ts`)
+    const out = batches(files, ['--format', 'json'])
+    expect(out.length).toBeGreaterThan(1)
+    expect(out.flat()).toEqual(files)
+    for (const batch of out) {
+      expect(batch.reduce((sum, f) => sum + f.length + 1, 0)).toBeLessThanOrEqual(ARG_BYTES)
+    }
+  })
+
+  it('gives an over-long path a batch of its own', () => {
+    const long = 'x'.repeat(ARG_BYTES + 1)
+    expect(batches(['a.ts', long, 'b.ts'], [])).toEqual([['a.ts'], [long], ['b.ts']])
   })
 })
 

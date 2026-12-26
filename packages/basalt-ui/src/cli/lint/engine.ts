@@ -138,12 +138,23 @@ function profileOf(project: Project, rel: string): Profile {
 
 type Run = { status: number | null; stdout: string; stderr: string }
 
-/** Argument lists stay under the OS limit: a scan of thousands of files runs in batches. */
-const BATCH = 200
-const batches = <T>(items: readonly T[]): T[][] =>
-  Array.from({ length: Math.ceil(items.length / BATCH) }, (_, i) =>
-    items.slice(i * BATCH, (i + 1) * BATCH),
-  )
+/** Argument bytes per spawn, the flags included: well under the OS limit, so a scan starts its linter once per ~128 KiB of paths. */
+export const ARG_BYTES = 128 * 1024
+
+/** `items` in order, in batches whose argument bytes with `fixed` stay under `ARG_BYTES`; one item over the limit still gets a batch of its own. */
+export function batches(items: readonly string[], fixed: readonly string[]): string[][] {
+  const base = fixed.reduce((sum, arg) => sum + Buffer.byteLength(arg) + 1, 0)
+  const out: { list: string[]; bytes: number }[] = []
+  for (const item of items) {
+    const size = Buffer.byteLength(item) + 1
+    const last = out.at(-1)
+    if (last !== undefined && last.bytes + size <= ARG_BYTES) {
+      last.list.push(item)
+      last.bytes += size
+    } else out.push({ list: [item], bytes: base + size })
+  }
+  return out.map((batch) => batch.list)
+}
 
 function spawn(bin: string, args: string[], cwd: string): Run {
   const run = spawnSync(bin, args, { cwd, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
@@ -187,21 +198,12 @@ export function runOxlint(
   const ignore = existsSync(resolve(project.root, '.oxlintignore'))
     ? ['--ignore-path', '.oxlintignore']
     : []
-  const diagnostics = batches(targets).flatMap((batch) => {
-    const run = spawn(
-      lint.bin,
-      config === undefined
-        ? [
-            ...lint.args,
-            '--format',
-            'json',
-            '--report-unused-disable-directives',
-            ...ignore,
-            ...batch,
-          ]
-        : [...lint.args, '--format', 'json', '-c', config, ...ignore, ...batch],
-      project.root,
-    )
+  const flags =
+    config === undefined
+      ? [...lint.args, '--format', 'json', '--report-unused-disable-directives', ...ignore]
+      : [...lint.args, '--format', 'json', '-c', config, ...ignore]
+  const diagnostics = batches(targets, flags).flatMap((batch) => {
+    const run = spawn(lint.bin, [...flags, ...batch], project.root)
     try {
       return (JSON.parse(run.stdout) as { diagnostics?: OxlintDiagnostic[] }).diagnostics ?? []
     } catch {
@@ -252,12 +254,9 @@ export function runStylelint(project: Project, files: readonly string[]): Findin
     throw new Error(
       `stylelint does not resolve from here: run \`${installAllCommand(project.root)}\``,
     )
-  const results = batches(files).flatMap((batch): StylelintResult[] => {
-    const run = spawn(
-      bin,
-      ['--config', STYLELINT_CONFIG, ...STYLELINT_IGNORE_ARGS, '--formatter', 'json', ...batch],
-      project.root,
-    )
+  const flags = ['--config', STYLELINT_CONFIG, ...STYLELINT_IGNORE_ARGS, '--formatter', 'json']
+  const results = batches(files, flags).flatMap((batch): StylelintResult[] => {
+    const run = spawn(bin, [...flags, ...batch], project.root)
     const text = run.stdout.trim() === '' ? run.stderr : run.stdout
     if (text.trim() === '') return []
     try {
