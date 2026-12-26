@@ -79,6 +79,43 @@ describe('CardGrid', () => {
   })
 })
 
+describe('CardGrid split', () => {
+  test.each([
+    ['2:1', ['@wide:grid-cols-3', '@wide:[&>:first-child]:col-span-2']],
+    [
+      '3:2',
+      [
+        '@wide:grid-cols-5',
+        '@wide:[&>:first-child]:col-span-3',
+        '@wide:[&>:last-child]:col-span-2',
+      ],
+    ],
+  ] as const)('%s is one column, then the ratio from wide in its own container', (split, ratio) => {
+    const { container } = render(
+      <CardGrid split={split}>
+        <i>lead</i>
+        <i>side</i>
+      </CardGrid>,
+    )
+    const grid = container.querySelector('[data-slot="card-grid"]')
+    expect(grid?.parentElement?.className).toContain('@container')
+    expect(grid?.className.split(' ')).toEqual(
+      expect.arrayContaining(['grid-cols-1', '*:min-w-0', ...ratio]),
+    )
+    expect(grid?.className).not.toContain('has-')
+  })
+
+  test('a split of stat cards never becomes a scroll row', () => {
+    render(
+      <CardGrid split="2:1">
+        <StatCard title="a" value={1} />
+        <StatCard title="b" value={2} />
+      </CardGrid>,
+    )
+    expect(document.querySelector('[data-slot="scroll-area"]')).toBeNull()
+  })
+})
+
 describe('a Card in a cell', () => {
   test.each(['h-20', 'min-h-40', 'max-h-80', 'size-24', '@regular:h-40'])(
     'keeps its own %s: no fill class beside it',

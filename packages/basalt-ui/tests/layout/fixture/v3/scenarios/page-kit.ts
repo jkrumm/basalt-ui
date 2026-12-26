@@ -13,6 +13,8 @@ export type PageKitSpec = FixtureSpec & {
     grid: 'tile' | 'narrow' | 'regular' | 'wide'
     cards?: number
     stat?: boolean
+    /** The uneven row instead of equal tracks: a lead and a side of two cards. */
+    split?: '2:1' | '3:2'
     /** Image cards instead of plain ones: `loading` draws their skeletons. */
     media?: 'loading' | 'ready'
   }
