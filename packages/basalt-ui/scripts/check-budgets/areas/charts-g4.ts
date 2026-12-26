@@ -41,18 +41,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 24,
     label: 'charts Heatmap marginal (gzip B over Sparkline + Lines + Bars)',
-    // 3969 B measured on the v3 three-kind fixture; at the cap.
-    // 4000 -> 4150 (Issue 1627): 4063 B measured, +~65 B gz over master (3998) for x-order arrow stepping and the
-    // band scale that answers between bands, which the heat grid's closure carries. Master had 2 B of headroom, so
-    // no chart change fits the old cap.
-    // 4150 -> 4250 (Issue 1872): 4193 B measured, +45 B gz over master (4148) for the zone caption's line and mark
-    // obstacles and the line-hue dim, which the heat grid's closure carries through `core/compile`.
-    // 4250 -> 4500 (Issue 2468): 4405 B measured, +~155 B gz over the cap for the cell label ink chosen on the
-    // fill the cell draws and the caption and label placement of `core/compile`, which the heat grid's closure carries.
-    // 4500 -> 4600 (Issue 3760): 4560 B measured; the cell's default format is the provider's formatter, where it
-    // was `String`.
-    // 4600 -> 4700 (Issue 4032): 4631 B measured, +~70 B gz over master for the axis fixes the heat grid's closure
-    // carries through `core/compile`.
     ceiling: 4700,
     measure: () => marginal(HEATMAP),
   },
@@ -61,7 +49,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 25,
     label: 'charts BandStrip marginal (gzip B over Sparkline + Lines + Bars)',
-    // 2438 B measured on the v3 three-kind fixture (+5%, rounded up to 0.5 KB).
     ceiling: 4700,
     measure: () => marginal(BAND_STRIP),
   },
@@ -70,9 +57,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 26,
     label: 'charts IntervalTrack marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by Issue 2306 (the Spec's open choice 2, verdict looks good): 8249 B measured (+5%, rounded up to
-    // 0.5 KB). About 4.1 KB of it is the label width table `chartLabels` measures with, which an app already
-    // drawing `chartLabels` pays once; the kind alone is about 4 KB. Above the 4.0 KB kind cap by amendment.
     ceiling: 9000,
     measure: () => marginal(INTERVAL_TRACK),
   },
@@ -81,9 +65,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 27,
     label: 'charts Treemap marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by plan row v3-bu-treemap: 11296 B measured (+5%, rounded up to 0.5 KB): the engine's treemap
-    // mark with d3-hierarchy's stratify and squarify, the label width table (about 4.1 KB, shared with
-    // `chartLabels`) and the kind. Above the 4.0 KB kind cap, as IntervalTrack is.
     ceiling: 12160,
     measure: () => marginal(TREEMAP),
   },
@@ -92,9 +73,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 28,
     label: 'charts Sankey marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by plan row cl-bu-sankey: 12667 B measured (+5%, rounded up to 0.5 KB): the engine's sankey
-    // mark with d3-sankey's layout, the label width table (about 4.1 KB, shared with `chartLabels`) and
-    // the kind. Above the 4.0 KB kind cap, as IntervalTrack and Treemap are.
     ceiling: 13500,
     measure: () => marginal(SANKEY),
   },
@@ -103,8 +81,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 29,
     label: 'charts Waffle marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by plan row loop-lib-waffle: 3111 B measured (+5%, rounded up to 0.5 KB): the engine's waffle
-    // mark, the kind and its MIT notice.
     ceiling: 3500,
     measure: () => marginal(WAFFLE),
   },
@@ -113,8 +89,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 30,
     label: 'charts Gauge marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by plan row loop-lib-gauge: 7761 B measured (+5%, rounded up to 0.5 KB): the engine's polar
-    // entry with d3-shape's arc, the kind and its MIT notice. Above the 4.0 KB kind cap, as Sankey is.
     ceiling: 8500,
     measure: () => marginal(GAUGE),
   },
@@ -123,8 +97,6 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 31,
     label: 'charts Scatter marginal (gzip B over Sparkline + Lines + Bars)',
-    // Seeded by plan row sites-lib-dots: 1078 B measured (+5%, rounded up to 0.5 KB): the kind over the
-    // cartesian plot and the label pass the three-kind fixture already carries.
     ceiling: 1500,
     measure: () => marginal(SCATTER),
   },

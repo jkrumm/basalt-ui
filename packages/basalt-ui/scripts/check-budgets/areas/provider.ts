@@ -8,16 +8,10 @@ import { measureIsland, measureProviderV3 } from '../provider-v3'
 
 const PROVIDER_V3_LABEL =
   'v3 provider skeleton alone, no router (src/core/provider), gzip B minus base0, peers bundled'
-// Q1 (docs/v3/spikes/provider.md): 298 B measured (fixture 77032 - base0 76734), +5% = 313, rounded up
-// to 0.5 KB = 500; the cap is 5000 and is never edited. Ratchets down only. 386 B on 2026-11-20
-// (fixture 77120 - base0 76734): the provider alone with no router, no `link`, no query client.
-// 500 -> 1000 (Issue 3760): 471 B measured by check-budgets, 542 B under `bun test`; the provider
-// renders the one locale context (`IntlScope`: locale, timeZone, messages), and nothing that formats.
+// The provider alone: no router, no `link`, no query client (docs/v3/spikes/provider.md).
 export const PROVIDER_V3_CEILING = 1000
 
-// The smallest island (an Astro island's own root): a router-less provider plus one `Button`. 9049 B
-// on 2026-11-20, +5% = 9502, rounded up to 0.5 KB = 10000. Nearly all of it is the button's `cn`
-// and its cva table (the `button` row in ui.ts: 8574 B), not the provider. Ratchets down only.
+// The smallest island (an Astro island's own root): a router-less provider plus one `Button`.
 export const ISLAND_BUTTON_CEILING = 10000
 
 export const rows: readonly RowDef[] = [

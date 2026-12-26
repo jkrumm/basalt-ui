@@ -7,9 +7,6 @@ import { REPO_ROOT, totalLines } from '../lib'
 import type { RowDef } from '../lib'
 
 export const rows: readonly RowDef[] = [
-  // 2480 -> 3166 (W1, a spec landed beside the live 1.x specs) -> 2663 (W4 archived CHARTS-SPEC) -> 2650 (W5 folded the kind law into the code) -> 2432 (W11 archived the argo learnings, closed STATUS).
-  // Each wave that archives a 1.x spec lowers it by that spec's lines; a wave that must grow the
-  // spec raises it deliberately, in the commit that spends the lines.
   {
     id: 'spec-prose',
     order: 90,
