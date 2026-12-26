@@ -7,6 +7,8 @@ import { col } from '../table/core/kinds'
 import { DataTable } from '../table/parts/data-table'
 import { useDataTable } from '../table/use-data-table'
 import { Card, CardPhase } from '../ui/card'
+import { BarList } from '../cards/bar-list'
+import { SHOT_FLAG } from './shot-flag'
 
 afterEach(cleanup)
 
@@ -133,5 +135,90 @@ describe('every error arm draws the error dot before its title', () => {
     expect(dotIn(container)?.closest('[data-slot="table-error"]')).not.toBeNull()
     fireEvent.click(getByRole('button', { name: 'Retry' }))
     expect(refetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('under the shot runner a frame obeys ?shot-state on its own query', () => {
+  const at = (search: string): void =>
+    (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL(
+      `http://localhost/page${search}`,
+    )
+  const mark = (on: boolean): void => {
+    ;(window as unknown as Record<string, unknown>)[SHOT_FLAG] = on ? true : undefined
+  }
+  afterEach(() => {
+    mark(false)
+    at('')
+  })
+
+  type Run = { id: string; name: string }
+  const rows: Run[] = [{ id: 'a', name: 'Morning' }]
+  const loaded = { isPending: false, isError: false, error: null, data: rows }
+  const pending = { isPending: true, isError: false, error: null, data: undefined }
+  const c = col<Run>()
+
+  function Table({ phase }: { phase: typeof loaded | typeof pending }): ReactElement {
+    const t = useDataTable<Run>({
+      id: 'shot',
+      label: 'Runs',
+      columns: [c.entity('name', { header: 'Run' })],
+      data: phase.data,
+      phase,
+      getRowId: (r) => r.id,
+      mode: { kind: 'client' },
+    })
+    return <DataTable table={t} />
+  }
+
+  const frames: [string, string, (phase: typeof loaded | typeof pending) => ReactElement][] = [
+    ['StatCell', 'stat-cell', (phase) => <StatCell title="Revenue" value={42} phase={phase} />],
+    [
+      'ChartCard',
+      'card',
+      (phase) => <ChartCard title="Runs" chart={() => <svg />} phase={phase} />,
+    ],
+    [
+      'BarList',
+      'card-phase',
+      (phase) => <BarList title="Runs" items={[{ label: 'Morning', value: 1 }]} phase={phase} />,
+    ],
+    ['DataTable', 'table-root', (phase) => <Table phase={phase} />],
+  ]
+  const printed = (slot: string, node: ReactElement): string | null | undefined =>
+    render(node).container.querySelector(`[data-slot="${slot}"]`)?.getAttribute('data-phase')
+
+  for (const [name, slot, frame] of frames) {
+    test(`${name}: each forced state prints, ready without the flag`, () => {
+      for (const state of ['loading', 'empty', 'error']) {
+        at(`?shot-state=${state}`)
+        mark(true)
+        expect(printed(slot, frame(loaded))).toBe(state)
+        cleanup()
+        mark(false)
+        expect(printed(slot, frame(loaded))).toBe('ready')
+        cleanup()
+      }
+    })
+
+    test(`${name}: a pending query stays loading under empty`, () => {
+      mark(true)
+      at('?shot-state=empty')
+      expect(printed(slot, frame(pending))).toBe('loading')
+    })
+  }
+
+  test('a phase that is no query is not forced', () => {
+    mark(true)
+    at('?shot-state=error')
+    expect(printed('stat-cell', <StatCell title="Revenue" value={42} phase="ready" />)).toBe(
+      'ready',
+    )
+  })
+
+  test('a forced empty reads no rows in a table', () => {
+    mark(true)
+    at('?shot-state=empty')
+    const { container } = render(<Table phase={loaded} />)
+    expect(container.textContent).not.toContain('Morning')
   })
 })

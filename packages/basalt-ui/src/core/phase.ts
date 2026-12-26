@@ -11,6 +11,8 @@ import type {
   Tone,
   Verdict,
 } from './ports'
+import { askedShot, FORCED_ERROR } from './shot-flag'
+import type { ShotPhase } from './shot-flag'
 
 /** A card action: a link or a handler, never both (`CardTarget` in the cards contract). */
 export type CardAction = { label: string } & ({ href: LinkHref } | { onClick: () => void })
@@ -665,8 +667,28 @@ export function itemsEmpty(
  * resolveFrame({ phase: query, empty: { cause: 'No merges yet' } }, 'ChartCard').tag
  */
 export function resolveFrame({ phase, empty }: FrameState, frame?: string): ResolvedPhase {
-  return resolvePhase({ phase, empty: settledEmpty(phase, empty, frame) })
+  // A forced empty takes the frame's `empty` as written: its `when` reads data that is still there.
+  const forced = shotPhase(phase) === 'empty'
+  return resolvePhase({ phase, empty: forced ? empty : settledEmpty(phase, empty, frame) })
 }
+
+/**
+ * The state `basalt-ui shot` forces on a frame fed this `phase`, or null. Only a query is forced, and
+ * empty only once it has data: a pending one stays loading.
+ *
+ * @example
+ * const rows = shotPhase(query) === 'empty' ? [] : data
+ */
+export function shotPhase(phase: Phase | QueryStateLike | undefined): ShotPhase | null {
+  if (phase === undefined || !isQueryState(phase)) return null
+  const asked = askedShot()
+  if (asked !== 'empty') return asked
+  const data = dataOf(phase)
+  return data === undefined || data === null ? null : asked
+}
+
+/** The empty arm of a forced empty whose frame wrote no `empty`: only a shot ever draws it. */
+const SHOT_EMPTY: Empty = { cause: 'Nothing here yet.' }
 
 /**
  * The one phase resolver every frame shares. Precedence: offline, loading, error, empty, stale, ready; a
@@ -677,7 +699,19 @@ export function resolveFrame({ phase, empty }: FrameState, frame?: string): Reso
  * resolvePhase({ phase: query, empty: rows.length ? null : { cause: 'No merges yet' } }).tag
  */
 export function resolvePhase({ phase, empty }: FrameState): ResolvedPhase {
-  const base = resolveInput(phase)
+  const forced = shotPhase(phase)
+  if (forced === 'loading') return { tag: 'loading', body: false }
+  if (forced === 'empty') return { tag: 'empty', body: false, empty: empty ?? SHOT_EMPTY }
+  const base =
+    forced === 'error'
+      ? resolveQuery({
+          ...(phase as QueryResultLike),
+          isPending: false,
+          isError: true,
+          isRefetchError: false,
+          error: new Error(FORCED_ERROR),
+        })
+      : resolveInput(phase)
   if (base.body && empty !== undefined && empty !== null)
     return { tag: 'empty', body: false, empty }
   return base
