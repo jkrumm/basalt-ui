@@ -161,7 +161,7 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
   `font-stretch: 88%`), and mono (`'JetBrains Mono Variable'`) for captions, times and code only.
   **Numerals are the sans face**: hero values, deltas, bar-list figures, table columns and axis ticks add
   `tabular-nums`; body text does not. The heading face keeps lining figures
-  and no slashed zero. The CSS ladder (`--basalt-text-*`, the `text-*` classes) is `TEXT_RUNGS` in `src/tokens/table.ts`; `BASALT.text.*` (numbers for inline styles) is `TEXT` in `src/tokens/core.ts` — no font-size literals at call sites.
+  and no slashed zero. The CSS ladder (`--basalt-text-*`, the `text-*` classes) is `TEXT_RUNGS` in `src/tokens/table.ts`; `BASALT.text.*` (numbers for inline styles) is `TEXT` in `src/tokens/basalt.ts` — no font-size literals at call sites.
 - **Responsive is three independent axes, not one breakpoint.** (1) **Size class** — the viewport,
   `compact` < 840 / `medium` < 1200 / `expanded` (`SIZE_CLASSES`); **shell chrome only** (bottom bar,
   rail, sidebar, aside docking), the Tailwind breakpoints `md` (840) and `xl` (1200). (2) **Container class** — a
