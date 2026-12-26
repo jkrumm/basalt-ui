@@ -7,6 +7,7 @@
  * - `te-none`: neither, so a row is inert and the table alone carries the data;
  * - `te-fields`: neither, with `phone: 'fields'`, the label-and-value grid of every column.
  * - `te-grid`: the grid look with selection and an icon status, for the row line and the phone rules.
+ * - `te-scroll`: the grid look on its default `phone: 'scroll'`, for the width of its pinned name.
  * Every activation lands in `window.basaltLog` for the test to read.
  */
 import { CircleCheck } from 'lucide-react'
@@ -105,13 +106,13 @@ function Fields({ id }: { id: string }): ReactElement {
   return <DataTable table={t} />
 }
 
-function Grid({ id }: { id: string }): ReactElement {
+function Grid({ id, phone }: { id: string; phone?: 'cards' }): ReactElement {
   const t = useDataTable<Row>({
     ...base,
     id,
     label: `${id} rows`,
     variant: 'grid',
-    phone: 'cards',
+    ...(phone !== undefined && { phone }),
     selection: { bulk: [] },
     columns: [
       c.entity('payee', { header: 'Payee' }),
@@ -139,7 +140,10 @@ function Fixture(): ReactElement {
         <Fields id="te-fields" />
       </div>
       <div data-testid="te-grid" className="min-w-0">
-        <Grid id="te-grid" />
+        <Grid id="te-grid" phone="cards" />
+      </div>
+      <div data-testid="te-scroll" className="min-w-0">
+        <Grid id="te-scroll" />
       </div>
     </main>
   )

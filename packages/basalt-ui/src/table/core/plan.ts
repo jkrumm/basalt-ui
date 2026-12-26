@@ -370,7 +370,12 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
       c.kind === 'entity' &&
       flexible[index] &&
       c.content !== undefined
-    return gives ? Math.min(widths[index]!, widthPx({ ch: GIVE_CH, flex: false })) : widths[index]!
+    if (gives) return Math.min(widths[index]!, widthPx({ ch: GIVE_CH, flex: false }))
+    // A grid name column sized to the names is pinned: a phone draws it at its kind width, or it
+    // would cover every scrolled column.
+    if (c.content?.gridOnly === true && resized[index] === null)
+      return Math.min(widths[index]!, widthPx(c.width))
+    return widths[index]!
   })
   const sum = (px: readonly number[], pick: (index: number) => boolean) =>
     px.reduce((total, width, index) => (visible[index] && pick(index) ? total + width : total), 0)

@@ -683,6 +683,11 @@ describe('a grid sizes its name column to the names', () => {
     expect(fixed.columns[0]!.widthPx).toBeLessThan(widthPx({ ch: 40, flex: false }))
   })
 
+  test('it may narrow back to its kind width, which a phone draws', () => {
+    const [name] = planTable(columns, { ...quiet, variant: 'grid', contentCh }).columns
+    expect(name!.minPx).toBe(widthPx({ ch: 18, flex: true }))
+  })
+
   test('the reading plan is unchanged', () => {
     expect(planTable(columns, { ...quiet, contentCh })).toEqual(planTable(columns, quiet))
   })

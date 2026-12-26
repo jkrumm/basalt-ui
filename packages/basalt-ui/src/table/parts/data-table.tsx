@@ -35,6 +35,7 @@ import {
   scrollMinWidth,
   tierAttributesOf,
   warnWithoutTierSheet,
+  pinnedNameWidth,
 } from './tiers'
 import { modelOf } from '../use-data-table'
 import { ActionRunProvider, useActionRun, useActionRunScope } from '../../core/action-run'
@@ -184,7 +185,8 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
     0,
   )
   const widthOf = (kind: string, planned: PlannedColumn): string => {
-    if (!grows(planned) || shares === 0) return `${floorOf(planned)}px`
+    if (!grows(planned) || shares === 0)
+      return pinnedNameWidth(model, planned) ?? `${floorOf(planned)}px`
     const share = weight(kind) / shares
     const floor = floorOf(planned)
     const own = planned.widthPx - floor

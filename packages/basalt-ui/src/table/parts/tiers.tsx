@@ -59,12 +59,33 @@ function scrolled<T>(
   return column.visible && (model.variant === 'grid' || column.priority !== 3)
 }
 
+/**
+ * The CSS width of a grid's pinned name column where it is wider than its floor (a name column sized
+ * to the names): the floor below the phone tier, the planned px from it up. `null` for any other column.
+ */
+export function pinnedNameWidth<T>(
+  model: TableModel<T>,
+  column: TableModel<T>['plan']['columns'][number],
+): string | null {
+  if (model.variant !== 'grid' || !column.identity || column.minPx >= column.widthPx) return null
+  const step = `(100cqw - ${model.plan.reducedFrom - 1}px) * 1000`
+  return `min(${column.widthPx}px, max(${column.minPx}px, ${step}))`
+}
+
 /** The width of the scrolled columns pinned to one edge. */
 function pinnedPx<T>(model: TableModel<T>, edge: 'start' | 'end'): number {
   return model.plan.columns.reduce(
     (sum, column) => (scrolled(model, column) && column.pin === edge ? sum + column.minPx : sum),
     0,
   )
+}
+
+/** The room the start-pinned columns take, the tick included, at the width they are drawn. */
+function startPad<T>(model: TableModel<T>, selectPx: number): string {
+  const px = selectPx + pinnedPx(model, 'start')
+  const name = model.plan.columns.find((column) => pinnedNameWidth(model, column) !== null)
+  if (name === undefined) return `${px}px`
+  return `calc(${px - name.minPx}px + ${pinnedNameWidth(model, name)})`
 }
 
 /** The sideways scroll's table width: the scrolled columns at their floor (`minPx`), as they are drawn there. */
@@ -84,7 +105,7 @@ export function scrollMinWidth<T>(model: TableModel<T>): CSSProperties {
     // The row-number column rides beside the tick column when there is one.
     ['--basalt-table-number-at' as string]: `${model.lead.tick ? TICK_COL_PX : 0}px`,
     // Focus scrolls clear of the pinned columns, which are opaque and sit over the scrolled cells.
-    ['--basalt-table-scroll-pad-start' as string]: `${selectPx + pinnedPx(model, 'start')}px`,
+    ['--basalt-table-scroll-pad-start' as string]: startPad(model, selectPx),
     ['--basalt-table-scroll-pad-end' as string]: `${pinnedPx(model, 'end')}px`,
   }
 }
