@@ -6,7 +6,6 @@ import { applyMove, Board, KanbanCard } from 'basalt-ui/cards'
 import type { BoardProps, CardChip } from 'basalt-ui/cards'
 import { Page, PageBar, Section } from 'basalt-ui/page'
 import { drag, SortableList } from 'basalt-ui/ui/sortable-list'
-import { VirtualList } from 'basalt-ui/ui/virtual-list'
 import { Building2 } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
@@ -73,11 +72,11 @@ const LINKS = [
   { id: 'settings', label: msg`Settings` },
 ]
 
-/** `Board` on the shipped engine over a pipeline (one long column, one empty), and a `SortableList`. */
+/** `Board` on the shipped engine over a pipeline (one fuller column, one empty), and a `SortableList`. */
 function BoardRoute(): ReactElement {
   const { t } = useLingui()
   const [deals, setDeals] = useState<Record<Stage, Deal[]>>(() => ({
-    lead: seed('lead', 120),
+    lead: seed('lead', 8),
     qualified: seed('qualified', 6),
     proposal: seed('proposal', 4),
     won: seed('won', 3),
@@ -98,7 +97,6 @@ function BoardRoute(): ReactElement {
           active={stage}
           onActiveChange={setStage}
           drag={drag}
-          virtual={{ list: VirtualList, cardHeight: 134 }} // two meta lines, a chip row and a 44 px menu on a coarse pointer
           onMove={(m) => setDeals((prev) => applyMove(prev, m))}
           card={(d, move) => (
             <KanbanCard
