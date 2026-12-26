@@ -85,8 +85,7 @@ export function toSteps(
 }
 
 /**
- * PASS: focusable and an ArrowRight changed what it shows. N/A (non-interactive, `V2-SPEC.md`
- * § 9.3/9.10 — Sparkline has no cursor or tooltip): not a focus target, or the keyboard moved nothing
+ * PASS: focusable and an ArrowRight changed what it shows. N/A (non-interactive, Sparkline has no cursor or tooltip): not a focus target, or the keyboard moved nothing
  * AND hovering shows no tooltip either. FAIL: a chart that responds to the pointer but not to
  * ArrowRight, or one that never got a hover probe.
  */

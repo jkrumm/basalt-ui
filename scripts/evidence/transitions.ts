@@ -1,5 +1,5 @@
 /**
- * Transitions lane (V2-SPEC § 5) — the `PageAside` fold view transition and the router's route
+ * Transitions lane — the `PageAside` fold view transition and the router's route
  * transition in the playground, in real Chrome. (A React `<ViewTransition>` around the route never
  * activates: the router commits through `useSyncExternalStore`, `docs/waves/evidence/w7/transitions.md`;
  * route transitions are `createBasaltRouter`'s `defaultViewTransition`, measured by the `route` section.)
