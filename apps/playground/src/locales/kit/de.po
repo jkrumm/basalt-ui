@@ -105,6 +105,10 @@ msgstr "Paginierung"
 msgid "Export CSV"
 msgstr "CSV exportieren"
 
+#: src/routes/kit/looks.tsx
+msgid "Stock value"
+msgstr "Bestandswert"
+
 #: src/routes/kit/overlays.tsx
 msgid "Opens a nested sheet; both close in order."
 msgstr "Öffnet ein verschachteltes Sheet; beide schließen der Reihe nach."
@@ -136,6 +140,14 @@ msgstr "Phase"
 #: src/routes/kit/frames.tsx
 msgid "Target 4.3x"
 msgstr "Ziel 4,3x"
+
+#: src/routes/kit/looks.tsx
+msgid "Open order value"
+msgstr "Offener Bestellwert"
+
+#: src/routes/kit/looks.tsx
+msgid "Proposed"
+msgstr "Vorschlag"
 
 #: src/routes/kit/frames.tsx
 msgid "Budget $2,000"
@@ -239,6 +251,10 @@ msgstr "Verantwortliche Person wählen"
 msgid "Revenue"
 msgstr "Umsatz"
 
+#: src/routes/kit/looks.tsx
+msgid "Parts short"
+msgstr "Teile knapp"
+
 #: src/routes/kit/prospects.tsx
 msgid "SaaS"
 msgstr "SaaS"
@@ -290,6 +306,10 @@ msgstr "Mittel"
 #: src/routes/kit/-account-panes.tsx
 msgid "Low stock"
 msgstr "Niedriger Bestand"
+
+#: src/routes/kit/looks.tsx
+msgid "Replenishment"
+msgstr "Nachschub"
 
 #: src/routes/kit/overlays.tsx
 msgid "Shipped"
@@ -379,6 +399,10 @@ msgstr "Datensatz bearbeiten"
 #: src/routes/kit/panel-rail.tsx
 msgid "The room in figures"
 msgstr "Der Raum in Zahlen"
+
+#: src/routes/kit/looks.tsx
+msgid "Order value by week, received and open"
+msgstr "Bestellwert pro Woche, eingegangen und offen"
 
 #: src/routes/kit/frames.tsx
 msgid "Mute an SLO"
@@ -513,6 +537,10 @@ msgstr "Im Sheet bearbeiten"
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
+#: src/routes/kit/looks.tsx
+msgid "Today"
+msgstr "Heute"
+
 #: src/routes/kit/top-layout.tsx
 msgid "None"
 msgstr "Keine"
@@ -568,6 +596,10 @@ msgstr "Neue Kampagne"
 #: src/routes/kit/account.index.tsx
 msgid "Pick a section to see its settings."
 msgstr "Wählen Sie einen Abschnitt, um dessen Einstellungen zu sehen."
+
+#: src/routes/kit/looks.tsx
+msgid "Received"
+msgstr "Erhalten"
 
 #: src/routes/kit/frames.tsx
 msgid "Quotas"
@@ -641,13 +673,26 @@ msgstr "Combobox"
 msgid "The edits are lost."
 msgstr "Die Änderungen gehen verloren."
 
+#: src/routes/kit/looks.tsx
+msgctxt "purchase order"
+msgid "Open"
+msgstr "Offen"
+
 #: src/routes/kit/prospects.tsx
 msgid "Day"
 msgstr "Tag"
 
+#: src/routes/kit/looks.tsx
+msgid "of {partCount} parts"
+msgstr "von {partCount} Teilen"
+
 #: src/routes/kit/cells.tsx
 msgid "Channel"
 msgstr "Kanal"
+
+#: src/routes/kit/looks.tsx
+msgid "Supplier punctuality"
+msgstr "Liefertreue"
 
 #: src/routes/kit/frames.tsx
 msgid "Limited"
@@ -1049,6 +1094,10 @@ msgstr "Alle Sammlungen"
 msgid "Email"
 msgstr "E-Mail"
 
+#: src/routes/kit/looks.tsx
+msgid "value by week placed"
+msgstr "Wert pro Woche bestellt"
+
 #: src/routes/kit/overlays.tsx
 msgid "Assignee"
 msgstr "Zugewiesen an"
@@ -1098,6 +1147,10 @@ msgstr "Größe {size}"
 #: src/routes/kit/top-layout.tsx
 msgid "The frame"
 msgstr "Der Rahmen"
+
+#: src/routes/kit/looks.tsx
+msgid "Parts"
+msgstr "Teile"
 
 #: src/routes/kit/projects.tsx
 msgid "Space"
@@ -1163,6 +1216,10 @@ msgstr "Alarmlinie"
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "Leads, die im Projekt laufen, von den Plätzen, die der Host derzeit zulässt."
 
+#: src/routes/kit/looks.tsx
+msgid "Looks"
+msgstr "Erscheinungsbilder"
+
 #. placeholder {0}: account.name
 #: src/routes/kit/tree-record.tsx
 msgid "Saved revisions of {0}"
@@ -1171,6 +1228,10 @@ msgstr "Gespeicherte Versionen von {0}"
 #: src/routes/kit/frames.tsx
 msgid "Quota alerts"
 msgstr "Kontingentalarme"
+
+#: src/routes/kit/looks.tsx
+msgid "Company figures"
+msgstr "Firmenkennzahlen"
 
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
@@ -1235,6 +1296,10 @@ msgstr "Budget übrig"
 msgid "Orders per week"
 msgstr "Bestellungen pro Woche"
 
+#: src/routes/kit/looks.tsx
+msgid "State"
+msgstr "Status"
+
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
@@ -1256,6 +1321,10 @@ msgstr "Inspektor-Seitenleiste"
 #: src/routes/kit/prospects.tsx
 msgid "Industry"
 msgstr "Branche"
+
+#: src/routes/kit/looks.tsx
+msgid "Purchase orders"
+msgstr "Bestellungen"
 
 #: src/routes/kit/tree.tsx
 msgid "Files"
@@ -1413,6 +1482,10 @@ msgstr "Profil"
 msgid "Deleted"
 msgstr "Gelöscht"
 
+#: src/routes/kit/looks.tsx
+msgid "Part"
+msgstr "Teil"
+
 #: src/routes/kit/peek.tsx
 msgid "From a row"
 msgstr "Aus einer Zeile"
@@ -1476,6 +1549,10 @@ msgstr "90T"
 #: src/routes/kit/peek.tsx
 msgid "From a chart"
 msgstr "Aus einem Diagramm"
+
+#: src/routes/kit/looks.tsx
+msgid "Value"
+msgstr "Wert"
 
 #: src/routes/kit/peek.tsx
 msgid "Peek"
@@ -1594,6 +1671,10 @@ msgstr "Änderungen speichern"
 #: src/routes/kit/frames.tsx
 msgid "17 live in view"
 msgstr "17 live sichtbar"
+
+#: src/routes/kit/looks.tsx
+msgid "on time, last 12 months"
+msgstr "pünktlich, letzte 12 Monate"
 
 #: src/routes/kit/frames.tsx
 msgid "Reliability index"

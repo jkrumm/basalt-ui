@@ -1,0 +1,48 @@
+/* stylelint-disable selector-disallowed-list, property-disallowed-list, media-feature-name-disallowed-list -- /kit/looks draws a look no default has yet, on its own parts, light scheme only; no basalt-ui gap */
+/* The proposed column of /kit/looks, the light scheme only: dark equals today. A later row moves what
+ * the owner picks into the tokens. */
+:root[data-theme='light'] [data-looks='proposed'] {
+  /* Secondary ink: ink mixed into the card face, about 5.5:1 on it (today 7:1). */
+  --basalt-ink-muted: color-mix(in srgb, var(--basalt-ink) 71%, var(--basalt-card-face));
+
+  /* Lists and tables sit on the card face, not the well; a chart card keeps it for its plot. */
+  [data-slot='card']:not([data-slot='chart-card'] *) > [data-slot='inset'] {
+    --basalt-inset: var(--basalt-card-face);
+  }
+
+  [data-slot='row-list-label'],
+  [data-slot='table-entity-name'] {
+    font-weight: var(--basalt-weight-medium);
+  }
+
+  /* Card titles take the heading face, as section titles do. */
+  [data-slot='card'] :is(h2, h3, h4) {
+    font-family: var(--basalt-font-head);
+    font-stretch: var(--basalt-font-head-stretch);
+    word-spacing: 0.12em;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) [data-looks='proposed'] {
+    /* Secondary ink: ink mixed into the card face, about 5.5:1 on it (today 7:1). */
+    --basalt-ink-muted: color-mix(in srgb, var(--basalt-ink) 71%, var(--basalt-card-face));
+
+    /* Lists and tables sit on the card face, not the well; a chart card keeps it for its plot. */
+    [data-slot='card']:not([data-slot='chart-card'] *) > [data-slot='inset'] {
+      --basalt-inset: var(--basalt-card-face);
+    }
+
+    [data-slot='row-list-label'],
+    [data-slot='table-entity-name'] {
+      font-weight: var(--basalt-weight-medium);
+    }
+
+    /* Card titles take the heading face, as section titles do. */
+    [data-slot='card'] :is(h2, h3, h4) {
+      font-family: var(--basalt-font-head);
+      font-stretch: var(--basalt-font-head-stretch);
+      word-spacing: 0.12em;
+    }
+  }
+}

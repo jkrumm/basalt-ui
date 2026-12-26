@@ -1705,6 +1705,31 @@
       "rules": {
         "react/jsx-no-literals": "off"
       }
+    },
+    {
+      "files": [
+        "src/looks/**"
+      ],
+      "rules": {
+        "basalt/import-boundary": [
+          "error",
+          {
+            "formsOff": [
+              "rival-chart"
+            ]
+          }
+        ],
+        "basalt/primitive-bypass": [
+          "error",
+          {
+            "formsOff": [
+              "svg-data-marks",
+              "html-data-marks"
+            ]
+          }
+        ],
+        "shadcn/require-static-classes": "off"
+      }
     }
   ]
 }

@@ -105,6 +105,10 @@ msgstr "翻页"
 msgid "Export CSV"
 msgstr "导出 CSV"
 
+#: src/routes/kit/looks.tsx
+msgid "Stock value"
+msgstr "库存价值"
+
 #: src/routes/kit/overlays.tsx
 msgid "Opens a nested sheet; both close in order."
 msgstr "打开嵌套面板；两者按顺序关闭。"
@@ -136,6 +140,14 @@ msgstr "阶段"
 #: src/routes/kit/frames.tsx
 msgid "Target 4.3x"
 msgstr "目标 4.3x"
+
+#: src/routes/kit/looks.tsx
+msgid "Open order value"
+msgstr "未结订单金额"
+
+#: src/routes/kit/looks.tsx
+msgid "Proposed"
+msgstr "建议方案"
 
 #: src/routes/kit/frames.tsx
 msgid "Budget $2,000"
@@ -239,6 +251,10 @@ msgstr "选择负责人"
 msgid "Revenue"
 msgstr "收入"
 
+#: src/routes/kit/looks.tsx
+msgid "Parts short"
+msgstr "低库存零件"
+
 #: src/routes/kit/prospects.tsx
 msgid "SaaS"
 msgstr "SaaS"
@@ -290,6 +306,10 @@ msgstr "中"
 #: src/routes/kit/-account-panes.tsx
 msgid "Low stock"
 msgstr "库存不足"
+
+#: src/routes/kit/looks.tsx
+msgid "Replenishment"
+msgstr "补货"
 
 #: src/routes/kit/overlays.tsx
 msgid "Shipped"
@@ -379,6 +399,10 @@ msgstr "编辑记录"
 #: src/routes/kit/panel-rail.tsx
 msgid "The room in figures"
 msgstr "房间数据"
+
+#: src/routes/kit/looks.tsx
+msgid "Order value by week, received and open"
+msgstr "按周订单额，已收货与未结"
 
 #: src/routes/kit/frames.tsx
 msgid "Mute an SLO"
@@ -513,6 +537,10 @@ msgstr "在面板中编辑"
 msgid "Unassigned"
 msgstr "未分配"
 
+#: src/routes/kit/looks.tsx
+msgid "Today"
+msgstr "今天"
+
 #: src/routes/kit/top-layout.tsx
 msgid "None"
 msgstr "无"
@@ -568,6 +596,10 @@ msgstr "新建推广活动"
 #: src/routes/kit/account.index.tsx
 msgid "Pick a section to see its settings."
 msgstr "选择一个部分以查看其设置。"
+
+#: src/routes/kit/looks.tsx
+msgid "Received"
+msgstr "已到货"
 
 #: src/routes/kit/frames.tsx
 msgid "Quotas"
@@ -641,13 +673,26 @@ msgstr "Combobox"
 msgid "The edits are lost."
 msgstr "编辑内容将丢失。"
 
+#: src/routes/kit/looks.tsx
+msgctxt "purchase order"
+msgid "Open"
+msgstr "未结"
+
 #: src/routes/kit/prospects.tsx
 msgid "Day"
 msgstr "日"
 
+#: src/routes/kit/looks.tsx
+msgid "of {partCount} parts"
+msgstr "共{partCount}个零件"
+
 #: src/routes/kit/cells.tsx
 msgid "Channel"
 msgstr "渠道"
+
+#: src/routes/kit/looks.tsx
+msgid "Supplier punctuality"
+msgstr "供应商准时率"
 
 #: src/routes/kit/frames.tsx
 msgid "Limited"
@@ -1049,6 +1094,10 @@ msgstr "所有合集"
 msgid "Email"
 msgstr "邮箱"
 
+#: src/routes/kit/looks.tsx
+msgid "value by week placed"
+msgstr "按周下单额"
+
 #: src/routes/kit/overlays.tsx
 msgid "Assignee"
 msgstr "负责人"
@@ -1098,6 +1147,10 @@ msgstr "尺寸 {size}"
 #: src/routes/kit/top-layout.tsx
 msgid "The frame"
 msgstr "框架"
+
+#: src/routes/kit/looks.tsx
+msgid "Parts"
+msgstr "零件"
 
 #: src/routes/kit/projects.tsx
 msgid "Space"
@@ -1163,6 +1216,10 @@ msgstr "预警线"
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "项目中运行的负责人数，占主机当前允许的席位数。"
 
+#: src/routes/kit/looks.tsx
+msgid "Looks"
+msgstr "外观"
+
 #. placeholder {0}: account.name
 #: src/routes/kit/tree-record.tsx
 msgid "Saved revisions of {0}"
@@ -1171,6 +1228,10 @@ msgstr "{0}的已保存版本"
 #: src/routes/kit/frames.tsx
 msgid "Quota alerts"
 msgstr "配额预警"
+
+#: src/routes/kit/looks.tsx
+msgid "Company figures"
+msgstr "公司数据"
 
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
@@ -1235,6 +1296,10 @@ msgstr "剩余预算"
 msgid "Orders per week"
 msgstr "每周订单"
 
+#: src/routes/kit/looks.tsx
+msgid "State"
+msgstr "状态"
+
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
@@ -1256,6 +1321,10 @@ msgstr "检查器侧栏"
 #: src/routes/kit/prospects.tsx
 msgid "Industry"
 msgstr "行业"
+
+#: src/routes/kit/looks.tsx
+msgid "Purchase orders"
+msgstr "采购订单"
 
 #: src/routes/kit/tree.tsx
 msgid "Files"
@@ -1413,6 +1482,10 @@ msgstr "个人资料"
 msgid "Deleted"
 msgstr "已删除"
 
+#: src/routes/kit/looks.tsx
+msgid "Part"
+msgstr "零件"
+
 #: src/routes/kit/peek.tsx
 msgid "From a row"
 msgstr "从行打开"
@@ -1476,6 +1549,10 @@ msgstr "90天"
 #: src/routes/kit/peek.tsx
 msgid "From a chart"
 msgstr "从图表打开"
+
+#: src/routes/kit/looks.tsx
+msgid "Value"
+msgstr "价值"
 
 #: src/routes/kit/peek.tsx
 msgid "Peek"
@@ -1594,6 +1671,10 @@ msgstr "保存更改"
 #: src/routes/kit/frames.tsx
 msgid "17 live in view"
 msgstr "当前视图中 17 个实时"
+
+#: src/routes/kit/looks.tsx
+msgid "on time, last 12 months"
+msgstr "准时，近12个月"
 
 #: src/routes/kit/frames.tsx
 msgid "Reliability index"
