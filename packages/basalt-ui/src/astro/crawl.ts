@@ -2,12 +2,13 @@
  * The files `basaltAstro({ crawl })` writes into a built site: `robots.txt`, `llms.txt` and a Markdown
  * twin per content page; `writeSitemapXml` copies the sitemap index to `sitemap.xml`. Apart from Astro so a
  * test can run it on a folder. Titles, descriptions and addresses come from the built pages' heads, so a
- * file never says other than its page; a twin's body is the content file's own Markdown.
+ * file never says other than its page; a twin's body is the content file's own Markdown, its MDX prose expressions filled from the built page.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 import { htmlFiles } from './islands'
+import { resolveProse } from './prose-values'
 
 export type BasaltCrawlOptions = {
   /** Paths no crawler may fetch, such as `/room`: a `Disallow` line in every group of `robots.txt`, and no line of `llms.txt`. */
@@ -70,6 +71,8 @@ type Page = {
   title: string
   description: string
   siteName: string | undefined
+  /** The built file. */
+  source: string
   /** The article's own date, `YYYY-MM-DD`. */
   date: string | undefined
 }
@@ -131,6 +134,7 @@ function readPage(outDir: string, file: string, home: URL): Page | null {
   const canonical = tags(head, 'link').find((l) => l['rel'] === 'canonical')?.['href']
   return {
     path,
+    source: file,
     address: canonical ?? new URL(path.slice(1), home).href,
     title: siteName !== undefined && full.endsWith(suffix) ? full.slice(0, -suffix.length) : full,
     description: content('description') ?? '',
@@ -145,6 +149,15 @@ const slugSegment = (segment: string): string =>
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
     .replaceAll(' ', '-')
+
+/** The words a built page shows, a space between blocks so their words do not join. */
+const textOf = (html: string): string =>
+  decode(
+    html
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
+      .replace(/<\/?(?:p|li|div|h[1-6]|td|th|tr|figcaption|blockquote|br)\b[^>]*>/gi, '\n')
+      .replace(/<[^>]*>/g, ''),
+  )
 
 /** A content file apart from its frontmatter: the keys a twin reads, and the Markdown. */
 function entry(text: string, mdx: boolean): { slug?: string; date?: string; body: string } {
@@ -228,13 +241,16 @@ function twinsOf(
         .join('/')}`
       const page = pages.get(path)
       if (page === undefined) return []
+      const prose = name.endsWith('.mdx')
+        ? resolveProse(body, textOf(readFileSync(page.source, 'utf8')), `${dir}/${name}`)
+        : body
       const stated = date ?? page.date
       const when = stated === undefined ? `Built: ${today}` : `Date: ${stated}`
       return [
         {
           page,
           file: path === '/' ? 'index.md' : `${path.slice(1)}.md`,
-          text: `# ${page.title}\n\nAddress: ${page.address}\n${when}\n\n${body}\n`,
+          text: `# ${page.title}\n\nAddress: ${page.address}\n${when}\n\n${prose}\n`,
         },
       ]
     })
