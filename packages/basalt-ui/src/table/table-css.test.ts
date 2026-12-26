@@ -6,6 +6,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
+import { checkTableCss, withTiers } from '../../scripts/gen-table-css'
 
 const SHEET = readFileSync(new URL('./table.css', import.meta.url), 'utf8')
 const withoutComments = SHEET.replaceAll(/\/\*[\s\S]*?\*\//g, '')
@@ -14,6 +15,19 @@ describe('table.css', () => {
   test('is the sheet the export map publishes', () => {
     const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
     expect(pkg.exports['./table.css']).toBe('./dist/table/table.css')
+  })
+
+  test('holds the phone tiers its generator writes, and a hand edit of one is refused and undone', () => {
+    expect(checkTableCss(SHEET)).toEqual([])
+    for (const line of [
+      "[data-slot='table-root'][data-below='700'][data-phone='cards'] [data-footer-pick] {",
+      "[data-below='always'][data-phone='columns'] col {",
+    ]) {
+      const edited = SHEET.replace(line, `${line}\n      color: inherit;`)
+      expect(edited).not.toBe(SHEET)
+      expect(checkTableCss(edited)).toHaveLength(1)
+      expect(withTiers(edited)).toBe(SHEET)
+    }
   })
 
   test('is plain CSS: no Tailwind directive and no import', () => {
