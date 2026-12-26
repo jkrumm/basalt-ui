@@ -1,0 +1,4 @@
+{
+  "by": 500,
+  "reason": "Issue 11697: a following chart reads the drawn x tick labels before it draws its hover chip (drawnXAxisOf, chipCoversTick), which adds gzip JS to the chart islands, measured by the site build"
+}
