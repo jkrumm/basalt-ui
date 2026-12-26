@@ -269,5 +269,13 @@ export const PAYMENTS: readonly Payment[] = [
   },
 ];
 
-/** Net revenue retention and monthly churn, as the hero and the guided session print them. */
-export const RATES = { retention: "118%", churn: "1.9%" } as const;
+const churnBar = BRIDGE.find((b) => b.name === "Churn");
+if (!churnBar) throw new Error("BRIDGE has no Churn bar");
+const priorMonth = MRR.at(-2);
+if (!priorMonth) throw new Error("MRR has no prior month");
+
+/** Net revenue retention and monthly churn, as the hero and the guided session print them. Churn is the churn bar over last month's total, to 0.1 point. */
+export const RATES = {
+  retention: "118%",
+  churn: `${Math.round((Math.abs(churnBar.value) / priorMonth.total) * 1000) / 10}%`,
+} as const;
