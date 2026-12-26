@@ -1,0 +1,5 @@
+{
+  "by": 442,
+  "reason": "The PageBar tab strip reveals its selected tab as late counts widen it (issue 11828): the clamped shift past the scroll padding and the record of a tab the reader scrolled away add about 310 B gzip to the page subpath. The fix is the change; it is not a size regression to trim.",
+  "repo": "basalt-ui"
+}

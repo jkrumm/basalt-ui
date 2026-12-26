@@ -1,0 +1,7 @@
+/* The `page-bar-late-counts` fixture's Tailwind v4 entry, with preflight. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './page-bar-late-counts-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
+@source '../../../src/controls';
+@source '../../../src/page/{page-bar,page-tabs,tabs-scroller}.tsx';
