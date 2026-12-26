@@ -293,7 +293,7 @@ describe('StatCard exemplar', () => {
               return {
                 slot: top?.getAttribute('data-slot') ?? top?.tagName ?? null,
                 cursor: top === null ? '' : getComputedStyle(top).cursor,
-                inside: top?.closest(root) !== null,
+                inside: (top?.closest(root) ?? null) !== null,
                 x,
                 y,
               }

@@ -55,7 +55,8 @@ describe('a pinned chart tooltip and the mouse wheel', () => {
       await page.raw.mouse.move(centre.x, centre.y)
       // The pointer is on the tooltip, not the chart: the case that lost the turn.
       const over = await page.raw.evaluate(
-        ({ x, y }) => document.elementFromPoint(x, y)?.closest('.ts-chart-tooltip') !== null,
+        ({ x, y }) =>
+          (document.elementFromPoint(x, y)?.closest('.ts-chart-tooltip') ?? null) !== null,
         centre,
       )
       expect(over, 'the pointer sits on the pinned tooltip').toBe(true)
