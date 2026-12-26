@@ -11,6 +11,7 @@ import { menu } from '../core/messages/menu'
 import { sortable } from '../core/messages/sortable'
 import { useMessages } from '../core/messages/use-messages'
 import type { DragEdge, IconComponent, LinkHref } from '../core/ports'
+import { revealShift } from '../core/reveal-in-strip'
 import { SIZE_CLASSES } from '../tokens'
 import { Button } from './button'
 import {
@@ -360,15 +361,8 @@ function DocumentTabItem({
     const list = element?.parentElement
     if (!active || !element || !list) return
     const reveal = (): void => {
-      const view = list.getBoundingClientRect()
-      const own = element.getBoundingClientRect()
-      const left = own.left - view.left
-      const right = own.right - view.right
-      // the nearer edge: a tab wider than the strip shows from the side it overhangs less
-      if (left < 0 && right < 0)
-        list.scrollBy?.({ left: Math.max(left, right), behavior: 'instant' })
-      else if (left > 0 && right > 0)
-        list.scrollBy?.({ left: Math.min(left, right), behavior: 'instant' })
+      const shift = revealShift(list, element)
+      if (shift !== 0) list.scrollBy?.({ left: shift, behavior: 'instant' })
     }
     reveal()
     if (typeof ResizeObserver === 'undefined') return

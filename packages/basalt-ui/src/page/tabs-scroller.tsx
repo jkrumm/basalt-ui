@@ -9,6 +9,7 @@ import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { cn } from '../core/cn'
+import { revealShift } from '../core/reveal-in-strip'
 import { buttonVariants } from '../ui/button'
 
 /** The edges of the tab list with tabs behind them, as offsets into the home; `null`: none. */
@@ -36,31 +37,8 @@ function measure(home: HTMLElement): Cut {
   }
 }
 
-const px = (length: string): number => Number.parseFloat(length) || 0
-
 const selectedOf = (home: HTMLElement): HTMLElement | null =>
   home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-
-/**
- * How far the list must still scroll to show the tab whole in the window past its scroll padding,
- * the nearer edge first. 0: it is whole, the list is at its end, or the tab is wider than the
- * window, where scrolling would only move the cut to the other edge.
- */
-function shiftTo(list: HTMLElement, tab: HTMLElement): number {
-  const style = getComputedStyle(list)
-  const view = list.getBoundingClientRect()
-  // The end padding and the scroll padding both keep a tab clear of the arrow or the fade.
-  const left = view.left + Math.max(px(style.scrollPaddingLeft), px(style.paddingLeft))
-  const right = view.right - Math.max(px(style.scrollPaddingRight), px(style.paddingRight))
-  const own = tab.getBoundingClientRect()
-  if (own.width > right - left) return 0
-  const cutLeft = own.left - left
-  const shift = cutLeft < 0 ? cutLeft : Math.max(own.right - right, 0)
-  const max = Math.max(0, list.scrollWidth - list.clientWidth)
-  const lowest = (style.direction === 'rtl' ? -max : 0) - list.scrollLeft
-  const clamped = Math.min(Math.max(shift, lowest), lowest + max)
-  return Math.abs(clamped) < 1 ? 0 : clamped
-}
 
 function Arrow({
   side,
@@ -124,7 +102,7 @@ export function TabsScroller({
     const read = (): void => {
       const list = listOf(home)
       const tab = selectedOf(home)
-      seen = list === null || tab === null ? undefined : { tab, cut: shiftTo(list, tab) !== 0 }
+      seen = list === null || tab === null ? undefined : { tab, cut: revealShift(list, tab) !== 0 }
       const next = measure(home)
       setCut((last) => (last.left === next.left && last.right === next.right ? last : next))
     }
@@ -134,7 +112,7 @@ export function TabsScroller({
       const list = listOf(home)
       const tab = selectedOf(home)
       if (list !== null && tab !== null && !(seen?.tab === tab && seen.cut)) {
-        const shift = shiftTo(list, tab)
+        const shift = revealShift(list, tab)
         if (shift !== 0) list.scrollBy?.({ left: shift, behavior: 'instant' })
       }
       read()
