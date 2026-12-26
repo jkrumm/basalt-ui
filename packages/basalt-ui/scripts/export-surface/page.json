@@ -38,6 +38,7 @@
   "resolveAsideDocking",
   "useFavorite",
   "usePhone",
+  "useQueue",
   "useRailLink",
   "useRuns",
   "useSizeClass",
