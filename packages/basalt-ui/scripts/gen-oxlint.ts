@@ -81,32 +81,10 @@ type OverrideBlock = {
  * `no-underscore-dangle: off`).
  */
 function hasRelevantRuleOverride(ruleOverrides: readonly RuleOverride[] | undefined): boolean {
-  return (ruleOverrides ?? []).some(
-    (ro) => ro.rule !== 'no-console' && (ro.target === undefined || ro.target === 'repo'),
-  )
+  return (ruleOverrides ?? []).some((ro) => ro.rule !== 'no-console')
 }
 
-// ── React-compiler rule exemptions (repo-only) ────────────────────────────────────────────────────
-// `REACT_RULES` (src/lint/preset.ts) are on repo-wide (but for those `.oxlintrc.json` turns off) and in the `parts` and `app` presets. Each
-// entry below is a file that predates them and legitimately reads a ref in render / sets state in an effect (measure-then-render, hydration
-// seeds, test harnesses that reassign a module-level spy). One block per rule, listed by file —
-// never a blanket off. Delete an entry when its file is reworked; the sync test pins the output.
 export const PKG_ROOT = 'packages/basalt-ui/'
-
-type CompilerRuleExemption = { rule: string; reason: string; files: OverrideBlock['files'] }
-
-export const REPO_COMPILER_RULE_EXEMPTIONS: readonly CompilerRuleExemption[] = []
-
-/** Paths are relative to `apps/playground` (oxlint resolves a nested config's globs from its dir). */
-export const PLAYGROUND_COMPILER_RULE_EXEMPTIONS: readonly CompilerRuleExemption[] = []
-
-/** The playground's `overrides`, pinned against `apps/playground/.oxlintrc.json` by the sync test. */
-export function projectPlaygroundOverrides(): OverrideBlock[] {
-  return PLAYGROUND_COMPILER_RULE_EXEMPTIONS.map(({ rule, files }) => ({
-    files,
-    rules: { [rule]: 'off' },
-  }))
-}
 
 /** The one file allowed to import the chart engine's DOM host (`@tanstack/charts/react`). */
 export const CHART_HOST_FILE = `${PKG_ROOT}src/charts/host.tsx`
@@ -142,15 +120,13 @@ export function projectBanList(): OverrideBlock[] {
     const surface = SURFACES[key as keyof typeof SURFACES]
     if (!surface.globs) continue
 
-    const files = [...surface.globs.repo]
+    const files = [...surface.globs]
     if (files.length === 0) continue
 
     const paths: OxlintPath[] = []
     const patterns: OxlintPattern[] = []
 
     for (const fi of surface.forbiddenImports as readonly ForbiddenImport[]) {
-      if (fi.shippedOnly === true) continue
-
       const { message } = fi
 
       if (fi.match === 'path') {
@@ -164,7 +140,6 @@ export function projectBanList(): OverrideBlock[] {
     const extraRules: Record<string, unknown> = {}
     for (const ro of (surface.ruleOverrides ?? []) as readonly RuleOverride[]) {
       if (ro.rule === 'no-console') continue
-      if (ro.target === 'shipped') continue
       extraRules[ro.rule] = ro.level
     }
 
@@ -187,20 +162,13 @@ export function projectBanList(): OverrideBlock[] {
   // The design notes this is MIS-SCOPED if placed on the #app glob — the real scope is cli/bin/scripts.
   {
     const appSurface = SURFACES['#app']
-    const hasNoConsole = (appSurface.ruleOverrides ?? []).some(
-      (ro): ro is RuleOverride =>
-        ro.rule === 'no-console' && (ro.target === 'repo' || ro.target === undefined),
-    )
+    const hasNoConsole = (appSurface.ruleOverrides ?? []).some((ro) => ro.rule === 'no-console')
     if (hasNoConsole) {
       blocks.push({
         files: [`${PKG_ROOT}src/cli/**`, `${PKG_ROOT}bin/**`, `${PKG_ROOT}scripts/**`],
         rules: { 'no-console': 'off' },
       })
     }
-  }
-
-  for (const { rule, files } of REPO_COMPILER_RULE_EXEMPTIONS) {
-    blocks.push({ files, rules: { [rule]: 'off' } })
   }
 
   // Last, so it wins over `#app`: the host file gets `#app`'s bans minus the host ban.

@@ -10,49 +10,10 @@ import {
   checkG,
   checkI,
   checkLlmsNames,
-  collectExportKeys,
   collectPublishedBySubpath,
-  collectPublishedNames,
-  findAgentFiles,
-  findDeadSpecifiers,
   leadingDocComment,
 } from './check-agent-doc-drift'
-import { checkAllRuleFiles } from './check-rule-tags'
 import { generateLlmsTxt } from './gen-llms'
-
-const fence = '```'
-const keys = collectExportKeys()
-
-describe('findDeadSpecifiers', () => {
-  test('flags a specifier whose subpath is not in exports', () => {
-    const md = [fence + 'ts', "import { notify } from 'basalt-ui/notifications'", fence].join('\n')
-    expect(findDeadSpecifiers(md, keys)).toEqual([
-      { line: 2, specifier: 'basalt-ui/notifications' },
-    ])
-  })
-
-  test('accepts the root, a real subpath and the configs glob', () => {
-    const md = [
-      fence + 'tsx',
-      "import { createBasaltTheme } from 'basalt-ui'",
-      "import { field } from 'basalt-ui/router'",
-      "import 'basalt-ui/tailwind.css'",
-      'extends: ["basalt-ui/configs/oxlint.json"]',
-      fence,
-    ].join('\n')
-    expect(findDeadSpecifiers(md, keys)).toEqual([])
-  })
-
-  test('ignores specifiers outside fenced code blocks', () => {
-    const md = "Prose naming 'basalt-ui/notifications' is not an import."
-    expect(findDeadSpecifiers(md, keys)).toEqual([])
-  })
-
-  test('does not resolve a prefix of a real subpath', () => {
-    const md = [fence + 'ts', "import x from 'basalt-ui/stat'", fence].join('\n')
-    expect(findDeadSpecifiers(md, keys)).toEqual([{ line: 2, specifier: 'basalt-ui/stat' }])
-  })
-})
 
 const scan = (text: string): string[] => {
   const file = join(mkdtempSync(join(tmpdir(), 'drift-g-')), 'x.md')
@@ -157,10 +118,6 @@ describe('checkDocNames (Check I)', () => {
     ).toHaveLength(1)
   })
 
-  test('the shipped barrels and SURFACES descriptions are clean', () => {
-    expect(checkI(collectPublishedBySubpath())).toEqual([])
-  })
-
   test('every CHECK_I_NON_EXPORTS entry is still needed: used in prose, absent from its subpath', () => {
     const published = collectPublishedBySubpath()
     const withoutAllowList = checkI(published, new Set()).map((f) => f.message)
@@ -172,20 +129,5 @@ describe('checkDocNames (Check I)', () => {
         `${entry} no longer appears in prose`,
       ).toBe(true)
     }
-  })
-})
-
-describe('collectPublishedNames', () => {
-  test('covers the entry files only', () => {
-    const names = collectPublishedNames()
-    expect(names.has('FilterSpec')).toBe(true)
-    expect(names.has('SlotProps')).toBe(false)
-  })
-})
-
-describe('the shipped agent layer', () => {
-  test('every rule bullet is tagged and resolves, and no agent file cites a bad rule', () => {
-    expect(checkAllRuleFiles().messages).toEqual([])
-    expect(checkG(findAgentFiles())).toEqual([])
   })
 })

@@ -10,7 +10,8 @@
  *
  * Usage: node scripts/gen-llms-assert.mjs <llms.txt> <package.json>
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 
 /**
  * One message per stated version that is not the package's version; one message when none is stated.
@@ -38,7 +39,9 @@ export function missingSubpaths(llmsText, exportsMap) {
     .filter((heading) => !headings.has(heading))
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// The URL form of the real path: a space or a symlink in it must not skip the check.
+const entry = process.argv[1]
+if (entry && existsSync(entry) && import.meta.url === pathToFileURL(realpathSync(entry)).href) {
   const [llmsPath, pkgPath] = process.argv.slice(2)
   if (!llmsPath || !pkgPath) {
     console.error('usage: gen-llms-assert.mjs <llms.txt> <package.json>')

@@ -1,53 +1,30 @@
 /**
- * Agent-doc drift guard: fails the build when a managed doc under `agent/rules/**` or
- * `agent/skills/**` names an export that doesn't exist. Two removed-API misses reached a
- * consumer this way already (1.16.0 fixed a CLAUDE.md block still naming `ChartTooltip`; a
- * consumer then found `agent/skills/basalt-design/SKILL.md` still naming it two lines further
- * down) — this is the gate that replaces "a human happens to read the right line".
+ * Agent-doc drift guard: fails the build on a stale name or path in prose. That every name and
+ * `basalt-ui/*` specifier `agent/**` claims resolves against the package is held by
+ * `claimFindings` (`agent-layer-guards.ts`); this file holds what that guard cannot see.
  *
- * Two complementary checks, because neither alone is sufficient:
+ * Check B: a denylist. Removed APIs are hand-listed with their replacement and banned outright from
+ * `agent/**` and from the JSDoc/line comments of `src/**` (a stale JSDoc pointer ships straight
+ * into `dist/*.d.ts`). Every denylisted name is also asserted absent from the real export surface,
+ * so a re-introduced export fails loudly instead of being banned.
  *
- * Check A — bolded-backtick claim, no list to maintain. The docs use `**\`Name\`**` when naming a
- * shipped primitive to compose (`**\`AxisBottomDate\`**` in basalt-charts.md). Every such
- * single-identifier claim is asserted against the real export surface: value exports from
- * `scripts/export-surface/*.json`, unioned with type exports collected from the `index.ts` barrels
- * under `src/**` (the JSON snapshot only tracks values — see `export-surface.mjs`). A small allowlist
- * covers the same bold-backtick form used for a literal token VALUE rather than an export name
- * (`**\`blue\`**`, `**\`sm\`**`) — each entry documents why it isn't a drift finding.
+ * Check D: a deleted-doc denylist. A comment citing a doc path that no longer exists names no export,
+ * so the path is hand-listed with its new home and scanned across the repo's markdown and the
+ * `src/**` comments.
  *
- * Check B — a denylist, for the plain-backtick cases Check A can't see (`` `ChartCard` /
- * `ChartTooltip` `` uses plain backticks, and plain backticks are far too common to check
- * wholesale). Removed APIs are hand-listed with their replacement and banned outright from
- * `agent/**` AND from JSDoc/line-comment blocks in `src/**\/*.{ts,tsx}` (a stale JSDoc pointer
- * ships straight into `dist/*.d.ts` and is exactly as consumer-visible as a stale `.md` — the
- * comment-masking approach mirrors `tests/jsdoc-specifiers.test.ts`'s block/line-comment
- * extractor, but keeps line numbers so failures point at a real line). Guarded both ways: every
- * denylist name is also asserted ABSENT from the real export surface, so an entry that gets
- * re-introduced as a live export fails loudly instead of silently banning something real.
+ * Check F, enforcement tags, in `check-rule-tags.ts`: every top-level bullet in `agent/rules/*.md`
+ * ends in `[lint:<id>]` or `[type:<name>]`, or sits under a `not guarded:` line.
  *
- * Check D — a deleted-doc denylist. A comment citing a doc path that no longer exists is neither a
- * stale export nor a removed API, so A/B/C all miss it; the path is hand-listed with its new home
- * and scanned across `agent/**`, `src/**` comments and the shipped `configs/**` plugin.
+ * Check G: no `agent/**` file names a repo-local plugin rule or a rule that 2.0 removed.
  *
- * Check E — import specifiers. Every `basalt-ui[/sub]` specifier inside a fenced code block of an
- * `agent/**` doc must resolve against `package.json` `exports` (`basalt-ui` ↔ `.`, `basalt-ui/x` ↔
- * `./x`, `./configs/*` is a glob). A folded or dropped subpath (`basalt-ui/notifications`) keeps
- * compiling in prose and fails only in the consumer's editor, which is how it shipped before.
+ * Check H: each symbol the `llms.txt` entry-point lines name by hand is a published export.
  *
- * Check F — enforcement tags, in `check-rule-tags.ts`. Every top-level bullet in
- * `agent/rules/*.md` ends in `[lint:<id>]` (a key of the lint rule table) or `[type:<name>]`, or
- * sits under a `not guarded:` line; every tag must resolve.
+ * Check I: each backticked name in a barrel's doc comment and in its SURFACES description is a
+ * published export of that subpath.
  *
- * Check G — rule citations. No `agent/**` file may name a repo-local plugin rule (it is not in a
- * consumer's `configs/`) or a rule that 2.0 removed (its concern is a type now).
- *
- * Check H — `llms.txt` header. The entry-point lines (`# basalt-ui/x   NameA, NameB`) name symbols by
- * hand; each must be a published export, so a rename fails the gate instead of shipping stale.
- *
- * Repo-local only: `scripts/` is absent from package.json's `files`, so this reads
- * non-shipped state (`scripts/export-surface/*.json`) and must not be reachable from a consumer's
- * `node_modules/basalt-ui` — unlike `check-coverage`, it does not belong behind the shipped CLI.
- * It runs as its own CI step instead, right after the coverage check.
+ * Repo-local only: `scripts/` is absent from package.json's `files`, so this reads non-shipped state
+ * (`scripts/export-surface/*.json`) and must not be reachable from a consumer's install. It runs as
+ * its own CI step, right after the coverage check.
  *
  * Usage: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
  */
@@ -157,11 +134,6 @@ export function collectPublishedBySubpath(): Map<string, Set<string>> {
   return bySubpath
 }
 
-/** The union of {@link collectPublishedBySubpath}. */
-export function collectPublishedNames(): Set<string> {
-  return new Set([...collectPublishedBySubpath().values()].flatMap((names) => [...names]))
-}
-
 export function collectValidNames(): Set<string> {
   return new Set([...collectValueExports(), ...collectTypeExports()])
 }
@@ -174,48 +146,10 @@ export function findAgentMdFiles(): string[] {
   return entries.filter((rel) => rel.endsWith('.md')).map((rel) => join(agentRoot, rel))
 }
 
-// ── Check A: bolded-backtick export claims ───────────────────────────────────
-
-const IDENTIFIER_RE = /^[A-Za-z_$][\w$]*$/
-const BOLD_BACKTICK_RE = /\*\*`([^`]+)`\*\*/g
-
-/**
- * Bold-backtick spans that name a real thing but not a basalt-ui export — a literal token/size
- * VALUE quoted in the same emphasis form the docs use for a component name. Each entry documents
- * why it is not drift, per the brief: allowlist, don't silently exclude.
- */
-export const CHECK_A_ALLOWLIST: ReadonlyMap<string, string> = new Map([
-  ['blue', "basalt-tokens.md — the earned accent hue VALUE ('blue'), not an export"],
-  ['gray', "basalt-tokens.md — the neutral accent hue VALUE ('gray'), not an export"],
-  ['sm', "a size-token VALUE ('sm'), not an export"],
-])
-
-export type CheckAFailure = { file: string; line: number; name: string }
-
-export function checkA(
-  mdFiles: readonly string[],
-  validNames: ReadonlySet<string>,
-): CheckAFailure[] {
-  const failures: CheckAFailure[] = []
-  for (const file of mdFiles) {
-    const lines = readFileSync(file, 'utf8').split('\n')
-    lines.forEach((lineText, idx) => {
-      for (const match of lineText.matchAll(BOLD_BACKTICK_RE)) {
-        const name = match[1] ?? ''
-        if (!IDENTIFIER_RE.test(name)) continue
-        if (CHECK_A_ALLOWLIST.has(name)) continue
-        if (validNames.has(name)) continue
-        failures.push({ file: relative(pkgRoot, file), line: idx + 1, name })
-      }
-    })
-  }
-  return failures
-}
-
 // ── Check B: removed-API denylist ─────────────────────────────────────────────
 
 /**
- * Removed APIs, hand-listed because their plain-backtick mentions are invisible to Check A.
+ * Removed APIs, hand-listed because a plain-backtick mention of one is no export claim.
  * Confirmed removed (JSDoc in the built dist explicitly documents the replacement):
  * `ChartTooltip`, `useChartTooltip`, `useHoverSync`, `ChartHoverSync`, `ResponsiveChart`. The
  * remaining four (`HoverContext`, `useTooltipStyles`, `BarsAxisConfig`, `ZonedLineTooltipLabel`)
@@ -230,11 +164,11 @@ export const REMOVED_APIS: Readonly<Record<string, string>> = {
   HoverContext: 'chartCursor',
   ChartHoverSync: 'cursorGroup',
   ResponsiveChart: 'CartesianChart',
-  useNav: '<BasaltShell nav={NAV}>',
+  useNav: '<AppShell nav={nav}>',
   useTooltipStyles: 'the `tooltip` prop (ChartTooltipConfig)',
   BarsAxisConfig: 'AxisConfig',
   ZonedLineTooltipLabel: 'tooltip.rows',
-  // ── 2.0 chart layer (docs/V2-SPEC.md § 9; the full fate table is MIGRATING.md § 3.0.0) ──
+  // ── 2.0 chart layer (the fate table is MIGRATING.md § 3.0.0) ──
   // Kinds folded into `Lines` / `Sparkline`. The deleted kinds that W5 may rebuild under their own
   // name (StackedArea, DualPanel, MirroredBars, BandStrip, Donut, Heatmap) are NOT denylisted: the
   // docs name them as "not shipped", and an entry here would ban that sentence and the return.
@@ -245,8 +179,8 @@ export const REMOVED_APIS: Readonly<Record<string, string>> = {
   MultiLine: 'Lines',
   MultiLineProps: 'LinesProps',
   BarsRefLine: 'RefLine',
-  LineSparkline: 'Sparkline (not shipped in 2.0.0)',
-  BarSparkline: 'Sparkline (not shipped in 2.0.0)',
+  LineSparkline: 'Sparkline',
+  BarSparkline: 'Sparkline',
   // The assembly and hand-drawn primitives: the host owns frame, axes, overlay and tooltip now.
   ChartFrame: 'CartesianChart',
   ChartFrameProps: 'CartesianChartProps',
@@ -269,9 +203,9 @@ export const REMOVED_APIS: Readonly<Record<string, string>> = {
   XZoneRects: 'XZoneSpec',
   AreaGradient: 'ChartSeries.area',
   areaFillUrl: 'ChartSeries.area',
-  HatchPattern: 'a flat fill (V2-SPEC § 9.9)',
-  hatchFill: 'a flat fill (V2-SPEC § 9.9)',
-  hatchSizeFor: 'a flat fill (V2-SPEC § 9.9)',
+  HatchPattern: 'a flat fill',
+  hatchFill: 'a flat fill',
+  hatchSizeFor: 'a flat fill',
   VxThemeProvider: 'var(--basalt-*) references',
   useVxTheme: 'var(--basalt-*) references',
   useChartSize: 'the host measures',
@@ -294,21 +228,21 @@ export const REMOVED_APIS: Readonly<Record<string, string>> = {
   chartMargin: 'the engine measured guides',
   ChartMargin: 'the engine measured guides',
   // ── 1.19.0 native mobile nav: the render-callback seam became a component seam ──
-  // `SidebarItem.Anchor` (a `NavAnchor`) replaces all three render callbacks, and the mobile
-  // model's own row/section types moved into `src/nav/types.ts`.
+  // A `NavAnchor` replaces all three render callbacks, and the mobile model's own row and section
+  // types are `defineNav` items and sections.
   NavLinkRenderer: 'NavAnchor',
   MobileNavLinkRenderer: 'NavAnchor',
   BreadcrumbLinkRenderer: 'NavAnchor',
-  MobileNavItem: 'SidebarItem',
-  MobileNavSection: 'MobileNavSlot',
+  MobileNavItem: 'a `defineNav` item',
+  MobileNavSection: 'a `defineNav` section',
   // ── 1.26.0 ── The enum-only stores survive as deprecated wrappers (removed in 1.29.0), so they
   // are deliberately NOT denylisted; `useOnlineStatus` is gone outright (A12).
-  useOnlineStatus: 'useConnectivity',
+  useOnlineStatus: 'useConnection',
   // ── 1.27.0 controls tier ── The controlled article filter bar became the store-bound controls of
   // `./controls`; `FilterSet` is the container, `ViewTabs`/`MultiSelectFilter` the two axes it held.
   ArticleFilterBar: 'FilterSet',
-  // ── waves 3+4 (CONTROLS-SPEC) ── the page-action portal became `PageBar`; its provider/outlet
-  // are internal to `BasaltShell` now. `BasaltDataTable.toolbarActions` was renamed `actions`.
+  // ── waves 3+4 ── the page-action portal became `PageBar`; its provider/outlet are internal to
+  // `AppShell`. `BasaltDataTable.toolbarActions` was renamed `actions`.
   PageActions: 'PageBar',
   PageActionsOutlet: 'PageBar',
   PageHeaderProvider: 'PageBar',
@@ -368,10 +302,7 @@ const BLOCK_COMMENT_RE = /\/\*[\s\S]*?\*\//g
 // run against the UNMASKED source (this function has no string-literal parser), used to start a
 // fake "line comment" that swallowed the rest of the real code on that line as if it were comment
 // prose, which could both hide a real drifted reference and manufacture a false one out of code
-// text. `tests/jsdoc-specifiers.test.ts` runs a plain `\/\/.*$` with no such guard — that file
-// only ever concatenates matched comment TEXT for a denylist scan, so a `://` false-positive there
-// costs it a spurious substring inside otherwise-discarded code, not a wrong line number; this
-// function's masked output is fed back through by character position, where getting it wrong
+// text. The mask's masked output is fed back through by character position, where getting it wrong
 // actually corrupts `checkBSrc`'s line-accurate report.
 const LINE_COMMENT_RE = /(?<!:)\/\/.*/g
 
@@ -385,7 +316,7 @@ const blank = (text: string): string => text.replace(/[^\n]/g, ' ')
  * comment (an `http://` URL in a string) must not swallow the rest of a code line as fake comment
  * text.
  */
-function maskToComments(source: string): string {
+export function maskToComments(source: string): string {
   // Built from slices, not a per-character array: 1100 source files as arrays of one-character strings held
   // about 1.5 GiB at the peak of the check.
   const ranges: [number, number][] = []
@@ -406,22 +337,6 @@ function maskToComments(source: string): string {
   return parts.join('')
 }
 
-/**
- * `(relative-path, removedName)` pairs where a `REMOVED_APIS` name appears in a `src` comment as
- * historical color — "the removed X", "replaced by", "renamed from", "supersedes X's job" — that
- * NAMES the old symbol to explain the current one, not a stale pointer telling a consumer to use
- * it. Same allowlist-don't-silently-exclude doctrine as `CHECK_A_ALLOWLIST`, scoped to (file,
- * name) rather than name alone so a genuinely stale "use `X`" pointer landing on a NEW line
- * elsewhere in the package still fails.
- */
-export const CHECK_B_SRC_ALLOWLIST: ReadonlySet<string> = new Set([
-  'src/connectivity/use-connectivity.ts::useOnlineStatus',
-  'src/surfaces.ts::ArticleFilterBar',
-  'src/shell/page-bar.tsx::PageActions',
-  'src/content/index.ts::ArticleFilterBar',
-  'src/table/data-table.tsx::toolbarActions',
-])
-
 export function checkBSrc(tsFiles: readonly string[]): CheckBFailure[] {
   const failures: CheckBFailure[] = []
   const matchers = Object.entries(REMOVED_APIS).map(([name, replacement]) => ({
@@ -436,39 +351,9 @@ export function checkBSrc(tsFiles: readonly string[]): CheckBFailure[] {
       // Most masked lines are blank: code is blanked, only comment text survives.
       if (lineText.trim() === '') return
       for (const { name, replacement, re } of matchers) {
-        if (CHECK_B_SRC_ALLOWLIST.has(`${relFile}::${name}`)) continue
         if (re.test(lineText)) failures.push({ file: relFile, line: idx + 1, name, replacement })
       }
     })
-  }
-  return failures
-}
-
-/**
- * Guards `maskToComments`/`LINE_COMMENT_RE` itself, against a fixture rather than any file
- * currently on disk — so it catches a regression on the regex, not on today's source happening to
- * lack a `://` URL. Two failure modes in one fixture: a `//` inside `https://` must not be read as
- * a line-comment start (it would blank the URL's OWN "//" but then keep everything after it on the
- * line, including real non-comment text, as if it were comment prose — false-positive material for
- * `checkBSrc`), and a genuine trailing `//` comment later on the SAME line must still be recognized
- * once the URL stops swallowing it.
- */
-export function checkMasksUrlSlashesCorrectly(): string[] {
-  const failures: string[] = []
-  const fixture = "const DOC_URL = 'https://example.com/removed-info' // real note here\n"
-  const masked = maskToComments(fixture)
-  if (masked.includes('example.com/removed-info')) {
-    failures.push(
-      "maskToComments: the '//' inside a 'https://' URL is being read as a line-comment start, " +
-        'so the URL text (and whatever real code follows it on the line) is kept as if it were ' +
-        'comment prose',
-    )
-  }
-  if (!masked.includes('real note here')) {
-    failures.push(
-      "maskToComments: a genuine trailing '//' comment after a URL literal on the same line is no " +
-        'longer being kept',
-    )
   }
   return failures
 }
@@ -490,28 +375,17 @@ export function checkDenylistIsGenuinelyRemoved(validNames: ReadonlySet<string>)
 // ── Check D: a citation of a doc file that no longer exists ───────────────────
 //
 // A comment or doc that cites `docs/waves/RESPONSIVE-SPEC.md` reads as authoritative and leads a
-// reader to a path that isn't there — the drift `Check A`/`Check B` cannot see, because it names
-// neither an export nor a removed API. Every deleted doc is hand-listed with its current home(s);
-// the scan covers every markdown file in the repo (agent docs, `docs/**`, the root AGENTS.md, MAINTAINING.md) and the
-// shipped oxlint plugin's own message strings (`configs/**/*.js`, where the `raw-breakpoint` rule's
-// messages live — a rule message is as consumer-visible as prose), both scanned RAW; `src/**` JSDoc
-// is the one masked half, so a string literal that merely happens to contain a dead path is not a
+// reader to a path that isn't there, and it names neither an export nor a removed API. Every deleted doc is hand-listed with its current home(s);
+// the scan covers every markdown file in the repo (agent docs, `docs/**`, the root AGENTS.md,
+// MAINTAINING.md), scanned raw; `src/**` JSDoc is the one masked half, so a string literal that merely happens to contain a dead path is not a
 // citation.
 
 /** Deleted bare filename → the doc path(s) its citations should now point at. */
 export const DELETED_DOCS: Readonly<Record<string, string>> = {
-  'RESPONSIVE-SPEC.md':
-    'docs/DESIGN-CORE.md § Layout, elevation, shapes / docs/V2-SPEC.md § 9 / docs/CONTROLS-SPEC.md §2, §6',
-  // Archived with the 1.x chart layer; the 2.0 chart law is V2-SPEC § 9. The key carries the
+  'RESPONSIVE-SPEC.md': 'docs/DESIGN-CORE.md § Layout, elevation, shapes',
+  // Archived with the 1.x chart layer. The key carries the
   // `docs/` prefix so a citation of the archived copy (`docs/archive/CHARTS-SPEC.md`) still passes.
-  'docs/CHARTS-SPEC.md': 'docs/V2-SPEC.md § 9',
-}
-
-/** Every `.js` file under `configs/**` — the shipped oxlint plugin carries citations in messages. */
-export function findConfigsJsFiles(): string[] {
-  const configsRoot = join(pkgRoot, 'configs')
-  const entries = readdirSync(configsRoot, { recursive: true }) as string[]
-  return entries.filter((rel) => rel.endsWith('.js')).map((rel) => join(configsRoot, rel))
+  'docs/CHARTS-SPEC.md': 'docs/v3/CONTRACT.md',
 }
 
 /** History cites docs as they were then; rewriting it would falsify it . */
@@ -523,9 +397,7 @@ const isHistory = (file: string): boolean => {
 export type CheckDFailure = { file: string; line: number; doc: string; replacement: string }
 
 /**
- * `rawFiles` (markdown, and the shipped oxlint plugin's `.js` message strings) are scanned raw — a
- * `.md` file IS prose and a rule message IS consumer-visible text, so there is no comment to mask
- * to. `commentFiles` (`src/**` `.ts`) are scanned through {@link maskToComments} so only a
+ * `rawFiles` (markdown) are scanned raw: a `.md` file IS prose, so there is no comment to mask to. `commentFiles` (`src/**` `.ts`) are scanned through {@link maskToComments} so only a
  * JSDoc/line comment naming the dead path fails — a string literal that merely happens to contain
  * it does not.
  */
@@ -560,7 +432,7 @@ export function checkD(
 // ── Repo markdown (Check D's input) ────────────────────────────────────────────
 
 /**
- * Every markdown file in the repo, minus the directories nothing here owns. Wider than Check A/B's
+ * Every markdown file in the repo, minus the directories nothing here owns. Wider than Check B's
  * `agent/**` on purpose — a deleted-doc citation can sit in any of them. `.claude/` is excluded: its
  * only markdown is gitignored agent scratch (review dumps, wave notes) that a CI checkout never
  * has, so scanning it would make the check depend on the working tree it happens to sit in.
@@ -575,61 +447,6 @@ export function findRepoMdFiles(root: string = join(pkgRoot, '..', '..')): strin
       return entry.name.endsWith('.md') ? [join(dir, entry.name)] : []
     })
   return walk(root)
-}
-
-// ── Check E: import specifiers in fenced code blocks resolve against package.json exports ──────
-
-/** The `exports` keys of package.json (`.`, `./charts`, …, `./configs/*`). */
-export function collectExportKeys(): string[] {
-  const pkg = JSON.parse(readFileSync(join(pkgRoot, 'package.json'), 'utf8')) as {
-    exports: Record<string, unknown>
-  }
-  return Object.keys(pkg.exports)
-}
-
-const FENCE_RE = /^\s*```/
-const SPECIFIER_RE = /(['"])(basalt-ui(?:\/[^'"\s]*)?)\1/g
-
-function resolvesToExport(specifier: string, exportKeys: readonly string[]): boolean {
-  const key = specifier === 'basalt-ui' ? '.' : `./${specifier.slice('basalt-ui/'.length)}`
-  return exportKeys.some((exportKey) =>
-    exportKey.endsWith('/*') ? key.startsWith(exportKey.slice(0, -1)) : exportKey === key,
-  )
-}
-
-export type CheckEFailure = { line: number; specifier: string }
-
-/** Dead `basalt-ui[/sub]` specifiers inside the fenced code blocks of one markdown document. */
-export function findDeadSpecifiers(
-  markdown: string,
-  exportKeys: readonly string[],
-): CheckEFailure[] {
-  const failures: CheckEFailure[] = []
-  let inFence = false
-  markdown.split('\n').forEach((lineText, idx) => {
-    if (FENCE_RE.test(lineText)) {
-      inFence = !inFence
-      return
-    }
-    if (!inFence) return
-    for (const match of lineText.matchAll(SPECIFIER_RE)) {
-      const specifier = match[2] ?? ''
-      if (!resolvesToExport(specifier, exportKeys)) failures.push({ line: idx + 1, specifier })
-    }
-  })
-  return failures
-}
-
-export function checkE(
-  mdFiles: readonly string[],
-  exportKeys: readonly string[],
-): (CheckEFailure & { file: string })[] {
-  return mdFiles.flatMap((file) =>
-    findDeadSpecifiers(readFileSync(file, 'utf8'), exportKeys).map((f) => ({
-      ...f,
-      file: relative(pkgRoot, file),
-    })),
-  )
 }
 
 // ── Check F lives in `check-rule-tags.ts` (the v3 tag law); `main` calls it ───────────────────────
@@ -828,15 +645,11 @@ function main(): void {
   const validNames = collectValidNames()
   const mdFiles = findAgentMdFiles()
   const srcTsFiles = findSrcTsFiles()
-  const configsJsFiles = findConfigsJsFiles()
   const repoMdFiles = findRepoMdFiles()
 
-  const aFailures = checkA(mdFiles, validNames)
   const bFailures = [...checkB(mdFiles), ...checkBSrc(srcTsFiles)]
-  // `repoMdFiles` already contains `mdFiles`; configs `.js` are raw (their message strings are
-  // consumer-visible), only `src/**` goes through the comment mask.
-  const dFailures = checkD([...repoMdFiles, ...configsJsFiles], srcTsFiles)
-  const eFailures = checkE(mdFiles, collectExportKeys())
+  // `repoMdFiles` already contains `mdFiles`.
+  const dFailures = checkD(repoMdFiles, srcTsFiles)
   const fReport = checkAllRuleFiles()
   const gFailures = checkG(findAgentFiles())
   // llms.txt is generated, not committed: check what the build would write, never a stale file.
@@ -845,27 +658,15 @@ function main(): void {
     collectPublishedBySubpath(),
   )
   const iFailures = checkI(collectPublishedBySubpath())
-  const selfFailures = [
-    ...checkDenylistIsGenuinelyRemoved(validNames),
-    ...checkMasksUrlSlashesCorrectly(),
-  ]
+  const selfFailures = checkDenylistIsGenuinelyRemoved(validNames)
 
   const messages: string[] = [
-    ...aFailures.map(
-      (f) =>
-        `${f.file}:${f.line}: '**\`${f.name}\`**' claims '${f.name}' is a shipped export, but it ` +
-        `is not in the export surface (scripts/export-surface/*.json + src/**/index.ts type barrels)`,
-    ),
     ...bFailures.map(
       (f) =>
         `${f.file}:${f.line}: references removed API '${f.name}' — use '${f.replacement}' instead`,
     ),
     ...dFailures.map(
       (f) => `${f.file}:${f.line}: cites deleted doc '${f.doc}' — use ${f.replacement} instead`,
-    ),
-    ...eFailures.map(
-      (f) =>
-        `${f.file}:${f.line}: imports '${f.specifier}', which package.json 'exports' does not resolve`,
     ),
     ...fReport.messages,
     ...hFailures.map((f) => `llms.txt entry points (scripts/llms-entry-points.ts): ${f.message}`),
@@ -881,8 +682,8 @@ function main(): void {
   }
 
   console.log(
-    `✓ agent-doc-drift: 0 failures (${repoMdFiles.length} docs + ${srcTsFiles.length} src files + ` +
-      `${configsJsFiles.length} configs files scanned, ${validNames.size} valid names, ` +
+    `✓ agent-doc-drift: 0 failures (${repoMdFiles.length} docs + ${srcTsFiles.length} src files scanned, ` +
+      `${validNames.size} valid names, ` +
       `${Object.keys(REMOVED_APIS).length} denylisted, ${Object.keys(DELETED_DOCS).length} deleted docs)`,
   )
 }

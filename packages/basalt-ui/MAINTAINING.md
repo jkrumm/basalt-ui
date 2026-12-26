@@ -362,8 +362,9 @@ Code cannot load rules or skills from `node_modules`, which is the only reason a
   `llms.txt`, and `CHANGELOG.md` / `MIGRATING.md`.
 - **No hex and no pixel constant in a rule.** The palette and the spacing scales are derived from a
   config a consumer may move, so a literal in prose is a value that can go stale silently.
-- `scripts/check-agent-doc-drift.ts` runs in CI: a bolded-backtick name must be a real export, a
-  removed API is denylisted outright (and the denylist itself is asserted still-removed).
+- `scripts/check-agent-doc-drift.ts` runs in CI: a removed API is denylisted outright (and the
+  denylist itself is asserted still-removed). That every name and specifier in `agent/**` resolves is
+  held by the agent-layer claim guard (`scripts/agent-layer-guards.ts`).
 
 ## Major lines
 

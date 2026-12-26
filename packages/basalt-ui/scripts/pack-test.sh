@@ -517,9 +517,6 @@ if (!html.includes('Filters')) throw new Error('FilterSet did not render its mob
 console.log('controls: resolution + render OK')
 
 // The form parts, with no form library installed: resolve AND render.
-for (const name of ['FormField', 'FormRow']) {
-  if (typeof controls[name] !== 'function') throw new Error(`controls.${name} missing`)
-}
 const { Input } = await import('basalt-ui/ui/input')
 const fieldLike = { state: { value: '', meta: { errors: [] } }, handleChange() {}, handleBlur() {} }
 const rowHtml = renderToStaticMarkup(

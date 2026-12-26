@@ -38,7 +38,7 @@ export type Layer = 'ui' | 'headless' | 'app-global' | 'non-js-asset' | 'build-t
  * A single import ban.
  *
  * @example
- * const ban: ForbiddenImport = { spec: 'antd', match: 'path', message: 'Compose the shipped parts.', shippedOnly: true }
+ * const ban: ForbiddenImport = { spec: 'framer-motion', match: 'path', message: "Import from 'motion/react'." }
  */
 export type ForbiddenImport = {
   /** Exact module specifier ('antd') OR a glob group ('@visx/*'). */
@@ -47,22 +47,17 @@ export type ForbiddenImport = {
   readonly match: 'path' | 'group'
   /** The finding's message. */
   readonly message: string
-  /** Ban holds ONLY in the shipped consumer preset (e.g. antd) — never repo-local. */
-  readonly shippedOnly?: true
-  /** Ban holds ONLY in the repo-local config. (Reserved; nothing repo-only-banned today.) */
-  readonly repoOnly?: true
 }
 
 /**
  * Per-target rule override not derivable from layer (no-console:off, no-underscore-dangle:off).
  *
  * @example
- * const o: RuleOverride = { rule: 'no-console', level: 'off', target: 'repo' }
+ * const o: RuleOverride = { rule: 'no-console', level: 'off' }
  */
 export type RuleOverride = {
   readonly rule: string
   readonly level: 'off' | 'warn' | 'error'
-  readonly target?: 'shipped' | 'repo'
 }
 
 // ── SurfaceSpec — discriminated doctrine | tooling ────────────────────────────────────────────────
@@ -77,13 +72,10 @@ type BaseSurface = {
    */
   readonly description?: string
   /**
-   * Glob sets for this surface's oxlint boundary — emitted when non-empty forbiddenImports present.
-   * `shipped` → globs in the consumer preset; `repo` → globs in the repo-local config.
+   * The files of this surface's boundary in the repo's own `.oxlintrc.json`; a block is emitted when
+   * there is an import ban or a rule override for them.
    */
-  readonly globs?: {
-    readonly shipped: readonly string[]
-    readonly repo: readonly string[]
-  }
+  readonly globs?: readonly string[]
   /**
    * Optional peer package names this surface depends on (e.g. '@tanstack/react-query').
    * Single source of truth — read by gen-llms.ts and cli/index.ts; versions resolved from package.json.
@@ -136,12 +128,8 @@ export type SurfaceSpec = DoctrineSpec | ToolingSpec
 
 // ── Shared helpers (single-sourced authoring) ─────────────────────────────────────────────────────
 
-const v = (spec: string, message: string, extra?: Partial<ForbiddenImport>): ForbiddenImport => ({
-  spec,
-  match: 'path',
-  message,
-  ...extra,
-})
+const v = (spec: string, message: string): ForbiddenImport => ({ spec, match: 'path', message })
+
 // ── SURFACES ──────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -179,12 +167,9 @@ export const SURFACES = {
     skill: ['basalt-charts'],
     description:
       'CartesianChart (the TanStack Charts rung), the Lines, Bars, Sparkline, MiniBars, Heatmap, Treemap, Sankey, Waffle, Gauge, Scatter, BandStrip, IntervalTrack, Waterfall and RangeNavigator kinds, ChartCard, the shared chartCursor and the geometry seam: useChartFocus (focus, dim the rest, one bound readout) and chartLabels (server-equal label width and placement) (no React UI library; the engine, d3-scale and d3-hierarchy ship with the package)',
-    globs: {
-      shipped: ['**/charts/**'],
-      repo: ['packages/basalt-ui/src/charts/**'],
-    },
+    globs: ['packages/basalt-ui/src/charts/**'],
     forbiddenImports: [],
-    ruleOverrides: [{ rule: 'no-underscore-dangle', level: 'off', target: 'repo' }],
+    ruleOverrides: [{ rule: 'no-underscore-dangle', level: 'off' }],
   },
   './tokens': {
     kind: 'doctrine',
@@ -193,10 +178,7 @@ export const SURFACES = {
     skill: ['basalt-design', 'basalt-charts'],
     description:
       'BASALT token refs, buildPaletteCss, seriesTokens, groupTokens, alpha, the motion scale (MOTION_DURATION, MOTION_EASE_STANDARD, MOTION_EASE_ENTER, MOTION_EASE_EXIT, MOTION_SPRING, MOTION_STAGGER, staggerDelay)',
-    globs: {
-      shipped: ['**/tokens/**'],
-      repo: ['packages/basalt-ui/src/tokens/**'],
-    },
+    globs: ['packages/basalt-ui/src/tokens/**'],
     // The UI-free layering is held on the built graph by `scripts/check-dist-layering.mjs`.
     forbiddenImports: [],
   },
@@ -241,10 +223,7 @@ export const SURFACES = {
     ],
     description:
       'The control tier (docs/v3/concepts/controls-url-state.md). Exports: `FilterSet` (a list of `spec(...)`s as one nowrap row of pills, a measured +N fold and the mobile Filters (n) sheet), `ViewTabs` bound to a control handle, `ControlView`, `ControlHome`, `filterSlot`, `spec`, and the v3 forms `FormField`/`FormRow`/`FormFooter`/`useFormDraft`/`toSubmitErrors`. The home picks the presentation (pill, row, inline), never a prop. Every control owns its own desktop/mobile swap in CSS and resolves with only its own peers.',
-    globs: {
-      shipped: [],
-      repo: ['packages/basalt-ui/src/controls/**'],
-    },
+    globs: ['packages/basalt-ui/src/controls/**'],
     forbiddenImports: [],
   },
 
@@ -257,7 +236,7 @@ export const SURFACES = {
     description:
       'v3 router bridge — defineNav, field handles, navTarget, routerDefaults and the re-exported BasaltProvider on TanStack Router',
     optionalPeers: ['@tanstack/react-router'],
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/router/**'] },
+    globs: ['packages/basalt-ui/src/router/**'],
     forbiddenImports: [],
   },
   './data': {
@@ -266,7 +245,7 @@ export const SURFACES = {
     description:
       'v3 data layer — query client, unwrap, optimistic and live queries on TanStack Query',
     optionalPeers: ['@tanstack/react-query'],
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/data/**'] },
+    globs: ['packages/basalt-ui/src/data/**'],
     forbiddenImports: [],
   },
   './form': {
@@ -275,7 +254,7 @@ export const SURFACES = {
     description:
       "basalt's form parts bound to TanStack Form through createFormHook: useAppForm (FormField on every AppField, Form and Footer inside AppForm, blur-then-change revalidation by default), withForm",
     optionalPeers: ['@tanstack/react-form'],
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/form/**'] },
+    globs: ['packages/basalt-ui/src/form/**'],
     forbiddenImports: [],
   },
   './page': {
@@ -285,7 +264,7 @@ export const SURFACES = {
     skill: ['basalt-design'],
     description:
       'v3 page composites — Page, PageBar, PageAside, Section, SplitPage, InnerNav, QueryState, overlays, runs (createRunQueue, useRuns, RunButton, RunList), and the article parts (Prose, Callout, Toc, ArticleLayout)',
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/page/**'] },
+    globs: ['packages/basalt-ui/src/page/**'],
     forbiddenImports: [],
   },
   './cards': {
@@ -294,7 +273,7 @@ export const SURFACES = {
     description:
       // ChainView owns dependency record cards; FlowCanvas owns the editable flow surface.
       'v3 card composites — StatCard, StatGroup, BarList, EventList, RowList, RelationshipCard, StepRail, FocusReadout, ChainView, Board, FlowCanvas, FlowChecklist, useFlow',
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/cards/**'] },
+    globs: ['packages/basalt-ui/src/cards/**'],
     forbiddenImports: [],
   },
   './motion': {
@@ -303,14 +282,14 @@ export const SURFACES = {
     description:
       'v3 motion presets — useMotionPreset and motionPreset (overlay, item, card) on motion/react, collapsed under reduced motion',
     optionalPeers: ['motion'],
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/motion/**'] },
+    globs: ['packages/basalt-ui/src/motion/**'],
     forbiddenImports: [],
   },
   './ai': {
     kind: 'tooling',
     layer: 'ui',
     description: 'v3 AI-chat part views — partView, defineBlock, defineCatalog',
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/ai/**'] },
+    globs: ['packages/basalt-ui/src/ai/**'],
     forbiddenImports: [],
   },
   './ui/*': {
@@ -318,7 +297,7 @@ export const SURFACES = {
     layer: 'ui',
     description:
       'v3 primitives — one module per primitive on Base UI, wildcard entry; a guard, a test helper and the slot table do not resolve',
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/ui/**'] },
+    globs: ['packages/basalt-ui/src/ui/**'],
     forbiddenImports: [],
   },
   './core/*': {
@@ -326,7 +305,7 @@ export const SURFACES = {
     layer: 'ui',
     description:
       'The modules an ejected primitive imports (cn, format, messages, phase, ports, list, …), each listed in the exports map and held to the seeds by a test, plus what an earlier seed imported (`chord-keys`), so an ejected copy keeps resolving, and `slug` (`headingSlug`, `SlugTracker`) for basalt-ui-obsidian, which shares the heading-id rule; every other core module is unpublished, and no public type lives here except `slug`',
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/core/**'] },
+    globs: ['packages/basalt-ui/src/core/**'],
     forbiddenImports: [],
   },
   './messages/de': {
@@ -334,7 +313,7 @@ export const SURFACES = {
     layer: 'headless',
     description:
       "The German message pack, de: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/de.ts'] },
+    globs: ['packages/basalt-ui/src/messages/de.ts'],
     forbiddenImports: [],
   },
   './messages/es': {
@@ -342,7 +321,7 @@ export const SURFACES = {
     layer: 'headless',
     description:
       "The Spanish message pack, es: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/es.ts'] },
+    globs: ['packages/basalt-ui/src/messages/es.ts'],
     forbiddenImports: [],
   },
   './messages/fr': {
@@ -350,7 +329,7 @@ export const SURFACES = {
     layer: 'headless',
     description:
       "The French message pack, fr: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/fr.ts'] },
+    globs: ['packages/basalt-ui/src/messages/fr.ts'],
     forbiddenImports: [],
   },
   './messages/pt-br': {
@@ -358,7 +337,7 @@ export const SURFACES = {
     layer: 'headless',
     description:
       "The Brazilian Portuguese message pack, ptBR: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/pt-br.ts'] },
+    globs: ['packages/basalt-ui/src/messages/pt-br.ts'],
     forbiddenImports: [],
   },
   './messages/zh-hans': {
@@ -366,7 +345,7 @@ export const SURFACES = {
     layer: 'headless',
     description:
       "The Simplified Chinese message pack, zhHans: every built-in string as one object for the provider's messages prop; it imports types only, so an app that imports no pack ships none",
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/messages/zh-hans.ts'] },
+    globs: ['packages/basalt-ui/src/messages/zh-hans.ts'],
     forbiddenImports: [],
   },
   './shell': {
@@ -416,7 +395,7 @@ export const SURFACES = {
     description:
       'Content-site parts that render to static HTML with no client JavaScript: no provider, context, hook or router, every label a prop. Covers the article, navigation, form, table, MDX and landing-block parts, the head scripts for a host outside Astro, and the frames around a product shot; the site profile',
     optionalPeers: ['react'],
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/static/**'] },
+    globs: ['packages/basalt-ui/src/static/**'],
     forbiddenImports: [],
   },
   './search': {
@@ -425,7 +404,7 @@ export const SURFACES = {
     description:
       "SiteSearch, a content site's search as an island: a button and a keyboard-first palette over the Pagefind index basaltSearch() writes, loaded when the reader reaches for it; the site profile",
     optionalPeers: ['react', 'react-dom'],
-    globs: { shipped: [], repo: ['packages/basalt-ui/src/search/**'] },
+    globs: ['packages/basalt-ui/src/search/**'],
     forbiddenImports: [],
   },
   './astro': {
@@ -557,17 +536,11 @@ export const SURFACES = {
     layer: 'app-global',
     rule: 'ui',
     skill: ['basalt-app'],
-    globs: {
-      shipped: ['**/*.{ts,tsx}'],
-      // Repo is packages/basalt-ui/src/** ONLY: apps/playground lints through its own nested
-      // `.oxlintrc.json` (the v3 app preset), which oxlint resolves instead of this config.
-      repo: ['packages/basalt-ui/src/**'],
-    },
-    ruleOverrides: [{ rule: 'no-console', level: 'off', target: 'repo' }], // cli/bin/scripts, repo-local only
+    // packages/basalt-ui/src/** ONLY: apps/playground lints through its own nested
+    // `.oxlintrc.json` (the v3 app preset), which oxlint resolves instead of this config.
+    globs: ['packages/basalt-ui/src/**'],
+    ruleOverrides: [{ rule: 'no-console', level: 'off' }], // cli/bin/scripts, repo-local only
     forbiddenImports: [
-      v('antd', 'antd is not part of the basalt-ui stack; compose the shipped basalt-ui parts.', {
-        shippedOnly: true,
-      }),
       v('framer-motion', "Import from 'motion/react', not the raw framer-motion package."),
       // The chart engine boundary inside basalt's own source: charts draw through the engine's
       // subpaths, and its DOM host (`@tanstack/charts/react`) is imported by `charts/host.tsx` alone
@@ -580,13 +553,11 @@ export const SURFACES = {
       v(
         '@tanstack/charts/react',
         'Only src/charts/host.tsx imports the engine host; render charts through it.',
-        { repoOnly: true },
       ),
       {
         spec: '@tanstack/charts/react/*',
         match: 'group',
         message: 'Only src/charts/host.tsx imports the engine host; render charts through it.',
-        repoOnly: true,
       },
     ],
   },
