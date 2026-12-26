@@ -36,7 +36,7 @@ Named exports only — **no default exports**. Files `kebab-case`, components `P
 
 `src/surfaces.ts` is the SSOT behind that table, `llms.txt`, `AGENTS.md`, the oxlint boundary globs
 and the doctrine triad; `check-coverage` and `packages/basalt-ui/tests/drift.test.ts`
-fail on any drift. Add a subpath there first, or the gates will tell you.
+fail on any drift of the subpath table. Add a subpath there first, or the gates will tell you.
 
 ## Common primitives (`src/common/**`)
 
