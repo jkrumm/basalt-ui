@@ -661,6 +661,15 @@ describe('the workflow', () => {
     )
   })
 
+  // A whole-history fetch has stalled past the limit of `ci` and cancelled a green run.
+  it('checks out the head alone in the summary job, and fetches history for the report of a red run', () => {
+    const ci = jobText('ci')
+    expect(ci).not.toContain('fetch-depth')
+    expect(ci).toContain(
+      'git fetch --unshallow --no-tags origin "$CI_HEAD_SHA"\n          bun scripts/ci-report.ts',
+    )
+  })
+
   it('runs the notes checks in a job whose red is not swallowed', () => {
     const notes = jobText('notes')
     expect(notes).toContain("if: needs.proven.outputs.kind == 'notes'")

@@ -644,11 +644,12 @@ jobs:
       statuses: write # the full run's verdict on the newest master head (the last step)
 
     steps:
+      # The head alone: a fetch of the whole history has stalled past the job's limit and cancelled a green run. Only the report
+      # of a red full run reads history, and fetches it itself.
       - name: Checkout
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.sha || github.sha }}
-          fetch-depth: 0 # the commits since the last green full run
 
       - name: Setup Bun (the scripts have no dependencies)
         uses: oven-sh/setup-bun@v2
@@ -716,7 +717,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CI_HEAD_SHA: ${{ inputs.sha || github.sha }}
-        run: bun scripts/ci-report.ts layout-logs quality-matrix-logs
+        run: |
+          git fetch --unshallow --no-tags origin "$CI_HEAD_SHA"
+          bun scripts/ci-report.ts layout-logs quality-matrix-logs
 
       # The factory reads the checks of master's newest head (signals.github.checks), and a run takes long enough that a newer
       # merge is often that head by the time it ends. So a run on master also writes its verdict as a commit status on the
