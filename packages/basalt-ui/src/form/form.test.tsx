@@ -6,6 +6,7 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
+import { toSubmitErrors } from '../controls/submit'
 import { Input } from '../ui/input'
 import { createAppForm } from './hook'
 import { useAppForm } from './index'
@@ -173,6 +174,38 @@ function HiddenLabelForm(): ReactElement {
   const form = app.useAppForm({ defaultValues: { name: 'checkout' } })
   return <form.AppField name="name">{(f) => <f.Plain labelHidden label="Price" />}</form.AppField>
 }
+
+function UnknownFieldForm({ save }: { save: () => Promise<unknown> }): ReactElement {
+  const form = useAppForm({
+    defaultValues: { name: 'checkout' },
+    validators: { onSubmitAsync: toSubmitErrors(save) },
+  })
+  return (
+    <form.AppForm>
+      <form.Form>
+        <form.Footer actions={[{ label: 'Save', primary: true }]} />
+      </form.Form>
+    </form.AppForm>
+  )
+}
+
+describe('a server field error that no field shows', () => {
+  test('becomes the form message, and Save submits again', async () => {
+    let calls = 0
+    const save = (): Promise<unknown> => {
+      calls++
+      return Promise.reject({ detail: 'Refused', fieldErrors: { nope: 'Name taken' } })
+    }
+    const view = render(<UnknownFieldForm save={save} />)
+    const button = view.getByRole('button', { name: 'Save' })
+    fireEvent.click(button)
+    expect(await view.findByText('Name taken')).toBeDefined()
+    expect(view.queryByText('Refused')).toBeNull()
+    await waitFor(() => expect(button.getAttribute('aria-busy')).not.toBe('true'))
+    fireEvent.click(button)
+    await waitFor(() => expect(calls).toBe(2))
+  })
+})
 
 describe('createAppForm', () => {
   test('labelHidden hides the label and never reaches the control', () => {

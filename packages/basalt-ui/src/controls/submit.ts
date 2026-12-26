@@ -68,6 +68,40 @@ function read(thrown: unknown, depth = 0): SubmitErrors | undefined {
 }
 
 /**
+ * The part of TanStack's `formApi` placement reads: a name with no entry never had a field, and an
+ * entry whose `instance` is null is a field that is not mounted now (another wizard step).
+ */
+type FieldsApi = {
+  readonly fieldInfo: Readonly<Partial<Record<string, { readonly instance: unknown }>>>
+}
+
+/**
+ * Places each field error against the form. A mounted field keeps its error. A field that exists but
+ * is not mounted keeps it, and its message is also the form's. A name no field ever had is left out of
+ * `fields`, since TanStack would hold the form on an error no field can clear; its message is the
+ * form's. The first message no field shows replaces the save's general sentence.
+ */
+function place(errors: SubmitErrors, formApi: FieldsApi | undefined): SubmitErrors {
+  if (formApi === undefined || errors.fields === undefined) return errors
+  const fields: Record<string, string> = {}
+  let unplaced: string | undefined
+  for (const [name, message] of Object.entries(errors.fields)) {
+    const info = formApi.fieldInfo[name]
+    if (info !== undefined && info.instance !== null) {
+      fields[name] = message
+      continue
+    }
+    if (info !== undefined) fields[name] = message
+    unplaced ??= message
+  }
+  const form = unplaced ?? errors.form
+  return {
+    ...(form !== undefined && { form }),
+    ...(Object.keys(fields).length > 0 && { fields }),
+  }
+}
+
+/**
  * Wraps a save as `validators.onSubmitAsync`. Pass a save that throws on failure: `(v) =>
  * api.runs.put(v).then(unwrap)`.
  *
@@ -79,12 +113,12 @@ function read(thrown: unknown, depth = 0): SubmitErrors | undefined {
  * const form = useForm({ defaultValues, validators: { onSubmitAsync: toSubmitErrors(save) } })
  */
 export function toSubmitErrors<V>(save: (value: V) => Promise<unknown>): ToSubmitErrors<V> {
-  return async ({ value }) => {
+  return async ({ value, formApi }: { value: V; formApi?: FieldsApi }) => {
     try {
       await save(value)
       return undefined
     } catch (thrown) {
-      return read(thrown) ?? { form: SUBMIT_FAILED }
+      return place(read(thrown) ?? { form: SUBMIT_FAILED }, formApi)
     }
   }
 }
