@@ -14,7 +14,7 @@
 import { resolveChartTooltipPlacement } from '@tanstack/charts/tooltip/model'
 import type { TooltipBounds, TooltipSize } from '@tanstack/charts/tooltip/model'
 import type { ChartTooltipPlacement } from '@tanstack/charts/types/core'
-import { forwardWheel } from './wheel-forward'
+import { forwardWheel } from '../../core/wheel-forward'
 import type {
   ChartTooltipPortalExtension,
   ChartTooltipPortalPositionContext,

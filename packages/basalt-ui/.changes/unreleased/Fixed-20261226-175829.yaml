@@ -1,0 +1,5 @@
+kind: Fixed
+body: A wheel over the latest button of a Conversation now scrolls the thread.
+time: 2026-12-26T17:58:29.548594+01:00
+custom:
+    Issues: "11956"

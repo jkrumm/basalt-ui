@@ -193,7 +193,7 @@ layout('chat-thread: the scroller over a long stream (P12)', () => {
     await page.raw.waitForSelector(LATEST, { timeout: 20_000 })
     expect(Math.abs((await sentTop()) - held), 'the sent message stays').toBeLessThanOrEqual(2)
     await page.raw.click(LATEST)
-    // Back over the thread: the button shows again on a scroll-up, and a wheel over it does not scroll.
+    // Back over the thread: the button shows again on a scroll-up.
     await page.raw.mouse.move(PHONE.width / 2, PHONE.height / 3)
     const start = Date.now()
     // `s` is the spike's timeline, in seconds at its 100 ms tick. The waits between a step and its
