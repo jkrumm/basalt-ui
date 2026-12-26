@@ -531,6 +531,8 @@ export const zhHans: BasaltMessages = {
   'ai.actionRegenerate': '重新生成',
   'ai.actionGood': '回答得好',
   'ai.actionBad': '回答得不好',
+  'ai.conversationLatest': '最新消息',
+  'ai.conversationNew': (f, n) => `${f.number(n)} 条新消息`,
 
   // page
   'page.kindInfo': '提示',

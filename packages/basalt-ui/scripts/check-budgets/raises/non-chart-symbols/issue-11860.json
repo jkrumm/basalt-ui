@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "Conversation in basalt-ui/ai (issue 11860): one component and its ConversationItem, ConversationPlace and ConversationProps types; the assistant block draws its thread with it.",
+  "repo": "basalt-ui"
+}

@@ -1,0 +1,5 @@
+kind: Added
+body: "`Conversation` in `basalt-ui/ai` holds the messages of a chat: it follows at the end, keeps a sent message near the top while the answer grows, stays still when scrolled up and counts what is new, keeps the place through older messages and late pictures, and gives that place out and takes it back."
+time: 2026-12-26T11:39:00.000000+02:00
+custom:
+    Issues: "11860"

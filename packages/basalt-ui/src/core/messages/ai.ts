@@ -15,7 +15,8 @@ import type { BasaltMessages } from './index'
  * `ai.blockUnavailable` is the quiet line a catalog `Block` prints in place of a spec it rejected or
  * a render that threw. The `ai.composer*` keys name the composer's controls, `ai.mentions` its
  * mention list, `ai.modelsSelected` the model picker's count footer, `ai.models` its trigger when several are chosen, and `ai.action*` the message
- * actions.
+ * actions. `ai.conversationNew` is the button of a `Conversation` that leads down to what arrived
+ * while the reader was higher up, and `ai.conversationLatest` names it when nothing did.
  */
 export type AiMessages = Record<
   | 'ai.toolRunning'
@@ -45,9 +46,11 @@ export type AiMessages = Record<
   | 'ai.actionCopy'
   | 'ai.actionRegenerate'
   | 'ai.actionGood'
-  | 'ai.actionBad',
+  | 'ai.actionBad'
+  | 'ai.conversationLatest',
   string
 > &
+  Record<'ai.conversationNew', (f: Format, n: number) => string> &
   Record<'ai.steps', (f: Format, n: number, seconds?: number) => string> &
   Record<'ai.stepsFailed', (f: Format, n: number, failed: number, seconds?: number) => string> &
   Record<'ai.reasoned', (f: Format, seconds?: number) => string> &
@@ -93,4 +96,6 @@ export const ai = {
   'ai.actionRegenerate': 'Regenerate',
   'ai.actionGood': 'Good response',
   'ai.actionBad': 'Bad response',
+  'ai.conversationLatest': 'Latest messages',
+  'ai.conversationNew': (f, n) => `${f.number(n)} new`,
 } satisfies Partial<BasaltMessages>

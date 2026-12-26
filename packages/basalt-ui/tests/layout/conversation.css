@@ -1,0 +1,7 @@
+/* The conversation fixture's Tailwind entry: preflight like a consumer's, and the prose sheet. */
+@import '../../src/css/tailwind.css' source(none);
+@import '../../src/css/prose.css';
+@source './conversation-fixture.tsx';
+@source '../../src/ai';
+@source '../../src/content';
+@source '../../src/ui/button.tsx';
