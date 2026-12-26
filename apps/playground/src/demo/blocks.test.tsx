@@ -2,12 +2,22 @@
  * The shipped blocks' figures, dates and restores, on a small fixture: a block folder holds only the
  * files its `block.json` names, so their tests live with the app that renders them.
  */
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from '@tanstack/react-router'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { BasaltProvider, createFormat } from 'basalt-ui'
 import type { View } from 'basalt-ui/table'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { NewOrderDialog } from '../../../../packages/basalt-ui/blocks/create-flow/NewOrderDialog'
-import { ListPage, createPartViews } from '../../../../packages/basalt-ui/blocks/list-page/ListPage'
+import {
+  ListPage,
+  createPartViews,
+  partsControls,
+} from '../../../../packages/basalt-ui/blocks/list-page/ListPage'
 import type { Part } from '../../../../packages/basalt-ui/blocks/list-page/model'
 import { PartRecord } from '../../../../packages/basalt-ui/blocks/list-page/PartRecord'
 import { NEW_ORDER_WORDS } from '../../../../packages/basalt-ui/blocks/create-flow/words'
@@ -43,8 +53,10 @@ afterEach(() => {
 describe('list page: Deliveries in 7 days', () => {
   const figure = async (dates: string[], now: number, timeZone: string): Promise<string> => {
     const parts = dates.map((day, i) => part(`p-${i}`, day))
-    render(
-      <BasaltProvider timeZone={timeZone}>
+    const root = createRootRoute({
+      validateSearch: partsControls.validateSearch,
+      search: { middlewares: partsControls.middlewares },
+      component: () => (
         <ListPage
           parts={{ data: parts, isPending: false, isError: false, error: null }}
           viewStore={createPartViews(parts)}
@@ -54,6 +66,13 @@ describe('list page: Deliveries in 7 days', () => {
           onReplan={() => undefined}
           onSave={() => undefined}
         />
+      ),
+    })
+    const router = createRouter({ routeTree: root, history: createMemoryHistory() })
+    await router.load()
+    render(
+      <BasaltProvider timeZone={timeZone}>
+        <RouterProvider router={router as never} />
       </BasaltProvider>,
     )
     const title = await screen.findByText(LIST_PAGE_WORDS.summary.deliveries)

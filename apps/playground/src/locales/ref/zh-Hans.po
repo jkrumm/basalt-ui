@@ -84,7 +84,6 @@ msgstr "订单"
 msgid "Dock"
 msgstr "收货口"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Quality issue"
 msgstr "质量问题"
@@ -214,7 +213,6 @@ msgstr "合计"
 msgid "Deliveries in 7 days"
 msgstr "7 天内到货"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Approved"
 msgstr "已批准"
@@ -241,7 +239,6 @@ msgstr "缺货"
 msgid "Minimum and maximum"
 msgstr "最低与最高库存"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Call"
 msgstr "通话"
@@ -253,10 +250,6 @@ msgstr "没有匹配搜索的备注。请尝试供应商或零件编号。"
 #: src/demo/ref-words.ts
 msgid "By category"
 msgstr "按类别"
-
-#: src/demo/ref-words.ts
-msgid "New part opened"
-msgstr "已新建零件"
 
 #: src/demo/ref-words.ts
 msgid "Supplier contacts"
@@ -558,7 +551,6 @@ msgstr "日程"
 msgid "No open order for the part"
 msgstr "该零件无未结订单"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Hazmat"
 msgstr "危险品"
@@ -630,7 +622,6 @@ msgstr "最多 60 天。"
 msgid "Every weekday at 07:00"
 msgstr "每个工作日 07:00"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Imported"
 msgstr "已导入"
@@ -695,7 +686,6 @@ msgstr "主仓库中的任意零件"
 msgid "Remove conditions"
 msgstr "移除条件"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Critical"
 msgstr "紧急"
@@ -740,7 +730,6 @@ msgstr "选择到期日。"
 msgid "Category"
 msgstr "类别"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Memo"
 msgstr "备忘"
@@ -917,12 +906,10 @@ msgstr "库存低于补货点"
 msgid "Quoted lead time"
 msgstr "报价交货周期"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Email"
 msgstr "邮箱"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Long lead"
 msgstr "长交期"
@@ -935,7 +922,6 @@ msgstr "归属"
 msgid "received {number}"
 msgstr "已到货 {number}"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Meeting"
 msgstr "会议"
@@ -1143,7 +1129,6 @@ msgstr "采购员手动下达每份订单；系统不提供建议。"
 msgid "Remove steps"
 msgstr "移除步骤"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "On probation"
 msgstr "试用期"
@@ -1280,10 +1265,6 @@ msgid "Reorder point"
 msgstr "补货点"
 
 #: src/demo/ref-words.ts
-msgid "Import opened"
-msgstr "已打开导入"
-
-#: src/demo/ref-words.ts
 msgid "Net 30"
 msgstr "30 天付款"
 
@@ -1375,7 +1356,6 @@ msgstr "计划与多步骤任务"
 msgid "Once per part, when it crosses."
 msgstr "零件跨越补货点时触发一次。"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Preferred"
 msgstr "首选"
@@ -1415,10 +1395,6 @@ msgstr "新建备注"
 #: src/demo/ref-words.ts
 msgid "Inventory"
 msgstr "库存"
-
-#: src/demo/ref-words.ts
-msgid "{count} added to the draft order"
-msgstr "已有 {count} 项加入草稿订单"
 
 #: src/routes/ref/schedule.tsx
 msgid "Week"

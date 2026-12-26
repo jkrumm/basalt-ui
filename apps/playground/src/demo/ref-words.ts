@@ -81,7 +81,6 @@ export function usePartsWords(): ListPageWords {
       order: t`Add to order`,
       hold: t`Put on hold`,
     },
-    addedToOrder: (count) => t`${count} added to the draft order`,
     summary: {
       inventory: t`Inventory`,
       stockValue: t`Stock value`,
@@ -104,10 +103,6 @@ export function usePartsWords(): ListPageWords {
     actions: {
       import: t`Import`,
       newPart: t`New part`,
-    },
-    opened: {
-      import: t`Import opened`,
-      newPart: t`New part opened`,
     },
   }
 }

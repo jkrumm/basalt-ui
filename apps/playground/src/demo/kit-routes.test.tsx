@@ -262,6 +262,32 @@ describe('the reference pages', () => {
     expect(await screen.findByText('To reorder')).toBeDefined()
   })
 
+  test('list: New part says it does nothing', async () => {
+    mount('/ref/parts')
+    fireEvent.click(await screen.findByRole('button', { name: 'New part' }))
+    expect(await screen.findByText('Sample page: this action does nothing')).toBeDefined()
+  })
+
+  test('the shell draws no made-up progress', async () => {
+    mount('/ref/parts')
+    expect(await screen.findByText('To reorder')).toBeDefined()
+    expect(screen.queryByText('Getting started')).toBeNull()
+  })
+
+  test('list: a saved view and a filter go into the address, which mounts the same rows', async () => {
+    const router = mount('/ref/parts')
+    fireEvent.click(await screen.findByRole('tab', { name: /^To reorder/ }))
+    await waitFor(() => expect(router.state.location.searchStr).toContain('ref-parts.view=reorder'))
+    expect(router.state.location.searchStr).toContain('ref-parts.table.')
+    const rows = (): string[] => screen.getAllByRole('row').map((row) => row.textContent ?? '')
+    const shown = rows()
+    const url = router.state.location.href
+    cleanup()
+    localStorage.clear()
+    mount(url)
+    await waitFor(() => expect(rows()).toEqual(shown))
+  })
+
   test('mail: the inbox lists the mail under day groups and opens a thread from the address', async () => {
     mount('/ref/mail?mail=mail-4')
     expect(await screen.findByRole('list', { name: 'Inbox' })).toBeDefined()

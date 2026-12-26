@@ -20,6 +20,7 @@ import { label } from '../../../demo/i18n'
 import { CHANNEL_LABELS, OBJECTIVE_LABELS, WINDOW, totalsOf } from '../../../demo/reach-campaigns'
 import type { Campaign, CampaignTotals, Channel } from '../../../demo/reach-campaigns'
 import { campaignsQuery } from '../../../queries/reach-campaigns'
+import { unwired } from '../../../demo/unwired'
 
 /** What `useLingui` gives: the message tag of the active language. */
 type Translate = ReturnType<typeof useLingui>['t']
@@ -122,14 +123,14 @@ function columnsFor(t: Translate) {
     }),
     c.progress('newBuyers', { header: t(msg`New buyers`), priority: 2, card: 'detail' }),
     c.actions([
-      { id: 'pause', label: t(msg`Pause`), run: () => undefined },
-      { id: 'duplicate', label: t(msg`Duplicate`), run: () => undefined },
+      { id: 'pause', label: t(msg`Pause`), run: unwired },
+      { id: 'duplicate', label: t(msg`Duplicate`), run: unwired },
       {
         id: 'copy-id',
         label: t(msg`Copy ID`),
         run: (row) => void navigator.clipboard?.writeText(row.id),
       },
-      { id: 'delete', label: t(msg`Delete`), run: () => undefined },
+      { id: 'delete', label: t(msg`Delete`), run: unwired },
     ]),
   ]
 }
@@ -231,9 +232,9 @@ function CampaignsPanel(): ReactElement {
     bodyRows: 10,
     selection: {
       bulk: [
-        { id: 'pause', label: t`Pause`, run: () => undefined },
-        { id: 'export', label: t`Export`, run: () => undefined },
-        { id: 'delete', label: t`Delete`, run: () => undefined },
+        { id: 'pause', label: t`Pause`, run: unwired },
+        { id: 'export', label: t`Export`, run: unwired },
+        { id: 'delete', label: t`Delete`, run: unwired },
       ],
     },
   })
@@ -248,8 +249,8 @@ function CampaignsPanel(): ReactElement {
         totals === undefined ? '' : t`${totals.live} live in view`,
       ]}
       actions={[
-        { id: 'export', label: t`Export`, icon: Download, run: () => undefined },
-        { id: 'new', label: t`New campaign`, icon: Plus, primary: true, run: () => undefined },
+        { id: 'export', label: t`Export`, icon: Download, run: unwired },
+        { id: 'new', label: t`New campaign`, icon: Plus, primary: true, run: unwired },
       ]}
       strip={stripOf(t, totals)}
       phase={query}

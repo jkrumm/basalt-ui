@@ -6,7 +6,7 @@ import { type Format, useFormat, useControl, notify } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Bars, ChartCard } from 'basalt-ui/charts'
 import { filterSlot, spec } from 'basalt-ui/controls'
-import { Page, PageBar, ToastHost } from 'basalt-ui/page'
+import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import type { ReactElement } from 'react'
 import { label } from '../../demo/i18n'
@@ -173,8 +173,6 @@ export function OverviewPage({ data }: { data: Overview | undefined }): ReactEle
           )
         }
       />
-      {/* owner-review-2: the playground root mounts no ToastHost, so the page mounts the one its notify needs */}
-      <ToastHost />
     </Page>
   )
 }

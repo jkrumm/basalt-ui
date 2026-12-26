@@ -48,6 +48,7 @@ import {
   serviceVisitsKey,
   serviceVisitsQuery,
 } from '../../../queries/reach-service-visits'
+import { unwired } from '../../../demo/unwired'
 
 /** The fixed clock the stepper reads, so Today is the data's today in every shot. */
 const NOW = Date.parse(`${AS_OF}T12:00:00Z`)
@@ -409,7 +410,7 @@ function ServiceVisitsRoute(): ReactElement {
             spec(store.widget.plan.week, t`Week`, { as: 'date-stepper', unit: 'week', now: NOW }),
           ])}
           actions={[
-            { id: 'add-kitchen', label: t`Add kitchen`, icon: Store, run: () => undefined },
+            { id: 'add-kitchen', label: t`Add kitchen`, icon: Store, run: unwired },
             {
               id: 'book-all',
               label: t`Book all`,
@@ -422,7 +423,7 @@ function ServiceVisitsRoute(): ReactElement {
               label: t`Book visit`,
               icon: CalendarPlus,
               primary: true,
-              run: () => undefined,
+              run: unwired,
             },
           ]}
           toolbar={filterSlot([

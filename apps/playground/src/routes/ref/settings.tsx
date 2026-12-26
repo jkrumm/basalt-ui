@@ -8,11 +8,20 @@ import {
 import { label } from '../../demo/i18n'
 import { useSettingsWords } from '../../demo/ref-words'
 import { ACCENTS } from '../../lib/accents'
+import { unwired } from '../../demo/unwired'
 
 function RefSettingsRoute(): ReactElement {
   const hash = useRouterState({ select: (state) => state.location.hash })
   const words = useSettingsWords()
-  return <SettingsPage hash={hash} accents={ACCENTS} words={words} />
+  return (
+    <SettingsPage
+      hash={hash}
+      accents={ACCENTS}
+      words={words}
+      onExport={unwired}
+      onDelete={unwired}
+    />
+  )
 }
 
 export const Route = createFileRoute('/ref/settings')({

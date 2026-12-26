@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { label } from '../demo/i18n'
+import { unwired } from '../demo/unwired'
 
 type Translate = ReturnType<typeof useLingui>['t']
 
@@ -116,7 +117,7 @@ const shippedProps = (t: Translate) =>
     chart: (box: { height: number | 'fill' }) => <ShippedTrend height={box.height} />,
     menu: [
       { id: 'report', label: t(msg`Open report`), href: '#shipped' },
-      { id: 'export', label: t(msg`Export CSV`), run: () => undefined },
+      { id: 'export', label: t(msg`Export CSV`), run: unwired },
     ],
   }) as const
 
@@ -177,7 +178,7 @@ function CardsRoute(): ReactElement {
           <StatCard
             {...SHIPPED}
             subtitle={t`error`}
-            phase={{ tag: 'error', retry: () => undefined }}
+            phase={{ tag: 'error', retry: unwired }}
             footer={[{ label: t`Open`, value: 12 }]}
           />
           <StatCard

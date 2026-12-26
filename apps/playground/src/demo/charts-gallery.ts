@@ -24,66 +24,6 @@ function seeded(seed: number): () => number {
 const DAY_MS = 86_400_000
 const utc = (y: number, m: number, d: number): number => Date.UTC(y, m - 1, d)
 
-// ---- A long price history with a cycle score ---------------------------------------------
-
-/** One reading of the price history: the close and the cycle score that colors it. */
-export type PriceDay = {
-  t: Date
-  /** The close, USD. */
-  price: number
-  /** Where the price sits in its cycle, 0 (a bottom) to 100 (a top). */
-  score: number
-}
-
-/** The halvings the history crosses, each an event on its time axis. */
-export const HALVINGS = [
-  { at: new Date(utc(2016, 7, 9)), label: msg`Halving` },
-  { at: new Date(utc(2020, 5, 11)), label: msg`Halving` },
-  { at: new Date(utc(2024, 4, 20)), label: msg`Halving` },
-] as const
-
-const GENESIS = utc(2009, 1, 3)
-const FIRST_DAY = utc(2013, 1, 1)
-const LAST_DAY = utc(2026, 11, 20)
-/** A reading every third day: ~1,700 points, years of history at a size a page draws at once. */
-const STEP_DAYS = 3
-/** Peaks land this many days after a halving. */
-const PEAK_AFTER = 520
-const CYCLE_DAYS = 1461
-const HALVING_DAYS = [utc(2012, 11, 28), ...HALVINGS.map((h) => h.at.getTime())]
-
-/** The power-law trend of the price, log10 USD, at a day. */
-const trendAt = (t: number): number => -17.2 + 5.82 * Math.log10((t - GENESIS) / DAY_MS)
-
-/** The cycle around the trend, log10: a peak `PEAK_AFTER` days past each halving, fading by era. */
-function cycleAt(t: number): number {
-  const last = HALVING_DAYS.findLast((h) => h <= t) ?? (HALVING_DAYS[0] as number)
-  const era = HALVING_DAYS.indexOf(last)
-  const amplitude = 0.62 - era * 0.11
-  const days = (t - last) / DAY_MS
-  return amplitude * Math.cos((2 * Math.PI * (days - PEAK_AFTER)) / CYCLE_DAYS)
-}
-
-function priceHistory(): PriceDay[] {
-  const next = seeded(2140)
-  const out: PriceDay[] = []
-  let drift = 0
-  for (let t = FIRST_DAY; t <= LAST_DAY; t += STEP_DAYS * DAY_MS) {
-    drift = drift * 0.97 + (next() - 0.5) * 0.06
-    const deviation = cycleAt(t) + drift
-    const price = 10 ** (trendAt(t) + deviation)
-    const score = 50 + 48 * Math.tanh(deviation / 0.32) + (next() - 0.5) * 4
-    out.push({
-      t: new Date(t),
-      price: Math.round(price * 100) / 100,
-      score: Math.round(Math.min(Math.max(score, 0), 100) * 10) / 10,
-    })
-  }
-  return out
-}
-
-export const PRICE_HISTORY: readonly PriceDay[] = priceHistory()
-
 // ---- A training block: load and resting heart rate ---------------------------------------
 
 export type TrainingDay = {

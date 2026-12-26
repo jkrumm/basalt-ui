@@ -10,6 +10,7 @@ import type { Turn } from '../../../../../packages/basalt-ui/blocks/assistant/mo
 import { label } from '../../demo/i18n'
 import { MODELS, answerApproval, mentionLoader, useSeedTurns } from '../../demo/ref-assistant'
 import { useAssistantWords } from '../../demo/ref-words'
+import { unwired } from '../../demo/unwired'
 
 /** `?draft=` opens the composer with a draft: `?draft=Ask @nord` shows the mention list open. */
 const assistantControls = defineControls({
@@ -42,11 +43,11 @@ function AssistantRoute(): ReactElement {
       onModelChange={setModels}
       feedback={feedback}
       onFeedback={(id, value) => setFeedback((before) => ({ ...before, [id]: value }))}
-      onStop={() => undefined}
+      onStop={unwired}
       onNew={() => setTurns([])}
-      onRegenerate={() => undefined}
+      onRegenerate={unwired}
       onDecide={(decision) => setTurns((before) => answerApproval(before ?? seeded, decision))}
-      onAdd={() => undefined}
+      onAdd={unwired}
       onSend={({ text }) => {
         turnId += 2
         setTurns((before) => [

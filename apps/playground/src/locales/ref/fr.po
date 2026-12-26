@@ -84,7 +84,6 @@ msgstr "Commandes"
 msgid "Dock"
 msgstr "Quai"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Quality issue"
 msgstr "Problème qualité"
@@ -214,7 +213,6 @@ msgstr "Total"
 msgid "Deliveries in 7 days"
 msgstr "Livraisons sous 7 jours"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Approved"
 msgstr "Approuvé"
@@ -241,7 +239,6 @@ msgstr "Épuisé"
 msgid "Minimum and maximum"
 msgstr "Minimum et maximum"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Call"
 msgstr "Appel"
@@ -253,10 +250,6 @@ msgstr "Aucune note ne correspond à la recherche. Essayez un fournisseur ou un 
 #: src/demo/ref-words.ts
 msgid "By category"
 msgstr "Par catégorie"
-
-#: src/demo/ref-words.ts
-msgid "New part opened"
-msgstr "Nouvelle pièce ouverte"
 
 #: src/demo/ref-words.ts
 msgid "Supplier contacts"
@@ -558,7 +551,6 @@ msgstr "Planning"
 msgid "No open order for the part"
 msgstr "Aucune commande ouverte pour la pièce"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Hazmat"
 msgstr "Matières dangereuses"
@@ -630,7 +622,6 @@ msgstr "60 jours maximum."
 msgid "Every weekday at 07:00"
 msgstr "Chaque jour ouvré à 07:00"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Imported"
 msgstr "Importé"
@@ -695,7 +686,6 @@ msgstr "Toute pièce de l'entrepôt principal"
 msgid "Remove conditions"
 msgstr "Supprimer les conditions"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Critical"
 msgstr "Critique"
@@ -740,7 +730,6 @@ msgstr "Choisissez le jour d'échéance."
 msgid "Category"
 msgstr "Catégorie"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Memo"
 msgstr "Mémo"
@@ -917,12 +906,10 @@ msgstr "Stock sous le point de réapprovisionnement"
 msgid "Quoted lead time"
 msgstr "Délai d'approvisionnement indiqué"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Email"
 msgstr "E-mail"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Long lead"
 msgstr "Délai long"
@@ -935,7 +922,6 @@ msgstr "Responsabilité"
 msgid "received {number}"
 msgstr "reçue {number}"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Meeting"
 msgstr "Réunion"
@@ -1143,7 +1129,6 @@ msgstr "Les acheteurs passent chaque commande à la main ; rien n'est suggéré.
 msgid "Remove steps"
 msgstr "Supprimer les étapes"
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "On probation"
 msgstr "En probation"
@@ -1280,10 +1265,6 @@ msgid "Reorder point"
 msgstr "Point de réapprovisionnement"
 
 #: src/demo/ref-words.ts
-msgid "Import opened"
-msgstr "Import ouvert"
-
-#: src/demo/ref-words.ts
 msgid "Net 30"
 msgstr "Net 30"
 
@@ -1375,7 +1356,6 @@ msgstr "Plans et travaux en plusieurs étapes"
 msgid "Once per part, when it crosses."
 msgstr "Une fois par pièce, au moment du franchissement."
 
-#: src/demo/ref-inventory.ts
 #: src/demo/ref-words.ts
 msgid "Preferred"
 msgstr "Préféré"
@@ -1415,10 +1395,6 @@ msgstr "Nouvelle note"
 #: src/demo/ref-words.ts
 msgid "Inventory"
 msgstr "Inventaire"
-
-#: src/demo/ref-words.ts
-msgid "{count} added to the draft order"
-msgstr "{count} ajouté au brouillon de commande"
 
 #: src/routes/ref/schedule.tsx
 msgid "Week"

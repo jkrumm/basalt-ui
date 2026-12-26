@@ -17,6 +17,7 @@ import type { ReactElement } from 'react'
 import { DEMO_SERIES, SERVED_SERIES } from '../../demo/series'
 import { label } from '../../demo/i18n'
 import { FRAME_LITERALS as LIT } from '../../demo/untranslated'
+import { unwired } from '../../demo/unwired'
 
 type Translate = ReturnType<typeof useLingui>['t']
 
@@ -88,7 +89,7 @@ function framePhase(
   phase: Phase
   empty: { cause: string } | null
 } {
-  if (phase === 'error') return { phase: { tag: 'error', retry: () => undefined }, empty: null }
+  if (phase === 'error') return { phase: { tag: 'error', retry: unwired }, empty: null }
   if (phase === 'empty')
     return { phase: 'ready', empty: { cause: t(msg`Nothing in this range yet.`) } }
   return { phase, empty: null }
@@ -227,12 +228,10 @@ function Reliability({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error'
     <DataPanel
       title={t`Reliability index`}
       subtitle={[t`18 SLOs`, t`5 exhausted`, t`1 paging`]}
-      actions={[
-        { id: 'new-slo', label: t`New SLO`, icon: Plus, primary: true, run: () => undefined },
-      ]}
+      actions={[{ id: 'new-slo', label: t`New SLO`, icon: Plus, primary: true, run: unwired }]}
       menu={[
-        { id: 'thresholds', label: t`Edit thresholds`, run: () => undefined },
-        { id: 'mute', label: t`Mute an SLO`, run: () => undefined },
+        { id: 'thresholds', label: t`Edit thresholds`, run: unwired },
+        { id: 'mute', label: t`Mute an SLO`, run: unwired },
       ]}
       tabs={frameTabs(
         spec(store.field.status, t`SLO status`, {
@@ -256,7 +255,7 @@ function Reliability({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error'
       pane={{
         title: t`Budget index`,
         subtitle: [t`Budget left per SLO`, t`own objective`],
-        action: { id: 'details', label: t`Details`, icon: PanelRight, run: () => undefined },
+        action: { id: 'details', label: t`Details`, icon: PanelRight, run: unwired },
         legend,
         chart: (box) => (
           <CartesianChart
@@ -380,13 +379,13 @@ function Campaigns({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }
       title={t`Campaign performance`}
       subtitle={[t`30 campaigns`, t`17 live in view`, t`Sep 6 to Oct 5`]}
       actions={[
-        { id: 'export', label: t`Export`, icon: Download, run: () => undefined },
+        { id: 'export', label: t`Export`, icon: Download, run: unwired },
         {
           id: 'new-campaign',
           label: t`New campaign`,
           icon: Plus,
           primary: true,
-          run: () => undefined,
+          run: unwired,
         },
       ]}
       strip={stripOf(t)}
@@ -448,7 +447,7 @@ function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' 
       subtitle={[LIT.collection, t`8,888 items`]}
       controls={filterSlot([spec(store.widget.floor.range, t`Range`, { as: 'segmented' })])}
       actions={[
-        { id: 'alert', label: t`Alert`, icon: Bell, run: () => undefined },
+        { id: 'alert', label: t`Alert`, icon: Bell, run: unwired },
         {
           kind: 'checks',
           id: 'display',
@@ -461,8 +460,8 @@ function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' 
         },
       ]}
       menu={[
-        { id: 'edit-alert', label: t`Edit alert`, run: () => undefined },
-        { id: 'copy', label: t`Copy link`, run: () => undefined },
+        { id: 'edit-alert', label: t`Edit alert`, run: unwired },
+        { id: 'copy', label: t`Copy link`, run: unwired },
       ]}
       expand
       csv={{
@@ -578,10 +577,10 @@ function Quotas({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): 
         title={t`Quotas`}
         badge={{ label: t`2 near limit`, tone: 'warn', dot: true }}
         subtitle={[LIT.teamPlan, t`Resets Dec 1`]}
-        actions={[{ id: 'raise', label: t`Raise a limit`, run: () => undefined }]}
+        actions={[{ id: 'raise', label: t`Raise a limit`, run: unwired }]}
         menu={[
-          { id: 'alerts', label: t`Quota alerts`, run: () => undefined },
-          { id: 'usage', label: t`Usage report`, run: () => undefined },
+          { id: 'alerts', label: t`Quota alerts`, run: unwired },
+          { id: 'usage', label: t`Usage report`, run: unwired },
         ]}
       />
       <Inset>

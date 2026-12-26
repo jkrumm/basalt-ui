@@ -93,10 +93,6 @@ msgstr "No"
 msgid "When"
 msgstr "Cuándo"
 
-#: src/routes/charts.tsx
-msgid "The score places the price against its long-run trend: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
-msgstr "La puntuación sitúa el precio frente a su tendencia a largo plazo: 0 es un fondo del ciclo, 100 un máximo. Elige una ventana o arrastra la franja bajo el gráfico."
-
 #: src/demo/charts/small-marks.tsx
 msgid "10 of 30 accounts show high intent"
 msgstr "10 de 30 cuentas muestran intención alta"
@@ -241,10 +237,6 @@ msgstr "{0}: {summary}"
 msgid "Queued"
 msgstr "En cola"
 
-#: src/routes/charts.tsx
-msgid "Mid-cycle"
-msgstr "Mitad de ciclo"
-
 #: src/demo/charts/small-marks.tsx
 msgid "Revenue"
 msgstr "Ingresos"
@@ -294,10 +286,6 @@ msgstr "Carga"
 #: src/routes/table.tsx
 msgid "Archive"
 msgstr "Archivar"
-
-#: src/routes/charts.tsx
-msgid "Undervalued"
-msgstr "Infravalorado"
 
 #: src/routes/kit/content.tsx
 #: src/routes/kit/states.tsx
@@ -537,10 +525,6 @@ msgstr "Precio de Bitcoin en escala logarítmica con su puntuación de ciclo"
 msgid "last 20 runs"
 msgstr "últimas 20 ejecuciones"
 
-#: src/routes/charts.tsx
-msgid "Overheated"
-msgstr "Sobrecalentado"
-
 #: src/demo/charts/interval-track.tsx
 msgid "Events this week"
 msgstr "Eventos esta semana"
@@ -663,6 +647,10 @@ msgstr "2/3 cumplidos"
 #: src/demo/charts/interval-track.tsx
 msgid "Longest free block"
 msgstr "Bloque libre más largo"
+
+#: src/routes/charts.tsx
+msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
+msgstr "La puntuación es la CBBI Confidence, la media de las métricas del panel: 0 es un suelo de ciclo y 100 un techo. Elige un periodo o arrastra la franja bajo el gráfico."
 
 #: src/routes/table.tsx
 msgid "Make rule"
