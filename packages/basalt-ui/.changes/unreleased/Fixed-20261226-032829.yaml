@@ -1,0 +1,5 @@
+kind: Fixed
+body: A useHotkey key that types a character no longer fires while a ConfirmDialog or AlertDialog is open, unless its target is inside that dialog
+time: 2026-12-26T03:28:29.465123+01:00
+custom:
+    Issues: "11043"
