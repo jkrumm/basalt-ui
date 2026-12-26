@@ -88,6 +88,12 @@ function Harness(props: Partial<MailListProps>): ReactElement {
 }
 
 describe('MailList', () => {
+  test('the one-line cuts of a row are marked, so shot detect does not read them as cut text', () => {
+    const { container } = render(<Harness />)
+    const cuts = container.querySelectorAll('[data-shot-cut="a row holds one line"]')
+    expect(cuts.length).toBe(ITEMS.length * 3)
+  })
+
   test('heads runs by period and keeps the caller order', () => {
     const { container } = render(<Harness />)
     const headers = [...container.querySelectorAll('[data-slot="mail-list-header"]')].map(

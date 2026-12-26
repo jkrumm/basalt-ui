@@ -1,0 +1,5 @@
+kind: Fixed
+body: MailList marks the one-line cuts of its sender, subject and snippet with data-shot-cut, so basalt-ui shot detect no longer reports them as craft-6/cut-text.
+time: 2026-12-26T08:53:43.5655+01:00
+custom:
+    Issues: "11822"
