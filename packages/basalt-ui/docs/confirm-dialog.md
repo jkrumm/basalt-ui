@@ -1,7 +1,7 @@
 ---
 name: ConfirmDialog
 use when: 'a button or a handler of your own deletes or cannot be undone and the reader must say yes first (an `Action` takes `confirm`; typing a word is `FormConfirmRow`)'
-never when: 'the act can be undone with a toast (use `useNotify` with Undo) or the reader must type a word to proceed (use `FormConfirmRow`)'
+never when: 'the act can be undone with a toast (use `notify` with Undo) or the reader must type a word to proceed (use `FormConfirmRow`)'
 instead: [FormConfirmRow, Dialog]
 subpath: basalt-ui/ui/confirm-dialog
 peers: []

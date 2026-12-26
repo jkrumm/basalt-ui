@@ -5,7 +5,9 @@
 
 > Opinionated framework for React apps on Base UI, Tailwind 4 and TanStack — primitives, app shell, chart system, token layer, and the agentic layer to drive them.
 
-**[Documentation](#quick-start)** · **[GitHub](https://github.com/jkrumm/basalt-ui)** · **[npm](https://www.npmjs.com/package/basalt-ui)**
+**[Site](https://basalt-ui.com)** · **[Live demo](https://basalt-ui.com/demo/)** · **[Components](https://basalt-ui.com/components/)** · **[GitHub](https://github.com/jkrumm/basalt-ui)**
+
+![A dashboard built with basalt-ui](https://raw.githubusercontent.com/jkrumm/basalt-ui/master/apps/marketing/src/assets/proof/board-desktop-light.webp)
 
 Building a dashboard app means wiring a primitive set, a TanStack Charts chart system, a typed token layer, a router and an app shell — each with its own opinions, and none of them talking to each other.
 
