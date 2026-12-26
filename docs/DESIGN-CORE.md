@@ -26,7 +26,7 @@ Modern zinc. Cool-neutral zinc surfaces, low-contrast panel lift on a slightly d
 via a tone step, a soft lit edge and a whisper shadow (no ring, never a bare hairline), one saturated
 sky-blue accent (no hex here — `deriveV3` at `DEFAULT_DERIVE_V3_CONFIG` is ground truth, never
 a prose table), and a three-font typographic system: body (`'Nunito Sans Variable'`), head
-(`'Hubot Sans Variable'`, `font-stretch: 88%`, headings/brand/card titles), mono
+(`'Hubot Sans Variable'`, `font-stretch: 88%`, headings and brand; card titles take the body face), mono
 (`'JetBrains Mono Variable'`, captions, times and code only). Chrome stays quiet; data and headings
 carry the character.
 
@@ -157,7 +157,7 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
 - **Tight radii.** Small radii read precise, not soft; nested surfaces step by at least 3 px. Fixed values with no
   knob. Values: § Scales.
 - **Type carried by size + weight.** A three-font system, not a single system-sans: body
-  (`'Nunito Sans Variable'`), head (`'Hubot Sans Variable'`, headings/brand/card titles at
+  (`'Nunito Sans Variable'`, card titles included), head (`'Hubot Sans Variable'`, headings and brand at
   `font-stretch: 88%`), and mono (`'JetBrains Mono Variable'`) for captions, times and code only.
   **Numerals are the sans face**: hero values, deltas, bar-list figures, table columns and axis ticks add
   `tabular-nums`; body text does not. The heading face keeps lining figures
@@ -197,17 +197,17 @@ Every change goes through the derive config and `src/tokens/` constants, never a
 The derive config an app sets is one accent seed, a neutral preset and vibrancy; radius has no knob,
 and density is the `data-density` attribute (§ Runtime attributes).
 
-| Scale         | Value                                                                                                                                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spacing grid  | xs 8, sm 12, md 16, lg 20, xl 24 (`space-scale.ts`); gap between sibling cards 12, 1 inside a joined strip                                                                 |
-| Card inset    | 12 vertical, 16 horizontal; 12 horizontal in a compact container                                                                                                           |
-| Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                                                       |
-| Radius        | card 14, inset 10, control 8, chip 5 (`tokens/table.ts`); the card's gutter is card minus inset, 4, so the inset is concentric                                             |
-| Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu), inputs and form labels, on every pointer; `md` 15 for card, chart and section titles; prose is `base` 16 |
-| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects                                           |
-| Hero figure   | `text-display` 30, sans 600, tabular; `text-lg` 18 for a long figure below `regular`; the page title is `text-lg` 18, an article's h1 `text-display` 30                    |
-| Controls      | `h-ctl` 28 dense (default), 32 normal, 40 comfortable; rows 32, 40, 48; coarse pointers keep the height and get a 44 px hit area; nav row 32                               |
-| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                                                           |
+| Scale         | Value                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacing grid  | xs 8, sm 12, md 16, lg 20, xl 24 (`space-scale.ts`); gap between sibling cards 12, 1 inside a joined strip                                                                                        |
+| Card inset    | 12 vertical, 16 horizontal; 12 horizontal in a compact container                                                                                                                                  |
+| Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                                                                              |
+| Radius        | `--basalt-radius-card`, `-inset`, `-ctrl` and `-chip` (values: `src/tokens/table.ts`); the card's gutter is card minus inset, so the inset is concentric                                          |
+| Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu), inputs and form labels, on every pointer; `md` 15 for card, chart and section titles; prose is `base` 16                        |
+| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects                                                                  |
+| Hero figure   | `text-display`, sans, `--basalt-weight-strong`, tabular (values: `src/tokens/table.ts`); `text-lg` for a long figure below `regular`; the page title is `text-lg`, an article's h1 `text-display` |
+| Controls      | `h-ctl` 28 dense (default), 32 normal, 40 comfortable; rows 32, 40, 48; coarse pointers keep the height and get a 44 px hit area; nav row 32                                                      |
+| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                                                                                  |
 
 ## Expression and review
 

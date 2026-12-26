@@ -113,7 +113,11 @@ export default defineConfig({
       shareImages: { mark: "public/apple-touch-icon.png" },
       crawl: {
         disallow: [],
-        llms: { title: "Basalt UI" },
+        llms: {
+          title: "Basalt UI",
+          summary:
+            "React UI framework for agents. Live demo: https://basalt-ui.com/demo/. Every component: https://basalt-ui.com/components/. Blocks install with basalt-ui add.",
+        },
         twins: {
           "src/content/docs": "/",
           "src/guides": "/guides/",
