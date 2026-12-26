@@ -16,17 +16,21 @@ const isTextName = (name: string): boolean => PROPS.has(name) || LABEL_SUFFIX.te
 const LETTER = /\p{L}/u
 const ENTITY = /(&#?\w+;)/
 
-/** One string, 40 percent longer; one with spaces grows by short words, so it can still wrap. */
+/** What grows a text of `length` characters by 40 percent; `spaced` text grows by short words, so it can still wrap. */
+function padding(length: number, spaced: boolean): string {
+  const extra = Math.ceil(length * 0.4)
+  if (!spaced) return '~'.repeat(extra)
+  // Each word is a space and up to five tildes; one character left over is covered by the brackets.
+  const rest = extra % 6
+  return ' ~~~~~'.repeat(Math.floor(extra / 6)) + (rest > 1 ? ` ${'~'.repeat(rest - 1)}` : '')
+}
+
+/** One string, 40 percent longer. */
 export function pseudoText(text: string): string {
   const [, lead = '', core = '', tail = ''] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text) ?? []
   if (!LETTER.test(core)) return text
   const accented = pseudo(core, 0).slice(1, -1)
-  const extra = Math.ceil(core.length * 0.4)
-  const padding = core.includes(' ')
-    ? (' ' + '~'.repeat(5)).repeat(Math.floor(extra / 6)) +
-      (extra % 6 > 1 ? ` ${'~'.repeat((extra % 6) - 1)}` : '')
-    : '~'.repeat(extra)
-  return `${lead}[${accented}${padding}]${tail}`
+  return `${lead}[${accented}${padding(core.length, core.includes(' '))}]${tail}`
 }
 
 /** Lingui's elements: their text is a message's source. */
@@ -88,11 +92,7 @@ function accentArms(block: string): string {
 export function pseudoMessage(message: string): string {
   const words = message.replace(/\{[^{}]*\}|<[^>]*>/g, '')
   if (!LETTER.test(words) && !BRANCHING.test(message)) return message
-  const extra = Math.ceil(words.length * 0.4)
-  const padding = message.includes(' ')
-    ? (' ' + '~'.repeat(5)).repeat(Math.floor(extra / 6))
-    : '~'.repeat(extra)
-  return `[${accentWords(message)}${padding}]`
+  return `[${accentWords(message)}${padding(words.length, message.includes(' '))}]`
 }
 
 type Edit = { start: number; end: number; text: string }

@@ -18,6 +18,10 @@ describe('pseudoText', () => {
 })
 
 describe('pseudoMessage', () => {
+  test('grows a short sentence by 40 percent too', () => {
+    expect(pseudoMessage('Save changes').length).toBeGreaterThanOrEqual(17)
+  })
+
   test('accents words and plural arms, keeping placeholders and tags', () => {
     expect(pseudoMessage('<0>{name}</0>')).toBe('<0>{name}</0>')
     const out = pseudoMessage('{count, plural, one {# run} other {# runs}}')
