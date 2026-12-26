@@ -1,9 +1,9 @@
 #!/usr/bin/env bun
 /**
- * A push to master: does it need the jobs of .github/workflows/ci.yml, or does the pull request's green run already
- * stand for this tree? Job `proven` runs this and skips `plan`, `parts` and `ci` when it names a run.
+ * How much of .github/workflows/ci.yml a push to master, or a dispatch that names a commit, still has to run.
  *
- * It stands only when
+ * A push: does the pull request's green run already stand for this tree? Job `proven` runs this and skips `plan`, `parts`
+ * and `ci` when it names a run. It stands only when
  *   - the pushed commit is the merge commit of exactly one merged pull request (none: a direct push),
  *   - its tree equals the tree of that pull request's head (never "close enough"),
  *   - the head contains the commit master was at before the push (`before`, not the first parent: a rebase merge
@@ -17,20 +17,39 @@
  *     hidden behind a green this push does not run. On a red master everything runs.
  * A commit that is no longer master's tip when it is judged, and that the tip contains, stands without jobs: the tip's
  * own push judges a tree that holds it (one verdict for the tip, not one per commit of a burst). Only on a green master:
- * on a red one it runs everything, because `make merge-guard` reads a jobless success as a green master.
+ * on a red one it runs everything, because `make merge-guard` reads a jobless success as a green master. Not when all the
+ * tip adds is notes (below): the tip then runs no suite, and nothing would judge this commit.
+ *
+ * Notes: on a green master a push of nothing but the release lead and plan rows (`isNote`) runs job `notes` alone, the checks
+ * that read those files.
+ * A release commit (`chore: release X`, only assets of .releaserc.json) on a parent with a green full run runs the static
+ * jobs and the unit suite, no browser suite (`mode=stamp`). Its green proves less than a push's, so it is passed over
+ * wherever master's last green run is looked for (`ranLess`); its red counts.
+ * A dispatch that names a commit runs the browser suites and both whole matrices alone (`mode=browser`) when the static jobs and
+ * the unit suite are proven on that tree: by the commit's own push run, by the pull request run that push stood on, or by an
+ * ancestor's when only notes lie between.
  *
  * Any doubt, a failed lookup included, runs the jobs. The script never fails the run: it writes `run=<id>` (empty: run
- * the jobs) to `$GITHUB_OUTPUT` and the reason to the job summary. The pull request's run is a selection; the whole
+ * the jobs), `kind` and `mode` to `$GITHUB_OUTPUT` and the reason to the job summary. The pull request's run is a selection; the whole
  * suites and matrices run in the nightly.
  *
- * `bun scripts/ci-proven.ts` reads GITHUB_SHA, BEFORE_SHA, GITHUB_REPOSITORY, GITHUB_REF_NAME, GITHUB_RUN_ID and gh's token.
+ * `bun scripts/ci-proven.ts` reads GITHUB_SHA, BEFORE_SHA, GITHUB_REPOSITORY, GITHUB_REF_NAME, GITHUB_RUN_ID and gh's token;
+ * `DISPATCH_SHA` is the commit a dispatch names.
  */
 import { spawnSync } from 'node:child_process'
-import { appendFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 
 const WORKFLOW = 'ci.yml'
 /** The job that reports the matrix (ci.yml); skipped in a run that stood on a proof. */
 const RESULT_JOB = 'ci'
+/** The one job of a push of notes (ci.yml). */
+const NOTES_JOB = 'notes'
+/** The step of job `proven` that runs only when the push stood on its pull request's run: how a later dispatch reads that. */
+export const PULL_STEP = "Stood on the pull request's run"
+/** What a reduced dispatch leaves out: the static jobs and the unit suite, whole on every other run. */
+export const STATIC_JOBS = ['checks', 'unit', 'node-cli', 'site', 'gate'] as const
+/** GitHub lists at most this many files of a comparison and says nothing about the rest. */
+const COMPARE_FILES = 300
 
 export interface Run {
   id: number
@@ -38,6 +57,24 @@ export interface Run {
   conclusion: string
   url: string
   event: string
+  /** the commit it ran on */
+  headSha: string
+}
+
+export interface RunJob {
+  name: string
+  status: string
+  conclusion: string | null
+  steps?: { name: string; conclusion: string | null }[]
+}
+
+/** What `head` adds over `base`. */
+export interface Change {
+  /** whether `base` is an ancestor of `head` */
+  ahead: boolean
+  subjects: string[]
+  /** every path it touches, a rename as both; null when GitHub cut the list off */
+  files: string[] | null
 }
 
 export interface PullRef {
@@ -54,7 +91,6 @@ export interface PullRef {
 
 /** A run of the pull request, with the head it ran on and that head's tree. */
 export interface PullRun extends Run {
-  headSha: string
   tree: string
 }
 
@@ -63,8 +99,16 @@ export interface ProvenPorts {
   tip(): string | null
   /** master's push runs of this workflow older than the current one, newest first; null when they cannot be read */
   branchRuns(): Run[] | null
-  /** whether a run stood on a proof and ran no jobs; null when its jobs cannot be read */
-  stoodOnProof(runId: number): boolean | null
+  /** whether a run proved less than a push that runs its jobs (`ranLess`); null when its jobs cannot be read */
+  ranLess(runId: number): boolean | null
+  /** the jobs of a run; null when they cannot be read */
+  jobsOf(runId: number): RunJob[] | null
+  /** what `head` adds over `base`; null when it cannot be read */
+  change(base: string, head: string): Change | null
+  /** whether a full run titled with the commit is green; null when the runs cannot be read */
+  fullRunGreen(sha: string): boolean | null
+  /** the paths a release commit may hold (.releaserc.json) */
+  releaseAssets(): string[]
   /** the pull requests GitHub associates with a commit; null when they cannot be read */
   pullsOf(sha: string): PullRef[] | null
   /** the tree of a commit; null when it cannot be read */
@@ -80,7 +124,8 @@ export interface ProvenPorts {
 export type Verdict =
   | { stands: true; run: Run; head: string; pull: number; unfinished?: string }
   | { stands: true; tip: string }
-  | { stands: false; reason: string }
+  | { stands: true; notes: true; unfinished?: string }
+  | { stands: false; reason: string; stamp?: true }
 
 const full = (reason: string): Verdict => ({ stands: false, reason })
 
@@ -88,6 +133,10 @@ const full = (reason: string): Verdict => ({ stands: false, reason })
 interface MasterState {
   /** why every job runs whatever the pushed tree's proof; null when master's last finished judged run is green */
   doubt: string | null
+  /** whether the doubt is only that no recent run ran the jobs: no red and nothing unreadable */
+  idle?: boolean
+  /** whether a run newer than the last judged one was cancelled: its commit may have no verdict */
+  cancelled?: boolean
   /** the newest unfinished run of master that may run the jobs */
   pending: Run | null
 }
@@ -96,18 +145,22 @@ function masterState(ports: ProvenPorts): MasterState {
   const runs = ports.branchRuns()
   if (runs === null) return { doubt: "master's runs cannot be read", pending: null }
   let pending: Run | null = null
+  let cancelled = false
   for (const run of runs) {
-    if (run.conclusion === 'cancelled') continue
+    if (run.conclusion === 'cancelled') {
+      cancelled = true
+      continue
+    }
     const done = run.status === 'completed'
     if (done && run.conclusion !== 'success')
       return { doubt: `master's last judged run is ${run.conclusion} (${run.url})`, pending }
-    const stood = ports.stoodOnProof(run.id)
-    if (stood === null) return { doubt: `the jobs of ${run.url} cannot be read`, pending }
-    if (stood) continue
-    if (done) return { doubt: null, pending }
+    const less = ports.ranLess(run.id)
+    if (less === null) return { doubt: `the jobs of ${run.url} cannot be read`, pending }
+    if (less) continue
+    if (done) return { doubt: null, pending, cancelled }
     pending ??= run
   }
-  return { doubt: 'no recent run of master ran the jobs', pending }
+  return { doubt: 'no recent run of master ran the jobs', idle: true, pending }
 }
 
 const green = (run: Run): boolean => run.status === 'completed' && run.conclusion === 'success'
@@ -162,24 +215,61 @@ function provenBy({
   return { stands: true, run: judged, head: judged.headSha, pull: pull.number }
 }
 
-/** Whether a green run of the head's pull request stands for the push of `sha` over `before`. The first doubt wins. */
-export function judge({
-  ports,
-  sha,
-  before,
-}: {
+/**
+ * A path no suite reads: the release's lead sentence and the plan. Other prose is a test's input (docs/v3, docs/agents), a
+ * changie fragment a gate's. What reads these too is what job `notes` runs.
+ */
+const isNote = (path: string): boolean =>
+  path === 'packages/basalt-ui/.changes/unreleased/lead.md' || path.startsWith('docs/plan/')
+
+const onlyNotes = (change: Change | null): boolean =>
+  change !== null &&
+  change.ahead &&
+  change.files !== null &&
+  change.files.length > 0 &&
+  change.files.every(isNote)
+
+/** Whether the push is one release commit, of release assets alone, on a parent whose full run is green. */
+function isStamp(ports: ProvenPorts, before: string, sha: string): boolean {
+  const change = ports.change(before, sha)
+  if (!change?.ahead || !change.files?.length || change.subjects.length !== 1) return false
+  if (!/^chore: release \d+\.\d+\.\d+( |$)/.test(change.subjects[0] ?? '')) return false
+  const assets = ports.releaseAssets()
+  const isAsset = (path: string): boolean =>
+    // a directory is listed bare, as @semantic-release/git takes it
+    assets.some((asset) => path.startsWith(`${asset}/`) || new Bun.Glob(asset).match(path))
+  return change.files.every(isAsset) && ports.fullRunGreen(before) === true
+}
+
+interface Push {
   ports: ProvenPorts
   sha: string
   before: string
-}): Verdict {
+}
+
+/** How much the push of `sha` over `before` runs. The first doubt wins. */
+export function judge({ ports, sha, before }: Push): Verdict {
   const master = masterState(ports)
-  if (master.doubt) return full(master.doubt)
+  const verdict = master.doubt ? full(master.doubt) : standing({ ports, sha, before }, master)
+  if (verdict.stands || (master.doubt && !master.idle)) return verdict
+  // The parent's full run is proof of its own, so a master with no recent judged run does not matter here.
+  return isStamp(ports, before, sha) ? { ...verdict, stamp: true } : verdict
+}
+
+/** Whether something stands for the push, on a master whose last judged run is green. */
+function standing({ ports, sha, before }: Push, master: MasterState): Verdict {
+  if (!master.cancelled && onlyNotes(ports.change(before, sha)))
+    return { stands: true, notes: true, ...(master.pending && { unfinished: master.pending.url }) }
   const tip = ports.tip()
   if (tip === null) return full("master's tip cannot be read")
   if (tip !== sha) {
     const inTip = ports.contains(tip, sha)
     if (inTip === null) return full("master's tip cannot be compared with the commit")
-    if (inTip) return { stands: true, tip }
+    if (inTip) {
+      const later = ports.change(sha, tip)
+      if (later === null) return full("what master's tip adds cannot be read")
+      if (!onlyNotes(later)) return { stands: true, tip }
+    }
   }
   const proof = provenBy({ ports, sha, before })
   // A proof of the pushed tree stands over an unfinished run of master; that run's red is filed on the newest head when it ends.
@@ -188,22 +278,127 @@ export function judge({
   return full(`${proof.reason}, and an earlier run of master is unfinished (${master.pending.url})`)
 }
 
-/** The text of the job summary and the `run` output for a verdict. */
-export function report(verdict: Verdict): { output: string; summary: string } {
-  if (!verdict.stands) return { output: 'run=\n', summary: `Every job runs: ${verdict.reason}.\n` }
-  if ('tip' in verdict)
-    return {
-      output: `run=tip:${verdict.tip}\n`,
-      summary: `Stands on master's tip \`${verdict.tip}\`: this commit is in its history, and the tip's own push judges a tree that holds it. No job runs for this push.\n`,
-    }
-  const unfinished = verdict.unfinished
-    ? ` An earlier run of master is unfinished (${verdict.unfinished}); its red is filed on the newest head when it ends.`
-    : ''
-  return {
-    output: `run=${verdict.run.id}\n`,
-    summary: `Stands on the green run of #${verdict.pull} on head \`${verdict.head}\`: the trees are identical. ${verdict.run.url}${unfinished}\n`,
+/** The jobs a dispatch that names a commit leaves out, with why. */
+export interface Reduction {
+  reduced: boolean
+  reason: string
+}
+
+const concluded = (jobs: RunJob[], name: string, conclusion: string): boolean =>
+  jobs.some((job) => job.name === name && job.conclusion === conclusion)
+
+const staticGreen = (jobs: RunJob[]): boolean =>
+  STATIC_JOBS.every((name) => concluded(jobs, name, 'success'))
+
+const stoodOnPull = (jobs: RunJob[]): boolean =>
+  jobs.some((job) =>
+    job.steps?.some((step) => step.name === PULL_STEP && step.conclusion === 'success'),
+  )
+
+/** The commit's own push run; a cancelled one judged nothing. */
+const ownRun = (runs: Run[], sha: string): number =>
+  runs.findIndex((run) => run.headSha === sha && run.conclusion !== 'cancelled')
+
+/** Whether the static jobs and the unit suite are proven on the tree of `sha`, so a dispatch on it runs the rest alone. */
+export function judgeDispatch({ ports, sha }: { ports: ProvenPorts; sha: string }): Reduction {
+  const whole = (reason: string): Reduction => ({ reduced: false, reason })
+  const runs = ports.branchRuns()
+  if (runs === null) return whole("master's runs cannot be read")
+  const own = ownRun(runs, sha)
+  if (own === -1) return whole('the commit has no recent push run')
+  for (const run of runs.slice(own)) {
+    const isOwn = run.headSha === sha
+    if (!isOwn && !onlyNotes(ports.change(run.headSha, sha)))
+      return whole(`more than notes lies between ${run.headSha} and the commit`)
+    const jobs = ports.jobsOf(run.id)
+    if (jobs === null) return whole(`the jobs of ${run.url} cannot be read`)
+    if (staticGreen(jobs)) return { reduced: true, reason: `they are green in ${run.url}` }
+    if (stoodOnPull(jobs))
+      return { reduced: true, reason: `${run.url} stood on the green run of its pull request` }
+    if (!concluded(jobs, NOTES_JOB, 'success')) return whole(`${run.url} does not prove them`)
+  }
+  return whole('no recent push run proves them')
+}
+
+/** Whether the push run says all a dispatch asks of it: it proved the static jobs, ended, or runs its jobs. */
+function settled(run: Run, jobs: RunJob[]): boolean {
+  return (
+    run.status === 'completed' ||
+    stoodOnPull(jobs) ||
+    jobs.some(
+      (job) => job.name === NOTES_JOB && job.status === 'completed' && job.conclusion !== 'skipped',
+    ) ||
+    jobs.some((job) => job.name === 'plan' && job.conclusion !== 'skipped')
+  )
+}
+
+/**
+ * Waits for the commit's push run to be judged: `make release` dispatches within a minute of the merge, while job `proven` of that
+ * push still runs. A push that runs its jobs is not waited for: they take longer than this dispatch does.
+ */
+export async function awaitPush({
+  ports,
+  sha,
+  tries,
+  sleep,
+}: {
+  ports: ProvenPorts
+  sha: string
+  tries: number
+  sleep: () => Promise<void>
+}): Promise<void> {
+  for (let left = tries; left > 0; left--) {
+    const runs = ports.branchRuns()
+    if (runs === null) return
+    const run = runs[ownRun(runs, sha)]
+    const jobs = run ? ports.jobsOf(run.id) : []
+    if (jobs === null || (run && settled(run, jobs))) return
+    await sleep()
   }
 }
+
+export function reportDispatch({ reduced, reason }: Reduction): {
+  output: string
+  summary: string
+} {
+  return reduced
+    ? {
+        output: 'run=\nmode=browser\n',
+        summary: `The browser suites and both whole matrices run alone. The static jobs and the unit suite are proven on this tree: ${reason}.\n`,
+      }
+    : { output: 'run=\n', summary: `Every job runs: ${reason}.\n` }
+}
+
+/** The text of the job summary and the outputs for a verdict. */
+export function report(verdict: Verdict): { output: string; summary: string } {
+  if (!verdict.stands)
+    return verdict.stamp
+      ? {
+          output: 'run=\nmode=stamp\n',
+          summary:
+            'A release commit on a parent with a green full run: the static jobs and the unit suite run, no browser suite.\n',
+        }
+      : { output: 'run=\n', summary: `Every job runs: ${verdict.reason}.\n` }
+  if ('notes' in verdict)
+    return {
+      output: 'run=notes\nkind=notes\n',
+      summary: `Only the release lead or plan rows changed, on a green master: job \`notes\` runs alone.${unfinishedNote(verdict.unfinished)}\n`,
+    }
+  if ('tip' in verdict)
+    return {
+      output: `run=tip:${verdict.tip}\nkind=tip\n`,
+      summary: `Stands on master's tip \`${verdict.tip}\`: this commit is in its history, and the tip's own push judges a tree that holds it. No job runs for this push.\n`,
+    }
+  return {
+    output: `run=${verdict.run.id}\nkind=pull\n`,
+    summary: `Stands on the green run of #${verdict.pull} on head \`${verdict.head}\`: the trees are identical. ${verdict.run.url}${unfinishedNote(verdict.unfinished)}\n`,
+  }
+}
+
+const unfinishedNote = (url: string | undefined): string =>
+  url
+    ? ` An earlier run of master is unfinished (${url}); its red is filed on the newest head when it ends.`
+    : ''
 
 function gh(args: string[]): unknown {
   const out = spawnSync('gh', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -227,7 +422,7 @@ function listRuns(repo: string, filter: string[]): Run[] | null {
     '--limit',
     '30',
     '--json',
-    'databaseId,status,conclusion,url,event',
+    'databaseId,status,conclusion,url,event,headSha',
   ])
   if (!Array.isArray(listed)) return null
   return (listed as (Omit<Run, 'id'> & { databaseId: number })[]).map(({ databaseId, ...run }) => ({
@@ -282,13 +477,57 @@ function listPullRuns(repo: string, pull: PullRef): PullRun[] | null {
   return found?.workflow_runs ? runsOfPull(found.workflow_runs, pull) : null
 }
 
-/** Whether a run of this workflow skipped its jobs on a proof; null when they cannot be read. */
-export function stoodOnProof(repo: string, runId: number): boolean | null {
+function jobsOf(repo: string, runId: number): RunJob[] | null {
   const found = gh(['api', `repos/${repo}/actions/runs/${runId}/jobs?per_page=100`]) as {
-    jobs?: { name: string; conclusion: string | null }[]
+    jobs?: RunJob[]
   } | null
-  if (!found?.jobs) return null
-  return found.jobs.some((job) => job.name === RESULT_JOB && job.conclusion === 'skipped')
+  return found?.jobs ?? null
+}
+
+/**
+ * Whether a push run proved less than one that runs its jobs: it skipped them (on a proof, or for notes), or it was a release
+ * commit's, whose green ran no layout suite. An unfinished run is not known to have run less until it skips them.
+ */
+export function ranLess(jobs: RunJob[]): boolean {
+  return (
+    concluded(jobs, RESULT_JOB, 'skipped') ||
+    (concluded(jobs, RESULT_JOB, 'success') && !jobs.some((job) => job.name.startsWith('layout (')))
+  )
+}
+
+/** `ranLess` of a run of this workflow; null when its jobs cannot be read. */
+export function runRanLess(repo: string, runId: number): boolean | null {
+  const jobs = jobsOf(repo, runId)
+  return jobs && ranLess(jobs)
+}
+
+/** What a comparison of two commits says; null when it is none. */
+export function changeOf(compared: unknown): Change | null {
+  const found = compared as {
+    status?: string
+    commits?: { commit: { message: string } }[]
+    files?: { filename: string; previous_filename?: string }[]
+  } | null
+  if (!found?.status || !found.commits || !found.files) return null
+  return {
+    ahead: found.status === 'ahead',
+    subjects: found.commits.map(({ commit }) => commit.message.split('\n')[0] ?? ''),
+    files:
+      found.files.length >= COMPARE_FILES
+        ? null
+        : found.files.flatMap((file) => [file.filename, file.previous_filename ?? file.filename]),
+  }
+}
+
+/** The `assets` of `@semantic-release/git` in .releaserc.json. */
+export function releaseAssetsIn(config: string): string[] {
+  const { plugins } = JSON.parse(config) as {
+    plugins: (string | [string, { assets?: string[] }])[]
+  }
+  for (const plugin of plugins)
+    if (Array.isArray(plugin) && plugin[0] === '@semantic-release/git')
+      return plugin[1].assets ?? []
+  return []
 }
 
 export function ghPorts({
@@ -303,7 +542,35 @@ export function ghPorts({
   return {
     branchRuns: () =>
       listRuns(repo, ['--branch', ref, '--event', 'push'])?.filter((run) => run.id < runId) ?? null,
-    stoodOnProof: (id) => stoodOnProof(repo, id),
+    ranLess: (id) => runRanLess(repo, id),
+    jobsOf: (id) => jobsOf(repo, id),
+    change: (base, head) => changeOf(gh(['api', `repos/${repo}/compare/${base}...${head}`])),
+    fullRunGreen: (sha) => {
+      // as scripts/release.sh `full_runs` finds them, by the title
+      const found = gh([
+        'run',
+        'list',
+        '--repo',
+        repo,
+        '--workflow',
+        WORKFLOW,
+        '--branch',
+        ref,
+        '--status',
+        'success',
+        '--limit',
+        '100',
+        '--json',
+        'event,displayTitle',
+      ])
+      if (!Array.isArray(found)) return null
+      return (found as { event: string; displayTitle: string }[]).some(
+        (run) =>
+          (run.event === 'workflow_dispatch' || run.event === 'schedule') &&
+          run.displayTitle.includes(sha),
+      )
+    },
+    releaseAssets: () => releaseAssetsIn(readFileSync('.releaserc.json', 'utf8')),
     pullsOf: (sha) => {
       const pulls = gh(['api', `repos/${repo}/commits/${sha}/pulls`])
       if (!Array.isArray(pulls)) return null
@@ -351,12 +618,18 @@ if (import.meta.main) {
     GITHUB_REPOSITORY: repo,
     GITHUB_REF_NAME: ref,
     GITHUB_RUN_ID: runId,
+    DISPATCH_SHA: asked,
   } = process.env
-  const verdict =
-    sha && before && repo && ref && runId
-      ? judge({ ports: ghPorts({ repo, ref, runId: Number(runId) }), sha, before })
-      : full('the run environment is incomplete')
-  const { output, summary } = report(verdict)
+  const judged = async (): Promise<{ output: string; summary: string }> => {
+    if (!sha || !repo || !ref || !runId) return report(full('the run environment is incomplete'))
+    const ports = ghPorts({ repo, ref, runId: Number(runId) })
+    if (asked) {
+      await awaitPush({ ports, sha: asked, tries: 18, sleep: () => Bun.sleep(10_000) })
+      return reportDispatch(judgeDispatch({ ports, sha: asked }))
+    }
+    return report(before ? judge({ ports, sha, before }) : full('the pushed range is unknown'))
+  }
+  const { output, summary } = await judged()
   process.stdout.write(summary)
   if (process.env['GITHUB_OUTPUT']) appendFileSync(process.env['GITHUB_OUTPUT'], output)
   if (process.env['GITHUB_STEP_SUMMARY'])
