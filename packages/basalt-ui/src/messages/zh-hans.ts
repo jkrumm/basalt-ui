@@ -707,6 +707,16 @@ export const zhHans: BasaltMessages = {
   // content
   'content.diagram': '示意图',
 
+  // diff
+  'diff.binary': (_f, name) => `${name}：二进制文件，不显示。`,
+  'diff.empty': (_f, name) => `${name}：没有可显示的更改。`,
+  'diff.tooLarge': (_f, name, size) => `${name}：差异大小为 ${size}，过大，无法显示。`,
+  'diff.renamed': (_f, from, to) => `已从 ${from} 重命名为 ${to}，内容未变。`,
+  'diff.unmodified': '{count, plural, other {# 行未更改}}',
+  'diff.moreContext': '未更改的行未显示',
+  'diff.noNewline': '文件末尾没有换行符',
+  'diff.file': '文件',
+
   // keys
   'keys.ctrl': 'Ctrl',
   'keys.alt': 'Alt',

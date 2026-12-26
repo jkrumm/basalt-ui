@@ -24,6 +24,8 @@ export const FOREIGN: readonly RegExp[] = [
   /^--drawer-(?:snap-point-offset|swipe-movement-[xy])$/,
   // TanStack Charts, Shiki and the Mermaid renderer.
   /^--(?:ts-chart|shiki|pele)-/,
+  // The diff renderer `DiffView` themes from its host element (`@pierre/diffs`).
+  /^--diffs-/,
 ]
 
 /** archify's `classic` theme variables: its sheet and the generator that writes it. */

@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "basalt-ui/diff, its own entry so only an app that shows a diff pays for it",
+  "repo": "basalt-ui"
+}

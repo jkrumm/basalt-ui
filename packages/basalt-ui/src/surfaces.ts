@@ -199,6 +199,15 @@ export const SURFACES = {
       '`DataTable` over `useDataTable`, the `col` kind columns, the parts `DataTable` composes (`TableToolbar`, `DataTableBody`, `TablePager`, `BulkBar`) and `tableCodec`, on TanStack Table v9 and `ui/*` primitives',
     forbiddenImports: [],
   },
+  './diff': {
+    kind: 'doctrine',
+    layer: 'ui',
+    rule: 'page',
+    skill: ['basalt-design'],
+    description:
+      '`DiffView`, the changes of one file from its unified diff: old and new line numbers, changed words marked, unchanged stretches folded, one column below 840 px of its own width (two on request above), and one line for a binary, empty, only-renamed or over-200-KB file. @pierre/diffs ships with the package and loads when a diff is first shown.',
+    forbiddenImports: [],
+  },
   './content': {
     kind: 'doctrine',
     layer: 'ui',

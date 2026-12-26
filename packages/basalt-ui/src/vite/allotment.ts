@@ -79,6 +79,10 @@ export const ALLOTMENT: Allotment = {
       peers: [],
       reaches: ['.'],
     },
+    diff: {
+      peers: [],
+      reaches: ['.'],
+    },
     ai: {
       peers: [],
       reaches: ['.', 'content'],
@@ -89,7 +93,7 @@ export const ALLOTMENT: Allotment = {
       reaches: [],
     },
   },
-  composites: ['page', 'shell', 'cards', 'controls', 'table', 'charts', 'content', 'ai'],
+  composites: ['page', 'shell', 'cards', 'controls', 'table', 'charts', 'content', 'diff', 'ai'],
   primitives: [
     'button',
     'input',

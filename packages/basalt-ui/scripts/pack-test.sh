@@ -203,6 +203,7 @@ const subpaths = [
   'basalt-ui/controls',
   'basalt-ui/table',
   'basalt-ui/content',
+  'basalt-ui/diff',
   'basalt-ui/vite',
   // v3 skeleton: the stub barrels, the 2.x shell alias, and the CSS entries (frozen per major)
   'basalt-ui/router',
@@ -263,6 +264,8 @@ console.log('smoke: basalt-ui/data createChannel OK')
 // the site profile: the parts load with react alone, and the integration needs no astro install to import
 const staticMod = await import('basalt-ui/static')
 if (typeof staticMod.SiteHeader !== 'function') throw new Error('static.SiteHeader missing')
+const diffMod = await import('basalt-ui/diff')
+if (typeof diffMod.DiffView !== 'function') throw new Error('diff.DiffView missing')
 const searchMod = await import('basalt-ui/search')
 if (typeof searchMod.SiteSearch !== 'function') throw new Error('search.SiteSearch missing')
 const astroMod = await import('basalt-ui/astro')

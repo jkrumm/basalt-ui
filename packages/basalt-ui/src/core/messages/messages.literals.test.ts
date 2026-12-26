@@ -209,6 +209,7 @@ const EXEMPT: Exemption[] = [
   },
   { file: 'cards/flow-canvas.tsx', why: 'template fragment', reason: 'a CSS gradient' },
   { file: 'charts/state.tsx', why: 'template fragment', reason: 'a CSS color-mix value' },
+  { file: 'diff/diff-body.tsx', why: 'template fragment', reason: 'a CSS color-mix value' },
   { file: 'charts/box.tsx', why: 'template fragment', reason: 'a CSS length' },
   { file: 'shell/parts/rail-search.tsx', text: 'Mod', reason: 'a key token `Kbd` names itself' },
   { file: 'shell/parts/rail-search.tsx', text: 'K', reason: 'a letter key' },

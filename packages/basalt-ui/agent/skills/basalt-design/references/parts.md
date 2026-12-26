@@ -143,6 +143,10 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `CodeBlock` (`basalt-ui/content`): a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button
 - `DocumentViewer` (`basalt-ui/content`): a PDF or a scanned page is read beside other content, with a page number, a jump and a zoom
 
+## Read the changes of a file
+
+- `DiffView` (`basalt-ui/diff`): the change of a file is read: a commit, a pull request, an agent's edit
+
 ## Show a conversation with a model
 
 - `ApprovalCard` (`basalt-ui/ai`): a model's tool call must not run until the person says yes

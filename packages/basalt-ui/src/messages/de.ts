@@ -726,6 +726,17 @@ export const de: BasaltMessages = {
   // content
   'content.diagram': 'Diagramm',
 
+  // diff
+  'diff.binary': (_f, name) => `${name}: Binärdatei, wird nicht angezeigt.`,
+  'diff.empty': (_f, name) => `${name}: keine Änderungen.`,
+  'diff.tooLarge': (_f, name, size) =>
+    `${name}: Der Diff ist ${size} groß und wird nicht angezeigt.`,
+  'diff.renamed': (_f, from, to) => `Von ${from} nach ${to} umbenannt, Inhalt unverändert.`,
+  'diff.unmodified': '{count, plural, one {# unveränderte Zeile} other {# unveränderte Zeilen}}',
+  'diff.moreContext': 'Unveränderte Zeilen nicht angezeigt',
+  'diff.noNewline': 'Kein Zeilenumbruch am Dateiende',
+  'diff.file': 'Datei',
+
   // keys
   'keys.ctrl': 'Strg',
   'keys.alt': 'Alt',

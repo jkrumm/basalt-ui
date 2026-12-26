@@ -24,6 +24,8 @@ import { shell } from './shell'
 import type { ShellMessages } from './shell'
 import { content } from './content'
 import type { ContentMessages } from './content'
+import { diff } from './diff'
+import type { DiffMessages } from './diff'
 import { keys } from './keys'
 import type { KeysMessages } from './keys'
 import { status } from './status'
@@ -98,6 +100,7 @@ export type BasaltMessages = SelectMessages &
   CommonMessages &
   ShellMessages &
   ContentMessages &
+  DiffMessages &
   KeysMessages &
   StatusMessages &
   UploadMessages
@@ -131,6 +134,7 @@ export const en: BasaltMessages = {
   ...common,
   ...shell,
   ...content,
+  ...diff,
   ...keys,
   ...status,
   ...upload,

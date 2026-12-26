@@ -10,6 +10,7 @@ const SRC = join(MESSAGES, '..', '..')
 const AREAS = [
   'select',
   'dialogs',
+  'diff',
   'lightbox',
   'base',
   'date',
