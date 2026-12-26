@@ -42,7 +42,6 @@
     "!src/shell/parts/rail-test-kit.tsx",
     "!src/table/invariants",
     "!src/ui/primitive.contract.ts",
-    "!src/ui/guard-completeness.ts",
     "!src/css/generate.ts",
     "!src/css/templates",
     "!src/css/files",

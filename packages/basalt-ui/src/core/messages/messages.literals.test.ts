@@ -10,7 +10,7 @@ const SRC = join(MESSAGES, '..', '..')
 /** `messages/` holds the translated packs. */
 const SKIPPED_DIRS = ['core/messages', 'messages', 'cli', 'lint', 'vite', 'testing']
 const SKIPPED_FILE =
-  /\.(test|type-guard|golden|guard|contract|type-test)\.tsx?$|\.test-support\.tsx?$|\.d\.ts$|(^|\/)surfaces\.ts$|guard-completeness/
+  /\.(test|type-guard|golden|guard|contract|type-test)\.tsx?$|\.test-support\.tsx?$|\.d\.ts$|(^|\/)surfaces\.ts$/
 
 /** A prop, property or parameter whose value is shown to a reader (`label`, `emptyText`, `aria-label`, `countLabel`). */
 const TEXT_NAME =

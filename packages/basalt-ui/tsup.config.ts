@@ -40,7 +40,6 @@ export default defineConfig({
     '!src/**/*.test-support.tsx',
     '!src/shell/parts/rail-test-kit.tsx',
     '!src/ui/primitive.contract.ts',
-    '!src/ui/guard-completeness.ts',
     '!src/css/generate.ts',
   ],
   format: ['esm'],
