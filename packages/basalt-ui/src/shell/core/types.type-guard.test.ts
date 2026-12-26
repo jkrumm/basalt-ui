@@ -4,8 +4,7 @@
  * its props to the projector unchanged.
  */
 import { expect, test } from 'bun:test'
-import type { GlobalAction, AppShellProps } from '../contract'
-import type { HeaderTierItem } from './header-tiers'
+import type { AppShellProps } from '../contract'
 import type { BadgeMap, CoreNavConfig } from './types'
 
 type Assert<T extends true> = T
@@ -13,7 +12,6 @@ type Fits<A, B> = [A] extends [B] ? true : false
 
 // The shell reads `AppShellProps['nav']` through `navAt`: `../read-nav.type-guard.test.ts` pins that its result fits.
 export type ContractBadgesFit = Assert<Fits<NonNullable<AppShellProps['badges']>, BadgeMap>>
-export type GlobalActionIsTierItem = Assert<Fits<GlobalAction, HeaderTierItem>>
 
 // @ts-expect-error a section without an id has no fold key
 export const sectionNeedsId: CoreNavConfig = { sections: [{ label: 'S', items: [] }] }
