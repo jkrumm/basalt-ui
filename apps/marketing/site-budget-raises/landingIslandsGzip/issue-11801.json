@@ -1,4 +1,4 @@
 {
-  "by": 100,
+  "by": 200,
   "reason": "Issue 11801: the extreme captions of two line series keep off each other (lineMarks hands each series the placed caption boxes, stepOff moves a blocked one), which adds gzip JS to the chart islands, measured by the site build"
 }
