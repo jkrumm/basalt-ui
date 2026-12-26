@@ -7,6 +7,8 @@ paths:
   - packages/basalt-ui/scripts/check-budgets/areas
   - packages/basalt-ui/scripts/check-budgets/raises.ts
   - docs/release.md
+issue: 11834
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. A ceiling of check-budgets is a literal plus every raise file ever added: 844 files, 4,243 lines, 279 of them new since 18 December and none ever removed. The Astro raises already fold before a release (docs/release.md:97); these do not. The area files carry the old raise history as comments (areas/cli.ts: 29 KB in 123 lines).
