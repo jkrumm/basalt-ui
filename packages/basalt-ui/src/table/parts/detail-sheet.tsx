@@ -77,8 +77,8 @@ export function useDetailHost<T>(
       wasOpen.current = false
       model.closeDetail(true)
     }
-    // A page's aside draws the entry as it was shown: an edited row is shown again. The entry on
-    // screen may be another table's, which this one does not know.
+    // A page's aside holds the title it was shown with: a changed one is shown again (the body follows
+    // by itself). The entry on screen may be another table's, which this one does not know.
     if (kind !== 'page' || !onScreen) return
     const next = model.refreshed(onScreen)
     if (next !== undefined) host.show(next)

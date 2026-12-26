@@ -47,6 +47,7 @@ import type {
   ViewStore,
 } from './contract'
 import { AutoDetail, detailTitle } from './parts/auto-detail'
+import { FollowRender, createRenderFeed } from './parts/follow-render'
 import { bodyItems, toggled } from './parts/group-row-model'
 import { treeItems } from './parts/tree-row-model'
 import type { TreeInfo } from './parts/tree-row-model'
@@ -81,6 +82,12 @@ const MODEL: unique symbol = Symbol.for('basalt-ui.table.model')
 
 const NO_ROWS: readonly never[] = []
 const NO_ACTIONS: readonly never[] = []
+
+/** The bodies of the latest render, for an entry a page's aside holds. */
+type LatestBodies = {
+  row(entry: DetailEntry, box: Box): ReactNode
+  byId(id: string, box: Box): ReactNode
+}
 
 /** A page row: the id a tick follows and the value the kinds draw. */
 export type ModelRow<T> = { id: string; original: T }
@@ -235,7 +242,7 @@ export type TableModel<T> = {
   bodyOf(entry: DetailEntry, box: Box): ReactNode
   /** The entry's title over the rows of now. */
   titleOf(entry: DetailEntry): string
-  /** A fresh entry for a shown one whose row is another object now, else `undefined`. */
+  /** A fresh entry for a shown one whose title reads differently now, else `undefined`. */
   refreshed(entry: DetailEntry): DetailEntry | undefined
   /** Opens the sheet derived from the row's columns (the `table-expand` door). */
   openDetails(id: string): void
@@ -839,6 +846,7 @@ export function useDataTable<
   const [shownRows] = useState(
     () => new WeakMap<DetailEntry, { id: string; row: T; auto: boolean }>(),
   )
+  const [feed] = useState(() => createRenderFeed<LatestBodies>())
   const host = useRef<DetailHost | undefined>(undefined)
   const hostKind = useRef<string | null>(null)
   const byId = new Map(rows.map((row) => [row.id, row.original] as const))
@@ -884,7 +892,10 @@ export function useDataTable<
     const records = recordsAt(id)
     const entry: DetailEntry = {
       title: detailTitle(model, row),
-      body: (box) => guarded(id, createElement(AutoDetail<T>, { model, row, box })),
+      body: pageBody(
+        (box) => guarded(id, createElement(AutoDetail<T>, { model, row, box })),
+        (latest, box) => latest.row(entry, box),
+      ),
       ...(records !== undefined && { records }),
     }
     shownRows.set(entry, { id, row, auto: true })
@@ -895,13 +906,26 @@ export function useDataTable<
   // one whose row left the data keeps it.
   const guarded = (id: string, body: ReactNode): ReactElement =>
     createElement(LeaveScope, { key: id, guard: leaveGuard }, body)
+  // A page's aside draws its entry on its own renders, so the body follows the table's; every other
+  // host is drawn by the table or is the caller's own.
+  const pageBody = (
+    own: DetailEntry['body'],
+    draw: (latest: LatestBodies, box: Box) => ReactNode,
+  ): DetailEntry['body'] =>
+    hostKind.current !== 'page'
+      ? own
+      : (box) =>
+          createElement(FollowRender<LatestBodies>, { feed, draw: (latest) => draw(latest, box) })
   const showDetail = (row: T): void => {
     if (activation.kind !== 'detail') return
     const { render } = activation
     const records = recordsAt(getRowId(row))
     const entry: DetailEntry = {
       title: options.detailTitle?.(row) ?? options.label,
-      body: (box) => guarded(getRowId(row), render(row, box)),
+      body: pageBody(
+        (box) => guarded(getRowId(row), render(row, box)),
+        (latest, box) => latest.row(entry, box),
+      ),
       ...(records !== undefined && { records }),
     }
     shownRows.set(entry, { id: getRowId(row), row, auto: false })
@@ -952,7 +976,10 @@ export function useDataTable<
     else if (detailById !== undefined)
       host.current?.show({
         title: options.detailTitleById?.(id) ?? options.label,
-        body: (box) => guarded(id, detailById(id, box)),
+        body: pageBody(
+          (box) => guarded(id, detailById(id, box)),
+          (latest, box) => latest.byId(id, box),
+        ),
       })
   }
   // The field is the source of truth: a name that arrives from the URL opens its row once the rows
@@ -1062,14 +1089,12 @@ export function useDataTable<
     refreshed(entry) {
       const before = shownRows.get(entry)
       const now = shownRow(entry)
-      if (before === undefined || now === undefined || now.row === before.row) return undefined
-      // Its body names itself, never `entry`: a chain would keep every earlier render alive.
-      const next: DetailEntry = {
-        ...entry,
-        title: model.titleOf(entry),
-        body: (box) => model.bodyOf(next, box),
-      }
-      shownRows.set(next, { ...before, row: now.row })
+      if (before === undefined || now === undefined) return undefined
+      // The body follows on its own (`pageBody`); only the title is part of the entry.
+      const title = model.titleOf(entry)
+      if (title === entry.title) return undefined
+      const next: DetailEntry = { ...entry, title }
+      shownRows.set(next, before)
       return next
     },
     specs: arranged.specs,
@@ -1345,6 +1370,20 @@ export function useDataTable<
   }
   useEffect(() => {
     live.current = { order: rowOrder, step: activation.kind === 'detail' ? activate : showAuto }
+    feed.publish({
+      row(entry, box) {
+        const shown = shownRows.get(entry)
+        if (shown === undefined) return null
+        // A row that left the data keeps what it last read.
+        shown.row = shownRow(entry)?.row ?? shown.row
+        if (shown.auto)
+          return guarded(shown.id, createElement(AutoDetail<T>, { model, row: shown.row, box }))
+        return activation.kind === 'detail'
+          ? guarded(shown.id, activation.render(shown.row, box))
+          : null
+      },
+      byId: (id, box) => guarded(id, options.detailById?.(id, box)),
+    })
   })
   return { __brand: 'DataTableInstance', table: escape, [MODEL]: model } as Built<T>
 }

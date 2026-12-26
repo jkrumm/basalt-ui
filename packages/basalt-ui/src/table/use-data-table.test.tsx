@@ -479,6 +479,39 @@ describe('activation and keyboard', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  test('the page aside follows a value the detail reads outside its row', async () => {
+    function InPage({ currency }: { currency: string }): ReactElement {
+      const c = col<Row>()
+      const t = useDataTable<Row>({
+        id: 'detail-outside-test',
+        label: 'Rows',
+        columns: [c.text('name')],
+        data: ROWS,
+        getRowId: (r) => r.id,
+        mode: { kind: 'client' },
+        detail: (row) => (
+          <span data-testid="outside">
+            {row.name} in {currency}
+          </span>
+        ),
+        detailTitle: (row) => `${row.name} (${currency})`,
+      })
+      return (
+        <Page>
+          <DataTable table={t} />
+          <PageAside title="Inspector">own</PageAside>
+        </Page>
+      )
+    }
+    const { rerender } = render(<InPage currency="EUR" />)
+    fireEvent.click(document.querySelectorAll('tbody tr')[1] as HTMLElement)
+    await settle()
+    rerender(<InPage currency="USD" />)
+    await settle()
+    expect(screen.queryByTestId('outside')?.textContent).toBe('Project 2 in USD')
+    expect(screen.getByLabelText('Project 2 (USD)').getAttribute('data-slot')).toBe('page-aside')
+  })
+
   test('without detailTitle the entry is titled by the table label; outside a Page it is a sheet', () => {
     function Bare(): ReactElement {
       const c = col<Row>()
