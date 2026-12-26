@@ -51,6 +51,8 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
   VariantProps<typeof inputVariants> & {
     /** Layout only (`w-full`, `max-w-xs`, `flex-1`). Height belongs to `size`. With `start` or `end` it sits on the wrapper. */
     className?: string
+    /** Draw the value in the mono face: ids, hashes, paths, code. */
+    mono?: boolean
     /** A non-interactive leading icon, drawn inside the field. */
     start?: IconComponent
     /**
@@ -71,9 +73,11 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
  * @example
  * <Input value={q} onValueChange={setQ} placeholder="Search" start={SearchIcon} />
  * <Input size="sm" aria-label="Quantity" inputMode="numeric" end="pcs" />
+ * <Input mono aria-label="Commit" />
  */
 export function Input(all: InputProps): ReactElement {
-  const { size, className, start: Start, end, ...props } = all
+  const { size, className, mono, start: Start, end, ...props } = all
+  const face = mono === true && 'font-mono'
   // The key, not the value: a unit or a button that appears while typing keeps the field mounted.
   const grouped = 'start' in all || 'end' in all
   const scope = useControlScope()
@@ -82,7 +86,11 @@ export function Input(all: InputProps): ReactElement {
   const unitSize = (size ?? scope?.size) === 'sm' ? 'text-xs' : 'text-sm'
   if (!grouped) {
     return (
-      <BaseInput {...props} data-slot="input" className={cn(table, scopeClass(scope), className)} />
+      <BaseInput
+        {...props}
+        data-slot="input"
+        className={cn(table, face, scopeClass(scope), className)}
+      />
     )
   }
   return (
@@ -95,6 +103,7 @@ export function Input(all: InputProps): ReactElement {
         data-slot="input"
         className={cn(
           table,
+          face,
           Start !== undefined && 'ps-8',
           end !== undefined && 'pe-8 text-ellipsis focus:text-clip',
         )}

@@ -19,11 +19,12 @@ stays the fixed `rows` box. Works with no provider and joins a Base UI `Field` w
 ### `Textarea`
 
 ```ts
-Textarea({ size, className, rows, style, onFocus, ...props }: TextareaProps): ReactElement
+Textarea({ size, className, mono, rows, style, onFocus, ...props }: TextareaProps): ReactElement
   value?: string
   defaultValue?: string
   onValueChange?: ((value: string, eventDetails: BaseInput.ChangeEventDetails) => void)  // Fires with the next text; use it to control the field
   className?: string  // Layout only (`max-w-md`, `resize-none`, a taller ceiling `max-h-96`)
+  mono?: boolean  // Draw the text in the mono face: ids, snippets, config
   size?: "sm" | "md" | null
 ```
 

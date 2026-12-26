@@ -52,6 +52,14 @@ describe('DateStepper', () => {
     expect(button('Pick a date').textContent).toBe('')
   })
 
+  test('showDate prints the shown day in the calendar button and in its name', () => {
+    render(<Harness showDate value="2026-11-26" />)
+    const calendar = button('Nov 26, 2026, Pick a date')
+    expect(calendar.textContent).toBe('Nov 26, 2026')
+    fireEvent.click(button('Next'))
+    expect(button('Nov 27, 2026, Pick a date').textContent).toBe('Nov 27, 2026')
+  })
+
   test('a day steps by one across a month end', () => {
     const seen: string[] = []
     render(

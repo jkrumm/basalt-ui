@@ -30,6 +30,18 @@ describe('textarea module', () => {
     expect(getByLabelText('Note').style.getPropertyValue('--textarea-rows')).toBe('6')
   })
 
+  test('mono sets the mono face and stays off the DOM', () => {
+    const { getByLabelText } = render(
+      <>
+        <Textarea mono aria-label="Code" />
+        <Textarea aria-label="Plain" />
+      </>,
+    )
+    expect(getByLabelText('Code').className).toContain('font-mono')
+    expect(getByLabelText('Plain').className).not.toContain('font-mono')
+    expect(getByLabelText('Code').hasAttribute('mono')).toBe(false)
+  })
+
   test('a caller style is kept beside the floor variable', () => {
     const { getByLabelText } = render(<Textarea aria-label="Note" style={{ color: 'red' }} />)
     const el = getByLabelText('Note')

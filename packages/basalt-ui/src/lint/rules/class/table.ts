@@ -8,6 +8,7 @@
  * denied outright.
  */
 import { BASALT_FAMILIES } from '../../../common/basalt-families'
+import { STATUS_TONES } from '../../../common/basalt-family'
 import {
   deniedCurrent,
   zoneAFillOnly,
@@ -122,7 +123,12 @@ const anyVarArbitrary = (hint: string): string =>
  * arbitrary color a class may read. The series color itself (no `-ink`) is a fill and stays refused, as
  * is a name in a family of the package (`--basalt-brand-band-ink`), where no series can live.
  */
-const SERIES_INK = `--basalt-(?!(?:${BASALT_FAMILIES.join('|')})(?![a-z]))[A-Za-z0-9]+-[A-Za-z0-9-]+-ink`
+const PACKAGE_NAMES = [
+  ...BASALT_FAMILIES.filter((family) => family !== 'status'),
+  // `status` is shared: only the tones are the package's, so `status-page-*` is a consumer's group.
+  `status-(?:${STATUS_TONES.join('|')})`,
+].join('|')
+const SERIES_INK = `--basalt-(?!(?:${PACKAGE_NAMES})(?![a-z]))[A-Za-z0-9]+-[A-Za-z0-9-]+-ink`
 const seriesInkText = `${HEAD}text-(?:\\((?:color:)?${SERIES_INK}\\)|\\[(?:color:)?var\\(${SERIES_INK}\\)\\])!?$`
 
 /**

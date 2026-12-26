@@ -184,12 +184,14 @@ describe('a series ink as text', () => {
     expect(ids('text-(--basalt-app-sessions-ink)')).toEqual([])
     expect(ids('@narrow:text-(color:--basalt-app-sessions-ink)')).toEqual([])
     expect(ids('text-[var(--basalt-app-sessions-ink)]')).toEqual([])
+    expect(ids('text-[var(--basalt-status-page-open-ink)]')).toEqual([])
   })
 
   it('stays refused as a fill, and the series color stays refused as text', () => {
     expect(ids('bg-(--basalt-app-sessions-ink)')).toEqual(['app-color-arbitrary'])
     expect(ids('text-(--basalt-brand-band-ink)')).toEqual(['app-color-arbitrary'])
     expect(ids('text-(--basalt-app-sessions)')).toEqual(['app-color-arbitrary'])
+    expect(ids('text-(--basalt-status-good-solid-ink)')).toEqual(['app-color-arbitrary'])
     expect(ids('text-(--basalt-chart-1)')).toEqual(['text-on-fill', 'app-color-arbitrary'])
   })
 })

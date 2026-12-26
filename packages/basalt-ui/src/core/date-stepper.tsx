@@ -14,6 +14,7 @@ import type { CalendarDate } from './format'
 import { controls } from './messages/controls'
 import { useMessages } from './messages/use-messages'
 import { common } from './messages/common'
+import { useFormat } from './format'
 import { useNow } from './use-now'
 import { addDays, addMonths, isCalendarDate, todayIn, useCalendarDefaults } from './zoned'
 import { Button } from '../ui/button'
@@ -40,6 +41,8 @@ export type DateStepperProps = {
   timeZone?: string | undefined
   /** The clock in epoch ms, for a view that is handed a fixed time. Default: the live clock. */
   now?: number | undefined
+  /** The calendar button prints the shown day beside its glyph. Default: off. */
+  showDate?: boolean | undefined
   /** Layout only (`ml-auto`). */
   className?: string | undefined
 }
@@ -74,7 +77,8 @@ function CalendarGlyph(): ReactElement {
 /**
  * Previous, Today, next and a calendar button as one fused group, over a value the caller owns.
  * Previous and next move by `unit`; Today is disabled while the shown day is today; the calendar
- * opens in a popover, picks a day and closes. Today, in the zone of `timeZone` or the app's, is
+ * opens in a popover, picks a day and closes. With `showDate` that button also prints the shown
+ * day, for a stepper that stands without a range printed beside it. Today, in the zone of `timeZone` or the app's, is
  * what `''` means: stepping or picking onto it writes `''`.
  *
  * @useWhen a view steps through time by day, week or month: a schedule, a day log, a period report
@@ -97,9 +101,11 @@ export function DateStepper({
   size,
   timeZone,
   now,
+  showDate = false,
   className,
 }: DateStepperProps): ReactElement {
   const t = useMessages(controls, common)
+  const f = useFormat()
   const defaults = useCalendarDefaults()
   const live = useNow(NOW_TICK)
   const [open, setOpen] = useState(false)
@@ -107,6 +113,9 @@ export function DateStepper({
   const shown = value !== '' && isCalendarDate(value) ? value : today
   const goTo = (day: CalendarDate): void => onValueChange(day === today ? '' : day)
   const step = (dir: 1 | -1): void => goTo(moveBy(shown, unit, dir))
+  const printed = showDate ? f.date(shown) : null
+  // The accessible name starts with the visible text, then says what the button does.
+  const pickName = printed === null ? t('common.pickDate') : `${printed}, ${t('common.pickDate')}`
   return (
     <ButtonGroup
       aria-label={label}
@@ -123,8 +132,11 @@ export function DateStepper({
         <Chevron side="right" />
       </Button>
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<Button shape="icon" aria-label={t('common.pickDate')} />}>
+        <PopoverTrigger
+          render={<Button {...(printed === null && { shape: 'icon' })} aria-label={pickName} />}
+        >
           <CalendarGlyph />
+          {printed !== null && <span className="tabular-nums">{printed}</span>}
         </PopoverTrigger>
         <PopoverContent aria-label={t('common.pickDate')} align="end" className="w-auto">
           <Suspense fallback={null}>
