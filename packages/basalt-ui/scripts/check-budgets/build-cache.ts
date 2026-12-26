@@ -49,9 +49,12 @@ const requireFromPkg = createRequire(join(PKG_ROOT, 'package.json'))
 const sha = (data: string | Uint8Array): string =>
   new Bun.CryptoHasher('sha256').update(data).digest('hex')
 
+/** The tree a build reads: its repo root, that root's realpath, and the package whose env files a build reads. */
+export type Roots = { readonly repo: string; readonly real: string; readonly pkg: string }
+
 /** The file system's clock, read from a probe it stamps: file mtimes are coarse, so Date.now() can run ahead of them. Null when no probe can be written. */
-function startedAt(): number | null {
-  const folder = join(REPO_ROOT, 'node_modules', '.budget-cache')
+function startedAt(repo: string): number | null {
+  const folder = join(repo, 'node_modules', '.budget-cache')
   const probe = join(folder, `started-${process.pid}`)
   try {
     mkdirSync(folder, { recursive: true })
@@ -121,6 +124,7 @@ const listing = (dir: string): string[] => {
 }
 
 const REAL_ROOT = realpathSync(REPO_ROOT)
+const CHECKOUT: Roots = { repo: REPO_ROOT, real: REAL_ROOT, pkg: PKG_ROOT }
 
 /** A graph id under REPO_ROOT, or null. The bundler reports realpaths, so a checkout reached through a symlink maps back. */
 export function inRoot(
@@ -137,18 +141,18 @@ export function inRoot(
 const within = (path: string, root: string): boolean => path === root || path.startsWith(root + sep)
 
 /** A listed file, a folder that held it, and each `package.json` and `tsconfig.json` on the way up to the repo root. */
-function inputsOf(graph: readonly string[]): string[] {
+function inputsOf(graph: readonly string[], roots: Roots): string[] {
   const files = new Set<string>()
   for (const raw of graph) {
-    const id = inRoot(raw)
+    const id = inRoot(raw, roots.repo, roots.real)
     if (id === null) continue
     files.add(id)
     // An import of `./x` answered by `x/index.ts` is lost to a new `x.ts` beside the folder.
     if (basename(id).startsWith('index.')) files.add(dirname(id))
-    for (let dir = dirname(id); dir.startsWith(REPO_ROOT); dir = dirname(dir)) {
+    for (let dir = dirname(id); dir.startsWith(roots.repo); dir = dirname(dir)) {
       for (const name of ['package.json', 'tsconfig.json', 'tsconfig.base.json', 'jsconfig.json'])
         files.add(join(dir, name))
-      if (dir === REPO_ROOT || basename(dirname(dir)) === 'node_modules') break
+      if (dir === roots.repo || basename(dirname(dir)) === 'node_modules') break
     }
   }
   for (const name of [
@@ -158,12 +162,12 @@ function inputsOf(graph: readonly string[]): string[] {
     '.env.production.local',
     'postcss.config.js',
   ]) {
-    files.add(join(PKG_ROOT, name))
+    files.add(join(roots.pkg, name))
   }
   return [...files].toSorted()
 }
 
-const inRepo = (path: string): string => relative(REPO_ROOT, path)
+const inRepo = (path: string, repo: string = REPO_ROOT): string => relative(repo, path)
 const fingerprint = (path: string): string => `${hashOf(path)} ${rivals(path)}`
 
 type Record_ = { readonly inputs: Readonly<Record<string, string>>; readonly bundle: AppBundle }
@@ -223,29 +227,36 @@ function recordsIn(dir: string): string[] {
 }
 
 /** A record that cannot be read (pruned or half written by another process) is a miss, never an error. */
-function readRecord(path: string): Record_ | null {
+function readRecord(path: string, repo: string): Record_ | null {
   try {
     const text = new TextDecoder().decode(Bun.zstdDecompressSync(readFileSync(path)))
-    return JSON.parse(text.replaceAll(ROOT_TOKEN, () => REPO_ROOT)) as Record_
+    return JSON.parse(text.replaceAll(ROOT_TOKEN, () => repo)) as Record_
   } catch {
     return null
   }
 }
 
-/** The bundle of `entry` from the record whose inputs all match this tree, else from `build`, which it then records. */
-export async function cached(entry: string, build: () => Promise<AppBundle>): Promise<AppBundle> {
+/**
+ * The bundle of `entry` from the record whose inputs all match this tree, else from `build`, which it then records.
+ * `roots` is this checkout; a test passes its own tree, so no other process can write beside its inputs.
+ */
+export async function cached(
+  entry: string,
+  build: () => Promise<AppBundle>,
+  roots: Roots = CHECKOUT,
+): Promise<AppBundle> {
   const root = cacheRoot()
   if (root === null) return build()
   hashes.clear()
   listings.clear()
-  const dir = join(root, sha(`${TOOLCHAIN}\n${entry.replaceAll(REPO_ROOT, ROOT_TOKEN)}`))
+  const dir = join(root, sha(`${TOOLCHAIN}\n${entry.replaceAll(roots.repo, ROOT_TOKEN)}`))
   for (const name of recordsIn(dir)) {
     const path = join(dir, name)
-    const record = readRecord(path)
+    const record = readRecord(path, roots.repo)
     if (
       record !== null &&
       Object.entries(record.inputs).every(
-        ([file, was]) => fingerprint(join(REPO_ROOT, file)) === was,
+        ([file, was]) => fingerprint(join(roots.repo, file)) === was,
       )
     ) {
       touch(path)
@@ -253,24 +264,27 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
       return record.bundle
     }
   }
-  const started = startedAt()
+  const started = startedAt(roots.repo)
   const bundle = await build()
   stats.built++
   hashes.clear()
   listings.clear()
   // A build that read nothing inside the repo has nothing this tree could prove unchanged: never a record.
-  if (started === null || !bundle.graph.some((id) => inRoot(id) !== null)) return bundle
+  const inTree = (id: string): boolean => inRoot(id, roots.repo, roots.real) !== null
+  if (started === null || !bundle.graph.some(inTree)) return bundle
   // A file read from outside the repo (a `bun link`ed checkout) has no fingerprint here: such a build is never stored.
-  if (bundle.graph.some((id) => isAbsolute(id) && inRoot(id) === null)) return bundle
-  const files = inputsOf(bundle.graph)
-  const inputs = Object.fromEntries(files.map((path) => [inRepo(path), fingerprint(path)]))
+  if (bundle.graph.some((id) => isAbsolute(id) && !inTree(id))) return bundle
+  const files = inputsOf(bundle.graph, roots)
+  const inputs = Object.fromEntries(
+    files.map((path) => [inRepo(path, roots.repo), fingerprint(path)]),
+  )
   // A file written since the build began may have been read at either version: such a record could never be proven.
   // A directory's mtime moves when an entry is created in it, so a rival written beside a listed file counts too.
   if (files.some((path) => ctimeOf(path) >= started || ctimeOf(dirname(path)) >= started)) {
     return bundle
   }
   try {
-    store(root, dir, inputs, bundle)
+    store(root, dir, roots.repo, inputs, bundle)
   } catch {
     // An unwritable cache costs a miss on the next run, never a failed one.
   }
@@ -280,6 +294,7 @@ export async function cached(entry: string, build: () => Promise<AppBundle>): Pr
 function store(
   root: string,
   dir: string,
+  repo: string,
   inputs: Readonly<Record<string, string>>,
   bundle: AppBundle,
 ): void {
@@ -287,7 +302,7 @@ function store(
   // The token would come back as the checkout path on a read: a build whose text holds it is never stored.
   if (text.includes(ROOT_TOKEN)) return
   mkdirSync(dir, { recursive: true })
-  const body = text.replaceAll(REPO_ROOT, ROOT_TOKEN)
+  const body = text.replaceAll(repo, ROOT_TOKEN)
   const file = join(dir, `${sha(JSON.stringify(inputs)).slice(0, 24)}.zst`)
   const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}`
   writeFileSync(tmp, Bun.zstdCompressSync(body))
