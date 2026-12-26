@@ -1,0 +1,3 @@
+kind: Breaking
+body: '`buildPaletteCss` no longer emits the `[data-basalt-dense]` rule: put `data-density="dense"` on that element and read `--basalt-ctl-h`. See `basalt-ui migrate --from 3.59.0 --profile app`.'
+time: 2026-12-26T06:01:34.636508+01:00
