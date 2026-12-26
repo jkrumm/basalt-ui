@@ -69,7 +69,6 @@
     "packages/basalt-ui/tests/layout/shell-header-tiers.layout.test.ts": 6,
     "packages/basalt-ui/tests/layout/shell-invariants.layout.test.ts": 2.5,
     "packages/basalt-ui/tests/layout/shell-native.layout.test.ts": 10.9,
-    "packages/basalt-ui/tests/layout/shell-page-aside.layout.test.ts": 0.1,
     "packages/basalt-ui/tests/layout/shell-page-header.layout.test.ts": 7.4,
     "packages/basalt-ui/tests/layout/shell-page-kit.layout.test.ts": 0.4,
     "packages/basalt-ui/tests/layout/shell-phone-nav.layout.test.ts": 75.5,
