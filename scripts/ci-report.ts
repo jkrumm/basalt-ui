@@ -11,7 +11,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { stoodOnProof } from './ci-proven'
+import { runRanLess } from './ci-proven'
 
 export interface JobStep {
   name: string
@@ -103,7 +103,7 @@ export function lastGreenHead(
   red: { sha: string; event: string; runId: string },
   ports: {
     isAncestor(ancestor: string, of: string): boolean
-    stoodOnProof(runId: number): boolean | null
+    ranLess(runId: number): boolean | null
   },
 ): string | null {
   const green = runs.find(
@@ -111,8 +111,8 @@ export function lastGreenHead(
       provesAsMuch(red.event, run.event) &&
       String(run.databaseId) !== red.runId &&
       ports.isAncestor(fullRunHead(run), red.sha) &&
-      // a push that stood on its pull request's run proved only that selection
-      (run.event !== 'push' || ports.stoodOnProof(run.databaseId) === false),
+      // a push that stood on its pull request's run proved only that selection, a release commit's the static jobs and the unit suite
+      (run.event !== 'push' || ports.ranLess(run.databaseId) === false),
   )
   return green ? fullRunHead(green) : null
 }
@@ -210,7 +210,7 @@ if (import.meta.main) {
     { sha, event: process.env['GITHUB_EVENT_NAME'] ?? 'push', runId },
     {
       isAncestor: (ancestor, of) => git(['merge-base', '--is-ancestor', ancestor, of]) !== null,
-      stoodOnProof: (id) => stoodOnProof(repo, id),
+      ranLess: (id) => runRanLess(repo, id),
     },
   )
   const commits = green

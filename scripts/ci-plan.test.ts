@@ -22,6 +22,7 @@ import {
   weightOf,
 } from './ci-plan'
 import type { CiJob, MatrixAnswer, PlanInput } from './ci-plan'
+import { STATIC_JOBS } from './ci-proven'
 import { SMOKE_PARTS } from './matrix-select'
 import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
 
@@ -197,6 +198,21 @@ describe('buildPlan', () => {
     expect(outputs(plan)['astro_site']).toBe('0')
   })
 
+  it('a release commit runs the static jobs and the unit suite, and no browser, layout or matrix job', () => {
+    const plan = buildPlan(input({ mode: 'stamp' }))
+    expect(planJobs(plan).map((job) => job.name)).toEqual([...STATIC_JOBS])
+    const out = outputs(plan)
+    expect([out['layout_jobs'], out['quality_jobs'], out['astro_shards']]).toEqual(['0', '0', '0'])
+  })
+
+  it('a dispatch on a proven tree runs what a full run does without the static jobs and the unit suite', () => {
+    const whole = planJobs(buildPlan(input({ mode: 'full' })))
+    const jobs = planJobs(buildPlan(input({ mode: 'browser' })))
+    expect(jobs).toEqual(whole.slice(STATIC_JOBS.length))
+    expect(whole.slice(0, STATIC_JOBS.length).map((job) => job.name)).toEqual([...STATIC_JOBS])
+    expect(summarize(buildPlan(input({ mode: 'browser' })))).toContain('proven by an earlier run')
+  })
+
   it('one component: one layout job, one matrix job, the parts named', () => {
     const plan = buildPlan(
       input({
@@ -346,8 +362,10 @@ describe("the workflow's verdict on the newest master head", () => {
     event = 'workflow_dispatch',
     runSha = askedSha || 'older-tip',
     results = 'success success success',
+    { mode = '', state = 'success', night = '' } = {},
   ) => {
-    const gh = 'gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }'
+    const gh = `gh() { case "$2" in */commits/master) echo tip ;; *) echo "$2" ;; esac; }
+bun() { ${night ? `echo ${night}` : 'return 1'}; }`
     const run = Bun.spawnSync(['bash', '-ec', `${gh}\n${script}`], {
       env: {
         PATH: process.env['PATH'] ?? '',
@@ -356,7 +374,8 @@ describe("the workflow's verdict on the newest master head", () => {
         GITHUB_REF_NAME: 'master',
         RUN_SHA: runSha,
         ASKED_SHA: askedSha,
-        STATE: 'success',
+        STATE: state,
+        MODE: mode,
         CONTEXT: 'nightly-matrix',
         RESULTS: results,
       },
@@ -377,6 +396,21 @@ describe("the workflow's verdict on the newest master head", () => {
   it('is written by a push only while its commit is still the tip', () => {
     expect(writes('', 'push', 'tip')).toBe('repos/o/r/statuses/tip')
     expect(writes('', 'push', 'older')).toBe('')
+  })
+
+  it("is not written by a release commit's green, and is by its red", () => {
+    const stamp = (state: string) => writes('', 'push', 'tip', undefined, { mode: 'stamp', state })
+    expect(stamp('success')).toBe('')
+    expect(stamp('failure')).toBe('repos/o/r/statuses/tip')
+  })
+
+  it('is written green by a reduced dispatch only over a green night, and red always', () => {
+    const reduced = (night: string, state = 'success') =>
+      writes('tip', 'workflow_dispatch', 'tip', undefined, { mode: 'browser', state, night })
+    expect(reduced('success')).toBe('repos/o/r/statuses/tip')
+    expect(reduced('failure')).toBe('')
+    expect(reduced('')).toBe('')
+    expect(reduced('failure', 'failure')).toBe('repos/o/r/statuses/tip')
   })
 
   it('gets the results of the jobs it needs from the step env', () => {

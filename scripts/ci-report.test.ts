@@ -123,10 +123,12 @@ describe('lastGreenHead', () => {
     })
     const ports = {
       isAncestor: (ancestor: string) => ancestor === 'older',
-      stoodOnProof: () => false,
+      ranLess: (id: number) => id === 5,
     }
     const red = { sha: 'red', event: 'push', runId: '3' }
     expect(lastGreenHead([run('newer', 4), run('older', 2)], red, ports)).toBe('older')
     expect(lastGreenHead([run('newer', 4)], red, ports)).toBeNull()
+    // a release commit's green, or one that stood on a proof
+    expect(lastGreenHead([run('older', 5)], red, ports)).toBeNull()
   })
 })

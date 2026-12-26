@@ -1,8 +1,20 @@
 import { describe, expect, it } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { judge, report, runsOfPull } from './ci-proven'
-import type { ProvenPorts, PullRun, Run } from './ci-proven'
+import {
+  PULL_STEP,
+  STATIC_JOBS,
+  awaitPush,
+  changeOf,
+  judge,
+  judgeDispatch,
+  ranLess,
+  releaseAssetsIn,
+  report,
+  reportDispatch,
+  runsOfPull,
+} from './ci-proven'
+import type { Change, ProvenPorts, PullRun, Run, RunJob } from './ci-proven'
 
 const run = (over: Partial<Run> = {}): Run => ({
   id: 1,
@@ -10,6 +22,16 @@ const run = (over: Partial<Run> = {}): Run => ({
   conclusion: 'success',
   url: 'u',
   event: 'push',
+  headSha: 'older',
+  ...over,
+})
+
+const LEAD = 'packages/basalt-ui/.changes/unreleased/lead.md'
+const ROW = 'docs/plan/sweep-b/done/a.yaml'
+const change = (files: string[] | null, over: Partial<Change> = {}): Change => ({
+  ahead: true,
+  subjects: ['fix: x'],
+  files,
   ...over,
 })
 
@@ -22,7 +44,12 @@ const earlierRun = (over: Partial<PullRun> = {}): PullRun => ({
 
 const ports = (over: Partial<ProvenPorts> = {}): ProvenPorts => ({
   branchRuns: () => [run()],
-  stoodOnProof: () => false,
+  ranLess: () => false,
+  jobsOf: () => [],
+  change: () => change(['src/a.ts']),
+  fullRunGreen: () => true,
+  releaseAssets: () =>
+    releaseAssetsIn(readFileSync(join(import.meta.dir, '../.releaserc.json'), 'utf8')),
   pullsOf: () => [
     {
       number: 7,
@@ -48,7 +75,7 @@ const verdict = (over: Partial<ProvenPorts> = {}) =>
 describe('judge', () => {
   it('stands on the green pull request run of an identical tree', () => {
     expect(verdict()).toMatchObject({ stands: true, pull: 7, run: { id: 2 } })
-    expect(report(verdict()).output).toBe('run=2\n')
+    expect(report(verdict()).output).toBe('run=2\nkind=pull\n')
   })
 
   it.each<[string, Partial<ProvenPorts>]>([
@@ -60,12 +87,13 @@ describe('judge', () => {
       { runsOn: () => [run({ event: 'pull_request', conclusion: 'failure' })] },
     ],
     ['a red master', { branchRuns: () => [run({ conclusion: 'failure' })] }],
-    ['no run of master that ran the jobs', { stoodOnProof: () => true }],
+    ['no run of master that ran the jobs', { ranLess: () => true }],
     ['unreadable runs', { branchRuns: () => null }],
-    ['unreadable jobs', { stoodOnProof: () => null }],
+    ['unreadable jobs', { ranLess: () => null }],
     ['unreadable pulls', { pullsOf: () => null }],
     ['an unreadable history', { contains: () => null }],
     ['an unreadable tip', { tip: () => null }],
+    ['an unreadable list of what the tip adds', { tip: () => 'tip', change: () => null }],
     ['an unreadable comparison with the tip', { tip: () => 'tip', contains: () => null }],
   ])('runs every job on %s', (_, over) => {
     expect(verdict(over).stands).toBe(false)
@@ -75,7 +103,7 @@ describe('judge', () => {
   it('stands without jobs on a commit behind the tip that contains it, naming the tip', () => {
     const found = verdict({ tip: () => 'tip', pullsOf: () => [] })
     expect(found).toMatchObject({ stands: true, tip: 'tip' })
-    expect(report(found).output).toBe('run=tip:tip\n')
+    expect(report(found).output).toBe('run=tip:tip\nkind=tip\n')
     expect(report(found).summary).toContain('`tip`')
   })
 
@@ -104,11 +132,11 @@ describe('judge', () => {
   })
 
   it('passes over a push the tip covers: it is no green full run of master', () => {
-    const covered = verdict({ branchRuns: () => [run({ id: 3 })], stoodOnProof: () => true })
+    const covered = verdict({ branchRuns: () => [run({ id: 3 })], ranLess: () => true })
     expect(covered.stands).toBe(false)
     const behind = verdict({
       branchRuns: () => [run({ id: 3 }), run({ id: 1 })],
-      stoodOnProof: (id) => id === 3,
+      ranLess: (id) => id === 3,
     })
     expect(behind).toMatchObject({ stands: true, pull: 7 })
   })
@@ -118,15 +146,15 @@ describe('judge', () => {
       run({ id: 3, status: 'in_progress', conclusion: '', url: 'pending' }),
       run(),
     ]
-    const found = verdict({ branchRuns, stoodOnProof: () => false })
+    const found = verdict({ branchRuns, ranLess: () => false })
     expect(found).toMatchObject({ stands: true, pull: 7, unfinished: 'pending' })
     expect(report(found).summary).toContain('pending')
-    expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 })).toMatchObject({ stands: true })
+    expect(verdict({ branchRuns, ranLess: (id) => id === 3 })).toMatchObject({ stands: true })
   })
 
   it('runs every job over an unfinished earlier run of master when the tree has no proof', () => {
     const branchRuns = () => [run({ id: 3, status: 'in_progress', conclusion: '' }), run()]
-    const noProof = { branchRuns, stoodOnProof: () => false }
+    const noProof = { branchRuns, ranLess: () => false }
     expect(verdict({ ...noProof, contains: () => false }).stands).toBe(false)
     expect(verdict({ ...noProof, runsOn: () => [] }).stands).toBe(false)
     expect(report(verdict({ ...noProof, contains: () => false })).output).toBe('run=\n')
@@ -138,7 +166,7 @@ describe('judge', () => {
       run({ id: 2, conclusion: 'failure' }),
       run({ id: 1 }),
     ]
-    expect(verdict({ branchRuns, stoodOnProof: () => false }).stands).toBe(false)
+    expect(verdict({ branchRuns, ranLess: () => false }).stands).toBe(false)
   })
 
   it('takes the newest pull request run of the head, not any green one', () => {
@@ -180,7 +208,334 @@ describe('judge', () => {
 
   it('sees a red run behind a newer one that stood on a proof', () => {
     const branchRuns = () => [run({ id: 3 }), run({ id: 4, conclusion: 'failure' })]
-    expect(verdict({ branchRuns, stoodOnProof: (id) => id === 3 }).stands).toBe(false)
+    expect(verdict({ branchRuns, ranLess: (id) => id === 3 }).stands).toBe(false)
+  })
+})
+
+describe('a push of notes', () => {
+  const direct = (over: Partial<ProvenPorts> = {}) => verdict({ pullsOf: () => [], ...over })
+
+  it('runs job `notes` alone for the release lead and plan rows, with no pull request', () => {
+    const found = direct({ change: () => change([LEAD, ROW]) })
+    expect(found).toEqual({ stands: true, notes: true })
+    expect(report(found).output).toBe('run=notes\nkind=notes\n')
+  })
+
+  it.each<[string, Partial<ProvenPorts>]>([
+    [
+      'a fragment beside the lead',
+      { change: () => change([LEAD, LEAD.replace('lead.md', 'Fixed-1.yaml')]) },
+    ],
+    ['other prose', { change: () => change(['docs/v3/CONTRACT.md']) }],
+    ['the old plan file', { change: () => change(['docs/plan.yaml']) }],
+    ['a code file', { change: () => change([ROW, 'scripts/ci-plan.ts']) }],
+    ['a list GitHub cut off', { change: () => change(null) }],
+    ['a rewritten history', { change: () => change([ROW], { ahead: false }) }],
+    ['no file at all', { change: () => change([]) }],
+    ['an unreadable comparison', { change: () => null }],
+    [
+      'a red master',
+      { change: () => change([ROW]), branchRuns: () => [run({ conclusion: 'failure' })] },
+    ],
+    [
+      'a red run of notes',
+      {
+        change: () => change([LEAD]),
+        branchRuns: () => [run({ id: 3, conclusion: 'failure' }), run()],
+        ranLess: (id) => id === 3,
+      },
+    ],
+    ['a master with no recent judged run', { change: () => change([ROW]), ranLess: () => true }],
+    [
+      'a cancelled run since the last judged one',
+      {
+        change: () => change([ROW]),
+        branchRuns: () => [run({ id: 3, conclusion: 'cancelled' }), run()],
+      },
+    ],
+  ])('runs every job on %s', (_, over) => {
+    expect(report(direct(over)).output).toBe('run=\n')
+  })
+
+  it('stands over an unfinished run of master, which files its own red', () => {
+    const branchRuns = () => [
+      run({ id: 3, status: 'in_progress', conclusion: '', url: 'pending' }),
+      run(),
+    ]
+    expect(direct({ change: () => change([LEAD]), branchRuns })).toMatchObject({
+      notes: true,
+      unfinished: 'pending',
+    })
+  })
+
+  it('does not stand a code commit on a tip that adds only notes: nothing would judge it', () => {
+    const behind = (tipAdds: string[], over: Partial<ProvenPorts> = {}) =>
+      verdict({
+        tip: () => 'tip',
+        change: (base) => change(base === 'sha' ? tipAdds : ['src/a.ts']),
+        ...over,
+      })
+    expect(behind([LEAD], { pullsOf: () => [] }).stands).toBe(false)
+    expect(behind([LEAD])).toMatchObject({ stands: true, pull: 7 })
+    expect(behind([LEAD, 'src/b.ts'], { pullsOf: () => [] })).toMatchObject({ tip: 'tip' })
+  })
+})
+
+describe('a release commit', () => {
+  const STAMPS = [
+    'apps/playground/.basalt/manifest.json',
+    'apps/playground/AGENTS.md',
+    'apps/playground/src/tokens.css',
+    'bun.lock',
+    'packages/basalt-ui/.changes/3.60.0.md',
+    LEAD,
+    'packages/basalt-ui/CHANGELOG.md',
+    'packages/basalt-ui/package.json',
+  ]
+  const release = (
+    over: Partial<ProvenPorts> = {},
+    files = STAMPS,
+    subjects = ['chore: release 3.60.0'],
+  ) =>
+    report(verdict({ pullsOf: () => [], change: () => change(files, { subjects }), ...over }))
+      .output
+
+  it('leaves out the browser suites on a parent with a green full run, also when no recent run was judged', () => {
+    expect(release()).toBe('run=\nmode=stamp\n')
+    expect(release({ ranLess: () => true })).toBe('run=\nmode=stamp\n')
+  })
+
+  it('asks for the full run of its parent', () => {
+    expect(release({ fullRunGreen: (sha) => sha === 'before' })).toBe('run=\nmode=stamp\n')
+  })
+
+  it.each<[string, string]>([
+    ['one more file', release({}, [...STAMPS, 'packages/basalt-ui/src/index.ts'])],
+    [
+      'a file beside a listed directory',
+      release({}, [...STAMPS, 'packages/basalt-ui/.changes-x/a.md']),
+    ],
+    ['two commits', release({}, STAMPS, ['fix: x', 'chore: release 3.60.0'])],
+    ['another subject', release({}, STAMPS, ['chore: release the brake'])],
+    ['a parent without a green full run', release({ fullRunGreen: () => false })],
+    ['unreadable full runs', release({ fullRunGreen: () => null })],
+    ['a red master', release({ branchRuns: () => [run({ conclusion: 'failure' })] })],
+  ])('runs every job on %s', (_, output) => {
+    expect(output).toBe('run=\n')
+  })
+})
+
+const job = (
+  name: string,
+  conclusion: string | null = 'success',
+  steps: RunJob['steps'] = [],
+): RunJob => ({
+  name,
+  status: conclusion === null ? 'in_progress' : 'completed',
+  conclusion,
+  steps,
+})
+const skipped = [job('plan', 'skipped'), job('ci', 'skipped')]
+const STATIC = STATIC_JOBS.map((name) => job(name))
+const ran = [job('plan'), ...STATIC, job('layout (1/4)'), job('ci')]
+const onPull = [job('proven', 'success', [{ name: PULL_STEP, conclusion: 'success' }]), ...skipped]
+const onTip = [job('proven', 'success', [{ name: PULL_STEP, conclusion: 'skipped' }]), ...skipped]
+const asNotes = [...onTip, job('notes')]
+
+describe('ranLess', () => {
+  it.each<[string, RunJob[], boolean]>([
+    ['a run that stood on a proof', onPull, true],
+    ['a run of notes', asNotes, true],
+    ["a release commit's green", [job('plan'), ...STATIC, job('ci')], true],
+    ["a release commit's red", [job('plan'), ...STATIC, job('ci', 'failure')], false],
+    ['a run of every job', ran, false],
+    ['a run still judging', [job('proven', null)], false],
+  ])('%s', (_, jobs, less) => {
+    expect(ranLess(jobs)).toBe(less)
+  })
+})
+
+describe('judgeDispatch', () => {
+  /** master's push runs newest first, as [commit, its jobs]; `between` is what lies from an older commit to the head */
+  const dispatch = (pushes: [string, RunJob[] | null][], between: Change | null = change([LEAD])) =>
+    judgeDispatch({
+      sha: 'head',
+      ports: ports({
+        branchRuns: () => pushes.map(([headSha], id) => run({ id, headSha })),
+        jobsOf: (id) => pushes[id]![1],
+        change: () => between,
+      }),
+    }).reduced
+
+  it("leaves out what the commit's own push run proved, or the pull request run it stood on", () => {
+    expect(dispatch([['head', ran]])).toBe(true)
+    expect(
+      dispatch([
+        ['newer', asNotes],
+        ['head', onPull],
+      ]),
+    ).toBe(true)
+  })
+
+  it('takes the proof of an ancestor when only notes lie between', () => {
+    expect(
+      dispatch([
+        ['head', asNotes],
+        ['parent', onPull],
+      ]),
+    ).toBe(true)
+    expect(
+      dispatch([
+        ['head', asNotes],
+        ['notes', asNotes],
+        ['older', ran],
+      ]),
+    ).toBe(true)
+  })
+
+  it.each<[string, [string, RunJob[] | null][], Change | null]>([
+    ['a commit with no push run', [['other', ran]], change([LEAD])],
+    [
+      'a push contained in the tip',
+      [
+        ['head', onTip],
+        ['parent', ran],
+      ],
+      change(['src/a.ts']),
+    ],
+    [
+      'a push contained in the tip, over a proven parent',
+      [
+        ['head', onTip],
+        ['parent', ran],
+      ],
+      change([LEAD]),
+    ],
+    [
+      'a red static job',
+      [['head', [job('checks', 'failure'), ...STATIC.slice(1)]]],
+      change([LEAD]),
+    ],
+    [
+      'a static job still running',
+      [['head', [...STATIC.slice(1), job('checks', null)]]],
+      change([LEAD]),
+    ],
+    ['unreadable jobs', [['head', null]], change([LEAD])],
+    [
+      'notes over an unproven parent',
+      [
+        ['head', asNotes],
+        ['parent', onTip],
+      ],
+      change([LEAD]),
+    ],
+    [
+      'notes over a parent with a red job',
+      [
+        ['head', asNotes],
+        ['parent', [job('unit', 'failure')]],
+      ],
+      change([LEAD]),
+    ],
+    [
+      'notes over a proven commit with code between',
+      [
+        ['head', asNotes],
+        ['parent', ran],
+      ],
+      change([LEAD, 'src/a.ts']),
+    ],
+    [
+      'notes over a comparison that cannot be read',
+      [
+        ['head', asNotes],
+        ['parent', ran],
+      ],
+      null,
+    ],
+    [
+      'red notes over a proven parent',
+      [
+        ['head', [...onTip, job('notes', 'failure')]],
+        ['parent', ran],
+      ],
+      change([LEAD]),
+    ],
+    ['notes with no older run', [['head', asNotes]], change([LEAD])],
+  ])('runs every job on %s', (_, pushes, between) => {
+    expect(dispatch(pushes, between)).toBe(false)
+  })
+
+  it('passes over a cancelled run of the commit', () => {
+    const branchRuns = () => [run({ id: 2, headSha: 'head', conclusion: 'cancelled' })]
+    expect(
+      judgeDispatch({ sha: 'head', ports: ports({ branchRuns, jobsOf: () => ran }) }).reduced,
+    ).toBe(false)
+  })
+
+  it('names the mode only when it leaves jobs out', () => {
+    expect(reportDispatch({ reduced: true, reason: 'r' }).output).toBe('run=\nmode=browser\n')
+    expect(reportDispatch({ reduced: false, reason: 'r' }).output).toBe('run=\n')
+  })
+})
+
+describe('awaitPush', () => {
+  const sleeps = async (states: (RunJob[] | null)[], status = 'in_progress') => {
+    let slept = 0
+    await awaitPush({
+      sha: 'head',
+      tries: 5,
+      sleep: async () => void slept++,
+      ports: ports({
+        branchRuns: () => [run({ headSha: 'head', status, conclusion: '' })],
+        jobsOf: () => states[Math.min(slept, states.length - 1)]!,
+      }),
+    })
+    return slept
+  }
+  const judging = [job('proven', null)]
+
+  it('waits until the push is judged, and through its notes job', async () => {
+    expect(await sleeps([judging, judging, onPull])).toBe(2)
+    expect(await sleeps([judging, [...onTip, job('notes', null)], asNotes])).toBe(2)
+  })
+
+  it('does not wait for a push that runs its jobs, one that ended, or one it cannot read', async () => {
+    expect(await sleeps([[job('proven'), job('plan', null)]])).toBe(0)
+    expect(await sleeps([onTip], 'completed')).toBe(0)
+    expect(await sleeps([null])).toBe(0)
+  })
+
+  it('gives up after its tries', async () => {
+    expect(await sleeps([judging])).toBe(5)
+  })
+})
+
+describe('changeOf', () => {
+  const compared = (
+    files: { filename: string; previous_filename?: string }[],
+    status = 'ahead',
+  ) => ({
+    status,
+    commits: [{ commit: { message: 'docs: x\n\nbody' } }],
+    files,
+  })
+
+  it('reads a rename as both its paths, so code moved under docs/plan is no note', () => {
+    expect(changeOf(compared([{ filename: ROW, previous_filename: 'src/a.ts' }]))).toEqual({
+      ahead: true,
+      subjects: ['docs: x'],
+      files: [ROW, 'src/a.ts'],
+    })
+  })
+
+  it('has no list where GitHub cut it off, and nothing for an answer that is no comparison', () => {
+    const many = Array.from({ length: 300 }, (_, i) => ({ filename: `docs/plan/${i}.yaml` }))
+    expect(changeOf(compared(many))?.files).toBeNull()
+    expect(changeOf(compared([], 'diverged'))?.ahead).toBe(false)
+    expect(changeOf(null)).toBeNull()
+    expect(changeOf({ message: 'Not Found' })).toBeNull()
   })
 })
 
@@ -222,6 +577,29 @@ describe('the workflow', () => {
     expect(workflow).toContain(
       'if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then exit 0; fi',
     )
+  })
+
+  const jobText = (name: string): string =>
+    workflow.split(/^  (?=[a-z]+:$)/m).find((text) => text.startsWith(`${name}:\n`)) ?? ''
+
+  it('marks a push that stood on a pull request run, by the step a dispatch reads', () => {
+    expect(jobText('proven')).toContain(
+      `- name: ${PULL_STEP}\n        if: steps.judge.outputs.kind == 'pull'\n`,
+    )
+  })
+
+  it('judges only a dispatch that names a commit: one that names none stays whole, as the nightly', () => {
+    expect(jobText('proven')).toContain(
+      "if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.sha != '')",
+    )
+  })
+
+  it('runs the notes checks in a job whose red is not swallowed', () => {
+    const notes = jobText('notes')
+    expect(notes).toContain("if: needs.proven.outputs.kind == 'notes'")
+    expect(notes).not.toContain('continue-on-error')
+    expect(notes).toContain('bunx commitlint --from "$BEFORE_SHA" --to "$GITHUB_SHA"')
+    expect(notes).toContain('bun scripts/check-legacy-names.ts')
   })
 
   // A skipped `proven` (every pull request) would otherwise skip the jobs downstream of it.

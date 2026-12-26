@@ -2,14 +2,16 @@
 /**
  * What one CI run runs (.github/workflows/ci.yml, job `plan`).
  *
- *   bun scripts/ci-plan.ts plan [--mode selected|master|full] [--base <ref>] [--before <sha>]
+ *   bun scripts/ci-plan.ts plan [--mode selected|master|stamp|browser|full] [--base <ref>] [--before <sha>]
  *   bun scripts/ci-plan.ts weights <run-id>...
  *
  * `selected` is a pull request head: the unit suite runs whole, as on every run, and the layout, quality-matrix and Astro-matrix jobs run
  * what the head's changes reach against its merge base (scripts/layout-select.ts, scripts/matrix-select.ts). `master` is a push to master: the whole unit and layout suites, the core cells of
  * the quality matrix and the Astro smoke parts, or every part when the pushed range (`--before`) changes a non-test file under packages/basalt-ui/src. `full` is the nightly run and a dispatch: every file, every cell and every part.
+ * Two modes run a part of that, on what scripts/ci-proven.ts found proven: `stamp` (the push of a release commit) no browser suite, and
+ * `browser` (a dispatch on a commit whose static jobs and unit suite are proven) what `full` runs without those.
  * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
- * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, node-cli, site) run on every run, whatever the plan selected.
+ * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, node-cli, site) run on every run but a `browser` one, whatever the plan selected.
  *
  * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
  * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
@@ -29,7 +31,8 @@ import { join } from 'node:path'
 import { CORE } from '../packages/basalt-ui/tests/quality/matrix/core'
 import { SMOKE_PARTS } from './matrix-select'
 
-export type Mode = 'selected' | 'master' | 'full'
+const MODES = ['selected', 'master', 'stamp', 'browser', 'full'] as const
+export type Mode = (typeof MODES)[number]
 
 export interface LayoutShard {
   n: number
@@ -56,6 +59,8 @@ export type MatrixMode = 'skip' | 'all' | 'pages'
 
 export interface Plan {
   mode: Mode
+  /** whether the static jobs and the unit suite run */
+  static: boolean
   layout: {
     /** the suite's file count */
     suite: number
@@ -244,6 +249,7 @@ export interface PlanInput {
 }
 
 const WHOLE: MatrixAnswer = { mode: 'all', pages: [], core: false, cost: 0, reasons: [] }
+const NONE: MatrixAnswer = { ...WHOLE, mode: 'skip' }
 
 /** What a push to master runs of each matrix: the core cells, and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src: `masterAstro`). */
 const MASTER_QUALITY: MatrixAnswer = {
@@ -282,7 +288,9 @@ function qualityJobs(quality: MatrixAnswer): MatrixShard[] {
 
 export function buildPlan(input: PlanInput): Plan {
   const full = input.mode !== 'selected'
-  const layoutFiles = full ? input.layoutSuite : input.layoutSelected
+  const everything = input.mode === 'full' || input.mode === 'browser'
+  const stamp = input.mode === 'stamp'
+  const layoutFiles = stamp ? [] : full ? input.layoutSuite : input.layoutSelected
   const whole = layoutFiles.length === input.layoutSuite.length
   // never a shard without a file: `bun test` with no path would run the whole repo
   const layoutCount = Math.min(
@@ -292,16 +300,23 @@ export function buildPlan(input: PlanInput): Plan {
   // the tier runs whole beside any selected layout file (scripts/layout-select.ts), never alone
   const browser =
     layoutCount === 0 ? 0 : full || whole ? BROWSER_JOBS : browserJobs(input.browserSeconds)
-  const quality =
-    input.mode === 'full' ? WHOLE : input.mode === 'master' ? MASTER_QUALITY : input.quality
-  const astro =
-    input.mode === 'full'
-      ? WHOLE
+  const quality = everything
+    ? WHOLE
+    : stamp
+      ? NONE
+      : input.mode === 'master'
+        ? MASTER_QUALITY
+        : input.quality
+  const astro = everything
+    ? WHOLE
+    : stamp
+      ? NONE
       : input.mode === 'master'
         ? masterAstro(input.pushed)
         : input.astro
   return {
     mode: input.mode,
+    static: input.mode !== 'browser',
     layout: {
       suite: input.layoutSuite.length,
       selected: layoutFiles.length,
@@ -335,11 +350,15 @@ export function summarize(plan: Plan): string {
     {
       full: '## CI: the whole suite and both whole matrices (the nightly run, or a dispatch)',
       master: "## CI: master, the whole unit and layout suites and the matrices' core",
+      stamp: '## CI: a release commit, the static jobs and the unit suite',
+      browser:
+        '## CI: the browser suites and both whole matrices (the rest is proven on this tree)',
       selected: "## CI: what this pull request's changes reach",
     }[plan.mode],
     '',
-    '- **static jobs** (checks, gate, node-cli, site): whole',
-    '- **unit**: the whole suite',
+    ...(plan.static
+      ? ['- **static jobs** (checks, gate, node-cli, site): whole', '- **unit**: the whole suite']
+      : ['- **static jobs** and **unit**: none, proven by an earlier run']),
   ]
   const { layout, browser, quality, astro } = plan
   lines.push(
@@ -414,21 +433,24 @@ export interface CiJob {
 /** The Astro jobs that split every part, whose union the `ci` job checks; 0 for a selection, which is one job. */
 const astroShards = (plan: Plan): number => (plan.astro.mode === 'all' ? ASTRO_SHARDS : 0)
 
+/** Whole on every run that has them; scripts/ci-proven.ts names them as `STATIC_JOBS`. */
+const STATIC: CiJob[] = [
+  // commitlint reads the pushed range
+  { name: 'checks', kind: 'checks', history: '0' },
+  // the whole suite reads no git history
+  { name: 'unit', kind: 'unit', history: '1' },
+  { name: 'node-cli', kind: 'node-cli', history: '1' },
+  // doctor's budget ratchet compares .basalt/budget.json with origin/master
+  { name: 'site', kind: 'site', history: '0' },
+  { name: 'gate', kind: 'gate', history: '0' },
+]
+
 /**
  * Every job of a run after `plan`, the static ones first. They are one matrix in the workflow so that `fail-fast` can stop a red pull
  * request's other jobs; a suite with nothing selected has no entry.
  */
 export function planJobs(plan: Plan): CiJob[] {
-  const jobs: CiJob[] = [
-    // commitlint reads the pushed range
-    { name: 'checks', kind: 'checks', history: '0' },
-    // the whole suite reads no git history
-    { name: 'unit', kind: 'unit', history: '1' },
-    { name: 'node-cli', kind: 'node-cli', history: '1' },
-    // doctor's budget ratchet compares .basalt/budget.json with origin/master
-    { name: 'site', kind: 'site', history: '0' },
-    { name: 'gate', kind: 'gate', history: '0' },
-  ]
+  const jobs: CiJob[] = plan.static ? [...STATIC] : []
   const groups = layoutGroups(plan.layout.shards)
   for (const [i, shards] of groups.entries())
     jobs.push({
@@ -613,9 +635,10 @@ if (import.meta.main) {
       const at = rest.indexOf(name)
       return at > -1 ? rest[at + 1] : undefined
     }
-    const mode = flag('--mode') ?? 'selected'
-    if (mode !== 'selected' && mode !== 'master' && mode !== 'full') {
-      console.error('ci-plan: --mode is selected, master or full')
+    const asked = flag('--mode') ?? 'selected'
+    const mode = MODES.find((known) => known === asked)
+    if (!mode) {
+      console.error(`ci-plan: --mode is one of ${MODES.join(', ')}`)
       process.exit(2)
     }
     const base = flag('--base') ?? 'origin/master'
@@ -653,7 +676,7 @@ if (import.meta.main) {
     readOutputsTo(process.env['GITHUB_OUTPUT'], outputs(plan))
   } else {
     console.error(
-      'usage: bun scripts/ci-plan.ts plan [--mode selected|master|full] [--base <ref>] | weights <run-id>...',
+      'usage: bun scripts/ci-plan.ts plan [--mode selected|master|stamp|browser|full] [--base <ref>] | weights <run-id>...',
     )
     process.exit(2)
   }

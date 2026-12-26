@@ -7,7 +7,10 @@ name: CI
 #   - master (a push) of a merged pull request whose tree its green run already proved runs `proven` (and `warm`, for the
 #     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree. Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
 #     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
-#   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included. A regression the selections
+#     On a green master a push of the release lead or plan rows alone runs `notes`, and a release commit on a parent with a green full
+#     run runs no browser suite (scripts/ci-proven.ts).
+#   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included; a dispatch that names a commit whose
+#     static jobs and unit suite are proven leaves those out. A regression the selections
 #     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate
 #     (scripts/release.sh, ci_green) demands this full run on the head it releases:
 #     `gh workflow run ci.yml --ref master -f sha=<sha>`.
@@ -50,8 +53,10 @@ jobs:
   # A push to master stands on the merged pull request's green run when the tree is identical (scripts/ci-proven.ts):
   # `plan`, `parts` and `ci` are skipped and the run is still a `success` of this workflow. On a pull request this job
   # is skipped and takes no runner, which is why every job downstream carries an `if` with a status function.
+  # A dispatch that names a commit asks it which jobs that commit's push already proved. One that names none, like the nightly,
+  # heals a red night, so it runs whole and skips this job.
   proven:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.sha != '')
     runs-on: ubuntu-latest
     # An optimisation, never a verdict: whatever goes wrong here leaves the output empty and every job runs.
     continue-on-error: true
@@ -62,6 +67,8 @@ jobs:
       pull-requests: read
     outputs:
       run: ${{ steps.judge.outputs.run }}
+      kind: ${{ steps.judge.outputs.kind }}
+      mode: ${{ steps.judge.outputs.mode }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -69,6 +76,7 @@ jobs:
           sparse-checkout: |
             scripts/ci-proven.ts
             package.json
+            .releaserc.json
           sparse-checkout-cone-mode: false
 
       - name: Setup Bun (the script has no dependencies)
@@ -82,7 +90,57 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE_SHA: ${{ github.event.before }}
+          DISPATCH_SHA: ${{ inputs.sha }}
         run: bun scripts/ci-proven.ts
+
+      # A mark only: a later dispatch on this commit reads from the job list that a pull request's run proved the tree.
+      - name: Stood on the pull request's run
+        if: steps.judge.outputs.kind == 'pull'
+        run: 'true'
+
+  # A push of nothing but the release lead or plan rows, on a green master: the checks that read those files. A job of its own, because
+  # a red in `proven` is swallowed.
+  notes:
+    needs: proven
+    if: needs.proven.outputs.kind == 'notes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      statuses: write # its red on the newest master head
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # commitlint reads the pushed range
+
+      - name: Setup
+        timeout-minutes: 13
+        uses: ./.github/actions/setup
+
+      - name: Commitlint (pushed range)
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: bunx commitlint --from "$BEFORE_SHA" --to "$GITHUB_SHA"
+
+      - name: Legacy names (every tracked file)
+        if: ${{ !cancelled() }}
+        run: bun scripts/check-legacy-names.ts
+
+      # Its deleted-doc check reads every Markdown file of the repo.
+      - name: Agent doc drift check
+        if: ${{ !cancelled() }}
+        run: bun packages/basalt-ui/scripts/check-agent-doc-drift.ts
+
+      # As the last step of `ci` files a push's red: a newer push may be the head by now. The next push runs every job and heals it.
+      - name: Mark the newest master head red
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state=failure -f context=full-suite \
+            -f description="full-suite run of ${GITHUB_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
   # A pull request's caches are its own; the ones every branch reads are saved on master. A push that skipped `parts`
   # saves the headless shell here, when the lockfile's entry is missing. WebKit's packages are saved by the nightly.
@@ -151,7 +209,7 @@ jobs:
         id: plan
         env:
           BASE_REF: ${{ github.base_ref || 'master' }}
-        run: bun scripts/ci-plan.ts plan --mode ${{ github.event_name == 'pull_request' && 'selected' || github.event_name == 'push' && 'master' || 'full' }} --base "origin/$BASE_REF" --before "${{ github.event.before }}"
+        run: bun scripts/ci-plan.ts plan --mode ${{ needs.proven.outputs.mode || github.event_name == 'pull_request' && 'selected' || github.event_name == 'push' && 'master' || 'full' }} --base "origin/$BASE_REF" --before "${{ github.event.before }}"
 
   # The jobs the plan wrote (scripts/ci-plan.ts, `planJobs`): each entry has the `name` the run shows and the `kind` whose steps
   # run in it; a suite with nothing selected has no entry. The static ones come first.
@@ -653,6 +711,8 @@ jobs:
       # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push files its green only while its
       # commit is still the tip: a late green of an older commit must not overwrite the newest head. Its red is filed on the tip whatever
       # its commit: the tip may have stood on a proof (`proven` writes no verdict), and the red holds until a full green run of the tip heals it.
+      # A run that left jobs out (`MODE`, scripts/ci-proven.ts) heals less: a release commit's green writes no `full-suite`, and a dispatch
+      # without the static jobs and the unit suite writes no green over a red night, nor over one it cannot read.
       - name: Mark the newest master head with this run's verdict
         if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
         env:
@@ -662,6 +722,7 @@ jobs:
           RUN_SHA: ${{ inputs.sha || github.sha }}
           ASKED_SHA: ${{ inputs.sha }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          MODE: ${{ needs.proven.outputs.mode }}
         run: |
           # A cancelled run is no verdict: `ci` starts anyway (`always()`) and fails on the cancelled needs. A job that failed
           # beside a cancelled one is still red.
@@ -669,6 +730,8 @@ jobs:
             *' failure '*) ;;
             *' cancelled '*) exit 0 ;;
           esac
+          if [ "$MODE" = stamp ] && [ "$STATE" = success ]; then exit 0; fi
+          if [ "$MODE" = browser ] && [ "$STATE" = success ] && [ "$(bun scripts/ci-nightly.ts)" != success ]; then exit 0; fi
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
           # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
           if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
