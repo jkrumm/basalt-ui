@@ -182,6 +182,10 @@ msgstr "回滚"
 msgid "Resting heart rate against its baseline"
 msgstr "静息心率与其基线对比"
 
+#: src/routes/charts.tsx
+msgid "Range"
+msgstr "时间范围"
+
 #: src/demo/charts/small-marks.tsx
 msgid "At risk"
 msgstr "有风险"
@@ -649,8 +653,8 @@ msgid "Longest free block"
 msgstr "最长空闲时段"
 
 #: src/routes/charts.tsx
-msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
-msgstr "评分即 CBBI Confidence，是仪表盘各项指标的平均值：0 为周期底部，100 为顶部。选择一个时间范围，或拖动图表下方的滑条。"
+msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot. Drag over the plot, or hold Shift and use the arrows, to read a stretch."
+msgstr "评分即 CBBI Confidence，是仪表盘各项指标的平均值：0 为周期底部，100 为顶部。选择一个时间范围，或拖动图表下方的滑条。在图表上拖动，或按住 Shift 并使用方向键，即可读取一段区间。"
 
 #: src/routes/table.tsx
 msgid "Make rule"
@@ -1043,6 +1047,10 @@ msgstr "侧栏顺序"
 #: src/demo/charts/interval-track.tsx
 msgid "{start} to {end}"
 msgstr "{start} 至 {end}"
+
+#: src/routes/charts.tsx
+msgid "Last 30 days"
+msgstr "近 30 天"
 
 #. placeholder {0}: c.name
 #: src/demo/charts/small-marks.tsx

@@ -4,6 +4,7 @@ import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { shotState } from 'basalt-ui/data'
 import { CardGrid, Page } from 'basalt-ui/page'
+import { filterSlot, spec } from 'basalt-ui/controls'
 import { CartesianChart, ChartCard, Heatmap, RangeNavigator, Waterfall } from 'basalt-ui/charts'
 import type { ChartFigure, ChartWindowSpans, Series } from 'basalt-ui/charts'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
@@ -67,7 +68,10 @@ const usd = (v: number): string =>
   })
 const percent = (v: number): string => `${FORMAT.number(v, { digits: 1, signed: true })}%`
 
-/** The window of the price history: a span back from the last close, or two days the brush set. */
+/**
+ * The window of the price history (a span back from the last close, or two days the brush or a
+ * marked stretch set) and of the weigh-ins.
+ */
 const gallery = defineControls({
   id: 'charts',
   scope: 'page',
@@ -82,6 +86,14 @@ const gallery = defineControls({
         all: label(msg`All`),
         custom: label(msg`Custom`),
       }),
+  },
+  widgets: {
+    // The weight card's own switch. An enum, not a range: a range claims the `from` and `to` params.
+    weight: {
+      range: field
+        .enum(['30d', 'all'], 'all')
+        .labels({ '30d': label(msg`Last 30 days`), all: label(msg`All`) }),
+    },
   },
 })
 
@@ -170,7 +182,7 @@ function PriceCycle(): ReactElement {
       phase={history}
       title={t`Is Bitcoin cheap or expensive right now?`}
       subtitle={t`price on a log scale, colored by its cycle score`}
-      info={t`The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot.`}
+      info={t`The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot. Drag over the plot, or hold Shift and use the arrows, to read a stretch.`}
       figure={figure}
       menu={[
         {
@@ -199,6 +211,8 @@ function PriceCycle(): ReactElement {
                 events={halvings}
                 tooltip={{ change: 'start' }}
                 height="fill"
+                morph
+                compare={{ zoom: gallery.field.window }}
                 // Years of closes: the cursor of the training blocks below is no date of this chart.
                 cursor="charts-price"
               />
@@ -439,6 +453,10 @@ function WeightToTarget(): ReactElement {
   const f = useFormat()
   const log = useFixture(['charts', 'weight'], WEIGH_INS)
   const rows = log.data
+  const [range] = useControl(gallery.widget.weight.range)
+  // One weigh-in per day, so the last 30 rows are the last 30 days.
+  const shown = range === '30d' ? rows?.slice(-30) : rows
+  // The headline is the whole log's, whatever window the plot shows.
   const last = rows?.findLast((d) => d.weight !== null)?.weight
   const first = rows?.find((d) => d.weight !== null)?.weight
   return (
@@ -458,11 +476,12 @@ function WeightToTarget(): ReactElement {
               },
             }
       }
+      controls={filterSlot([spec(gallery.widget.weight.range, t`Range`, { as: 'segmented' })])}
       chart={(box) =>
-        rows === undefined ? null : (
+        shown === undefined ? null : (
           <CartesianChart
             label={t`Body weight against the target`}
-            data={rows}
+            data={shown}
             x={{ value: (d) => d.t }}
             y={{ domain: { floor: 79, ceil: 85 } }}
             series={weightSeriesOf(t)}
@@ -470,6 +489,7 @@ function WeightToTarget(): ReactElement {
             events={[{ at: CUT_START, label: t`Cut` }]}
             tooltip={{ change: 'start' }}
             height={box.height}
+            morph
           />
         )
       }
