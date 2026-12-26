@@ -158,7 +158,7 @@ describe('virtual body', () => {
   })
 
   test('a request change scrolls back to the first row; a display change does not', async () => {
-    const { container, getByRole } = render(<Subject virtual={VirtualList} />)
+    const { container, getByRole, queryByRole } = render(<Subject virtual={VirtualList} />)
     const port = container.querySelector<HTMLElement>('[data-slot="virtual-list"]')
     if (port === null) throw new Error('no port')
     port.scrollTop = 4_000
@@ -169,6 +169,17 @@ describe('virtual body', () => {
       fireEvent.click(getByRole('menuitemradio', { name: 'Sort ascending' }))
     })
     expect(port.scrollTop).toBe(0)
+
+    // Hiding a column is display state: the request is the same object, so the scroll stays.
+    port.scrollTop = 4_000
+    await act(async () => {
+      fireEvent.click(getByRole('button', { name: /^team(, |$)/i }))
+    })
+    await act(async () => {
+      fireEvent.click(getByRole('menuitem', { name: 'Hide column' }))
+    })
+    expect(queryByRole('button', { name: /^team(, |$)/i })).toBeNull()
+    expect(port.scrollTop).toBe(4_000)
   })
 
   test('a footer row counts in aria-rowcount', () => {
