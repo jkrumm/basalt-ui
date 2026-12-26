@@ -23,6 +23,10 @@ msgstr "Übersicht (Dogfood-Zyklus 5)"
 msgid "Mentions"
 msgstr "Erwähnungen"
 
+#: src/demo/all-pages.ts
+msgid "Tree"
+msgstr "Baum"
+
 #: src/demo/kit-projects.ts
 msgid "Other"
 msgstr "Sonstige"
@@ -32,11 +36,16 @@ msgstr "Sonstige"
 msgid "On order"
 msgstr "Bestellt"
 
+#: src/demo/all-pages.ts
+msgid "Faces, stacks and titles for people and objects."
+msgstr "Gesichter, Stapel und Titel für Personen und Objekte."
+
 #: src/routes/overview.tsx
 msgid "Top projects"
 msgstr "Top-Projekte"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/all-pages.ts
 msgid "Projects"
 msgstr "Projekte"
 
@@ -45,9 +54,13 @@ msgstr "Projekte"
 msgid "On track"
 msgstr "Im Plan"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Rebuilt references"
 msgstr "Neu gebaute Referenzen"
+
+#: src/demo/all-pages.ts
+msgid "Fields that pick from long or slow lists."
+msgstr "Felder für die Auswahl aus langen oder langsamen Listen."
 
 #: src/routes/overview.tsx
 msgid "No project served a request yet."
@@ -68,6 +81,10 @@ msgstr "Hinter dem Plan"
 #: src/demo/overlays.tsx
 msgid "The previous version takes the traffic again; you can deploy this one later."
 msgstr "Die vorherige Version übernimmt den Traffic wieder; dieses Deployment können Sie später ausrollen."
+
+#: src/demo/all-pages.ts
+msgid "Button variants, sizes, states and groups."
+msgstr "Button-Varianten, Größen, Zustände und Gruppen."
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
@@ -93,7 +110,7 @@ msgstr "Diese Woche ausgeliefert"
 msgid "Density"
 msgstr "Dichte"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "The demo signs in with demo and demo."
 msgstr "Die Demo meldet sich mit demo und demo an."
 
@@ -121,6 +138,10 @@ msgstr "Vorgänge"
 #: src/routes/settings.tsx
 msgid "Search settings"
 msgstr "Einstellungen durchsuchen"
+
+#: src/demo/all-pages.ts
+msgid "Notes"
+msgstr "Notizen"
 
 #: src/demo/overlays.tsx
 msgid "Roll back this deploy?"
@@ -180,7 +201,7 @@ msgstr "Systemdesign übernehmen"
 msgid "Export CSV"
 msgstr "CSV exportieren"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Inbound leads"
 msgstr "Eingehende Leads"
 
@@ -237,6 +258,10 @@ msgstr "Stadt"
 msgid "Shown to your team. Saved together."
 msgstr "Für Ihr Team sichtbar. Gemeinsam gespeichert."
 
+#: src/demo/all-pages.ts
+msgid "Content"
+msgstr "Inhalt"
+
 #: src/cycle/shell-6/settings-page.tsx
 msgid "A deploy failed"
 msgstr "Ein Deployment ist fehlgeschlagen"
@@ -269,7 +294,7 @@ msgstr "Datensatz {id}"
 #: src/auth/register-page.tsx
 #: src/auth/sign-in-page.tsx
 #: src/components/route-error.tsx
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 #: src/routes/sign-in.tsx
 msgid "Sign in"
 msgstr "Anmelden"
@@ -306,6 +331,10 @@ msgstr "Erneut versuchen"
 #: src/routes/overview.tsx
 msgid "Range"
 msgstr "Zeitraum"
+
+#: src/demo/all-pages.ts
+msgid "Profile, notifications and billing, each at its own address."
+msgstr "Profil, Benachrichtigungen und Abrechnung, je unter eigener Adresse."
 
 #: src/demo/kit-marks.ts
 msgid "At risk"
@@ -445,6 +474,10 @@ msgstr "Passwort"
 msgid "Last 24 h"
 msgstr "Letzte 24 Std."
 
+#: src/demo/all-pages.ts
+msgid "An article with headings, code and callouts."
+msgstr "Ein Artikel mit Überschriften, Code und Hinweisen."
+
 #: src/demo/kit-marks.ts
 msgid "Failing"
 msgstr "Fehlerhaft"
@@ -456,6 +489,10 @@ msgstr "Abweichend"
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Issued"
 msgstr "Ausgestellt"
+
+#: src/demo/all-pages.ts
+msgid "What a page shows while loading, empty or failed."
+msgstr "Was eine Seite beim Laden, bei leerem Inhalt oder bei einem Fehler zeigt."
 
 #: src/demo/part-facts.ts
 msgid "Reorder at"
@@ -508,6 +545,7 @@ msgstr "{at}: Tidenstand {0} m"
 msgid "No requests served in the last 30 days."
 msgstr "In den letzten 30 Tagen wurden keine Anfragen bearbeitet."
 
+#: src/demo/all-pages.ts
 #: src/routes/settings.tsx
 msgid "Account"
 msgstr "Konto"
@@ -523,6 +561,10 @@ msgstr "Preise"
 #: src/demo/router-week.ts
 msgid "Chat"
 msgstr "Chat"
+
+#: src/demo/all-pages.ts
+msgid "The same navigation as a row in the header."
+msgstr "Dieselbe Navigation als Zeile im Kopfbereich."
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Outstanding"
@@ -572,6 +614,10 @@ msgstr "Werkzeuge"
 msgid "How the interface looks and speaks. Every change applies at once."
 msgstr "Aussehen und Sprache der Oberfläche. Jede Änderung wirkt sofort."
 
+#: src/demo/all-pages.ts
+msgid "Companies to call this week, by buying intent."
+msgstr "Unternehmen zum Anrufen diese Woche, nach Kaufabsicht."
+
 #: src/routes/settings.tsx
 msgid "Comfortable"
 msgstr "Komfortabel"
@@ -588,9 +634,17 @@ msgstr "Nächsten Aufruf fehlschlagen lassen"
 msgid "Most since March"
 msgstr "Höchstwert seit März"
 
+#: src/demo/all-pages.ts
+msgid "States"
+msgstr "Zustände"
+
 #: src/demo/part-facts.ts
 msgid "Stock"
 msgstr "Bestand"
+
+#: src/demo/all-pages.ts
+msgid "Lists and pickers as popups on a desktop and sheets on a phone."
+msgstr "Listen und Auswahlfelder als Popups am Desktop und als Sheets auf dem Telefon."
 
 #: src/auth/sign-in-page.tsx
 msgid "Sign in with {demoUser} and {demoPassword}."
@@ -620,6 +674,10 @@ msgstr "Bestellwert pro Woche, eingegangen und offen"
 #: src/auth/sign-in-page.tsx
 msgid "Enter a full address, like ada@example.com."
 msgstr "Geben Sie eine vollständige Adresse ein, z. B. ada@example.com."
+
+#: src/demo/all-pages.ts
+msgid "A record opened over the list it came from."
+msgstr "Ein Datensatz, der über der Liste geöffnet wird, aus der er stammt."
 
 #: src/demo/cbbi.ts
 msgid "The price against the long-run logarithmic trend band: high means near the top of the band."
@@ -675,9 +733,17 @@ msgstr "Dunst"
 msgid "Cards"
 msgstr "Karten"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Service visits"
 msgstr "Dienstbesuche"
+
+#: src/demo/all-pages.ts
+msgid "Text inputs"
+msgstr "Texteingaben"
+
+#: src/demo/all-pages.ts
+msgid "Dates and numbers"
+msgstr "Datum und Zahlen"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Now"
@@ -687,6 +753,7 @@ msgstr "Jetzt"
 msgid "No order is open."
 msgstr "Keine Bestellung ist offen."
 
+#: src/demo/all-pages.ts
 #: src/demo/nav-model.tsx
 msgid "Forms"
 msgstr "Formulare"
@@ -716,10 +783,18 @@ msgstr "Erstellen Sie Ihr Konto"
 msgid "error"
 msgstr "Fehler"
 
+#: src/demo/all-pages.ts
+msgid "Shell and overlays"
+msgstr "Shell und Overlays"
+
 #: src/cycle/state-4/invoices-store.ts
 #: src/routes/overview.tsx
 msgid "Last 7 days"
 msgstr "Letzte 7 Tage"
+
+#: src/demo/all-pages.ts
+msgid "A form that creates an account in the demo."
+msgstr "Ein Formular, das in der Demo ein Konto anlegt."
 
 #: src/components/route-error.tsx
 msgid "Your session ended. Sign in again to continue."
@@ -740,6 +815,12 @@ msgstr "Fakturiert pro Tag"
 #: src/demo/deploys.ts
 msgid "Run the test suite"
 msgstr "Testsuite ausführen"
+
+#: src/demo/nav-model.tsx
+#: src/demo/palette-sources.ts
+#: src/routes/all.tsx
+msgid "All pages"
+msgstr "Alle Seiten"
 
 #: src/routes/cards.tsx
 msgid "Failure rate"
@@ -809,6 +890,10 @@ msgstr "Zusammenfassung"
 msgid "Ride windows"
 msgstr "Fahrfenster"
 
+#: src/demo/all-pages.ts
+msgid "Figures that wear the colors of their lines in the chart."
+msgstr "Kennzahlen in den Farben ihrer Linien im Diagramm."
+
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "in 3 projects, 1 more checking"
 msgstr "in 3 Projekten, 1 weiteres wird geprüft"
@@ -837,6 +922,10 @@ msgstr "Auf Lager"
 msgid "Send reset link"
 msgstr "Link zum Zurücksetzen senden"
 
+#: src/demo/all-pages.ts
+msgid "Reorder workflow"
+msgstr "Nachbestell-Workflow"
+
 #: src/demo/kit-photo-detail.tsx
 #: src/routes/cards.tsx
 msgid "Today"
@@ -849,6 +938,10 @@ msgstr "Letzter fehlgeschlagen"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Basics"
 msgstr "Grundlagen"
+
+#: src/demo/nav-model.tsx
+msgid "Index"
+msgstr "Verzeichnis"
 
 #: src/demo/kit-photos.ts
 msgid "Rejected"
@@ -896,6 +989,10 @@ msgstr "Flottenübersicht"
 msgid "Invoices"
 msgstr "Rechnungen"
 
+#: src/demo/all-pages.ts
+msgid "Avatars"
+msgstr "Avatare"
+
 #. placeholder {0}: row.id
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Edit invoice {0}"
@@ -918,7 +1015,7 @@ msgid "Hosting"
 msgstr "Hosting"
 
 #: src/auth/sign-in-page.tsx
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 #: src/routes/register.tsx
 msgid "Register"
 msgstr "Registrieren"
@@ -932,6 +1029,10 @@ msgstr "Commit auschecken"
 msgid "On hold"
 msgstr "Gesperrt"
 
+#: src/demo/all-pages.ts
+msgid "Products against their sales, margin and discount limits."
+msgstr "Produkte gegen ihren Umsatz, ihre Marge und ihre Rabattgrenzen."
+
 #: src/routes/settings.tsx
 msgid "Enter an email address."
 msgstr "Geben Sie eine E-Mail-Adresse ein."
@@ -939,6 +1040,10 @@ msgstr "Geben Sie eine E-Mail-Adresse ein."
 #: src/routes/settings.tsx
 msgid "A CSV of every run and its logs, mailed when it is ready."
 msgstr "Eine CSV aller Läufe und ihrer Logs, per E-Mail, sobald sie fertig ist."
+
+#: src/demo/all-pages.ts
+msgid "Charts and dashboards"
+msgstr "Diagramme und Dashboards"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Origin"
@@ -996,6 +1101,14 @@ msgstr "Deployment"
 msgid "Forgot your password?"
 msgstr "Passwort vergessen?"
 
+#: src/demo/all-pages.ts
+msgid "Schedule"
+msgstr "Terminplan"
+
+#: src/demo/all-pages.ts
+msgid "A home’s car charging, power price and solar share."
+msgstr "Ladung des Elektroautos, Strompreis und Solaranteil eines Hauses."
+
 #: src/scenarios/ScenarioView.tsx
 msgid "No scenario named \"{name}\""
 msgstr "Kein Szenario mit dem Namen „{name}“"
@@ -1024,6 +1137,10 @@ msgstr "Exportieren"
 msgid "vs last week"
 msgstr "gegenüber letzter Woche"
 
+#: src/demo/all-pages.ts
+msgid "Overlays"
+msgstr "Overlays"
+
 #: src/components/route-error.tsx
 msgid "Signed out"
 msgstr "Abgemeldet"
@@ -1031,6 +1148,10 @@ msgstr "Abgemeldet"
 #: src/demo/overlays.tsx
 msgid "Deploy steps"
 msgstr "Deployment-Schritte"
+
+#: src/demo/all-pages.ts
+msgid "Buttons"
+msgstr "Buttons"
 
 #: src/demo/start/company.tsx
 msgctxt "purchase order"
@@ -1083,6 +1204,10 @@ msgstr "Liefertreue"
 msgid "Amount"
 msgstr "Betrag"
 
+#: src/demo/nav-model.tsx
+msgid "Examples"
+msgstr "Beispiele"
+
 #: src/auth/sign-in-page.tsx
 msgid "Enter your password."
 msgstr "Geben Sie Ihr Passwort ein."
@@ -1116,6 +1241,10 @@ msgstr "An die Warnadresse gesendet."
 msgid "Added"
 msgstr "Hinzugefügt"
 
+#: src/demo/all-pages.ts
+msgid "Choices"
+msgstr "Auswahl"
+
 #: src/demo/cbbi.ts
 msgid "50 to 25 BTC"
 msgstr "50 auf 25 BTC"
@@ -1123,6 +1252,10 @@ msgstr "50 auf 25 BTC"
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "snapshot · via vol-77aa"
 msgstr "Snapshot · über vol-77aa"
+
+#: src/demo/all-pages.ts
+msgid "Tables and records"
+msgstr "Tabellen und Datensätze"
 
 #. placeholder {0}: windows.length
 #: src/scenarios/linked-windows/LinkedWindows.tsx
@@ -1136,6 +1269,10 @@ msgstr "Ressourcen je Hop"
 #: src/routes/settings.tsx
 msgid "Deploy results and replies that reach your inbox."
 msgstr "Deployment-Ergebnisse und Antworten, die in Ihr Postfach kommen."
+
+#: src/demo/all-pages.ts
+msgid "Error budgets of services, with the ones that page."
+msgstr "Fehlerbudgets der Dienste, mit den Diensten, die alarmieren."
 
 #: src/demo/deploys.ts
 msgid "Probe the health check"
@@ -1165,6 +1302,14 @@ msgstr "Benachrichtigungen"
 #: src/demo/deploy-menus.tsx
 msgid "Incident notes"
 msgstr "Störungsnotizen"
+
+#: src/demo/all-pages.ts
+msgid "Which jobs are failing, since when and how slow."
+msgstr "Welche Jobs fehlschlagen, seit wann und wie langsam."
+
+#: src/demo/all-pages.ts
+msgid "One set of tasks as a chain, a nested table and a flat table."
+msgstr "Eine Aufgabengruppe als Kette, als verschachtelte und als flache Tabelle."
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "security group"
@@ -1215,7 +1360,7 @@ msgstr "Rechnung"
 msgid "Fades replace slides and zooms."
 msgstr "Überblendungen ersetzen Schieben und Zoomen."
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "Mindestpreis"
 
@@ -1226,6 +1371,10 @@ msgstr "Datei"
 #: src/routes/settings.tsx
 msgid "Display and language"
 msgstr "Anzeige und Sprache"
+
+#: src/demo/all-pages.ts
+msgid "A week of deliveries and calls, with each entry at its own address."
+msgstr "Eine Woche Lieferungen und Anrufe, jeder Eintrag unter eigener Adresse."
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Affected"
@@ -1313,9 +1462,17 @@ msgstr "{scope}, 90 Tage, neueste zuerst"
 msgid "Succeeded"
 msgstr "Erfolgreich"
 
+#: src/demo/all-pages.ts
+msgid "Ad campaigns against their budget and return target."
+msgstr "Werbekampagnen gegen ihr Budget und Renditeziel."
+
 #: src/demo/commands.ts
 msgid "Demo"
 msgstr "Demo"
+
+#: src/demo/all-pages.ts
+msgid "Dependency chain"
+msgstr "Abhängigkeitskette"
 
 #: src/components/route-error.tsx
 msgid "Try again"
@@ -1324,6 +1481,18 @@ msgstr "Erneut versuchen"
 #: src/demo/deploy-menus.tsx
 msgid "Mark reviewed"
 msgstr "Als geprüft markieren"
+
+#: src/demo/all-pages.ts
+msgid "Selects, segmented controls, radios and checkboxes."
+msgstr "Auswahlfelder, Segmentsteuerungen, Optionsfelder und Kontrollkästchen."
+
+#: src/demo/all-pages.ts
+msgid "The regions of a card in their loading, empty and error states."
+msgstr "Die Bereiche einer Karte in ihren Zuständen Laden, Leer und Fehler."
+
+#: src/demo/all-pages.ts
+msgid "A screen with its own frame and a rail of panels."
+msgstr "Ein Bildschirm mit eigenem Rahmen und einer Leiste aus Panels."
 
 #: src/demo/peek-layer.tsx
 #: src/routes/peek.$id.tsx
@@ -1384,6 +1553,10 @@ msgstr "Vorgänge, nie Sitzungen: die höchste Zahl zu jedem Zeitpunkt von {span
 msgid "You"
 msgstr "Sie"
 
+#: src/demo/all-pages.ts
+msgid "Frames"
+msgstr "Frames"
+
 #: src/demo/start/company.tsx
 msgid "in {orderCount} orders"
 msgstr "in {orderCount} Bestellungen"
@@ -1428,6 +1601,10 @@ msgstr "Marge"
 msgid "Duration"
 msgstr "Dauer"
 
+#: src/demo/all-pages.ts
+msgid "Own cells"
+msgstr "Eigene Zellen"
+
 #: src/demo/kit-photos.ts
 msgid "Alps"
 msgstr "Alpen"
@@ -1449,6 +1626,10 @@ msgstr "{service} zurückrollen"
 msgid "Plan row"
 msgstr "Planzeile"
 
+#: src/demo/all-pages.ts
+msgid "Accounts as a tree on a record page."
+msgstr "Konten als Baum auf einer Datensatzseite."
+
 #: src/demo/cbbi.ts
 msgid "near a bottom"
 msgstr "nahe einem Tief"
@@ -1461,7 +1642,7 @@ msgstr "Der nächste Aufruf schlägt fehl. Aktualisieren Sie, um es zu sehen."
 msgid "Overview view"
 msgstr "Übersichtsansicht"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Product KPIs"
 msgstr "Produkt-KPIs"
 
@@ -1472,6 +1653,10 @@ msgstr "Teil nicht gefunden."
 #: src/demo/cbbi.ts
 msgid "near a top"
 msgstr "nahe einem Hoch"
+
+#: src/demo/all-pages.ts
+msgid "Page controls"
+msgstr "Seitensteuerung"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Since"
@@ -1513,6 +1698,10 @@ msgstr "Die Factory hat nicht geantwortet."
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Infrastructure"
 msgstr "Infrastruktur"
+
+#: src/demo/all-pages.ts
+msgid "Series figures"
+msgstr "Kennzahlen der Reihen"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Longest past typical first"
@@ -1578,6 +1767,10 @@ msgstr "Fehlerquote pro Tag, Ziel 10 %"
 #: src/routes/settings.tsx
 msgid "Reduce motion"
 msgstr "Bewegung reduzieren"
+
+#: src/demo/all-pages.ts
+msgid "Top layout"
+msgstr "Obere Anordnung"
 
 #: src/demo/deploy-menus.tsx
 msgid "Ship, watch, roll back"
@@ -1711,6 +1904,14 @@ msgstr "Exporte, Anmelderegeln und Entfernung."
 msgid "Workspace"
 msgstr "Arbeitsbereich"
 
+#: src/demo/all-pages.ts
+msgid "View tabs and filters over a table of photos."
+msgstr "Ansichts-Tabs und Filter über einer Tabelle mit Fotos."
+
+#: src/demo/all-pages.ts
+msgid "Text and files"
+msgstr "Text und Dateien"
+
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "volume · via i-0a1b2c"
 msgstr "Volume · über i-0a1b2c"
@@ -1733,11 +1934,15 @@ msgstr "Sammlung"
 msgid "Preferences"
 msgstr "Präferenzen"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Job health tiles"
 msgstr "Job-Zustandskacheln"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
+msgid "Option lists"
+msgstr "Optionslisten"
+
+#: src/demo/all-pages.ts
 msgid "Campaign performance"
 msgstr "Kampagnenleistung"
 
@@ -1810,6 +2015,10 @@ msgstr "Rechnungen"
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Issues, vs 7 days ago"
 msgstr "Vorgänge, gegenüber vor 7 Tagen"
+
+#: src/demo/all-pages.ts
+msgid "Looks"
+msgstr "Erscheinungsbilder"
 
 #: src/demo/start/company.tsx
 msgid "{out, plural, one {# out} other {# out}}"
@@ -1943,9 +2152,17 @@ msgstr "Zustand"
 msgid "EU"
 msgstr "EU"
 
+#: src/demo/all-pages.ts
+msgid "Date pickers, sliders and number formats."
+msgstr "Datumsauswahl, Schieberegler und Zahlenformate."
+
 #: src/demo/kit-photo-detail.tsx
 msgid "Camera"
 msgstr "Kamera"
+
+#: src/demo/all-pages.ts
+msgid "Counted tiles and tabs that filter a table of companies."
+msgstr "Gezählte Kacheln und Tabs, die eine Unternehmenstabelle filtern."
 
 #: src/routes/settings.tsx
 msgid "See plans"
@@ -1978,6 +2195,10 @@ msgstr "Szenarien"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Rolling"
 msgstr "Rollierend"
+
+#: src/demo/all-pages.ts
+msgid "Inspector aside"
+msgstr "Inspektor-Seitenleiste"
 
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
@@ -2027,6 +2248,10 @@ msgstr "Verwenden Sie mindestens 8 Zeichen."
 msgid "Each window row holds the hours it spans: point at it or step onto it to hold the run."
 msgstr "Jede Fensterzeile hält die Stunden, die sie umfasst: darauf zeigen oder darauf fokussieren, um den Lauf festzuhalten."
 
+#: src/demo/all-pages.ts
+msgid "Panel rail"
+msgstr "Panel-Leiste"
+
 #: src/routes/settings.tsx
 msgid "Weekly digest"
 msgstr "Wochenübersicht"
@@ -2046,6 +2271,10 @@ msgstr "Spitze {peakWord} im Fenster"
 #: src/cycle/shell-6/services-page.tsx
 msgid "Service"
 msgstr "Dienst"
+
+#: src/demo/all-pages.ts
+msgid "Account settings"
+msgstr "Kontoeinstellungen"
 
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/cycle/shell-6/overview-page.tsx
@@ -2090,7 +2319,7 @@ msgstr "Adresse eingeben, z. B. oncall@example.com."
 msgid "Uptime"
 msgstr "Verfügbarkeit"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Run history"
 msgstr "Laufverlauf"
 
@@ -2107,6 +2336,14 @@ msgstr "{held} h gehalten"
 msgid "Reorder"
 msgstr "Nachbestellen"
 
+#: src/demo/all-pages.ts
+msgid "A workflow drawn on a canvas, with a panel of open issues."
+msgstr "Ein auf einer Fläche gezeichneter Workflow mit einem Panel offener Vorgänge."
+
+#: src/demo/all-pages.ts
+msgid "Record tree"
+msgstr "Datensatzbaum"
+
 #: src/routes/settings.tsx
 msgid "Exports"
 msgstr "Exporte"
@@ -2116,6 +2353,7 @@ msgid "We send a link that sets a new password."
 msgstr "Wir senden einen Link, über den Sie ein neues Passwort setzen."
 
 #: src/demo/nav-model.tsx
+#: src/routes/index.tsx
 msgid "Start"
 msgstr "Start"
 
@@ -2151,6 +2389,10 @@ msgstr "Standardwerte verwenden"
 #: src/routes/settings.tsx
 msgid "Saving"
 msgstr "Wird gespeichert"
+
+#: src/demo/all-pages.ts
+msgid "Changed files"
+msgstr "Geänderte Dateien"
 
 #: src/demo/start/company.tsx
 msgid "{number} received from {supplier}"
@@ -2234,6 +2476,10 @@ msgstr "Durchschnitt {day}"
 msgid "Moon up all night"
 msgstr "Mond die ganze Nacht sichtbar"
 
+#: src/demo/all-pages.ts
+msgid "A price floor over time, with an alert."
+msgstr "Eine Preisuntergrenze über die Zeit, mit einem Alarm."
+
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issue {ref}"
 msgstr "Vorgang {ref}"
@@ -2258,6 +2504,10 @@ msgstr "E-Mail"
 #: src/demo/part-facts.ts
 msgid "No action"
 msgstr "Keine Aktion"
+
+#: src/demo/all-pages.ts
+msgid "A list of notes, with the open one beside it."
+msgstr "Eine Liste von Notizen, mit der geöffneten daneben."
 
 #. placeholder {0}: items.length
 #: src/demo/kit-marks.ts
@@ -2293,7 +2543,7 @@ msgstr "Gelöscht"
 msgid "People talking to you."
 msgstr "Personen, die mit Ihnen sprechen."
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Energy"
 msgstr "Energie"
 
@@ -2361,6 +2611,10 @@ msgstr "Produktion"
 msgid "A lead works on it now: the Issue is in the working state and holds a seat. The count is of Issues, not sessions."
 msgstr "Ein Lead arbeitet jetzt daran: Der Vorgang ist im Status „in Arbeit“ und belegt einen Platz. Gezählt werden Vorgänge, keine Sitzungen."
 
+#: src/demo/all-pages.ts
+msgid "Scheduled jobs at the start of a shift."
+msgstr "Geplante Jobs zu Schichtbeginn."
+
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issues over time"
 msgstr "Vorgänge im Zeitverlauf"
@@ -2368,11 +2622,6 @@ msgstr "Vorgänge im Zeitverlauf"
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Count"
 msgstr "Anzahl"
-
-#: src/demo/nav-model.tsx
-#: src/routes/index.tsx
-msgid "Tour"
-msgstr "Rundgang"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "separator: hairline"
@@ -2390,6 +2639,7 @@ msgstr "Bis zu 160 Zeichen."
 msgid "Factory"
 msgstr "Factory"
 
+#: src/demo/all-pages.ts
 #: src/routes/peek.$id.tsx
 msgid "Peek"
 msgstr "Vorschau"
@@ -2413,6 +2663,10 @@ msgstr "Deployment fehlgeschlagen"
 #: src/routes/settings.tsx
 msgid "Row height in lists and tables."
 msgstr "Zeilenhöhe in Listen und Tabellen."
+
+#: src/demo/all-pages.ts
+msgid "The facts of the selected row in a side panel."
+msgstr "Die Fakten der ausgewählten Zeile in einem Seitenpanel."
 
 #: src/components/route-pending.tsx
 msgid "Loading this page."
@@ -2463,6 +2717,10 @@ msgstr "Alles in Ordnung"
 msgid "Single sign-on"
 msgstr "Single Sign-on"
 
+#: src/demo/all-pages.ts
+msgid "Code and configuration changes, line by line."
+msgstr "Code- und Konfigurationsänderungen, Zeile für Zeile."
+
 #: src/demo/peek-layer.tsx
 msgid "Copy link"
 msgstr "Link kopieren"
@@ -2491,11 +2749,11 @@ msgstr "Bericht öffnen"
 msgid "on time, last 12 months"
 msgstr "pünktlich, letzte 12 Monate"
 
-#: src/demo/start/more-pages.tsx
-msgid "Account pages"
-msgstr "Kontoseiten"
+#: src/demo/all-pages.ts
+msgid "Today’s design beside a proposed one, on the same parts."
+msgstr "Das heutige Design neben einem Vorschlag, mit denselben Teilen."
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Reliability index"
 msgstr "Zuverlässigkeitsindex"
 
@@ -2507,6 +2765,10 @@ msgstr "Warnadresse"
 #: src/demo/start/company.tsx
 msgid "Ledger"
 msgstr "Buchungen"
+
+#: src/demo/all-pages.ts
+msgid "Table cells the app draws itself, still sortable and filterable."
+msgstr "Tabellenzellen, die die App selbst zeichnet, weiterhin sortier- und filterbar."
 
 #: src/demo/kit-photo-detail.tsx
 msgid "Verdict"
@@ -2524,6 +2786,14 @@ msgstr "Vier Zeilenformen, standardmäßig ruhig: Abstand und Fläche, eine Haar
 msgid "Feedback"
 msgstr "Feedback"
 
+#: src/demo/all-pages.ts
+msgid "A file tree with icons, colors, sorting and favorites."
+msgstr "Ein Dateibaum mit Icons, Farben, Sortierung und Favoriten."
+
+#: src/demo/all-pages.ts
+msgid "Text fields and selects in every state."
+msgstr "Textfelder und Auswahlfelder in allen Zuständen."
+
 #: src/demo/commands.ts
 msgid "Switch to dark theme"
 msgstr "Zu dunklem Design wechseln"
@@ -2540,6 +2810,10 @@ msgstr "Eine E-Mail am Montag."
 msgid "Bin"
 msgstr "Fach"
 
+#: src/demo/all-pages.ts
+msgid "Contractor visits for kitchens over three weeks."
+msgstr "Besuche von Handwerkern für Küchen über drei Wochen."
+
 #: src/cycle/shell-6/services-page.tsx
 msgid "Duration, s"
 msgstr "Dauer, s"
@@ -2552,9 +2826,17 @@ msgstr "Stunden"
 msgid "Close"
 msgstr "Schließen"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Prospects"
 msgstr "Interessenten"
+
+#: src/demo/all-pages.ts
+msgid "A wide project table with ten columns."
+msgstr "Eine breite Projekttabelle mit zehn Spalten."
+
+#: src/demo/all-pages.ts
+msgid "Leads from forms, chat and demo requests."
+msgstr "Leads aus Formularen, Chat und Demo-Anfragen."
 
 #: src/demo/commands.ts
 msgid "Greet user (sequence)"
@@ -2595,3 +2877,7 @@ msgstr "Älteste"
 #: src/routes/settings.tsx
 msgid "Danger zone"
 msgstr "Gefahrenbereich"
+
+#: src/routes/all.tsx
+msgid "The rail holds the example pages. These are the other pages, most of them built around one part."
+msgstr "Die Leiste enthält die Beispielseiten. Hier stehen die übrigen Seiten, die meisten um jeweils einen einzelnen Teil herum gebaut."

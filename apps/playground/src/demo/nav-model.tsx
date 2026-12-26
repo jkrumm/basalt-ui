@@ -7,15 +7,12 @@
  * generated route tree. It is PURE (no registration, no global), so this file imports nothing from
  * `routes/` and either side can read it without a cycle.
  *
- * Ten destinations in one section: the landing page, then one page per way of using v3. Every other
- * page is reached by URL: `/ref/suppliers/$id`, `/ref/notes`, `/ref/schedule`, `/ref/flow`,
- * `/kit/content`, `/kit/states`, the form pages (`/kit/forms/{inputs,choices,lists,dates,buttons}`,
- * `/kit/account`), `/kit/{controls,aside,peek,overlays,projects,chain,tree,tree-record}`,
- * `/kit/{avatars,cells,frames,prospects}`, `/kit/panel-rail` (a screen's own frame, drawn bare) and
- * `/kit/top-layout`. Trial builds and test fixtures have no entry either
+ * Two sections. "Examples" holds ten destinations: the landing page, then one page per way of using
+ * v3. The second holds "All pages" (`routes/all.tsx`), which links every other page
+ * (`demo/all-pages.ts`). The four items marked `mobile: 'slot'` are the phone bar's: with two
+ * sections and no mark the bar would name the sections instead. Trial builds and test fixtures are on neither
  * (apps/playground/src/AGENTS.md). `/sign-in` and `/register` are drawn outside the shell
- * (`auth/stub.ts` lists them) and are linked from the landing page. Settings is also the shell's
- * `settings` menu.
+ * (`auth/stub.ts` lists them). Settings is also the shell's `settings` menu.
  */
 import { msg } from '@lingui/core/macro'
 import { linkOptions } from '@tanstack/react-router'
@@ -26,6 +23,7 @@ import {
   Compass,
   Kanban,
   LayoutDashboard as Dashboard,
+  LayoutList,
   Mail,
   MessagesSquare,
   SlidersHorizontal as Sliders,
@@ -37,29 +35,33 @@ import { label } from './i18n'
 export const NAV = defineNav({
   sections: [
     {
-      id: 'tour',
-      label: label(msg`Tour`),
+      id: 'examples',
+      label: label(msg`Examples`),
       items: [
         {
           id: 'home',
+          mobile: 'slot',
           label: label(msg`Start`),
           icon: Compass,
           link: linkOptions({ to: '/' }),
         },
         {
           id: 'ref-parts',
+          mobile: 'slot',
           label: label(msg`Parts`),
           icon: Boxes,
           link: linkOptions({ to: '/ref/parts' }),
         },
         {
           id: 'table',
+          mobile: 'slot',
           label: label(msg`Ledger`),
           icon: Table,
           link: linkOptions({ to: '/table' }),
         },
         {
           id: 'board',
+          mobile: 'slot',
           label: label(msg`Board`),
           icon: Kanban,
           link: linkOptions({ to: '/kit/board' }),
@@ -99,6 +101,18 @@ export const NAV = defineNav({
           label: label(msg`Assistant`),
           icon: MessagesSquare,
           link: linkOptions({ to: '/ref/assistant' }),
+        },
+      ],
+    },
+    {
+      id: 'index',
+      label: label(msg`Index`),
+      items: [
+        {
+          id: 'all',
+          label: label(msg`All pages`),
+          icon: LayoutList,
+          link: linkOptions({ to: '/all' }),
         },
       ],
     },
