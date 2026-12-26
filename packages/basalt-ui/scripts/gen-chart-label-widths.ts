@@ -8,7 +8,7 @@
  * measures at runtime and a server render equals a client render. Kerning is off: each glyph is
  * measured alone and the runtime sums advances.
  *
- * Needs Chrome (`channel: 'chrome'`, as `apps/playground/scripts/shots.ts`). Run from
+ * Needs Chrome (`channel: 'chrome'`). Run from
  * `packages/basalt-ui`: `bun scripts/gen-chart-label-widths.ts`.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
