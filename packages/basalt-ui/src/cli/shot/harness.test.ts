@@ -364,8 +364,16 @@ rows.forEach((r, n) => r.addEventListener('keydown', (e) => {
 </script>`
 
 /** The page side of `?shot-state`: the shipped helper, as the browser runs it, behind a query result that is ready with one row. */
-const SHOT_STATE_JS = new Bun.Transpiler({ loader: 'ts' })
-  .transformSync(readFileSync(join(import.meta.dir, '../../data/shot-state.ts'), 'utf8'))
+const SHOT_STATE_JS = ['../../core/shot-flag.ts', '../../data/shot-state.ts']
+  .map((file) =>
+    new Bun.Transpiler({ loader: 'ts' }).transformSync(
+      readFileSync(join(import.meta.dir, file), 'utf8'),
+    ),
+  )
+  .join('\n')
+  // One classic script: the two modules share a scope, so their imports and exports go.
+  .replaceAll(/^import [^;]*;$/gm, '')
+  .replaceAll(/^export \{[^}]*\};$/gm, '')
   .replaceAll(/^export /gm, '')
 const SHOT_STATE_FIXTURE = `<!doctype html><body style="margin:0"><script>${SHOT_STATE_JS}</script>
 <div data-shot=page data-phase=ready style="height:80px"></div>
