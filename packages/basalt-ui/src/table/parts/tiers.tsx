@@ -15,16 +15,16 @@ export type TierAttributes = {
   'data-below': '480' | '700' | '800' | 'always'
 }
 
+/** The size under which this table is in its phone tier, in px, or `always`. */
+function belowOf<T>(model: TableModel<T>): 480 | 700 | 800 | 'always' {
+  if (model.cardsBelow === 'always') return 'always'
+  return model.cardsBelow === 'wide' ? 800 : model.plan.reducedFrom
+}
+
 export function tierAttributesOf<T>(model: TableModel<T>): TierAttributes {
-  const below =
-    model.cardsBelow === 'always'
-      ? 'always'
-      : model.cardsBelow === 'wide'
-        ? '800'
-        : String(model.plan.reducedFrom)
   return {
     'data-phone': model.phone,
-    'data-below': below as TierAttributes['data-below'],
+    'data-below': String(belowOf(model)) as TierAttributes['data-below'],
   }
 }
 
@@ -68,7 +68,10 @@ export function pinnedNameWidth<T>(
   column: TableModel<T>['plan']['columns'][number],
 ): string | null {
   if (model.variant !== 'grid' || !column.identity || column.minPx >= column.widthPx) return null
-  const step = `(100cqw - ${model.plan.reducedFrom - 1}px) * 1000`
+  const below = belowOf(model)
+  if (below === 'always') return `${column.minPx}px`
+  // the tier queries are `max-width: <below - 0.1>px`, so the step starts where they end
+  const step = `(100cqw - ${below - 0.1}px) * 1000`
   return `min(${column.widthPx}px, max(${column.minPx}px, ${step}))`
 }
 

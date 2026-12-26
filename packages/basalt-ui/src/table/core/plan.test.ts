@@ -4,6 +4,8 @@
  * thresholds come from kind widths.
  */
 import { describe, expect, test } from 'bun:test'
+import { pinnedNameWidth } from '../parts/tiers'
+import type { TableModel } from '../use-data-table'
 import { col, specOf } from './kinds'
 import { KIND_DEFAULTS } from './kinds-spec'
 import type { CardPlace, KindName } from './kinds-spec'
@@ -686,6 +688,18 @@ describe('a grid sizes its name column to the names', () => {
   test('it may narrow back to its kind width, which a phone draws', () => {
     const [name] = planTable(columns, { ...quiet, variant: 'grid', contentCh }).columns
     expect(name!.minPx).toBe(widthPx({ ch: 18, flex: true }))
+  })
+
+  test('the drawn width steps at the tier the sheet keys on', () => {
+    const plan = planTable(columns, { ...quiet, variant: 'grid', contentCh })
+    const widthAt = (cardsBelow: 'regular' | 'wide' | 'always') =>
+      pinnedNameWidth(
+        { variant: 'grid', cardsBelow, plan } as unknown as TableModel<Row>,
+        plan.columns[0]!,
+      )
+    expect(widthAt('regular')).toContain(`100cqw - ${plan.reducedFrom - 0.1}px`)
+    expect(widthAt('wide')).toContain('100cqw - 799.9px')
+    expect(widthAt('always')).toBe(`${plan.columns[0]!.minPx}px`)
   })
 
   test('the reading plan is unchanged', () => {
