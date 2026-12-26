@@ -49,7 +49,6 @@ const touchCss = readFileSync(join(SRC_DIR, 'css/touch.css'), 'utf8')
 
 const SIDES = ['light', 'dark'] as const
 const NEUTRALS: readonly DeriveConfig['neutral'][] = ['zinc', 'neutral', 'stone', 'slate']
-const LEVELS = [-5, 0, 5] as const
 /** Hues spread around the wheel plus a pale one (the seed contributes hue only). */
 const SEEDS = ['#0077bd', '#d62828', '#2a9d3f', '#e0c000', '#8e44ad', '#ff7a00', '#9ad000']
 
@@ -57,12 +56,10 @@ const TEXT_SURFACES = (Object.keys(STATUS_TEXT_SURFACES) as SurfaceKey[]).filter
   (key) => STATUS_TEXT_SURFACES[key],
 )
 
-/** Every config on the grid: seeds x neutrals x surface levels (both schemes together). */
+/** Every config on the grid: seeds x neutrals (both schemes together). */
 function* surfaceGrid(): Generator<DeriveConfig> {
   for (const accent of SEEDS)
-    for (const neutral of NEUTRALS)
-      for (const level of LEVELS)
-        yield { ...DEFAULT_DERIVE_CONFIG, accent, neutral, lightLevel: level, darkLevel: level }
+    for (const neutral of NEUTRALS) yield { ...DEFAULT_DERIVE_CONFIG, accent, neutral }
 }
 
 const V3_NEUTRALS: readonly DeriveV3Config['neutral'][] = ['zinc', 'neutral', 'stone', 'slate']
@@ -92,25 +89,11 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
         // Hex quantisation moves Y by a hair; the band is a luminance, not a hex.
         expect(Math.abs(relativeLuminance(fill) - 0.165)).toBeLessThan(0.012)
         expect(contrastRatio(fill, '#ffffff')).toBeGreaterThanOrEqual(4.5)
-        // The page half of the law holds at the shipped surface levels; an extreme level moves the page itself.
-        if (config.lightLevel !== 0) continue
         for (const side of SIDES) {
           expect(contrastRatio(fill, palette.surface.bg[side])).toBeGreaterThanOrEqual(3)
         }
       }
     }
-  })
-
-  test('d3 clampFillTone: an accent fill shifted by accentBrightness still clears 3:1 on BOTH pages', () => {
-    for (const accent of SEEDS)
-      for (const accentBrightness of [-5, -3, 3, 5]) {
-        const palette = deriveTokens({ ...DEFAULT_DERIVE_CONFIG, accent, accentBrightness })
-        for (const side of SIDES) {
-          expect(
-            contrastRatio(palette.accentFill.light, palette.surface.bg[side]),
-          ).toBeGreaterThanOrEqual(3)
-        }
-      }
   })
 
   test('v3 fill: the brand fill clears 3:1 on every allowed surface (canvas, inset) and its label 4.5:1, over the whole grid', () => {
@@ -450,15 +433,14 @@ describe('token invariants (docs/v3/evidence/self-tokens-theme.md §d)', () => {
   })
 
   test('d33 foreground is a paired token: onAccent is measured against its fill, 3:1 everywhere, 4.5:1 at the default', () => {
-    for (const config of surfaceGrid())
-      for (const accentBrightness of [-5, 0, 5]) {
-        const palette = deriveTokens({ ...config, accentBrightness })
-        for (const side of SIDES) {
-          expect(
-            contrastRatio(palette.onAccent[side], palette.accentFill[side]),
-          ).toBeGreaterThanOrEqual(3)
-        }
+    for (const config of surfaceGrid()) {
+      const palette = deriveTokens(config)
+      for (const side of SIDES) {
+        expect(
+          contrastRatio(palette.onAccent[side], palette.accentFill[side]),
+        ).toBeGreaterThanOrEqual(3)
       }
+    }
     const palette = deriveTokens(DEFAULT_DERIVE_CONFIG)
     expect(palette.onAccent.light).toBe('#ffffff')
     expect(contrastRatio(palette.onAccent.light, palette.accentFill.light)).toBeGreaterThanOrEqual(

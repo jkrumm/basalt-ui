@@ -22,18 +22,12 @@ export type DeriveConfig = {
    * The seed contributes its HUE and nothing else: the derivation laws normalize its chroma
    * (`max(seed, 40)`) and pin its tone to the Y=0.165 fill band, so a lighter/darker or more/less
    * saturated seed produces the SAME palette as long as the hue matches. That is deliberate —
-   * contrast stays derivation-guaranteed instead of seed-dependent. `vibrancy` and
-   * `accentBrightness` below are the ONLY expressive controls layered on top of those laws.
+   * contrast stays derivation-guaranteed instead of seed-dependent. `vibrancy` below is the ONLY
+   * expressive control layered on top of those laws.
    */
   accent: string
   /** Which low-chroma neutral family backs every surface + ink stop. */
   neutral: 'zinc' | 'neutral' | 'stone' | 'slate'
-  /** -5..5 — shifts the LIGHT scheme's surface tone stops by `2 x level + 2`. Positive =
-   * lighter. The `+2` baseline bakes the preferred "one level lighter" default into level 0. */
-  lightLevel: number
-  /** -5..5 — shifts the DARK scheme's surface tone stops by `2 x level + 2`. Positive = lighter.
-   * Same baked `+2` baseline as `lightLevel`. */
-  darkLevel: number
   /**
    * -5..5 (default 0) — scales the derived chroma of the accent family AND the 12 categorical
    * fills via `0.72 x 1.2^level` (level 0 = the preferred x0.72 baseline, one vibrancy step above
@@ -42,32 +36,13 @@ export type DeriveConfig = {
    * overshoot. Neutral surfaces/ink (and the status hues) are NOT affected.
    */
   vibrancy: number
-  /**
-   * -5..5 (default 0) — shifts the accent-family tones by `+5 x level` (fill, fill hover, dark
-   * ink accent, dark accent hover; hover deltas stay relative). The 12 categorical fills stay
-   * pinned on the fill band — chart colors must remain uniform. `onAccent` is still decided by
-   * the contrast law (3.0:1 white floor): white survives up to about +2 for typical seeds; from
-   * ~+3 the fill is light enough that the safety flip to dark ink engages.
-   */
-  accentBrightness: number
 }
 
-/** The default derive config — the shipped palette's baseline (all four knobs at level 0). */
+/** The default derive config — the shipped palette's baseline (vibrancy at level 0). */
 export const DEFAULT_DERIVE_CONFIG: DeriveConfig = {
   accent: '#0077bd',
   neutral: 'zinc',
-  lightLevel: 0,
-  darkLevel: 0,
   vibrancy: 0,
-  accentBrightness: 0,
-}
-
-/**
- * Resolve a partial derive config against {@link DEFAULT_DERIVE_CONFIG} — the single place a
- * consumer-supplied `derive` option becomes a full, six-knob `DeriveConfig`. Omitted knobs fall back to the shipped default for that knob.
- */
-export function resolveDeriveConfig(partial?: Partial<DeriveConfig>): DeriveConfig {
-  return { ...DEFAULT_DERIVE_CONFIG, ...partial }
 }
 
 type Side = 'light' | 'dark'
@@ -93,13 +68,6 @@ function assertValidAccentHex(accent: string): void {
 // AND the fill clears 3:1 against the page — regardless of hue. `toneToY`/`yToTone` in hct.ts make
 // the WCAG relative-luminance axis and the HCT tone axis (L*) the SAME axis (both are the
 // linear-light Y from the sRGB->XYZ step), so this is a formula, not a calibrated constant.
-//
-// `accentBrightness` shifts the ACCENT fill's tone off that band centre (the 12 categorical fills
-// never take the shift — they stay pinned). An unclamped shift breaks the "clears 3:1 against the
-// page" half of the law at the extremes (e.g. +5 sits at ~1.9:1 against the light page) — see
-// `clampFillTone` below, which the accent fill (and its hover, derived from the clamped tone) runs
-// through before `deriveTokensRaw` returns. The 12 categorical fills take no shift, so they never
-// need the clamp.
 const FILL_LUMINANCE = 0.165
 
 // ── Accent family ────────────────────────────────────────────────────────────────────────────
@@ -124,50 +92,7 @@ const ON_ACCENT_DARK_CHROMA = 8
 // vibrancy).
 const ON_ACCENT_WHITE_CONTRAST_MIN = 3.0
 
-// Fill-vs-page floor is also 3.0:1 (WCAG 1.4.11 non-text/UI-component) — a DIFFERENT pairing than
-// `ON_ACCENT_WHITE_CONTRAST_MIN` above (fill vs. its own label, not fill vs. the page it sits on).
-// `clampFillTone` below enforces it against BOTH schemes' derived page background.
-const FILL_PAGE_CONTRAST_MIN = 3.0
-// Step size (in tone/L*) the clamp backs off by per iteration — fine enough that the clamped fill
-// never overshoots past clearing both floors by more than a fraction of a tone.
-const FILL_CLAMP_STEP = 0.5
-
-/**
- * Step `rawTone` back toward `bandTone` (the fill band's centre — the law's fixed point, never
- * stepped past) in {@link FILL_CLAMP_STEP} increments until the resulting fill hex clears
- * {@link FILL_PAGE_CONTRAST_MIN} against BOTH `pageBg.light` and `pageBg.dark` — or until it
- * reaches `bandTone` itself, in which case it stops there even if the floor still isn't cleared
- * (an extreme surface config can theoretically make the band centre itself fail one page; there is
- * no further room to give). A no-op when `rawTone === bandTone` (the default-config path), so the
- * shipped identity never runs the search.
- */
-function clampFillTone(
-  rawTone: number,
-  bandTone: number,
-  hue: number,
-  chroma: number,
-  pageBg: Record<Side, string>,
-): number {
-  if (rawTone === bandTone) return rawTone
-  const towardCenter = rawTone > bandTone ? -FILL_CLAMP_STEP : FILL_CLAMP_STEP
-  const clearsBothPages = (tone: number): boolean => {
-    const hex = hctToHex({ hue, chroma, tone })
-    return (
-      contrastRatio(hex, pageBg.light) >= FILL_PAGE_CONTRAST_MIN &&
-      contrastRatio(hex, pageBg.dark) >= FILL_PAGE_CONTRAST_MIN
-    )
-  }
-  let tone = rawTone
-  while (!clearsBothPages(tone) && tone !== bandTone) {
-    tone =
-      towardCenter < 0
-        ? Math.max(bandTone, tone + towardCenter)
-        : Math.min(bandTone, tone + towardCenter)
-  }
-  return tone
-}
-
-// ── Expressive knobs (the ONLY seed-independent saturation/brightness controls) ───────────────
+// ── Expressive knob (the ONLY seed-independent saturation control) ───────────────────────────
 // `vibrancy` level -> chroma multiplier: 0.72 x 1.2^level (level -5 ~= x0.29, 0 = x0.72,
 // +5 ~= x1.79; the calibrated x1.0 spec saturation is crossed at ~+2). Level 0 is the shipped
 // default — one vibrancy step above the original x0.6 muted center.
@@ -175,13 +100,8 @@ const VIBRANCY_CENTER_CHROMA_MULT = 0.72
 const VIBRANCY_STEP_MULT = 1.2
 const vibrancyChromaMult = (level: number): number =>
   VIBRANCY_CENTER_CHROMA_MULT * VIBRANCY_STEP_MULT ** level
-// `accentBrightness` level -> tone shift per unit, applied to the accent family only (never the
-// 12 categorical fills). At the default fill band (~47.6) the -5..5 range spans ~22.6..72.6.
-const ACCENT_BRIGHTNESS_TONE_STEP = 5
-// Surface levels: tone shift per scheme = 2 x level + 2. The +2 baseline bakes the preferred
-// "one level lighter than the original hand-tuned surfaces" default into level 0; the slider
-// range is -5..5 around that center (extremes clamp at pure white/black via `hctToHex`).
-const SURFACE_LEVEL_TONE_STEP = 2
+// Surface tone shift, both schemes: every stop below is lifted by the preferred "one level lighter
+// than the original hand-tuned surfaces" (extremes clamp at pure white/black via `hctToHex`).
 const SURFACE_BASELINE_TONE_SHIFT = 2
 
 // ── The 12 categorical fills — baked hue + chroma, a separate hue-fixed family. Retuning the
@@ -259,7 +179,7 @@ const NEUTRAL_PRESETS: Record<DeriveConfig['neutral'], { hue: number; chroma: nu
   slate: { hue: 260, chroma: 5 },
 }
 
-// Surface tone stops. `lightLevel`/`darkLevel` shift these +-2 tones/unit.
+// Surface tone stops, before SURFACE_BASELINE_TONE_SHIFT.
 export type SurfaceKey =
   | 'bg'
   | 'panel'
@@ -320,8 +240,8 @@ export function mixHex(a: string, b: string, t: number): string {
   return `#${out.map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
-// Ink ramp tone stops (achromatic). NOT shifted by lightLevel/darkLevel — text tone stays stable
-// while surfaces move around it.
+// Ink ramp tone stops (achromatic). NOT shifted by SURFACE_BASELINE_TONE_SHIFT — text tone stays
+// where it was calibrated.
 export type InkKey = 'ink' | 'ink2' | 'muted' | 'faint'
 
 const INK_TONE: Record<Side, Record<InkKey, number>> = {
@@ -334,21 +254,6 @@ const INK_TONE: Record<Side, Record<InkKey, number>> = {
 
 // ── Status/semantic — three baked hues, each with its own calibrated tone+chroma stop per scheme.
 export type StatusKey = 'good' | 'warn' | 'bad'
-
-/**
- * Continuous derivation parameters — the derivation CORE's inputs, decoupled from the -5..5
- * slider levels. `deriveTokens` maps levels onto these (with the re-centered baselines baked in).
- */
-export type DeriveParams = {
-  /** Chroma multiplier for the accent family + 12 categorical fills. 1 = calibrated chroma. */
-  chromaMult: number
-  /** Tone shift applied to the accent family only. 0 = calibrated tones. */
-  accentToneShift: number
-  /** Tone shift for the LIGHT scheme's surface stops. 0 = calibrated stops. */
-  lightSurfaceShift: number
-  /** Tone shift for the DARK scheme's surface stops. 0 = calibrated stops. */
-  darkSurfaceShift: number
-}
 
 /** The full derived token set, grouped by family — the shape `palette.ts` builds ACCENT/FILL/
  * SURFACE/INK/STATUS from. */
@@ -364,84 +269,35 @@ export type DerivedPalette = {
   status: Record<StatusKey, ColorPair>
 }
 
-/** The accepted `lightLevel` / `darkLevel` range; `deriveTokens` clamps to it. */
-export const DERIVE_LEVEL_RANGE = { min: -5, max: 5 } as const
-
-function clampLevel(level: number): number {
-  return Number.isFinite(level) ? clamp(level, DERIVE_LEVEL_RANGE.min, DERIVE_LEVEL_RANGE.max) : 0
-}
-
-/** Derive the full palette from a seed accent + neutral family + surface levels.
- * Public level-based entry: maps the -5..5 sliders onto `DeriveParams` (vibrancy x0.72 center,
- * surface +2 baseline) and delegates to `deriveTokensRaw`.
- *
- * `lightLevel` / `darkLevel` are clamped to {@link DERIVE_LEVEL_RANGE} (non-finite → 0).
- * @throws Error when no status tone clears 4.5:1 on every text surface — unreachable for clamped
- * levels (the test grid proves it); only a raw shift outside the slider range gets there.
+/** Derive the full palette from a seed accent, a neutral family and a vibrancy level.
+ * @throws Error on a malformed `accent`, or when no status tone clears 4.5:1 on every text surface.
  */
 export function deriveTokens(config: DeriveConfig): DerivedPalette {
   assertValidAccentHex(config.accent)
-  return deriveTokensRaw(config, {
-    chromaMult: vibrancyChromaMult(config.vibrancy),
-    accentToneShift: config.accentBrightness * ACCENT_BRIGHTNESS_TONE_STEP,
-    lightSurfaceShift:
-      SURFACE_LEVEL_TONE_STEP * clampLevel(config.lightLevel) + SURFACE_BASELINE_TONE_SHIFT,
-    darkSurfaceShift:
-      SURFACE_LEVEL_TONE_STEP * clampLevel(config.darkLevel) + SURFACE_BASELINE_TONE_SHIFT,
-  })
-}
-
-/** Derivation core over continuous params — see `DeriveParams` for the calibration contract. */
-export function deriveTokensRaw(
-  config: Pick<DeriveConfig, 'accent' | 'neutral'>,
-  params: DeriveParams,
-): DerivedPalette {
   const seed = hexToHct(config.accent)
-  const { chromaMult, accentToneShift } = params
-  // The band tone stays the categorical fills' home; only the accent family takes the shift.
+  const chromaMult = vibrancyChromaMult(config.vibrancy)
   const bandTone = yToTone(FILL_LUMINANCE)
   const fillChroma = Math.max(seed.chroma, 40) * chromaMult
-
   const neutral = NEUTRAL_PRESETS[config.neutral]
-  const surfaceShift: Record<Side, number> = {
-    light: params.lightSurfaceShift,
-    dark: params.darkSurfaceShift,
-  }
-  // The two derived page backgrounds the fill-contrast clamp checks against — same formula the
-  // SURFACE.bg loop below uses, computed up front since the clamp must run before the accent fill.
-  const pageBg: Record<Side, string> = {
-    light: hctToHex({
-      hue: neutral.hue,
-      chroma: neutral.chroma,
-      tone: clamp(SURFACE_TONE.light.bg + surfaceShift.light, 0, 100),
-    }),
-    dark: hctToHex({
-      hue: neutral.hue,
-      chroma: neutral.chroma,
-      tone: clamp(SURFACE_TONE.dark.bg + surfaceShift.dark, 0, 100),
-    }),
-  }
-  const fillTone = clampFillTone(bandTone + accentToneShift, bandTone, seed.hue, fillChroma, pageBg)
 
-  const accentFill = hctToHex({ hue: seed.hue, chroma: fillChroma, tone: fillTone })
+  const accentFill = hctToHex({ hue: seed.hue, chroma: fillChroma, tone: bandTone })
   const accentFillHover = hctToHex({
     hue: seed.hue,
     chroma: fillChroma + FILL_HOVER_CHROMA_DELTA * chromaMult,
-    tone: fillTone - FILL_HOVER_TONE_DELTA,
+    tone: bandTone - FILL_HOVER_TONE_DELTA,
   })
   const accentInkDark = hctToHex({
     hue: seed.hue,
     chroma: ACCENT_INK_DARK_CHROMA * chromaMult,
-    tone: ACCENT_INK_DARK_TONE + accentToneShift,
+    tone: ACCENT_INK_DARK_TONE,
   })
   const accentHoverDark = hctToHex({
     hue: seed.hue,
     chroma: (ACCENT_INK_DARK_CHROMA + ACCENT_HOVER_DARK_CHROMA_DELTA) * chromaMult,
-    tone: ACCENT_INK_DARK_TONE + accentToneShift - ACCENT_HOVER_DARK_TONE_DELTA,
+    tone: ACCENT_INK_DARK_TONE - ACCENT_HOVER_DARK_TONE_DELTA,
   })
-  // Contrast law: white wins whenever it clears the 3.0:1 UI-component floor on the (possibly
-  // brightness-shifted) fill — see ON_ACCENT_WHITE_CONTRAST_MIN — otherwise a near-black ink at
-  // the seed hue.
+  // Contrast law: white wins whenever it clears the 3.0:1 UI-component floor on the fill — see
+  // ON_ACCENT_WHITE_CONTRAST_MIN — otherwise a near-black ink at the seed hue.
   const onAccent =
     contrastRatio(accentFill, '#ffffff') >= ON_ACCENT_WHITE_CONTRAST_MIN
       ? '#ffffff'
@@ -460,12 +316,12 @@ export function deriveTokensRaw(
       light: hctToHex({
         hue: neutral.hue,
         chroma: neutral.chroma,
-        tone: clamp(SURFACE_TONE.light[key] + surfaceShift.light, 0, 100),
+        tone: clamp(SURFACE_TONE.light[key] + SURFACE_BASELINE_TONE_SHIFT, 0, 100),
       }),
       dark: hctToHex({
         hue: neutral.hue,
         chroma: neutral.chroma,
-        tone: clamp(SURFACE_TONE.dark[key] + surfaceShift.dark, 0, 100),
+        tone: clamp(SURFACE_TONE.dark[key] + SURFACE_BASELINE_TONE_SHIFT, 0, 100),
       }),
     }
   }
@@ -816,7 +672,7 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
   const seed = hexToHct(config.accent)
   const mult = vibrancyChromaMult(vibrancy)
   const bandTone = yToTone(FILL_LUMINANCE)
-  // The 2.x fill chroma (`deriveTokensRaw`), restated rather than shared so the 2.x provider
+  // The 2.x fill chroma (`deriveTokens`), restated rather than shared so the 2.x provider
   // bundle stays byte-identical: the seq ramp and the light brand ink start from it.
   const fillChroma = Math.max(seed.chroma, 40) * mult
 

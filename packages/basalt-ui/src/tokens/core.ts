@@ -34,11 +34,11 @@ import { basaltFamilyOf, STATUS_TONES } from '../common/basalt-family'
 // consumer's build (1.0.0 bug, pinned by scripts/export-surface.json).
 export { BP, p } from './palette'
 
-// The six-knob derive engine — the generator behind the shipped default palette. Internal: the
+// The derive engine — the generator behind the shipped default palette. Internal: the
 // public barrel (`./index`) does not re-export it; a consumer retunes the palette identity through
 // the `basalt()` configuration without hand-picking hexes, not by building `--basalt-*` CSS for a
 // custom config directly.
-export { DEFAULT_DERIVE_CONFIG, deriveTokens, resolveDeriveConfig } from './derive'
+export { DEFAULT_DERIVE_CONFIG, deriveTokens } from './derive'
 export type { DeriveConfig, DerivedPalette } from './derive'
 
 // The two responsive tables — MIGRATING recipes and the raw-breakpoint guard messages send
