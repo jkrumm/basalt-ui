@@ -125,8 +125,10 @@ function ActionButton({
       </span>
     </>
   )
-  // A link is an anchor, not a Button: Base UI would stamp role="button" on it.
-  if (action.href !== undefined)
+  // A link is an anchor, not a Button: Base UI would stamp role="button" on it. A link that is not
+  // live (disabled or loading) is the disabled button: an anchor would still follow.
+  const live = action.disabled !== true && action.loading !== true
+  if (action.href !== undefined && live)
     return (
       <AppLink
         href={action.href}

@@ -436,6 +436,48 @@ describe('PageBar actions', () => {
     expect(screen.queryByRole('button', { name: 'Log' })).toBeNull()
   })
 
+  test('a disabled or loading link action draws a disabled button, not an anchor', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[
+            // The contract types a link without `disabled` or `loading`: the cast is the untyped caller this guards.
+            {
+              id: 'off',
+              label: 'Off',
+              primary: true,
+              href: 'https://example.com/off',
+              disabled: true,
+            } as never,
+            {
+              id: 'busy',
+              label: 'Busy',
+              href: 'https://example.com/busy',
+              loading: true,
+            } as never,
+          ]}
+        />
+      </Page>,
+    )
+    expect(document.querySelector('a[data-action-id="off"]')).toBeNull()
+    expect(document.querySelector('a[data-action-id="busy"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Off' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'Busy' }).getAttribute('aria-busy')).toBe('true')
+  })
+
+  test('a live link action keeps its anchor even beside a disabled one', () => {
+    render(
+      <Page>
+        <PageBar
+          actions={[{ id: 'live', label: 'Live', primary: true, href: 'https://example.com/live' }]}
+        />
+      </Page>,
+    )
+    expect(screen.getByRole('link', { name: 'Live' }).getAttribute('href')).toBe(
+      'https://example.com/live',
+    )
+  })
+
   test('a link action in the overflow menu is a menu item that links to its href', () => {
     render(
       <Page>

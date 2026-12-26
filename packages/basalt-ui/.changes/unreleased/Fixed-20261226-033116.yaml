@@ -1,0 +1,5 @@
+kind: Fixed
+body: A page action that is disabled or loading and carries a link now draws a disabled button, not a link that still navigates.
+time: 2026-12-26T03:31:16.894034+01:00
+custom:
+    Issues: "11134"
