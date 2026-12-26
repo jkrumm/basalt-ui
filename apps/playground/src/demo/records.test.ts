@@ -72,3 +72,9 @@ describe('the mailed order dates', () => {
     expect(orderOf('PO-2026-0128')?.due).toBe('2026-12-18')
   })
 })
+
+describe('the confirmed order past its quoted lead time', () => {
+  test("PO-2026-0115 is due 20 November: its 6 November confirmation plus Nordlager's 14 days", () => {
+    expect(ORDERS.find((o) => o.number === 'PO-2026-0115')?.due).toBe('2026-11-20')
+  })
+})
