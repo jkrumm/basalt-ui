@@ -1,0 +1,5 @@
+kind: Changed
+body: "`Lightbox` touch gestures: a tap toggles the chrome only after the wait for a double tap, nothing pages or closes while the page is pinch-zoomed, and pinch zoom works on the picture."
+time: 2026-12-26T10:00:01.000000+01:00
+custom:
+    Issues: "11748"

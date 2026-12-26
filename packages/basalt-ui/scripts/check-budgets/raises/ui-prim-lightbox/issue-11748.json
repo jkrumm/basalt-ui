@@ -1,0 +1,5 @@
+{
+  "by": 936,
+  "reason": "shutterflow's public gallery viewer (Issue 11748): the stage variant, hidden label, arrow and thumbnail props and the double-tap and pinch-zoom gestures in ui/lightbox replace about 500 lines of its own viewer",
+  "repo": "shutterflow"
+}

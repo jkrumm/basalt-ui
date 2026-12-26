@@ -24,13 +24,19 @@ draws only the thumbnails around its middle, so a gallery of thousands opens lik
 ### `Lightbox`
 
 ```ts
-Lightbox({ items, index, onIndexChange, open, onOpenChange, label, thumbnails, actions, children, onKeyDown: onCallerKeyDown, renderImage, chrome, onChromeChange, tapTogglesChrome, swipeDownToClose, }: LightboxProps): ReactElement | null
+Lightbox({ items, index, onIndexChange, open, onOpenChange, label, labelHidden, variant, arrows, arrowsAtEnds, thumbShape, thumbSize, thumbnails, actions, children, onKeyDown: onCallerKeyDown, renderImage, chrome, onChromeChange, tapTogglesChrome, swipeDownToClose, }: LightboxProps): ReactElement | null
   items: readonly LightboxItem[]  // The pictures, in order
   index: number  // The picture shown
   onIndexChange: (index: number) => void
   open: boolean
   onOpenChange: (open: boolean, details: LightboxOpenChangeDetails) => void  // Asked on every close
   label: string  // The viewer's accessible name and its visible title: "Step photos"
+  labelHidden?: boolean  // Keeps `label` as the accessible name only, with no visible title; the counter takes its place
+  variant?: "default" | "stage"  // `stage` is a black stage with white ink and controls in both color schemes
+  arrows?: "always" | "fine" | "never"  // Which pointers get the previous and next buttons: all, only a fine one, or none
+  arrowsAtEnds?: "hidden" | "disabled"  // At the first and last picture the arrow with nowhere to go is disabled, or hidden in its place
+  thumbShape?: "square" | "ratio"  // Thumbnails cropped to squares, or as wide as each item's `ratio`
+  thumbSize?: "sm" | "md" | "auto"  // Thumbnail height: `auto` is 56 px (64 px on a coarse pointer), `md` 56 px, `sm` 40 px
   thumbnails?: boolean  // The strip of thumbnails under the picture
   actions?: ReactNode  // Buttons for the picture shown (a like, a download menu, a strip toggle), between the counter and the close
   children?: ReactNode  // Drawn inside the viewer after the strip, for a panel the viewer does not own (a shortcut help)
@@ -38,7 +44,7 @@ Lightbox({ items, index, onIndexChange, open, onOpenChange, label, thumbnails, a
   renderImage?: (props: LightboxImageProps, role: "stage" | "thumb") => ReactNode  // Draws every picture itself, the stage and each thumbnail, so an app can use its own `<img>` (one that refetches a signed URL when a load fails)
   chrome?: boolean  // Whether the header, buttons, strip and caption show
   onChromeChange?: (chrome: boolean) => void
-  tapTogglesChrome?: boolean  // A touch tap on the picture hides and shows the chrome
+  tapTogglesChrome?: boolean  // A touch tap on the picture hides and shows the chrome, after the wait for a double tap
   swipeDownToClose?: boolean  // A downward touch drag on the picture closes the viewer
 ```
 
@@ -46,7 +52,7 @@ Lightbox({ items, index, onIndexChange, open, onOpenChange, label, thumbnails, a
 
 Part `lightbox`.
 
-No variant axes.
+- `variant`: `default`, `stage` (default `default`)
 
 ## Slots
 

@@ -20,14 +20,30 @@ import { DialogClose, DialogTitle } from './dialog'
 
 /**
  * The `Lightbox` cva table: the viewer fills the screen on every device and pointer, on the popup
- * surface, with the notch and home-bar insets on its padding. No axes.
+ * surface, with the notch and home-bar insets on its padding. `variant="stage"` is a black stage with
+ * white ink in both color schemes: it re-points the surface and ink tokens on the popup, so every
+ * part inside it (the viewer's own buttons, an app's `actions`) follows.
  *
  * @example
- * lightboxVariants() // class string for a hand-built viewer popup
+ * lightboxVariants({ variant: 'stage' }) // class string for a hand-built viewer popup
  */
 export const lightboxVariants = cva(
   'fixed inset-0 z-overlay flex flex-col gap-3 bg-popover p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pr-[calc(0.75rem+env(safe-area-inset-right))] pb-[calc(0.75rem+env(safe-area-inset-bottom))] pl-[calc(0.75rem+env(safe-area-inset-left))] text-foreground outline-none transition-opacity duration-fast ease-enter data-ending-style:ease-exit data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none',
+  {
+    variants: {
+      variant: {
+        default: '',
+        stage:
+          '[color-scheme:dark] [--basalt-canvas:black] [--basalt-raised:black] [--basalt-card:black] [--basalt-inset:black] [--basalt-card-face:black] [--basalt-field:color-mix(in_srgb,white_14%,black)] [--basalt-segment:color-mix(in_srgb,white_24%,black)] [--basalt-good:color-mix(in_srgb,mediumseagreen_70%,white)] [--basalt-warn:color-mix(in_srgb,orange_80%,white)] [--basalt-bad:color-mix(in_srgb,tomato_55%,white)] [--basalt-info:color-mix(in_srgb,cornflowerblue_55%,white)] [--basalt-tint-pct:16%] [--basalt-ink:white] [--basalt-ink-muted:color-mix(in_srgb,white_75%,black)] [--basalt-ink-faint:color-mix(in_srgb,white_60%,black)] [--basalt-brand:white] [--basalt-hover:color-mix(in_srgb,white_18%,transparent)] [--basalt-selected:color-mix(in_srgb,white_24%,transparent)] [--basalt-hairline:color-mix(in_srgb,white_25%,transparent)] [--basalt-input:color-mix(in_srgb,white_40%,transparent)]',
+      },
+    },
+    defaultVariants: { variant: 'default' },
+  },
 )
+
+/** The viewer's own buttons on the black stage: a square white tint at rest, stronger on hover and press. */
+const STAGE_BUTTON =
+  'bg-foreground/10 hover:bg-foreground/18 active:bg-foreground/24 active:brightness-100'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
 export const lightboxParts = ['lightbox'] as const
@@ -40,17 +56,32 @@ const SWIPE_SLOPE = 1.5
 const SWIPE_CLOSE = 96
 /** A touch that moves less than this, in px, is a tap. */
 const TAP = 10
+/** How long a single tap waits for a second one before it toggles the chrome, in ms. */
+const DOUBLE_TAP = 280
+/** Above this `visualViewport.scale` the page is pinch-zoomed: a drag pans, it never pages or closes. */
+const ZOOMED = 1.01
 /** The stage fills the screen, so a candidate list without `sizes` is judged against the viewport. */
 const STAGE_SIZES = '100vw'
 /** The thumbnail box, 4 rem on a coarse pointer: what `thumbSrcSet` candidates are judged against. */
 const THUMB_SIZES = '64px'
+/** The height of a thumbnail by `thumbSize`. */
+const THUMB_HEIGHT = {
+  auto: '[--basalt-lightbox-thumb:--spacing(14)] pointer-coarse:[--basalt-lightbox-thumb:--spacing(16)]',
+  md: '[--basalt-lightbox-thumb:--spacing(14)]',
+  sm: '[--basalt-lightbox-thumb:--spacing(10)]',
+}
 /** Thumbnails the strip draws on each side of the one in its middle. */
 const THUMB_WINDOW = 60
 /** One thumbnail plus its gap, in px, where nothing is measured (no layout). */
 const THUMB_PITCH = 64
-/** The width `n` thumbnails and the gaps between them would take, for the spacers of the window. */
-const thumbRun = (n: number): string =>
-  `calc(${n} * (var(--basalt-lightbox-thumb) + 0.5rem) - 0.5rem)`
+/**
+ * The width `n` thumbnails and the gaps between them would take, for the spacers of the window.
+ * `heights` is their summed width in thumbnail heights: `n` for squares, the sum of ratios else.
+ */
+const thumbRun = (n: number, heights: number): string =>
+  `calc(${heights} * var(--basalt-lightbox-thumb) + ${n - 1} * 0.5rem)`
+
+const zoomed = (): boolean => (window.visualViewport?.scale ?? 1) > ZOOMED
 
 /** One picture of a `Lightbox`. */
 export type LightboxItem = {
@@ -68,6 +99,8 @@ export type LightboxItem = {
   sizes?: string
   /** Responsive candidates for the thumbnail (`srcset`); `thumb` or `src` stays the fallback. */
   thumbSrcSet?: string
+  /** Width over height (1.5 for 3:2), for `thumbShape="ratio"`; a square thumbnail when absent. */
+  ratio?: number
 }
 
 /** The attributes of one `<img>` the viewer draws, for `renderImage` to put on its own element. */
@@ -94,6 +127,18 @@ export type LightboxProps = {
   onOpenChange: (open: boolean, details: LightboxOpenChangeDetails) => void
   /** The viewer's accessible name and its visible title: "Step photos". */
   label: string
+  /** Keeps `label` as the accessible name only, with no visible title; the counter takes its place. */
+  labelHidden?: boolean
+  /** `stage` is a black stage with white ink and controls in both color schemes. */
+  variant?: 'default' | 'stage'
+  /** Which pointers get the previous and next buttons: all, only a fine one, or none. Keys and swipe page regardless. */
+  arrows?: 'always' | 'fine' | 'never'
+  /** At the first and last picture the arrow with nowhere to go is disabled, or hidden in its place. */
+  arrowsAtEnds?: 'disabled' | 'hidden'
+  /** Thumbnails cropped to squares, or as wide as each item's `ratio`. */
+  thumbShape?: 'square' | 'ratio'
+  /** Thumbnail height: `auto` is 56 px (64 px on a coarse pointer), `md` 56 px, `sm` 40 px. */
+  thumbSize?: 'auto' | 'md' | 'sm'
   /** The strip of thumbnails under the picture. On by default when there is more than one picture. Toggle it at runtime. */
   thumbnails?: boolean
   /** Buttons for the picture shown (a like, a download menu, a strip toggle), between the counter and the close. */
@@ -114,7 +159,7 @@ export type LightboxProps = {
   /** Whether the header, buttons, strip and caption show. Held here when absent. */
   chrome?: boolean
   onChromeChange?: (chrome: boolean) => void
-  /** A touch tap on the picture hides and shows the chrome. Off by default. */
+  /** A touch tap on the picture hides and shows the chrome, after the wait for a double tap. Off by default. */
   tapTogglesChrome?: boolean
   /** A downward touch drag on the picture closes the viewer. Off by default; it takes the picture's vertical pan. */
   swipeDownToClose?: boolean
@@ -151,9 +196,25 @@ const rtl = (node: HTMLElement): boolean => getComputedStyle(node).direction ===
 const clamp = (n: number, last: number): number => Math.min(Math.max(n, 0), last)
 
 /** From one thumbnail's start to the next one's, as laid out. */
-function thumbPitch(strip: HTMLElement): number {
-  const width = strip.querySelector('button')?.offsetWidth ?? 0
-  return width > 0 ? width + (parseFloat(getComputedStyle(strip).columnGap) || 0) : THUMB_PITCH
+function thumbPitch(strip: HTMLElement, meanRatio: number): number {
+  const height = strip.querySelector('button')?.offsetHeight ?? 0
+  return height > 0
+    ? height * meanRatio + (parseFloat(getComputedStyle(strip).columnGap) || 0)
+    : THUMB_PITCH
+}
+
+/** The last thumbnail that starts at or before `x`, where `starts[i]` is in thumbnail heights. */
+function thumbAt(strip: HTMLElement, starts: readonly number[], x: number): number {
+  const height = strip.querySelector('button')?.offsetHeight ?? 0
+  const gap = parseFloat(getComputedStyle(strip).columnGap) || 0
+  let low = 0
+  let high = starts.length - 2
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2)
+    if ((starts[mid] ?? 0) * height + mid * gap <= x) low = mid
+    else high = mid - 1
+  }
+  return low
 }
 
 /**
@@ -166,7 +227,11 @@ function thumbPitch(strip: HTMLElement): number {
  * the page behind is inert, and the neighbours of the shown picture are fetched ahead. The strip
  * draws only the thumbnails around its middle, so a gallery of thousands opens like a small one.
  *
- * A public photo viewer adds to it: `actions` for per-picture buttons, `srcSet` and `sizes` on an
+ * Touch: a tap waits for a second one before it toggles the chrome, nothing pages or closes while
+ * the page is pinch-zoomed, and pinch zoom works on the picture.
+ *
+ * A public photo viewer adds to it: `variant="stage"`, `labelHidden`, `arrows`, `arrowsAtEnds`,
+ * `thumbShape`, `thumbSize`, `actions` for per-picture buttons, `srcSet` and `sizes` on an
  * item, `renderImage` for the app's own retrying `<img>`, `onKeyDown` to take a key and
  * `onOpenChange` to keep it open, `tapTogglesChrome` and `swipeDownToClose` on touch, and
  * `children` for a panel of the app's own.
@@ -192,6 +257,12 @@ export function Lightbox({
   open,
   onOpenChange,
   label,
+  labelHidden = false,
+  variant = 'default',
+  arrows = 'always',
+  arrowsAtEnds = 'disabled',
+  thumbShape = 'square',
+  thumbSize = 'auto',
   thumbnails,
   actions,
   children,
@@ -227,6 +298,35 @@ export function Lightbox({
     if (node === document.activeElement) popupRef.current?.focus()
   })
   const scrub = useRef<{ x: number; id: number; from: number; moved: boolean } | null>(null)
+
+  const pendingTap = useRef<number | null>(null)
+  const dropTap = (): void => {
+    if (pendingTap.current !== null) window.clearTimeout(pendingTap.current)
+    pendingTap.current = null
+  }
+  // A tap still waiting when the viewer closes or goes away toggles nothing.
+  useEffect(() => {
+    return () => {
+      if (pendingTap.current !== null) window.clearTimeout(pendingTap.current)
+      pendingTap.current = null
+    }
+  }, [open])
+
+  // While the page is pinch-zoomed the finger pans it, so the picture claims no touch of its own.
+  const [isZoomed, setIsZoomed] = useState(false)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!open || !viewport) return
+    const read = (): void => setIsZoomed(zoomed())
+    read()
+    viewport.addEventListener('resize', read)
+    return () => viewport.removeEventListener('resize', read)
+  }, [open])
+
+  // An arrow that hides at an end hands its focus to the viewer, so its keys still page.
+  useEffect(() => {
+    if (document.activeElement?.closest('[data-arrow-gone]')) popupRef.current?.focus()
+  }, [at])
 
   // Fetch the neighbours ahead, so a page turn shows a picture instead of waiting for one.
   useEffect(() => {
@@ -290,15 +390,27 @@ export function Lightbox({
   }
 
   const onPointerDown = (event: PointerEvent<HTMLElement>): void => {
-    if (!event.isPrimary) return
+    // A second finger is a pinch: the first one's gesture is off.
+    if (!event.isPrimary) {
+      start.current = null
+      dropTap()
+      return
+    }
     start.current = { x: event.clientX, y: event.clientY, id: event.pointerId }
   }
   const onPointerUp = (event: PointerEvent<HTMLElement>): void => {
     const from = start.current
     start.current = null
     if (from === null || from.id !== event.pointerId) return
+    if (zoomed()) {
+      dropTap()
+      return
+    }
     const dx = event.clientX - from.x
     const dy = event.clientY - from.y
+    const tap = event.pointerType !== 'mouse' && Math.hypot(dx, dy) < TAP
+    const doubled = pendingTap.current !== null
+    dropTap()
     if (
       swipeDownToClose &&
       event.pointerType !== 'mouse' &&
@@ -317,17 +429,35 @@ export function Lightbox({
       go(at + (rtl(event.currentTarget) ? -step : step))
       return
     }
-    if (tapTogglesChrome && event.pointerType !== 'mouse' && Math.hypot(dx, dy) < TAP) {
-      setChrome(!chromeShown)
+    // The second tap of a double tap: neither one toggles.
+    if (tapTogglesChrome && tap && !doubled) {
+      pendingTap.current = window.setTimeout(() => {
+        pendingTap.current = null
+        setChrome(!chromeShown)
+      }, DOUBLE_TAP)
     }
   }
+
+  // Where each thumbnail starts, in thumbnail heights; only unequal widths need the table.
+  let starts: number[] | null = null
+  if (thumbShape === 'ratio' && showStrip) {
+    let total = 0
+    starts = [0]
+    for (const each of items) starts.push((total += each.ratio ?? 1))
+  }
+  const heights = (begin: number, end: number): number =>
+    starts === null ? end - begin : (starts[end] ?? 0) - (starts[begin] ?? 0)
+  const meanRatio = heights(0, items.length) / items.length
 
   // A scroll of the strip moves the window with it, in steps of half its margin.
   const onStripScroll = (event: UIEvent<HTMLUListElement>): void => {
     const node = event.currentTarget
     if (node.clientWidth === 0) return
     const centre = Math.abs(node.scrollLeft) + node.clientWidth / 2
-    const next = clamp(Math.floor(centre / thumbPitch(node)), last)
+    const next =
+      starts === null
+        ? clamp(Math.floor(centre / thumbPitch(node, 1)), last)
+        : thumbAt(node, starts, centre)
     if (Math.abs(next - middle) > THUMB_WINDOW / 2) setScrolled({ at, middle: next })
   }
   const onStripDown = (event: PointerEvent<HTMLDivElement>): void => {
@@ -350,7 +480,7 @@ export function Lightbox({
       // Only now: a capture from the start would take the click away from the thumbnail.
       event.currentTarget.setPointerCapture?.(event.pointerId)
     }
-    const steps = Math.round(dx / (strip === null ? THUMB_PITCH : thumbPitch(strip)))
+    const steps = Math.round(dx / (strip === null ? THUMB_PITCH : thumbPitch(strip, meanRatio)))
     go(drag.from + (rtl(event.currentTarget) ? steps : -steps))
   }
   // The click that ends a drag must not jump to the thumbnail under the pointer.
@@ -362,6 +492,39 @@ export function Lightbox({
   const to = Math.min(middle + THUMB_WINDOW + 1, items.length)
   // Hidden chrome keeps its place, so the picture does not jump; inert takes it out of the tab order.
   const chromeClass = chromeShown ? '' : 'pointer-events-none opacity-0'
+  const onStage = variant === 'stage'
+  const arrow = (side: 'start' | 'end'): ReactNode => {
+    if (lone || arrows === 'never') return null
+    const atEnd = side === 'start' ? at === 0 : at === last
+    const gone = atEnd && arrowsAtEnds === 'hidden'
+    return (
+      <Button
+        variant="ghost"
+        shape="icon"
+        aria-label={t(side === 'start' ? 'common.previous' : 'common.next')}
+        disabled={atEnd}
+        onClick={() => go(side === 'start' ? at - 1 : at + 1)}
+        inert={!chromeShown}
+        {...(gone ? { 'data-arrow-gone': '' } : {})}
+        className={cn(
+          'transition-opacity duration-fast',
+          onStage && STAGE_BUTTON,
+          arrows === 'fine' && 'pointer-coarse:hidden',
+          gone && 'invisible',
+          chromeClass,
+        )}
+      >
+        <Chevron turn={side} />
+      </Button>
+    )
+  }
+  const previousArrow = arrow('start')
+  const nextArrow = arrow('end')
+  const counter = lone ? null : (
+    <span aria-live="polite" className="shrink-0 text-xs text-muted-foreground tabular-nums">
+      {t('lightbox.position', at + 1, items.length)}
+    </span>
+  )
   const stage: LightboxImageProps = {
     src: item.src,
     alt: item.alt,
@@ -390,7 +553,8 @@ export function Lightbox({
             ref={popupRef}
             data-slot="lightbox"
             data-chrome={chromeShown ? 'shown' : 'hidden'}
-            className={lightboxVariants()}
+            data-variant={variant}
+            className={lightboxVariants({ variant })}
             onKeyDown={onKeyDown}
           >
             <header
@@ -400,43 +564,31 @@ export function Lightbox({
                 chromeClass,
               )}
             >
-              <DialogTitle className="min-w-0 flex-1 truncate">{label}</DialogTitle>
-              {lone ? null : (
-                <span
-                  aria-live="polite"
-                  className="shrink-0 text-xs text-muted-foreground tabular-nums"
-                >
-                  {t('lightbox.position', at + 1, items.length)}
-                </span>
-              )}
+              <DialogTitle className={labelHidden ? 'sr-only' : 'min-w-0 flex-1 truncate'}>
+                {label}
+              </DialogTitle>
+              {labelHidden ? <div className="min-w-0 flex-1">{counter}</div> : counter}
               {actions === undefined ? null : (
                 <div className="flex shrink-0 items-center gap-1">{actions}</div>
               )}
-              <DialogClose />
+              <DialogClose {...(onStage ? { className: STAGE_BUTTON } : {})} />
             </header>
             <div
               className={cn(
                 'grid min-h-0 flex-1 items-center gap-2',
-                lone ? 'grid-cols-1' : 'grid-cols-[auto_minmax(0,1fr)_auto]',
+                lone || arrows === 'never' ? 'grid-cols-1' : 'grid-cols-[auto_minmax(0,1fr)_auto]',
+                arrows === 'fine' && 'pointer-coarse:grid-cols-1',
               )}
             >
-              {lone ? null : (
-                <Button
-                  variant="ghost"
-                  shape="icon"
-                  aria-label={t('common.previous')}
-                  disabled={at === 0}
-                  onClick={() => go(at - 1)}
-                  inert={!chromeShown}
-                  className={cn('transition-opacity duration-fast', chromeClass)}
-                >
-                  <Chevron turn="start" />
-                </Button>
-              )}
+              {previousArrow}
               <figure
                 className={cn(
                   'm-0 flex h-full min-h-0 flex-col items-center justify-center gap-2',
-                  swipeDownToClose ? 'touch-none' : 'touch-pan-y',
+                  isZoomed
+                    ? 'touch-auto'
+                    : swipeDownToClose
+                      ? 'touch-pinch-zoom'
+                      : 'touch-pan-y touch-pinch-zoom',
                 )}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
@@ -460,19 +612,7 @@ export function Lightbox({
                   </figcaption>
                 )}
               </figure>
-              {lone ? null : (
-                <Button
-                  variant="ghost"
-                  shape="icon"
-                  aria-label={t('common.next')}
-                  disabled={at === last}
-                  onClick={() => go(at + 1)}
-                  inert={!chromeShown}
-                  className={cn('transition-opacity duration-fast', chromeClass)}
-                >
-                  <Chevron turn="end" />
-                </Button>
-              )}
+              {nextArrow}
             </div>
             {showStrip && (
               // The drag is heard here, around the list, as its thumbnails' events pass through.
@@ -495,13 +635,18 @@ export function Lightbox({
                   aria-label={t('lightbox.pictures')}
                   inert={!chromeShown}
                   className={cn(
-                    'm-0 flex shrink-0 touch-pan-y list-none gap-2 overflow-x-auto p-1 transition-opacity duration-fast select-none [--basalt-lightbox-thumb:--spacing(14)] pointer-coarse:[--basalt-lightbox-thumb:--spacing(16)]',
+                    'm-0 flex shrink-0 touch-pan-y list-none gap-2 overflow-x-auto p-1 transition-opacity duration-fast select-none',
+                    THUMB_HEIGHT[thumbSize],
                     chromeClass,
                   )}
                   onScroll={onStripScroll}
                 >
                   {from > 0 && (
-                    <li aria-hidden="true" className="shrink-0" style={{ width: thumbRun(from) }} />
+                    <li
+                      aria-hidden="true"
+                      className="shrink-0"
+                      style={{ width: thumbRun(from, heights(0, from)) }}
+                    />
                   )}
                   {items.slice(from, to).map((thumb, offset) => {
                     const i = from + offset
@@ -518,8 +663,12 @@ export function Lightbox({
                           aria-label={thumb.alt}
                           aria-current={i === at}
                           onClick={() => go(i)}
+                          style={
+                            thumbShape === 'ratio' ? { aspectRatio: thumb.ratio ?? 1 } : undefined
+                          }
                           className={cn(
-                            'block size-14 overflow-hidden rounded-ctrl border border-border focus-ring pointer-coarse:size-16',
+                            'block h-(--basalt-lightbox-thumb) overflow-hidden rounded-ctrl border border-border focus-ring',
+                            thumbShape === 'square' && 'w-(--basalt-lightbox-thumb)',
                             i === at ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100',
                           )}
                         >
@@ -532,7 +681,7 @@ export function Lightbox({
                     <li
                       aria-hidden="true"
                       className="shrink-0"
-                      style={{ width: thumbRun(items.length - to) }}
+                      style={{ width: thumbRun(items.length - to, heights(to, items.length)) }}
                     />
                   )}
                 </ul>

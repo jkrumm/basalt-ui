@@ -417,7 +417,7 @@ describe('lightbox: what a public photo viewer adds', () => {
     expect(asked).toEqual(['false:escape-key'])
   })
 
-  test('tapTogglesChrome: a touch tap hides and shows the chrome, a mouse click and a drag do not', () => {
+  test('tapTogglesChrome: a touch tap hides and shows the chrome, a mouse click and a drag do not', async () => {
     const changes: boolean[] = []
     render(<Viewer tapTogglesChrome onChromeChange={(c) => changes.push(c)} />)
     const stage = popup().querySelector('figure') as HTMLElement
@@ -425,11 +425,16 @@ describe('lightbox: what a public photo viewer adds', () => {
     tap(stage, 'mouse')
     tap(stage, 'touch', 4, 40)
     expect(popup().dataset['chrome']).toBe('shown')
+    await doubleTapWait()
+    expect(popup().dataset['chrome']).toBe('shown')
     tap(stage)
+    expect(popup().dataset['chrome']).toBe('shown')
+    await doubleTapWait()
     expect(popup().dataset['chrome']).toBe('hidden')
     expect(popup().querySelector('header')?.hasAttribute('inert')).toBe(true)
     expect(popup().querySelector('ul[aria-label="Pictures"]')?.hasAttribute('inert')).toBe(true)
     tap(stage)
+    await doubleTapWait()
     expect(popup().dataset['chrome']).toBe('shown')
     expect(changes).toEqual([false, true])
   })
@@ -452,7 +457,8 @@ describe('lightbox: what a public photo viewer adds', () => {
     expect(asked).toEqual([])
     rerender(<Viewer swipeDownToClose onOpenChange={onOpenChange} />)
     const stage = popup().querySelector('figure') as HTMLElement
-    expect(stage.className).toContain('touch-none')
+    expect(stage.className).toContain('touch-pinch-zoom')
+    expect(stage.className).not.toContain('touch-pan-y')
     tap(stage, 'touch', 0, 40)
     tap(stage, 'touch', 120, 130)
     expect(asked).toEqual([])
@@ -477,6 +483,119 @@ describe('lightbox: what a public photo viewer adds', () => {
     } finally {
       Element.prototype.scrollIntoView = scroll
     }
+  })
+})
+
+/** Longer than the wait for a second tap. */
+const doubleTapWait = (): Promise<void> => act(() => Bun.sleep(320))
+
+/** Runs `body` with the page pinch-zoomed to `scale`. */
+function zoomedTo(scale: number, body: () => void): void {
+  const own = Object.getOwnPropertyDescriptor(window, 'visualViewport')
+  const viewport = Object.assign(new EventTarget(), { scale })
+  Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport })
+  try {
+    body()
+  } finally {
+    if (own) Object.defineProperty(window, 'visualViewport', own)
+    else Reflect.deleteProperty(window, 'visualViewport')
+  }
+}
+
+describe('lightbox: what a fixed black photo viewer needs', () => {
+  test('arrows can be left out, always or on a coarse pointer', () => {
+    const { rerender } = render(<Viewer arrows="never" />)
+    expect(popup().querySelector('[aria-label="Previous"], [aria-label="Next"]')).toBeNull()
+    fireEvent.keyDown(popup(), { key: 'ArrowRight' })
+    expect(stageImg().getAttribute('src')).toBe('b.jpg')
+    rerender(<Viewer arrows="fine" />)
+    expect(button('Previous').className).toContain('pointer-coarse:hidden')
+    expect(button('Next').className).toContain('pointer-coarse:hidden')
+  })
+
+  test('arrowsAtEnds hidden: the arrow with nowhere to go is invisible in its place', () => {
+    render(<Viewer arrowsAtEnds="hidden" />)
+    expect(button('Previous').className).toContain('invisible')
+    expect(button('Next').className).not.toContain('invisible')
+    button('Next').focus()
+    fireEvent.keyDown(popup(), { key: 'End' })
+    expect(button('Next').className).toContain('invisible')
+    expect(button('Previous').className).not.toContain('invisible')
+    expect(document.activeElement).toBe(popup())
+  })
+
+  test('labelHidden keeps the name for assistive tech only', () => {
+    render(<Viewer labelHidden />)
+    const title = popup().querySelector('[data-slot="dialog-title"]') as HTMLElement
+    expect(title.className).toContain('sr-only')
+    expect(popup().getAttribute('aria-labelledby')).toBe(title.id)
+  })
+
+  test('variant stage re-points surface and ink, and tints the own buttons', () => {
+    render(<Viewer variant="stage" />)
+    expect(popup().dataset['variant']).toBe('stage')
+    expect(popup().className).toContain('[--basalt-raised:black]')
+    expect(popup().className).toContain('[--basalt-ink:white]')
+    // App controls inside the stage read these too: none may keep its light-scheme value.
+    for (const token of ['field', 'segment', 'inset', 'card-face', 'good', 'warn', 'bad', 'info']) {
+      expect(popup().className).toContain(`[--basalt-${token}:`)
+    }
+    for (const name of ['Previous', 'Next', 'Close']) {
+      expect(button(name).className).toContain('bg-foreground/10')
+    }
+  })
+
+  test('a double tap toggles nothing', async () => {
+    render(<Viewer tapTogglesChrome />)
+    const stage = popup().querySelector('figure') as HTMLElement
+    tap(stage)
+    tap(stage)
+    await doubleTapWait()
+    expect(popup().dataset['chrome']).toBe('shown')
+  })
+
+  test('a second finger calls the gesture off', () => {
+    render(<Viewer />)
+    const stage = popup().querySelector('figure') as HTMLElement
+    const finger = { pointerType: 'touch', pointerId: 1, isPrimary: true }
+    fireEvent.pointerDown(stage, { ...finger, clientX: 200, clientY: 0 })
+    fireEvent.pointerDown(stage, { ...finger, pointerId: 2, isPrimary: false })
+    fireEvent.pointerUp(stage, { ...finger, clientX: 0, clientY: 0 })
+    expect(stageImg().getAttribute('src')).toBe('a.jpg')
+  })
+
+  test('while pinch-zoomed no drag pages or closes, no tap toggles, and the finger pans', async () => {
+    const asked: boolean[] = []
+    let stage: HTMLElement | null = null
+    zoomedTo(2, () => {
+      render(<Viewer tapTogglesChrome swipeDownToClose onOpenChange={(o) => asked.push(o)} />)
+      stage = popup().querySelector('figure') as HTMLElement
+      expect(stage.className).toContain('touch-auto')
+      tap(stage, 'touch', -200, 0)
+      tap(stage, 'touch', 0, 200)
+      tap(stage)
+    })
+    await doubleTapWait()
+    expect(stageImg().getAttribute('src')).toBe('a.jpg')
+    expect(asked).toEqual([])
+    expect(popup().dataset['chrome']).toBe('shown')
+  })
+
+  test('pinch zoom stays open on the picture', () => {
+    render(<Viewer />)
+    expect((popup().querySelector('figure') as HTMLElement).className).toContain('touch-pinch-zoom')
+  })
+
+  test('thumbShape ratio and thumbSize sm: the thumbnail keeps the picture ratio at 40 px', () => {
+    const items = [
+      { src: 'a.jpg', alt: 'A', ratio: 1.5 },
+      { src: 'b.jpg', alt: 'B', ratio: 0.75 },
+    ]
+    render(<Viewer items={items} thumbShape="ratio" thumbSize="sm" />)
+    expect(button('A').style.aspectRatio).toContain('1.5')
+    expect(button('B').style.aspectRatio).toContain('0.75')
+    expect(button('A').className).not.toContain('w-(--basalt-lightbox-thumb)')
+    expect(strip().className).toContain('[--basalt-lightbox-thumb:--spacing(10)]')
   })
 })
 

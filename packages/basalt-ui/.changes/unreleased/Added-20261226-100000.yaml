@@ -1,0 +1,5 @@
+kind: Added
+body: "`Lightbox` draws a fixed black photo viewer: `variant=\"stage\"`, `labelHidden`, `arrows`, `arrowsAtEnds`, `thumbShape=\"ratio\"` (with an item's `ratio`) and `thumbSize`."
+time: 2026-12-26T10:00:00.000000+01:00
+custom:
+    Issues: "11748"
