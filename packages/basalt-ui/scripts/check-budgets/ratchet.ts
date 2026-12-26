@@ -39,7 +39,7 @@ export function gitBase(file: string): string | null {
  * `null` when the base imports a module this branch deleted: that base cannot be evaluated, and the
  * rows it held have no ceiling to be raised from.
  */
-async function loadBase(file: string, source: string): Promise<AreaModule | null> {
+export async function loadBase(file: string, source: string): Promise<AreaModule | null> {
   const anchored = source.replace(
     /\bfrom\s*(['"])([^'"]+)\1/g,
     (_, quote: string, spec: string) => {

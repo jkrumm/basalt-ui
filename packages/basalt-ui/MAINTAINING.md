@@ -98,7 +98,9 @@ type or helper an app needs is published by the entry that uses it.
   and fails a rise that new files do not cover, and a file with no reason, no repo, or argo with no plan row.
   A gap only argo has, decided by the owner as its own plan row on this library, names `"repo": "argo"` and
   `"row": "argo:<row id>"` instead of a repo that has not adopted it. Lowering a
-  ceiling is still an edit of the literal; the reason of a raise goes in its file, not in a comment.
+  ceiling is still an edit of the literal; the reason of a raise goes in its file, not in a comment. The one
+  exception to "never edit the number" is the fold before a release (`bun packages/basalt-ui/scripts/check-budgets.ts --fold`):
+  it adds each row's raises to its literal and deletes the files, so no ceiling moves. Their reasons stay in git history.
 - `./controls` resolves with no peer but React: `check-dist-layering.mjs` walks the built graph and
   `pack-test.sh` renders one with every other peer absent.
 
