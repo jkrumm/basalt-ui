@@ -254,13 +254,7 @@ describe('buildPlan', () => {
     expect(plan.quality.shards).toEqual([])
     const out = outputs(plan)
     expect([out['layout_jobs'], out['browser_jobs'], out['quality_jobs']]).toEqual(['0', '0', '0'])
-    expect(planJobs(plan).map((job) => job.name)).toEqual([
-      'checks',
-      'unit',
-      'node-cli',
-      'site',
-      'gate',
-    ])
+    expect(planJobs(plan).map((job) => job.name)).toEqual(['checks', 'unit', 'site', 'gate'])
   })
 
   it('a site-only change starts the Astro job with no part to measure', () => {
@@ -288,7 +282,6 @@ describe('planJobs', () => {
     expect(jobs.map((job) => job.name)).toEqual([
       'checks',
       'unit',
-      'node-cli',
       'site',
       'gate',
       ...Array.from({ length: LAYOUT_JOBS }, (_, i) => `layout (${i + 1}/${LAYOUT_JOBS})`),
@@ -346,6 +339,40 @@ describe('the workflow and the job list', () => {
       .filter((step) => !/^        if: .*matrix\.kind/m.test(step))
       .map((step) => step.split('\n')[0])
     expect(unconditional).toEqual(['Checkout', 'Setup'])
+  })
+
+  const stepsOf = (kind: string): string[] =>
+    steps.split(/^      - name: /m).filter((step) => step.includes(`matrix.kind == '${kind}'`))
+
+  it('gate runs the no-Bun smoke on the pack test tarball, under the engines floor set up after it', () => {
+    const gate = stepsOf('gate').map((step) => step.split('\n')[0])
+    expect(gate.slice(-3)).toEqual([
+      'Pack test (dist resolution gate)',
+      'Setup Node.js 22.18.0 (the engines floor)',
+      'init, sync, doctor and lint with no Bun on PATH',
+    ])
+    expect(stepsOf('gate').at(-1)).toContain('scripts/node-cli-smoke.sh')
+  })
+
+  it('asks a dispatch for planned jobs alone', () => {
+    const names = planJobs(buildPlan(input({ mode: 'master' }))).map((job) => job.name)
+    expect(STATIC_JOBS.filter((name) => !names.includes(name))).toEqual([])
+  })
+
+  it('saves the browser cache off pull requests alone, keyed on the exact playwright-core version', () => {
+    expect(steps).not.toMatch(/uses: actions\/cache@/)
+    const save = steps.split(/^      - name: /m).at(-1) as string
+    expect(save).toStartWith('Save Playwright browsers')
+    expect(save).toContain("github.event_name != 'pull_request'")
+    const keys = [...workflow.matchAll(/key: (playwright-shell-.*)$/gm)].map((m) => m[1])
+    expect(new Set(keys)).toEqual(
+      new Set(['playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}']),
+    )
+    // a range would key on the text of the range, not on the browser revision installed
+    const root = JSON.parse(readFileSync(join(import.meta.dir, '../package.json'), 'utf8')) as {
+      devDependencies: Record<string, string>
+    }
+    expect(root.devDependencies['playwright-core']).toMatch(/^\d+\.\d+\.\d+$/)
   })
 })
 

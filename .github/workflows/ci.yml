@@ -143,7 +143,7 @@ jobs:
             -f description="full-suite run of ${GITHUB_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
   # A pull request's caches are its own; the ones every branch reads are saved on master. A push that skipped `parts`
-  # saves the headless shell here, when the lockfile's entry is missing. WebKit's packages are saved by the nightly.
+  # saves the headless shell here, when the entry of the Playwright version is missing. WebKit's packages are saved by the nightly.
   warm:
     needs: proven
     if: needs.proven.outputs.run != ''
@@ -154,12 +154,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Read the Playwright version
+        id: playwright
+        run: echo "version=$(jq -r '.devDependencies["playwright-core"]' package.json)" >> "$GITHUB_OUTPUT"
+
       - name: Look up the Playwright browsers
         id: shell
         uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
           lookup-only: true
 
       - name: Setup
@@ -238,18 +242,25 @@ jobs:
         timeout-minutes: 13
         uses: ./.github/actions/setup
 
-      # `checks` builds after its first static gates, `gate` builds inside `make ci-gate` and `node-cli` builds as it packs.
+      # `checks` builds after its first static gates and `gate` builds inside `make ci-gate`.
       - name: Build package
         if: contains(fromJSON('["unit","site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
         run: bun --filter basalt-ui build
 
-      # The cache key is the lockfile, which pins playwright-core and so the browser revision.
-      - name: Cache Playwright browsers
-        if: contains(fromJSON('["site","gate","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
-        uses: actions/cache@v6
+      # The cache key is the version of the root's playwright-core, which every installer and launcher uses and which pins the
+      # browser revision. A pull request only restores: its own saves filled the repository's 10 GB (the save is the last step).
+      - name: Read the Playwright version
+        id: playwright
+        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
+        run: echo "version=$(jq -r '.devDependencies["playwright-core"]' package.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Playwright browsers
+        id: shell
+        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind)
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-shell-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       # The suites run on Playwright's chromium-headless-shell (BASALT_TEST_BROWSER defaults to shell), not the runner's Chrome:
       # measured identical results at about half the memory (AGENTS.md Gotchas). `make browser-shell` is the one install step
@@ -413,29 +424,6 @@ jobs:
           UNIT_PEAK_MIB: 16384
         run: bun scripts/unit-test.ts --build-gate
 
-      # ---- node-cli ----
-      # The CLI under Node with no Bun on PATH, at the engines.node floor (22.18, the first with type stripping on): Bun packs the tarball (prepack builds it), then a
-      # scratch npm app runs init, sync, doctor and lint through the local bin, ages the install the way an
-      # upgrade finds it, and proves sync heals it (packages/basalt-ui/scripts/node-cli-smoke.sh).
-      - name: Build and pack the package
-        if: matrix.kind == 'node-cli'
-        working-directory: packages/basalt-ui
-        run: bun pm pack
-
-      - name: Setup Node.js 22.18.0 (the engines floor)
-        if: matrix.kind == 'node-cli'
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22.18.0'
-
-      - name: init, sync, doctor and lint with no Bun on PATH
-        if: matrix.kind == 'node-cli'
-        working-directory: packages/basalt-ui
-        run: |
-          NODE_ONLY="$(mktemp -d)"
-          for tool in node npm npx; do ln -s "$(command -v "$tool")" "$NODE_ONLY/$tool"; done
-          env PATH="$NODE_ONLY:/usr/bin:/bin" bash scripts/node-cli-smoke.sh "$(ls basalt-ui-*.tgz)"
-
       # ---- site ----
       # The site profile's proof (apps/marketing, basalt-ui.com): build the site on the built package and
       # hold its measured numbers to apps/marketing/site-budgets.json — zero module JavaScript on a page
@@ -504,6 +492,23 @@ jobs:
       - name: Pack test (dist resolution gate)
         if: matrix.kind == 'gate'
         run: bun --filter basalt-ui pack-test
+
+      # The CLI under Node with no Bun on PATH, at the engines.node floor (22.18, the first with type stripping on): in the tarball
+      # the pack test just built, a scratch npm app runs init, sync, doctor and lint through the local bin, ages the install the
+      # way an upgrade finds it, and proves sync heals it (packages/basalt-ui/scripts/node-cli-smoke.sh). Last: it swaps the Node.
+      - name: Setup Node.js 22.18.0 (the engines floor)
+        if: matrix.kind == 'gate'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22.18.0'
+
+      - name: init, sync, doctor and lint with no Bun on PATH
+        if: matrix.kind == 'gate'
+        working-directory: packages/basalt-ui
+        run: |
+          NODE_ONLY="$(mktemp -d)"
+          for tool in node npm npx; do ln -s "$(command -v "$tool")" "$NODE_ONLY/$tool"; done
+          env PATH="$NODE_ONLY:/usr/bin:/bin" bash scripts/node-cli-smoke.sh "$(ls basalt-ui-*.tgz)"
 
       # ---- layout ----
       # The layout suite (real browser geometry). The plan splits its files into shards by measured seconds (scripts/ci-weights.json), three
@@ -614,6 +619,16 @@ jobs:
           include-hidden-files: true # the directory's name starts with a dot: without this nothing is uploaded
           if-no-files-found: ignore
           overwrite: true
+
+      # ---- every job with a browser ----
+      # After the job's last installer (the shell, WebKit, `make quality-matrix`). An unproven push and the nightly save;
+      # a proven push runs no job here, and job `warm` saves for it.
+      - name: Save Playwright browsers
+        if: contains(fromJSON('["site","layout","browser","quality-matrix","astro-matrix"]'), matrix.kind) && github.event_name != 'pull_request' && steps.shell.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
   # The one result: fails unless the plan and every job of the matrix succeeded (a job fail-fast cancelled is no success, so a
   # red pull request run ends `failure`), so a green ci.yml run still means everything that was selected passed. It also proves the shards ran

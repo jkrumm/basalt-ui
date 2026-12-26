@@ -47,7 +47,7 @@ const NOTES_JOB = 'notes'
 /** The step of job `proven` that runs only when the push stood on its pull request's run: how a later dispatch reads that. */
 export const PULL_STEP = "Stood on the pull request's run"
 /** What a reduced dispatch leaves out: the static jobs and the unit suite, whole on every other run. */
-export const STATIC_JOBS = ['checks', 'unit', 'node-cli', 'site', 'gate'] as const
+export const STATIC_JOBS = ['checks', 'unit', 'site', 'gate'] as const
 /** GitHub lists at most this many files of a comparison and says nothing about the rest. */
 const COMPARE_FILES = 300
 
