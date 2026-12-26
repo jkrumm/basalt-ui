@@ -1,0 +1,6 @@
+{
+  "reason": "Issue 10853: a sparkline's threshold name measures itself and takes the edge its line leaves clear, which the table's sparkline kind carries (CI measured data-table-body further at 305705 B against 303600 B plus headroom)",
+  "by": {
+    "data-table-body.further": 600
+  }
+}
