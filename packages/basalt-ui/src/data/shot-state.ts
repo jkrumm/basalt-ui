@@ -1,7 +1,8 @@
 /**
  * `shotState`: the page side of `basalt-ui shot`'s `?shot-state=<phase>`. A shot reloads each route
  * with `?shot-state=empty|loading|error` to see a state the live data never reaches; the page only
- * obeys when it routes its query result through here. It acts when the shot runner has marked the
+ * obeys where a frame takes the query as its `phase`, and for text drawn outside a frame when it routes
+ * its query result through here. It acts when the shot runner has marked the
  * page (an init script sets `window.__basaltShot` before any page script), so a production URL that
  * carries the parameter renders what the query returned.
  *
@@ -9,29 +10,12 @@
  * dev-only branch would be folded away and the state could never be forced.
  */
 import type { QueryStateLike } from '../core/ports'
-
-/** The window flag the shot runner sets before any page script. */
-export const SHOT_FLAG = '__basaltShot'
-
-/** The query parameter a shot appends to a route to ask for a state. */
-export const SHOT_PARAM = 'shot-state' as const
+import { askedShot, FORCED_ERROR, SHOT_FLAG, SHOT_PARAM } from '../core/shot-flag'
 
 /** The phase fields of a settled, error-free result. */
 const CLEAR = { isPending: false, isError: false, isRefetchError: false, error: null } as const
 
-const FORCED = ['empty', 'loading', 'error'] as const
-
-/** The message of the error a forced `error` phase carries: a server's cause, not the parameter's name. */
-const FORCED_ERROR = 'The server did not answer. Try again in a minute.'
-type Forced = (typeof FORCED)[number]
-
-/** What the runner asked for, or null: not a shot, no parameter, or a value that is not a phase. */
-function asked(): Forced | null {
-  if (typeof window === 'undefined') return null
-  if ((window as unknown as Record<string, unknown>)[SHOT_FLAG] !== true) return null
-  const value = new URLSearchParams(window.location.search).get(SHOT_PARAM)
-  return FORCED.find((phase) => phase === value) ?? null
-}
+export { SHOT_FLAG, SHOT_PARAM }
 
 type ShotStateOptions<Data> = {
   /** The `data` an empty phase carries, of the query's own type. Defaults to the loaded data emptied in place (see `emptyShape`); pass it for a shape that rule does not empty. */
@@ -129,7 +113,7 @@ export function shotState<T extends QueryStateLike & { data?: unknown }>(
   result: T,
   options: ShotStateOptions<T['data']> = {},
 ): T {
-  const phase = asked()
+  const phase = askedShot()
   if (phase === null) return result
   if (phase === 'loading') {
     return {

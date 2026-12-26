@@ -9,7 +9,7 @@ export const STATES = [
   'loading',
   'error',
 ] as const
-/** The states a page reaches with `?shot-state=<phase>`: an anchor declares them with `data-phase` or `data-shot-states`, and the page obeys through `shotState` (`basalt-ui/data`) on its query result. */
+/** The states a page reaches with `?shot-state=<phase>`: an anchor declares them with `data-phase` or `data-shot-states`, a frame obeys by itself when its `phase` is the query, and `shotState` (`basalt-ui/data`) is for text drawn outside a frame. */
 export const URL_STATES = ['empty', 'loading', 'error'] as const
 
 /**

@@ -1,0 +1,5 @@
+kind: Changed
+body: A card, chart, stat, list or table that takes your query as its phase now shows the loading, empty and error states basalt-ui shot asks for, so the query no longer has to go through shotState; keep shotState for text the page draws outside those parts.
+time: 2026-12-26T03:54:53.27749+01:00
+custom:
+    Issues: "11266"
