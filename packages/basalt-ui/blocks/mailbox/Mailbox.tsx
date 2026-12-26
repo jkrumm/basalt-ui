@@ -1,19 +1,21 @@
-import { persisted, useFormat, useControl } from 'basalt-ui'
+import { notify, persisted, useFormat, useControl } from 'basalt-ui'
 import { Composer } from 'basalt-ui/ai'
 import { MailList, MailThread } from 'basalt-ui/cards'
 import type { MailItem, MailMessage, QueryStateLike } from 'basalt-ui/cards'
 import { FormRow, useFormDraft } from 'basalt-ui/controls'
 import type { NavTarget } from 'basalt-ui'
 import { useAppForm } from 'basalt-ui/form'
-import { EmptyState, Page, PageBar, Peek, SplitPage, useSizeClass } from 'basalt-ui/page'
+import { EmptyState, Page, PageBar, Peek, SplitPage, useQueue, useSizeClass } from 'basalt-ui/page'
 import { Card } from 'basalt-ui/ui/card'
 import { Skeleton } from 'basalt-ui/ui/skeleton'
 import { defineControls, field } from 'basalt-ui/router'
+import { useHotkey } from 'basalt-ui/shell'
 import { BulkBar } from 'basalt-ui/table'
 import { Button } from 'basalt-ui/ui/button'
 import { EntityChip, EntityTitle } from 'basalt-ui/ui/entity'
 import { Input } from 'basalt-ui/ui/input'
 import { ScrollArea } from 'basalt-ui/ui/scroll-area'
+import { RichTooltip } from 'basalt-ui/ui/tooltip'
 import { VirtualList } from 'basalt-ui/ui/virtual-list'
 import {
   Archive,
@@ -277,6 +279,8 @@ function Reader({
   supplierHref,
   attachmentHref,
   onPatch,
+  onArchive,
+  onDelete,
   reply,
   words,
 }: {
@@ -284,6 +288,8 @@ function Reader({
   supplierHref: (supplierId: string) => NavTarget
   attachmentHref: (file: Attachment) => string
   onPatch: (patch: Patch) => void
+  onArchive: () => void
+  onDelete: () => void
   reply: ReactNode
   words: MailboxWords
 }): ReactElement {
@@ -311,15 +317,20 @@ function Reader({
               )}
             </div>
             <div className="flex shrink-0 gap-0.5">
-              <Button
-                variant="ghost"
-                size="sm"
-                shape="icon"
-                aria-label={words.reader.archive}
-                onClick={() => onPatch({ folder: 'archive' })}
+              <RichTooltip
+                title={words.reader.archive}
+                {...(c.folder !== 'archive' && { shortcut: 'E' })}
               >
-                <Archive aria-hidden="true" />
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  shape="icon"
+                  aria-label={words.reader.archive}
+                  onClick={onArchive}
+                >
+                  <Archive aria-hidden="true" />
+                </Button>
+              </RichTooltip>
               <Button
                 variant="ghost"
                 size="sm"
@@ -344,7 +355,7 @@ function Reader({
                 size="sm"
                 shape="icon"
                 aria-label={words.reader.delete}
-                onClick={() => onPatch({ deleted: true })}
+                onClick={onDelete}
               >
                 <Trash2 aria-hidden="true" />
               </Button>
@@ -395,8 +406,7 @@ export function Mailbox({
   const needle = values.search.trim().toLowerCase()
   const inFolder = (c: Conversation): boolean =>
     values.folder === 'starred' ? c.starred && c.folder !== 'archive' : c.folder === values.folder
-  const shown = all
-    .filter(inFolder)
+  const found = all
     .filter(
       (c) =>
         needle === '' ||
@@ -406,6 +416,7 @@ export function Mailbox({
         c.messages.some((m) => m.from.name.toLowerCase().includes(needle)),
     )
     .toSorted((a, b) => latest(b) - latest(a))
+  const shown = found.filter(inFolder)
   const open = all.find((c) => c.id === values.mail)
   const contacts = [
     ...new Map(
@@ -467,6 +478,78 @@ export function Mailbox({
   const draftKey = `ref-mail:${kind ?? 'none'}:${kind === 'new' ? 'new' : (open?.id ?? '')}`
   const inline = kind !== null && kind !== 'new' && home === 'inline' && !compact
   const close = (): void => composeField.clear()
+
+  const openMail = (id: string): void => {
+    patch([id], { unread: false })
+    if (id !== open?.id) composeField.clear()
+    mail.choose(id)
+  }
+  useQueue({
+    // Unstarring has no Undo, so the open conversation keeps its place in Starred until the reader moves on.
+    ids:
+      query.data &&
+      found
+        .filter(
+          (c) =>
+            inFolder(c) ||
+            (values.folder === 'starred' && c.id === values.mail && c.folder !== 'archive'),
+        )
+        .map((c) => c.id),
+    open: values.mail === '' ? null : values.mail,
+    onOpen: (id) => (id === null ? mail.clear() : openMail(id)),
+    view: `${values.folder}\n${needle}`,
+  })
+
+  /** Archive and delete, from the reader, a row or the bulk bar: each one says what happened and offers Undo. */
+  const lastToast = useRef<string | null>(null)
+  const act = (ids: readonly string[], kind: 'archive' | 'delete'): void => {
+    const moved = all
+      .filter((c) => ids.includes(c.id) && (kind === 'delete' || c.folder !== 'archive'))
+      .map((c) => c.id)
+    if (moved.length === 0) return
+    const before = patches
+    const reopen = moved.includes(values.mail) ? values.mail : null
+    patch(moved, kind === 'delete' ? { deleted: true } : { folder: 'archive' })
+    const done =
+      kind === 'delete' ? words.toast.deleted(moved.length) : words.toast.archived(moved.length)
+    lastToast.current = notify('success', {
+      // A phone has no Z key to name.
+      message: compact ? done : `${done} ${words.toast.undoKey}`,
+      undo: {
+        revert: () => {
+          setPatches((now) => ({
+            ...now,
+            ...Object.fromEntries(
+              moved.map((id) => {
+                // Only what the act changed goes back: a star set since stays.
+                const { folder: _folder, deleted: _deleted, ...rest } = now[id] ?? {}
+                const { folder, deleted } = before[id] ?? {}
+                return [id, { ...rest, ...(folder && { folder }), ...(deleted && { deleted }) }]
+              }),
+            ),
+          }))
+          if (reopen !== null) mail.choose(reopen)
+        },
+      },
+    })
+  }
+  useHotkey(
+    'E',
+    () => {
+      if (open !== undefined) act([open.id], 'archive')
+    },
+    {
+      enabled: open !== undefined && open.folder !== 'archive' && kind === null,
+      meta: { name: words.reader.archive },
+    },
+  )
+  useHotkey(
+    'Z',
+    () => {
+      if (lastToast.current !== null) notify.undo(lastToast.current)
+    },
+    { enabled: kind === null, meta: { name: words.toast.undo } },
+  )
 
   const reply = inline ? (
     <ComposeForm
@@ -562,11 +645,7 @@ export function Mailbox({
                       },
                     }))}
               active={open?.id ?? null}
-              onActiveChange={(id) => {
-                patch([id], { unread: false })
-                if (id !== open?.id) composeField.clear()
-                mail.choose(id)
-              }}
+              onActiveChange={openMail}
               selected={selected}
               onSelectedChange={setSelected}
               virtual={VirtualList}
@@ -576,7 +655,7 @@ export function Mailbox({
                   id: 'archive',
                   label: words.bulk.archive,
                   icon: Archive,
-                  run: (item) => patch([item.id], { folder: 'archive' }),
+                  run: (item) => act([item.id], 'archive'),
                 },
                 {
                   id: 'unread',
@@ -595,7 +674,7 @@ export function Mailbox({
                       label: words.bulk.archive,
                       icon: Archive,
                       run: () => {
-                        patch(selected, { folder: 'archive' })
+                        act(selected, 'archive')
                         setSelected([])
                       },
                     },
@@ -611,7 +690,7 @@ export function Mailbox({
                       icon: Trash2,
                       destructive: true,
                       run: () => {
-                        patch(selected, { deleted: true })
+                        act(selected, 'delete')
                         setSelected([])
                       },
                     },
@@ -645,6 +724,8 @@ export function Mailbox({
                 supplierHref={supplierHref}
                 attachmentHref={attachmentHref}
                 onPatch={(next) => patch([open.id], next)}
+                onArchive={() => act([open.id], 'archive')}
+                onDelete={() => act([open.id], 'delete')}
                 reply={reply}
                 words={words}
               />

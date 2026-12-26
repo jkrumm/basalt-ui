@@ -70,6 +70,7 @@
   "createChannel": "software-factory:apps/console/src/lib/live.ts",
   "createFormat": "rb:apps/web/src/lib/format.ts",
   "createQueryClient": "argo:apps/dashboard/src/lib/router.ts",
+  "useQueue": "basalt-ui:packages/basalt-ui/blocks/mailbox/Mailbox.tsx (archive and delete open the next conversation)",
   "createRunQueue": "home:apps/hub/web/src/lib/actions.ts (the hub's TV, audio and scene commands per room; the store this replaces, Issue 4444)",
   "createSyncedState": "argo:apps/dashboard/src/lib/queries/gym.ts",
   "DataPanel": "argo:apps/dashboard/src/routes/garmin-health.tsx",

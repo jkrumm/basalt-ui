@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "useQueue joins basalt-ui/page (issue 11875): one new hook that opens the next item when an act takes the open one out of a list. The export is the change, not a size regression to trim.",
+  "repo": "basalt-ui"
+}

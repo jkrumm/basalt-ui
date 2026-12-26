@@ -53,6 +53,7 @@ A recipe is the shipped answer to a pattern basalt composes but does not export:
 - [horizon](node_modules/basalt-ui/docs/recipes/horizon.md): one long series folded into stacked bands in a short row, for a dense run of values (load, traffic) read at a glance
 - [cursor-table](node_modules/basalt-ui/docs/recipes/cursor-table.md): a server table pages with a cursor, keeps its filters in the URL and loads more rows
 - [optimistic-list](node_modules/basalt-ui/docs/recipes/optimistic-list.md): a list adds and removes a row at once, and the delete undoes itself from its toast
+- [work-a-queue](node_modules/basalt-ui/docs/recipes/work-a-queue.md): a reader works through a list item by item (review, approve, archive) and the next one opens by itself
 - [loader-suspense](node_modules/basalt-ui/docs/recipes/loader-suspense.md): a route loader fills the query cache, and the page reads it with useSuspenseQuery
 - [card-regions](node_modules/basalt-ui/docs/recipes/card-regions.md): a card needs the shipped frame regions, or a hand-built frame from the same parts
 - [dashboard-cells](node_modules/basalt-ui/docs/recipes/dashboard-cells.md): a dense table needs a target bar, a status, run or day ticks, a sparkline, a delta, people, tags or a countdown

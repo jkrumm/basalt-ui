@@ -42,7 +42,8 @@ export const MAX_PROSE_LINES = 15
 // 52: area-fill and entry-sweep, the dotted or hatched area and the draw-in from the left as recipes on the site kit's masks.
 // 54: context-meter (a Waffle of one cell per thousand tokens) and horizon (a series folded into three bands).
 // 55: unit-bars, one block per counted thing, each on its own delay.
-export const MAX_RECIPES = 55
+// 56: work-a-queue, when the next item may open by itself (only after an act with Undo).
+export const MAX_RECIPES = 56
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/
