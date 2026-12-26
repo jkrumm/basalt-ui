@@ -2,6 +2,20 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.62.0](https://github.com/jkrumm/basalt-ui/compare/v3.61.0...v3.62.0) (2026-12-26)
+This release fixes code blocks, chats and charts, and lets a page declare a short reading pane to the screenshot check. A code block's first highlighting no longer freezes WebKit, the wheel over a chat's latest button scrolls the thread, and Enter selects a chart's focused datum.
+
+
+### Added
+
+* `basalt-ui shot detect` takes `data-shot-short="<reason>"` on a reading pane that holds one short document: its box is no empty region, every other check still reads it, and the run lists it. <!-- upstream: 11925 -->
+
+### Fixed
+
+* CodeBlock's first highlight no longer freezes the page in WebKit: the plain block paints first, and shiki runs on its Oniguruma wasm engine (a CSP without wasm-unsafe-eval keeps the JavaScript one). <!-- upstream: 11912 -->
+* A wheel over the latest button of a Conversation now scrolls the thread. <!-- upstream: 11956 -->
+* Enter selects the focused datum of a CartesianChart that takes both focus and selection; on the selected one it proposes null. <!-- upstream: 11929 -->
+* `Page fill="last"` skips a chart focus's live region when it picks the last block, so `{focus.live}` after a card no longer takes the leftover height from it. <!-- upstream: 11940 -->
 ## [3.61.0](https://github.com/jkrumm/basalt-ui/compare/v3.60.0...v3.61.0) (2026-12-26)
 An app can now show a chat with `Conversation` and one file's changes, also on a phone, with `DiffView`. Time-axis charts can compare a marked stretch, `Lightbox` can draw a fixed black photo viewer, and apps with many lazy routes preload far fewer files. A tab count can be capped, and display faults in charts, tabs and the combobox are fixed.
 
