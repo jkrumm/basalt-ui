@@ -1,0 +1,5 @@
+kind: Fixed
+body: A custom window of `RangeNavigator` keeps every point of its last day when the data is not at UTC midnight.
+time: 2026-12-26T15:39:20.391045+01:00
+custom:
+    Issues: "11943"

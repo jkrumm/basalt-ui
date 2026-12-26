@@ -487,7 +487,7 @@ export type ChartZone =
       to: number
       fill: string
       axis?: 'left' | 'right'
-      /** Names the band in the legend, its fill as the swatch, so a zone needs no always-`null` series. */
+      /** Names the band in the legend, its fill as the swatch, so a zone needs no always-`null` series. A toggle there hides the band and its edge ticks; the axis keeps its range. */
       legend?: string
       /** A rule along the band's top (the larger bound), bottom, or both. */
       edge?: { side: 'top' | 'bottom' | 'both'; color: SeriesColor; dashed?: boolean }

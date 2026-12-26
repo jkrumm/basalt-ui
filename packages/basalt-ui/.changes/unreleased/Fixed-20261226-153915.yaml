@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `ChartCard` that loads again holds the line footer of its last ready frame, also after that footer or its end label changed.
+time: 2026-12-26T15:39:15.480377+01:00
+custom:
+    Issues: "11943"

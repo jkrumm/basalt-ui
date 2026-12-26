@@ -25,7 +25,7 @@ import { isolatedKeys, toggledKeys } from '../legend'
 import type { ChartCardProps, ChartFigure } from '../contract'
 import { INITIAL_WIDTH, ServerFrameContext } from '../sizing'
 import type { ServerFrame } from '../sizing'
-import { PhaseBox, SURFACE } from './chart-card-frame'
+import { PhaseBox, Slot, SlotBoundary, SURFACE } from './chart-card-frame'
 import { ChartPanes, panesFloorPx } from './chart-panes'
 import { Legend } from './legend'
 
@@ -102,6 +102,10 @@ function declaredSlots({
   }
 }
 
+/** The label at the end of a line footer; facts have none. */
+const endLabelOf = (footer: FrameFooter | undefined): string | undefined =>
+  footer === undefined || isFacts(footer) ? undefined : footer.end?.label
+
 const sameSlots = (a: DeclaredSlots | undefined, b: DeclaredSlots): boolean =>
   a !== undefined &&
   (a.figure === undefined) === (b.figure === undefined) &&
@@ -109,7 +113,9 @@ const sameSlots = (a: DeclaredSlots | undefined, b: DeclaredSlots): boolean =>
   a.figure?.periodMono === b.figure?.periodMono &&
   a.figure?.label === b.figure?.label &&
   (a.figure?.facts === undefined) === (b.figure?.facts === undefined) &&
+  (a.footer === undefined) === (b.footer === undefined) &&
   isFacts(a.footer) === isFacts(b.footer) &&
+  endLabelOf(a.footer) === endLabelOf(b.footer) &&
   factsOf(a.footer)
     .map((f) => f.label)
     .join('\n') ===
@@ -143,7 +149,7 @@ const EXPAND_GLYPH = 'M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9'
 /**
  * The expand button and its dialog: the same chart slot, called again in a native `dialog` at the
  * window's height (charts reach no Base UI; the browser owns the focus trap, Escape and the return of
- * focus). It is live only while the card can draw its chart.
+ * focus). It is live only while the card can draw its chart; a slot that throws there fails there.
  */
 function ChartExpand({
   title,
@@ -204,7 +210,11 @@ function ChartExpand({
             </button>
           </div>
           <div className="mx-1 mb-1 flex min-h-0 flex-1 flex-col rounded-inset bg-inset p-3 [&>[data-basalt-chart]]:h-full">
-            {open && chart !== undefined && phase !== undefined && chart({ height: 'fill', phase })}
+            {open && chart !== undefined && phase !== undefined && (
+              <SlotBoundary title={title}>
+                <Slot chart={chart} phase={phase} />
+              </SlotBoundary>
+            )}
           </div>
         </div>
       </dialog>

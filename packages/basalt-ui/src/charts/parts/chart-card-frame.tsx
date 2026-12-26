@@ -129,9 +129,24 @@ export function PlotSkeleton(): ReactElement {
   )
 }
 
-/** Calls the box slot as a component, so a throw lands in the boundary and not in the card. */
-function Slot({ chart, phase }: { chart: BoxSlot; phase: 'ready' | 'stale' }): ReactNode {
+/** Calls the box slot as a component, so a throw lands in `SlotBoundary` and a hook in the slot is the slot's own. */
+export function Slot({ chart, phase }: { chart: BoxSlot; phase: 'ready' | 'stale' }): ReactNode {
   return chart({ height: 'fill', phase })
+}
+
+/** Catches a throwing slot where it is drawn: the error arm, whose Retry runs the slot again. */
+export function SlotBoundary({
+  title,
+  children,
+}: {
+  title: string | undefined
+  children: ReactNode
+}): ReactElement {
+  return (
+    <PhaseBoundary fallback={({ reset }) => <ErrorArm retry={reset} caught title={title} />}>
+      {children}
+    </PhaseBoundary>
+  )
 }
 
 export type PhaseBoxProps = {
@@ -176,11 +191,11 @@ export function PhaseBox({
       {resolved.tag === 'empty' && <EmptyArm empty={resolved.empty} />}
       {resolved.body && chart !== undefined && (
         <>
-          <PhaseBoundary fallback={({ reset }) => <ErrorArm retry={reset} caught title={title} />}>
+          <SlotBoundary title={title}>
             <div className="min-h-0 flex-1 [&>[data-basalt-chart]]:h-full">
               <Slot chart={chart} phase={phase} />
             </div>
-          </PhaseBoundary>
+          </SlotBoundary>
           {resolved.tag === 'stale' && (
             <output className="absolute top-0 right-0 rounded-chip bg-card-face px-1.5 text-micro text-muted-foreground">
               {resolved.refreshFailed ? t('common.refreshFailed') : t('common.updating')}

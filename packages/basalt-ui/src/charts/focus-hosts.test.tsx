@@ -189,3 +189,46 @@ describe('CartesianChart focus', () => {
     expect(readout(el)).toBe('Build 12 s')
   })
 })
+
+type Reading = { id: string; at: number; v: number }
+/** Two readings share the second x. */
+const READINGS: readonly Reading[] = [
+  { id: 'a', at: 1, v: 3 },
+  { id: 'b', at: 2, v: 5 },
+  { id: 'c', at: 2, v: 8 },
+  { id: 'd', at: 3, v: 4 },
+]
+
+function Readings() {
+  const focus = useChartFocus(READINGS, { announce: (d) => d.id })
+  return (
+    <div>
+      <output data-readout="">{focus.readout('rest', (d) => d.id)}</output>
+      <CartesianChart
+        label="Readings"
+        data={READINGS}
+        x={{ value: (d) => d.at }}
+        series={[{ key: 'v', label: 'V', color: COLOR, mark: 'line', y: (d) => d.v }]}
+        cursor="focus-shared-x"
+        focus={focus}
+      />
+    </div>
+  )
+}
+
+describe('two items at one x', () => {
+  test('the arrow keys step through both, each way', async () => {
+    const el = await mount(<Readings />)
+    const wrap = el.querySelector('[data-chart-focus]') as Element
+    const walk = async (key: string, times: number) => {
+      const seen: (string | null | undefined)[] = []
+      for (let i = 0; i < times; i += 1) {
+        await press(wrap, key)
+        seen.push(readout(el))
+      }
+      return seen
+    }
+    expect(await walk('ArrowRight', 4)).toEqual(['a', 'b', 'c', 'd'])
+    expect(await walk('ArrowLeft', 3)).toEqual(['c', 'b', 'a'])
+  })
+})

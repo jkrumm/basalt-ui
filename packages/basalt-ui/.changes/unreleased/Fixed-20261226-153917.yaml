@@ -1,0 +1,5 @@
+kind: Fixed
+body: A line colored by its own value (`colorBy`) prints one tooltip row; the second stays where its `format` prints something else.
+time: 2026-12-26T15:39:17.932505+01:00
+custom:
+    Issues: "11943"

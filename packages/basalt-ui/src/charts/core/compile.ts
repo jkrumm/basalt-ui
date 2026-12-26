@@ -464,6 +464,9 @@ const ZONE_KEY_PREFIX = '__zone-'
 /** The legend key of a reference line that names itself (`RefLine.legend`). */
 const refLegendKey = (index: number): string => `${REF_KEY_PREFIX}${index}`
 
+/** The legend key of a zone that names itself (`ZoneSpec.legend`). */
+const zoneLegendKey = (index: number): string => `${ZONE_KEY_PREFIX}${index}`
+
 /** Legend-only entries for the reference lines that name themselves, in line order. */
 export function refLegendSeries<T>(refLines: readonly RefLine[] | undefined): ChartSeries<T>[] {
   return (refLines ?? []).flatMap((r, i) =>
@@ -491,7 +494,7 @@ export function zoneLegendSeries<T>(zones: readonly ZoneSpec[] | undefined): Cha
       ? []
       : [
           {
-            key: `${ZONE_KEY_PREFIX}${i}`,
+            key: zoneLegendKey(i),
             label: z.legend.label,
             color: z.legend.color ?? z.fill,
             mark: z.legend.mark ?? 'bar',
@@ -1516,6 +1519,8 @@ function underlayMarks<T, X extends ChartX>(
 ): ChartMarks {
   const fractionRows = [{ f0: 0, f1: 1 }]
   const zones = (input.zones ?? []).flatMap((z, i) => {
+    // A zone that names itself in the legend can be toggled off there; the y domain keeps its room.
+    if (input.hidden?.has(zoneLegendKey(i))) return []
     const domain = axes.axisOf(z.axisSide).domain
     const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
     const rule = (value: number, name: string) =>
@@ -1943,14 +1948,17 @@ const refLineMarks = <T, X extends ChartX>(
         ],
   )
 
-/** The edges of the zones drawn against one axis: a tick sits on each. */
+/** The edges of the zones drawn against one axis, none for a zone toggled off: a tick sits on each. */
 function zoneEdgesOn<T, X extends ChartX>(
   input: CartesianInput<T, X>,
   axes: Axes<T>,
   side: 'left' | 'right',
 ): number[] {
   return (input.zones ?? [])
-    .filter((z) => axes.scaleId(z.axisSide) === axes.scaleId(side))
+    .filter(
+      (z, i) =>
+        axes.scaleId(z.axisSide) === axes.scaleId(side) && !input.hidden?.has(zoneLegendKey(i)),
+    )
     .flatMap((z) => [z.from, z.to])
 }
 
@@ -2403,23 +2411,25 @@ function tooltipSpec<T, X extends ChartX>(opts: {
     (s) => s.tooltip !== false,
   )
   const detailOf = rowDetail(input, axes)
-  // A `colorBy` line whose reading is another series' row (the score a price is colored by) adds no row of its own.
+  // Whether the `colorBy` ramp of `s` reads the value of `o`, over all the data.
+  const rampReads = (s: ChartSeries<T>, o: ChartSeries<T>): boolean => {
+    const by = s.colorBy
+    if (by === undefined) return false
+    let same = false
+    for (const d of input.data) {
+      const [reading, value] = [by.value(d), o.getValue(d)]
+      if (reading === null || value === null) continue
+      if (reading !== value) return false
+      same = true
+    }
+    return same
+  }
+  // A `colorBy` line whose reading is another series' row (the score a price is colored by) adds no row of
+  // its own; one colored by its own value adds none where that row would print the same text again.
   const rampRows = new Set(
-    rowSeries.filter((s) =>
-      rowSeries.some((o) => {
-        const by = s.colorBy
-        if (by === undefined || o === s) return false
-        let same = false
-        for (const d of input.data) {
-          const [reading, value] = [by.value(d), o.getValue(d)]
-          if (reading === null || value === null) continue
-          if (reading !== value) return false
-          same = true
-        }
-        return same
-      }),
-    ),
+    rowSeries.filter((s) => rowSeries.some((o) => o !== s && rampReads(s, o))),
   )
+  const ownRamp = new Set(rowSeries.filter((s) => rampReads(s, s)))
   const rangeText =
     input.rangeText ??
     ((from: string, to: string) => plainMessages(mark)('mark.rangeBetween', from, to))
@@ -2497,12 +2507,13 @@ function tooltipSpec<T, X extends ChartX>(opts: {
         rows.push(detail === undefined ? row : { ...row, detail })
         const by = s.colorBy
         const reading = by?.value(d) ?? null
-        if (by !== undefined && reading !== null && Number.isFinite(reading) && !rampRows.has(s))
-          rows.push({
-            label: by.label,
-            value: (by.format ?? ((n: number) => defaultNumberFormat(n, input.locale)))(reading),
-            color: rampColorAt(s, d),
-          })
+        if (by !== undefined && reading !== null && Number.isFinite(reading) && !rampRows.has(s)) {
+          const value = (by.format ?? ((n: number) => defaultNumberFormat(n, input.locale)))(
+            reading,
+          )
+          if (!ownRamp.has(s) || (value !== text && value !== bare))
+            rows.push({ label: by.label, value, color: rampColorAt(s, d) })
+        }
       }
       const extra: readonly ChartTooltipRow[] =
         (input.tooltip || undefined)?.rows?.(d, { visible, hidden }) ?? []

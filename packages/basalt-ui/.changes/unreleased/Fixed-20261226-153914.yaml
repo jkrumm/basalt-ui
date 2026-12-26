@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'The expanded view of `ChartCard` draws its chart behind its own error boundary: a chart that throws there shows the error with Retry in the dialog, and a `chart` slot may call hooks.'
+time: 2026-12-26T15:39:14.236955+01:00
+custom:
+    Issues: "11943"

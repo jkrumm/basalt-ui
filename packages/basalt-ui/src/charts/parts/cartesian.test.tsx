@@ -4,6 +4,7 @@
  */
 import { afterEach, describe, expect, test } from 'bun:test'
 import { act, useState } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import type { ChartStretch, Series, SeriesColor } from '../contract'
 import { useChartFocus } from '../focus'
@@ -284,6 +285,51 @@ describe('marks', () => {
       />,
     )
     expect(host.querySelectorAll('g[data-ts-key="d"] circle').length).toBe(5)
+  })
+})
+
+describe('a zone in the legend', () => {
+  let root: ReturnType<typeof createRoot> | undefined
+  afterEach(() => {
+    act(() => root?.unmount())
+    root = undefined
+    document.body.innerHTML = ''
+  })
+
+  test('its toggle takes the band off the plot and brings it back', async () => {
+    const el = document.createElement('div')
+    document.body.append(el)
+    root = createRoot(el)
+    await act(async () =>
+      root?.render(
+        <CartesianChart
+          label="V"
+          data={rowsOf(5)}
+          x={x}
+          series={[v]}
+          zones={[
+            {
+              from: 2,
+              to: 4,
+              fill: 'var(--basalt-good)',
+              legend: 'Normal',
+              edge: { side: 'both', color: pair('good') },
+            },
+            { from: 4, to: 5, fill: 'var(--basalt-warn)' },
+          ]}
+        />,
+      ),
+    )
+    const band = () => el.querySelector('[data-ts-key^="zone-0"]')
+    const entry = [...el.querySelectorAll<HTMLButtonElement>('button[data-legend-key]')].find((b) =>
+      b.textContent?.includes('Normal'),
+    )
+    expect(band()).not.toBeNull()
+    await act(async () => entry?.click())
+    expect(band()).toBeNull()
+    expect(el.querySelector('[data-ts-key="zone-1"]')).not.toBeNull()
+    await act(async () => entry?.click())
+    expect(band()).not.toBeNull()
   })
 })
 

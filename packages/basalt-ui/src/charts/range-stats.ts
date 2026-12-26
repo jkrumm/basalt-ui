@@ -41,15 +41,12 @@ export function rangeStats<D>(
   }
 }
 
-const DAY_MS = 86_400_000
-
 /**
- * The whole UTC days that hold a stretch, as a window handle reads them: `to` is the first midnight at
- * or after the last datum, so none of its day is cut off. `null` where that is the first day itself.
+ * The whole UTC days that hold a stretch, as a window handle reads them: `to` is the day of the last
+ * datum, which the window keeps whole. `null` where the stretch is one datum at midnight, a day of its own.
  */
 export function zoomDays(from: Date, to: Date): { from: string; to: string } | null {
   const day = (t: number): string => new Date(t).toISOString().slice(0, 10)
   const first = day(from.getTime())
-  const last = day(Math.ceil(to.getTime() / DAY_MS) * DAY_MS)
-  return first === last ? null : { from: first, to: last }
+  return to.getTime() <= Date.parse(first) ? null : { from: first, to: day(to.getTime()) }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { changeOf } from './core/rich-tooltip'
+import { chartWindow } from './parts/range-navigator'
 import { rangeStats, zoomDays } from './range-stats'
 
 type Row = { at: Date; v: number | null }
@@ -40,12 +41,28 @@ describe('rangeStats', () => {
 describe('zoomDays', () => {
   const at = (iso: string): Date => new Date(`${iso}Z`)
 
-  test('rounds the last datum up to its midnight', () => {
+  test('ends on the day of the last datum, which the window reads whole', () => {
     expect(zoomDays(at('2026-01-05T08:00'), at('2026-01-07T18:00'))).toEqual({
       from: '2026-01-05',
-      to: '2026-01-08',
+      to: '2026-01-07',
     })
+    const hours = Array.from(
+      { length: 24 * 10 },
+      (_, i) => new Date(day(1).getTime() + i * 3_600_000),
+    )
+    const days = zoomDays(at('2026-01-05T08:00'), at('2026-01-07T18:00'))
+    expect(
+      chartWindow<Date, 'all'>(hours, (d) => d, { preset: 'custom', ...days }, { all: 'all' })
+        .domain,
+    ).toEqual([at('2026-01-05T00:00'), at('2026-01-07T23:00')])
     expect(zoomDays(day(5), day(7))).toEqual({ from: '2026-01-05', to: '2026-01-07' })
+  })
+
+  test('hours of one day zoom to that day', () => {
+    expect(zoomDays(at('2026-01-05T08:00'), at('2026-01-05T18:00'))).toEqual({
+      from: '2026-01-05',
+      to: '2026-01-05',
+    })
   })
 
   test('one daily datum has no window', () => {

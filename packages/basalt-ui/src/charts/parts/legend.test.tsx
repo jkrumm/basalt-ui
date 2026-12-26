@@ -4,6 +4,8 @@
  * `CartesianChart` drawing nothing while the phase stays ready.
  */
 import { describe, expect, test } from 'bun:test'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { IntlScope } from '../../core/provider-props'
 import type { LegendEntry, Series, SeriesColor } from '../contract'
@@ -26,6 +28,56 @@ const entries: LegendEntry[] = [
   { key: 'a', label: 'Alpha', color: pair('line') },
   { key: 'b', label: 'Beta', color: pair('line2'), swatch: 'dashed', failed: true },
 ]
+
+describe('the title of a clipped label', () => {
+  test('follows a new label, note and value under the same keys', async () => {
+    const width = (name: string, read: (el: HTMLElement) => number) => {
+      const was = Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)
+      Object.defineProperty(HTMLElement.prototype, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return read(this)
+        },
+      })
+      return () => {
+        if (was) Object.defineProperty(HTMLElement.prototype, name, was)
+        else Reflect.deleteProperty(HTMLElement.prototype, name)
+      }
+    }
+    // A row of 16 characters: what the note and the value take, the label loses.
+    const restore = [
+      width('scrollWidth', (el) => el.textContent?.length ?? 0),
+      width('clientWidth', (el) =>
+        Math.min(
+          el.textContent?.length ?? 0,
+          16 - (el.parentElement?.textContent?.length ?? 0) + (el.textContent?.length ?? 0),
+        ),
+      ),
+    ]
+    const el = document.createElement('div')
+    document.body.append(el)
+    const root = createRoot(el)
+    const title = async (entry: Pick<LegendEntry, 'label' | 'failed' | 'value'>) => {
+      await act(async () =>
+        root.render(<Legend entries={[{ key: 'a', color: pair('line'), ...entry }]} />),
+      )
+      return el.querySelector('[data-legend-label]')?.getAttribute('title')
+    }
+    try {
+      expect(await title({ label: 'Requests' })).toBeNull()
+      expect(await title({ label: 'Requests per second, p95' })).toBe('Requests per second, p95')
+      expect(await title({ label: 'Requests per second, p99' })).toBe('Requests per second, p99')
+      expect(await title({ label: 'Requests' })).toBeNull()
+      expect(await title({ label: 'Requests', failed: true })).toBe('Requests')
+      expect(await title({ label: 'Requests' })).toBeNull()
+      expect(await title({ label: 'Requests', value: '1,234,567 / min' })).toBe('Requests')
+    } finally {
+      act(() => root.unmount())
+      el.remove()
+      for (const undo of restore) undo()
+    }
+  })
+})
 
 describe('Legend', () => {
   test('entries are in the server HTML, with both swatch modes for CSS to pick', () => {
