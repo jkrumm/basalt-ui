@@ -808,7 +808,6 @@
     "packages/basalt-ui/src/tokens/build-fonts-css.test.ts": 0.1,
     "packages/basalt-ui/src/tokens/chart-vars.test.ts": 1.3,
     "packages/basalt-ui/src/tokens/css-vars-resolve.test.ts": 0.1,
-    "packages/basalt-ui/src/tokens/ctl-vars.test.ts": 0.1,
     "packages/basalt-ui/src/tokens/density.test.ts": 0.1,
     "packages/basalt-ui/src/tokens/derive.test.ts": 1.1,
     "packages/basalt-ui/src/tokens/divider-contrast.test.ts": 0.1,
