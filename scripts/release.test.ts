@@ -638,6 +638,7 @@ describe('a whole release run', () => {
       'dry_run=false',
       'factory signal file --from agent:basalt-ui --repo basalt-ui',
       'bump-issues.ts',
+      'shown.ts --file',
     ])
     const signal = signals(box)
     for (const line of ['why: ', 'what: stale pictures: dashboard ', 'change: ', 'acceptance: ']) {
