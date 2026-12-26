@@ -1,6 +1,8 @@
 {
   "reason": "CodeBlock loads shiki's Oniguruma wasm engine with its first block: the JavaScript engine held a WebKit frame for 1.6 s compiling a grammar",
   "by": {
+    "markdown.js": 139047,
+    "markdown.further": 139479,
     "code-block.js": 139625,
     "code-block.further": 140057,
     "family:content.visible": 138349,
