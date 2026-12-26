@@ -152,6 +152,27 @@ describe('page-bar-tabs', () => {
     }
   }
 
+  describe('PageBar: the counts arrive after the first render', () => {
+    test('390: the selected last tab stays whole', async () => {
+      const frame = await story(PHONE, 'page-bar-late-counts')
+      await shownNow(frame, '[role="tab"][aria-selected="true"]')
+      await frame.doc.fonts.ready
+      await settle(frame)
+      const cut = (): number => {
+        const list = frame.doc.querySelector('[data-slot="tabs-list"]')!.getBoundingClientRect()
+        const tab = frame.doc.querySelector('[role="tab"][aria-selected="true"]')!
+        return tab.getBoundingClientRect().right - list.right
+      }
+      const list = frame.doc.querySelector<HTMLElement>('[data-slot="tabs-list"]')!
+      const before = list.scrollWidth
+      expect(cut(), 'whole before the counts').toBeLessThanOrEqual(1)
+      frame.win.dispatchEvent(new frame.win.Event('fixture:counts'))
+      await vi.waitUntil(() => list.scrollWidth > before)
+      await settle(frame)
+      expect(cut(), 'whole after the counts').toBeLessThanOrEqual(1)
+    })
+  })
+
   describe('PageBar: a view row too full for the band', () => {
     for (const viewport of VIEWPORTS) {
       test(`${viewport.width}: every view is reached by the arrows, and nothing covers + View`, async () => {

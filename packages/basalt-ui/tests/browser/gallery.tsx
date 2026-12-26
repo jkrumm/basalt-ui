@@ -19,6 +19,10 @@ const tiered =
   }
 
 const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>> = {
+  'page-bar-late-counts': async () => {
+    await import('../layout/fixture/page-bar-late-counts.css')
+    await import('../layout/fixture/page-bar-late-counts-fixture')
+  },
   'ui-avatar': async () => {
     await import('../layout/fixture/ui-avatar.css')
     await import('../layout/fixture/ui-avatar-fixture')
