@@ -611,6 +611,7 @@ export const de: BasaltMessages = {
   'common.resizePanel': 'Bereichsgröße ändern',
   'common.done': 'Fertig',
   'common.copy': 'Kopieren',
+  'common.copyNamed': '{label} kopieren',
   'common.copied': 'Kopiert',
   'common.color': 'Farbe',
   'common.pickDate': 'Datum wählen',

@@ -608,6 +608,7 @@ export const ptBR: BasaltMessages = {
   'common.resizePanel': 'Redimensionar o painel',
   'common.done': 'Concluir',
   'common.copy': 'Copiar',
+  'common.copyNamed': 'Copiar {label}',
   'common.copied': 'Copiado',
   'common.color': 'Cor',
   'common.pickDate': 'Escolher uma data',

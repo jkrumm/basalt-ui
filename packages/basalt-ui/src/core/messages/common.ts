@@ -84,7 +84,8 @@ export type CommonMessages = Record<
   | 'common.unsavedChanges'
   | 'common.previousRecord'
   | 'common.nextRecord'
-  | 'common.primary',
+  | 'common.primary'
+  | 'common.copyNamed',
   string
 > &
   Record<
@@ -108,6 +109,8 @@ export const common = {
   'common.resizePanel': 'Resize panel',
   'common.done': 'Done',
   'common.copy': 'Copy',
+  // `{label}` is what a `CopyButton` copies; a pack orders the two words.
+  'common.copyNamed': 'Copy {label}',
   'common.copied': 'Copied',
   'common.color': 'Color',
   'common.pickDate': 'Pick a date',

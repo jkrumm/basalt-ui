@@ -595,6 +595,7 @@ export const zhHans: BasaltMessages = {
   'common.resizePanel': '调整面板大小',
   'common.done': '完成',
   'common.copy': '复制',
+  'common.copyNamed': '复制 {label}',
   'common.copied': '已复制',
   'common.color': '颜色',
   'common.pickDate': '选择日期',

@@ -10,7 +10,7 @@ import type { Format } from '../format'
  * `base.popup.menu`, `base.popup.tooltip` and `base.popup.list` the landmark around an open menu,
  * tooltip or option list, and `base.popup.list` also names the dialog a searchable `Select` or a
  * `ModelPicker` opens. A `CopyButton`, a chip's remove
- * button and the `SwatchPicker` panel read `common.*`.
+ * button and the `SwatchPicker` panel read `common.*` (`common.copyNamed` orders a `CopyButton`'s name).
  */
 export type BaseMessages = Record<
   | 'base.spinner.loading'
