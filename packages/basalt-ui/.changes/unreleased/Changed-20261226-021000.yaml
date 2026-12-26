@@ -1,0 +1,5 @@
+kind: Changed
+body: A form binding always carries the field's name (`aria-label`, or `aria-labelledby` for an element label), so `<Select {...bind} options={SIDES} />` needs no second label; a hand-built `ControlBinding` now needs one of the two.
+time: 2026-12-26T02:10:00.000000+01:00
+custom:
+  Issues: "10852"

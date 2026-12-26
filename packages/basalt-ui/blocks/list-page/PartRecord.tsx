@@ -72,13 +72,7 @@ function PartForm({
           <form.AppField name="plan">
             {(f) => (
               <f.FormField label={words.form.replenishment}>
-                {(bind) => (
-                  <Select<Plan>
-                    {...bind}
-                    aria-label={words.form.replenishment}
-                    options={planOptions}
-                  />
-                )}
+                {(bind) => <Select<Plan> {...bind} options={planOptions} />}
               </f.FormField>
             )}
           </form.AppField>

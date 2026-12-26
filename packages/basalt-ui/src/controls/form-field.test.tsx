@@ -58,6 +58,26 @@ describe('label, description, accessible name', () => {
     )
   })
 
+  test('a bound Select takes the string label as its name', () => {
+    const { getByRole } = render(
+      <FormField label="Side" field={fieldLike('a')}>
+        {(bind) => <Select {...bind} options={[{ value: 'a', label: 'Alpha' }]} />}
+      </FormField>,
+    )
+    expect(getByRole('combobox', { name: 'Side' })).toBeDefined()
+  })
+
+  test('a bound Select under an element label is named by the label text', () => {
+    const { getByRole } = render(
+      <FormField label={<em>Side</em>} required field={fieldLike('a')}>
+        {(bind) => <Select {...bind} options={[{ value: 'a', label: 'Alpha' }]} />}
+      </FormField>,
+    )
+    const select = getByRole('combobox', { name: 'Side' })
+    expect(select.getAttribute('aria-label')).toBeNull()
+    expect(select.getAttribute('aria-labelledby')).not.toBeNull()
+  })
+
   test('`labelHidden` keeps the label as the name and never draws a row', () => {
     const handle = memoryHandle('ff.lang', 'en', { kind: 'string' })
     const { getByLabelText, container } = render(
