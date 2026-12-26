@@ -63,6 +63,27 @@ export default defineConfig({
     // Dev only: the factory's marks listener. The path is unchanged.
     proxy: { '/marks': 'http://127.0.0.1:7796' },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // The public demo sits behind a per-visitor request limit (burst 200), and a route-per-file
+        // split left a cold load asking for 279 assets: some were answered 429 and the page stayed
+        // blank. Everything the entry imports goes into one chunk (React apart, so it stays cached),
+        // about 20 requests. This replaces basalt()'s vendor groups. A group merging the lazy chunks
+        // by size is no fix: at 50 kB and more the build threw on load.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
+              priority: 1,
+            },
+            { name: 'initial', tags: ['$initial'] },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     mdx(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
