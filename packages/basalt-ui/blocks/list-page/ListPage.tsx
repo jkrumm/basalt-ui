@@ -1,14 +1,15 @@
-import { useFormat } from 'basalt-ui'
+import { useControl, useFormat } from 'basalt-ui'
 import type { NavTarget } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import type { QueryStateLike } from 'basalt-ui/cards'
 import { todayIn, useCalendarDefaults } from 'basalt-ui/core/zoned'
 import { Page, PageBar } from 'basalt-ui/page'
-import { col, DataTable, useDataTable, useTableViews } from 'basalt-ui/table'
+import type { PageAction } from 'basalt-ui/page'
+import { defineControls, field } from 'basalt-ui/router'
+import { col, DataTable, tableCodec, useDataTable, useTableViews } from 'basalt-ui/table'
 import type { TableState, View, ViewStore } from 'basalt-ui/table'
 import { drag } from 'basalt-ui/ui/sortable-list'
 import { PackagePlus, Upload } from 'lucide-react'
-import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { PLANS, STOCK, STOCK_TONE, TAG_TONE } from './model'
 import type { Part, Plan } from './model'
@@ -100,6 +101,76 @@ export function createPartViews(
   }
 }
 
+/** The parts grid's columns. */
+const columnsOf = (
+  words: ListPageWords,
+  supplierHref: ListPageProps['supplierHref'],
+  onReplan: ListPageProps['onReplan'],
+) => [
+  // The SKU is the record page's subtitle: a nine-column grid has no room for it beside the name.
+  c.entity('name', { header: words.columns.part }),
+  c.status('stock', {
+    header: words.columns.stock,
+    options: STOCK,
+    labels: words.stock,
+    tone: (s) => STOCK_TONE[s],
+    filter: 'multi',
+  }),
+  c.number('onHand', { header: words.columns.onHand, unit: 'pcs' }),
+  c.money('value', { header: words.columns.stockValue, currency: 'EUR', footer: 'sum' }),
+  c.countdown('nextDelivery', { header: words.columns.nextDelivery }),
+  c.select('plan', {
+    header: words.columns.replenishment,
+    label: (p) => words.replenishmentOf(p.name),
+    options: PLANS,
+    labels: words.plan,
+    filter: 'multi',
+    commit: (p, next) => onReplan(new Set([p.id]), next as Plan),
+  }),
+  c.link('supplier', {
+    header: words.columns.supplier,
+    href: (p) => supplierHref(p.supplierId),
+  }),
+  c.person('buyer', { header: words.columns.buyer, filter: 'multi' }),
+  c.tags('tags', {
+    header: words.columns.tags,
+    labels: words.tag,
+    tone: (tag) => TAG_TONE[tag as keyof typeof TAG_TONE] ?? 'neutral',
+    filter: 'multi',
+  }),
+  c.text('category', {
+    header: words.columns.category,
+    labels: words.category,
+    priority: 3,
+  }),
+]
+
+/**
+ * The page's URL fields: the table's search, filters, sort and page, and the applied saved view. The
+ * route wires `validateSearch` and `middlewares`; the layout and column choices stay on the device.
+ */
+export const partsControls = defineControls({
+  id: 'ref-parts',
+  scope: 'page',
+  fields: {
+    // The codec reads ids, kinds and options only: its labels and handlers are never used.
+    table: field.composite(
+      tableCodec(
+        c.codec(
+          columnsOf(
+            LIST_PAGE_WORDS,
+            () => '' as never,
+            () => undefined,
+          ),
+          // The params name their table, so a link says which state it carries.
+          { prefix: 'ref-parts.table' },
+        ),
+      ),
+    ),
+    'ref-parts.view': field.string(''),
+  },
+})
+
 export type ListPageProps = {
   /** The parts query state: its rows and its phase. */
   parts: QueryStateLike & { data?: readonly Part[] | undefined }
@@ -115,6 +186,12 @@ export type ListPageProps = {
   onReplan: (ids: ReadonlySet<string>, plan: Plan) => void
   /** Called with the edited part when its record's form is saved. */
   onSave: (part: Part) => void
+  /** Opens the import flow; without it the page draws no Import action. */
+  onImport?: (() => void) | undefined
+  /** Opens the new part form; without it the page draws no New part action. */
+  onNew?: (() => void) | undefined
+  /** Adds the selected parts to the draft order; without it the bulk bar has no such action. */
+  onOrder?: ((ids: ReadonlySet<string>) => void) | undefined
   /** The words the page writes; the English default when none is passed. */
   words?: ListPageWords
 }
@@ -133,53 +210,19 @@ export function ListPage({
   supplierHref,
   onReplan,
   onSave,
+  onImport,
+  onNew,
+  onOrder,
   words = LIST_PAGE_WORDS,
 }: ListPageProps): ReactElement {
   const f = useFormat()
   const { timeZone } = useCalendarDefaults()
   const parts = query.data
-  const [last, setLast] = useState<string | null>(null)
+  const [applied, setApplied] = useControl(partsControls.field['ref-parts.view'])
   const t = useDataTable<Part>({
     id: 'ref-parts',
     label: words.table,
-    columns: [
-      // The SKU is the record page's subtitle: a nine-column grid has no room for it beside the name.
-      c.entity('name', { header: words.columns.part }),
-      c.status('stock', {
-        header: words.columns.stock,
-        options: STOCK,
-        labels: words.stock,
-        tone: (s) => STOCK_TONE[s],
-        filter: 'multi',
-      }),
-      c.number('onHand', { header: words.columns.onHand, unit: 'pcs' }),
-      c.money('value', { header: words.columns.stockValue, currency: 'EUR', footer: 'sum' }),
-      c.countdown('nextDelivery', { header: words.columns.nextDelivery }),
-      c.select('plan', {
-        header: words.columns.replenishment,
-        label: (p) => words.replenishmentOf(p.name),
-        options: PLANS,
-        labels: words.plan,
-        filter: 'multi',
-        commit: (p, next) => onReplan(new Set([p.id]), next as Plan),
-      }),
-      c.link('supplier', {
-        header: words.columns.supplier,
-        href: (p) => supplierHref(p.supplierId),
-      }),
-      c.person('buyer', { header: words.columns.buyer, filter: 'multi' }),
-      c.tags('tags', {
-        header: words.columns.tags,
-        labels: words.tag,
-        tone: (tag) => TAG_TONE[tag as keyof typeof TAG_TONE] ?? 'neutral',
-        filter: 'multi',
-      }),
-      c.text('category', {
-        header: words.columns.category,
-        labels: words.category,
-        priority: 3,
-      }),
-    ],
+    columns: columnsOf(words, supplierHref, onReplan),
     data: parts,
     phase: query,
     bodyRows: 24,
@@ -194,14 +237,20 @@ export function ListPage({
     empty: { cause: words.emptyCause },
     layouts: ['table', 'board', 'gallery'],
     views: { store: viewStore },
+    state: partsControls.field.table,
     selection: {
       bulk: [
-        {
-          id: 'order',
-          label: words.bulk.order,
-          icon: PackagePlus,
-          run: ({ rows }) => setLast(words.addedToOrder(rows.length)),
-        },
+        ...(onOrder === undefined
+          ? []
+          : [
+              {
+                id: 'order',
+                label: words.bulk.order,
+                icon: PackagePlus,
+                run: ({ rows }: { rows: readonly Part[] }) =>
+                  onOrder(new Set(rows.map((r) => r.id))),
+              },
+            ]),
         {
           id: 'hold',
           label: words.bulk.hold,
@@ -210,7 +259,13 @@ export function ListPage({
       ],
     },
   })
-  const views = useTableViews(t)
+  const views = useTableViews(t, {
+    view: {
+      id: applied === '' ? undefined : applied,
+      set: (id) =>
+        id === undefined ? partsControls.field['ref-parts.view'].clear() : setApplied(id),
+    },
+  })
 
   // The figures read the loaded rows only: while the query is pending or failed each cell shows its phase.
   const all = parts ?? []
@@ -222,10 +277,24 @@ export function ListPage({
     const days = (Date.parse(p.nextDelivery) - today) / DAY
     return days >= 0 && days <= 7
   }).length
-  const onOrder = all.filter((p) => p.plan === 'On order').length
+  const ordered = all.filter((p) => p.plan === 'On order').length
   const outOnOrder = out.filter((p) => p.plan === 'On order').length
   const stockValue = all.reduce((sum, p) => sum + p.value, 0)
   const ready = parts !== undefined
+
+  const actions: [PageAction?, PageAction?] = []
+  if (onImport !== undefined) {
+    actions.push({ id: 'import', label: words.actions.import, icon: Upload, onClick: onImport })
+  }
+  if (onNew !== undefined) {
+    actions.push({
+      id: 'new',
+      label: words.actions.newPart,
+      icon: PackagePlus,
+      primary: true,
+      onClick: onNew,
+    })
+  }
 
   return (
     <Page area="ref-parts" fill>
@@ -235,21 +304,7 @@ export function ListPage({
         search={views.search}
         controls={views.controls}
         settings={views.settings}
-        actions={[
-          {
-            id: 'import',
-            label: words.actions.import,
-            icon: Upload,
-            onClick: () => setLast(words.opened.import),
-          },
-          {
-            id: 'new',
-            label: words.actions.newPart,
-            icon: PackagePlus,
-            primary: true,
-            onClick: () => setLast(words.opened.newPart),
-          },
-        ]}
+        actions={actions}
       />
       <div data-shot="summary">
         <StatGroup variant="flush" label={words.summary.inventory}>
@@ -313,7 +368,7 @@ export function ListPage({
                   }
                 : undefined
             }
-            sub={ready ? words.summary.partsOnOrder(onOrder) : undefined}
+            sub={ready ? words.summary.partsOnOrder(ordered) : undefined}
           />
         </StatGroup>
       </div>
@@ -321,7 +376,6 @@ export function ListPage({
       <div data-shot="parts" className="flex min-h-0 flex-1 flex-col">
         <DataTable table={t} drag={drag} />
       </div>
-      {last !== null && <output className="sr-only">{last}</output>}
       {views.panel}
     </Page>
   )

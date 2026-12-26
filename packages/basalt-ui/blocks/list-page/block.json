@@ -9,6 +9,7 @@
     "basalt-ui/core/zoned",
     "basalt-ui/form",
     "basalt-ui/page",
+    "basalt-ui/router",
     "basalt-ui/table",
     "basalt-ui/ui/button",
     "basalt-ui/ui/input",
@@ -26,6 +27,9 @@
     "supplierHref: (supplierId) => NavTarget, the supplier link in the supplier column",
     "onReplan: (ids: ReadonlySet<string>, plan: Plan) => void, called on a replan edit or a bulk hold",
     "onSave: (part: Part) => void, called when the record panel's edit form is saved",
+    "onImport?, onNew?: () => void, the Import and New part actions; each is drawn only when passed",
+    "onOrder?: (ids: ReadonlySet<string>) => void, the bulk Add to order; drawn only when passed",
+    "export partsControls: the table and view URL fields; the route wires validateSearch and middlewares",
     "words: optional ListPageWords, every word the page writes, in the reader's language; the English LIST_PAGE_WORDS is the default",
     "export createPartViews(parts, words?): the in-memory ViewStore the route passes as viewStore"
   ]
