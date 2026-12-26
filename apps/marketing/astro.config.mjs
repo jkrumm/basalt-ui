@@ -75,8 +75,8 @@ function withLastmod(articles, commits, docs) {
 }
 
 /**
- * Serves the package's part docs as pages: drops the first depth-1 heading (the page prints the title itself) and
- * points a link to a sibling doc (`stat-card.md#slots`) at its page. Acts on those files only.
+ * Serves the package's part docs as pages: drops the first depth-1 heading (the page prints the title itself), puts
+ * "## Example" before the other sections and points a link to a sibling doc (`stat-card.md#slots`) at its page. Acts on those files only.
  */
 function remarkPartDocs() {
   const sibling = /^([a-z0-9-]+)\.md(#.*)?$/;
@@ -84,6 +84,20 @@ function remarkPartDocs() {
     if (!file.path?.includes("/packages/basalt-ui/docs/")) return;
     const first = tree.children.findIndex((node) => node.type === "heading" && node.depth === 1);
     if (first !== -1) tree.children.splice(first, 1);
+    const section = (node) => node.type === "heading" && node.depth === 2;
+    const top = tree.children.findIndex(section);
+    const from = tree.children.findIndex(
+      (node) => section(node) && node.children.map((child) => child.value).join("") === "Example",
+    );
+    if (from > top) {
+      let to = from + 1;
+      while (
+        to < tree.children.length &&
+        !(tree.children[to].type === "heading" && tree.children[to].depth <= 2)
+      )
+        to += 1;
+      tree.children.splice(top, 0, ...tree.children.splice(from, to - from));
+    }
     const walk = (node) => {
       if (node.type === "link" || node.type === "definition") {
         const match = sibling.exec(node.url);
@@ -122,6 +136,7 @@ export default defineConfig({
           "src/content/docs": "/",
           "src/guides": "/guides/",
           "src/articles": "/articles/",
+          "../../packages/basalt-ui/docs": "/docs/parts/",
         },
       },
     }),
