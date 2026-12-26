@@ -1,4 +1,5 @@
 .basalt/sources.css
 shots-*/
+.basalt/last-shot.json
 # what `lingui compile --strict` writes beside each catalogue; the app loads the `.po` files
 src/locales/**/*.js

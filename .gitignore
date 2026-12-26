@@ -30,10 +30,10 @@ pnpm-debug.log*
 lerna-debug.log*
 bun-debug.log*
 
-# Evidence harness output: lane json, summaries (.evidence/summaries) and design-parity text (.evidence/design-parity)
+# Evidence harness output: lane json and summaries (.evidence/summaries)
 .evidence/
 
-# Design-parity images + boards (public repo, unlicensed benchmark): never committed
+# Shots of other sites (`make bench`; public repo, unlicensed): never committed
 .design-parity/
 
 # Testing

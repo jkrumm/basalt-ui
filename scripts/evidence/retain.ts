@@ -1,11 +1,8 @@
 /* oxlint-disable no-console -- CLI entry point: the plan and the removals go to the terminal */
 /**
  * Retention for the gitignored harness output that grows with every round: `.design-parity/` (the
- * boards) and `.evidence/v3-shots/` (the playground shots). `compare.ts` and `shots.ts` call
- * `retainAfterWrite` once their output is written, so the trees stay bounded without a person: in the
- * checkout they ran in and in the main checkout, where cycle leads copy their shots. A retention that
- * fails warns and never fails that run. The CLI prunes one checkout and is a dry run unless
- * `--apply` is given:
+ * boards) and `.evidence/v3-shots/` (the shots of past cycles). No writer prunes by itself any more: the
+ * CLI (`make retain-output`) prunes one checkout and is a dry run unless `--apply` is given:
  *
  *   bun scripts/evidence/retain.ts [--root <repo>] [--keep <n>] [--apply]
  *

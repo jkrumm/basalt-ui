@@ -20,7 +20,7 @@ A build row proves that its piece works. A cycle proves that the pieces work tog
 3. **Measure.** Each brief names its own numbers. Every cycle counts:
    - escape hatches (`as` casts, `eslint`/`oxlint` disables, deep imports);
    - lines of glue code the app wrote that the kit could own.
-4. **Shoot.** For a visible build, shoot it at 1800x1200 and 390x844 in light and dark with `apps/playground/scripts/shots.ts` (`--dist apps/expression/dist` for an expression build). Shots stay out of git; the findings file names their local paths.
+4. **Shoot.** For a visible build, shoot it at 1800x1200 and 390x844 in light and dark with `./node_modules/.bin/basalt-ui shot <routes> --dist dist --out .basalt/shots/<new dir>`, run from the directory of the built app (`apps/playground`, or `apps/expression` for an expression build). Shots stay out of git; the findings file names their local paths.
 5. **Log.** Write `docs/v3/cycles/<area>-<n>.md`: the sha, the numbers, and one row per finding.
 
    | Field    | Content                                                                                                                                                       |

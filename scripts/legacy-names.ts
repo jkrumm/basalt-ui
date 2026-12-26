@@ -2,11 +2,9 @@
  * The 2.x spellings v3 no longer carries, and the only places allowed to keep them (Issue 1703).
  *
  * `--vx-*` and the `VX` accessor were the visx/Mantine era's names; v3 owns its styling, so it owns its names
- * (`--basalt-*`, `BASALT`). Mantine is gone from the runtime. Two consumers read this module:
- *
- * - `scripts/rename-legacy.ts`, the re-runnable codemod, skips every path and line allowed here;
- * - `scripts/check-legacy-names.ts`, the gate in `make check` and CI, fails on any spelling outside it, in the
- *   source tree and in the packed tarball.
+ * (`--basalt-*`, `BASALT`). Mantine is gone from the runtime.
+ * `scripts/check-legacy-names.ts`, the gate in `make check` and CI, reads this module and fails on any spelling
+ * outside it, in the source tree and in the packed tarball.
  *
  * An entry names its reason. History keeps its words (migration data, changelogs, filed briefs, spike runs);
  * everything a v3 reader or consumer sees does not.
@@ -76,10 +74,8 @@ const ALLOWED: readonly Allow[] = [
     kinds: ['mantine'] as const,
     reason: 'the v3 rationale names the library v3 replaced',
   })),
-  // The rename and its gate name what they rename and refuse.
+  // The gate names what it refuses.
   { path: 'scripts/legacy-names.ts', reason: 'this allowlist' },
-  { path: 'scripts/rename-legacy.ts', reason: 'the codemod rewrites these spellings' },
-  { path: 'scripts/rename-legacy.test.ts', reason: 'the codemod fixtures' },
   { path: 'scripts/check-legacy-names.ts', reason: 'the gate names what it refuses' },
   { path: 'scripts/check-legacy-names.test.ts', reason: 'the gate plants offenders' },
   // Lines that read what a 2.x tag carries, or ban a removed 2.x API by its name.
