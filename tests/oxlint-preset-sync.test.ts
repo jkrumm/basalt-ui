@@ -1,15 +1,8 @@
 import { describe, expect, it } from 'bun:test'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import {
-  CHART_HOST_FILE,
-  PKG_ROOT,
-  PLAYGROUND_COMPILER_RULE_EXEMPTIONS,
-  REPO_COMPILER_RULE_EXEMPTIONS,
-  projectBanList,
-  projectPlaygroundOverrides,
-} from '../packages/basalt-ui/scripts/gen-oxlint'
+import { CHART_HOST_FILE, projectBanList } from '../packages/basalt-ui/scripts/gen-oxlint'
 import { OFF_REACT_RULES, REACT_RULES } from '../packages/basalt-ui/src/lint/preset'
 
 const root = join(import.meta.dir, '..')
@@ -188,30 +181,8 @@ describe('React-compiler rules stay on', () => {
     },
   )
 
-  it('playground overrides match the projection (drift = red)', () => {
+  it('the playground config has no overrides', () => {
     const committed = readOverrides(join(root, 'apps/playground/.oxlintrc.json'))
-    expect(committed).toEqual(projectPlaygroundOverrides())
+    expect(committed).toEqual([])
   })
-
-  const allowed = new Set<string>(REACT_RULES)
-
-  it.each([
-    ['repo', REPO_COMPILER_RULE_EXEMPTIONS, ''],
-    ['playground', PLAYGROUND_COMPILER_RULE_EXEMPTIONS, 'apps/playground/'],
-  ] as const)(
-    '%s exemptions: real files, a reason, one rule each, never src/charts',
-    (_, list, base) => {
-      for (const { rule, reason, files } of list) {
-        expect(allowed.has(rule)).toBe(true)
-        expect(reason.trim().length).toBeGreaterThan(0)
-        expect(files.length).toBeGreaterThan(0)
-        for (const file of files) {
-          expect(existsSync(join(root, base, file))).toBe(true)
-          expect(file.startsWith(`${PKG_ROOT}src/charts/`)).toBe(false)
-        }
-      }
-      const keys = list.flatMap(({ rule }) => rule)
-      expect(new Set(keys).size).toBe(keys.length)
-    },
-  )
 })
