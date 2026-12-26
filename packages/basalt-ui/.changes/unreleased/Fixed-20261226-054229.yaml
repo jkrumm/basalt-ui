@@ -1,0 +1,5 @@
+kind: Fixed
+body: A detail shown in a `PageAside` now redraws with the table, so a value it reads outside its row, such as a currency or a newer callback, no longer stays as it was at the tap.
+time: 2026-12-26T05:42:29.540581+01:00
+custom:
+    Issues: "11379"
