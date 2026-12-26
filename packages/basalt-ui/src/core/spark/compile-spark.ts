@@ -26,7 +26,6 @@ export type SparkGeometry = {
   area: string
   x: (index: number) => number
   y: (value: number) => number
-  domain: readonly [number, number]
   /** The last finite point: the now dot. */
   last: { x: number; y: number } | null
 }
@@ -90,7 +89,7 @@ export function sparkGeometry(input: SparkInput): SparkGeometry {
     .join('')
   const lastIndex = values.findLastIndex(finite)
   const last = lastIndex < 0 ? null : { x: x(lastIndex), y: y(values[lastIndex] as number) }
-  return { line, area, x, y, domain, last }
+  return { line, area, x, y, last }
 }
 
 /**
@@ -113,32 +112,22 @@ export function capValues(
 
 export type BarInput = {
   values: readonly SparkValue[]
-  width: number
   height: number
-  /** Space between two bars, px. */
-  gap: number
-  /** A bar's widest, px; a narrower set is centred in the box. */
-  maxWidth?: number
   /** The value the box's top stands for at least, so several sets share one scale. */
   top?: number | undefined
 }
 
-export type BarRect = { x: number; y: number; width: number; height: number }
+export type BarRect = { y: number; height: number }
 
-/** One rect per value from a zero baseline; `null` for an absent value (no zero-height bar). */
+/** The vertical extent of one bar per value from a zero baseline; `null` for an absent value (no zero-height bar). */
 export function barGeometry(input: BarInput): (BarRect | null)[] {
-  const { values, width, height, gap, maxWidth = Infinity, top: ceiling } = input
-  const n = values.length
-  if (n === 0) return []
-  const band = Math.min(maxWidth, Math.max(0, (width - gap * (n - 1)) / n))
-  const offset = (width - (band * n + gap * (n - 1))) / 2
+  const { values, height, top: ceiling } = input
   const [lo, hi] = extent([0, ...values.filter(finite), ...(ceiling ? [ceiling] : [])]) ?? [0, 1]
   const scale = (v: number): number =>
     hi === lo ? height : height - ((v - lo) / (hi - lo)) * height
   const zero = scale(0)
-  return values.map((v, i) => {
+  return values.map((v) => {
     if (!finite(v)) return null
-    const top = Math.min(scale(v), zero)
-    return { x: offset + i * (band + gap), y: top, width: band, height: Math.abs(scale(v) - zero) }
+    return { y: Math.min(scale(v), zero), height: Math.abs(scale(v) - zero) }
   })
 }

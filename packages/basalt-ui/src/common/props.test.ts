@@ -4,7 +4,7 @@
  * consumers will grep for `[basalt] <Component>:`.
  */
 import { describe, expect, test } from 'bun:test'
-import { BASALT_PREFIX, duplicateMount, oneOf, requiredProp } from './errors'
+import { BASALT_PREFIX, oneOf, requiredProp } from './errors'
 import { cx, pickDataAttributes, splitDataAttributes } from './props'
 
 describe('cx', () => {
@@ -39,7 +39,7 @@ describe('splitDataAttributes', () => {
 
 describe('errors', () => {
   test('every message opens with the one prefix', () => {
-    const messages = [requiredProp('C', 'p'), oneOf('C', 'p', ['a'], 'z'), duplicateMount('C')]
+    const messages = [requiredProp('C', 'p'), oneOf('C', 'p', ['a'], 'z')]
     for (const message of messages) expect(message.startsWith(`${BASALT_PREFIX} C: `)).toBe(true)
   })
 
@@ -55,15 +55,6 @@ describe('errors', () => {
   test('oneOf prints the allowed set and what arrived', () => {
     expect(oneOf('WidgetHeader', 'tier', ['section', 'widget'], 'card')).toBe(
       `[basalt] WidgetHeader: prop "tier" must be one of 'section' | 'widget' — got "card".`,
-    )
-  })
-
-  // Pinned in full, not by substring: this is the message BOTH single-mount guards print, and its
-  // remedy ("mount exactly one, at the app root") is the whole content of the warning.
-  test('duplicateMount states the fault and the remedy verbatim', () => {
-    expect(duplicateMount('BasaltProvider')).toBe(
-      '[basalt] BasaltProvider: more than one instance is mounted at once — mount exactly one, at ' +
-        'the app root.',
     )
   })
 })

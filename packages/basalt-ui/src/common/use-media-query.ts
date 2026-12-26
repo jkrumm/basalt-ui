@@ -29,13 +29,6 @@ function mediaQueryList(query: string): MediaQueryList | null {
   return list
 }
 
-/** A one-off, non-reactive read — for a dev-only check that runs once inside an effect/callback
- * rather than subscribing for the component's lifetime. Prefer `useMediaQuery` for anything that
- * should re-render on a match change. */
-export function readMediaQuery(query: string, fallback: boolean): boolean {
-  return mediaQueryList(query)?.matches ?? fallback
-}
-
 export function useMediaQuery(query: string, serverFallback: boolean): boolean {
   const subscribe = useCallback(
     (onStoreChange: () => void) => {

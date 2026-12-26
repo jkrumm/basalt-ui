@@ -132,7 +132,7 @@ const horizontalBend: ChartCurve = {
 }
 
 /** The graph as the part reads it, from the props alone: columns, order and paths need no layout. */
-export type SankeyModel<N, L> = {
+export type SankeyModel<L> = {
   ids: readonly string[]
   /** The column of each node (the engine's `left` alignment: its longest path from a start). */
   depth: readonly number[]
@@ -142,14 +142,13 @@ export type SankeyModel<N, L> = {
   out: readonly (readonly Edge<L>[])[]
   inn: readonly (readonly Edge<L>[])[]
   value: readonly number[]
-  nodes: readonly N[]
 }
 type Edge<L> = { node: number; value: number; link: L }
 
 /** Nodes and the flows of a positive value; a flow with an unknown end is left to the engine to name. */
 export function sankeyModel<N extends object, L extends object>(
   props: Pick<SankeyBase<N, L>, 'nodes' | 'links' | 'nodeId' | 'source' | 'target' | 'value'>,
-): SankeyModel<N, L> {
+): SankeyModel<L> {
   const { nodes, links, nodeId, source, target, value } = props
   const ids = nodes.map(nodeId)
   const at = new Map(ids.map((id, i) => [id, i]))
@@ -184,18 +183,17 @@ export function sankeyModel<N extends object, L extends object>(
     out: out.map(largest),
     inn: inn.map(largest),
     value: nodes.map((_, i) => Math.max(sum(out[i] ?? []), sum(inn[i] ?? []))),
-    nodes,
   }
 }
 
 /** The nodes and flows on the paths through a node: upstream to the first column, downstream to the last. */
-export function sankeyPaths<N, L>(
-  model: SankeyModel<N, L>,
+export function sankeyPaths<L>(
+  model: SankeyModel<L>,
   start: number,
 ): { nodes: ReadonlySet<number>; links: ReadonlySet<L> } {
   const nodes = new Set<number>([start])
   const links = new Set<L>()
-  const walk = (edges: SankeyModel<N, L>['out'], from: number): void => {
+  const walk = (edges: SankeyModel<L>['out'], from: number): void => {
     for (const edge of edges[from] ?? []) {
       links.add(edge.link)
       if (nodes.has(edge.node)) continue
@@ -209,8 +207,8 @@ export function sankeyPaths<N, L>(
 }
 
 /** Where a key takes the focus: the node it lands on, `undefined` when the key is not ours, `null` to clear. */
-export function sankeyStep<N, L>(
-  model: SankeyModel<N, L>,
+export function sankeyStep<L>(
+  model: SankeyModel<L>,
   key: string,
   from: number | null,
 ): number | null | undefined {

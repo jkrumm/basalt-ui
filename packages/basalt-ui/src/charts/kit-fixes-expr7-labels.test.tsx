@@ -12,8 +12,8 @@ const DAY = 86_400_000
 type Row = { t: number; v: number }
 const color = { light: 'var(--basalt-line)', dark: 'var(--basalt-line)' }
 
-/** The `y` the zone caption is drawn at, or `null` when it was dropped. */
-function captionY(value: (i: number) => number): number | null {
+/** Where the zone caption is drawn, or `null` when it was dropped. */
+function caption(value: (i: number) => number): { x: number; y: number } | null {
   const data: Row[] = Array.from({ length: 10 }, (_, i) => ({ t: i * DAY, v: value(i) }))
   const html = renderToString(
     <CartesianChart<Row>
@@ -33,28 +33,25 @@ function captionY(value: (i: number) => number): number | null {
       ]}
     />,
   )
-  const y = /<text[^>]*xzone-0-label[^>]*\sy="([\d.]+)"/.exec(html)?.[1]
-  return y === undefined ? null : Number(y)
+  const at = /<text[^>]*xzone-0-label[^>]*\sx="([\d.]+)"\sy="([\d.]+)"/.exec(html)
+  return at === null ? null : { x: Number(at[1]), y: Number(at[2]) }
 }
 
 describe('zone caption against a line', () => {
-  test('a line away from the corner leaves the caption in the zone corner', () => {
-    const corner = captionY(() => 10)
-    expect(corner).not.toBeNull()
-  })
-
   test('a line along the top of the zone moves the caption down, off the stroke', () => {
-    const corner = captionY(() => 10) as number
-    const moved = captionY(() => 99)
+    const corner = caption(() => 10)
+    const moved = caption(() => 99)
+    expect(corner).not.toBeNull()
     expect(moved).not.toBeNull()
-    expect(moved as number).toBeGreaterThan(corner)
+    expect(moved!.y).toBeGreaterThan(corner!.y)
   })
 
   test('a line through the zone corner never strikes the caption', () => {
-    // A spike inside the zone, at its start: the corner row is crossed, a lower row is not.
-    const corner = captionY(() => 10) as number
-    const spike = captionY((i) => (i === 3 ? 99 : 10))
-    expect(spike === null || spike >= corner).toBe(true)
+    // A spike inside the zone, at its start: the caption stays, somewhere other than the corner.
+    const corner = caption(() => 10)
+    const spike = caption((i) => (i === 3 ? 99 : 10))
+    expect(spike).not.toBeNull()
+    expect(spike).not.toEqual(corner)
   })
 })
 

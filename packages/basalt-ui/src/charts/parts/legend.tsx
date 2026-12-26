@@ -30,9 +30,6 @@ export type LegendProps = {
   onToggle?: (key: string) => void
   /** A modifier click or a double click: this entry alone, again all of them. */
   onIsolate?: (key: string) => void
-  onHighlight?: (key: string | null) => void
-  /** Keeps the box and shows nothing: a chart with no marks names no series. */
-  concealed?: boolean
 }
 
 /** A legend entry as the flat series the row reads: legend-only, so its value is always absent. */
@@ -66,8 +63,6 @@ export function Legend({
   hidden = empty,
   onToggle,
   onIsolate,
-  onHighlight = none,
-  concealed = false,
 }: LegendProps): ReactElement | null {
   const t = useMessages(charts, common)
   const format = useFormat()
@@ -81,8 +76,7 @@ export function Legend({
       toggle={onToggle !== undefined}
       onToggle={onToggle ?? none}
       {...(onIsolate !== undefined && { onIsolate })}
-      onHighlight={onHighlight}
-      concealed={concealed}
+      onHighlight={none}
     />
   )
 }

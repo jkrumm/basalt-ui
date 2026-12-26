@@ -39,7 +39,7 @@ async function pointAt(page: LayoutPage, testId: string, fx: number, fy: number)
     { id: testId, fx, fy },
   )
   await page.raw.mouse.move(at.x, at.y)
-  // The tooltip shows after its delay (`TOOLTIP_DELAY`) and the rich body mounts a frame later.
+  // The rich tooltip body mounts a frame after the tooltip shows.
   await page.raw.waitForTimeout(450)
   await page.settle()
 }

@@ -59,7 +59,6 @@ describe('sparkGeometry', () => {
 
   test('a reference value maps through the same y scale and widens the domain', () => {
     const g = sparkGeometry({ values: [2, 4], width: 100, height: 20, reference: [10] })
-    expect(g.domain[1]).toBe(10)
     expect(g.y(10)).toBe(0)
   })
 
@@ -71,31 +70,16 @@ describe('sparkGeometry', () => {
 })
 
 describe('barGeometry', () => {
-  test('one bar per value, the gap between them, the box filled edge to edge', () => {
-    const bars = barGeometry({ values: [1, 2, 4], width: 100, height: 40, gap: 2 })
-    expect(bars).toHaveLength(3)
-    const [a, , c] = bars
-    expect(a?.x).toBe(0)
-    expect((c?.x ?? 0) + (c?.width ?? 0)).toBeCloseTo(100)
-    expect(bars[1]!.x - (a!.x + a!.width)).toBeCloseTo(2)
-  })
-
   test('bars grow up from the baseline; the max reaches the top', () => {
-    const [low, high] = barGeometry({ values: [1, 4], width: 100, height: 40, gap: 2 })
+    const [low, high] = barGeometry({ values: [1, 4], height: 40 })
     expect(high?.y).toBe(0)
     expect(high?.height).toBe(40)
     expect((low?.y ?? 0) + (low?.height ?? 0)).toBe(40)
   })
 
-  test('a bar is at most maxWidth wide and the set is centred', () => {
-    const bars = barGeometry({ values: [1, 2], width: 200, height: 40, gap: 2, maxWidth: 24 })
-    expect(bars[0]?.width).toBe(24)
-    const span = bars[1]!.x + 24 - bars[0]!.x
-    expect(bars[0]!.x).toBeCloseTo((200 - span) / 2)
-  })
-
   test('a null is an absent bar, not a zero-height one', () => {
-    const bars = barGeometry({ values: [1, null, 3], width: 90, height: 40, gap: 0 })
+    const bars = barGeometry({ values: [1, null, 3], height: 40 })
+    expect(bars).toHaveLength(3)
     expect(bars[1]).toBeNull()
   })
 })

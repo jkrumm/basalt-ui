@@ -44,7 +44,7 @@ const PLOTS = '[data-basalt-chart], [data-slot="spark-plot"]'
 const STOPS = Array.from({ length: 16 }, (_, i) => 0.03 + (0.94 * i) / 15)
 /** Sub-pixel layout noise stays below this. */
 const TOLERANCE_PX = 0.5
-/** The tooltip's show delay (`TOOLTIP_DELAY.show`, 150 ms) and a frame of air: waited once, at the first stop. */
+/** Air for the tooltip to mount (its body may load a frame late): waited once, at the first stop. */
 const SHOW_WAIT_MS = 250
 /** A page of many small charts is judged on its first ones: the cause is shared, the sweep is not free. */
 const MAX_PLOTS = 8

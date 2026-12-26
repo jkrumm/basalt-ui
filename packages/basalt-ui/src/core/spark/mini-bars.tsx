@@ -154,7 +154,7 @@ export function MiniBarsView(
   )
   const capped = new Set(over)
   // Percent space: only the vertical part is read, the flex row places the items across.
-  const rects = barGeometry({ values, width: 100, height: 100, gap: 0, top: max })
+  const rects = barGeometry({ values, height: 100, top: max })
   const peak =
     max ?? values.reduce<number>((m, v) => (v === null ? m : Math.max(m, Math.abs(v))), 0)
 
