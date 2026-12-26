@@ -1,14 +1,31 @@
-import { Composer, Message, ModelPicker, ReasoningTrace } from "basalt-ui/ai";
+import { Composer, Message, MessageActions, ModelPicker, ReasoningTrace } from "basalt-ui/ai";
 import {
+  ControlView,
   DateStepper,
   FormField,
+  FormFooter,
+  FormGroupRow,
   FormRow,
   FormSection,
+  spec,
   Stepper,
   useLocalControl,
 } from "basalt-ui/controls";
 import { useAppForm } from "basalt-ui/form";
-import { Facts, PropertyList, Section } from "basalt-ui/page";
+import {
+  createRunQueue,
+  DividedItem,
+  DividedList,
+  Facts,
+  Heading,
+  PropertyList,
+  QueryState,
+  RefreshButton,
+  RunButton,
+  RunList,
+  Section,
+  Toc,
+} from "basalt-ui/page";
 import { Badge } from "basalt-ui/ui/badge";
 import { Input } from "basalt-ui/ui/input";
 import { NumberField } from "basalt-ui/ui/number-field";
@@ -22,6 +39,13 @@ import { Wall } from "./tile";
 import type { PartLinks, Preview } from "./tile";
 
 export type AppArea = "page" | "controls" | "form" | "ai";
+
+const QUEUE = createRunQueue();
+const RECOUNT = {
+  id: "recount",
+  label: "Recount accounts",
+  run: () => new Promise<void>((done) => setTimeout(done, 1500)),
+};
 
 const ACCOUNT = ACCOUNTS[0];
 const ACCOUNT_NAME = ACCOUNT?.name ?? "";
@@ -202,6 +226,85 @@ function Models(): ReactElement {
   );
 }
 
+function Actions(): ReactElement {
+  const [runs, setRuns] = useState(0);
+  return (
+    <div className="flex items-center gap-3">
+      <MessageActions
+        reveal="always"
+        actions={[
+          { kind: "copy", text: "Three accounts renew." },
+          { kind: "regenerate", onSelect: () => setRuns((n) => n + 1) },
+        ]}
+      />
+      {runs > 0 && <span className="text-sm text-muted-foreground">{`Regenerated ${runs}×`}</span>}
+    </div>
+  );
+}
+
+function Refresh(): ReactElement {
+  const [at, setAt] = useState(TODAY);
+  return (
+    <RefreshButton
+      scope="page"
+      syncing={false}
+      lastCompletedAt={at}
+      onSync={() => setAt(Date.now())}
+    />
+  );
+}
+
+function Muted(): ReactElement {
+  const digest = useLocalControl(true);
+  const alerts = useLocalControl(false);
+  return (
+    <FormSection title="Notifications">
+      <FormGroupRow
+        label="Email"
+        description="What reaches your inbox."
+        summary="1 of 2 on"
+        defaultOpen
+      >
+        <FormField label="Weekly digest" layout="row" control={digest}>
+          {(bind) => <Switch {...bind} />}
+        </FormField>
+        <FormField label="Alerts" layout="row" control={alerts}>
+          {(bind) => <Switch {...bind} />}
+        </FormField>
+      </FormGroupRow>
+    </FormSection>
+  );
+}
+
+function Save(): ReactElement {
+  const form = useAppForm({ defaultValues: { name: "" }, onSubmit: () => {} });
+  return (
+    <form.AppForm>
+      <form.Form>
+        <FormFooter
+          form={form}
+          actions={[
+            { label: "Reset", onClick: () => form.reset() },
+            { label: "Save", primary: true },
+          ]}
+        />
+      </form.Form>
+    </form.AppForm>
+  );
+}
+
+function Bound(): ReactElement {
+  const range = useLocalControl<"7d" | "30d">("7d", {
+    key: "range",
+    kind: "enum",
+    options: [
+      { value: "7d", label: "7 days" },
+      { value: "30d", label: "30 days" },
+    ],
+  });
+  return <ControlView spec={spec(range, "Range")} />;
+}
+
 export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[AppArea][number], Preview> = {
   Section: {
     wide: true,
@@ -227,12 +330,60 @@ export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[AppArea][number], Preview> 
       />
     ),
   },
+  Heading: { wide: true, body: () => <Heading level={3}>Renewals this month</Heading> },
+  DividedList: {
+    wide: true,
+    body: () => (
+      <DividedList label="Renewals">
+        {ACCOUNTS.slice(0, 3).map((a) => (
+          <DividedItem key={a.id} className="flex justify-between gap-3">
+            <span>{a.name}</span>
+            <span className="text-muted-foreground">{a.plan}</span>
+          </DividedItem>
+        ))}
+      </DividedList>
+    ),
+  },
+  Toc: {
+    body: () => (
+      <Toc
+        items={[
+          { id: "page", label: "Page", level: 2 },
+          { id: "controls", label: "Controls", level: 2 },
+          { id: "form", label: "Form", level: 2 },
+        ]}
+      />
+    ),
+  },
+  QueryState: {
+    body: () => (
+      <QueryState phase="ready" tier="section" empty={{ cause: "No renewals this week." }}>
+        {null}
+      </QueryState>
+    ),
+  },
+  RefreshButton: { body: () => <Refresh /> },
+  RunButton: {
+    wide: true,
+    body: () => (
+      <div className="flex flex-col items-start gap-3">
+        <RunButton queue={QUEUE} task={RECOUNT}>
+          Recount
+        </RunButton>
+        <RunList queue={QUEUE} />
+      </div>
+    ),
+  },
   FormRow: { wide: true, body: () => <Rows /> },
+  FormGroupRow: { wide: true, bare: true, body: () => <Muted /> },
+  FormFooter: { wide: true, body: () => <Save /> },
+  ControlView: { body: () => <Bound /> },
   FormSection: { wide: true, bare: true, body: () => <Settings /> },
   Stepper: { wide: true, body: () => <Steps /> },
   DateStepper: { wide: true, body: () => <Week /> },
   useAppForm: { wide: true, body: () => <Invite /> },
   Message: { wide: true, body: () => <Thread /> },
+  MessageActions: { body: () => <Actions /> },
   Composer: { wide: true, body: () => <Prompt /> },
   ModelPicker: { body: () => <Models /> },
   ReasoningTrace: {

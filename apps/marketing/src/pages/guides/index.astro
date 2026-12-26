@@ -1,7 +1,7 @@
 ---
 // The post list recipe: the collection in its series order, one `SitePostList`.
 import { getCollection } from 'astro:content'
-import { SitePostList } from 'basalt-ui/static'
+import { BLOCK_FRAME, SiteHero, SitePostList } from 'basalt-ui/static'
 import Layout from '../../layouts/Layout.astro'
 import { LABELS, readingMinutes } from '../../lib/site'
 
@@ -9,8 +9,10 @@ const guides = (await getCollection('guides')).toSorted((a, b) => a.data.order -
 ---
 
 <Layout title="Guides | Basalt UI" description="How to build content sites with basalt-ui: static parts, MDX and islands.">
-  <div class="mx-auto max-w-3xl px-4 py-10 @regular:px-6 @wide:py-14">
-    <h1 class="mb-8 font-head text-display font-semibold text-balance">{LABELS.guides}</h1>
+  <SiteHero layout="stacked" titleSize="masthead" title={LABELS.guides} description="How to build content sites with basalt-ui." />
+  <div class="@container pb-14">
+    <div class={BLOCK_FRAME}>
+      <div class="max-w-3xl">
     <SitePostList
       label={LABELS.guides}
       posts={guides.map((g) => ({
@@ -20,6 +22,8 @@ const guides = (await getCollection('guides')).toSorted((a, b) => a.data.order -
         date: g.data.date,
         meta: `${readingMinutes(g.body)} min read`,
       }))}
-    />
+      />
+      </div>
+    </div>
   </div>
 </Layout>

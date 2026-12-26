@@ -1,7 +1,24 @@
 import { useFormat } from "basalt-ui";
-import { BarList, Board, EventList, KanbanCard, StatCard } from "basalt-ui/cards";
-import { Bars, ChartCard, Lines, Sparkline } from "basalt-ui/charts";
-import { CellMeta, CellStack, col, DataTable, useDataTable } from "basalt-ui/table";
+import { BarList, Board, EventList, FocusReadout, KanbanCard, StatCard } from "basalt-ui/cards";
+import {
+  Bars,
+  ChartCard,
+  Lines,
+  Sankey,
+  Sparkline,
+  Treemap,
+  useChartFocus,
+} from "basalt-ui/charts";
+import {
+  CellMeta,
+  CellStack,
+  col,
+  DataTable,
+  DataTableBody,
+  TablePager,
+  useDataTable,
+} from "basalt-ui/table";
+import { Table as TableFrame } from "basalt-ui/ui/table";
 import type { ReactElement } from "react";
 import { AREA_PREVIEWS } from "../../components/components-lab/words";
 import { ACCOUNTS, LATENCY, SIGNUPS, TODAY } from "../../components/hand/data";
@@ -120,6 +137,69 @@ function Table(): ReactElement {
   return <DataTable table={table} />;
 }
 
+function Focused(): ReactElement {
+  const f = useFormat();
+  const focus = useChartFocus(TOP, { announce: (a) => a.name });
+  return (
+    <div className="flex flex-col gap-3">
+      <BarList
+        title="Accounts"
+        format={(v) => f.money(v, "EUR", { digits: 0 })}
+        items={TOP.slice(0, 3).map((a) => ({ label: a.name, value: a.mrr }))}
+        focus={{ focus, id: (a) => a.name }}
+      />
+      <FocusReadout
+        focus={focus}
+        label="Selected account"
+        rest="Point at an account."
+        read={(a) => ({
+          title: a.name,
+          subtitle: a.domain,
+          meaning: `${a.plan} plan, owned by ${a.owner}.`,
+        })}
+      />
+    </div>
+  );
+}
+
+function usePaged(id: string) {
+  return useDataTable({
+    id,
+    label: "Accounts",
+    columns: COLUMNS,
+    data: ACCOUNTS.slice(0, 12),
+    getRowId: (row) => row.id,
+    mode: { kind: "client" },
+    pager: "pages",
+    pageSize: 3,
+    pageSizes: [3, 6],
+    now: TODAY,
+  });
+}
+
+function Body(): ReactElement {
+  const table = usePaged("wall-body");
+  return (
+    <TableFrame>
+      <DataTableBody table={table} />
+    </TableFrame>
+  );
+}
+
+function Pager(): ReactElement {
+  return <TablePager table={usePaged("wall-pager")} />;
+}
+
+const PLANS = ["Team", "Business", "Enterprise"] as const;
+const FLOW = {
+  nodes: [{ id: "Trials" }, { id: "Team" }, { id: "Business" }, { id: "Enterprise" }],
+  links: PLANS.map((plan) => ({
+    from: "Trials",
+    to: plan,
+    size: ACCOUNTS.filter((a) => a.plan === plan).length,
+  })),
+};
+
 function Stacks(): ReactElement {
   const f = useFormat();
   return (
@@ -182,6 +262,9 @@ export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[DataArea][number], Preview>
   EventList: { bare: true, wide: true, body: () => <Feed /> },
   Board: { bare: true, wide: true, body: () => <Pipeline /> },
   DataTable: { bare: true, wide: true, body: () => <Table /> },
+  FocusReadout: { bare: true, wide: true, body: () => <Focused /> },
+  DataTableBody: { wide: true, body: () => <Body /> },
+  TablePager: { wide: true, body: () => <Pager /> },
   CellStack: { body: () => <Stacks /> },
   CellMeta: { body: () => <Metas /> },
   ChartCard: {
@@ -211,6 +294,39 @@ export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[DataArea][number], Preview>
           />
         )}
       />
+    ),
+  },
+  Sankey: {
+    wide: true,
+    body: () => (
+      <div className="h-56">
+        <Sankey
+          label="Trials by the plan they moved to"
+          nodes={FLOW.nodes}
+          links={FLOW.links}
+          nodeId={(n) => n.id}
+          nodeName={(n) => n.id}
+          source={(l) => l.from}
+          target={(l) => l.to}
+          value={(l) => l.size}
+          height="fill"
+        />
+      </div>
+    ),
+  },
+  Treemap: {
+    wide: true,
+    body: () => (
+      <div className="h-56">
+        <Treemap
+          label="Revenue by account"
+          data={TOP}
+          id={(a) => a.id}
+          name={(a) => a.name}
+          value={(a) => a.mrr}
+          height="fill"
+        />
+      </div>
     ),
   },
   Lines: { wide: true, body: lines },
@@ -249,6 +365,8 @@ const WAITING: Record<(typeof AREA_PREVIEWS)["charts"][number], Preview> = {
   Lines: { wide: true, body: () => <div className="h-56" /> },
   Bars: { wide: true, body: () => <div className="h-56" /> },
   Sparkline: { wide: true, body: () => <div className="h-14" /> },
+  Sankey: { wide: true, body: () => <div className="h-56" /> },
+  Treemap: { wide: true, body: () => <div className="h-56" /> },
 };
 
 /** What the chart wall waits behind: the same tiles, each as tall as the drawn one. */

@@ -46,6 +46,18 @@ put(
   'apps/playground/src/demo/helper.tsx',
   "import { Drawn as Helped, type Typed } from 'basalt-ui'\nexport { Helped }\n",
 )
+put(
+  'apps/playground/src/routes/ref/mail.tsx',
+  "import { Block } from '../../../../../packages/basalt-ui/blocks/mail/Mail'\nexport const Page = Block\n",
+)
+put(
+  'packages/basalt-ui/blocks/mail/Mail.tsx',
+  "import { InBlock } from 'basalt-ui'\nexport const Block = InBlock\n",
+)
+put(
+  'apps/playground/src/routes/__root.tsx',
+  "import { InLayout } from 'basalt-ui'\nexport const Root = InLayout\n",
+)
 put('apps/playground/src/routes/cards.tsx', "import { FixtureOnly } from 'basalt-ui'\n")
 put(
   'apps/marketing/src/pages/index.astro',
@@ -81,6 +93,11 @@ describe('the page of a part', () => {
     expect(line('Drawn')).toEqual(['Drawn: /demo/kit/cells'])
     expect(line('OnSite')).toEqual(['OnSite: /'])
     expect(line('SiteSearch')).toEqual(['SiteSearch: /'])
+  })
+
+  it('counts a shipped block a page reaches, and the demo root layout for a demo page', () => {
+    expect(line('InBlock')).toEqual(['InBlock: /demo/ref/mail'])
+    expect(line('InLayout')).toEqual(['InLayout: /demo/kit/cells'])
   })
 
   it('is none for a type, a test fixture or the lab', () => {

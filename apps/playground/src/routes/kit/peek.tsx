@@ -4,7 +4,8 @@ import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { Bars, ChartCard } from 'basalt-ui/charts'
-import { Facts, Page, Section } from 'basalt-ui/page'
+import { DocumentViewer } from 'basalt-ui/content'
+import { Facts, FavoriteToggle, Page, Section } from 'basalt-ui/page'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { BASALT } from 'basalt-ui/tokens'
@@ -30,6 +31,17 @@ const c = col<Photo>()
 
 /** The row the table's own record panel shows, `?row=<id>`: a reload and a shared link restore it. */
 const store = defineControls({ id: 'kit-peek', scope: 'page', fields: { row: field.string('') } })
+
+/** A contact sheet standing in for the file behind a record: the title on a plain ground. */
+const sheetOf = (photo: Photo): Blob =>
+  new Blob(
+    [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200"><rect width="640" height="200" fill="gray"/><text x="320" y="112" text-anchor="middle" font-family="sans-serif" font-size="32" fill="white">${photo.title}</text></svg>`,
+    ],
+    { type: 'image/svg+xml' },
+  )
+
+const SHEETS = new Map(PHOTOS.map((photo) => [photo.id, sheetOf(photo)]))
 
 /**
  * A table whose rows open their record in the table's own panel: a side panel, a window, the page or
@@ -58,14 +70,26 @@ function FromRows(): ReactElement {
     getRowId: (photo) => photo.id,
     mode: { kind: 'client' },
     detail: (photo) => (
-      <Facts
-        rows={[
-          { label: t`Collection`, value: t(COLLECTION_LABELS[photo.collection]) },
-          { label: t`Camera`, value: photo.camera },
-          { label: t`Views`, value: String(photo.views) },
-          { label: t`Verdict`, value: t(VERDICT_LABELS[photo.verdict]) },
-        ]}
-      />
+      <div className="flex flex-col gap-3">
+        <div className="flex justify-end">
+          <FavoriteToggle
+            id={`photo-${photo.id}`}
+            label={photo.title}
+            target={navTarget(linkOptions({ to: '/kit/photos/$id', params: { id: photo.id } }))}
+          />
+        </div>
+        <Facts
+          rows={[
+            { label: t`Collection`, value: t(COLLECTION_LABELS[photo.collection]) },
+            { label: t`Camera`, value: photo.camera },
+            { label: t`Views`, value: String(photo.views) },
+            { label: t`Verdict`, value: t(VERDICT_LABELS[photo.verdict]) },
+          ]}
+        />
+        <div className="h-64">
+          <DocumentViewer blob={SHEETS.get(photo.id) ?? sheetOf(photo)} title={photo.title} />
+        </div>
+      </div>
     ),
     detailTitle: (photo) => photo.title,
     detailState: store.field.row,

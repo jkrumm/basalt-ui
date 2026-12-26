@@ -7,14 +7,15 @@ import type { MessageDescriptor } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
-import { useFormat } from 'basalt-ui'
+import { IntlScope, useFormat } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { ChartCard, Lines } from 'basalt-ui/charts'
-import { Page } from 'basalt-ui/page'
+import { Facts, Page, Section } from 'basalt-ui/page'
 import { groupTokens } from 'basalt-ui/tokens'
 import type { ReactElement } from 'react'
 import tokens from '../../basalt.tokens'
 import { label } from '../../demo/i18n'
+import { LIST_RECORDS } from '../../demo/untranslated'
 
 const PAIRS = tokens.series.channels
 const REFS = groupTokens('channels', PAIRS)
@@ -43,6 +44,20 @@ const WEEKS = ORDERS.shop.map((shop, i) => ({
 const change = (channel: Channel): number => {
   const [before = 0, now = 0] = ORDERS[channel].slice(-2)
   return before === 0 ? 0 : (now - before) / before
+}
+
+/** This week's orders as the scope around it writes numbers. */
+function Orders(): ReactElement {
+  const { t } = useLingui()
+  const f = useFormat()
+  return (
+    <Facts
+      rows={CHANNELS.map(({ key, name }) => ({
+        label: t(name),
+        value: f.number((ORDERS[key].at(-1) ?? 0) * 1000),
+      }))}
+    />
+  )
 }
 
 function SeriesFiguresRoute(): ReactElement {
@@ -87,6 +102,11 @@ function SeriesFiguresRoute(): ReactElement {
           />
         )}
       />
+      <Section title={LIST_RECORDS.frankfurt}>
+        <IntlScope locale="de-DE">
+          <Orders />
+        </IntlScope>
+      </Section>
     </Page>
   )
 }
