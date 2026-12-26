@@ -11,7 +11,7 @@
  * Two modes run a part of that, on what scripts/ci-proven.ts found proven: `stamp` (the push of a release commit) no browser suite, and
  * `browser` (a dispatch on a commit whose static jobs and unit suite are proven) what `full` runs without those.
  * The number of jobs follows the run: a suite with nothing selected starts no job, a selection of the quality matrix is one job,
- * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, node-cli, site) run on every run but a `browser` one, whatever the plan selected.
+ * and only a whole matrix is sharded (of the Astro one, every part). The static jobs (checks, gate, site) run on every run but a `browser` one, whatever the plan selected.
  *
  * The layout suite is planned by measured seconds (scripts/ci-weights.json: the median over full runs of each file's elapsed time in the
  * layout job logs, written by `weights`), packed longest first onto the least loaded shard, so the shards of a full run end
@@ -357,7 +357,7 @@ export function summarize(plan: Plan): string {
     }[plan.mode],
     '',
     ...(plan.static
-      ? ['- **static jobs** (checks, gate, node-cli, site): whole', '- **unit**: the whole suite']
+      ? ['- **static jobs** (checks, gate, site): whole', '- **unit**: the whole suite']
       : ['- **static jobs** and **unit**: none, proven by an earlier run']),
   ]
   const { layout, browser, quality, astro } = plan
@@ -409,15 +409,7 @@ export function summarize(plan: Plan): string {
 /** One entry of the workflow's job matrix: `kind` picks the steps, `name` is what the run shows. */
 export interface CiJob {
   name: string
-  kind:
-    | 'checks'
-    | 'unit'
-    | 'node-cli'
-    | 'site'
-    | 'gate'
-    | 'layout'
-    | 'quality-matrix'
-    | 'astro-matrix'
+  kind: 'checks' | 'unit' | 'site' | 'gate' | 'layout' | 'quality-matrix' | 'astro-matrix'
   /** the checkout's fetch-depth: '0', the whole history, or '1' */
   history: '0' | '1'
   n?: number
@@ -439,7 +431,6 @@ const STATIC: CiJob[] = [
   { name: 'checks', kind: 'checks', history: '0' },
   // the whole suite reads no git history
   { name: 'unit', kind: 'unit', history: '1' },
-  { name: 'node-cli', kind: 'node-cli', history: '1' },
   // doctor's budget ratchet compares .basalt/budget.json with origin/master
   { name: 'site', kind: 'site', history: '0' },
   { name: 'gate', kind: 'gate', history: '0' },

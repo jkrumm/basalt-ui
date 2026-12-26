@@ -13,7 +13,7 @@ runs:
       uses: oven-sh/setup-bun@v2
       with:
         bun-version-file: package.json
-      # Built-in caching keyed on bun.lock
+      # It caches the Bun executable only: the packages are downloaded by the install below.
 
     # A stalled registry connection once hung this install for the whole job timeout. Each attempt gets its own short limit
     # (timeout -k: KILL 30 s after TERM) and one retry follows a hang or a failure; the calling step's timeout-minutes bounds both.
