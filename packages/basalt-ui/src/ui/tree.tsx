@@ -522,6 +522,40 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     else item.expand()
   }
 
+  const parentsOf = (nodes: readonly T[]): (string | undefined)[] =>
+    nodes.map((x) => index.parent.get(x.id))
+
+  /**
+   * Marks the `'load'` folders that hold `folders` (each one itself, or the nearest one above it)
+   * to be fetched again once the app's handler is done: at once, or when its promise settles.
+   */
+  function refetchAfter(
+    folders: readonly (string | undefined)[],
+    done: unknown,
+  ): Promise<void> | undefined {
+    const owners = folders.flatMap((folder) => {
+      if (folder === undefined) return []
+      const owner = pathOf(index, folder).findLast((id) => {
+        const found = node(id)
+        return found !== undefined && itemChildren(found) === 'load'
+      })
+      return owner === undefined ? [] : [owner]
+    })
+    const mark = (): void => {
+      if (owners.length > 0) setEdited((old) => union(old, owners))
+    }
+    if (!isThenable(done)) {
+      mark()
+      return undefined
+    }
+    return Promise.resolve(done)
+      .finally(mark)
+      .then(() => undefined)
+  }
+
+  const remove = (nodes: readonly T[]): Promise<void> | undefined =>
+    refetchAfter(parentsOf(nodes), edit?.remove?.(nodes))
+
   const engine = useEngine<T>({
     rootItemId: TREE_ROOT,
     getItemName: (item) => nameOf(item.getId()),
@@ -650,40 +684,6 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     })
     return { item, items: nodes, path }
   }
-
-  const parentsOf = (nodes: readonly T[]): (string | undefined)[] =>
-    nodes.map((x) => index.parent.get(x.id))
-
-  /**
-   * Marks the `'load'` folders that hold `folders` (each one itself, or the nearest one above it)
-   * to be fetched again once the app's handler is done: at once, or when its promise settles.
-   */
-  function refetchAfter(
-    folders: readonly (string | undefined)[],
-    done: unknown,
-  ): Promise<void> | undefined {
-    const owners = folders.flatMap((folder) => {
-      if (folder === undefined) return []
-      const owner = pathOf(index, folder).findLast((id) => {
-        const found = node(id)
-        return found !== undefined && itemChildren(found) === 'load'
-      })
-      return owner === undefined ? [] : [owner]
-    })
-    const mark = (): void => {
-      if (owners.length > 0) setEdited((old) => union(old, owners))
-    }
-    if (!isThenable(done)) {
-      mark()
-      return undefined
-    }
-    return Promise.resolve(done)
-      .finally(mark)
-      .then(() => undefined)
-  }
-
-  const remove = (nodes: readonly T[]): Promise<void> | undefined =>
-    refetchAfter(parentsOf(nodes), edit?.remove?.(nodes))
 
   /** Asks `loadChildren` for a folder; a folder that holds a list shows it until the answer. */
   const fetchKids = (id: string, item: T): void => {
