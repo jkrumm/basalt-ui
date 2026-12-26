@@ -28,7 +28,7 @@ function AllPagesRoute(): ReactElement {
               key: t(page.title),
               label: t(page.title),
               detail: t(page.about),
-              detailLines: 2,
+              detailLines: 'all' as const,
               href: page.href,
             }))}
           />
