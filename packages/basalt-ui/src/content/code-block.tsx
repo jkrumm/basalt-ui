@@ -114,6 +114,8 @@ function HighlightedBody({ code, lang }: { code: string; lang: string }): ReactE
  * browser colors it. A block over 50 000 characters stays plain (the cost of coloring it is paid
  * on the server's thread). The copy button is hidden while the block is still streaming. The dark palette follows `[data-theme='dark']`.
  * A Vite app that shows a few languages ships only those grammars with `basalt({ codeLanguages })`.
+ * The highlighter is wasm, loaded with the first block; a CSP without `wasm-unsafe-eval` gets the
+ * slower JavaScript engine.
  *
  * @useWhen a fenced or standalone block of source or terminal output is shown, highlighted, with a copy button
  * @neverWhen the text is inline (use <code> in prose) or is a diagram (use a mermaid fence)

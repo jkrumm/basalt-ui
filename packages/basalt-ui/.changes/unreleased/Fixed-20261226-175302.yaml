@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'CodeBlock''s first highlight no longer freezes the page in WebKit: the plain block paints first, and shiki runs on its Oniguruma wasm engine (a CSP without wasm-unsafe-eval keeps the JavaScript one).'
+time: 2026-12-26T17:53:02.447494+01:00
+custom:
+    Issues: "11912"

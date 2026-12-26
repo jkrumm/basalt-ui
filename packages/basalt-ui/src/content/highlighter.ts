@@ -5,14 +5,13 @@
  * Dual TextMate themes (`github-light-high-contrast`/`github-dark-default`: every dark token clears 4.5:1 on the
  * inset surface; the light comment color does not, so `CodeBlock` mixes ink into the light tokens) baked into the output as `--shiki-*` CSS
  * vars via `defaultColor: false` (docs/CONTENT-SPEC.md decision 3) — a scheme flip is then
- * pure CSS with zero re-highlighting. The `createJavaScriptRegexEngine({ forgiving: true })` engine
- * never throws on partial/streamed code (vs the default Oniguruma/wasm engine).
+ * pure CSS with zero re-highlighting. Which regex engine runs it: see `createEngine`.
  *
  * Not part of the public surface — `CodeBlock` is the only consumer. `shiki` is imported ONLY as a
  * type here (erased at compile time); the runtime import is fully dynamic so importing
  * `basalt-ui/content` never eagerly loads it.
  */
-import type { HighlighterCore, LanguageInput } from 'shiki'
+import type { GrammarState, HighlighterCore, LanguageInput, RegexEngine } from 'shiki'
 import { normalizeLang } from './grammar-names'
 import { LANG_LOADERS } from './grammars'
 
@@ -41,18 +40,32 @@ function warnMissingPeer(error: unknown): void {
   )
 }
 
+/**
+ * Oniguruma as wasm, because the first pass over a grammar compiles its regexes on the main thread:
+ * in WebKit a first TypeScript block held one frame for 1.6 s with the JavaScript engine and for
+ * about 0.15 s with this one. The JavaScript engine stays for a host that refuses wasm (a CSP without
+ * `wasm-unsafe-eval`); `forgiving` keeps it from throwing on partial code.
+ */
+async function createEngine(): Promise<RegexEngine> {
+  try {
+    const { createOnigurumaEngine } = await import('shiki/engine/oniguruma')
+    // awaited here: the module decodes its binary on import, and throws there where it cannot
+    return await createOnigurumaEngine(await import('shiki/wasm'))
+  } catch {
+    const { createJavaScriptRegexEngine } = await import('shiki/engine/javascript')
+    return createJavaScriptRegexEngine({ forgiving: true })
+  }
+}
+
 async function loadHighlighter(): Promise<HighlighterCore | null> {
-  const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([
-    import('shiki/core'),
-    import('shiki/engine/javascript'),
-  ])
+  const { createHighlighterCore } = await import('shiki/core')
   return createHighlighterCore({
     themes: [
       import('@shikijs/themes/github-light-high-contrast'),
       import('@shikijs/themes/github-dark-default'),
     ],
     langs: [],
-    engine: createJavaScriptRegexEngine({ forgiving: true }),
+    engine: createEngine(),
   })
 }
 
@@ -80,6 +93,47 @@ async function ensureLanguage(highlighter: HighlighterCore, lang: string): Promi
   }
 }
 
+/** Grammars whose first pass is behind them, so their next block is colored in one go. */
+const warmed = new Set<string>()
+
+/** Longest a first pass runs before it lets the page paint. */
+const SLICE_MS = 16
+
+const afterPaint = (): Promise<void> =>
+  new Promise((resolve) => {
+    requestAnimationFrame(() => setTimeout(resolve))
+  })
+
+/**
+ * A grammar compiles its regexes on the first lines that reach them, which is most of what a first
+ * highlight costs. In a browser that pass runs line by line, after the plain block has painted and
+ * with a frame between slices; the `codeToHtml` that follows finds the regexes compiled. A server has
+ * no frame to hold.
+ */
+async function warmGrammar(
+  highlighter: HighlighterCore,
+  code: string,
+  lang: string,
+): Promise<void> {
+  if (warmed.has(lang) || typeof requestAnimationFrame !== 'function') return
+  await afterPaint()
+  let started = performance.now()
+  let grammarState: GrammarState | undefined
+  for (const line of code.split('\n')) {
+    if (performance.now() - started > SLICE_MS) {
+      await afterPaint()
+      started = performance.now()
+    }
+    grammarState = highlighter.getLastGrammarState(line, {
+      lang,
+      theme: THEME_LIGHT,
+      tokenizeTimeLimit: NO_TIME_LIMIT,
+      ...(grammarState && { grammarState }),
+    })
+  }
+  warmed.add(lang)
+}
+
 /**
  * Highlight `code` as `lang` via the shared shiki singleton. Returns `null` (never throws) when:
  *  - `shiki` did not load (the dynamic import rejected), or
@@ -95,6 +149,7 @@ export async function highlightCode(code: string, lang: string): Promise<string 
   if (!loaded) return null
 
   try {
+    await warmGrammar(highlighter, code, normalized)
     return highlighter.codeToHtml(code, {
       lang: normalized,
       themes: { light: THEME_LIGHT, dark: THEME_DARK },
