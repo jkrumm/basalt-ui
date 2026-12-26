@@ -573,9 +573,9 @@ describe('the workflow', () => {
   const workflow = readFileSync(join(import.meta.dir, '../.github/workflows/ci.yml'), 'utf8')
 
   // The tip may have stood on a proof and writes no verdict, so a red of an older push run is filed on it.
-  it('files a red push run on the newest master head, a green one only on the tip', () => {
+  it('files a red push run on the newest master head, a late green one on its own commit', () => {
     expect(workflow).toContain(
-      'if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then exit 0; fi',
+      'if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then head="$RUN_SHA"; fi',
     )
   })
 

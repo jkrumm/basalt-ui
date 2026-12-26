@@ -718,14 +718,15 @@ jobs:
           CI_HEAD_SHA: ${{ inputs.sha || github.sha }}
         run: bun scripts/ci-report.ts layout-logs quality-matrix-logs
 
-      # The factory reads the checks of master's newest head only (signals.github.checks), and a run takes long enough that a newer
+      # The factory reads the checks of master's newest head (signals.github.checks), and a run takes long enough that a newer
       # merge is often that head by the time it ends. So a run on master also writes its verdict as a commit status on the
       # newest master head, and the next green run of its kind heals a red one. A push run writes `full-suite`; the nightly and a dispatch write `nightly-matrix`, because both run the whole matrices (a push does not, so it
       # cannot heal the night, and a red night waits for the next schedule unless a dispatch heals it). A dispatch with no `sha` input runs
       # master's tip and reports like the nightly, whatever merged meanwhile; one that names a `sha` reports only while that is still the tip.
-      # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push files its green only while its
-      # commit is still the tip: a late green of an older commit must not overwrite the newest head. Its red is filed on the tip whatever
-      # its commit: the tip may have stood on a proof (`proven` writes no verdict), and the red holds until a full green run of the tip heals it.
+      # Master pushes run in parallel, so an older commit's run can finish after the newest one's. A push whose commit is no longer the
+      # tip files its green on that commit, never on the tip: where the tip carries no status, the factory takes the newest commit that
+      # does, so this heals a red filed there or earlier and none filed later. Its red is filed on the tip whatever its commit: the tip
+      # may have stood on a proof (`proven` writes no verdict), and the red holds until a full green run of a commit at or after it.
       # A run that left jobs out (`MODE`, scripts/ci-proven.ts) heals less: a release commit's green writes no `full-suite`, and a dispatch
       # without the static jobs and the unit suite writes no green over a red night, nor over one it cannot read.
       - name: Mark the newest master head with this run's verdict
@@ -750,6 +751,6 @@ jobs:
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
           # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
           if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$RUN_SHA" != "$head" ] && [ "$STATE" = success ]; then head="$RUN_SHA"; fi
           gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state="$STATE" -f context="$CONTEXT" \
             -f description="$CONTEXT run of ${RUN_SHA:0:8}" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
