@@ -174,17 +174,18 @@ export function classify(
   for (const failure of failures) {
     const assertion = failure.slice(0, failure.indexOf(':'))
     const items = itemsOf(failure)
+    // Every entry that covers an item matched it: crediting the first alone would call the second stale.
     const covers = items.map((item) =>
-      known.find(
+      known.filter(
         (k) =>
           (k.route === '*' || k.route === route) && k.assertion === assertion && k.item.test(item),
       ),
     )
-    if (items.length === 0 || covers.some((k) => k === undefined)) {
+    if (items.length === 0 || covers.some((k) => k.length === 0)) {
       unexpected.push(failure)
       continue
     }
-    for (const k of covers) if (k !== undefined) matched.push(k)
+    matched.push(...covers.flat())
   }
   return { unexpected, matched }
 }
