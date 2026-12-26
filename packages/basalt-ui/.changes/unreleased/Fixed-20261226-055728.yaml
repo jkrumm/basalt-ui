@@ -1,0 +1,5 @@
+kind: Fixed
+body: A Lightbox with one picture draws no previous or next arrows and no "1 of 1" counter.
+time: 2026-12-26T05:57:28.329423+01:00
+custom:
+    Issues: "11609"
