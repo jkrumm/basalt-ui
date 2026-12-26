@@ -2,7 +2,7 @@
  * `<root>/.basalt/sources.css` for an Astro site: `basalt-ui/static.css`, the token sheets the manifest
  * records, and the `@source` lines of everything the site's own imports and those of its workspace libraries reach in the installed
  * package, so a dialog island brings the button it draws. A build lists the files those imports run
- * (`vite/reach.ts`). The dev server lists the subpath directories of the closure `basalt()` computes for a
+ * (`vite/reach.ts`) and leaves the rest of the package's code out. The dev server lists the subpath directories of the closure `basalt()` computes for a
  * Vite app, and the `ui` directory less each primitive nothing reaches. Paths resolve from the installed
  * package, so a hoisted workspace install works the same. Written each run, only when the bytes change; `basaltAstro()`
  * injects it on every page.
@@ -37,8 +37,6 @@ const COMPONENT_REACHES: Readonly<Record<string, string>> = {
 
 /** Subpaths whose classes `static.css` already carries, or that draw nothing. */
 const COVERED = new Set(['static', 'astro', 'theme-script', 'tokens', 'lint', 'stylelint', 'vite'])
-/** What `static.css` sources whole, as modules under the package's code root: a build keeps the reached ones. */
-const STATIC_SOURCED = ['static', 'page/prose', 'ui/alert', 'ui/table'] as const
 /** Primitives `static.css` sources itself: the dev server never excludes them, whatever the closure says. */
 const STATIC_PRIMITIVES = new Set(['alert', 'table'])
 
@@ -125,23 +123,12 @@ export function tokenSheets(root: string): string[] {
   )
 }
 
-/** The modules `static.css` sources that the site's imports never run. */
-function unreachedStatic(pkgRoot: string, reached: ReadonlySet<string>): string[] {
-  const root = codeRoot(pkgRoot)
-  return STATIC_SOURCED.flatMap((entry) => {
-    const dir = join(root, entry)
-    return existsSync(dir)
-      ? sourceFiles(dir)
-      : ['.js', '.tsx'].map((ext) => dir + ext).filter((file) => existsSync(file))
-  }).filter((file) => !reached.has(file))
-}
-
 /**
  * The sheet: `static.css`, the recorded token sheets, then the `@source` lines the Vite plugin's
  * renderer writes for the same closure (`renderSources`), less what `static.css` already sources.
  * A build passes `modules` and sources the files those imports run instead: a directory line would
- * ship the utilities of every part in it. The same files cut down what `static.css` sources itself,
- * the static parts included. The dev server keeps the directories, so a part added from
+ * ship the utilities of every part in it. The package's code is left out first, which also undoes what
+ * `static.css` sources itself, so of the static parts only the reached ones stay. The dev server keeps the directories, so a part added from
  * a subpath already in use is styled without a restart. `outFile` is where it lands.
  */
 export function renderSiteSources(input: {
@@ -160,12 +147,12 @@ export function renderSiteSources(input: {
   ]
   if (input.modules !== undefined) {
     const reached = reachedModules(input.pkgRoot, input.modules)
+    // Tailwind scans every sibling of a listed file in a `node_modules` below the site root; the last
+    // matching line wins, so the package is left out first and the files are named after it.
     return [
       ...head,
+      `@source not "${posix(relative(from, codeRoot(input.pkgRoot)))}";`,
       ...reached.map((file) => `@source "${posix(relative(from, file))}";`),
-      ...unreachedStatic(input.pkgRoot, new Set(reached)).map(
-        (file) => `@source not "${posix(relative(from, file))}";`,
-      ),
       ...PRESET_FILES.map((file) => `@source not "../${file}";`),
       '',
     ].join('\n')

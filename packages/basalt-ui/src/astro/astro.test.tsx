@@ -308,10 +308,13 @@ describe('.basalt/sources.css', () => {
       tokenSheets: [],
       modules: [{ specifier: 'basalt-ui/static', names: ['SiteArticle'] }],
     }).split('\n')
-    const excluded = lines.filter((line) => line.startsWith('@source not "'))
-    expect(excluded.some((line) => /\/static\/bento\.(?:js|tsx)";$/.test(line))).toBe(true)
-    expect(excluded.filter((line) => /\/static\/article-layout\./.test(line))).toEqual([])
-    expect(lines.some((line) => /^@source "[^"]*\/static\/article-layout\./.test(line))).toBe(true)
+    const cleared = lines.findIndex((line) => /^@source not "[^"]*\/(?:dist|src)";$/.test(line))
+    const reached = lines.findIndex((line) =>
+      /^@source "[^"]*\/static\/article-layout\./.test(line),
+    )
+    expect(cleared).toBeGreaterThan(-1)
+    expect(reached).toBeGreaterThan(cleared)
+    expect(lines.filter((line) => /\/static\/bento\./.test(line))).toEqual([])
   })
 })
 
@@ -374,16 +377,18 @@ describe('the speculation rules at astro:build:done', () => {
   })
 })
 
-const writtenSheet = async (command: string, options: BasaltAstroOptions = {}) => {
+const writtenSheet = async (command: string, options: BasaltAstroOptions = {}, srcDir?: string) => {
   const root = tmp()
-  mkdirSync(join(root, 'src'), { recursive: true })
-  writeFileSync(join(root, 'src/island.tsx'), "import { Facts } from 'basalt-ui/page'\n")
+  const src = join(root, srcDir ?? 'src')
+  mkdirSync(src, { recursive: true })
+  writeFileSync(join(src, 'island.tsx'), "import { Facts } from 'basalt-ui/page'\n")
   // The hook resolves the site's own Tailwind plugin from its root.
   symlinkSync(join(PKG, '../../apps/playground-astro/node_modules'), join(root, 'node_modules'))
   await basaltAstro({ ...options, fonts: false }).hooks['astro:config:setup']({
     command,
     config: {
       root: new URL(`file://${root}/`),
+      ...(srcDir !== undefined && { srcDir: new URL(`file://${src}/`) }),
       markdown: { processor: { name: 'satteri' } },
     },
     updateConfig: () => {},
@@ -397,6 +402,10 @@ describe('the sources sheet a command writes', () => {
   it('lists files for a build and folders for the dev server', async () => {
     expect(await writtenSheet('build')).toMatch(/@source "[^"]*\/page\/facts\.(?:js|tsx)";/)
     expect(await writtenSheet('dev')).toMatch(/@source "[^"]*\/page";/)
+  })
+
+  it("reads the site's own srcDir", async () => {
+    expect(await writtenSheet('build', {}, 'site')).toMatch(/\/page\/facts\.(?:js|tsx)";/)
   })
 
   it('lists the files the Markdown parts run, which no import of the site names', async () => {

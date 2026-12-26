@@ -64,6 +64,7 @@ export type AstroSetupHook = (options: {
     base?: string
     integrations?: readonly { name: string }[]
     publicDir?: URL | undefined
+    srcDir?: URL | undefined
   }
   updateConfig: (config: Record<string, unknown>) => unknown
   injectScript: (stage: 'head-inline' | 'page-ssr', content: string) => void
@@ -161,9 +162,9 @@ export type BasaltAstroOptions = {
 }
 
 /** Writes the site's sources sheet when its bytes change; returns its absolute path. */
-function writeSiteSources(root: string, build: boolean, markdown: boolean): string {
+function writeSiteSources(root: string, srcDir: string, build: boolean, markdown: boolean): string {
   const outFile = join(root, SOURCES_PATH)
-  const { keys, tags, modules } = siteImports(join(root, 'src'))
+  const { keys, tags, modules } = siteImports(srcDir)
   const css = renderSiteSources({
     outFile,
     pkgRoot: installedPackage(root),
@@ -347,6 +348,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
             ? 'basalt-ui/static.css'
             : writeSiteSources(
                 fileURLToPath(config.root),
+                fileURLToPath(config.srcDir ?? new URL('src/', config.root)),
                 command === 'build',
                 options.markdown !== undefined,
               )
