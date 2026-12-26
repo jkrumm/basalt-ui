@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import { group } from "../src/lib/areas";
+import { CHART_PREVIEWS, RECIPES } from "../src/lib/previews";
 import { demoRoute, repoFile, sourceParts } from "./package-parts";
 
 const dist = join(import.meta.dir, "..", "dist");
@@ -231,9 +232,57 @@ test.skipIf(unbuilt)(
       if (search && !/<script type="module"/.test(html)) wrong.push(`${name}: no search script`);
       const ok =
         search === (content && !SCRIPT_FREE_ARTICLE.test(name)) &&
-        (MDX_ISLANDS.includes(name) || !content || islands.size === 0);
+        (MDX_ISLANDS.includes(name) ||
+          !content ||
+          islands.size === 0 ||
+          (name.startsWith("docs/parts/") && [...islands].every((i) => i === "PartPreview")));
       if (!ok) wrong.push(`${name}: ${[...islands].join(", ") || "no island"}`);
     }
     expect(wrong).toEqual([]);
   },
 );
+
+const partPage = (stem: string): string =>
+  readFileSync(join(dist, "docs/parts", stem, "index.html"), "utf8");
+
+const islandsIn = (html: string): string[] =>
+  [...html.matchAll(/<astro-island\b[^>]*?\scomponent-export="PartPreview"/g)].map((m) => m[0]);
+
+test.skipIf(unbuilt)("every chart kind's page opens on the part working", () => {
+  const stems = [...CHART_PREVIEWS, "Sparkline"].map((name) =>
+    name.replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase(),
+  );
+  const bare = stems.filter((stem) => {
+    const html = partPage(stem);
+    return islandsIn(html.slice(0, html.indexOf("<h2 id="))).length !== 1;
+  });
+  expect(bare).toEqual([]);
+});
+
+test.skipIf(unbuilt)("a chart kind's page shows the recipes composed from it", () => {
+  for (const [stem, recipes] of Object.entries(RECIPES))
+    expect({ stem, islands: islandsIn(partPage(stem)).length }).toEqual({
+      stem,
+      islands: recipes.length + 1,
+    });
+});
+
+test.skipIf(unbuilt)("every part page copies and links its Markdown twin", () => {
+  const stems = readdirSync(join(dist, "docs/parts"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  const without = stems.filter((stem) => {
+    const html = partPage(stem);
+    const twin = `/docs/parts/${stem}.md`;
+    return !(
+      html.includes(`data-copy-page="${twin}"`) &&
+      html.includes(`href="${twin}"`) &&
+      existsSync(join(dist, twin))
+    );
+  });
+  expect(stems.length).toBeGreaterThan(300);
+  expect(without).toEqual([]);
+  expect(
+    readFileSync(join(dist, "docs/parts/sankey.md"), "utf8").match(/^## Signature/gm),
+  ).toHaveLength(1);
+});

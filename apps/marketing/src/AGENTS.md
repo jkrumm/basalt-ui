@@ -36,4 +36,5 @@ The root `apps/marketing/AGENTS.md` points here. Read this before changing a pag
   script (`/guides/islands-in-mdx` carries the two islands); the header's search script is the one of the others (`scripts/head.test.ts` holds it: the measure script's zero-JS row skips these sections). `/guides/what-needs-no-script` shows the parts that
   ship none (stat cards, a static table, tabs, a note), each marked `ModeTag` static, enhanced or island. Every
   guide is held at a layout shift of 0 (`guideCls`): a `Chart` waits behind its own card loading, never a box.
+- A part page (`/docs/parts/<stem>/`) opens on the part working: the `PartPreview` island (`islands/wall/preview.tsx`, names in `lib/previews.ts`; a chart `client:only`, others `client:visible`, a static part `StaticPreview.astro`) above the lead block, "## Example" before the other sections (`remarkPartDocs`), the kind's recipes after the doc (`lib/recipes.ts`), and "Copy page" with its Markdown twin in the title row. `PartPreview` is the only island a part page carries, and no budget covers it.
 - A fence in any MDX page is highlighted at build time by `basaltShiki` and drawn by `SiteCodeBlock`.

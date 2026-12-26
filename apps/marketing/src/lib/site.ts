@@ -149,6 +149,11 @@ export const PART_LABELS = {
   neverWhen: "Never when",
   instead: "Instead",
   guides: "Guides",
+  copyPage: "Copy page",
+  copiedPage: "Copied",
+  markdown: "Markdown",
+  recipes: "Recipes",
+  recipeCode: "Code",
   others: (count: number): string => `Hooks, helpers and constants (${count})`,
 } as const;
 

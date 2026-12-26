@@ -1,12 +1,18 @@
 ---
 // The part reference: every file of the `parts` collection (packages/basalt-ui/docs/*.md) is a page here. The
 // sidebar lists the part's area; the lead block is the file's own front matter.
+import { Code } from 'astro:components'
 import { getCollection, render } from 'astro:content'
-import { SiteArticle, SiteNav, siteMdxComponents } from 'basalt-ui/static'
+import { basaltShiki } from 'basalt-ui/astro'
+import { SiteArticle, SiteCodeBlock, SiteNav, siteMdxComponents } from 'basalt-ui/static'
 import { basename } from 'node:path'
+import StaticPreview from '../../../components/previews/StaticPreview.astro'
+import { PartPreview } from '../../../islands/wall/preview'
 import Layout from '../../../layouts/Layout.astro'
 import { group, isComponent, partHref } from '../../../lib/areas'
 import { readParts } from '../../../lib/parts'
+import { hasPreview, isStatic, measuresBox, recipesOf } from '../../../lib/previews'
+import { readRecipe } from '../../../lib/recipes'
 import { LABELS, PART_LABELS } from '../../../lib/site'
 
 export async function getStaticPaths() {
@@ -30,7 +36,13 @@ const pageOf = new Map<string, string>([
   ...entries.flatMap((e) => (e.data.name === undefined ? [] : [[e.data.name, e.id] as const])),
   ...parts.map((p) => [p.name, stemOf(p.doc)] as const),
 ])
-const toc = headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth }))
+const recipes = recipesOf(entry.id).map(readRecipe)
+const toc = [
+  ...headings.map((h) => ({ id: h.slug, label: h.text, level: h.depth })),
+  ...(recipes.length === 0 ? [] : [{ id: 'recipes', label: PART_LABELS.recipes, level: 2 }]),
+  ...recipes.map((r) => ({ id: `recipe-${r.name}`, label: r.name, level: 3 })),
+]
+const markdown = `/docs/parts/${entry.id}.md`
 // the area's components, and the current part too when it is a hook, a helper or a constant
 const listed = (area === undefined ? [] : [...area.components, ...area.others]).filter(
   (p) => isComponent(p.name) || stemOf(p.doc) === entry.id,
@@ -58,6 +70,37 @@ const components = siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABE
 >
   <SiteArticle title={name} description={useWhen} toc={toc} tocLabel={LABELS.toc} navLabel={PART_LABELS.title}>
     <SiteNav slot="nav" groups={sidebar} />
+    <Fragment slot="meta">
+      <span class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          class="focus-ring cursor-pointer rounded-chip border border-border px-3 py-1 text-foreground hover:bg-muted"
+          data-copy-page={markdown}
+          data-copied={PART_LABELS.copiedPage}
+        >
+          {PART_LABELS.copyPage}
+        </button>
+        <a href={markdown} class="focus-ring rounded-chip underline underline-offset-4 hover:text-foreground">
+          {PART_LABELS.markdown}
+        </a>
+      </span>
+    </Fragment>
+    {hasPreview(name) && (
+      <div class="not-prose mb-6">
+        {measuresBox(name) ? (
+          <PartPreview client:only="react" name={name}>
+            <div slot="fallback" class="h-64 rounded-card border border-border bg-card" />
+          </PartPreview>
+        ) : (
+          <PartPreview client:visible name={name} />
+        )}
+      </div>
+    )}
+    {isStatic(name) && (
+      <div class="not-prose mb-6">
+        <StaticPreview name={name} links={{}} />
+      </div>
+    )}
     {(part?.import != null || useWhen !== undefined || neverWhen !== undefined || instead.length > 0) && (
       <dl class="not-prose flex flex-col gap-3 text-sm">
         {part?.import != null && (
@@ -92,5 +135,45 @@ const components = siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABE
       </dl>
     )}
     <Content components={components} />
+    {recipes.length > 0 && (
+      <>
+        <h2 id="recipes">{PART_LABELS.recipes}</h2>
+        {recipes.map((recipe) => (
+          <>
+            <h3 id={`recipe-${recipe.name}`}>{recipe.name}</h3>
+            <p>{recipe.useWhen}</p>
+            <div class="not-prose mb-3">
+              <PartPreview client:only="react" name={recipe.name}>
+                <div slot="fallback" class="h-64 rounded-card border border-border bg-card" />
+              </PartPreview>
+            </div>
+            <details>
+              <summary class="focus-ring cursor-pointer rounded-chip">{PART_LABELS.recipeCode}</summary>
+              <SiteCodeBlock copyLabel={LABELS.copy} copiedLabel={LABELS.copied}>
+                <Code code={recipe.code} lang="tsx" {...basaltShiki} />
+              </SiteCodeBlock>
+            </details>
+          </>
+        ))}
+      </>
+    )}
   </SiteArticle>
 </Layout>
+
+<script is:inline>
+  // Copies the page's Markdown twin. The ClipboardItem takes the pending text, so WebKit keeps the click's permission.
+  for (const button of document.querySelectorAll('[data-copy-page]')) {
+    const label = button.textContent
+    let timer
+    button.addEventListener('click', async () => {
+      const text = fetch(button.dataset.copyPage).then(async (response) => {
+        if (!response.ok) throw new Error(response.status)
+        return new Blob([await response.text()], { type: 'text/plain' })
+      })
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })])
+      button.textContent = button.dataset.copied
+      clearTimeout(timer)
+      timer = setTimeout(() => (button.textContent = label), 2000)
+    })
+  }
+</script>
