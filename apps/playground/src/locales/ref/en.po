@@ -280,6 +280,10 @@ msgid "No schedule entry has the id {id}."
 msgstr "No schedule entry has the id {id}."
 
 #: src/demo/ref-words.ts
+msgid "Undo"
+msgstr "Undo"
+
+#: src/demo/ref-words.ts
 msgid "Straight to the line, no inspection."
 msgstr "Straight to the line, no inspection."
 
@@ -797,6 +801,10 @@ msgid "Top up to the maximum whenever stock falls below the minimum."
 msgstr "Top up to the maximum whenever stock falls below the minimum."
 
 #: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation deleted.} other {# conversations deleted.}}"
+msgstr "{count, plural, one {Conversation deleted.} other {# conversations deleted.}}"
+
+#: src/demo/ref-words.ts
 msgid "Write the mail. Shift and Enter start a new line."
 msgstr "Write the mail. Shift and Enter start a new line."
 
@@ -905,6 +913,10 @@ msgstr "Quoted lead time"
 #: src/demo/ref-words.ts
 msgid "Email"
 msgstr "Email"
+
+#: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation archived.} other {# conversations archived.}}"
+msgstr "{count, plural, one {Conversation archived.} other {# conversations archived.}}"
 
 #: src/demo/ref-words.ts
 msgid "Long lead"
@@ -1093,6 +1105,10 @@ msgstr "Delivery"
 #: src/demo/ref-words.ts
 msgid "Order confirmations from these domains match their order on their own."
 msgstr "Order confirmations from these domains match their order on their own."
+
+#: src/demo/ref-words.ts
+msgid "Press Z to undo."
+msgstr "Press Z to undo."
 
 #: src/demo/ref-words.ts
 msgid "Events and channels"

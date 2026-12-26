@@ -144,6 +144,7 @@ waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the packa
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
+waiver basalt/label-literal src/recipes/work-a-queue.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/routes/kit/forms/-specimen.tsx -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap

@@ -280,6 +280,10 @@ msgid "No schedule entry has the id {id}."
 msgstr "Aucune entrée de planning n'a l'identifiant {id}."
 
 #: src/demo/ref-words.ts
+msgid "Undo"
+msgstr "Annuler"
+
+#: src/demo/ref-words.ts
 msgid "Straight to the line, no inspection."
 msgstr "Directement en ligne, sans contrôle."
 
@@ -797,6 +801,10 @@ msgid "Top up to the maximum whenever stock falls below the minimum."
 msgstr "Compléter jusqu'au maximum dès que le stock passe sous le minimum."
 
 #: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation deleted.} other {# conversations deleted.}}"
+msgstr "{count, plural, one {Conversation supprimée.} other {# conversations supprimées.}}"
+
+#: src/demo/ref-words.ts
 msgid "Write the mail. Shift and Enter start a new line."
 msgstr "Rédigez le message. Maj et Entrée démarrent une nouvelle ligne."
 
@@ -905,6 +913,10 @@ msgstr "Délai d'approvisionnement indiqué"
 #: src/demo/ref-words.ts
 msgid "Email"
 msgstr "E-mail"
+
+#: src/demo/ref-words.ts
+msgid "{count, plural, one {Conversation archived.} other {# conversations archived.}}"
+msgstr "{count, plural, one {Conversation archivée.} other {# conversations archivées.}}"
 
 #: src/demo/ref-words.ts
 msgid "Long lead"
@@ -1093,6 +1105,10 @@ msgstr "Livraison"
 #: src/demo/ref-words.ts
 msgid "Order confirmations from these domains match their order on their own."
 msgstr "Les confirmations de commande de ces domaines correspondent d'elles-mêmes à leur commande."
+
+#: src/demo/ref-words.ts
+msgid "Press Z to undo."
+msgstr "Appuyez sur Z pour annuler."
 
 #: src/demo/ref-words.ts
 msgid "Events and channels"

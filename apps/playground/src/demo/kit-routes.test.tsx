@@ -305,6 +305,20 @@ describe('the reference pages', () => {
     expect(await screen.findByRole('region', { name: /· \d+ messages?$/ })).toBeDefined()
   })
 
+  test('mail: E archives the open mail and opens the next, Z brings it back', async () => {
+    const router = mount('/ref/mail?mail=mail-4')
+    await screen.findByRole('region', { name: 'Re: Thread pitch on the M8 batch' })
+    fireEvent.keyDown(document.body, { key: 'e' })
+    await waitFor(() => expect(router.state.location.search).not.toMatchObject({ mail: 'mail-4' }))
+    expect(router.state.location.searchStr).toMatch(/mail=mail-\d+/)
+    expect(screen.queryByRole('region', { name: 'Re: Thread pitch on the M8 batch' })).toBeNull()
+    fireEvent.keyDown(document.body, { key: 'z' })
+    await waitFor(() => expect(router.state.location.searchStr).toMatch(/mail=mail-4(?!\d)/))
+    expect(
+      await screen.findByRole('region', { name: 'Re: Thread pitch on the M8 batch' }),
+    ).toBeDefined()
+  })
+
   test('notes: a note named in the address opens beside the list', async () => {
     mount('/ref/notes?note=note-3')
     const titles = await screen.findAllByText('Shaft seals leaking at 3 bar')
