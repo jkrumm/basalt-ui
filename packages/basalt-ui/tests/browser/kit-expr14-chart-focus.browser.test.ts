@@ -49,7 +49,8 @@ describe('a chart focus at 390 keeps the chart in view', () => {
     const index = await page.raw.evaluate(() =>
       document.querySelector('[data-testid="k14-root"]')!.getAttribute('data-focus-index'),
     )
-    expect(index, 'the keys moved the chart focus').not.toBe('')
+    // The first of the three steps focuses sample 0.
+    expect(index, 'the keys moved the chart focus').toBe('2')
     expect(await plotVisible(page)).toBe(true)
   })
 

@@ -128,7 +128,9 @@ describe('a rule caption gives way to a data label (findings .14, .26)', () => {
         expect(label).toBeDefined()
         expect(dist(label!.box, endOf(f, 'vault'))).toBeLessThan(14)
       }
-      for (const cap of textOf(f.chart, 'ref-0-label:')) {
+      const captions = textOf(f.chart, 'ref-0-label:')
+      expect(captions).toHaveLength(1)
+      for (const cap of captions) {
         if (label !== undefined) expect(meet(cap.box, label.box)).toBe(false)
         for (const l of f.lines) expect(strikes(l, cap.box)).toBe(false)
         for (const r of rules(f.chart))
