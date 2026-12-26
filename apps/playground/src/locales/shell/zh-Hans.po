@@ -348,6 +348,10 @@ msgstr "较前5周"
 msgid "Manage workspaces"
 msgstr "管理工作区"
 
+#: src/demo/palette-sources.ts
+msgid "Page"
+msgstr "页面"
+
 #: src/routes/cycle/state-4.tsx
 msgid "Invoices (state cycle 4)"
 msgstr "发票（状态周期 4）"
@@ -736,10 +740,6 @@ msgstr "卡片"
 #: src/demo/all-pages.ts
 msgid "Service visits"
 msgstr "服务访问"
-
-#: src/demo/all-pages.ts
-msgid "Text inputs"
-msgstr "文本输入"
 
 #: src/demo/all-pages.ts
 msgid "Dates and numbers"
@@ -1502,6 +1502,10 @@ msgstr "备注"
 #: src/demo/deploys.ts
 msgid "GET /health answered 503 three times in a row"
 msgstr "GET /health 连续三次返回 503"
+
+#: src/demo/all-pages.ts
+msgid "Tree and record"
+msgstr "树与记录"
 
 #: src/routes/settings.tsx
 msgid "Activity notifications"
@@ -2340,10 +2344,6 @@ msgstr "补货"
 msgid "A workflow drawn on a canvas, with a panel of open issues."
 msgstr "画布上的工作流，旁边是未结工单面板。"
 
-#: src/demo/all-pages.ts
-msgid "Record tree"
-msgstr "记录树"
-
 #: src/routes/settings.tsx
 msgid "Exports"
 msgstr "导出"
@@ -2833,6 +2833,10 @@ msgstr "潜在客户"
 #: src/demo/all-pages.ts
 msgid "A wide project table with ten columns."
 msgstr "十列的宽项目表格。"
+
+#: src/demo/all-pages.ts
+msgid "Inputs and states"
+msgstr "输入与状态"
 
 #: src/demo/all-pages.ts
 msgid "Leads from forms, chat and demo requests."

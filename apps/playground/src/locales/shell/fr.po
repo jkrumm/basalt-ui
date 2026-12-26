@@ -348,6 +348,10 @@ msgstr "vs les 5 semaines précédentes"
 msgid "Manage workspaces"
 msgstr "Gérer les espaces de travail"
 
+#: src/demo/palette-sources.ts
+msgid "Page"
+msgstr "Page"
+
 #: src/routes/cycle/state-4.tsx
 msgid "Invoices (state cycle 4)"
 msgstr "Factures (cycle d’état 4)"
@@ -736,10 +740,6 @@ msgstr "Cartes"
 #: src/demo/all-pages.ts
 msgid "Service visits"
 msgstr "Visites de services"
-
-#: src/demo/all-pages.ts
-msgid "Text inputs"
-msgstr "Champs de texte"
 
 #: src/demo/all-pages.ts
 msgid "Dates and numbers"
@@ -1502,6 +1502,10 @@ msgstr "Note"
 #: src/demo/deploys.ts
 msgid "GET /health answered 503 three times in a row"
 msgstr "GET /health a répondu 503 trois fois de suite"
+
+#: src/demo/all-pages.ts
+msgid "Tree and record"
+msgstr "Arborescence et fiche"
 
 #: src/routes/settings.tsx
 msgid "Activity notifications"
@@ -2340,10 +2344,6 @@ msgstr "Réapprovisionner"
 msgid "A workflow drawn on a canvas, with a panel of open issues."
 msgstr "Un flux dessiné sur un canevas, avec un panneau de tickets ouverts."
 
-#: src/demo/all-pages.ts
-msgid "Record tree"
-msgstr "Arborescence des fiches"
-
 #: src/routes/settings.tsx
 msgid "Exports"
 msgstr "Exports"
@@ -2833,6 +2833,10 @@ msgstr "Prospects"
 #: src/demo/all-pages.ts
 msgid "A wide project table with ten columns."
 msgstr "Un large tableau de projets à dix colonnes."
+
+#: src/demo/all-pages.ts
+msgid "Inputs and states"
+msgstr "Champs et états"
 
 #: src/demo/all-pages.ts
 msgid "Leads from forms, chat and demo requests."

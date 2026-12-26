@@ -61,7 +61,8 @@ const PAGE_SOURCE: PaletteSource = {
       group.pages.map((page) => ({
         id: `${group.heading.id}:${page.title.id}`,
         title: i18n._(page.title),
-        kind: i18n._(group.heading),
+        kind: t`Page`,
+        detail: i18n._(group.heading),
         to: page.href,
       })),
     ).filter((page) => page.title.toLowerCase().includes(needle))
