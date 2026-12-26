@@ -103,6 +103,34 @@ const SHEET = slot('shell-phone-sheet')
 const GRABBER = slot('shell-phone-grabber')
 const SEARCH = slot('shell-phone-search')
 
+/**
+ * The drawer and what it opened at rest: every transition on the page over and the sheet's box the
+ * same in two painted frames, or the sheet gone. Under reduced motion it only fades, so there is no
+ * fixed time to wait for.
+ */
+async function rested(p: LayoutPage): Promise<void> {
+  await p.raw.waitForFunction(async (sel) => {
+    const running = document
+      .getAnimations()
+      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+    await Promise.all(running.map((a) => a.finished.catch(() => undefined)))
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+    const box = () => JSON.stringify(document.querySelector(sel)?.getBoundingClientRect() ?? null)
+    await frame()
+    const first = box()
+    await frame()
+    const sheet = document.querySelector(sel)
+    if (sheet?.hasAttribute('data-starting-style') === true) return false
+    return box() === first
+  }, SHEET)
+}
+
+/** The drawer closed: detached, its focus handed on. */
+async function gone(p: LayoutPage): Promise<void> {
+  await p.raw.waitForSelector(SHEET, { state: 'detached' })
+  await rested(p)
+}
+
 /** A finger dragging from (x, y) to (x, y + dy) in real touch events, the ones Base UI's swipe reads. */
 async function touchDrag(p: LayoutPage, x: number, y: number, dy: number): Promise<void> {
   const cdp = await p.raw.context().newCDPSession(p.raw)
@@ -117,9 +145,7 @@ async function touchDrag(p: LayoutPage, x: number, y: number, dy: number): Promi
     await p.raw.waitForTimeout(16)
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  // The drawer settles on the kit's spring, 500 ms.
-  await p.raw.waitForTimeout(800)
-  await p.settle()
+  await rested(p)
 }
 
 const top = async (p: LayoutPage, selector: string): Promise<number> =>
@@ -130,8 +156,7 @@ async function open(p: LayoutPage, section: string): Promise<void> {
   await p.waitFor(MORE)
   await p.tap(`${BAR} button[aria-label^="${section}"]`)
   await p.waitFor(LIST)
-  await p.raw.waitForTimeout(800)
-  await p.settle()
+  await rested(p)
 }
 
 for (const viewport of [PHONE, PHONE_430] as const) {
@@ -297,6 +322,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
         grab.box.top + grab.box.height / 2,
         400,
       )
+      await gone(p)
       const present = await p.raw.evaluate((sel) => document.querySelector(sel) !== null, SHEET)
       expect(present).toBe(false)
     })
@@ -305,7 +331,11 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const p = await openFixture(spec(), viewport)
       await open(p, 'Overview')
       await p.tap(`${BAR} button[aria-label^="Kit"]`)
-      await p.raw.waitForTimeout(800)
+      await p.raw.waitForFunction((sel) => {
+        const rows = document.querySelector(sel)?.textContent ?? ''
+        return rows.includes('kit page 1') && !rows.includes('Cards')
+      }, LIST)
+      await rested(p)
       const sheet = await p.box('sheet', SHEET)
       const bar = await p.box('bar', BAR)
       await expectShortRest(p, viewport)
@@ -375,7 +405,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
 
       await p.tap(`${actions} button[aria-label="Appearance"]`)
       await p.waitFor('[data-testid="appearance-panel"]')
-      await p.raw.waitForTimeout(800)
+      await rested(p)
       // Painted on top: what is under its middle is the panel, not the shifted app or its scrim.
       const onTop = await p.raw.evaluate(() => {
         const panel = document.querySelector('[data-testid="appearance-panel"]')
@@ -388,11 +418,15 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       // The slid app overflows the screen: the phone must not zoom out to fit it.
       expect(await p.raw.evaluate(() => window.innerWidth)).toBe(viewport.width)
       await p.raw.keyboard.press('Escape')
-      await p.raw.waitForTimeout(800)
+      await p.raw.waitForSelector('[data-testid="appearance-panel"]', { state: 'hidden' })
+      await rested(p)
 
       // Escape closed the popover alone: More is still open under it.
       await p.tap(`${actions} button:has-text("Refresh")`)
-      await p.raw.waitForTimeout(800)
+      await p.raw.waitForFunction(
+        (sel) => document.querySelector(sel)?.hasAttribute('inert') === true,
+        rail,
+      )
       expect((await p.navigations()).at(-1)).toBe('action:refresh')
       const inert = await p.raw.evaluate(
         (sel) => document.querySelector(sel)?.hasAttribute('inert') === true,
@@ -436,8 +470,15 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       await p.tap(MORE)
       await p.settle()
       expect(await isOpen()).toBe(true)
+      const closed = async (): Promise<void> => {
+        await p.raw.waitForFunction(
+          (sel) => document.querySelector(sel)?.hasAttribute('inert') === true,
+          moreRail,
+        )
+        await rested(p)
+      }
       await p.tap(`${moreRail} a[href$="/cards"]`)
-      await p.raw.waitForTimeout(800)
+      await closed()
       expect((await p.navigations()).at(-1)).toBe('/cards')
       expect(await isOpen()).toBe(false)
 
@@ -445,7 +486,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       await p.settle()
       expect(await isOpen()).toBe(true)
       await p.tap(`${moreRail} a[href$="/cards"]`)
-      await p.raw.waitForTimeout(800)
+      await closed()
       expect(await isOpen()).toBe(false)
     })
 
@@ -482,7 +523,7 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const p = await openFixture(spec(), viewport)
       await open(p, 'Kit')
       await p.tap(`${LIST} a[href$="/kit1"]`)
-      await p.raw.waitForTimeout(800)
+      await gone(p)
       const focused = await p.raw.evaluate(
         () => document.activeElement?.closest('[data-slot="shell-main"]') !== null,
       )
