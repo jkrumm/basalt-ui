@@ -9,7 +9,6 @@
 @source '../../src/ai';
 @source '../../src/content';
 @source '../../src/ui/button.tsx';
-@source '../../src/ui/scroll-area.tsx';
 @source '../../src/ui/textarea.tsx';
 @source '../../src/ui/status.tsx';
 @source '../../src/ui/collapsible.tsx';

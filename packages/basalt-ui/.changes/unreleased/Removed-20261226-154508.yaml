@@ -1,0 +1,5 @@
+kind: Removed
+body: 'The `chat-thread-scroll` recipe and its `useStickToBottom` hook are gone: the `chat-thread` recipe draws its thread with `Conversation` from `basalt-ui/ai`, which keeps the reader''s place. A copy in your app keeps working; replace it with `Conversation` for a chat thread.'
+time: 2026-12-26T15:45:08.56658+01:00
+custom:
+    Issues: "11911"
