@@ -2327,6 +2327,20 @@
       [data-slot='table-cell'][data-label] {
       text-align: start !important;
     }
+    /* a mono entity's id rides on the row's title line, in the mono face, with no labelled line of its own */
+    [data-slot='table-root'][data-below='always'][data-phone='fields']
+      [data-slot='table-cell'][data-label]:has([data-slot='table-entity-name'][data-monospace]) {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      max-width: 100%;
+    }
+    [data-slot='table-root'][data-below='always'][data-phone='fields']
+      [data-slot='table-cell'][data-label]:has(
+        [data-slot='table-entity-name'][data-monospace]
+      )::before {
+      content: none;
+    }
     [data-slot='table-root'][data-below='always'][data-phone='fields']
       [data-slot='table-cell'][data-kind='actions'] {
       grid-column: 2;

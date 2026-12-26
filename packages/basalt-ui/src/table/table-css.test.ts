@@ -83,6 +83,10 @@ describe('table.css', () => {
       expect(block).toContain(
         `${root}[data-phone='fields'] [data-slot='table-cell'][data-label]::before`,
       )
+      // a mono entity's id rides on the title line in every tier, with no header prefix
+      expect(block).toContain(
+        `${root}[data-phone='fields'] [data-slot='table-cell'][data-label]:has( [data-slot='table-entity-name'][data-monospace] )::before { content: none; }`,
+      )
       // the list row never prints a header prefix: only the labelled fields do
       expect(block).not.toContain(
         `${root}[data-phone='cards'] [data-slot='table-cell'][data-label]`,
@@ -144,7 +148,8 @@ describe('table.css', () => {
   // 11,972 with a two-line cell's inset and the tagged title's phone placement (Issue 9658).
   // 12,466 with a phone group row and summary row on one line each, six rules in each of the four card tiers (Issue 9675).
   // 12,485 with a columns table's value sub line wrapping, one selector in each of the four columns tiers (Issue 10332).
-  test('stays small: under 12,500 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(12_500)
+  // 12,534 with a mono entity's id on the title line of a fields row in the `always` tier, as in the other three (Issue 10812).
+  test('stays small: under 12,550 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(12_550)
   })
 })

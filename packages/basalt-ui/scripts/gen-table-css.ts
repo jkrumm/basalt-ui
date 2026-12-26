@@ -687,28 +687,18 @@ const columnsRules = (
       max-width: 0;
     }`
 
-/** `always` draws no scroll table, has no mono id rules, and its loading bars stand before the list row's rules. */
+/** `always` draws no scroll table, and its loading bars stand before the list row's rules. */
 const cardTier = (below: Below): string =>
-  (below === 'always'
-    ? [
-        fieldsRules(below),
-        fieldsPlacement(below),
-        '',
-        CARDS_HEAD,
-        skeletonRules(below),
-        cardsRules(below),
-      ]
-    : [
-        fieldsRules(below),
-        monoIdRules(below),
-        fieldsPlacement(below),
-        '',
-        CARDS_HEAD,
-        cardsRules(below),
-        skeletonRules(below),
-        scrollRules(below),
-      ]
-  ).join('\n')
+  [
+    fieldsRules(below),
+    monoIdRules(below),
+    fieldsPlacement(below),
+    '',
+    CARDS_HEAD,
+    ...(below === 'always'
+      ? [skeletonRules(below), cardsRules(below)]
+      : [cardsRules(below), skeletonRules(below), scrollRules(below)]),
+  ].join('\n')
 
 const container = (below: Below, rules: string): string =>
   `  @container table ${CONTAINER[below]} {\n${rules}\n  }`
