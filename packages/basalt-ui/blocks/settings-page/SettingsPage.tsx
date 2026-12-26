@@ -260,28 +260,38 @@ function AppearancePane({
   )
 }
 
-function WorkspacePane({ words }: { words: SettingsPageWords }): ReactElement {
+type WorkspacePorts = Pick<SettingsPageProps, 'onExport' | 'onDelete'>
+
+function WorkspacePane({
+  words,
+  onExport,
+  onDelete,
+}: { words: SettingsPageWords } & WorkspacePorts) {
   const w = words.workspace
   return (
     <div data-shot="workspace" className="flex flex-col gap-10">
-      <FormSection title={w.exports.title} description={w.exports.description}>
-        <FormActionRow
-          id="row-export"
-          label={w.exportStock.label}
-          description={w.exportStock.description}
-          action={<Button>{w.exportStock.action}</Button>}
-        />
-      </FormSection>
-      <FormSection title={w.danger.title} description={w.danger.description}>
-        <FormConfirmRow
-          id="row-delete"
-          label={w.deleteInventory.label}
-          description={w.deleteInventory.description}
-          confirmText={CONFIRM_DELETE}
-          actionLabel={w.deleteInventory.action}
-          onConfirm={() => later(600)}
-        />
-      </FormSection>
+      {onExport !== undefined && (
+        <FormSection title={w.exports.title} description={w.exports.description}>
+          <FormActionRow
+            id="row-export"
+            label={w.exportStock.label}
+            description={w.exportStock.description}
+            action={<Button onClick={onExport}>{w.exportStock.action}</Button>}
+          />
+        </FormSection>
+      )}
+      {onDelete !== undefined && (
+        <FormSection title={w.danger.title} description={w.danger.description}>
+          <FormConfirmRow
+            id="row-delete"
+            label={w.deleteInventory.label}
+            description={w.deleteInventory.description}
+            confirmText={CONFIRM_DELETE}
+            actionLabel={w.deleteInventory.action}
+            onConfirm={async () => onDelete()}
+          />
+        </FormSection>
+      )}
     </div>
   )
 }
@@ -304,7 +314,8 @@ export const settingsControls = defineControls({
   },
 })
 
-const groupsOf = (words: SettingsPageWords) => [
+/** `workspace` is false when neither of its ports is passed, and the pane has no entry. */
+const groupsOf = (words: SettingsPageWords, workspace: boolean) => [
   {
     id: 'inventory',
     label: words.groups.inventory,
@@ -318,7 +329,9 @@ const groupsOf = (words: SettingsPageWords) => [
     label: words.groups.account,
     items: [
       { id: 'appearance', label: words.panes.appearance.title, icon: Palette },
-      { id: 'workspace', label: words.panes.workspace.title, icon: Building2 },
+      ...(workspace
+        ? [{ id: 'workspace', label: words.panes.workspace.title, icon: Building2 }]
+        : []),
     ],
   },
 ]
@@ -328,19 +341,23 @@ function SettingsPane({
   hash,
   accents,
   words,
+  onExport,
+  onDelete,
 }: {
   id: SectionId
   hash: string
   accents: readonly AccentName[]
   words: SettingsPageWords
-}): ReactElement {
+} & WorkspacePorts): ReactElement {
   const { title, body } = words.panes[id]
   return (
     <SettingsLayout title={title} description={body} {...(hash !== '' && { row: hash })}>
       {id === 'reordering' && <ReorderingPane words={words} />}
       {id === 'notifications' && <NotificationsPane words={words} />}
       {id === 'appearance' && <AppearancePane accents={accents} words={words} />}
-      {id === 'workspace' && <WorkspacePane words={words} />}
+      {id === 'workspace' && (
+        <WorkspacePane words={words} onExport={onExport} onDelete={onDelete} />
+      )}
     </SettingsLayout>
   )
 }
@@ -350,6 +367,10 @@ export type SettingsPageProps = {
   hash: string
   /** The accents the app ships (`tokens:css --accents`), its base first; fewer than two hide the accent row. */
   accents?: readonly AccentName[]
+  /** Starts the stock export; without it the page draws no export row. */
+  onExport?: (() => void) | undefined
+  /** Deletes the inventory, after the typed confirmation; without it the page draws no danger row. */
+  onDelete?: (() => void | Promise<void>) | undefined
   /** The words the page writes; the English default when none is passed. */
   words?: SettingsPageWords
 }
@@ -359,7 +380,10 @@ export function SettingsPage({
   hash,
   accents = [],
   words = SETTINGS_PAGE_WORDS,
+  onExport,
+  onDelete,
 }: SettingsPageProps): ReactElement {
+  const workspace = onExport !== undefined || onDelete !== undefined
   const sectionField = settingsControls.field.section
   const [current] = useControl(sectionField)
   const selected = sectionField.useIsSet()
@@ -370,8 +394,19 @@ export function SettingsPage({
         selected={selected}
         onBack={sectionField.clear}
         backLabel={words.title}
-        list={() => <InnerNav label={words.title} state={sectionField} groups={groupsOf(words)} />}
-        detail={() => <SettingsPane id={current} hash={hash} accents={accents} words={words} />}
+        list={() => (
+          <InnerNav label={words.title} state={sectionField} groups={groupsOf(words, workspace)} />
+        )}
+        detail={() => (
+          <SettingsPane
+            id={current}
+            hash={hash}
+            accents={accents}
+            words={words}
+            onExport={onExport}
+            onDelete={onDelete}
+          />
+        )}
       />
     </Page>
   )

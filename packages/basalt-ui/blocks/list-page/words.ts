@@ -59,7 +59,6 @@ export const LIST_PAGE_WORDS = {
     replenishment: 'Replenishment',
   },
   bulk: { order: 'Add to order', hold: 'Put on hold' },
-  addedToOrder: (count: number) => `${count} added to the draft order`,
   summary: {
     inventory: 'Inventory',
     stockValue: 'Stock value',
@@ -79,7 +78,6 @@ export const LIST_PAGE_WORDS = {
     partsOnOrder: (count: number) => `${count} parts on order`,
   },
   actions: { import: 'Import', newPart: 'New part' },
-  opened: { import: 'Import opened', newPart: 'New part opened' },
 }
 
 export type ListPageWords = typeof LIST_PAGE_WORDS
