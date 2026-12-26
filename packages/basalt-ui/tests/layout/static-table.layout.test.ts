@@ -4,8 +4,6 @@
  * that renders left-aligned means the sheet lost them.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -14,6 +12,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -27,35 +26,19 @@ afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
-let scratch = ''
 let document_ = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-table-'))
-  const cssOut = join(scratch, 'static-table.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [
-      cli,
-      '--input',
-      join(REPO_ROOT, 'packages', 'basalt-ui', 'src', 'css', 'static.css'),
-      '--output',
-      cssOut,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
+  const sheet = compileSheet(
+    'static-table',
+    join(REPO_ROOT, 'packages', 'basalt-ui', 'src', 'css', 'static.css'),
   )
-  if (css.exitCode !== 0)
-    throw new Error(`static-table: tailwind failed:\n${css.stderr.toString()}`)
   document_ =
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-table</title>' +
-    `<style>${readFileSync(cssOut, 'utf8')}</style></head>` +
+    `<style>${sheet}</style></head>` +
     `<body>${renderToString(createElement(Parts))}${renderToString(createElement(Facts))}</body></html>`
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 layout('static table', () => {

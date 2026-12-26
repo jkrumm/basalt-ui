@@ -5,8 +5,6 @@
  * Enter still open a panel. A jsdom run cannot see this: it needs the compiled sheet and the popover top layer.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Fragment, createElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -17,6 +15,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -29,12 +28,10 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const axeSource = await Bun.file(
   new URL('../../../../node_modules/axe-core/axe.min.js', import.meta.url).pathname,
 ).text()
 
-let scratch = ''
 let withScript = ''
 let withoutScript = ''
 /** The product site's whole frame: announcement, action, featured entry and footer. */
@@ -42,28 +39,15 @@ let full = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-site-header-'))
-  const cssOut = join(scratch, 'static-site-header.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-site-header.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) {
-    throw new Error(`static-site-header: tailwind failed:\n${css.stderr.toString()}`)
-  }
+  const sheet = compileSheet('static-site-header', join(FIXTURE_DIR, 'static-site-header.css'))
   const html = renderToString(createElement(Parts, {}))
   const head = (script: string): string =>
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1" /><title>static-site-header</title>' +
-    `<style>${readFileSync(cssOut, 'utf8')}</style>${script}</head>`
+    `<style>${sheet}</style>${script}</head>`
   withScript = `${head(`<script>${siteScript()}</script>`)}<body>${html}</body></html>`
   withoutScript = `${head('')}<body>${html}</body></html>`
   full = `${head(`<script>${siteScript()}</script>`)}<body>${renderToString(createElement(Parts, { full: true }))}</body></html>`
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 const DESKTOP = { pointer: 'fine' } as const

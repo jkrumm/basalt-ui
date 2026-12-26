@@ -6,15 +6,16 @@
  * `state` bound to the same field, and closing the detail clears the field and unmarks the row.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   PHONE,
+  bundleFixture,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -27,32 +28,16 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = import.meta.dirname
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const MODES = ['unbound', 'bound'] as const
 const documents: Record<(typeof MODES)[number], string> = { unbound: '', bound: '' }
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'table-deep-link-'))
-  const cssOut = join(scratch, 'table-deep-link.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'table-deep-link.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`table-deep-link: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'table-deep-link-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  const sheet = compileSheet('table-deep-link', join(FIXTURE_DIR, 'table-deep-link.css'))
+  const { js } = await bundleFixture({
+    name: 'table-deep-link',
+    entry: join(FIXTURE_DIR, 'table-deep-link-fixture.tsx'),
   })
-  if (!build.success)
-    throw new Error(`table-deep-link: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
   const tiers = readFileSync(
     join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
     'utf8',
@@ -61,15 +46,11 @@ beforeAll(async () => {
     documents[mode] = serveDocument(
       `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
         `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-        `<title>table-deep-link ${mode}</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
+        `<title>table-deep-link ${mode}</title><style>${sheet}</style>` +
         `<style>${tiers}</style></head><body><div id="root"></div>` +
         `<script>window.asideState = '${mode}'</script>` +
-        `<script type="module">${inlineScript(js)}</script></body></html>`,
+        `<script type="module">${js}</script></body></html>`,
     )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 const DESKTOP_1800: Viewport = { name: 'wide 1800', width: 1800, height: 900 }

@@ -6,16 +6,17 @@
  * pictures must be one, and each part's static layout is asserted on its own terms.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import {
   CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
   DESKTOP_1440,
   PHONE,
+  bundleFixture,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -28,51 +29,31 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const VIEWPORTS: Viewport[] = [DESKTOP_1440, PHONE]
 const TOLERANCE = 0.5
 
-let scratch = ''
 let staticDocument = ''
 let hydratedDocument = ''
 
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
-
 beforeAll(async () => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-measured-'))
-  const cssOut = join(scratch, 'static-measured.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-measured.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`static-measured: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'static-measured-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
+  const sheet = compileSheet('static-measured', join(FIXTURE_DIR, 'static-measured.css'))
+  const { js } = await bundleFixture({
+    name: 'static-measured',
+    entry: join(FIXTURE_DIR, 'static-measured-fixture.tsx'),
+    define: DEFINE_PROCESS_ENV,
   })
-  if (!build.success)
-    throw new Error(`static-measured: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
 
   const html = renderToString(createElement(Parts))
   const head =
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
-    `<title>static-measured</title><style>${readFileSync(cssOut, 'utf8')}</style></head>`
+    `<title>static-measured</title><style>${sheet}</style></head>`
   staticDocument = `${head}<body><div id="root">${html}</div></body></html>`
   hydratedDocument =
     `${head}<body><div id="root">${html}</div>` +
     '<script>window.staticMeasuredErrors = []</script>' +
-    `<script type="module">${inlineScript(js)}</script></body></html>`
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+    `<script type="module">${js}</script></body></html>`
 })
 
 type Box = { w: number; h: number }

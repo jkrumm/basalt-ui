@@ -4,8 +4,6 @@
  * pattern. A jsdom run cannot see this: the colors are mixed by the compiled sheet.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -14,6 +12,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -26,29 +25,14 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
-let scratch = ''
 let css = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-band-'))
-  const cssOut = join(scratch, 'static-band.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const built = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-band.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-band: tailwind failed:\n${built.stderr.toString()}`)
   const app = emitExtra({ series: SERIES }, 'fixture', '')
   if (!app.ok) throw new Error(app.error)
-  css = readFileSync(cssOut, 'utf8') + app.css
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+  css = compileSheet('static-band', join(FIXTURE_DIR, 'static-band.css')) + app.css
 })
 
 /** `theme` undefined leaves `data-theme` unset, so the system scheme applies. */

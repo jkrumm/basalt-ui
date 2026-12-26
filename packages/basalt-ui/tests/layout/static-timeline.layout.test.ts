@@ -3,12 +3,17 @@
  * two pin labels overlapping at any strip width and is a list on a phone; grouped day charts read one day.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
+import {
+  CLOSE_BUDGET_MS,
+  PHONE,
+  closeLayoutSuite,
+  compileSheet,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
 import { siteScript } from '../../src/static'
 import { Parts } from './fixture/static-timeline-parts'
 
@@ -18,27 +23,12 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
-let scratch = ''
 let css = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-timeline-'))
-  const cssOut = join(scratch, 'static-timeline.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const built = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-timeline.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-timeline: tailwind failed:\n${built.stderr.toString()}`)
-  css = readFileSync(cssOut, 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+  css = compileSheet('static-timeline', join(FIXTURE_DIR, 'static-timeline.css'))
 })
 
 const doc = (): string =>

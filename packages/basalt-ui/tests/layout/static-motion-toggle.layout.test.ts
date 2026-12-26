@@ -3,8 +3,6 @@
  * the motion of its `main`, the button's name turns to the play word, and the choice outlives a reload.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -14,6 +12,7 @@ import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -23,28 +22,14 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
-
-let scratch = ''
 let html = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-motion-toggle-'))
-  const out = join(scratch, 'static-motion-toggle.generated.css')
-  const built = Bun.spawnSync(
-    [
-      join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss'),
-      '--input',
-      join(import.meta.dirname, 'fixture', 'static-motion-toggle.css'),
-      '--output',
-      out,
-    ],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
+  const css = compileSheet(
+    'static-motion-toggle',
+    join(import.meta.dirname, 'fixture', 'static-motion-toggle.css'),
   )
-  if (built.exitCode !== 0)
-    throw new Error(`static-motion-toggle: tailwind failed:\n${built.stderr.toString()}`)
-  const css = readFileSync(out, 'utf8')
   const body = renderToStaticMarkup(
     createElement(
       'main',
@@ -57,10 +42,6 @@ beforeAll(() => {
     '<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>static-motion-toggle</title>' +
     `<style>${css}@keyframes loop{to{opacity:.5}}#loop{animation:loop 1s linear infinite}</style>` +
     `<script>${siteScript({}, ['motion'])}</script></head><body>${body}</body></html>`
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 type Page = Awaited<ReturnType<typeof openDocument>>

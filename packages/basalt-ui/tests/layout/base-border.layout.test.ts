@@ -5,14 +5,13 @@
  * (they mark focus), and this suite holds that as well so a change to it is deliberate.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -24,24 +23,15 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 
 let documentPath = ''
-let scratch = ''
 
 beforeAll(() => {
-  scratch = mkdtempSync(join(tmpdir(), 'base-border-'))
-  const cssOut = join(scratch, 'base-border.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'base-border.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`base-border: tailwind failed:\n${css.stderr.toString()}`)
+  const sheet = compileSheet('base-border', join(FIXTURE_DIR, 'base-border.css'))
   documentPath = serveDocument(
     `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>base-border</title>` +
-      `<style>${readFileSync(cssOut, 'utf8')}</style></head><body>` +
+      `<style>${sheet}</style></head><body>` +
       `<div id="bare" class="border-b border-solid">bare</div>` +
       `<div id="named" class="border-b border-border">named</div>` +
       `<div id="grid" class="border-b border-grid">grid</div>` +
@@ -49,10 +39,6 @@ beforeAll(() => {
       `<div id="ring" class="ring-1">ring</div><div id="outline" class="outline">outline</div>` +
       `<script>window.basaltMountFixture = async () => {}</script></body></html>`,
   )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 type Colors = {

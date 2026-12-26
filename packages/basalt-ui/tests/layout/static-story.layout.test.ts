@@ -5,8 +5,6 @@
  * sheet.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -15,6 +13,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -26,26 +25,15 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const STEPS = ['open', 'vote', 'reveal'] as const
 
-let scratch = ''
 let html = ''
 let unsupported = ''
 let sixSteps = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-story-'))
-  const cssOut = join(scratch, 'static-story.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const built = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-story.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-story: tailwind failed:\n${built.stderr.toString()}`)
-  const css = readFileSync(cssOut, 'utf8')
+  const css = compileSheet('static-story', join(FIXTURE_DIR, 'static-story.css'))
   const body = renderToString(createElement(Parts))
   const page = (sheet: string, content: string = body): string =>
     '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
@@ -58,10 +46,6 @@ beforeAll(() => {
   const without = css.replaceAll('animation-timeline: view()', 'animation-timeline: none-such()')
   if (without === css) throw new Error('static-story: the sheet carries no feature query to break')
   unsupported = page(without)
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 type Page = Awaited<ReturnType<typeof openDocument>>

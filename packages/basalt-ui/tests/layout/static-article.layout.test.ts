@@ -4,8 +4,6 @@
  * nothing in either scheme; the featured tile puts its cover beside its words only where it has the room.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -14,6 +12,7 @@ import {
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileSheet,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -26,31 +25,15 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const axeSource = await Bun.file(
   new URL('../../../../node_modules/axe-core/axe.min.js', import.meta.url).pathname,
 ).text()
 
-let scratch = ''
 let css = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-article-'))
-  const cssOut = join(scratch, 'static-article.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const built = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-article.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0) {
-    throw new Error(`static-article: tailwind failed:\n${built.stderr.toString()}`)
-  }
-  css = readFileSync(cssOut, 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+  css = compileSheet('static-article', join(FIXTURE_DIR, 'static-article.css'))
 })
 
 const document_ = (scheme: 'light' | 'dark'): string =>

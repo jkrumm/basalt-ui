@@ -3,12 +3,17 @@
  * section heading's size and wraps to two lines at most; a row of figures keeps the heading's size.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openDocument } from './harness'
+import {
+  CLOSE_BUDGET_MS,
+  PHONE,
+  closeLayoutSuite,
+  compileSheet,
+  initLayoutSuite,
+  openDocument,
+} from './harness'
 import { Parts } from './fixture/static-facts-parts'
 
 const ready = await initLayoutSuite()
@@ -17,27 +22,12 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 
-let scratch = ''
 let css = ''
 
 beforeAll(() => {
   if (!ready) return
-  scratch = mkdtempSync(join(tmpdir(), 'static-facts-'))
-  const cssOut = join(scratch, 'static-facts.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const built = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'static-facts.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (built.exitCode !== 0)
-    throw new Error(`static-facts: tailwind failed:\n${built.stderr.toString()}`)
-  css = readFileSync(cssOut, 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
+  css = compileSheet('static-facts', join(FIXTURE_DIR, 'static-facts.css'))
 })
 
 const doc = (): string =>

@@ -16,8 +16,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import { Probe } from './fixture/controls-filter-set-probe'
@@ -27,7 +26,9 @@ import {
   PHONE,
   PHONE_SMALL,
   TABLET_768,
+  bundleFixture,
   closeLayoutSuite,
+  compileSheet,
   expectNoHorizontalOverflow,
   initLayoutSuite,
   openDocument,
@@ -51,19 +52,13 @@ const FRAMES = ['fs-8', 'fs-3', 'fs-w560', 'fs-bar'] as const
 let documentPath = ''
 let ssrHtml = ''
 let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 async function bundle(entry: string): Promise<string> {
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, entry)],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  const { js } = await bundleFixture({
+    name: 'controls-filter-set',
+    entry: join(FIXTURE_DIR, entry),
   })
-  if (!build.success)
-    throw new Error(`controls-filter-set: ${entry} did not build:\n${build.logs.join('\n')}`)
-  return build.outputs[0]!.text()
+  return js
 }
 
 const shell = (body: string, css: string): string =>
@@ -72,20 +67,11 @@ const shell = (body: string, css: string): string =>
   `<title>controls-filter-set</title><style>${css}</style></head><body>${body}</body></html>`
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'controls-filter-set-'))
-  const cssOut = join(scratch, 'controls-filter-set.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'controls-filter-set.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`controls-filter-set: tailwind failed:\n${css.stderr.toString()}`)
-  const styles = readFileSync(cssOut, 'utf8')
+  const styles = compileSheet('controls-filter-set', join(FIXTURE_DIR, 'controls-filter-set.css'))
 
   const client = await bundle('controls-filter-set-fixture.tsx')
   documentPath = serveDocument(
-    shell(`<div id="root"></div><script type="module">${inlineScript(client)}</script>`, styles),
+    shell(`<div id="root"></div><script type="module">${client}</script>`, styles),
   )
 
   // The server markup, then one module script that records the siblings' boxes and hydrates: the
@@ -96,14 +82,10 @@ beforeAll(async () => {
     `return [id, [b.left, b.top, b.width, b.height]] }))`
   ssrHtml = shell(
     `<div id="root">${renderToString(createElement(Probe))}</div>` +
-      `<script type="module">${record};\n${inlineScript(await bundle('controls-filter-set-ssr-fixture.tsx'))}</script>`,
+      `<script type="module">${record};\n${await bundle('controls-filter-set-ssr-fixture.tsx')}</script>`,
     styles,
   )
   axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(
