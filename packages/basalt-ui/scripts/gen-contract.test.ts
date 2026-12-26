@@ -91,8 +91,12 @@ describe('the history', () => {
     return out
   }
 
-  /** `legacy-names.ts` lists the file as history to skip, it opens none. */
-  const EXEMPT = ['packages/basalt-ui/scripts/gen-contract.test.ts', 'scripts/legacy-names.ts']
+  /** `legacy-names.ts` and the doc-drift check list the file as history to skip, they open it never. */
+  const EXEMPT = [
+    'packages/basalt-ui/scripts/gen-contract.test.ts',
+    'packages/basalt-ui/scripts/check-agent-doc-drift.ts',
+    'scripts/legacy-names.ts',
+  ]
 
   test('no script or source reads docs/v3/ARCHITECTURE.md', () => {
     const readers = [

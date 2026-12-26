@@ -1,5 +1,5 @@
 /**
- * `compileCartesian` — basalt's chart spec in, a TanStack definition out (`docs/V2-SPEC.md` § 9.2).
+ * `compileCartesian` — basalt's chart spec in, a TanStack definition out.
  * Pure and React-free: the host memoizes it, the tests call it directly. It owns the scales and
  * domains, the theme bridge, zones / x-zones / reference lines, the crosshair, the shared cursor
  * binding, the tooltip content, and the container-class guide ladder.
@@ -244,7 +244,7 @@ const STRONG_TICK_WEIGHT = 600
 /** The one tick-label size, at every container width: the caption size, so a card never mixes sizes. */
 const TICK_FONT = BASALT.text.micro
 
-/** Tick counts per container class (§ 9.6). */
+/** Tick counts per container class. */
 const LADDER = {
   micro: { xTicks: 2, yTicks: 0 },
   narrow: { xTicks: 3, yTicks: 3 },
