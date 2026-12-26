@@ -272,6 +272,14 @@ export function useListRoot({
     setSynced(current)
     setTypedState(list.textOf(current))
   }
+  // The label follows the options too: a value that arrived before its option shows the value itself
+  // until the option comes in. Until the person types after opening, the input shows the label.
+  const label = list.textOf(current)
+  const [syncedLabel, setSyncedLabel] = useState<string>(label)
+  if (labelled && !typedSinceOpen && !Object.is(syncedLabel, label)) {
+    setSyncedLabel(label)
+    setTypedState(label)
+  }
 
   const commit = (next: unknown, details: never): void => {
     setInner(next)

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A single-value Combobox with options shows the label of its value once the options arrive after mount, not the raw value.
+time: 2026-12-26T07:47:04.11603+01:00
+custom:
+    Issues: "11767"

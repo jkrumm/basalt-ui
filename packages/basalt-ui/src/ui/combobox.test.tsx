@@ -20,6 +20,7 @@ import {
   autocompleteInputVariants,
   comboboxParts,
 } from './combobox'
+import type { ListSource } from './combobox'
 
 afterEach(cleanup)
 
@@ -602,4 +603,27 @@ test('a created value the caller adds to items is listed once', async () => {
     (e) => e.textContent,
   )
   expect(rows.filter((row) => row === 'Design')).toHaveLength(1)
+})
+
+describe('combobox options that arrive after mount', () => {
+  const inputOf = (label: string): HTMLInputElement => {
+    const el = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)
+    if (el === null) throw new Error(`no input named ${label}`)
+    return el
+  }
+
+  test('a single options combobox shows the label of its value once the options arrive', () => {
+    const segment = (options: ListSource<string>): ReactElement => (
+      <Combobox
+        aria-label="Segment"
+        options={options}
+        value="tier_4"
+        onValueChange={() => undefined}
+      />
+    )
+    const { rerender } = render(segment([]))
+    expect(inputOf('Segment').value).toBe('tier_4')
+    rerender(segment([{ label: 'Tiers', options: [{ value: 'tier_4', label: 'Live tier' }] }]))
+    expect(inputOf('Segment').value).toBe('Live tier')
+  })
 })
