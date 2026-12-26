@@ -75,6 +75,48 @@ const build = (more: Partial<CrawlBuild> = {}): CrawlBuild => ({
   ...more,
 })
 
+describe('a twin of an MDX page', () => {
+  const twin = (mdx: string, html: string): string => {
+    const run = build({
+      options: { twins: { src: '/' } },
+      outDir: folder({ 'a/index.html': page('A', 'A.').replace('</body>', `${html}</body>`) }),
+      root: folder({ 'src/a.mdx': mdx }),
+    })
+    writeCrawlFiles(run)
+    return readFileSync(join(run.outDir, 'a.md'), 'utf8')
+  }
+
+  it('shows in prose what the built page shows, and keeps code and JSX as written', () => {
+    const text = twin(
+      'It ships {facts.ids.length} rules of its own. The median moved from {BEFORE} to {AFTER} out of 100.\n\n- Total: **{total}**\n{/* note */}\n\n<Table rows={ROWS} />\n\nWrite `{name}`.\n\n```ts\nconst a = { b }\n```\n',
+      '<p>It ships <!-- -->31 rules of its own. The median moved from 82 to 91 out of 100.</p><ul><li>Total: <strong>7</strong></li></ul>',
+    )
+    expect(text).toContain(
+      'It ships 31 rules of its own. The median moved from 82 to 91 out of 100.',
+    )
+    expect(text).toContain('- Total: **7**')
+    expect(text).not.toContain('note')
+    expect(text).toContain('<Table rows={ROWS} />\n\nWrite `{name}`.\n\n```ts\nconst a = { b }')
+  })
+
+  it('reads a value in each item of a list', () => {
+    expect(
+      twin('- Rules: {n}\n- Tests: {m}\n', '<ul><li>Rules: 31</li><li>Tests: 7</li></ul>'),
+    ).toContain('- Rules: 31\n- Tests: 7')
+  })
+
+  it('fails on an expression that builds elements', () => {
+    expect(() => twin('{ids.map((id) => <li>{id}</li>)}\n', '<li>a</li>')).toThrow('ids.map')
+  })
+
+  it('fails on an expression the page shows no single value for', () => {
+    expect(() => twin('It ships {count} rules.\n', '<p>Nothing.</p>')).toThrow('{count}')
+    expect(() =>
+      twin('It ships {count} rules.\n', '<p>It ships 1 rules.</p><p>It ships 2 rules.</p>'),
+    ).toThrow('{count}')
+  })
+})
+
 describe('robots.txt', () => {
   it('names every crawler, allows each and repeats the disallowed paths per group', () => {
     const text = robotsTxt({ disallow: ['/room'], sitemap: 'https://acme.test/sitemap-index.xml' })

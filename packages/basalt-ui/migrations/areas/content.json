@@ -230,6 +230,16 @@
       "profiles": ["app"],
       "manual": true,
       "note": "settledOnly is internal; a fenceRenderers entry reads settled from its argument (false only for the streaming tail)"
+    },
+    {
+      "id": "content-twin-expressions",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:astro",
+      "to": "a `{…}` in the prose of an .mdx file under crawl.twins is written as the built page shows it",
+      "profiles": ["site"],
+      "verify": "astro build writes the twins; it fails naming an expression the page shows no single value for",
+      "note": "give a failing expression words of its own sentence to stand in, or keep it out of the prose"
     }
   ],
   "tokens": {
