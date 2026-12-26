@@ -151,7 +151,7 @@ describe('Dialog, AlertDialog, Sheet and Toast', () => {
             const hit = await page.raw.evaluate(({ x, y }) => {
               const el = document.elementFromPoint(x, y)
               return {
-                inPage: el?.closest('[data-testid="ud-page"]') !== null,
+                inPage: (el?.closest('[data-testid="ud-page"]') ?? null) !== null,
                 inOverlay: el?.closest('[data-slot]')?.getAttribute('data-slot') ?? null,
                 focus: document.activeElement?.getAttribute('data-testid') ?? null,
               }
