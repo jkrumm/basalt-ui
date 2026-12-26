@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
  * The last step of `make release` (docs/release.md § Bump Issues): which 3.x apps the release `from..to` is relevant
- * to, and one factory Issue per relevant app. An app is relevant when the release
+ * to, and one factory Issue per app it must reach at once (the rest waits for the weekly bump). An app is relevant when
+ * the release
  *   - changes a source file an export the app imports reaches,
  *   - changes the shipped agent layer (rules, skills, hook: every app is relevant),
  *   - carries a `migrations/` entry that touches the app (the rows `basalt-ui migrate` would print),
@@ -9,6 +10,8 @@
  *   - fixes an Issue the app itself filed, newer than its pin (its bump Issue asks to use each or say why not).
  * An app is a repo under the source root with a package.json on basalt-ui 3.x, read from its default branch on origin
  * (never the working tree); this repo and the `basalt-trial-*` ones are none, and a 2.x package is a port, not a bump.
+ * Filed at once: the range holds an Issue the app filed, a migration entry it matches or an `upstream:<id>` waiver it
+ * fixes. An app matched only by changed imports or the agent layer prints as `weekly` and gets nothing filed.
  * A repo has at most one open bump Issue: a later release amends it. The facts cover the app's pinned version to the
  * release, so a release the app skipped is not lost.
  *
@@ -115,6 +118,8 @@ export type Verdict = {
   pin: string
   /** The matched items of this release; none means not relevant. */
   matched: string[]
+  /** Only changed imports or the agent layer matched: the weekly bump carries it, nothing is filed. */
+  weekly?: true
   /** The line's reason when nothing matched. */
   reason: string
   facts?: Facts
@@ -522,7 +527,10 @@ function match(app: App, shipped: Shipped, release: Release, asks: readonly Ask[
   )
   const fixed =
     asks.length > 0 ? [`fixes its own asks: ${list(asks.map(({ id }) => `issue_${id}`))}`] : []
+  // An ask fixed before this range was news to the release that fixed it.
+  const askedNow = asks.some(({ id }) => newerThan(release.fixes.get(id) as string, release.from))
   return {
+    atOnce: askedNow || migrations.length > 0 || waivers.length > 0,
     all: [...imports, ...agent, ...migrations, ...waivers, ...fixed],
     asks,
     migrations,
@@ -642,6 +650,7 @@ export function judge(
             spawnSync('git', ['rev-parse', '--verify', '--quiet', tag], { cwd: options.repo })
               .status === 0
           const found = behind ? match(app, shipped, release(app.pin, tag), asks) : now
+          if (!now.atOnce) verdict.weekly = true
           verdict.facts = factsFor(app, behind ? app.pin : from, version, found)
         }
         verdicts.push(verdict)
@@ -747,6 +756,10 @@ export function run(
   for (const v of verdicts) {
     if (v.facts === undefined) {
       print(`${v.repo} (pins ${v.pin}): not relevant: ${v.reason}`)
+      continue
+    }
+    if (v.weekly) {
+      print(`${v.repo} (pins ${v.pin}): weekly: ${v.matched.join('; ')}`)
       continue
     }
     print(`${v.repo} (pins ${v.pin}): relevant: ${v.matched.join('; ')}`)

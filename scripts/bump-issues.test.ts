@@ -319,9 +319,18 @@ function fakeFactory(
   return { factory, calls }
 }
 
-describe('filing', () => {
-  const app = { web: imports('Button') }
-  const silent = (): void => {}
+/** Releases whose range fixes the waiver the app holds, so it is filed at once. */
+const fixed = (version: string, id: number): Files => ({
+  [`${PKG}/CHANGELOG.md`]: `# Changelog\n\n## [${version}]\n\n- Fixed. <!-- upstream: ${id} -->\n`,
+})
+const URGENT: Files = { ...BUTTON_CHANGE, ...fixed('3.1.0', 12) }
+const waiting = (extra: Files = {}): App => ({
+  code: "import { Button } from 'basalt-ui'\n// upstream:12, upstream:13\n",
+  extra,
+})
+
+/** The lead's own token would turn every filing into a signal. */
+function withoutLeadToken(): void {
   const saved = process.env.FACTORY_SESSION
   beforeEach(() => {
     delete process.env.FACTORY_SESSION
@@ -330,10 +339,77 @@ describe('filing', () => {
     if (saved === undefined) delete process.env.FACTORY_SESSION
     else process.env.FACTORY_SESSION = saved
   })
+}
+
+describe('weekly', () => {
+  withoutLeadToken()
+  const agentOnly = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
+  const askOfWeb = { ...NOBODY, title: 'Add a part', plan: 'web/p' }
+
+  const outcome = (change: Files, app: App, issues: Record<number, IssueOrigin> = {}) => {
+    const { factory, calls } = fakeFactory()
+    const lines: string[] = []
+    const options = world(change, { web: app })
+    run({ ...options, dryRun: false }, { ...factory, ...knows(issues) }, (l) => lines.push(l))
+    return { verbs: calls.map((c) => c.verb), lines: lines.join('\n') }
+  }
+
+  it.each([
+    ['imports only', BUTTON_CHANGE, imports('Button')],
+    ['the agent layer only', agentOnly, {}],
+    ['a waiver fixed before the range', { ...BUTTON_CHANGE, ...fixed('3.0.0', 12) }, waiting()],
+  ])('files nothing for %s', (_, change, app) => {
+    const { verbs, lines } = outcome(change, app)
+    expect(verbs).toEqual([])
+    expect(lines).toContain('web (pins 3.0.0): weekly: ')
+  })
+
+  it('waits for an ask fixed before the range', () => {
+    const options = world({ ...BUTTON_CHANGE, ...fixed('3.1.0', 42) }, { web: imports('Button') })
+    commit(
+      options.repo,
+      {
+        [`${PKG}/package.json`]: manifest('3.2.0'),
+        [`${PKG}/src/ui/button.tsx`]: 'export function Button() {\n  return 2\n}\n',
+      },
+      'v3.2.0',
+    )
+    const range = { ...options, from: 'v3.1.0', to: 'v3.2.0' }
+    const web = verdictsOf(range, { 42: askOfWeb }).get('web')
+    expect(web?.weekly).toBe(true)
+    expect(web?.matched.join()).toContain('issue_42')
+  })
+
+  const row = [{ id: 'peer-oxlint', since: '3.1.0', kind: 'replace', from: 'peer:oxlint' }]
+  it.each<[string, Files, App]>([
+    ['an own ask', fixed('3.1.0', 42), {}],
+    [
+      'a migration row',
+      {
+        [`${PKG}/migrations/areas/lint.json`]: JSON.stringify({
+          schema: 1,
+          area: 'lint',
+          rows: row,
+        }),
+      },
+      { extra: { 'package.json': JSON.stringify({ devDependencies: { oxlint: '1.0.0' } }) } },
+    ],
+    ['a waiver the range fixes', URGENT, waiting()],
+  ])('files at once for %s', (_, change, app) => {
+    const { verbs, lines } = outcome(change, app, { 42: askOfWeb })
+    expect(verbs).toEqual(['file'])
+    expect(lines).toContain('web (pins 3.0.0): relevant: ')
+  })
+})
+
+describe('filing', () => {
+  const app = { web: waiting() }
+  const silent = (): void => {}
+  withoutLeadToken()
 
   it('files one Issue under the key of repo and version', () => {
     const { factory, calls } = fakeFactory()
-    expect(run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, silent)).toBe(true)
+    expect(run({ ...world(URGENT, app), dryRun: false }, factory, silent)).toBe(true)
     expect(calls.map((c) => [c.verb, c.repo, c.key])).toEqual([
       ['file', 'web', 'basalt-bump-web-3.1.0'],
     ])
@@ -342,21 +418,21 @@ describe('filing', () => {
 
   it('amends the open bump Issue instead of filing a second', () => {
     const { factory, calls } = fakeFactory([{ id: 'issue_7', title: TITLE }])
-    run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, silent)
+    run({ ...world(URGENT, app), dryRun: false }, factory, silent)
     expect(calls.map((c) => [c.verb, c.repo])).toEqual([['amend', 'issue_7']])
   })
 
   it('files a signal when the token may not file', () => {
     const { factory, calls } = fakeFactory([], true)
-    expect(run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, silent)).toBe(true)
+    expect(run({ ...world(URGENT, app), dryRun: false }, factory, silent)).toBe(true)
     expect(calls.map((c) => [c.verb, c.repo])).toEqual([['signal', 'web']])
   })
 
   it('files a signal per app, and no Issue, under a lead token', () => {
     process.env.FACTORY_SESSION = 'lead-7045-1'
     const { factory, calls } = fakeFactory([{ id: 'issue_7', title: TITLE }])
-    const two = { web: imports('Button'), shop: imports('Button') }
-    expect(run({ ...world(BUTTON_CHANGE, two), dryRun: false }, factory, silent)).toBe(true)
+    const two = { web: waiting(), shop: waiting() }
+    expect(run({ ...world(URGENT, two), dryRun: false }, factory, silent)).toBe(true)
     expect(calls.map((c) => [c.verb, c.repo])).toEqual([
       ['signal', 'shop'],
       ['signal', 'web'],
@@ -364,11 +440,11 @@ describe('filing', () => {
   })
 
   it('asks for sync and doctor only when a tracked install manifest exists', () => {
-    const change = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
+    const change = { ...URGENT, [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
     const apps = {
-      bare: {},
-      root: { extra: { '.basalt/manifest.json': '{}' } },
-      nested: { extra: { 'apps/web/.basalt/manifest.json': '{"profile":"app"}' } },
+      bare: waiting(),
+      root: waiting({ '.basalt/manifest.json': '{}' }),
+      nested: waiting({ 'apps/web/.basalt/manifest.json': '{"profile":"app"}' }),
     }
     const { factory, calls } = fakeFactory([], true)
     expect(run({ ...world(change, apps), dryRun: false }, factory, silent)).toBe(true)
@@ -392,7 +468,7 @@ describe('filing', () => {
     const { factory, calls } = fakeFactory()
     const lines: string[] = []
     const apps = { ...app, quiet: imports('useTheme') }
-    run({ ...world(BUTTON_CHANGE, apps), dryRun: true }, factory, (line) => lines.push(line))
+    run({ ...world(URGENT, apps), dryRun: true }, factory, (line) => lines.push(line))
     expect(calls).toEqual([])
     expect(lines.join('\n')).toContain('web (pins 3.0.0): relevant:')
     expect(lines.join('\n')).toContain('quiet (pins 3.0.0): not relevant:')
@@ -400,7 +476,7 @@ describe('filing', () => {
   })
 
   it('covers the releases an app skipped, back to its pin', () => {
-    const { repo, root } = world(BUTTON_CHANGE, app)
+    const { repo, root } = world(URGENT, app)
     const rule = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
     commit(repo, { [`${PKG}/package.json`]: manifest('3.2.0'), ...rule }, 'v3.2.0')
     const verdicts = verdictsOf({ repo, root, from: 'v3.1.0', to: 'v3.2.0' })
@@ -410,7 +486,7 @@ describe('filing', () => {
   })
 
   it('writes a migrate command that runs as written and passes on an app no row matches', () => {
-    const options = world(BUTTON_CHANGE, app)
+    const options = world(URGENT, app)
     const acceptance = verdictsOf(options).get('web')?.facts?.acceptance ?? ''
     const [, dir = '', flags = ''] =
       /`cd (\S+) && node_modules\/\.bin\/basalt-ui migrate ([^`]+)`/.exec(acceptance) ?? []
@@ -462,7 +538,7 @@ describe('filing', () => {
       reason: null,
     })
     const lines: string[] = []
-    const done = run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, (l) => lines.push(l))
+    const done = run({ ...world(URGENT, app), dryRun: false }, factory, (l) => lines.push(l))
     expect(done).toBe(true)
     expect(lines).toContain('  signal merged into open issue_12 (repeat)')
   })
@@ -473,7 +549,7 @@ describe('filing', () => {
   ])('prints a FAIL line and exits 1 when intake answers %s', (outcome, detail, reason) => {
     const { factory } = fakeFactory([], true, { outcome, detail, issue: null, reason })
     const lines: string[] = []
-    const done = run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, (l) => lines.push(l))
+    const done = run({ ...world(URGENT, app), dryRun: false }, factory, (l) => lines.push(l))
     expect(done).toBe(false)
     const fail = lines.find((l) => l.startsWith('FAIL web: not filed:'))
     expect(fail).toContain(reason)
@@ -487,7 +563,7 @@ describe('filing', () => {
       reason: 'it repeats issue_4862',
     })
     const lines: string[] = []
-    run({ ...world(BUTTON_CHANGE, app), dryRun: false }, factory, (l) => lines.push(l))
+    run({ ...world(URGENT, app), dryRun: false }, factory, (l) => lines.push(l))
     expect(lines).toContain(
       'FAIL web: not filed: intake dropped the signal: it repeats issue_4862; rerun: bun scripts/bump-issues.ts --from v3.0.0 --to v3.1.0',
     )
@@ -495,10 +571,10 @@ describe('filing', () => {
 
   it('gives each release its own signal, so intake never folds one into the last', () => {
     const { factory, calls } = fakeFactory([], true)
-    const options = world(BUTTON_CHANGE, app)
+    const options = world(URGENT, app)
     run({ ...options, dryRun: false }, factory, silent)
-    const rule = { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }
-    commit(options.repo, { [`${PKG}/package.json`]: manifest('3.2.0'), ...rule }, 'v3.2.0')
+    const next = fixed('3.2.0', 13)
+    commit(options.repo, { [`${PKG}/package.json`]: manifest('3.2.0'), ...next }, 'v3.2.0')
     run({ ...options, from: 'v3.1.0', to: 'v3.2.0', dryRun: false }, factory, silent)
     const titles = calls.filter((c) => c.verb === 'signal').map((c) => c.title ?? '')
     expect(titles).toEqual([signalTitle('3.1.0'), signalTitle('3.2.0')])
