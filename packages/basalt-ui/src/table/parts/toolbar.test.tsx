@@ -34,7 +34,13 @@ const model = (): TableModel<Row> => {
   return latest
 }
 
-function Subject({ phone }: { phone?: 'cards' | 'scroll' }): ReactElement {
+function Subject({
+  phone,
+  searchPlaceholder,
+}: {
+  phone?: 'cards' | 'scroll'
+  searchPlaceholder?: string
+}): ReactElement {
   const t = useDataTable<Row>({
     id: 'toolbar',
     label: 'Rows',
@@ -47,6 +53,7 @@ function Subject({ phone }: { phone?: 'cards' | 'scroll' }): ReactElement {
     getRowId: (r) => r.id,
     mode: { kind: 'client' },
     ...(phone !== undefined && { phone }),
+    searchPlaceholder,
   })
   const built = modelOf(t)
   useEffect(() => {
@@ -86,6 +93,12 @@ describe('filter helpers', () => {
 })
 
 describe('quick search', () => {
+  test('searchPlaceholder replaces the placeholder and keeps the accessible name', () => {
+    render(<Subject searchPlaceholder="Name or invoice number" />)
+    const box = screen.getByRole('searchbox', { name: 'Search rows' })
+    expect(box.getAttribute('placeholder')).toBe('Name or invoice number')
+  })
+
   beforeEach(() => {
     jest.useFakeTimers()
   })

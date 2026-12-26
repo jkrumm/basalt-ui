@@ -387,6 +387,29 @@ describe('dev validation (I16)', () => {
     expect(() => c.money('amount', bad)).toThrow(/c\.money\('amount'\).*"align"/)
   })
 
+  test('a date column takes a width, and a dateTime one is 20 ch without it', () => {
+    expect(specOf(c.date('at')).width).toEqual({ ch: 12, flex: false })
+    expect(specOf(c.date('at', { style: 'dateTime' })).width).toEqual({ ch: 20, flex: false })
+    expect(specOf(c.date('at', { width: 16 })).width).toEqual({ ch: 16, flex: false })
+    expect(specOf(c.date('at', { style: 'dateTime', width: 24 })).width).toEqual({
+      ch: 24,
+      flex: false,
+    })
+  })
+
+  test('number takes a tint over its value and row, and none for an absent value', () => {
+    const tint = (value: number) => (value > 2 ? ('bad' as const) : undefined)
+    const spec = specOf(c.number('count', { tint }))
+    expect(spec.tint?.({ ...ROW, count: 3 })).toBe('bad')
+    expect(spec.tint?.({ ...ROW, count: 1 })).toBeUndefined()
+    expect(spec.tint?.({ ...ROW, count: undefined as unknown as number })).toBeUndefined()
+  })
+
+  test('number draws no tint behind the dash of a part without its whole', () => {
+    const column = c.number('count', { of: () => 0, tint: () => 'bad' })
+    expect(specOf(column).tint?.({ ...ROW, count: 3 })).toBeUndefined()
+  })
+
   test('c.date takes every style it types, day, time and dateTime included', () => {
     const styles: DateColumnStyle[] = [
       'short',

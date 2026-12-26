@@ -414,6 +414,11 @@ export type UseDataTable<
    */
   errorTitle?: string | undefined
   /**
+   * The quick search box's placeholder, printed as written. Without it the box says "Search
+   * {label}". Its accessible name stays "Search" either way.
+   */
+  searchPlaceholder?: string | undefined
+  /**
    * The kind columns, in declared order. Their ids type the rest: `group.by`, the state handle's
    * sort, filter and rank ids, and a status column's filter values, so a stale id does not compile.
    */

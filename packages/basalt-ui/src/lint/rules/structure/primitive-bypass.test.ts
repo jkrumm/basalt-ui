@@ -59,6 +59,15 @@ describe('primitive-bypass forms', () => {
     }
   })
 
+  it('names the grid look in the three table forms', () => {
+    const { meta } = enabledRule('primitive-bypass', PRIMITIVE_BYPASS)
+    for (const id of ['raw-table', 'role-table', 'table-rows']) {
+      expect(meta.messages[id]).toContain(
+        "A matrix that must keep every column is DataTable with variant: 'grid'",
+      )
+    }
+  })
+
   it('treats Meter and BarList as not chart kinds', () => {
     expect(CHART_KINDS.has('Meter')).toBe(false)
     expect(CHART_KINDS.has('BarList')).toBe(false)

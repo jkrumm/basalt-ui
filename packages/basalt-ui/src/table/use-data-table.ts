@@ -108,6 +108,8 @@ export type TableModel<T> = {
   label: string
   /** The app's error line, replacing the one built from `label`. */
   errorTitle?: string | undefined
+  /** The app's search placeholder, replacing the one built from `label`. */
+  searchPlaceholder?: string | undefined
   /** The row ids in the order the body draws them: what a detail host steps through. */
   rowIds: readonly string[]
   /** The columns in drawn order: the identity column, the reader's order (pins first), `actions`. */
@@ -1067,6 +1069,7 @@ export function useDataTable<
     rowIds: rowOrder,
     label: options.label,
     errorTitle: options.errorTitle,
+    searchPlaceholder: options.searchPlaceholder,
     detailDefaultPresent: options.detailDefaultPresent,
     leaveGuard,
     bodyOf(entry, box) {

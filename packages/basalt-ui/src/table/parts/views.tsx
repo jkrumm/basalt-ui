@@ -700,7 +700,7 @@ export function useTableViews<T>(
   const t = useMessages(table, common)
   const layouts = useLayoutOptions(model)
   const layoutLabel = useLayoutLabel()
-  const searchLabel = useSearchLabel(model.label)
+  const searchLabel = useSearchLabel(model)
   const q = model.state.request.q
   const written = useRef(q)
   const write = useDebouncedCallback((next: string) => {
