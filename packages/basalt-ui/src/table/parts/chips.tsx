@@ -7,8 +7,6 @@ import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
-import type { DataTableInstance } from '../contract'
-import { modelOf } from '../use-data-table'
 import type { TableModel } from '../use-data-table'
 import { useFilterText } from './filter-text'
 import { activeFilters } from './toolbar-filters'
@@ -27,7 +25,10 @@ function CloseGlyph(): ReactElement {
   )
 }
 
-/** The chips of a model; shared by the public `FilterChips` and the toolbar. */
+/**
+ * The active filters of a table as removable chips: `Name contains Ac`, `State is Open, Done`.
+ * Renders nothing while no filter is active.
+ */
 export function ChipList<T>({ model }: { model: TableModel<T> }): ReactElement | null {
   const t = useMessages(table)
   const textOf = useFilterText()
@@ -77,22 +78,4 @@ export function ChipList<T>({ model }: { model: TableModel<T> }): ReactElement |
       })}
     </ul>
   )
-}
-
-/**
- * The active filters of a table as removable chips: `Name contains Ac`, `State is Open, Done`.
- * Renders nothing while no filter is active.
- *
- * @useWhen a bespoke toolbar shows the active filters of the table itself
- * @neverWhen `TableToolbar` fits (it already renders the chips)
- *
- * @example
- * <FilterChips table={t} />
- */
-export function FilterChips<T>({
-  table: instance,
-}: {
-  table: DataTableInstance<T>
-}): ReactElement | null {
-  return <ChipList model={modelOf(instance)} />
 }

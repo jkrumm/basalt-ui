@@ -133,7 +133,6 @@ export type TableMessages = Record<
   Record<'table.rowRange', (f: Format, from: number, to: number, total: number) => string> &
   Record<
     | 'table.chipRemove'
-    | 'table.columnActions'
     | 'table.viewCopyOf'
     | 'table.viewMenu'
     | 'table.panelTitleOf'
@@ -147,7 +146,6 @@ export type TableMessages = Record<
     | 'table.selectGroup',
     (f: Format, name: string) => string
   > &
-  Record<'table.cellFilter', (f: Format, header: string, value: string) => string> &
   Record<'table.rangeBetween', (f: Format, a: string, b: string) => string> &
   Record<
     | 'table.rangeFrom'
@@ -321,7 +319,6 @@ export const table = {
   'table.allMatching': (f, count) => `All ${f.number(count)} rows selected`,
   'table.selectAllMatching': (f, count) => `Select all ${f.number(count)} rows`,
   'table.chipRemove': (_f, subject) => `Remove filter ${subject}`,
-  'table.columnActions': (_f, header) => `${header} column actions`,
   'table.resizeColumn': (_f, header) => `Resize ${header}`,
   'table.groupBy': (_f, header) => `Group by ${header}`,
   'table.summaryOf': (_f, header) => `Summary of ${header}`,
@@ -333,7 +330,6 @@ export const table = {
   'table.panelTitleOf': (_f, name) => `Edit view: ${name}`,
   'table.panelRemoveConfirm': (_f, name) => `Delete the view ${name}? It cannot be restored.`,
   'table.panelFilterOf': (_f, header) => `Filter: ${header}`,
-  'table.cellFilter': (_f, header, value) => `Filter ${header} by ${value}`,
   'table.rangeBetween': (_f, from, to) => `${from} – ${to}`,
   'table.rangeFrom': (_f, value) => `≥ ${value}`,
   'table.rangeTo': (_f, value) => `≤ ${value}`,

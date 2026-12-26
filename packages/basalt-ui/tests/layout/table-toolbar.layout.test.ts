@@ -2,8 +2,7 @@
  * `TableToolbar` in real Chrome at container widths 1440, 768, 390, 360 and 320, with long labels
  * (docs/v3/issues/g3/v3-table-t3-toolbar.json): no overflow outside the scroll tier, the filter
  * door follows the toolbar's own container (`+ Filter` from 480 px, the `Filters (n)` sheet below),
- * the sheet and the popover open and stay axe clean, a cell filter is plain text in the card tier,
- * and the controls keep their 44 px coarse hit floor.
+ * the sheet and the popover open and stay axe clean, and the controls keep their 44 px coarse hit floor.
  *
  * Self-contained like `table-v0`: the fixture CSS is compiled with the Tailwind CLI into a temp
  * directory, the tier sheet `src/table/table.css` is inlined beside it, and the fixture bundles in
@@ -193,29 +192,6 @@ layout('TableToolbar', () => {
       test('axe finds nothing serious or critical with the toolbar at rest', async () => {
         const page = await open(viewport)
         await expectAxeClean(page)
-      })
-
-      test('a cell filter is plain text in the card tier and a control above it', async () => {
-        const page = await open(viewport)
-        const info = await page.raw.evaluate(() => {
-          const root = document.querySelector<HTMLElement>(
-            '[data-testid="tt-cell"] [data-slot="table-root"]',
-          )!
-          const control = root.querySelector<HTMLElement>('[data-cell-filter]')!
-          const plain = root.querySelector<HTMLElement>('[data-slot="table-cell-plain"]')!
-          const below = root.getAttribute('data-below')
-          const width = root.getBoundingClientRect().width
-          const card =
-            root.getAttribute('data-phone') === 'cards' &&
-            (below === 'always' || width < Number(below))
-          return {
-            card,
-            control: getComputedStyle(control).display,
-            plain: getComputedStyle(plain).display,
-          }
-        })
-        expect(info.control === 'none', `control, card tier ${info.card}`).toBe(info.card)
-        expect(info.plain === 'none', `plain text, card tier ${info.card}`).toBe(!info.card)
       })
     })
   }

@@ -404,7 +404,6 @@ export const de: BasaltMessages = {
   'table.allMatching': (f, count) => `Alle ${f.number(count)} Zeilen ausgewählt`,
   'table.selectAllMatching': (f, count) => `Alle ${f.number(count)} Zeilen auswählen`,
   'table.chipRemove': (_f, subject) => `Filter entfernen: ${subject}`,
-  'table.columnActions': (_f, header) => `Spaltenaktionen: ${header}`,
   'table.resizeColumn': (_f, header) => `Breite ändern: ${header}`,
   'table.groupBy': (_f, header) => `Nach ${header} gruppieren`,
   'table.summaryOf': (_f, header) => `Zusammenfassung: ${header}`,
@@ -417,7 +416,6 @@ export const de: BasaltMessages = {
   'table.panelRemoveConfirm': (_f, name) =>
     `Ansicht „${name}“ löschen? Sie lässt sich nicht wiederherstellen.`,
   'table.panelFilterOf': (_f, header) => `Filter: ${header}`,
-  'table.cellFilter': (_f, header, value) => `${header} nach ${value} filtern`,
   'table.rangeBetween': (_f, from, to) => `${from} – ${to}`,
   'table.rangeFrom': (_f, value) => `≥ ${value}`,
   'table.rangeTo': (_f, value) => `≤ ${value}`,
