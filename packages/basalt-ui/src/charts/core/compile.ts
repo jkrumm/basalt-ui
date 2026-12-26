@@ -2591,11 +2591,12 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
             // drawing a chip (a follower, a chart the keys moved) drops it where it would cover a tick, or
             // sit over the tick that already prints the reading.
             if (clash === undefined || clash === null) return text
-            if (isForeign(input.cursorGroup, input.chartId)) return ''
-            // The engine blanks a tick under the chip only while this chart holds the focus. A chart that tracks
-            // its focus (a `focus` owns its keys: `keyboard` is `false`) and holds none (the pointer is between
-            // its data, or the focused datum is another pane's) has no callback to blank the tick: no chip there.
-            const tracks = input.keyboard === false
+            // The engine blanks a tick under the chip only while this chart holds the focus. A chart without a
+            // `focus` cannot tell whether it was handed one: a follower drops its chip, the hovered chart keeps it.
+            // A chart with a `focus` (it owns the keys: `keyboard` is `false`) knows: it keeps the chip while it
+            // holds the focused datum, and draws none between its data or for another pane's datum.
+            if (input.keyboard !== false)
+              return isForeign(input.cursorGroup, input.chartId) ? '' : text
             const { focused } = input
             const holds =
               focused !== undefined &&
@@ -2605,7 +2606,7 @@ export function crosshairGuide<T, X extends ChartX>(opts: {
                 const v = s.getValue(focused)
                 return v !== null && Number.isFinite(v)
               })
-            return tracks && !holds ? '' : text
+            return holds ? text : ''
           },
         }
       : false,
