@@ -153,7 +153,7 @@ export function PaletteChartsFallback(): ReactElement {
   );
 }
 
-/** The same four charts for every palette on /lab/palette, so the palettes differ only by their colours. */
+/** The same four charts for every palette on /lab/palette, so the palettes differ only by their colors. */
 export function PaletteCharts({ colors }: { colors: Candidate }): ReactElement {
   const f = useFormat();
   const token = (n: number) => ({

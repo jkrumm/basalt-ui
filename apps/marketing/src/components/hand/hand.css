@@ -1,6 +1,6 @@
 /*
  * /, the design session's landing page (built 2026-12-15 as /lab/hand). Inlined by that page only (?raw), so no other page
- * pays for it. Colour is a palette token or a color-mix of two; space is the basalt step; motion is the basalt scale.
+ * pays for it. Color is a palette token or a color-mix of two; space is the basalt step; motion is the basalt scale.
  * Every animation sits inside prefers-reduced-motion: no-preference and an @supports, and the finished state is the
  * resting style: a still page is the whole page.
  */

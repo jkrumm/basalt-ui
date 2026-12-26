@@ -9,7 +9,7 @@ export const PALETTE = {
   contrast: { light: "Light", dark: "Dark" },
   neutral: {
     heading: "One series stays neutral",
-    lead: "A chart with one series draws it in the neutral data ink and keeps the accent for the answer: the bar or point the headline names. Colour starts at the second series.",
+    lead: "A chart with one series draws it in the neutral data ink and keeps the accent for the answer: the bar or point the headline names. Color starts at the second series.",
   },
   inputs: {
     heading: "Input border",
