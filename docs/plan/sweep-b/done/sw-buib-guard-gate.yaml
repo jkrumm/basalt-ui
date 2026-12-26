@@ -6,6 +6,8 @@ paths:
   - packages/basalt-ui/src/ui/guard-completeness.ts
   - packages/basalt-ui/tests/ui/contract/guard-completeness.test.ts
   - scripts/check-fast.test.ts
+issue: 11648
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run. The gate matches imports spelled basalt-ui/ui/<name> (guard-completeness.ts:40), but the composites import ../ui/<name>, 130 files of them. So it collects nothing and is green whatever a composite does; its fixture passes because it uses the package name. It runs in every check-fast and in CI. A wider pattern alone turns it red on about 27 of 45 imported modules, because the guards name only part of what is imported: reviving it means widening many guards.
