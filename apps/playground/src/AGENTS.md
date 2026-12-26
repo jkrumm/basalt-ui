@@ -27,7 +27,7 @@ stop. A superseded cycle build is deleted, not kept beside its successor.
 Before deleting or renaming a route, look up who names it, since each of these fails on a dangling name:
 
 - matrix waivers: `packages/basalt-ui/tests/quality/matrix/known.ts` and a cycle's own
-  `src/cycle/<name>/known.ts`; in the full run a waiver that matches nothing fails, so it goes with
+  `src/cycle/<name>/known.ts`; in a whole or full run a waiver that matches nothing fails, so it goes with
   its route;
 - the quality matrix's core cells (`packages/basalt-ui/tests/quality/matrix/core.ts`): a core route that goes gets
   another page that guards the same thing;
