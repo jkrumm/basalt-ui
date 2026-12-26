@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { AREA_FEATURED, AREA_SHOTS } from "../src/components/components-lab/words";
+import { AREA_FEATURED, AREA_PREVIEWS } from "../src/components/components-lab/words";
 import { AREAS, docHref, group } from "../src/lib/areas";
 import { FOOTER, NAV, PRIMARY } from "../src/lib/site";
 import { PACKAGE, demoRoute, repoFile, sourceParts } from "./package-parts";
@@ -80,16 +80,33 @@ test("every featured name is a part of its area", () => {
   }
 });
 
-test("every area capture exists", () => {
-  const proof = JSON.parse(readFileSync(join(APP, "src/data/proof.json"), "utf8")) as {
-    pictures: { id: string }[];
-  };
-  const ids = new Set(proof.pictures.map((picture) => picture.id));
-  const used = Object.values(AREA_SHOTS).flatMap((shots) => [
-    shots.main,
-    shots.side?.id ?? shots.main,
-  ]);
-  expect(used.filter((id) => !ids.has(id))).toEqual([]);
+test("every area but the shell and the primitives previews its parts", () => {
+  for (const area of areas.filter((a) => a.id !== "shell" && a.id !== "base")) {
+    const previews: readonly string[] = AREA_PREVIEWS[area.id as keyof typeof AREA_PREVIEWS] ?? [];
+    const names = new Set([...area.components, ...area.others].map((part) => part.name));
+    expect({ area: area.id, foreign: previews.filter((name) => !names.has(name)) }).toEqual({
+      area: area.id,
+      foreign: [],
+    });
+    if (area.id === "form") expect(previews.length).toBe(1);
+    else expect(previews.length).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test.skipIf(unbuilt)("the components page draws and names every preview", () => {
+  // Astro also keeps an island's unused slot in a <template>: the chart wall's fallback would count twice.
+  const html = readFileSync(page, "utf8").replace(/<template\b[\s\S]*?<\/template>/g, "");
+  const drawn = Object.fromEntries(
+    html
+      .split("data-area=")
+      .slice(1)
+      .map((section) => [
+        /^"([a-z]+)"/.exec(section)?.[1] ?? "",
+        [...section.matchAll(/data-tile="([A-Za-z]+)"/g)].map((m) => m[1] ?? ""),
+      ]),
+  );
+  for (const [area, names] of Object.entries(AREA_PREVIEWS))
+    expect({ area, drawn: drawn[area] }).toEqual({ area, drawn: [...names] });
 });
 
 test("the footer links the imprint and the privacy notice", () => {

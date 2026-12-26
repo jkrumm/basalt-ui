@@ -1,0 +1,4 @@
+{
+  "by": 3000,
+  "reason": "/components imports more parts for its live previews, so the shared chunks split differently and the MDX islands' closure grows 2951 B over the ceiling."
+}

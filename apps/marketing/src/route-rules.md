@@ -13,13 +13,17 @@ Paths are from `apps/marketing/src/`, except `scripts/`, `public/` and `astro.co
   `SitePostList`; `/changelog` is `SiteChangelog` over `src/lib/changelog.ts`, which reads the package's CHANGELOG.md.
   Raw Markdown is styled by element through `.basalt-prose`, and `<SiteCallout>`, `<Steps>` and `<Figure>` need no import.
 - `/` is the design session's page (`docs/archive/landing/round-3.md`): words and data in `src/components/hand/`, islands in `src/islands/hand/`, the stylesheet `hand.css` inlined by the page (`?raw`). The hero, the guided session, the table, the chart wall and the parts wall are live islands over the made-up company in `hand/data.ts` (the table is `client:only`, so its page size is right on the first render, and `.hand-table-panel` holds its height per width: measure again after changing its rows or columns); four of them are tagged `data-shot-picture`, so the shot word gates do not count their live text as prose. It is in `SCRIPTED` with its own `landingIslandsGzip` ceiling (the page's island closure). The generated mark (`public/hand/`) is the brand picture of every page (`Layout.astro`) and the source of `public/favicon.ico` and `public/apple-touch-icon.png`: `bun apps/marketing/scripts/brand-icons.ts` rewrites both.
-- `/components` is the showcase of every part with an import path, by area: the areas are `src/lib/areas.ts`, their words and
-  pictures `src/components/components-lab/words.ts`, the parts come from `basalt-ui parts --json` at build time
-  (`src/lib/parts.ts`), so no count is typed (the `AREA_FEATURED` names are typed and `components.test.ts` fails on one that is not a part). An overview map, then a band per area with two captures
-  (`AREA_SHOTS`: a main and a side one, the side hidden under 40rem; Static and Base have none, the live parts wall is Base's), its
-  key parts as chips (`AREA_FEATURED`, a test fails when a name is not a part of the area) and the full list closed, each part a
-  link to its reference page (`/docs/parts/<stem>/`, `docHref`) with its `useWhen` line;
-  the counts are `data-count` and `data-count-others` attributes the head test reads. A
+- `/components` is the showcase of every part with an import path, by area: the areas are `src/lib/areas.ts`, their words
+  `src/components/components-lab/words.ts`, the parts come from `basalt-ui parts --json` at build time
+  (`src/lib/parts.ts`), so no count is typed. A list of the areas, then a band per area: its key parts as chips
+  (`AREA_FEATURED`), live parts at their real size (`AREA_PREVIEWS`, each tile named and linked to its reference page)
+  and the full list closed, each part a link to `/docs/parts/<stem>/` (`docHref`) with its `useWhen` line.
+  `components.test.ts` fails on a featured or previewed name that is not a part of its area. The previews are
+  `src/islands/wall/data.tsx` (cards, table, charts) and `app.tsx` (page, controls, form, AI), over the data of
+  `hand/data.ts`; Static is `components/previews/StaticPreview.astro` (no script), Base is the landing page's parts wall
+  and the app shell is one picture linking to `/demo/`, so the demo's script never loads with the page. The chart wall
+  is `client:only` behind `ChartsFallback`, which draws the same tiles at the same heights.
+  The counts are `data-count` and `data-count-others` attributes the head test reads. A
   picture there or on a landing page is `<ProofShot id>` over `src/data/proof.json`; it draws `SitePicture`, which follows
   the theme switch (`viewport` pins the phone or desktop capture, for a narrow tile). `scripts/head.test.ts` (CI, on
   the built site) fails on any dead link, anchor or `/demo/` route.

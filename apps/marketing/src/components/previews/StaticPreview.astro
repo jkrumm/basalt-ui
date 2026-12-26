@@ -1,0 +1,46 @@
+---
+// One static part of /components at its real size, named under it: rendered to HTML, no script.
+import { SiteBento, SiteCodeBlock, SiteComparison, SiteFeature, SiteTab, SiteTabs } from 'basalt-ui/static'
+import { Tile, type PartLinks } from '../../islands/wall/tile'
+import type { AREA_PREVIEWS } from '../components-lab/words'
+
+interface Props {
+  name: (typeof AREA_PREVIEWS)['static'][number]
+  links: PartLinks
+}
+
+const { name, links } = Astro.props
+---
+
+<Tile name={name} links={links} wide>
+  {name === 'SiteBento' && (
+    <SiteBento stagger={false} light={false}>
+      <SiteFeature title="No script" description="Static parts render to HTML." span="wide" />
+      <SiteFeature title="Your words" description="Every label is a prop." />
+    </SiteBento>
+  )}
+  {name === 'SiteTabs' && (
+    <SiteTabs label="Install with" tabs={['bun', 'npm']}>
+      <SiteTab label="bun"><code>bun add basalt-ui</code></SiteTab>
+      <SiteTab label="npm"><code>npm install basalt-ui</code></SiteTab>
+    </SiteTabs>
+  )}
+  {name === 'SiteCodeBlock' && (
+    <SiteCodeBlock copyLabel="Copy" copiedLabel="Copied">
+      <pre><code>bunx basalt-ui init --profile site</code></pre>
+    </SiteCodeBlock>
+  )}
+  {name === 'SiteComparison' && (
+    <SiteComparison
+      caption="Two ways to ship a content page"
+      rowHeader="Feature"
+      yesLabel="Yes"
+      noLabel="No"
+      columns={[{ key: 'static', label: 'Static parts', ours: true }, { key: 'spa', label: 'Client app' }]}
+      rows={[
+        { label: 'HTML before script', values: { static: true, spa: false } },
+        { label: 'One token set', values: { static: true, spa: true } },
+      ]}
+    />
+  )}
+</Tile>

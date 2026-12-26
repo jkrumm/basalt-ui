@@ -36,28 +36,9 @@ import { Textarea } from "basalt-ui/ui/textarea";
 import { Tooltip } from "basalt-ui/ui/tooltip";
 import { Ellipsis, Link2, Mail, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
-import type { ReactElement, ReactNode } from "react";
-
-const TILE = "m-0 flex flex-col overflow-hidden rounded-card border border-border bg-card";
-function Tile({
-  name,
-  wide,
-  children,
-}: {
-  name: string;
-  /** Two columns wherever the wall has at least two. */
-  wide?: boolean;
-  children: ReactNode;
-}): ReactElement {
-  return (
-    <figure className={wide === true ? `${TILE} @regular:col-span-2` : TILE}>
-      <div className="flex flex-1 flex-col justify-start gap-3 p-4 @regular:p-5">{children}</div>
-      <figcaption className="border-t border-border px-4 py-2 font-mono text-xs text-muted-foreground">
-        {name}
-      </figcaption>
-    </figure>
-  );
-}
+import type { ReactElement } from "react";
+import { Tile } from "../wall/tile";
+import type { PartLinks } from "../wall/tile";
 
 const PEOPLE = ["Mara Lindqvist", "Jonas Weber", "Priya Raman", "Tomás Ortega", "Aiko Tanaka"];
 const ZONES = [
@@ -214,7 +195,7 @@ function OneHeight(): ReactElement {
  * The parts wall of /: one look across every part. The density switch sets data-density on the wall, so
  * every part on it takes the new control and row height at once; the first tile lines six controls up on one height.
  */
-export function PartsWall(): ReactElement {
+export function PartsWall({ links }: { links?: PartLinks }): ReactElement {
   const [density, setDensity] = useState<Density>("dense");
   return (
     <div className="flex flex-col gap-4" data-density={density}>
@@ -233,10 +214,13 @@ export function PartsWall(): ReactElement {
           ]}
         />
       </div>
-      <Tile name="Input · Select · NumberField · DatePicker · Segmented · Button on one height">
+      <Tile
+        links={links}
+        name="Input · Select · NumberField · DatePicker · Segmented · Button on one height"
+      >
         <OneHeight />
       </Tile>
-      <Wall />
+      <Wall links={links} />
     </div>
   );
 }
@@ -245,13 +229,13 @@ export function PartsWall(): ReactElement {
  * Rows of equal height at four columns, each a wide tile and two narrow ones (or two wide), so no row ends
  * in a hole and the same order closes at two columns. Short controls share a tile.
  */
-function Wall(): ReactElement {
+function Wall({ links }: { links: PartLinks | undefined }): ReactElement {
   return (
     <div className="grid grid-cols-1 gap-3 @regular:grid-cols-2 @wide:grid-cols-4">
-      <Tile name="Input · Select · Tooltip · Menu · Badge" wide>
+      <Tile links={links} name="Input · Select · Tooltip · Menu · Badge" wide>
         <Invite />
       </Tile>
-      <Tile name="RadioGroup">
+      <Tile links={links} name="RadioGroup">
         <RadioGroup
           defaultValue="business"
           aria-label="Plan"
@@ -262,7 +246,7 @@ function Wall(): ReactElement {
           ]}
         />
       </Tile>
-      <Tile name="Accordion">
+      <Tile links={links} name="Accordion">
         <Accordion defaultValue={["seats"]} className="w-full">
           {[
             [
@@ -289,7 +273,7 @@ function Wall(): ReactElement {
           ))}
         </Accordion>
       </Tile>
-      <Tile name="Tabs" wide>
+      <Tile links={links} name="Tabs" wide>
         <Tabs defaultValue="invoices" className="w-full">
           <TabsList aria-label="Billing">
             <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -325,7 +309,7 @@ function Wall(): ReactElement {
           </TabsContent>
         </Tabs>
       </Tile>
-      <Tile name="Combobox · Slider · NumberField">
+      <Tile links={links} name="Combobox · Slider · NumberField">
         <Field label="Time zone">
           <Combobox
             aria-label="Time zone"
@@ -336,7 +320,7 @@ function Wall(): ReactElement {
         <Slider aria-label="Seats" defaultValue={40} max={100} showValue className="w-full" />
         <NumberField aria-label="Seats" defaultValue={24} min={1} max={500} />
       </Tile>
-      <Tile name="Switch">
+      <Tile links={links} name="Switch">
         <div className="flex w-full flex-col gap-3 text-sm">
           {[
             ["Weekly report", true],
@@ -350,7 +334,7 @@ function Wall(): ReactElement {
           ))}
         </div>
       </Tile>
-      <Tile name="Textarea · Kbd" wide>
+      <Tile links={links} name="Textarea · Kbd" wide>
         <Field label="Note to the account team">
           <Textarea
             rows={3}
@@ -364,7 +348,7 @@ function Wall(): ReactElement {
           <span>to send</span>
         </div>
       </Tile>
-      <Tile name="Skeleton · Progress">
+      <Tile links={links} name="Skeleton · Progress">
         <div className="flex flex-col gap-2">
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-full" />
@@ -373,10 +357,10 @@ function Wall(): ReactElement {
         <Progress aria-label="Importing accounts" value={64} tone="accent" />
         <p className="text-xs text-muted-foreground">Importing 1,240 accounts</p>
       </Tile>
-      <Tile name="Segmented · Badge">
+      <Tile links={links} name="Segmented · Badge">
         <Billing />
       </Tile>
-      <Tile name="FileUpload" wide>
+      <Tile links={links} name="FileUpload" wide>
         <FileUpload
           aria-label="Company logo"
           accept="image/png,image/svg+xml"
@@ -384,7 +368,7 @@ function Wall(): ReactElement {
           hint="PNG or SVG, up to 1 MB"
         />
       </Tile>
-      <Tile name="Badge · Status · Kbd">
+      <Tile links={links} name="Badge · Status · Kbd">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="good" dot>
             Paid
@@ -412,7 +396,7 @@ function Wall(): ReactElement {
           ))}
         </div>
       </Tile>
-      <Tile name="SwatchPicker">
+      <Tile links={links} name="SwatchPicker">
         <Field label="Label color">
           <SwatchPicker
             aria-label="Label color"
@@ -429,7 +413,7 @@ function Wall(): ReactElement {
           />
         </Field>
       </Tile>
-      <Tile name="Alert · Dialog" wide>
+      <Tile links={links} name="Alert · Dialog" wide>
         <Alert tone="warn" title="The card on file expires in 9 days">
           Update it before 24 December so the January invoice goes through.
         </Alert>
@@ -452,7 +436,7 @@ function Wall(): ReactElement {
           <Button variant="secondary">Remind me later</Button>
         </div>
       </Tile>
-      <Tile name="Popover · CheckboxGroup">
+      <Tile links={links} name="Popover · CheckboxGroup">
         <Popover>
           <PopoverTrigger render={<Button variant="secondary" className="self-start" />}>
             <SlidersHorizontal aria-hidden="true" />
@@ -473,7 +457,7 @@ function Wall(): ReactElement {
         </Popover>
         <p className="text-sm text-muted-foreground">Two of three alerts on.</p>
       </Tile>
-      <Tile name="Sheet · Field">
+      <Tile links={links} name="Sheet · Field">
         <Sheet>
           <SheetTrigger render={<Button variant="secondary" className="self-start" />}>
             Edit account
@@ -497,7 +481,7 @@ function Wall(): ReactElement {
           Opens from the side, a sheet from the bottom on a phone.
         </p>
       </Tile>
-      <Tile name="Stepper · DatePicker · DateRangePicker" wide>
+      <Tile links={links} name="Stepper · DatePicker · DateRangePicker" wide>
         <Stepper
           aria-label="Onboarding"
           step={2}
@@ -518,7 +502,7 @@ function Wall(): ReactElement {
           </Field>
         </div>
       </Tile>
-      <Tile name="Meter · InfoHint" wide>
+      <Tile links={links} name="Meter · InfoHint" wide>
         <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           API quota
           <InfoHint label="API quota">
