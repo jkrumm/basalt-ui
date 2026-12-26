@@ -147,8 +147,8 @@ Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat
 
 ## Bump Issues
 
-A step of `make release`, once npm serves the version: `scripts/bump-issues.ts` files a factory Issue in each
-app the release is relevant to, and prints one line per app with the verdict and the reason.
+A step of `make release`, once npm serves the version: `scripts/bump-issues.ts` prints one line per app with the
+verdict and the reason, and files a factory Issue in each app the release has to reach at once.
 
 - **Apps** are the repos under `~/SourceRoot` with any `package.json` on basalt-ui 3.x, read from the default branch on
   origin. This repo, the `basalt-trial-*` repos and 2.x pins are none: a 2.x app's move is a port.
@@ -156,6 +156,8 @@ app the release is relevant to, and prints one line per app with the verdict and
   (a barrel is followed name by name; `import type` edges inside the package are not walked), changes `packages/basalt-ui/agent` (every app is relevant), adds a
   `migrations/` entry the app matches as `migrate` reads it, fixes an Issue the app cites in an `upstream:<id>` waiver, or fixes one of the app's own asks.
   A CLI-only change is none of these.
+- **At once**: an Issue is filed (`relevant:`) if this release's range holds an Issue the app filed, a migration entry it matches, or a fix for one of its `upstream:<id>` waivers. Its facts cover everything since the app's pin.
+- **Weekly**: if only changed imports or the agent layer match (`weekly:`), nothing is filed or amended. The factory's drift job catches up weekly, so a fix no app asked for reaches every app within a week.
 - **Own asks** are the Issues fixed after the app's pin (from the changie fragments) that the app filed, read with `factory issue show`: the filer is `agent:<repo>` or a plan row `<repo>:…`, or the Issue stands in a `<repo>/…` plan. A session filer names a folder, not an app, and is not read. The bump Issue lists them by id and title, asks to use each or give a one-line reason, and adds an acceptance line for it. An Issue read that fails is a `FAIL` line for that app.
 - **One open Issue per repo**, titled `Bump basalt-ui to the latest 3.x release`: a later release amends it. Its facts
   name the version, the matched items, the migration rows and waivers since the app's pin, and the steps. Each `migrate`
