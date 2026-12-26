@@ -34,6 +34,12 @@ export const AtGlyph = (): ReactElement => (
   </Glyph>
 )
 
+export const DownGlyph = (): ReactElement => (
+  <Glyph>
+    <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
+  </Glyph>
+)
+
 export const SendGlyph = (): ReactElement => (
   <Glyph>
     <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />

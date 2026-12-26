@@ -1,0 +1,435 @@
+/**
+ * `Conversation`: the scroller around the messages of a chat. Plain DOM and no virtual list: every
+ * message is in the document, so find in page and text marking work, and a message out of view
+ * costs no layout (`content-visibility: auto` with a remembered size).
+ *
+ * It stands one of three ways. At the end it follows what arrives. After the person's own send his
+ * message goes near the top and the answer grows below it. Scrolled anywhere else it stays still,
+ * and a button counts what arrived and leads down. Older messages put in on top, a picture that
+ * loads and a card that opens above the view move nothing he reads (`conversation-scroll.ts`).
+ *
+ * A long conversation mounts its end first and the older messages in small steps right after, so it
+ * opens at once; the steps move nothing, like any other older message.
+ */
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { cn } from '../core/cn'
+import { ai } from '../core/messages/ai'
+import { useMessages } from '../core/messages/use-messages'
+import { Button } from '../ui/button'
+import {
+  ROW_ID,
+  appendedTo,
+  drift,
+  edgeOf,
+  gapOf,
+  firstRow,
+  holdAt,
+  rowId,
+  rowOf,
+} from './conversation-scroll'
+import type { ConversationPlace, Held } from './conversation-scroll'
+import { DownGlyph } from './glyphs'
+
+export type { ConversationPlace } from './conversation-scroll'
+
+/** What a `Conversation` needs of a message: its id and who wrote it (`from`, or the AI SDK's `role`). */
+export type ConversationItem = { id: string; from?: string; role?: string }
+
+export type ConversationProps<T extends ConversationItem> = {
+  /** Names the scroller for a screen reader: "Conversation". */
+  'aria-label': string
+  /** The messages, oldest first. Older ones may be put in on top at any time. */
+  items: readonly T[]
+  /**
+   * Draws one message, usually a `Message`. `streaming` is true for the last one while the
+   * conversation streams. A function that keeps its identity redraws only the messages that changed.
+   */
+  children: (item: T, state: { streaming: boolean }) => ReactNode
+  /** True while the last message is still being written; it is read out once it is done. */
+  streaming?: boolean | undefined
+  /** Where it opens: a kept place. Without one (and no `linkedId`) it opens at the end. */
+  defaultPlace?: ConversationPlace | null | undefined
+  /** A link to one message: it opens there, and goes there again whenever the id changes. */
+  linkedId?: string | undefined
+  /** Where the reader stands, as he scrolls; `null` is at the end. Keep it per conversation. */
+  onPlaceChange?: ((place: ConversationPlace | null) => void) | undefined
+  /** Layout only (`flex-1`, `max-h-96`): it needs a bounded height to scroll in. */
+  className?: string | undefined
+}
+
+/** The messages a conversation mounts at once, and in each later step. */
+const FIRST_ROWS = 30
+const STEP_ROWS = 25
+
+/** Where a sent or linked message stands below the top of the view, in px. */
+const TOP_INSET = 16
+
+/** Closer to the end than this is at the end. */
+const END_SLACK = 2
+
+/** How far below the top a sent message stands; a very tall one shows its end. */
+const inset = (view: HTMLElement, row: Element): number =>
+  Math.min(TOP_INSET, view.clientHeight / 3 - row.getBoundingClientRect().height)
+
+/** Where it stands: following the end, holding the sent message, or holding what is read. */
+type Stand = { at: 'end' } | { at: 'sent'; id: string } | { at: 'read' }
+
+const own = (item: ConversationItem): boolean => (item.from ?? item.role) === 'user'
+
+type RowProps<T> = {
+  item: T
+  streaming: boolean
+  render: ConversationProps<ConversationItem & T>['children']
+}
+
+function Row<T extends ConversationItem>({ item, streaming, render }: RowProps<T>): ReactElement {
+  return (
+    <li
+      {...{ [ROW_ID]: item.id }}
+      className="flex min-w-0 flex-col px-3 py-3 [contain-intrinsic-size:auto_6rem] [content-visibility:auto]"
+    >
+      {render(item as T & ConversationItem, { streaming })}
+    </li>
+  )
+}
+
+const MemoRow = memo(Row) as typeof Row
+
+/** The index the first mounted rows start at: the end, or the place to open. */
+function firstMounted(ids: readonly string[], place: string | undefined): number {
+  const last = Math.max(0, ids.length - FIRST_ROWS)
+  const at = place === undefined ? -1 : ids.indexOf(place)
+  return at < 0 ? last : Math.max(0, Math.min(last, at - FIRST_ROWS / 2))
+}
+
+/**
+ * The messages of one conversation in a scroller that keeps the reader where he is: at the end it
+ * follows, after his own send his message stands near the top, scrolled up nothing moves and a
+ * button counts what is new. Key it by conversation.
+ *
+ * @useWhen the thread of a chat: messages that arrive, stream and grow while someone reads them
+ * @neverWhen the rows are records of one height (VirtualList) or a finished document (Prose)
+ * @instead VirtualList
+ *
+ * @example
+ * <Conversation aria-label="Conversation" items={messages} streaming={busy} className="flex-1">
+ *   {(m, { streaming }) => <Message from={m.role} streaming={streaming}>{partView(m.parts)}</Message>}
+ * </Conversation>
+ */
+export function Conversation<T extends ConversationItem>({
+  'aria-label': label,
+  items,
+  children,
+  streaming = false,
+  defaultPlace,
+  linkedId,
+  onPlaceChange,
+  className,
+}: ConversationProps<T>): ReactElement {
+  const t = useMessages(ai)
+  const scroller = useRef<HTMLElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const room = useRef<HTMLDivElement>(null)
+
+  const ids = items.map((item) => item.id)
+  const last = ids.at(-1)
+
+  // The id of the oldest mounted message, `null` once all are: an id stays right when older
+  // messages are put in on top, an index would not.
+  const [mounted, setMounted] = useState(() => ({
+    seeded: ids.length > 0,
+    from: ids[firstMounted(ids, linkedId ?? defaultPlace?.id)] ?? null,
+  }))
+  // A history that arrives after the first render opens like one that was there.
+  if (!mounted.seeded && ids.length > 0) {
+    setMounted({ seeded: true, from: ids[firstMounted(ids, linkedId ?? defaultPlace?.id)] ?? null })
+  }
+  const from = mounted.from === null ? 0 : Math.max(0, ids.indexOf(mounted.from))
+
+  const [below, setBelow] = useState(false)
+  const [count, setCount] = useState(0)
+  const [said, setSaid] = useState<readonly { id: string; text: string }[]>([])
+
+  const stand = useRef<Stand>({ at: 'end' })
+  const held = useRef<Held>([])
+  const written = useRef(0)
+  // `null` before the first look: what is there at the mount is history, what follows an empty one is not.
+  const known = useRef<readonly string[] | null>(null)
+  const opened = useRef(false)
+  const linked = useRef<string | undefined>(undefined)
+  const frame = useRef(0)
+  const told = useRef('')
+  const unread = useRef<string[]>([])
+  const report = useRef(onPlaceChange)
+  report.current = onPlaceChange
+
+  /** Room below the last message, so a sent one can stand at the top before its answer fills it. */
+  const makeRoom = (view: HTMLElement, rows: HTMLElement): void => {
+    const state = stand.current
+    const sent = state.at === 'sent' ? rowOf(rows, state.id) : null
+    const spacer = room.current!
+    if (state.at !== 'sent' || sent === null) {
+      // Only ever give room back: taking it from under a reader would move him.
+      const spare = gapOf(view)
+      const height = spacer.offsetHeight
+      if (height > 0 && spare > 0) spacer.style.height = `${Math.max(0, height - spare)}px`
+      return
+    }
+    const taken = rows.getBoundingClientRect().bottom - sent.getBoundingClientRect().top
+    spacer.style.height = `${Math.max(0, view.clientHeight - inset(view, sent) - taken)}px`
+  }
+
+  const show = (): void => {
+    const view = scroller.current!
+    const rows = list.current!
+    const hidden = rows.getBoundingClientRect().bottom - view.getBoundingClientRect().bottom > 8
+    setBelow(stand.current.at !== 'end' && hidden)
+    if (stand.current.at === 'end') setCount(0)
+  }
+
+  /**
+   * The reader may have scrolled with its event still to come, while the content changed under him:
+   * hear him first, so what moves the view next does not undo it.
+   */
+  const heard = (view: HTMLElement, rows: HTMLElement): void => {
+    const by = view.scrollTop - written.current
+    if (Math.abs(by) < 1 || gapOf(view) < END_SLACK) return
+    held.current =
+      stand.current.at === 'read'
+        ? held.current.map(({ node, top }) => ({ node, top: top - by }))
+        : holdAt(rows, edgeOf(view), view.clientHeight)
+    stand.current = { at: 'read' }
+    written.current = view.scrollTop
+  }
+
+  /** Puts the view where it stands, after anything that may have moved the content. */
+  const keep = (): void => {
+    const view = scroller.current
+    const rows = list.current
+    if (view === null || rows === null) return
+    if (stand.current.at === 'read') deepen()
+    heard(view, rows)
+    makeRoom(view, rows)
+    const state = stand.current
+    if (state.at === 'end') view.scrollTop = view.scrollHeight
+    else if (state.at === 'sent') {
+      const row = rowOf(rows, state.id)
+      if (row !== null) {
+        view.scrollTop += row.getBoundingClientRect().top - edgeOf(view) - inset(view, row)
+      }
+    } else view.scrollTop += drift(held.current, edgeOf(view))
+    written.current = view.scrollTop
+    show()
+    tell()
+  }
+
+  /** Gives the place out when it is another one than last told. */
+  const tell = (): void => {
+    let place: ConversationPlace | null = null
+    if (stand.current.at !== 'end') {
+      const edge = edgeOf(scroller.current!)
+      const row = firstRow(list.current!, edge)
+      if (row !== null) place = { id: rowId(row), offset: edge - row.getBoundingClientRect().top }
+    }
+    const key = place === null ? '' : `${place.id} ${Math.round(place.offset)}`
+    if (key === told.current) return
+    told.current = key
+    report.current?.(place)
+  }
+
+  const moved = (): void => {
+    const view = scroller.current!
+    const rows = list.current!
+    // Its own writes come back as scroll events too; only the reader's are read.
+    if (Math.abs(view.scrollTop - written.current) < 1) return
+    written.current = view.scrollTop
+    const atEnd = gapOf(view) < END_SLACK
+    stand.current = atEnd ? { at: 'end' } : { at: 'read' }
+    const edge = edgeOf(view)
+    held.current = atEnd ? [] : holdAt(rows, edge, view.clientHeight)
+    makeRoom(view, rows)
+    show()
+    deepen()
+    tell()
+  }
+
+  /**
+   * A row that just came into view may not be laid out while its scroll event runs (WebKit), so
+   * nothing inside it can be held yet: look again once it is.
+   */
+  const deepen = (): void => {
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => {
+      frame.current = requestAnimationFrame(() => {
+        const view = scroller.current
+        if (view === null || stand.current.at !== 'read') return
+        if (Math.abs(view.scrollTop - written.current) >= 1) return
+        // A row may have been laid out since: put back what is held before looking again.
+        view.scrollTop += drift(held.current, edgeOf(view))
+        written.current = view.scrollTop
+        held.current = holdAt(list.current!, edgeOf(view), view.clientHeight)
+      })
+    })
+  }
+
+  /**
+   * Something he opens or closes himself stays under his finger, also at the end: the content moves
+   * below it, not the thing he pressed.
+   */
+  const pressed = ({ target }: { target: EventTarget }): void => {
+    const view = scroller.current!
+    const toggle = target instanceof Element ? target.closest('[aria-expanded]') : null
+    if (toggle === null) return
+    stand.current = { at: 'read' }
+    written.current = view.scrollTop
+    held.current = [{ node: toggle, top: toggle.getBoundingClientRect().top - edgeOf(view) }]
+  }
+
+  /** Goes to one message and stands there. */
+  const open = (id: string, offset: number): boolean => {
+    const view = scroller.current!
+    const row = rowOf(list.current!, id)
+    if (row === null) return false
+    // Its real height, not the remembered guess: an offset may reach far into it.
+    ;(row as HTMLElement).style.contentVisibility = 'visible'
+    stand.current = { at: 'read' }
+    held.current = [{ node: row, top: -offset }]
+    written.current = view.scrollTop
+    keep()
+    // The row stays held until the reader moves: the rows below it still get their real size.
+    if (gapOf(view) < END_SLACK) stand.current = { at: 'end' }
+    return true
+  }
+
+  useLayoutEffect(() => {
+    if (items.length === 0) {
+      known.current = []
+      return
+    }
+    // Into an empty chat one message, or a send and its reply, arrives as new; more than that is a
+    // history. A history of one or two looks the same and is taken for new.
+    const first = known.current?.length === 0 && ids.length <= 2
+    const added = first ? ids : appendedTo(known.current ?? [], ids)
+    known.current = ids
+    const sent = added.findLast((id) => own(items[ids.indexOf(id)]!))
+    const others = added.filter((id) => !own(items[ids.indexOf(id)]!))
+    unread.current.push(...others)
+    if (sent !== undefined) {
+      stand.current = { at: 'sent', id: sent }
+      setCount(0)
+    } else if (stand.current.at === 'read') setCount((n) => n + others.length)
+
+    if (linkedId !== undefined && linked.current !== linkedId) {
+      if (open(linkedId, -TOP_INSET)) linked.current = linkedId
+      else if (from > 0) setMounted({ seeded: true, from: null })
+    } else if (!opened.current && defaultPlace !== undefined && defaultPlace !== null) {
+      open(defaultPlace.id, defaultPlace.offset)
+    }
+    opened.current = true
+    keep()
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs when the messages or the link change; the rest is read as of then, and a resize is the observer's
+  }, [items, linkedId, from])
+
+  // Older messages of a long history, a step at a time, after what is shown has painted.
+  useEffect(() => {
+    if (from === 0) return
+    const step = setTimeout(() => {
+      const next = Math.max(0, from - STEP_ROWS)
+      setMounted({ seeded: true, from: next === 0 ? null : ids[next]! })
+    }, 16)
+    return () => clearTimeout(step)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- one step per mounted count; `ids` is read off `items`
+  }, [from, items])
+
+  // A picture that loads, a card that opens, a row that gets its real size, a keyboard that opens.
+  const keeping = useRef(keep)
+  keeping.current = keep
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(() => keeping.current())
+    observer.observe(scroller.current!)
+    observer.observe(list.current!)
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame.current)
+    }
+  }, [])
+
+  // Each new message is read out once, when it is whole.
+  useEffect(() => {
+    const ready = unread.current.filter((id) => !(streaming && id === last))
+    if (ready.length === 0) return
+    unread.current = unread.current.filter((id) => !ready.includes(id))
+    const texts = ready.flatMap((id) => {
+      const row = rowOf(list.current!, id)
+      const body = row?.querySelector('[data-slot="ai-message-body"]') ?? row
+      const text = body?.textContent?.trim()
+      return text ? [{ id, text }] : []
+    })
+    // The last few stay in the region: a removed node is not read again, an added one once.
+    setSaid((before) => [...before, ...texts].slice(-4))
+  }, [items, streaming, last])
+
+  const latest = (): void => {
+    stand.current = { at: 'end' }
+    written.current = scroller.current!.scrollTop
+    keep()
+    scroller.current!.focus({ preventScroll: true })
+  }
+
+  return (
+    <div
+      data-slot="ai-conversation"
+      className={cn('relative flex min-h-0 min-w-0 flex-col', className)}
+    >
+      <section
+        ref={scroller}
+        aria-label={label}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll box must be reachable by keyboard
+        tabIndex={0}
+        onScroll={moved}
+        onClickCapture={pressed}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-ring [overflow-anchor:none] [scrollbar-color:var(--basalt-line)_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin]"
+      >
+        <ol ref={list} className="flex min-w-0 flex-col">
+          {items.slice(from).map((item) => (
+            <MemoRow
+              key={item.id}
+              item={item}
+              streaming={streaming && item.id === last}
+              render={children}
+            />
+          ))}
+        </ol>
+        <div ref={room} aria-hidden="true" />
+      </section>
+      {below && (
+        <div
+          data-slot="ai-conversation-latest"
+          className="absolute bottom-2 left-1/2 -translate-x-1/2"
+        >
+          {count > 0 ? (
+            <Button className="shadow-raised" onClick={latest}>
+              {t('ai.conversationNew', count)}
+              <DownGlyph />
+            </Button>
+          ) : (
+            <Button
+              shape="icon"
+              aria-label={t('ai.conversationLatest')}
+              className="shadow-raised"
+              onClick={latest}
+            >
+              <DownGlyph />
+            </Button>
+          )}
+        </div>
+      )}
+      <div aria-live="polite" className="sr-only">
+        {said.map(({ id, text }) => (
+          <p key={id}>{text}</p>
+        ))}
+      </div>
+    </div>
+  )
+}
