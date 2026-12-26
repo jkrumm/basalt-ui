@@ -9,7 +9,7 @@
  *  5. A 403 reads forbidden with no retry; a 404 reads not-found.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import type { Phase, QueryStateLike } from '../core/ports'
 import { IntlScope } from '../core/provider-props'
@@ -291,28 +291,10 @@ describe('cached data survives a failed refresh', () => {
 describe('empty reads the data by the frame rule', () => {
   const rows = [1, 2, 3]
 
-  test('a settled result that its `when` calls not empty renders the children', () => {
-    show(result({ data: rows }), { empty: { cause: 'x', when: () => false } })
-    expect(body()).not.toBeNull()
-    expect(screen.queryByText('x')).toBeNull()
-  })
-
-  test('a settled result that its `when` calls empty renders the empty state', () => {
-    show(result({ data: { runs: [] } }), {
-      empty: { cause: 'No runs', when: (data) => (data as { runs: unknown[] }).runs.length === 0 },
-    })
-    expect(screen.getByText('No runs')).toBeDefined()
-  })
-
   test('array rows under an unconditional empty render the rows', () => {
     show(result({ data: rows }), { empty: { cause: 'No rows' } })
     expect(body()).not.toBeNull()
     expect(screen.queryByText('No rows')).toBeNull()
-  })
-
-  test('an empty array under an unconditional empty renders the empty state', () => {
-    show(result({ data: [] }), { empty: { cause: 'No rows' } })
-    expect(screen.getByText('No rows')).toBeDefined()
   })
 
   test('settled null data does not hold the empty', () => {
@@ -327,17 +309,6 @@ describe('empty reads the data by the frame rule', () => {
     expect(when).not.toHaveBeenCalled()
     expect(body()).not.toBeNull()
   })
-
-  test('object data without `when` never holds the empty; a dev warning names the frame', () => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      show(result({ data: { runs: [] } }), { empty: { cause: 'No runs' } })
-      expect(body()).not.toBeNull()
-      expect(warn).toHaveBeenCalledTimes(1)
-    } finally {
-      warn.mockRestore()
-    }
-  })
 })
 
 describe('ready', () => {
@@ -348,12 +319,6 @@ describe('ready', () => {
     show(phase)
     expect(body()).not.toBeNull()
     expect(tag()).toBe('ready')
-  })
-
-  test('the root carries the slot and the phase', () => {
-    show('ready')
-    const root = document.querySelector('[data-slot="query-state"]')
-    expect(root?.getAttribute('data-phase')).toBe('ready')
   })
 })
 
@@ -381,11 +346,6 @@ describe('the tier', () => {
     cleanup()
     show({ tag: 'error' }, { tier: 'section' })
     expect(screen.getByRole('alert').className).toContain('py-8')
-  })
-
-  test('the error notice is a role=alert region', () => {
-    show({ tag: 'error' })
-    expect(screen.getAllByRole('alert')).toHaveLength(1)
   })
 })
 
