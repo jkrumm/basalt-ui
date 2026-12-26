@@ -237,26 +237,13 @@ export function colTicks(
  * A hovered cell's tooltip header. A `formatCol` that returns '' for a column (thinning the ticks by
  * hand) never blanks it: the cell is named whole, by its band key when the label is empty.
  */
-export function cellHeader(
+function cellHeader(
   row: string,
   col: string,
   formatRow: (row: string) => string,
   formatCol: (col: string) => string,
 ): string {
   return `${formatRow(row) || row} · ${formatCol(col) || col}`
-}
-
-/**
- * The box height a Heatmap states or derives from its row count (160–420 px): what its pending
- * placeholder, inside a `ChartCard`, reserves. `undefined` when the rows are not known up front.
- */
-export function heatmapHeight(props: {
-  height?: number | 'fill' | undefined
-  rows?: readonly string[] | undefined
-}): number | undefined {
-  if (props.height === 'fill') return undefined
-  if (props.height !== undefined) return props.height
-  return props.rows === undefined ? undefined : heightOfRows(props.rows.length)
 }
 
 const heightOfRows = (count: number): number =>

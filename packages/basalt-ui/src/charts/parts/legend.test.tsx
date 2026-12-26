@@ -136,12 +136,6 @@ describe('Legend', () => {
     expect(html(<Legend entries={entries} />).querySelectorAll('button')).toHaveLength(0)
   })
 
-  test('concealed keeps the box and hides it from everyone', () => {
-    const row = html(<Legend entries={entries} concealed />).querySelector('fieldset')
-    expect(row?.getAttribute('aria-hidden')).toBe('true')
-    expect(row?.style.visibility).toBe('hidden')
-  })
-
   test('no entries, no legend', () => {
     expect(html(<Legend entries={[]} />).querySelector('fieldset')).toBeNull()
   })

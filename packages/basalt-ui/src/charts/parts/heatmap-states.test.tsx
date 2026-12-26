@@ -11,6 +11,7 @@ import { BASALT } from '../../tokens'
 import { contrastRatio } from '../../tokens/hct'
 import { PALETTE_DATA } from '../../tokens/palette'
 import { DIMMED, DIMMED_TEXT } from '../core/theme'
+import { INK_FLIP } from '../marks'
 import { useChartFocus } from '../focus'
 import { Heatmap } from './heatmap'
 import { stateInk } from './heatmap-ink'
@@ -158,7 +159,7 @@ const labelFills = (el: HTMLElement) =>
   [...el.querySelectorAll('g[data-ts-key="annotations"] text')].map((t) => t.getAttribute('fill'))
 
 /** The ink a label takes on a fill: `inkOn`'s switch, black or white by the fill's OKLab lightness. */
-const inkHex = (fill: string): string => (hexToOklab(fill).L < 0.565 ? '#ffffff' : '#000000')
+const inkHex = (fill: string): string => (hexToOklab(fill).L < INK_FLIP ? '#ffffff' : '#000000')
 
 const hex = (c: string): number[] => [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16))
 const out = (c: number[]): string =>

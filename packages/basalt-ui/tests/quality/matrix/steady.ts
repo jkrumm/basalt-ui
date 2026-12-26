@@ -39,7 +39,7 @@ export type Reading = readonly { name: string; box: Box }[]
 const TOLERANCE_PX = 0.5
 const MAX_TARGETS = 12
 const MAX_TRIGGERS = 6
-/** The tooltip's show delay and a frame of air (hover-shift.ts). */
+/** Air for a tooltip to mount (hover-shift.ts). */
 const SHOW_WAIT_MS = 250
 /** A target below this on either side is not one a pointer rests on. */
 const MIN_TARGET_PX = 24

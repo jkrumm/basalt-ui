@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import { contrastRatio } from '../../tokens/hct'
 import { hexToOklab } from '../../tokens/oklab'
 import { DIMMED, DIMMED_TEXT } from '../core/theme'
+import { INK_FLIP } from '../marks'
 import { ABSENT_OPACITY, RAMP_OPACITIES } from './heatmap-fill'
 import { flatInk, stateInk } from './heatmap-ink'
 
@@ -34,8 +35,8 @@ function mixHex(base: string, over: string, share: number): string {
   return `#${out.map((c) => c.toString(16).padStart(2, '0')).join('')}`
 }
 
-/** `inkOn`'s switch: white on a fill darker than OKLab L 0.565, black on a lighter one. */
-const inkHex = (fill: string): string => (hexToOklab(fill).L < 0.565 ? '#ffffff' : '#000000')
+/** `inkOn`'s switch: white on a fill darker than OKLab L `INK_FLIP`, black on a lighter one. */
+const inkHex = (fill: string): string => (hexToOklab(fill).L < INK_FLIP ? '#ffffff' : '#000000')
 
 /** The label as it shows: the ink at `share` over its own cell fill. */
 const shown = (ink: string, share: number, fill: string): string => mixHex(fill, ink, share)

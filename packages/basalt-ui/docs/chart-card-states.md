@@ -46,7 +46,5 @@ from the message `common.unavailable`, so an app can override it through the pro
 `CartesianChart` still prints the English default until it reads the key too.
 
 The tooltip is the engine's, placed by the card portal inside the card on both axes and off the first
-point's tick labels. `src/charts/parts/tooltip.ts` holds the v3 definition of its rows (a `solid`,
-`dashed`, `dot` or `line` swatch), the one short date form, the 150 ms show and 100 ms hide delays and
-the rule that a click pins unless the chart has a `selection`. The chart compiler does not call it
-yet; until it does, those delays and the swatch shapes are not live.
+point's tick labels. It has no show or hide delay. A row's swatch is the series color, or a dashed rule
+for a dashed series.

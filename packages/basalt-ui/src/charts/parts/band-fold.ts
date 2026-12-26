@@ -76,18 +76,6 @@ export function groupsOf<T>(data: readonly T[], cap: number): Group<T>[] {
 }
 
 /**
- * The width-driven fold `BandStrip` and `MirroredBars` run: at most `cap` slots, adjacent data
- * merged in equal runs by the consumer's `merge` (a lone datum passes through unmerged). Exported
- * so a consumer can test its `merge` against the real grouping; `cap` is
- * `floor(width / minBandPx)`.
- */
-export function foldBands<T>(data: readonly T[], cap: number, merge: (group: T[]) => T): T[] {
-  if (cap <= 0) return []
-  if (data.length <= cap) return [...data]
-  return groupsOf(data, cap).map((g) => merge(g.items))
-}
-
-/**
  * Resolves a prop that names a `series` / `states` key (`absentState`): the key when it names an
  * entry, `undefined` when it is unset. A key naming nothing throws in dev, naming the valid set;
  * in production the chart degrades to the unset behaviour.

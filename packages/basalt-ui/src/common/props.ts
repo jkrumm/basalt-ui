@@ -10,8 +10,8 @@
  * does not spread `...rest` onto the DOM (which is why the harness saw zero unknown-attribute
  * warnings), and a `styles`/`vars` surface would re-open the styling seam the primitives already own for
  * the parts underneath. A composite that needs more than its root styled declares
- * `classNames?: SlotClassNames<'root' | 'header' | 'body'>` in its own props type, so the slot set is
- * a documented, compiler-checked union rather than an open record.
+ * `classNames?: Partial<Record<'root' | 'header' | 'body', string>>` in its own props type, so the slot
+ * set is a documented, compiler-checked union rather than an open record.
  *
  * This module is **React-type-only** so `./charts` and `./tokens` may reach it
  * without breaching the layer boundary (`common/boundary.test.ts` pins that).
@@ -59,12 +59,6 @@ export function splitDataAttributes<P extends object>(
 
 /** The `data-*` entries of `props` alone, for a component that destructures the rest itself. */
 export const pickDataAttributes = (props: object): DataAttributes => splitDataAttributes(props).data
-
-/** One class per named slot. The slot union is the component's documented contract. */
-export type SlotClassNames<S extends string> = Partial<Record<S, string>>
-
-/** The heading tier of a section, a widget and a group. */
-export type Tier = 'section' | 'widget' | 'group'
 
 /**
  * The class joiner. Replaces the `[a, b].filter(Boolean).join(' ')` spelled out in seven files

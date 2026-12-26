@@ -40,9 +40,8 @@ describe('src/common is a leaf', () => {
     })
 
     test(`${file} has no VALUE import reaching outside common/`, () => {
-      // A type-only re-export is erased by esbuild and carries no runtime edge, so `Tier` may point
-      // at widget-header. A value import may not: `./errors` and siblings are the whole
-      // allowance.
+      // A type-only re-export is erased by esbuild and carries no runtime edge, so it may point
+      // outside. A value import may not: `./errors` and siblings are the whole allowance.
       const valueImports = specifiers(
         source.replaceAll(/^\s*(?:import|export)\s+type\s[\s\S]*?['"][^'"]+['"]/gm, ''),
       ).filter((s) => s.startsWith('.'))

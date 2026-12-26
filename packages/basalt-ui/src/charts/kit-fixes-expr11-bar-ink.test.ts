@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { contrastRatio } from '../tokens/hct'
 import { hexToOklab } from '../tokens/oklab'
-import { barOnCard, dimmedPaint, focusedPaint, inkOn } from './marks'
+import { barOnCard, dimmedPaint, focusedPaint, inkOn, INK_FLIP } from './marks'
 import { paint } from './parts/bars-marks'
 
 type Rgb = [number, number, number]
@@ -77,7 +77,7 @@ function onCard(expr: string, scheme: Scheme): string {
 /** What `inkOn` resolves to: its lightness switch evaluated on the flattened fill, black or white. */
 function inkHex(surface: string, scheme: Scheme): string {
   expect(inkOn(surface)).toContain(`oklch(from ${surface} `)
-  return hexToOklab(onCard(surface, scheme)).L < 0.565 ? '#ffffff' : '#000000'
+  return hexToOklab(onCard(surface, scheme)).L < INK_FLIP ? '#ffffff' : '#000000'
 }
 
 const COLORS = ['brand', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'] as const

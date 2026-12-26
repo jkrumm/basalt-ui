@@ -11,6 +11,8 @@ import { contrastRatio } from '../../tokens/hct'
 import { hexToOklab } from '../../tokens/oklab'
 import { CV } from '../core/theme'
 import { cssColor } from './cartesian-adapt'
+import { INK_FLIP } from '../marks'
+import { groupsOf } from './band-fold'
 import { BandStrip } from './band-strip'
 import type { BandSpan, BandStripProps, BandStripSeries } from './band-strip'
 import { settle } from '../../../tests/support/settle'
@@ -450,6 +452,18 @@ describe('BandStrip', () => {
     expect(Math.abs(right - left - covered)).toBeLessThan(1)
   })
 
+  test('an uneven run of slots groups in equal sizes, the last one shorter', () => {
+    const groups = groupsOf(
+      slots(7, () => 'up'),
+      3,
+    )
+    expect(groups.map((g) => [g.start, g.items.length])).toEqual([
+      [0, 3],
+      [3, 3],
+      [6, 1],
+    ])
+  })
+
   test('data that fits is never folded', () => {
     let calls = 0
     const doc = html(
@@ -653,8 +667,8 @@ describe('labels in the bands', () => {
       expect(inks[i]).toContain(`oklch(from light-dark(${state.color.light}, ${state.color.dark}) `)
       for (const scheme of ['light', 'dark'] as const) {
         const ground = state.color[scheme]
-        // `inkOn`'s switch: black on a fill lighter than OKLab L 0.565, else white.
-        const ink = hexToOklab(ground).L < 0.565 ? '#ffffff' : '#000000'
+        // `inkOn`'s switch: black on a fill lighter than OKLab L `INK_FLIP`, else white.
+        const ink = hexToOklab(ground).L < INK_FLIP ? '#ffffff' : '#000000'
         expect(channel(ground)).toHaveLength(3)
         expect(contrastRatio(ink, ground)).toBeGreaterThanOrEqual(4.5)
       }
