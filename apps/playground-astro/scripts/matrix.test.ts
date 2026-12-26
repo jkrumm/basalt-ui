@@ -343,6 +343,14 @@ describe('decide', () => {
     expect(picked.why).toStartWith('client:idle, because client:load hydrates and client:visible')
   })
 
+  test('a none part that is not static-clean with a dead client:visible island is not answered idle', () => {
+    const p = part('lines', { staticClean: false })
+    const dead = { ...p.modes, visible: mode(80_000, { hydrated: false }) }
+    expect(decide({ interaction: 'none', why: 'drawn at rest' }, { ...p, modes: dead }).best).toBe(
+      'visible',
+    )
+  })
+
   test('a part that should be static but differs is repaired by an island until fixed', () => {
     const p = part('lines', {
       staticClean: false,
