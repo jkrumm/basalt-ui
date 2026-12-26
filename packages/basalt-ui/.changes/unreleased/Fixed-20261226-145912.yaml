@@ -1,5 +1,0 @@
-kind: Fixed
-body: The create-flow order dialog's review step shows the due day formatted like the preview, not as the raw YYYY-MM-DD value.
-time: 2026-12-26T14:59:12.833996+01:00
-custom:
-    Issues: "11874"

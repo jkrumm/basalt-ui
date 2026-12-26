@@ -1,3 +1,0 @@
-kind: Changed
-body: 'An app that draws `CartesianChart`, `Lines` or `Bars` loads about 13 kB less JavaScript (gzip): a log axis no longer brings `d3-scale`, and `BASALT`, `BP` and `p` no longer bring the palette derivation. An app that also draws `Heatmap` or `Treemap` saves about 10 kB.'
-time: 2026-12-26T15:02:02.767674+01:00

@@ -1,5 +1,0 @@
-kind: Fixed
-body: The `title` of a clipped legend label follows a changed label, note or value.
-time: 2026-12-26T15:39:16.706013+01:00
-custom:
-    Issues: "11943"

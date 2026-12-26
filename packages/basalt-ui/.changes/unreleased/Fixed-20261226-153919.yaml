@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`IntervalTrack` draws a date axis when only `rowExtent` returns dates, not epoch milliseconds.'
-time: 2026-12-26T15:39:19.160809+01:00
-custom:
-    Issues: "11943"

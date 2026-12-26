@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'The `doctor` site class clash check runs under Node again: check 12 printed "site class clashes not checked" instead of naming the classes.'
-time: 2026-12-26T15:46:06.587716+01:00
-custom:
-    Issues: "11907"

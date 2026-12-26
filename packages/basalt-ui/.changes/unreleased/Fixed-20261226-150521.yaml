@@ -1,5 +1,0 @@
-kind: Fixed
-body: A bottom `Sheet` resting below its full height no longer jumps up when a control far down its body is scrolled into view; only the body scrolls.
-time: 2026-12-26T15:05:21.330705+01:00
-custom:
-    Issues: "11889"

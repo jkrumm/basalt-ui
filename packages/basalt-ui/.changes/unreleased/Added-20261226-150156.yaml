@@ -1,5 +1,0 @@
-kind: Added
-body: '`c.date` takes `width` (a `dateTime` column without one is now 20 ch, so its time is no longer cut), `c.number` takes `tint`, `useDataTable` takes `searchPlaceholder`, and the raw-table lint messages name `DataTable` with `variant: ''grid''`.'
-time: 2026-12-26T15:01:56.99187+01:00
-custom:
-    Issues: "11774"

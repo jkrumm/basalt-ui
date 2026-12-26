@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A second nav section with no label no longer crashes the phone section bar: it takes its first destination''s name.'
-time: 2026-12-26T17:46:08.16209+01:00
-custom:
-    Issues: "11955"

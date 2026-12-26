@@ -1,5 +1,0 @@
-kind: Added
-body: 'basalt-ui/page: New useQueue hook opens the next item when an act takes the open one out of a list, and the "work a queue" recipe says when to use it. The mailbox block now does this: archive and delete show a toast with Undo, E archives the open mail and Z undoes.'
-time: 2026-12-26T14:06:00+00:00
-custom:
-    Issues: "11875"

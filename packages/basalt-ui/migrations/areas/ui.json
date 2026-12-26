@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "ui-dialog-composite-keys",
-      "since": "next",
+      "since": "3.61.0",
       "kind": "manual",
       "from": "basalt-ui/ui/dialog",
       "to": "Dialog passes arrow, Home and End keys through, so a page's own key on them fires behind an open dialog",

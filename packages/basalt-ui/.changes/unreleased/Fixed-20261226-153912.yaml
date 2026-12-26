@@ -1,5 +1,0 @@
-kind: Fixed
-body: A zone named in a chart legend is hidden and shown by its legend button, with its edge rules and edge ticks; the axis keeps its range.
-time: 2026-12-26T15:39:12.970047+01:00
-custom:
-    Issues: "11943"

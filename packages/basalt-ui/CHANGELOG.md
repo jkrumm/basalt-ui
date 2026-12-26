@@ -2,6 +2,61 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.61.0](https://github.com/jkrumm/basalt-ui/compare/v3.60.0...v3.61.0) (2026-12-26)
+An app can now show a chat with `Conversation` and one file's changes, also on a phone, with `DiffView`. Time-axis charts can compare a marked stretch, `Lightbox` can draw a fixed black photo viewer, and apps with many lazy routes preload far fewer files. A tab count can be capped, and display faults in charts, tabs and the combobox are fixed.
+
+
+### Breaking
+
+* The create-flow block's NewOrderDialog requires `save` and `onCreated` in place of `onCreate`, and a refused save keeps it open and says why. If `sync` updates your copy, pass both: `basalt-ui migrate --from 3.60.0 --profile app`. <!-- upstream: 11842 -->
+* Base UI 1.10: `Dialog` passes arrow, Home and End keys through, so your page's keys and area-less commands on them fire behind it; gate them with `enabled`. Under an `AlertDialog` your `useHotkey` on them rests. Run `basalt-ui migrate --from 3.60.0 --profile app`. <!-- upstream: 11906 -->
+
+### Added
+
+* A `PageBar` tab count and `TabsTrigger` take `max`: with `max: 99` a count of 1204 draws as `99+`, and a screen reader still gets the full number. <!-- upstream: 11823 -->
+* `Lightbox` draws a fixed black photo viewer: `variant="stage"`, `labelHidden`, `arrows`, `arrowsAtEnds`, `thumbShape="ratio"` (with an item's `ratio`) and `thumbSize`. <!-- upstream: 11748 -->
+* CartesianChart, Lines and Bars take compare on a time x: a drag or Shift and the arrows marks a stretch, a read-out gives up to three series' change, percent and mean, and compare.zoom writes it into a window handle. <!-- upstream: 11799 -->
+* `Conversation` in `basalt-ui/ai` holds the messages of a chat: it follows at the end, keeps a sent message near the top while the answer grows, stays still when scrolled up and counts what is new, keeps the place through older messages and late pictures, and gives that place out and takes it back. <!-- upstream: 11860 -->
+* `DiffView` in `basalt-ui/diff` shows the changes of one file from its unified diff text, also on a phone: it marks changed words, folds unchanged stretches and, above 840 px of its own width, offers two columns. <!-- upstream: 11859 -->
+* `c.date` takes `width` (a `dateTime` column without one is now 20 ch, so its time is no longer cut), `c.number` takes `tint`, `useDataTable` takes `searchPlaceholder`, and the raw-table lint messages name `DataTable` with `variant: 'grid'`. <!-- upstream: 11774 -->
+* basalt-ui/page: New useQueue hook opens the next item when an act takes the open one out of a list, and the "work a queue" recipe says when to use it. The mailbox block now does this: archive and delete show a toast with Undo, E archives the open mail and Z undoes. <!-- upstream: 11875 -->
+
+### Changed
+
+* `basalt-ui shot` records a card that the empty state does not draw as skipped, not failed, when the page still draws another anchor; it adds that state's full-page shot. <!-- upstream: 11712 -->
+* basalt() groups what the entry imports into a few chunks (React, engines, charts, initial), so an app with many lazy routes no longer preloads hundreds of small files <!-- upstream: 11756 -->
+* `Lightbox` touch gestures: a tap toggles the chrome only after the wait for a double tap, nothing pages or closes while the page is pinch-zoomed, and pinch zoom works on the picture. <!-- upstream: 11748 -->
+* motion 15 is accepted beside 14.
+* An app that draws `CartesianChart`, `Lines` or `Bars` loads about 13 kB less JavaScript (gzip): a log axis no longer brings `d3-scale`, and `BASALT`, `BP` and `p` no longer bring the palette derivation. An app that also draws `Heatmap` or `Treemap` saves about 10 kB.
+
+### Fixed
+
+* A single-value Combobox with options shows the label of its value once the options arrive after mount, not the raw value. <!-- upstream: 11767 -->
+* A `variant: 'grid'` table wider than 1800 px no longer warns that it stays in the reduced tier. The `col` docs and the `basalt/primitive-bypass` help for mapped table rows now name `variant: 'grid'` for a matrix that must draw every column. <!-- upstream: 11755 -->
+* A CartesianChart that follows another chart's cursor no longer draws its hover chip over one of its own x tick labels. <!-- upstream: 11697 -->
+* MailList marks the one-line cuts of its sender, subject and snippet with data-shot-cut, so basalt-ui shot detect no longer reports them as craft-6/cut-text. <!-- upstream: 11822 -->
+* A chart with `selection` now recompiles on its measured plot, so bars and custom marks that read `plot.plotWidth` or `plot.plotHeight` get the plot size, not the frame size. <!-- upstream: 11793 -->
+* The page bar's tab strip brings the selected tab back into view when a late count widens it, unless the reader has scrolled it out of view. <!-- upstream: 11828 -->
+* The High and Low captions of two line series no longer print over each other: a later series places its captions round the earlier ones. <!-- upstream: 11801 -->
+* In a stack of charts, the pane that holds the focused datum keeps its hover chip, and a pane that tracks a focus draws none for another pane's datum.
+* DocumentTabs reveals the shown tab as the page bar does, clear of the strip's padding, and leaves a tab wider than the strip where it is while part of it shows. <!-- upstream: 11837 -->
+* The create-flow order dialog's review step shows the due day formatted like the preview, not as the raw YYYY-MM-DD value. <!-- upstream: 11874 -->
+* A bottom `Sheet` resting below its full height no longer jumps up when a control far down its body is scrolled into view; only the body scrolls. <!-- upstream: 11889 -->
+* A zone named in a chart legend is hidden and shown by its legend button, with its edge rules and edge ticks; the axis keeps its range. <!-- upstream: 11943 -->
+* The expanded view of `ChartCard` draws its chart behind its own error boundary: a chart that throws there shows the error with Retry in the dialog, and a `chart` slot may call hooks. <!-- upstream: 11943 -->
+* A `ChartCard` that loads again holds the line footer of its last ready frame, also after that footer or its end label changed. <!-- upstream: 11943 -->
+* The `title` of a clipped legend label follows a changed label, note or value. <!-- upstream: 11943 -->
+* A line colored by its own value (`colorBy`) prints one tooltip row; the second stays where its `format` prints something else. <!-- upstream: 11943 -->
+* `IntervalTrack` draws a date axis when only `rowExtent` returns dates, not epoch milliseconds. <!-- upstream: 11943 -->
+* A custom window of `RangeNavigator` keeps every point of its last day when the data is not at UTC midnight. <!-- upstream: 11943 -->
+* The arrow keys step through chart items that share an x value on a chart with `focus`; ArrowRight no longer sticks on the first. <!-- upstream: 11943 -->
+* The `doctor` site class clash check runs under Node again: check 12 printed "site class clashes not checked" instead of naming the classes. <!-- upstream: 11907 -->
+* A second nav section with no label no longer crashes the phone section bar: it takes its first destination's name. <!-- upstream: 11955 -->
+* `MailList` with a swipe set draws the underlay only while a row is dragged: with an `end` side every resting row showed it. A swipe side also takes a status tone, `{ action, tone: 'good' }`. <!-- upstream: 11924 -->
+
+### Removed
+
+* The `chat-thread-scroll` recipe and its `useStickToBottom` hook are gone: the `chat-thread` recipe draws its thread with `Conversation` from `basalt-ui/ai`, which keeps the reader's place. A copy in your app keeps working; replace it with `Conversation` for a chat thread. <!-- upstream: 11911 -->
 ## [3.60.0](https://github.com/jkrumm/basalt-ui/compare/v3.59.0...v3.60.0) (2026-12-26)
 basalt-ui now holds the table, form, chart and live-data parts to their loading, empty and error states and fixes the races and stale values behind them, and adds `CardGrid` `split` layouts plus the `BandStrip` and `IntervalTrack` marks. Two changes need an edit: a Markdown twin fails the build where a page shows no single value, and the message keys `shell.showMore`, `shell.showLess`, `table.cellFilter` and `table.columnActions` are removed; run `basalt-ui migrate --from <previous version>` with your profile.
 
