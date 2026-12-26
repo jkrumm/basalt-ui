@@ -1,10 +1,12 @@
 /**
  * `Page fill="last"` in a scrollport as `AppShell` draws one (a grid row, `min-h-0 overflow-auto`).
  * The URL hash picks the last block: a `ChartCard`, the same under a `Section`, or a hand-built row
- * of a sidebar and a card whose canvas takes the height. A popup's focus guard follows the block.
+ * of a sidebar and a card whose canvas takes the height. The `-live` blocks put a focus's live region
+ * after a card, or after the row, which has no height of its own. A popup's focus guard follows the block.
  */
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { useChartFocus } from '../../../src/charts/focus'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
 import { Lines } from '../../../src/charts/parts/lines'
 import { Page } from '../../../src/page/page'
@@ -57,10 +59,28 @@ const handBuilt = (
   </div>
 )
 
+/** A block with its focus's live region after it, as a fragment renders `{focus.live}`. */
+function Live({ block }: { block: ReactElement }): ReactElement {
+  const focus = useChartFocus(rows, { announce: (d) => String(d.v) })
+  return (
+    <>
+      {block}
+      {focus.live}
+    </>
+  )
+}
+
 const BLOCKS: Record<string, ReactElement> = {
   chart,
   section: <Section title="History">{chart}</Section>,
   built: handBuilt,
+  live: <Live block={chart} />,
+  'built-live': <Live block={handBuilt} />,
+  'section-built-live': (
+    <Section title="History">
+      <Live block={handBuilt} />
+    </Section>
+  ),
 }
 
 function App({ block }: { block: string }): ReactElement {
