@@ -498,7 +498,8 @@ const MAILED: Readonly<
   124: { supplierId: 'sup-3', state: 'received' },
   120: { supplierId: 'sup-4', state: 'partial' },
   117: { supplierId: 'sup-5', state: 'received' },
-  115: { supplierId: 'sup-2', state: 'confirmed' },
+  // Confirmed by mail on 6 November; the supplier's quoted 14 days run from that confirmation.
+  115: { supplierId: 'sup-2', state: 'confirmed', due: '2026-11-20' },
 }
 
 export const ORDERS: readonly Order[] = Array.from({ length: 30 }, (_, i) => {
