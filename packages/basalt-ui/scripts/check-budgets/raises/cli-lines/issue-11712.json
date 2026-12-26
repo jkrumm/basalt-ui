@@ -1,0 +1,5 @@
+{
+  "by": 9,
+  "reason": "`shot` records a card the empty state does not draw as skipped, not failed, and adds that state's full-page shot (cli/shot/capture.ts, help.ts).",
+  "repo": "software-factory"
+}

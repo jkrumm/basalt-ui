@@ -3045,7 +3045,7 @@ const everythingWritten = (cwd: string, logs: string[], lines: string[]): string
   ].join('\n')
 
 describe('absent anchors', () => {
-  const run = async () => {
+  const run = async (state: 'empty' | 'error' = 'empty', still: string[] = []) => {
     let url = ''
     const page = pageOf({
       goto: (u: string) => {
@@ -3054,16 +3054,16 @@ describe('absent anchors', () => {
       },
       evaluate: evaluating(() =>
         url.includes('shot-state=')
-          ? facts()
+          ? facts({ anchors: still })
           : facts({
-              anchors: ['chart', 'table'],
-              states: { chart: ['empty'], table: ['empty'] },
+              anchors: ['chart', 'table', 'other'],
+              states: { chart: [state], table: [state] },
               absent: { chart: ['empty', 'error'] },
             }),
       ),
     })
-    const out = await capture(input(scriptedBrowser(page), { states: ['empty'] }))
-    return out.shots.filter((s) => s.state === 'empty')
+    const out = await capture(input(scriptedBrowser(page), { states: [state] }))
+    return out.shots.filter((s) => s.state === state)
   }
 
   test('a rest anchor that declared itself absent in the state is `absent`, not an error', async () => {
@@ -3071,11 +3071,24 @@ describe('absent anchors', () => {
     expect(chart).toHaveLength(4)
     expect(chart.every((s) => s.status === 'absent' && s.file === null)).toBe(true)
   })
-  test('an undeclared absence stays an error', async () => {
-    const table = (await run()).filter((s) => s.name === 'table')
-    expect(
-      table.every((s) => s.status === 'error' && /absent in this state/.test(s.note ?? '')),
-    ).toBe(true)
+  test('an undeclared absence stays an error where no other anchor is drawn, or past empty', async () => {
+    for (const shots of [await run(), await run('error', ['other'])]) {
+      const table = shots.filter((s) => s.name === 'table')
+      expect(table).toHaveLength(4)
+      expect(
+        table.every((s) => s.status === 'error' && /absent in this state/.test(s.note ?? '')),
+      ).toBe(true)
+    }
+  })
+  test('a card gone on empty data, with the page still drawn, is skipped with a full-page shot', async () => {
+    const shots = await run('empty', ['other'])
+    const table = shots.filter((s) => s.name === 'table')
+    expect(table).toHaveLength(4)
+    expect(table.every((s) => s.status === 'skipped' && s.note === 'not drawn when empty')).toBe(
+      true,
+    )
+    expect(shots.filter((s) => s.name === '_page' && s.status === 'ok')).toHaveLength(4)
+    expect(shots.some((s) => s.status === 'error')).toBe(false)
   })
   test('a route where no anchor declares a state says so on every anchor', async () => {
     const page = pageOf({ evaluate: evaluating(() => facts({ anchors: ['chart'] })) })
