@@ -1,11 +1,9 @@
 /**
  * Agent-doc drift guard.
  *
- * Asserts the two checks that would have caught basalt-ui's two historical `ChartTooltip` misses
- * (the CLAUDE.md block fixed in 1.16.0, and the SKILL.md line found by a human two lines further
- * down): a fixture doc naming a removed API in the bolded-backtick form fails Check A, one naming
- * it in plain backticks fails Check B, the denylist's own self-consistency guard fires when a
- * denylisted name looks live again, and the real `agent/**` tree passes both checks post-fix.
+ * A fixture doc naming a removed API fails Check B, one citing a deleted doc fails Check D, the
+ * denylist's own self-consistency guard fires when a denylisted name looks live again, and the
+ * comment mask does not read a URL as a comment. The real tree is checked by the gate itself.
  */
 import { describe, expect, it } from 'bun:test'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -13,16 +11,13 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 
 import {
-  checkA,
   checkB,
   checkD,
   checkDenylistIsGenuinelyRemoved,
   collectValidNames,
   DELETED_DOCS,
-  findAgentMdFiles,
-  findConfigsJsFiles,
   findRepoMdFiles,
-  findSrcTsFiles,
+  maskToComments,
   REMOVED_APIS,
 } from '../packages/basalt-ui/scripts/check-agent-doc-drift'
 
@@ -45,35 +40,6 @@ describe('agent-doc-drift guard', () => {
     expect(validNames.has('ChartTooltipConfig')).toBe(true)
     expect(validNames.has('CartesianChart')).toBe(true)
     expect(validNames.has('Lines')).toBe(true)
-  })
-
-  // ── Check A: bolded-backtick claim ──────────────────────────────────────────
-
-  it('Check A fails a fixture doc naming a removed API in the bolded-backtick form', () => {
-    withFixture('Compose **`ChartTooltip`** for the floating tooltip.\n', (file) => {
-      const failures = checkA([file], validNames)
-      expect(failures).toHaveLength(1)
-      expect(failures[0]?.line).toBe(1)
-      expect(failures[0]?.name).toBe('ChartTooltip')
-    })
-  })
-
-  it('Check A passes a fixture naming a real export in the bolded-backtick form', () => {
-    withFixture('Compose **`ChartTooltipConfig`** for the floating tooltip.\n', (file) => {
-      expect(checkA([file], validNames)).toEqual([])
-    })
-  })
-
-  it('Check A does not flag an allowlisted literal token value', () => {
-    withFixture('Allowed accents: **`blue`** (the earned accent hue).\n', (file) => {
-      expect(checkA([file], validNames)).toEqual([])
-    })
-  })
-
-  it('Check A ignores bold-backtick spans that are not a single identifier', () => {
-    withFixture('Run **`basalt-ui doctor`** before committing.\n', (file) => {
-      expect(checkA([file], validNames)).toEqual([])
-    })
   })
 
   // ── Check B: plain-backtick denylist ────────────────────────────────────────
@@ -118,7 +84,7 @@ describe('agent-doc-drift guard', () => {
   })
 
   it('Check D passes a fixture naming the current home instead', () => {
-    withFixture('The law is in docs/V2-SPEC.md §9.\n', (file) => {
+    withFixture('The law is in docs/DESIGN-CORE.md §9.\n', (file) => {
       expect(checkD([file], [])).toEqual([])
     })
   })
@@ -149,12 +115,6 @@ describe('agent-doc-drift guard', () => {
     }
   })
 
-  it('the real tree cites no deleted doc from any repo doc, src/** or configs/**', () => {
-    expect(findRepoMdFiles().length).toBeGreaterThan(findAgentMdFiles().length)
-    expect(checkD([...findRepoMdFiles(), ...findConfigsJsFiles()], findSrcTsFiles())).toEqual([])
-    // Scans every repo doc + src file: ~5s under full-suite load, past bun's 5s default.
-  }, 20_000)
-
   it('DELETED_DOCS still names a replacement for every entry', () => {
     for (const [doc, replacement] of Object.entries(DELETED_DOCS)) {
       expect([doc, replacement.length > 0]).toEqual([doc, true])
@@ -162,10 +122,6 @@ describe('agent-doc-drift guard', () => {
   })
 
   // ── denylist self-consistency ────────────────────────────────────────────────
-
-  it('every REMOVED_APIS entry is genuinely absent from the real export surface', () => {
-    expect(checkDenylistIsGenuinelyRemoved(validNames)).toEqual([])
-  })
 
   it('fires when a denylisted name looks live again', () => {
     const [firstRemoved] = Object.keys(REMOVED_APIS)
@@ -176,12 +132,13 @@ describe('agent-doc-drift guard', () => {
     expect(failures[0]).toContain(firstRemoved)
   })
 
-  // ── the real tree ──────────────────────────────────────────────────────────
+  // ── the comment mask ──────────────────────────────────────────────────────
 
-  it('the real agent/** tree passes both checks', () => {
-    const mdFiles = findAgentMdFiles()
-    expect(mdFiles.length).toBeGreaterThan(0)
-    expect(checkA(mdFiles, validNames)).toEqual([])
-    expect(checkB(mdFiles)).toEqual([])
+  it('reads the // of a URL as no comment start, and keeps a later comment on the line', () => {
+    const masked = maskToComments(
+      "const DOC_URL = 'https://example.com/removed-info' // real note\n",
+    )
+    expect(masked).not.toContain('example.com/removed-info')
+    expect(masked).toContain('real note')
   })
 })
