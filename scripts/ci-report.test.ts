@@ -4,7 +4,6 @@ import {
   failedJobs,
   firstError,
   firstFailingTest,
-  fullRunHead,
   lastGreenHead,
   provesAsMuch,
   render,
@@ -90,26 +89,6 @@ describe('provesAsMuch', () => {
     for (const green of ['push', 'schedule', 'workflow_dispatch'])
       expect(provesAsMuch('push', green)).toBe(true)
     expect(provesAsMuch('push', 'pull_request')).toBe(false)
-  })
-})
-
-describe('fullRunHead', () => {
-  const sha = 'a'.repeat(40)
-  test('a push run proved its head', () => {
-    expect(fullRunHead({ event: 'push', headSha: sha, displayTitle: 'fix: x' })).toBe(sha)
-  })
-  test('a dispatch proved the sha its title names, not the tip it ran on', () => {
-    const tip = 'b'.repeat(40)
-    expect(
-      fullRunHead({
-        event: 'workflow_dispatch',
-        headSha: tip,
-        displayTitle: `CI full run of ${sha}`,
-      }),
-    ).toBe(sha)
-  })
-  test('a dispatch without a named sha falls back to its head', () => {
-    expect(fullRunHead({ event: 'workflow_dispatch', headSha: sha, displayTitle: 'CI' })).toBe(sha)
   })
 })
 

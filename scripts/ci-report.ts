@@ -110,11 +110,11 @@ export function lastGreenHead(
     (run) =>
       provesAsMuch(red.event, run.event) &&
       String(run.databaseId) !== red.runId &&
-      ports.isAncestor(fullRunHead(run), red.sha) &&
+      ports.isAncestor(testedCommit(run), red.sha) &&
       // a push that stood on its pull request's run proved only that selection, a release commit's the static jobs and the unit suite
       (run.event !== 'push' || ports.ranLess(run.databaseId) === false),
   )
-  return green ? fullRunHead(green) : null
+  return green ? testedCommit(green) : null
 }
 
 // ── the command line ───────────────────────────────────────────────────────
@@ -148,11 +148,6 @@ function logsUnder(dir: string): { name: string; text: string }[] {
 export function provesAsMuch(redEvent: string, greenEvent: string): boolean {
   const full = ['schedule', 'workflow_dispatch']
   return full.includes(greenEvent) || (!full.includes(redEvent) && greenEvent === 'push')
-}
-
-/** The commit a run proved (`testedCommit`), or its head where a dispatch's title names none. */
-export function fullRunHead(run: { event: string; headSha: string; displayTitle: string }): string {
-  return testedCommit(run) || run.headSha
 }
 
 if (import.meta.main) {
