@@ -272,14 +272,6 @@ export function useListRoot({
     setSynced(current)
     setTypedState(list.textOf(current))
   }
-  // The label follows the options too: a value that arrived before its option shows the value itself
-  // until the option comes in. Until the person types after opening, the input shows the label.
-  const label = list.textOf(current)
-  const [syncedLabel, setSyncedLabel] = useState<string>(label)
-  if (labelled && !typedSinceOpen && !Object.is(syncedLabel, label)) {
-    setSyncedLabel(label)
-    setTypedState(label)
-  }
 
   const commit = (next: unknown, details: never): void => {
     setInner(next)
@@ -320,6 +312,10 @@ export function useListRoot({
     ;(onItemHighlighted as Highlighting | undefined)?.(item, details)
   }
 
+  // Until the person types after opening, the input shows the label the options give the value now,
+  // so a value whose option arrives after mount shows its label. A controlled text is never overridden.
+  const shown =
+    labelled && !typedSinceOpen && inputValue === undefined ? list.textOf(current) : typed
   const at = single ? list.values.indexOf(current) : -1
   return {
     list,
@@ -333,7 +329,7 @@ export function useListRoot({
       itemToStringLabel: list.textOf,
       value: current,
       onValueChange: change as never,
-      inputValue: typed,
+      inputValue: shown,
       onInputValueChange: typing as never,
       onOpenChange: opening as never,
       onItemHighlighted: highlighting as never,
