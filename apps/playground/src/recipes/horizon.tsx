@@ -49,13 +49,14 @@ export function seedLoad(): Sample[] {
 
 const LOAD_STEP = 25
 
-/** A row of one series folded into three bands, 56 px tall, with its true value in the tooltip. */
+/** A row of one series folded into three bands, in a short card: the bands fill the card, with the true value in the tooltip. */
 export function LoadRow(props: { samples: readonly Sample[]; color: SeriesColor }): ReactElement {
   return (
     <ChartCard
       // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
       title="Load"
-      chart={() => (
+      height="short"
+      chart={(box) => (
         <CartesianChart
           // oxlint-disable-next-line react/jsx-no-literals -- recipe code the package docs print; it binds no catalogue
           label="Load per hour over a week, folded into three bands of 25"
@@ -64,7 +65,7 @@ export function LoadRow(props: { samples: readonly Sample[]; color: SeriesColor 
           y={{ domain: [0, LOAD_STEP] }}
           axes="none"
           series={horizon(props.color, LOAD_STEP)}
-          height={56}
+          height={box.height}
         />
       )}
     />
