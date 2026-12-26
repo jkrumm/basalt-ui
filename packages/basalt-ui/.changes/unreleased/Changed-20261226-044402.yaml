@@ -1,0 +1,5 @@
+kind: Changed
+body: basalt-ui lint starts oxlint and stylelint once per ~128 KiB of file paths, not once per 200 files, so a large scan spends less CPU on linter startup. Findings are unchanged.
+time: 2026-12-26T04:44:02.378839+01:00
+custom:
+    Issues: "11366"
