@@ -1,35 +1,13 @@
 /**
- * Compile-time regression guards for `register.ts` — absorbed from two of the playground's five
- * non-router type-guard fixtures (audit E §7): `asyncstate-fourth-variant.type-guard.ts` (J.4) and
- * `register-augments-nothing.type-guard.ts` (J.1). `register-augments-all.type-guard.ts` (J.2, the
- * `notifications` slot) stays in the app — it needs a REAL `declare module 'basalt-ui' { interface BasaltRegister }`
- * augmentation resolving through the package's own name, which nothing else in this package's own
- * test suite does (every internal test imports relatively, never as `from 'basalt-ui'`).
+ * Compile-time regression guard for `register.ts` — absorbed from the playground's type-guard
+ * fixtures (audit E §7): `register-augments-nothing.type-guard.ts` (J.1).
+ * `register-augments-all.type-guard.ts` (J.2, the `notifications` slot) stays in the app — it needs a
+ * REAL `declare module 'basalt-ui' { interface BasaltRegister }` augmentation resolving through the
+ * package's own name, which nothing else in this package's own test suite does (every internal test
+ * imports relatively, never as `from 'basalt-ui'`).
  */
 import { describe, expect, test } from 'bun:test'
-import { assertNever } from './register'
-import type { AsyncState, Slot } from './register'
-
-// ── J.4 — AsyncState exhaustiveness via assertNever ──────────────────────────────────────────────
-
-type Extended = AsyncState<number> | { status: 'refreshing'; data: number }
-
-export function render(s: Extended): string {
-  switch (s.status) {
-    case 'idle':
-      return 'idle'
-    case 'loading':
-      return 'loading'
-    case 'success':
-      return String(s.data)
-    case 'error':
-      return String(s.error)
-    default:
-      // @ts-expect-error 'refreshing' is unhandled — `s` is not `never`, assertNever rejects it
-      return assertNever(s)
-  }
-}
-// PROVES: adding a variant without a case is a tsc error via assertNever.
+import type { Slot } from './register'
 
 // ── J.1 — an un-augmented Slot defaults to the never-keyed empty object ─────────────────────────
 

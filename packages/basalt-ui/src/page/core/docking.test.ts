@@ -4,7 +4,7 @@
  * are the v3 addition (spike S8).
  */
 import { describe, expect, test } from 'bun:test'
-import { asideDockQuery, resolveAsideDocking, roomToDockServerFallback } from './docking'
+import { asideDockQuery, resolveAsideDocking } from './docking'
 import type { AsideDockingInput } from './docking'
 
 const base: AsideDockingInput = {
@@ -115,19 +115,5 @@ describe('dock "always"', () => {
 describe('asideDockQuery', () => {
   test('navbar + aside + the 720px main floor', () => {
     expect(asideDockQuery({ navbarWidth: 240, asideWidth: 300 })).toBe('(min-width: 78.75em)')
-  })
-})
-
-// Regression: used to be hardcoded `false`, so a `sizeClassHint="expanded"` route rendered a
-// default-open aside "cannot dock" for one commit on a desktop the server already knew was wide.
-describe('roomToDockServerFallback', () => {
-  test('an expanded hint means the server already believes there is room to dock', () => {
-    expect(roomToDockServerFallback('expanded')).toBe(true)
-  })
-
-  test('a compact or medium hint, or none, never assumes room to dock', () => {
-    expect(roomToDockServerFallback('compact')).toBe(false)
-    expect(roomToDockServerFallback('medium')).toBe(false)
-    expect(roomToDockServerFallback(undefined)).toBe(false)
   })
 })

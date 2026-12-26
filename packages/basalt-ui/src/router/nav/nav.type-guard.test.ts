@@ -21,7 +21,7 @@
 // link object checked by `defineNav` itself (unregistered route, missing param, wrong search),
 // 19 a `staticData` key the shell does not read.
 //
-// src/register.type-guard.test.ts rows concern AsyncState/Slot, not nav: nothing to mirror.
+// src/register.type-guard.test.ts rows concern Slot, not nav: nothing to mirror.
 import { describe, expect, test } from 'bun:test'
 import {
   createRootRoute,

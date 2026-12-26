@@ -75,15 +75,6 @@ export function asideDockQuery(input: { navbarWidth: number; asideWidth: number 
   return `(min-width: ${toEm(input.navbarWidth + input.asideWidth + MAIN_MIN_WIDTH)})`
 }
 
-/**
- * The room-to-dock query's SSR/no-`matchMedia` fallback: an `'expanded'` size-class hint means the
- * server already believes there is room, so the first client paint does not fold a default-open
- * aside for one commit.
- */
-export function roomToDockServerFallback(sizeClassHint: DockSizeClass | undefined): boolean {
-  return sizeClassHint === 'expanded'
-}
-
 function canDock(input: AsideDockingInput): boolean {
   if (input.dock === 'always') return input.sizeClass !== 'compact'
   return input.sizeClass === 'expanded' && input.roomToDock
