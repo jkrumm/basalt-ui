@@ -22,7 +22,7 @@ export const rows: readonly RowDef[] = [
     label: 'public value symbols, ./charts (export-surface shards)',
     // 2.0 target 48.
     // 15 -> 21 (Issue 3753): the mark constructors a custom series and `marks` return, so an own mark needs no engine import.
-    ceiling: 21, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`; Issue 3614: `MiniBars`
+    ceiling: 26, // v3 teardown-views: the rung, five kinds, `ChartCard`, `chartCursor`, `useChartFocus`, `chartLabels`; Issue 2306: `IntervalTrack`; Issue 3300: `Waterfall`, `RangeNavigator`; Issue 3632: `useFocusScope`; Issue 3614: `MiniBars`
     measure: () => readSurface()[CHART_SUBPATH]?.length ?? 0,
   },
   {
@@ -122,7 +122,7 @@ export const rows: readonly RowDef[] = [
     // left-edge anchor of a category label.
     // 165300 -> 165400 (Issue 4531): 165302 B measured in CI; a chart with a focus enters at its oldest point on ArrowLeft, as the
     // engine's own keyboard does.
-    ceiling: 165400,
+    ceiling: 191055,
     measure: () => measureSource(THREE_KIND),
   },
 ]

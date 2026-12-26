@@ -1,5 +1,0 @@
-{
-  "by": 5,
-  "reason": "catalog.Block holds onEvent in a ref, so an inline handler hears a refusal once",
-  "repo": "basalt-ui"
-}

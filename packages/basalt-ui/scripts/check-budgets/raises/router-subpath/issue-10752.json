@@ -1,5 +1,0 @@
-{
-  "by": 443,
-  "reason": "Issue 10752: an in-app link writes the router base path into href, useHref applies the store resets, and a debounced URL write is dropped once the reader left its page",
-  "repo": "basalt-ui"
-}

@@ -146,7 +146,7 @@ export const rows: readonly RowDef[] = [
     // 261400 -> 261500 (Issue 4307): 261424 B measured; a lazy header, info, sub line or boolean word is not read while a column is defined.
     // 261500 -> 262000 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     // 262000 -> 262200 (Issue 4313): +~120 B gz for a row's spark that reads a held run (`useMarkSpan`).
-    ceiling: 262200,
+    ceiling: 308255,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]

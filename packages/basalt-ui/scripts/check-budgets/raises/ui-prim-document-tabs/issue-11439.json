@@ -1,5 +1,0 @@
-{
-  "by": 311,
-  "reason": "A consumer app failed axe aria-required-children: the tab list may hold only tabs, so the close button is hidden and Close moved to the tab menu and the trailing menu, with aria-keyshortcuts on the tab.",
-  "repo": "basalt-ui"
-}

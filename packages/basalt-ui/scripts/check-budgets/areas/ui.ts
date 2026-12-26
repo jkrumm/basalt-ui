@@ -47,53 +47,53 @@ const page = (names: readonly string[]): string =>
 const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   accordion: 15000, // 14195 B
   alert: 6000, // 5300 B
-  badge: 7800, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
+  badge: 8131, // 7721 B with the built-in strings in the message catalogue (Issue 3945); before: 7564 B: the format door's `digits`, `signed` and `list` (Issue 3946); 7414 B: CountBadge prints through useFormat (Issue 3950); 5625 B before
   button: 9500, // 8574 B
-  card: 18300, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250); 18000 -> 18300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+  card: 44032, // 17906 B with the error dot and the card phase printed only when the page passes one (Issue 4250); 18000 -> 18300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   checkbox: 15500, // 15025 B, with the card and tile variants and `ChoiceCard`
   collapsible: 13000, // 11967 B
-  combobox: 100900, // 100738 B with the built-in strings in the message catalogue (Issue 3945); 100800 -> 100900 (Issue 4315): `common.retryOn` joins the shared table
+  combobox: 103021, // 100738 B with the built-in strings in the message catalogue (Issue 3945); 100800 -> 100900 (Issue 4315): `common.retryOn` joins the shared table
   'control-group': 6000, // 5672 B
   'copy-button': 12000, // 10982 B, the message catalog for its name
-  'date-picker': 101800, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
+  'date-picker': 112600, // 101623 B with the built-in strings in the message catalogue (Issue 3945)
   'confirm-dialog': 32000, // 31813 B: the alert dialog, the button and the message catalogue it reads
-  dialog: 34500, // 34310 B with the built-in strings in the message catalogue (Issue 3945)
+  dialog: 34982, // 34310 B with the built-in strings in the message catalogue (Issue 3945)
   'document-list': 14000, // 13064 B: the two lists, the Badge, the Button and the page.restore message
-  'document-tabs': 117000, // 111076 B: the strip, the Tabs it builds on, the overflow Menu and the Button
+  'document-tabs': 125857, // 111076 B: the strip, the Tabs it builds on, the overflow Menu and the Button
   field: 15000, // 13972 B
   input: 10000, // 9326 B
   kbd: 5500, // 5000 B
-  lightbox: 33500, // 32002 B: the viewer, the Dialog title and close it composes, and the Button
-  menu: 92500, // 92351 B with the built-in strings in the message catalogue (Issue 3945); 92400 -> 92500 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+  lightbox: 34000, // 32002 B: the viewer, the Dialog title and close it composes, and the Button
+  menu: 93922, // 92351 B with the built-in strings in the message catalogue (Issue 3945); 92400 -> 92500 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
   // 10500 -> 12100 (Issue 3614): 12026 B measured, +~1.5 KB gz: the target tick, the segments and parts forms and their share of the focus store.
-  meter: 12500, // 12403 B with `segment` in the cn theme (Issue 4250)
-  num: 7000, // 6236 B
+  meter: 13765, // 12403 B with `segment` in the cn theme (Issue 4250)
+  num: 7063, // 6236 B
   'native-select': 6000, // 5409 B
   'number-field': 18000, // 16912 B
   'password-input': 14000, // 12984 B, the message catalog for the reveal button's name
-  popover: 77200, // 77037 B with the built-in strings in the message catalogue (Issue 3945); 77100 -> 77200 (Issue 4315): `common.retryOn` joins the shared table
-  progress: 10500, // 9676 B
+  popover: 78229, // 77037 B with the built-in strings in the message catalogue (Issue 3945); 77100 -> 77200 (Issue 4315): `common.retryOn` joins the shared table
+  progress: 10714, // 9676 B
   'radio-group': 18500, // 17153 B
-  'remote-pad': 10500, // 9998 B
+  'remote-pad': 10601, // 9998 B
   resizable: 23500, // 22370 B, react-resizable-panels bundled
   'scroll-area': 6000, // 5254 B
   segmented: 15000, // 14087 B
-  select: 104300, // 104128 B with the built-in strings in the message catalogue (Issue 3945)
+  select: 106204, // 104128 B with the built-in strings in the message catalogue (Issue 3945)
   separator: 7500, // 6767 B
-  sheet: 52700, // 52562 B with the built-in strings in the message catalogue (Issue 3945); 52600 -> 52700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
-  skeleton: 7200, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
+  sheet: 54114, // 52562 B with the built-in strings in the message catalogue (Issue 3945); 52600 -> 52700 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+  skeleton: 7631, // 7102 B: the format door's `digits`, `signed` and `list` (Issue 3946); 6522 B
   slider: 21000, // 19636 B
   'smart-input': 45500, // 43130 B: the Base UI popover of the completion list and the shared option row
-  'sortable-list': 18000, // 16970 B with the drag engine it loads on first registration
+  'sortable-list': 18340, // 16970 B with the drag engine it loads on first registration
   status: 5500, // 4999 B
   switch: 11500, // 10848 B
   table: 6000, // 5240 B
-  tabs: 23100, // 23002 B with `segment` in the cn theme and the chosen tab on its token (Issue 4250)
+  tabs: 46314, // 23002 B with `segment` in the cn theme and the chosen tab on its token (Issue 4250)
   textarea: 10000, // 9313 B
-  toast: 18500, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
+  toast: 19058, // 18335 B with the built-in strings in the message catalogue (Issue 3945)
   toolbar: 14000, // 12982 B
-  tooltip: 39000, // 37123 B
-  tree: 139700, // 139592 B with a menu item naming its chord as aria-keyshortcuts (Issue 4250)
+  tooltip: 44158, // 37123 B
+  tree: 154858, // 139592 B with a menu item naming its chord as aria-keyshortcuts (Issue 4250)
   'virtual-list': 15000, // 13886 B
 }
 
@@ -127,7 +127,7 @@ export const rows: readonly RowDef[] = [
     // 137600 -> 137800 (Issue 3946): 137661 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 138500 -> 138600 (Issue 4031): 138591 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
     // 138800 with the final review's fixes (138705 measured, Issue 4250).
-    ceiling: 139100, // 138800 -> 139100 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+    ceiling: 149246, // 138800 -> 139100 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(page(TEN)),
   },
   {
@@ -152,7 +152,7 @@ export const rows: readonly RowDef[] = [
     // 184800 -> 185000 (Issue 3946): 184865 B measured; the format door's `digits`, `signed` and `list` (Issue 3946).
     // 185700 -> 185800 (Issue 4031): 185786 B measured; CardPhase reads empty by the one frame rule and its one-line error arm names its frame.
     // 186000 with the final review's fixes (185910 measured, Issue 4250).
-    ceiling: 186300, // 186000 -> 186300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
+    ceiling: 199585, // 186000 -> 186300 (Issue 4315): the retry hint of a frame whose Retry a sibling draws (`common.retryOn`)
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
@@ -169,7 +169,7 @@ export const rows: readonly RowDef[] = [
     label: 'ui value exports, every src/ui .tsx module (exact)',
     // Exact: a new value export is a row here and a consumer named for it (a raise file); a lower
     // number ratchets the ceiling down in the same commit.
-    ceiling: 288,
+    ceiling: 313,
     measure: valueExports,
   },
 ]

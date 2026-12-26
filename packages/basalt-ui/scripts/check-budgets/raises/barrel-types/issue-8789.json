@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "consumer": "the ai-approvals-sources recipe and any chat that asks before a tool runs (Issue 8789); `ApprovalCardProps` from `./ai`",
-  "repo": "basalt-ui"
-}

@@ -1,5 +1,0 @@
-{
-  "by": 1700,
-  "consumer": "console (Issue 11496): BandStrip writes state names in its bands, proposes a stretch on click or Enter, hatches absence with a pattern and draws bare bands when low; 4545 B gz measured here, under the 4700 B kind cap",
-  "repo": "basalt-ui"
-}

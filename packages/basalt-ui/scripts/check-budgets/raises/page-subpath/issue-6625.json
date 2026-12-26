@@ -1,5 +1,0 @@
-{
-  "by": 48,
-  "consumer": "every StatCell row, the playground's included: a long value is cut and the label kept, a library defect (Issue 6625; 172461 B gz measured, 7 B over)",
-  "repo": "basalt-ui"
-}

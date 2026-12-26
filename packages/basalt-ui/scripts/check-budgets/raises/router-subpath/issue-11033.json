@@ -1,5 +1,0 @@
-{
-  "by": 371,
-  "reason": "usePeek's Escape and record links ask the open Peek or Dock before they drop typed text, and the route guard lets an answered discard pass (Issue 11033)",
-  "repo": "basalt-ui"
-}

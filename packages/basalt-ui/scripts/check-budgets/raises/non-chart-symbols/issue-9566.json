@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "consumer": "`batchWrites` from `./router` (Issue 9566): the job table's Clear filters on reach/job-tiles writes two fields in one navigate",
-  "repo": "basalt-ui"
-}

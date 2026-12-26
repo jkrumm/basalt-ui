@@ -1,5 +1,0 @@
-{
-  "by": 362,
-  "reason": "A table on a URL field starts its write from the search the router is heading for, so a cleared filter is not written back: 305829 B gz measured (Issue 11072)",
-  "repo": "basalt-ui"
-}

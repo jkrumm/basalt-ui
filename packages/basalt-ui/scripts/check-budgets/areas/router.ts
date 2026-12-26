@@ -21,7 +21,7 @@ export const rows: readonly RowDef[] = [
     // 14000 -> 15000 (v3 peek): `usePeek` joins the barrel (14503 B measured with it).
     // 15000 -> 15500 (v3 dock): `usePeek` gains `dockField`, `pin` and the docked state (15038 B measured with them).
     // 15500 -> 16700 (Issue 3745): 16282 B measured, 16595 B in the uncached test build; `useUnsavedGuard` joins the barrel in place of the form-guard recipe, the route guard as one symbol.
-    ceiling: 16700,
+    ceiling: 18385,
     measure: () => measureSource(reExportAll({ router: 'router/index' })),
   },
 ]

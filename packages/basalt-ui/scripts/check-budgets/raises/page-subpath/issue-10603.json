@@ -1,5 +1,0 @@
-{
-  "by": 271,
-  "reason": "Issue 10603: Toc leaves a modified click to the browser and keeps the router's history state; page-subpath measured 189456 B",
-  "repo": "basalt-ui"
-}

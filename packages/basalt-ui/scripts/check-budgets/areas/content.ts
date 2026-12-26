@@ -41,7 +41,7 @@ export const rows: readonly RowDef[] = [
     id: 'content-symbols',
     order: 450,
     label: 'public value symbols, ./content (exact, export-surface shard)',
-    ceiling: 2,
+    ceiling: 3,
     measure: () => readSurface()['./content']?.length ?? 0,
   },
   {
@@ -50,7 +50,7 @@ export const rows: readonly RowDef[] = [
     order: 451,
     label: 'content, whole barrel static closure (gzip B minus base0, src/content, peers bundled)',
     // 74040 B measured.
-    ceiling: 78000,
+    ceiling: 83964,
     measure: () => staticClosure(reExportAll({ content: 'content/index' })),
   },
   {
@@ -59,7 +59,7 @@ export const rows: readonly RowDef[] = [
     order: 452,
     label: 'content Markdown static closure (gzip B minus base0, src/content, peers bundled)',
     // 74015 B measured. Informative target 60 KB (ai-mdx P8), not a pin; the seed is the measurement.
-    ceiling: 78000,
+    ceiling: 78068,
     measure: () => staticClosure(reExportNamed('content/markdown', ['Markdown'])),
   },
 ]

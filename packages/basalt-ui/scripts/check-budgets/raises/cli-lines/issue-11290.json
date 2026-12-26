@@ -1,5 +1,0 @@
-{
-  "by": 48,
-  "consumer": "Issue 11290 (sw-buia-cli-answers): `migrate` walks an opening tag to find a removed prop and prints rule and url rows, `eject` reads and writes the budget through cli/budget, doctor reads configs as code and copies a symlinked config file, `<command> --help` prints its own block. Consumer: every app whose agent acts on these exit codes.",
-  "repo": "basalt-ui"
-}
