@@ -214,11 +214,16 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   endLabelsNarrow?: boolean
   /** Engine controls on the definition (`RangeNavigator`'s brush). */
   controls?: CartesianDefinition['controls']
+  /** The marks glide between two scenes ({@link MORPH_MS}). The host resolves who may move. */
+  morph?: boolean
   /** `false`: no y axis, no grid (an overview strip). */
   yAxis?: false
   /** How the lines are named (`Lines`' `naming`, resolved): with end labels the point scale keeps them a gutter right of the last points. */
   endLabels?: LinesNaming
 }
+
+/** How long a `morph` glide takes, ms. */
+const MORPH_MS = 200
 
 /** An inside y label's inset from the plot's left edge, px: clear of the keyboard ring, as the y title is. */
 const INSIDE_DX = 4
@@ -3559,6 +3564,8 @@ export function compileCartesian<T, X extends ChartX>(
         ? false
         : tooltipSpec({ input, axes: shared, visible, keys, visibleKeys, formatX, dayOnly }),
     ...(input.controls !== undefined && { controls: input.controls }),
+    // The engine itself keeps the first render, a resize and the system's reduced motion immediate.
+    ...(input.morph === true && { svgAnimation: { duration: MORPH_MS } }),
   }
   return input.tooltip !== false && richTooltip(input) ? markRich(definition) : definition
 }

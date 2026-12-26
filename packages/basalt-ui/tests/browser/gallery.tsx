@@ -174,6 +174,10 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/charts-interval-track.css')
     await import('../layout/fixture/charts-interval-track-fixture')
   },
+  'charts-morph': async () => {
+    await import('../layout/fixture/charts-morph.css')
+    await import('../layout/fixture/charts-morph-fixture')
+  },
   'charts-treemap': async () => {
     await import('../layout/fixture/charts-treemap.css')
     await import('../layout/fixture/charts-treemap-fixture')

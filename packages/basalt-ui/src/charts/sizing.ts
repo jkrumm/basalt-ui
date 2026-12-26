@@ -27,6 +27,8 @@ export const useServerFrame = (): ServerFrame => useContext(ServerFrameContext)
 /** Measures the width of the element `ref` lands on (`0` until measured, e.g. on the server). */
 export function useChartSize(): {
   ref: RefCallback<HTMLElement>
+  /** The element `ref` landed on. */
+  node: HTMLElement | null
   width: number
   coarse: boolean
 } {
@@ -54,5 +56,5 @@ export function useChartSize(): {
   }, [node])
 
   const ref = useCallback<RefCallback<HTMLElement>>((el) => setNode(el), [])
-  return { ref, width, coarse }
+  return { ref, node, width, coarse }
 }

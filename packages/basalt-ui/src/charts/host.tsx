@@ -61,6 +61,8 @@ export type ChartEngineProps = {
   onFrame?: ((plot: ChartBounds) => void) | undefined
   /** A layer drawn over the plot, inside the chart box. */
   overlay?: ReactNode
+  /** Told the size the chart was drawn at after every layout, as one value to compare. */
+  onSize?: ((size: string) => void) | undefined
 }
 
 /** The engine props of a basalt definition (`CartesianDefinition`'s datum and value types). */
@@ -137,6 +139,7 @@ export function ChartEngine({
   onFocusDatum,
   onFrame,
   overlay,
+  onSize,
   frame: stated,
 }: ChartEngineProps): ReactElement {
   useEffect(() => {
@@ -161,8 +164,9 @@ export function ChartEngine({
         const left = naturalLeftOf(context.scene)
         if (left !== undefined) onPlotLeft?.(left)
         onFrame?.(context.scene.chart)
+        onSize?.(`${context.scene.width}x${context.scene.height}`)
       }),
-    [onPlot, onPlotLeft, onFrame, definition],
+    [onPlot, onPlotLeft, onFrame, onSize, definition],
   )
   const enclosing = useServerFrame()
   const frame = stated ?? enclosing

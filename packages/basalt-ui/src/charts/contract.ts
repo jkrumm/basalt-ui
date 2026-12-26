@@ -618,6 +618,13 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
    * them (never over a line); a continuous axis keeps the room the page gave it (`x.domain`).
    */
   naming?: 'auto' | 'legend' | 'endLabels' | undefined
+  /**
+   * The marks glide for 200 ms instead of jumping when the chart redraws: new data (a filter, a
+   * window), a legend toggle, a linked focus or a highlighted entry. Never on the first draw or a
+   * resize, under reduced motion (the system's or `data-motion="reduced"`), or on a canvas chart
+   * (`renderer`). A mark follows its x value from one dataset to the next. Default `false`.
+   */
+  morph?: boolean | undefined
 }
 
 export type CartesianChartProps<
