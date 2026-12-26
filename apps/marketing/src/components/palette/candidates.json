@@ -4,7 +4,7 @@
       "id": "quiet",
       "name": "Basalt, quiet",
       "source": "Basalt, tuned in light; in dark the same hues at 70 % chroma, all at one lightness",
-      "note": "Round two's favourite with a calmer dark: the hues stay, the glare goes.",
+      "note": "Round two's favorite with a calmer dark: the hues stay, the glare goes.",
       "from": ["#2d72d2", "#00857a", "#b86e00", "#7961db", "#c22762"],
       "light": ["#2d72d2", "#00857a", "#b86e00", "#7961db", "#c22762"],
       "dark": ["#4d7bbd", "#45867e", "#a97640", "#7b6fc2", "#be5774"]
@@ -31,7 +31,7 @@
       "id": "grafana",
       "name": "Grafana",
       "source": "Grafana's classic palette, light theme hues, blue first",
-      "note": "The operations look: clear signal colours, loud in yellow and orange.",
+      "note": "The operations look: clear signal colors, loud in yellow and orange.",
       "from": ["#3274d9", "#56a64b", "#e0b400", "#ff780a", "#e02f44"],
       "light": ["#3274d9", "#49993f", "#a58400", "#db6503", "#e02f44"],
       "dark": ["#4e7ac0", "#6ba063", "#ae9137", "#d97d48", "#c75457"]

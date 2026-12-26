@@ -65,11 +65,6 @@ const ALLOWED: readonly Allow[] = [
     'docs/research/',
   ].map((path) => ({ path, reason: HISTORY })),
   {
-    path: 'apps/marketing/',
-    kinds: ['british'],
-    reason: 'the live v3 site still has British spellings in its copy and code',
-  },
-  {
     path: 'apps/marketing/.stylelintrc.basalt.json',
     kinds: ['mantine'],
     reason: 'the emitted stylelint preset bans .mantine-* selectors by name',

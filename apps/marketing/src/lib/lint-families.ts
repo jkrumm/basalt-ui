@@ -20,8 +20,8 @@ const FAMILIES: readonly Family[] = [
     ],
   },
   {
-    name: "Colour, type and motion",
-    example: "a hex value, a status colour used as text",
+    name: "Color, type and motion",
+    example: "a hex value, a status color used as text",
     ids: [
       "color-literal",
       "short-hex",

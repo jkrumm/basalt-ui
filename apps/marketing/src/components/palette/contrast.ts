@@ -1,5 +1,5 @@
 /**
- * The WCAG contrast ratio between two hex colours, for the swatches of /lab/palette: a series mark needs 3:1
+ * The WCAG contrast ratio between two hex colors, for the swatches of /lab/palette: a series mark needs 3:1
  * on the canvas it is drawn on (basalt's own series guard).
  */
 function luminance(hex: string): number {

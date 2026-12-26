@@ -19,7 +19,7 @@ const token = (n: number) => ({
   dark: `var(--basalt-chart-${n})`,
 });
 /** One series hue in three strengths, the blue family of the brand series over the card: the channels of one
- * quantity, stacked, read as parts of one bar rather than three unrelated colours. */
+ * quantity, stacked, read as parts of one bar rather than three unrelated colors. */
 const shade = (pct: number) => ({
   light: `color-mix(in oklab, var(--basalt-chart-1) ${pct}%, var(--basalt-surface))`,
   dark: `color-mix(in oklab, var(--basalt-chart-1) ${pct}%, var(--basalt-surface))`,
