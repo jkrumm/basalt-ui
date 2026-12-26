@@ -394,9 +394,9 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
   // Priority 3 shows from the smallest step every visible column fits, and never while the table is
   // still cards or a scroll: the card threshold is the floor.
   const fullAt = fullAtFor(Math.max(total, reducedFrom))
-  if (fullAt === null) {
+  if (fullAt === null && !grid) {
     warn(
-      `basalt-ui/table: visible columns need ${total}px, above 1800; the table stays in the reduced tier`,
+      `basalt-ui/table: visible columns need ${total}px, above 1800; the table stays in the reduced tier (\`variant: 'grid'\` draws every column and scrolls sideways)`,
     )
   }
 

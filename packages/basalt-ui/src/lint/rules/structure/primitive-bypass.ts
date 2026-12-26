@@ -1185,7 +1185,7 @@ const shapedInit = (init: Node | undefined): boolean => {
 const tableRows = form(
   'table-rows',
   'Use DataTable: sorting, paging and the header menu are its columns',
-  'Rows an author or an API supplies that need no sorting are StaticTable (head and rows as data); ui/table stays for rows that are fixed content',
+  'Rows an author or an API supplies that need no sorting are StaticTable (head and rows as data); a matrix that draws every column and scrolls sideways beside its pinned name is DataTable with variant: "grid"; ui/table stays for rows that are fixed content',
   ({ report }) => {
     const bodies: Node[] = []
     const shaped = new Set<string>()

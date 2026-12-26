@@ -1,0 +1,10 @@
+/*
+ * The `table-matrix` fixture's Tailwind v4 entry, compiled WITH preflight the way a Tailwind consumer
+ * renders the table. `table-matrix.layout.test.ts` compiles it and inlines `src/table/table.css`.
+ */
+@import '../../src/css/tailwind.css' source(none);
+@source './table-matrix-fixture.tsx';
+@source '../../src/ui';
+@source '../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
+@source '../../src/core/panel.tsx';
+@source '../../src/table';

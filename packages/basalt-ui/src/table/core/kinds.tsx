@@ -730,7 +730,9 @@ export type Col<T> = {
   ): KindColumn<T, NoInfer<Id>>
   /**
    * Generated columns, one per item, ids `<prefix>.<key>`: spread them into the column list. A group
-   * header row draws over neighbours that share `group`; `current` marks today's column.
+   * header row draws over neighbours that share `group`; `current` marks today's column. A matrix
+   * that must show every one takes `variant: 'grid'` on `useDataTable`: the reading look drops
+   * columns by `priority`.
    *
    * @example
    * ...c.run('day', days, {
@@ -1500,7 +1502,9 @@ function keyed<T>(
  * reduced, so priority 3 never shows; and above 800 px of priority 1 and 2 the trailing priority 2
  * columns demote to 3. Dev builds warn, and the toolbar's Display list says from which width a priority 3
  * column draws (or that it never does); `basalt-ui shot detect` names a column hidden at 1800 px or
- * missing from every phone card (`craft-6/hidden-column`).
+ * missing from every phone card (`craft-6/hidden-column`). The folding is the reading look's: a
+ * fixed matrix that must draw every column takes `variant: 'grid'` on `useDataTable`, which scrolls
+ * sideways beside a pinned identity column (`columnMenu: false` drops the header menu).
  *
  * @useWhen declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)
  * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the recorded seam for a value no kind fits)

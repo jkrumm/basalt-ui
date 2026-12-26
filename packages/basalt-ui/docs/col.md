@@ -16,7 +16,9 @@ demote to 2 by declaration order, the identity column first; a visible width sum
 reduced, so priority 3 never shows; and above 800 px of priority 1 and 2 the trailing priority 2
 columns demote to 3. Dev builds warn, and the toolbar's Display list says from which width a priority 3
 column draws (or that it never does); `basalt-ui shot detect` names a column hidden at 1800 px or
-missing from every phone card (`craft-6/hidden-column`).
+missing from every phone card (`craft-6/hidden-column`). The folding is the reading look's: a
+fixed matrix that must draw every column takes `variant: 'grid'` on `useDataTable`, which scrolls
+sideways beside a pinned identity column (`columnMenu: false` drops the header menu).
 
 ## Signature
 

@@ -609,6 +609,13 @@ describe('tiers', () => {
     )
     expect(wide.fullAt).toBeNull()
     expect(warnings.some((w) => w.includes('above 1800'))).toBe(true)
+    // the grid look has no tiers: every column is drawn, so it says nothing about one
+    const grid: string[] = []
+    planInputs(
+      Array.from({ length: 20 }, () => at(12, 3)),
+      { variant: 'grid', warn: (m) => grid.push(m) },
+    )
+    expect(grid).toEqual([])
   })
 
   test('priority 1+2 above 480 px moves the card threshold to 800; above 800 trailing priority 2 demote', () => {
