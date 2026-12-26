@@ -125,8 +125,10 @@ function ActionButton({
       </span>
     </>
   )
-  // A link is an anchor, not a Button: Base UI would stamp role="button" on it.
-  if (action.href !== undefined)
+  // A link is an anchor, not a Button: Base UI would stamp role="button" on it. A link that is not
+  // live (disabled or loading) is the disabled button: an anchor would still follow.
+  const live = action.disabled !== true && action.loading !== true
+  if (action.href !== undefined && live)
     return (
       <AppLink
         href={action.href}
@@ -240,7 +242,9 @@ function MoreMenu({ items }: { items: readonly PageButtonAction[] }): ReactEleme
               onClick={item.onClick}
               disabled={busy || item.disabled === true}
               aria-busy={busy || undefined}
-              {...(item.href === undefined ? {} : { render: <AppLink href={item.href} /> })}
+              {...(item.href === undefined || busy || item.disabled === true
+                ? {}
+                : { render: <AppLink href={item.href} /> })}
             >
               {item.label}
               {busy && <span className="sr-only">{t('common.loading')}</span>}
