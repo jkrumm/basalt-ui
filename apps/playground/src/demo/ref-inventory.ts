@@ -483,13 +483,18 @@ export type Order = {
   total: number
 }
 
-/** The orders the reference mail names (`ref-mail.ts`): the supplier who writes, and the state their mail tells. */
-const MAILED: Readonly<Record<number, { supplierId: string; state: OrderState }>> = {
-  142: { supplierId: 'sup-2', state: 'confirmed' },
-  139: { supplierId: 'sup-3', state: 'confirmed' },
+/** PO-2026-0142's total, from the part data: the mail's 400 bearings at BR-2204's unit cost. The mail states no price. */
+const BEARINGS_TOTAL = Math.round(400 * partOf('br-2204')!.unitCost * 100) / 100
+
+/** The orders the reference mail names (`ref-mail.ts`): the supplier who writes, the state their mail tells, and where the mail dates it, the due day and total. */
+const MAILED: Readonly<
+  Record<number, { supplierId: string; state: OrderState; due?: string; total?: number }>
+> = {
+  142: { supplierId: 'sup-2', state: 'confirmed', due: '2026-12-04', total: BEARINGS_TOTAL },
+  139: { supplierId: 'sup-3', state: 'confirmed', due: '2026-12-15' },
   136: { supplierId: 'sup-1', state: 'received' },
   131: { supplierId: 'sup-4', state: 'received' },
-  128: { supplierId: 'sup-6', state: 'confirmed' },
+  128: { supplierId: 'sup-6', state: 'confirmed', due: '2026-12-18' },
   124: { supplierId: 'sup-3', state: 'received' },
   120: { supplierId: 'sup-4', state: 'partial' },
   117: { supplierId: 'sup-5', state: 'received' },
@@ -510,9 +515,9 @@ export const ORDERS: readonly Order[] = Array.from({ length: 30 }, (_, i) => {
     state,
     buyer: BUYERS[(i * 5) % BUYERS.length]!,
     ordered: dayAt(-age),
-    due: dayAt(supplier.leadDays - age),
+    due: mailed?.due ?? dayAt(supplier.leadDays - age),
     lines: 1 + ((i * 7) % 9),
-    total: Math.round((180 + ((i * 7919) % 9_400)) * 100) / 100,
+    total: mailed?.total ?? Math.round((180 + ((i * 7919) % 9_400)) * 100) / 100,
   }
 })
 
