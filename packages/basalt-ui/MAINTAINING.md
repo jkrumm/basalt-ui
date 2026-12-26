@@ -162,30 +162,30 @@ bun run build   # tsup && tsc --emitDeclarationOnly && copy-assets && fix-esm-ex
 
 <!-- peers:begin -->
 
-| Peer                     | Class  | Range                | Reason                                                                                                        |
-| ------------------------ | ------ | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `@astrojs/react`         | stable | `^7.0.1`             | Astro integration used by the site profile; basalt reads no internals                                         |
-| `@axe-core/playwright`   | stable | `^4.14.0`            | public test helper API                                                                                        |
-| `@resvg/resvg-js`        | stable | `^2.6.2`             | public render API; `basaltAstro({ shareImages })` only                                                        |
-| `@shadcn/lint`           | pinned | `0.2.5`              | 0.x; a patch can add findings, and the preset names the rules                                                 |
-| `@tailwindcss/vite`      | stable | `^4.3.5`             | public plugin API                                                                                             |
-| `@tanstack/react-form`   | stable | `^1.33.0`            | public API                                                                                                    |
-| `@tanstack/react-query`  | stable | `^5.104.0`           | public API                                                                                                    |
-| `@tanstack/react-router` | stable | `^1.170.19`          | public API; the floor is the first release without `state.isTransitioning`, which `settled()` no longer reads |
-| `ai`                     | stable | `^7.0.137`           | public chat API                                                                                               |
-| `astro`                  | stable | `^7.5.0`             | integration hook and `astro:assets` only                                                                      |
-| `basalt-config`          | stable | `^1.1.1 \|\| ^2.0.0` | the shared oxlint base the presets extend by path; one copy with the app, a patch needs no release            |
-| `motion`                 | stable | `^14.1.0`            | public animation API                                                                                          |
-| `oxlint`                 | pinned | `1.96.0`             | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
-| `pagefind`               | stable | `>=1.6.0`            | Node API at build time; `basaltSearch()` only                                                                 |
-| `postcss-html`           | stable | `^2.0.0`             | public stylelint syntax                                                                                       |
-| `react`                  | stable | `^19.3.0`            | React 19 public API                                                                                           |
-| `react-dom`              | stable | `^19.3.0`            | React 19 public API                                                                                           |
-| `satori`                 | stable | `>=0.63.2 <1`        | one public call, `satori(tree, { width, height, fonts })`; `basaltAstro({ shareImages })` only                |
-| `stylelint`              | stable | `^18.0.0`            | public config and plugin API                                                                                  |
-| `tailwindcss`            | stable | `^4.3.5`             | public theme and utility API                                                                                  |
-| `vite`                   | stable | `^8`                 | public plugin API; Vite 8 is what the tests run and what the `@vitejs/plugin-react` that `init` writes peers  |
-| `vite-plugin-pwa`        | stable | `^1.3.0 \|\| ^2.0.0` | public plugin API; 2.0.0 changes nothing in a config (Node 20.19 floor, assets-generator 2 allowed)           |
+| Peer                     | Class  | Range                  | Reason                                                                                                        |
+| ------------------------ | ------ | ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `@astrojs/react`         | stable | `^7.0.1`               | Astro integration used by the site profile; basalt reads no internals                                         |
+| `@axe-core/playwright`   | stable | `^4.14.0`              | public test helper API                                                                                        |
+| `@resvg/resvg-js`        | stable | `^2.6.2`               | public render API; `basaltAstro({ shareImages })` only                                                        |
+| `@shadcn/lint`           | pinned | `0.2.5`                | 0.x; a patch can add findings, and the preset names the rules                                                 |
+| `@tailwindcss/vite`      | stable | `^4.3.5`               | public plugin API                                                                                             |
+| `@tanstack/react-form`   | stable | `^1.33.0`              | public API                                                                                                    |
+| `@tanstack/react-query`  | stable | `^5.104.0`             | public API                                                                                                    |
+| `@tanstack/react-router` | stable | `^1.170.19`            | public API; the floor is the first release without `state.isTransitioning`, which `settled()` no longer reads |
+| `ai`                     | stable | `^7.0.137`             | public chat API                                                                                               |
+| `astro`                  | stable | `^7.5.0`               | integration hook and `astro:assets` only                                                                      |
+| `basalt-config`          | stable | `^1.1.1 \|\| ^2.0.0`   | the shared oxlint base the presets extend by path; one copy with the app, a patch needs no release            |
+| `motion`                 | stable | `^14.1.0 \|\| ^15.0.0` | public animation API                                                                                          |
+| `oxlint`                 | pinned | `1.96.0`               | JS plugin API is alpha and outside semver, so the preset and its rules sit on one version                     |
+| `pagefind`               | stable | `>=1.6.0`              | Node API at build time; `basaltSearch()` only                                                                 |
+| `postcss-html`           | stable | `^2.0.0`               | public stylelint syntax                                                                                       |
+| `react`                  | stable | `^19.3.0`              | React 19 public API                                                                                           |
+| `react-dom`              | stable | `^19.3.0`              | React 19 public API                                                                                           |
+| `satori`                 | stable | `>=0.63.2 <1`          | one public call, `satori(tree, { width, height, fonts })`; `basaltAstro({ shareImages })` only                |
+| `stylelint`              | stable | `^18.0.0`              | public config and plugin API                                                                                  |
+| `tailwindcss`            | stable | `^4.3.5`               | public theme and utility API                                                                                  |
+| `vite`                   | stable | `^8`                   | public plugin API; Vite 8 is what the tests run and what the `@vitejs/plugin-react` that `init` writes peers  |
+| `vite-plugin-pwa`        | stable | `^1.3.0 \|\| ^2.0.0`   | public plugin API; 2.0.0 changes nothing in a config (Node 20.19 floor, assets-generator 2 allowed)           |
 
 <!-- peers:end -->
 

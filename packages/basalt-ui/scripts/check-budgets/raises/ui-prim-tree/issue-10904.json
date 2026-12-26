@@ -1,0 +1,5 @@
+{
+  "by": 5906,
+  "reason": "Issue 10904: the dependency refresh (react-virtual 3.15, resizable-panels 4.27, react-day-picker 10.0.3) grew this row upstream; an app gets the same bytes on a fresh install",
+  "repo": "basalt-ui"
+}
