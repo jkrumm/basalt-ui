@@ -288,7 +288,7 @@ export function StartCompany(): ReactElement {
                 id: `receipt-${o.id}`,
                 at,
                 actor: o.buyer,
-                title: t`${number} received from ${supplier}`,
+                title: t`${number} from ${supplier}`,
                 chips: [ORDER_LABELS.received],
                 href: supplierHref(o.supplierId),
               }

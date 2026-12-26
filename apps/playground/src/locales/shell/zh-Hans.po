@@ -882,6 +882,10 @@ msgstr "每日健康服务数"
 msgid "Open orders"
 msgstr "未结订单"
 
+#: src/demo/start/company.tsx
+msgid "{number} from {supplier}"
+msgstr "来自{supplier}的{number}"
+
 #: src/demo/router-week.ts
 msgid "Summary"
 msgstr "摘要"
@@ -2393,10 +2397,6 @@ msgstr "保存中"
 #: src/demo/all-pages.ts
 msgid "Changed files"
 msgstr "已更改的文件"
-
-#: src/demo/start/company.tsx
-msgid "{number} received from {supplier}"
-msgstr "{number} 已从 {supplier} 收货"
 
 #: src/routes/overview.tsx
 msgid "Errors"

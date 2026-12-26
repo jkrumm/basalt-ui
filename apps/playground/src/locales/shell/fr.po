@@ -882,6 +882,10 @@ msgstr "Services sains par jour"
 msgid "Open orders"
 msgstr "Commandes ouvertes"
 
+#: src/demo/start/company.tsx
+msgid "{number} from {supplier}"
+msgstr "{number} de {supplier}"
+
 #: src/demo/router-week.ts
 msgid "Summary"
 msgstr "Synthèse"
@@ -2393,10 +2397,6 @@ msgstr "Enregistrement"
 #: src/demo/all-pages.ts
 msgid "Changed files"
 msgstr "Fichiers modifiés"
-
-#: src/demo/start/company.tsx
-msgid "{number} received from {supplier}"
-msgstr "{number} reçu de {supplier}"
 
 #: src/routes/overview.tsx
 msgid "Errors"
