@@ -443,7 +443,7 @@ export interface CellOptions {
 
 type Step = { name: string; run: () => Promise<unknown> }
 
-function cellSteps(page: Page, options: CellOptions): Step[] {
+export function cellSteps(page: Page, options: CellOptions): Step[] {
   const like: PageLike = page
   return [
     {
@@ -477,7 +477,7 @@ function cellSteps(page: Page, options: CellOptions): Step[] {
  * The layout checks of a language cell: a translation changes the length of words and nothing else,
  * so the cell asks only whether they fit. The overflow sweep stays last (see `cellSteps`).
  */
-function languageSteps(page: Page, builtins: readonly string[], mustRead: boolean): Step[] {
+export function languageSteps(page: Page, builtins: readonly string[], mustRead: boolean): Step[] {
   return [
     { name: 'fit', run: () => fit(page) },
     {

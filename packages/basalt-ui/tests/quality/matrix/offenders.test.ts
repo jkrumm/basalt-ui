@@ -10,12 +10,14 @@ import type { Page } from 'playwright-core'
 import { quality } from '../../../src/testing/quality'
 import type { PageLike } from '../../../src/testing/quality'
 import {
+  cellSteps,
   fit,
   forcedColors,
   hitFloor,
   hitOverlap,
   labelOverlap,
   labelCut,
+  languageSteps,
   reducedMotion,
 } from './assertions'
 import { bootMatrix } from './harness'
@@ -209,23 +211,16 @@ describe.skipIf(harness === null)('seeded offenders', () => {
 
   test('every assertion of the matrix has an offender', () => {
     const covered = CASES.map((c) => c.assertion.split(' ')[0])
-    for (const name of [
-      'axe',
-      'overflow',
-      'ringWalk',
-      'focusNotObscured',
-      'textSpacing',
-      'textOverflow',
-      'setScheme',
-      'forcedColors',
-      'fit',
-      'labelCut',
-      'reducedMotion',
-      'hitFloor',
-      'hitOverlap',
-      'labelOverlap',
+    // A step only builds its closure here, so no page is needed to read the names.
+    const page = {} as Page
+    const names = [
+      ...cellSteps(page, { pointer: 'fine', pseudo: true }).map((step) => step.name),
+      ...languageSteps(page, [], false).map((step) => step.name),
+      // The shipped assertions no step runs, and the hover guard's chip check.
+      ...Object.keys(quality),
       'hoverChips',
-    ]) {
+    ]
+    for (const name of new Set(names)) {
       expect(covered).toContain(name)
     }
   })
