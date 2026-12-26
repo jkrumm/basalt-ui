@@ -125,6 +125,27 @@ describe('the x chip is the hovered chart’s, not one per stacked panel', () =>
       for (const stop of release) stop()
     })
 
+    test('a follower drops a chip that would cover a tick (issue 11697), the hovered chart keeps it', () => {
+      const covered = (chartId: string): string => {
+        const x = crosshairGuide({
+          input: input({ chartId, cursorGroup: 'stack' }),
+          pinned: true,
+          formatX: String,
+          formatY: null,
+          clashOf: () => 'covers',
+        })?.x as { label: { format: (v: number) => string } }
+        return x.label.format(1)
+      }
+      page({ lead: box(0, 0), follower: box(500, 0) })
+      const lead = view('lead')
+      const follower = view('follower')
+      const release = [lead.subscribe(() => {}), follower.subscribe(() => {})]
+      lead.setState({ anchor: 'value', value: { x: 1 } } as never)
+      expect(covered('follower')).toBe('')
+      expect(covered('lead')).toBe('1')
+      for (const off of release) off()
+    })
+
     test('a follower in the same stack still prints no chip', () => {
       page({ lead: box(0, 0), follower: box(0, 320) })
       const lead = view('lead')

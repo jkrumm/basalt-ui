@@ -20,6 +20,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import type { CartesianDefinition } from './core/compile'
 import {
+  drawnXAxisOf,
   measuredPlots,
   naturalLeftOf,
   plotSizesOf,
@@ -159,7 +160,7 @@ export function ChartEngine({
       onPlot &&
       ((context) => {
         const sizes = plotSizesOf(context.scene)
-        recordPlots(definition, sizes)
+        recordPlots(definition, sizes, drawnXAxisOf(context.scene))
         if (readsPlot(definition)) onPlot(sizes)
         const left = naturalLeftOf(context.scene)
         if (left !== undefined) onPlotLeft?.(left)

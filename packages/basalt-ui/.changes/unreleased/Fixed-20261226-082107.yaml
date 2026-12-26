@@ -1,0 +1,5 @@
+kind: Fixed
+body: A CartesianChart that follows another chart's cursor no longer draws its hover chip over one of its own x tick labels.
+time: 2026-12-26T08:21:07.19987+01:00
+custom:
+    Issues: "11697"
