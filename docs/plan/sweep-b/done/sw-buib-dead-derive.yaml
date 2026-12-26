@@ -9,6 +9,8 @@ paths:
   - packages/basalt-ui/src/tokens/emit-fallback.test.ts
   - packages/basalt-ui/src/tokens/golden
   - packages/basalt-ui/src/tokens/ctl-vars.ts
+issue: 11603
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-24) and judged by a second reader; re-check each line before acting. Nothing below was run.
