@@ -617,4 +617,26 @@ describe('all pages', () => {
     expect(paths.length).toBeGreaterThan(40)
     expect(paths.filter((path) => !linked.has(path))).toEqual([])
   })
+
+  test('each entry is named as its page names itself, so the palette finds that name', async () => {
+    const router = mount('/all')
+    await screen.findByText('Rebuilt references')
+    const titles = new Map(
+      Object.entries(router.routesByPath).map(([path, route]) => [
+        path,
+        route.options.staticData?.title,
+      ]),
+    )
+    const differing = screen.getAllByRole('link').flatMap((link) => {
+      const href = link.getAttribute('href') ?? ''
+      const own = titles.get(href)
+      // The rail's links carry their short nav labels.
+      const inRail = NAV.sections.some((s) => s.items.some((item) => item.link.to === href))
+      if (own === undefined || inRail) return []
+      return (link.textContent ?? '').startsWith(typeof own === 'function' ? own('en') : own)
+        ? []
+        : [href]
+    })
+    expect(differing).toEqual([])
+  })
 })

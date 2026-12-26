@@ -36,7 +36,7 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/tree' })),
       },
       {
-        title: msg`Record tree`,
+        title: msg`Tree and record`,
         about: msg`Accounts as a tree on a record page.`,
         href: navTarget(linkOptions({ to: '/kit/tree-record' })),
       },
@@ -86,7 +86,7 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
     heading: msg`Forms`,
     pages: [
       {
-        title: msg`Text inputs`,
+        title: msg`Inputs and states`,
         about: msg`Text fields and selects in every state.`,
         href: navTarget(linkOptions({ to: '/kit/forms/inputs' })),
       },
