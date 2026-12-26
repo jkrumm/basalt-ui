@@ -369,7 +369,7 @@ function RunHistory(): ReactElement {
 
 function RunHistoryRoute(): ReactElement {
   return (
-    <Page area="reach-run-history" fill>
+    <Page area="reach-run-history" fill="last">
       <PageBar />
       <RunHistory />
     </Page>
