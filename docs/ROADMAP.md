@@ -9,15 +9,14 @@ defect or a second name is what moves an ask into the plan.
 
 ## Charts
 
-| Part                              | Builds on                                                                                                                                                   | Asked by |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Pie and donut kinds               | A second chart host beside the cartesian one; the engine's `polar` entry joins the import allowlist. The card body and the focus seam already take any host | —        |
-| Ridgeline, slope                  | The same second host, one engine entry each                                                                                                                 | —        |
-| PNG export                        | The engine's export entry. CSV export ships with the chart card                                                                                             | —        |
-| Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                                      | —        |
-| A chart box that tells its width  | A January tick reads the year (the axis' only year); `x.tickFormat` writes the month instead. A format that adapts needs `Box.width` (`core/ports`)         | —        |
-| A tooltip that keeps off the line | The side flips at the plot's edge but reads no line geometry; `tooltip={false}` with the reading in the figure's `period` covers nothing                    | —        |
-| A hover chip that keeps its tick  | The pinned axis value replaces the tick on its row on purpose (`418` over `400`): both there would overprint                                                | —        |
+| Part                              | Builds on                                                                                                                                           | Asked by |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Ridgeline, slope                  | A second chart host, one engine entry each                                                                                                          | —        |
+| PNG export                        | The engine's export entry. CSV export ships with the chart card                                                                                     | —        |
+| Zoom and brush inside a plot      | `RangeNavigator` owns the window today                                                                                                              | —        |
+| A chart box that tells its width  | A January tick reads the year (the axis' only year); `x.tickFormat` writes the month instead. A format that adapts needs `Box.width` (`core/ports`) | —        |
+| A tooltip that keeps off the line | The side flips at the plot's edge but reads no line geometry; `tooltip={false}` with the reading in the figure's `period` covers nothing            | —        |
+| A hover chip that keeps its tick  | The pinned axis value replaces the tick on its row on purpose (`418` over `400`): both there would overprint                                        | —        |
 
 ## Tables
 
@@ -53,9 +52,9 @@ package, `agent/skills/basalt-design/references/gaps.md`: an item added or shipp
 
 ## Blocks
 
-| Part                                      | Builds on                                                   | Asked by |
-| ----------------------------------------- | ----------------------------------------------------------- | -------- |
-| A dashboard archetype for `basalt-ui add` | The frame regions and the reference pages of the reach wave | —        |
+| Part                                      | Builds on                                                   | Asked by                                         |
+| ----------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------ |
+| A dashboard archetype for `basalt-ui add` | The frame regions and the reference pages of the reach wave | the Console, RollHook and the owner's other apps |
 
 ## Router
 
@@ -82,5 +81,6 @@ What a check cannot see, found by the ten reference pages (`docs/v3/verdicts/rea
 ## Not planned
 
 - An MCP server. `basalt-ui docs <name>` and `basalt-ui parts --json` serve the same docs.
-- A public registry or a block library of hundreds of screens.
+- A public registry or a block library of hundreds of screens. Reopened when a stranger's public repository depends on basalt-ui or someone outside asks for a block.
+- Pie and donut kinds: Waffle and a stacked BarList show parts of a total.
 - `className`, `style` or node slots on heads, footers, legends and nav.
