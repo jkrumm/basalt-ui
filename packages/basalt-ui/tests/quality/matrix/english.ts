@@ -25,6 +25,7 @@ import { PLAYGROUND } from './routes'
 export const TOUR_STOPS: Readonly<Record<string, string>> = {
   '/': '/',
   '/ref/parts': '/ref/parts',
+  '/all': '/all',
   '/table': '/table',
   '/kit/board': '/kit/board',
   '/ref/suppliers/12': '/ref/suppliers/sup-1',
