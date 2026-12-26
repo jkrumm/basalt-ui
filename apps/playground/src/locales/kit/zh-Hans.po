@@ -396,6 +396,10 @@ msgstr "之前 7 天"
 msgid "Edit record"
 msgstr "编辑记录"
 
+#: src/routes/kit/diff.tsx
+msgid "A change in code"
+msgstr "代码改动"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "The room in figures"
 msgstr "房间数据"
@@ -1262,6 +1266,10 @@ msgstr "选择"
 msgid "6 quotas"
 msgstr "6 项配额"
 
+#: src/routes/kit/diff.tsx
+msgid "Files without lines to show"
+msgstr "没有可显示行的文件"
+
 #: src/routes/kit/frames.tsx
 msgid "{name}: {budget}% budget left"
 msgstr "{name}：剩余 {budget}% 预算"
@@ -1422,6 +1430,10 @@ msgstr "未变更"
 #: src/routes/kit/prospects.tsx
 msgid "Visits"
 msgstr "访问"
+
+#: src/routes/kit/diff.tsx
+msgid "Changed files"
+msgstr "已更改的文件"
 
 #: src/routes/kit/top-layout.tsx
 msgid "Section bar"
@@ -1782,6 +1794,10 @@ msgstr "蓝色"
 #: src/routes/kit/-account-panes.tsx
 msgid "Sent to the app and by email."
 msgstr "发送至应用内及邮箱。"
+
+#: src/routes/kit/diff.tsx
+msgid "A change in configuration"
+msgstr "配置改动"
 
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
