@@ -1,0 +1,4 @@
+{
+  "by": 400,
+  "reason": "Issue 11799: CartesianChart takes compare. The read-out is a lazy chunk; what every chart island carries is the prop's wiring and three message words, about 300 bytes gzip."
+}
