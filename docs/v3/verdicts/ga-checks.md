@@ -1,6 +1,6 @@
 # GA checks: master is green except `examples/react`
 
-The evidence for the owner's go on the first 3.0.0 publish ([migration-release section 4.5](../concepts/migration-release.md), steps 1 and 2). Nothing was published, released or dispatched. The page is a record, not a gate: the version gate is untouched.
+The evidence for the owner's go on the first 3.0.0 publish ([migration-release](../concepts/migration-release.md), its former section 4.5, steps 1 and 2). Nothing was published, released or dispatched. The page is a record, not a gate: the version gate is untouched.
 
 Recorded on master at `6a028564dd858aab412d118a427d7754b4457bee`, in a clean worktree after `bun install --frozen-lockfile`.
 

@@ -6,7 +6,7 @@ Date 2026-11-09. Domain row "Tokens, static" of `ARCHITECTURE.md` section 8, rea
 
 1. **One table, one emitter.** `src/tokens/table.ts` is the only authored list. `emit.ts` generates `tokens.css`, the Tailwind bridge, the `BASALT` type, the name list for `check-tokens`, generated docs and migration rows. Colour stays HCT-derived with hex output (gap-token, self-tokens-theme).
 2. **Two tiers, one truth.** `--basalt-*` is plain CSS with no Tailwind or React. `--color-*` is a generated `@theme inline` projection carrying shadcn's semantic names, so stock class vocabulary keeps working on our values.
-3. **220 public names become at most 90; 75 are booked** (section 3.2 is the single list; the 74 plus `input`, S3), 15 are reserve. The 99 per-component spacing vars die because Tailwind utilities do their job. App-owned names are declared, typed and not counted (3.8).
+3. **220 public names became 96, the ceiling in `packages/basalt-ui/src/tokens/table.test.ts`**; `table.ts` is the single list. The 99 per-component spacing vars die because Tailwind utilities do their job. App-owned names are declared, typed and not counted (3.8).
 4. **Closed vocabulary.** `--color-*`, `--shadow-*`, `--radius-*`, `--text-*`, `--breakpoint-*` are reset first, so `bg-blue-500`, `shadow-lg`, `text-[13px]`-style alternatives either do not exist or are denied by lint.
 5. **Four surfaces, one law against the parent:** inside a card, inset steps away from the ink; raised steps toward the light. Max depth two: `Card` holds `Inset`, and a third level is a `CardBand`, never a box.
 6. **The 2.x zinc ramp and the 2.x blue** (`#0077bd`, fill `#4374a6`), three inks (owner review 2026-11-11 superseded the warm ramp at hue 70 and `#2e75b1`; 3.3). The ink-inverted primary frees the blue for data.
@@ -17,35 +17,35 @@ Date 2026-11-09. Domain row "Tokens, static" of `ARCHITECTURE.md` section 8, rea
 
 ## 2. Problem map
 
-| Problem                    | Library@version, wiring                                                                                                           | IMPLEMENT                                                                                                         | GUARANTEE                                                                                                                                            | TEACH                                                   | LEAVE OPEN                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
-| Source of truth            | Own HCT, 0 deps (`hct.ts`, `oklab.ts`, `derive.ts`, `status-text.ts` kept)                                                        | `table.ts`: name, role, `{light,dark}` or scalar, bridge target, 2.x `from`                                       | `check-tokens` over `.css`, `.tsx`; `tokens:css --check`; emitter refuses a failing config                                                           | Change the look through config, never a value           | Seed, neutral, vibrancy                                    |
-| Tailwind bridge            | tailwindcss 4.3.5 (spikes 4.3.4), `@tailwindcss/vite`; `@theme inline` colours, `@theme` scalars                                  | Generated `tailwind.css`, order per contract section 5                                                            | Bridge drift tests: every target emitted, resets precede definitions                                                                                 | Never hand-write `@theme`; rollhook's bridge is retired | Extra semantic colours via inline bridge onto `--basalt-*` |
-| shadcn names               | shadcn 4.23.0 base-nova vocabulary, no shadcn CSS import                                                                          | Name map section 3.2                                                                                              | `--color-accent` never the blue; `no-unknown-classes` (F7)                                                                                           | `brand` is the blue, `accent` is hover                  | Nothing                                                    |
-| Warm-gray image            | Own derive; neutral presets `warm`, `neutral`, `cool`                                                                             | Four roles, three inks, `hairline`, per-scheme chroma                                                             | Inks >=4.5 on canvas, inset, card; card vs inset >=.03 L                                                                                             | Pick a surface role, never a number                     | Preset; DPO 5 tones                                        |
-| Nested surfaces            | No library; `ui/card`                                                                                                             | `Card`, `CardBand`, `Inset`, `IconTile`, `data-surface`, `--basalt-surface`                                       | Dev assertion at depth >2 (contract 7.2); one shared left edge in layout suite; `no-restyle` denies padding                                          | Band, not box; no box in box                            | Card content                                               |
-| Professional blue, primary | Own derive, fill band Y=.165                                                                                                      | `brand` ink solved per scheme, `brand-fill` band, `primary` = ink                                                 | `primary` type is ink; brand ink >=4.5 on canvas, inset, card; fill >=3.0 on canvas, inset                                                           | Blue is data, ink is action                             | Seed, vibrancy                                             |
-| Status colour              | `status-text.ts` solver, extended tint-aware                                                                                      | `good`, `warn`, `bad`, `info` + `-tint`                                                                           | >=4.5 on surface and own tint; tone closed union                                                                                                     | Dot + label over pills; tone from a map, never a word   | Domain-to-tone mapping                                     |
-| Earned colour              | Tailwind closed theme + oxlint 1.93.0 + @shadcn/lint 0.2.5                                                                        | No colour prop on chrome; primitives carry `tone`; zone A denial generated from `table.ts`                        | `tw-off-law` (zone A, fills and text), `status-fill-as-text`, `fixed-colour`, `dark-fork`, `colour-literal`, `highlight` single, `polarity` required | Six reasons, two misuse tests                           | Series colours                                             |
-| Density                    | Fixed `--spacing`, `@utility h-ctl`, `min-h-row`, `size-ctl`, `size-icon`                                                         | `data-density` dense/normal/comfortable, on `<html>`                                                              | `no-restyle` denies `h-*`, `size-*`; `tw-off-law` ladder (integer, `.5` below 4); `app-spacing`                                                      | Density moves controls and rows, not gaps               | App's notch                                                |
-| Radius, ring, shadow       | Tailwind `--radius-*`, `--shadow-*`                                                                                               | 14/10/8/5, `hairline` ink mix, asymmetric raised shadow                                                           | Stylelint + `no-restyle`; one of seam, ring, edge per surface (`check-tokens`)                                                                       | Depth is surface steps                                  | Nothing at 3.0                                             |
-| Type                       | Tailwind `--text-*` with `--line-height`; compiled `cn` 0.5.2 (F6 REFUTED 2026-11-11, `spikes/cn-breakpoints.md`: stays compiled) | Seven rem rungs                                                                                                   | `no-arbitrary-values`; coarse input computes 16                                                                                                      | Pick a rung; `text-sm` is 13                            | Fonts                                                      |
-| Numerals, fonts            | `@fontsource-variable/{nunito-sans,hubot-sans,jetbrains-mono}` 5.3.0, regular deps                                                | `fonts.css`, Head Digits face, `Num`, `[data-numeric]`                                                            | Layout assertion on `Num` feature settings; fonts present in fixture                                                                                 | Tabular only in columns and axes                        | Family choice (fonts stay open)                            |
-| Scheme                     | Own `theme-script` + `setScheme`, `@custom-variant dark`                                                                          | `:root[data-theme]`, read legacy key, write `basalt:scheme`, optional cookie mirror, re-apply after async restore | `dark-fork` denies `dark:` colour; doctor lints legacy selectors; golden fixture covers key, legacy, cookie                                          | One switch                                              | DPO 7                                                      |
-| Retune, tenants            | `tokens:css` CLI                                                                                                                  | Build-time block per scope                                                                                        | Same gates run per tenant, exit 1                                                                                                                    | Config only, tenant CSS in server HTML                  | Tenant set, epos navy (DPO 16)                             |
-| Static sites               | CSS entries only                                                                                                                  | `tokens.css`, `typography.css`, `prose.css`, `fonts.css`                                                          | Stylelint preset; `tokens` fixture has no React or Tailwind                                                                                          | Static-site reference                                   | Paper type system, layout                                  |
-| Email, server pages        | `tokens:css --format json`                                                                                                        | Resolved opaque hex per scheme; alpha mixes (hairline, hover, selected, scrim, -tint) absent, not flattened       | `--check` drift test on the share-palette fixture                                                                                                    | Mail reads hex, never `color-mix`                       | Which roles an email uses                                  |
-| App-owned tokens, ramps    | `src/basalt.tokens.ts`, `tokens:css --extra`                                                                                      | Series groups by `{hue, light, dark}` over ramps; named `vars` (3.8)                                              | `check-tokens` unions declared names; collision and dead-name reads exit 1; `series-palette` audits steps                                            | One file; shade index is rank                           | Hues, groups                                               |
-| Viz tokens                 | Read by `@tanstack/charts` 1.5.0 via `BASALT`                                                                                     | `line`, `dim-bar`, `grid`, `crosshair`, `chart-1..5`, `seq-1..5`                                                  | Dim bar >=2.0, now mark >=3.0 on inset; `chart-N` on canvas and inset only; neighbours apart (`series-palette`)                                      | Earned colour in charts                                 | Series map                                                 |
+| Problem                    | Library@version, wiring                                                                                                           | IMPLEMENT                                                                                                   | GUARANTEE                                                                                                                                          | TEACH                                                   | LEAVE OPEN                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------- |
+| Source of truth            | Own HCT, 0 deps (`hct.ts`, `oklab.ts`, `derive.ts`, `status-text.ts` kept)                                                        | `table.ts`: name, role, `{light,dark}` or scalar, bridge target, 2.x `from`                                 | `check-tokens` over `.css`, `.tsx`; `tokens:css --check`; emitter refuses a failing config                                                         | Change the look through config, never a value           | Seed, neutral, vibrancy                                    |
+| Tailwind bridge            | tailwindcss 4.3.5 (spikes 4.3.4), `@tailwindcss/vite`; `@theme inline` colours, `@theme` scalars                                  | Generated `tailwind.css`, order per contract section 5                                                      | Bridge drift tests: every target emitted, resets precede definitions                                                                               | Never hand-write `@theme`; rollhook's bridge is retired | Extra semantic colours via inline bridge onto `--basalt-*` |
+| shadcn names               | shadcn 4.23.0 base-nova vocabulary, no shadcn CSS import                                                                          | Name map section 3.2                                                                                        | `--color-accent` never the blue; `no-unknown-classes` (F7)                                                                                         | `brand` is the blue, `accent` is hover                  | Nothing                                                    |
+| Warm-gray image            | Own derive; neutral presets `zinc` (default), `neutral`, `stone`, `slate`                                                         | Four roles, three inks, `hairline`, per-scheme chroma                                                       | Inks >=4.5 on canvas, inset, card; card vs inset >=.03 L                                                                                           | Pick a surface role, never a number                     | Preset; DPO 5 tones                                        |
+| Nested surfaces            | No library; `ui/card`                                                                                                             | `Card`, `CardBand`, `Inset`, `IconTile`, `data-surface`, `--basalt-surface`                                 | Dev assertion at depth >2 (contract 7.2); one shared left edge in layout suite; `no-restyle` denies padding                                        | Band, not box; no box in box                            | Card content                                               |
+| Professional blue, primary | Own derive, fill band Y=.165                                                                                                      | `brand` ink solved per scheme, `brand-fill` band, `primary` = ink                                           | `primary` type is ink; brand ink >=4.5 on canvas, inset, card; fill >=3.0 on canvas, inset                                                         | Blue is data, ink is action                             | Seed, vibrancy                                             |
+| Status colour              | `status-text.ts` solver, extended tint-aware                                                                                      | `good`, `warn`, `bad`, `info` + `-tint`                                                                     | >=4.5 on surface and own tint; tone closed union                                                                                                   | Dot + label over pills; tone from a map, never a word   | Domain-to-tone mapping                                     |
+| Earned colour              | Tailwind closed theme + oxlint 1.93.0 + @shadcn/lint 0.2.5                                                                        | No colour prop on chrome; primitives carry `tone`; zone A denial generated from `table.ts`                  | `tw-off-law` (zone A, fills and text), `status-fill-as-text`, `fixed-color`, `dark-fork`, `color-literal`, `highlight` single, `polarity` required | Six reasons, two misuse tests                           | Series colours                                             |
+| Density                    | Fixed `--spacing`, `@utility h-ctl`, `min-h-row`, `size-ctl`, `size-icon`                                                         | `data-density` dense/normal/comfortable, on `<html>`                                                        | `no-restyle` denies `h-*`, `size-*`; `tw-off-law` ladder (integer, `.5` below 4); `app-spacing`                                                    | Density moves controls and rows, not gaps               | App's notch                                                |
+| Radius, ring, shadow       | Tailwind `--radius-*`, `--shadow-*`                                                                                               | 14/10/8/5, `hairline` ink mix, asymmetric raised shadow                                                     | Stylelint + `no-restyle`; one of seam, ring, edge per surface (`check-tokens`)                                                                     | Depth is surface steps                                  | Nothing at 3.0                                             |
+| Type                       | Tailwind `--text-*` with `--line-height`; compiled `cn` 0.5.2 (F6 REFUTED 2026-11-11, `spikes/cn-breakpoints.md`: stays compiled) | Seven rem rungs                                                                                             | `no-arbitrary-values`; coarse input computes 16                                                                                                    | Pick a rung; `text-sm` is 13                            | Fonts                                                      |
+| Numerals, fonts            | `@fontsource-variable/{nunito-sans,hubot-sans,jetbrains-mono}` dev dependencies, woff2 shipped in the package                     | `fonts.css`, Head Digits face, `Num`, `[data-numeric]`                                                      | Layout assertion on `Num` feature settings; fonts present in fixture                                                                               | Tabular only in columns and axes                        | Family choice (fonts stay open)                            |
+| Scheme                     | Own `theme-script` + `setScheme`, `@custom-variant dark`                                                                          | `:root[data-theme]`, read and write `basalt:scheme`, optional cookie mirror, re-apply after async restore   | `dark-fork` denies `dark:` colour; doctor lints legacy selectors; golden fixture covers key, legacy, cookie                                        | One switch                                              | DPO 7                                                      |
+| Retune, tenants            | `tokens:css` CLI                                                                                                                  | Build-time block per scope                                                                                  | Same gates run per tenant, exit 1                                                                                                                  | Config only, tenant CSS in server HTML                  | Tenant set, epos navy (DPO 16)                             |
+| Static sites               | CSS entries only                                                                                                                  | `tokens.css`, `typography.css`, `prose.css`, `fonts.css`                                                    | Stylelint preset; `tokens` fixture has no React or Tailwind                                                                                        | Static-site reference                                   | Paper type system, layout                                  |
+| Email, server pages        | `tokens:css --format json`                                                                                                        | Resolved opaque hex per scheme; alpha mixes (hairline, hover, selected, scrim, -tint) absent, not flattened | `--check` drift test on the share-palette fixture                                                                                                  | Mail reads hex, never `color-mix`                       | Which roles an email uses                                  |
+| App-owned tokens, ramps    | `src/basalt.tokens.ts`, `tokens:css --extra`                                                                                      | Series groups by `{hue, light, dark}` over ramps; named `vars` (3.8)                                        | `check-tokens` unions declared names; collision and dead-name reads exit 1; `series-palette` audits steps                                          | One file; shade index is rank                           | Hues, groups                                               |
+| Viz tokens                 | Read by `@tanstack/charts` 1.5.0 via `BASALT`                                                                                     | `line`, `dim-bar`, `grid`, `crosshair`, `chart-1..5`, `seq-1..5`                                            | Dim bar >=2.0, now mark >=3.0 on inset; `chart-N` on canvas and inset only; neighbours apart (`series-palette`)                                    | Earned colour in charts                                 | Series map                                                 |
 
 ## 3. The model
 
 ### 3.1 Home and pipeline
 
-Layer 0, `src/tokens` and `src/css`, peers none, subpath only CSS entries; four value symbols in `.`: `BASALT`, `alpha`, `setScheme`, `cn`. Series colour is app data in `basalt.tokens.ts` (3.8), no symbol. Budget: `tokens.css` is seed + 5%, full-scan CSS 12.6 KB gz fixture ceiling, public names 90. Line target tokens + css 1,900. Hand-rolled copies today: 6 (rollhook x2 bridges, console bridge, epos value set, jkrumm.com, shutterflow hex).
-Pipeline: `table.ts` + `ramps.ts` + `derive.ts` + `status-text.ts` (authored, pure) -> `gates.ts` (contract section 5; a failure names gate, surface, ratio) -> `emit.ts` -> `tokens.css`, `tailwind.css`, `BASALT` types, `check-tokens` names, the zone A denial list, `docs/tokens.md`, migration rows. Emitted output is deterministic and carries the two-line provenance header that `raw-hex` keys on (self-tokens-theme d30).
+Layer 0, `src/tokens` and `src/css`, peers none, subpath only CSS entries; `setScheme` in `.`, `BASALT` and `alpha` in `./tokens`, `cn` in `./core/cn`. Series colour is app data in `basalt.tokens.ts` (3.8), no symbol. Budget: `tokens.css` is seed + 5%, full-scan CSS 12.6 KB gz fixture ceiling, public names 90. Line target tokens + css 1,900. Hand-rolled copies today: 6 (rollhook x2 bridges, console bridge, epos value set, jkrumm.com, shutterflow hex).
+Pipeline: `table.ts` + `ramps.ts` + `derive.ts` + `status-text.ts` (authored, pure) -> `gates.ts` (contract section 5; a failure names gate, surface, ratio) -> `emit.ts` -> `tokens.css`, `tailwind.css`, `BASALT` types, `check-tokens` names, the zone A denial list, migration rows. Emitted output is deterministic and carries the two-line provenance header that `raw-hex` keys on (self-tokens-theme d30).
 
-### 3.2 Public names (76 of 90)
+### 3.2 Public names (`packages/basalt-ui/src/tokens/table.ts` is the list; below, the first 76)
 
 | Family                         | `--basalt-*`                                                                                                                                         | n   | Tailwind projection                                                                                                       |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -62,7 +62,7 @@ Pipeline: `table.ts` + `ramps.ts` + `derive.ts` + `status-text.ts` (authored, pu
 | Fonts 4, weights 3, type 14    | `font-sans font-head font-mono font-head-stretch`; `weight-body weight-medium weight-strong`; `text-{micro,xs,sm,md,base,lg,display}` and `-lh` each | 21  | `font-*`; `--text-*` + `--line-height`; weights serve static sites, which have no utilities                               |
 | Motion 3, rhythm 4, contract 1 | `dur-fast dur-base ease`; `measure rhythm-1..3`; `contract` (value `3`)                                                                              | 8   | `duration-*`, `ease-*`; rhythm for `.basalt-prose` and static sites                                                       |
 
-Tailwind-only aliases: `primary`/`primary-foreground` = ink/canvas; `secondary` = raised + `shadow-raised`, no ring (S2); `muted`/`muted-foreground` = card/ink-muted; `transparent`, `current`. Not names: axis is `ink-faint`, dot stroke is `surface`, tooltip is `raised` + `ink` + `ink-muted` + `hairline` + `shadow-overlay`; `BASALT` constants `dash` (`6 4`), `lineWidth`, `text.*` are not CSS vars. Alpha: `hairline`, `hover`, `selected`, `-tint`, `scrim` and `scrim-wash` are pre-mixed `color-mix` values, so `/NN` on them compounds and is denied by `tw-off-law` (self-tokens-theme, Opacity).
+Tailwind-only aliases: `primary`/`primary-foreground` = ink/canvas; `secondary` = raised + `shadow-raised`, no ring (S2); `muted`/`muted-foreground` = card/ink-muted; `transparent`, `current`. Not names: axis is `ink-faint`, dot stroke is `surface`, tooltip is `raised` + `ink` + `ink-muted` + `hairline` + `shadow-overlay`; `BASALT` constants `dashArray` (`6 4`), `lineWidth`, `text.*` are not CSS vars. Alpha: `hairline`, `hover`, `selected`, `-tint`, `scrim` and `scrim-wash` are pre-mixed `color-mix` values, so `/NN` on them compounds and is denied by `tw-off-law` (self-tokens-theme, Opacity).
 
 ### 3.3 Surfaces and nesting
 
@@ -89,10 +89,10 @@ canvas
 
 - **Why these steps.** Today's card step is .016 OKLCH L, under the read threshold (ext-visual, console says "inset barely reads"). Target .037 dark, .056 light; the x-ref is .021 and TuffUI .040.
 - **The law holds against the parent, not the page** (x-ref dark, TuffUI light): inside a card, inset is the highest-contrast surface for ink in both schemes (dark 15 under 19, light 99.2 over 92.5). Against canvas the direction differs (dark inset is lighter than canvas), the step is only .021/.023 L and ungated; `Inset` on canvas carries its own hairline.
-- **Card ring is an overlay.** An inset box-shadow paints under children, so a flush opaque `Inset` hides it along its span (F, Chrome run: the edge pixel under the child is the child's colour; a `::after` ring keeps it). `Card::after` (inset 0, `pointer-events: none`, radius inherit) draws the ring; a flush `Inset` draws its hairline top and bottom only. Layout suite asserts corner and edge pixels before S1.
+- **Card ring is an overlay.** An inset box-shadow paints under children, so a flush opaque `Inset` hides it along its span (F, Chrome run: the edge pixel under the child is the child's colour; a `::after` ring keeps it). The card draws no ring: the `shadow-card` utility paints a lit edge (`card-lit`) through `::after`, behind the content; a flush `Inset` draws its hairline top and bottom only. Layout suite asserts corner and edge pixels before S1.
 - **`--basalt-surface` is the current surface.** `Card` and `Inset` set `data-surface`; base CSS re-points the var; `--color-surface` is `@theme inline`, so `bg-surface` resolves per nesting level (F, S0: `rgb(49,46,43)` in card, `rgb(40,37,34)` nested in inset). Sticky table cells and chart dot strokes use it, which removes the need to know the host; autofill paints `--basalt-field`, the fill of the field under it.
 - **`Card` clips with `overflow: clip`, never `hidden`,** so a page-sticky table head inside a `Card` or `DataPanel` keeps sticking (data-table, shell S1).
-- **Flush is structural.** `Card` has no horizontal padding, bands and `Inset` content own `--card-edge` (private, 16; 12 below `@regular`, so a phone card pays 12 beside the page gutter). No negative margins, and tile, figure, footer label and first toolbar control share one x, asserted in the layout suite. Console misses this (14 vs 20). `--card-gutter: 0` is the one-token flush switch (DPO 5).
+- **Flush is structural.** `Card` has no horizontal padding, bands and `Inset` content own `--basalt-card-edge` (16; 12 below `@regular`, so a phone card pays 12 beside the page gutter). No negative margins, and tile, figure, footer label and first toolbar control share one x, asserted in the layout suite. Console misses this (14 vs 20). `--basalt-card-gutter` (4 px) is the frame an `Inset` sits in.
 - **Hover and selected are ink mixes** (`color-mix` toward ink), so one value works on card and inset and cannot vanish on a light surface (self-tokens-theme, `row-surfaces.test.ts`). - A bare panel is a `Card` with padding through `CardBand`; `Inset` outside `Card` is a dev assertion, except on canvas.
 
 Inks: ink T93/T14, muted T72/T38, faint T62/T44. Faint is excluded from raised (D 3.91). Not pure white: T93 keeps the warm image and avoids halation on 13 px rows (ext-visual 4.3). Muted sits clear of ink, so shutterflow's dark `line2` workaround for secondary text ends.
@@ -114,14 +114,14 @@ Decisions the numbers force:
 
 ### 3.5 Earned colour, made mechanical
 
-| Reason      | Treatment                                                                                                                                                                               | Limit                                                                                                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Now         | `brand` mark, the current bucket or playhead                                                                                                                                            | One per chart: `highlight?: number`                                                                                             |
-| Verdict     | Tinted delta badge                                                                                                                                                                      | Needs required `polarity`; unknown is a neutral chip, never "good"                                                              |
-| Status      | 6-7 px dot + ink label; `Lozenge` tint for a block                                                                                                                                      | Status only where the column does not state it                                                                                  |
-| Categorical | Consumer series map, 2+ series in one frame                                                                                                                                             | `series-palette` audit                                                                                                          |
-| Threshold   | Status of a value on a chart: mark `BASALT.good`/`warn`/`bad`, zone band `alpha(BASALT.x, .06-.12)`, reference line `alpha(BASALT.x, .5)` + `BASALT.dash` so it stays quieter than data | Inside `Inset`, one status scale per chart; 2.x `*-Solid` 91 reads and `*-Ref` 21 (argo, linewatch, weatherorb) are mostly this |
-| Affordance  | Focus ring, link, active-nav icon                                                                                                                                                       | Nothing else in chrome                                                                                                          |
+| Reason      | Treatment                                                                                                                                                                                    | Limit                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Now         | `brand` mark, the current bucket or playhead                                                                                                                                                 | One per chart: `highlight?: number`                                                                                             |
+| Verdict     | Tinted delta badge                                                                                                                                                                           | Needs required `polarity`; unknown is a neutral chip, never "good"                                                              |
+| Status      | 6-7 px dot + ink label; `Lozenge` tint for a block                                                                                                                                           | Status only where the column does not state it                                                                                  |
+| Categorical | Consumer series map, 2+ series in one frame                                                                                                                                                  | `series-palette` audit                                                                                                          |
+| Threshold   | Status of a value on a chart: mark `BASALT.good`/`warn`/`bad`, zone band `alpha(BASALT.x, .06-.12)`, reference line `alpha(BASALT.x, .5)` + `BASALT.dashArray` so it stays quieter than data | Inside `Inset`, one status scale per chart; 2.x `*-Solid` 91 reads and `*-Ref` 21 (argo, linewatch, weatherorb) are mostly this |
+| Affordance  | Focus ring, link, active-nav icon                                                                                                                                                            | Nothing else in chrome                                                                                                          |
 
 Two misuse tests (ext-visual 5.1): remove the colour, does anything lose meaning? Could a neighbouring card have used a different hue for no reason? Attention budget: one filled badge per row or card (ext-dense).
 
@@ -145,7 +145,7 @@ Tint is 16% dark, 12% light. The solver gains card, inset and own tint as test s
 - **Spacing unit fixed**, because a scaled unit gives fractional px at every non-zero level, collapses to three notches under `round()`, and traps `:root` scope (gap-token 1, tie-break digest row 9).
 - **Per-subtree density works** (F, S0: html `normal` 32, nested `comfortable` 40), since `h-ctl` reads the var at the element. 3.0 uses it nowhere: per-table density has no consumer (data-table E4) and a control home picks a `size`. The mechanism stays for later, additive. - **Moved:** control and row height. **Never moved:** gaps, type, tiles, icons, hairlines. Density never comes from the viewport (M3, ext-dense). - `min-h-row` is a floor, so a two-line row (20 + 16 + 8 padding = 44) needs no separate notch. That lands on ext-visual's 44 and x-ref's 45.5, and resolves digest row 9's number conflict except the one-line 36, which becomes 32.
 - Control tiers are not a system: `size="sm"` is fixed `h-6` (24, the WCAG 2.5.8 floor) for card-header menus and row actions; `CtlSlot` and `data-basalt-tier` do not return. Coarse pointer (revised 2026-11-25, Issue 3298): the coarse sheet raises `--basalt-hit` to 44 and nothing else. A control keeps the density's `--basalt-ctl-h` and an input its text size, so a phone is never larger than a desktop; touch reach is an invisible 44 px `::after` hit area (`hit` utility, or the part's own overlay), and a text field, which cannot own an overlay, is its own target at the density height. The iOS focus zoom is stopped in the head, not by a 16 px floor: `themeScript()` adds `maximum-scale=1` to the viewport meta on iOS and iPadOS only, where pinch zoom survives; Android keeps pinch zoom (`css/touch.css` carries `touch-action` and the context-trigger callout rule, no font size).
-- Ladder: integer multipliers plus `.5` below 4; weatherorb's 24 odd-px sites migrate once (gap-token 4). Radii: card 14, inset 10, ctrl 8, chip 5; `rounded-full` only for dots, count chips and bar tracks. Flush insets are not concentric, so the nested-radius law applies only inside a control: `Segmented` track 8, indicator 5, keeping the >=3 px step (2.x D17, not ext-visual's "minus 2"). 2.x's `radius` knob is dropped (DPO 5). Ring: ink 9% dark, 12% light, inset box-shadow, never a border for depth.
+- Ladder: integer multipliers plus `.5` below 4; weatherorb's 24 odd-px sites migrate once (gap-token 4). Radii: card 14, inset 10, ctrl 8, chip 5; `rounded-full` only for dots, count chips and bar tracks. Flush insets are not concentric, so the nested-radius law applies only inside a control: `Segmented` track 8, indicator 5, keeping the >=3 px step (2.x D17, not ext-visual's "minus 2"). 2.x's `radius` knob is dropped (DPO 5). Ring: ink 9% in both schemes, inset box-shadow, never a border for depth.
 
 ### 3.7 Type and numerals
 
@@ -159,7 +159,7 @@ Tint is 16% dark, 12% light. The solver gains card, inset and own tint as test s
 | `xs`      | 12/16                   | Axis, meta, badge                                                                             |
 | `micro`   | 11/16                   | Mono ids, machine strings                                                                     |
 
-Ladder law kept: adjacent rungs 1.06 to 1.17 (display excepted). Article sizes (21, 26) belong to `typography.css` and `.basalt-prose`, not the UI ladder. Numerals: proportional lining by default; `tabular-nums` only in table numeric columns and axis ticks; `[data-numeric]` is the one mono + tabular contract; `Num` wraps it and owns dash-for-absent. Hubot has a slashed zero, so digits come from Nunito via the `Head Digits` unicode-range face; `font-stretch: 88%` is Hubot-only (d18). Mono drops ligatures. Mono uppercase is for instrument strings only, reversing `DESIGN-CORE.md:178`; metric captions are sentence-case sans. Input floor: `@media (pointer: coarse)` only, `max(16px, 1em) !important`, the one legitimate `!important` (gap-token 3).
+Ladder law kept: adjacent rungs 1.06 to 1.17 (display excepted). Article sizes (21, 26) belong to `typography.css` and `.basalt-prose`, not the UI ladder. Numerals: proportional lining by default; `tabular-nums` only in table numeric columns and axis ticks; `[data-numeric]` is the one mono + tabular contract; `Num` wraps it and owns dash-for-absent. Hubot has a slashed zero, so digits come from Nunito via the `Head Digits` unicode-range face; `font-stretch: 88%` is Hubot-only (d18). Mono drops ligatures. Mono uppercase is for instrument strings only, reversing `DESIGN-CORE.md:178`; metric captions are sentence-case sans. Input floor: none; a coarse pointer raises only `--basalt-hit`.
 
 ### 3.8 App-owned tokens and ramps
 
@@ -178,7 +178,7 @@ export default {
 
 | Rule            | Decision                                                                                                                                                                                                                                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ramps           | `ramps.ts` carries 2.x's 13 families x 5 steps hex-identical, internal: no `--basalt-*`, no export, so `BP` and `p()` go and nothing shifts. `light`/`dark` default 2/3, `p()`'s defaults. No new symbol: a `series` entry of `basalt.tokens.ts` takes the data form                                    |
+| Ramps           | `ramps.ts` carries 2.x's families, now 17 x 5 steps, hex-identical, with no `--basalt-*` name; `BP` and `p()` are still exported from `basalt-ui/tokens`. `light`/`dark` default 2/3, `p()`'s defaults. No new symbol: a `series` entry of `basalt.tokens.ts` takes the data form                       |
 | Emit            | `tokens:css --extra src/basalt.tokens.ts --out src/styles/app-tokens.css`: `--basalt-<group>-<key>` pairs per scheme, `vars` once on `:root`, no `.d.ts` (a chart types its keys by importing the file), `--check` byte-exact. Existing names (`--basalt-usage-*`, `--basalt-lp-*`) stay byte-identical |
 | Registered      | `check-tokens` unions the package list with this file's names, via the manifest, so a typo still fails and `--basalt-usage-x` does not                                                                                                                                                                  |
 | Refused, exit 1 | A collision with 3.2; a `vars` value reading a name outside 3.2 or this file (`--basalt-good-solid` fails, message names `--basalt-good`)                                                                                                                                                               |
@@ -187,113 +187,12 @@ export default {
 
 ## 4. Public API sketch
 
-```css
-/* consumer, profile bridge or above */
-@import 'basalt-ui/tailwind.css';
-@import '../.basalt/sources.css';
-/* generated tailwind.css, in this order (resets after a definition wipe it: F, gap-token 2) */
-@layer theme, base, basalt, components, utilities;
-@import 'tailwindcss';
-@import './tokens.css' layer(theme);
-@import './fonts.css';
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-@theme {
-  --color-*: initial;
-  --shadow-*: initial;
-  --radius-*: initial;
-  --text-*: initial;
-  --breakpoint-*: initial;
-}
-@theme inline {
-  --color-background: var(--basalt-canvas);
-  --color-card: var(--basalt-card);
-  --color-surface: var(--basalt-surface); /* map 3.2 */
-}
-@theme {
-  --spacing: 0.25rem;
-  --breakpoint-md: 840px;
-  --breakpoint-xl: 1200px;
-  --container-narrow: 15rem;
-  --container-regular: 30rem;
-  --container-wide: 50rem;
-  --text-sm: 0.8125rem;
-  --text-sm--line-height: 1.25rem; /* ... */
-}
-@utility h-ctl {
-  height: var(--basalt-ctl-h);
-}
-@utility size-ctl {
-  width: var(--basalt-ctl-h);
-  height: var(--basalt-ctl-h);
-}
-@utility min-h-row {
-  min-height: var(--basalt-row-h);
-}
-@utility size-icon {
-  width: var(--basalt-icon);
-  height: var(--basalt-icon);
-}
-@utility focus-ring {
-  /* Focus scrolls the element flush to its scrollport; the margin keeps the 2px ring + 2px offset in view. */
-  scroll-margin: 4px;
-  &:focus-visible {
-    outline: 2px solid var(--basalt-brand);
-    outline-offset: 2px;
-  }
-}
-@utility link {
-  color: var(--basalt-brand);
-  text-underline-offset: 2px;
-}
-/* tokens.css shape: no Tailwind, no React. Dark sits in `not print`, so printing is light with zero extra bytes (F, S0). `auto` = no attribute, the media block applies (always emitted, static-framework-free row 3) */
-:root,
-:root[data-theme='light'] {
-  color-scheme: light;
-  --basalt-canvas: #f8f4f1; /* ... */
-}
-@media not print {
-  :root[data-theme='dark'] {
-    color-scheme: dark;
-    --basalt-canvas: #23201d; /* ... */
-  }
-}
-@media not print {
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) {
-      color-scheme: dark;
-      --basalt-canvas: #23201d; /* same dark block */
-    }
-  }
-}
-:root {
-  --basalt-contract: 3;
-  --basalt-icon: 1rem;
-  --basalt-hit: 1.5rem;
-  --basalt-surface: var(--basalt-canvas); /* scalars */
-}
-:root,
-[data-density='dense'] {
-  --basalt-ctl-h: 1.75rem;
-  --basalt-row-h: 2rem;
-}
-[data-density='normal'] {
-  --basalt-ctl-h: 2rem;
-  --basalt-row-h: 2.5rem;
-}
-[data-density='comfortable'] {
-  --basalt-ctl-h: 2.5rem;
-  --basalt-row-h: 3rem;
-}
-@media (pointer: coarse) {
-  :root {
-    --basalt-hit: 2.75rem;
-  }
-}
-```
+The bridge is generated: `packages/basalt-ui/src/css/tailwind.css` and `tokens.css`.
 
 ```ts
 // <html data-theme="dark" data-density="dense" lang="en">: theme-script sets data-theme pre-paint, only when absent
-import { BASALT, alpha, setScheme } from 'basalt-ui'
+import { setScheme } from 'basalt-ui'
+import { BASALT, alpha } from 'basalt-ui/tokens'
 BASALT.brand // 'var(--basalt-brand)' for charts, SVG, status maps; typed from the emitter, shrunk to the census   BASALT.text.xs         // 12: a number, because SVG presentation attributes cannot resolve var()
 alpha(BASALT.good, 0.3) // color-mix string, SVG and canvas only   setScheme('dark')  // writes data-theme, basalt:scheme and the declared cookie; 'auto' follows the system
 setScheme() // re-reads storage and applies; call after an async restore (same-tab writes fire no storage event)
@@ -301,7 +200,7 @@ themeScript({ cookie: 'sf-color-scheme' }) // boot order localStorage, then cook
 ```
 
 ```bash
-basalt-ui tokens:css --accent '#0f8a7e' --neutral cool --vibrancy 1 --out src/styles/retune.css   # imported after tailwind.css
+basalt-ui tokens:css --accent '#0f8a7e' --neutral slate --vibrancy 1 --out src/styles/retune.css   # imported after tailwind.css
 basalt-ui tokens:css --accent '#0f8a7e' --selector ':root[data-tenant="t2"]' --out tenants/t2.css  # 1.8 KB, must be in server HTML
 basalt-ui tokens:css --out src/styles/tokens.css --check                                          # byte-exact, exit 1 on drift
 basalt-ui tokens:css --format json --out src/lib/brand/tokens.json --check                        # opaque hex; hairline, hover, selected, -tint, scrim absent (opaque roles only)   # gate failure: "fill-on-inset dark 2.91 < 3.0 for --accent <hex>. Raise --vibrancy or pick another hue."
@@ -329,7 +228,7 @@ Lines 8,198 to ~1,900 (J), tests 5,965 to ~1,800, with theme-resolution tests re
 | Raised shadow asymmetric; "do NOT tidy" (d9); `:root[attr]` specificity (d10)                                                                      | Pair carried verbatim, S2 retests light; Tenant 0-3-0 beats default 0-2-0 (F, gap-token 8) | Value snapshot, reason comment kept; Emit test                                     |
 | Unlayered CSS kills layers (d12)                                                                                                                   | Layer statement first; basalt rules in `@layer basalt`, base                               | `check-dist`: no unlayered rule                                                    |
 | No input floor (d13, revised); iOS zoom stop in the head; `pointer: coarse`, not `any-pointer`; `::after` (d14)                                    | Coarse only; `pointer-coarse:` means primary (F)                                           | Built-CSS test + Chrome coarse = fine size; Layout hit test 44/24                  |
-| Ladder 1.06-1.17; Head Digits, stretch, ligatures, numerals; autofill (d17-d20)                                                                    | Table test; `fonts.css`; autofill uses `--basalt-surface`                                  | Unit, computed style, layout                                                       |
+| Ladder 1.06-1.17; Head Digits, stretch, ligatures, numerals; autofill (d17-d20)                                                                    | Table test; `fonts.css`; autofill uses `--basalt-field`                                    | Unit, computed style, layout                                                       |
 | Focus ring is ink, not fill (d21)                                                                                                                  | Solid `brand`, never `ring-ring/50` (gap-a11y)                                             | Axe + computed                                                                     |
 | Literal `NODE_ENV`; resolves with no React or Tailwind; unknown var silent; stable header (d25, d26, d28, d30); Foreground is a paired token (d33) | `tokens` fixture; `check-tokens` scans `.tsx` too; `PAIRS` table                           | Shared test, pack-test, fixture, emit snapshot; Both schemes, every `*-foreground` |
 
@@ -348,7 +247,7 @@ Unified look across depths: every profile reads the same table, and `one-look` (
 
 ## 7. State, responsive, print, a11y, i18n
 
-- **State.** Device lane: `basalt:scheme` holds a raw `light|dark|auto` string, the one key outside the `{v,value}` envelope (DEFAULT-PENDING-OWNER; alternative: envelope), because the boot script and the 5 KB provider must not import `persisted`. The boot script reads it in try/catch and writes only this key; the 2.x key is not read (ARCHITECTURE section 14, names). It acts only when `data-theme` is absent. Shutterflow's API binds a fresh port every launch, so `localStorage` resets: `themeScript({ cookie })` reads the cookie second, `setScheme` mirrors it, and `setScheme()` re-applies after `restorePrefs` (G5 day-one acceptance). The prefix keeps its server whitelist working. Golden fixture covers key and cookie reads. `data-density` is app-fixed and unpersisted.
+- **State.** Device lane: `basalt:scheme` holds a raw `light|dark|auto` string, the one key outside the `{v,value}` envelope (DEFAULT-PENDING-OWNER; alternative: envelope), because the boot script and the 5 KB provider must not import `persisted`. The boot script reads it in try/catch and writes only this key; the 2.x key is not read (ARCHITECTURE section 14, names). It acts only when `data-theme` is absent. Shutterflow's API binds a fresh port every launch, so `localStorage` resets: `themeScript({ cookie })` reads the cookie second, `setScheme` mirrors it, and `setScheme()` re-applies after `restorePrefs` (G5 day-one acceptance). The prefix keeps its server whitelist working. Golden fixture covers key and cookie reads. `data-density` is a reader setting, stored under `basalt:appearance`.
 - **Responsive.** `md` = 840, `xl` = 1200, all else dead (F7 PASS 2026-11-11). `@narrow`, `@regular`, `@wide`; containers extended, not reset, so `max-w-*` lives. `@sm:` numeric containers denied by `tw-off-law`. Size classes stay JS-side for chrome only.
 - **Browsers.** Baseline is Tailwind 4's: Chrome 111, Safari 16.4, Firefox 128 (F, tailwindcss.com/docs/compatibility, read today). `color-mix` and `@layer` assume it. Shutterflow's `minimumSystemVersion` 13.0 predates 13.3: raise it in the G5 issue or record the exception; WebKitGTK on Linux is its known weak platform (ADR 0007).
 - **Print.** Light tokens by construction (above). `--basalt-surface` follows. Shell unclip and break marks belong to the shell concept. - **Forced colours.** `box-shadow` is dropped, so every hairline disappears (F, S0: `none`). A base rule `[data-surface] { border: 1px solid CanvasText }` restores the frame; `focus-ring` uses `outline` and survives.
@@ -375,21 +274,7 @@ Shipped gates: `gates.test.ts` runs PAIRS (brand ink included) on the default se
 
 ## 9. Migration
 
-| From                                                                                                                                                                                | To                                                                                                                                                        | Kind                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `--basalt-surface-bg`, `-panel`, `-elevated`, `-overlay`, `-field`, `-subtle`                                                                                                       | `canvas`, `card`, `raised`                                                                                                                                | rename; codemod from `table.ts` `from`      |
-| `surface-row-hover`, `surface-panel-hover`, `-selected`; `surface-border`, `-hairline`, `divider`, `axis-stroke`; `ink2`, `muted`, `faint`, `axis`, `legend-text`, `line2` (1 read) | `hover`, `selected`; `hairline`; `ink`, `ink-muted`, `ink-faint`, `ink-faint`, `ink-muted`, `ink-muted`                                                   | rename, merge                               |
-| `accent`, `accent-hover`, `accent-fill`, `on-accent`; `accent-fill-hover` (1 read)                                                                                                  | `brand`, `brand`, `brand-fill`, `on-brand`; `color-mix` in app CSS                                                                                        | rename                                      |
-| `status-*`, `*-soft`                                                                                                                                                                | `good`, `warn`, `bad`, `info`, `-tint`                                                                                                                    | merge                                       |
-| `*-solid` (95 reads), `*-ref` (21)                                                                                                                                                  | Chart marks and zones: `BASALT.good`/`warn`/`bad`, `alpha(.., .5)` + `BASALT.dash` for ref lines; primitives: `tone`                                      | manual per use, `valueShifts` row           |
-| `neutral` (85 reads, `ink.muted` grey, not a status)                                                                                                                                | `ink-muted`; under `alpha()` by amount: `hover` (<=.10), `selected` or `hairline` (<=.22), else `ink-muted`                                               | codemod; alpha cases manual                 |
-| `line`; `dashArray`, `dotStroke`; `status.excellent` (4)                                                                                                                            | `line`; `BASALT.dash`, `BASALT.surface`; app series `{ hue: 'forest' }`                                                                                   | rename                                      |
-| `tooltip-bg`, `-text`, `-muted`, `-border`, `-shadow`; `radius-fine` (14), `-tight`; `radius-pill` (12); `radius-floating` (8); `shadow-ctrl`                                       | `raised`, `ink`, `ink-muted`, `hairline`, `shadow-overlay`; `chip`; `rounded-full`; `inset`; `shadow-hairline`                                            | rename; rename                              |
-| `p(BP.f, l, d)` (argo 93, rb 6)                                                                                                                                                     | `{ hue: 'f', light: l, dark: d }`, same indices, hex-identical                                                                                            | codemod into `basalt.tokens.ts`             |
-| `paletteOptions.groups`, `.derived`                                                                                                                                                 | `series`, `vars`, formulas rewritten to v3 names (`--basalt-good`)                                                                                        | codemod + `--extra` refusal                 |
-| `fill-*`, `fill-hover-*`                                                                                                                                                            | `chart-N` or a `basalt.tokens.ts` series pair                                                                                                             | manual row per use                          |
-| `space-*`, `text-nano`, `-kpi`, `-h1`, `-h2`, `-xl`; `[data-mantine-color-scheme]`                                                                                                  | utilities; `micro`, `display`, content ladder; `[data-theme]`; attribute string in tests too (shutterflow 26 e2e files, app-owned helper in its G5 issue) | removed; selector, doctor lint, migrate row |
-| `tokens:css --only`, `--selector-attribute`, `--light-class`, `--default-scheme`, `--media-fallback`                                                                                | `--selector`                                                                                                                                              | flag rows                                   |
+Rows: `packages/basalt-ui/migrations/areas/tokens.json`, rendered in `MIGRATING.md`. Not in those rows: argo's `paletteOptions.groups` and `.derived` become `series` and `vars` in `basalt.tokens.ts`.
 
 `valueShifts` rows are mandatory for hue, radius (10 to 14, 6 to 8), `display`/`kpi`, control height. A migration is a visual change per app: budget baseline regeneration, since the codemod's 375/375 fidelity does not survive a scale change (digest row 11). No compat CSS; `migrate --profile tokens` handles the rename. Rollhook's 38 names are a one-shot rewrite, and its digest "~0 cost if `--basalt-*` kept" no longer applies: say so in its G0 issue.
 
@@ -410,36 +295,15 @@ Shipped gates: `gates.test.ts` runs PAIRS (brand ink included) on the default se
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | DPO 5 accent; DPO 5 primary                                | Overridden 2026-11-11: 2.x `#0077bd` (was B `#2e75b1`); Ink-inverted                                                                                                 | A steel `#4374a6` or C `#0076bf`; Blue, legal only on canvas and inset                                 |
 | DPO 5 dark card; DPO 5 inset, radii                        | Overridden 2026-11-11: 2.x `subtle` T20.9 (was T19); Flush; 14/10/8/5                                                                                                | T18.5 with fill `#357ab6`, zero margin at 3.00; `--card-gutter` 4 px; table edit                       |
-| DPO 5 delta; DPO 5 desktop input; DPO 5 checked (new here) | Tinted badge; 13 px, coarse floor only; Ink-inverted                                                                                                                 | Text-only, today's austerity; 16 px everywhere; `bg-brand` with a dark-glyph pair                      |
+| DPO 5 delta; DPO 5 desktop input; DPO 5 checked (new here) | Tinted badge; 13 px, no coarse floor; Ink-inverted                                                                                                                   | Text-only, today's austerity; 16 px everywhere; `bg-brand` with a dark-glyph pair                      |
 | DPO 5 fonts; Radius knob (new here)                        | Nunito, Hubot, JetBrains carried; None in 3.0                                                                                                                        | A crisper grotesque closer to the x-ref; one screenshot round; `tokens:css --radius` integer, additive |
 | DPO 6 density; DPO 7 scheme                                | `dense`, app-fixed. Note: 4 px under today's 32 control, and ext-visual argued to keep 32; `data-theme`, `basalt:scheme`, Lucide per contract                        | `normal`, one attribute; user setting; Class selector; keep legacy key                                 |
 | DPO 16 tokens tier, navy                                   | Supported profile; `--accent` is hue-only, navy renders mid-blue; `--neutral`, `--selector` have no named consumer, deleted at G2 if the epos probe yields no tenant | Per-scheme fill tone, relaxing 3.0 for that tenant                                                     |
 
 ## 12. Factory
 
-Each Issue <=15 files, <=1,500 lines, signal = its named check green. T1 `src/tokens/*.test.ts`: invariants pinned on 2.x, failing first. T2 `src/tokens`: table, derive changes, gates, emit. T3 `src/css`, `src/core/scheme`: CSS entries, base, fonts, scheme module, theme-script (signal: `tokens`, `bridge` fixtures). T4 `src/cli/tokens-css.ts`, `src/lint`: CLI incl. `--extra`, `--format json`, stylelint preset, `check-tokens`, generated zone A list. T5 `migrations/`, `test/fixtures`: rows, `valueShifts`, `one-look`, fleet census (signal: `migrate --check` on rollhook). `must_not_touch:` `src/ui` and composites for all, and `src/tokens/table.ts` outside T2. T1 precedes T2. S1 needs T2 and the StatCard exemplar, and precedes fan-out (contract section 8).
+Built.
 
 ## 13. Contract Exceptions
 
-**Additive clarifications**, inside their budgets: names `surface`, `scrim`, `info` + `info-tint`, `seq-1..5`, `line`, `font-head-stretch` beyond the section 5 map; `tw-off-law` gains the zone A colour denial, ceiling stays 18, 16 used; `status-fill-as-text` now means fill-band tokens as text, because `good` is a single ink.
-
-| Contract amendment        | Change                                                                                 | Why                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Sections 4.3, 5 flag list | Add `--extra`, `--format json`; radius stays table-only                                | Argo, rb and weatherorb need the seam; the emailed hex cannot be read off the sheet |
-| Section 5 gates           | Brand ink joins the >=4.5 ink gate on canvas, inset, card                              | Light brand as fill measured 4.04 on card                                           |
-| Section 4.2 eject lint    | Zone A colour denial is off in ejected primitives; other token and class rules stay on | A tone table is the primitive's job, and `--adopt` files carry `bg-destructive/10`  |
-
-**This table wins over the concept drafts; applied at integration (ARCHITECTURE section 14):** `static-framework-free` uses 3.2's names; `charts-cards-kanban` dropped `--basalt-axis`, `--basalt-tooltip-*`; `primitives-distribution` row 34 gives `Num` a `tone`. R1 (`divider`) is refused, `hairline` serves it; R2 adds the three weights (`font-head-stretch` was booked).
-
-## 14. Review Log
-
-Accepted as written: series ramps (3.8), app-token seam, census and `neutral`, sixth reason, scheme cookie, light brand ink, coarse tokens and browser baseline, card ring and surface law, footer legend, single name list.
-
-| Finding                                  | Verdict                                                       | Reason                                                                                                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Zone A aliases                           | Accepted, except dropping `--color-destructive`               | Contract 5 names it, and adopted base-nova files use `bg-destructive/10`; the generated denial closes app code without breaking zone S                                              |
-| `text-*` denial                          | Accepted, one premise wrong                                   | `Num` has no `tone` today (primitives row 34), so it gains one. `text-brand` needs a home with no link primitive: the `link` utility, not a 36th module                             |
-| Delete `brand-fill`, `on-brand`          | Rejected; `brand-fill-hover` deleted                          | Census: `accent-fill` 23 reads, `on-accent` 8 (shutterflow gallery and share, weatherorb chips and landing). Hover has 1 read. `chart-1` stays an alias of the fill                 |
-| Keep only `--accent`                     | Rejected in part; gate grid narrowed                          | Seed is hue-only, so jkrumm needs `--vibrancy` (consumer-jkrumm-com:113); the flags are in binding contract 4.3. `--neutral`, `--selector` now on notice                            |
-| `tokens:json`                            | Accepted, one premise wrong                                   | Jkrumm.com and weatherorb can load the sheet; only mail cannot. The pre-mixed roles are the real reason                                                                             |
-| E2e `setTheme` helper; Shutterflow floor | Rejected as a package export; Accepted, recollection narrowed | One consumer: an app-owned helper in its G5 issue, plus the selector row; Apple lists Safari 16.4 for Big Sur, Monterey, Ventura; whether a 13.0 WebView has it is U, so G5 decides |
+Applied; the contract is `docs/v3/CONTRACT.md`.
