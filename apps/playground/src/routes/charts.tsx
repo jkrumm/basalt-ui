@@ -199,6 +199,8 @@ function PriceCycle(): ReactElement {
                 events={halvings}
                 tooltip={{ change: 'start' }}
                 height="fill"
+                // Years of closes: the cursor of the training blocks below is no date of this chart.
+                cursor="charts-price"
               />
             ),
         },
