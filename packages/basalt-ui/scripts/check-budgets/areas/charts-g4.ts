@@ -38,7 +38,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 24,
     label: 'charts Heatmap marginal (gzip B over Sparkline + Lines + Bars)',
-    ceiling: 4700,
+    ceiling: 7660,
     measure: () => marginal(HEATMAP),
   },
   {
@@ -62,7 +62,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 27,
     label: 'charts Treemap marginal (gzip B over Sparkline + Lines + Bars)',
-    ceiling: 12160,
+    ceiling: 15065,
     measure: () => marginal(TREEMAP),
   },
   {

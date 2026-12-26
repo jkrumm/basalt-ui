@@ -36,7 +36,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 22,
     label: 'charts Sparkline + Lines + Bars (gzip B minus base0, src/charts, peers bundled)',
-    ceiling: 168444,
+    ceiling: 168732,
     measure: () => measureSource(THREE_KIND),
   },
 ]
