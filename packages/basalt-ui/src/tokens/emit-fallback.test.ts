@@ -1,14 +1,15 @@
 /**
  * The emitter pair: `color-scheme` on every scheme block, the always-on OS fallback built from the
- * dark declaration list, the gate refusal, and two byte-exact golden sheets.
+ * dark declaration list, the gate refusal, and one byte-exact golden sheet of a retuned config (the
+ * default sheet is pinned by `src/css/tokens.css`).
  *
- * Regenerate the goldens after an intended emit change:
+ * Regenerate the golden after an intended emit change:
  *   UPDATE_GOLDEN=1 bun test packages/basalt-ui/src/tokens/emit-fallback.test.ts
  */
 import { describe, expect, test } from 'bun:test'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { DEFAULT_DERIVE_V3_CONFIG, deriveV3 } from './derive'
+import { deriveV3 } from './derive'
 import { emitDerived, emitTokensCss } from './emit'
 import { schemeBlocks } from './emit-fallback'
 import { hctToHex } from './hct'
@@ -17,7 +18,6 @@ const OPTIONS = { version: '3.0.0' } as const
 const HUE_268 = hctToHex({ hue: 268, chroma: 48, tone: 50 })
 
 const GOLDENS = {
-  'default.css': emitTokensCss(OPTIONS),
   'hue-268-vibrancy-1.css': emitTokensCss({
     ...OPTIONS,
     config: { accent: HUE_268, vibrancy: 1 },
@@ -37,7 +37,7 @@ const AUTO =
   '@media not print {\n  @media (prefers-color-scheme: dark) {\n    :root:not([data-theme]) {'
 
 describe('scheme blocks', () => {
-  const css = GOLDENS['default.css']
+  const css = emitTokensCss(OPTIONS)
 
   test('each scheme block carries exactly one color-scheme', () => {
     for (const [head, scheme] of [
@@ -82,10 +82,6 @@ describe('scheme blocks', () => {
     expect(() => emitDerived(poisoned, OPTIONS)).toThrow(
       /fill-on-inset dark \d\.\d\d < 3\.0 for --accent #[0-9a-f]{6}\. Raise --vibrancy or pick another hue\./,
     )
-  })
-
-  test('the default config is what the first golden pins', () => {
-    expect(emitTokensCss({ ...OPTIONS, config: { ...DEFAULT_DERIVE_V3_CONFIG } })).toBe(css)
   })
 })
 
