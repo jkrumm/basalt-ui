@@ -39,12 +39,11 @@ function measure(home: HTMLElement): Cut {
 /**
  * Brings the selected tab whole into the window the list shows past its scroll padding, the nearer
  * edge first. A tab wider than that window stays where it is: scrolling it either way would only
- * move the cut from one edge to the other. Focus inside the strip already brought its own tab into
- * view, so a reveal back to the selected tab would hide the focused one.
+ * move the cut from one edge to the other.
  */
 function reveal(list: HTMLElement, home: HTMLElement): void {
   const tab = home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
-  if (tab === null || home.contains(document.activeElement)) return
+  if (tab === null) return
   const style = getComputedStyle(list)
   const view = list.getBoundingClientRect()
   const left = view.left + (Number.parseFloat(style.scrollPaddingLeft) || 0)
@@ -116,20 +115,25 @@ export function TabsScroller({
   useIsomorphicLayoutEffect(() => {
     if (home === null) return undefined
     const read = (): void => {
-      const list = listOf(home)
-      if (list !== null && !touched.current) reveal(list, home)
       const next = measure(home)
       setCut((last) => (last.left === next.left && last.right === next.right ? last : next))
     }
-    read()
+    // Only a change of the tabs or the strip reveals the selected tab. A scroll never does, so a
+    // reveal's own scroll, or the reader's, is not pulled back.
+    const settle = (): void => {
+      const list = listOf(home)
+      if (list !== null && !touched.current) reveal(list, home)
+      read()
+    }
+    settle()
     // The tabs and their counts arrive after the first paint, and scroll does not bubble.
-    const mutations = new MutationObserver(read)
+    const mutations = new MutationObserver(settle)
     mutations.observe(home, { childList: true, subtree: true, characterData: true })
-    const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(read)
+    const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(settle)
     sizes?.observe(home)
     home.addEventListener('scroll', read, { capture: true, passive: true })
     // A DOM shim has a `fonts` set with no `ready`.
-    void document.fonts?.ready?.then(read)
+    void document.fonts?.ready?.then(settle)
     return () => {
       mutations.disconnect()
       sizes?.disconnect()

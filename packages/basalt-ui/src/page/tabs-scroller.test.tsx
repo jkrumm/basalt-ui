@@ -107,7 +107,7 @@ describe('TabsScroller and a late count', () => {
     expect(scroll).toBe(0)
   })
 
-  test('leaves the strip alone while keyboard focus is in it', async () => {
+  test('leaves the strip alone while focus is on another tab', async () => {
     strip(60)
     await settle()
     tabsOf()[1]!.focus()
