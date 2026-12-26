@@ -9,6 +9,8 @@ seat:
   }
 paths:
   - packages/basalt-ui/src/table/table.css
+issue: 10812
+outcome: done
 facts:
   why: |-
     Read at 6ba66f998 (sweep of 2026-12-25), found by following one path through several files; re-check each line before acting. Nothing below was run. The card tier is written four times (table.css:369, 960, 1552, 2143) and the columns tier four times (:2843, 2890, 2936, 2982), about 2,500 of 3,396 lines. 97 commits touched the file in 60 days, and each phone change is made four times by an agent. One copy has drifted: the rules for a mono id at :556-569 are missing in the 'always' tier.
