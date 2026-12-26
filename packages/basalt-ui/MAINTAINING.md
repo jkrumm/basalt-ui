@@ -29,7 +29,7 @@ Named exports only — **no default exports**. Files `kebab-case`, components `P
 | `./vite`      | —            | `basalt()` (gates, sources.css, head/PWA)                                                                                                                                                                                                                                               |
 | `./configs/*` | —            | raw toolchain presets (real paths — `extends` needs them)                                                                                                                                                                                                                               |
 
-**2.0:** 15 published subpaths (V2-SPEC § 1), plus the v3 subpaths added since; `./forms`, `./commands`, `./agent` and `./state` were deleted in 3.0 with the 2.x runtime (`removed-2x.json` names each export); `./guard`, `./data/virtual`,
+**2.0:** 15 published subpaths, plus the v3 subpaths added since; `./forms`, `./commands`, `./agent` and `./state` were deleted in 3.0 with the 2.x runtime (`removed-2x.json` names each export); `./guard`, `./data/virtual`,
 `./llms.txt` and `./package.json` are no longer exports. **C1 (1.29.0):** `./query`, `./connectivity` and bare `./data` were dropped — 26 published subpaths
 → 20. `utils/`+`motion/`+`query/error-message` merged into `src/common/`. The 2.x view layer (`src/dashboard/`, `./controls-dates`, the 2.x files of `./charts`, `./table`, `./controls`, `./shell` and `./content`) was deleted in 3.0; `migrations/areas/removed-2x.json` names each export. Full symbol mapping:
 `MIGRATING.md` § 3.0.0.
