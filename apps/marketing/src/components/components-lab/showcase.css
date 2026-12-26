@@ -1,7 +1,7 @@
 /*
  * /components: the component showcase. Inlined by that page only
- * (?raw). An overview map first, then one band per area: its text and key-part chips in a narrow column, two captures
- * side by side (the second hidden under 40rem) in the wide one, the full part list folded.
+ * (?raw). A list of the areas first, then one band per area: its text and key-part chips in a narrow column, its live
+ * parts at their real size in the wide one (the app shell shows a picture), the full part list folded.
  */
 
 .cl-page {
