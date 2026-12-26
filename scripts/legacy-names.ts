@@ -213,15 +213,6 @@ const ALLOWED: readonly Allow[] = [
     kinds: ['british'],
     reason: 'the renamed-id offender fixture',
   },
-  // The 2.x layout oracle (`LAYOUT_TARGET=v2`) measures the 2.x DOM by its own class names.
-  ...[
-    'packages/basalt-ui/tests/layout/shell-slots.ts',
-    'packages/basalt-ui/tests/layout/shell-target.ts',
-  ].map((path) => ({
-    path,
-    kinds: ['mantine'] as const,
-    reason: 'the 2.x layout oracle selectors',
-  })),
 ]
 
 /** A detector's source module and its compiled twins, line-scoped. */
