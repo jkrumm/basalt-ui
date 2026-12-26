@@ -1,0 +1,8 @@
+{
+  "reason": "Issue 11823: TabsTrigger took max (99+ plus the full number for a screen reader), which put the table family 19 B past its headroom; most of the growth since the last record predates it",
+  "by": {
+    "family:table.idle": 3091,
+    "family:table.load": 3091,
+    "family:table.only": 3091
+  }
+}
