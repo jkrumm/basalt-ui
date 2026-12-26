@@ -228,8 +228,9 @@ export type ExtremePlan<D> = {
  * standing inside the plot starts right of that label.
  * The captions go through the shared label pass against the host's boxes (the line, the rules, the bars)
  * and both dots: a caption takes the first clear spot, today's side first, and one with no clear spot
- * keeps today's spot, so it is never dropped. `taken` are the captions of the series already placed: no
- * caption lies over one while the plot has a line free above or below it.
+ * keeps today's spot, so it is never dropped. `taken` are the captions of the series already placed: a
+ * caption keeps clear of them, and one with no clear spot whose today's spot lies over one steps down or
+ * up by whole lines while the plot has a line free.
  * A flat line, or one with fewer than two points in view, names neither: `undefined`.
  */
 export function extremePlan<D>(
