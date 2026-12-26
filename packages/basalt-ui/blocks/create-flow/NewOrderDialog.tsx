@@ -155,7 +155,12 @@ export function NewOrderDialog<R>({
     validators: {
       onSubmitAsync: toSubmitErrors(async ({ quantity, due, ...values }: Values) => {
         // The review's primary stays disabled until every step is valid, so both are set.
-        saved.current = await save({ ...values, quantity: quantity as number, due: due! })
+        saved.current = await save({
+          ...values,
+          reference: values.reference.trim(),
+          quantity: quantity as number,
+          due: due!,
+        })
       }),
     },
     onSubmit: async () => {
