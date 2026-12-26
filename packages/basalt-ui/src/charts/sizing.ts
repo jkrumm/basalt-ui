@@ -1,5 +1,5 @@
 /**
- * The measured-width seam (`docs/V2-SPEC.md` § 9.2, § 9.6): the chart root's width, for the compiled
+ * The measured-width seam: the chart root's width, for the compiled
  * definition's ticks and fonts. Nothing here sizes the box: `box.tsx` and `chart-box.module.css`
  * own the height in CSS so it exists before JS runs (W10 SSR contract).
  */

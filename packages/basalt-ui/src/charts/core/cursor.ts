@@ -1,5 +1,5 @@
 /**
- * The shared cursor (`docs/V2-SPEC.md` § 9.4). One TanStack `createChartCursor()` per group in a
+ * The shared cursor. One TanStack `createChartCursor()` per group in a
  * module map — no provider. Every chart joins `'default'` unless it names a `cursorGroup`.
  *
  * CLIENT-ONLY BY CONSTRUCTION. The map is module state, so on a server it would be shared by every
@@ -492,7 +492,7 @@ export const quietWhileFollowing: ChartTooltipExtension = {
 
 export function cursorBinding(
   opts: CursorViewOptions & {
-    /** Activation pins and unpins the cursor — on for a coarse pointer (§ 9.6: tap to pin). */
+    /** Activation pins and unpins the cursor — on for a coarse pointer (tap to pin). */
     pin: boolean
     /** `'xy'` names one point of a chart where points share an x (`Scatter`). Default `'x'`. */
     match?: 'x' | 'xy'

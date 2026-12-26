@@ -1,5 +1,5 @@
 /**
- * The one place a `PlotContext` is built (`docs/V2-SPEC.md` § 9.2) and the plot-size feedback loop
+ * The one place a `PlotContext` is built and the plot-size feedback loop
  * around it. The engine lays a plot out AFTER `marks` runs, so `plotWidth`/`plotHeight` cannot be
  * known when `marks(plot)` is called: the first pass reports the frame, the host reads the laid-out
  * plot of every pane off the engine's `onRender` scene ({@link plotSizesOf}, no DOM is read) and hands

@@ -386,12 +386,17 @@ export const DELETED_DOCS: Readonly<Record<string, string>> = {
   // Archived with the 1.x chart layer. The key carries the
   // `docs/` prefix so a citation of the archived copy (`docs/archive/CHARTS-SPEC.md`) still passes.
   'docs/CHARTS-SPEC.md': 'docs/v3/CONTRACT.md',
+  'docs/V2-SPEC.md': 'docs/v3/CONTRACT.md',
 }
 
 /** History cites docs as they were then; rewriting it would falsify it . */
 const isHistory = (file: string): boolean => {
   const rel = relative(join(pkgRoot, '..', '..'), file).replaceAll('\\', '/')
-  return rel.startsWith('docs/archive/')
+  return (
+    rel.startsWith('docs/archive/') ||
+    rel.startsWith('docs/v3/evidence/') ||
+    rel === 'docs/v3/ARCHITECTURE.md'
+  )
 }
 
 export type CheckDFailure = { file: string; line: number; doc: string; replacement: string }

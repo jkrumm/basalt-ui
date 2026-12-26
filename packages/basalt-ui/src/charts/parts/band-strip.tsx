@@ -1,6 +1,6 @@
 /**
  * `BandStrip` — a 1-D state strip: one gap-free band per slot over the shared x axis, no y
- * dimension (`docs/V2-SPEC.md` § 9.3). Each band is in one of the `states`, tinted by the state's
+ * dimension. Each band is in one of the `states`, tinted by the state's
  * color (or an intensity `fill` of the datum's own), optionally carrying an inset `marker`.
  * Absence is a state like any other: a flat fill whose color differs from every measured state's,
  * not only by alpha, or pale hatching where the page asks for it (`absent: 'hatched'`). Name it

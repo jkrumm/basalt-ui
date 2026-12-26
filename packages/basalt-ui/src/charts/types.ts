@@ -1,5 +1,5 @@
 /**
- * The public prop vocabulary of `basalt-ui/charts` (`docs/V2-SPEC.md` § 9). React-free and
+ * The public prop vocabulary of `basalt-ui/charts`. React-free and
  * engine-light: the only engine type named here is the mark array `marks` returns.
  */
 import type { StoredChartSpec } from '@tanstack/charts/types/core'
@@ -10,7 +10,7 @@ import type { Verdict } from '../core/ports'
 import type { CurveName } from './core/curves'
 import type { RefLabelPosition } from './ref-label'
 
-/** What `x` may return. The value type picks the x scale (§ 9.4): `Date` → time, `number` → linear,
+/** What `x` may return. The value type picks the x scale: `Date` → time, `number` → linear,
  * `string` → point (lines) or band (bars). */
 export type ChartX = Date | number | string
 
@@ -342,7 +342,7 @@ export type ChartState = {
   /** Truthy = the query failed; an `Error`'s message is the label. */
   error?: unknown
   /** `true`, or the empty label itself. The label is the one way to say WHY (`'No runs match the
-   * filter'` vs `'No runs yet'`): § 9 fixes the state shape, so there is no reason field. */
+   * filter'` vs `'No runs yet'`): the state shape is fixed, so there is no reason field. */
   empty?: boolean | string | undefined
 }
 
@@ -411,7 +411,7 @@ export type PlotContext<T, X extends ChartX = ChartX> = {
 }
 
 /** The marks a `marks` function returns: TanStack marks from the allowed `@tanstack/charts/*`
- * subpaths (V2-SPEC § 9.8). basalt re-exports none. */
+ * subpaths. basalt re-exports none. */
 export type ChartMarks = StoredChartSpec['marks']
 
 export type CartesianChartProps<T, X extends ChartX = ChartX> = BasaltProps & {
