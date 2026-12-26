@@ -160,6 +160,8 @@ waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the pag
 waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/routes/overview.tsx -- demo fixture data the page shows as written; it binds no catalogue; no basalt-ui gap
+waiver media-feature-name-disallowed-list src/looks/proposed.css -- /kit/looks draws a look no default has yet, on its own parts, light scheme only; no basalt-ui gap
+waiver property-disallowed-list src/looks/proposed.css -- /kit/looks draws a look no default has yet, on its own parts, light scheme only; no basalt-ui gap
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/add-page.tsx -- recipe code the package docs print; it binds no catalogue
@@ -230,3 +232,4 @@ waiver react/jsx-no-literals src/recipes/two-pane.tsx -- recipe code the package
 waiver react/jsx-no-literals src/recipes/unit-bars.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/view-switch.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
+waiver selector-disallowed-list src/looks/proposed.css -- /kit/looks draws a look no default has yet, on its own parts, light scheme only; no basalt-ui gap
