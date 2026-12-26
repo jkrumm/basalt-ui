@@ -921,7 +921,6 @@
     "packages/basalt-ui/src/ui/skeleton.test.tsx": 0.1,
     "packages/basalt-ui/src/ui/slider.guard.test.ts": 0.1,
     "packages/basalt-ui/src/ui/slider.test.tsx": 0.1,
-    "packages/basalt-ui/src/ui/slots.test.tsx": 0.8,
     "packages/basalt-ui/src/ui/sortable-list.test.tsx": 0.2,
     "packages/basalt-ui/src/ui/status.guard.test.ts": 0.1,
     "packages/basalt-ui/src/ui/status.test.tsx": 0.1,
