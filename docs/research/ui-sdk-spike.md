@@ -127,3 +127,19 @@ On `spike/ui-sdk`: `bun install`, build the package (`tsc6` reports the 10 calle
 - SSR: `make astro-matrix-run ASTRO_PARTS=dialog,alert-dialog,menu,combobox`;
 - layout: `factory slot run -- sh -c 'bun --config=./packages/basalt-ui/tests/layout/bunfig.toml test --timeout 60000 <name>.layout'` per file;
 - bridge: `cd apps/playground && bun run build`, then `bun apps/playground/scripts/agent-bridge-probe.ts '<steps json>'`.
+
+## Agent runs on the snapshot arm (Issue 8348)
+
+2026-12-26, model `sonnet` (`claude-sonnet-5-6`), native subagents through the Agent tool, one new subagent per run. Each run opened the `react-basalt-snapshot` screen (Base UI parts with the basalt snapshot tool) in a fresh browser, with the system and task prompt from `ui/benchmarks/agent/harness/task.mjs` and one line setting `AGENT_BENCHMARK_TOKEN` on every command. Calls count the closing `done` call, as the harness does. Before the runs, the scripted check (`harness/scripted.mjs`) passed: `correct=true` for the `act, done` and the `snapshot, act, done` runs.
+
+| Run | Calls | Chars | Correct |
+| --- | ----- | ----- | ------- |
+| 1   | 27    | 22782 | true    |
+| 2   | 32    | 20106 | true    |
+| 3   | 29    | 16986 | true    |
+
+Median calls: 29.
+
+Consequence: the median is above 4, so no snapshot tool is built before the rebuild on UI SDK, which brings a bridge of its own.
+
+Limit: a subagent's system prompt differs from the vendor's harness, so tokens and time are not compared. The subagents also had a REPL tool beside Bash, and some harness calls went through its shell; every shell command in the three runs was the harness command.
