@@ -396,6 +396,10 @@ msgstr "los 7 días anteriores"
 msgid "Edit record"
 msgstr "Editar registro"
 
+#: src/routes/kit/diff.tsx
+msgid "A change in code"
+msgstr "Un cambio en el código"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "The room in figures"
 msgstr "La sala en cifras"
@@ -1262,6 +1266,10 @@ msgstr "Select"
 msgid "6 quotas"
 msgstr "6 cuotas"
 
+#: src/routes/kit/diff.tsx
+msgid "Files without lines to show"
+msgstr "Archivos sin líneas que mostrar"
+
 #: src/routes/kit/frames.tsx
 msgid "{name}: {budget}% budget left"
 msgstr "{name}: {budget}% del presupuesto restante"
@@ -1422,6 +1430,10 @@ msgstr "Sin cambios"
 #: src/routes/kit/prospects.tsx
 msgid "Visits"
 msgstr "Visitas"
+
+#: src/routes/kit/diff.tsx
+msgid "Changed files"
+msgstr "Archivos modificados"
 
 #: src/routes/kit/top-layout.tsx
 msgid "Section bar"
@@ -1782,6 +1794,10 @@ msgstr "Azul"
 #: src/routes/kit/-account-panes.tsx
 msgid "Sent to the app and by email."
 msgstr "Se envía a la app y por correo electrónico."
+
+#: src/routes/kit/diff.tsx
+msgid "A change in configuration"
+msgstr "Un cambio en la configuración"
 
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
