@@ -384,6 +384,29 @@ describe('the reference pages', () => {
     expect(await screen.findByText('Who is the order for?')).toBeDefined()
   })
 
+  test('create flow: a placed order shows on the orders tab of its supplier', async () => {
+    const router = mount('/ref/suppliers/sup-4?order=true')
+    await screen.findByText('Who is the order for?')
+    const primary = (): HTMLButtonElement =>
+      document.querySelector<HTMLButtonElement>('[data-slot="wizard-footer"] button')!
+    fireEvent.click(primary())
+    fireEvent.click(screen.getByRole('combobox', { name: /^Part/ }))
+    const option = (await screen.findAllByRole('option'))[0]!
+    fireEvent.pointerDown(option)
+    fireEvent.click(option)
+    const quantity = screen.getByRole('textbox', { name: /^Quantity/ })
+    fireEvent.change(quantity, { target: { value: '3' } })
+    fireEvent.blur(quantity)
+    await waitFor(() => expect(primary().hasAttribute('data-disabled')).toBe(false))
+    fireEvent.click(primary())
+    fireEvent.click(primary())
+    expect(primary().textContent).toBe('Place order')
+    fireEvent.click(primary())
+    expect(await screen.findByText('PO-2026-0143')).toBeDefined()
+    expect(router.state.location.href).toBe('/ref/suppliers/sup-4?tab=orders')
+    expect(localStorage.getItem('basalt:form:ref-new-order-sup-4')).toBeNull()
+  })
+
   test('builder: the workflow groups draw on the canvas and the checklist names the open issue', async () => {
     mount('/ref/flow')
     expect(await screen.findByText('Stock drops under its minimum')).toBeDefined()

@@ -128,6 +128,8 @@ test("the default due day counts the lead time from today in the app's zone", as
         now={EVENING}
         open
         onOpenChange={() => undefined}
+        save={() => Promise.resolve()}
+        onCreated={() => undefined}
       />
     </BasaltProvider>,
   )
@@ -146,6 +148,8 @@ test('a draft left on the first step survives a reload', async () => {
           now={EVENING}
           open
           onOpenChange={() => undefined}
+          save={() => Promise.resolve()}
+          onCreated={() => undefined}
         />
       </BasaltProvider>,
     )
