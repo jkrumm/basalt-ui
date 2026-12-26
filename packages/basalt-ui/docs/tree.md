@@ -30,7 +30,7 @@ Tree<T extends { id: string; }>(props: TreeProps<T>): ReactElement
   items: readonly T[]  // The top-level nodes, in order
   itemLabel: (item: T) => string  // The node's name: its row, rename, typeahead, the filter and its accessible name
   itemChildren: (item: T) => TreeChildren<NoInfer<T>>  // A folder's children, `'load'` for children `loadChildren` fetches on first open, `undefined` for a leaf
-  loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>)  // Fetches a `'load'` folder's children the first time it opens; a loading row shows meanwhile
+  loadChildren?: ((item: T) => Promise<readonly NoInfer<T>[]>)  // Fetches a `'load'` folder's children the first time it opens (a loading row shows meanwhile) and again after an edit inside it (the old list shows meanwhile)
   itemHref?: ((item: T) => LinkHref | undefined)  // A node's own page: its row is a link through the installed `LinkComponent`, so Cmd or middle click opens a new tab, Enter follows it and only the chevron and the arrows open such a folder
   itemPath?: ((item: T) => string)  // What Copy path writes; defaults to the labels from the root, joined by `/`
   icon?: ((item: T, state: { expanded: boolean; folder: boolean; }) => IconComponent | undefined)  // A seam (counted in the record): the row's glyph; the default is a folder or a file
