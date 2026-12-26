@@ -49,33 +49,20 @@ const gap = (page: Page): Promise<number> =>
   page.$eval(SCROLLER, (el) => el.scrollHeight - el.scrollTop - el.clientHeight)
 
 /**
- * Waits for the view to stand at the end. A row that was never in view gets its height a frame
- * after the view reaches it, later still in WebKit on a busy host, so a fixed wait can come first.
+ * A reading once it has stopped changing. A row that was never in view gets its height some frames
+ * after the view reaches it, so a first reading can be wrong, or right and about to move.
  */
-const reachesEnd = (page: Page): Promise<unknown> =>
-  page.waitForFunction(
-    (selector) => {
-      const el = document.querySelector(selector)!
-      return el.scrollHeight - el.scrollTop - el.clientHeight < 2
-    },
-    SCROLLER,
-    { timeout: 5_000 },
-  )
-
-/**
- * Waits for a message to stand `top` px below the top of the view: the rows around it get their
- * height a frame after they come into view, so it can stand elsewhere until then.
- */
-const reachesTop = (page: Page, id: string, top: number): Promise<unknown> =>
-  page.waitForFunction(
-    ([selector, id, top]) => {
-      const el = document.querySelector(selector)!
-      const row = el.querySelector(`[data-message-id="${id}"]`)!
-      return Math.abs(row.getBoundingClientRect().top - el.getBoundingClientRect().top - top) <= 1
-    },
-    [SCROLLER, id, top] as const,
-    { timeout: 5_000 },
-  )
+const rested = async (page: Page, read: () => Promise<number>): Promise<number> => {
+  let last = Number.NaN
+  let same = 0
+  for (let i = 0; i < 100 && same < 10; i += 1) {
+    await settle(page)
+    const now = await read()
+    same = Math.abs(now - last) < 0.5 ? same + 1 : 0
+    last = now
+  }
+  return last
+}
 
 /** Where a message's top stands below the top of the view. */
 const rowTop = (page: Page, id: string): Promise<number> =>
@@ -203,9 +190,7 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
       expect(Math.abs((await rowTop(page, sent)) - 16)).toBeLessThanOrEqual(1)
     }
     await page.click(BUTTON)
-    await reachesEnd(page)
-    await settle(page)
-    expect(await gap(page)).toBeLessThan(2)
+    expect(await rested(page, () => gap(page))).toBeLessThan(2)
     await page.close()
   }, 120_000)
 
@@ -239,9 +224,7 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     expect(Math.abs((await marked(page)) - at)).toBeLessThanOrEqual(1)
     expect((await page.locator(BUTTON).textContent())?.trim()).toBe('2 new')
     await page.click(BUTTON)
-    await reachesEnd(page)
-    await settle(page)
-    expect(await gap(page)).toBeLessThan(2)
+    expect(await rested(page, () => gap(page))).toBeLessThan(2)
     expect(await page.locator(BUTTON).count()).toBe(0)
     await page.close()
   }, 120_000)
@@ -334,9 +317,7 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     }
     console.info(`conversation ${engine}: a place 460 messages up opens in ${Math.round(ms)} ms`)
     expect(ms).toBeLessThan(OPEN_MS)
-    await reachesTop(page, 'm40', at)
-    await settle(page)
-    expect(Math.abs((await rowTop(page, 'm40')) - at)).toBeLessThanOrEqual(1)
+    expect(Math.abs((await rested(page, () => rowTop(page, 'm40'))) - at)).toBeLessThanOrEqual(1)
     await page.close()
   }, 120_000)
 
@@ -353,14 +334,10 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     await act(page, 'close')
     await act(page, 'open')
     await filled(page, 500)
-    await reachesTop(page, id!, before)
-    await settle(page)
-    expect(Math.abs((await rowTop(page, id!)) - before)).toBeLessThanOrEqual(1)
+    expect(Math.abs((await rested(page, () => rowTop(page, id!))) - before)).toBeLessThanOrEqual(1)
     expect(at).toBeGreaterThanOrEqual(0)
     await act(page, 'link', 'm100')
-    await reachesTop(page, 'm100', 16)
-    await settle(page)
-    expect(Math.abs((await rowTop(page, 'm100')) - 16)).toBeLessThanOrEqual(1)
+    expect(Math.abs((await rested(page, () => rowTop(page, 'm100'))) - 16)).toBeLessThanOrEqual(1)
     await page.close()
   }, 120_000)
 
