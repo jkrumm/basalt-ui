@@ -60,9 +60,13 @@ const links = Object.fromEntries(
               <div class="cl-about">
               <p>{AREA_TEXT[area.id]}</p>
               <p class="cl-count">
-                <span hidden={area.components.length === 0}>
-                  <span data-count>{area.components.length}</span> {SHOWCASE.components(area.components.length)} ·{' '}
-                </span>
+                {area.components.length === 0 ? (
+                  <span hidden><span data-count>0</span></span>
+                ) : (
+                  <Fragment>
+                    <span data-count>{area.components.length}</span> {SHOWCASE.components(area.components.length)} ·{' '}
+                  </Fragment>
+                )}
                 <span data-count-others>{area.others.length}</span> {SHOWCASE.helpers(area.others.length)}
               </p>
               <div class="cl-links">
