@@ -100,24 +100,44 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
 }
 
 /**
- * The client build's vendor split, so an app's first build stays under Vite's 500 kB chunk warning and
- * an app release leaves these chunks cached: React and react-dom (about 220 kB raw), the render engines
- * under the primitives, tables and charts, and basalt-ui's tokens and charts. Left to the bundler, one
- * route chunk can hold all of them with the page (Vite 8.4.2: 830 kB for one chart and one table).
- * `entriesAware` keeps the lazy parts out of the first load. Each group takes its modules' dependencies
- * with it, so no chunk imports back into one that imports it; a `maxSize` cut did, and on Vite 8.0.0
- * that app threw on load. An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a
- * library build keeps one.
+ * The client build's split. What the entry imports statically is the first load: it goes into one
+ * chunk per vendor group and one `initial` chunk for the rest, since the bundler's own split of an
+ * app with many lazy routes preloads hundreds of small files (260 on a 70-route app; a per-visitor
+ * request limit blanked it). The vendor chunks stay apart so an app's first build stays under Vite's
+ * 500 kB chunk warning and an app release leaves them cached: React and react-dom (about 220 kB
+ * raw), the render engines under the primitives, tables and charts, and basalt-ui's tokens and
+ * charts. Left to the bundler, one route chunk can hold all of them with the page (Vite 8.4.2:
+ * 830 kB for one chart and one table). The lazy engines and charts are split by `entriesAware`, which
+ * keeps them out of the first load. Each group takes its modules' dependencies with it, so no chunk
+ * imports back into one that imports it; a `maxSize` cut did, and on Vite 8.0.0 that app threw on
+ * load. An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a library build
+ * keeps one.
  */
 const REACT_CHUNK = /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/
 const ENGINES_CHUNK =
   /node_modules[\\/](?:@base-ui|@floating-ui|@tanstack[\\/](?:charts|react-table|table-core|react-virtual|virtual-core)|d3-[a-z-]+)[\\/]/
 const CHARTS_CHUNK = /node_modules[\\/]basalt-ui[\\/]dist[\\/](?:tokens|charts)[\\/]/
-const VENDOR_GROUPS = [
-  { name: 'react', test: REACT_CHUNK, priority: 2 },
-  { name: 'engines', test: ENGINES_CHUNK, priority: 1, entriesAware: true },
-  { name: 'charts', test: CHARTS_CHUNK, entriesAware: true },
-]
+const INITIAL = ['$initial' as const]
+
+/**
+ * `tags` came with rolldown 1.0.0. A release candidate (Vite 8.0.0) ignores it, and a tagged group
+ * would then take the lazy modules too, so there the vendor groups stand alone.
+ */
+function chunkGroups(rolldownVersion: string) {
+  const react = { name: 'react', test: REACT_CHUNK, priority: 5 }
+  const lazy = [
+    { name: 'engines', test: ENGINES_CHUNK, priority: 1, entriesAware: true },
+    { name: 'charts', test: CHARTS_CHUNK, entriesAware: true },
+  ]
+  if (!/^[1-9]\d*\.\d+\.\d+$/.test(rolldownVersion)) return [react, ...lazy]
+  return [
+    react,
+    { name: 'engines', test: ENGINES_CHUNK, tags: INITIAL, priority: 4 },
+    { name: 'charts', test: CHARTS_CHUNK, tags: INITIAL, priority: 3 },
+    { name: 'initial', tags: INITIAL, priority: 2 },
+    ...lazy,
+  ]
+}
 
 function ownSplitting(output: unknown): boolean {
   return [output]
@@ -127,16 +147,17 @@ function ownSplitting(output: unknown): boolean {
     )
 }
 
-function vendorChunks(options: {
-  build?: { lib?: unknown; rolldownOptions?: { output?: unknown } }
-}): UserConfig | null {
+function vendorChunks(
+  options: { build?: { lib?: unknown; rolldownOptions?: { output?: unknown } } },
+  rolldownVersion: string,
+): UserConfig | null {
   const { build } = options
   if (build?.lib !== undefined && build.lib !== false) return null
   if (ownSplitting(build?.rolldownOptions?.output)) return null
   return {
     build: {
       rolldownOptions: {
-        output: { codeSplitting: { groups: VENDOR_GROUPS } },
+        output: { codeSplitting: { groups: chunkGroups(rolldownVersion) } },
       },
     },
   }
@@ -217,7 +238,9 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       return { ...eject, resolve: { ...eject?.resolve, dedupe: dedupeBasalt(root) } }
     },
     configEnvironment(name, options, env) {
-      return name === 'client' && env.command === 'build' ? vendorChunks(options) : null
+      return name === 'client' && env.command === 'build'
+        ? vendorChunks(options, this.meta.rolldownVersion)
+        : null
     },
     configResolved(config) {
       root = config.root
