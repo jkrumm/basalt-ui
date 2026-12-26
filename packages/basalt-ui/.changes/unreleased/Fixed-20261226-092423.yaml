@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'The High and Low captions of two line series no longer print over each other: a later series places its captions round the earlier ones.'
+time: 2026-12-26T09:24:23.457873+01:00
+custom:
+    Issues: "11801"

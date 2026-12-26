@@ -82,6 +82,32 @@ describe("a line's extreme captions take a clear spot", () => {
     expect(high?.dy).toBeCloseTo(4, 0)
   })
 
+  test('two series peaking at the same point get captions that do not overlap', () => {
+    const first = extremePlan(plotOf(VALUES), series, WORDS)
+    const second = extremePlan(plotOf(VALUES), { ...series, key: 'b' }, WORDS, first?.drawn)
+    for (const a of first?.drawn ?? []) {
+      for (const b of second?.drawn ?? []) expect(overlaps(a, b)).toBe(false)
+    }
+    expect(second?.captions.map((c) => c.box !== undefined)).toEqual([true, true])
+  })
+
+  test('with no clear spot the second series steps off the first caption, never hidden', () => {
+    const everything: LabelBox = { left: -1000, top: -1000, width: 5000, height: 5000 }
+    const taken: LabelBox[] = []
+    const marks = withHostObstacles(
+      () => [everything],
+      () => [
+        ...extremeMarks(plotOf(VALUES), series, WORDS, taken),
+        ...extremeMarks(plotOf(VALUES), { ...series, key: 'b' }, WORDS, taken),
+      ],
+    )
+    expect(marks).toHaveLength(6)
+    expect(taken).toHaveLength(4)
+    for (const [i, a] of taken.entries()) {
+      for (const b of taken.slice(i + 1)) expect(overlaps(a, b)).toBe(false)
+    }
+  })
+
   test("a chart with no clear spot still draws both captions, at today's spot", () => {
     const everything: LabelBox = { left: -1000, top: -1000, width: 5000, height: 5000 }
     const marks = withHostObstacles(
