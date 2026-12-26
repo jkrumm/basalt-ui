@@ -668,7 +668,7 @@ export function itemsEmpty(
  */
 export function resolveFrame({ phase, empty }: FrameState, frame?: string): ResolvedPhase {
   // A forced empty takes the frame's `empty` as written: its `when` reads data that is still there.
-  const forced = shotPhase(phase) === 'empty'
+  const forced = forcedPhase(phase) === 'empty'
   return resolvePhase({ phase, empty: forced ? empty : settledEmpty(phase, empty, frame) })
 }
 
@@ -677,9 +677,9 @@ export function resolveFrame({ phase, empty }: FrameState, frame?: string): Reso
  * empty only once it has data: a pending one stays loading.
  *
  * @example
- * const rows = shotPhase(query) === 'empty' ? [] : data
+ * const rows = forcedPhase(query) === 'empty' ? [] : data
  */
-export function shotPhase(phase: Phase | QueryStateLike | undefined): ShotPhase | null {
+export function forcedPhase(phase: Phase | QueryStateLike | undefined): ShotPhase | null {
   if (phase === undefined || !isQueryState(phase)) return null
   const asked = askedShot()
   if (asked !== 'empty') return asked
@@ -696,7 +696,7 @@ export function shotPhase(phase: Phase | QueryStateLike | undefined): ShotPhase 
  * resolvePhase({ phase: query, empty: rows.length ? null : { cause: 'No merges yet' } }).tag
  */
 export function resolvePhase({ phase, empty }: FrameState): ResolvedPhase {
-  const forced = shotPhase(phase)
+  const forced = forcedPhase(phase)
   if (forced === 'loading') return { tag: 'loading', body: false }
   if (forced === 'empty')
     return { tag: 'empty', body: false, empty: empty ?? { cause: FORCED_EMPTY } }
