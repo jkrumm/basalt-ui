@@ -6,8 +6,8 @@
  * - `dangerous-html`: `dangerouslySetInnerHTML` whose `__html` is not a string literal, and the DOM
  *   sinks `el.innerHTML = x`, `el.outerHTML = x`, `el.insertAdjacentHTML(pos, x)`,
  *   `el.setHTMLUnsafe(x)` and `Document.parseHTMLUnsafe(x)` with a non-literal value. `<iframe srcDoc={x} />` with a non-literal `srcDoc` (a string literal or a
- *   hole-free template is legal, and so is a frame whose `sandbox` leaves out
- *   `allow-same-origin`) and `x.createContextualFragment(html)` with a non-literal argument
+ *   hole-free template is legal, and so is a literal `sandbox` that does not hold
+ *   both `allow-same-origin` and `allow-scripts`) and `x.createContextualFragment(html)` with a non-literal argument
  *   (`document.createRange().createContextualFragment(m.html)`) report too, as does
  *   `document.write` / `writeln` on any `….document` chain (`w?.document.write(m.html)`). A sink reached through
  *   a computed key (`el['innerHTML']`) is not read, nor is `createContextualFragment` called bare.
@@ -128,9 +128,10 @@ const isMdxModule = (source: string | undefined): boolean =>
 const HTML_SINKS: ReadonlySet<string> = new Set(['innerHTML', 'outerHTML'])
 
 /**
- * An iframe whose `sandbox` is bare or a literal that leaves out `allow-same-origin`: the document
- * runs in an opaque origin and cannot reach the app, which is how the ai-artifacts recipe previews
- * model HTML. A `sandbox` held in a variable is not read.
+ * An iframe whose `sandbox` is bare or a literal that does not hold both `allow-same-origin` and
+ * `allow-scripts`: a document with no script cannot run any, and one with an opaque origin cannot
+ * reach the app, so neither is refused. A frame with `allow-same-origin` alone is how a mail reader
+ * sizes its frame and listens to its keys. A `sandbox` held in a variable is not read, so it is refused.
  */
 function isIsolatedFrame(opening: Node): boolean {
   const sandbox = children(opening, 'attributes').find(
@@ -140,7 +141,9 @@ function isIsolatedFrame(opening: Node): boolean {
   const value = child(sandbox, 'value')
   if (value === undefined) return true
   const tokens = stringOf(value)
-  return tokens !== undefined && !tokens.toLowerCase().split(/\s+/).includes('allow-same-origin')
+  if (tokens === undefined) return false
+  const held = tokens.toLowerCase().split(/\s+/)
+  return !(held.includes('allow-same-origin') && held.includes('allow-scripts'))
 }
 
 const dangerousHtml: AstForm = {
