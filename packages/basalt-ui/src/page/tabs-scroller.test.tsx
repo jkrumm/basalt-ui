@@ -78,6 +78,7 @@ function strip(width: number): void {
             key={n}
             role="tab"
             aria-selected={n === 5}
+            tabIndex={-1}
             data-w={n === 5 ? width : 30}
             className="shrink-0"
           >
@@ -102,6 +103,16 @@ describe('TabsScroller and a late count', () => {
 
   test('leaves a selected tab wider than the strip where it is', async () => {
     strip(260)
+    await settle()
+    expect(scroll).toBe(0)
+  })
+
+  test('leaves the strip alone while keyboard focus is in it', async () => {
+    strip(60)
+    await settle()
+    tabsOf()[1]!.focus()
+    tabsOf()[4]!.setAttribute('data-w', '90')
+    tabsOf()[4]!.textContent = 'Mail 4'
     await settle()
     expect(scroll).toBe(0)
   })
