@@ -14,7 +14,7 @@ export const rows: readonly RowDef[] = [
     id: 'page-symbols',
     order: 440,
     label: 'public value symbols, ./page (exact, export-surface shard)',
-    ceiling: 43,
+    ceiling: 44,
     measure: () => readSurface()['./page']?.length ?? 0,
   },
   {
@@ -22,7 +22,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 441,
     label: 'page, whole barrel (gzip B minus base0, src/page, peers bundled)',
-    ceiling: 190646,
+    ceiling: 191359,
     measure: () => measureSource(reExportAll({ page: 'page/index' })),
   },
 ]

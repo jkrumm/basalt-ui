@@ -1,0 +1,1 @@
+This release fixes code blocks, chats and charts, and lets a page declare a short reading pane to the screenshot check. A code block's first highlighting no longer freezes WebKit, the wheel over a chat's latest button scrolls the thread, and Enter selects a chart's focused datum.

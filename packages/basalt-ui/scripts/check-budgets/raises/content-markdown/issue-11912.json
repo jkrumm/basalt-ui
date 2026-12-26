@@ -1,5 +1,0 @@
-{
-  "by": 485,
-  "reason": "CodeBlock paints plain first and slices a grammar's first pass, with a JavaScript-engine fallback for a host that refuses wasm",
-  "repo": "basalt-ui"
-}

@@ -1,5 +1,0 @@
-{
-  "by": 2960,
-  "reason": "Issue 11871: the three-kind fixture dropped d3-scale (13,468 B less), so the scaleQuantize Heatmap draws its fill steps with now brings d3-scale, d3-format and d3-color itself.",
-  "repo": "basalt-ui"
-}
