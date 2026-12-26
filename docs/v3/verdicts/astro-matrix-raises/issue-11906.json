@@ -1,0 +1,16 @@
+{
+  "reason": "Base UI 1.10 ships more code in the same parts (project Issue 11906)",
+  "by": {
+    "controls.js": 3502,
+    "controls.further": 3502,
+    "control-home.js": 4073,
+    "control-home.further": 3340,
+    "select.js": 3451,
+    "select.further": 3762,
+    "form-layout.js": 3619,
+    "family:forms.visible": 4884,
+    "family:forms.idle": 4002,
+    "family:forms.load": 4002,
+    "family:forms.only": 4002
+  }
+}
