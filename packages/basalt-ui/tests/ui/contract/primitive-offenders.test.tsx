@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { checkPrimitive } from '../../../src/ui/primitive.contract'
 import * as noSlot from './fixtures/no-slot'
 import * as random from './fixtures/random'
+import * as straySlot from './fixtures/stray-slot'
 
 describe('primitive contract offenders', () => {
   test('a part without data-slot fails', async () => {
@@ -21,5 +22,17 @@ describe('primitive contract offenders', () => {
   test('a slot missing from SLOTS fails', async () => {
     const violations = await checkPrimitive({ name: 'random', exports: random, slots: [] })
     expect(violations.join('\n')).toContain('not listed in SLOTS')
+  })
+
+  test('a data-slot no SLOTS entry lists, and a listed slot with no export, fail', async () => {
+    const violations = await checkPrimitive({
+      name: 'stray-slot',
+      exports: straySlot,
+      slots: ['stray-slot', 'gone'],
+    })
+    expect(violations).toEqual([
+      'stray-slot: SLOTS lists "gone", not exported',
+      'stray-slot: writes data-slot "stray", not listed in SLOTS.stray-slot',
+    ])
   })
 })
