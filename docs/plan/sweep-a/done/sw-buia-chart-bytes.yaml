@@ -6,6 +6,8 @@ seat:
   effort: medium
   why: 'Seat: opus because scale arithmetic must match d3 and the token module graph feeds every bundle.'
 after: [sw-buib-dead-tokens, sw-buib-raises-fold, sw-buia-chart-hover, sw-buia-budget-files]
+issue: 11871
+outcome: done
 facts:
   why: |-
     Every chart on CartesianChart ships d3-scale with d3-color, d3-format and d3-interpolate for the one case y.scale 'log': 7.9 kB gzip of 175 kB. It also ships the palette derivation, up to 6.6 kB, because BASALT reads six spacing numbers from a module that derives the palette while it loads. Both figures are cut out of a recorded bundle, not a rebuild. The rest is mostly the engine and chart features: halving is not in reach.
