@@ -50,7 +50,8 @@ RUN_TMP=$(mktemp -d)
 export BUN_TMPDIR="$RUN_TMP"
 # A fresh install resolves under a three-day release cooldown, so the gate grades the artifact and not a
 # transitive release of minutes ago (`@astrojs/vite-plugin-astro` 0.1.5 broke the pinned astro 7.4.13).
-# Every install here goes through `cooldown_bun` (cooldown-install.sh).
+# Every install here goes through `cooldown_bun`, and every command that installs by itself through
+# `cooldown_run` (cooldown-install.sh).
 . scripts/cooldown-install.sh
 export XDG_CONFIG_HOME="$RUN_TMP"
 APP=$(mktemp -d)
@@ -97,7 +98,7 @@ echo '{ "name": "pack-tokens", "private": true, "type": "module", "scripts": { "
 # The app a tokens install is: one stylesheet of its own over the shipped sheet.
 mkdir -p src && printf "@import './tokens.css';\n" >src/app.css
 quiet cooldown_bun add "$TGZ"
-quiet ./node_modules/.bin/basalt-ui init --profile tokens --root src
+quiet cooldown_run ./node_modules/.bin/basalt-ui init --profile tokens --root src
 no_engine
 frozen
 quiet ./node_modules/.bin/basalt-ui doctor
@@ -166,7 +167,7 @@ quiet cooldown_bun add "react@$REACT" "react-dom@$REACT"
 quiet cooldown_bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" \
   "@types/react@$TYPES_REACT" "@types/react-dom@$TYPES_REACT"
 quiet cooldown_bun add "$TGZ"
-quiet ./node_modules/.bin/basalt-ui init --profile app --root src
+quiet cooldown_run ./node_modules/.bin/basalt-ui init --profile app --root src
 [ "$(./node_modules/.bin/tsc -v)" = "Version $TS" ] || { echo "FAILED: init did not install TypeScript $TS"; ./node_modules/.bin/tsc -v; exit 1; }
 [ -f src/routes/_app/index.tsx ] || { echo "FAILED: init wrote no start page"; exit 1; }
 for gone in src/App.tsx src/App.css; do [ ! -e "$gone" ] || { echo "FAILED: init kept create-vite's $gone"; exit 1; }; done
@@ -288,7 +289,7 @@ case "$fix" in
   *) echo "FAILED: the gate's line does not add $QUERY at its declared range: $fix"; echo "$out"; exit 1 ;;
 esac
 case "$fix" in *--exact*) echo "FAILED: the gate's line saves a range with --exact: $fix"; exit 1 ;; esac
-quiet bash -c "$fix"
+quiet cooldown_run bash -c "$fix"
 quiet bun run build
 echo "missing peer: doctor and the gate name it; the gate's line ($fix) restores the build"
 
@@ -353,7 +354,7 @@ mkdir -p src/pages public
 cp "$PKG/tests/fixtures/stock/create-astro/minimal.index.astro" src/pages/index.astro
 echo '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>' >public/favicon.svg
 printf '{\n  "extends": "astro/tsconfigs/strict",\n  "include": [".astro/types.d.ts", "**/*"],\n  "exclude": ["dist"]\n}\n' >tsconfig.json
-quiet ./node_modules/.bin/basalt-ui init --profile site --root src
+quiet cooldown_run ./node_modules/.bin/basalt-ui init --profile site --root src
 grep -qF 'react(), basaltAstro()' astro.config.mjs || { echo "FAILED: init did not wire basaltAstro()"; cat astro.config.mjs; exit 1; }
 head -1 astro.config.mjs | grep -qxF '// @ts-check' || { echo "FAILED: init dropped the // @ts-check line"; exit 1; }
 [ -f src/layouts/Layout.astro ] || { echo "FAILED: init wrote no layout"; exit 1; }
@@ -525,7 +526,7 @@ quiet cooldown_bun add --dev "vite@$VITE" "@vitejs/plugin-react@$PLUGIN_REACT" "
 # A copy that loses .basalt/: the catalog alone knows the real 2.x files, rendered rule paths and all.
 cp -R "$OLD/." "$LOST/"
 quiet cooldown_bun add --exact "$TGZ"
-quiet ./node_modules/.bin/basalt-ui init --profile app
+quiet cooldown_run ./node_modules/.bin/basalt-ui init --profile app
 (
   cd "$LOST"
   rm -rf .basalt node_modules
@@ -578,7 +579,7 @@ if grep -qF '✖ 13' <<<"$out"; then echo "FAILED: a 2.x leftover remains after 
 rm -rf src/main.tsx src/routes src/lib/nav.tsx src/routeTree.gen.ts
 cp "$STOCK/vite.config.ts" vite.config.ts
 cp "$STOCK/src/main.tsx" src/main.tsx
-quiet ./node_modules/.bin/basalt-ui init --profile app
+quiet cooldown_run ./node_modules/.bin/basalt-ui init --profile app
 quiet ./node_modules/.bin/basalt-ui doctor
 quiet ./node_modules/.bin/basalt-ui sync --check
 echo "2.x: init took the 2.x manifest, doctor named each step and passes once none is left"
