@@ -23,6 +23,10 @@ msgstr "概览（dogfood 周期 5）"
 msgid "Mentions"
 msgstr "提及"
 
+#: src/demo/all-pages.ts
+msgid "Tree"
+msgstr "树"
+
 #: src/demo/kit-projects.ts
 msgid "Other"
 msgstr "其他"
@@ -32,11 +36,16 @@ msgstr "其他"
 msgid "On order"
 msgstr "已订购"
 
+#: src/demo/all-pages.ts
+msgid "Faces, stacks and titles for people and objects."
+msgstr "人物与对象的头像、堆叠和标题。"
+
 #: src/routes/overview.tsx
 msgid "Top projects"
 msgstr "热门项目"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
+#: src/demo/all-pages.ts
 msgid "Projects"
 msgstr "项目"
 
@@ -45,9 +54,13 @@ msgstr "项目"
 msgid "On track"
 msgstr "进度正常"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Rebuilt references"
 msgstr "重建的参考"
+
+#: src/demo/all-pages.ts
+msgid "Fields that pick from long or slow lists."
+msgstr "用于从长列表或慢速列表中选择的字段。"
 
 #: src/routes/overview.tsx
 msgid "No project served a request yet."
@@ -68,6 +81,10 @@ msgstr "落后"
 #: src/demo/overlays.tsx
 msgid "The previous version takes the traffic again; you can deploy this one later."
 msgstr "上一版本将重新接收流量；您可以稍后再部署此版本。"
+
+#: src/demo/all-pages.ts
+msgid "Button variants, sizes, states and groups."
+msgstr "按钮的变体、尺寸、状态和分组。"
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
@@ -93,7 +110,7 @@ msgstr "本周已发布"
 msgid "Density"
 msgstr "密度"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "The demo signs in with demo and demo."
 msgstr "演示以 demo 和 demo 登录。"
 
@@ -121,6 +138,10 @@ msgstr "工单"
 #: src/routes/settings.tsx
 msgid "Search settings"
 msgstr "搜索设置"
+
+#: src/demo/all-pages.ts
+msgid "Notes"
+msgstr "备注"
 
 #: src/demo/overlays.tsx
 msgid "Roll back this deploy?"
@@ -180,7 +201,7 @@ msgstr "跟随系统主题"
 msgid "Export CSV"
 msgstr "导出 CSV"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Inbound leads"
 msgstr "入站线索"
 
@@ -237,6 +258,10 @@ msgstr "城市"
 msgid "Shown to your team. Saved together."
 msgstr "对团队可见。一并保存。"
 
+#: src/demo/all-pages.ts
+msgid "Content"
+msgstr "内容"
+
 #: src/cycle/shell-6/settings-page.tsx
 msgid "A deploy failed"
 msgstr "部署失败"
@@ -269,7 +294,7 @@ msgstr "记录 {id}"
 #: src/auth/register-page.tsx
 #: src/auth/sign-in-page.tsx
 #: src/components/route-error.tsx
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 #: src/routes/sign-in.tsx
 msgid "Sign in"
 msgstr "登录"
@@ -306,6 +331,10 @@ msgstr "重试"
 #: src/routes/overview.tsx
 msgid "Range"
 msgstr "范围"
+
+#: src/demo/all-pages.ts
+msgid "Profile, notifications and billing, each at its own address."
+msgstr "个人资料、通知和账单，各自有独立地址。"
 
 #: src/demo/kit-marks.ts
 msgid "At risk"
@@ -445,6 +474,10 @@ msgstr "密码"
 msgid "Last 24 h"
 msgstr "过去24小时"
 
+#: src/demo/all-pages.ts
+msgid "An article with headings, code and callouts."
+msgstr "包含标题、代码和提示框的文章。"
+
 #: src/demo/kit-marks.ts
 msgid "Failing"
 msgstr "故障中"
@@ -456,6 +489,10 @@ msgstr "进度偏离"
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Issued"
 msgstr "已开具"
+
+#: src/demo/all-pages.ts
+msgid "What a page shows while loading, empty or failed."
+msgstr "页面在加载中、为空或失败时的显示。"
 
 #: src/demo/part-facts.ts
 msgid "Reorder at"
@@ -508,6 +545,7 @@ msgstr "{at}：潮位 {0} m"
 msgid "No requests served in the last 30 days."
 msgstr "近 30 天未处理任何请求。"
 
+#: src/demo/all-pages.ts
 #: src/routes/settings.tsx
 msgid "Account"
 msgstr "账户"
@@ -523,6 +561,10 @@ msgstr "定价"
 #: src/demo/router-week.ts
 msgid "Chat"
 msgstr "对话"
+
+#: src/demo/all-pages.ts
+msgid "The same navigation as a row in the header."
+msgstr "与页眉中一行相同的导航。"
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Outstanding"
@@ -572,6 +614,10 @@ msgstr "工具链"
 msgid "How the interface looks and speaks. Every change applies at once."
 msgstr "界面的外观与语言。每项更改即时生效。"
 
+#: src/demo/all-pages.ts
+msgid "Companies to call this week, by buying intent."
+msgstr "本周需要回访的公司，按购买意向排序。"
+
 #: src/routes/settings.tsx
 msgid "Comfortable"
 msgstr "宽松"
@@ -588,9 +634,17 @@ msgstr "下次调用失败"
 msgid "Most since March"
 msgstr "3 月以来最高"
 
+#: src/demo/all-pages.ts
+msgid "States"
+msgstr "状态"
+
 #: src/demo/part-facts.ts
 msgid "Stock"
 msgstr "库存"
+
+#: src/demo/all-pages.ts
+msgid "Lists and pickers as popups on a desktop and sheets on a phone."
+msgstr "列表与选择器在桌面端为弹出层，在手机端为底部面板。"
 
 #: src/auth/sign-in-page.tsx
 msgid "Sign in with {demoUser} and {demoPassword}."
@@ -620,6 +674,10 @@ msgstr "按周订单额，已收货与未结"
 #: src/auth/sign-in-page.tsx
 msgid "Enter a full address, like ada@example.com."
 msgstr "请输入完整地址，例如 ada@example.com。"
+
+#: src/demo/all-pages.ts
+msgid "A record opened over the list it came from."
+msgstr "在来源列表上方打开的记录。"
 
 #: src/demo/cbbi.ts
 msgid "The price against the long-run logarithmic trend band: high means near the top of the band."
@@ -675,9 +733,17 @@ msgstr "薄雾"
 msgid "Cards"
 msgstr "卡片"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Service visits"
 msgstr "服务访问"
+
+#: src/demo/all-pages.ts
+msgid "Text inputs"
+msgstr "文本输入"
+
+#: src/demo/all-pages.ts
+msgid "Dates and numbers"
+msgstr "日期与数字"
 
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Now"
@@ -687,6 +753,7 @@ msgstr "当前"
 msgid "No order is open."
 msgstr "没有未结订单。"
 
+#: src/demo/all-pages.ts
 #: src/demo/nav-model.tsx
 msgid "Forms"
 msgstr "表单"
@@ -716,10 +783,18 @@ msgstr "创建您的账户"
 msgid "error"
 msgstr "错误"
 
+#: src/demo/all-pages.ts
+msgid "Shell and overlays"
+msgstr "外壳与浮层"
+
 #: src/cycle/state-4/invoices-store.ts
 #: src/routes/overview.tsx
 msgid "Last 7 days"
 msgstr "过去7天"
+
+#: src/demo/all-pages.ts
+msgid "A form that creates an account in the demo."
+msgstr "在演示中创建账户的表单。"
 
 #: src/components/route-error.tsx
 msgid "Your session ended. Sign in again to continue."
@@ -740,6 +815,12 @@ msgstr "每日开票量"
 #: src/demo/deploys.ts
 msgid "Run the test suite"
 msgstr "运行测试套件"
+
+#: src/demo/nav-model.tsx
+#: src/demo/palette-sources.ts
+#: src/routes/all.tsx
+msgid "All pages"
+msgstr "全部页面"
 
 #: src/routes/cards.tsx
 msgid "Failure rate"
@@ -809,6 +890,10 @@ msgstr "摘要"
 msgid "Ride windows"
 msgstr "乘车时段"
 
+#: src/demo/all-pages.ts
+msgid "Figures that wear the colors of their lines in the chart."
+msgstr "数值以图表中对应线条的颜色显示。"
+
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "in 3 projects, 1 more checking"
 msgstr "位于 3 个项目中，另有 1 个检查中"
@@ -837,6 +922,10 @@ msgstr "现有库存"
 msgid "Send reset link"
 msgstr "发送重置链接"
 
+#: src/demo/all-pages.ts
+msgid "Reorder workflow"
+msgstr "补货工作流"
+
 #: src/demo/kit-photo-detail.tsx
 #: src/routes/cards.tsx
 msgid "Today"
@@ -849,6 +938,10 @@ msgstr "最近一次失败"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Basics"
 msgstr "基本信息"
+
+#: src/demo/nav-model.tsx
+msgid "Index"
+msgstr "索引"
 
 #: src/demo/kit-photos.ts
 msgid "Rejected"
@@ -896,6 +989,10 @@ msgstr "集群概览"
 msgid "Invoices"
 msgstr "发票"
 
+#: src/demo/all-pages.ts
+msgid "Avatars"
+msgstr "头像"
+
 #. placeholder {0}: row.id
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Edit invoice {0}"
@@ -918,7 +1015,7 @@ msgid "Hosting"
 msgstr "托管"
 
 #: src/auth/sign-in-page.tsx
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 #: src/routes/register.tsx
 msgid "Register"
 msgstr "注册"
@@ -932,6 +1029,10 @@ msgstr "检出提交"
 msgid "On hold"
 msgstr "暂停"
 
+#: src/demo/all-pages.ts
+msgid "Products against their sales, margin and discount limits."
+msgstr "产品的销售额、利润率与折扣上限对比。"
+
 #: src/routes/settings.tsx
 msgid "Enter an email address."
 msgstr "请输入电子邮箱地址。"
@@ -939,6 +1040,10 @@ msgstr "请输入电子邮箱地址。"
 #: src/routes/settings.tsx
 msgid "A CSV of every run and its logs, mailed when it is ready."
 msgstr "每次运行及其日志的 CSV，准备就绪后发送邮件。"
+
+#: src/demo/all-pages.ts
+msgid "Charts and dashboards"
+msgstr "图表与仪表盘"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Origin"
@@ -996,6 +1101,14 @@ msgstr "部署"
 msgid "Forgot your password?"
 msgstr "忘记密码？"
 
+#: src/demo/all-pages.ts
+msgid "Schedule"
+msgstr "日程"
+
+#: src/demo/all-pages.ts
+msgid "A home’s car charging, power price and solar share."
+msgstr "住宅的电动车充电、电价与太阳能占比。"
+
 #: src/scenarios/ScenarioView.tsx
 msgid "No scenario named \"{name}\""
 msgstr "未找到名为“{name}”的场景"
@@ -1024,6 +1137,10 @@ msgstr "导出"
 msgid "vs last week"
 msgstr "对比上周"
 
+#: src/demo/all-pages.ts
+msgid "Overlays"
+msgstr "浮层"
+
 #: src/components/route-error.tsx
 msgid "Signed out"
 msgstr "已退出登录"
@@ -1031,6 +1148,10 @@ msgstr "已退出登录"
 #: src/demo/overlays.tsx
 msgid "Deploy steps"
 msgstr "部署步骤"
+
+#: src/demo/all-pages.ts
+msgid "Buttons"
+msgstr "按钮"
 
 #: src/demo/start/company.tsx
 msgctxt "purchase order"
@@ -1083,6 +1204,10 @@ msgstr "供应商准时率"
 msgid "Amount"
 msgstr "金额"
 
+#: src/demo/nav-model.tsx
+msgid "Examples"
+msgstr "示例"
+
 #: src/auth/sign-in-page.tsx
 msgid "Enter your password."
 msgstr "请输入密码。"
@@ -1116,6 +1241,10 @@ msgstr "已发送至警报地址。"
 msgid "Added"
 msgstr "新增"
 
+#: src/demo/all-pages.ts
+msgid "Choices"
+msgstr "选项"
+
 #: src/demo/cbbi.ts
 msgid "50 to 25 BTC"
 msgstr "50 至 25 BTC"
@@ -1123,6 +1252,10 @@ msgstr "50 至 25 BTC"
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "snapshot · via vol-77aa"
 msgstr "快照 · 经由 vol-77aa"
+
+#: src/demo/all-pages.ts
+msgid "Tables and records"
+msgstr "表格与记录"
 
 #. placeholder {0}: windows.length
 #: src/scenarios/linked-windows/LinkedWindows.tsx
@@ -1136,6 +1269,10 @@ msgstr "按跳数划分的资源"
 #: src/routes/settings.tsx
 msgid "Deploy results and replies that reach your inbox."
 msgstr "发送到收件箱的部署结果和回复。"
+
+#: src/demo/all-pages.ts
+msgid "Error budgets of services, with the ones that page."
+msgstr "各服务的错误预算，标出会触发告警的服务。"
 
 #: src/demo/deploys.ts
 msgid "Probe the health check"
@@ -1165,6 +1302,14 @@ msgstr "通知"
 #: src/demo/deploy-menus.tsx
 msgid "Incident notes"
 msgstr "事件记录"
+
+#: src/demo/all-pages.ts
+msgid "Which jobs are failing, since when and how slow."
+msgstr "哪些任务失败、从何时开始以及多慢。"
+
+#: src/demo/all-pages.ts
+msgid "One set of tasks as a chain, a nested table and a flat table."
+msgstr "一组任务，分别以链条、嵌套表格和扁平表格呈现。"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "security group"
@@ -1215,7 +1360,7 @@ msgstr "发票"
 msgid "Fades replace slides and zooms."
 msgstr "淡入淡出替代滑动与缩放。"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "底价"
 
@@ -1226,6 +1371,10 @@ msgstr "文件"
 #: src/routes/settings.tsx
 msgid "Display and language"
 msgstr "显示与语言"
+
+#: src/demo/all-pages.ts
+msgid "A week of deliveries and calls, with each entry at its own address."
+msgstr "一周的配送与来电记录，每条都有独立地址。"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Affected"
@@ -1313,9 +1462,17 @@ msgstr "{scope}，90天，最新优先"
 msgid "Succeeded"
 msgstr "成功"
 
+#: src/demo/all-pages.ts
+msgid "Ad campaigns against their budget and return target."
+msgstr "广告投放与预算及回报目标的对比。"
+
 #: src/demo/commands.ts
 msgid "Demo"
 msgstr "演示"
+
+#: src/demo/all-pages.ts
+msgid "Dependency chain"
+msgstr "依赖链"
 
 #: src/components/route-error.tsx
 msgid "Try again"
@@ -1324,6 +1481,18 @@ msgstr "重试"
 #: src/demo/deploy-menus.tsx
 msgid "Mark reviewed"
 msgstr "标记为已审核"
+
+#: src/demo/all-pages.ts
+msgid "Selects, segmented controls, radios and checkboxes."
+msgstr "下拉选择、分段控件、单选框和复选框。"
+
+#: src/demo/all-pages.ts
+msgid "The regions of a card in their loading, empty and error states."
+msgstr "卡片各区域在加载、空和错误状态下的样式。"
+
+#: src/demo/all-pages.ts
+msgid "A screen with its own frame and a rail of panels."
+msgstr "带有自身框架和面板导轨的页面。"
 
 #: src/demo/peek-layer.tsx
 #: src/routes/peek.$id.tsx
@@ -1384,6 +1553,10 @@ msgstr "仅统计工单而非会话：{span} 内任一时刻的最大值及其�
 msgid "You"
 msgstr "您"
 
+#: src/demo/all-pages.ts
+msgid "Frames"
+msgstr "框架"
+
 #: src/demo/start/company.tsx
 msgid "in {orderCount} orders"
 msgstr "共{orderCount}笔订单"
@@ -1428,6 +1601,10 @@ msgstr "利润率"
 msgid "Duration"
 msgstr "耗时"
 
+#: src/demo/all-pages.ts
+msgid "Own cells"
+msgstr "自有单元格"
+
 #: src/demo/kit-photos.ts
 msgid "Alps"
 msgstr "阿尔卑斯山"
@@ -1449,6 +1626,10 @@ msgstr "回滚 {service}"
 msgid "Plan row"
 msgstr "计划行"
 
+#: src/demo/all-pages.ts
+msgid "Accounts as a tree on a record page."
+msgstr "记录页面中以树形展示的账户。"
+
 #: src/demo/cbbi.ts
 msgid "near a bottom"
 msgstr "接近底部"
@@ -1461,7 +1642,7 @@ msgstr "下一次调用将失败。刷新即可查看。"
 msgid "Overview view"
 msgstr "概览视图"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Product KPIs"
 msgstr "产品关键指标"
 
@@ -1472,6 +1653,10 @@ msgstr "无此零件。"
 #: src/demo/cbbi.ts
 msgid "near a top"
 msgstr "接近顶部"
+
+#: src/demo/all-pages.ts
+msgid "Page controls"
+msgstr "页面控件"
 
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Since"
@@ -1513,6 +1698,10 @@ msgstr "工厂未响应"
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "Infrastructure"
 msgstr "基础设施"
+
+#: src/demo/all-pages.ts
+msgid "Series figures"
+msgstr "系列数值"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "Longest past typical first"
@@ -1578,6 +1767,10 @@ msgstr "每日失败率，目标 10 %"
 #: src/routes/settings.tsx
 msgid "Reduce motion"
 msgstr "减少动态效果"
+
+#: src/demo/all-pages.ts
+msgid "Top layout"
+msgstr "顶部布局"
 
 #: src/demo/deploy-menus.tsx
 msgid "Ship, watch, roll back"
@@ -1711,6 +1904,14 @@ msgstr "导出、登录策略与移除。"
 msgid "Workspace"
 msgstr "工作区"
 
+#: src/demo/all-pages.ts
+msgid "View tabs and filters over a table of photos."
+msgstr "照片表格上的视图标签与筛选。"
+
+#: src/demo/all-pages.ts
+msgid "Text and files"
+msgstr "文本与文件"
+
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "volume · via i-0a1b2c"
 msgstr "卷 · 经由 i-0a1b2c"
@@ -1733,11 +1934,15 @@ msgstr "集合"
 msgid "Preferences"
 msgstr "偏好设置"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Job health tiles"
 msgstr "任务健康卡片"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
+msgid "Option lists"
+msgstr "选项列表"
+
+#: src/demo/all-pages.ts
 msgid "Campaign performance"
 msgstr "活动表现"
 
@@ -1810,6 +2015,10 @@ msgstr "发票"
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Issues, vs 7 days ago"
 msgstr "工单，对比 7 天前"
+
+#: src/demo/all-pages.ts
+msgid "Looks"
+msgstr "外观"
 
 #: src/demo/start/company.tsx
 msgid "{out, plural, one {# out} other {# out}}"
@@ -1943,9 +2152,17 @@ msgstr "状态"
 msgid "EU"
 msgstr "欧盟"
 
+#: src/demo/all-pages.ts
+msgid "Date pickers, sliders and number formats."
+msgstr "日期选择器、滑块和数字格式。"
+
 #: src/demo/kit-photo-detail.tsx
 msgid "Camera"
 msgstr "相机"
+
+#: src/demo/all-pages.ts
+msgid "Counted tiles and tabs that filter a table of companies."
+msgstr "带计数的磁贴和标签，用于筛选公司表格。"
 
 #: src/routes/settings.tsx
 msgid "See plans"
@@ -1978,6 +2195,10 @@ msgstr "场景"
 #: src/cycle/shell-6/settings-page.tsx
 msgid "Rolling"
 msgstr "滚动"
+
+#: src/demo/all-pages.ts
+msgid "Inspector aside"
+msgstr "检查器侧栏"
 
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
@@ -2027,6 +2248,10 @@ msgstr "请至少使用 8 个字符。"
 msgid "Each window row holds the hours it spans: point at it or step onto it to hold the run."
 msgstr "每个窗口行展示其跨越的小时数：指向或移至其上即可保持运行状态。"
 
+#: src/demo/all-pages.ts
+msgid "Panel rail"
+msgstr "面板导轨"
+
 #: src/routes/settings.tsx
 msgid "Weekly digest"
 msgstr "每周摘要"
@@ -2046,6 +2271,10 @@ msgstr "窗口内峰值 {peakWord}"
 #: src/cycle/shell-6/services-page.tsx
 msgid "Service"
 msgstr "服务"
+
+#: src/demo/all-pages.ts
+msgid "Account settings"
+msgstr "账户设置"
 
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/cycle/shell-6/overview-page.tsx
@@ -2090,7 +2319,7 @@ msgstr "请输入地址，例如 oncall@example.com。"
 msgid "Uptime"
 msgstr "可用率"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Run history"
 msgstr "运行历史"
 
@@ -2107,6 +2336,14 @@ msgstr "已保持 {held}h"
 msgid "Reorder"
 msgstr "补货"
 
+#: src/demo/all-pages.ts
+msgid "A workflow drawn on a canvas, with a panel of open issues."
+msgstr "画布上的工作流，旁边是未结工单面板。"
+
+#: src/demo/all-pages.ts
+msgid "Record tree"
+msgstr "记录树"
+
 #: src/routes/settings.tsx
 msgid "Exports"
 msgstr "导出"
@@ -2116,6 +2353,7 @@ msgid "We send a link that sets a new password."
 msgstr "我们将发送用于设置新密码的链接。"
 
 #: src/demo/nav-model.tsx
+#: src/routes/index.tsx
 msgid "Start"
 msgstr "开始"
 
@@ -2151,6 +2389,10 @@ msgstr "使用默认值"
 #: src/routes/settings.tsx
 msgid "Saving"
 msgstr "保存中"
+
+#: src/demo/all-pages.ts
+msgid "Changed files"
+msgstr "已更改的文件"
 
 #: src/demo/start/company.tsx
 msgid "{number} received from {supplier}"
@@ -2234,6 +2476,10 @@ msgstr "{day} 平均值"
 msgid "Moon up all night"
 msgstr "整夜月出"
 
+#: src/demo/all-pages.ts
+msgid "A price floor over time, with an alert."
+msgstr "随时间变化的价格下限，附带提醒。"
+
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issue {ref}"
 msgstr "工单 {ref}"
@@ -2258,6 +2504,10 @@ msgstr "邮件"
 #: src/demo/part-facts.ts
 msgid "No action"
 msgstr "无操作"
+
+#: src/demo/all-pages.ts
+msgid "A list of notes, with the open one beside it."
+msgstr "笔记列表，旁边显示已打开的笔记。"
 
 #. placeholder {0}: items.length
 #: src/demo/kit-marks.ts
@@ -2293,7 +2543,7 @@ msgstr "已删除"
 msgid "People talking to you."
 msgstr "与您对话的人。"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Energy"
 msgstr "能源"
 
@@ -2361,6 +2611,10 @@ msgstr "生产环境"
 msgid "A lead works on it now: the Issue is in the working state and holds a seat. The count is of Issues, not sessions."
 msgstr "负责人正在处理：工单处于进行中状态并占用一个席位。统计的是工单数，而非会话数。"
 
+#: src/demo/all-pages.ts
+msgid "Scheduled jobs at the start of a shift."
+msgstr "轮班开始时的计划任务。"
+
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Issues over time"
 msgstr "工单随时间变化"
@@ -2368,11 +2622,6 @@ msgstr "工单随时间变化"
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "Count"
 msgstr "数量"
-
-#: src/demo/nav-model.tsx
-#: src/routes/index.tsx
-msgid "Tour"
-msgstr "导览"
 
 #: src/scenarios/row-list/RowListScenario.tsx
 msgid "separator: hairline"
@@ -2390,6 +2639,7 @@ msgstr "最多160个字符。"
 msgid "Factory"
 msgstr "工厂"
 
+#: src/demo/all-pages.ts
 #: src/routes/peek.$id.tsx
 msgid "Peek"
 msgstr "速览"
@@ -2413,6 +2663,10 @@ msgstr "部署失败"
 #: src/routes/settings.tsx
 msgid "Row height in lists and tables."
 msgstr "列表与表格中的行高。"
+
+#: src/demo/all-pages.ts
+msgid "The facts of the selected row in a side panel."
+msgstr "侧边面板中所选行的详细信息。"
 
 #: src/components/route-pending.tsx
 msgid "Loading this page."
@@ -2463,6 +2717,10 @@ msgstr "全部健康"
 msgid "Single sign-on"
 msgstr "单点登录"
 
+#: src/demo/all-pages.ts
+msgid "Code and configuration changes, line by line."
+msgstr "代码与配置变更，逐行显示。"
+
 #: src/demo/peek-layer.tsx
 msgid "Copy link"
 msgstr "复制链接"
@@ -2491,11 +2749,11 @@ msgstr "打开报告"
 msgid "on time, last 12 months"
 msgstr "准时，近12个月"
 
-#: src/demo/start/more-pages.tsx
-msgid "Account pages"
-msgstr "账户页面"
+#: src/demo/all-pages.ts
+msgid "Today’s design beside a proposed one, on the same parts."
+msgstr "当前设计与提案并排对比，使用相同的零件。"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Reliability index"
 msgstr "可靠性指数"
 
@@ -2507,6 +2765,10 @@ msgstr "警报地址"
 #: src/demo/start/company.tsx
 msgid "Ledger"
 msgstr "账本"
+
+#: src/demo/all-pages.ts
+msgid "Table cells the app draws itself, still sortable and filterable."
+msgstr "应用自行绘制的表格单元格，仍可排序和筛选。"
 
 #: src/demo/kit-photo-detail.tsx
 msgid "Verdict"
@@ -2524,6 +2786,14 @@ msgstr "四种行样式，默认安静：仅靠间距与底色，细线仅在需
 msgid "Feedback"
 msgstr "反馈"
 
+#: src/demo/all-pages.ts
+msgid "A file tree with icons, colors, sorting and favorites."
+msgstr "带图标、颜色、排序和收藏的文件树。"
+
+#: src/demo/all-pages.ts
+msgid "Text fields and selects in every state."
+msgstr "各种状态下的文本框和下拉选择。"
+
 #: src/demo/commands.ts
 msgid "Switch to dark theme"
 msgstr "切换到深色主题"
@@ -2540,6 +2810,10 @@ msgstr "每周一发送一封邮件。"
 msgid "Bin"
 msgstr "料箱"
 
+#: src/demo/all-pages.ts
+msgid "Contractor visits for kitchens over three weeks."
+msgstr "三周内厨房装修的施工人员上门安排。"
+
 #: src/cycle/shell-6/services-page.tsx
 msgid "Duration, s"
 msgstr "耗时，s"
@@ -2552,9 +2826,17 @@ msgstr "小时"
 msgid "Close"
 msgstr "关闭"
 
-#: src/demo/start/more-pages.tsx
+#: src/demo/all-pages.ts
 msgid "Prospects"
 msgstr "潜在客户"
+
+#: src/demo/all-pages.ts
+msgid "A wide project table with ten columns."
+msgstr "十列的宽项目表格。"
+
+#: src/demo/all-pages.ts
+msgid "Leads from forms, chat and demo requests."
+msgstr "来自表单、聊天和演示请求的线索。"
 
 #: src/demo/commands.ts
 msgid "Greet user (sequence)"
@@ -2595,3 +2877,7 @@ msgstr "最早"
 #: src/routes/settings.tsx
 msgid "Danger zone"
 msgstr "危险区"
+
+#: src/routes/all.tsx
+msgid "The rail holds the example pages. These are the other pages, most of them built around one part."
+msgstr "导轨列出示例页面，这里是其他页面，其中大多数围绕单一零件构建。"

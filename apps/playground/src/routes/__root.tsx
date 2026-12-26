@@ -9,7 +9,7 @@
  *
  * Page content renders through `<Outlet />`; each destination is a file route under `routes/`.
  * The app's one `CommandPalette` sits inside the shell: it lists every nav destination and the
- * commands of `demo/commands.ts`, searches the suppliers (`demo/palette-sources.ts`), takes `Mod+K`,
+ * commands of `demo/commands.ts`, searches the other pages and the suppliers (`demo/palette-sources.ts`), takes `Mod+K`,
  * and the rail's search row opens it.
  */
 import { navTarget } from 'basalt-ui/router'

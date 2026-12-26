@@ -80,9 +80,10 @@ function mountLocalized(url: string): void {
 }
 
 describe('the nav', () => {
-  test('is one section of ten stops in order, none with a column', () => {
-    expect(NAV.sections.map((s) => s.id)).toEqual(['tour'])
-    const items = NAV.sections.flatMap((s) => s.items)
+  test('is ten examples in order and then All pages, none with a column', () => {
+    expect(NAV.sections.map((s) => s.id)).toEqual(['examples', 'index'])
+    expect(NAV.sections[1]!.items.map((item) => String(item.link.to))).toEqual(['/all'])
+    const items = NAV.sections[0]!.items
     expect(items.map((item) => String(item.link.to))).toEqual([
       '/',
       '/ref/parts',
@@ -557,8 +558,7 @@ describe('the auth pages', () => {
     fireEvent.input(field('username'), { target: { value: 'demo' } })
     fireEvent.input(field('current-password'), { target: { value: 'demo' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByText('Account pages')).toBeDefined()
-    expect(document.querySelector('[data-slot="shell-main"]')).not.toBeNull()
+    await waitFor(() => expect(document.querySelector('[data-slot="shell-main"]')).not.toBeNull())
   })
 
   test('sign in: blur and submit check a field', async () => {
@@ -590,39 +590,31 @@ describe('the auth pages', () => {
     ).toBeDefined()
     fireEvent.input(field('email'), { target: { value: 'ada@example.com' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
-    expect(await screen.findByText('Account pages')).toBeDefined()
+    await waitFor(() => expect(document.querySelector('[data-slot="shell-main"]')).not.toBeNull())
   })
+})
 
-  test('the landing links the ten rebuilt references, and the nav names none', async () => {
-    const slugs = [
-      'slo',
-      'run-history',
-      'campaigns',
-      'product-kpis',
-      'service-visits',
-      'prospects',
-      'inbound-leads',
-      'floor-price',
-      'job-tiles',
-      'energy',
-    ]
-    mount('/')
+describe('all pages', () => {
+  const UNLISTED = ['/cards', '/overview', '/settings']
+
+  test('the rail and All pages link every page without a parameter', async () => {
+    const router = mount('/all')
     await screen.findByText('Rebuilt references')
-    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'))
-    const paths = NAV.sections.flatMap((s) => s.items.map((item) => String(item.link.to)))
-    for (const slug of slugs) {
-      expect(hrefs).toContain(`/kit/reach/${slug}`)
-      expect(paths).not.toContain(`/kit/reach/${slug}`)
-    }
-  })
-
-  test('the landing links both pages, and the nav names neither', async () => {
-    mount('/')
-    const signIn = await screen.findByRole('link', { name: /Sign in/ })
-    expect(signIn.getAttribute('href')).toBe('/sign-in')
-    expect(screen.getByRole('link', { name: /Register/ }).getAttribute('href')).toBe('/register')
-    const paths = NAV.sections.flatMap((s) => s.items.map((item) => String(item.link.to)))
-    expect(paths).not.toContain('/sign-in')
-    expect(paths).not.toContain('/register')
+    const linked = new Set([
+      ...screen.getAllByRole('link').map((link) => link.getAttribute('href')),
+      ...NAV.sections.flatMap((s) => s.items.map((item) => String(item.link.to))),
+    ])
+    const paths = Object.keys(router.routesByPath)
+      .map((path) => path.replace(/(?<=.)\/$/, ''))
+      .filter(
+        (path) =>
+          !path.includes('$') &&
+          !path.startsWith('/cycle/') &&
+          // The account's sections are reached through their parent.
+          !path.startsWith('/kit/account/') &&
+          !UNLISTED.includes(path),
+      )
+    expect(paths.length).toBeGreaterThan(40)
+    expect(paths.filter((path) => !linked.has(path))).toEqual([])
   })
 })
