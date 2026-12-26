@@ -2,6 +2,8 @@ title: 'The doc-drift gate checks each claim once and names things that exist'
 kind: chore
 prio: 0
 after: [sw-buia-pack-once]
+issue: 11619
+outcome: done
 facts:
   why: |-
     Checks A and E of the doc-drift gate are covered by the stricter claim guard beside it. Its messages send the reader to BasaltShell, useConnectivity and two spec files, none of which exist, and all five entries of one allowlist are stale. surfaces.ts and gen-oxlint.ts still carry a preset projection and exemption lists that are empty.
