@@ -16,6 +16,11 @@ const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const IDS = ['x16-picks', 'x16-months', 'x16-share', 'x16-dots', 'x16-hours'] as const
 
 const STORY = 'kit-expr16l-labels'
+/** The zone captions each chart draws at each width; 0 where the kit drops one. */
+const CAPTIONS: Record<number, Record<'x16-picks' | 'x16-months' | 'x16-dots', number>> = {
+  [WIDE.width]: { 'x16-picks': 1, 'x16-months': 1, 'x16-dots': 1 },
+  [PHONE.width]: { 'x16-picks': 0, 'x16-months': 0, 'x16-dots': 0 },
+}
 
 type Dots = { x: number; y: number; r: number }[]
 const measured = new Map<number, Promise<{ all: Map<string, Chart>; dots: Dots }>>()
@@ -27,12 +32,19 @@ function measure(viewport: Viewport) {
     await page.raw.waitForSelector('[data-testid="x16-hours"] svg.ts-chart')
     await page.settle()
     const all = new Map((await charts(page, IDS)).map((c) => [c.id, c] as const))
-    const dots = (await page.raw.evaluate(() =>
-      [...document.querySelectorAll('[data-testid="x16-dots"] svg.ts-chart circle')].map((c) => {
+    // In the chart's own px, as `charts` measures the captions.
+    const dots = (await page.raw.evaluate(() => {
+      const svg = document.querySelector('[data-testid="x16-dots"] svg.ts-chart')!
+      const origin = svg.getBoundingClientRect()
+      return [...svg.querySelectorAll('circle')].map((c) => {
         const r = c.getBoundingClientRect()
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }
-      }),
-    )) as Dots
+        return {
+          x: r.left - origin.left + r.width / 2,
+          y: r.top - origin.top + r.height / 2,
+          r: r.width / 2,
+        }
+      })
+    })) as Dots
     return { all, dots }
   })()
   measured.set(viewport.width, found)
@@ -54,6 +66,7 @@ describe('chart labels', () => {
         const picks = all.get('x16-picks')!
         const total = values(picks).filter((m) => m.text === '92')
         expect(total).toHaveLength(1)
+        expect(captions(picks)).toHaveLength(CAPTIONS[viewport.width]!['x16-picks'])
         for (const caption of captions(picks))
           expect(meet(caption.box, total[0]!.box), 'caption over the total').toBe(false)
       })
@@ -62,6 +75,7 @@ describe('chart labels', () => {
         const { all } = await measure(viewport)
         for (const id of ['x16-picks', 'x16-months'] as const) {
           const chart = all.get(id)!
+          expect(captions(chart), id).toHaveLength(CAPTIONS[viewport.width]![id])
           for (const caption of captions(chart)) {
             for (const bar of bars(chart))
               expect(meet(caption.box, bar.box), `${id}: caption over a bar`).toBe(false)
@@ -86,12 +100,11 @@ describe('chart labels', () => {
             if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 1) overlapping += 1
         expect(overlapping).toBe(0)
         const chart = all.get('x16-dots')!
-        const svgLeft = chart.marks.length === 0 ? 0 : 0
+        expect(dots.length, 'dots drawn').toBeGreaterThan(0)
+        expect(captions(chart)).toHaveLength(CAPTIONS[viewport.width]!['x16-dots'])
         for (const caption of captions(chart)) {
-          const covered = dots.some(
-            (d) =>
-              d.x + svgLeft > 0 &&
-              meet(caption.box, { l: d.x - d.r, r: d.x + d.r, t: d.y - d.r, b: d.y + d.r }),
+          const covered = dots.some((d) =>
+            meet(caption.box, { l: d.x - d.r, r: d.x + d.r, t: d.y - d.r, b: d.y + d.r }),
           )
           expect(covered, 'zone caption over a dot').toBe(false)
         }
