@@ -22,6 +22,8 @@ paths:
   - 'docs/v3/concepts/state-persistence-forms.md'
   - 'docs/v3/concepts/static-framework-free.md'
   - 'docs/v3/concepts/tokens-visual.md'
+issue: 10896
+outcome: done
 facts:
   why: |-
     Agents take these pages for the truth. 285 passages are wrong, repeated or needless; 91 of them make an agent act wrongly. The 14 concept pages stand above DESIGN-CORE.md in the order of precedence and 178 files of packages/ and apps/ point at them, yet 249 passages describe props, exports, defaults and gates that the shipped code does not have.
