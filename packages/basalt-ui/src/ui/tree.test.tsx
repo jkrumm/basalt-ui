@@ -6,7 +6,7 @@ import { LinkContext } from '../core/link'
 import { inAppHref } from '../core/href'
 import type { LinkComponent } from '../core/ports'
 import { Tree, treePrefs } from './tree'
-import type { TreeMove } from './tree'
+import type { TreeEdit, TreeMove } from './tree'
 
 type F = { id: string; name: string; children?: readonly F[] | 'load' }
 const FILES: F[] = [
@@ -561,4 +561,110 @@ test('sticky parents follow the scroll position after a filter cleared', async (
   await act(async () => fireEvent.change(filter, { target: { value: 'zzz' } }))
   await act(async () => fireEvent.change(filter, { target: { value: '' } }))
   expect(sticky()).toBeNull()
+})
+
+describe('Tree edit inside a loaded lazy folder', () => {
+  type Edit = TreeEdit<F>
+
+  /** A backend of one lazy folder: the items never change, only what the loader answers. */
+  function server(): { kids: F[]; load: () => Promise<readonly F[]> } {
+    const own = {
+      kids: [{ id: 'guide', name: 'guide.md' }] as F[],
+      load: async () => [...own.kids],
+    }
+    return own
+  }
+
+  async function open(edit: Edit, load: () => Promise<readonly F[]>): Promise<void> {
+    render(
+      <Tree
+        label="Files"
+        items={[{ id: 'docs', name: 'docs', children: 'load' } as F]}
+        itemLabel={(f) => f.name}
+        itemChildren={(f) => f.children}
+        loadChildren={load}
+        edit={edit}
+      />,
+    )
+    await act(async () => fireEvent.click(itemOf('docs')))
+    await waitFor(() => expect(names()).toContain('guide.md'))
+  }
+
+  async function renameTo(from: string, to: string): Promise<void> {
+    await act(async () => fireEvent.click(itemOf(from)))
+    await press(itemOf(from), 'F2')
+    const box = screen.getByRole('textbox')
+    await act(async () => fireEvent.change(box, { target: { value: to } }))
+    await act(async () => fireEvent.keyDown(box, { key: 'Enter', code: 'Enter' }))
+  }
+
+  test('a rename that returns nothing shows the new children', async () => {
+    const own = server()
+    await open(
+      {
+        rename: (_f, name) => {
+          own.kids = [{ id: 'guide', name }]
+        },
+      },
+      own.load,
+    )
+    await renameTo('guide.md', 'intro.md')
+    await waitFor(() => expect(names()).toEqual(['docs', 'intro.md']))
+  })
+
+  test('a promised write is waited for, and the old list stays meanwhile', async () => {
+    const own = server()
+    const written = Promise.withResolvers<void>()
+    await open(
+      {
+        remove: async () => {
+          await written.promise
+          own.kids = []
+        },
+      },
+      own.load,
+    )
+    await act(async () => fireEvent.click(itemOf('guide.md')))
+    await press(itemOf('guide.md'), 'Delete')
+    expect(names()).toEqual(['docs', 'guide.md'])
+    await act(async () => written.resolve())
+    await waitFor(() => expect(names()).toEqual(['docs']))
+  })
+
+  test('New file in a lazy folder shows the new node', async () => {
+    const own = server()
+    await open(
+      {
+        create: () => {
+          own.kids = [...own.kids, { id: 'made', name: 'made.md' }]
+        },
+      },
+      own.load,
+    )
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'New file' })))
+    await waitFor(() => expect(names()).toEqual(['docs', 'guide.md', 'made.md']))
+  })
+
+  test('a failed refetch keeps the old list, and reopening the folder fetches again', async () => {
+    const own = server()
+    let offline = false
+    const logged = spyOn(console, 'error').mockImplementation(() => {})
+    await open(
+      {
+        rename: (_f, name) => {
+          own.kids = [{ id: 'guide', name }]
+          offline = true
+        },
+      },
+      () => (offline ? Promise.reject(new Error('offline')) : own.load()),
+    )
+    await renameTo('guide.md', 'intro.md')
+    await waitFor(() => expect(logged).toHaveBeenCalled())
+    expect(names()).toEqual(['docs', 'guide.md'])
+    offline = false
+    await act(async () => fireEvent.click(itemOf('docs')))
+    await act(async () => fireEvent.click(itemOf('docs')))
+    await waitFor(() => expect(names()).toEqual(['docs', 'intro.md']))
+    logged.mockRestore()
+  })
 })

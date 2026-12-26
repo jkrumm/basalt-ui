@@ -133,18 +133,22 @@ export type TreeMove = { ids: readonly string[]; parent: string | null; index: n
  * What the app lets the user change. Each handler present switches on its default action and its
  * key: `rename` F2, `remove` Delete, `move` pointer drag and Move to... (keyboard). `create` may
  * return the new node's id: the tree opens its parent and starts renaming it.
+ *
+ * After an edit inside a `'load'` folder the tree calls `loadChildren` for it again. A handler that
+ * writes asynchronously returns its promise, so the fetch waits for the write; anything else is
+ * fetched again at once.
  */
 export type TreeEdit<T> = {
-  rename?: ((item: T, name: string) => void) | undefined
+  rename?: ((item: T, name: string) => unknown) | undefined
   create?:
     | ((input: {
         parent: T | null
         kind: 'file' | 'folder'
       }) => string | void | Promise<string | void>)
     | undefined
-  duplicate?: ((items: readonly T[]) => void) | undefined
-  remove?: ((items: readonly T[]) => void) | undefined
-  move?: ((move: TreeMove) => void) | undefined
+  duplicate?: ((items: readonly T[]) => unknown) | undefined
+  remove?: ((items: readonly T[]) => unknown) | undefined
+  move?: ((move: TreeMove) => unknown) | undefined
 }
 
 /** The built-in menu entries, in their default order; `separator` splits groups. */
@@ -344,6 +348,15 @@ const toggle = (list: readonly string[], id: string): string[] =>
 
 const union = (a: readonly string[], b: readonly string[]): string[] => [...new Set([...a, ...b])]
 
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  typeof (value as { then?: unknown } | null | undefined)?.then === 'function'
+
+const without = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => {
+  const next = new Set(set)
+  next.delete(id)
+  return next
+}
+
 const COLOR_INK: Record<TreeColor, string> = {
   brand: 'text-brand',
   good: 'text-good',
@@ -429,6 +442,12 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const revealed = useRef<string | undefined>(undefined)
   const revealedInNavigation = useRef(false)
   const failed = useRef(new Set<string>())
+  // The latest fetch of each folder: an answer to an older one is dropped.
+  const fetches = useRef(new Map<string, number>())
+  // Folders whose fetch after an edit failed: they keep the old list until they close.
+  const stale = useRef(new Set<string>())
+  // Folders an edit changed, fetched again in the render after it, with that render's loader.
+  const [edited, setEdited] = useState<readonly string[]>(NONE)
   const frame = useRef<HTMLDivElement>(null)
   const probe = useRef<HTMLDivElement>(null)
 
@@ -525,8 +544,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     onRename: (item, value) => {
       const name = value.trim()
       const found = node(item.getId())
-      if (found !== undefined && name !== '' && name !== itemLabel(found))
-        edit?.rename?.(found, name)
+      const rename = edit?.rename
+      if (rename && found !== undefined && name !== '' && name !== itemLabel(found))
+        void refetchAfter(parentsOf([found]), rename(found, name))
     },
     hotkeys: {
       ...(selection === 'single' && singleSelectionHotkeys),
@@ -574,7 +594,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         isEnabled: () => edit?.remove !== undefined,
         handler: () => {
           const target = targetOf(engine.getFocusedItem().getId())
-          if (target !== null) edit?.remove?.(target.items)
+          if (target !== null) void remove(target.items)
         },
       },
     },
@@ -611,7 +631,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     const before = isOrderedDragTarget(target) ? shown[target.insertionIndex] : undefined
     const at = before === undefined ? all.length : Math.max(0, all.indexOf(before))
     const ids = dragged.map((d) => d.getId())
-    edit?.move?.({ ids, parent, index: at })
+    const sources = ids.map((id) => index.parent.get(id))
+    void refetchAfter([...sources, parentId], edit?.move?.({ ids, parent, index: at }))
     setSaid(t('tree.moved', ids.map(nameOf).join(', '), parent === null ? label : nameOf(parent)))
   }
 
@@ -630,34 +651,101 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     return { item, items: nodes, path }
   }
 
+  const parentsOf = (nodes: readonly T[]): (string | undefined)[] =>
+    nodes.map((x) => index.parent.get(x.id))
+
+  /**
+   * Marks the `'load'` folders that hold `folders` (each one itself, or the nearest one above it)
+   * to be fetched again once the app's handler is done: at once, or when its promise settles.
+   */
+  function refetchAfter(
+    folders: readonly (string | undefined)[],
+    done: unknown,
+  ): Promise<void> | undefined {
+    const owners = folders.flatMap((folder) => {
+      if (folder === undefined) return []
+      const owner = pathOf(index, folder).findLast((id) => {
+        const found = node(id)
+        return found !== undefined && itemChildren(found) === 'load'
+      })
+      return owner === undefined ? [] : [owner]
+    })
+    const mark = (): void => {
+      if (owners.length > 0) setEdited((old) => union(old, owners))
+    }
+    if (!isThenable(done)) {
+      mark()
+      return undefined
+    }
+    return Promise.resolve(done)
+      .finally(mark)
+      .then(() => undefined)
+  }
+
+  const remove = (nodes: readonly T[]): Promise<void> | undefined =>
+    refetchAfter(parentsOf(nodes), edit?.remove?.(nodes))
+
+  /** Asks `loadChildren` for a folder; a folder that holds a list shows it until the answer. */
+  const fetchKids = (id: string, item: T): void => {
+    if (loadChildren === undefined) return
+    const ticket = (fetches.current.get(id) ?? 0) + 1
+    fetches.current.set(id, ticket)
+    const latest = (): boolean => fetches.current.get(id) === ticket
+    void loadChildren(item).then(
+      (kids) => {
+        if (!latest()) return
+        stale.current.delete(id)
+        setLoaded((old) => new Map(old).set(id, kids))
+        setLoading((old) => without(old, id))
+      },
+      (error: unknown) => {
+        if (!latest()) return
+        if (loaded.has(id)) stale.current.add(id)
+        else failed.current.add(id)
+        console.error(`basalt-ui: the children of "${id}" did not load.`, error)
+        setLoading((old) => without(old, id))
+      },
+    )
+  }
+
   // A 'load' folder fetches its children the first time it opens. A failed fetch is not retried
   // until the folder is closed and opened again, so a rejecting loader never loops.
   useEffect(() => {
     if (loadChildren === undefined) return
     const open = new Set(engineExpanded)
     for (const id of failed.current) if (!open.has(id)) failed.current.delete(id)
+    for (const id of stale.current) {
+      if (open.has(id)) continue
+      stale.current.delete(id)
+      setLoaded((old) => {
+        const next = new Map(old)
+        next.delete(id)
+        return next
+      })
+    }
     for (const id of engineExpanded) {
       const item = index.byId.get(id)
       if (item === undefined || !index.lazy.has(id) || loading.has(id) || failed.current.has(id))
         continue
       setLoading((old) => new Set(old).add(id))
-      void loadChildren(item)
-        .then(
-          (kids) => setLoaded((old) => new Map(old).set(id, kids)),
-          (error: unknown) => {
-            failed.current.add(id)
-            console.error(`basalt-ui: the children of "${id}" did not load.`, error)
-          },
-        )
-        .finally(() =>
-          setLoading((old) => {
-            const next = new Set(old)
-            next.delete(id)
-            return next
-          }),
-        )
+      fetchKids(id, item)
     }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `fetchKids` follows `loadChildren`
   }, [engineExpanded, index, loading, loadChildren])
+
+  // An edited folder that was fetched, is being fetched or failed to: its answer is out of date.
+  useEffect(() => {
+    if (edited.length === 0) return
+    setEdited(NONE)
+    for (const id of edited) {
+      const item = index.byId.get(id)
+      const held = loaded.has(id)
+      if (item === undefined || !(failed.current.delete(id) || held || loading.has(id))) continue
+      if (!held) setLoading((old) => new Set(old).add(id))
+      fetchKids(id, item)
+    }
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- follows an edit alone; the rest is read as it is then
+  }, [edited])
 
   // A node `create` named starts renaming once both have happened: the id is set after `create`
   // resolves, which can be before or after its node reaches `items`.
@@ -750,7 +838,9 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
       setQuery('')
       setFilterExpanded(null)
     }
-    const id = await edit?.create?.({ parent, kind })
+    const made = edit?.create?.({ parent, kind })
+    await refetchAfter([parent?.id], made)
+    const id = await made
     // The whole path opens: under a filter the parent's own parents may be closed in the base view.
     if (parent !== null) {
       setBaseExpanded(union(latestExpanded.current, pathOf(index, parent.id)))
@@ -791,7 +881,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
         return {
           id: 'tree:duplicate',
           label: t('common.duplicate'),
-          run: (tg) => edit.duplicate?.(tg.items),
+          run: (tg) => refetchAfter(parentsOf(tg.items), edit.duplicate?.(tg.items)),
         }
       case 'move':
         if (edit?.move === undefined) return null
@@ -810,7 +900,7 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
           label: t('common.delete'),
           chord: 'Delete',
           destructive: true,
-          run: (tg) => edit.remove?.(tg.items),
+          run: (tg) => remove(tg.items),
         }
       case 'copy-path':
         return {
