@@ -1,6 +1,6 @@
 ---
 name: shot-state
-use-when: text a page draws outside a frame must follow the empty, loading and error states `basalt-ui shot` asks for
+use-when: a page's empty, loading and error states must be scored by `basalt-ui shot`
 ---
 
 `basalt-ui shot` reloads each route with `?shot-state=empty`, `loading` or `error` and crops the anchors that declare the state with `data-phase` or `data-shot-states`. A crop equal to the ready crop is `craft-7/states-ignored`, unless the ready frame already draws that state (live data that is empty): then the shot carries a note and the finding is P2.
