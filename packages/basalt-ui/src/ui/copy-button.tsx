@@ -101,7 +101,7 @@ export function CopyButton({
   return (
     <BaseButton
       {...props}
-      // The name holds the visible word in every pack's order, so a drawn word meets label-in-name.
+      // The name holds the visible word (case aside) in every pack's order, for label-in-name.
       aria-label={name}
       data-slot="copy-button"
       data-copied={done ? '' : undefined}

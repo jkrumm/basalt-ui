@@ -1619,6 +1619,17 @@
       "manual": true,
       "note": "a preset with an empty value now clears the field and reports null",
       "verify": "typecheck the app"
+    },
+    {
+      "id": "ui-copy-button-named",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/copy-button",
+      "to": "an app that overrides common.copy also sets common.copyNamed, such as '{label} kopieren'",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a labelled CopyButton takes its name from common.copyNamed, so common.copy alone no longer changes it",
+      "verify": "search your messages for common.copy"
     }
   ],
   "tokens": {
