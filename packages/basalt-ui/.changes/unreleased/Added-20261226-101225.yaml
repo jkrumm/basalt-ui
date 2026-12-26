@@ -1,0 +1,5 @@
+kind: Added
+body: 'CartesianChart, Lines and Bars take compare on a time x: a drag or Shift and the arrows marks a stretch, a read-out gives up to three series'' change, percent and mean, and compare.zoom writes it into a window handle.'
+time: 2026-12-26T10:12:25.835642+01:00
+custom:
+    Issues: "11799"

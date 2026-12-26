@@ -1,0 +1,8 @@
+/*
+ * The `charts-range` fixture's Tailwind v4 entry, compiled with preflight like
+ * `charts-click-focus.css`. `charts-range.browser.test.ts` shows it in its gallery story.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@import '../../../src/css/typography.css';
+@source './charts-range-fixture.tsx';
+@source '../../../src/charts/parts/range-compare.tsx';

@@ -93,6 +93,7 @@ export type {
   ChartRefLine,
   ChartSelection,
   ChartStretch,
+  ChartZoomTarget,
   ChartTooltipConfig,
   ChartZone,
   BandSeries,

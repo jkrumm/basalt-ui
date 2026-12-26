@@ -19,11 +19,14 @@ export type ChartsMessages = Record<
   | 'charts.windowEnd'
   | 'charts.rangeStart'
   | 'charts.rangeEnd'
+  | 'charts.compare'
+  | 'charts.compareZoom'
   | 'charts.value'
   | 'charts.shareOfSource'
   | 'charts.xHeader',
   string
 > &
+  Record<'charts.compareMean', (f: Format, value: string) => string> &
   Record<'charts.reduced' | 'charts.rangePoints', (f: Format, points: number) => string> &
   Record<'charts.rangeSpan', (f: Format, from: string, to: string, length: string) => string> &
   Record<'charts.rangeStep', (f: Format, at: string, length: string) => string> &
@@ -56,6 +59,10 @@ export const charts = {
   'charts.rangeSpan': (_f, from, to, length) => `${from} to ${to}, ${length}`,
   'charts.rangeStep': (_f, at, length) => `${at}, ${length}`,
   'charts.rangePoints': (f, n) => `${f.number(n)} ${f.plural(n) === 'one' ? 'point' : 'points'}`,
+  // The read-out of `compare`: its name, one series' mean and the zoom button.
+  'charts.compare': 'Change over the marked stretch',
+  'charts.compareMean': (_f, value) => `mean ${value}`,
+  'charts.compareZoom': 'Zoom',
   'charts.windowOf': (_f, name) => `${name}: window`,
   'charts.value': 'Value',
   // The tooltip of a Sankey flow: its header, then the row that reads its share of the node it leaves.

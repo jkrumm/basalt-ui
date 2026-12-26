@@ -594,6 +594,17 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
   selection?: ChartSelection<D>
   /** A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}. */
   range?: ChartRange<X> | undefined
+  /**
+   * On a time x: the reader marks a stretch (drag, or Shift and the arrows) and a read-out over the
+   * plot gives, for up to three shown series, the change, the percent (where the start is not zero) and
+   * the mean, beside the stretch's two ends; Escape clears, and the tooltip hides while it is marked.
+   * With `zoom` a button writes the whole UTC days that hold the stretch into that window handle as
+   * `custom` (no button where that is a single midnight's day). A touch
+   * neither drags nor taps a stretch. With `range` as well, the read-out follows the page's
+   * stretch, and a tap marks it as `range` does. Ignored, with a development warning, where x is not a
+   * `Date`.
+   */
+  compare?: { zoom?: ChartZoomTarget | undefined } | undefined
   marks?: CustomMarks<D>
   /** Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows. */
   focus?: FocusSource<D>
@@ -663,6 +674,14 @@ export type ChartRange<X extends number | Date | string = number | Date | string
   onChange(value: ChartStretch<X> | null): void
   /** The step an x belongs to, where the page's is coarser than the data's (days over hours). */
   snap?(x: X): ChartStretch<X>
+}
+
+/**
+ * What `compare.zoom` writes: a `field.range({ presets, custom: true })` handle, or anything whose
+ * setter takes a `custom` value with its two ISO days.
+ */
+export type ChartZoomTarget = {
+  useValue(): readonly [unknown, (value: { preset: 'custom'; from: string; to: string }) => void]
 }
 
 // ---- ChartCard panes ----------------------------------------------------------------------

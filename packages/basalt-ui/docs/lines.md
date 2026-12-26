@@ -34,6 +34,7 @@ Lines<D>(props: LinesProps<D>): ReactElement
   cursor?: string
   selection?: ChartSelection<D>
   range?: ChartRange<string | number | Date>  // A stretch of the x axis the reader marks by dragging over the plot, see {@link ChartRange}
+  compare?: { zoom?: ChartZoomTarget | undefined; }  // On a time x: the reader marks a stretch (drag, or Shift and the arrows) and a read-out over the plot gives, for up to three shown series, the change, the percent (where the start is not zero) and the mean, beside the stretch's two ends; Escape clears, and the tooltip hides while it is marked
   focus?: FocusSource<D>  // Pointer and arrow keys focus a datum of `focus.items`; the rest dims, the readout follows
   axes?: "x" | "all" | "none"  // Which axes the chart draws
   naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to hold them, the legend below it), `'legend'` or `'endLabels'`
@@ -44,7 +45,7 @@ Lines<D>(props: LinesProps<D>): ReactElement
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `FocusSource`, `LineSeries`, `LinesProps`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, FocusSource, LineSeries, LinesProps, XConfig, YConfig } from 'basalt-ui/charts'`.
+`ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `FocusSource`, `LineSeries`, `LinesProps`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, FocusSource, LineSeries, LinesProps, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 
