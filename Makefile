@@ -423,6 +423,7 @@ regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md,
 	@bun packages/basalt-ui/scripts/gen-basalt-names.ts
 	@bun packages/basalt-ui/scripts/gen-astro-parts.ts
 	@bun packages/basalt-ui/scripts/gen-contract.ts
+	@bun packages/basalt-ui/scripts/check-rule-tags.ts --write
 	@bun packages/basalt-ui/scripts/gen-recipes.ts
 	@bun packages/basalt-ui/scripts/gen-docs.ts
 	@bun packages/basalt-ui/scripts/gen-parts.ts
