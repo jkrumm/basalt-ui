@@ -28,7 +28,7 @@ Run it in the background with its output in a log: the whole run takes 30 to 60 
 **Inside the window**, which holds only what needs `master` to stand still:
 
 1. pulls `master` and runs the frozen install;
-2. the same checks, the version read from a dry run and confirmed;
+2. the same checks (the release notes, the proof and the migration ledger), the version read from a dry run, the version gate, and the confirmation;
 3. a green full CI run on that head. When `master` moved in the line and the new head has none, the run leaves the window
    at once, waits for the run outside it and joins again; the third time it waits inside, so a release always ends;
 4. waits for the publish run of the release before to end, then runs `Make Release` to its end: release commit (with the apps' stamps in it), tag and GitHub release are on `origin`.
@@ -91,7 +91,7 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    (named in the release that fixed it, a failure from the next one). The sentence itself stays free of Issue numbers.
    The marks of 3.1.0 to 3.3.0 were backfilled; 3.0.0 and 2.x have none.
 2. **The gate.** `make check-fast` runs `scripts/check-fragment.sh`: a `feat`, `fix`, `perf` or `revert` commit (the types that release) that changes the
-   shipped package (`src`, `configs`, `blocks`, `agent`, `bin`, `docs`, `migrations`, `package.json`; not tests,
+   shipped package (`src`, `configs`, `blocks`, `agent`, `bin`, `docs`, `migrations`, `package.json`, `README.md`, `AGENTS.md`; not tests,
    `scripts` or `MAINTAINING.md`) and a branch with no added fragment fails, and the message names the command above.
    The trailer `Changelog: none` in the commit message waives it. CI has no base branch to compare, so the check is
    local; `make release` is the backstop. Both `make check-fast` and CI parse every pending fragment, so a bad one fails on its branch.
@@ -107,8 +107,7 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    on its lead) and a minor with no lead; `make release-dry` prints the notes `changie batch --dry-run`
    builds and leaves every fragment in place. Both stop on their own machine: the workflow's dry run only warns, so
    the `Semantic Release` check goes red on a real release alone.
-5. **One text per release: `packages/basalt-ui/.changes/<version>.md`**, changie's own file, not `releases/next.md`
-   (removed: it was written at release time from the commit list, and cannot be written with the change).
+5. **One text per release: `packages/basalt-ui/.changes/<version>.md`**, changie's own file.
    `scripts/release-plugin.ts` runs semantic-release's `generateNotes` on it for the GitHub Release body (a major's title
    sits on the heading and names the release: `v4.0.0 — <title>`) and `prepare` runs `changie batch <version>`, which consumes the fragments, and
    `changie merge`, which rebuilds `packages/basalt-ui/CHANGELOG.md` (shipped in the tarball, never edited by hand) from every
@@ -120,8 +119,7 @@ always given it, never `auto`. `changie` is an exact dev dependency; use `bunx c
 
 ## Breaking changes after 3.0.0
 
-Decided by the owner on 2026-11-29: breaking changes still ship in 3.x, as `feat:` with a
-`migrations/` row, and no further major is planned while the only consumers are his own apps.
+Whether a break may ship and how: `packages/basalt-ui/MAINTAINING.md` § Major lines. What its row needs:
 
 - A row says `"since": "next"`. The release step writes the version it publishes over every `next`,
   renders `MIGRATING.md` and commits both, so nobody guesses a version. `release-migrating.ts --check`
@@ -189,12 +187,7 @@ The wrapper adds what a bare dispatch can't: a preflight (on `master` or detache
 that matches the package, and `release-migrating.ts --check`), a dry run **always** first with the computed version and notes read back
 before the real one is offered, one confirmation on the number itself, a follow-through to the
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
-exit means "on npm", not "the release job finished". That last step is load-bearing and was added
-after it wasn't: v1.30.1 printed `✔ … published — registry reports 1.30.0` and exited 0, because
-the read was a single unretried `npm view` interpolated into the success message and never compared
-to anything. It now retries (`--prefer-online`, so a cached metadata document can't answer) for up
-to 3600 s, `die`s on an unexpected version, and exits 3 ("still propagating", not a failure) when the
-registry still serves the previous version at the deadline: 2.24.0 took ~25 min to be served.
+exit means "on npm", not "the release job finished". It polls for up to 3600 s, fails on an unexpected version, and exits 3 ("still propagating", not a failure: do not release again) when the registry still serves the previous version at the deadline.
 
 Only a full CI run counts: a pull request's and a push's run hold only part of the two browser matrices. That is the
 nightly on the head, or the dispatched run the release waits for. It is checked once more right before the publish.
