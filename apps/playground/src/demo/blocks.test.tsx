@@ -99,6 +99,23 @@ test('a calendar day prints as that day west of UTC', () => {
   expect(screen.getByText(day)).toBeDefined()
 })
 
+test("the default due day counts the lead time from today in the app's zone", async () => {
+  render(
+    <BasaltProvider timeZone={NEW_YORK}>
+      <NewOrderDialog
+        supplier={{ id: 'sup-1', name: 'Supplier', leadDays: 5 }}
+        suppliers={[{ id: 'sup-1', name: 'Supplier', leadDays: 5 }]}
+        parts={[]}
+        now={EVENING}
+        open
+        onOpenChange={() => undefined}
+      />
+    </BasaltProvider>,
+  )
+  const due = createFormat({ timeZone: 'UTC' }).date('2026-11-28')
+  expect(await screen.findByText(due)).toBeDefined()
+})
+
 test('a draft left on the first step survives a reload', async () => {
   const open = (): void => {
     render(

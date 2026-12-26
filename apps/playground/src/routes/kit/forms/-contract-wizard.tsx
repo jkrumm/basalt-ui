@@ -57,6 +57,18 @@ const Values = z.object({
 })
 type Values = z.infer<typeof Values>
 
+/** A half-filled contract: the submit schema's shape without its limits, so a reload restores any step. */
+const DRAFT: z.ZodType<Values> = z.object({
+  customer: z.string(),
+  title: z.string(),
+  plan: Values.shape.plan,
+  seats: z.number().nullable(),
+  cycle: Values.shape.cycle,
+  autoRenew: z.boolean(),
+  signer: z.string(),
+  email: z.string(),
+})
+
 const EMPTY: Values = {
   customer: '',
   title: '',
@@ -270,7 +282,7 @@ export function ContractWizard(): ReactElement {
               steps={steps}
               preview={(v) => <ContractCard v={v} />}
               submitLabel={t`Create contract`}
-              draft={{ key: 'kit-contract-wizard', version: 1, owner: null, schema: Values }}
+              draft={{ key: 'kit-contract-wizard', version: 1, owner: null, schema: DRAFT }}
             />
           </DialogContent>
         </Dialog>
