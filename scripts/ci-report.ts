@@ -11,7 +11,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { runRanLess } from './ci-proven'
+import { runRanLess, testedCommit } from './ci-proven'
 
 export interface JobStep {
   name: string
@@ -150,13 +150,9 @@ export function provesAsMuch(redEvent: string, greenEvent: string): boolean {
   return full.includes(greenEvent) || (!full.includes(redEvent) && greenEvent === 'push')
 }
 
-/**
- * The commit a run proved: a push run's or the nightly's head, and for a dispatch the sha its title names (`CI full run of <sha>`),
- * because a dispatch runs on the tip of its ref while it checks out the sha it was given.
- */
+/** The commit a run proved (`testedCommit`), or its head where a dispatch's title names none. */
 export function fullRunHead(run: { event: string; headSha: string; displayTitle: string }): string {
-  if (run.event !== 'workflow_dispatch') return run.headSha
-  return /CI full run of ([0-9a-f]{40})/.exec(run.displayTitle)?.[1] ?? run.headSha
+  return testedCommit(run) || run.headSha
 }
 
 if (import.meta.main) {
