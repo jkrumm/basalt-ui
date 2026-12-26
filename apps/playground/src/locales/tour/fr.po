@@ -182,6 +182,10 @@ msgstr "Revenir en arrière"
 msgid "Resting heart rate against its baseline"
 msgstr "Fréquence cardiaque au repos par rapport à sa valeur de référence"
 
+#: src/routes/charts.tsx
+msgid "Range"
+msgstr "Période"
+
 #: src/demo/charts/small-marks.tsx
 msgid "At risk"
 msgstr "À risque"
@@ -649,8 +653,8 @@ msgid "Longest free block"
 msgstr "Plus long créneau libre"
 
 #: src/routes/charts.tsx
-msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot."
-msgstr "Le score est la CBBI Confidence, la moyenne des indicateurs du tableau de bord : 0 est un creux de cycle, 100 un sommet. Choisissez une période ou faites glisser la bande sous le graphique."
+msgid "The score is the CBBI confidence, the mean of the dashboard's metrics: 0 is a cycle bottom, 100 a top. Pick a window, or drag the strip under the plot. Drag over the plot, or hold Shift and use the arrows, to read a stretch."
+msgstr "Le score est la CBBI Confidence, la moyenne des indicateurs du tableau de bord : 0 est un creux de cycle, 100 un sommet. Choisissez une période ou faites glisser la bande sous le graphique. Faites glisser sur le graphique, ou maintenez Maj et utilisez les flèches, pour lire un intervalle."
 
 #: src/routes/table.tsx
 msgid "Make rule"
@@ -1043,6 +1047,10 @@ msgstr "Ordre de la barre latérale"
 #: src/demo/charts/interval-track.tsx
 msgid "{start} to {end}"
 msgstr "du {start} au {end}"
+
+#: src/routes/charts.tsx
+msgid "Last 30 days"
+msgstr "30 derniers jours"
 
 #. placeholder {0}: c.name
 #: src/demo/charts/small-marks.tsx
