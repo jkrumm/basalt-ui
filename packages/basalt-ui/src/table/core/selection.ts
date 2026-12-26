@@ -45,8 +45,6 @@ export function selectedCount(selection: Selection): number {
     : Math.max(0, selection.count - selection.excluded.length)
 }
 
-export const isEmpty = (selection: Selection): boolean => selectedCount(selection) === 0
-
 /** Every row of `request`; `count` is the total the server (or the client filter) reported. */
 export function selectAllMatching(request: TableRequest, count: number): Selection {
   return count > 0 ? { kind: 'all-matching', request, excluded: [], count } : EMPTY_SELECTION
