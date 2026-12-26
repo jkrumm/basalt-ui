@@ -6,6 +6,7 @@
   "imports": [
     "basalt-ui",
     "basalt-ui/controls",
+    "basalt-ui/core/zoned",
     "basalt-ui/form",
     "basalt-ui/page",
     "basalt-ui/ui/date-picker",

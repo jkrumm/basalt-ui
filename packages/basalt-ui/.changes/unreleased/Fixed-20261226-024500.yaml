@@ -1,0 +1,3 @@
+kind: Fixed
+body: The create-flow block's default due day counts the lead time from today in the app's zone, not from the UTC day.
+time: 2026-12-26T02:45:00+01:00
