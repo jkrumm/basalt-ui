@@ -23,6 +23,7 @@ import {
   listRows,
   ROW_STEP,
   ScrollRegion,
+  STACKED_ARM_ROWS,
 } from './bar-list-scroll'
 import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead, LegendEntry } from './contract'
@@ -108,7 +109,8 @@ export type BarListProps<I = unknown> = FrameHead &
     max?: number
     /**
      * The body holds this many rows of height at every phase; more rows scroll. Any whole number from
-     * 3: a list the page should read whole at rest (twelve months) passes its length. Default 5.
+     * 1; 1 for a whole in one stacked row. A list the page should read whole at rest (twelve months)
+     * passes its length. Default 5.
      */
     bodyRows?: ListRows
     /** Formats each value. Default: the number in the provider's locale. */
@@ -241,7 +243,7 @@ function BarSkeleton({
 export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
   const { items, max, format, phase, empty, focus, series } = props
   const mono = props.mono ?? false
-  const rows = listRows(props.bodyRows)
+  const rows = listRows(props.bodyRows, 1)
   const { title, subtitle, icon, info, headingLevel, badge } = props
   const f = useFormat()
   const t = useMessages(lists)
@@ -317,6 +319,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
               empty={emptyState}
               skeleton={<BarSkeleton rows={rows} items={items} stacked={series !== undefined} />}
               className="flex flex-1 flex-col"
+              arms={rows < STACKED_ARM_ROWS ? 'line' : 'stack'}
             >
               {() => (
                 <ScrollRegion label={title}>
