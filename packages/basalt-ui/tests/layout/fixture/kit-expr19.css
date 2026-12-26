@@ -1,6 +1,6 @@
 /*
  * The Tailwind v4 entry of the issue 2889 kit fixtures (`kit-expr19-*-fixture.tsx`), compiled like a
- * Tailwind consumer by `expr12-support.ts`.
+ * Tailwind consumer.
  */
 @import '../../../src/css/tailwind.css' source(none);
 @source './kit-expr19-*-fixture.tsx';
