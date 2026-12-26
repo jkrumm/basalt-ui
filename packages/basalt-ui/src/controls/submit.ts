@@ -76,10 +76,10 @@ type FieldsApi = {
 }
 
 /**
- * Places each field error against the form. A mounted field keeps its error. A field that exists but
- * is not mounted keeps it, and its message is also the form's. A name no field ever had is left out of
- * `fields`, since TanStack would hold the form on an error no field can clear; its message is the
- * form's. The first message no field shows replaces the save's general sentence.
+ * Places each field error against the form. A mounted field keeps its error. Any other name, a field
+ * of another wizard step or one no field ever had, is left out of `fields`: TanStack would hold the
+ * next submit on an error no visible field can clear. Its message is the form's instead. The first
+ * message no field shows replaces the save's general sentence.
  */
 function place(errors: SubmitErrors, formApi: FieldsApi | undefined): SubmitErrors {
   if (formApi === undefined || errors.fields === undefined) return errors
@@ -87,12 +87,8 @@ function place(errors: SubmitErrors, formApi: FieldsApi | undefined): SubmitErro
   let unplaced: string | undefined
   for (const [name, message] of Object.entries(errors.fields)) {
     const info = formApi.fieldInfo[name]
-    if (info !== undefined && info.instance !== null) {
-      fields[name] = message
-      continue
-    }
-    if (info !== undefined) fields[name] = message
-    unplaced ??= message
+    if (info !== undefined && info.instance !== null) fields[name] = message
+    else unplaced ??= message
   }
   const form = unplaced ?? errors.form
   return {
