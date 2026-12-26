@@ -8,7 +8,7 @@ export type ThresholdEdge = 'start' | 'end'
 type Point = { x: number; y: number }
 type Box = { left: number; top: number; right: number; bottom: number }
 
-/** A segment is sampled at this many steps, so a box it only grazes is still seen. */
+/** A segment is sampled at this many steps; a corner a box only grazes between two samples can be missed. */
 const SAMPLES = 32
 
 function crossesBox(a: Point, b: Point, box: Box): boolean {

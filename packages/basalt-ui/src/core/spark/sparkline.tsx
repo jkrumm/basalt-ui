@@ -54,9 +54,13 @@ const LABELLED_PLOT = 40
 const NAME_PX = 11
 const NAME_CHAR_EM = 0.62
 const NAME_AIR = 4
-/** The plot a fluid sparkline is estimated at, px wide and tall, for the name's box. */
-const ASSUMED_FLUID_PX = 200
-const ASSUMED_FILL_PX = 120
+/**
+ * The plot a fluid sparkline is estimated at, px wide and tall, for the name's box. The name's share of a
+ * plot is taken on the narrow side (a smaller plot makes it a larger share), so a crossing is not missed on a
+ * plot near the narrowest a sparkline is drawn at. An estimate: the real width needs layout.
+ */
+const ASSUMED_FLUID_PX = 100
+const ASSUMED_FILL_PX = 60
 /** The line and the area's ink per tone: the svg stays muted, so only these elements take the tone. */
 const SPARK_INK: Readonly<Record<Tone, string>> = {
   neutral: 'text-muted-foreground',

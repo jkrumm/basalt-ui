@@ -1,5 +1,5 @@
 kind: Fixed
-body: 'A chart''s highest and lowest captions and a sparkline''s threshold name take a clear spot: a caption moves off a line, a rule or a dot instead of crossing it.'
+body: "A chart's highest and lowest captions and a sparkline's threshold name take a clear spot: a caption moves off a line, a rule or a dot instead of crossing it. A sparkline's name sits 4 px off its rule, on the edge its line leaves clear."
 time: 2026-12-26T02:14:03.139219+01:00
 custom:
-    Issues: "10853"
+  Issues: '10853'
