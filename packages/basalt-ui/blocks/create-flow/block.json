@@ -27,7 +27,8 @@
     "now: the reading time in ms, the due day defaults to the quoted lead time from it",
     "open: boolean, the dialog state the caller owns",
     "onOpenChange: (open: boolean) => void, the dialog state setter the caller owns",
-    "onCreate?: () => void, called when the reader places the order; the dialog then closes",
+    "save: (order: NewOrder) => Promise<R>, saves the order the reader placed; a rejection keeps the dialog open and shows why",
+    "onCreated: (record: R) => void, called with what save resolved to, after the dialog closed",
     "words: optional NewOrderWords, every word the dialog writes, in the reader's language; the English NEW_ORDER_WORDS is the default"
   ]
 }

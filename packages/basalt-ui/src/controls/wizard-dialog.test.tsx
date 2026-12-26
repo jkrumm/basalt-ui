@@ -219,6 +219,7 @@ describe('WizardDialog, a failed save', () => {
   for (const [name, body, shown] of [
     ['a form message', { message: 'The contract was not saved.' }, 'The contract was not saved.'],
     ['field errors alone', { fieldErrors: { name: 'This name is taken.' } }, 'This name is taken.'],
+    ['a rejected Error', new Error('Reference taken'), 'Reference taken'],
   ] as const) {
     test(`with ${name} shows a message on the review step`, async () => {
       render(<SavingWizard save={() => Promise.reject(body)} />)
@@ -229,6 +230,7 @@ describe('WizardDialog, a failed save', () => {
       expect(line()?.textContent).toBe('')
       fireEvent.click(primary())
       await waitFor(() => expect(line()?.textContent).toBe(shown))
+      expect(heading()).toBe('Review')
     })
   }
 })

@@ -1,6 +1,6 @@
 import { useFormat } from 'basalt-ui'
 import type { CalendarDate } from 'basalt-ui'
-import { WizardDialog } from 'basalt-ui/controls'
+import { toSubmitErrors, WizardDialog } from 'basalt-ui/controls'
 import { useAppForm } from 'basalt-ui/form'
 import { Facts } from 'basalt-ui/page'
 import { addDays, todayIn, useCalendarDefaults } from 'basalt-ui/core/zoned'
@@ -12,10 +12,11 @@ import { NumberField } from 'basalt-ui/ui/number-field'
 import { RadioGroup } from 'basalt-ui/ui/radio-group'
 import { Select } from 'basalt-ui/ui/select'
 import { Factory } from 'lucide-react'
+import { useRef } from 'react'
 import type { ReactElement } from 'react'
 import { z } from 'zod'
 import { WAREHOUSES } from './model'
-import type { Part, Supplier } from './model'
+import type { NewOrder, Part, Supplier } from './model'
 import { NEW_ORDER_WORDS } from './words'
 import type { NewOrderWords } from './words'
 
@@ -96,7 +97,7 @@ function OrderPreview({
   )
 }
 
-export type NewOrderDialogProps = {
+export type NewOrderDialogProps<R> = {
   /** The supplier the order starts with. */
   supplier: Supplier
   /** The supplier options the supplier step offers. */
@@ -107,8 +108,10 @@ export type NewOrderDialogProps = {
   now: number
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Places the order the reader confirmed; without it the dialog only closes. */
-  onCreate?: (() => void) | undefined
+  /** Saves the order the reader confirmed; a rejection keeps the dialog open and says why. */
+  save: (order: NewOrder) => Promise<R>
+  /** Called with what `save` resolved to, after the dialog closed. */
+  onCreated: (record: R) => void
   /** The words the dialog writes; the English default when none is passed. */
   words?: NewOrderWords
 }
@@ -117,16 +120,17 @@ export type NewOrderDialogProps = {
  * The reference create flow: a new purchase order in the split wizard dialog, three steps and a
  * review, the order previewed live beside the form; the draft survives a reload.
  */
-export function NewOrderDialog({
+export function NewOrderDialog<R>({
   supplier,
   suppliers,
   parts,
   now,
   open,
   onOpenChange,
-  onCreate,
+  save,
+  onCreated,
   words = NEW_ORDER_WORDS,
-}: NewOrderDialogProps): ReactElement {
+}: NewOrderDialogProps<R>): ReactElement {
   const { timeZone } = useCalendarDefaults()
   const schema = valuesOf(words.validation)
   const SUPPLIER_STEP = schema.pick({ supplierId: true, reference: true })
@@ -144,12 +148,20 @@ export function NewOrderDialog({
     warehouse: 'main',
     due: addDays(todayIn(now, timeZone), supplier.leadDays),
   }
+  // What the last `save` resolved to: the validator that saves and `onSubmit` share no argument.
+  const saved = useRef<R | undefined>(undefined)
   const form = useAppForm({
     defaultValues: start,
+    validators: {
+      onSubmitAsync: toSubmitErrors(async ({ quantity, due, ...values }: Values) => {
+        // The review's primary stays disabled until every step is valid, so both are set.
+        saved.current = await save({ ...values, quantity: quantity as number, due: due! })
+      }),
+    },
     onSubmit: async () => {
-      onCreate?.()
       onOpenChange(false)
       form.reset(start)
+      onCreated(saved.current as R)
     },
   })
   const s = words.steps
