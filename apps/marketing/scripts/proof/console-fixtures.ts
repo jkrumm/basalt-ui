@@ -19,6 +19,35 @@ type Mark = { kind: "date" | "owner" | "release"; title: string; days: number };
 /** The project each product builds, as the runway names them. */
 const PROJECTS = { Harbor: "harbor-booking", Lantern: "lantern-notes", Quill: "quill-press" };
 
+// a plan's `now` card in the contract's states, the sentence the screen shows for each fixture state
+const planNow = (state: "building" | "next" | "waits_on_you" | "waiting_for_date") => {
+  if (state === "waits_on_you") {
+    return {
+      state: "waiting" as const,
+      holder: "you" as const,
+      since: null,
+      until: null,
+      sentence: "Waiting on you: one decision is open.",
+    };
+  }
+  if (state === "waiting_for_date") {
+    return {
+      state: "waiting" as const,
+      holder: "date" as const,
+      since: null,
+      until: null,
+      sentence: "Waiting for a date: an image host moves.",
+    };
+  }
+  return {
+    state: "building" as const,
+    holder: null,
+    since: null,
+    until: null,
+    sentence: "Building: a row is in work or can start.",
+  };
+};
+
 /** A plan of the roadmap; `closed` is the rows shipped on each of the last nine days, today last. */
 const plan = (
   product: keyof typeof PROJECTS,
@@ -42,6 +71,7 @@ const plan = (
     about: [project],
     unknownAbout: [],
     outcome: null,
+    now: planNow(state),
     // no plan here has a read row, so every row is a build row
     phase: "building" as const,
     built: done,
@@ -58,6 +88,8 @@ const plan = (
     estimateDays,
     pending: state === "waiting_for_date" ? ("date" as const) : null,
     initiative: null,
+    documents: [],
+    documentCount: 0,
     marks: marks.map((mark) => ({
       kind: mark.kind,
       row: null,
@@ -207,6 +239,8 @@ const need = (
   id: `${kind}_${issue}`,
   issue: `issue_${issue}`,
   repo,
+  plan: null,
+  product: null,
   title,
   summary,
   since: hoursAgo(hours),
@@ -346,6 +380,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         trend: null,
       },
       exceptions: [],
+      paused: [],
       states: {
         running: { count: 6, issues: issues(410, 6), reasons: {} },
         waiting: { count: 3, issues: issues(420, 3), reasons: {} },
@@ -355,6 +390,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       oldest: [],
       holds: [],
       limit: null,
+      reasonCounts: [],
       notLimits: [],
     },
   ],
