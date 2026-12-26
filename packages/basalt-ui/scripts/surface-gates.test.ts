@@ -19,24 +19,9 @@ describe('duplicateSymbols', () => {
     const surface = { '.': ['A', 'B'], './state': ['B', 'C'], './format': ['D'] }
     expect(duplicateSymbols(surface)).toEqual(['B (., ./state)'])
   })
-  test('a legacy root name shadowed by a subpath is not a second home', () => {
-    const surface = { '.': ['A', 'B'], './router': ['A'] }
-    expect(duplicateSymbols(surface, new Set(['A']))).toEqual([])
-  })
-  test('two non-legacy homes still fail, and a legacy name with no v3 home is irrelevant', () => {
-    const surface = { '.': ['A', 'B'], './router': ['A'], './state': ['B'] }
-    expect(duplicateSymbols(surface, new Set(['B']))).toEqual(['A (., ./router)'])
-    expect(duplicateSymbols({ '.': ['A'] }, new Set(['A']))).toEqual([])
-  })
-  test('a legacy name under two non-root subpaths still fails', () => {
-    expect(duplicateSymbols({ './a': ['A'], './b': ['A'] }, new Set(['A']))).toEqual([
-      'A (./a, ./b)',
-    ])
-  })
-  test('a baselined 2.x subpath home is a shadow of a v3 root name', () => {
-    const surface = { '.': ['A'], './state': ['A'] }
-    expect(duplicateSymbols(surface, new Set(), new Set(['basalt-ui/state#A']))).toEqual([])
-    expect(duplicateSymbols(surface, new Set(), new Set())).toEqual(['A (., ./state)'])
+  test('a name the docs baseline lists is a second home like any other', () => {
+    const surface = { '.': ['persisted', 'field'], './state': ['persisted'], './router': ['field'] }
+    expect(duplicateSymbols(surface)).toEqual(['persisted (., ./state)', 'field (., ./router)'])
   })
   test('green when every name has one home', () => {
     expect(duplicateSymbols({ '.': ['A'], './state': ['B'] })).toEqual([])

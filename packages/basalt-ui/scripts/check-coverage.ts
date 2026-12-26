@@ -11,7 +11,7 @@
  * `[lint:<id>]` or `[type:<name>]` or sits under `not guarded:`, and `check-rule-tags.ts` holds
  * that (called from `check-agent-doc-drift.ts`). The 2.x generated `<!-- basalt:coverage -->`
  * header projected `SURFACES` doctrine onto six rule files; it cannot hold for five files named by
- * the v3 tree, so it is retired and `--write` refuses.
+ * the v3 tree, so it is retired.
  *
  * Usage: bun scripts/check-coverage.ts [--check]
  */
@@ -161,9 +161,9 @@ export const GENERATED_REFERENCES: ReadonlySet<string> = new Set([
 export const AGENT_LAYER_TOTAL_BUDGET = 459 // + the landing skill's identity and section-crop steps, 2 lines (Issue 9088); + the outside-code line (loop-lib-licence); the landing skill rewritten (loop-cut-skill), 26 lines; + the explicit `paths:` lists (loop-cut-rules-marketing); the waiver-needs-mark bullet (Issue 8048); the landing skill's two Never lines (rock-lay-rules-b); the native-title bullet (Issue 6145); three lint-id bullets (Issue 4794); rules 237, skills 161, block 17; + the basalt-landing skill, 46 lines (land-skill-landing)
 
 /**
- * Assert the 9 invariants against the live SURFACES + the shipped agent layer.
- * Returns 0 when all pass; 1 when any fail (console.error each failure). `--check` is accepted for
- * the Makefile's call; every assertion always runs. `--write` is retired and fails.
+ * Assert the invariants below against the live SURFACES + the shipped agent layer.
+ * Returns 0 when all pass; 1 when any fail (console.error each failure). Every assertion always runs,
+ * so the `--check` of the Makefile's call changes nothing.
  *
  * Seven assertions (the numbers 2–10 stay stable; 1, 9 and 11 covered the retired text-lane guard and
  * the retired 2.x lint plugin):
@@ -180,7 +180,7 @@ export const AGENT_LAYER_TOTAL_BUDGET = 459 // + the landing skill's identity an
  * Synthetic #-keys participate in assertion 2 but feed assertion 3 only
  * via the deduped skill union (no independent per-#-surface skill row).
  */
-export function checkCoverage(flags: readonly string[] = [], pkgRoot: string = PKG_ROOT): number {
+export function checkCoverage(pkgRoot: string = PKG_ROOT): number {
   const failures: string[] = []
 
   const allSpecs = Object.entries(SURFACES) as [string, SurfaceSpec][]
@@ -371,14 +371,6 @@ export function checkCoverage(flags: readonly string[] = [], pkgRoot: string = P
     )
   }
 
-  // ── The retired coverage-header writer ──────────────────────────────────────
-  if (flags.includes('--write')) {
-    failures.push(
-      '--write is retired: the generated coverage header is gone; a rule bullet carries its own ' +
-        'tag and check-rule-tags.ts holds it',
-    )
-  }
-
   // ── Report ──────────────────────────────────────────────────────────────────
 
   if (failures.length === 0) {
@@ -394,5 +386,5 @@ export function checkCoverage(flags: readonly string[] = [], pkgRoot: string = P
 }
 
 if (import.meta.main) {
-  process.exit(checkCoverage(process.argv.slice(2)))
+  process.exit(checkCoverage())
 }

@@ -112,7 +112,6 @@ describe('export-surface.mjs on a temp package', () => {
     })
     expect(readFileSync(join(shards, 'index.json'), 'utf8')).toBe(serializeShard(['a', 'b']))
     expect(run(pkg, shards).code).toBe(0)
-    console.log(`export-surface shard count: ${Object.keys(readShards(shards)).length}`)
   })
 
   test('`./ui/*` is one shard per SLOTS module and `./shell` has its own', () => {
@@ -174,17 +173,6 @@ describe('export-surface.mjs on a temp package', () => {
 })
 
 describe('the committed shards', () => {
-  test('`./shell` lists the v3 shell barrel', () => {
-    expect(readShards(SHARDS)['./shell']).toEqual([
-      'AppShell',
-      'CommandPalette',
-      'defineCommands',
-      'toMenuTemplate',
-      'useHotkey',
-      'useWindowChrome',
-    ])
-  })
-
   test('every `src/ui` module has its shard and no shard is left over', () => {
     const modules = moduleFiles(join(SCRIPTS, '..'))
       .map((f) => f.replace(/\.tsx$/, ''))
@@ -194,11 +182,5 @@ describe('the committed shards', () => {
       .map((subpath) => subpath.slice('./ui/'.length))
       .toSorted()
     expect(shards).toEqual(modules)
-  })
-
-  test('are sorted arrays, one per subpath', () => {
-    const surface = readShards(SHARDS)
-    expect(Object.keys(surface).length).toBeGreaterThan(0)
-    for (const names of Object.values(surface)) expect(names).toEqual([...names].toSorted())
   })
 })

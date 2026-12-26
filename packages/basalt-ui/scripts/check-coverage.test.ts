@@ -43,17 +43,6 @@ const lines = (rel: string, root = pkgRoot) =>
 describe('checkCoverage', () => {
   it('passes against the live registry', () => {
     expect(checkCoverage()).toBe(0)
-    expect(checkCoverage(['--check'])).toBe(0)
-  })
-
-  it('fails on --write: the generated coverage header is retired', () => {
-    const error = spyOn(console, 'error').mockImplementation(() => {})
-    try {
-      expect(checkCoverage(['--write'])).toBe(1)
-      expect(error.mock.calls.flat().join('\n')).toContain('--write is retired')
-    } finally {
-      error.mockRestore()
-    }
   })
 
   it('holds every shipped agent-layer file inside its budget, and the layer inside the total', () => {
@@ -102,7 +91,7 @@ describe('checkCoverage', () => {
     )
     const error = spyOn(console, 'error').mockImplementation(() => {})
     try {
-      expect(checkCoverage([], dir)).toBe(1)
+      expect(checkCoverage(dir)).toBe(1)
       const report = error.mock.calls.flat().join('\n')
       expect(report).toContain('failure(s)')
       expect(report).toContain('basalt-extra.md')

@@ -19,64 +19,11 @@ export type Surface = Readonly<Record<string, readonly string[]>>
 /** The chart layer's subpath: its symbols are budgeted apart from the non-chart ones. */
 export const CHART_SUBPATH = './charts'
 
-let realLegacy: ReadonlySet<string> | undefined
-let realLegacyHomes: ReadonlySet<string> | undefined
-
-/** Non-root exports that predate the docs gate, as `basalt-ui/<sub>#<name>`. */
-function legacyHomeKeys(): ReadonlySet<string> {
-  realLegacyHomes ??= new Set(
-    (
-      JSON.parse(
-        readFileSync(join(import.meta.dirname, 'gen-docs.baseline.json'), 'utf8'),
-      ) as string[]
-    ).filter((key) => !key.startsWith('basalt-ui#')),
-  )
-  return realLegacyHomes
-}
-
-/** Root exports that predate the docs gate (`gen-docs.baseline.json`, `basalt-ui#<name>`). */
-function legacyRootNames(): ReadonlySet<string> {
-  realLegacy ??= new Set(
-    (
-      JSON.parse(
-        readFileSync(join(import.meta.dirname, 'gen-docs.baseline.json'), 'utf8'),
-      ) as string[]
-    )
-      .filter((key) => key.startsWith('basalt-ui#'))
-      .map((key) => key.slice('basalt-ui#'.length)),
-  )
-  return realLegacy
-}
-
-/**
- * Names exported from more than one subpath, as `name (./a, ./b)`.
- *
- * TRANSITIONAL: a root (`.`) name in `legacy` (default: the gen-docs baseline) is a shadow of the
- * 2.x surface and does not count as a second home when another subpath exports the same name.
- * The mirror case holds too: a non-root home in `legacyHomes` (`basalt-ui/state#externalField`)
- * is the 2.x shadow of a v3 root name and does not count against it.
- */
-export function duplicateSymbols(
-  surface: Surface,
-  legacy: ReadonlySet<string> = legacyRootNames(),
-  legacyHomes: ReadonlySet<string> = legacyHomeKeys(),
-): string[] {
+/** Names exported from more than one subpath, as `name (./a, ./b)`. */
+export function duplicateSymbols(surface: Surface): string[] {
   const homes = new Map<string, string[]>()
   for (const [subpath, names] of Object.entries(surface)) {
     for (const name of names) homes.set(name, [...(homes.get(name) ?? []), subpath])
-  }
-  for (const [name, paths] of homes) {
-    if (paths.length > 1 && paths.includes('.') && legacy.has(name)) {
-      homes.set(
-        name,
-        paths.filter((p) => p !== '.'),
-      )
-    } else if (paths.length > 1 && paths.includes('.')) {
-      homes.set(
-        name,
-        paths.filter((p) => p === '.' || !legacyHomes.has(`basalt-ui${p.slice(1)}#${name}`)),
-      )
-    }
   }
   return [...homes]
     .filter(([, paths]) => paths.length > 1)
@@ -141,20 +88,6 @@ export const SUBPATH_REQUIRED_PEERS: Readonly<Record<string, readonly string[]>>
   './lint/shadcn': ['@shadcn/lint'],
   // The integration runs inside an Astro site and imports neither at runtime. The gate reaches both only through the `@example` in src/astro/index.ts, which the emitted types keep: trimming that example fails this row.
   './astro': ['astro', '@astrojs/react'],
-}
-
-/**
- * Spec-vs-landed gaps, each owned by a later wave; an entry is deleted in the commit that closes it.
- * `unreached`: classified subpath-required but the graph does not reach the peer yet
- * (only `import()` reaches it, or the public type that would name it is not typed that way yet).
- * `tolerated`: reached from a subpath the "Peers" rule does not allow it on.
- */
-const DEFERRED_PEER_GAPS: {
-  readonly unreached: Readonly<Record<string, readonly string[]>>
-  readonly tolerated: Readonly<Record<string, readonly string[]>>
-} = {
-  unreached: {},
-  tolerated: {},
 }
 
 const SELF_PREFIX = 'basalt-ui/ui/'
@@ -335,14 +268,13 @@ export function peerClassViolations(root: string, manifest: Manifest): string[] 
     for (const name of reached) {
       if (!peers.includes(name) || REACT_PEERS.includes(name)) continue
       if (allowed.includes(name)) continue
-      if (DEFERRED_PEER_GAPS.tolerated[subpath]?.includes(name)) continue
       const how = staticPeers.has(name) ? 'imports' : 'names in its .d.ts'
       violations.push(
         `${subpath} ${how} the optional peer ${name} without it being subpath-required for ${subpath}`,
       )
     }
     for (const name of allowed) {
-      if (!reached.has(name) && !DEFERRED_PEER_GAPS.unreached[subpath]?.includes(name)) {
+      if (!reached.has(name)) {
         violations.push(
           `${subpath}: ${name} is classified subpath-required but the graph never reaches it`,
         )

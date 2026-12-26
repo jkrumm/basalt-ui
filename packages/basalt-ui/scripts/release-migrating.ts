@@ -26,6 +26,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { REMOVING, REMOVING_PROP } from '../src/cli/migrate'
 import {
+  PROFILES,
   UNRELEASED,
   entriesOf,
   isSince,
@@ -33,6 +34,7 @@ import {
   newerThan,
   parseFrom,
 } from '../src/cli/migrate/rows'
+import type { MigrationRow } from '../src/cli/migrate/rows'
 import { parseShards, readShards } from './export-surface-shards.mjs'
 
 const defaultRoot = join(import.meta.dirname, '..', '..', '..')
@@ -64,7 +66,6 @@ export const AREAS = [
   'removed-2x',
 ] as const
 
-const PROFILES = ['tokens', 'site', 'bridge', 'parts', 'app'] as const
 /** The first release that carries rows: a `since` up to it is fixed before any 3.x tag exists. */
 const FIRST_RELEASE = '3.0.0'
 /** The row kinds. A kind outside this list is a typo, not a new class: add it here with its meaning. */
@@ -87,18 +88,7 @@ const KINDS = [
 /** Kinds that may omit `to`: a removal, or a manual row whose note carries the decision. */
 const TO_OPTIONAL = new Set<string>(['removed', 'removed-prop', 'manual'])
 
-export type Row = {
-  id: string
-  since: string
-  kind: string
-  from: string
-  to?: string
-  profiles?: string[]
-  example?: { before: string; after: string }
-  verify?: string
-  manual?: boolean
-  note?: string
-}
+export type Row = MigrationRow
 export type Content = {
   rows: Row[]
   tokens: {
@@ -674,6 +664,12 @@ export function findUncovered(
     (id) => !fromSet.has(id) && !fromSet.has(id.slice(0, id.indexOf('#'))),
   )
 
+  // A subpath that exported no names (`./lint`) leaves no id behind, so the keys are compared too.
+  const uncoveredSubpaths = Object.keys(prevSurface)
+    .filter((key) => !Object.hasOwn(nowSurface, key))
+    .map(specifierOf)
+    .filter((specifier) => !fromSet.has(specifier))
+
   const nowBasaltSet = new Set(nowBasalt)
   const prefixes = prefixRenames(merged)
   const twinLives = (name: string) =>
@@ -684,7 +680,7 @@ export function findUncovered(
     (name) =>
       !nowBasaltSet.has(name) && !fromSet.has(name) && !renamedFrom.has(name) && !twinLives(name),
   )
-  return [...new Set([...uncoveredSymbols, ...uncoveredBasalt])].toSorted()
+  return [...new Set([...uncoveredSubpaths, ...uncoveredSymbols, ...uncoveredBasalt])].toSorted()
 }
 
 function git(rootDir: string, args: string[]): string {

@@ -21,7 +21,7 @@ export const rows: readonly RowDef[] = [
     id: 'duplicate-symbols',
     order: 60,
     label: 'symbols under more than one subpath (one import path per symbol)',
-    ceiling: 3, // v3 state-1 wiring: `createChannel` (root, ./data) until the teardown drops the root one; v3 page-kit: `defineOverlays` (./commands, ./page) until the 2.x commands subpath retires; v3 ctl-2: `field` (./router, ./state) until the 2.x state subpath retires; ga-exports: `BasaltProvider` (., ./router), the root its home and `./router` re-exporting it beside `routerDefaults` (the entry `init` writes)
+    ceiling: 3, // `themeScript` (., ./static), `BasaltProvider` (., ./router) and `Prose` (./content, ./static)
     measure: () => gate(duplicateSymbols(readGatedSurface())),
   },
   {

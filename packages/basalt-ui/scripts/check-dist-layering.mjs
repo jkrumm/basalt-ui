@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-// Dist-layering guard: walks the built dist/ graph of the UI-free subpaths and
-// fails on any 2.x UI-stack or @visx/* import reachable from them, holds the ./charts graph to its
-// import set (the engine's subpaths, d3-scale, react), and asserts the root
+// Dist-layering guard: walks the built dist/ graph of the UI-free subpaths, holds each to its
+// external import set (./tokens: none; ./charts: the engine's subpaths, d3, react), and asserts the root
 // barrel (dist/index.js) never RE-EXPORTS the ./charts or ./tokens entry.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -75,7 +74,7 @@ function walkGraph(entry, { staticOnly = false } = {}) {
 
 // UI-free Layer-0 subpath dist entries (2.0: `./agent` left the set — the chat UI ships in it; its runtime
 // half stays UI-free as a repo-local lint boundary).
-// visx is gone (2.0): banned on every graph. `onlyBare` pins a graph's external imports to a set.
+// `onlyBare` pins a graph's external imports to a set; the tokens graph has none.
 // The v3 `ChartCard` (v3 state-1 wiring) composes `ui/badge` (cva + `cn`, no Base UI) and `cn`'s `clsx`.
 // The bare `react-dom` module is allowed for `createPortal`: a pane's `RangeNavigator` draws its presets
 // on the legend row above. The guard reads specifiers, so it cannot hold the named import.
@@ -88,7 +87,10 @@ const CHART_BARE = [
   /^basalt-ui\/ui\/badge$/,
   /^clsx$/,
 ]
-const subpaths = [{ rel: 'tokens/index.js' }, { rel: 'charts/index.js', onlyBare: CHART_BARE }]
+const subpaths = [
+  { rel: 'tokens/index.js', onlyBare: [] },
+  { rel: 'charts/index.js', onlyBare: CHART_BARE },
+]
 for (const { rel, onlyBare } of subpaths) {
   const entry = resolve(DIST, rel)
   if (!existsSync(entry)) {
@@ -98,15 +100,7 @@ for (const { rel, onlyBare } of subpaths) {
   const { files, bare } = walkGraph(entry)
   let subpathFailed = false
   for (const spec of bare) {
-    if (spec.startsWith('@mantine/')) {
-      fail(`${rel} graph reaches a 2.x UI-stack import: ${spec}`)
-      subpathFailed = true
-    }
-    if (spec.startsWith('@visx/')) {
-      fail(`${rel} graph reaches visx import: ${spec}`)
-      subpathFailed = true
-    }
-    if (onlyBare && !spec.endsWith('.css') && !onlyBare.some((re) => re.test(spec))) {
+    if (!spec.endsWith('.css') && !onlyBare.some((re) => re.test(spec))) {
       fail(`${rel} graph reaches ${spec}, outside its allowed import set`)
       subpathFailed = true
     }
