@@ -8,14 +8,13 @@
  * keyboard focus and by the head of the menu a long press opens.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   PHONE,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -27,42 +26,17 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const PHONE_PLUS: Viewport = { name: 'iPhone 14 Pro Max', width: 430, height: 932 }
 const VIEWPORTS: Viewport[] = [PHONE, PHONE_PLUS]
 
 let html = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'document-tabs-layout-'))
-  const cssOut = join(scratch, 'document-tabs.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'document-tabs.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`document-tabs: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'document-tabs-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  html = await compileFixtureDocument({
+    name: 'document-tabs',
+    css: join(FIXTURE_DIR, 'document-tabs.css'),
+    entry: join(FIXTURE_DIR, 'document-tabs-fixture.tsx'),
   })
-  if (!build.success)
-    throw new Error(`document-tabs: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  html =
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-    `<title>document-tabs</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-    `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(viewport: Viewport): Promise<LayoutPage> {

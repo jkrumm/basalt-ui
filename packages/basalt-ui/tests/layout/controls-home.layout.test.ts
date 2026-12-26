@@ -12,8 +12,7 @@
  * a directory; they are not part of the gate.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
@@ -23,6 +22,7 @@ import {
   PHONE_SMALL,
   TABLET_768,
   closeLayoutSuite,
+  compileFixtureDocument,
   expectNoHorizontalOverflow,
   initLayoutSuite,
   openFixture,
@@ -49,41 +49,16 @@ const SHOTS = process.env['CONTROLS_HOME_SHOTS']
 
 let documentPath = ''
 let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'controls-home-'))
-  const cssOut = join(scratch, 'controls-home.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'controls-home.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`controls-home: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'controls-home-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`controls-home: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>controls-home</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'controls-home',
+      css: join(FIXTURE_DIR, 'controls-home.css'),
+      entry: join(FIXTURE_DIR, 'controls-home-fixture.tsx'),
+    }),
   )
   axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(

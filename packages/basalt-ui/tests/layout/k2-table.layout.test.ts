@@ -9,8 +9,6 @@
  * memory), and it mounts the StatGroup probe beside the tables.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import type { LayoutPage, Viewport } from './harness'
@@ -18,6 +16,7 @@ import {
   CLOSE_BUDGET_MS,
   PHONE,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -33,45 +32,19 @@ const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const SLACK = 2
 
 const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'k2-table-'))
-  const cssOut = join(scratch, 'k2-table.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'k2-table.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0) throw new Error(`k2-table: tailwind failed:\n${css.stderr.toString()}`)
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'k2-table-doc-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`k2-table: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  const tiers = readFileSync(
-    join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
-    'utf8',
-  )
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>k2-table</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${tiers}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'k2-table',
+      css: join(FIXTURE_DIR, 'k2-table.css'),
+      entry: join(FIXTURE_DIR, 'k2-table-doc-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css')],
+    }),
   )
 })
 
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
-})
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 async function open(viewport: Viewport): Promise<LayoutPage> {

@@ -10,14 +10,13 @@
  * memory.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -30,52 +29,22 @@ const layout = ready ? describe : describe.skip
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
 const FIXTURE_DIR = import.meta.dirname
-const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const LAPTOP_900: Viewport = { ...DESKTOP_1440, name: 'desktop 1440x900', height: 900 }
 const TABLE = '[data-testid="td-table"]'
 const TOOLBAR = `${TABLE} [data-slot="table-toolbar"]`
 
 let documentPath = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'table-display-'))
-  const cssOut = join(scratch, 'table-display.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'table-display.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`table-display: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'table-display-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  })
-  if (!build.success)
-    throw new Error(`table-display: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-  const tiers = readFileSync(
-    join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'),
-    'utf8',
-  )
-
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>table-display</title><style>${readFileSync(cssOut, 'utf8')}</style>` +
-      `<style>${tiers}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'table-display',
+      css: join(FIXTURE_DIR, 'table-display.css'),
+      entry: join(FIXTURE_DIR, 'table-display-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css')],
+    }),
   )
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 /** The page with the toolbar's vertical middle `at` (a fraction of the window's height) down the window. */
