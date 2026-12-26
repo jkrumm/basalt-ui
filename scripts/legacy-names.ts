@@ -66,7 +66,13 @@ const ALLOWED: readonly Allow[] = [
   ].map((path) => ({ path, reason: HISTORY })),
   {
     path: 'apps/marketing/',
-    reason: 'content-frozen 2.x site, rebuilt on v3 later (AGENTS.md Structure)',
+    kinds: ['british'],
+    reason: 'the live v3 site still has British spellings in its copy and code',
+  },
+  {
+    path: 'apps/marketing/.stylelintrc.basalt.json',
+    kinds: ['mantine'],
+    reason: 'the emitted stylelint preset bans .mantine-* selectors by name',
   },
   { path: 'bun.lock', reason: 'integrity hashes, not names' },
   // The v3 design records argue the move off Mantine, so they name it; their token names are the new ones.

@@ -84,7 +84,7 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    It writes `packages/basalt-ui/.changes/unreleased/<Kind>-<time>.yaml`: one file per change, so parallel leads
    never conflict. The sentence is for an app's developer, in the present tense, with exact names and no file
    paths, Issue numbers or internal words ("Rows keep their selection after a sort."). A rename or removal names its
-   `MIGRATING.md` row as `[MIGRATING.md](MIGRATING.md#<anchor>)`; the link is made absolute in the GitHub release.
+   `MIGRATING.md` row as `[MIGRATING.md](MIGRATING.md#<anchor>)`, written relative to `packages/basalt-ui/CHANGELOG.md`; the link is made absolute in the GitHub release.
    No fragment for a refactor, a test, CI, internal docs or the fix of a bug that never shipped.
    A change that answers a factory Issue adds `--custom Issues="<ids>"`: the entry ends in a hidden
    `<!-- upstream: <ids> -->` mark that `doctor` check 15 matches against an app's `upstream:<id>` waivers
