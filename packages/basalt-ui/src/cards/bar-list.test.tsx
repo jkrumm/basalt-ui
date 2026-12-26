@@ -547,9 +547,28 @@ describe('BarList legend, series and body rows', () => {
     expect(container.querySelector('[data-slot="bar-list-scroll-cue"]')).not.toBeNull()
   })
 
-  test('a count under three, a fraction or no number holds a whole count of at least three', () => {
+  test('bodyRows 1 is one stacked row tall, and its empty arm draws as one line', () => {
+    const one = draw({ items: STACKED, series: SERIES, bodyRows: 1 })
+    expect(bodyOf(one.container).style.height).toBe(barHeight(1))
+    expect(one.container.querySelector('[data-slot="card-phase"]')?.className).not.toContain(
+      'min-h-24',
+    )
+    one.unmount()
+    const empty = draw({ items: [], bodyRows: 1 })
+    expect(empty.container.querySelector('[data-slot="card-phase"]')?.className).not.toContain(
+      'min-h-24',
+    )
+    empty.unmount()
+    const three = draw({ bodyRows: 3 })
+    expect(three.container.querySelector('[data-slot="card-phase"]')?.className).toContain(
+      'min-h-24',
+    )
+  })
+
+  test('a count under one, a fraction or no number holds a whole count of at least one', () => {
     for (const [asked, rows] of [
-      [2, 3],
+      [0, 1],
+      [2, 2],
       [7.6, 7],
       [Number.NaN, 5],
     ] as const) {

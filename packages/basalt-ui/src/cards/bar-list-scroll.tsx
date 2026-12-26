@@ -5,14 +5,17 @@ import type { DetailLines } from './detail-lines'
 
 /**
  * How many rows of body a list card holds; anything beyond scrolls inside the card. A whole number,
- * 3 or more (a `RowList` takes 1 or more): a fraction rounds down and a smaller or unusable count
- * holds the fewest (`listRows`).
+ * 1 or more for a `BarList` or a `RowList`, 3 or more for an `EventList`: a fraction rounds down, a
+ * smaller count holds the fewest and an unusable one the default (`listRows`).
  */
 export type ListRows = number
 
 export const DEFAULT_ROWS = 5
 
 const FEWEST_ROWS = 3
+
+/** Below this many rows a body is too short for a stacked empty or error arm, which is at least 96 px; it draws as one line. */
+export const STACKED_ARM_ROWS = 3
 
 /** The rows a body holds for a requested count: whole, at least `fewest`, the default when unusable. */
 export const listRows = (rows: number | undefined, fewest: number = FEWEST_ROWS): number =>

@@ -33,6 +33,7 @@ import {
   listRows,
   ROW_STEP,
   ScrollRegion,
+  STACKED_ARM_ROWS,
 } from './bar-list-scroll'
 import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead } from './contract'
@@ -178,10 +179,8 @@ export type RowListProps<I = unknown> = FrameHead &
 /** A row's identity: the key a focus link's `id` names. */
 const keyOf = (item: RowListItem): string => item.key ?? item.label
 
-/** The fewest rows a body holds: unlike the other list cards, one, so a one-row list is one row tall. */
+/** The fewest rows a body holds: one, so a one-row list is one row tall. */
 const FEWEST_ROWS = 1
-/** Below this many rows the empty and error arms draw as one line: the stacked arm is 96 px tall. */
-const STACKED_ARM_ROWS = 3
 
 // The surface, hover and current alike, is the `li`'s: one width and one radius at every state,
 // 5 px so it steps down from the inset's 10 px. The `ul` bleeds it 8 px past the content edge and

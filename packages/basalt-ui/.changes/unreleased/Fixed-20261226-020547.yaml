@@ -1,0 +1,5 @@
+kind: Fixed
+body: A BarList with bodyRows 1 is one row tall and draws its empty and error arms as one line, so a part of a whole fits one stacked row; bodyRows 2 now holds two rows instead of three
+time: 2026-12-26T02:05:47.132199+01:00
+custom:
+    Issues: "10851"
