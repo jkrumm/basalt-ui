@@ -124,6 +124,53 @@ describe('toSubmitErrors', () => {
     expect(await errorsOf(eden(422, { fieldErrors }))).toEqual({ fields: { name: 'Taken' } })
   })
 
+  test('a mounted field keeps its error, and the form keeps the sentence', async () => {
+    const formApi = { fieldInfo: { title: { instance: {} } } }
+    const thrown = { detail: 'Could not save', fieldErrors: { title: 'Too short' } }
+    const validate = toSubmitErrors(() => Promise.reject(thrown))
+    expect(await validate({ value: {}, formApi } as Parameters<typeof validate>[0])).toEqual({
+      form: 'Could not save',
+      fields: { title: 'Too short' },
+    })
+  })
+
+  test('a field that is not mounted keeps its error, and its message is the form message', async () => {
+    const formApi = { fieldInfo: { step2: { instance: null } } }
+    const thrown = { detail: 'Could not save', fieldErrors: { step2: 'Pick a plan' } }
+    const validate = toSubmitErrors(() => Promise.reject(thrown))
+    expect(await validate({ value: {}, formApi } as Parameters<typeof validate>[0])).toEqual({
+      form: 'Pick a plan',
+      fields: { step2: 'Pick a plan' },
+    })
+  })
+
+  test('a name no field ever had is the form message and is left out of fields', async () => {
+    const formApi = { fieldInfo: {} }
+    const thrown = { detail: 'Refused', fieldErrors: { nope: 'Name taken' } }
+    const validate = toSubmitErrors(() => Promise.reject(thrown))
+    expect(await validate({ value: {}, formApi } as Parameters<typeof validate>[0])).toEqual({
+      form: 'Name taken',
+    })
+  })
+
+  test('only the first unplaced message is the form message', async () => {
+    const formApi = { fieldInfo: {} }
+    const thrown = { detail: 'Refused', fieldErrors: { a: 'First', b: 'Second' } }
+    const validate = toSubmitErrors(() => Promise.reject(thrown))
+    expect(await validate({ value: {}, formApi } as Parameters<typeof validate>[0])).toEqual({
+      form: 'First',
+    })
+  })
+
+  test('without formApi an unknown field name stays in fields, as before', async () => {
+    const thrown = { detail: 'Refused', fieldErrors: { nope: 'Name taken' } }
+    const validate = toSubmitErrors(() => Promise.reject(thrown))
+    expect(await validate({ value: {} })).toEqual({
+      form: 'Refused',
+      fields: { nope: 'Name taken' },
+    })
+  })
+
   test('an Error becomes the form message', async () => {
     expect(await errorsOf(new Error('Boom'))).toEqual({ form: 'Boom' })
   })

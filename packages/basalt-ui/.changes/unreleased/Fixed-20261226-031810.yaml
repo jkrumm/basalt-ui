@@ -1,0 +1,5 @@
+kind: Fixed
+body: A server's field error that no field on screen shows is the form's message, and it no longer holds the form from the next submit
+time: 2026-12-26T03:18:10.303994+01:00
+custom:
+    Issues: "11023"
