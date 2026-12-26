@@ -7,6 +7,7 @@ export const SHOWCASE = {
   lead: (count: number, areas: number): string =>
     `${count} components in ${areas} areas, each shown working.`,
   demo: "Open the demo",
+  shellShot: "Open the demo app",
   reference: "Reference",
   helpers: (n: number): string => (n === 1 ? "helper" : "helpers"),
   helperList: (n: number): string => `Hooks, helpers and constants (${n})`,
@@ -32,20 +33,20 @@ export const AREA_TEXT: Record<string, string> = {
   base: "The primitives on Base UI: buttons, fields, pickers, overlays and the small parts in between.",
 };
 
-/** The two captures of an area: a built page (proof.json) and a second one beside it; the primitives show the live wall. */
-export const AREA_SHOTS: Record<
-  string,
-  { main: string; side?: { id: string; viewport?: "phone" } }
-> = {
-  shell: { main: "overview", side: { id: "console" } },
-  page: { main: "phone-list", side: { id: "obsidian" } },
-  cards: { main: "board", side: { id: "overview-violet" } },
-  table: { main: "table", side: { id: "dashboard" } },
-  charts: { main: "charts", side: { id: "overview-orange" } },
-  controls: { main: "forms", side: { id: "fpp-room" } },
-  form: { main: "form", side: { id: "forms" } },
-  ai: { main: "chat", side: { id: "chat", viewport: "phone" } },
-};
+/**
+ * The live previews of an area, by part name, in the order the wall draws them. `shell` shows a picture and `base`
+ * the parts wall. A name is a part of its area with a preview in the area's wall (components.test.ts).
+ */
+export const AREA_PREVIEWS = {
+  cards: ["StatCard", "BarList", "EventList", "Board"],
+  table: ["DataTable", "CellStack", "CellMeta"],
+  charts: ["ChartCard", "Lines", "Bars", "Sparkline"],
+  page: ["Section", "PropertyList", "Facts"],
+  controls: ["FormRow", "FormSection", "Stepper", "DateStepper"],
+  form: ["useAppForm"],
+  ai: ["Message", "Composer", "ModelPicker", "ReasoningTrace"],
+  static: ["SiteBento", "SiteTabs", "SiteCodeBlock", "SiteComparison"],
+} as const;
 
 /** The key parts of each area, shown open as chips; every name is a part of its area (components.test.ts). */
 export const AREA_FEATURED: Record<string, string[]> = {

@@ -3,15 +3,21 @@
 // The parts come from the package (lib/parts.ts), never typed here.
 import { SiteWindow } from 'basalt-ui/static'
 import ProofShot from '../components/ProofShot.astro'
+import StaticPreview from '../components/previews/StaticPreview.astro'
 import css from '../components/components-lab/showcase.css?raw'
-import { AREA_FEATURED, AREA_SHOTS, AREA_TEXT, SHOWCASE } from '../components/components-lab/words'
+import { AREA_FEATURED, AREA_PREVIEWS, AREA_TEXT, SHOWCASE } from '../components/components-lab/words'
 import { PartsWall } from '../islands/hand/PartsWall'
+import { AppWall } from '../islands/wall/app'
+import { ChartsFallback, DataWall } from '../islands/wall/data'
 import Layout from '../layouts/Layout.astro'
 import { docHref, group } from '../lib/areas'
 import { readParts } from '../lib/parts'
 
 const areas = group(readParts())
 const total = areas.reduce((sum, area) => sum + area.components.length, 0)
+const links = Object.fromEntries(
+  areas.flatMap((area) => [...area.components, ...area.others]).map((part) => [part.name, docHref(part.doc)]),
+)
 ---
 
 <Layout title={SHOWCASE.title} description={SHOWCASE.description(total)}>
@@ -23,27 +29,23 @@ const total = areas.reduce((sum, area) => sum + area.components.length, 0)
     </header>
 
     <nav class="cl-frame" aria-label="Areas">
-      <ul class="cl-map scroll-stagger">
-        {areas.map((area) => {
-          const shot = AREA_SHOTS[area.id]?.main
-          return (
-            <li>
-              <a href={`#${area.id}`} class="cl-tile focus-ring">
-                {shot === undefined ? (
-                  <div class="cl-thumb cl-thumb-word" aria-hidden="true">{area.components.length}</div>
-                ) : (
-                  <div class="cl-thumb"><ProofShot id={shot} viewport="desktop" imageClassName="" /></div>
-                )}
-                <span class="cl-tile-name">{area.title}<span>{area.components.length || area.others.length}</span></span>
-              </a>
-            </li>
-          )
-        })}
+      <ul class="cl-map">
+        {areas.map((area) => (
+          <li>
+            <a href={`#${area.id}`} class="cl-entry focus-ring rounded-chip">
+              {area.title}
+              <span>
+                {area.components.length > 0
+                  ? area.components.length
+                  : `${area.others.length} ${SHOWCASE.helpers(area.others.length)}`}
+              </span>
+            </a>
+          </li>
+        ))}
       </ul>
     </nav>
 
     {areas.map((area) => {
-      const shots = AREA_SHOTS[area.id]
       const featured = (AREA_FEATURED[area.id] ?? []).map((name) => {
         const part = [...area.components, ...area.others].find((p) => p.name === name)
         if (part === undefined) throw new Error(`/components: ${name} is not a part of the ${area.id} area`)
@@ -58,7 +60,9 @@ const total = areas.reduce((sum, area) => sum + area.components.length, 0)
               <div class="cl-about">
               <p>{AREA_TEXT[area.id]}</p>
               <p class="cl-count">
-                <span data-count>{area.components.length}</span> {SHOWCASE.components(area.components.length)} ·{' '}
+                <span hidden={area.components.length === 0}>
+                  <span data-count>{area.components.length}</span> {SHOWCASE.components(area.components.length)} ·{' '}
+                </span>
                 <span data-count-others>{area.others.length}</span> {SHOWCASE.helpers(area.others.length)}
               </p>
               <div class="cl-links">
@@ -77,19 +81,34 @@ const total = areas.reduce((sum, area) => sum + area.components.length, 0)
               )}
             </div>
             <div class="cl-main">
-              {shots !== undefined && (
-                <div class="cl-pair">
-                  <SiteWindow className="reveal">
-                    <div class="cl-shot"><ProofShot id={shots.main} viewport="desktop" imageClassName="" /></div>
-                  </SiteWindow>
-                  {shots.side !== undefined && (
-                    <SiteWindow className="reveal">
-                      <div class="cl-shot"><ProofShot id={shots.side.id} viewport={shots.side.viewport} imageClassName="" /></div>
-                    </SiteWindow>
-                  )}
+              {area.id === 'shell' && (
+                <SiteWindow className="reveal">
+                  <a href={demo} class="cl-shot focus-ring" aria-label={SHOWCASE.shellShot}>
+                    <ProofShot id="overview" imageClassName="" />
+                  </a>
+                </SiteWindow>
+              )}
+              {area.id === 'cards' && <DataWall client:visible area="cards" links={links} />}
+              {area.id === 'table' && <DataWall client:visible area="table" links={links} />}
+              {area.id === 'charts' && (
+                <div class="cl-charts">
+                  <DataWall client:only="react" area="charts" links={links}>
+                    <ChartsFallback slot="fallback" links={links} />
+                  </DataWall>
                 </div>
               )}
-              {area.id === 'base' && <PartsWall client:visible />}
+              {area.id === 'page' && <AppWall client:visible area="page" links={links} />}
+              {area.id === 'controls' && <AppWall client:visible area="controls" links={links} />}
+              {area.id === 'form' && <AppWall client:visible area="form" links={links} />}
+              {area.id === 'ai' && <AppWall client:visible area="ai" links={links} />}
+              {area.id === 'static' && (
+                <div class="cl-static">
+                  <div class="cl-static-grid">
+                    {AREA_PREVIEWS.static.map((name) => <StaticPreview name={name} links={links} />)}
+                  </div>
+                </div>
+              )}
+              {area.id === 'base' && <PartsWall client:visible links={links} />}
               {area.components.length > 0 && (
                 <details class="cl-list">
                   <summary class="cl-summary focus-ring">{SHOWCASE.list(area.components.length)}</summary>
