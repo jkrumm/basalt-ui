@@ -174,6 +174,11 @@ function JobTilesRoute(): ReactElement {
   const failures = failed + timedOut
   const failingJobs = all.filter((job) => job.failures > 0)
   const worst = failingJobs.toSorted((a, b) => b.failures - a.failures)[0]
+  const failedSubtitle = !ready
+    ? ''
+    : worst === undefined
+      ? t`across ${failingJobs.length} jobs`
+      : t`worst ${worst.failures} of ${failures}, across ${failingJobs.length} jobs`
   const next = all
     .filter((job) => job.nextAt !== null)
     .toSorted((a, b) => (a.nextIn ?? 0) - (b.nextIn ?? 0))[0]
@@ -286,7 +291,7 @@ function JobTilesRoute(): ReactElement {
         <StatCard
           icon={CircleX}
           title={t`Failed runs`}
-          subtitle={ready ? t`across ${failingJobs.length} jobs` : ''}
+          subtitle={failedSubtitle}
           phase={query}
           empty={none ? { cause: t`No runs to count` } : null}
           value={ready ? failures : null}
@@ -297,7 +302,7 @@ function JobTilesRoute(): ReactElement {
             polarity: 'up-bad',
             label: ready ? t`vs ${before.failed} prior 24 h` : '',
           }}
-          sub={worst === undefined ? '' : t`Worst: ${worst.name}, ${worst.failures} of ${failures}`}
+          sub={worst?.name ?? ''}
           legend={[
             {
               key: 'failed',

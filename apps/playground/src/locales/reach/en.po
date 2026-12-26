@@ -336,10 +336,6 @@ msgstr "{below} below"
 msgid "Failing"
 msgstr "Failing"
 
-#: src/routes/kit/reach/slo.tsx
-msgid "at risk"
-msgstr "at risk"
-
 #: src/routes/kit/reach/product-kpis.tsx
 msgid "Off track"
 msgstr "Off track"
@@ -635,6 +631,10 @@ msgstr "{0, plural, one {# company} other {# companies}} assigned to {who}"
 #: src/routes/kit/reach/slo.tsx
 msgid "New SLO"
 msgstr "New SLO"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget left per SLO"
+msgstr "Budget left per SLO"
 
 #: src/routes/kit/reach/prospects.tsx
 msgid "Unassigned"
@@ -963,10 +963,6 @@ msgstr "{0}: {1} failed or timed out of {2} runs in 24 hours"
 msgid "Evaluated"
 msgstr "Evaluated"
 
-#: src/routes/kit/reach/slo.tsx
-msgid "{name}: {left} left, {state}"
-msgstr "{name}: {left} left, {state}"
-
 #: src/routes/kit/reach/inbound-leads.tsx
 msgid "{sign}{rate} leads a month"
 msgstr "{sign}{rate} leads a month"
@@ -980,16 +976,6 @@ msgstr "New"
 #: src/routes/kit/reach/run-history.tsx
 msgid "of {activeCount} active"
 msgstr "of {activeCount} active"
-
-#. placeholder {0}: worst.name
-#. placeholder {1}: worst.failures
-#: src/routes/kit/reach/job-tiles.tsx
-msgid "Worst: {0}, {1} of {failures}"
-msgstr "Worst: {0}, {1} of {failures}"
-
-#: src/routes/kit/reach/slo.tsx
-msgid "Budget index"
-msgstr "Budget index"
 
 #: src/routes/kit/reach/floor-price.tsx
 msgid "Floor price"
@@ -1047,10 +1033,6 @@ msgstr "Sa"
 #: src/routes/kit/reach/inbound-leads.tsx
 msgid "{firstLabel} to {lastLabel} {YEAR}"
 msgstr "{firstLabel} to {lastLabel} {YEAR}"
-
-#: src/routes/kit/reach/slo.tsx
-msgid "Worst first"
-msgstr "Worst first"
 
 #: src/routes/kit/reach/energy.tsx
 msgid "+{toFull} pts"
@@ -1199,10 +1181,6 @@ msgstr "Cron jobs"
 msgid "At 99%"
 msgstr "At 99%"
 
-#: src/routes/kit/reach/slo.tsx
-msgid "healthy"
-msgstr "healthy"
-
 #: src/routes/kit/reach/prospects.tsx
 msgid "Owner"
 msgstr "Owner"
@@ -1249,10 +1227,6 @@ msgstr "Each one awaits its vendor's confirmation."
 #: src/routes/kit/reach/product-kpis.tsx
 msgid "Product KPIs"
 msgstr "Product KPIs"
-
-#: src/routes/kit/reach/slo.tsx
-msgid "exhausted"
-msgstr "exhausted"
 
 #: src/routes/kit/reach/slo.tsx
 msgid "SLO,Service,Budget left %,Alert"
@@ -1342,6 +1316,12 @@ msgstr "Low"
 #: src/routes/kit/reach/prospects.tsx
 msgid "No companies fit the profile yet. Add a company to start prospecting."
 msgstr "No companies fit the profile yet. Add a company to start prospecting."
+
+#. placeholder {0}: worst.failures
+#. placeholder {1}: failingJobs.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "worst {0} of {failures}, across {1} jobs"
+msgstr "worst {0} of {failures}, across {1} jobs"
 
 #: src/demo/reach-inbound-leads.ts
 msgid "Jun"

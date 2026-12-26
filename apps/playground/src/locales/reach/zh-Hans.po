@@ -336,10 +336,6 @@ msgstr "{below}个低于目标"
 msgid "Failing"
 msgstr "失败中"
 
-#: src/routes/kit/reach/slo.tsx
-msgid "at risk"
-msgstr "有风险"
-
 #: src/routes/kit/reach/product-kpis.tsx
 msgid "Off track"
 msgstr "偏离目标"
@@ -635,6 +631,10 @@ msgstr "{0, plural, other {#家公司}}分配给{who}"
 #: src/routes/kit/reach/slo.tsx
 msgid "New SLO"
 msgstr "新建 SLO"
+
+#: src/routes/kit/reach/slo.tsx
+msgid "Budget left per SLO"
+msgstr "每个SLO的剩余预算"
 
 #: src/routes/kit/reach/prospects.tsx
 msgid "Unassigned"
@@ -963,10 +963,6 @@ msgstr "{0}：24 小时内 {2} 次运行中有 {1} 次失败或超时"
 msgid "Evaluated"
 msgstr "已评估"
 
-#: src/routes/kit/reach/slo.tsx
-msgid "{name}: {left} left, {state}"
-msgstr "{name}：剩余{left}，{state}"
-
 #: src/routes/kit/reach/inbound-leads.tsx
 msgid "{sign}{rate} leads a month"
 msgstr "每月{sign}{rate}条线索"
@@ -980,16 +976,6 @@ msgstr "新建"
 #: src/routes/kit/reach/run-history.tsx
 msgid "of {activeCount} active"
 msgstr "共{activeCount}个运行中"
-
-#. placeholder {0}: worst.name
-#. placeholder {1}: worst.failures
-#: src/routes/kit/reach/job-tiles.tsx
-msgid "Worst: {0}, {1} of {failures}"
-msgstr "最差：{0}，{1}/{failures}次失败"
-
-#: src/routes/kit/reach/slo.tsx
-msgid "Budget index"
-msgstr "预算指数"
 
 #: src/routes/kit/reach/floor-price.tsx
 msgid "Floor price"
@@ -1047,10 +1033,6 @@ msgstr "六"
 #: src/routes/kit/reach/inbound-leads.tsx
 msgid "{firstLabel} to {lastLabel} {YEAR}"
 msgstr "{YEAR}年{firstLabel}至{lastLabel}"
-
-#: src/routes/kit/reach/slo.tsx
-msgid "Worst first"
-msgstr "最差优先"
 
 #: src/routes/kit/reach/energy.tsx
 msgid "+{toFull} pts"
@@ -1199,10 +1181,6 @@ msgstr "定时任务"
 msgid "At 99%"
 msgstr "达到99%"
 
-#: src/routes/kit/reach/slo.tsx
-msgid "healthy"
-msgstr "正常"
-
 #: src/routes/kit/reach/prospects.tsx
 msgid "Owner"
 msgstr "负责人"
@@ -1249,10 +1227,6 @@ msgstr "每项都在等待供应商确认。"
 #: src/routes/kit/reach/product-kpis.tsx
 msgid "Product KPIs"
 msgstr "产品 KPI"
-
-#: src/routes/kit/reach/slo.tsx
-msgid "exhausted"
-msgstr "已耗尽"
 
 #: src/routes/kit/reach/slo.tsx
 msgid "SLO,Service,Budget left %,Alert"
@@ -1342,6 +1316,12 @@ msgstr "低"
 #: src/routes/kit/reach/prospects.tsx
 msgid "No companies fit the profile yet. Add a company to start prospecting."
 msgstr "暂无符合画像的公司。添加公司即可开始开发客户。"
+
+#. placeholder {0}: worst.failures
+#. placeholder {1}: failingJobs.length
+#: src/routes/kit/reach/job-tiles.tsx
+msgid "worst {0} of {failures}, across {1} jobs"
+msgstr "最差 {0}/{failures}，分布于{1}个任务"
 
 #: src/demo/reach-inbound-leads.ts
 msgid "Jun"

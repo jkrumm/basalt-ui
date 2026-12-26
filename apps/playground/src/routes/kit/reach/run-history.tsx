@@ -357,7 +357,7 @@ function RunHistory(): ReactElement {
           },
         ]}
         bodySize={{ rows: 10 }}
-        body={() => <DataTable table={table} focus={focus} />}
+        body={() => <DataTable table={table} focus={focus} height="fill" />}
         legend={legendOf(t)}
         legendAt="foot"
         footer={{ line: t`Bar height is run duration` }}
@@ -369,7 +369,7 @@ function RunHistory(): ReactElement {
 
 function RunHistoryRoute(): ReactElement {
   return (
-    <Page area="reach-run-history">
+    <Page area="reach-run-history" fill>
       <PageBar />
       <RunHistory />
     </Page>
