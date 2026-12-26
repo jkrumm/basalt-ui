@@ -244,6 +244,14 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/cards-kanban.css')
     await import('../layout/fixture/cards-kanban-fixture')
   },
+  'kanban-hit-floor': async () => {
+    await import('../layout/fixture/kanban-hit-floor.css')
+    await import('../layout/fixture/kanban-hit-floor-fixture')
+  },
+  'document-tabs': async () => {
+    await import('../layout/fixture/document-tabs.css')
+    await import('../layout/fixture/document-tabs-fixture')
+  },
   'cards-lists': async () => {
     await import('../layout/fixture/cards-lists.css')
     await import('../layout/fixture/cards-lists-fixture')

@@ -283,13 +283,18 @@ function ChipChoices({
         onFocus={warm}
         onTouchStart={warm}
         onClick={menu.toggle}
-        className={cn(
-          CHIP_FACE,
-          // The face stays 20 px; the invisible ::after is the 24 px hit area (44 px under a coarse pointer).
-          'relative z-1 cursor-pointer after:absolute after:inset-x-0 after:top-1/2 after:h-6 after:-translate-y-1/2 pointer-coarse:after:h-11 rounded-chip border-0 bg-transparent text-inherit hover:bg-selected hover:text-foreground hover:shadow-raised focus-ring aria-expanded:bg-selected aria-expanded:text-foreground aria-expanded:shadow-raised',
-        )}
+        // The button is the 24 px target and the face inside it stays 20 px; the negative margin keeps the row's height.
+        // A coarse pointer's ::after widens the hit area to 44 px.
+        className="group/chip relative z-1 -my-0.5 inline-flex h-6 max-w-full min-w-0 cursor-pointer items-center rounded-chip border-0 bg-transparent p-0 text-inherit focus-ring pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2"
       >
-        <ChipFace chip={chip} />
+        <span
+          className={cn(
+            CHIP_FACE,
+            'rounded-chip group-hover/chip:bg-selected group-hover/chip:text-foreground group-hover/chip:shadow-raised group-aria-expanded/chip:bg-selected group-aria-expanded/chip:text-foreground group-aria-expanded/chip:shadow-raised',
+          )}
+        >
+          <ChipFace chip={chip} />
+        </span>
       </button>
       {Popup !== null && (
         <Popup

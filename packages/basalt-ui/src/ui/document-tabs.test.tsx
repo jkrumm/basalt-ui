@@ -127,17 +127,60 @@ describe('DocumentTabs', () => {
     expect(selected).toEqual(['log'])
   })
 
-  test('a close button names itself Close and is described by its tab', () => {
+  test('a close button is for the pointer alone: hidden, unnamed and never focused', () => {
     render(<Harness />)
     const buttons = closeButtons()
     expect(buttons).toHaveLength(3)
-    expect(buttons[0]!.getAttribute('aria-label')).toBe('Close')
+    expect(buttons[0]!.getAttribute('aria-hidden')).toBe('true')
+    expect(buttons[0]!.getAttribute('aria-label')).toBeNull()
+    expect(buttons[0]!.getAttribute('aria-describedby')).toBeNull()
     expect(buttons[0]!.getAttribute('tabindex')).toBe('-1')
-    expect(document.getElementById(buttons[0]!.getAttribute('aria-describedby')!)).toBe(
-      tabOf('Plan'),
-    )
+    expect(fireEvent.mouseDown(buttons[0]!)).toBe(false)
     fireEvent.click(buttons[0]!)
     expect(closed).toEqual(['plan'])
+  })
+
+  test('every unpinned tab says Delete closes it', () => {
+    render(<Harness />)
+    expect(tabOf('Plan').getAttribute('aria-keyshortcuts')).toBe('Delete')
+    expect(tabOf('README').getAttribute('aria-keyshortcuts')).toBeNull()
+  })
+
+  test("Close on an unpinned tab's context menu closes it, after Pin", async () => {
+    render(<Harness />)
+    fireEvent.contextMenu(tabOf('Log'))
+    await waitFor(() => expect(menuItem('log', 'Close')).toBeDefined())
+    const labels = [...boxOf('log').querySelectorAll('[data-slot="target-menu"] button')].map(
+      (item) => item.textContent,
+    )
+    expect(labels.slice(0, 2)).toEqual(['Pin', 'Close'])
+    fireEvent.click(menuItem('log', 'Close')!)
+    expect(closed).toEqual(['log'])
+    fireEvent.contextMenu(tabOf('README'))
+    await waitFor(() => expect(menuItem('readme', 'Unpin')).toBeDefined())
+    expect(menuItem('readme', 'Close')).toBeUndefined()
+  })
+
+  test('the trailing menu closes the shown tab unless it is pinned', async () => {
+    render(<Harness />)
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Close' }))
+    expect(closed).toEqual(['plan'])
+    cleanup()
+    render(
+      <DocumentTabs
+        label="Open files"
+        tabs={TABS}
+        activeId="readme"
+        onSelect={() => {}}
+        onClose={() => {}}
+        onMove={() => {}}
+        onPin={() => {}}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'More' }))
+    await screen.findAllByRole('menuitemradio')
+    expect(screen.queryByRole('menuitem', { name: 'Close' })).toBeNull()
   })
 
   test('Delete closes an unpinned tab and not a pinned one', () => {

@@ -331,8 +331,9 @@ function usePinClicks(
  */
 const FOCUSED =
   '[[data-focused]>&]:not-focus-visible:outline-1 [[data-focused]>&]:not-focus-visible:-outline-offset-1 [[data-focused]>&]:not-focus-visible:outline-foreground/50 [[data-focused]>&]:not-focus-visible:outline-solid [[data-focused]>&]:opacity-100'
+// A past event takes muted ink, never a faded box: opacity takes its text under the contrast floor.
 const dimmedClass = (past: boolean): string =>
-  past ? 'opacity-60 [[data-dimmed]>&]:opacity-40' : '[[data-dimmed]>&]:opacity-70'
+  cn('[[data-dimmed]>&]:opacity-70', past && 'text-muted-foreground')
 
 /** An event's target: a record link when `href` is given, else a button that calls `onOpen`. */
 function EventTarget<E extends ScheduleEvent>({

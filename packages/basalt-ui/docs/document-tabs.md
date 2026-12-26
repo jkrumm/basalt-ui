@@ -11,10 +11,13 @@ slots: [document-tabs]
 # DocumentTabs
 
 A strip of open-document tabs on `Tabs`: each tab names a document, closes (a button beside it,
-Delete on the focused tab, a middle click), pins (its context menu: right click, long press or
+Delete on the focused tab, a middle click, Close on its context menu or, for the shown tab, in the
+trailing menu), pins (its context menu: right click, long press or
 Shift+F10) and reorders (drag it, or hold Alt and press the left or right arrow on the focused
 tab; the move is announced and focus stays on the tab). A pinned tab keeps to the leading end,
 draws a pin in place of the close button and cannot be closed or moved past the unpinned ones.
+The button beside a tab is for the pointer and touch alone: it is hidden from assistive technology,
+since a tab list may hold only tabs, and never takes focus.
 A name up to about 20 rem is whole (on a narrow screen, up to the viewport less 10 rem); a longer
 one is cut, and hover or keyboard focus shows it in full, as the head of the tab's context menu
 does on a long press.
@@ -35,7 +38,7 @@ DocumentTabs({ label, tabs, activeId, onSelect, onClose, onMove, onPin, onCloseO
   tabs: readonly DocumentTab[]  // The open documents in order, pinned ones first
   activeId: string  // The id of the shown document, or one no tab has when none is shown
   onSelect: (id: string) => void
-  onClose: (id: string) => void  // The reader closes this tab: its button, Delete, a middle click
+  onClose: (id: string) => void  // The reader closes this tab: its button, Delete, a middle click or a menu's Close
   onMove: (move: SortableMove) => void  // Called once per finished move with the tab's final index, clamped to its own side of the pinned boundary
   onPin: (id: string, pinned: boolean) => void
   onCloseOthers?: (id: string) => void  // Offers Close others on a tab's menu; the host closes every unpinned tab but `id`
