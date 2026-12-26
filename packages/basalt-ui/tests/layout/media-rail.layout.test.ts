@@ -4,11 +4,13 @@
  * without widening the page, and shows a card the keyboard reaches whole.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildAiBlockDocument } from './ai-block-build'
 import {
   CLOSE_BUDGET_MS,
+  basaltSource,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -29,16 +31,18 @@ const DRIFT_PX = 2
 const FIXTURE = '../../../../apps/playground/src/recipes/media-rail-fixture.tsx'
 
 let documentPath = ''
-let dispose = (): void => undefined
 
 beforeAll(async () => {
   if (!ready) return
-  const built = await buildAiBlockDocument(FIXTURE, 'media-rail', 'media-rail.css')
-  documentPath = serveDocument(built.html)
-  dispose = built.dispose
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'media-rail',
+      css: join(import.meta.dirname, 'media-rail.css'),
+      entry: join(import.meta.dirname, FIXTURE),
+      plugins: [basaltSource],
+    }),
+  )
 })
-
-afterAll(() => dispose())
 
 layout('the media-rail recipe holds its height in every phase', () => {
   for (const viewport of VIEWPORTS) {

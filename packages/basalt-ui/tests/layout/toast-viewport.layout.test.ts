@@ -7,14 +7,15 @@
  * toast never takes focus.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
 import {
   CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
   PHONE,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -35,41 +36,17 @@ const VIEWPORT = '[data-slot="toast-viewport"]'
 
 let documentPath = ''
 let axeSource = ''
-let scratch = ''
-
-const inlineScript = (code: string): string => code.replaceAll('</script', '<\\/script')
 
 beforeAll(async () => {
-  scratch = mkdtempSync(join(tmpdir(), 'toast-viewport-'))
-  const cssOut = join(scratch, 'toast-viewport.generated.css')
-  const cli = join(REPO_ROOT, 'node_modules', '.bin', 'tailwindcss')
-  const css = Bun.spawnSync(
-    [cli, '--input', join(FIXTURE_DIR, 'toast-viewport.css'), '--output', cssOut],
-    { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' },
-  )
-  if (css.exitCode !== 0)
-    throw new Error(`toast-viewport: tailwind failed:\n${css.stderr.toString()}`)
-
-  const build = await Bun.build({
-    entrypoints: [join(FIXTURE_DIR, 'toast-viewport-fixture.tsx')],
-    target: 'browser',
-    define: { 'process.env': JSON.stringify({ NODE_ENV: 'production' }) },
-  })
-  if (!build.success)
-    throw new Error(`toast-viewport: the fixture did not build:\n${build.logs.join('\n')}`)
-  const js = await build.outputs[0]!.text()
-
   documentPath = serveDocument(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8" />` +
-      `<meta name="viewport" content="width=device-width, initial-scale=1" />` +
-      `<title>toast-viewport</title><style>${readFileSync(cssOut, 'utf8')}</style></head>` +
-      `<body><div id="root"></div><script type="module">${inlineScript(js)}</script></body></html>`,
+    await compileFixtureDocument({
+      name: 'toast-viewport',
+      css: join(FIXTURE_DIR, 'toast-viewport.css'),
+      entry: join(FIXTURE_DIR, 'toast-viewport-fixture.tsx'),
+      define: DEFINE_PROCESS_ENV,
+    }),
   )
   axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
-})
-
-afterAll(() => {
-  if (scratch) rmSync(scratch, { recursive: true, force: true })
 })
 
 async function open(viewport: Viewport): Promise<LayoutPage> {

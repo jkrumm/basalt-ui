@@ -10,12 +10,13 @@
  * 24 deltas of 25 ms and 86 characters.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildAiPartDocument } from './ai-part-build'
 import type { StreamReport, StreamSpec } from './ai-part-stream-fixture'
 import {
   CLOSE_BUDGET_MS,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -33,15 +34,16 @@ const TEXT_LENGTH = 86
 const DELTA_COUNT = 24
 
 let documentPath = ''
-let dispose = (): void => undefined
 
 beforeAll(async () => {
-  const built = await buildAiPartDocument('ai-part-stream-fixture.tsx', 'ai-part-stream')
-  documentPath = serveDocument(built.html)
-  dispose = built.dispose
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'ai-part-stream',
+      css: join(import.meta.dirname, 'ai-part.css'),
+      entry: join(import.meta.dirname, 'ai-part-stream-fixture.tsx'),
+    }),
+  )
 })
-
-afterAll(() => dispose())
 
 async function run(spec: StreamSpec): Promise<StreamReport> {
   const page = await openFixture(EMPTY_SPEC, DESKTOP, documentPath, 'reduce', 'fine')

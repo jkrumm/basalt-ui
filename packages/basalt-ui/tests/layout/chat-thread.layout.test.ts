@@ -7,12 +7,14 @@
  * live region, `data-state` / `aria-busy`, and axe in both schemes at both viewports.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { buildChatThreadDocument } from './chat-thread-build'
+import { join } from 'node:path'
 import {
   CLOSE_BUDGET_MS,
   DESKTOP_1440,
   PHONE,
+  basaltSource,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openDocument,
 } from './harness'
@@ -29,14 +31,27 @@ const LIVE = 'output:not([data-slot="code-block"] *)'
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
 let html = ''
-let dispose = (): void => undefined
 beforeAll(async () => {
   if (!ready) return
-  const built = await buildChatThreadDocument()
-  html = built.html
-  dispose = built.dispose
+  html = await compileFixtureDocument({
+    name: 'chat-thread',
+    css: join(import.meta.dirname, 'chat-thread.css'),
+    entry: join(
+      import.meta.dirname,
+      '..',
+      '..',
+      '..',
+      '..',
+      'apps',
+      'playground',
+      'src',
+      'recipes',
+      'chat-thread-fixture.tsx',
+    ),
+    plugins: [basaltSource],
+    theme: 'light',
+  })
 })
-afterAll(() => dispose())
 
 const axeSource = await Bun.file(
   new URL('../../../../node_modules/axe-core/axe.min.js', import.meta.url).pathname,

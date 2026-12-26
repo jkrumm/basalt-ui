@@ -4,11 +4,20 @@
  * the quality matrix's hover guard. Fixture: `fixture/kit-expr14-chip-fixture.tsx`.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import { CHIP_SETTLE_MS, chipFindingsNow } from '../quality/matrix/hover-shift'
 import type { FixtureSpec } from './fixture/spec'
-import { buildExpr12Document } from './expr12-support'
-import type { Expr12Document } from './expr12-support'
-import { CLOSE_BUDGET_MS, PHONE, closeLayoutSuite, initLayoutSuite, openFixture } from './harness'
+import {
+  BUNDLE_CSS,
+  CLOSE_BUDGET_MS,
+  DEFINE_PROCESS_ENV,
+  PHONE,
+  closeLayoutSuite,
+  compileFixtureDocument,
+  initLayoutSuite,
+  openFixture,
+  serveDocument,
+} from './harness'
 import type { LayoutPage, Viewport } from './harness'
 
 const ready = await initLayoutSuite()
@@ -16,15 +25,23 @@ const layout = ready ? describe : describe.skip
 
 afterAll(closeLayoutSuite, CLOSE_BUDGET_MS)
 
+const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
 const WIDE: Viewport = { name: 'wide 1800', width: 1800, height: 1200 }
 const SHARES = Array.from({ length: 41 }, (_, i) => 0.03 + (0.94 * i) / 40)
 
-let doc: Expr12Document | undefined
+let documentPath = ''
 beforeAll(async () => {
-  doc = await buildExpr12Document('chip', 'expr14')
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'kit-expr14 chip',
+      css: join(FIXTURE_DIR, 'kit-expr14.css'),
+      entry: join(FIXTURE_DIR, 'kit-expr14-chip-fixture.tsx'),
+      sheets: [join(import.meta.dirname, '..', '..', 'src', 'table', 'table.css'), BUNDLE_CSS],
+      define: DEFINE_PROCESS_ENV,
+    }),
+  )
 })
-afterAll(() => doc?.cleanup())
 
 const frame = (page: LayoutPage): Promise<void> =>
   page.raw.evaluate(
@@ -49,7 +66,7 @@ const chipsIn = (page: LayoutPage, id: string): Promise<string[]> =>
 for (const viewport of [WIDE, PHONE]) {
   layout(`a chart in another card at ${viewport.name}`, () => {
     test('prints its own x chip for a pointer on a chip-less pane that is not in its stack', async () => {
-      const page = await openFixture(EMPTY_SPEC, viewport, doc!.path, 'reduce', 'fine')
+      const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
       await page.raw.waitForSelector('[data-testid="x14-chip"] svg.ts-chart')
       await page.settle()
       const box = await page.raw.evaluate(() => {
@@ -77,7 +94,7 @@ for (const viewport of [WIDE, PHONE]) {
 for (const viewport of [WIDE, PHONE]) {
   layout(`a date axis's x chip at ${viewport.name}`, () => {
     test('covers no tick label across a sweep of either pane', async () => {
-      const page = await openFixture(EMPTY_SPEC, viewport, doc!.path, 'reduce', 'fine')
+      const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
       await page.raw.waitForSelector('[data-testid="x14-chip"] svg.ts-chart')
       await page.settle()
       const boxes = await page.raw.evaluate(() =>

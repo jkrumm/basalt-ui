@@ -7,11 +7,12 @@
  * means P3b is refuted and the recipe needs a runtime (the concept's fallback).
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildAiPartDocument } from './ai-part-build'
 import {
   CLOSE_BUDGET_MS,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -30,15 +31,16 @@ const SEED_T1 = ['t1-u1', 't1-a1', 't1-u2', 't1-a2']
 const SEED_T2 = ['t2-u1', 't2-a1', 't2-u2', 't2-a2']
 
 let documentPath = ''
-let dispose = (): void => undefined
 
 beforeAll(async () => {
-  const built = await buildAiPartDocument('ai-part-argo-fixture.tsx', 'ai-part-argo')
-  documentPath = serveDocument(built.html)
-  dispose = built.dispose
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'ai-part-argo',
+      css: join(import.meta.dirname, 'ai-part.css'),
+      entry: join(import.meta.dirname, 'ai-part-argo-fixture.tsx'),
+    }),
+  )
 })
-
-afterAll(() => dispose())
 
 type Thread = {
   ids: string[]

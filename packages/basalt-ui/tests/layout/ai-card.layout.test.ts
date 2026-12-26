@@ -5,11 +5,13 @@
  * summary never overflows the card sideways.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { join } from 'node:path'
 import type { FixtureSpec } from './fixture/spec'
-import { buildAiBlockDocument } from './ai-block-build'
 import {
   CLOSE_BUDGET_MS,
+  basaltSource,
   closeLayoutSuite,
+  compileFixtureDocument,
   initLayoutSuite,
   openFixture,
   serveDocument,
@@ -32,16 +34,18 @@ const PANEL = '[data-slot="data-panel"]'
 const PARAGRAPH = 'The week closed with more shipped than opened, and the backlog fell. '.repeat(3)
 
 let documentPath = ''
-let dispose = (): void => undefined
 
 beforeAll(async () => {
   if (!ready) return
-  const built = await buildAiBlockDocument(FIXTURE, 'ai-card')
-  documentPath = serveDocument(built.html)
-  dispose = built.dispose
+  documentPath = serveDocument(
+    await compileFixtureDocument({
+      name: 'ai-card',
+      css: join(import.meta.dirname, 'ai-block.css'),
+      entry: join(import.meta.dirname, FIXTURE),
+      plugins: [basaltSource],
+    }),
+  )
 })
-
-afterAll(() => dispose())
 
 type Probe = { height: number; phase: string | null; state: string | null; overflowX: boolean }
 
