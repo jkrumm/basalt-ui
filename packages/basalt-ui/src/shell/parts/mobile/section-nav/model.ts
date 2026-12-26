@@ -136,7 +136,8 @@ export function barModel(
     }
     const all = flatten(group.rows)
     const mobile = section.mobile === false ? undefined : section.mobile
-    const label = mobile?.label ?? section.label
+    // A section the app left unlabelled (a lazy label that reads empty, or a cast) takes its first destination's name.
+    const label = mobile?.label || section.label || all[0]?.label || section.id
     picked.push({
       id: group.id,
       label,
