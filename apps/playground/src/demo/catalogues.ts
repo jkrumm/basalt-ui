@@ -73,6 +73,8 @@ export function groupsOf(path: string): Group[] {
   if (under(path, '/kit/reach')) return ['reach']
   // The account settings draw the forms' parts too.
   if (under(path, '/kit/account')) return ['kit', 'forms']
+  // The looks pair draws the inventory's parts, with its words.
+  if (under(path, '/kit/looks')) return ['kit', 'ref']
   if (under(path, '/kit')) return ['kit']
   return []
 }
