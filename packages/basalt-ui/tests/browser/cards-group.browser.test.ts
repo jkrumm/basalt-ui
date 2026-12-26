@@ -477,6 +477,24 @@ describe('StatGroup, StatCell and DataPanel', () => {
         )
       })
 
+      test('a sub with no delta, meter, chart or rows sits on the delta line', async () => {
+        const page = await open(viewport)
+        const cells = await rects(page, 'cg-strip-subs', CELL)
+        const base = (await rects(page, 'cg-strip-subs', '[data-slot="stat-base"]'))[0]!
+        const foots = await rects(page, 'cg-strip-subs', '[data-slot="stat-foot"]')
+        expect(foots).toHaveLength(2)
+        for (const [i, foot] of foots.entries()) {
+          const cell = cells[i + 1]!
+          near(foot.top - cell.top, base.top - cells[0]!.top, 'sub on the delta line')
+          near(foot.height, base.height, 'sub line height')
+        }
+        // No foot track: every cell ends at its delta line plus the cell's 12 px padding.
+        near(cells[0]!.bottom, base.bottom + 12, 'the delta cell ends under its delta line')
+        for (const [i, foot] of foots.entries()) {
+          near(cells[i + 1]!.bottom, foot.bottom + 12, 'a sub-only cell ends under its sub')
+        }
+      })
+
       for (const kind of ['strip', 'panel'] as const) {
         test(`${kind}: card height is equal across every phase, a throwing slot and both error kinds`, async () => {
           const page = await open(viewport)

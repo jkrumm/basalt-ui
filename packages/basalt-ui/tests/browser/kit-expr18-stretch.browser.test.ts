@@ -32,6 +32,20 @@ const tail = (page: LayoutPage, id: string): Promise<{ tail: number; height: num
   }, id)
 
 describe('a stretched card leaves no blank band under its content', () => {
+  test('stat: the footer follows the well, which takes the extra height', async () => {
+    const page = await open()
+    const gap = (id: string): Promise<number> =>
+      page.raw.evaluate((testid: string) => {
+        const card = document.querySelector(`[data-testid="${testid}"] [data-slot="card"]`)!
+        const well = card.querySelector('[data-slot="inset"]')!.getBoundingClientRect()
+        const footer = card.querySelector('[data-slot="stat-footer"]')!.getBoundingClientRect()
+        return footer.top - well.bottom
+      }, id)
+    expect(Math.abs((await gap('k18-stat')) - (await gap('k18-stat-natural')))).toBeLessThanOrEqual(
+      1,
+    )
+  })
+
   for (const id of ['panel', 'list', 'stat']) {
     test(`${id}: the stretched card ends where its content ends, as the natural one does`, async () => {
       const page = await open()

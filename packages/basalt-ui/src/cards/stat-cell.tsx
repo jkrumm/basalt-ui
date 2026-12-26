@@ -71,6 +71,8 @@ const T_ROWS = [
   'row-start-9 h-5 min-w-0',
 ] as const
 const T_FOOT = 'row-start-10 flex h-4 min-w-0 items-center'
+/** The foot of a cell that draws nothing between figure and foot: it takes the delta line, at its height. */
+const T_FOOT_ON_BASE = 'row-start-3 flex h-6 min-w-0 items-center'
 
 /** Spans the meter, chart and row tracks (4 to 9): where `empty.cause` is read. */
 const SPAN_BODY = 'col-start-1 row-start-4 row-end-10 flex min-w-0 items-center gap-2'
@@ -147,7 +149,8 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * the room beside its label is cut with an ellipsis, never the label for it. A row with `part` draws
  * the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
  * Inside a group its tracks are shared with its neighbours; a track a cell does
- * not declare is left empty, and one nobody declares collapses. It owns its height at every phase
+ * not declare is left empty, and one nobody declares collapses. A cell with a `sub` and no `delta`,
+ * `meter`, `chart` or `rows` draws it on the delta line, so no empty line sits above it. It owns its height at every phase
  * (only a status past two lines beside its figure, or dropped under it, makes the ready cell taller) and its loading skeleton draws the
  * declared shape; `chart` is called only in `ready` and `stale`,
  * in a 28 px box.
@@ -207,6 +210,8 @@ export function StatCell(props: StatCellProps): ReactElement {
   const hidden = srText === undefined ? undefined : true
   const spans = meter !== undefined || chart !== undefined || rows.length > 0
   const body = resolved.body
+  // Read from the props, so no phase moves the foot.
+  const footOnBase = delta === undefined && !spans
   const targeted = href !== undefined || onClick !== undefined
   const root = cn(
     // `isolate`: the cell's raised action stacks inside it, never over a sticky page bar.
@@ -332,7 +337,7 @@ export function StatCell(props: StatCellProps): ReactElement {
         </div>
       )}
       {sub !== undefined && (
-        <div data-slot="stat-foot" className={T_FOOT}>
+        <div data-slot="stat-foot" className={footOnBase ? T_FOOT_ON_BASE : T_FOOT}>
           {resolved.tag === 'loading' ? (
             <div className={cn(BAR, 'h-3 w-3/4')} />
           ) : (

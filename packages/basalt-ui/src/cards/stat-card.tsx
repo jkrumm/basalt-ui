@@ -227,7 +227,8 @@ export function StatCard(props: StatCardProps): ReactElement {
         </ActionRunScope>
         <Inset
           className={cn(
-            'flex flex-col',
+            // A stretched card's extra height goes into the well; the footer follows it.
+            'flex flex-1 flex-col',
             BODY_HEIGHT[subShape][chart === undefined ? 'inset' : 'chart'],
           )}
           style={

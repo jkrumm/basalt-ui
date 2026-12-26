@@ -19,7 +19,8 @@ cell with such a row takes a whole line of a group two tracks wide (a phone). A 
 the room beside its label is cut with an ellipsis, never the label for it. A row with `part` draws
 the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
 Inside a group its tracks are shared with its neighbours; a track a cell does
-not declare is left empty, and one nobody declares collapses. It owns its height at every phase
+not declare is left empty, and one nobody declares collapses. A cell with a `sub` and no `delta`,
+`meter`, `chart` or `rows` draws it on the delta line, so no empty line sits above it. It owns its height at every phase
 (only a status past two lines beside its figure, or dropped under it, makes the ready cell taller) and its loading skeleton draws the
 declared shape; `chart` is called only in `ready` and `stale`,
 in a 28 px box.
