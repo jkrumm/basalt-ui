@@ -15,7 +15,7 @@ bunx changie new ... --custom Issues="4586 4625"   # the factory Issues this cha
 - `Issues` is set whenever a filed Issue led to the change (a lead names its own, plus any it fixes in passing). It renders as a hidden `<!-- upstream: 4586 4625 -->` mark, and an app's `doctor` retires the waivers that cite one: a missing id leaves them in place for good. Never name an Issue the change does not fix.
 
 - The sentence is for a developer who uses the package and has never seen this repo: what is new, what behaves differently and what they do about it. Present tense, exact names, one line, no file paths, hashes, Issue numbers or internal words. Quote a body that holds `: ` in YAML single quotes (changie does).
-- A rename or removal links its row: `[MIGRATING.md](MIGRATING.md#<anchor>)` (made absolute in the GitHub release).
+- A rename or removal links its row: `[MIGRATING.md](MIGRATING.md#<anchor>)`, written relative to `packages/basalt-ui/CHANGELOG.md` (made absolute in the GitHub release).
 - `Breaking` is a break (a row marked `"since": "next"` in `packages/basalt-ui/migrations/areas` makes an app edit something or look different): what changed, what to do, and `basalt-ui migrate --from <previous version> --profile <profile>`. One fragment per break, never repeated under another kind.
 - No fragment for a refactor, a test, CI, internal docs, or the fix of a bug that never shipped (`Changelog: none` trailer).
 - The gate also reads the sentence (`scripts/check-fragment-text.ts`, in `make check-fast` and CI): at most 300 characters, no commit prefix, repo path, Issue number or hash, and a `Breaking` one without its `basalt-ui migrate --from` line fails.

@@ -479,10 +479,10 @@ function WeightToTarget(): ReactElement {
 // #endregion
 
 /**
- * Every shipped chart kind once, and the canvas path once: a long history on a log axis with a
- * range navigator, two charts on one cursor, bars joined to a list by series, a waterfall, a
- * heat grid, a scatter, a state strip, a timeline of intervals, a line on one focus with a table, small marks
- * in stat tiles, and 5,000 dots on the canvas.
+ * The shipped chart kinds except `Treemap`, `Sankey`, `Waffle` and `Gauge`, and the canvas path
+ * once: a long history on a log axis with a range navigator, two charts on one cursor, bars joined
+ * to a list by series, a waterfall, a heat grid, a scatter, a state strip, a timeline of intervals,
+ * a line on one focus with a table, small marks in stat tiles, and 5,000 dots on the canvas.
  */
 function ChartsRoute(): ReactElement {
   return (
