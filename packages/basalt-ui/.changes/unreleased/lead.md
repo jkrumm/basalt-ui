@@ -1,0 +1,1 @@
+An app can now draw a fixed black photo viewer with `Lightbox` and cap the count on a tab, and apps with many lazy routes preload far fewer files. Chart, table, mail list and combobox display faults are fixed.
