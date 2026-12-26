@@ -1,5 +1,6 @@
 /** `Sparkline` `reference`: a quiet dashed hairline, in the domain, never a series. */
 import { describe, expect, test } from 'bun:test'
+import { render } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import type { ReactElement } from 'react'
 import { Sparkline } from '../../core/spark/sparkline'
@@ -127,5 +128,65 @@ describe('Sparkline reference', () => {
         .querySelector('[data-slot="spark-line"]')
         ?.getAttribute('d')
     expect(line(30)).toBe(line())
+  })
+})
+
+/** happy-dom lays nothing out: the plot is 206 x 48 px and the name 56 x 11 px. */
+const SIZES = { clientWidth: 206, clientHeight: 48, offsetWidth: 56, offsetHeight: 11 } as const
+
+/** The name's classes once mounted, in a fluid plot (no `width`) tall enough to name its rule. */
+function nameClass(points: (number | null)[], compare?: number[]): string {
+  const keys = Object.keys(SIZES) as (keyof typeof SIZES)[]
+  const had = keys.map(
+    (k) => [k, Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)] as const,
+  )
+  for (const k of keys)
+    Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => SIZES[k] })
+  try {
+    const { container, unmount } = render(
+      <Sparkline
+        points={points}
+        {...(compare !== undefined && { compare })}
+        sentence="S"
+        height={48}
+        threshold={{ value: 40, label: 'SLO 40%', breach: 'below' }}
+      />,
+    )
+    const name = container.querySelector('[data-slot="spark-threshold-label"]')
+    const classes = name?.getAttribute('class') ?? ''
+    unmount()
+    return classes
+  } finally {
+    for (const [k, d] of had) {
+      if (d === undefined) Reflect.deleteProperty(HTMLElement.prototype, k)
+      else Object.defineProperty(HTMLElement.prototype, k, d)
+    }
+  }
+}
+
+describe('Sparkline threshold name', () => {
+  test('a series along the top left moves the name to a clear spot, the end edge', () => {
+    // Under the rule: the line drops through the start edge, and its end runs clear along the top.
+    expect(nameClass([10, 50, 50, 50, 50])).toContain('end-0')
+  })
+
+  test('a series clear of the start keeps the name on the start edge', () => {
+    expect(nameClass([50, 50, 50, 50, 50])).toContain('start-0')
+  })
+
+  test('the comparison line counts as a drawn line', () => {
+    expect(nameClass([50, 50, 50, 50, 50], [10, 50, 50, 50, 50])).toContain('end-0')
+  })
+
+  test('a server render, with no layout to measure by, keeps the start edge', () => {
+    const name = dom(
+      <Sparkline
+        points={[10, 50, 50, 50, 50]}
+        sentence="S"
+        height={48}
+        threshold={{ value: 40, label: 'SLO 40%', breach: 'below' }}
+      />,
+    ).querySelector('[data-slot="spark-threshold-label"]')
+    expect(name?.getAttribute('class')).toContain('start-0')
   })
 })
