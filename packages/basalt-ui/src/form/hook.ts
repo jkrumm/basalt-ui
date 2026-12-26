@@ -41,6 +41,7 @@ type BindingKey =
   | 'onCheckedChange'
   | 'onBlur'
   | 'aria-label'
+  | 'aria-labelledby'
   | 'aria-invalid'
   | 'required'
   | 'disabled'

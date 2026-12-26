@@ -422,11 +422,15 @@ export type CatalogLike = {
 /** What every binding carries beside its value: the home's blur, name and state. */
 type BindingState = {
   onBlur?(): void
-  'aria-label'?: string
   'aria-invalid'?: true
   required?: true
   disabled?: true
 }
+
+/** The control's accessible name, always one of the two: a text label, or the id of an element label. */
+type BindingName =
+  | { 'aria-label': string; 'aria-labelledby'?: never }
+  | { 'aria-labelledby': string; 'aria-label'?: never }
 
 /**
  * What a control home hands its control: the value and its change handler (`checked` and
@@ -436,6 +440,7 @@ type BindingState = {
  * nullable type.
  */
 export type ControlBinding<T> = BindingState &
+  BindingName &
   ([T] extends [boolean]
     ? { checked: T; onCheckedChange(next: T): void }
     : { value: T; onValueChange(next: T | null): void })

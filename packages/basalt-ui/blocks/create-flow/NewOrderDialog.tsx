@@ -176,7 +176,6 @@ export function NewOrderDialog({
                 {(bind) => (
                   <Select
                     {...bind}
-                    aria-label={words.fields.supplier}
                     options={suppliers.map((x) => ({ value: x.id, label: x.name }))}
                   />
                 )}
@@ -222,7 +221,6 @@ export function NewOrderDialog({
                     {(bind) => (
                       <Select
                         {...bind}
-                        aria-label={words.fields.part}
                         options={parts
                           .filter((p) => p.supplierId === supplierId)
                           .map((p) => ({
@@ -271,7 +269,6 @@ export function NewOrderDialog({
                   <RadioGroup
                     {...bind}
                     variant="card"
-                    aria-label={words.fields.deliverTo}
                     options={WAREHOUSES.map((value) => ({ value, ...words.warehouse[value] }))}
                   />
                 )}
@@ -281,7 +278,7 @@ export function NewOrderDialog({
           <form.AppField name="due" validators={{ onBlur: schema.shape.due }}>
             {(f) => (
               <f.FormField label={words.fields.due} required>
-                {(bind) => <DatePicker {...bind} aria-label={words.fields.due} />}
+                {(bind) => <DatePicker {...bind} />}
               </f.FormField>
             )}
           </form.AppField>

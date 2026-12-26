@@ -83,7 +83,6 @@ function ReorderingPane({ words }: { words: SettingsPageWords }): ReactElement {
                     <RadioGroup
                       {...bind}
                       variant="card"
-                      aria-label={w.policy.label}
                       options={POLICIES.map((value) => ({ value, ...w.policies[value] }))}
                     />
                   )}
@@ -132,7 +131,6 @@ function ReorderingPane({ words }: { words: SettingsPageWords }): ReactElement {
                   {(bind) => (
                     <Select
                       {...bind}
-                      aria-label={w.warehouse.label}
                       options={WAREHOUSES.map((value) => ({
                         value,
                         label: w.warehouses[value],
@@ -153,7 +151,6 @@ function ReorderingPane({ words }: { words: SettingsPageWords }): ReactElement {
                   {(bind) => (
                     <TagInput
                       {...bind}
-                      aria-label={w.domains.label}
                       placeholder={w.domains.placeholder}
                       inputMode="url"
                       autoComplete="off"
@@ -213,7 +210,6 @@ function NotificationsPane({ words }: { words: SettingsPageWords }): ReactElemen
                 {(bind) => (
                   <CheckboxMatrix
                     {...bind}
-                    aria-label={w.matrix.label}
                     rows={EVENTS.map((id) => ({ id, ...w.events[id] }))}
                     columns={CHANNELS.map((id) => ({ id, label: w.channels[id] }))}
                     rowsLabel={w.matrix.rowsLabel}

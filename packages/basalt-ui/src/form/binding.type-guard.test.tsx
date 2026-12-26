@@ -10,6 +10,7 @@ import { FormField } from '../controls/form-field'
 import type { ControlHandle } from '../core/ports'
 import { Input } from '../ui/input'
 import { NumberField } from '../ui/number-field'
+import { Select } from '../ui/select'
 import { Switch } from '../ui/switch'
 import { createAppForm, useAppForm } from './hook'
 
@@ -60,6 +61,17 @@ export function Bound(): ReactElement {
         )}
       </form.AppField>
     </form.AppForm>
+  )
+}
+
+const OPTIONS = [{ value: 'a', label: 'Alpha' }]
+
+/** The binding carries the field's name, so a control that must be named needs no second label. */
+export function Named(): ReactElement {
+  return (
+    <FormField label="Side" control={text}>
+      {(bind) => <Select {...bind} options={OPTIONS} />}
+    </FormField>
   )
 }
 

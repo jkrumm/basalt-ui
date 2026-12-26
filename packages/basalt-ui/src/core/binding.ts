@@ -14,20 +14,21 @@ export function bindingOf<T>(
     blur,
     required,
     label,
+    labelledBy,
     invalid,
     disabled,
   }: {
     blur?: (() => void) | undefined
     required?: boolean | undefined
-    label: ReactNode
     invalid?: boolean | undefined
     disabled?: boolean | undefined
-  },
+    // A text label names the control itself; an element one is named by the id that holds it.
+  } & ({ label: string; labelledBy?: string } | { label: ReactNode; labelledBy: string }),
 ): ControlBinding<T> {
   const state = {
     ...(blur !== undefined && { onBlur: blur }),
     ...(required === true && { required: true as const }),
-    ...(typeof label === 'string' && { 'aria-label': label }),
+    ...(typeof label === 'string' ? { 'aria-label': label } : { 'aria-labelledby': labelledBy }),
     // A Base UI control reads both from `Field`; a platform one (`NativeSelect`) only from its props.
     ...(invalid === true && { 'aria-invalid': true as const }),
     ...(disabled === true && { disabled: true as const }),

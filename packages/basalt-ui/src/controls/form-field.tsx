@@ -14,7 +14,7 @@
  * the end, stacked once the field's own width is under the `regular` size. A switch or a checkbox
  * stays at the end at every width. Inside a `FormSection` the section's `layout` is the default.
  */
-import { createContext, use, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, use, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import type { FieldLike, IconComponent } from '../core/ports'
@@ -170,6 +170,8 @@ type FrameProps = {
   /** The control is an on/off one (a switch, a checkbox): in a row it stays at the end at every width. */
   toggle: boolean
   label: ReactNode
+  /** The id of the label's text, which names a control whose label is an element. */
+  labelId: string
   labelHidden: boolean | undefined
   description: ReactNode
   required: boolean | undefined
@@ -196,6 +198,7 @@ function Frame({
   layout: own,
   toggle,
   label,
+  labelId,
   labelHidden,
   description,
   required,
@@ -214,7 +217,7 @@ function Frame({
     <Field
       ref={ref}
       label={
-        <span className="inline-flex items-center gap-1">
+        <span id={labelId} className="inline-flex items-center gap-1">
           {label}
           {required === true && (
             <span data-slot="field-required" aria-hidden="true" className="text-muted-foreground">
@@ -292,6 +295,7 @@ function SubmitField<T>({
   children,
 }: FormFieldProps<T> & { field: FieldLike<T> }): ReactElement {
   const error = useHeldWhilePressed(useShownError(firstError(field.state.meta.errors)))
+  const labelId = useId()
   const bind = bindingOf(
     field.state.value,
     (next) => {
@@ -303,6 +307,7 @@ function SubmitField<T>({
       },
       required,
       label,
+      labelledBy: labelId,
       invalid: error !== undefined,
       disabled,
     },
@@ -314,6 +319,7 @@ function SubmitField<T>({
       layout={layout}
       toggle={typeof field.state.value === 'boolean'}
       label={label}
+      labelId={labelId}
       labelHidden={labelHidden}
       description={description}
       required={required}
@@ -341,7 +347,14 @@ function PreferenceField<T>({
   children,
 }: FormFieldProps<T> & { control: ControlSource<T> }): ReactElement {
   const [value, set] = control.useValue()
-  const bind = bindingOf(value, set, { required, label, invalid: false, disabled })
+  const labelId = useId()
+  const bind = bindingOf(value, set, {
+    required,
+    label,
+    labelledBy: labelId,
+    invalid: false,
+    disabled,
+  })
   return (
     <Frame
       id={id}
@@ -349,6 +362,7 @@ function PreferenceField<T>({
       layout={layout}
       toggle={typeof value === 'boolean'}
       label={label}
+      labelId={labelId}
       labelHidden={labelHidden}
       description={description}
       required={required}
