@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { KNOWN, KNOWN_CHIPS, classify, loadCycleChips, loadCycleKnown } from './known'
+import { KNOWN, KNOWN_CHIPS, classify, loadCycleChips, loadCycleKnown, waiverLine } from './known'
 import { EXPRESSION_INDEX, routePaths, scenarioPaths } from './routes'
 
 describe('cycle chip waivers', () => {
@@ -91,6 +91,20 @@ describe('cycle waivers', () => {
   test('every chip waiver names a route one of the apps has', () => {
     const paths = new Set([...routePaths(), EXPRESSION_INDEX, ...scenarioPaths()])
     expect(KNOWN_CHIPS.filter((route) => !paths.has(route))).toEqual([])
+  })
+
+  test('a waiver line names every waiver and those that matched', () => {
+    const [hit, stale] = [/a/, /b/].map((item) => ({
+      route: '/x',
+      assertion: 'axe',
+      item,
+      owner: 'row',
+    }))
+    const line = waiverLine(new Set([hit!]), new Set(['/c']), [hit!, stale!], ['/c', '/d'])
+    expect(JSON.parse(line.slice('matrix-waivers '.length))).toEqual({
+      declared: ['/x axe /a/', '/x axe /b/', 'chip /c', 'chip /d'],
+      matched: ['/x axe /a/', 'chip /c'],
+    })
   })
 
   test('classify covers an item by route and assertion', () => {

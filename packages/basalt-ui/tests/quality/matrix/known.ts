@@ -10,8 +10,8 @@ const CYCLE_DIRS: readonly string[] = [join(PLAYGROUND, 'src/cycle'), join(EXPRE
  * Findings the matrix already reports on code this Issue does not own (shell, cards, charts, the
  * playground's 2.x pages). Each entry names one failing item of one assertion on one route and why it
  * stands; the item stays visible in the run output. Nothing is waived by assertion or route alone: a
- * failure with any item no entry covers fails the cell. In the full run an entry that matched nothing
- * fails too, so a fix removes its line instead of leaving a waiver behind.
+ * failure with any item no entry covers fails the cell. In a whole run (and the full one) an entry that
+ * matched nothing fails too, so a fix removes its line instead of leaving a waiver behind.
  */
 export interface KnownFinding {
   /** Route path, or `*` for every route. */
@@ -28,7 +28,7 @@ export interface KnownFinding {
  * never touches this package (docs/v3/CYCLES.md step 2). The file exports `known`, an array of
  * `KnownFinding` shaped objects; the cycle code imports published entry points only, so it declares
  * the shape inline and this loader checks it. The matrix applies the same rules to these entries: one
- * item per entry, and in the full run an entry that matched nothing fails.
+ * item per entry, and in a whole or full run an entry that matched nothing fails.
  */
 type CycleModule = { file: string; mod: { known?: unknown; knownChips?: unknown } }
 
@@ -75,7 +75,7 @@ export async function loadCycleKnown(
  * Routes of a cycle's builds where the kit's hover chip still covers a tick label that stays painted (the
  * hover guard, `hover-shift.ts`), waived the way a cycle waives `known`: the optional `knownChips` export
  * of `apps/<app>/src/cycle/<cycle>/known.ts`, an array of route paths. A route listed here is still
- * swept and its chip findings go unchecked; in the full run a listed route that no longer draws a chip over
+ * swept and its chip findings go unchecked; in a whole or full run a listed route that no longer draws a chip over
  * a tick fails, so the fix row removes its line. A page not listed fails on a chip.
  */
 export async function loadCycleChips(
@@ -208,6 +208,26 @@ export interface Classified {
   unexpected: string[]
   /** Entries that covered an item of this cell. */
   matched: KnownFinding[]
+}
+
+/**
+ * What a whole run prints when it ends: every waiver it holds and those that covered something.
+ * `scripts/check-matrix-shards.ts` fails the run for one that no shard matched.
+ */
+export function waiverLine(
+  matched: ReadonlySet<KnownFinding>,
+  matchedChips: ReadonlySet<string>,
+  known: readonly KnownFinding[] = KNOWN,
+  chips: readonly string[] = KNOWN_CHIPS,
+): string {
+  const name = (k: KnownFinding): string => `${k.route} ${k.assertion} ${String(k.item)}`
+  return `matrix-waivers ${JSON.stringify({
+    declared: [...known.map(name), ...chips.map((route) => `chip ${route}`)],
+    matched: [
+      ...known.filter((k) => matched.has(k)).map(name),
+      ...chips.filter((route) => matchedChips.has(route)).map((route) => `chip ${route}`),
+    ],
+  })}`
 }
 
 /** Items of a failure message: the lines indented by exactly two spaces. */
