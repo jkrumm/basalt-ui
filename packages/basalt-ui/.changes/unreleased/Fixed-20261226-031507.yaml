@@ -1,0 +1,5 @@
+kind: Fixed
+body: "Stat cards no longer leave a blank gap in two layouts: a cell with a `sub` but no delta, meter, chart or rows draws it on the delta line, and a row-stretched card grows its inner well."
+time: 2026-12-26T03:15:07.652512+01:00
+custom:
+    Issues: "11015"

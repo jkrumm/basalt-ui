@@ -1,5 +1,5 @@
 /**
- * Expression cycle 15, a stretched card keeps its extra height below its content (`v3-expr-15-kit-fixes` 3,
+ * Expression cycle 15, where a stretched card puts its extra height (`v3-expr-15-kit-fixes` 3,
  * n70 .15 and n71 .20): a DataPanel of nine ledger rows and a StatCard, each in a grid row beside a tall
  * neighbour. `data-testid="st-panel"` and `"st-stat"` frame the two cards. Entry of
  * `kit-expr15-stretch.browser.test.ts`.

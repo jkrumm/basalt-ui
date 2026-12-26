@@ -12,6 +12,7 @@
  * - `cg-strip-trends`, `cg-trend-lone`: a cell whose rows carry micro trends, in a strip and alone;
  * - `cg-strip-long-value`: a row whose value is longer than its cell, two cells to a strip;
  * - `cg-cards`, `cg-cards-one`: the cards variant with five cells and with one;
+ * - `cg-strip-subs`: one delta cell and two cells that declare only a `sub`;
  * - `cg-strip-three`, `cg-cards-three`: three cells each, whose last line two tracks leave half empty;
  * - `cg-strip-failed-long`: the six cells failing alike under a group label long enough to wrap the
  *   one shared message at a phone width;
@@ -353,6 +354,13 @@ function Fixture(): ReactElement {
             { label: 'Driver', value: 'Fatigue debt 0.91 · recent session', points: [3, 4, 2, 5] },
           ]}
         />
+      </div>
+      <div data-testid="cg-strip-subs">
+        <StatGroup variant="strip" label="Company figures">
+          <StatCell title="Revenue" value={412} delta={{ value: '+3%', polarity: 'up-good' }} />
+          <StatCell title="Customers" value={164} sub="Paying today" />
+          <StatCell title="Seats" value={1204} sub="Across all plans" />
+        </StatGroup>
       </div>
       <div data-testid="cg-strip-three">
         <StatGroup variant="strip" label="Three figures">
