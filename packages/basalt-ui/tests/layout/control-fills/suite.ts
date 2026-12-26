@@ -28,6 +28,7 @@ const DESKTOP: Viewport = { name: 'wide desktop', width: 1800, height: 1200 }
 const NARROW: Viewport = { name: 'narrow settings column', width: 1024, height: 900 }
 const VIEWPORTS = [DESKTOP, NARROW, PHONE]
 type Scheme = 'light' | 'dark'
+const CONTROL_WAIT_MS = 30_000
 
 const APP = resolve(import.meta.dir, '../../../../../apps/playground')
 
@@ -66,6 +67,22 @@ async function stop(): Promise<void> {
   await browser?.close()
 }
 
+/** Waits for a form route's first control; a route that draws none fails with its name and what it drew. */
+async function firstControl(page: Page, path: string): Promise<void> {
+  try {
+    await page.waitForSelector(
+      'main :is(input, button, [role="radio"], [role="checkbox"], [role="switch"]):visible',
+      { timeout: CONTROL_WAIT_MS },
+    )
+  } catch (error) {
+    const drew = await page.evaluate(
+      () =>
+        `${location.pathname}${location.search}\n${document.querySelector('main')?.outerHTML.slice(0, 1500) ?? document.body.innerHTML.slice(0, 1500)}`,
+    )
+    throw new Error(`control-fills: no control on ${path}, at ${drew}`, { cause: error })
+  }
+}
+
 async function withPage<T>(
   viewport: Viewport,
   scheme: Scheme,
@@ -83,10 +100,7 @@ async function withPage<T>(
       await page.goto(server!.url.origin + path)
       // A form route waits for its first control; any other page for its main region and a beat to render.
       // Base UI's own input of a checkbox or switch has no size, so the drawn control is named too.
-      if (form)
-        await page.waitForSelector(
-          'main :is(input, button, [role="radio"], [role="checkbox"], [role="switch"]):visible',
-        )
+      if (form) await firstControl(page, path)
       else await page.waitForSelector('main')
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       // A phone opens on a settings page's section list: wait for the pane the URL names.
