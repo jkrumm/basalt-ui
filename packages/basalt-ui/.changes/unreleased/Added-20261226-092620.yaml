@@ -1,0 +1,5 @@
+kind: Added
+body: "A `PageBar` tab count and `TabsTrigger` take `max`: with `max: 99` a count of 1204 draws as `99+`, and a screen reader still gets the full number."
+time: 2026-12-26T09:26:20.997141+01:00
+custom:
+    Issues: "11823"

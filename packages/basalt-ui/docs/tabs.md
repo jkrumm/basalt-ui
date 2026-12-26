@@ -40,7 +40,7 @@ TabsList({ className, ...props }: TabsListProps): ReactElement
 One tab. The active tab takes the ink color and a brand underline, or the selected fill when the
 list is vertical (`segment`: a raised face; `pill`: a tint inside a hairline); a
 disabled tab stays reachable by the arrow keys (it cannot be activated), as the WAI-ARIA tabs pattern asks.
-A `count`, an `attention` tone and a `tone` dot draw the badge `PageBar`'s tabs draw, so a tab bar
+A `count` (capped by `max`), an `attention` tone and a `tone` dot draw the badge `PageBar`'s tabs draw, so a tab bar
 inside a page matches the one in its band.
 Context menu: with `actions` or `onCloseOthers`, a right click, a long press or Shift+F10 lists the
 actions, then Open, on a link tab Open in new tab and Copy link, and Close others where
@@ -50,6 +50,7 @@ actions, then Open, on a link tab Open in new tab and Copy link, and Close other
 TabsTrigger(trigger: TabsTriggerProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`, `max-w-md`)
   count?: number  // A count after the label, in muted tabular figures: how many records the panel holds
+  max?: number  // A count above it reads `99+` (for 99); a screen reader still gets the full number
   attention?: boolean  // Draws the count in the bad tone: the tab that needs the reader (overdue, failed)
   tone?: Tone  // A dot in this tone before the label
   actions?: readonly Action[]  // What the tab offers: a right click, a long press and Shift+F10 on it list these, then Open (and, on a link tab, Open in new tab and Copy link)

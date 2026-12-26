@@ -131,6 +131,8 @@ export type TabsTriggerProps = Omit<BaseTabs.Tab.Props, 'className'> &
   LayoutClass & {
     /** A count after the label, in muted tabular figures: how many records the panel holds. */
     count?: number
+    /** A count above it reads `99+` (for 99); a screen reader still gets the full number. */
+    max?: number
     /** Draws the count in the bad tone: the tab that needs the reader (overdue, failed). */
     attention?: boolean
     /** A dot in this tone before the label. */
@@ -183,7 +185,7 @@ function TabMenu({
  * One tab. The active tab takes the ink color and a brand underline, or the selected fill when the
  * list is vertical (`segment`: a raised face; `pill`: a tint inside a hairline); a
  * disabled tab stays reachable by the arrow keys (it cannot be activated), as the WAI-ARIA tabs pattern asks.
- * A `count`, an `attention` tone and a `tone` dot draw the badge `PageBar`'s tabs draw, so a tab bar
+ * A `count` (capped by `max`), an `attention` tone and a `tone` dot draw the badge `PageBar`'s tabs draw, so a tab bar
  * inside a page matches the one in its band.
  * Context menu: with `actions` or `onCloseOthers`, a right click, a long press or Shift+F10 lists the
  * actions, then Open, on a link tab Open in new tab and Copy link, and Close others where
@@ -194,7 +196,8 @@ function TabMenu({
  */
 export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
   const named = 'actions' in trigger || 'onCloseOthers' in trigger
-  const { className, count, attention, tone, children, actions, onCloseOthers, ...rest } = trigger
+  const { className, count, max, attention, tone, children, actions, onCloseOthers, ...rest } =
+    trigger
   const { menuTitle, ...props } = rest
   const look = use(LookContext)
   const numbers = useFormat()
@@ -230,7 +233,14 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
             attention === true ? 'text-bad' : 'text-muted-foreground',
           )}
         >
-          {numbers.number(count)}
+          {max !== undefined && count > max ? (
+            <>
+              <span aria-hidden="true">{`${numbers.number(max)}+`}</span>
+              <span className="sr-only">{numbers.number(count)}</span>
+            </>
+          ) : (
+            numbers.number(count)
+          )}
         </span>
       )}
     </BaseTabs.Tab>
