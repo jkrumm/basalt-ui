@@ -21,7 +21,7 @@ field's `autoComplete`: `current-password` to sign in, `new-password` to set one
 ```ts
 PasswordInput({ size, className, mono, ...props }: PasswordInputProps): ReactElement
   className?: string  // Layout only (`w-full`, `max-w-xs`, `flex-1`)
-  size?: "sm" | "md" | null
+  size?: "sm" | "md" | "heading" | null
   mono?: boolean  // Draw the value in the mono face: ids, hashes, paths, code
 ```
 

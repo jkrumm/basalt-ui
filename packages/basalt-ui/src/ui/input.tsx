@@ -11,17 +11,21 @@ import type { IconComponent } from '../core/ports'
  * zoom is stopped in the head (`themeScript()`), never by a larger field. A touch tablet (`touch-tablet`)
  * draws a field 44 px tall: a text field owns no overlay, so its box is its hit target. A read-only field keeps its value readable: the inset surface, no border,
  * no editable affordance; it never takes the disabled opacity.
+ * `heading` is a record title edited where it stands: the page title's type and no border at rest,
+ * with the border on hover and the ring on focus.
  *
  * @example
  * inputVariants({ size: 'sm' })
  */
 export const inputVariants = cva(
-  'w-full min-w-0 rounded-ctrl border border-input bg-field text-foreground placeholder:text-faint focus-ring transition-colors [&[readonly]]:cursor-default [&[readonly]]:border-border [&[readonly]]:bg-transparent aria-invalid:border-bad data-disabled:opacity-50',
+  'w-full min-w-0 rounded-ctrl border text-foreground placeholder:text-faint focus-ring transition-colors [&[readonly]]:cursor-default [&[readonly]]:bg-transparent aria-invalid:border-bad data-disabled:opacity-50',
   {
     variants: {
       size: {
-        md: 'h-ctl touch-tablet:h-11 px-3 text-sm',
-        sm: 'h-6 touch-tablet:h-11 px-2 text-xs',
+        md: 'h-ctl touch-tablet:h-11 px-3 text-sm border-input bg-field [&[readonly]]:border-border',
+        sm: 'h-6 touch-tablet:h-11 px-2 text-xs border-input bg-field [&[readonly]]:border-border',
+        heading:
+          'h-9 touch-tablet:h-11 px-2 font-head text-lg font-semibold tracking-tight word-head border-transparent bg-transparent hover:border-border [&[readonly]]:hover:border-transparent',
       },
     },
     defaultVariants: { size: 'md' },
@@ -75,6 +79,7 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
  * <Input value={q} onValueChange={setQ} placeholder="Search" start={SearchIcon} />
  * <Input size="sm" aria-label="Quantity" inputMode="numeric" end="pcs" />
  * <Input mono aria-label="Commit" />
+ * <Input size="heading" aria-label="Title" value={title} onValueChange={setTitle} />
  */
 export function Input(all: InputProps): ReactElement {
   const { size, className, mono, start: Start, end, ...props } = all
