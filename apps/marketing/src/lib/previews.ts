@@ -54,7 +54,7 @@ export const isChart = (name: string): boolean => listed(CHART_PREVIEWS, name);
 export const isRecipe = (name: string): boolean =>
   Object.values(RECIPES).some((names) => listed(names, name));
 
-export const isData = (name: string): boolean =>
+const isData = (name: string): boolean =>
   [...AREA_PREVIEWS.cards, ...AREA_PREVIEWS.table, ...AREA_PREVIEWS.charts].some((n) => n === name);
 
 /** `Toc`'s wall preview links to anchors of /components, so its own page has none. */
