@@ -31,6 +31,17 @@ const shape = (items: ListItems, query: string, creatable = false): string[] =>
   )
 
 describe('buildRows', () => {
+  test('one option object in two groups is two rows under both headers, keyed apart', () => {
+    const argo = { value: 'argo', label: 'Argo' }
+    const items: ListItems = [
+      { label: 'Used last', options: [argo] },
+      { label: 'Apps', options: [argo] },
+    ]
+    const { rows } = buildRows({ items, query: '', rank: defaultRank })
+    expect(shape(items, '')).toEqual(['# Used last', 'Argo', '# Apps', 'Argo'])
+    expect(new Set(rows.map((row) => row.key)).size).toBe(rows.length)
+  })
+
   test('an empty query keeps the declared order with a header per group', () => {
     expect(shape(ITEMS, '')).toEqual([
       'Home',

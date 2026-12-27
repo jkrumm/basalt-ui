@@ -19,21 +19,25 @@ search, async, multi or 50+ options, `Combobox`; free text with suggestions, `Au
 
 ```ts
 Combobox<Value = string, Multiple extends boolean | undefined = false>(props: ComboboxProps<Value, Multiple>): ReactElement
-  // either children or options + aria-label
+  // either children, options + aria-label or options + aria-label + trigger
   className?: string  // Layout only (`w-full`, `w-64`, `flex-1`)
   options?: ListSource<Value>  // Options and groups (`{ label, options }`), or a loader `(query, { signal }) => Promise<...>` called on open and on each change of the text, the last call aborted
   children?: ReactNode
+  trigger?: "field" | "button"  // The control that opens the list: the text input (`field`, the default) or a button
   present?: OverlayPresent
   onCreate?: (text: string) => Value | ((text: string) => Value)  // Makes the combobox creatable
   keepOnEscape?: boolean  // Keeps the value when Escape is pressed on the closed list
-  size?: "sm" | "md" | null  [with options + aria-label]
+  size?: "sm" | "md" | null
   aria-label: string
-  placeholder?: string  [with options + aria-label]
-  rank?: RankFn<ListOption<Value>>  [with options + aria-label]  // Orders and filters a static list for the typed text
-  empty?: ReactNode  [with options + aria-label]  // Shown when nothing matches
-  container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null  [with options + aria-label]  // Where the popup renders
-  virtual?: ListVirtual  [with options + aria-label]  // The windowing port for a long list: pass `VirtualList` from `basalt-ui/ui/virtual-list` and past 100 rows only the rows in view mount, with the keyboard and the active row intact
+  placeholder?: string
+  rank?: RankFn<ListOption<Value>>  // Orders and filters a static list for the typed text
+  empty?: ReactNode  // Shown when nothing matches
+  container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null  // Where the popup renders
+  virtual?: ListVirtual  // The windowing port for a long list: pass `VirtualList` from `basalt-ui/ui/virtual-list` and past 100 rows only the rows in view mount, with the keyboard and the active row intact
+  trailing?: ((option: ListOption<Value>) => ReactNode)  // A row's trailing part, after its hint: a state dot and its word (`Status`), a shortcut
   items?: never
+  renderValue?: ((selected: readonly ListOption<Value>[]) => ReactNode)  // What the button shows for the chosen options, in place of the icon and labels
+  footer?: ComboboxFooter  // One action fixed under the list, outside its scroll area
 ```
 
 ### `ComboboxInput`

@@ -2,8 +2,9 @@ import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { Fragment, createContext, useCallback, useContext, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
 import { select } from '../core/messages/select'
@@ -13,6 +14,8 @@ import { common } from '../core/messages/common'
 import { OptionListBody, dropEscapeClear, useListRoot } from '../core/list/engine'
 import { AnchorContext, PopupFrame, useDismissRef } from '../core/list/popup'
 import { CheckMark, CreateRowText } from '../core/list/option-row'
+import { Avatar } from './avatar'
+import type { IconComponent } from '../core/ports'
 import { ListSheet } from './list-sheet'
 import {
   OverlayProvider,
@@ -183,7 +186,8 @@ export const autocompleteItemVariants = cva(
 /**
  * Every `data-slot` the parts form renders, in export order. Read by the generator for `SLOTS`. The
  * `options` form draws the list engine's slots for its rows instead (`option-row`, `option-group`,
- * `option-group-label`, `option-create`, `option-status`); those are not parts.
+ * `option-group-label`, `option-create`, `option-status`), and with `trigger="button"`
+ * `combobox-trigger` and `combobox-footer`; those are not parts.
  */
 export const comboboxParts = [
   'combobox',
@@ -239,6 +243,7 @@ export type ComboboxPartsProps<Value = string, Multiple extends boolean | undefi
   Layout & {
     options?: never
     children?: ReactNode
+    trigger?: never
     present?: OverlayPresent
     /**
      * Makes the combobox creatable. When the trimmed text typed matches no item's label (ignoring
@@ -288,7 +293,7 @@ export type ComboboxOptionsProps<
     /**
      * How the list opens: `auto` is a bottom sheet on a phone (compact width, coarse pointer)
      * with the search field at its top, and the anchored popup elsewhere; `popup` and `sheet`
-     * force one. A `multiple` combobox keeps the popup: its chips are the field a person types in.
+     * force one. A `multiple` combobox with chips keeps the popup: they are the field a person types in.
      * (Also on the parts form.)
      */
     present?: OverlayPresent
@@ -314,9 +319,38 @@ export type ComboboxOptionsProps<
     onCreate?: ((text: string) => Value) | undefined
     /** As on the parts form: Escape on the closed list keeps the value and reaches a parent. */
     keepOnEscape?: boolean | undefined
+    /** A row's trailing part, after its hint: a state dot and its word (`Status`), a shortcut. */
+    trailing?: ((option: ListOption<Value>) => ReactNode) | undefined
     items?: never
     children?: never
-  }
+  } & (
+    | {
+        /** The control that opens the list: the text input (`field`, the default) or a button. */
+        trigger?: 'field' | undefined
+        renderValue?: never
+        footer?: never
+      }
+    | {
+        /**
+         * A button that shows the chosen option's icon or avatar and label (`placeholder` while
+         * nothing is chosen) and opens the list with the search field on top: a popup from 840 px,
+         * a bottom sheet on a phone, with `multiple` too.
+         */
+        trigger: 'button'
+        /** What the button shows for the chosen options, in place of the icon and labels. */
+        renderValue?: ((selected: readonly ListOption<Value>[]) => ReactNode) | undefined
+        /** One action fixed under the list, outside its scroll area. It selects nothing. */
+        footer?: ComboboxFooter | undefined
+      }
+  )
+
+/** The fixed last row of a button-triggered `Combobox`: an action, never a value. */
+export type ComboboxFooter = {
+  label: string
+  icon?: IconComponent | undefined
+  /** The list stays open; control `open` to close it. */
+  onSelect: () => void
+}
 
 /** `Combobox` takes its choices as `options` (input and list built for you) or as parts. */
 export type ComboboxProps<Value = string, Multiple extends boolean | undefined = false> =
@@ -485,7 +519,9 @@ function keepEscapeHandlers(parts: { onValueChange?: unknown; onInputValueChange
  * the keyboard intact. Or pass
  * `items` and compose `ComboboxInput` and `ComboboxContent`. `multiple` selects several as chips.
  * The hidden close buttons are named from the message key `common.dismiss`. Works with no
- * provider and joins a Base UI `Field` when wrapped in one. `onCreate` makes it creatable (a tag
+ * provider and joins a Base UI `Field` when wrapped in one. With `trigger="button"` the control is
+ * a button and the search field sits in the list; rows take a `trailing` part, and `footer` is one
+ * action fixed under them. `onCreate` makes it creatable (a tag
  * input): typed text that matches no option ends the list with a `Create "<text>"` row.
  *
  * @useWhen search, async or multi-select, or 50 or more options
@@ -495,6 +531,7 @@ function keepEscapeHandlers(parts: { onValueChange?: unknown; onInputValueChange
  * @example
  * <Combobox aria-label="Owner" options={[{ label: 'Team', options: people }]} value={v} onValueChange={setV} />
  * <Combobox aria-label="Repo" options={(q, { signal }) => searchRepos(q, signal)} placeholder="Search" />
+ * <Combobox aria-label="For" trigger="button" multiple options={products} value={v} onValueChange={setV} trailing={(o) => <Status tone="good">{stateOf(o)}</Status>} />
  * <Combobox items={countries} value={v} onValueChange={setV}>
  *   <ComboboxInput aria-label="Country" placeholder="Search" />
  *   <ComboboxContent empty="No results">
@@ -512,7 +549,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
       NonNullable<BaseCombobox.Root.Props<unknown, boolean | undefined>['onOpenChange']>
     >[1]
   >({
-    present: props.multiple === true ? 'popup' : present,
+    present: props.multiple === true && props.trigger !== 'button' ? 'popup' : present,
     open,
     defaultOpen,
     onOpenChange: onOpenChange as never,
@@ -586,6 +623,10 @@ function OptionsCombobox({
   rank = defaultRank,
   onCreate,
   empty,
+  trailing,
+  trigger,
+  renderValue,
+  footer,
   placeholder,
   size,
   container,
@@ -635,7 +676,25 @@ function OptionsCombobox({
       virtual={virtual}
       empty={empty}
       selectedIndex={selectedIndex}
+      {...(trailing !== undefined && { trailing })}
     />
+  )
+  const button = trigger === 'button'
+  // the button form scrolls the rows alone: the search field above and the footer below stay put
+  const body = button ? (
+    <>
+      <div
+        className={cn(
+          'relative flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain',
+          virtual !== undefined && 'overflow-hidden',
+        )}
+      >
+        {rows}
+      </div>
+      {footer !== undefined && <FooterRow footer={footer} />}
+    </>
+  ) : (
+    rows
   )
   return (
     <BaseCombobox.Root<unknown, boolean | undefined>
@@ -643,7 +702,19 @@ function OptionsCombobox({
       {...root}
       autoHighlight={autoHighlight ?? true}
     >
-      {multiple === true ? (
+      {button ? (
+        <PickerTrigger
+          aria-label={label}
+          size={size}
+          placeholder={placeholder}
+          selected={(value) =>
+            (Array.isArray(value) ? value : [value])
+              .filter((one) => one !== null && one !== undefined)
+              .map((one) => list.find(one) ?? { value: one, label: list.textOf(one) })
+          }
+          renderValue={renderValue}
+        />
+      ) : multiple === true ? (
         <ComboboxChips
           aria-label={label}
           size={size}
@@ -660,9 +731,9 @@ function OptionsCombobox({
       {sheet?.sheet === true ? (
         <SearchSheet
           label={label}
-          className={cn('relative', virtual !== undefined && 'overflow-hidden')}
+          className={cn('relative', (button || virtual !== undefined) && 'overflow-hidden')}
         >
-          {rows}
+          {body}
         </SearchSheet>
       ) : (
         <PopupFrame
@@ -672,13 +743,129 @@ function OptionsCombobox({
             comboboxContentVariants(),
             'relative',
             virtual !== undefined && 'overflow-hidden',
+            button &&
+              'flex max-h-[min(var(--available-height),28rem)] min-w-[max(var(--anchor-width),18rem)] flex-col overflow-hidden',
           )}
           container={container}
+          {...(button && label !== undefined && { popupProps: { 'aria-label': label } })}
         >
-          {rows}
+          {button && <SearchField label={label} />}
+          {body}
         </PopupFrame>
       )}
     </BaseCombobox.Root>
+  )
+}
+
+/** The search field at the top of an open list; like `Input` it keeps the density's height. */
+function SearchField({ label }: { label: string | undefined }): ReactElement {
+  const t = useMessages(select, common)
+  return (
+    <BaseCombobox.Input
+      aria-label={label ?? t('common.search')}
+      data-slot="select-search"
+      placeholder={t('common.search')}
+      className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
+    />
+  )
+}
+
+/** The button of the button form: the chosen options, then a chevron. */
+function PickerTrigger<Value>({
+  'aria-label': label,
+  size,
+  placeholder,
+  selected,
+  renderValue,
+}: {
+  'aria-label': string
+  size: VariantProps<typeof comboboxInputVariants>['size']
+  placeholder: string | undefined
+  selected: (value: unknown) => readonly ListOption<Value>[]
+  renderValue: ((selected: readonly ListOption<Value>[]) => ReactNode) | undefined
+}): ReactElement {
+  const scope = useControlScope()
+  return (
+    <BaseCombobox.Trigger
+      data-slot="combobox-trigger"
+      aria-label={label}
+      className={cn(
+        comboboxInputVariants({ size: size ?? scope?.size }),
+        'relative justify-between text-left focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11',
+      )}
+    >
+      <BaseCombobox.Value>
+        {(value: unknown) => {
+          const options = selected(value)
+          return (
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              {renderValue !== undefined ? (
+                renderValue(options)
+              ) : options.length === 0 ? (
+                <span className="truncate text-faint">{placeholder}</span>
+              ) : (
+                <ChosenOptions options={options} />
+              )}
+            </span>
+          )
+        }}
+      </BaseCombobox.Value>
+      <Chevron />
+    </BaseCombobox.Trigger>
+  )
+}
+
+/** One choice wears its avatar or icon; several are their labels in a row. */
+function ChosenOptions<Value>({
+  options,
+}: {
+  options: readonly ListOption<Value>[]
+}): ReactElement {
+  const only = options.length === 1 ? options[0] : undefined
+  const Icon = only?.icon
+  return (
+    <>
+      {only?.avatar !== undefined ? (
+        <Avatar
+          name={only.avatar.name}
+          {...(only.avatar.src !== undefined && { src: only.avatar.src })}
+          {...(only.avatar.icon !== undefined && { icon: only.avatar.icon })}
+          size="xs"
+          aria-hidden="true"
+        />
+      ) : (
+        Icon !== undefined && (
+          <Icon className="size-icon shrink-0 text-muted-foreground" aria-hidden="true" />
+        )
+      )}
+      <span className="truncate">
+        {options.map((option, at) => (
+          <Fragment key={String(option.value)}>
+            {at > 0 && ', '}
+            {option.label}
+          </Fragment>
+        ))}
+      </span>
+    </>
+  )
+}
+
+/** The fixed action under a button picker's list. */
+function FooterRow({ footer }: { footer: ComboboxFooter }): ReactElement {
+  const { icon: Icon, label, onSelect } = footer
+  return (
+    <div data-slot="combobox-footer" className="mt-1 shrink-0 border-t border-border pt-1">
+      <button
+        type="button"
+        onClick={onSelect}
+        className="flex min-h-ctl w-full items-center gap-2 rounded-chip px-2 py-1 text-left text-sm focus-ring hover:bg-accent pointer-coarse:min-h-11"
+      >
+        {Icon !== undefined && (
+          <Icon className="size-icon shrink-0 text-muted-foreground" aria-hidden="true" />
+        )}
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+      </button>
+    </div>
   )
 }
 
@@ -713,12 +900,7 @@ function SearchSheet({
           data-slot="combobox-content"
           className={cn(SHEET_LIST_CLASS, className)}
         >
-          <BaseCombobox.Input
-            aria-label={label ?? t('common.search')}
-            data-slot="select-search"
-            placeholder={t('common.search')}
-            className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
-          />
+          <SearchField label={label} />
           {children}
         </BaseCombobox.Popup>
       </BaseCombobox.Positioner>
@@ -755,20 +937,7 @@ export function ComboboxInput({ size, className, ...props }: ComboboxInputProps)
         <span className="min-w-0 flex-1 truncate">
           <BaseCombobox.Value {...(placeholder !== undefined && { placeholder })} />
         </span>
-        <svg
-          viewBox="0 0 16 16"
-          className="size-icon shrink-0 text-muted-foreground"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M4 6l4 4 4-4"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Chevron />
       </BaseCombobox.Trigger>
     )
   }
