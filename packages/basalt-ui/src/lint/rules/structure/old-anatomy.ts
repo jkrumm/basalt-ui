@@ -1,0 +1,87 @@
+/**
+ * `basalt/old-anatomy`: app code that reads a part by the anatomy it had on Base UI. The parts move to
+ * UI SDK group by group (`docs/research/ui-sdk-map.md`, "How a group moves"), and UI SDK owns the
+ * `data-slot` and the state attributes of what it renders, so a class or a selector on an old name
+ * matches nothing and fails nothing.
+ *
+ * - `part-slot`: `data-slot` passed to a part imported from `basalt-ui`. The slot is the part's: UI SDK
+ *   drops a passed one, and any other part loses the name its own styles and tests select.
+ *
+ * A group adds one form with `oldNames({ slots, states, … })`.
+ *
+ * Known limits: a `data-slot` in a spread, a part of your own that wraps a basalt part, a part imported
+ * under a namespace (`import * as B`), `dataset.panelOpen` and a name built from pieces are not read.
+ */
+import type { Node, Visitor } from '../../factory'
+import type { AstForm } from '../../rule-table'
+import { defineRules } from '../../rule-table'
+import { basaltImports, child, nameOf, stringOf, templateQuasis } from '../../ast'
+
+const partSlot: AstForm = {
+  id: 'part-slot',
+  fix: 'Mark the part with an attribute of your own (data-testid, data-<app>-<name>): its data-slot belongs to the part',
+  next: 'Wrap the part in an element of your own and put the data-slot there',
+  fixture: 'old-anatomy/part-slot.tsx',
+  detect: ({ report }): Visitor => {
+    const parts = new Set<string>()
+    return {
+      ImportDeclaration(node) {
+        for (const { local } of basaltImports(node)) parts.add(local)
+      },
+      JSXAttribute(node) {
+        if (nameOf(child(node, 'name')) !== 'data-slot') return
+        const opening = node['parent'] as Node | undefined
+        if (opening?.type !== 'JSXOpeningElement') return
+        const tag = nameOf(child(opening, 'name'))
+        if (tag !== undefined && parts.has(tag)) report(node, `data-slot on <${tag}>`)
+      },
+    }
+  },
+}
+
+/** The names one group's move retires. */
+export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
+  /** Old `data-slot` values (`tabs-trigger`). */
+  readonly slots?: readonly string[]
+  /** Old state attributes, without `data-` (`panel-open`). */
+  readonly states?: readonly string[]
+}
+
+/**
+ * A group's form: its old names in a class string (`data-[slot=tabs-trigger]:`,
+ * `group-data-panel-open:`) or a selector string (`[data-slot="tabs-trigger"]`, `[data-panel-open]`),
+ * wherever the string stands. A name is read whole: `tabs-trigger` is not found in `tabs-trigger-icon`.
+ */
+export function oldNames({ slots = [], states = [], ...form }: OldNames): AstForm {
+  const patterns = [
+    ...(slots.length > 0 ? [`data-\\[?slot[~|^$*]?=\\\\?['"]?(?:${slots.join('|')})`] : []),
+    ...(states.length > 0 ? [`data-\\[?(?:${states.join('|')})`] : []),
+  ]
+  const old = new RegExp(`(?:${patterns.join('|')})(?![\\w-])`)
+  return {
+    ...form,
+    detect: ({ report }): Visitor => {
+      const read = (node: Node, text: string): void => {
+        const found = old.exec(text)?.[0]
+        if (found !== undefined) report(node, found.replace(/[[\]'"\\]/g, ''))
+      }
+      return {
+        Literal: (node) => read(node, stringOf(node) ?? ''),
+        TemplateLiteral: (node) => read(node, templateQuasis(node).join(' ')),
+      }
+    },
+  }
+}
+
+export const oldAnatomyRules = defineRules({
+  'old-anatomy': {
+    family: 'structure',
+    profiles: ['bridge', 'parts', 'app', 'repo', 'site'],
+    // An owned copy of a primitive writes the slots, its parts' own included.
+    zonesOff: ['ejected', 'seed', 'vendored'],
+    grace: true,
+    defect:
+      'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
+    forms: [partSlot],
+  },
+})

@@ -37,7 +37,7 @@ import { ejectedGuard, ejectedSource, readSeed, seedNames } from '../merge/seed'
 import { peerAddLine } from '../peers'
 import { VITE_CONFIGS } from '../router-wiring'
 import { hasDependency, importedPackageNames, readPackageJson, tokenize } from '../source-text'
-import { droppedSlots } from './dropped-slots'
+import { droppedSlots, markOf } from './dropped-slots'
 import { isClean, onMergeBase } from './git'
 import { EJECT_HELP } from './help'
 import { basePath, countRows, rowKey, rowsOfRoot } from './ledger'
@@ -478,7 +478,7 @@ function droppedSlotsReport(name: string, rel: string, body: string, pkgRoot: st
   return dropped.length === 0
     ? []
     : [
-        `basalt-ui eject: ${rel} does not render the data-slot ${dropped.map((s) => `"${s}"`).join(', ')}, so doctor fails until it does. A shadcn copy is deleted and basalt-ui/ui/${name} imported instead (\`basalt-ui migrate\` maps the props).`,
+        `basalt-ui eject: ${rel} does not render the ${markOf(name)} ${dropped.map((s) => `"${s}"`).join(', ')}, so doctor fails until it does. A shadcn copy is deleted and basalt-ui/ui/${name} imported instead (\`basalt-ui migrate\` maps the props).`,
       ]
 }
 

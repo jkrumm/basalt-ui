@@ -1,0 +1,5 @@
+{
+  "by": 425,
+  "reason": "UI SDK's layer.css, first in tailwind.css: it declares the ui-sdk cascade layer and hides closed popups in server-rendered markup before hydration. Every part that moves to UI SDK needs it.",
+  "repo": "basalt-ui"
+}

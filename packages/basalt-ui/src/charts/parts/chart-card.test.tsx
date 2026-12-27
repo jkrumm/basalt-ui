@@ -550,9 +550,9 @@ describe('closure', () => {
     return bare
   }
 
-  test('ChartCard reaches no @base-ui/react', () => {
+  test('ChartCard reaches no @base-ui/react or @ui-sdk', () => {
     const bare = [...bareImports(join(import.meta.dirname, 'chart-card.tsx'))]
-    expect(bare.filter((s) => s.startsWith('@base-ui/') || s.startsWith('@visx/'))).toEqual([])
+    expect(bare.filter((s) => /^@(?:base-ui|ui-sdk|visx)\//.test(s))).toEqual([])
   })
 })
 

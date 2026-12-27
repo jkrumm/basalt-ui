@@ -1,0 +1,3 @@
+kind: Added
+body: 'basalt/old-anatomy at warn: a data-slot passed to a part imported from basalt-ui is a finding, because the slot belongs to the part. Mark the part with an attribute of your own, such as data-testid. Run basalt-ui sync to take the rule.'
+time: 2026-12-27T15:08:20.664154+01:00

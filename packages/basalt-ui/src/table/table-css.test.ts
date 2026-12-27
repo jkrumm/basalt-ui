@@ -36,12 +36,12 @@ describe('table.css', () => {
 
   test('every rule sits in the basalt.table layer, after the order statement', () => {
     const outside = withoutComments.replace(/@layer basalt\.table \{[\s\S]*?^\}/m, '').trim()
-    expect(outside).toBe('@layer theme, base, basalt, components, utilities;')
+    expect(outside).toBe('@layer ui-sdk, theme, base, basalt, components, utilities;')
   })
 
   test('states the layer order tailwind.css declares, so a chunk linked first keeps basalt above base', () => {
     const tailwind = readFileSync(new URL('../css/tailwind.css', import.meta.url), 'utf8')
-    const order = /@layer [a-z, ]+;/.exec(tailwind)?.[0]
+    const order = /@layer [a-z, -]+;/.exec(tailwind)?.[0]
     expect(order).toBeDefined()
     expect(withoutComments.trimStart().startsWith(order ?? '')).toBe(true)
   })

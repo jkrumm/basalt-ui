@@ -21,6 +21,7 @@ import { dataPrimitiveRules } from './data-primitive'
 import { emojiChromeRules } from './emoji-chrome'
 import { inertControlRules } from './inert-control'
 import { nativeTitleRules } from './native-title'
+import { oldAnatomyRules } from './old-anatomy'
 import { siteCopyRules } from './site-copy'
 import { waiverMarkRules } from './waiver-needs-mark'
 import { waiverRules } from './waiver-needs-reason'
@@ -122,6 +123,7 @@ export const SUITES: Suite[] = [
   suiteFor(siteCopyRules, 'site-copy'),
   suiteFor(inertControlRules, 'inert-control'),
   suiteFor(nativeTitleRules, 'native-title'),
+  suiteFor(oldAnatomyRules, 'old-anatomy'),
   suiteFor(appCopyRules, 'app-copy'),
   suiteFor(waiverMarkRules, 'waiver-needs-mark'),
 ]

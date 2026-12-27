@@ -206,6 +206,7 @@
     "basalt/emoji-chrome": "warn",
     "basalt/inert-control": "warn",
     "basalt/native-title": "warn",
+    "basalt/old-anatomy": "warn",
     "basalt/site-copy": "off",
     "basalt/app-copy": "off",
     "shadcn/no-raw-colors": [

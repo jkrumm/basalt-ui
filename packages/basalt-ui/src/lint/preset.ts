@@ -7,6 +7,7 @@
  * Pure data in, config out: the generator reads the files (pins, contracts, `SLOTS`) and passes
  * them in, so `sync` can call the same builder with a manifest's roots and ejected paths.
  */
+import { UI_SDK_PARTS } from '../ui/slots'
 import { siteClasses } from './generated/site-classes'
 import { zoneAPremixed, zoneATokenClasses } from './generated/zone-a'
 import { mergeOverrides } from './merge-overrides'
@@ -382,7 +383,8 @@ export const pascal = (slot: string): string =>
     .join('')
 
 /**
- * Parts that are controls of their own: Base UI gives each its role and its keys, which differ
+ * Parts that are controls of their own, by part name (the kebab-case of the export, whatever slot UI SDK
+ * gives it): the primitive library gives each its role and its keys, which differ
  * from a native `button` or `input` (a combobox, a menu item, a tab). Each maps to its own name, so
  * jsx-a11y reads neither a static box under its click handler nor a native element's ARIA rules.
  */
@@ -417,7 +419,7 @@ const OWN_ROLE_SLOTS: ReadonlySet<string> = new Set([
 ])
 
 /**
- * The native element a part renders as, for the slots that render one jsx-a11y reads differently
+ * The native element a part renders as, by part name, for the parts that render one jsx-a11y reads differently
  * from a `div`. Every other part maps to `div`, which keeps the interaction rules on a wrapper.
  * The three overlay popups map to `dialog`, which jsx-a11y lets carry a key handler (a page's own
  * arrow keys in a lightbox). `field-label` stays a `div`: its `Field` associates it with the control, which
@@ -448,17 +450,24 @@ const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
   'table-caption': 'caption',
 }
 
-/** `settings.jsx-a11y.components`: every `ui/*` part, so native rules see through the wrapper. */
+/**
+ * `settings.jsx-a11y.components`: every `ui/*` part, so native rules see through the wrapper. A part's
+ * name is its slot, but on UI SDK (`uiSdkParts`), where the slot is the library's.
+ */
 export function a11yComponents(
   uiSlots: Readonly<Record<string, readonly string[]>>,
+  uiSdkParts: typeof UI_SDK_PARTS = UI_SDK_PARTS,
 ): Record<string, string> {
-  const slots = Object.values(uiSlots).flat()
+  const parts = Object.entries(uiSlots).flatMap(([module, slots]) => {
+    const moved = uiSdkParts[module]
+    return moved === undefined ? slots : Object.keys(moved)
+  })
   return Object.fromEntries(
-    slots
+    parts
       .toSorted()
-      .map((slot) => [
-        pascal(slot),
-        OWN_ROLE_SLOTS.has(slot) ? pascal(slot) : (NATIVE_ELEMENT[slot] ?? 'div'),
+      .map((part) => [
+        pascal(part),
+        OWN_ROLE_SLOTS.has(part) ? pascal(part) : (NATIVE_ELEMENT[part] ?? 'div'),
       ]),
   )
 }

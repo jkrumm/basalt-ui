@@ -46,10 +46,10 @@ function runtimeImports(entry: string): string[] {
 }
 
 describe('native-select module', () => {
-  test('reaches no Base UI, so an entry that draws it never carries Select', () => {
+  test('reaches no Base UI or UI SDK, so an entry that draws it never carries Select', () => {
     const reached = runtimeImports('native-select.tsx')
     expect(reached).toContain('class-variance-authority')
-    expect(reached.filter((path) => path.startsWith('@base-ui/'))).toEqual([])
+    expect(reached.filter((path) => /^@(?:base-ui|ui-sdk)\//.test(path))).toEqual([])
   })
 
   test('ui/select hands on the same component', () => {

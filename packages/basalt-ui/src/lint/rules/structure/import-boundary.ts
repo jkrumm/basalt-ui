@@ -30,7 +30,7 @@
  *
  * Option: `{ ejected?: string[] }`, the paths of `manifest.ejected`. An entry may be a
  * `@/components/ui/<name>` specifier or a file path under `components/ui/`. An ejected file is the
- * primitive's owned copy, so its own `@base-ui` import is the one thing it exists to hold.
+ * primitive's owned copy, so its own `@base-ui` or `@ui-sdk` import is the one thing it exists to hold.
  */
 import { child, children, stringOf } from '../../ast'
 import type { Node, RuleContext, Visitor } from '../../factory'
@@ -533,6 +533,8 @@ const PACKAGE_BANS: readonly PackageBan[] = [
     packages: [
       '@base-ui/react',
       '@base-ui-components/react',
+      '@ui-sdk/react',
+      '@ui-sdk/core',
       'react-day-picker',
       '@tanstack/react-virtual',
       '@tanstack/virtual-core',

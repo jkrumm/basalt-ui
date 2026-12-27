@@ -1,9 +1,19 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { SLOTS } from '../../ui/slots'
+import { SLOTS, UI_SDK_PARTS } from '../../ui/slots'
 
-const BY_MODULE = SLOTS as Record<string, readonly string[]>
+/** The marks a module's source writes: its slots, or on UI SDK the part names it writes as `data-name`. */
+const BY_MODULE: Record<string, readonly string[]> = {
+  ...SLOTS,
+  ...Object.fromEntries(
+    Object.entries(UI_SDK_PARTS).map(([name, parts]) => [name, Object.keys(parts)]),
+  ),
+}
+
+/** The attribute the source of `name` marks its parts with. */
+export const markOf = (name: string): 'data-name' | 'data-slot' =>
+  name in UI_SDK_PARTS ? 'data-name' : 'data-slot'
 
 /** A value re-export of a sibling primitive, as shipped (`./x`) and as ejected (`basalt-ui/ui/x`). */
 const REEXPORT = /export\s*\{[^}]*\}\s*from\s*['"](?:\.\/|basalt-ui\/ui\/)([a-z0-9-]+)['"]/g
@@ -29,7 +39,7 @@ function coreSlots(pkgRoot: string, path: string): string[] {
  */
 export function droppedSlots(name: string, text: string, pkgRoot: string): string[] {
   const slots = BY_MODULE[name] ?? []
-  const body = text.replace(/export const [A-Za-z]+Parts = \[[^\]]*\] as const/, '')
+  const body = text.replace(/export const [A-Za-z]+Parts = (?:\[[^\]]*\]|\{[^}]*\}) as const/, '')
   const handedOn = new Set([
     ...[...body.matchAll(REEXPORT)].flatMap(([, module = '']) => BY_MODULE[module] ?? []),
     ...[...body.matchAll(CORE_IMPORT)].flatMap(([, path = '']) => coreSlots(pkgRoot, path)),

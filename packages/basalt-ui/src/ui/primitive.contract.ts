@@ -4,6 +4,11 @@
  * and lists that slot in `SLOTS`, and survives `renderToString` + `hydrateRoot` without a
  * recoverable hydration error.
  *
+ * A module on UI SDK exports its `<name>Parts` as an object instead of a list: UI SDK owns the
+ * `data-slot` of its parts and drops one it is passed, so the part's name sits in `data-name` and the
+ * object says which slot UI SDK gives it (`{ 'tabs-trigger': 'tabs-tab' }`). The tables below are keyed by
+ * the part's name in both kinds.
+ *
  * Modules enlist by existing: `primitiveModules()` globs `src/ui/*.tsx`, so a new primitive needs
  * no edit here. The checker is data in, violations out (no test framework), so a fixture offender
  * can be judged by the same code as a shipped module.
@@ -382,6 +387,52 @@ const componentEntries = (exports: Record<string, unknown>): [string, PartCompon
     /^[A-Z]/.test(name) && typeof value === 'function' ? [[name, value as PartComponent]] : [],
   )
 
+/**
+ * The parts a module says it has, by name, each with the `data-slot` its element carries. `uiSdk` when
+ * `<name>Parts` is an object; without that export the `SLOTS` entry is the list.
+ */
+function partsOf(mod: PrimitiveModule): { uiSdk: boolean; slots: ReadonlyMap<string, string> } {
+  const camel = mod.name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())
+  const parts = mod.exports[`${camel}Parts`]
+  if (typeof parts === 'object' && parts !== null && !Array.isArray(parts)) {
+    return { uiSdk: true, slots: new Map(Object.entries(parts as Record<string, string>)) }
+  }
+  return { uiSdk: false, slots: new Map((mod.slots ?? []).map((slot) => [slot, slot])) }
+}
+
+/**
+ * The element a part renders: by its `data-slot`, or on UI SDK by its `data-name`. A plain element
+ * of basalt's own in a UI SDK module may carry its name as the slot.
+ */
+const markedElement = (doc: Document, part: string, uiSdk: boolean): Element | null =>
+  (uiSdk ? doc.querySelector(`[data-name="${part}"]`) : null) ??
+  doc.querySelector(`[data-slot="${part}"]`)
+
+/**
+ * The part an element says it is: its `data-name`, else its `data-slot`. An element with no name
+ * in a UI SDK module is the library's own (a backdrop, a thumb), so it names none.
+ */
+const nameOfElement = (el: Element, uiSdk: boolean): string | null =>
+  el.getAttribute('data-name') ?? (uiSdk ? null : el.getAttribute('data-slot'))
+
+/** On UI SDK, the slot `<name>Parts` states is the one the element carries, and `SLOTS` lists it. */
+function slotViolations(
+  mod: PrimitiveModule,
+  label: string,
+  rendered: Element | null,
+  slot: string | undefined,
+  uiSdk: boolean,
+): string[] {
+  if (!uiSdk || rendered === null || slot === undefined) return []
+  const actual = rendered.getAttribute('data-slot')
+  return [
+    ...(actual === slot ? [] : [`${label}: its data-slot is "${actual}", not "${slot}"`]),
+    ...(mod.slots?.includes(slot) === true
+      ? []
+      : [`${label}: data-slot "${slot}" is not listed in SLOTS.${mod.name}`]),
+  ]
+}
+
 /** What a part renders inside: nothing by default, or a provider a check puts around it. */
 export type Wrap = (node: ReactElement) => ReactElement
 const unwrapped: Wrap = (node) => node
@@ -455,10 +506,12 @@ export async function checkPrimitive(
   if (parts.length === 0) return [`${mod.name}: exports no component`]
   if (mod.slots === undefined) violations.push(`${mod.name}: missing from SLOTS`)
   const exported = new Set(parts.map(([exportName]) => kebab(exportName)))
-  for (const slot of mod.slots ?? []) {
-    if (!exported.has(slot)) violations.push(`${mod.name}: SLOTS lists "${slot}", not exported`)
+  const { uiSdk, slots } = partsOf(mod)
+  for (const part of slots.keys()) {
+    if (!exported.has(part)) violations.push(`${mod.name}: SLOTS lists "${part}", not exported`)
   }
-  // Every data-slot the listed parts write; a rootless root renders another module's, so it is not one.
+  const mark = uiSdk ? 'data-name' : 'data-slot'
+  // Every part name the listed parts write; a rootless root renders another module's, so it is not one.
   const written = new Set<string>()
   for (const [exportName, Part] of parts) {
     const slot = kebab(exportName)
@@ -466,17 +519,19 @@ export async function checkPrimitive(
     try {
       const { container, bare } = renderPart(Part, slot, wrap)
       // A popup is portalled out of the container, so the lookup spans the document.
-      const rendered = container.ownerDocument.querySelector(`[data-slot="${slot}"]`)
+      const rendered = markedElement(container.ownerDocument, slot, uiSdk)
       if (!ROOTLESS.has(slot)) {
         if (rendered === null)
-          violations.push(`${label}: renders no element with data-slot="${slot}"`)
-        if (mod.slots !== undefined && !mod.slots.includes(slot)) {
-          violations.push(`${label}: data-slot "${slot}" is not listed in SLOTS.${mod.name}`)
+          violations.push(`${label}: renders no element with ${mark}="${slot}"`)
+        if (mod.slots !== undefined && !slots.has(slot)) {
+          violations.push(`${label}: ${mark} "${slot}" is not listed in SLOTS.${mod.name}`)
         }
+        violations.push(...slotViolations(mod, label, rendered, slots.get(slot), uiSdk))
       }
-      if (mod.slots?.includes(slot)) {
-        for (const el of container.ownerDocument.querySelectorAll('[data-slot]')) {
-          written.add(el.getAttribute('data-slot') ?? '')
+      if (slots.has(slot)) {
+        for (const el of container.ownerDocument.querySelectorAll('[data-slot], [data-name]')) {
+          const name = nameOfElement(el, uiSdk)
+          if (name !== null) written.add(name)
         }
       }
       cleanup()
@@ -493,10 +548,10 @@ export async function checkPrimitive(
       violations.push(`${label}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
-  const allowed = new Set([...(mod.slots ?? []), ...(COMPOSED[mod.name] ?? [])])
+  const allowed = new Set([...slots.keys(), ...(COMPOSED[mod.name] ?? [])])
   if (mod.slots !== undefined) {
     for (const slot of [...written].filter((slot) => !allowed.has(slot))) {
-      violations.push(`${mod.name}: writes data-slot "${slot}", not listed in SLOTS.${mod.name}`)
+      violations.push(`${mod.name}: writes ${mark} "${slot}", not listed in SLOTS.${mod.name}`)
     }
   }
   return violations

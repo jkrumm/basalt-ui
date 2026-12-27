@@ -3,4 +3,4 @@
  * Tailwind sheet declares its own. Layer order is first-declared-wins: `theme` goes lowest and
  * `basalt` above it.
  */
-@layer theme, base, basalt, components, utilities;
+@layer ui-sdk, theme, base, basalt, components, utilities;

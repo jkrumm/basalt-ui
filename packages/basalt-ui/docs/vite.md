@@ -48,7 +48,7 @@ With ejects (manifest.ejected rows whose root lies inside this Vite root) it add
 With no ejects it adds none of these.
 
 In a client build the first load (what the entry imports statically) is a handful of files: react-*.js
-(React and react-dom, about 220 kB raw), engines-*.js (Base UI, Floating UI, the TanStack chart, table and
+(React and react-dom, about 220 kB raw), engines-*.js (Base UI, UI SDK, Floating UI, the TanStack chart, table and
 virtual engines, d3), charts-*.js (basalt-ui's tokens and charts) and initial-*.js (the rest of it), so an
 app with many lazy routes does not preload hundreds of small files. A first app build with a chart and a
 table stays under Vite's 500 kB chunk warning, and an app release leaves the vendor chunks cached. Parts
