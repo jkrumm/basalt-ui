@@ -1,0 +1,5 @@
+kind: Fixed
+body: A focused Meter part rings itself in both colour schemes, in addition to the strip
+time: 2026-12-27T17:23:42.127158+01:00
+custom:
+    Issues: "12296"

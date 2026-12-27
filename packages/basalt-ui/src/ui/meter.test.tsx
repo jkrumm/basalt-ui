@@ -265,6 +265,16 @@ describe('Meter part detail', () => {
     expect(detail(r.container)?.textContent).toBe('Waiting on review.')
   })
 
+  test('the focused part rings itself, and only that part', () => {
+    const r = render(<Focused />)
+    fireEvent.keyDown(strip(r), { key: 'Home' })
+    fireEvent.keyDown(strip(r), { key: 'ArrowRight' })
+    const parts = [...r.container.querySelectorAll('[data-part]')]
+    const focused = parts.filter((part) => part.hasAttribute('data-focused'))
+    expect(focused.map((part) => part.getAttribute('data-part'))).toEqual(['Open'])
+    expect(focused[0]!.className).toContain('data-focused:outline-foreground')
+  })
+
   test('a focused part without a detail leaves the line empty', () => {
     const r = render(<Focused />)
     fireEvent.keyDown(strip(r), { key: 'End' })

@@ -327,6 +327,9 @@ function useFocusedAt(focus: ListFocus<unknown> | undefined, count: number): num
 }
 
 const STRIP_RING = 'outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand'
+// The focused part rings itself, inside its own edge: the track clips anything that sits outside it.
+const PART_RING =
+  'data-focused:-outline-offset-2 data-focused:outline-2 data-focused:outline-foreground'
 const LEGEND_ITEM = 'inline-flex items-center gap-1 whitespace-nowrap'
 
 function Cause({ id, cause }: { id: string; cause: string | undefined }): ReactNode {
@@ -456,6 +459,7 @@ function PartMeter({
                 'h-full w-(--part) shrink-0',
                 // The track clips square corners off a border: an outlined part rounds its own.
                 part.outline === true && 'rounded-full',
+                PART_RING,
                 partPaint(part, common),
               )}
             >
