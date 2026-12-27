@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { act } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 import { dot } from '@tanstack/charts/dot'
 import { lineY } from '@tanstack/charts/line'
 import { nearestFocus } from '../core/compile'
@@ -552,5 +553,32 @@ describe('Scatter x readout', () => {
     expect(chip(el, 'x')).toBeUndefined()
     expect(chip(el, 'y')).toBe('5')
     expect([...el.querySelectorAll('svg text')].map((n) => n.textContent)).toContain('100')
+  })
+})
+
+describe('Scatter server render', () => {
+  test('dots that share an x and repeat a y log no unique-key warning', () => {
+    const rows = Array.from({ length: 30 }, (_, i) => ({ id: `r${i}`, y: i % 7 }))
+    const warnings: string[] = []
+    const warn = console.warn
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args.map(String).join(' '))
+    }
+    try {
+      renderToString(
+        <Scatter
+          label="Repeated y at one x"
+          data={rows}
+          x={{ value: () => 100, title: 'x' }}
+          y={{ value: (d) => d.y, title: 'y' }}
+          name={(d) => d.id}
+          labelled={() => true}
+          required={() => true}
+        />,
+      )
+    } finally {
+      console.warn = warn
+    }
+    expect(warnings.filter((w) => w.includes('unique key'))).toEqual([])
   })
 })

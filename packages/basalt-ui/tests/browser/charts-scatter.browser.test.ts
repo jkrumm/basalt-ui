@@ -123,8 +123,8 @@ describe('scatter', () => {
         '.ts-chart__focus-layer, .ts-chart__focus-guide-layer { pointer-events: none }'
       document.head.append(style)
     })
-    // `export`: the one route of 40 calls a day.
-    await page.raw.tap('[data-testid="sc-card"] circle[data-ts-key$=":number:40"]')
+    // `export`: the one route of 40 calls a day, the fourth of `ROUTES`, so its dot is keyed by its data index.
+    await page.raw.tap('[data-testid="sc-card"] circle[data-ts-key$=":number:3"]')
     await page.settle()
     expect(await readout(page)).toBe('export')
     expect(await page.raw.textContent('.ts-chart-tooltip')).toContain('1,450')

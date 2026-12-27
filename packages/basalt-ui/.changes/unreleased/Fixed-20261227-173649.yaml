@@ -1,0 +1,5 @@
+kind: Fixed
+body: A Scatter whose dots share an x and repeat a y no longer logs TanStack Charts' unique-key warning on every render.
+time: 2026-12-27T17:36:49.357936+01:00
+custom:
+    Issues: "12315"
