@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CSSProperties, ReactElement } from 'react'
+import type { CSSProperties, FocusEvent, KeyboardEvent, ReactElement } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
 import type { Action } from '../core/action'
@@ -26,6 +26,8 @@ import {
   STACKED_ARM_ROWS,
 } from './bar-list-scroll'
 import type { DetailLines, ListRows } from './bar-list-scroll'
+import { PartLine, usePartFocus } from './bar-list-parts'
+import type { PartFocus } from './bar-list-parts'
 import type { CardTarget, FrameHead, LegendEntry } from './contract'
 import { Legend } from './data-panel'
 import { linkedList, linkedRow, useRowsLink, useStands } from './list-focus'
@@ -57,6 +59,13 @@ export type BarListItem = CardTarget & {
    * list's one scale. `value` stays the printed total, so the parts sum to it.
    */
   parts?: Readonly<Record<string, number>>
+  /**
+   * One sentence per part, by series key as `parts`. It prints under the track while that part is
+   * pointed at, or stepped to with Left and Right on the focused row (Up and Down step a linked
+   * list's rows); a screen reader reads it with the row's parts. A row with sentences reserves their
+   * line, two at most; a part that draws nothing has none.
+   */
+  partDetails?: Readonly<Record<string, string>>
 }
 
 /**
@@ -92,7 +101,7 @@ export type BarListProps<I = unknown> = FrameHead &
      * a `detail` shape the skeleton, so where rows come from the query pass placeholders until it
      * settles and the card keeps its height: `{ key, label: '', value: 0, detail, detailLines }` with
      * the rows' `detailLines`, a `detail` of about their length (the skeleton reserves the lines that
-     * text takes) and the same `series`.
+     * text takes), `partDetails` of the same lengths and the same `series`.
      */
     items: readonly BarListItem[]
     /**
@@ -138,13 +147,16 @@ const ROW_BOX = 'flex w-full min-w-0 flex-1 flex-col justify-center rounded-chip
 const ROW = cn(ROW_BOX, 'min-h-10 gap-1.5 pointer-coarse:min-h-11')
 
 /**
- * A row with a detail line is 64 px: the label, the detail and the track sit 4 px apart and 6 px of
+ * A row with a detail or a part-sentence line is at least 64 px, 84 with both. With a detail: the label, the detail and the track sit 4 px apart and 6 px of
  * padding on each side puts 12 px between rows, so a bar reads with its own label, never the next one.
  */
 const DETAIL_ROW = cn(ROW_BOX, 'min-h-16 gap-1 py-1.5')
 
 /** The body's step for a detail row, in the spacing scale: `min-h-16`. */
 const DETAIL_STEP = 16
+
+/** A detail row that also reserves a part's sentence: the line and its gap on top. */
+const BOTH_STEP = 21
 
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline hover:bg-accent focus-ring focus-visible:-outline-offset-2'
@@ -158,12 +170,24 @@ const isWhole = (items: readonly BarListItem[], max: number | undefined): boolea
 const percentOf = (value: number, scale: number): number =>
   Number.isFinite(value) && scale > 0 ? Math.min(100, Math.max(0, (value / scale) * 100)) : 0
 
-const hasDetail = (items: readonly BarListItem[]): boolean =>
-  items.some((item) => item.detail !== undefined)
+/** Whether a row can print a part's sentence: a stacked list and a row that has one. */
+const hasPartLine = (item: BarListItem, stacked: boolean): boolean =>
+  stacked && item.partDetails !== undefined && Object.keys(item.partDetails).length > 0
+
+/** A row with a line besides its label and track, so it takes the tall box. */
+const isTall = (item: BarListItem, stacked: boolean): boolean =>
+  item.detail !== undefined || hasPartLine(item, stacked)
+
+/** The body's step for these rows: the tallest kind of row among them, `undefined` for one-line rows. */
+const stepOf = (items: readonly BarListItem[], stacked: boolean): 16 | 21 | undefined => {
+  if (items.some((item) => item.detail !== undefined && hasPartLine(item, stacked)))
+    return BOTH_STEP
+  return items.some((item) => isTall(item, stacked)) ? DETAIL_STEP : undefined
+}
 
 /**
- * The loading rows. Given rows with a `detail`, it draws those rows: each reserves its detail's own
- * lines at this width by laying the text out unseen. Otherwise it draws `rows` one-line rows.
+ * The loading rows. Given rows with a `detail` or `partDetails`, it draws those rows: each reserves
+ * those texts' own lines at this width by laying them out unseen. Otherwise it draws `rows` one-line rows.
  */
 function BarSkeleton({
   rows,
@@ -183,12 +207,12 @@ function BarSkeleton({
   )
   return (
     <div aria-hidden="true" className="-mx-2 flex h-full flex-col overflow-clip">
-      {hasDetail(items)
+      {stepOf(items, stacked) !== undefined
         ? items.slice(0, rows).map((item, i) => (
             <div
               key={i}
               data-slot="bar-list-skeleton-row"
-              className={item.detail === undefined ? ROW : DETAIL_ROW}
+              className={isTall(item, stacked) ? DETAIL_ROW : ROW}
             >
               {label}
               {item.detail !== undefined && (
@@ -200,6 +224,18 @@ function BarSkeleton({
                 </span>
               )}
               <div className={cn(bar, 'w-full', stacked ? 'h-2' : 'h-1')} />
+              {hasPartLine(item, stacked) && (
+                <span className="relative flex flex-col">
+                  <PartLine
+                    sentences={Object.entries(item.partDetails ?? {}).map(([key, text]) => ({
+                      key,
+                      text,
+                    }))}
+                    shown={undefined}
+                  />
+                  <span className={cn(bar, 'absolute top-0.5 left-0 h-3 w-1/2')} />
+                </span>
+              )}
             </div>
           ))
         : Array.from({ length: rows }, (_, i) => (
@@ -223,7 +259,9 @@ function BarSkeleton({
  * one body height at every phase (a row with `detailLines` makes it a floor that grows while every row
  * fits `bodyRows`), scrolls past `bodyRows`, and its loading skeleton draws the rows it
  * will become. A row with a `detail` makes each of the `bodyRows` 64 px instead of 40, read off the
- * rows passed: a loading, empty or error list given no rows stands at 40. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
+ * rows passed: a loading, empty or error list given no rows stands at 40. A row with
+ * `partDetails` stands at 64 too, and one with both a `detail` and sentences at 84, which then is
+ * every row's step. Only a stacked list counts `partDetails`. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
  * them in the colors of `series`, and the name stays on its own line above the bar at every width.
  * Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.
@@ -270,13 +308,28 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
   // Every linked row maps by identity; the list steps its own rows.
   const link = useRowsLink(focus, items, keyOf)
   const [at, setAt] = useState<number | null>(null)
+  const partFocus = usePartFocus()
   const enter = (row: number): void => {
     setAt(row)
     link?.enter(row)
   }
+  const stacked = series !== undefined
+  const detailed = items.some((item) => hasPartLine(item, stacked))
+  /** The series keys of row `i`'s drawn parts that have a sentence. */
+  const toldOf = (i: number): string[] =>
+    drawn[i]?.segments?.filter((s) => s.detail !== undefined).map((s) => s.key) ?? []
+  const listKeys = link === undefined ? undefined : linkedList(link, at, setAt)
   // The row the keys stepped to, while it still stands for the focus (a pointer elsewhere silences it).
   const stands = useStands(link, at)
-  const said = at === null || !stands ? '' : sayRow(items[at], drawn[at])
+  const row = at === null || !stands ? '' : sayRow(items[at], drawn[at])
+  // A part the keys stepped to is said in place of its row.
+  const stepped = partFocus.at?.keys === true ? partFocus.at : undefined
+  const steppedRow = items.findIndex((item) => keyOf(item) === stepped?.row)
+  const part = drawn[steppedRow]?.segments?.find((s) => s.key === stepped?.part)
+  const said =
+    part === undefined
+      ? row
+      : `${items[steppedRow]?.label}, ${part.label} ${part.text}. ${part.detail}`
   return (
     <div
       data-slot="bar-list"
@@ -309,8 +362,9 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
           className={cn('flex grow flex-col', ROW_STEP)}
           style={bodyHeight(
             rows,
-            hasDetail(items) ? DETAIL_STEP : 'var(--basalt-card-bar-row)',
-            growsBody(items, rows),
+            stepOf(items, stacked) ?? 'var(--basalt-card-bar-row)',
+            // A part's sentence can take two lines, as a wrapped detail can.
+            growsBody(items, rows) || (detailed && items.length <= rows),
           )}
         >
           <HostTitleContext.Provider value={title}>
@@ -331,7 +385,22 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                     data-whole={whole ? '' : undefined}
                     className="-mx-2 my-0 flex flex-1 list-none flex-col p-0 focus-visible:outline-none"
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
-                    {...(link !== undefined && linkedList(link, at, setAt))}
+                    {...listKeys}
+                    {...(listKeys !== undefined && {
+                      onKeyDown: (event: KeyboardEvent<HTMLUListElement>) => {
+                        if (event.target === event.currentTarget && at !== null) {
+                          const item = items[at]
+                          if (item && partFocus.key(event, keyOf(item), toldOf(at))) return
+                          // Any other key leaves the row's part behind.
+                          partFocus.clear()
+                        }
+                        listKeys.onKeyDown(event)
+                      },
+                      onBlur: (event: FocusEvent<HTMLUListElement>) => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) partFocus.clear()
+                        listKeys.onBlur(event)
+                      },
+                    })}
                   >
                     {items.map((item, i) => (
                       <ObjectMenu
@@ -355,23 +424,34 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                             {...menu}
                             {...(link !== undefined && linkedRow(link, i, enter))}
                             // A row of plain text with actions is its own tab stop, for the menu key.
-                            {...(actions.length > 0 &&
+                            {...((actions.length > 0 || toldOf(i).length > 0) &&
                               link === undefined &&
                               item.href === undefined &&
                               item.onClick === undefined && { tabIndex: 0 })}
+                            {...(toldOf(i).length > 0 && {
+                              ...partFocus.leave,
+                              onKeyDownCapture: (event: KeyboardEvent<HTMLLIElement>) => {
+                                partFocus.key(event, keyOf(item), toldOf(i))
+                              },
+                            })}
                             className={cn(
                               'rounded-chip focus-ring focus-visible:-outline-offset-2',
                               'flex flex-1 flex-col data-popup-open:[&>*]:bg-accent',
                               link !== undefined && '[&[data-focused]>*]:bg-accent',
                             )}
                           >
-                            <Row item={item} mono={mono} {...(drawn[i] as RowView)} />
+                            <Row
+                              item={item}
+                              mono={mono}
+                              partFocus={partFocus}
+                              {...(drawn[i] as RowView)}
+                            />
                           </li>
                         )}
                       </ObjectMenu>
                     ))}
                   </ul>
-                  {link !== undefined && (
+                  {(link !== undefined || detailed) && (
                     <output
                       aria-live="polite"
                       aria-atomic="true"
@@ -398,6 +478,7 @@ type Segment = {
   color: LegendColor
   percent: number
   text: string
+  detail: string | undefined
 }
 
 /** A row's parts in the series' order; a part that is zero, negative or not a number draws nothing. */
@@ -417,6 +498,7 @@ function segmentsOf(
         color: legendColor(s),
         percent: percentOf(value, scale),
         text: show(value),
+        detail: item.partDetails?.[s.key],
       },
     ]
   })
@@ -431,7 +513,7 @@ type RowView = {
   secondary: string | undefined
 }
 
-type RowProps = RowView & { item: BarListItem; mono: boolean }
+type RowProps = RowView & { item: BarListItem; mono: boolean; partFocus: PartFocus }
 
 /** A row as the live region says it: its label, value, second figure and parts. */
 function sayRow(item: BarListItem | undefined, view: RowView | undefined): string {
@@ -443,7 +525,20 @@ function sayRow(item: BarListItem | undefined, view: RowView | undefined): strin
 }
 
 /** The 8 px track of a stacked row: each part in its series color, a hairline between parts. */
-function StackedTrack({ segments }: { segments: readonly Segment[] }): ReactElement {
+function StackedTrack({
+  segments,
+  shown,
+  point,
+}: {
+  segments: readonly Segment[]
+  /** The series key of the part whose sentence shows. */
+  shown: string | undefined
+  point: (part: string) => void
+}): ReactElement {
+  const told = segments.some((s) => s.detail !== undefined)
+  const sentences = segments.flatMap((s) =>
+    s.detail === undefined ? [] : [{ key: s.key, text: s.detail }],
+  )
   return (
     <>
       <span
@@ -457,9 +552,15 @@ function StackedTrack({ segments }: { segments: readonly Segment[] }): ReactElem
             key={s.key}
             data-slot="bar-list-segment"
             data-series={s.key}
+            {...(s.detail !== undefined && {
+              onPointerEnter: () => point(s.key),
+              onPointerDown: () => point(s.key),
+              ...(s.key === shown && { 'data-focused': '' }),
+            })}
             // The divider is a border inside the part's own width, so the parts sum to the scale; a part that is
             // not zero keeps a width the eye reads as a mark, the track clips what the minimum adds.
-            className="block h-full min-w-1.5 shrink-0 border-card-face bg-(--swatch-light) not-first:border-l dark:bg-(--swatch-dark)"
+            // The shown part rings itself inside its own edge: the track clips anything outside it.
+            className="block h-full min-w-1.5 shrink-0 border-card-face bg-(--swatch-light) not-first:border-l data-focused:-outline-offset-2 data-focused:outline-2 data-focused:outline-foreground dark:bg-(--swatch-dark)"
             style={
               {
                 width: `${s.percent}%`,
@@ -470,12 +571,26 @@ function StackedTrack({ segments }: { segments: readonly Segment[] }): ReactElem
           />
         ))}
       </span>
-      <span className="sr-only">{segments.map((s) => `${s.label} ${s.text}`).join(', ')}</span>
+      <span className="sr-only">
+        {segments
+          .map((s) => [`${s.label} ${s.text}`, s.detail].filter(Boolean).join(', '))
+          .join(told ? '; ' : ', ')}
+      </span>
+      {told && <PartLine sentences={sentences} shown={shown} />}
     </>
   )
 }
 
-function Row({ item, mono, percent, segments, value, secondary }: RowProps): ReactElement {
+function Row({
+  item,
+  mono,
+  percent,
+  segments,
+  value,
+  secondary,
+  partFocus,
+}: RowProps): ReactElement {
+  const id = keyOf(item)
   const content = (
     <>
       <span className="flex min-w-0 items-baseline gap-2">
@@ -517,11 +632,15 @@ function Row({ item, mono, percent, segments, value, secondary }: RowProps): Rea
           />
         </span>
       ) : (
-        <StackedTrack segments={segments} />
+        <StackedTrack
+          segments={segments}
+          shown={partFocus.at?.row === id ? partFocus.at.part : undefined}
+          point={(part) => partFocus.point(id, part)}
+        />
       )}
     </>
   )
-  const row = item.detail === undefined ? ROW : DETAIL_ROW
+  const row = isTall(item, segments !== undefined) ? DETAIL_ROW : ROW
   if (item.href !== undefined) {
     return (
       <AppLink data-slot="bar-list-target" href={item.href} className={cn(row, TARGET)}>

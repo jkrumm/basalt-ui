@@ -16,7 +16,9 @@ stacked row's segments carry, "11 gained, 9 dropped"). Each row is a link, a but
 one body height at every phase (a row with `detailLines` makes it a floor that grows while every row
 fits `bodyRows`), scrolls past `bodyRows`, and its loading skeleton draws the rows it
 will become. A row with a `detail` makes each of the `bodyRows` 64 px instead of 40, read off the
-rows passed: a loading, empty or error list given no rows stands at 40. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
+rows passed: a loading, empty or error list given no rows stands at 40. A row with
+`partDetails` stands at 64 too, and one with both a `detail` and sentences at 84, which then is
+every row's step. Only a stacked list counts `partDetails`. Color belongs to a verdict, so a single bar is neutral; a row with `parts` stacks
 them in the colors of `series`, and the name stays on its own line above the bar at every width.
 Context menu: a right click, a long press or Shift+F10 on a row lists its `actions`, then Open for
 a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value.
