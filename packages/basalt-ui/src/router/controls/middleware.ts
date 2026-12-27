@@ -40,11 +40,18 @@ export function orderMiddlewares(strip: AnyMiddleware, ctx: MiddlewareContext): 
 
 /**
  * Reserved search key: a write of a push enum's fallback names the field here, so `strip` keeps
- * the value; `strip` removes the key itself, so it never reaches a URL.
+ * the value. Each store's `strip` takes its own fields off the list and passes on only those a strip
+ * above it in the same chain claims, so the key never reaches a URL.
  */
 export const KEEP_KEY = '~keep'
 
 type WithMeta = (search: Raw, collectMeta: true) => { search: Raw; meta: { explicit?: Raw } }
+/**
+ * The push fields of the strips above the running one. A middleware chain is synchronous nested
+ * `next()` calls, so a strip sets this for the strips below it and restores it on the way out.
+ */
+let claimedAbove: readonly string[] = []
+
 type StripContext = { search: Raw; next: WithMeta }
 
 /**
@@ -62,12 +69,23 @@ export function chosenStrip(options: {
   const { defaults, choices, inUrl } = options
   return ((context: StripContext) => {
     // The same `next(search, true)` protocol `retainSearchParams` uses, in this store's own chain.
-    const { search: out, meta } = context.next(context.search, true)
+    const above = claimedAbove
+    claimedAbove = [...above, ...choices.map((c) => c.name)]
+    let inner: ReturnType<WithMeta>
+    try {
+      inner = context.next(context.search, true)
+    } finally {
+      claimedAbove = above
+    }
+    const { search: out, meta } = inner
     const { [KEEP_KEY]: marked, ...result } = out
     const named = Array.isArray(marked) ? (marked as string[]) : []
     const { explicit } = meta
     const standing = (p: string): boolean =>
       inUrl(p) && (explicit === undefined || explicit[p] !== undefined)
+    const others = named.filter(
+      (name) => above.includes(name) && !choices.some((c) => c.name === name),
+    )
     const kept = new Set(
       choices
         .filter((c) => named.includes(c.name) || c.params.some(standing))
@@ -75,6 +93,7 @@ export function chosenStrip(options: {
     )
     const removable = Object.fromEntries(Object.entries(defaults).filter(([p]) => !kept.has(p)))
     const strip = stripSearchParams(removable as never) as unknown as AnyMiddleware
-    return strip({ search: result, next: (search: unknown) => search } as never)
+    const stripped = strip({ search: result, next: (search: unknown) => search } as never) as Raw
+    return others.length > 0 ? { ...stripped, [KEEP_KEY]: others } : stripped
   }) as unknown as AnyMiddleware
 }
