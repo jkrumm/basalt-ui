@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'Bars: a single series'' tallest bars keep their values centred above them, the value axis growing for the room instead of writing the value beside the bar.'
+time: 2026-12-27T08:44:24.6728+01:00
+custom:
+    Issues: "12147"
