@@ -1,5 +1,0 @@
-kind: Fixed
-body: Scatter label leaders no longer log a missing unique-key warning per leader on a crowded chart
-time: 2026-12-27T17:31:50.847761+01:00
-custom:
-    Issues: "12312"

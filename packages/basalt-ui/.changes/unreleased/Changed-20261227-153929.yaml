@@ -1,3 +1,0 @@
-kind: Changed
-body: basalt/import-boundary also refuses @ui-sdk/react and @ui-sdk/core in app code, as it refuses Base UI. Import the part from basalt-ui/ui.
-time: 2026-12-27T15:39:29.646225381Z

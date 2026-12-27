@@ -1,5 +1,0 @@
-kind: Fixed
-body: Button rendered as an anchor with an href keeps the link role and no longer warns without nativeButton={false}
-time: 2026-12-27T17:20:03.737363+01:00
-custom:
-    Issues: "12288"

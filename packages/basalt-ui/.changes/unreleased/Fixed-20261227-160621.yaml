@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`ChainView`''s phone list wraps the "Also waits on" line instead of cutting it.'
-time: 2026-12-27T16:06:21.208656+01:00
-custom:
-    Issues: "12263"

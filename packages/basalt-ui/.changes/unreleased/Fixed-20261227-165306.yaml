@@ -1,5 +1,0 @@
-kind: Fixed
-body: ChainView marks the one-line cut of a long node title as meant, so basalt-ui shot detect no longer reports it as craft-6/cut-text
-time: 2026-12-27T16:53:06.074323+01:00
-custom:
-    Issues: "12273"

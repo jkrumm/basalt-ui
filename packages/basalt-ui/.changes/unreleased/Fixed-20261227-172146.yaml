@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A grouped table''s group summary is no longer cut at the first column''s width: in the reading look it spans the empty cells beside it, and a long text wraps (a windowed table keeps one line).'
-time: 2026-12-27T17:21:46.667984+01:00
-custom:
-    Issues: "12287"

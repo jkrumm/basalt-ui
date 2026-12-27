@@ -48,7 +48,7 @@
     },
     {
       "id": "lint-boundary-ui-sdk",
-      "since": "next",
+      "since": "3.67.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/import-boundary also refuses @ui-sdk/react and @ui-sdk/core",
@@ -59,7 +59,7 @@
     },
     {
       "id": "lint-old-anatomy",
-      "since": "next",
+      "since": "3.67.0",
       "kind": "manual",
       "from": "peer:oxlint",
       "to": "basalt/old-anatomy at warn",

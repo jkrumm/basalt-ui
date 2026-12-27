@@ -1,3 +1,0 @@
-kind: Changed
-body: UI SDK (@ui-sdk/react and @ui-sdk/core, exactly 0.1.0-beta.26) installs beside Base UI, and tailwind.css declares its cascade layer first. No part runs on it yet, so nothing changes on screen. An app that states its own @layer order names ui-sdk first.
-time: 2026-12-27T15:08:20.775722+01:00

@@ -1,5 +1,0 @@
-kind: Added
-body: 'RadioGroup and CheckboxGroup take orientation="horizontal": card and tile options lie in one row of equal columns, two or three in a narrower box.'
-time: 2026-12-27T17:42:22.553897+01:00
-custom:
-    Issues: "12283"

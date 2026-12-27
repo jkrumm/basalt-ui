@@ -1,5 +1,0 @@
-kind: Added
-body: 'A `Meter` part that is a category takes `series` (a `groupTokens` ref) instead of `tone`, drawn in the track and the legend; a `StatCell` row key follows it.'
-time: 2026-12-27T17:40:00+01:00
-custom:
-    Issues: "12282"

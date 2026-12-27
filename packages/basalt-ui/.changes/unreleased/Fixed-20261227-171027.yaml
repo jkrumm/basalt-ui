@@ -1,5 +1,0 @@
-kind: Fixed
-body: A Scatter whose label takes a leader or a plate draws without an x zone or reference line instead of throwing that scale zx is not configured.
-time: 2026-12-27T17:10:27.547379+01:00
-custom:
-    Issues: "12276"

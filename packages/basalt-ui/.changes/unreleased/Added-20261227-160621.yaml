@@ -1,5 +1,0 @@
-kind: Added
-body: '`c.title` and `c.entity` take `wrap: true`: the name shows whole on a phone card''s title line instead of ending in an ellipsis.'
-time: 2026-12-27T16:06:21.093261+01:00
-custom:
-    Issues: "12263"

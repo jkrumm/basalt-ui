@@ -1,5 +1,0 @@
-kind: Added
-body: "A declared control kind can now give its header pill the value text. With the optional `valueText` on `defineControlKind`, the pill reads \"Label: value\", and the override cue matches."
-time: 2026-12-27T18:25:24.240324+01:00
-custom:
-    Issues: "12292"

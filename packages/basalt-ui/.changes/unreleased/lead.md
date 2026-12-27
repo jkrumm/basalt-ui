@@ -1,1 +1,0 @@
-The command palette can show the highlighted result beside the list and mark the words you searched for. Long names can wrap on a phone table card instead of being cut, and the chain and page tabs no longer cut what you need to read.

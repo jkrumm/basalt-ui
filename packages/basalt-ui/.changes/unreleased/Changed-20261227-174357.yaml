@@ -1,5 +1,0 @@
-kind: Changed
-body: 'A `useDataTable` table with a URL state can now have more columns than the codec holds, so data-built columns can sit beside fixed ones. Columns outside the codec have no sort or column filter.'
-time: 2026-12-27T17:43:57.849097+01:00
-custom:
-    Issues: "12290"
