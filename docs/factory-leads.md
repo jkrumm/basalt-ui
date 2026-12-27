@@ -43,7 +43,7 @@ cd apps/playground && ./node_modules/.bin/basalt-ui shot /kit/forms/choices --di
 ./node_modules/.bin/basalt-ui shot detect --out shots-<n>   # no browser: the deterministic pass
 ```
 
-Run the builds and the shot in a slot (`factory slot run --name '<label>' -- <cmd>`). Rebuild before each round: the playground shows the package's dist, not its source.
+Run the builds and the shot in a slot (`FACTORY_SLOT_REMOTE=0 factory slot run --name 'basalt-ui shot' -- <cmd>`: both write files a step host would not return). Rebuild before each round: the playground shows the package's dist, not its source.
 
 - `--out` must not exist yet; each round takes a fresh `shots-<n>` (gitignored by `apps/playground/.gitignore`).
 - Pictures land in `apps/playground/shots-<n>/png/`, named `<route>__<section or anchor>__<light|dark>__<viewport>__<state>.png`: `rest`, `hover`, `focus` for each anchor at 1800x1200 and 390x844, plus each section's contact sheets, `__sheet-<n>.png` (several for a tall one; `metrics.json` `anchors[].sheets` lists them). `board.html` and `metrics.json` sit beside them; `detect.json` lands there from the detect pass.

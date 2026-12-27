@@ -97,6 +97,9 @@ Before running the layout suite or changing the Makefile or CI, Read `docs/valid
 3. Fix errors in changed files only — don't refactor untouched code.
 4. Commit with conventional format (empty scope).
 
+Name a hand-run slot `basalt-ui <one-word>`: more words stay on the mini. A step host returns no files (bar a
+step's `writes`), so prefix `FACTORY_SLOT_REMOTE=0` when you need them.
+
 The user validates running apps manually — don't start dev servers.
 
 ## Deploy
