@@ -121,6 +121,23 @@ describe('bodyItems', () => {
 })
 
 describe('GroupRow', () => {
+  test('the summary cell spans the empty cells up to the first reduce and wraps', () => {
+    const { container } = render(<Subject summary={() => 'A sentence about the floor.'} />)
+    const [group] = groupRows(container)
+    const cells = [...(group?.children ?? [])]
+    // room and floor are free, done holds the reduce
+    expect(cells.map((cell) => cell.getAttribute('colspan'))).toEqual(['2', null])
+    expect(cells[0]?.hasAttribute('data-pin')).toBe(false)
+    expect(cells[0]?.querySelector('[data-slot="table-group-summary"]')?.className).toContain(
+      'whitespace-normal',
+    )
+  })
+
+  test('a group row with no summary keeps one cell per column', () => {
+    const { container } = render(<Subject />)
+    expect(groupRows(container)[0]?.children).toHaveLength(3)
+  })
+
   test('startClosed renders no rows until a group is opened, and a toggle closes it again', async () => {
     const { container } = render(<Subject startClosed />)
     expect(dataRows(container)).toEqual([])
