@@ -40,7 +40,7 @@ export const CHECKOUTS: readonly string[] = [
 const CODE = /\.(?:tsx?|jsx?|mts|mjs|astro|mdx)$/
 const PACKAGE = /^basalt-ui(?:\/|$)/
 /** An Astro part with its own file is a default import (as `scripts/shown.ts` reads it). */
-const ASTRO_PART = /^basalt-ui\/astro\/(\w+)\.astro$/
+const ASTRO_PART = /^basalt-ui\/astro\/(?:[\w-]+\/)*(\w+)\.astro$/
 
 // ── One file ────────────────────────────────────────────────────────────────────────────────────
 
@@ -327,6 +327,18 @@ export function drawGraph(entries: readonly (readonly [string, readonly string[]
     return
   }
 
+  /** The declarations behind every name `file` has, its `export *` modules included. */
+  const everythingIn = (file: string, seen = new Set<string>()): string[] => {
+    if (seen.has(file)) return []
+    seen.add(file)
+    const mod = moduleOf(file)
+    const own = [...mod.decls.keys(), ...mod.reexports.keys()]
+    return [
+      ...own.flatMap((name) => declarationOf(file, name) ?? []),
+      ...mod.stars.flatMap((star) => everythingIn(star, seen)),
+    ]
+  }
+
   const publicNodes = new Map<string, string>()
   for (const [entry, names] of entries) {
     for (const name of names) {
@@ -352,9 +364,8 @@ export function drawGraph(entries: readonly (readonly [string, readonly string[]
       if (lazy) {
         const taken = lazyNames(node)
         // A bare loader (`chunk(() => import('./x'))`) names nothing: take all the module has.
-        const target = moduleOf(lazy)
-        const all = [...target.decls.keys(), ...target.reexports.keys()]
-        for (const n of taken.length > 0 ? taken : all) link(declarationOf(lazy, n))
+        if (taken.length > 0) for (const n of taken) link(declarationOf(lazy, n))
+        else for (const target of everythingIn(lazy)) link(target)
       }
       if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
         const ns = mod.imports.get(node.expression.text)
