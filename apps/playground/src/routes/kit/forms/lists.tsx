@@ -7,6 +7,7 @@ import { Page, Section } from 'basalt-ui/page'
 import { Combobox } from 'basalt-ui/ui/combobox'
 import type { ListItems, ListLoader } from 'basalt-ui/ui/combobox'
 import { Select } from 'basalt-ui/ui/select'
+import { Status } from 'basalt-ui/ui/status'
 import { VirtualList } from 'basalt-ui/ui/virtual-list'
 import type { ReactElement } from 'react'
 import { label } from '../../../demo/i18n'
@@ -125,9 +126,12 @@ const partItems = (t: Translate) =>
     }
   })
 
-/** Which list the page opens: `?open=region`, `owner`, `repository` or `part` (one at a time for a shot). */
-type OpenList = 'region' | 'owner' | 'repository' | 'part'
-const OPEN_LISTS: readonly OpenList[] = ['region', 'owner', 'repository', 'part']
+/** Which list the page opens: `?open=region`, `owner`, `repository`, `part` or `reviewers` (one at a time for a shot). */
+type OpenList = 'region' | 'owner' | 'repository' | 'part' | 'reviewers'
+const OPEN_LISTS: readonly OpenList[] = ['region', 'owner', 'repository', 'part', 'reviewers']
+
+/** Who is busy: the trailing state of a reviewer's row. */
+const BUSY = new Set(['reviewer', 'jonas'])
 
 function Lists({ open }: { open: OpenList | undefined }): ReactElement {
   const { t } = useLingui()
@@ -135,6 +139,7 @@ function Lists({ open }: { open: OpenList | undefined }): ReactElement {
   const owner = useSpecimen<string | null>('ada')
   const repo = useSpecimen<string | null>(null)
   const part = useSpecimen<string | null>('P-00042')
+  const reviewers = useSpecimen<string[]>(['reviewer', 'ada'])
   return (
     <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">
       <FormField
@@ -197,6 +202,31 @@ function Lists({ open }: { open: OpenList | undefined }): ReactElement {
             virtual={VirtualList}
             placeholder={t`Search parts`}
             defaultOpen={open === 'part'}
+          />
+        )}
+      </FormField>
+      <FormField
+        label={t`Reviewers`}
+        description={t`Several behind a button, with a state per row and one fixed action.`}
+        field={reviewers}
+      >
+        {(bind) => (
+          <Combobox<string, true>
+            {...bind}
+            aria-label={t`Reviewers`}
+            trigger="button"
+            multiple
+            options={owners(t) as ListItems<string>}
+            placeholder={t`No reviewer`}
+            trailing={(option) =>
+              BUSY.has(option.value) ? (
+                <Status tone="warn">{t`busy`}</Status>
+              ) : (
+                <Status tone="good">{t`free`}</Status>
+              )
+            }
+            footer={{ label: t`Clear the choice`, onSelect: () => reviewers.handleChange([]) }}
+            defaultOpen={open === 'reviewers'}
           />
         )}
       </FormField>

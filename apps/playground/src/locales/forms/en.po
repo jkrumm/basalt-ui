@@ -43,6 +43,10 @@ msgstr "A setting that takes effect as it flips."
 msgid "Monthly"
 msgstr "Monthly"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "Clear the choice"
+msgstr "Clear the choice"
+
 #: src/routes/kit/forms/-specimen.tsx
 msgid "Switches traffic to a full copy at once."
 msgstr "Switches traffic to a full copy at once."
@@ -683,6 +687,10 @@ msgstr "A Switch takes effect when it flips, so it has no save."
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Environment name"
 msgstr "Environment name"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "busy"
+msgstr "busy"
 
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Pick the first and the last day."
@@ -1658,6 +1666,10 @@ msgstr "Launch day"
 msgid "Message"
 msgstr "Message"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "Several behind a button, with a state per row and one fixed action."
+msgstr "Several behind a button, with a state per row and one fixed action."
+
 #: src/routes/kit/forms/inputs.tsx
 msgid "Text"
 msgstr "Text"
@@ -1695,6 +1707,10 @@ msgstr "The contract is sent to this address."
 msgid "Select: fewer than ten known values."
 msgstr "Select: fewer than ten known values."
 
+#: src/routes/kit/forms/lists.tsx
+msgid "free"
+msgstr "free"
+
 #: src/routes/kit/forms/inputs.tsx
 msgid "Timeout"
 msgstr "Timeout"
@@ -1722,6 +1738,10 @@ msgstr "Digest languages"
 #: src/routes/kit/forms/-settings-form.tsx
 msgid "Alert address"
 msgstr "Alert address"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Reviewers"
+msgstr "Reviewers"
 
 #: src/routes/kit/forms/-contract-wizard.tsx
 msgid "Annual"
@@ -1806,6 +1826,10 @@ msgstr "Invoices, plans and payment methods"
 #: src/routes/kit/forms/-settings-form.tsx
 msgid "How a merge reaches production."
 msgstr "How a merge reaches production."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "No reviewer"
+msgstr "No reviewer"
 
 #: src/routes/kit/forms/-specimen.tsx
 msgid "With the failing step and its log."
