@@ -60,11 +60,13 @@ export function labelTieMarks(opts: {
     decorative(
       lineY(
         [
-          { f: fx(leader.from.x), v: value(leader.from.y) },
-          { f: fx(leader.to.x), v: value(leader.to.y) },
+          { end: 'from', f: fx(leader.from.x), v: value(leader.from.y) },
+          { end: 'to', f: fx(leader.to.x), v: value(leader.to.y) },
         ],
         {
           id: `label-leader-${i}`,
+          // The two ends of a vertical leader share an x, so the engine cannot key them by x.
+          key: (d: { end: string }) => d.end,
           x: (d: { f: number }) => d.f,
           y: (d: { v: number }) => d.v,
           xScale: 'zx',
