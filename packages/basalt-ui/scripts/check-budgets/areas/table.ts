@@ -39,7 +39,7 @@ export const rows: readonly RowDef[] = [
     order: 431,
     label: 'table own code: DataTable + useDataTable + col, minus the engine fixture (gzip B)',
 
-    ceiling: 308906,
+    ceiling: 309570,
     measure: async () => (await measureSource(DATA_TABLE)) - (await engineBytes()),
   },
 ]

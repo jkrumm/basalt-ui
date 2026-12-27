@@ -12,7 +12,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 410,
     label: 'data, whole barrel (gzip B minus base0, src/data, peers bundled)',
-    ceiling: 23992,
+    ceiling: 24811,
     measure: () => measureSource(reExportAll({ data: 'data/index' })),
   },
 ]

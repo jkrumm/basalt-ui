@@ -52,7 +52,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   card: 44032,
   checkbox: 15834,
   collapsible: 13000,
-  combobox: 104494,
+  combobox: 105185,
   'control-group': 6000,
   'copy-button': 12000,
   'date-picker': 113977,

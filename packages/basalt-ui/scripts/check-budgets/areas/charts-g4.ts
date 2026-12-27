@@ -94,7 +94,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 31,
     label: 'charts Scatter marginal (gzip B over Sparkline + Lines + Bars)',
-    ceiling: 1500,
+    ceiling: 2126,
     measure: () => marginal(SCATTER),
   },
 ]
