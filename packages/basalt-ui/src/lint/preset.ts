@@ -428,6 +428,7 @@ const OWN_ROLE_SLOTS: ReadonlySet<string> = new Set([
 const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
   button: 'button',
   pressable: 'button',
+  'swatch-button': 'button',
   'copy-button': 'button',
   input: 'input',
   'password-input': 'input',
