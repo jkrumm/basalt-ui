@@ -12,6 +12,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { HOLD_BELOW, holdsBelow } from '../../core/popup-position'
+import { cn } from '../../core/cn'
 import { Pressable } from '../../ui/button'
 import {
   Menu,
@@ -159,7 +160,7 @@ export function ColumnActionsMenu<T>({
         render={
           <Pressable
             {...(triggerRef !== undefined && { ref: triggerRef })}
-            {...(className !== undefined && { className })}
+            className={cn('pointer-coarse:min-w-11', className)}
             aria-label={label ?? spec.header}
           />
         }

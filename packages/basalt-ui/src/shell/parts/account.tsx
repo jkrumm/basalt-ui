@@ -14,8 +14,9 @@ import { RailControlProvider } from './grid'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
+// A footer row is a rail row: 44 px where a rail row is (`RAIL_ROW`).
 const ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:px-0'
+  'flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-start text-sm text-muted-foreground hover:bg-accent hover:text-foreground @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:px-0'
 
 /** First letter of the first and last name parts, uppercased. */
 function initialsOf(name: string): string {
@@ -82,7 +83,10 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
       <div
         data-slot="shell-rail-account"
         aria-hidden="true"
-        className={cn('flex h-8 items-center gap-2 px-2.5', '@max-[120px]:justify-center')}
+        className={cn(
+          'flex h-8 touch-tablet:h-11 items-center gap-2 px-2.5',
+          '@max-[120px]:justify-center',
+        )}
       >
         <Skeleton className="size-6 shrink-0 rounded-ctrl" />
         <Skeleton className={cn('w-24 text-sm', '@max-[120px]:hidden')} />

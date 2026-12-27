@@ -32,7 +32,7 @@ import { common } from '../../core/messages/common'
 import { shell } from '../../core/messages/shell'
 
 const ROW =
-  'flex h-8 shrink-0 items-center gap-2 rounded-ctrl px-2.5 text-sm whitespace-nowrap text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:bg-selected data-ancestor:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
+  'flex h-8 touch-tablet:h-11 touch-tablet:-outline-offset-2 shrink-0 items-center gap-2 rounded-ctrl px-2.5 text-sm whitespace-nowrap text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:bg-selected data-ancestor:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
 
 const countOf = (row: RailRow): number | undefined =>
   row.badge !== null && 'count' in row.badge && isLit(row.badge) ? row.badge.count : undefined
@@ -161,7 +161,7 @@ export function TopNav({
       data-slot="shell-top-nav"
       aria-label={t('common.primary')}
       // The row scrolls sideways; its 4 px inset keeps each item's 2 px ring and 2 px offset inside it.
-      className="ms-(--basalt-shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 [scrollbar-width:none] md:flex"
+      className="ms-(--basalt-shell-gutter) hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto p-1 touch-tablet:py-0.5 [scrollbar-width:none] md:flex"
     >
       {model.sections.map((section, index) => (
         <Fragment key={section.id}>
@@ -184,7 +184,7 @@ export function TopNav({
 
 /** One rail part at icon size: a 36 px size container, so its collapsed form draws. */
 function Tool({ children }: { children: ReactNode }): ReactElement {
-  return <div className="@container w-9 shrink-0">{children}</div>
+  return <div className="@container w-9 touch-tablet:w-11 shrink-0">{children}</div>
 }
 
 /**

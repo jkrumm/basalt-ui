@@ -1,0 +1,5 @@
+kind: Changed
+body: 'Parts answer over 44 px on a touch tablet: rail rows, tabs, inputs and table rows draw 44 px from 600 px wide (a phone keeps the density height), and the header, crumb, collapsible, column head and filter pill targets are no longer narrow or clipped.'
+time: 2026-12-27T10:01:00.410174+01:00
+custom:
+    Issues: "12154"

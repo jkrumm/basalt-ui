@@ -24,7 +24,7 @@ Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeho
   onStop?: () => void  // `useChat`'s `stop`
   placeholder?: string
   defaultValue?: string  // The draft at mount
-  onDraftChange?: (text: string) => void  // The draft as it changes, at most once in 200 ms; what is still unreported comes at unmount
+  onDraftChange?: (text: string) => void  // The draft after every change, so a box that remounts reads the latest; throttle a slow write in the app
   about?: readonly ComposerAbout[]  // What the message is about, as chips above the text; they come back in `onSend`
   tall?: boolean  // Starts the box three lines high instead of two, for a message that invites long text
   mentions?: ComposerMentions<Value>  // Turns on `@` mentions over these options

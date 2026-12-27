@@ -162,6 +162,7 @@ export const ptBR: BasaltMessages = {
   'chain.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
   'chain.focus': (_f, name) => `Focar em ${name}`,
   'chain.focusNone': 'Aponte para um nó para focar nele',
+  'chain.focusNoneTouch': 'Toque em um nó para focar nele',
   'chain.controls': 'Visualização da cadeia',
 
   // flow

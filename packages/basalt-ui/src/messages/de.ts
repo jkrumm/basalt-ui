@@ -163,6 +163,7 @@ export const de: BasaltMessages = {
   'chain.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
   'chain.focus': (_f, name) => `${name} fokussieren`,
   'chain.focusNone': 'Auf einen Knoten zeigen, um ihn zu fokussieren',
+  'chain.focusNoneTouch': 'Auf einen Knoten tippen, um ihn zu fokussieren',
   'chain.controls': 'Kettenansicht',
 
   // flow

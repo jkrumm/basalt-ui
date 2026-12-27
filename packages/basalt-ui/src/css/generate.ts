@@ -18,6 +18,7 @@ import {
   BRIDGE_TYPE_STEPS,
 } from '../tokens/bridge-sheet'
 import { MOTION_ENTER_FROM } from '../tokens/motion'
+import { toEm, TOUCH_TABLET_PX } from '../tokens/size-classes'
 import { SITE_TEXT_STEPS } from '../tokens/site-text'
 import type { MotionPresetName } from '../tokens/motion'
 import { STILL_SUBTREE } from '../common/motion-still'
@@ -300,6 +301,8 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     "@import 'tailwindcss';\n" +
     "@import './tokens.css' layer(theme);\n" +
     imports +
+    // A coarse pointer from `TOUCH_TABLET_PX` wide: a phone keeps the density's field height.
+    `@custom-variant touch-tablet (@media (pointer: coarse) and (width >= ${toEm(TOUCH_TABLET_PX)}));\n` +
     '@custom-variant dark {\n' +
     "  &:where([data-theme='dark'], [data-theme='dark'] *) {\n    @slot;\n  }\n" +
     '  @media (prefers-color-scheme: dark) {\n' +

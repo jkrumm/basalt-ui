@@ -7,6 +7,7 @@
 @import './touch.css' layer(basalt);
 @import './cursor.css' layer(basalt);
 @import './base.css';
+@custom-variant touch-tablet (@media (pointer: coarse) and (width >= 37.5em));
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;

@@ -35,7 +35,7 @@ import { shell } from '../../core/messages/shell'
 import { dotFill, monogramOf, rowName } from './rail-text'
 
 export const RAIL_ROW =
-  'group/row flex h-8 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
+  'group/row flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
 
 /** Whether parent rows here may fold: the desktop rail provides it; elsewhere every child is drawn. */
 export const RailFolding = createContext(false)

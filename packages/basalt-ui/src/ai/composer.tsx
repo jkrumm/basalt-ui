@@ -10,8 +10,7 @@
  * app's `useChat` values, passed in.
  *
  * The draft is the composer's own and `defaultValue` only starts it: `onDraftChange` gives it out,
- * so an app that keeps one draft per chat keys the composer by the chat. The call at unmount comes
- * after whatever replaces the box has rendered: a new box under the same key reads it too early.
+ * so an app that keeps one draft per chat keys the composer by the chat.
  *
  * With `files` set, a file pasted or dropped on the box is taken like one of the add menu: the same
  * limits, chips and refusal sentences. A clipboard that also holds text pastes the text alone.
@@ -26,10 +25,9 @@
  * arrows move the highlight (`aria-activedescendant`), Enter or Tab picks, Escape closes the list
  * and nothing else. With no option to pick, Enter sends, and does nothing while the list loads.
  */
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ClipboardEvent, DragEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
-import { useDebouncedCallback } from '../core/debounce'
 import { acceptTokens, describeRejection, sortFiles } from '../core/file-rules'
 import type { FileRejection, Limits } from '../core/file-rules'
 import { useFormat } from '../core/format'
@@ -149,7 +147,7 @@ export type ComposerProps<Value = unknown> = {
   placeholder?: string
   /** The draft at mount. */
   defaultValue?: string
-  /** The draft as it changes, at most once in 200 ms; what is still unreported comes at unmount. */
+  /** The draft after every change, so a box that remounts reads the latest; throttle a slow write in the app. */
   onDraftChange?: (text: string) => void
   /** What the message is about, as chips above the text; they come back in `onSend`. */
   about?: readonly ComposerAbout[]
@@ -169,9 +167,6 @@ export type ComposerProps<Value = unknown> = {
 }
 
 type Draft<Value> = { text: string; tokens: readonly Mention<Value>[] }
-
-/** The least time between two `onDraftChange` calls. */
-const DRAFT_MS = 200
 
 const CHIP =
   'flex h-6 max-w-56 items-center gap-1 rounded-chip border border-border bg-inset pl-1.5 text-xs'
@@ -241,16 +236,16 @@ export function Composer<Value = unknown>({
   const [dragging, setDragging] = useState(false)
   const format = useFormat()
   const fileText = useMessages(upload, common)
-  // As a throttle: a ceiling of one wait fires in the middle of steady typing, and unmount flushes.
-  const report = useDebouncedCallback((text: string) => onDraftChange?.(text), DRAFT_MS, {
-    maxWait: DRAFT_MS,
-  })
+  // Out with every change, never later: a box that remounts reads the store before the old one could flush.
   const reported = useRef(defaultValue)
-  useEffect(() => {
-    if (reported.current === draft.text) return
-    reported.current = draft.text
-    report.call(draft.text)
-  }, [draft.text, report])
+  const report = (text: string): void => {
+    reported.current = text
+    onDraftChange?.(text)
+  }
+  const changed = useEffectEvent((text: string) => {
+    if (reported.current !== text) report(text)
+  })
+  useEffect(() => changed(draft.text), [draft.text])
   const [caret, setCaret] = useState(defaultValue.length)
   const [dismissed, setDismissed] = useState<number | undefined>(undefined)
   const [active, setActive] = useState(0)
@@ -344,7 +339,7 @@ export function Composer<Value = unknown>({
     setFiles([])
     setRefused([])
     // Here and not only from the effect: `onSend` may unmount the box before it runs.
-    report.call('')
+    report('')
     setCaret(0)
     setDismissed(undefined)
     // A newer edit wins over the stale restore.
@@ -357,7 +352,7 @@ export function Composer<Value = unknown>({
       if (isPromise(result)) result.then(undefined, restore)
     } catch {
       restore()
-      report.call(kept.draft.text)
+      report(kept.draft.text)
     }
   }
 

@@ -15,6 +15,8 @@
 @import '../../../src/css/tailwind.css' source(none);
 @source './';
 @source '../../../src/ui';
+@source '../../../src/controls';
+@source '../../../src/table';
 @source '../../../src/core/panel.tsx';
 @source '../../../src/cards';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';

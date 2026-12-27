@@ -16,6 +16,12 @@
  */
 export const SIZE_CLASSES = { compact: 0, medium: 840, expanded: 1200 } as const
 
+/**
+ * Where a coarse pointer is a tablet, not a phone (`touch-tablet:`): an 800 px portrait tablet is below
+ * `medium`. No size class: chrome never branches on it, only the drawn height of a text field.
+ */
+export const TOUCH_TABLET_PX = 600
+
 /** A component's own inline size — card chrome, chart tier, forms. No CSS reads it yet. */
 export const CONTAINER_CLASSES = { micro: 0, narrow: 240, regular: 480, wide: 800 } as const
 

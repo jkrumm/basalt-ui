@@ -55,7 +55,7 @@ export function WorkspaceMenu({
         aria-label={t('shell.switchWorkspaceOf', current.label)}
         data-slot="shell-workspace"
         className={cn(
-          'flex h-8 min-w-0 items-center gap-2 rounded-ctrl px-1.5 text-start text-sm font-semibold text-foreground hover:bg-accent',
+          'flex h-8 touch-tablet:h-11 min-w-0 items-center gap-2 rounded-ctrl px-1.5 text-start text-sm font-semibold text-foreground hover:bg-accent',
           'group-data-[rail=collapsed]/shell:md:justify-center group-data-[rail=auto]/shell:md:max-xl:justify-center',
           className,
         )}

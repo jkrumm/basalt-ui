@@ -227,6 +227,7 @@ export function CommandPaletteView({
         }}
       >
         <AutocompleteInput
+          className="touch-tablet:h-11"
           aria-label={t('shell.searchCommands')}
           placeholder={placeholder ?? t('shell.paletteHint')}
         />

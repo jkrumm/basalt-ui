@@ -231,6 +231,7 @@ export function AppShell<N extends DefinedNav>({
   frame = 'panel',
   material = 'solid',
   layout = 'rail',
+  railOpens = 'beside',
   columnFooter,
   mobileBar,
   children,
@@ -312,7 +313,7 @@ export function AppShell<N extends DefinedNav>({
   useRouteReveal()
 
   const sizeClass = useSizeClass()
-  const rail = useRailState(storageKey, sizeClass)
+  const rail = useRailState(storageKey, sizeClass, railOpens === 'over')
   const railControl = useMemo(() => ({ ...rail, drawn: !top }), [rail, top])
   const railWidth = useRailWidthState(storageKey)
   const favoritesApi = useFavoritesApi(favorites, storageKey)
@@ -416,6 +417,7 @@ export function AppShell<N extends DefinedNav>({
                   {header}
                   {!top && (
                     <RailMount
+                      pathname={pathname}
                       runtime={runtime}
                       brand={brand}
                       badges={badges}

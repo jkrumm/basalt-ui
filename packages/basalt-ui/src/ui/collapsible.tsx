@@ -62,7 +62,7 @@ export function CollapsibleTrigger({
       {...props}
       data-slot="collapsible-trigger"
       className={cn(
-        'relative rounded-ctrl focus-ring data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-6 after:-translate-y-1/2 pointer-coarse:after:min-h-11',
+        'relative rounded-ctrl pointer-coarse:min-w-11 focus-ring data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-6 after:-translate-y-1/2 pointer-coarse:after:min-h-11',
         row &&
           'group flex min-h-row w-full items-center justify-between gap-3 px-2 py-2 text-start text-sm font-medium text-foreground transition-colors hover:bg-accent motion-reduce:transition-none',
         className,

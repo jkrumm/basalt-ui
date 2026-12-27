@@ -8,7 +8,7 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../../core/cn'
-import { RAIL_EXPANDED_PX, useRailWidth } from './grid'
+import { RAIL_EXPANDED_PX, useRailOver, useRailWidth } from './grid'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
@@ -22,7 +22,8 @@ export function RailResizeHandle(): ReactElement | null {
   const control = useRailWidth()
   const drag = useRef<{ x: number; start: number; dir: 1 | -1 } | null>(null)
   const [dragging, setDragging] = useState(false)
-  if (control === null) return null
+  const over = useRailOver()
+  if (control === null || over) return null
   const { width, min, max, setWidth, reset } = control
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
