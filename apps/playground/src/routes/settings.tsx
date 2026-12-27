@@ -10,8 +10,8 @@ import {
   FormField,
   FormGroupRow,
   FormSection,
-  filterSlot,
-  spec,
+  filters,
+  filter,
 } from 'basalt-ui/controls'
 import { createSyncedState } from 'basalt-ui/data'
 import { useAppForm } from 'basalt-ui/form'
@@ -425,7 +425,7 @@ function useSettingsWords() {
   return {
     copy: (id: SectionId) => ({ title: t(COPY[id].title), body: t(COPY[id].body) }),
     groupsFor,
-    searchFilter: filterSlot([spec(settings.field.q, t`Search settings`)]),
+    searchFilter: filters([filter(settings.field.q, t`Search settings`)]),
     pageTitle: t`Settings`,
     navLabel: t`Settings sections`,
   }

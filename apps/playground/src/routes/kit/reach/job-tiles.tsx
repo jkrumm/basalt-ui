@@ -12,7 +12,7 @@ import { DataPanel, StatCard, frameTabs } from 'basalt-ui/cards'
 import type { Tone } from 'basalt-ui/cards'
 import { MiniBars, Sparkline, useChartFocus } from 'basalt-ui/charts'
 import type { MiniBarPoint } from 'basalt-ui/charts'
-import { facetCounts, filterSlot, spec } from 'basalt-ui/controls'
+import { facetCounts, filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { CardGrid, Page } from 'basalt-ui/page'
 import { batchWrites, defineControls, field } from 'basalt-ui/router'
@@ -370,11 +370,11 @@ function JobTilesRoute(): ReactElement {
         phase={query}
         empty={emptyPanel}
         tabs={frameTabs(
-          spec(store.field.status, t`Status`, {
+          filter(store.field.status, t`Status`, {
             facets: [{ value: 'all', count: all.length }, ...facetCounts(all, (job) => job.status)],
           }),
         )}
-        toolbar={filterSlot([spec(store.widget.jobs.q, t`Search jobs`, { as: 'search' })])}
+        toolbar={filters([filter(store.widget.jobs.q, t`Search jobs`, { as: 'search' })])}
         bodySize={{ rows: 11 }}
         body={() => <DataTable table={table} focus={focus} />}
         footer={{

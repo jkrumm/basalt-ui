@@ -13,7 +13,7 @@ import { DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { Empty, LegendEntry } from 'basalt-ui/cards'
 import { useChartFocus } from 'basalt-ui/charts'
 import type { MiniBarPoint } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -299,15 +299,15 @@ function RunHistory(): ReactElement {
         subtitle={all === undefined ? '' : t`Synced ${synced}`}
         phase={query}
         empty={empty}
-        controls={filterSlot([
-          spec(store.widget.history.window, t`Run window`, { as: 'segmented' }),
+        controls={filters([
+          filter(store.widget.history.window, t`Run window`, { as: 'segmented' }),
         ])}
         menu={[
           { id: 'copy-summary', label: t`Copy summary`, run: copySummary },
           { id: 'reset-view', label: t`Reset view`, run: () => store.field.show.clear() },
         ]}
         tabs={frameTabs(
-          spec(store.field.show, t`Show jobs`, {
+          filter(store.field.show, t`Show jobs`, {
             facets: [
               { value: 'all', count: all?.length ?? 0 },
               { value: 'failing', count: count('failing') },

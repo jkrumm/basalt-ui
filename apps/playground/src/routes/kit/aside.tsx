@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute } from '@tanstack/react-router'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageAside, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
@@ -116,7 +116,7 @@ function AsideRoute(): ReactElement {
   return (
     <Page area="kit-aside">
       <PageBar
-        controls={filterSlot([spec(store.field.width, t`Aside width`, { as: 'segmented' })])}
+        controls={filters([filter(store.field.width, t`Aside width`, { as: 'segmented' })])}
       />
       <DataTable table={table} />
       <PageAside title={t`Photo`} width={Number(width)} state={store.field.photo} />

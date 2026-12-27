@@ -5,7 +5,7 @@ import { useRouter } from '@tanstack/react-router'
 import { type Format, useFormat, useControl, notify } from 'basalt-ui'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Bars, ChartCard } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import type { ReactElement } from 'react'
@@ -76,7 +76,7 @@ export function OverviewPage({ data }: { data: Overview | undefined }): ReactEle
     <Page area="fleet6-overview">
       <PageBar
         title={t`Fleet overview`}
-        controls={filterSlot([spec(overview.field.window, t`Window`)])}
+        controls={filters([filter(overview.field.window, t`Window`)])}
         actions={[
           { id: 'refresh', label: t`Refresh`, primary: true, onClick: () => void refresh() },
           { id: 'fail', label: t`Fail next call`, onClick: arm },

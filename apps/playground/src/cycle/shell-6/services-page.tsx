@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useFormat, useControl } from 'basalt-ui'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import {
   EmptyState,
   Facts,
@@ -58,7 +58,7 @@ export function ServicesPage({ data }: { data: Loaded | undefined }): ReactEleme
   const [serviceId] = useControl(services.field.service)
   const [outcome] = useControl(services.field.outcome)
   const selected = services.field.service.useIsSet()
-  const slot = filterSlot([spec(services.field.outcome, t`Outcome`)])
+  const slot = filters([filter(services.field.outcome, t`Outcome`)])
   const reset = services.useReset({ only: slot })
   const ready = data !== undefined
   const service = data?.services.find((s) => s.id === serviceId)

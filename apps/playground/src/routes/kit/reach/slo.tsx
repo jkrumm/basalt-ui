@@ -11,7 +11,7 @@ import { DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { Empty, LegendEntry } from 'basalt-ui/cards'
 import { CartesianChart, link, useChartFocus } from 'basalt-ui/charts'
 import type { Series } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Facts, Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -223,11 +223,11 @@ function ReliabilityIndex(): ReactElement {
   const [team] = useControl(group)
   const [state] = useControl(store.field.state)
   const [, setOpen] = useControl(store.field.open)
-  const toolbar = filterSlot([
-    spec(search, t`Search SLOs`, { as: 'search' }),
-    spec(measure, t`Measure at`),
-    spec(span, t`Window`, { as: 'segmented' }),
-    spec(group, t`Team`),
+  const toolbar = filters([
+    filter(search, t`Search SLOs`, { as: 'search' }),
+    filter(measure, t`Measure at`),
+    filter(span, t`Window`, { as: 'segmented' }),
+    filter(group, t`Team`),
   ])
   const reset = store.useReset({ only: [search, measure, span, group, store.field.state] })
   const percent = (v: number): string =>
@@ -365,7 +365,7 @@ function ReliabilityIndex(): ReactElement {
         { id: 'mute-all', label: t`Mute all alerts`, run: unwired },
       ]}
       tabs={frameTabs(
-        spec(store.field.state, t`SLO state`, {
+        filter(store.field.state, t`SLO state`, {
           facets: [
             { value: 'all', count: scoped?.length ?? 0 },
             { value: 'exhausted', count: count('exhausted') },

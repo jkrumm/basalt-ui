@@ -13,15 +13,8 @@ import { revalidateLogic, useForm } from '@tanstack/react-form'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { StatCell, StatGroup } from 'basalt-ui/cards'
 import { Bars, ChartCard } from 'basalt-ui/charts'
-import {
-  FormField,
-  FormFooter,
-  FormRow,
-  filterSlot,
-  spec,
-  toSubmitErrors,
-  useFormDraft,
-} from 'basalt-ui/controls'
+import { FormField, FormFooter, FormRow, filters, filter, useFormDraft } from 'basalt-ui/controls'
+import { toSubmitErrors } from 'basalt-ui/form'
 import { optimistic, useConnection, useFreshness } from 'basalt-ui/data'
 import { Page, PageBar, QueryState, Section } from 'basalt-ui/page'
 import { DataTable, col, useDataTable } from 'basalt-ui/table'
@@ -44,11 +37,11 @@ type Translate = ReturnType<typeof useLingui>['t']
 const field = invoices.field
 
 const filtersOf = (t: Translate) =>
-  filterSlot([
-    spec(field.issued, t(msg`Issued`)),
-    spec(field.status, t(msg`Status`)),
-    spec(field.q, t(msg`Search`), { placeholder: t(msg`Customer or invoice id`) }),
-    spec(field.disputed, t(msg`Disputed only`)),
+  filters([
+    filter(field.issued, t(msg`Issued`)),
+    filter(field.status, t(msg`Status`)),
+    filter(field.q, t(msg`Search`), { placeholder: t(msg`Customer or invoice id`) }),
+    filter(field.disputed, t(msg`Disputed only`)),
   ])
 
 /** The filters alone, for every Clear filters: the view tab and the open invoice stay. */

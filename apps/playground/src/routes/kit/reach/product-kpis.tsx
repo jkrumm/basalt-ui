@@ -12,7 +12,7 @@ import { BASALT } from 'basalt-ui/tokens'
 import { createFormat, useControl } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { Delta, FrameStrip, LegendEntry } from 'basalt-ui/cards'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -265,13 +265,13 @@ function ProductsPanel(): ReactElement {
     <DataPanel
       title={t`Products`}
       subtitle={t`${weeks} weeks to ${day(AS_OF)}, vs the ${weeks} before`}
-      controls={filterSlot([spec(store.widget.products.range, t`Range`, { as: 'segmented' })])}
+      controls={filters([filter(store.widget.products.range, t`Range`, { as: 'segmented' })])}
       actions={[{ id: 'add', label: t`Add product`, icon: Plus, primary: true, run: unwired }]}
       strip={stripOf(t, scored)}
-      toolbar={filterSlot([
-        spec(store.widget.rails.target, t`Sales target, $ a week`, { as: 'slider' }),
-        spec(store.widget.rails.floor, t`Margin floor, %`, { as: 'slider' }),
-        spec(store.widget.rails.ceiling, t`Discount ceiling, %`, { as: 'slider' }),
+      toolbar={filters([
+        filter(store.widget.rails.target, t`Sales target, $ a week`, { as: 'slider' }),
+        filter(store.widget.rails.floor, t`Margin floor, %`, { as: 'slider' }),
+        filter(store.widget.rails.ceiling, t`Discount ceiling, %`, { as: 'slider' }),
       ])}
       phase={query}
       empty={

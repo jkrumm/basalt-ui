@@ -4,7 +4,7 @@ import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { shotState } from 'basalt-ui/data'
 import { CardGrid, Page } from 'basalt-ui/page'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { CartesianChart, ChartCard, Heatmap, RangeNavigator, Waterfall } from 'basalt-ui/charts'
 import type { ChartFigure, ChartWindowSpans, Series } from 'basalt-ui/charts'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
@@ -476,7 +476,7 @@ function WeightToTarget(): ReactElement {
               },
             }
       }
-      controls={filterSlot([spec(gallery.widget.weight.range, t`Range`, { as: 'segmented' })])}
+      controls={filters([filter(gallery.widget.weight.range, t`Range`, { as: 'segmented' })])}
       chart={(box) =>
         shown === undefined ? null : (
           <CartesianChart

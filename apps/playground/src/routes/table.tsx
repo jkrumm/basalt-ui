@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useFormat, useControl } from 'basalt-ui'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Facts, Page, Section } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
@@ -632,7 +632,7 @@ function TableRoute(): ReactElement {
       <Section
         title={t`Bookings`}
         tabs={{ state: exemplar.field.variant, label: t`Table look` }}
-        controls={filterSlot([spec(exemplar.field.month, t`Month`)])}
+        controls={filters([filter(exemplar.field.month, t`Month`)])}
       >
         <Finances />
       </Section>

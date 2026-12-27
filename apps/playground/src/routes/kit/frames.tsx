@@ -6,7 +6,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { CardFigure, CardFooter, CardStrip, CardTabs, DataPanel, frameTabs } from 'basalt-ui/cards'
 import type { LegendEntry, Phase, StripStat } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
@@ -234,7 +234,7 @@ function Reliability({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error'
         { id: 'mute', label: t`Mute an SLO`, run: unwired },
       ]}
       tabs={frameTabs(
-        spec(store.field.status, t`SLO status`, {
+        filter(store.field.status, t`SLO status`, {
           facets: [
             { value: 'all', count: total },
             { value: 'exhausted', count: countOf(slos, 'exhausted') },
@@ -243,10 +243,10 @@ function Reliability({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error'
           ],
         }),
       )}
-      toolbar={filterSlot([
-        spec(store.widget.slos.q, t`Search`, { as: 'search' }),
-        spec(store.widget.slos.window, t`Window`, { as: 'segmented' }),
-        spec(store.widget.sloTeam.team, t`Team`),
+      toolbar={filters([
+        filter(store.widget.slos.q, t`Search`, { as: 'search' }),
+        filter(store.widget.slos.window, t`Window`, { as: 'segmented' }),
+        filter(store.widget.sloTeam.team, t`Team`),
       ])}
       phase={framed}
       empty={empty}
@@ -389,9 +389,9 @@ function Campaigns({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }
         },
       ]}
       strip={stripOf(t)}
-      toolbar={filterSlot([
-        spec(store.widget.campaigns.q, t`Search`, { as: 'search' }),
-        spec(store.widget.campaigns.status, t`Status`),
+      toolbar={filters([
+        filter(store.widget.campaigns.q, t`Search`, { as: 'search' }),
+        filter(store.widget.campaigns.status, t`Status`),
       ])}
       phase={framed}
       empty={empty}
@@ -445,7 +445,7 @@ function FloorPrice({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' 
       title={t`Floor price`}
       badge={{ label: t`Alert 2.30 ETH`, icon: Bell }}
       subtitle={[LIT.collection, t`8,888 items`]}
-      controls={filterSlot([spec(store.widget.floor.range, t`Range`, { as: 'segmented' })])}
+      controls={filters([filter(store.widget.floor.range, t`Range`, { as: 'segmented' })])}
       actions={[
         { id: 'alert', label: t`Alert`, icon: Bell, run: unwired },
         {
@@ -587,7 +587,7 @@ function Quotas({ phase }: { phase: 'ready' | 'loading' | 'empty' | 'error' }): 
         <CardTabs
           phase={regionPhase}
           tabs={frameTabs(
-            spec(store.field.region, t`Region`, {
+            filter(store.field.region, t`Region`, {
               facets: [
                 { value: 'all', count: QUOTAS.length },
                 { value: 'eu', count: countIn('eu') },
@@ -649,7 +649,7 @@ function FramesRoute(): ReactElement {
   const [phase] = useControl(store.field.phase)
   return (
     <Page area="kit-frames">
-      <PageBar controls={filterSlot([spec(store.field.phase, t`Phase`, { as: 'segmented' })])} />
+      <PageBar controls={filters([filter(store.field.phase, t`Phase`, { as: 'segmented' })])} />
       <Reliability phase={phase} />
       <Campaigns phase={phase} />
       <FloorPrice phase={phase} />

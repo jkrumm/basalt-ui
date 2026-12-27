@@ -6,7 +6,7 @@ import { CardGrid, Page, PageBar } from 'basalt-ui/page'
 import { BarList, EventList, StatCard, StatCell, StatGroup } from 'basalt-ui/cards'
 import type { Empty, QueryStateLike } from 'basalt-ui/cards'
 import { ChartCard, Lines } from 'basalt-ui/charts'
-import { FilterSet, ViewTabs, filterSlot, spec } from 'basalt-ui/controls'
+import { FilterSet, ViewTabs, filters, filter } from 'basalt-ui/controls'
 import { defineControls, field } from 'basalt-ui/router'
 import type { ComponentProps, ReactElement } from 'react'
 import { BASALT } from 'basalt-ui/tokens'
@@ -138,7 +138,7 @@ const requests = ({ phase }: Frame, empty: Empty | null, t: Translate) => (
     subtitle={t(msg`follows the page range`)}
     value={12840}
     unit="req"
-    controls={filterSlot([spec(overview.widget.requests.range, t(msg`Range`))])}
+    controls={filters([filter(overview.widget.requests.range, t(msg`Range`))])}
   />
 )
 const errors = ({ phase }: Frame, empty: Empty | null, t: Translate) => (
@@ -149,7 +149,7 @@ const errors = ({ phase }: Frame, empty: Empty | null, t: Translate) => (
     subtitle={t(msg`own range`)}
     value={212}
     delta={{ value: '+3%', polarity: 'up-bad' }}
-    controls={filterSlot([spec(overview.widget.errors.range, t(msg`Range`))])}
+    controls={filters([filter(overview.widget.errors.range, t(msg`Range`))])}
   />
 )
 // #endregion
@@ -220,8 +220,8 @@ const activity = ({ phase }: Frame, items: Overview['events'] | undefined, t: Tr
 const filtersOf = (t: Translate) => (
   <FilterSet
     specs={[
-      spec(overview.field.region, t(msg`Region`)),
-      spec(overview.field.env, t(msg`Environment`)),
+      filter(overview.field.region, t(msg`Region`)),
+      filter(overview.field.env, t(msg`Environment`)),
     ]}
   />
 )
@@ -244,7 +244,7 @@ function OverviewRoute(): ReactElement {
   const noTraffic = query.data?.days.length === 0 ? empty : null
   return (
     <Page area="overview">
-      <PageBar tabs={tabsOf(t)} controls={filterSlot([spec(globals.field.range, t`Range`)])} />
+      <PageBar tabs={tabsOf(t)} controls={filters([filter(globals.field.range, t`Range`)])} />
       <div data-testid="ov-filters">{filtersOf(t)}</div>
       {tab === 'overview' ? (
         <>

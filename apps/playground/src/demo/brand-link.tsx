@@ -1,7 +1,7 @@
 /**
  * The demo's two ties to basalt-ui.com: the brand mark and the link back in the header strip.
  */
-import { cn } from 'basalt-ui/core/cn'
+import { cn } from 'basalt-ui'
 import type { GlobalAction } from 'basalt-ui/shell'
 import { BASALT } from 'basalt-ui/tokens'
 import { buttonVariants } from 'basalt-ui/ui/button'
