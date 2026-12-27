@@ -639,6 +639,19 @@ describe('labels in the bands', () => {
     expect(words(html(<BandStrip {...two(98, 100)} />))).toEqual(['Working'])
   })
 
+  test('a label fits the plot, not the frame: the gutter is no room for it', async () => {
+    // 9 of 100 slots: about 56 px of the 640 px frame, about 28 px of the plot beside the gutter.
+    const el = await mount(<BandStrip {...two(91, 100)} y={{ gutter: 320 }} />)
+    await settle()
+    expect(words(el)).toEqual(['Working'])
+  })
+
+  test('a 32 px strip with its x axis still names its stretches', async () => {
+    const el = await mount(<BandStrip {...two(5)} height={32} />)
+    await settle()
+    expect(words(el)).toEqual(['Working', 'Waiting for a review'])
+  })
+
   test('the legend goes once every stretch is named, stays when one is not or when asked', async () => {
     const legends = (el: ParentNode) => el.querySelectorAll('[data-basalt-chart-legend]').length
     const all = await mount(<BandStrip {...two(5)} />)
