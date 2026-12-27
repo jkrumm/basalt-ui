@@ -339,6 +339,17 @@ layout('phone: cards keeps every change whole beside another meta value at 390',
     }
   })
 
+  test('a change in the first value reads whole beside a plain second one', async () => {
+    const rows = await read(await open(), 'pl-first-change')
+    expect(rows.length).toBe(3)
+    for (const r of rows) {
+      expect(r.changes.length).toBe(1)
+      const ch = r.changes[0]!
+      expect(ch.scroll).toBeLessThanOrEqual(ch.client + 0.5)
+      expect(ch.badge).toBeLessThanOrEqual(r.metas[0]!.right + 0.5)
+    }
+  })
+
   test('a change wider than the row leaves the answer inside the row', async () => {
     const rows = await read(await open(), 'pl-huge-change')
     expect(rows.length).toBe(3)
@@ -347,6 +358,28 @@ layout('phone: cards keeps every change whole beside another meta value at 390',
       expect(r.value.right).toBeLessThanOrEqual(r.row.right + 0.5)
     }
   })
+})
+
+layout('phone: cards keeps a second value readable beside a long first one', () => {
+  for (const viewport of [PHONE, PHONE_360]) {
+    test(`the second value reads whole at ${viewport.width} px`, async () => {
+      const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+      await page.raw.waitForSelector('[data-testid="pl-long-text"] tbody tr')
+      await page.settle()
+      const [row] = await page.raw.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="pl-long-text"] tbody tr')].map((tr) => {
+          const size = (slot: string) => {
+            const cell = tr.querySelector<HTMLElement>(`[data-phone-meta="${slot}"]`)!
+            return { client: cell.clientWidth, scroll: cell.scrollWidth }
+          }
+          return { first: size('1'), second: size('2') }
+        }),
+      )
+      expect(row!.second.client).toBeGreaterThan(0)
+      expect(row!.second.scroll).toBeLessThanOrEqual(row!.second.client + 1)
+      expect(row!.first.client).toBeGreaterThanOrEqual(80)
+    })
+  }
 })
 
 layout('phone: cards never clips a meta value beside a wide answer', () => {

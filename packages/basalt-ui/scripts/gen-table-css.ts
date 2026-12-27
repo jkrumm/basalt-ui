@@ -350,6 +350,21 @@ const cardsRules = (
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
     }
+    /* a second value keeps room beside a long first one; a mark, a change and tags claim theirs below or not at all */
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='1']):has(
+        [data-phone-meta='2']:not([data-kind='spark'], [data-kind='meter'], [data-kind='progress'])
+      ):not(
+        :has(
+          [data-phone-meta='1'] [data-slot='table-cell-stack-change'],
+          [data-phone-meta='2'] [data-slot='table-cell-stack-change'],
+          [data-phone-meta='1'] [data-slot='table-tags']
+        )
+      ) {
+      grid-template-columns:
+        auto minmax(0, max-content) minmax(calc(var(--basalt-space) * 32), 1fr)
+        fit-content(calc(var(--basalt-space) * 44)) auto;
+    }
     /* only a second value with a change, or one beside tags (which fold into +N), claims its width: a mark's minimum
        does not squeeze a status word (Issue 7815) */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']

@@ -153,7 +153,8 @@ describe('table.css', () => {
   // 12,790 with the card title's Details door overhang reserved in each tier (the overflow clip of the title cell).
   // 12,875 with `wrap: true`'s one rule for a title that wraps on a phone card (Issue 12263).
   // 12,903 with the segments meter's data-name in the phone-card width rule (Issue 12308).
-  test('stays small: under 12,910 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(12_910)
+  // 13,115 with a plain second meta value keeping room beside a long first one, one rule in each of the four card tiers (Issue 12378).
+  test('stays small: under 13,150 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(13_150)
   })
 })

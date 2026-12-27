@@ -2,7 +2,8 @@
  * The phone list row (`phone: 'cards'`) and the label-and-value grid (`phone: 'fields'`) at 390 px: a
  * room, three figures and a load meter that answers. `data-testid="pl-list"` and `"pl-fields"` are the
  * three tables (`"pl-activate"` is the list row with `onRowActivate`, whose tap navigates) and `"pl-money"`, a money
- * meta value with a long change; `"pl-two-changes"` and `"pl-long-first"` put a second change beside a first meta value. Entry of `table-phone-list.layout.test.ts`.
+ * meta value with a long change; `"pl-two-changes"` and `"pl-long-first"` put a second change beside a first meta value,
+ * `"pl-long-text"` a plain second value beside a long first one, `"pl-first-change"` a first change beside a plain one. Entry of `table-phone-list.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
@@ -183,6 +184,49 @@ function LongFirstTable(): ReactElement {
   return <DataTable table={table} />
 }
 
+/** A long first meta text beside a second value with no change. */
+function LongTextTable(): ReactElement {
+  const table = useDataTable<Room>({
+    id: 'pl-long-text',
+    label: 'Long text',
+    columns: [
+      c.entity('id', { header: 'Id' }),
+      c.text('name', { header: 'Room', card: 'meta' }),
+      c.money('amount', { header: 'Amount', currency: 'EUR', card: 'meta' }),
+      c.number('a', { header: 'Alpha', digits: 0, card: 'value' }),
+    ],
+    data: ROOMS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phone: 'cards',
+  })
+  return <DataTable table={table} />
+}
+
+/** A first money value with a change beside a plain second one. */
+function FirstChangeTable(): ReactElement {
+  const table = useDataTable<Room>({
+    id: 'pl-first-change',
+    label: 'First change',
+    columns: [
+      c.entity('id', { header: 'Id' }),
+      c.money('amount', {
+        header: 'Amount',
+        currency: 'EUR',
+        card: 'meta',
+        delta: () => ({ value: '+€12,480.00', polarity: 'up-good' }),
+      }),
+      c.text('name', { header: 'Room', card: 'meta' }),
+      c.money('b', { header: 'Open', currency: 'EUR', card: 'value' }),
+    ],
+    data: ROOMS,
+    getRowId: (r) => r.id,
+    mode: { kind: 'client' },
+    phone: 'cards',
+  })
+  return <DataTable table={table} />
+}
+
 /** A second money value whose change is wider than the row has room for. */
 function HugeChangeTable(): ReactElement {
   const table = useDataTable<Room>({
@@ -317,6 +361,12 @@ function Fixture(): ReactElement {
       </div>
       <div data-testid="pl-long-first" className="min-w-0">
         <LongFirstTable />
+      </div>
+      <div data-testid="pl-long-text" className="min-w-0">
+        <LongTextTable />
+      </div>
+      <div data-testid="pl-first-change" className="min-w-0">
+        <FirstChangeTable />
       </div>
       <div data-testid="pl-huge-change" className="min-w-0">
         <HugeChangeTable />
