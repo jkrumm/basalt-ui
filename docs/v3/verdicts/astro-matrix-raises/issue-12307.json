@@ -99,6 +99,8 @@
     "family:page.only": 23822,
     "family:forms.idle": 21012,
     "family:forms.load": 21012,
-    "family:forms.only": 21012
+    "family:forms.only": 21012,
+    "family:page.idle": 2400,
+    "family:page.load": 2400
   }
 }
