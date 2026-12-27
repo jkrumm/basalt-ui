@@ -2,16 +2,15 @@
  * `defineControls`: one store of typed fields over the URL (global and page scope) and the device
  * and memory lanes (`url: false`). The URL is the truth for a URL field; its validated search is
  * always complete, and a default never reaches the URL (the strip middleware removes it), except
- * a push enum's fallback once chosen (`?section=general`): `useIsSet()` reads it until `clear()`.
+ * a push enum's fallback once chosen (`?section=general`): `useIsSet()` reads it until `clear()`,
+ * and a `remember` field, whose absent param reads the device's last pick instead of the fallback.
  *
  * Route ownership is the brand on `validateSearch` (`./brand`): a page store's write from a route
  * that does not run it is refused, and a global store off the root route is refused in development.
  */
-import { useSyncExternalStore } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { useRouter, useRouterState, useSearch } from '@tanstack/react-router'
 import { draftLeftPage, lendPage } from '../../core/debounce'
-import { persisted } from '../../core/persisted'
 import type { ControlHandle, ControlsSlot } from '../../core/ports'
 import { batching, clearTogether, resettingBatch } from '../../core/write-batch'
 import { brandOf, brandedValidator, extendValidator } from './brand'
@@ -29,6 +28,8 @@ import type {
 } from './field'
 import { labelOf, optionsOf } from './field'
 import { hrefHook } from './href'
+import { NO_LANE, deviceLane, memoryLane, useLaneRecord } from './local-lane'
+import type { LocalLane } from './local-lane'
 import type { ValuesOf, WindowOf } from './values'
 import { KEEP_KEY, chosenStrip, orderMiddlewares } from './middleware'
 import { asRecord, liveSearch, movesOf, queueWrite, report } from './write-queue'
@@ -286,62 +287,7 @@ function isStaleDraft(router: LooseRouter, id: string, scope: Scope): boolean {
   return !routes.some((route) => carries(router, route.id, id))
 }
 
-// ---------------------------------------------------------------------- device and memory
-
-/** A record of field values off the URL. The server and hydration render read the empty record. */
-type LocalLane = {
-  snapshot(): Raw
-  write(name: string, value: unknown): void
-  unset(names: readonly string[]): void
-  subscribe(cb: () => void): () => void
-}
 type NamedSlot = ControlsSlot & { readonly handles: readonly { readonly key: string }[] }
-
-const EMPTY_RECORD: Raw = Object.freeze({})
-const serverSnapshot = (): Raw => EMPTY_RECORD
-
-const without = (record: Raw, names: readonly string[]): Raw =>
-  Object.fromEntries(Object.entries(record).filter(([name]) => !names.includes(name)))
-
-/** Device fields: one `basalt:<id>` envelope `{ v: 1, value: { <field>: value } }`. */
-function deviceLane(id: string): LocalLane {
-  const device = persisted<Raw>(id, { version: 1, initial: EMPTY_RECORD })
-  return {
-    snapshot: () => device.get(),
-    write: (name, value) => device.set((prev) => ({ ...prev, [name]: value })),
-    unset: (names) => device.set((prev) => without(prev, names)),
-    subscribe: (cb) => device.subscribe(cb),
-  }
-}
-
-/** Memory fields: session-scoped, shared by every mount of the store, gone on reload. */
-function memoryLane(): LocalLane {
-  let values: Raw = EMPTY_RECORD
-  const listeners = new Set<() => void>()
-  const emit = (next: Raw): void => {
-    values = next
-    for (const cb of listeners) cb()
-  }
-  return {
-    snapshot: () => values,
-    write: (name, value) => emit({ ...values, [name]: value }),
-    unset: (names) => emit(without(values, names)),
-    subscribe: (cb) => {
-      listeners.add(cb)
-      return () => listeners.delete(cb)
-    },
-  }
-}
-
-const NO_LANE: LocalLane = {
-  snapshot: serverSnapshot,
-  write: () => {},
-  unset: () => {},
-  subscribe: () => () => {},
-}
-
-const useLaneRecord = (lane: LocalLane): Raw =>
-  useSyncExternalStore(lane.subscribe, lane.snapshot, serverSnapshot)
 
 // ---------------------------------------------------------------------------- ctl-3 seams
 
@@ -375,7 +321,7 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * fallback)` (empty is "all" unless the fallback is the full list), `openMulti()` (any strings, from
  * data), `string(fallback, { max })`, `number({ fallback, min, max, int, step })`, `boolean(fallback)`,
  * `range({ presets, fallback, custom, params, window })` with `toWindow(value)`, `composite(codec)`;
- * options labels via `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field,
+ * options labels via `.labels()`. Lanes are declared once: `{ history: 'push', remember }` on a URL field,
  * `{ url: false, persist }` for a device (`basalt:<id>`) or memory field, the only ones with a thunk.
  * Mount `validateSearch` (or `extend(schema)` for foreign params; never a hand wrapper, which loses
  * the brand) with `search: { middlewares }`. A handle's `useValue()` gives `[value, set]`, `clear()`
@@ -397,6 +343,13 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * { '7d': (now) => ({ from, to }) }` makes `toWindow(value)` return `{ from, to }` ISO days for that
  * preset, resolved at call time (a preset without a resolver gives `{ window: preset }`; with every preset resolved the type has no `{ window }` member), so the
  * result goes straight into a query key.
+ * With `{ remember: true }`, a URL field such as an environment switch resolves as: the link
+ * wins, else what was picked last on this device, else the default. Without the param, loaders
+ * and the address bar show the pick, with no URL rewrite in app code. Only `useValue()`'s setter
+ * and `choose()` count as a pick, never opening a shared link or following a `link()`. The field
+ * always stays in the URL, even at its default. The pick is stored in `basalt:<id>`; `clear()` or
+ * `useReset()` forgets it. Use this on client-rendered routes, since a server renders the
+ * fallback.
  *
  * @useWhen a page or the whole app has filters, tabs, a range or pagination that belong in the URL or on the device
  * @neverWhen the state is the draft of a form (use a form) or owned by another store (use externalField)
@@ -454,9 +407,13 @@ export function defineControls<
       ? (entry.spec.fallback as () => unknown)()
       : entry.spec.fallback
 
+  /** What an absent or invalid param reads: a `remember` field's last pick, else the fallback. */
+  const absentOf = (entry: Entry): unknown =>
+    entry.spec.lane.remember ? readLocal(entry, device.snapshot()) : fallbackOf(entry)
+
   /** One field from a raw or validated search: invalid or absent falls back. */
   const readUrl = (entry: Entry, search: Raw): unknown =>
-    entry.codec.decode(entry.name, search) ?? fallbackOf(entry)
+    entry.codec.decode(entry.name, search) ?? absentOf(entry)
 
   const parse = (raw: Raw): Raw => {
     const out: Raw = {}
@@ -465,14 +422,23 @@ export function defineControls<
     return out
   }
 
-  const defaults = parse({})
+  // The stripped values, never storage. A `remember` field has none: its default stays in the URL,
+  // because an absent param means "what this device picked last".
+  const defaults: Raw = Object.assign(
+    {},
+    ...urlEntries
+      .filter((entry) => !entry.spec.lane.remember)
+      .map((entry) => entry.codec.encode(entry.name, fallbackOf(entry))),
+  )
   type Search = SearchOf<F>
   const validateSearch = brandedValidator<Id, Scp, Partial<Search>, Search>(
     { id, scope },
     (raw) => parse(raw) as Search,
   )
 
-  const device = localEntries.some((entry) => entry.spec.lane.persist) ? deviceLane(id) : NO_LANE
+  const device = entries.some((entry) => entry.spec.lane.persist || entry.spec.lane.remember)
+    ? deviceLane(id)
+    : NO_LANE
   const memory = localEntries.some((entry) => !entry.spec.lane.persist) ? memoryLane() : NO_LANE
   const laneOf = (entry: Entry): LocalLane => (entry.spec.lane.persist ? device : memory)
 
@@ -534,13 +500,23 @@ export function defineControls<
     if (result !== undefined) result.catch(report)
   }
 
+  /** A pick on a `remember` field, kept before the navigation that reads it back. */
+  const keep = (entry: Entry, value: unknown): void => {
+    if (entry.spec.lane.remember) device.write(entry.name, value)
+  }
+  const forget = (targets: readonly Entry[]): void => {
+    const names = targets.filter((e) => e.spec.lane.remember).map((e) => e.name)
+    if (names.length > 0) device.unset(names)
+  }
+
   const unsetPatch = (entry: Entry): Raw =>
     Object.fromEntries(entry.params.map((param) => [param, undefined]))
 
   const handleFor = (entry: Entry): FieldHandle<unknown> => {
     const { spec, codec, name } = entry
     const history = spec.lane.history
-    const choice = history === 'push' && spec.kind === 'enum'
+    // A `remember` field's default is never stripped, so it needs no push-choice marker.
+    const choice = history === 'push' && spec.kind === 'enum' && !spec.lane.remember
     const inUrl = (search: unknown): boolean =>
       entry.params.some((param) => asRecord(search)[param] !== undefined)
     const atFallback = (value: unknown): boolean => codec.equals(value, fallbackOf(entry))
@@ -564,6 +540,8 @@ export function defineControls<
         value,
         (next) => {
           if (spec.kind === 'range' && !writableRange(next as RangeValue)) return
+          // Picking the value a shared link shows is still a pick.
+          keep(entry, next)
           // A write of the live value is a no-op: it must not fire `resets` (page back to 1).
           if (codec.equals(next, readUrl(entry, liveSearch(router)))) return
           // A push enum back on its fallback unsets its key (`ViewTabs` on its default), still as a push.
@@ -615,6 +593,7 @@ export function defineControls<
           laneOf(entry).unset([name])
           return
         }
+        forget([entry])
         for (const router of mounts.keys()) {
           // Judged where the reader is now: a router whose matches do not run a page store is left alone.
           if (scope === 'page' && !runsStore(router, id)) continue
@@ -632,6 +611,7 @@ export function defineControls<
           laneOf(entry).write(name, value)
           return
         }
+        keep(entry, value)
         for (const router of mounts.keys()) {
           if (scope === 'page' && !runsStore(router, id)) continue
           const search = liveSearch(router)
@@ -708,6 +688,8 @@ export function defineControls<
       return () => clearTogether(only)
     }
     return () => {
+      // Before the navigation, which reads the remembered value into the params it unsets.
+      forget(urlEntries)
       if (urlEntries.length > 0 && (scope === 'global' || runsStore(router, id))) {
         commit(router, Object.fromEntries(keys.map((param) => [param, undefined])), 'replace')
       }

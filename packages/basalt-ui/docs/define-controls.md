@@ -15,7 +15,7 @@ layout route. Fields come from `field`: `enum(values, fallback, { aliases })`, `
 fallback)` (empty is "all" unless the fallback is the full list), `openMulti()` (any strings, from
 data), `string(fallback, { max })`, `number({ fallback, min, max, int, step })`, `boolean(fallback)`,
 `range({ presets, fallback, custom, params, window })` with `toWindow(value)`, `composite(codec)`;
-options labels via `.labels()`. Lanes are declared once: `{ history: 'push' }` on a URL field,
+options labels via `.labels()`. Lanes are declared once: `{ history: 'push', remember }` on a URL field,
 `{ url: false, persist }` for a device (`basalt:<id>`) or memory field, the only ones with a thunk.
 Mount `validateSearch` (or `extend(schema)` for foreign params; never a hand wrapper, which loses
 the brand) with `search: { middlewares }`. A handle's `useValue()` gives `[value, set]`, `clear()`
@@ -37,6 +37,13 @@ default) leaves the URL and still pushes; `InnerNav` keeps the fallback pane via
 { '7d': (now) => ({ from, to }) }` makes `toWindow(value)` return `{ from, to }` ISO days for that
 preset, resolved at call time (a preset without a resolver gives `{ window: preset }`; with every preset resolved the type has no `{ window }` member), so the
 result goes straight into a query key.
+With `{ remember: true }`, a URL field such as an environment switch resolves as: the link
+wins, else what was picked last on this device, else the default. Without the param, loaders
+and the address bar show the pick, with no URL rewrite in app code. Only `useValue()`'s setter
+and `choose()` count as a pick, never opening a shared link or following a `link()`. The field
+always stays in the URL, even at its default. The pick is stored in `basalt:<id>`; `clear()` or
+`useReset()` forgets it. Use this on client-rendered routes, since a server renders the
+fallback.
 
 ## Signature
 

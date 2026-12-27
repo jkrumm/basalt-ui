@@ -1,0 +1,5 @@
+kind: Added
+body: 'A URL field with `{ remember: true }` now opens on the value last picked on this device, and a shared link still wins.'
+time: 2026-12-27T17:37:50.655304+01:00
+custom:
+    Issues: "12281"

@@ -215,6 +215,14 @@ const noInherited = (): readonly [unknown, () => void] => [undefined, () => {}]
 function runtimeSource(declared: WidgetField, key: string): RuntimeSource | undefined {
   if ('useValue' in declared) return declared as RuntimeSource
   const own = declared as OwnWidgetField
+  if (own.lane?.remember === true) {
+    throw new Error(
+      'basalt-ui: controls widget field "' +
+        key +
+        '" takes no "remember": its "w." param overrides ' +
+        'what the widget inherits. Put "remember" on a page or global field and bind that.',
+    )
+  }
   if (own.lane?.url !== true || typeof own.fallback === 'function') return undefined
   return {
     kind: own.kind,
