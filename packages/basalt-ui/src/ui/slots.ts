@@ -98,7 +98,7 @@ export const SLOTS = {
   slider: ['slider'],
   'smart-input': ['smart-input'],
   'sortable-list': ['sortable-list'],
-  status: ['status', 'swatch'],
+  status: ['status', 'swatch', 'swatch-button'],
   'swatch-picker': ['swatch-picker'],
   switch: ['switch'],
   table: [

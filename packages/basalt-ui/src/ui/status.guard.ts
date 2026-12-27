@@ -23,5 +23,8 @@ export const rawHex: Pick<import('./status').SwatchProps, 'color'> = { color: '#
 // @ts-expect-error a color name is not a series color
 export const rawName: Pick<import('./status').SwatchProps, 'color'> = { color: 'red' }
 
+// @ts-expect-error a dot button has no words, so a name is required
+export const unnamedDot: import('./status').SwatchButtonProps = { color: 'var(--basalt-good)' }
+
 // @ts-expect-error a swatch with no color is an empty box
 export const noColor: Pick<import('./status').SwatchProps, 'color'> = {}

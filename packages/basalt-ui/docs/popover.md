@@ -25,7 +25,8 @@ Popover({ present, open, defaultOpen, onOpenChange, ...props }: PopoverProps): R
 
 ### `PopoverTrigger`
 
-The element that opens a `Popover`. It carries no look of its own: pass `render={<Button />}`.
+The element that opens a `Popover`. It carries no look of its own: pass `render={<Button />}`, or
+`render={<SwatchButton />}` (`basalt-ui/ui/status`) for a round color dot in a line of text.
 `openOnHover` (with `delay` and `closeDelay`) opens the panel on hover as well as on press.
 
 ```ts

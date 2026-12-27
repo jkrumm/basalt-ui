@@ -561,6 +561,14 @@
       "message": "Swatch owns its height and display: eject it (basalt-ui eject status) to change them."
     },
     {
+      "module": "status",
+      "part": "swatch-button",
+      "pattern": "^SwatchButton$",
+      "allow": ["layout"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
+      "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
+    },
+    {
       "module": "swatch-picker",
       "part": "swatch-picker",
       "pattern": "^SwatchPicker$",

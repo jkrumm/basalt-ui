@@ -5,7 +5,7 @@ never when: 'the word carries a count or a change (use CountBadge or DeltaBadge)
 instead: [Badge, Delta]
 subpath: basalt-ui/ui/status
 peers: []
-slots: [status, swatch]
+slots: [status, swatch, swatch-button]
 ---
 
 # Status
@@ -37,6 +37,21 @@ Swatch({ color, className, ...props }: SwatchProps): ReactElement
   color: SwatchColor  // The series color
 ```
 
+### `SwatchButton`
+
+A round dot of one series color that is a button: the trigger of a panel or a menu from inside a
+line of text. Hand it to the trigger as `render`, so it needs no wrapper and no class of its own.
+The dot has no words, so its accessible name is required by type and should say what it opens.
+
+```ts
+SwatchButton({ color, className, ...props }: SwatchButtonProps): ReactElement
+  // either aria-label or aria-labelledby
+  className?: string  // Layout only (`ml-1`, `mr-2`)
+  color: SwatchColor  // The color the dot shows
+  aria-label: string
+  aria-labelledby: string
+```
+
 ## `statusVariants`
 
 Part `status`.
@@ -49,7 +64,14 @@ Part `swatch`.
 
 No variant axes.
 
+## `swatchButtonVariants`
+
+Part `swatch-button`.
+
+No variant axes.
+
 ## Slots
 
 - `status`
 - `swatch`
+- `swatch-button`

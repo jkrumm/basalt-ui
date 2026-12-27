@@ -1,8 +1,9 @@
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { BASALT } from '../tokens'
-import { Status, Swatch, statusParts } from './status'
+import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { Status, Swatch, SwatchButton, statusParts } from './status'
 
 afterEach(cleanup)
 
@@ -12,6 +13,7 @@ describe('status module', () => {
       <>
         <Status>Idle</Status>
         <Swatch color={BASALT.good} />
+        <SwatchButton color={BASALT.good} aria-label="Stage" />
       </>,
     )
     const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>
@@ -70,6 +72,23 @@ describe('status module', () => {
     const el = container.firstElementChild as HTMLElement
     expect(el.className).not.toContain('min-w-0')
     expect(el.firstElementChild?.className).not.toContain('truncate')
+  })
+
+  test('SwatchButton is the popover trigger itself, with no wrapper', () => {
+    const { getByRole, queryByRole } = render(
+      <Popover>
+        <PopoverTrigger render={<SwatchButton color={BASALT.warn} aria-label="Stage" />} />
+        <PopoverContent aria-label="About the stage">Waiting</PopoverContent>
+      </Popover>,
+    )
+    const dot = getByRole('button', { name: 'Stage' })
+    expect(dot.childNodes).toHaveLength(0)
+    expect(dot.style.getPropertyValue('--swatch')).toBe('var(--basalt-warn)')
+    expect(dot.className).toContain('rounded-full')
+    expect(queryByRole('dialog')).toBeNull()
+    fireEvent.click(dot)
+    expect(dot.getAttribute('aria-expanded')).toBe('true')
+    expect(getByRole('dialog').textContent).toContain('Waiting')
   })
 
   test('Swatch carries its color as a variable and is hidden from assistive tech', () => {
