@@ -1883,7 +1883,7 @@ describe('radiusReading', () => {
       root.remove()
     }
   })
-  test('measureAnchor reads figure numerals apart, skips spark text, marks and image glyphs, and flags controls', () => {
+  test('measureAnchor reads figure numerals apart, skips spark text, marks, image and key-cap glyphs, and flags controls', () => {
     const root = document.createElement('div')
     root.innerHTML =
       '<div class="inset" style="border-width: 1px"><button class="go" style="border-width: 1px; font-size: 13px">Go</button></div>' +
@@ -1891,7 +1891,8 @@ describe('radiusReading', () => {
       '<p style="font-size: 15px">Title</p>' +
       '<span data-basalt-figure="" style="font-size: 30px">42<span style="font-size: 12px">ms</span></span>' +
       '<div data-slot="spark-plot"><span class="bar" style="border-width: 1px; font-size: 11px">Limit</span></div>' +
-      '<span role="img" aria-label="Ada" style="font-size: 11px">A</span>'
+      '<span role="img" aria-label="Ada" style="font-size: 11px">A</span>' +
+      '<kbd data-slot="kbd" style="font-size: 11px">/</kbd>'
     document.body.append(root)
     const original = Element.prototype.getBoundingClientRect
     Element.prototype.getBoundingClientRect = () =>

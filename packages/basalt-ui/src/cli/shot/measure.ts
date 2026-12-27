@@ -332,8 +332,8 @@ export function measureAnchor(root: Element): Reading {
     // The type ladder is the component's own: the text a nested chart draws (ticks, legend, labels: the
     // engine's micro scale) and text no one sees (the chart's screen-reader summary, 1 px clipped) are not rungs of it.
     // A figure slot's own numeral (`data-basalt-figure`: a hero figure, a strip stat, a tile count) is a rung of the
-    // figure ladder; its unit and label are text. An image's own glyphs (`role="img"`: an avatar's initials) are a mark.
-    if (!clipped && !insideChart(el) && el.closest('[role="img"]') === null)
+    // figure ladder; its unit and label are text. Image glyphs (`role="img"`: initials) and a `Kbd` cap's are marks.
+    if (!clipped && !insideChart(el) && el.closest('[role="img"], [data-slot="kbd"]') === null)
       (el.matches('[data-basalt-figure]') ? figureSizes : fontSizes).add(px(s.fontSize))
     const chain = clipChain(el)
     for (const node of text) {
