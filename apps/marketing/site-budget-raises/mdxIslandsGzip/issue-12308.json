@@ -1,4 +1,4 @@
 {
-  "by": 4000,
-  "reason": "sdk-meters: the Meter, Progress and Separator parts now run on UI SDK, whose runtime adds to the MDX islands that draw them; measured 424757 B against 420883 B"
+  "by": 5000,
+  "reason": "sdk-meters: the Meter, Progress and Separator parts now run on UI SDK, whose runtime adds to the MDX islands that draw them; measured 424914 B against a 420883 B ceiling before this raise"
 }
