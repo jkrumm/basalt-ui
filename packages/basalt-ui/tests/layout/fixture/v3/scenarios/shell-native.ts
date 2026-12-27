@@ -20,6 +20,8 @@ export type ShellNativeSpec = FixtureSpec & {
     dialogUnder?: boolean
     /** Rows of an app group in the palette, to fill its list. */
     paletteRows?: number
+    /** Passages for the palette's preview pane: `mark`, `preview` and long titles and details. */
+    palettePreview?: boolean
     /** The persisted rail state to start from. */
     rail?: 'collapsed' | 'expanded'
   }

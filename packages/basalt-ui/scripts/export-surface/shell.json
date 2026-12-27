@@ -1,1 +1,9 @@
-["AppShell", "CommandPalette", "defineCommands", "toMenuTemplate", "useHotkey", "useWindowChrome"]
+[
+  "AppShell",
+  "CommandPalette",
+  "Marked",
+  "defineCommands",
+  "toMenuTemplate",
+  "useHotkey",
+  "useWindowChrome"
+]

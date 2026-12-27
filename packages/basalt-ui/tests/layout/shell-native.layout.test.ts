@@ -247,6 +247,54 @@ layout('command palette', () => {
     await p.raw.waitForFunction(() => document.activeElement?.id === 'shell-main')
   })
 
+  const openPreview = async (viewport: Viewport): Promise<LayoutPage> => {
+    const p = await open(specOf({ chrome: 'web', palettePreview: true }), viewport)
+    await p.raw.keyboard.press('ControlOrMeta+k')
+    await p.raw.waitForSelector('[data-slot="command-palette"] input')
+    await p.raw.waitForSelector('[data-slot="command-palette"] [data-slot="option-row"]')
+    await p.raw.keyboard.type('tablet')
+    await p.raw.waitForSelector('[data-slot="command-palette-list"] mark')
+    return p
+  }
+  const PREVIEW = '[data-slot="command-palette-preview"]'
+  const LIST = '[data-slot="command-palette-list"]'
+
+  for (const viewport of [LAPTOP_1200, DESKTOP_1800]) {
+    test(`the preview stands beside the list in a wide dialog at ${viewport.width}`, async () => {
+      const p = await openPreview(viewport)
+      const dialog = (await p.box('dialog', '[data-slot="dialog-content"]')).box
+      expect(dialog.width).toBeGreaterThanOrEqual(760)
+      expect(dialog.width).toBeLessThanOrEqual(1024)
+      const list = (await p.box('list', LIST)).box
+      const pane = (await p.box('pane', PREVIEW)).box
+      expect(pane.left).toBeGreaterThanOrEqual(list.right)
+      expect(Math.round(pane.top)).toBe(Math.round(list.top))
+      expect(Math.round(pane.height)).toBe(Math.round(list.height))
+      // The long first passage scrolls in the pane alone.
+      expect(
+        await p.raw.evaluate((selector) => {
+          const node = document.querySelector(selector)
+          return node !== null && node.scrollHeight > node.clientHeight
+        }, PREVIEW),
+      ).toBe(true)
+      await p.raw.keyboard.press('ArrowDown')
+      await p.raw.waitForFunction(
+        (selector) => document.querySelector(selector)?.textContent?.includes('part 2') === true,
+        PREVIEW,
+      )
+      const after = (await p.box('dialog', '[data-slot="dialog-content"]')).box
+      expect(Math.round(after.height)).toBe(Math.round(dialog.height))
+      expect(await p.raw.evaluate(() => document.activeElement?.tagName)).toBe('INPUT')
+    })
+  }
+
+  test('below 1200 px the list stands alone', async () => {
+    const p = await openPreview(LAPTOP_1024)
+    expect(await p.raw.evaluate((selector) => document.querySelector(selector), PREVIEW)).toBeNull()
+    const dialog = (await p.box('dialog', '[data-slot="dialog-content"]')).box
+    expect(dialog.width).toBeLessThan(760)
+  })
+
   test('Escape closes the palette and the dialog under it stays', async () => {
     const p = await open(specOf({ chrome: 'web', dialogUnder: true }), DESKTOP_1800)
     await p.raw.waitForSelector('text=Underneath')

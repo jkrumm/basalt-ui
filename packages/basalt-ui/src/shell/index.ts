@@ -8,6 +8,8 @@ export { AppShell } from './app-shell'
 export { defineCommands } from './commands/define-commands'
 export { CommandPalette } from './commands/command-palette'
 export type { CommandPaletteProps } from './commands/command-palette'
+export { Marked } from '../core/marked'
+export type { MarkedProps } from '../core/marked'
 export type { Command } from './commands/define-commands'
 export type {
   PaletteGroup,

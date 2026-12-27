@@ -715,6 +715,7 @@ export const de: BasaltMessages = {
   'shell.settings': 'Einstellungen',
   'shell.paletteHint': 'Befehl oder Seite eingeben',
   'shell.searchCommands': 'Befehle suchen',
+  'shell.preview': 'Ergebnisvorschau',
   'shell.commandPalette': 'Befehlspalette',
   'shell.keyboardShortcuts': 'Tastenkürzel',
   'shell.pressToOpen': 'Drücke ?, um diese Liste zu öffnen.',

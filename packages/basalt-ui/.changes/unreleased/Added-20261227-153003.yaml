@@ -1,0 +1,5 @@
+kind: Added
+body: "`CommandPalette` takes `preview`, a pane beside the list in a wide dialog from a 1200 px viewport. `mark` marks the typed words in row titles and details, and `Marked` from `basalt-ui/shell` marks the same words in a preview."
+time: 2026-12-27T15:30:03.30895+01:00
+custom:
+    Issues: "12242"

@@ -86,6 +86,8 @@ export type OptionRowBodyProps<Value> = {
    * row, so a hint ends on one column whether or not the row is selected.
    */
   check?: ReactNode
+  /** Draws a string label and the description, such as with the searched words marked. */
+  mark?: ((text: string) => ReactNode) | undefined
 }
 
 /**
@@ -100,6 +102,7 @@ export function OptionRowBody<Value>({
   Text,
   trailing,
   check,
+  mark,
 }: OptionRowBodyProps<Value>): ReactElement {
   const { icon: Icon, avatar, label, description, hint } = option
   const LabelText = Text ?? 'span'
@@ -120,7 +123,7 @@ export function OptionRowBody<Value>({
       )}
       <span data-slot="option-text" className="flex min-w-0 flex-1 flex-col">
         <LabelText data-slot="option-label" className="truncate">
-          {label}
+          {mark !== undefined && typeof label === 'string' ? mark(label) : label}
         </LabelText>
         {description !== undefined && (
           <span
@@ -130,7 +133,7 @@ export function OptionRowBody<Value>({
               size === 'sm' ? 'text-micro' : 'text-xs',
             )}
           >
-            {description}
+            {mark === undefined ? description : mark(description)}
           </span>
         )}
       </span>
