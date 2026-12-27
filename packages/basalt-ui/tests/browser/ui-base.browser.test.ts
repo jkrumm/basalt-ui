@@ -147,11 +147,7 @@ describe('ScrollArea, Separator, Skeleton, Spinner and Kbd', () => {
 
       test('axe finds nothing serious or critical', async () => {
         const page = await open(viewport)
-        // The file picker is the recipe's shape, a file input inside its button, which axe reads as
-        // nested controls; only its keys are under test here.
-        const violations = await axeViolations(page, axeSource, {
-          context: { exclude: [['[data-testid="ui-picker"]']] },
-        })
+        const violations = await axeViolations(page, axeSource)
         expect(
           violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
         ).toEqual([])
@@ -194,7 +190,7 @@ describe('ScrollArea, Separator, Skeleton, Spinner and Kbd', () => {
       )
     })
 
-    test('a Button drawn as a file picker label takes focus, Enter and Space', async () => {
+    test('a Button that opens a file picker takes focus, Enter and Space', async () => {
       const page = await open(DESKTOP_1440)
       await page.raw.focus('[data-testid="ui-picker"]')
       expect(

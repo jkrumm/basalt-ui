@@ -39,7 +39,7 @@ Segmented<V extends string = string>(props: SegmentedProps<V>): ReactElement
 ### `SegmentedItem`
 
 One option of a `Segmented`, for an option with its own layout (an icon and a count). It takes
-the group's `size` and, in single select, becomes the selection when an arrow key reaches it.
+the group's `size` and, in single select, becomes the selection when an arrow key reaches it, unless it is disabled.
 
 ```ts
 SegmentedItem({ className, onFocus, ...props }: SegmentedItemProps): ReactElement
