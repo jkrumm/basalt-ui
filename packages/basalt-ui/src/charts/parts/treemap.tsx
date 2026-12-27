@@ -360,7 +360,7 @@ function tileFocus<D>(
  * or memoized) to spare the work: a new function every render rebuilds the chart on each pass.
  *
  * @useWhen parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
- * @neverWhen there are fewer than about eight parts (use a one-row stacked BarList), the exact values matter more than the pattern (use a table), or a tile must fill in parts (one fill per tile) or the chart must zoom or keep a breadcrumb itself (the app swaps `data` on `selection`)
+ * @neverWhen there are fewer than about eight parts (use a one-row stacked BarList), the exact values matter more than the pattern (use a table), or a tile must fill in parts inside itself (one fill per tile: make each part a tile) or the chart must zoom or keep a breadcrumb itself (the app swaps `data` on `selection`: recipe `treemap-drill`)
  * @instead BarList, Bars, DataTable
  */
 export function Treemap<D, K extends string = string>(props: TreemapProps<D, K>): ReactElement {

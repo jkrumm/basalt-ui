@@ -1,0 +1,5 @@
+kind: Added
+body: 'Recipe `treemap-drill`: a `Treemap` that opens a group over its parts, with a breadcrumb and each part split into two shares.'
+time: 2026-12-27T21:03:10.43176+01:00
+custom:
+    Issues: "12285"
