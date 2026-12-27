@@ -27,6 +27,7 @@ import { useIntl } from '../../core/provider-props'
 import { EXACT_DIGITS, numberFormat } from '../../format/shared'
 import type { Phase, QueryStateLike } from '../../core/ports'
 import { BASALT, alpha } from '../../tokens'
+import type { GroupRef } from '../../tokens/core'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
 import { exactClock, headerDay } from '../chart-dates'
@@ -62,8 +63,8 @@ export type IntervalX = number | Date
 export type IntervalSeries<K extends string = string> = {
   key: K
   label: string
-  /** A `{ light, dark }` pair from the app's series file. */
-  color: SeriesColor
+  /** A `{ light, dark }` pair from the app's series file, or a `groupTokens` ref. */
+  color: SeriesColor | GroupRef
   /**
    * `solid` (default) tints the span; `hatched` draws diagonal lines in its color on a pale ground
    * (waiting); `outline` draws it hollow (declined, planned, free).
