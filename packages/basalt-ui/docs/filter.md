@@ -38,4 +38,14 @@ filter(overview.widget.latency.range, 'Range', { as: 'segmented' }) // for a car
 filter(globals.field.range, 'Range') // for a page bar or the shell
 filter(plan.widget.week.start, 'Week', { as: 'date-stepper', unit: 'week', now: AS_OF }) // a fixed clock
 filter(globals.field.tags, 'Tags', { options: [{ value: 'api', label: 'API' }] }) // a multi
+// in a component: an option the query data does not back yet
+filter(page.field.view, 'View', {
+  as: 'segmented',
+  options: [
+    { value: 'all', label: 'All' },
+    runs.data?.some((r) => r.live)
+      ? { value: 'live', label: 'Live' }
+      : { value: 'live', label: 'Live', disabled: true, reason: 'No live run' },
+  ],
+})
 ```
