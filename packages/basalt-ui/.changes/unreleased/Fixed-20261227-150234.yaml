@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`basalt()` keeps the entry chunk (`index.html` with `isEntry`) in the Vite build manifest. It was missing since 3.61.0 in apps with a lazy chunk outside the first-load groups that loads more of its own, such as one that awaits at its top level."
-time: 2026-12-27T15:02:34.273783+01:00
-custom:
-    Issues: "12234"

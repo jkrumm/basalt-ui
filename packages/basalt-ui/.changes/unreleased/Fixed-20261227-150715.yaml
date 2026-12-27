@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`shot detect` no longer counts a shipped `Kbd` glyph as a text size, so a `PageBar` search with a key hint passes `craft-2/font-sizes`.'
-time: 2026-12-27T15:07:15.627039+01:00
-custom:
-    Issues: "12238"

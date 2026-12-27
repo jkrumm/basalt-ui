@@ -1,1 +1,0 @@
-A page search can now wait for typing to pause: set `delay` on `PageSearch`, and your app needs no timer of its own. This release also fixes three problems: half-cut labels in scrolled `PageBar` tabs on phones, a Vite build manifest without its entry chunk, and `shot detect` counting key cap glyphs as text sizes.

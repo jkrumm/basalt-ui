@@ -1,5 +1,0 @@
-kind: Added
-body: '`PageSearch` takes `delay`: the search writes after that many milliseconds of quiet, at once on Enter, blur and an emptied box.'
-time: 2026-12-27T14:38:50.965881+01:00
-custom:
-    Issues: "12232"

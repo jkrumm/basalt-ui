@@ -2,6 +2,20 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.66.0](https://github.com/jkrumm/basalt-ui/compare/v3.65.0...v3.66.0) (2026-12-27)
+A page search can now wait for typing to pause: set `delay` on `PageSearch`, and your app needs no timer of its own. This release also fixes three problems: half-cut labels in scrolled `PageBar` tabs on phones, a Vite build manifest without its entry chunk, and `shot detect` counting key cap glyphs as text sizes.
+
+
+### Added
+
+* `PageSearch` takes `delay`: the search writes after that many milliseconds of quiet, at once on Enter, blur and an emptied box. <!-- upstream: 12232 -->
+
+### Fixed
+
+* On a phone, a scrolled `PageBar` tab strip fades each edge that has tabs behind it, so no label ends in a hard half letter. <!-- upstream: 12229 -->
+* `basalt()` keeps the entry chunk (`index.html` with `isEntry`) in the Vite build manifest. It was missing since 3.61.0 in apps with a lazy chunk outside the first-load groups that loads more of its own, such as one that awaits at its top level. <!-- upstream: 12234 -->
+* On a coarse pointer, a tap anywhere on the 44 px target of a DataTable phone card's Details door opens the details. <!-- upstream: 12175 -->
+* `shot detect` no longer counts a shipped `Kbd` glyph as a text size, so a `PageBar` search with a key hint passes `craft-2/font-sizes`. <!-- upstream: 12238 -->
 ## [3.65.0](https://github.com/jkrumm/basalt-ui/compare/v3.64.0...v3.65.0) (2026-12-27)
 Parts basalt-ui draws now answer a thumb with 44 px on a touch tablet, so an app needs no touch overrides of its own for them. The rail of icons can open over the page (`AppShell railOpens="over"`), and `Composer` reports every change of the draft.
 
