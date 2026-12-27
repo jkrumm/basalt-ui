@@ -8,7 +8,9 @@
  *   through the type checker, as `gen-docs` prints a composite's), the axes and the slots. A module
  *   without a JSDoc `@useWhen` and `@neverWhen` on its primary export fails the check.
  *
- * A module is every `src/ui/*.tsx` that is not a test or a guard; it must export `<module>Parts`,
+ * A module is every `src/ui/*.tsx` that is not a test or a guard; it must export `<module>Parts`: a list
+ * where basalt writes each part's `data-slot`, or, for a module on UI SDK, an object from the part's name
+ * (its `data-name`) to the `data-slot` UI SDK gives it. `UI_SDK_PARTS` in `slots.ts` holds the objects,
  * and each exported `<x>Variants` cva table pairs with the part `kebab(x)`, which must be listed in
  * it. A table that cannot be read statically (spread, computed key, non-literal) is a hard error.
  *
@@ -122,10 +124,14 @@ const camel = (name: string): string => {
 // ── Extraction ───────────────────────────────────────────────────────────────────────────────────
 
 type Axis = { name: string; values: string[]; default: string | undefined }
+/** A part's name (the kebab-case of its export) and the `data-slot` its element carries. */
+type Part = { name: string; slot: string }
 type Table = { exportName: string; part: string; axes: Axis[] }
 type UiModule = {
   name: string
-  parts: string[]
+  parts: Part[]
+  /** The parts are UI SDK's: each keeps its own `data-slot`, and `data-name` is basalt's mark on it. */
+  uiSdk: boolean
   tables: Table[]
   jsdoc: ExportJsdoc | null
 }
@@ -229,17 +235,25 @@ function readTable(r: Reader, exportName: string, call: ts.CallExpression): Tabl
   return { exportName, part, axes }
 }
 
-function readParts(r: Reader, node: ts.Expression): string[] {
+function readParts(r: Reader, node: ts.Expression): Pick<UiModule, 'parts' | 'uiSdk'> {
   const list = unwrap(node)
-  if (!ts.isArrayLiteralExpression(list)) {
-    return fail(r.file, r.source, node, `${r.where} is not an array literal`)
+  if (ts.isObjectLiteralExpression(list)) {
+    const parts = entries(r, list).map(([name, slot]) => ({ name, slot: literalValue(r, slot) }))
+    return { parts, uiSdk: true }
   }
-  return list.elements.map((el) => {
+  if (!ts.isArrayLiteralExpression(list)) {
+    return fail(r.file, r.source, node, `${r.where} is not an array or object literal`)
+  }
+  const parts = list.elements.map((el) => {
     if (!ts.isStringLiteralLike(el))
       return fail(r.file, r.source, el, `${r.where} has a non-string`)
-    return el.text
+    return { name: el.text, slot: el.text }
   })
+  return { parts, uiSdk: false }
 }
+
+/** Every `data-slot` a module's parts carry, once each: two parts may share one of UI SDK's. */
+const slotsOf = (m: UiModule): string[] => [...new Set(m.parts.map((p) => p.slot))]
 
 const firstParagraph = (text: string): string =>
   text
@@ -272,7 +286,7 @@ function readModule(pkgRoot: string, file: string): UiModule {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const partsName = `${camel(name)}Parts`
   const primary = pascal(name)
-  let parts: string[] | undefined
+  let read: ReturnType<typeof readParts> | undefined
   let jsdoc: ExportJsdoc | null = null
   // A module with no component named after it (`entity`) speaks
   // through its first documented component.
@@ -290,7 +304,7 @@ function readModule(pkgRoot: string, file: string): UiModule {
       const id = decl.name.text
       const r: Reader = { file, source, where: id }
       if (id === primary) jsdoc = jsdocOf(statement)
-      if (id === partsName) parts = readParts(r, decl.initializer)
+      if (id === partsName) read = readParts(r, decl.initializer)
       if (!id.endsWith('Variants')) continue
       const init = unwrap(decl.initializer)
       const isCva =
@@ -302,17 +316,17 @@ function readModule(pkgRoot: string, file: string): UiModule {
     }
   }
 
-  if (parts === undefined) {
+  if (read === undefined) {
     throw new Error(`src/ui/${file}: module ${name} exports no ${partsName}`)
   }
   for (const table of tables) {
-    if (!parts.includes(table.part)) {
+    if (!read.parts.some((p) => p.name === table.part)) {
       throw new Error(
         `src/ui/${file}: ${table.exportName} pairs with part "${table.part}", which ${partsName} does not list`,
       )
     }
   }
-  return { name, parts, tables, jsdoc: jsdoc ?? fallback }
+  return { name, ...read, tables, jsdoc: jsdoc ?? fallback }
 }
 
 // ── Props ────────────────────────────────────────────────────────────────────────────────────────
@@ -406,7 +420,16 @@ const tsString = (s: string): string => `'${s.replace(/\\/g, '\\\\').replace(/'/
 const tsKey = (s: string): string => (/^[A-Za-z_$][\w$]*$/.test(s) ? s : tsString(s))
 
 function renderSlots(modules: readonly UiModule[]): string {
-  const lines = modules.map((m) => array(m.parts, tsString, `  ${tsKey(m.name)}: `, ','))
+  const lines = modules.map((m) => array(slotsOf(m), tsString, `  ${tsKey(m.name)}: `, ','))
+  const moved = modules
+    .filter((m) => m.uiSdk)
+    .map((m) =>
+      [
+        `  ${tsKey(m.name)}: {`,
+        ...m.parts.map((p) => `    ${tsKey(p.name)}: ${tsString(p.slot)},`),
+        '  },',
+      ].join('\n'),
+    )
   return [
     '// Generated by scripts/gen-ui.ts; do not edit. Regenerate: bun packages/basalt-ui/scripts/gen-ui.ts',
     "// The owner of a `data-slot` is the part; SLOTS mirrors each module's `<name>Parts`.",
@@ -415,6 +438,13 @@ function renderSlots(modules: readonly UiModule[]): string {
     modules.length === 0
       ? 'export const SLOTS = {} as const'
       : `export const SLOTS = {\n${lines.join('\n')}\n} as const`,
+    '',
+    '/**',
+    ' * The modules on UI SDK: each part by its name, which its element carries as `data-name`, to the',
+    " * `data-slot` UI SDK gives it. A module that is not here writes its parts' slots itself.",
+    ' */',
+    'export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =' +
+      (moved.length === 0 ? ' {}' : ` {\n${moved.join('\n')}\n}`),
     '',
     '/** A `basalt-ui/ui/*` module name. */',
     'export type SlotModule = keyof typeof SLOTS',
@@ -482,6 +512,10 @@ function renderContracts(modules: readonly UiModule[]): string {
 
 const code = (s: string): string => `\`${s}\``
 
+/** One part under a doc's `## Slots`: its `data-slot`, and basalt's own mark on a UI SDK part. */
+const slotLine = (m: UiModule, part: Part): string =>
+  m.uiSdk ? `- ${code(part.slot)}, ${code(`data-name="${part.name}"`)}` : `- ${code(part.slot)}`
+
 function renderDoc(
   m: UiModule,
   components: readonly Component[],
@@ -492,7 +526,7 @@ function renderDoc(
     name: pascal(m.name),
     subpath,
     peers,
-    slots: m.parts,
+    slots: slotsOf(m),
     jsdoc: m.jsdoc,
   }).markdown
   // The primary export's summary is the module intro the head already prints.
@@ -522,7 +556,7 @@ function renderDoc(
           })
     return `\n## ${code(t.exportName)}\n\nPart ${code(t.part)}.\n\n${axes.join('\n')}\n`
   })
-  const slots = `\n## Slots\n\n${m.parts.map((p) => `- ${code(p)}`).join('\n')}\n`
+  const slots = `\n## Slots\n\n${m.parts.map((p) => slotLine(m, p)).join('\n')}\n`
   return [head, ...props, ...tables, slots].join('')
 }
 
@@ -539,10 +573,12 @@ function renderComponentDoc(
   subpath: string,
   peers: readonly string[],
 ): string {
-  const slots = m.parts.includes(kebab(c.name)) ? [kebab(c.name)] : m.parts
+  const own = m.parts.filter((p) => p.name === kebab(c.name))
+  const parts = own.length > 0 ? own : m.parts
+  const slots = [...new Set(parts.map((p) => p.slot))]
   const head = formatExportDoc({ name: c.name, subpath, peers, slots, jsdoc: c.jsdoc }).markdown
   const props = `\n## Props\n\n\`\`\`ts\n${c.signature}\n\`\`\`\n`
-  return [head, props, `\n## Slots\n\n${slots.map((p) => `- ${code(p)}`).join('\n')}\n`].join('')
+  return [head, props, `\n## Slots\n\n${parts.map((p) => slotLine(m, p)).join('\n')}\n`].join('')
 }
 
 // ── The run ──────────────────────────────────────────────────────────────────────────────────────
@@ -583,7 +619,7 @@ function jsdocGaps(roots: UiRoots): string[] {
       name: pascal(m.name),
       subpath: '',
       peers: [],
-      slots: m.parts,
+      slots: slotsOf(m),
       jsdoc: m.jsdoc,
     }).map((p) => `src/ui/${file}: ${p.message}`)
   })

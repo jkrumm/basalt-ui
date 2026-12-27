@@ -22,7 +22,12 @@ async function build(): Promise<string> {
     base: dir,
     loadStylesheet: async (id, base) => {
       if (id.startsWith('@fontsource-variable/')) return { path: id, base, content: '' }
-      const path = id === 'tailwindcss' ? tailwindIndex : resolve(base, id)
+      const path =
+        id === 'tailwindcss'
+          ? tailwindIndex
+          : id.startsWith('@ui-sdk/')
+            ? require.resolve(id)
+            : resolve(base, id)
       return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
     },
   })

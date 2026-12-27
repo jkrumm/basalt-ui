@@ -209,6 +209,24 @@ describe('a fixture package', () => {
     expect(files.get(SLOTS_FILE)).toContain("  knob: ['knob', 'knob-handle'],\n")
   })
 
+  test('a module on UI SDK lists the library slots, its part names and both in its doc', () => {
+    const parts =
+      "{ widget: 'gadget-root', 'widget-end': 'gadget-end', 'widget-tail': 'gadget-end' }"
+    const files = generate(
+      fixtureRoots(fixture({ widget: WIDGET.replace("['widget']", parts), knob: TWO_TABLES })),
+    )
+    const slots = files.get(SLOTS_FILE)!
+    expect(slots).toContain("  widget: ['gadget-root', 'gadget-end'],\n")
+    expect(slots).toContain(
+      "= {\n  widget: {\n    widget: 'gadget-root',\n    'widget-end': 'gadget-end',\n    'widget-tail': 'gadget-end',\n  },\n}\n",
+    )
+    // The cva table still pairs by the part's name.
+    expect(contractsOf(files).map((c) => c.part)).toEqual(['knob', 'knob-handle', 'widget'])
+    const doc = files.get('docs/widget.md')!
+    expect(doc).toContain('slots: [gadget-root, gadget-end]')
+    expect(doc).toContain('- `gadget-root`, `data-name="widget"`\n')
+  })
+
   test('a spread or computed cva table is a hard error naming module, export and line', () => {
     const spread = WIDGET.replace(
       "variants: {\n    size: { md: 'h-8', sm: 'h-6' },",

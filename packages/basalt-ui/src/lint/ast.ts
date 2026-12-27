@@ -69,3 +69,19 @@ export function sameNode(a: Node | undefined, b: Node): boolean {
   if (one && two) return a.type === b.type && one[0] === two[0] && one[1] === two[1]
   return false
 }
+
+/** `basalt-ui` itself or one of its subpaths. */
+export const isBasaltSource = (source: string | undefined): boolean =>
+  source === 'basalt-ui' || source?.startsWith('basalt-ui/') === true
+
+/** The named imports an `ImportDeclaration` takes from basalt-ui: the exported name and its local one. */
+export function basaltImports(node: Node): { name: string; local: string }[] {
+  if (!isBasaltSource(stringOf(child(node, 'source')))) return []
+  return children(node, 'specifiers').flatMap((spec) => {
+    if (spec.type !== 'ImportSpecifier') return []
+    const imported = child(spec, 'imported')
+    const name = nameOf(imported) ?? stringOf(imported)
+    const local = nameOf(child(spec, 'local'))
+    return name !== undefined && local !== undefined ? [{ name, local }] : []
+  })
+}

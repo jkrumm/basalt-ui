@@ -82,10 +82,16 @@ describe('engine ranges', () => {
     ['@tanstack/charts', 'coupled'],
     ['@tanstack/react-table', 'coupled'],
     ['@tanstack/react-hotkeys', 'pinned'],
+    ['@ui-sdk/core', 'pinned'],
+    ['@ui-sdk/react', 'pinned'],
   ])('%s keeps its %s range in dependencies', (engine, cls) => {
     const declared = pkg.dependencies[engine]
     expect(declared).toBeDefined()
     expect(classOf(declared ?? '')).toBe(cls)
+  })
+
+  it('pins both halves of UI SDK at one version', () => {
+    expect(pkg.dependencies['@ui-sdk/react']).toBe(pkg.dependencies['@ui-sdk/core'] as string)
   })
 })
 

@@ -14,6 +14,10 @@ async function build(candidates: string[], source = tailwind): Promise<string> {
   const { build: run } = await compile(source, {
     base: import.meta.dir,
     loadStylesheet: async (id, base) => {
+      if (id.startsWith('@ui-sdk/')) {
+        const path = require.resolve(id)
+        return { path, base: dirname(path), content: readFileSync(path, 'utf8') }
+      }
       const path = id === 'tailwindcss' ? tailwindIndex : join(import.meta.dir, id)
       const stub = id.startsWith('@fontsource-variable/')
       return {
@@ -49,7 +53,8 @@ describe('tailwind bridge drift', () => {
 
   test('the stylesheet order is layer statement, tailwind, tokens in theme, fonts', () => {
     const order = [
-      '@layer theme, base, basalt, components, utilities;',
+      "@import '@ui-sdk/core/layer.css';",
+      '@layer ui-sdk, theme, base, basalt, components, utilities;',
       "@import 'tailwindcss';",
       "@import './tokens.css' layer(theme);",
       "@import './fonts.css';",
@@ -57,6 +62,13 @@ describe('tailwind bridge drift', () => {
     ].map((s) => tailwind.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order.toSorted((a, b) => a - b)).toEqual(order)
+  })
+
+  test("compiled: UI SDK's layer is declared before every other, and only in the app sheet", async () => {
+    const css = await build([])
+    const layers = [...css.matchAll(/@layer ([^;{]+)[;{]/g)].map((m) => m[1]?.trim())
+    expect(layers[0]).toBe('ui-sdk')
+    expect(generateCss()['static.css']).not.toContain('@ui-sdk')
   })
 
   test('compiled: resets hold, accent is hover, brand is the blue', async () => {

@@ -161,10 +161,19 @@ for (const { PKG, OWNER, EXPORT } of [
     console.log(`one-owner package OK: ${PKG} is in no eager graph (${reached} entries)`)
 }
 
-// Core reaches Base UI only through the `ui/base-<primitive>` seam (docs/v3/ARCHITECTURE.md, the
+// Core reaches Base UI and UI SDK only through the `ui/base-<primitive>` seam (docs/v3/ARCHITECTURE.md, the
 // declared L1 exceptions), each seam re-exporting its one primitive. Read from the `.d.ts` too, so a
 // type-only import counts.
-const BASE_UI = /^@base-ui\/react(\/|$)/
+const LIBRARY = /^@(?:base-ui\/react|ui-sdk\/(?:react|core))(\/|$)/
+for (const [spec, want] of [
+  ['@base-ui/react/menu', true],
+  ['@ui-sdk/react/menu', true],
+  ['@ui-sdk/core/overlays', true],
+  ['../ui/base-menu.js', false],
+]) {
+  if (LIBRARY.test(spec) !== want)
+    throw new Error(`check-dist-layering library self-check failed on: ${spec}`)
+}
 const built = (dir) =>
   existsSync(dir)
     ? readdirSync(dir, { recursive: true, encoding: 'utf8' })
@@ -176,23 +185,27 @@ const built = (dir) =>
   const core = built(resolve(DIST, 'core'))
   if (core.length === 0) fail('missing dist/core')
   for (const { rel, file } of core) {
-    for (const spec of specifiers(file).filter((s) => BASE_UI.test(s))) {
-      fail(`core/${rel} imports ${spec}: reach Base UI through ui/base-<primitive>`)
+    for (const spec of specifiers(file).filter((s) => LIBRARY.test(s))) {
+      fail(`core/${rel} imports ${spec}: reach the library through ui/base-<primitive>`)
       seamFailed = true
     }
   }
   for (const { rel, file } of built(resolve(DIST, 'ui')).filter((f) =>
     /^base-[a-z-]+\./.test(f.rel),
   )) {
-    const want = `@base-ui/react/${rel.replace(/^base-/, '').replace(/\.(d\.ts|js)$/, '')}`
-    const extra = specifiers(file).filter((s) => s !== want)
+    const primitive = rel.replace(/^base-/, '').replace(/\.(d\.ts|js)$/, '')
+    const found = specifiers(file)
+    const want = found.includes(`@ui-sdk/react/${primitive}`)
+      ? `@ui-sdk/react/${primitive}`
+      : `@base-ui/react/${primitive}`
+    const extra = found.filter((s) => s !== want)
     if (extra.length > 0) {
       fail(`ui/${rel} reaches ${extra.join(', ')} beside ${want}`)
       seamFailed = true
     }
   }
   if (!seamFailed)
-    console.log('core Base UI seam OK: core reaches @base-ui/react through ui/base-* only')
+    console.log('core library seam OK: core reaches Base UI and UI SDK through ui/base-* only')
 }
 
 // Root-barrel re-export guard.

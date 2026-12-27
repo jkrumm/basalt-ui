@@ -12,6 +12,12 @@ import { Dialog } from 'basalt-ui/ui/dialog'
 // @valid
 import { base } from '@base-ui-kit/other'
 // @invalid
+import { Select } from '@ui-sdk/react/select'
+// @invalid
+import { bindPersistentLayer } from '@ui-sdk/core/overlays'
+// @valid
+import { base } from '@ui-sdk-kit/other'
+// @invalid
 import { DayPicker } from 'react-day-picker'
 // @invalid
 import { useVirtualizer } from '@tanstack/react-virtual'

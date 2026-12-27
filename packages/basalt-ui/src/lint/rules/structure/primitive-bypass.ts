@@ -77,7 +77,7 @@
  *   marks component split into its own file); a `.map` of marks under a root a helper component
  *   renders (`<Dots />` returning bare `<circle>`s with no `<g>`) is not read.
  */
-import { child, children, isNode, nameOf, stringOf } from '../../ast'
+import { child, children, isBasaltSource, isNode, nameOf, stringOf } from '../../ast'
 import type { Node, Visitor } from '../../factory'
 import { mergeVisitors } from '../../factory'
 import type { AstForm, RuleEntry } from '../../rule-table'
@@ -1409,10 +1409,6 @@ const chartBodyRoot = form(
     ])
   },
 )
-
-/** `basalt-ui` itself or one of its subpaths: a chart kind imported from elsewhere is the app's own. */
-const isBasaltSource = (source: string): boolean =>
-  source === 'basalt-ui' || source.startsWith('basalt-ui/')
 
 function chartBodyOpening(
   node: Node,

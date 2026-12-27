@@ -297,7 +297,10 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
 
   return (
     header() +
-    '@layer theme, base, basalt, components, utilities;\n' +
+    // UI SDK's cascade layer is declared before every other, so any style of ours wins over it. No static part needs it.
+    (variant === 'app'
+      ? "@import '@ui-sdk/core/layer.css';\n@layer ui-sdk, theme, base, basalt, components, utilities;\n"
+      : '@layer theme, base, basalt, components, utilities;\n') +
     "@import 'tailwindcss';\n" +
     "@import './tokens.css' layer(theme);\n" +
     imports +

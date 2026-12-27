@@ -15,7 +15,7 @@
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, nameOf, stringOf } from '../../ast'
+import { basaltImports, child, children, nameOf, stringOf } from '../../ast'
 
 const NATIVE: ReadonlySet<string> = new Set([
   'button',
@@ -51,9 +51,6 @@ const PARTS: ReadonlySet<string> = new Set([
   'MenuItem',
 ])
 
-const isBasaltSource = (source: string | undefined): boolean =>
-  source === 'basalt-ui' || source?.startsWith('basalt-ui/') === true
-
 const roleOf = (opening: Node): string | undefined => {
   const attr = children(opening, 'attributes').find(
     (entry) => entry.type === 'JSXAttribute' && nameOf(child(entry, 'name')) === 'role',
@@ -71,14 +68,7 @@ const nativeTitle: AstForm = {
     const parts = new Set<string>()
     return {
       ImportDeclaration(node) {
-        if (!isBasaltSource(stringOf(child(node, 'source')))) return
-        for (const spec of children(node, 'specifiers')) {
-          if (spec.type !== 'ImportSpecifier') continue
-          const imported = child(spec, 'imported')
-          const name = nameOf(imported) ?? stringOf(imported)
-          const local = nameOf(child(spec, 'local'))
-          if (name !== undefined && local !== undefined && PARTS.has(name)) parts.add(local)
-        }
+        for (const { name, local } of basaltImports(node)) if (PARTS.has(name)) parts.add(local)
       },
       JSXAttribute(node) {
         if (nameOf(child(node, 'name')) !== 'title') return

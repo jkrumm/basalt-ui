@@ -22,7 +22,7 @@ import { isTestFile, TEMPLATE_HOLE } from '../../factory'
 import type { Node, Visitor } from '../../factory'
 import type { AstForm } from '../../rule-table'
 import { defineRules } from '../../rule-table'
-import { child, children, nameOf, stringOf, unwrapped } from '../../ast'
+import { child, children, isBasaltSource, nameOf, stringOf, unwrapped } from '../../ast'
 
 const TITLE_PARTS: ReadonlySet<string> = new Set([
   'StatCard',
@@ -32,9 +32,6 @@ const TITLE_PARTS: ReadonlySet<string> = new Set([
   'BarList',
 ])
 const TAGS: ReadonlySet<string> = new Set(['t', 'msg'])
-
-const isBasaltSource = (source: string | undefined): boolean =>
-  source === 'basalt-ui' || source?.startsWith('basalt-ui/') === true
 
 /** The static text of a string, template or `t`/`msg` tagged template; anything else is opaque. */
 function textOf(node: Node | undefined): string | undefined {

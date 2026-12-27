@@ -11,9 +11,10 @@
  *
  * Utilities sit above `basalt` in the layer order, so the few declarations that fight a part's
  * utility (cell hairline and nowrap) are `!important`, which layers invert in our favour.
- * The order comes first, so a sheet linked before the app's keeps `basalt` above `base`.
+ * The order comes first, so a sheet linked before the app's keeps `basalt` above `base`
+ * and UI SDK's layer below both.
  */
-@layer theme, base, basalt, components, utilities;
+@layer ui-sdk, theme, base, basalt, components, utilities;
 @layer basalt.table {
   /* the figure a walked spark keeps beside its mark on a phone card; elsewhere the step takes its place */
   [data-slot='table-spark-held'] {

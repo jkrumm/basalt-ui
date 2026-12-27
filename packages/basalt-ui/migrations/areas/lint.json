@@ -47,6 +47,28 @@
       "verify": "basalt-ui lint prints no site-copy warning"
     },
     {
+      "id": "lint-boundary-ui-sdk",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/import-boundary also refuses @ui-sdk/react and @ui-sdk/core",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "basalt-ui is moving its parts to UI SDK, so it is held as Base UI is: import the part from basalt-ui/ui/<name>. A part basalt does not ship keeps the import under a line waiver with a reason",
+      "verify": "basalt-ui lint passes with no basalt/import-boundary finding"
+    },
+    {
+      "id": "lint-old-anatomy",
+      "since": "next",
+      "kind": "manual",
+      "from": "peer:oxlint",
+      "to": "basalt/old-anatomy at warn",
+      "profiles": ["site", "bridge", "parts", "app"],
+      "manual": true,
+      "note": "run basalt-ui sync to take the rule. A data-slot passed to a part imported from basalt-ui is a finding: the slot belongs to the part, so mark the part with an attribute of your own (data-testid) or wrap it in an element of yours. basalt-ui lint prints the finding without failing and the edit hook ignores it; a later release may make it an error. A line that has to stay is waived with // oxlint-disable-next-line basalt/old-anatomy -- <why>. An oxlint run with --deny-warnings fails on it at once",
+      "verify": "basalt-ui lint prints no old-anatomy warning"
+    },
+    {
       "id": "lint-short-hex",
       "since": "3.60.0",
       "kind": "manual",

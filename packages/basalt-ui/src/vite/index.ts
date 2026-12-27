@@ -120,7 +120,7 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
  */
 const REACT_CHUNK = /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/
 const ENGINES_CHUNK =
-  /node_modules[\\/](?:@base-ui|@floating-ui|@tanstack[\\/](?:charts|react-table|table-core|react-virtual|virtual-core)|d3-[a-z-]+)[\\/]/
+  /node_modules[\\/](?:@base-ui|@ui-sdk|@floating-ui|@tanstack[\\/](?:charts|react-table|table-core|react-virtual|virtual-core)|d3-[a-z-]+)[\\/]/
 const CHARTS_CHUNK = /node_modules[\\/]basalt-ui[\\/]dist[\\/](?:tokens|charts)[\\/]/
 const INITIAL = ['$initial' as const]
 

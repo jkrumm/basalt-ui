@@ -1,6 +1,7 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
 /* basalt-ui 3.0.0 — `bun packages/basalt-ui/src/css/generate.ts` */
-@layer theme, base, basalt, components, utilities;
+@import '@ui-sdk/core/layer.css';
+@layer ui-sdk, theme, base, basalt, components, utilities;
 @import 'tailwindcss';
 @import './tokens.css' layer(theme);
 @import './fonts.css';

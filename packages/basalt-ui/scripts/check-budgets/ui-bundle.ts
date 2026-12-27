@@ -44,17 +44,22 @@ export function reExportNamed(path: string, names: readonly string[]): string {
   return `export { ${names.join(', ')} } from '${join(SRC, path)}'`
 }
 
-/** One production build of a source string. Peers bundled; the real closure is what gets counted. */
-export function bundleSource(source: string): Promise<AppBundle> {
-  let built = bundles.get(source)
-  if (built === undefined) bundles.set(source, (built = cached(source, () => buildSource(source))))
+/**
+ * One production build of a source string. Peers bundled; the real closure is what gets counted, less
+ * the packages `external` leaves out (no budget row passes one).
+ */
+export function bundleSource(source: string, external: readonly RegExp[] = []): Promise<AppBundle> {
+  const key = external.length === 0 ? source : `${source}\n// external: ${external.join(' ')}`
+  let built = bundles.get(key)
+  if (built === undefined)
+    bundles.set(key, (built = cached(key, () => buildSource(source, external))))
   return built
 }
 
 /** Builds by source string: the chart rows subtract one three-kind fixture seven times. */
 const bundles = new Map<string, Promise<AppBundle>>()
 
-async function buildSource(source: string): Promise<AppBundle> {
+async function buildSource(source: string, external: readonly RegExp[]): Promise<AppBundle> {
   const graph = new Set<string>()
   const entry: Plugin = {
     name: 'g1-virtual-entry',
@@ -74,7 +79,7 @@ async function buildSource(source: string): Promise<AppBundle> {
       write: false,
       minify: true,
       lib: { entry: VIRTUAL, formats: ['es'] },
-      rolldownOptions: { cwd: PKG_ROOT },
+      rolldownOptions: { cwd: PKG_ROOT, external: [...external] },
     },
   })
   const bundle = Array.isArray(result) ? result[0] : result

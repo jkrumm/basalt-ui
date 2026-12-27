@@ -11,7 +11,7 @@ import { basename, dirname, resolve } from 'node:path'
 import { SLOTS } from '../../ui/slots'
 import { BUDGET_PATH, countedFigure } from '../budget'
 import type { Budget } from '../budget'
-import { droppedSlots } from '../eject/dropped-slots'
+import { droppedSlots, markOf } from '../eject/dropped-slots'
 import { basePath, countRows, isBlockRow, rowsOfRoot } from '../eject/ledger'
 import type { EjectedRow } from '../eject/ledger'
 import { appTsconfig } from '../eject/tsconfig'
@@ -89,7 +89,7 @@ function rowFindings(ctx: Ctx, root: string, name: string, row: EjectedRow): str
         : ''
     for (const slot of droppedSlots(name, text, ctx.pkgRoot)) {
       findings.push(
-        `${row.path} dropped the data-slot "${slot}" SLOTS lists for ${name}: render it again (slot names are frozen)${leave}`,
+        `${row.path} dropped the ${markOf(name)} "${slot}" SLOTS lists for ${name}: render it again (slot names are frozen)${leave}`,
       )
     }
   }

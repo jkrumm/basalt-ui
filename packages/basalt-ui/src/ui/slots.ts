@@ -121,5 +121,11 @@ export const SLOTS = {
   'virtual-list': ['virtual-list'],
 } as const
 
+/**
+ * The modules on UI SDK: each part by its name, which its element carries as `data-name`, to the
+ * `data-slot` UI SDK gives it. A module that is not here writes its parts' slots itself.
+ */
+export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {}
+
 /** A `basalt-ui/ui/*` module name. */
 export type SlotModule = keyof typeof SLOTS
