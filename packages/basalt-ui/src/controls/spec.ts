@@ -62,6 +62,10 @@ type WidgetMemberHandle<T, M> = MemberHandle<T, M> & { readonly scope: 'widget' 
  * field makes one it refuses. A multi or range handle takes `options` and `facets` by member (a
  * multi's `'a'`, a range's `'7d'`), the way its handle lists them.
  *
+ * Options that depend on a query need no special control: call `filter()` during render with the
+ * options the data allows. A spec is a plain value, so no `defineControlKind` or memo is needed.
+ * Give an option without data `{ disabled: true, reason }`.
+ *
  * @useWhen you bind a global, page or widget field to a filter slot
  * @neverWhen you need a control the kinds do not cover (use `defineControlKind`, or `filters.custom` for one alone in its slot)
  * @instead filters, defineControlKind
@@ -71,6 +75,16 @@ type WidgetMemberHandle<T, M> = MemberHandle<T, M> & { readonly scope: 'widget' 
  * filter(globals.field.range, 'Range') // for a page bar or the shell
  * filter(plan.widget.week.start, 'Week', { as: 'date-stepper', unit: 'week', now: AS_OF }) // a fixed clock
  * filter(globals.field.tags, 'Tags', { options: [{ value: 'api', label: 'API' }] }) // a multi
+ * // in a component: an option the query data does not back yet
+ * filter(page.field.view, 'View', {
+ *   as: 'segmented',
+ *   options: [
+ *     { value: 'all', label: 'All' },
+ *     runs.data?.some((r) => r.live)
+ *       ? { value: 'live', label: 'Live' }
+ *       : { value: 'live', label: 'Live', disabled: true, reason: 'No live run' },
+ *   ],
+ * })
  */
 export function filter<T>(
   handle: WidgetHandle<T>,

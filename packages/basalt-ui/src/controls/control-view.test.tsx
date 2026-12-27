@@ -9,6 +9,7 @@ import { ControlView } from './control-view'
 import type { ControlPresentation } from './contract'
 import { defineControlKind } from './control-kind'
 import { memoryHandle, widgetHandle } from './control-view.handles'
+import { filters } from './filter-slot'
 import { filter } from './spec'
 
 afterEach(cleanup)
@@ -437,6 +438,26 @@ describe('a disabled option', () => {
     expect(control.compareDocumentPosition(glyph) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     fireEvent.click(glyph)
     expect(panelOf('What View means').textContent).toContain('Candidate: No candidate run yet')
+  })
+
+  test('options built in render from query data enable and disable on the next render', () => {
+    const handle = memoryHandle<string>('view', 'live', { kind: 'enum', options: VIEW })
+    function Bar({ hasCandidate }: { hasCandidate: boolean }) {
+      const options = [
+        { value: 'live', label: 'Live' },
+        hasCandidate
+          ? { value: 'candidate', label: 'Candidate' }
+          : { value: 'candidate', label: 'Candidate', disabled: true as const, reason: 'No run' },
+      ]
+      return filters([filter(handle, 'View', { as: 'segmented', options })]).render()
+    }
+    const { getByRole, rerender } = show(<Bar hasCandidate={false} />)
+    const candidate = () => getByRole('button', { name: 'Candidate' })
+    expect(candidate().hasAttribute('data-disabled')).toBe(true)
+    rerender(<Bar hasCandidate />)
+    expect(candidate().hasAttribute('data-disabled')).toBe(false)
+    fireEvent.click(candidate())
+    expect(handle.writes).toEqual(['candidate'])
   })
 
   test('a counted option keeps disabled', () => {
