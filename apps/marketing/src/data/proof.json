@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "832eddddb9a2",
+      "watch": "18237bed87bf",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -174,7 +174,7 @@
           "file": "dashboard-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 120839
+          "bytes": 123174
         },
         {
           "viewport": "desktop",
@@ -183,7 +183,7 @@
           "file": "dashboard-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 123154
+          "bytes": 125000
         },
         {
           "viewport": "desktop",
@@ -192,7 +192,7 @@
           "file": "dashboard-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 115830
+          "bytes": 118074
         },
         {
           "viewport": "desktop",
@@ -201,7 +201,7 @@
           "file": "dashboard-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 118762
+          "bytes": 120488
         },
         {
           "viewport": "phone",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "91f28d702d98",
+      "watch": "4433c2931cf8",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -255,7 +255,7 @@
           "file": "overview-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 96292
+          "bytes": 97863
         },
         {
           "viewport": "desktop",
@@ -264,7 +264,7 @@
           "file": "overview-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 98872
+          "bytes": 99654
         },
         {
           "viewport": "desktop",
@@ -273,7 +273,7 @@
           "file": "overview-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 92397
+          "bytes": 93831
         },
         {
           "viewport": "desktop",
@@ -282,7 +282,7 @@
           "file": "overview-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 98296
+          "bytes": 98928
         },
         {
           "viewport": "phone",
@@ -291,7 +291,7 @@
           "file": "overview-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 35436
+          "bytes": 35259
         },
         {
           "viewport": "phone",
@@ -300,7 +300,7 @@
           "file": "overview-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 37720
+          "bytes": 37446
         },
         {
           "viewport": "phone",
@@ -309,7 +309,7 @@
           "file": "overview-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 33178
+          "bytes": 32948
         },
         {
           "viewport": "phone",
@@ -318,13 +318,13 @@
           "file": "overview-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 37140
+          "bytes": 36926
         }
       ]
     },
     {
       "id": "table",
-      "watch": "e5d3790d65cc",
+      "watch": "df50af751858",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -336,7 +336,7 @@
           "file": "table-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 111029
+          "bytes": 113378
         },
         {
           "viewport": "desktop",
@@ -345,7 +345,7 @@
           "file": "table-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 142492
+          "bytes": 144118
         },
         {
           "viewport": "desktop",
@@ -354,7 +354,7 @@
           "file": "table-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 101521
+          "bytes": 103744
         },
         {
           "viewport": "desktop",
@@ -363,7 +363,7 @@
           "file": "table-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 139568
+          "bytes": 141374
         },
         {
           "viewport": "phone",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "e5d3790d65cc",
+      "watch": "df50af751858",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -417,7 +417,7 @@
           "file": "board-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 132257
+          "bytes": 134500
         },
         {
           "viewport": "desktop",
@@ -426,7 +426,7 @@
           "file": "board-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 121668
+          "bytes": 123450
         },
         {
           "viewport": "desktop",
@@ -435,7 +435,7 @@
           "file": "board-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 124378
+          "bytes": 126671
         },
         {
           "viewport": "desktop",
@@ -444,7 +444,7 @@
           "file": "board-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 117106
+          "bytes": 118848
         },
         {
           "viewport": "phone",
@@ -453,7 +453,7 @@
           "file": "board-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 40304
+          "bytes": 40143
         },
         {
           "viewport": "phone",
@@ -462,7 +462,7 @@
           "file": "board-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 37748
+          "bytes": 37302
         },
         {
           "viewport": "phone",
@@ -471,7 +471,7 @@
           "file": "board-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37742
+          "bytes": 37660
         },
         {
           "viewport": "phone",
@@ -480,13 +480,13 @@
           "file": "board-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 35030
+          "bytes": 35160
         }
       ]
     },
     {
       "id": "charts",
-      "watch": "31fe15cf67a0",
+      "watch": "9a5319cfadce",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -498,7 +498,7 @@
           "file": "charts-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 124954
+          "bytes": 127324
         },
         {
           "viewport": "desktop",
@@ -507,7 +507,7 @@
           "file": "charts-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 129804
+          "bytes": 131626
         },
         {
           "viewport": "desktop",
@@ -516,7 +516,7 @@
           "file": "charts-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 119952
+          "bytes": 122136
         },
         {
           "viewport": "desktop",
@@ -525,7 +525,7 @@
           "file": "charts-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 123578
+          "bytes": 125316
         },
         {
           "viewport": "phone",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "e6f941b64390",
+      "watch": "ce1ce0a0d661",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -579,7 +579,7 @@
           "file": "chat-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 61897
+          "bytes": 78379
         },
         {
           "viewport": "desktop",
@@ -588,7 +588,7 @@
           "file": "chat-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 60466
+          "bytes": 70810
         },
         {
           "viewport": "desktop",
@@ -597,7 +597,7 @@
           "file": "chat-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 58660
+          "bytes": 75771
         },
         {
           "viewport": "desktop",
@@ -606,7 +606,7 @@
           "file": "chat-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 59416
+          "bytes": 69298
         },
         {
           "viewport": "phone",
@@ -615,7 +615,7 @@
           "file": "chat-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 39471
+          "bytes": 44126
         },
         {
           "viewport": "phone",
@@ -624,7 +624,7 @@
           "file": "chat-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 34012
+          "bytes": 37596
         },
         {
           "viewport": "phone",
@@ -633,7 +633,7 @@
           "file": "chat-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37555
+          "bytes": 42813
         },
         {
           "viewport": "phone",
@@ -642,13 +642,13 @@
           "file": "chat-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 32780
+          "bytes": 36690
         }
       ]
     },
     {
       "id": "forms",
-      "watch": "e7dc94b36f39",
+      "watch": "3f9ee6bfa42c",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -660,7 +660,7 @@
           "file": "forms-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 87796
+          "bytes": 90164
         },
         {
           "viewport": "desktop",
@@ -669,7 +669,7 @@
           "file": "forms-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 78150
+          "bytes": 80056
         },
         {
           "viewport": "desktop",
@@ -678,7 +678,7 @@
           "file": "forms-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 82626
+          "bytes": 84897
         },
         {
           "viewport": "desktop",
@@ -687,7 +687,7 @@
           "file": "forms-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 74618
+          "bytes": 76386
         },
         {
           "viewport": "phone",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "ba4dbc5a0",
+      "source": "0b9a0d580",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 112568
+          "bytes": 105660
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 102658
+          "bytes": 99264
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 105027
+          "bytes": 98545
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 94236
+          "bytes": 91380
         },
         {
           "viewport": "phone",
@@ -858,7 +858,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 58474
+          "bytes": 57914
         },
         {
           "viewport": "phone",
@@ -867,7 +867,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 45098
+          "bytes": 44602
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 54642
+          "bytes": 54151
         },
         {
           "viewport": "phone",
@@ -885,13 +885,13 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 41308
+          "bytes": 41148
         }
       ]
     },
     {
       "id": "obsidian",
-      "source": "123ce9e",
+      "source": "205fcfb",
       "route": "/Garden/Planting%20plan",
       "alt": "The Basalt Obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -972,7 +972,7 @@
     },
     {
       "id": "draw",
-      "source": "e4c81e2",
+      "source": "3d94720",
       "route": "/",
       "alt": "The Basalt Draw workspace with a made-up flow diagram open",
       "accent": "blue",
@@ -984,7 +984,7 @@
           "file": "draw-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 55051
+          "bytes": 54998
         },
         {
           "viewport": "desktop",
@@ -993,7 +993,7 @@
           "file": "draw-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 56610
+          "bytes": 56394
         },
         {
           "viewport": "desktop",
@@ -1002,7 +1002,7 @@
           "file": "draw-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 50194
+          "bytes": 51217
         },
         {
           "viewport": "desktop",
@@ -1011,7 +1011,7 @@
           "file": "draw-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 50896
+          "bytes": 52466
         },
         {
           "viewport": "phone",
@@ -1020,7 +1020,7 @@
           "file": "draw-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 26125
+          "bytes": 25601
         },
         {
           "viewport": "phone",
@@ -1029,7 +1029,7 @@
           "file": "draw-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 23362
+          "bytes": 22832
         },
         {
           "viewport": "phone",
@@ -1038,7 +1038,7 @@
           "file": "draw-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 24248
+          "bytes": 23965
         },
         {
           "viewport": "phone",
@@ -1047,7 +1047,7 @@
           "file": "draw-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 21444
+          "bytes": 20892
         }
       ]
     }
