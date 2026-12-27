@@ -2,7 +2,7 @@
 export const SHOWCASE = {
   title: "Components | Basalt UI",
   description: (total: number): string =>
-    `The ${total} components of basalt-ui by area: app shell, tables, charts, cards, forms, AI chat and static site parts, each area shown working and each part linked to its reference.`,
+    `The ${total} components of basalt-ui by area: app shell, tables, charts, forms, AI chat and static site parts, each shown working and linked to its reference.`,
   heading: "Components",
   lead: (count: number, areas: number): string =>
     `${count} components in ${areas} areas, each shown working.`,

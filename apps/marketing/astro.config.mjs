@@ -127,6 +127,7 @@ export default defineConfig({
       shareImages: { mark: "public/apple-touch-icon.png" },
       crawl: {
         disallow: [],
+        headIssues: "error",
         llms: {
           title: "Basalt UI",
           summary:
