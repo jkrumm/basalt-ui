@@ -98,11 +98,38 @@ function makePointerEvent(win: Win): typeof PointerEvent {
   return PointerEventShim as unknown as typeof PointerEvent
 }
 
+/** Marks a popover the shims showed. jsdom's own stylesheet hides every `[popover]` and has no `:popover-open`. */
+const SHOWN = 'data-basalt-popover-shown'
+
+/** Undoes that hiding for a shown popover, once per document. */
+function showRule(doc: Document): void {
+  if (doc.head.querySelector(`style[${SHOWN}]`) !== null) return
+  const style = doc.createElement('style')
+  style.setAttribute(SHOWN, '')
+  style.textContent = `[popover][${SHOWN}]:not([hidden]) { display: block; }`
+  doc.head.append(style)
+}
+
 /**
- * The Popover API as no-ops: a popup's open state is a layout-and-focus fact jsdom and happy-dom do not
- * model, so a hover that opens one (InfoHint's 150 ms timer) must not throw at its call site.
+ * The Popover API as far as a test can see it: no top layer and no events (a popup's open state is a
+ * layout-and-focus fact jsdom and happy-dom do not model), only the mark that keeps a shown popup in
+ * the accessibility tree, so `getByRole` finds its contents.
  */
-const popoverNoop = (): void => {}
+function showPopover(this: Element): void {
+  showRule(this.ownerDocument)
+  this.setAttribute(SHOWN, '')
+}
+
+function hidePopover(this: Element): void {
+  this.removeAttribute(SHOWN)
+}
+
+function togglePopover(this: Element, force?: boolean): boolean {
+  const open = force ?? !this.hasAttribute(SHOWN)
+  if (open) showPopover.call(this)
+  else hidePopover.call(this)
+  return open
+}
 
 /** Defines `key` on `target` only when it is absent; reports whether it wrote. */
 function define(target: object, key: PropertyKey, value: unknown): void {
@@ -153,6 +180,36 @@ function inspectOneLine(win: Win): void {
 }
 
 /**
+ * Under Bun with jsdom, `AbortController` stays the runtime's while nodes are jsdom's, and jsdom refuses
+ * a foreign `signal` in `addEventListener` (UI SDK passes one when a popup opens). Vitest bridges the
+ * two itself, so there the signal is already jsdom's and nothing is installed.
+ */
+function bridgeAbortSignals(win: Win): void {
+  if (new AbortController().signal instanceof win.AbortSignal) return
+  const native = win.EventTarget.prototype.addEventListener
+  if (isMarked(native)) return
+  const isOwn = (signal: unknown): boolean => signal instanceof win.AbortSignal
+  win.EventTarget.prototype.addEventListener = mark(function (
+    this: EventTarget,
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ): void {
+    const signal = typeof options === 'object' ? options.signal : undefined
+    if (typeof options !== 'object' || signal === undefined || isOwn(signal)) {
+      native.call(this, type, listener, options)
+      return
+    }
+    if (signal.aborted) return
+    const { signal: _foreign, ...rest } = options
+    native.call(this, type, listener, rest)
+    signal.addEventListener('abort', () => this.removeEventListener(type, listener, rest), {
+      once: true,
+    })
+  })
+}
+
+/**
  * Installs `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `scrollTo` (window and element),
  * `PointerEvent` and the Popover API (`showPopover`, `hidePopover`, `togglePopover`) on the current `window`
  * and `globalThis`, and prints a DOM node, a collection, an event, the window or a style declaration as one line.
@@ -185,9 +242,9 @@ export function installDomShims(): void {
   both('IntersectionObserver', IntersectionObserverShim)
   both('matchMedia', matchMediaShim)
   both('PointerEvent', makePointerEvent(win))
-  define(win.HTMLElement.prototype, 'showPopover', mark(popoverNoop))
-  define(win.HTMLElement.prototype, 'hidePopover', mark(popoverNoop))
-  define(win.HTMLElement.prototype, 'togglePopover', mark(popoverNoop))
+  define(win.HTMLElement.prototype, 'showPopover', mark(showPopover))
+  define(win.HTMLElement.prototype, 'hidePopover', mark(hidePopover))
+  define(win.HTMLElement.prototype, 'togglePopover', mark(togglePopover))
 
   // jsdom ships `window.scrollTo` as a "not implemented" stub that logs through the virtual console
   // (a `console.error` the isomorphic harness counts as a failure), so it is replaced once; happy-dom
@@ -206,5 +263,6 @@ export function installDomShims(): void {
     'scrollIntoView',
     mark(() => {}),
   )
+  if (runner === 'jsdom') bridgeAbortSignals(win)
   inspectOneLine(win)
 }

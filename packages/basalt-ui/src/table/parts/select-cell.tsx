@@ -6,8 +6,8 @@
  * above.
  *
  * Law (I10): Enter and a tap in the control never activate the row. The row keyboard already
- * ignores keys and clicks from a nested control; the wrapper also stops the portalled popup's
- * clicks, which React bubbles through the tree to the row. The control is a tab stop only in the
+ * ignores keys and clicks from a nested control; the wrapper also stops the popup's
+ * clicks, which bubble to the row. The control is a tab stop only in the
  * focused row of a table whose rows rove.
  *
  * At rest the control reads as the cell's text: `table.css` drops its border, ground and chevron
@@ -42,8 +42,10 @@ const stop = (event: SyntheticEvent): void => event.stopPropagation()
 function onKey(event: KeyboardEvent<HTMLElement>): void {
   event.stopPropagation()
   const control = event.target
-  // A key from the open, portalled list bubbles here through React; the list keeps its own keys.
+  // A key from the open list bubbles here, drawn in place (`Select`) or portalled (`Combobox`); the
+  // list keeps its own keys.
   if (!(control instanceof HTMLElement) || !event.currentTarget.contains(control)) return
+  if (control.closest('[role="listbox"]') !== null) return
   if (control.getAttribute('aria-expanded') === 'true') return
   const trigger = control.closest('[data-slot="select-trigger"]') === control
   if (event.key !== 'F2' && !(event.key === 'Enter' && trigger)) return

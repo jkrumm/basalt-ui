@@ -122,8 +122,8 @@ describe('Select, NativeSelect, Combobox and Autocomplete', () => {
           const popup = await page.raw.evaluate(() => {
             const el = document.querySelector<HTMLElement>('[data-slot="select-content"]')!
             const r = el.getBoundingClientRect()
-            // Base UI sizes the popup to its room and scrolls the list inside it
-            const list = el.querySelector<HTMLElement>('[role="listbox"]')!
+            // the popup is the listbox and scrolls its own rows
+            const list = el
             return {
               top: r.top,
               bottom: r.bottom,

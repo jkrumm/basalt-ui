@@ -585,22 +585,25 @@ const COMMANDS = defineCommands({
 })
 
 /** The Ops group as drawn: its header, then each row's label and the slots inside it. */
+/** A part of the list: basalt's slot, or its name where UI SDK owns the slot. */
+const marked = (part: string): string => `[data-slot="${part}"], [data-name="${part}"]`
+
 const anatomy = (): string[] => {
-  const header = [...document.querySelectorAll('[data-slot="option-group-label"]')].find(
+  const header = [...document.querySelectorAll(marked('option-group-label'))].find(
     (el) => el.textContent === 'Ops',
   )
-  const group = header?.closest('[data-slot="option-group"]')
-  const rows = [...(group?.querySelectorAll('[data-slot="option-row"]') ?? [])]
+  const group = header?.closest(marked('option-group'))
+  const rows = [...(group?.querySelectorAll(marked('option-row')) ?? [])]
   return [
     `header ${header?.textContent ?? 'missing'}`,
     ...rows.map((row) =>
       [
-        row.querySelector('[data-slot="option-label"]')?.textContent,
+        row.querySelector(marked('option-label'))?.textContent,
         row.querySelector('[data-icon="rocket"]') === null ? 'no icon' : 'icon',
         // The palette selects nothing, so it draws no check slot; the rest of the row is shared.
         ...[...row.querySelectorAll('[data-slot]')]
-          .map((el) => el.getAttribute('data-slot'))
-          .filter((slot) => slot !== 'option-check'),
+          .map((el) => el.getAttribute('data-name') ?? el.getAttribute('data-slot'))
+          .filter((slot) => slot !== 'option-check' && slot !== 'select-item-indicator'),
       ].join(' '),
     ),
   ]

@@ -160,6 +160,9 @@ describe('SelectCell', () => {
     })
     const option = await screen.findByRole('option', { name: 'Travel' })
     await act(async () => {
+      fireEvent.pointerMove(option)
+    })
+    await act(async () => {
       fireEvent.keyDown(option, { key: 'Enter' })
     })
     expect(commit).toHaveBeenCalledTimes(2)

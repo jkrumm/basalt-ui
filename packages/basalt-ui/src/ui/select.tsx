@@ -1,12 +1,22 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
-import { Select as BaseSelect } from '@base-ui/react/select'
+import {
+  Select as UiSelect,
+  SelectContent as UiSelectContent,
+  SelectGroup as UiSelectGroup,
+  SelectGroupLabel as UiSelectGroupLabel,
+  SelectItem as UiSelectItem,
+  SelectItemIndicator as UiSelectItemIndicator,
+  SelectItemText as UiSelectItemText,
+  SelectTrigger as UiSelectTrigger,
+  SelectValue as UiSelectValue,
+} from '@ui-sdk/react/select'
+import type { SelectProps as UiSelectProps } from '@ui-sdk/react/select'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { createContext, useContext } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useState } from 'react'
+import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
-import { usePopupLandmark } from '../core/popup-landmark'
 import { base } from '../core/messages/base'
 import { select } from '../core/messages/select'
 import { useMessages } from '../core/messages/use-messages'
@@ -21,6 +31,8 @@ import type { ListItems, ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
+import { useFieldBridge, useFieldBridgeRoot } from './field-bridge'
+import { inheritPopupSizes } from './popup-size-vars'
 import { ListSheet } from './list-sheet'
 import {
   OverlayProvider,
@@ -45,6 +57,9 @@ export type { ListVirtual } from '../core/list/engine'
 // `NativeSelect` lives in `./native-select`, so a bundler can load it without this module.
 export { NativeSelect, nativeSelectVariants } from './native-select'
 export type { NativeSelectProps } from './native-select'
+
+// Before the first UI SDK popup of the page registers them.
+inheritPopupSizes()
 
 /**
  * The `Select` cva table: the box a trigger fills. A width class on `Select` sizes the box and the
@@ -83,7 +98,7 @@ export const selectTriggerVariants = cva(
  * selectContentVariants()
  */
 export const selectContentVariants = cva(
-  'max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-1 shadow-overlay outline-none',
+  'max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-1 text-start font-normal tracking-normal whitespace-normal normal-case text-foreground shadow-overlay outline-none',
 )
 
 /**
@@ -107,20 +122,20 @@ export const selectItemVariants = cva(
 )
 
 /**
- * Every `data-slot` the parts form renders, in export order. Read by the generator for `SLOTS`. The
- * `options` form draws the list engine's slots for its rows instead (`option-row`, `option-group`,
- * `option-group-label`, `option-status`) and, when it searches, `select-search`; those are not
- * parts.
+ * Each part's `data-name` to the `data-slot` UI SDK gives its element. Read by the generator for
+ * `SLOTS` and `UI_SDK_PARTS`. The `options` form names its rows in `data-name` too (`option-row`,
+ * `option-group`, `option-group-label`); when it searches it draws the list engine's slots and
+ * `select-search`. Those are not parts.
  */
-export const selectParts = [
-  'select',
-  'select-trigger',
-  'select-value',
-  'select-content',
-  'select-item',
-  'select-group',
-  'native-select',
-] as const
+export const selectParts = {
+  select: 'select',
+  'select-trigger': 'select-trigger',
+  'select-value': 'select-value',
+  'select-content': 'select-content',
+  'select-item': 'select-item',
+  'select-group': 'select-group',
+  'native-select': 'native-select',
+} as const
 
 type Layout = {
   /** Layout only (`w-full`, `w-40`, `flex-1`). Height belongs to `size`. */
@@ -133,12 +148,48 @@ export type SelectName = { 'aria-label': string } | { 'aria-labelledby': string 
 /** One choice: the shared `ListOption` (value, label, description, icon or avatar, keywords, hint). */
 export type SelectOption<Value = string> = ListOption<Value>
 
-type SelectRootProps<Value> = Omit<
-  BaseSelect.Root.Props<Value, false>,
-  'children' | 'items' | 'multiple'
->
+/** What the value callbacks report: UI SDK's details, `reason`, `cancel()` and `canceled`. */
+export type SelectChangeDetails = Parameters<NonNullable<UiSelectProps['onValueChange']>>[1]
+/** What `onOpenChange` reports: the same shape, with its own reasons. */
+export type SelectOpenChangeDetails = Parameters<NonNullable<UiSelectProps['onOpenChange']>>[1]
 
-type OpenDetails = Parameters<NonNullable<BaseSelect.Root.Props<unknown, false>['onOpenChange']>>[1]
+type SelectRootProps<Value> = {
+  value?: Value | null | undefined
+  defaultValue?: Value | null | undefined
+  onValueChange?: ((value: Value | null, details: SelectChangeDetails) => void) | undefined
+  open?: boolean | undefined
+  defaultOpen?: boolean | undefined
+  onOpenChange?: ((open: boolean, details: SelectOpenChangeDetails) => void) | undefined
+  onOpenChangeComplete?: ((open: boolean) => void) | undefined
+  disabled?: boolean | undefined
+  readOnly?: boolean | undefined
+  required?: boolean | undefined
+  name?: string | undefined
+  /** The id of the trigger. */
+  id?: string | undefined
+  /** The id of a form the value submits with, when the select sits outside it. */
+  form?: string | undefined
+  autoComplete?: string | undefined
+  /** Locks the page behind the open list. A sheet is never modal. */
+  modal?: boolean | undefined
+  isItemEqualToValue?: ((item: Value, value: Value) => boolean) | undefined
+  /** The trigger's text for an object value with no label of its own. */
+  itemToStringLabel?: ((value: Value) => string) | undefined
+  /** The string a non-string value is identified and submitted by. */
+  itemToStringValue?: ((value: Value) => string) | undefined
+}
+
+/** A value to label map, or a list of them: what the closed trigger shows for a value. */
+export type SelectItems =
+  | Record<string, ReactNode>
+  | ReadonlyArray<{ value: unknown; label: ReactNode }>
+  | ReadonlyArray<{ items: ReadonlyArray<{ value: unknown; label: ReactNode }> }>
+
+/** An `items` list with its groups opened. */
+function itemEntries(items: SelectItems): ReadonlyArray<{ value: unknown; label: ReactNode }> {
+  if (!Array.isArray(items)) return []
+  return items.flatMap((entry) => ('items' in entry ? entry.items : [entry]))
+}
 
 type SelectShared<Value> = SelectRootProps<Value> &
   Layout &
@@ -189,7 +240,7 @@ export type SelectProps<Value = string> =
       empty?: never
       virtual?: never
       /** Label lookup for `SelectValue`, so the closed trigger shows a label before the popup has mounted. */
-      items?: BaseSelect.Root.Props<Value, false>['items']
+      items?: SelectItems
       children: ReactNode
     })
 
@@ -206,10 +257,39 @@ function TriggerLabel({ option }: { option: Pick<SelectOption, 'label' | 'icon'>
   )
 }
 
-/** The trigger's label for an option: its icon and label, never the description. */
-function triggerItem<Value>(option: SelectOption<Value>): { value: Value; label: ReactNode } {
-  if (option.icon === undefined) return { value: option.value, label: option.label }
-  return { value: option.value, label: <TriggerLabel option={option} /> }
+/** The string a value is identified and submitted by: itself, or its `value`, or its JSON. */
+function serialize(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'string') return value
+  if (typeof value === 'object' && 'value' in value) return serialize(value.value)
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
+/** The label `items` gives a value, `undefined` when it names none. */
+function itemLabel(
+  items: SelectItems | undefined,
+  value: unknown,
+  equal: (item: unknown, value: unknown) => boolean,
+): ReactNode {
+  if (items === undefined) return undefined
+  if (Array.isArray(items))
+    return itemEntries(items).find((item) => equal(item.value, value))?.label
+  return (items as Record<string, ReactNode>)[serialize(value)]
+}
+
+/** The row's label: UI SDK drops a passed `data-slot`, so the part keeps basalt's name in `data-name`. */
+function RowText({
+  className,
+  children,
+}: {
+  className?: string
+  children?: ReactNode
+}): ReactElement {
+  return (
+    <UiSelectItemText data-name="option-label" {...(className !== undefined && { className })}>
+      {() => <>{children}</>}
+    </UiSelectItemText>
+  )
 }
 
 /** One option of the options form: the shared row, its label as the item text. */
@@ -221,33 +301,59 @@ function SelectRow<Value>({
   size: RowSize
 }): ReactElement {
   return (
-    <BaseSelect.Item
+    <UiSelectItem<Value>
       value={option.value}
       disabled={option.disabled ?? false}
-      data-slot="option-row"
+      {...(typeof option.label === 'string' && { label: option.label })}
+      data-name="option-row"
       className={selectItemVariants({ size: size === 'sm' ? 'sm' : 'md' })}
     >
       <OptionRowBody
         option={option}
         size={size}
-        Text={BaseSelect.ItemText}
-        check={<BaseSelect.ItemIndicator render={<CheckMark />} />}
+        Text={RowText}
+        check={
+          <UiSelectItemIndicator className="flex">
+            <CheckMark />
+          </UiSelectItemIndicator>
+        }
       />
-    </BaseSelect.Item>
+    </UiSelectItem>
   )
 }
 
-/** The root's `size`, for a trigger composed from parts. */
-const SelectSize = createContext<VariantProps<typeof selectTriggerVariants>['size']>(undefined)
+/** What the root hands a trigger and its value, the parts form's included. */
+type SelectState = {
+  size: VariantProps<typeof selectTriggerVariants>['size']
+  id: string | undefined
+  value: unknown
+  name: string | undefined
+  disabled: boolean
+  serialize: (value: unknown) => string
+  equal: (item: unknown, value: unknown) => boolean
+  /** The label of a value the closed trigger shows, `undefined` to leave it to the library. */
+  label: (value: unknown) => ReactNode
+  /** The label `items` gives `null`: what the trigger says while nothing is selected. */
+  blank: ReactNode
+}
+
+const SelectContext = createContext<SelectState | null>(null)
+
+/** The parts read the root's state, so one outside a `Select` is a mistake to say out loud. */
+function useSelectState(): SelectState {
+  const state = useContext(SelectContext)
+  if (state === null) throw new Error('A Select part must be used inside <Select>.')
+  return state
+}
 
 /**
- * A single-choice select on Base UI. Which job, which part: fewer than 10 known values, `Select`;
+ * A single-choice select on UI SDK. Which job, which part: fewer than 10 known values, `Select`;
  * row-level or an OS picker on phones, `NativeSelect`; search, async, multi or 50+ options,
  * `Combobox`; free text with suggestions, `Autocomplete`.
  *
  * Give `options` for the common case, or compose parts when an item has its own layout. The trigger
- * is named by type: pass `aria-label` or `aria-labelledby`. Works with no provider and joins a Base
- * UI `Field` when wrapped in one.
+ * is named by type: pass `aria-label` or `aria-labelledby`. Works with no provider and joins a
+ * `Field` when wrapped in one.
  *
  * @useWhen a person picks one of fewer than 10 known values
  * @neverWhen the list is searchable, async, multi-select or 50 or more options (Combobox)
@@ -282,7 +388,7 @@ export function Select<Value = string>(props: SelectProps<Value>): ReactElement 
   } = rest as SelectRootProps<Value> & Partial<{ 'aria-label': string; 'aria-labelledby': string }>
   const name =
     label !== undefined ? { 'aria-label': label } : { 'aria-labelledby': labelledBy ?? '' }
-  const presenter = useOverlayRoot<OpenDetails>({
+  const presenter = useOverlayRoot<SelectOpenChangeDetails>({
     present,
     open: openProp,
     defaultOpen,
@@ -315,52 +421,154 @@ export function Select<Value = string>(props: SelectProps<Value>): ReactElement 
       </div>
     )
   }
-  const flat = options === undefined ? undefined : flatOptions(options as ListItems<Value>)
   return (
     <div data-slot="select" className={cn(selectVariants(), scopeClass(scope), className)}>
       <OverlayProvider value={presenter.overlay}>
-        <BaseSelect.Root<Value, false>
-          {...root}
-          {...presenter.root}
-          items={flat === undefined ? items : flat.map(triggerItem)}
+        <PlainSelect<Value>
+          root={root}
+          presenter={presenter.root}
+          sheet={presenter.overlay.sheet}
+          size={size}
+          rowSize={rowSize}
+          name={name}
+          options={options as ListItems<Value> | undefined}
+          placeholder={placeholder}
+          items={items}
         >
-          {options === undefined || typeof options === 'function' ? (
-            <SelectSize value={size}>{children}</SelectSize>
-          ) : (
-            <>
-              <SelectTrigger size={size} {...name}>
-                <SelectValue {...(placeholder !== undefined && { placeholder })} />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((entry, at) =>
-                  isGroup(entry) ? (
-                    <BaseSelect.Group key={`group:${at}`} data-slot="option-group">
-                      <BaseSelect.GroupLabel
-                        data-slot="option-group-label"
-                        className={groupLabelVariants({ size: rowSize })}
-                      >
-                        {entry.label}
-                      </BaseSelect.GroupLabel>
-                      {entry.options.map((option) => (
-                        <SelectRow key={String(option.value)} option={option} size={rowSize} />
-                      ))}
-                    </BaseSelect.Group>
-                  ) : (
-                    <SelectRow key={String(entry.value)} option={entry} size={rowSize} />
-                  ),
-                )}
-              </SelectContent>
-            </>
-          )}
-        </BaseSelect.Root>
+          {children}
+        </PlainSelect>
       </OverlayProvider>
     </div>
   )
 }
 
+/** The non-searchable select: UI SDK's root, with the value mirrored for the field and the trigger. */
+function PlainSelect<Value>({
+  root,
+  presenter,
+  sheet,
+  size,
+  rowSize,
+  name,
+  options,
+  placeholder,
+  items,
+  children,
+}: {
+  root: SelectRootProps<Value>
+  presenter: {
+    open: boolean
+    onOpenChange: (open: boolean, details: SelectOpenChangeDetails) => void
+  }
+  sheet: boolean
+  size: VariantProps<typeof selectTriggerVariants>['size']
+  rowSize: RowSize
+  name: SelectName
+  options: ListItems<Value> | undefined
+  placeholder: string | undefined
+  items: SelectItems | undefined
+  children: ReactNode
+}): ReactElement {
+  const {
+    value,
+    defaultValue,
+    onValueChange,
+    id,
+    name: ownName,
+    disabled: ownDisabled,
+    modal,
+    isItemEqualToValue,
+    itemToStringLabel,
+    itemToStringValue,
+    ...native
+  } = root
+  const [picked, setPicked] = useState<Value | null>(defaultValue ?? null)
+  const current = value === undefined ? picked : value
+  const field = useFieldBridgeRoot({ name: ownName, disabled: ownDisabled })
+  const toString = (entry: unknown): string =>
+    itemToStringValue !== undefined && entry !== null && entry !== undefined
+      ? itemToStringValue(entry as Value)
+      : serialize(entry)
+  const equal = (item: unknown, other: unknown): boolean =>
+    other !== null && other !== undefined && isItemEqualToValue !== undefined
+      ? isItemEqualToValue(item as Value, other as Value)
+      : Object.is(item, other)
+  const flat = options === undefined ? undefined : flatOptions(options)
+  const label = (entry: unknown): ReactNode => {
+    const option = flat?.find((o) => equal(o.value, entry))
+    if (option !== undefined) return <TriggerLabel option={option} />
+    return itemLabel(items, entry, equal) ?? itemToStringLabel?.(entry as Value)
+  }
+  const blank = Array.isArray(items)
+    ? itemEntries(items).find((item) => item.value === null)?.label
+    : (items as Record<string, ReactNode> | undefined)?.['null']
+  const state: SelectState = {
+    blank,
+    size,
+    id,
+    value: current,
+    name: field.name,
+    disabled: field.disabled,
+    serialize: toString,
+    equal,
+    label,
+  }
+  const uiProps = {
+    ...native,
+    ...presenter,
+    // A sheet is basalt's own modal layer: it dismisses, and the list inside it stays non-modal.
+    ...(sheet ? { modal: false, dismissible: false } : { modal: modal ?? true }),
+    ...(value !== undefined && { value }),
+    ...(value === undefined && defaultValue !== undefined && { defaultValue }),
+    ...(field.name !== undefined && { name: field.name }),
+    ...(field.disabled && { disabled: true }),
+    ...(isItemEqualToValue !== undefined && { isItemEqualToValue }),
+    ...(itemToStringLabel !== undefined && { itemToLabel: itemToStringLabel }),
+    itemToValue: toString,
+    onValueChange: (next: Value | null, details: SelectChangeDetails): void => {
+      onValueChange?.(next, details)
+      if (!details.canceled) setPicked(() => next)
+    },
+  } as unknown as UiSelectProps<Value>
+  return (
+    <SelectContext value={state}>
+      <UiSelect<Value> {...uiProps}>
+        {options === undefined ? (
+          children
+        ) : (
+          <>
+            <SelectTrigger size={size} {...name}>
+              <SelectValue {...(placeholder !== undefined && { placeholder })} />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((entry, at) =>
+                isGroup(entry) ? (
+                  <UiSelectGroup key={`group:${at}`} data-name="option-group">
+                    <UiSelectGroupLabel
+                      data-name="option-group-label"
+                      className={groupLabelVariants({ size: rowSize })}
+                    >
+                      {entry.label}
+                    </UiSelectGroupLabel>
+                    {entry.options.map((option) => (
+                      <SelectRow key={toString(option.value)} option={option} size={rowSize} />
+                    ))}
+                  </UiSelectGroup>
+                ) : (
+                  <SelectRow key={toString(entry.value)} option={entry} size={rowSize} />
+                ),
+              )}
+            </SelectContent>
+          </>
+        )}
+      </UiSelect>
+    </SelectContext>
+  )
+}
+
 /** The root props a searchable select forwards to Base UI's Combobox. */
 type SearchRootProps = Pick<
-  BaseSelect.Root.Props<unknown, false>,
+  SelectRootProps<unknown>,
   | 'value'
   | 'defaultValue'
   | 'onValueChange'
@@ -397,7 +605,7 @@ function SearchableSelect({
   sheet,
   ...root
 }: SearchRootProps & {
-  sheet: ReturnType<typeof useOverlayRoot<OpenDetails>>['overlay']
+  sheet: ReturnType<typeof useOverlayRoot<SelectOpenChangeDetails>>['overlay']
   port: ListVirtual | undefined
   naming: { 'aria-label': string } | { 'aria-labelledby': string }
   options: ListSource<unknown>
@@ -519,10 +727,13 @@ function SearchableSelect({
   )
 }
 
-export type SelectTriggerProps = Omit<BaseSelect.Trigger.Props, 'className' | 'children'> &
+export type SelectTriggerProps = Omit<
+  ComponentProps<typeof UiSelectTrigger>,
+  'className' | 'children' | 'ref'
+> &
   Layout &
   VariantProps<typeof selectTriggerVariants> &
-  SelectName & { children?: ReactNode }
+  SelectName & { children?: ReactNode; ref?: Ref<HTMLButtonElement> | undefined }
 
 /**
  * The closed control of a parts-form `Select`. It must be named: pass `aria-label` or
@@ -535,25 +746,69 @@ export function SelectTrigger({
   size,
   className,
   children,
+  ref,
+  onFocus,
+  onBlur,
   ...props
 }: SelectTriggerProps): ReactElement {
   const scope = useControlScope()
-  const rootSize = useContext(SelectSize)
+  const state = useSelectState()
+  const given = props as {
+    id?: string
+    'aria-label'?: string
+    'aria-labelledby'?: string
+    'aria-describedby'?: string
+  }
+  const bridge = useFieldBridge({
+    id: given.id ?? state.id,
+    value: state.value,
+    serialized: state.serialize(state.value),
+    name: state.name,
+    disabled: state.disabled,
+    isEqual: state.equal,
+    'aria-labelledby': given['aria-labelledby'],
+    'aria-describedby': given['aria-describedby'],
+  })
+  const { onFocus: fieldFocus, onBlur: fieldBlur, ...field } = bridge.props
+  const { ref: bridgeRef } = bridge
+  const merged = useCallback(
+    (el: HTMLButtonElement | null) => {
+      bridgeRef.current = el
+      if (typeof ref === 'function') ref(el)
+      else if (ref) ref.current = el
+    },
+    [bridgeRef, ref],
+  )
   return (
-    <BaseSelect.Trigger
+    <UiSelectTrigger
       {...props}
-      data-slot="select-trigger"
-      className={cn(selectTriggerVariants({ size: size ?? rootSize ?? scope?.size }), className)}
+      {...field}
+      data-name="select-trigger"
+      ref={merged}
+      onFocus={(event) => {
+        onFocus?.(event)
+        fieldFocus()
+      }}
+      onBlur={(event) => {
+        onBlur?.(event)
+        fieldBlur(event)
+      }}
+      className={cn(selectTriggerVariants({ size: size ?? state.size ?? scope?.size }), className)}
     >
       {children}
-      <BaseSelect.Icon render={<Chevron />} />
-    </BaseSelect.Trigger>
+      <Chevron />
+    </UiSelectTrigger>
   )
 }
 
-export type SelectValueProps = Omit<BaseSelect.Value.Props, 'className'> & {
+export type SelectValueProps = Omit<
+  ComponentProps<typeof UiSelectValue>,
+  'className' | 'children'
+> & {
   /** Layout only. */
   className?: string
+  /** A node, or a function of the selected value (`null` while nothing is selected). */
+  children?: ReactNode | { format(value: unknown): ReactNode }['format']
 }
 
 /**
@@ -562,73 +817,120 @@ export type SelectValueProps = Omit<BaseSelect.Value.Props, 'className'> & {
  * @example
  * <SelectValue placeholder="Pick one" />
  */
-export function SelectValue({ className, ...props }: SelectValueProps): ReactElement {
+export function SelectValue({
+  className,
+  placeholder,
+  children,
+  ...props
+}: SelectValueProps): ReactElement {
+  const state = useSelectState()
+  const empty = placeholder ?? state.blank
   return (
-    <BaseSelect.Value {...props} data-slot="select-value" className={cn('truncate', className)} />
+    <UiSelectValue
+      {...props}
+      data-name="select-value"
+      {...(typeof empty === 'string' && { placeholder: empty })}
+      className={cn('truncate', className)}
+    >
+      {typeof children === 'function'
+        ? (shown) => children(shown.value)
+        : (children ??
+          ((shown) => {
+            // UI SDK counts `''` as nothing selected; an option of that value ("Any") still names it.
+            if (state.value === '') return state.label('') || empty
+            if (shown.placeholder) return empty
+            return state.label(shown.value) ?? shown.label
+          }))}
+    </UiSelectValue>
   )
 }
 
-export type SelectContentProps = Omit<BaseSelect.Popup.Props, 'className'> &
-  Layout & {
-    /** Where the popup renders. Default `document.body`. */
-    container?: BaseSelect.Portal.Props['container']
-  }
+export type SelectContentProps = Omit<
+  ComponentProps<typeof UiSelectContent>,
+  'className' | 'children'
+> &
+  Layout & { children?: ReactNode }
 
 /**
- * The popup, portalled and positioned by Base UI. It scrolls inside the room left on screen.
+ * Keeps the content inside basalt's sheet in its flow. `Select`'s content takes no `inline`, so
+ * it stays out of the top layer by never being shown as a popover, and `static!` below drops the
+ * position UI SDK writes. The author `flex` outranks the closed-popover rule that would hide it.
+ */
+function staysInFlow(element: HTMLElement | null): void {
+  if (element !== null) element.showPopover = () => {}
+}
+
+/** The content drawn in the sheet: the same element, marked before UI SDK binds to it. */
+function inFlow({ ref, ...props }: ComponentProps<'div'>): ReactElement {
+  return (
+    <div
+      {...props}
+      ref={(element) => {
+        staysInFlow(element)
+        if (typeof ref === 'function') return ref(element)
+        if (ref) ref.current = element
+        return undefined
+      }}
+    />
+  )
+}
+
+/**
+ * The popup, in the browser's top layer. It scrolls inside the room left on screen.
  *
  * @example
  * <SelectContent><SelectItem value="a">Alpha</SelectItem></SelectContent>
  */
 export function SelectContent({
   className,
-  container,
   children,
+  onKeyDown,
   ...props
 }: SelectContentProps): ReactElement {
   const overlay = useOverlay()
-  const landmark = usePopupLandmark('base.popup.list')
   if (overlay?.sheet === true) {
+    const label = (props as { 'aria-label'?: string })['aria-label']
     return (
-      <ListSheet
-        {...(props['aria-label'] !== undefined && { name: { 'aria-label': props['aria-label'] } })}
-      >
-        <BaseSelect.Positioner
-          alignItemWithTrigger={false}
-          style={SHEET_POSITIONER}
-          className={SHEET_POSITIONER_CLASS}
+      <ListSheet {...(label !== undefined && { name: { 'aria-label': label } })}>
+        <UiSelectContent
+          {...props}
+          {...(onKeyDown && { onKeyDown })}
+          data-name="select-content"
+          render={inFlow}
+          // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
+          className={cn(SHEET_LIST_CLASS, 'static!')}
         >
-          <BaseSelect.Popup {...props} data-slot="select-content" className={SHEET_LIST_CLASS}>
-            <BaseSelect.List>{children}</BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
+          {children}
+        </UiSelectContent>
       </ListSheet>
     )
   }
   return (
     <ControlScopeProvider value={null}>
-      <BaseSelect.Portal {...landmark} {...(container !== undefined && { container })}>
-        <BaseSelect.Positioner
-          {...POPUP_POSITIONER}
-          sideOffset={4}
-          className={POPUP_POSITIONER_CLASS}
-        >
-          <BaseSelect.Popup
-            {...props}
-            data-slot="select-content"
-            className={cn(selectContentVariants(), className)}
-          >
-            <BaseSelect.List>{children}</BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
+      <UiSelectContent
+        collisionPadding={POPUP_POSITIONER.collisionPadding}
+        sideOffset={4}
+        // Base UI's default, kept: a mouse opens the list with the selected row over the trigger.
+        alignItemWithTrigger
+        {...props}
+        data-name="select-content"
+        // UI SDK closes the list on the element; a Base UI dialog or sheet around it listens on the
+        // document, and would close on the same Escape.
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          if (event.key === 'Escape') event.stopPropagation()
+        }}
+        className={cn(selectContentVariants(), className)}
+      >
+        {children}
+      </UiSelectContent>
     </ControlScopeProvider>
   )
 }
 
-export type SelectItemProps = Omit<BaseSelect.Item.Props, 'className'> &
+export type SelectItemProps = Omit<ComponentProps<typeof UiSelectItem>, 'className' | 'children'> &
   Layout &
-  VariantProps<typeof selectItemVariants>
+  VariantProps<typeof selectItemVariants> & { children?: ReactNode }
 
 /**
  * One option. The selected one carries a check.
@@ -638,21 +940,30 @@ export type SelectItemProps = Omit<BaseSelect.Item.Props, 'className'> &
  */
 export function SelectItem({ size, className, children, ...props }: SelectItemProps): ReactElement {
   return (
-    <BaseSelect.Item
+    <UiSelectItem
+      {...(typeof children === 'string' && { label: children })}
       {...props}
-      data-slot="select-item"
+      data-name="select-item"
       className={cn(selectItemVariants({ size }), className)}
     >
-      <BaseSelect.ItemText className="min-w-0 flex-1 truncate">{children}</BaseSelect.ItemText>
-      <BaseSelect.ItemIndicator render={<CheckMark />} />
-    </BaseSelect.Item>
+      <UiSelectItemText className="min-w-0 flex-1 truncate">
+        {() => <>{children}</>}
+      </UiSelectItemText>
+      <UiSelectItemIndicator className="flex">
+        <CheckMark />
+      </UiSelectItemIndicator>
+    </UiSelectItem>
   )
 }
 
-export type SelectGroupProps = Omit<BaseSelect.Group.Props, 'className'> &
+export type SelectGroupProps = Omit<
+  ComponentProps<typeof UiSelectGroup>,
+  'className' | 'children'
+> &
   Layout & {
     /** The group heading; it names the group for assistive tech. */
     label: ReactNode
+    children?: ReactNode
   }
 
 /**
@@ -668,11 +979,15 @@ export function SelectGroup({
   ...props
 }: SelectGroupProps): ReactElement {
   return (
-    <BaseSelect.Group {...props} data-slot="select-group" className={className}>
-      <BaseSelect.GroupLabel className={groupLabelVariants({ size: 'md' })}>
+    <UiSelectGroup
+      {...props}
+      data-name="select-group"
+      {...(className !== undefined && { className })}
+    >
+      <UiSelectGroupLabel className={groupLabelVariants({ size: 'md' })}>
         {label}
-      </BaseSelect.GroupLabel>
+      </UiSelectGroupLabel>
       {children}
-    </BaseSelect.Group>
+    </UiSelectGroup>
   )
 }

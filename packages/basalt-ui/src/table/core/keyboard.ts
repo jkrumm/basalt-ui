@@ -260,7 +260,7 @@ export function useRowKeyboard(options: RowKeyboardOptions): RowKeyboard {
     const cell = event.currentTarget
     if (event.target !== cell) {
       // A control inside the cell owns its keys; Escape brings focus back to the cell. A key from a
-      // portaled popup (a select's list) is not inside the cell's DOM and is left to the popup.
+      // portalled popup is not inside the cell's DOM, and a `Select` list stops its own Escape.
       if (event.key !== 'Escape' || event.defaultPrevented) return
       if (!(event.target instanceof Node) || !cell.contains(event.target)) return
       event.preventDefault()

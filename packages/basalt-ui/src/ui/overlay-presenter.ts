@@ -67,6 +67,10 @@ function closePress(open: boolean): Record<string, unknown> {
     get isCanceled() {
       return canceled
     },
+    // UI SDK's details name the same answer `canceled`.
+    get canceled() {
+      return canceled
+    },
     isPropagationAllowed: false,
     trigger: undefined,
   }
@@ -99,7 +103,8 @@ export function useOverlayRoot<D>({
   const change = (next: boolean, details: D): void => {
     // the consumer sees the change first, and a `details.cancel()` keeps an uncontrolled root as it was
     onOpenChange?.(next, details)
-    if (open === undefined && (details as { isCanceled?: boolean }).isCanceled !== true) {
+    const { isCanceled, canceled } = details as { isCanceled?: boolean; canceled?: boolean }
+    if (open === undefined && isCanceled !== true && canceled !== true) {
       setInner(next)
     }
   }

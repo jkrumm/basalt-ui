@@ -155,6 +155,15 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     segmented: 'segmented',
     'segmented-item': 'toggle',
   },
+  select: {
+    select: 'select',
+    'select-trigger': 'select-trigger',
+    'select-value': 'select-value',
+    'select-content': 'select-content',
+    'select-item': 'select-item',
+    'select-group': 'select-group',
+    'native-select': 'native-select',
+  },
   separator: {
     separator: 'separator',
   },
