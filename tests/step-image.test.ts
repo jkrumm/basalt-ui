@@ -41,7 +41,6 @@ describe('the step image', () => {
       'pack',
       'playground-builds',
       'quality-matrix',
-      'static',
       'unit',
       'unit-fast',
     ])

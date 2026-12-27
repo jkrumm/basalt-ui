@@ -39,18 +39,12 @@ lanes:
 # `defaults` is no step: what every step takes where it sets none itself, a make target the file does not name too.
 # `network`: the layout test one-look/tokens-install `bun add`s the packed package. `git`: tests of the unit
 # step read the checkout with git; `unit-fast`'s files are picked in front of the slot.
-# `static` and `pack` are verdicts alone (Makefile `check-static`, `check-pack`): the `build` step builds the package on a step host and returns
-# its dist, and `carry` takes that dist to `static`'s step host (`pack` carries it as every step does and builds the package
-# itself). `network`: the pack test's scratch installs read the registry.
+# `pack` is a verdict alone (Makefile `check-pack`): it carries the dist as every step does and builds the package itself.
+# `network`: the pack test's scratch installs read the registry. `check-fast`'s static gates are no step: they take no slot.
 steps:
   defaults:
     image: tools/step-image/Dockerfile
     platforms: [linux/amd64, linux/arm64]
-  static:
-    make: check-static
-    git: true
-    remote: true
-    carry: [packages/basalt-ui/dist]
   pack:
     make: check-pack
     network: true

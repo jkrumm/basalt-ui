@@ -12,10 +12,10 @@ help: ## List targets
 # name is a step with no learned peak on its first run. `$(call slot,<step>)` is the prefix.
 SLOT_PROJECT = basalt-ui
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(SLOT_PROJECT) $(1)" --,)
-# The static work takes the host's test slots under three names, and no recipe under one takes a slot of its own (a slot run
-# nested in a slot takes no step name). `static` and `pack` are declared in project.yaml `steps`, so the factory may run them on
-# a step host: the remote copy returns an exit code and no file, and it runs whatever command is slotted under the name. So
-# `static` takes only `check-static` and `pack` only `check-pack`, each a verdict alone. What a later step reads (the package's dist
+# The static work of `make check` takes the host's test slots under its own names, and no recipe under one takes a slot of its own
+# (a slot run nested in a slot takes no step name). `check-fast`'s static gates (`check-static`) take none. `pack` is declared in
+# project.yaml `steps`, so the factory may run it on a step host: the remote copy returns an exit code and no file, and it runs
+# whatever command is slotted under the name. So `pack` takes only `check-pack`, a verdict alone. What a later step reads (the package's dist
 # and llms.txt, the apps' builds in `check`) is written under `build` and `playground-builds`, declared with `writes`, so the step host copies it back;
 # `gates` reads and writes nothing a later step needs. `pre` (check-pre-static) is declared nowhere and stays a slot of its own: it takes
 # `steps.defaults` only, so it may be tried on a step host, where a red is confirmed before anyone sees it.
@@ -72,7 +72,7 @@ endif
 # It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head.
 # Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (lint and
 # the type checks, the app doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
-# the unit step and a step host's copy read its dist; `check-static` then carries that dist to wherever the factory places it.
+# the static gates and the unit step read its dist, and a step host's copy of the unit step carries it.
 # It builds no app: nothing it runs reads one, and CI builds both. The old app builds are removed, because a later layout run
 # would serve them as they were before the change; it builds a missing one itself. `make quality-matrix` run by hand does not:
 # in a fresh tree run `make check-playground-builds` first.
@@ -83,7 +83,7 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@bun scripts/build-stamp.ts --fresh || $(MAKE) --no-print-directory check-build-stamped
 	@$(MAKE) --no-print-directory check-lint-types
 	@rm -rf apps/playground/dist apps/expression/dist
-	@$(call slot,static) $(MAKE) --no-print-directory check-static
+	@$(MAKE) --no-print-directory check-static
 	@$(MAKE) --no-print-directory test-fast
 
 # `check-fast` takes a slot per step. Inside an outer `factory slot run` those are the outer slot's: the whole check is one
@@ -138,17 +138,19 @@ check-pre:
 	@$(MAKE) --no-print-directory test-build
 	@$(call slot,playground-builds) $(MAKE) --no-print-directory check-playground-builds
 
-# `check-fast`'s static step (project.yaml `steps.static`): the gates after the build, on the package's built dist. The
+# `check-fast`'s static gates: the ones after the build, on the package's built dist, in no slot. They run one after
+# another and the largest (`check-budgets`) peaks at 2.3 GiB on an empty build cache, 1.3 GiB on a warm one; the whole
+# target took 31 s alone on the mini, and in a slot it queued for 364 minutes in the week to 2026-12-27. The
 # budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
-# checks are not here: `check-fast` has run them bare before this step (check-lint-types).
+# checks are not here: `check-fast` has run them before this target (check-lint-types).
 # What check-cheap has judged on this same tree (format, literals, coverage) is not run a second time.
 check-static: check-static-first check-gates-built check-pre-rest
 check-static-first:
 	@bun run check-test-waits
 	@bun run check-budgets
 
-# The static parts of `check`. `check-fast` runs check-lint-types bare; its static slot runs check-pre-rest and, of check-pre-first,
-# what check-cheap has not (check-static).
+# The static parts of `check`. `check-fast` runs check-lint-types; its check-static runs check-pre-rest and, of check-pre-first,
+# what check-cheap has not.
 check-pre-static: check-pre-first check-lint-types check-pre-rest
 # `bun lint` and `bun check` take seconds, so they queue for no slot.
 check-lint-types:
