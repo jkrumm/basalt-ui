@@ -43,6 +43,10 @@ msgstr "Eine Einstellung, die beim Umschalten sofort wirkt."
 msgid "Monthly"
 msgstr "Monatlich"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "Clear the choice"
+msgstr "Auswahl leeren"
+
 #: src/routes/kit/forms/-specimen.tsx
 msgid "Switches traffic to a full copy at once."
 msgstr "Schaltet den gesamten Traffic sofort auf eine vollständige Kopie um."
@@ -683,6 +687,10 @@ msgstr "Ein Switch wirkt beim Umschalten, daher gibt es kein Speichern."
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Environment name"
 msgstr "Name der Umgebung"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "busy"
+msgstr "beschäftigt"
 
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Pick the first and the last day."
@@ -1658,6 +1666,10 @@ msgstr "Starttag"
 msgid "Message"
 msgstr "Nachricht"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "Several behind a button, with a state per row and one fixed action."
+msgstr "Mehrere hinter einem Button, mit Status je Zeile und einer festen Aktion."
+
 #: src/routes/kit/forms/inputs.tsx
 msgid "Text"
 msgstr "Text"
@@ -1695,6 +1707,10 @@ msgstr "Der Vertrag wird an diese Adresse gesendet."
 msgid "Select: fewer than ten known values."
 msgstr "Select: weniger als zehn bekannte Werte."
 
+#: src/routes/kit/forms/lists.tsx
+msgid "free"
+msgstr "frei"
+
 #: src/routes/kit/forms/inputs.tsx
 msgid "Timeout"
 msgstr "Timeout"
@@ -1722,6 +1738,10 @@ msgstr "Digest-Sprachen"
 #: src/routes/kit/forms/-settings-form.tsx
 msgid "Alert address"
 msgstr "Alarmadresse"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Reviewers"
+msgstr "Prüfer"
 
 #: src/routes/kit/forms/-contract-wizard.tsx
 msgid "Annual"
@@ -1806,6 +1826,10 @@ msgstr "Rechnungen, Tarife und Zahlungsmethoden"
 #: src/routes/kit/forms/-settings-form.tsx
 msgid "How a merge reaches production."
 msgstr "Wie ein Merge die Produktion erreicht."
+
+#: src/routes/kit/forms/lists.tsx
+msgid "No reviewer"
+msgstr "Kein Prüfer"
 
 #: src/routes/kit/forms/-specimen.tsx
 msgid "With the failing step and its log."

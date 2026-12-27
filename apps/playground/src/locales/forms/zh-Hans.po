@@ -43,6 +43,10 @@ msgstr "切换即生效的设置。"
 msgid "Monthly"
 msgstr "按月"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "Clear the choice"
+msgstr "清除选择"
+
 #: src/routes/kit/forms/-specimen.tsx
 msgid "Switches traffic to a full copy at once."
 msgstr "一次性将全部流量切换到完整副本。"
@@ -683,6 +687,10 @@ msgstr "开关切换即生效，因此没有保存步骤。"
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Environment name"
 msgstr "环境名称"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "busy"
+msgstr "忙碌"
 
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Pick the first and the last day."
@@ -1658,6 +1666,10 @@ msgstr "上线日"
 msgid "Message"
 msgstr "消息"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "Several behind a button, with a state per row and one fixed action."
+msgstr "按钮后可多选，每行显示状态，并有一个固定操作。"
+
 #: src/routes/kit/forms/inputs.tsx
 msgid "Text"
 msgstr "文本"
@@ -1695,6 +1707,10 @@ msgstr "合同将发送至此地址。"
 msgid "Select: fewer than ten known values."
 msgstr "Select：已知值少于十个。"
 
+#: src/routes/kit/forms/lists.tsx
+msgid "free"
+msgstr "空闲"
+
 #: src/routes/kit/forms/inputs.tsx
 msgid "Timeout"
 msgstr "超时"
@@ -1722,6 +1738,10 @@ msgstr "摘要语言"
 #: src/routes/kit/forms/-settings-form.tsx
 msgid "Alert address"
 msgstr "告警地址"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "Reviewers"
+msgstr "审阅者"
 
 #: src/routes/kit/forms/-contract-wizard.tsx
 msgid "Annual"
@@ -1806,6 +1826,10 @@ msgstr "发票、套餐和付款方式"
 #: src/routes/kit/forms/-settings-form.tsx
 msgid "How a merge reaches production."
 msgstr "合并如何进入生产环境。"
+
+#: src/routes/kit/forms/lists.tsx
+msgid "No reviewer"
+msgstr "无审阅者"
 
 #: src/routes/kit/forms/-specimen.tsx
 msgid "With the failing step and its log."
