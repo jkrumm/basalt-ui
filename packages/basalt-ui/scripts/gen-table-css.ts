@@ -297,6 +297,13 @@ const cardsRules = (
       text-overflow: ellipsis;
       white-space: nowrap !important;
     }
+    /* the Details door's 44 px target (base.css \`::after\`) reaches 8 px past its 28 px button, and this cell clips at its
+       padding box: the cell keeps that overhang inside it, so a tap there reaches the door */
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-place='title']:has([data-slot='table-expand']) {
+      padding-inline-end: calc(var(--basalt-space) * 2) !important;
+    }
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
       [data-slot='table-row']:not([data-group])
       [data-slot='table-cell'][data-place='title'] {
