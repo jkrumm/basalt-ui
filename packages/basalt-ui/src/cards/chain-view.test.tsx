@@ -48,6 +48,20 @@ function ReversedFocus(): ReactElement {
   )
 }
 
+describe('ChainView node titles', () => {
+  test('a long title is one line marked as a meant cut, its full text in title', () => {
+    const long = 'Backfill the export of every archived ledger row since the migration'
+    const { container } = render(
+      <ChainView {...props({ nodes: [{ id: 'x', title: long, done: false, waitsOn: [] }] })} />,
+    )
+    const title = node(container, 'x').querySelector<HTMLElement>('[data-slot="chain-title"]')!
+    expect(title.getAttribute('title')).toBe(long)
+    expect(title.getAttribute('data-shot-cut')).toBe(
+      'a node name is one line; its full text is in title',
+    )
+  })
+})
+
 describe('ChainView', () => {
   test('one node per record and one edge per known blocker, drawn as blocks or done', () => {
     const { container } = render(<ChainView {...props()} />)

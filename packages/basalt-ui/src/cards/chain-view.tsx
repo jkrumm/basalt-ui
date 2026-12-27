@@ -91,7 +91,12 @@ function Face({ face }: { face: ChainFace }): ReactElement {
     <>
       <span className="flex min-w-0 items-center gap-2">
         {Icon !== undefined && <Icon className="size-icon shrink-0" aria-hidden="true" />}
-        <span data-slot="chain-title" className="truncate text-sm font-medium" title={face.title}>
+        <span
+          data-slot="chain-title"
+          className="truncate text-sm font-medium"
+          title={face.title}
+          data-shot-cut="a node name is one line; its full text is in title"
+        >
           {face.title}
         </span>
       </span>
