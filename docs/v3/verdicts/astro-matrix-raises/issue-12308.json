@@ -1,5 +1,5 @@
 {
-  "reason": "sdk-meters: UI SDK runtime (@ui-sdk/core) adds about 9 KB gzip to each island variant of Meter, Progress and Separator; their static mode stays 0 B of JavaScript, 0 hydration errors",
+  "reason": "sdk-meters: UI SDK runtime (@ui-sdk/core) adds about 9 KB gzip to each island variant of Meter, Progress and Separator; their static mode stays 0 B of JavaScript, 0 hydration errors; sdk-meters: UI SDK runtime (@ui-sdk/core) reaches the shared shell, cards, table and page families through Meter, Progress and Separator; about 9-13 KB gzip each, static HTML still 0 B of JavaScript",
   "by": {
     "meter.js": 10435,
     "meter.further": 10833,
@@ -9,6 +9,25 @@
     "separator.further": 9947,
     "family:ui.idle": 5217,
     "family:ui.load": 5217,
-    "family:ui.only": 5217
+    "family:ui.only": 5217,
+    "stat-group.js": 12968,
+    "stat-group.further": 12968,
+    "data-panel.js": 12776,
+    "data-panel.further": 12171,
+    "data-table.js": 12784,
+    "data-table.further": 12784,
+    "data-table-body.js": 12434,
+    "data-table-body.further": 12434,
+    "app-shell.js": 13495,
+    "app-shell.further": 13495,
+    "family:cards.visible": 14551,
+    "family:cards.idle": 14446,
+    "family:cards.load": 14446,
+    "family:cards.only": 14446,
+    "family:table.visible": 12784,
+    "family:table.idle": 13269,
+    "family:table.load": 13269,
+    "family:table.only": 13269,
+    "family:page.only": 14340
   }
 }
