@@ -70,8 +70,8 @@ beforeAll(async () => {
   axeSource = readFileSync(join(REPO_ROOT, 'node_modules', 'axe-core', 'axe.min.js'), 'utf8')
 })
 
-async function open(viewport: Viewport): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+async function open(viewport: Viewport, pointer: 'fine' | 'coarse' = 'fine'): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
   await page.raw.waitForSelector('[data-testid="tv0-8-ready"] [data-slot="table-root"]')
   await page.settle()
   await page.raw.evaluate(() => new Promise((done) => requestAnimationFrame(() => done(null))))
@@ -236,6 +236,52 @@ layout('DataTable tiers and pager', () => {
         expect(found.empty).toEqual([])
       })
     }
+
+    test('tv0-activate: on a coarse pointer the identity cell clips none of the Details door', async () => {
+      const page = await open(PHONE, 'coarse')
+      const probe = await page.raw.evaluate(() => {
+        const cell = document.querySelector<HTMLElement>(
+          '[data-testid="tv0-activate"] tbody tr [data-place="title"]:has([data-slot="table-expand"])',
+        )
+        const button = cell?.querySelector<HTMLElement>('[data-slot="table-expand"] button')
+        if (!cell || !button) return null
+        button.scrollIntoView({ block: 'center', inline: 'nearest' })
+        const r = button.getBoundingClientRect()
+        const target = parseFloat(getComputedStyle(button, '::after').width)
+        const hit = document.elementFromPoint(
+          r.right + (target - r.width) / 4,
+          r.top + r.height / 2,
+        )
+        return {
+          clipped: cell.scrollWidth - cell.clientWidth,
+          overhang: target - r.width,
+          hitsDoor:
+            hit?.closest('[data-slot="table-expand"]') ===
+            button.closest('[data-slot="table-expand"]'),
+        }
+      })
+      expect(probe).not.toBeNull()
+      expect(probe?.overhang).toBeGreaterThan(0)
+      expect(probe?.clipped).toBeLessThanOrEqual(0.5)
+      expect(probe?.hitsDoor).toBe(true)
+    })
+
+    test('tv0-activate: a tap at the Details door outer overhang opens the sheet', async () => {
+      const page = await open(PHONE, 'coarse')
+      const point = await page.raw.evaluate(() => {
+        const button = document.querySelector<HTMLElement>(
+          '[data-testid="tv0-activate"] tbody tr [data-slot="table-expand"] button',
+        )
+        if (!button) return null
+        button.scrollIntoView({ block: 'center', inline: 'nearest' })
+        const r = button.getBoundingClientRect()
+        const target = parseFloat(getComputedStyle(button, '::after').width)
+        return { x: r.right + (target - r.width) / 4, y: r.top + r.height / 2 }
+      })
+      expect(point).not.toBeNull()
+      await page.raw.mouse.click(point!.x, point!.y)
+      await page.raw.waitForSelector('[role="dialog"]', { timeout: 3000 })
+    })
 
     test('tv0-detail: a tap on the row opens the caller detail', async () => {
       const page = await open(PHONE)
