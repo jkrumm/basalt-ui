@@ -167,7 +167,7 @@
   "Sparkline": "argo:apps/dashboard/src/features/walking-pad/charts/sparkline-grid-chart.tsx",
   "filter": "argo:apps/dashboard/src/routes/strength-tracker.tsx",
   "cn": "basalt-ui:apps/playground/src/demo/brand-link.tsx",
-  "vars": "basalt-ui:packages/basalt-ui/blocks (a consumer app's bespoke surface places its marks with it, the shape `basalt/shadcn` recognises)",
+  "vars": "a consumer app's bespoke surface places its marks with it, the call `basalt/shadcn` recognises",
   "SplitPage": "argo:apps/dashboard/src/features/m365-explorer/explorer-page.tsx",
   "staggerDelay": "free-planning-poker:the v9 room table and landing page (docs/v9/ENGINEERING.md, 'Working with basalt-ui', Issue 2529)",
   "StatCard": "argo:apps/dashboard/src/features/warden/funnel-stats.tsx",
