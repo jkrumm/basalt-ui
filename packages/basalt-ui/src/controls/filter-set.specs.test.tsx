@@ -12,6 +12,7 @@ import { ControlView } from './control-view'
 import { memoryHandle } from './control-view.handles'
 import { catalogueOf, isActive, withCurrentValue } from './control-census'
 import { fitCount } from './filter-set-fold'
+import { defineControlKind } from './control-kind'
 import { FilterSet } from './filter-set'
 import { filter } from './spec'
 
@@ -247,6 +248,25 @@ describe('FilterSet specs', () => {
       range.put({ preset: '7d' })
     })
     expect(queryByLabelText('Range: to'), 'a preset pick closes it').toBeNull()
+  })
+
+  test("a declared kind's pill reads the label and the kind's value text", () => {
+    const member = defineControlKind<string>({
+      id: 'member',
+      render: () => null,
+      valueText: (id) => (id === '' ? '' : `Member ${id}`),
+    })
+    const pill = (value: string) => {
+      const handle = memoryHandle(`member.${value}`, value, { kind: 'string' })
+      const { container, unmount } = render(
+        <FilterSet specs={[filter(handle, 'Member', { as: member })]} />,
+      )
+      const [read] = pills(container)
+      unmount()
+      return read
+    }
+    expect(pill('4')).toEqual({ text: 'Member: Member 4', name: 'Member: Member 4' })
+    expect(pill('')).toEqual({ text: 'Member', name: 'Member' })
   })
 
   test('no specs draws nothing', () => {

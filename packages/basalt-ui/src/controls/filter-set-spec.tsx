@@ -38,12 +38,20 @@ import { isPick } from './renderers'
 
 type T = Translate<typeof filters & typeof common>
 
+const hasValueText = (spec: AnySpec): boolean =>
+  typeof spec.as === 'object' && spec.as.valueText !== undefined
+
 /**
  * The text a pill prints for `value`: the value itself, the filter's name when there is none. The
  * caller prefixes the filter's name (`Project: pearl`) unless the text already holds it.
  */
 function pillText(spec: AnySpec, value: unknown, t: T, format: Format): string {
   const empty = spec.placeholder ?? spec.label
+  if (hasValueText(spec)) {
+    // A declared kind writes its own value, a multi's too; nothing narrowed still reads the name.
+    if (spec.handle.kind === 'multi' && isUnrestricted(spec, value)) return empty
+    return describeValue(spec, value, format) || empty
+  }
   switch (spec.handle.kind) {
     case 'boolean':
       return `${spec.label}: ${value === true ? t('filters.on') : t('filters.off')}`
@@ -111,7 +119,8 @@ function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElemen
   const [value] = spec.handle.useValue()
   const format = useFormat()
   const text = pillText(spec, value, t, format)
-  const named = text.includes(spec.label)
+  // A kind's own text is a value even when it holds the label (`Member: Member 4`).
+  const named = hasValueText(spec) ? text === spec.label : text.includes(spec.label)
   const name = named ? text : `${spec.label}: ${text}`
   const active = isActive(spec, value)
   // A single-value choice is the whole job of its popover: it closes on the pick. An enum is one choice;

@@ -466,4 +466,6 @@ export type ControlKind<T> = {
   readonly kind: 'control-kind'
   readonly id: string
   render(binding: ControlBinding<T>, context: ControlKindContext<T>): ReactNode
+  /** The text a pill prints beside the label; an empty string leaves the pill its label alone. */
+  valueText?(value: T, context: Pick<ControlKindContext<T>, 'label' | 'options'>): string
 }

@@ -85,6 +85,10 @@ export function describeValue<T>(
 ): string {
   if (value === undefined || value === null) return ''
   const options = optionsOf(spec, format)
+  if (typeof spec.as === 'object' && spec.as.valueText !== undefined) {
+    const context = { label: spec.label, options: options as never }
+    return spec.as.valueText(value, context)
+  }
   // Display only: the value and the URL keep the ISO day, and text that is no day prints as it is.
   const day = (v: string): string => (isCalendarDate(v) ? format.date(v as CalendarDate) : v)
   const written = (v: unknown): string =>
