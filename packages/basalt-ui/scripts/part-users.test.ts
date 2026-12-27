@@ -38,6 +38,11 @@ mod.useNow()
     )
   })
 
+  test('a generic arrow in a .ts file hides nothing after it', () => {
+    const text = `const id = <T>(x: T) => x\nexport const load = async () => (await import('basalt-ui/data')).useNow`
+    expect(names(text, 'a.ts')).toEqual(['useNow'])
+  })
+
   test('a namespace import, an astro frontmatter and an mdx import count; a fenced one does not', () => {
     expect(
       names(`import * as ui from 'basalt-ui/page'\nconst a = <ui.Page />\nui.Section`),
