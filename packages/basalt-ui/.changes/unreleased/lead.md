@@ -1,1 +1,0 @@
-Parts basalt-ui draws now answer a thumb with 44 px on a touch tablet, so an app needs no touch overrides of its own for them. The rail of icons can open over the page (`AppShell railOpens="over"`), and `Composer` reports every change of the draft.

@@ -1,5 +1,0 @@
-kind: Changed
-body: '`Composer` calls `onDraftChange` after every change, not at most once in 200 ms, so a box that remounts reads the latest draft; throttle a slow write in the app.'
-time: 2026-12-27T10:01:02.370692+01:00
-custom:
-    Issues: "12154"

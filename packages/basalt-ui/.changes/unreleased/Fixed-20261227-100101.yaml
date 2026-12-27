@@ -1,5 +1,0 @@
-kind: Fixed
-body: The phone section bar stays while a field holds focus with no screen keyboard (an `autoFocus` on load).
-time: 2026-12-27T10:01:01.684827+01:00
-custom:
-    Issues: "12154"

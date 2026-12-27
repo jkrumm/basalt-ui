@@ -1,5 +1,0 @@
-kind: Added
-body: '`AppShell railOpens="over"` keeps the 48 px icon rail in the column and opens the full rail over the page, for a touch tablet.'
-time: 2026-12-27T10:01:00.759762+01:00
-custom:
-    Issues: "12154"
