@@ -51,7 +51,33 @@ mod.useNow()
   })
 })
 
+describe('an Astro part', () => {
+  test('a default import of its file counts under its name', () => {
+    const text = `---\nimport SiteSearch from 'basalt-ui/astro/SiteSearch.astro'\n---\n<SiteSearch />`
+    expect(names(text, 'a.astro')).toEqual(['SiteSearch'])
+  })
+})
+
 describe('drawGraph', () => {
+  test('a bare lazy loader draws what its module draws, and the drawing file is named', () => {
+    put('lazy/src/sheet.tsx', 'export function Sheet() {\n  return null\n}\n')
+    put(
+      'lazy/src/popup.tsx',
+      "import { Sheet } from './sheet'\nexport default function Popup() {\n  return <Sheet />\n}\n",
+    )
+    const rail = put(
+      'lazy/src/rail.tsx',
+      "const Popup = chunk(() => import('./popup'))\nexport const Rail = () => <Popup />\n",
+    )
+    const entry = put(
+      'lazy/src/index.ts',
+      "export { Rail } from './rail'\nexport { Sheet } from './sheet'\n",
+    )
+    const sheet = drawGraph([[entry, ['Rail', 'Sheet']]]).get('Sheet')
+    expect(sheet?.drawnBy).toEqual(['Rail'])
+    expect(sheet?.drawnIn['Rail']).toBe(join(dirname(rail), 'popup.tsx'))
+  })
+
   test('a part drawn only inside another part is listed under that part', () => {
     put('pkg/src/card/inner.tsx', 'export function Legend() {\n  return null\n}\n')
     put(
