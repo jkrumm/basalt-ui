@@ -64,7 +64,8 @@ function parse(file: string, text: string): ts.SourceFile {
     scriptOf(file, text),
     ts.ScriptTarget.Latest,
     true,
-    ts.ScriptKind.TSX,
+    // A plain `.ts` read as TSX loses the statements after a generic arrow (`<T>(x) => x`).
+    /\.[mc]?ts$/.test(file) ? ts.ScriptKind.TS : ts.ScriptKind.TSX,
   )
 }
 
