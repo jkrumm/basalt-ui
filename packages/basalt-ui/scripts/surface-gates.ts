@@ -30,8 +30,13 @@ export function duplicateSymbols(surface: Surface): string[] {
     .map(([name, paths]) => `${name} (${paths.join(', ')})`)
 }
 
+/** The path of an entry that names a file of this repo: `basalt-ui:<path> (why)`. */
+const OWN_FILE = /^basalt-ui:(\S+)/
+
 /**
- * Public VALUE symbols with no `consumers.json` entry, plus entries naming none. The
+ * Public VALUE symbols with no `consumers.json` entry, plus entries naming none, plus (with
+ * `repoRoot`) entries naming a file of this repo that is not there. Files of other repos are not
+ * checked: CI has no checkout of them (`scripts/part-users.ts` reads those). The
  * snapshot (`export-surface/*.json`) lists runtime exports only, so `consumers.json` is value-only
  * too: a type name in it is stale. Types are gated by the "barrel type exports" budget instead.
  * `surface` is the gated one (no `./ui/<name>` shard: a primitive part needs no consumer); `known`
@@ -41,6 +46,7 @@ export function consumerViolations(
   surface: Surface,
   consumers: Readonly<Record<string, string>>,
   known: Surface = surface,
+  repoRoot?: string,
 ): string[] {
   const publicNames = new Set(Object.values(surface).flat())
   const knownNames = new Set(Object.values(known).flat())
@@ -50,7 +56,12 @@ export function consumerViolations(
   const stale = Object.keys(consumers)
     .filter((name) => !knownNames.has(name))
     .map((name) => `${name}: in scripts/consumers.json but not a public value symbol`)
-  return [...missing, ...stale]
+  const gone = Object.entries(consumers).flatMap(([name, entry]) => {
+    const path = OWN_FILE.exec(entry)?.[1]
+    if (repoRoot === undefined || path === undefined || existsSync(join(repoRoot, path))) return []
+    return [`${name}: scripts/consumers.json names ${path}, which does not exist`]
+  })
+  return [...missing, ...stale, ...gone]
 }
 
 // ── Peer classes ────────────────────────────────────────────────────────────────────────────────

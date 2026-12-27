@@ -48,6 +48,17 @@ describe('consumerViolations', () => {
     ).toEqual([])
     expect(consumerViolations(surface, { A: 'x', B: 'y', ChartOnly: 'w' }, known)).toEqual([])
   })
+  test('an entry that names a file of this repo that is not there fails; another repo is not read', () => {
+    const consumers = {
+      A: 'basalt-ui:package.json (there)',
+      B: 'basalt-ui:apps/gone.tsx (deleted)',
+      ChartOnly: 'argo:apps/gone.tsx',
+    }
+    expect(
+      consumerViolations(surface, consumers, surface, join(import.meta.dirname, '..')),
+    ).toEqual(['B: scripts/consumers.json names apps/gone.tsx, which does not exist'])
+  })
+
   test('consumers.json is value-only: a type name (absent from the value snapshot) is stale', () => {
     expect(consumerViolations(surface, { A: 'x', B: 'y', ChartOnly: 'w', SomeProps: 'z' })).toEqual(
       ['SomeProps: in scripts/consumers.json but not a public value symbol'],

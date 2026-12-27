@@ -34,7 +34,9 @@ export const rows: readonly RowDef[] = [
       const consumers = JSON.parse(
         readFileSync(join(PKG_ROOT, 'scripts/consumers.json'), 'utf8'),
       ) as Record<string, string>
-      return gate(consumerViolations(readGatedSurface(), consumers, readSurface()))
+      return gate(
+        consumerViolations(readGatedSurface(), consumers, readSurface(), join(PKG_ROOT, '../..')),
+      )
     },
   },
   {

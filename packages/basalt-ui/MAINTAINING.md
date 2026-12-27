@@ -404,3 +404,6 @@ impossible, land a one-release `releaseRules` override (`{"breaking":true,"relea
   with `onStepChange`.
 - When extending the public API, keep it grounded in the consumer need that drove it, and update
   `src/surfaces.ts` + this file in the same commit.
+- `scripts/consumers.json` records who uses each public value name today: a real file, or
+  `none (<date>)`; a planned use is not a use. Correct it from `bun scripts/part-users.ts`, which reads
+  the sibling checkouts; CI has none, so its gate only checks the files of this repo.
