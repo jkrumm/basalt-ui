@@ -1050,6 +1050,87 @@
           "bytes": 20790
         }
       ]
+    },
+    {
+      "id": "mail",
+      "source": "ce74898",
+      "route": "/?c=first",
+      "alt": "The Basalt Mail client with its list of mail and one open conversation",
+      "accent": "blue",
+      "files": [
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "avif",
+          "file": "mail-desktop-light.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 118039
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "light",
+          "format": "webp",
+          "file": "mail-desktop-light.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 116788
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "mail-desktop-dark.avif",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 107413
+        },
+        {
+          "viewport": "desktop",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "mail-desktop-dark.webp",
+          "width": 2880,
+          "height": 1800,
+          "bytes": 116464
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "avif",
+          "file": "mail-phone-light.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 35110
+        },
+        {
+          "viewport": "phone",
+          "scheme": "light",
+          "format": "webp",
+          "file": "mail-phone-light.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 30180
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "avif",
+          "file": "mail-phone-dark.avif",
+          "width": 780,
+          "height": 1688,
+          "bytes": 34463
+        },
+        {
+          "viewport": "phone",
+          "scheme": "dark",
+          "format": "webp",
+          "file": "mail-phone-dark.webp",
+          "width": 780,
+          "height": 1688,
+          "bytes": 30094
+        }
+      ]
     }
   ]
 }

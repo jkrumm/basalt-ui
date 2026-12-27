@@ -39,11 +39,11 @@ bun scripts/proof.ts --check --strict  # a stale picture fails the run
 bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```
 
-A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console, the reader and the draw workspace, which are built from their working tree and recorded at `HEAD`, against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
+A picture is stale when its route's files (or the other repo's app folder since the recorded commit, read from the checkout without fetching: the room against `origin/master`, the console, the reader, the draw workspace and the mail client, which are built from their working tree and recorded at `HEAD`, against `HEAD`, so commit an edit there before the retake; a repo that is not checked out is skipped and named) changed; CI warns
 on every pull request and `make proofs` retakes it (after the sibling checkout's frozen install) and lands it; `make release` only files a signal naming it. A fixture a route imports is not watched: retake
 that picture with `--only <id>`. `--rehash` records today's files as current without a retake.
 
-A picture's page has one of five sources (`scripts/proof/sources.ts`). Another repo is found under
+A picture's page has one of six sources (`scripts/proof/sources.ts`). Another repo is found under
 `PROOF_SOURCE_ROOT` (default `~/SourceRoot`), and the commit it was built from is the picture's `source` in
 `proof.json`. No picture shows real data.
 
@@ -60,6 +60,8 @@ A picture's page has one of five sources (`scripts/proof/sources.ts`). Another r
   <root>/basalt-ui-obsidian verify` still passes.
 - `draw`: the basalt-ui-draw web app over its own seeded sample drawings (it keeps drawings in the browser; no server,
   no real data), built into a temp `--outDir` and recorded at `HEAD`.
+- `mail`: the basalt-ui-mail demo over the invented mail it starts with (in-memory, no server), built into a temp
+  `--outDir` and recorded at `HEAD`; `/?c=first` opens the first conversation.
 
 ## Budgets
 

@@ -15,11 +15,12 @@ export const REPOS: Partial<Record<SourceName, string>> = {
   console: "software-factory",
   obsidian: "basalt-ui-obsidian",
   draw: "basalt-ui-draw",
+  mail: "basalt-ui-mail",
 };
 
 /**
  * What a picture's recorded commit is compared with, so a retake clears the warning: the room is built from a worktree of
- * origin/master; the console, the obsidian reader and the draw workspace are built from their working tree and recorded at HEAD, so an
+ * origin/master; the console, the obsidian reader, the draw workspace and the mail client are built from their working tree and recorded at HEAD, so an
  * uncommitted edit under a watched path is seen by neither the comparison nor the warning.
  */
 const BUILT_FROM: Partial<Record<SourceName, string>> = {
@@ -27,6 +28,7 @@ const BUILT_FROM: Partial<Record<SourceName, string>> = {
   console: "HEAD",
   obsidian: "HEAD",
   draw: "HEAD",
+  mail: "HEAD",
 };
 
 export type Stale = { id: string; why: string };

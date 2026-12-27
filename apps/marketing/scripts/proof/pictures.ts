@@ -137,6 +137,14 @@ export const SHOTS: readonly Shot[] = [
       await page.evaluate(() => document.fonts.ready.then(() => undefined));
     },
   },
+  // the invented mail the demo starts with; `c=first` opens the first conversation listed
+  {
+    id: "mail",
+    source: "mail",
+    route: "/?c=first",
+    watch: ["apps/demo/src", "packages/basalt-ui-mail/src"],
+    alt: "The Basalt Mail client with its list of mail and one open conversation",
+  },
 ];
 
 export type PictureFile = {
