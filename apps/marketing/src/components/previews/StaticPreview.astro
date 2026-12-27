@@ -13,6 +13,7 @@ import {
   SiteFeature,
   SiteField,
   SiteForm,
+  SiteHighlight,
   SitePhoneFrame,
   SitePlanCard,
   SiteQuestionList,
@@ -86,6 +87,11 @@ const { name, links } = Astro.props
   )}
   {name === 'SiteCallToAction' && (
     <SiteCallToAction title="Start in one command" actions={[{ href: '/docs/introduction/', label: 'Read the docs', primary: true }]} />
+  )}
+  {name === 'SiteHighlight' && (
+    <p class="m-0 p-4 text-center text-title text-foreground">
+      A page in <SiteHighlight>one</SiteHighlight> command
+    </p>
   )}
   {name === 'SiteSection' && (
     <SiteSection title="A section of your own" description="The shared heading, then your body.">
