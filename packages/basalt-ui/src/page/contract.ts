@@ -104,13 +104,15 @@ export type PageTabs<K extends string = string> =
 /**
  * The view row's search: a string field, written as the reader types. `label` names the box. `hint`
  * is one printable key that focuses the box from anywhere on the page, drawn at the box's end.
- * `attached` is a button joined to the box's end edge.
+ * `attached` is a button joined to the box's end edge. `delay` writes after a pause of that many
+ * milliseconds instead of on each key: Enter and blur write at once, and so does an emptied box.
  */
 export type PageSearch = {
   state: ControlHandle<string>
   label: string
   placeholder?: string
   hint?: KeyChar
+  delay?: number
   attached?: { label: string; icon?: IconComponent; onClick: () => void; pressed?: boolean }
 }
 

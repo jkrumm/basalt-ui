@@ -1,9 +1,19 @@
-import { useCallback, useContext, useId, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import type { ChangeEvent, MouseEvent, ReactElement, ReactNode } from 'react'
 import { isPlainClick } from '../common/plain-click'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { requestMainFocus } from '../common/focus'
 import { cn } from '../core/cn'
+import { commitsDraft } from '../core/commit-key'
+import { useDebouncedCallback } from '../core/debounce'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { SlotHomeContext } from '../core/slot-home'
@@ -361,8 +371,9 @@ function AttachedButton({
 }
 
 /**
- * The view row's search box, bound to a string field and written as the reader types: an empty box
- * unsets the field. An IME composition writes once, at its end, so a half-built word is never a
+ * The view row's search box, bound to a string field and written as the reader types, or after
+ * `search.delay` of quiet (Enter, blur and unmount then write the waiting text): an empty box
+ * unsets the field at once. An IME composition writes once, at its end, so a half-built word is never a
  * query. A value the field takes from elsewhere (a link, Back, a reset) replaces the box's text; a
  * value it takes from this box's own writes never does, however late a URL field reports it.
  */
@@ -374,18 +385,33 @@ function SearchBox({ search, className }: { search: PageSearch; className: strin
   const [seen, setSeen] = useState(value)
   // Writes not yet reported back by the field, oldest first.
   const [pending, setPending] = useState<readonly string[]>([])
+  // Counts values that came from elsewhere: each drops the text still waiting out its delay.
+  const [outside, setOutside] = useState(0)
   if (seen !== value) {
     setSeen(value)
     const at = pending.indexOf(value)
     if (at === -1) {
       setText(value)
       setPending([])
+      setOutside(outside + 1)
     } else setPending(pending.slice(at + 1))
   }
   const commit = (next: string): void => {
     setPending((writes) => [...writes, next])
     if (next === '') search.state.clear()
     else set(next)
+  }
+  const later = useDebouncedCallback((next: string) => {
+    // Typed back to the stored value: a write would never be reported, so it is not made.
+    if (next !== value || pending.length > 0) commit(next)
+  }, search.delay ?? 0)
+  useEffect(() => {
+    later.cancel()
+  }, [outside, later])
+  const write = (next: string): void => {
+    if (search.delay !== undefined && next !== '') return later.call(next)
+    later.cancel()
+    commit(next)
   }
   const field = (
     <Input
@@ -399,10 +425,16 @@ function SearchBox({ search, className }: { search: PageSearch; className: strin
       onChange={(event: ChangeEvent<HTMLInputElement>) => {
         const next = event.currentTarget.value
         setText(next)
-        if (!(event.nativeEvent as InputEvent).isComposing) commit(next)
+        if (!(event.nativeEvent as InputEvent).isComposing) write(next)
       }}
       onCompositionEnd={(event) => {
-        commit(event.currentTarget.value)
+        write(event.currentTarget.value)
+      }}
+      onKeyDown={(event) => {
+        if (commitsDraft(event)) later.flush()
+      }}
+      onBlur={() => {
+        later.flush()
       }}
     />
   )

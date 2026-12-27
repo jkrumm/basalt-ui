@@ -5,7 +5,7 @@
  * `tests/layout/page-core.layout.test.ts`'s.
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
 import { useLayoutEffect } from 'react'
 import { renderToString } from 'react-dom/server'
 import { memoryHandle } from '../controls/control-view.handles'
@@ -1169,6 +1169,56 @@ describe('PageBar view row', () => {
       q.put('from a link')
     })
     expect(box!.value).toBe('from a link')
+  })
+
+  test('a delayed search writes once after the pause; Enter, blur and clear do not wait', () => {
+    jest.useFakeTimers()
+    try {
+      const q = memoryHandle<string>('q', '', { kind: 'string' })
+      render(
+        <Page>
+          <PageBar search={{ state: q, label: 'Search mail', delay: 250 }} />
+        </Page>,
+      )
+      const [box] = screen.getAllByRole('searchbox', { name: 'Search mail' }) as HTMLInputElement[]
+      const type = (value: string): void => void fireEvent.change(box!, { target: { value } })
+      const wait = (ms: number): void => act(() => void jest.advanceTimersByTime(ms))
+
+      type('a')
+      wait(200)
+      type('ac')
+      wait(249)
+      expect(q.writes).toEqual([])
+      wait(1)
+      expect(q.writes).toEqual(['ac'])
+
+      type('acm')
+      fireEvent.keyDown(box!, { key: 'Enter', isComposing: true })
+      expect(q.writes).toEqual(['ac'])
+      fireEvent.keyDown(box!, { key: 'Enter' })
+      expect(q.writes).toEqual(['ac', 'acm'])
+
+      type('acme')
+      fireEvent.blur(box!)
+      expect(q.writes).toEqual(['ac', 'acm', 'acme'])
+
+      type('acme i')
+      type('')
+      expect(q.clears.count).toBe(1)
+      wait(500)
+      expect(q.writes).toEqual(['ac', 'acm', 'acme'])
+
+      // A value from elsewhere replaces the text and drops what was still waiting.
+      type('draft')
+      act(() => {
+        q.put('from a link')
+      })
+      wait(500)
+      expect(box!.value).toBe('from a link')
+      expect(q.writes).toEqual(['ac', 'acm', 'acme'])
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('below wide the search takes a line of its own under the sticky band; the inline one is hidden there', () => {
