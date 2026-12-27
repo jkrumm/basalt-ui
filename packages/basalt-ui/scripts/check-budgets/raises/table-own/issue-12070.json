@@ -1,0 +1,5 @@
+{
+  "by": 664,
+  "reason": "the table's filters carry Combobox, which now holds the button-triggered picker",
+  "repo": "software-factory"
+}

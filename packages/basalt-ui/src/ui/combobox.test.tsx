@@ -627,3 +627,89 @@ describe('combobox options that arrive after mount', () => {
     expect(inputOf('Segment').value).toBe('Live tier')
   })
 })
+
+const PRODUCTS = [
+  { label: 'Used last', options: [{ value: 'argo', label: 'Argo' }] },
+  {
+    label: 'Apps',
+    options: [
+      { value: 'argo', label: 'Argo' },
+      { value: 'blog', label: 'Blog' },
+    ],
+  },
+]
+
+function Picker({ present }: { present?: 'sheet' }): ReactElement {
+  const [several, setSeveral] = useState(false)
+  const [value, setValue] = useState<readonly string[]>([])
+  return (
+    <Combobox<string, boolean>
+      aria-label="For"
+      trigger="button"
+      placeholder="Several products"
+      {...(present !== undefined && { present })}
+      multiple={several}
+      value={several ? [...value] : (value[0] ?? null)}
+      onValueChange={(next) => setValue(next === null ? [] : [next].flat())}
+      options={PRODUCTS}
+      trailing={(option) => <span data-testid="state">{option.value} quiet</span>}
+      footer={{
+        label: several ? 'One product only' : 'Choose several',
+        onSelect: () => setSeveral(!several),
+      }}
+    />
+  )
+}
+
+const trigger = (): HTMLElement =>
+  document.querySelector('[data-slot="combobox-trigger"]') as HTMLElement
+const rows = (): HTMLElement[] => [
+  ...document.querySelectorAll<HTMLElement>('[data-slot="option-row"]'),
+]
+const footer = (): HTMLElement =>
+  document.querySelector('[data-slot="combobox-footer"] button') as HTMLElement
+const press = async (node: HTMLElement | undefined): Promise<void> => {
+  await act(async () => {
+    fireEvent.click(node as HTMLElement)
+  })
+}
+
+describe('a button-triggered combobox', () => {
+  for (const present of [undefined, 'sheet'] as const) {
+    test(`${present ?? 'popup'}: search on top, trailing state, a footer that stays open`, async () => {
+      await open(<Picker {...(present !== undefined && { present })} />)
+      expect(trigger().textContent).toBe('Several products')
+      await press(trigger())
+      await waitFor(() => expect(rows()).toHaveLength(3))
+      expect(document.querySelector('[data-slot="select-search"]')).not.toBeNull()
+      expect(document.querySelectorAll('[data-testid="state"]')).toHaveLength(3)
+      expect(footer().textContent).toBe('Choose several')
+
+      await press(rows()[2])
+      await waitFor(() => expect(trigger().textContent).toBe('Blog'))
+      if (present === undefined) expect(rows()).toHaveLength(0)
+    })
+
+    test(`${present ?? 'popup'}: several choices stay open and are all shown`, async () => {
+      await open(<Picker {...(present !== undefined && { present })} />)
+      await press(trigger())
+      await waitFor(() => expect(footer()).not.toBeNull())
+      await press(footer())
+      expect(footer().textContent).toBe('One product only')
+      await press(rows()[1])
+      await press(rows()[2])
+      expect(rows()).toHaveLength(3)
+      expect(trigger().textContent).toBe('Argo, Blog')
+    })
+  }
+
+  test('the open popup has no axe violation', async () => {
+    await open(<Picker />)
+    await press(trigger())
+    await waitFor(() => expect(footer()).not.toBeNull())
+    const result = await axe.run(document.body, {
+      rules: { region: { enabled: false }, 'color-contrast': { enabled: false } },
+    })
+    expect(result.violations.map((v) => v.id)).toEqual([])
+  })
+})

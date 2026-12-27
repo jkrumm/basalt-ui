@@ -116,7 +116,9 @@ export function buildRows<Value>({
       continue
     }
     labels.push(item.label)
-    for (const option of item.options) {
+    for (const listed of item.options) {
+      // one object in two groups is two rows: the repeat is its own entry, so it keeps its group
+      const option = groupOf.has(listed) ? { ...listed } : listed
       groupOf.set(option, labels.length - 1)
       flat.push(option)
     }
@@ -146,7 +148,8 @@ export function buildRows<Value>({
     for (const option of options) {
       rows.push({
         kind: 'option',
-        key: `option:${String(option.value)}`,
+        // an option listed in two groups (a "recently used" run) keys apart
+        key: `option:${group}:${String(option.value)}`,
         option,
         index: values.length,
         grouped: label !== undefined,
