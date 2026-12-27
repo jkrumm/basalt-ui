@@ -210,9 +210,10 @@
  * The engine paints its tooltip rows as a grid of `.55rem | minmax(0, 1fr) | auto` with inline
  * styles and `overflow-wrap: anywhere` on the card, so a narrow tooltip (a 390 viewport, a pointer
  * near an edge) squeezes the name column to one character per line. The name keeps a floor and
- * wraps at word breaks when it must; the figure never wraps and never ends in an ellipsis, it stays
- * right-aligned. The tooltip is portalled out of the chart's tree, hence the global class names.
- * `!important` because the engine's own values are inline.
+ * wraps at word breaks when it must, and breaks inside a token that is wider than the column (a
+ * long code such as `GROUP.SOME_LONG_CODE`), so it never paints under the figure; the figure never
+ * wraps and never ends in an ellipsis, it stays right-aligned. The tooltip is portalled out of the
+ * chart's tree, hence the global class names. `!important` because the engine's own values are inline.
  */
 :global(.ts-chart-tooltip__row) {
   /* stylelint-disable-next-line declaration-property-value-disallowed-list -- the tooltip's swatch column and label floor are measured sizes */
@@ -220,9 +221,9 @@
 }
 
 :global(.ts-chart-tooltip__row > span:nth-child(2)) {
-  /* Words wrap, tokens do not: the engine's `anywhere` on the card would split `Load (7)` as
-   * `Load` / `7)` and `TE 2.1/0.4` mid-figure. A single token wider than the card overflows it. */
-  overflow-wrap: normal;
+  /* Words wrap first; a token wider than the column breaks inside it rather than overflowing under
+   * the figure. The column floor (6rem) keeps `anywhere` from squeezing the name to one character. */
+  overflow-wrap: anywhere;
   white-space: normal;
 }
 
@@ -272,7 +273,16 @@
   align-items: center;
 }
 
-:global(.basalt-tip-value),
+/* A text value wraps at its words inside the card, so a 70 character value reads in full. A figure
+ * with no space stays whole only while it fits its column: a column narrower than the figure breaks
+ * it. The change, a figure of its own, never wraps. */
+:global(.basalt-tip-value) {
+  text-align: end;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
 :global(.basalt-tip-change) {
   text-align: end;
   white-space: nowrap;

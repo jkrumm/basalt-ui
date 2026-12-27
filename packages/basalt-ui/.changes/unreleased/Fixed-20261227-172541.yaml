@@ -1,0 +1,5 @@
+kind: Fixed
+body: Chart tooltip rows break a long label token inside its column instead of running under the figure, and a long text value wraps inside the card instead of being cut at its width.
+time: 2026-12-27T17:25:41.771307+01:00
+custom:
+    Issues: "12300"
