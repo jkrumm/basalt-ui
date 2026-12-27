@@ -19,8 +19,16 @@
     "apps/playground/src/cycle/*/known.ts",
     "apps/expression/src/cycle/*/known.ts",
     "apps/playground/src/recipes/**",
-    "apps/playground/src/**/*.type-guard.ts"
+    "apps/playground/src/**/*.type-guard.ts",
+    "apps/marketing/scripts/**",
+    "apps/marketing/src/{guides,articles}/*.mdx",
+    "apps/playground/lingui.config.ts",
+    "apps/playground-astro/astro.interaction.config.mjs",
+    "apps/playground-astro/interaction/**",
+    "apps/playground-astro/site/**",
+    "tests/*.test.ts"
   ],
+  "ignoreDependencies": ["@fontsource-variable/hubot-sans", "@fontsource-variable/jetbrains-mono"],
   "ignorePatterns": ["examples/**", "**/test/fixtures/**", "**/tests/fixtures/**"],
   "ignoreExports": [
     {
