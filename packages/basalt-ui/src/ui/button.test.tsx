@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { Button, Pressable, buttonParts, buttonVariants } from './button'
 
@@ -107,6 +107,26 @@ describe('button module', () => {
     const a = container.querySelector('a')
     expect(a?.getAttribute('data-slot')).toBe('button')
     expect(a?.getAttribute('href')).toBe('/home')
+  })
+
+  test('a render anchor with an href keeps the link role, with no nativeButton override and no warning', () => {
+    const errors = spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const { getByRole } = render(<Button render={<a href="/home" />}>Home</Button>)
+      expect(getByRole('link', { name: 'Home' }).getAttribute('data-slot')).toBe('button')
+      expect(errors).not.toHaveBeenCalled()
+    } finally {
+      errors.mockRestore()
+    }
+  })
+
+  test('a render label keeps the button role, a non-link element', () => {
+    const { getByRole } = render(
+      <Button nativeButton={false} render={<span />}>
+        Pick
+      </Button>,
+    )
+    expect(getByRole('button', { name: 'Pick' }).tagName).toBe('SPAN')
   })
 
   test('Pressable has no color of its own', () => {

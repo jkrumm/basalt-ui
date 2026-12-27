@@ -18,7 +18,7 @@ is a text action that reads as a link (unclamp, "Show all"): brand ink, underlin
 ### `Button`
 
 ```ts
-Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, className, children, ...props }: ButtonProps): ReactElement
+Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, className, children, nativeButton, ...props }: ButtonProps): ReactElement
   // either aria-label + shape, shape or neither
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
   size?: "key" | "sm" | "md" | "pad" | null
