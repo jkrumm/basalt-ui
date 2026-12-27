@@ -1,8 +1,8 @@
 /**
  * The page bar's tabs home. The tabs stay on the band's one line and scroll sideways; from the
  * `regular` container tier an arrow sits on each edge of the tab list that has more behind it, so a
- * mouse without a sideways wheel reaches every tab. Below that tier a finger scrolls, and the end
- * fades so a cut tab reads as more. The arrows are for a pointer alone: the arrow keys of the tab
+ * mouse without a sideways wheel reaches every tab. Below that tier a finger scrolls, and each edge
+ * with tabs behind it fades so a cut tab reads as more. The arrows are for a pointer alone: the arrow keys of the tab
  * list already walk every tab into view.
  */
 import { useState } from 'react'
@@ -142,9 +142,10 @@ export function TabsScroller({
     <div
       ref={setHome}
       data-slot={slot}
+      data-more-left={cut.left === null ? undefined : ''}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
-      // below `regular` it keeps the fade's width free at its end instead.
-      className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4"
+      // below `regular` it keeps the fades' width free instead. The start fades once tabs sit behind it.
+      className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:data-more-left:mask-[linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4 @max-regular:[&_[data-slot=tabs-list]]:scroll-ps-6"
     >
       {children}
       {cut.left !== null && (

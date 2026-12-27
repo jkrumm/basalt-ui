@@ -1,0 +1,5 @@
+kind: Fixed
+body: On a phone, a scrolled `PageBar` tab strip fades each edge that has tabs behind it, so no label ends in a hard half letter.
+time: 2026-12-27T14:38:51.817447+01:00
+custom:
+    Issues: "12229"
