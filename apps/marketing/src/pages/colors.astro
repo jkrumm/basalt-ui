@@ -15,7 +15,7 @@ const groups = [
 const toc = groups.map((g) => ({ id: g.id, label: g.title, level: 2 }))
 ---
 
-<Layout title="Colors | Basalt UI" description="The basalt color roles in light and dark: surfaces, ink, accent, status and chart series, all derived from one accent seed.">
+<Layout title="Color roles | Basalt UI" description="The basalt color roles in light and dark: surfaces, ink, accent, status and chart series, all derived from one accent seed.">
   <SiteArticle title="Colors" description="Every color is a role, derived from one accent seed. Switch the scheme in the header: each swatch follows." toc={toc} tocLabel={LABELS.toc}>
     <p>
       A page names a role, never a value: <code>var(--basalt-card)</code> in CSS, <code>bg-card</code> in a class. The palette is generated with contrast guaranteed, so a retune changes every role at once.

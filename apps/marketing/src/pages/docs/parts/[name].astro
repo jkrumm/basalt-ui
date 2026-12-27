@@ -42,6 +42,9 @@ const toc = [
   ...(recipes.length === 0 ? [] : [{ id: 'recipes', label: PART_LABELS.recipes, level: 2 }]),
   ...recipes.map((r) => ({ id: `recipe-${r.name}`, label: r.name, level: 3 })),
 ]
+// The part's name keeps two parts with one "use when" apart; a result list cuts past 160 characters.
+const summary = `${name}: ${useWhen ?? PART_LABELS.indexDescription}`
+const description = summary.length > 160 ? `${summary.slice(0, summary.lastIndexOf(' ', 158))}…` : summary
 const markdown = `/docs/parts/${entry.id}.md`
 // the area's components, and the current part too when it is a hook, a helper or a constant
 const listed = (area === undefined ? [] : [...area.components, ...area.others]).filter(
@@ -60,7 +63,7 @@ const components = siteMdxComponents({ copyLabel: LABELS.copy, copiedLabel: LABE
 
 <Layout
   title={`${name} | Basalt UI`}
-  description={useWhen ?? PART_LABELS.indexDescription}
+  description={description}
   breadcrumbs={[
     { label: LABELS.home, href: '/' },
     { label: LABELS.docs, href: '/docs/' },
