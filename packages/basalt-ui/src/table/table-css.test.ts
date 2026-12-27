@@ -151,7 +151,8 @@ describe('table.css', () => {
   // 12,534 with a mono entity's id on the title line of a fields row in the `always` tier, as in the other three (Issue 10812).
   // 12,601 with no vertical rule on a phone row, the filled grid's last cell included, in each card tier (Issue 11660).
   // 12,790 with the card title's Details door overhang reserved in each tier (the overflow clip of the title cell).
-  test('stays small: under 12,800 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(12_800)
+  // 12,875 with `wrap: true`'s one rule for a title that wraps on a phone card (Issue 12263).
+  test('stays small: under 12,900 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(12_900)
   })
 })

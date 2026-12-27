@@ -647,7 +647,7 @@ export function ChainView<T>({
                 {body(node, id, false, index)}
               </div>
               {more.length > 0 && (
-                <span className="truncate pl-3 text-xs text-muted-foreground">
+                <span className="pl-3 text-xs wrap-break-word text-muted-foreground">
                   {t('chain.alsoWaitsOn', more.map(titleOf).join(', '))}
                 </span>
               )}

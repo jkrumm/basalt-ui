@@ -169,9 +169,11 @@ export type EntityOptions<T> = CommonOptions & {
   subLines?: DetailLines | undefined
   /**
    * `false` keeps the name on one line with an ellipsis at every container width, so a list of long titles holds
-   * one row height. Default: the name wraps in a table's column and in a stacked phone row.
+   * one row height. `true` shows it whole on as many lines as it takes, a phone card's title line included.
+   * Default: the name wraps in a table's column and in a stacked phone row, and is one line on any other
+   * phone card. A windowed (virtual) table keeps one row size, so `true` does nothing there.
    */
-  wrap?: false | undefined
+  wrap?: boolean | undefined
   filter?: 'text'
   /**
    * `'content'` sizes the column to its widest loaded value, name or sub line (floor 18ch, cap
@@ -1034,7 +1036,7 @@ const OPTION_VALUES: Readonly<Record<string, readonly unknown[]>> = {
   lamp: [true, false],
   board: [true, false],
   dot: [true, false],
-  wrap: [false],
+  wrap: [true, false],
   fraction: [true, false],
 }
 
@@ -1550,7 +1552,7 @@ export function col<T>(): Col<T> {
           mono={o?.mono === true}
           subMono={o?.subMono === true}
           subLines={o?.subLines}
-          oneLine={o?.wrap === false}
+          wrap={o?.wrap}
         />
       )
       return keyed<T>('entity', key, o, (v, row) => draw(String(v), row, true), {
