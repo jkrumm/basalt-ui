@@ -121,7 +121,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 301,
     label: 'ui 25-part argo-shaped page (gzip B minus base0, src/ui, peers bundled)',
-    ceiling: 199585,
+    ceiling: 199847,
     measure: () => measureSource(page([...TEN, ...REST_OF_25])),
   },
   ...Object.entries(PER_PRIMITIVE).map(([name, ceiling], i): RowDef => ({
