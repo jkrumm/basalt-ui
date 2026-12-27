@@ -1,5 +1,0 @@
-{
-  "by": 20,
-  "reason": "shot detect tells a hit area past an ellipsis box from cut text",
-  "repo": "software-factory"
-}

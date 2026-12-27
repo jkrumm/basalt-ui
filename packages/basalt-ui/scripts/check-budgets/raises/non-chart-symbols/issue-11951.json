@@ -1,5 +1,0 @@
-{
-  "by": 2,
-  "reason": "cn and vars are root exports now, so an app imports them from basalt-ui.",
-  "repo": "basalt-ui"
-}

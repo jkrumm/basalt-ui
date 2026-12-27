@@ -1,5 +1,0 @@
-{
-  "by": 2,
-  "reason": "ComposerAttachment and ComposerFiles, the types an app needs to keep Composer's files itself",
-  "repo": "software-factory"
-}
