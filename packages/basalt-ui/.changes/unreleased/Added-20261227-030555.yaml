@@ -1,5 +1,0 @@
-kind: Added
-body: '`Combobox` with `trigger="button"` is a searchable picker behind a button (single or `multiple`): a popup from 840 px and a bottom sheet on a phone, with a `trailing` part per row, `renderValue` for the button and one fixed `footer` action.'
-time: 2026-12-27T03:05:55.079085+01:00
-custom:
-    Issues: "12070"

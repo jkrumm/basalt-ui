@@ -1,1 +1,0 @@
-`Combobox` takes `trigger="button"` for a searchable picker behind a button, `Composer` can upload files before the send, and `Scatter` takes labels that are never left out. Fixes cover blank pages after a top-level await, value labels on bar and narrow charts, and `sync` and `doctor` calling untouched files edited.

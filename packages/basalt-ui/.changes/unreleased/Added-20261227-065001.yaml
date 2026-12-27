@@ -1,5 +1,0 @@
-kind: Added
-body: '`Composer` can now work with a file list your app keeps (`files.value`), so files upload before the send, each with an uploading or failed state and a retry.'
-time: 2026-12-27T06:50:01.641073+01:00
-custom:
-    Issues: "12129"

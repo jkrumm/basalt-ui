@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt()` no longer blanks the page of an app that awaits a lazy load at the top level of its entry or a module it imports. Modules that evaluate asynchronously stay out of the first-load chunks. Since 3.61.0 such an app rendered nothing and logged no error.'
-time: 2026-12-27T03:07:17.883183+01:00
-custom:
-    Issues: "12073"

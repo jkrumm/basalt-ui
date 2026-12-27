@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'BandStrip measures its labels, fold and glyphs against the plot, not the whole chart: beside a y gutter a word no longer runs past its stretch.'
-time: 2026-12-27T06:13:55.203077+01:00
-custom:
-    Issues: "12116"
