@@ -39,6 +39,8 @@ export const CHECKOUTS: readonly string[] = [
 
 const CODE = /\.(?:tsx?|jsx?|mts|mjs|astro|mdx)$/
 const PACKAGE = /^basalt-ui(?:\/|$)/
+/** An Astro part with its own file is a default import (as `scripts/shown.ts` reads it). */
+const ASTRO_PART = /^basalt-ui\/astro\/(\w+)\.astro$/
 
 // ── One file ────────────────────────────────────────────────────────────────────────────────────
 
@@ -133,7 +135,9 @@ export function importedNames(file: string, text: string): Set<string> {
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
       const clause = node.importClause
-      if (PACKAGE.test(node.moduleSpecifier.text) && clause && !clause.isTypeOnly) {
+      const astroPart = ASTRO_PART.exec(node.moduleSpecifier.text)?.[1]
+      if (astroPart) names.add(astroPart)
+      else if (PACKAGE.test(node.moduleSpecifier.text) && clause && !clause.isTypeOnly) {
         const bindings = clause.namedBindings
         if (bindings && ts.isNamespaceImport(bindings)) {
           for (const name of membersOf(source, bindings.name.text)) names.add(name)
@@ -284,6 +288,8 @@ export type Part = {
   readonly file: string
   /** The public parts whose source reaches this one, directly or through private helpers. */
   readonly drawnBy: string[]
+  /** Per part of `drawnBy`, the source file on its way that names this one. */
+  readonly drawnIn: Record<string, string>
   /** Source lines that only this name reaches: its own declaration and the helpers nothing else uses. */
   readonly lines: number
 }
@@ -343,7 +349,13 @@ export function drawGraph(entries: readonly (readonly [string, readonly string[]
       if (ts.isTypeNode(node) || ts.isInterfaceDeclaration(node)) return
       const spec = lazySpecifier(node)
       const lazy = spec ? resolveModule(file, spec) : undefined
-      if (lazy) for (const n of lazyNames(node)) link(declarationOf(lazy, n))
+      if (lazy) {
+        const taken = lazyNames(node)
+        // A bare loader (`chunk(() => import('./x'))`) names nothing: take all the module has.
+        const target = moduleOf(lazy)
+        const all = [...target.decls.keys(), ...target.reexports.keys()]
+        for (const n of taken.length > 0 ? taken : all) link(declarationOf(lazy, n))
+      }
       if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression)) {
         const ns = mod.imports.get(node.expression.text)
         if (ns?.name === '*') link(declarationOf(ns.from, node.name.text))
@@ -364,7 +376,7 @@ export function drawGraph(entries: readonly (readonly [string, readonly string[]
     return edges
   }
 
-  const drawnBy = new Map<string, Set<string>>()
+  const drawnBy = new Map<string, Map<string, string>>()
   const reachedBy = new Map<string, Set<string>>()
   for (const [start, part] of publicNodes) {
     const stack = [start]
@@ -375,7 +387,8 @@ export function drawGraph(entries: readonly (readonly [string, readonly string[]
       for (const next of edgesOf(key)) {
         const other = publicNodes.get(next)
         if (other !== undefined && other !== part) {
-          drawnBy.set(other, (drawnBy.get(other) ?? new Set()).add(part))
+          const by = drawnBy.get(other) ?? new Map<string, string>()
+          drawnBy.set(other, by.set(part, by.get(part) ?? key.split('#')[0] ?? ''))
         } else if (!seen.has(next)) {
           seen.add(next)
           stack.push(next)
@@ -402,7 +415,8 @@ export function drawGraph(entries: readonly (readonly [string, readonly string[]
       name,
       {
         file: node.split('#')[0] ?? '',
-        drawnBy: [...(drawnBy.get(name) ?? [])].toSorted(),
+        drawnBy: [...(drawnBy.get(name)?.keys() ?? [])].toSorted(),
+        drawnIn: Object.fromEntries(drawnBy.get(name) ?? []),
         lines: lines.get(name) ?? 0,
       },
     ]),
@@ -471,6 +485,12 @@ export function partUsers(options: {
         here: (here.get(name) ?? []).map((f) => `basalt-ui:${f}`),
         file: repoRoot ? relative(repoRoot, parts.get(name)?.file ?? repoRoot) : '',
         drawnBy: parts.get(name)?.drawnBy ?? [],
+        drawnIn: Object.fromEntries(
+          Object.entries(parts.get(name)?.drawnIn ?? {}).map(([part, f]) => [
+            part,
+            repoRoot ? relative(repoRoot, f) : f,
+          ]),
+        ),
         lines: parts.get(name)?.lines ?? 0,
       },
     ]),
@@ -504,7 +524,7 @@ if (import.meta.main) {
     for (const [name, u] of Object.entries(report.users)) {
       console.log(`${name}: ${u.apps.length} app file(s), ${u.here.length} in this repo`)
       for (const file of [...u.apps, ...u.here]) console.log(`  ${file}`)
-      if (u.drawnBy.length > 0) console.log(`  drawn by ${u.drawnBy.join(', ')}`)
+      for (const part of u.drawnBy) console.log(`  drawn by ${part} (${u.drawnIn[part]})`)
     }
   }
 }
