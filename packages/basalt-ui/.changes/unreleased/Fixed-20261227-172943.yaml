@@ -1,0 +1,5 @@
+kind: Fixed
+body: A chart tooltip that opens beside a column stays inside its card, so the last bar of a wide card no longer runs off the page edge.
+time: 2026-12-27T17:29:43.079917+01:00
+custom:
+    Issues: "12301"
