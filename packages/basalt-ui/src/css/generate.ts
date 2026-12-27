@@ -88,7 +88,7 @@ function enterTransform(name: MotionPresetName): string {
 
 const indent = (css: string): string => css.replace(/^(?=.)/gm, '  ')
 
-export const ENTER_KEYFRAMES =
+const ENTER_KEYFRAMES =
   '@media (prefers-reduced-motion: no-preference) {\n' +
   indent(
     (Object.keys(MOTION_ENTER_FROM) as MotionPresetName[])
