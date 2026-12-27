@@ -1,0 +1,5 @@
+kind: Fixed
+body: A phone table card keeps a second meta value readable beside a long first one.
+time: 2026-12-27T22:21:56.081886+01:00
+custom:
+    Issues: "12378"
