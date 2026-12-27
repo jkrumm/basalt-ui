@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "reason": "SwatchButton and swatchButtonVariants: a popover or menu trigger that is a round color dot, with no nested span or custom class.",
+  "repo": "basalt-ui"
+}
