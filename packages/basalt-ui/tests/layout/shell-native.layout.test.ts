@@ -9,7 +9,8 @@
  * - `expectShellInvariants` passes its `native` state;
  * - the palette opens on Mod+K inside the viewport at desktop and phone width, with no sideways
  *   overflow, and Escape closes it while the dialog under it stays;
- * - the search field stays where it is while the query narrows the list.
+ * - the search field stays where it is while the query narrows the list;
+ * - on a touch phone and an upright tablet the sheet's list reaches the sheet's bottom edge.
  */
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
@@ -210,6 +211,26 @@ layout('command palette', () => {
     await p.raw.keyboard.press('Enter')
     await p.raw.waitForSelector(PALETTE, { state: 'detached' })
   })
+
+  for (const [width, height] of [
+    [800, 1280],
+    [390, 844],
+  ] as const) {
+    test(`the sheet's list reaches its bottom edge at ${width}x${height}`, async () => {
+      const spec = specOf({ chrome: 'web', paletteRows: 12 })
+      const viewport: Viewport = { name: `touch ${width}`, width, height }
+      const p = await openFixture(spec, viewport, '/', 'reduce', 'coarse')
+      await p.raw.keyboard.press('ControlOrMeta+k')
+      await p.raw.waitForSelector(ITEMS)
+      const sheet = (await p.box('sheet', slot('sheet-content'))).box
+      const list = (await p.box('list', slot('autocomplete-content'))).box
+      expect(Math.round(sheet.bottom - list.bottom)).toBe(0)
+      // The twelve rows fit this list, so none of them waits below a fold.
+      const rows = await p.boxes(ITEMS)
+      expect(rows.length).toBeGreaterThanOrEqual(12)
+      expect(rows[11]?.bottom ?? height).toBeLessThanOrEqual(list.bottom)
+    })
+  }
 
   test('a jump from the palette hands focus to main', async () => {
     const p = await open(specOf({ chrome: 'web' }), DESKTOP_1800)

@@ -206,8 +206,13 @@ export function CommandPaletteView({
   // The section bar opens search as a sheet on any compact screen; `present="popup"` keeps the dialog.
   const phoneSheet = present !== 'popup' && (sheetPresent || sizeClass === 'compact')
 
+  // In the sheet the list takes the free height, down through the body's padding to the sheet's edge.
   const body = (
-    <div data-slot="command-palette" onKeyDownCapture={onKeyDownCapture}>
+    <div
+      data-slot="command-palette"
+      className={cn(phoneSheet && '-mb-4 flex min-h-0 flex-1 flex-col')}
+      onKeyDownCapture={onKeyDownCapture}
+    >
       <Autocomplete
         items={list.values as readonly string[]}
         mode="none"
@@ -229,7 +234,10 @@ export function CommandPaletteView({
         <PopupFrame
           kind="autocomplete"
           slot="autocomplete-content"
-          className="relative max-h-80 overflow-y-auto outline-none"
+          className={cn(
+            'relative overflow-y-auto outline-none',
+            phoneSheet ? 'min-h-0 flex-1 pb-2' : 'max-h-80',
+          )}
           container={listHost ?? undefined}
           popupProps={{ role: 'presentation' }}
         >
@@ -273,7 +281,12 @@ export function CommandPaletteView({
       <div
         ref={setListHost}
         data-slot="command-palette-list"
-        className="mt-2 [&>*>*]:static! [&>*>*]:transform-none! [&>*>*]:translate-none!"
+        className={cn(
+          'mt-2 [&>*>*]:static! [&>*>*]:transform-none! [&>*>*]:translate-none!',
+          // The sheet's height runs through the portal's node and the positioner to the popup.
+          phoneSheet &&
+            'flex min-h-0 flex-1 flex-col [&>*]:flex [&>*]:min-h-0 [&>*]:flex-1 [&>*]:flex-col [&>*>*]:flex [&>*>*]:min-h-0 [&>*>*]:flex-1 [&>*>*]:flex-col',
+        )}
       />
     </div>
   )
