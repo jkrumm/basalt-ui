@@ -89,6 +89,16 @@ function besideColumn(ctx: ChartTooltipPortalPositionContext, placement: string)
   return (placement === 'right' ? half : -half) * scale
 }
 
+/**
+ * `left` held inside `bounds` the way the resolver holds its own: a column offset is added after the resolver's
+ * clamp, so it is clamped here too, or a tooltip beside the last column runs off the card.
+ */
+function keepInside(left: number, bounds: TooltipBounds, width: number): number {
+  const min = bounds.left + EDGE
+  const max = Math.max(min, bounds.right - EDGE - width)
+  return Math.min(Math.max(left, min), max)
+}
+
 /** Writes a px value only when it moved: a write that changes nothing is still a style mutation. */
 function write(element: HTMLElement, side: 'left' | 'top', value: number): void {
   const current = Number.parseFloat(element.style[side])
@@ -151,7 +161,11 @@ function create(mode: TipMode): ChartTooltipPortalExtension['create'] {
           ctx.offset,
         )
         kept = placed.placement
-        write(element, 'left', placed.left + besideColumn(ctx, placed.placement))
+        write(
+          element,
+          'left',
+          keepInside(placed.left + besideColumn(ctx, placed.placement), bounds, size.width),
+        )
         write(
           element,
           'top',
