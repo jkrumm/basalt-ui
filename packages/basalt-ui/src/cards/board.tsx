@@ -27,6 +27,9 @@ import type { ColumnRef, KanbanCardProps, Move } from './contract'
 
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
 
+/** One swimlane, as `rows` declares it. */
+type BoardRow = NonNullable<BoardRows<string, { id: string }>['rows']>[number]
+
 type BoardBase<C extends string, T extends { id: string; title: string }> = {
   /** The board's accessible name. */
   label: string
@@ -66,7 +69,7 @@ type BoardBase<C extends string, T extends { id: string; title: string }> = {
   onCreate?: ((at: { column: C; row?: string; title: string }) => void | Promise<void>) | undefined
   /** The inline field's placeholder, default its accessible name. */
   createPlaceholder?: string | undefined
-  /** Every column's cards in order; a column's count is its length. */
+  /** Every column's cards in order; a column's count is its length, less the cards of `counted: false` rows. */
   items: Readonly<Record<C, readonly T[]>>
   /**
    * The one column shown below the regular container tier, where a switch above the board picks
@@ -128,7 +131,19 @@ type BoardRows<C, T> =
        * Swimlanes, in order, under one strip of column headers: each row has a header that folds
        * it and one cell per column. A card moves between columns inside its own row, and to another row only with `onRowMove`.
        */
-      rows: readonly { id: string; label: string }[]
+      rows: readonly {
+        id: string
+        label: string
+        /**
+         * Its cards stay put: not dragged, no drop on a card, a cell or the row's header, and no move into
+         * or out of it in any card's menu. A card's own `menu`, `href` and `primary` work as everywhere.
+         */
+        static?: boolean | undefined
+        /** `false`: its cells draw no plus and no inline field, while other rows keep theirs. */
+        addable?: boolean | undefined
+        /** `false`: its cards stay out of the column head counts. The row's own header still counts them. */
+        counted?: boolean | undefined
+      }[]
       /** The id of the row a card sits in; a card whose row is not listed is not drawn. */
       rowOf: (item: T) => string
       virtual?: undefined
@@ -344,6 +359,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * edits its title in place: the board keeps that card mounted and does not drag it.
  * With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
  * folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
+ * A row's `static` holds its cards where they are (no drag, no drop, no move in a menu), `addable: false`
+ * draws no plus in its cells and `counted: false` keeps its cards out of the column head counts.
  * A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
  * a drop in another row's cell then changes its row and column at once (no `onMove`, no slot line),
  * and a drop on another row's header (folded or open) or Move to <row> in the menu changes its row and
@@ -449,6 +466,14 @@ export function Board<C extends string, T extends { id: string; title: string }>
       ...(col.disabled === true ? { disabled: true } : {}),
     }))
   const lanes = lanesOf(undefined)
+  const staticRow = (id: string | undefined): boolean =>
+    rows?.some((r) => r.id === id && r.static === true) === true
+  const uncounted = new Set((rows ?? []).filter((r) => r.counted === false).map((r) => r.id))
+  // What a column's head counts over swimlanes: its cards outside the uncounted rows.
+  const headCount = (column: C): number =>
+    uncounted.size === 0
+      ? items[column].length
+      : items[column].filter((item) => !uncounted.has(rowOf!(item))).length
   const fold = (row: string): void => {
     const open = !foldedIds.includes(row)
     // In the order of the rows, whatever order the app passed.
@@ -493,6 +518,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
   // A card changes row, and takes the column of the cell it was dropped in; the app moves it.
   const sendRow = (id: string, fromRow: string, toRow: string, column?: C): void => {
     if (props.move === 'static' || onRowMove === undefined || fromRow === toRow) return
+    if (staticRow(fromRow) || staticRow(toRow)) return
     const home = (Object.entries(items) as [C, readonly T[]][]).find(([, list]) =>
       list.some((item) => item.id === id),
     )
@@ -511,12 +537,15 @@ export function Board<C extends string, T extends { id: string; title: string }>
   }
 
   // A read-only board hands every card the word itself, so it draws no move.
-  const draw = (item: T, move: CardMove<C>): ReactElement =>
+  // `still`: a static row's card has no move, so the app's menu owes it none (`moveInMenu`).
+  const draw = (item: T, move: CardMove<C>, still = false): ReactElement =>
     props.move === 'static'
       ? props.card(item, 'static')
       : props.card(
           item,
-          props.moveInMenu === undefined ? move : { ...move, moveInMenu: props.moveInMenu },
+          still || props.moveInMenu === undefined
+            ? move
+            : { ...move, moveInMenu: props.moveInMenu },
         )
 
   const dropped = useEffectEvent(
@@ -679,6 +708,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
     const cards = cardsOf(col.id, row)
     const column = refs.find((ref) => ref.id === col.id)!
     const mine = dragged === null || dragged.row === row
+    const still = staticRow(row)
+    const movable = rows?.filter((r) => r.static !== true)
     const renderAt = (index: number): ReactNode => {
       const item = cards[index]!
       return (
@@ -690,24 +721,31 @@ export function Board<C extends string, T extends { id: string; title: string }>
           index={index}
           last={index === cards.length - 1}
           scope={scope}
-          drag={drag}
+          drag={still ? undefined : drag}
           held={item.id === editing}
           origin={origin}
           droppable={!sorted && col.disabled !== true && mine}
         >
-          {draw(item, {
-            column,
-            index,
-            columns: refs,
-            onMove: send,
-            dragging: item.id === dragId,
-            ...(sorted && { sorted }),
-            ...(onRowMove !== undefined &&
-              rows !== undefined &&
-              row !== undefined && {
-                row: { id: row, rows, onMove: (to: string) => sendRow(item.id, row, to) },
-              }),
-          })}
+          {still
+            ? // A move with nowhere to go: the card draws no move row, and the board's type stays one.
+              draw(item, { column, index, columns: [column], sorted: true, onMove: () => {} }, true)
+            : draw(item, {
+                column,
+                index,
+                columns: refs,
+                onMove: send,
+                dragging: item.id === dragId,
+                ...(sorted && { sorted }),
+                ...(onRowMove !== undefined &&
+                  movable !== undefined &&
+                  row !== undefined && {
+                    row: {
+                      id: row,
+                      rows: movable,
+                      onMove: (to: string) => sendRow(item.id, row, to),
+                    },
+                  }),
+              })}
         </BoardItem>
       )
     }
@@ -753,7 +791,11 @@ export function Board<C extends string, T extends { id: string; title: string }>
         {...(reveal < 0 ? {} : { revealIndex: reveal })}
       >
         {([visible]) => (
-          <div className="h-(--board-row) pb-2.5 *:h-full" style={rowHeight}>
+          // The card's height is fixed here, so a long meta line does not wrap.
+          <div
+            className="h-(--board-row) pb-2.5 *:h-full **:data-[slot=kanban-meta]:line-clamp-1"
+            style={rowHeight}
+          >
             {renderAt(visible!.index)}
           </div>
         )}
@@ -778,7 +820,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
     col: (typeof columns)[number],
     row: string | undefined,
   ): DragLike | undefined => {
-    if (col.disabled === true) return undefined
+    if (col.disabled === true || staticRow(row)) return undefined
     if (dragged !== null && dragged.row !== row) return onRowMove === undefined ? undefined : drag
     return sorted && items[col.id].some((item) => item.id === dragId) ? undefined : drag
   }
@@ -844,8 +886,9 @@ export function Board<C extends string, T extends { id: string; title: string }>
 
   // The plus of a column head or a swimlane cell: none without `onAdd` or `onCreate` and none in a
   // disabled column.
-  const addAt = (col: (typeof columns)[number], row?: { id: string; label: string }): ReactNode => {
+  const addAt = (col: (typeof columns)[number], row?: BoardRow): ReactNode => {
     if ((onAdd === undefined && onCreate === undefined) || col.disabled === true) return null
+    if (row?.addable === false) return null
     const { at, name, cell } = addTarget(col, row)
     // In a swimlane cell the open field takes the plus's place.
     if (row !== undefined && onCreate !== undefined && cell in fields) return null
@@ -864,13 +907,11 @@ export function Board<C extends string, T extends { id: string; title: string }>
     return row === undefined ? button : <div className="flex justify-end">{button}</div>
   }
 
-  const fieldAt = (
-    col: (typeof columns)[number],
-    row?: { id: string; label: string },
-  ): ReactNode => {
+  const fieldAt = (col: (typeof columns)[number], row?: BoardRow): ReactNode => {
     const { at, name, cell } = addTarget(col, row)
     const failed = fields[cell]
-    if (onCreate === undefined || col.disabled === true || failed === undefined) return null
+    if (onCreate === undefined || col.disabled === true || row?.addable === false) return null
+    if (failed === undefined) return null
     return (
       <CreateField
         cell={cell}
@@ -974,11 +1015,11 @@ export function Board<C extends string, T extends { id: string; title: string }>
                 columns.map(renderColumn)
               ) : (
                 <>
-                  {columns.map((col, c) => (
+                  {columns.map((col) => (
                     <ColumnHead
                       key={col.id}
                       col={col}
-                      count={lanes[c]!.count}
+                      count={headCount(col.id)}
                       strip={{ shown: col.id === shown }}
                     />
                   ))}
@@ -993,7 +1034,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                           open={open}
                           onToggle={() => fold(row.id)}
                           scope={scope}
-                          drag={onRowMove === undefined ? undefined : drag}
+                          drag={onRowMove === undefined || row.static === true ? undefined : drag}
                           row={row.id}
                           held={dragged?.row}
                         />
