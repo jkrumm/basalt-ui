@@ -12,8 +12,10 @@ slots: []
 
 Points on two numeric axes: each row one dot, with a name, an optional radius and group. The
 pointer (or a finger) focuses the point nearest in both dimensions, arrow keys step the points
-from left to right, and `focus` links a table to them. `labelled` names the points that carry their
-text on the plot, placed so no label lies over another or over a dot. Either axis takes
+from left to right, and `focus` links a table to them. `labelled` names the points that carry a
+label on the plot, placed so no label lies over another or over a dot; a `required` one is never
+left out. `labelText` words a label apart from the name and `labelTone` sets one strong or muted.
+Either axis takes
 `scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
 with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
 y and x rows; `x.readout: false` also keeps the focused point's x off the axis.
@@ -36,8 +38,11 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
   label: string
   x: ScatterX<D>
   y: ScatterY<D>
-  name: (d: D) => string  // A point's name: the tooltip title, and its text on the plot when `labelled`
-  labelled?: (d: D) => boolean  // The points that carry their name on the plot
+  name: (d: D) => string  // A point's name: the tooltip title, and the text of its label unless `labelText` says other
+  labelled?: (d: D) => boolean  // The points that carry a label on the plot
+  required?: (d: D) => boolean  // The points whose label is never left out, `labelled` or not
+  labelText?: (d: D) => string  // A label's text where it differs from the name
+  labelTone?: (d: D) => ScatterLabelTone  // A label set apart from the others
   radius?: (d: D) => number  // A point's radius in px
   opacity?: (d: D) => number  // A point's opacity, 0 to 1: a dimmed point
   hollow?: (d: D) => boolean  // A point drawn as a ring, not a disc: a value that stands apart, such as a fallback measure
@@ -50,7 +55,7 @@ Scatter<D>(props: ScatterProps<D>): ReactElement
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Paint`, `ScatterMark`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Paint, ScatterMark, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
+`ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `CustomMarks`, `FocusSource`, `Paint`, `ScatterLabelTone`, `ScatterMark`, `ScatterProps`, `ScatterSeries`, `ScatterX`, `ScatterY` import from `basalt-ui/charts`: `import type { ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, CustomMarks, FocusSource, Paint, ScatterLabelTone, ScatterMark, ScatterProps, ScatterSeries, ScatterX, ScatterY } from 'basalt-ui/charts'`.
 
 ## Example
 

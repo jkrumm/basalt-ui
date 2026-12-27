@@ -447,6 +447,68 @@ describe('scatterLabels', () => {
     const points = [{ datum: 'much too long a name', x: 20, y: 6, r: 5 }]
     expect(scatterLabels(points, of, { width: 40, height: 12 })).toEqual([])
   })
+
+  test('required labels in a crowd on a phone are all placed inside the plot', () => {
+    const small = { width: 280, height: 200 }
+    // Four wide required labels on a tight cluster by the right edge, optional points around it.
+    const points = Array.from({ length: 14 }, (_, i) => ({
+      datum: `model number ${i} high · 12 routes`,
+      x: i < 4 ? 250 + (i % 2) * 12 : 40 + i * 16,
+      y: i < 4 ? 20 + i * 9 : 30 + ((i * 37) % 150),
+      r: i < 4 ? 9 : 4,
+    }))
+    const required = (d: string): boolean => points.findIndex((p) => p.datum === d) < 4
+    expect(scatterLabels(points, of, small).filter((l) => required(l.datum)).length).toBeLessThan(4)
+    const placed = scatterLabels(points, { ...of, required }, small)
+    const must = placed.filter((l) => required(l.datum))
+    expect(must).toHaveLength(4)
+    for (const label of must) {
+      expect(label.left).toBeGreaterThanOrEqual(0)
+      expect(label.top).toBeGreaterThanOrEqual(0)
+      expect(label.left + label.width).toBeLessThanOrEqual(small.width)
+      expect(label.top + label.height).toBeLessThanOrEqual(small.height)
+      for (const other of placed) if (other !== label) expect(overlaps(label, other)).toBe(false)
+    }
+  })
+})
+
+describe('Scatter labels of their own', () => {
+  test('a label says its own text in its tone while the tooltip title stays the name', async () => {
+    const el = await mount(
+      <Scatter
+        label="Own labels"
+        data={ROUTES}
+        x={{ value: (d) => d.calls }}
+        y={{ value: (d) => d.ms }}
+        name={(d) => d.id}
+        required={(d) => d.id !== 'login'}
+        labelled={() => true}
+        labelText={(d) => `${d.id} · ${d.calls}`}
+        labelTone={(d) => (d.id === 'export' ? 'strong' : undefined)}
+        height={320}
+      />,
+    )
+    const text = (s: string) => [...el.querySelectorAll('text')].find((t) => t.textContent === s)
+    expect(text('export · 1000')?.getAttribute('font-weight')).toBe('600')
+    expect(text('search · 10')?.getAttribute('font-weight')).toBeNull()
+    expect(text('login · 10')).toBeDefined()
+    expect(text('export')).toBeUndefined()
+    const at = dots(el)[2]!
+    await act(async () => {
+      el.querySelector('svg')?.dispatchEvent(
+        new PointerEvent('pointermove', {
+          bubbles: true,
+          clientX: at.x,
+          clientY: at.y,
+          pointerType: 'mouse',
+        }),
+      )
+    })
+    const title = (): string =>
+      document.querySelector('.ts-chart-tooltip__title')?.textContent ?? ''
+    await settle({ until: () => title() !== '' })
+    expect(title()).toBe('export')
+  })
 })
 
 describe('Scatter x readout', () => {

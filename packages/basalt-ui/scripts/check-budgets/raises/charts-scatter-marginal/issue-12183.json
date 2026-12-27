@@ -1,0 +1,6 @@
+{
+  "by": 626,
+  "reason": "a required label is never left out: a search for its spot inside the plot, with a leader and plate, plus per-label text and tone",
+  "repo": "argo",
+  "row": "argo:models-scatter-labels"
+}
