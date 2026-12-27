@@ -78,7 +78,6 @@ const plan = (
     buildTotal: total,
     proofDate: null,
     measures: [],
-    shelved: false,
     state,
     rows: { done, inWork, waiting: total - done - inWork, held: 0, total },
     chunks: chunks.map(([name, shipped, of]) => ({ name, done: shipped, total: of })),
@@ -321,7 +320,7 @@ const RUNWAY = {
     { project: "lantern-notes", ...runway(2, 7, 6, 860, [4, 5], [3, 5, 4, 3, 4, 6, 5, 7, 2]) },
     { project: "quill-press", ...runway(1, 1, 1, 190, [1.5, 2], [2, 3, 3, 2, 2, 4, 4, 5, 1]) },
   ],
-  later: [],
+  dated: [],
 };
 
 /** 168 hourly buckets for the 7-day flow trend, oldest first: a made-up week with a rise each day and a queue that drains and refills. */
@@ -807,7 +806,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
   "/v1/faults": ["FaultsModel", { at: NOW, faults: [] }],
   "/v1/limits": ["LimitsView", { hours: 24, readAt: NOW, limits: [] }],
   "/v1/changes": ["ChangesView", { days: 7, readAt: NOW, changes: [] }],
-  "/v1/threads": ["ThreadsView", { threads: [], rest: [], used: [], on: [] }],
+  "/v1/threads": ["ThreadsView", { threads: [], rest: [], used: [], newProducts: [], on: [] }],
   "/v1/look-at": [
     "LookAtModel",
     {
