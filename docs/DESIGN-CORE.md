@@ -170,7 +170,9 @@ Worked rule: a multi-toggle bar chart colours bars `isMulti ? series.x : BASALT.
   (3) **Pointer tier** — modality, not width: `--basalt-hit` 24px (WCAG 2.5.8), 44px under `(pointer:
   coarse)` (2.5.5); hover gates on `(hover: hover)`. A narrow desktop is not a phone. One exception: a
   chart legend caps the block axis at its 4px row gap (`--basalt-hit-gap-block`), so a wrapped legend's
-  rows never overlap; its coarse hit target is about 29px tall, above the 24px floor.
+  rows never overlap; its coarse hit target is about 29px tall, above the 24px floor. A part
+  that stacks against its neighbours (a rail row), a tab, or one that cannot own an overlay (an `Input`, a table row) draws
+  44px instead, only from `TOUCH_TABLET_PX` wide, so a phone keeps the density.
 
 ## Runtime attributes (the reader's appearance)
 
@@ -197,17 +199,17 @@ Every change goes through the derive config and `src/tokens/` constants, never a
 The derive config an app sets is one accent seed, a neutral preset and vibrancy; radius has no knob,
 and density is the `data-density` attribute (§ Runtime attributes).
 
-| Scale         | Value                                                                                                                                                                                             |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spacing grid  | xs 8, sm 12, md 16, lg 20, xl 24 (`space-scale.ts`); gap between sibling cards 12, 1 inside a joined strip                                                                                        |
-| Card inset    | 12 vertical, 16 horizontal; 12 horizontal in a compact container                                                                                                                                  |
-| Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                                                                              |
-| Radius        | `--basalt-radius-card`, `-inset`, `-ctrl` and `-chip` (values: `src/tokens/table.ts`); the card's gutter is card minus inset, so the inset is concentric                                          |
-| Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu), inputs and form labels, on every pointer; `md` 15 for card, chart and section titles; prose is `base` 16                        |
-| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects                                                                  |
-| Hero figure   | `text-display`, sans, `--basalt-weight-strong`, tabular (values: `src/tokens/table.ts`); `text-lg` for a long figure below `regular`; the page title is `text-lg`, an article's h1 `text-display` |
-| Controls      | `h-ctl` 28 dense (default), 32 normal, 40 comfortable; rows 32, 40, 48; coarse pointers keep the height and get a 44 px hit area; nav row 32                                                      |
-| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                                                                                  |
+| Scale         | Value                                                                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spacing grid  | xs 8, sm 12, md 16, lg 20, xl 24 (`space-scale.ts`); gap between sibling cards 12, 1 inside a joined strip                                                                                                                                                                             |
+| Card inset    | 12 vertical, 16 horizontal; 12 horizontal in a compact container                                                                                                                                                                                                                       |
+| Page gutter   | 16 expanded, 12 medium, 8 compact, on all four sides                                                                                                                                                                                                                                   |
+| Radius        | `--basalt-radius-card`, `-inset`, `-ctrl` and `-chip` (values: `src/tokens/table.ts`); the card's gutter is card minus inset, so the inset is concentric                                                                                                                               |
+| Row text      | `sm` 13 / 20 line for dense rows (table, nav, list, event, menu), inputs and form labels, on every pointer; `md` 15 for card, chart and section titles; prose is `base` 16                                                                                                             |
+| Meta, caption | `xs` 12 / 16 line (article figure captions are 14); `micro` 11 mono uppercase +0.06em faint; `nano` 10 only inside drawn objects                                                                                                                                                       |
+| Hero figure   | `text-display`, sans, `--basalt-weight-strong`, tabular (values: `src/tokens/table.ts`); `text-lg` for a long figure below `regular`; the page title is `text-lg`, an article's h1 `text-display`                                                                                      |
+| Controls      | `h-ctl` 28 dense (default), 32 normal, 40 comfortable; rows 32, 40, 48; coarse pointers keep the height and get a 44 px hit area; what can own none (an `Input` and the palette search, a tab, a stacked rail or table row) is 44 px tall from 600 px wide, `touch-tablet`; nav row 32 |
+| Aside         | 360 by default; 320, 480 and 640 are the other sanctioned widths                                                                                                                                                                                                                       |
 
 ## Expression and review
 
