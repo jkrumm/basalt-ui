@@ -26,7 +26,7 @@ if (args.has("--write")) {
 
 /** The pages LCP and CLS are taken on: a landing page, an article and a docs page. */
 const BROWSER_PAGES = ["/", "/guides/content-sites/", "/docs/introduction/"] as const;
-/** Pages that ship JavaScript on purpose: the live landing page, the design session's page whose islands are the landing closure; the chart island and the MDX islands page. On the docs, guides, the article list and the cost article the header's search has the one script; the other articles, and the other static pages stay out of this list. */
+/** Pages that ship JavaScript on purpose: the live landing page, the design session's page whose islands are the landing closure; the chart island and the MDX islands page; the changelog, when its newest release names a part to draw. On the docs, guides, the article list and the cost article the header's search has the one script; the other articles, and the other static pages stay out of this list. */
 const SCRIPTED = [
   /^\/docs\//,
   /^\/guides\//,
@@ -37,6 +37,7 @@ const SCRIPTED = [
   /^\/components\//,
   /^\/404\//,
   /^\/charts\//,
+  /^\/changelog\//,
 ];
 
 const gz = (text: string | Buffer): number => gzipSync(text).byteLength;

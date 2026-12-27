@@ -1,13 +1,37 @@
 ---
 // The changelog recipe: releases as rows, one `SiteChangelog`; here they are read from the package's CHANGELOG.md.
+// Above them, the part the newest release leads with, working, when its notes open on one the site can draw.
 import { SiteChangelog } from 'basalt-ui/static'
+import { PartPreview } from '../islands/wall/preview'
 import Layout from '../layouts/Layout.astro'
-import { releases } from '../lib/changelog'
+import { docHref } from '../lib/areas'
+import { featuredPart, releases } from '../lib/changelog'
+import { readParts } from '../lib/parts'
+import { hasPreview, measuresBox } from '../lib/previews'
+
+const all = releases()
+const parts = readParts().filter((part) => hasPreview(part.name))
+const name = featuredPart(all, parts.map((part) => part.name))
+const featured = parts.find((part) => part.name === name)
 ---
 
 <Layout title="Changelog | Basalt UI" description="What changed in each basalt-ui release.">
   <div class="mx-auto max-w-4xl px-4 py-10 @regular:px-6 @wide:py-14">
     <h1 class="mb-8 font-head text-display font-semibold text-balance">Changelog</h1>
-    <SiteChangelog releases={releases()} foldAfter={3} foldLabel="All changes" />
+    {featured !== undefined && (
+      <figure class="mb-10 flex flex-col gap-2">
+        {measuresBox(featured.name) ? (
+          <PartPreview client:only="react" name={featured.name}>
+            <div slot="fallback" class="h-64 rounded-card border border-border bg-card" />
+          </PartPreview>
+        ) : (
+          <PartPreview client:visible name={featured.name} />
+        )}
+        <figcaption class="text-sm text-muted-foreground">
+          <a href={docHref(featured.doc)} class="focus-ring rounded-chip underline underline-offset-4 hover:text-foreground">{featured.name}</a>
+        </figcaption>
+      </figure>
+    )}
+    <SiteChangelog releases={all} foldAfter={3} foldLabel="All changes" />
   </div>
 </Layout>

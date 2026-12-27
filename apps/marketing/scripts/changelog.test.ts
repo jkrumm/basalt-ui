@@ -1,10 +1,13 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { releases } from "../src/lib/changelog";
+import { featuredPart, releases } from "../src/lib/changelog";
+import { readParts } from "../src/lib/parts";
+import { hasPreview } from "../src/lib/previews";
 
 const REAL = join(import.meta.dir, "../../../packages/basalt-ui/CHANGELOG.md");
+const BUILT = join(import.meta.dir, "../dist/changelog/index.html");
 
 const FIXTURE = `# Changelog
 
@@ -104,3 +107,59 @@ describe("releases", () => {
     expect(releases(undefined, REAL)).toHaveLength(headings.length);
   });
 });
+
+describe("featuredPart", () => {
+  const names = ["Scatter", "Lines"];
+  const featured = (groups: Record<string, string[]>, from = names): string | undefined =>
+    featuredPart(
+      [
+        {
+          version: "9.0.0",
+          date: "2026-12-01",
+          groups: Object.entries(groups).map(([label, items]) => ({ label, items })),
+        },
+      ],
+      from,
+    );
+
+  test("takes the name that opens an Added entry, before a Changed one", () => {
+    expect(featured({ Changed: ["Lines draws."], Added: ["Scatter: a new mark."] })).toBe(
+      "Scatter",
+    );
+  });
+
+  test("falls back to the Changed entries", () => {
+    expect(featured({ Added: ["A Scatter prop."], Changed: ["Lines draws."] })).toBe("Lines");
+  });
+
+  test("matches a whole word only", () => {
+    expect(featured({ Added: ["Scatterplot support."] })).toBeUndefined();
+  });
+
+  test("reads no other group", () => {
+    expect(featured({ Fixed: ["Scatter no longer overlaps."] })).toBeUndefined();
+  });
+
+  test("returns nothing without names", () => {
+    expect(featured({ Added: ["Scatter: a new mark."] }, [])).toBeUndefined();
+  });
+
+  test("still reads the entry a release without a lead paragraph leads with", () => {
+    const own = join(dir, "lifted.md");
+    writeFileSync(own, "## [9.0.0](u) (2026-12-01)\n\n### Added\n\n* Lines draws.\n");
+    expect(featuredPart(releases(undefined, own), names)).toBe("Lines");
+  });
+});
+
+// As head.test.ts: CI's site job builds first and sets SITE_BUILT.
+test.skipIf(!existsSync(BUILT) && !process.env.SITE_BUILT)(
+  "the built changelog holds an island exactly when the newest release names a part",
+  () => {
+    const parts = readParts().filter((part) => hasPreview(part.name));
+    const name = featuredPart(
+      releases(),
+      parts.map((part) => part.name),
+    );
+    expect(readFileSync(BUILT, "utf8").includes("<astro-island")).toBe(name !== undefined);
+  },
+);
