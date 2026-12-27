@@ -181,6 +181,8 @@ export function PopoverContent({
       <ListSheet name={nameOf(props)} portal={BasePopover.Portal}>
         <BasePopover.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
           <BasePopover.Popup
+            // it is the sheet's scrollport, so the keyboard reaches it when nothing inside takes focus
+            tabIndex={0}
             {...props}
             data-slot="popover-content"
             className={cn(SHEET_LIST_CLASS, 'p-3 text-sm')}
