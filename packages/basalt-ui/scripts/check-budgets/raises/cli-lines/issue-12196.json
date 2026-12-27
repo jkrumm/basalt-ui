@@ -1,0 +1,5 @@
+{
+  "by": 56,
+  "reason": "sync reads the digests the committed manifest ever held, so a pull no longer makes its own files read edited",
+  "repo": "basalt-ui"
+}
