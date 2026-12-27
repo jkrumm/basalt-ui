@@ -16,7 +16,7 @@ const slots = (root: ParentNode): string[] =>
 
 type SampleProps = { hiddenUntilFound?: boolean; keepMounted?: boolean; open?: boolean }
 
-const Sample = ({ hiddenUntilFound, keepMounted, open }: SampleProps) => (
+const Sample = ({ hiddenUntilFound = false, keepMounted = false, open }: SampleProps) => (
   <Accordion
     hiddenUntilFound={hiddenUntilFound}
     keepMounted={keepMounted}
@@ -36,14 +36,35 @@ const Sample = ({ hiddenUntilFound, keepMounted, open }: SampleProps) => (
 )
 
 describe('accordion module', () => {
+  test('a disabled trigger never calls the app onClick, disabled by itself or by its item', () => {
+    let clicks = 0
+    const { getByText } = render(
+      <Accordion>
+        <AccordionItem value="one">
+          <AccordionTrigger disabled onClick={() => clicks++}>
+            Own
+          </AccordionTrigger>
+        </AccordionItem>
+        <AccordionItem value="two" disabled>
+          <AccordionTrigger onClick={() => clicks++}>Item</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>,
+    )
+    fireEvent.click(getByText('Own'))
+    fireEvent.click(getByText('Item'))
+    expect(clicks).toBe(0)
+  })
+
   test('renders with no provider; every part carries data-slot and accordionParts lists them', () => {
     const { container } = render(<Sample open />)
-    expect(new Set(slots(container))).toEqual(new Set(accordionParts))
+    expect(new Set(slots(container))).toEqual(
+      new Set([...Object.values(accordionParts), 'accordion-header']),
+    )
   })
 
   test('server render keeps every slot', () => {
     const html = renderToString(<Sample open />)
-    for (const part of accordionParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(accordionParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 
   test('className is merged and cannot replace the slot', () => {
@@ -71,12 +92,12 @@ describe('accordion module', () => {
 
   test('a closed panel is unmounted by default', () => {
     const { container } = render(<Sample />)
-    expect(container.querySelector('[data-slot="accordion-content"]')).toBeNull()
+    expect(container.querySelector('[data-slot="accordion-panel"]')).toBeNull()
   })
 
   test('hiddenUntilFound keeps the closed panel findable: hidden="until-found"', () => {
     const { container } = render(<Sample hiddenUntilFound />)
-    const panels = container.querySelectorAll('[data-slot="accordion-content"]')
+    const panels = container.querySelectorAll('[data-slot="accordion-panel"]')
     expect(panels.length).toBe(2)
     for (const panel of panels) expect(panel.getAttribute('hidden')).toBe('until-found')
   })
@@ -90,5 +111,22 @@ describe('accordion module', () => {
     expect((getByLabelText('Note', { selector: 'input' }) as HTMLInputElement).value).toBe(
       'ring twice',
     )
+  })
+
+  test('an item value that is no string opens and is reported as itself', () => {
+    const seen: number[][] = []
+    const { getByRole } = render(
+      <Accordion defaultValue={[2]} onValueChange={(next) => seen.push(next)} multiple>
+        {[1, 2].map((n) => (
+          <AccordionItem key={n} value={n}>
+            <AccordionTrigger>{`Item ${n}`}</AccordionTrigger>
+            <AccordionContent>Body</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>,
+    )
+    expect(getByRole('button', { name: 'Item 2' }).getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(getByRole('button', { name: 'Item 1' }))
+    expect(seen).toEqual([[2, 1]])
   })
 })

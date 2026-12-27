@@ -5,13 +5,14 @@ never when: 'the choice changes the page (use InnerNav or a route), or it is a v
 instead: [InnerNav, Segmented, ViewTabs]
 subpath: basalt-ui/ui/tabs
 peers: []
-slots: [tabs, tabs-list, tabs-trigger, tabs-content]
+slots: [tabs, tabs-list, tabs-tab, tabs-panel]
 ---
 
 # Tabs
 
-Tabs on Base UI: roving focus (ArrowLeft and ArrowRight in DOM order, Home and End), Enter or
-Space activates, and the panel is linked by `aria-controls`. Works with no provider and renders
+Tabs on UI SDK: roving focus (ArrowLeft and ArrowRight in DOM order, Home and End), Enter or
+Space activates (`activation="automatic"` selects on arrow focus), and the panel is linked by
+`aria-controls`. Works with no provider and renders
 no indicator script, so it is safe on a static page.
 
 ## Props
@@ -19,10 +20,13 @@ no indicator script, so it is safe on a static page.
 ### `Tabs`
 
 ```ts
-Tabs({ size, variant, className, ...props }: TabsProps): ReactElement
+Tabs<Value = string>({ size, variant, activation, className, value, defaultValue, onValueChange, ...props }: TabsProps<Value>): ReactElement
   size?: "sm" | "md" | null
   className?: string  // Layout only (`w-full`, `mt-2`, `max-w-md`)
   variant?: Look  // `line` (default) is triggers on a hairline with a brand underline: tabs that sit over their panels
+  value?: Value | null  // The shown tab, when you control it; `null` shows none
+  defaultValue?: Value | null  // The tab shown first, when uncontrolled; without it the first enabled one
+  onValueChange?: ((value: Value, details: Parameters<NonNullable<RootProps["onValueChange"]>>[1]) => void)  // Called when another tab is picked; `details.cancel()` keeps the old one
 ```
 
 ### `TabsList`
@@ -31,7 +35,7 @@ The row of triggers, on a hairline or (`variant="segment"`) in a tinted track. I
 when the triggers outgrow the page, so a narrow phone never widens the document.
 
 ```ts
-TabsList({ className, ...props }: TabsListProps): ReactElement
+TabsList({ className, onFocus, ...props }: TabsListProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`, `max-w-md`)
 ```
 
@@ -49,6 +53,8 @@ actions, then Open, on a link tab Open in new tab and Copy link, and Close other
 ```ts
 TabsTrigger(trigger: TabsTriggerProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`, `max-w-md`)
+  value: unknown  // What `Tabs` reports and shows for this tab
+  children?: ReactNode
   count?: number  // A count after the label, in muted tabular figures: how many records the panel holds
   max?: number  // A count above it reads `99+` (for 99); a screen reader still gets the full number
   attention?: boolean  // Draws the count in the bad tone: the tab that needs the reader (overdue, failed)
@@ -64,8 +70,9 @@ The panel of one tab. Only the active panel is mounted unless `keepMounted` is s
 the state of a form or a scroll position across tab switches.
 
 ```ts
-TabsContent({ className, ...props }: TabsContentProps): ReactElement
+TabsContent({ className, value, ...props }: TabsContentProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`, `max-w-md`)
+  value: unknown  // The `value` of the trigger this panel belongs to
 ```
 
 ## `tabsVariants`
@@ -76,7 +83,7 @@ Part `tabs`.
 
 ## Slots
 
-- `tabs`
-- `tabs-list`
-- `tabs-trigger`
-- `tabs-content`
+- `tabs`, `data-name="tabs"`
+- `tabs-list`, `data-name="tabs-list"`
+- `tabs-tab`, `data-name="tabs-trigger"`
+- `tabs-panel`, `data-name="tabs-content"`

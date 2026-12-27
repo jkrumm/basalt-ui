@@ -24,8 +24,8 @@ button in order; for one tab stop with arrow keys, use `Toolbar`.
 
 ```ts
 ButtonGroup({ size, variant, orientation, fill, className, children, ...props }: ButtonGroupProps): ReactElement
-  aria-label?: string
   aria-labelledby?: string
+  aria-label?: string
   size?: "sm" | "md"  // Sets every child's `size`; a child's own `size` wins
   orientation?: "horizontal" | "vertical"  // `vertical` stacks the children
   fill?: boolean  // The group takes its box's width and every child grows; `className="grow-0"` keeps one at its own width
@@ -38,8 +38,8 @@ ButtonGroup({ size, variant, orientation, fill, className, children, ...props }:
 
 ```ts
 ControlGroup({ size, variant, orientation, fill, className, children, ...props }: ControlGroupProps): ReactElement
-  aria-label?: string
   aria-labelledby?: string
+  aria-label?: string
   size?: "sm" | "md"  // Sets every child's `size`; a child's own `size` wins
   orientation?: "horizontal" | "vertical"  // `vertical` stacks the children
   fill?: boolean  // The group takes its box's width and every child grows; `className="grow-0"` keeps one at its own width
@@ -57,8 +57,8 @@ the addon text is not part of the field's label.
 
 ```ts
 InputGroup({ size, className, children, ...props }: InputGroupProps): ReactElement
-  aria-label?: string
   aria-labelledby?: string
+  aria-label?: string
   className?: string  // Layout only (`ml-auto`, `max-w-md`)
   children: ReactNode
   size?: "sm" | "md"  // Sets every child's `size`; a child's own `size` wins

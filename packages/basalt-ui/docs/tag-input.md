@@ -37,7 +37,7 @@ TagInput({ value, defaultValue, onValueChange, validate, separators, max, placeh
   aria-labelledby?: string
   aria-describedby?: string
   autoComplete?: string  // `one-time-code`, `email`, `off`: the entry's `autoComplete`
-  inputMode?: "search" | "text" | "numeric" | "email" | "url"
+  inputMode?: "search" | "text" | "url" | "email" | "numeric"
   onBlur?: () => void  // Fires once when focus leaves the field, after the pending text became a tag: the validate-on-blur hook
   className?: string  // Layout only (`w-full`, `max-w-md`)
 ```

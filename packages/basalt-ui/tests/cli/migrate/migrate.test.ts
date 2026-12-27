@@ -541,6 +541,24 @@ describe('--check', () => {
 })
 
 describe('the shipped rows name what an app imports', () => {
+  it('the renamed disclosure slots and open state are found in app code', () => {
+    const app = tree(tmp(), {
+      'a.tsx': "import { TabsTrigger } from 'basalt-ui/ui/tabs'\n",
+      'd.tsx': "import { Section } from 'basalt-ui/page'\n",
+      'b.css': '[data-panel-open] .chevron { rotate: 180deg }\n',
+      'a.css': '[data-slot="tabs-content"] { color: red }\n',
+    })
+    const got = buildReport(
+      { from: '3.67.1', profile: 'app' },
+      app,
+      join(import.meta.dir, '../../..'),
+    )
+    expect(got.attrs.map((a) => a.from)).toEqual(
+      expect.arrayContaining(['[data-slot="tabs-content"', 'data-panel-open']),
+    )
+    expect(got.rows.map((r) => r.id)).toContain('ui-tabs-selected-state')
+  })
+
   const PKG_ROOT = join(import.meta.dir, '../../..')
   const report = (files: Record<string, string>): MigrateReport =>
     buildReport({ from: '2.29.0', profile: 'app' }, tree(tmp(), files), PKG_ROOT)

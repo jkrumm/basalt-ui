@@ -8,8 +8,8 @@ afterEach(cleanup)
 const slots = (root: ParentNode): string[] =>
   [...root.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot') ?? '')
 
-const Sample = ({ size, keepMounted }: { size?: 'md' | 'sm'; keepMounted?: boolean }) => (
-  <Tabs size={size} defaultValue="a">
+const Sample = ({ size, keepMounted = false }: { size?: 'md' | 'sm'; keepMounted?: boolean }) => (
+  <Tabs {...(size !== undefined && { size })} defaultValue="a">
     <TabsList aria-label="Sections">
       <TabsTrigger value="a">Alpha</TabsTrigger>
       <TabsTrigger value="b">Beta</TabsTrigger>
@@ -40,14 +40,47 @@ const tab = (root: ParentNode, name: string): HTMLElement => {
 }
 
 describe('tabs module', () => {
+  test('defaultValue={null} shows no tab until one is picked', () => {
+    const picked: string[] = []
+    const { container } = render(
+      <Tabs<string> defaultValue={null} onValueChange={(v) => picked.push(v)}>
+        <TabsList aria-label="Sections">
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+          <TabsTrigger value="b">Beta</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">Alpha panel</TabsContent>
+      </Tabs>,
+    )
+    expect(container.querySelector('[aria-selected="true"]')).toBeNull()
+    fireEvent.click(tab(container, 'Beta'))
+    expect(tab(container, 'Beta').getAttribute('aria-selected')).toBe('true')
+    expect(picked).toEqual(['b'])
+  })
+
+  test('a disabled tab never calls the app onClick', () => {
+    let clicks = 0
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Sections">
+          <TabsTrigger value="a">Alpha</TabsTrigger>
+          <TabsTrigger value="b" disabled onClick={() => clicks++}>
+            Beta
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    fireEvent.click(tab(container, 'Beta'))
+    expect(clicks).toBe(0)
+  })
+
   test('renders with no provider; every part carries data-slot and tabsParts lists them', () => {
     const { container } = render(<Sample />)
-    expect(new Set(slots(container))).toEqual(new Set(tabsParts))
+    expect(new Set(slots(container))).toEqual(new Set(Object.values(tabsParts)))
   })
 
   test('server render keeps every slot with no provider', () => {
     const html = renderToString(<Sample />)
-    for (const part of tabsParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(tabsParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 
   test('md follows the density control height and is the default; sm is 24 px', () => {
@@ -85,7 +118,7 @@ describe('tabs module', () => {
   })
 
   // Arrow-key focus order is proven in a real browser (tests/browser/ui-disclose.browser.test.ts):
-  // Base UI orders the roving items by their rendered geometry, which happy-dom does not compute.
+  // the library reads which tabs are rendered, which happy-dom does not compute.
 
   test('Enter and Space activate the focused tab', () => {
     const { container, queryByText } = render(<Sample />)
@@ -108,7 +141,7 @@ describe('tabs module', () => {
       'line',
     )
     // Selection never takes the accent (the reviewer rubric's Craft 4): the active underline is ink.
-    expect(tab(line.container, 'Alpha').className).toContain('data-active:border-foreground')
+    expect(tab(line.container, 'Alpha').className).toContain('data-selected:border-foreground')
     expect(tab(line.container, 'Alpha').className).not.toContain('border-brand')
     cleanup()
     const { container } = render(
@@ -125,7 +158,7 @@ describe('tabs module', () => {
     expect(list).toContain('bg-accent')
     expect(list).not.toContain('border-b')
     const trigger = tab(container, 'Alpha').className
-    expect(trigger).toContain('data-active:bg-segment')
+    expect(trigger).toContain('data-selected:bg-segment')
     expect(trigger).toContain('text-sm')
     expect(trigger).not.toContain('border-brand')
     expect(trigger).toContain('pointer-coarse:after:min-h-11')
@@ -183,5 +216,23 @@ describe('tabs module', () => {
     const { container, queryByText } = render(<Sample keepMounted />)
     expect(queryByText('Beta panel')).toBeTruthy()
     expect(container.querySelector('[role="tabpanel"][hidden]')).toBeTruthy()
+  })
+
+  test('a value that is no string is shown and reported as itself', () => {
+    const seen: number[] = []
+    const { container, queryByText } = render(
+      <Tabs defaultValue={1} onValueChange={(next) => seen.push(next)}>
+        <TabsList aria-label="Versions">
+          <TabsTrigger value={1}>One</TabsTrigger>
+          <TabsTrigger value={2}>Two</TabsTrigger>
+        </TabsList>
+        <TabsContent value={1}>First</TabsContent>
+        <TabsContent value={2}>Second</TabsContent>
+      </Tabs>,
+    )
+    expect(queryByText('First')).toBeTruthy()
+    fireEvent.click(tab(container, 'Two'))
+    expect(queryByText('Second')).toBeTruthy()
+    expect(seen).toEqual([2])
   })
 })

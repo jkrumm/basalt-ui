@@ -103,6 +103,16 @@
       "import": "./dist/core/card-menu.js",
       "default": "./dist/core/card-menu.js"
     },
+    "./core/disabled-click": {
+      "types": "./dist/core/disabled-click.d.ts",
+      "import": "./dist/core/disabled-click.js",
+      "default": "./dist/core/disabled-click.js"
+    },
+    "./core/value-keys": {
+      "types": "./dist/core/value-keys.d.ts",
+      "import": "./dist/core/value-keys.js",
+      "default": "./dist/core/value-keys.js"
+    },
     "./core/chevron": {
       "types": "./dist/core/chevron.d.ts",
       "import": "./dist/core/chevron.js",

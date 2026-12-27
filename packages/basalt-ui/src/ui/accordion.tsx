@@ -1,25 +1,52 @@
-import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
-import type { ReactElement } from 'react'
+import {
+  Accordion as SdkAccordion,
+  AccordionHeader as SdkAccordionHeader,
+  AccordionItem as SdkAccordionItem,
+  AccordionPanel as SdkAccordionPanel,
+  AccordionTrigger as SdkAccordionTrigger,
+} from '@ui-sdk/react/accordion'
+import { createContext, use, useId } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { unlessDisabled } from '../core/disabled-click'
+import { createValueKeys, useValueKeys } from '../core/value-keys'
+import type { ValueKeys } from '../core/value-keys'
+
+/** The values the items of one `Accordion` stand for. */
+const KeysContext = createContext<ValueKeys>(createValueKeys())
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const accordionParts = [
-  'accordion',
-  'accordion-item',
-  'accordion-trigger',
-  'accordion-content',
-] as const
+export const accordionParts = {
+  accordion: 'accordion',
+  'accordion-item': 'accordion-item',
+  'accordion-trigger': 'accordion-trigger',
+  'accordion-content': 'accordion-panel',
+} as const
 
 type LayoutClass = {
   /** Layout only (`w-full`, `max-w-md`, `mt-4`). */
   className?: string
 }
 
-export type AccordionProps<Value = unknown> = Omit<BaseAccordion.Root.Props<Value>, 'className'> &
-  LayoutClass
+type RootProps = ComponentProps<typeof SdkAccordion>
+
+export type AccordionProps<Value = unknown> = Omit<
+  RootProps,
+  'className' | 'value' | 'defaultValue' | 'onValueChange' | 'controller'
+> &
+  LayoutClass & {
+    /** The open items, when you control them. */
+    value?: readonly Value[] | undefined
+    /** The items open first, when uncontrolled. */
+    defaultValue?: readonly Value[] | undefined
+    /** Called with the items to be open; `details.cancel()` keeps the old ones. */
+    onValueChange?:
+      | ((value: Value[], details: Parameters<NonNullable<RootProps['onValueChange']>>[1]) => void)
+      | undefined
+  }
 
 /**
- * A stack of disclosure sections on Base UI: one trigger per item, one item open at a time unless
+ * A stack of disclosure sections on UI SDK: one trigger per item, one item open at a time unless
  * `multiple` is set. Works with no provider.
  *
  * `hiddenUntilFound` hides a closed panel with `hidden="until-found"`, so the browser's find in
@@ -39,18 +66,40 @@ export type AccordionProps<Value = unknown> = Omit<BaseAccordion.Root.Props<Valu
  */
 export function Accordion<Value = unknown>({
   className,
+  value,
+  defaultValue,
+  onValueChange,
   ...props
 }: AccordionProps<Value>): ReactElement {
+  const keys = useValueKeys()
   return (
-    <BaseAccordion.Root
-      {...props}
-      data-slot="accordion"
-      className={cn('flex w-full flex-col', className)}
-    />
+    <KeysContext value={keys}>
+      <SdkAccordion
+        {...props}
+        {...(value !== undefined && { value: value.map((v) => keys.key(v)) })}
+        {...(defaultValue !== undefined && { defaultValue: defaultValue.map((v) => keys.key(v)) })}
+        {...(onValueChange !== undefined && {
+          onValueChange: (next, details) =>
+            onValueChange(
+              next.map((key) => keys.value(key) as Value),
+              details,
+            ),
+        })}
+        data-name="accordion"
+        className={cn('flex w-full flex-col', className)}
+      />
+    </KeysContext>
   )
 }
 
-export type AccordionItemProps = Omit<BaseAccordion.Item.Props, 'className'> & LayoutClass
+export type AccordionItemProps = Omit<
+  ComponentProps<typeof SdkAccordionItem>,
+  'className' | 'value'
+> &
+  LayoutClass & {
+    /** What `Accordion` reports and opens for this item; without it a generated id. */
+    value?: unknown
+  }
 
 /**
  * One section: a trigger and its panel, closed from the next section by a hairline.
@@ -58,17 +107,26 @@ export type AccordionItemProps = Omit<BaseAccordion.Item.Props, 'className'> & L
  * @example
  * <AccordionItem value="returns">...</AccordionItem>
  */
-export function AccordionItem({ className, ...props }: AccordionItemProps): ReactElement {
+export function AccordionItem({ className, value, ...props }: AccordionItemProps): ReactElement {
+  const keys = use(KeysContext)
+  const id = useId()
   return (
-    <BaseAccordion.Item
+    <SdkAccordionItem
       {...props}
-      data-slot="accordion-item"
+      value={keys.key(value ?? id)}
+      data-name="accordion-item"
       className={cn('border-b border-border last:border-b-0', className)}
     />
   )
 }
 
-export type AccordionTriggerProps = Omit<BaseAccordion.Trigger.Props, 'className'> & LayoutClass
+export type AccordionTriggerProps = Omit<
+  ComponentProps<typeof SdkAccordionTrigger>,
+  'className' | 'children'
+> &
+  LayoutClass & {
+    children?: ReactNode
+  }
 
 /**
  * The button that opens an item, inside the item's heading. The chevron turns while the panel is
@@ -80,13 +138,16 @@ export type AccordionTriggerProps = Omit<BaseAccordion.Trigger.Props, 'className
 export function AccordionTrigger({
   className,
   children,
+  onClick,
   ...props
 }: AccordionTriggerProps): ReactElement {
   return (
-    <BaseAccordion.Header className="flex">
-      <BaseAccordion.Trigger
+    <SdkAccordionHeader className="flex">
+      <SdkAccordionTrigger
         {...props}
-        data-slot="accordion-trigger"
+        data-name="accordion-trigger"
+        // The library runs the app's handler on a disabled trigger unless the event is already prevented.
+        onClick={unlessDisabled(onClick)}
         className={cn(
           'group relative flex min-h-row flex-1 items-center justify-between gap-3 rounded-ctrl px-2 py-2 text-left text-sm font-medium text-foreground focus-ring transition-colors hover:bg-accent data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none',
           className,
@@ -95,7 +156,7 @@ export function AccordionTrigger({
         {children}
         <svg
           viewBox="0 0 16 16"
-          className="size-icon shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180 motion-reduce:transition-none"
+          className="size-icon shrink-0 text-muted-foreground transition-transform group-data-open:rotate-180 motion-reduce:transition-none"
           fill="none"
           aria-hidden="true"
         >
@@ -107,12 +168,18 @@ export function AccordionTrigger({
             strokeLinejoin="round"
           />
         </svg>
-      </BaseAccordion.Trigger>
-    </BaseAccordion.Header>
+      </SdkAccordionTrigger>
+    </SdkAccordionHeader>
   )
 }
 
-export type AccordionContentProps = Omit<BaseAccordion.Panel.Props, 'className'> & LayoutClass
+export type AccordionContentProps = Omit<
+  ComponentProps<typeof SdkAccordionPanel>,
+  'className' | 'children'
+> &
+  LayoutClass & {
+    children?: ReactNode
+  }
 
 /**
  * The panel of an item. It animates its height from the measured content and skips the animation
@@ -128,15 +195,15 @@ export function AccordionContent({
   ...props
 }: AccordionContentProps): ReactElement {
   return (
-    <BaseAccordion.Panel
+    <SdkAccordionPanel
       {...props}
-      data-slot="accordion-content"
+      data-name="accordion-content"
       className={cn(
         'flow-root h-(--accordion-panel-height) text-sm text-muted-foreground transition-[height,overflow] transition-discrete ease-standard [transition-delay:0s,var(--basalt-dur-fast)] [transition-duration:var(--basalt-dur-fast),0s] data-closed:overflow-clip data-closed:[transition-delay:0s] data-ending-style:overflow-clip data-starting-style:overflow-clip motion-reduce:transition-none [&[hidden]:not([hidden="until-found"])]:hidden data-ending-style:h-0 data-starting-style:h-0',
         className,
       )}
     >
       <div className="px-2 pb-3">{children}</div>
-    </BaseAccordion.Panel>
+    </SdkAccordionPanel>
   )
 }

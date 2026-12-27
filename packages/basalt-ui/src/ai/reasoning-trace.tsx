@@ -220,7 +220,7 @@ export function ReasoningTrace({
   }
   return (
     <Collapsible
-      data-slot="ai-trace"
+      render={<div data-slot="ai-trace" />}
       data-state="folded"
       open={expanded}
       onOpenChange={setExpanded}

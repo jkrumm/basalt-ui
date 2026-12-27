@@ -134,7 +134,7 @@ describe('ToastHost', () => {
       fireEvent.click(trigger!)
     })
     expect(trigger?.getAttribute('aria-expanded')).toBe('true')
-    const lines = [...document.querySelectorAll('[data-slot="collapsible-content"] li')].map(
+    const lines = [...document.querySelectorAll('[data-slot="collapsible-panel"] li')].map(
       (li) => li.textContent,
     )
     expect(lines).toEqual(['tv.off: ok', 'soundbar.off: failed, no IR answer'])

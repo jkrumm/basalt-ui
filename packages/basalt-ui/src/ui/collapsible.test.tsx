@@ -15,7 +15,11 @@ const slots = (root: ParentNode): string[] =>
 
 type SampleProps = { hiddenUntilFound?: boolean; keepMounted?: boolean; defaultOpen?: boolean }
 
-const Sample = ({ hiddenUntilFound, keepMounted, defaultOpen }: SampleProps) => (
+const Sample = ({
+  hiddenUntilFound = false,
+  keepMounted = false,
+  defaultOpen = false,
+}: SampleProps) => (
   <Collapsible defaultOpen={defaultOpen}>
     <CollapsibleTrigger>Advanced</CollapsibleTrigger>
     <CollapsibleContent hiddenUntilFound={hiddenUntilFound} keepMounted={keepMounted}>
@@ -27,12 +31,13 @@ const Sample = ({ hiddenUntilFound, keepMounted, defaultOpen }: SampleProps) => 
 describe('collapsible module', () => {
   test('renders with no provider; every part carries data-slot and collapsibleParts lists them', () => {
     const { container } = render(<Sample defaultOpen />)
-    expect(new Set(slots(container))).toEqual(new Set(collapsibleParts))
+    expect(new Set(slots(container))).toEqual(new Set(Object.values(collapsibleParts)))
   })
 
   test('server render keeps every slot', () => {
     const html = renderToString(<Sample defaultOpen />)
-    for (const part of collapsibleParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(collapsibleParts))
+      expect(html).toContain(`data-slot="${part}"`)
   })
 
   test('className is merged and cannot replace the slot', () => {
@@ -50,10 +55,10 @@ describe('collapsible module', () => {
     const { getByRole, container } = render(<Sample />)
     const trigger = getByRole('button', { name: 'Advanced' })
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(container.querySelector('[data-slot="collapsible-content"]')).toBeNull()
+    expect(container.querySelector('[data-slot="collapsible-panel"]')).toBeNull()
     fireEvent.click(trigger)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
-    expect(container.querySelector('[data-slot="collapsible-content"]')).toBeTruthy()
+    expect(container.querySelector('[data-slot="collapsible-panel"]')).toBeTruthy()
   })
 
   test('variant="row" wraps the label and draws the chevron; no variant adds nothing', () => {
@@ -73,9 +78,38 @@ describe('collapsible module', () => {
 
   test('hiddenUntilFound keeps the closed panel findable: hidden="until-found"', () => {
     const { container } = render(<Sample hiddenUntilFound />)
-    expect(
-      container.querySelector('[data-slot="collapsible-content"]')?.getAttribute('hidden'),
-    ).toBe('until-found')
+    expect(container.querySelector('[data-slot="collapsible-panel"]')?.getAttribute('hidden')).toBe(
+      'until-found',
+    )
+  })
+
+  test('a disabled trigger is marked and never toggles, rendered as another element too', () => {
+    const elements = [undefined, <div key="div" />]
+    for (const render_ of elements) {
+      const { getByText, unmount } = render(
+        <Collapsible>
+          <CollapsibleTrigger disabled {...(render_ && { render: render_ })}>
+            T
+          </CollapsibleTrigger>
+        </Collapsible>,
+      )
+      const trigger = getByText('T')
+      fireEvent.click(trigger)
+      expect(trigger.getAttribute('data-disabled')).toBe('')
+      expect(trigger.getAttribute('aria-expanded')).toBe('false')
+      unmount()
+    }
+  })
+
+  test('a trigger of a disabled root never calls the app onClick', () => {
+    let clicks = 0
+    const { getByRole } = render(
+      <Collapsible disabled>
+        <CollapsibleTrigger onClick={() => clicks++}>T</CollapsibleTrigger>
+      </Collapsible>,
+    )
+    fireEvent.click(getByRole('button'))
+    expect(clicks).toBe(0)
   })
 
   test('keepMounted keeps state across a close', () => {

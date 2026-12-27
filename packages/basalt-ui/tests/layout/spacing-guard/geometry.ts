@@ -95,7 +95,7 @@ export function geometryFindings({ tolerance }: GeometryOptions): GeometryFindin
     .filter((el) => inRoot(el) && el.namespaceURI === 'http://www.w3.org/1999/xhtml')
 
   const FRAME_SLOTS =
-    /^(button|input|select|textarea|badge|tag|chip|tab|tabs-trigger|toggle|switch|checkbox|radio|menu-item|option|kbd|avatar|skeleton|progress|meter|separator|status|segmented|page-bar-layout|table-layout-toggle)/
+    /^(button|input|select|textarea|badge|tag|chip|tab|tabs-tab|toggle|switch|checkbox|radio|menu-item|option|kbd|avatar|skeleton|progress|meter|separator|status|segmented|page-bar-layout|table-layout-toggle)/
   const isControl = (el: Element): boolean =>
     el.matches(
       'button, input, select, textarea, a, label, summary, [role=button], [role=tab], [role=option], [role=menuitem], [role=checkbox], [role=switch], [role=radio]',

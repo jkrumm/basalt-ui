@@ -1117,7 +1117,7 @@ describe('PageBar view row', () => {
     act(() => {
       status.put('all')
     })
-    expect(screen.getByRole('tab', { name: 'All' }).hasAttribute('data-active')).toBe(true)
+    expect(screen.getByRole('tab', { name: 'All' }).hasAttribute('data-selected')).toBe(true)
   })
 
   test('the search writes as the reader types, an empty box unsets, a composition writes at its end', () => {

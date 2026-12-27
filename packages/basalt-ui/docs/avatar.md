@@ -20,8 +20,8 @@ assistive tech by `name`; pass `aria-hidden` when the name is printed beside it.
 
 ```ts
 Avatar({ name, src, icon: Icon, size, shape, className, ...props }: AvatarProps): ReactElement
-  size?: "xs" | "sm" | "md" | "lg" | null
   shape?: "object" | "person" | null
+  size?: "xs" | "sm" | "md" | "lg" | null
   name: string
   src?: string  // An image URL
   icon?: IconComponent  // A glyph for the fallback, in place of the initials: a company or an object with no logo

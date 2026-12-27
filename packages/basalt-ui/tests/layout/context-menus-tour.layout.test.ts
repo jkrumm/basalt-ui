@@ -68,7 +68,7 @@ const PARTS: readonly Part[] = [
   {
     name: 'tab',
     path: '/kit/states',
-    object: '[aria-label="Service notes"] [data-slot="tabs-trigger"]',
+    object: '[aria-label="Service notes"] [data-slot="tabs-tab"]',
     items: ['Close', 'Open', 'Close others'],
   },
   {

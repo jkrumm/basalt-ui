@@ -53,6 +53,116 @@
       "verify": "tsc: a SegmentedItem with nativeButton does not compile"
     },
     {
+      "id": "ui-tabs-focus-props",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/tabs#TabsList",
+      "to": "TabsList no longer takes activateOnFocus and loopFocus: set activation=\"automatic\" and loop on Tabs",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app that passes one of the two; without them the arrows still move focus and Enter or Space selects",
+      "verify": "tsc: neither prop type-checks on TabsList"
+    },
+    {
+      "id": "ui-tabs-selected-state",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/tabs#TabsTrigger",
+      "to": "a selected tab marks data-selected, no longer data-active",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "change data-active: classes and [data-active] selectors that read a tab; the same name on your own elements or other parts stays",
+      "verify": "open a page with tabs: the selected one still looks selected"
+    },
+    {
+      "id": "ui-document-tabs-selected-state",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/document-tabs#DocumentTabs",
+      "to": "a selected document tab marks data-selected, no longer data-active",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "change data-active: classes and [data-active] selectors that read a document tab; the same name on your own elements or other parts stays",
+      "verify": "open a page with document tabs: the selected one still looks selected"
+    },
+    {
+      "id": "ui-tabs-native-button",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/tabs#TabsTrigger",
+      "to": "TabsTrigger takes no nativeButton: a render element keeps its own semantics",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete the prop where you pass it",
+      "verify": "tsc: no nativeButton on the part"
+    },
+    {
+      "id": "ui-accordion-native-button",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/accordion#AccordionTrigger",
+      "to": "AccordionTrigger takes no nativeButton: a render element keeps its own semantics",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete the prop where you pass it",
+      "verify": "tsc: no nativeButton on the part"
+    },
+    {
+      "id": "ui-collapsible-native-button",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/collapsible#CollapsibleTrigger",
+      "to": "CollapsibleTrigger takes no nativeButton: a render element keeps its own semantics",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "delete the prop where you pass it",
+      "verify": "tsc: no nativeButton on the part"
+    },
+    {
+      "id": "ui-tabs-change-details",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/tabs#Tabs",
+      "to": "the second argument of onValueChange and the state a render function reads are UI SDK's",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app that reads them: isCanceled is canceled, reason has UI SDK words (item-press, list-navigation), a tab state has selected where it had active",
+      "verify": "tsc on the callbacks"
+    },
+    {
+      "id": "ui-accordion-change-details",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/accordion#Accordion",
+      "to": "the second argument of onValueChange and an item's onOpenChange is UI SDK's",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app that reads it: isCanceled is canceled, reason has UI SDK words (trigger-press, find-in-page)",
+      "verify": "tsc on the callbacks"
+    },
+    {
+      "id": "ui-collapsible-change-details",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/collapsible#Collapsible",
+      "to": "the second argument of onOpenChange is UI SDK's",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app that reads it: isCanceled is canceled, reason has UI SDK words (trigger-press, find-in-page)",
+      "verify": "tsc on the callbacks"
+    },
+    {
+      "id": "ui-accordion-focus-props",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/accordion#Accordion",
+      "to": "Accordion takes no loopFocus and orientation, which Base UI had stopped acting on for arrow keys",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app that passes one of the two",
+      "verify": "tsc: neither prop type-checks"
+    },
+    {
       "id": "ui-dialog-composite-keys",
       "since": "3.61.0",
       "kind": "manual",
@@ -1713,6 +1823,50 @@
       "manual": true,
       "note": "UI SDK gives the scale root its own data-slot, so basalt's segments and parts strips move to data-name. A Meter's track and indicator and a Progress's indicator now carry a data-slot too; no slot is renamed or removed otherwise",
       "verify": "search your selectors and CSS for data-slot=\"meter\" with data-form=\"parts\" or \"segments\""
+    },
+    {
+      "id": "ui-tabs-initial-change",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/tabs#Tabs",
+      "to": "onValueChange is no longer called for the first tab an uncontrolled Tabs shows on its own",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an app that passes onValueChange with neither value nor defaultValue: pass one of the two instead of waiting for that first call",
+      "verify": "load a page with such tabs: the state they drive starts set"
+    },
+    {
+      "id": "ui-tabs-click-prevented",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/tabs#TabsTrigger",
+      "to": "preventDefault in your onClick on TabsTrigger now cancels its own action",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an onClick that calls event.preventDefault: drop the call, or keep it where the press should do nothing",
+      "verify": "press such a trigger: it selects or opens as before"
+    },
+    {
+      "id": "ui-accordion-click-prevented",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/accordion#AccordionTrigger",
+      "to": "preventDefault in your onClick on AccordionTrigger now cancels its own action",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an onClick that calls event.preventDefault: drop the call, or keep it where the press should do nothing",
+      "verify": "press such a trigger: it selects or opens as before"
+    },
+    {
+      "id": "ui-collapsible-click-prevented",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/collapsible#CollapsibleTrigger",
+      "to": "preventDefault in your onClick on CollapsibleTrigger now cancels its own action",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only for an onClick that calls event.preventDefault: drop the call, or keep it where the press should do nothing",
+      "verify": "press such a trigger: it selects or opens as before"
     }
   ],
   "tokens": {
@@ -1747,8 +1901,16 @@
   "storage": [],
   "urls": [],
   "attrs": [
-    { "since": "next", "from": "data-slot=\"copy-button\"", "to": "data-name=\"copy-button\"" },
-    { "since": "next", "from": "data-slot=\"pressable\"", "to": "data-name=\"pressable\"" },
+    {
+      "since": "next",
+      "from": "data-slot=\"copy-button\"",
+      "to": "data-name=\"copy-button\""
+    },
+    {
+      "since": "next",
+      "from": "data-slot=\"pressable\"",
+      "to": "data-name=\"pressable\""
+    },
     {
       "since": "next",
       "from": "data-slot=\"segmented-item\"",
@@ -1778,6 +1940,31 @@
       "from": "--toast-swipe-movement-y",
       "since": "next",
       "to": "--toast-swipe-y"
+    },
+    {
+      "from": "[data-slot=\"tabs-trigger\"]",
+      "since": "next",
+      "to": "[data-slot=\"tabs-tab\"]"
+    },
+    {
+      "from": "[data-slot=\"tabs-content\"]",
+      "since": "next",
+      "to": "[data-slot=\"tabs-panel\"]"
+    },
+    {
+      "from": "[data-slot=\"accordion-content\"]",
+      "since": "next",
+      "to": "[data-slot=\"accordion-panel\"]"
+    },
+    {
+      "from": "[data-slot=\"collapsible-content\"]",
+      "since": "next",
+      "to": "[data-slot=\"collapsible-panel\"]"
+    },
+    {
+      "from": "data-panel-open",
+      "since": "next",
+      "to": "data-open"
     },
     {
       "from": "[data-slot=\"lozenge\"]",

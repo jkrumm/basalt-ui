@@ -107,6 +107,16 @@ const buttons = oldNames({
   fixture: 'old-anatomy/buttons.tsx',
 })
 
+/** Tabs, Accordion and Collapsible on UI SDK. */
+const disclosure = oldNames({
+  id: 'disclosure',
+  slots: ['tabs-trigger', 'tabs-content', 'accordion-content', 'collapsible-content'],
+  states: ['panel-open'],
+  fix: 'Read the new name: tabs-tab, tabs-panel, accordion-panel, collapsible-panel, and data-open where the trigger had data-panel-open',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/disclosure.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -116,6 +126,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip, toast, buttons],
+    forms: [partSlot, meterStrip, toast, buttons, disclosure],
   },
 })

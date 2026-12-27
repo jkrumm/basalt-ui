@@ -492,7 +492,7 @@ function ViewTab({
     <ObjectMenu
       enabled
       groups={({ host }) => {
-        const tab = host.querySelector<HTMLElement>('[data-slot="tabs-trigger"]')
+        const tab = host.querySelector<HTMLElement>('[data-name="tabs-trigger"]')
         if (onOwnMenu === undefined) return [standard(elementTarget(tab))]
         if (tab !== null) onOwnMenu(tab)
         return []

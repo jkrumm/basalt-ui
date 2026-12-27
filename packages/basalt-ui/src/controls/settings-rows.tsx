@@ -251,7 +251,7 @@ function Chevron(): ReactElement {
   return (
     <svg
       viewBox="0 0 16 16"
-      className="size-icon shrink-0 text-muted-foreground transition-transform duration-fast motion-reduce:transition-none group-data-panel-open:rotate-180"
+      className="size-icon shrink-0 text-muted-foreground transition-transform duration-fast motion-reduce:transition-none group-data-open:rotate-180"
       fill="none"
       aria-hidden="true"
     >
@@ -301,7 +301,8 @@ export function FormGroupRow({
     >
       <Collapsible defaultOpen={defaultOpen}>
         <CollapsibleTrigger
-          data-slot="form-group-row-trigger"
+          // The row's own slot: the library drops a `data-slot` passed to a part, not one on `render`.
+          render={<button type="button" data-slot="form-group-row-trigger" />}
           className="group flex w-full min-w-0 items-center gap-4 text-left"
         >
           <Tile icon={icon} />
