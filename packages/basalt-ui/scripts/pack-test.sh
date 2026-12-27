@@ -471,7 +471,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 const controls = await import('basalt-ui/controls')
-for (const name of ['FilterSet', 'ViewTabs', 'spec', 'FormField', 'FormRow']) {
+for (const name of ['FilterSet', 'ViewTabs', 'filter', 'FormField', 'FormRow']) {
   if (typeof controls[name] !== 'function') throw new Error(`controls.${name} missing`)
 }
 
@@ -506,8 +506,8 @@ const store = {
 // only when the budget folded a child away, so a one-spec set proves the sheet nothing.
 const tree = createElement(controls.FilterSet, {
   specs: [
-    controls.spec(store.field.currency, 'Currency'),
-    controls.spec(store.field.channel, 'Channel'),
+    controls.filter(store.field.currency, 'Currency'),
+    controls.filter(store.field.channel, 'Channel'),
   ],
 })
 const html = renderToStaticMarkup(tree)
