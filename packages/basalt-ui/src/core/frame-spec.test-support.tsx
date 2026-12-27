@@ -11,7 +11,7 @@ import type { ControlHandle } from './ports'
 export type Probe<T> = { handle: ControlHandle<T>; state: { value: T; cleared: number } }
 
 /** A handle over `initial`, falling back to `fallback` when cleared. `options` are the handle's own. */
-export function probeHandle<T>(
+function probeHandle<T>(
   kind: 'enum' | 'multi',
   initial: T,
   fallback: T,
@@ -42,7 +42,7 @@ export function probeHandle<T>(
   return { handle, state }
 }
 
-export const STATUS_OPTIONS = [
+const STATUS_OPTIONS = [
   { value: 'high', label: 'High Intent' },
   { value: 'mid', label: 'Mid Intent' },
   { value: 'low', label: 'Low Intent' },
