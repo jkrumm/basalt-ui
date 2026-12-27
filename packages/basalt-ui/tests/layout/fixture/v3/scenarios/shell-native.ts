@@ -18,6 +18,8 @@ export type ShellNativeSpec = FixtureSpec & {
     groups?: boolean
     /** A dialog already open under the palette, for the Escape-closes-the-top-layer case. */
     dialogUnder?: boolean
+    /** Rows of an app group in the palette, to fill its list. */
+    paletteRows?: number
     /** The persisted rail state to start from. */
     rail?: 'collapsed' | 'expanded'
   }

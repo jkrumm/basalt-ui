@@ -114,6 +114,13 @@ function Body({ dialogUnder }: { dialogUnder: boolean }): ReactElement {
   )
 }
 
+const recentRows = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `recent-${i}`,
+    title: `Record ${i + 1}`,
+    run: noop,
+  }))
+
 let root: Root | null = null
 
 export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<void> {
@@ -138,7 +145,12 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
         material={options.material ?? 'solid'}
       >
         <Outlet />
-        <CommandPalette commands={COMMANDS} />
+        <CommandPalette
+          commands={COMMANDS}
+          {...(options.paletteRows !== undefined && {
+            groups: () => [{ label: 'Recent', rows: recentRows(options.paletteRows ?? 0) }],
+          })}
+        />
       </AppShell>
     ),
   })
