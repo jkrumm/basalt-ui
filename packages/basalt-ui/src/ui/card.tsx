@@ -269,7 +269,7 @@ const ERROR_KEY = {
   default: 'common.error.default',
 } as const
 
-/** `stack` centres an arm in a box at least 96 px tall; `line` draws it as one row on the edge. */
+/** `stack` centres an arm in a box at least 96 px tall; `line` draws it as one row on the edge, its words wrapping. */
 type Arms = 'stack' | 'line'
 
 const ARM: Record<Arms, string> = {
@@ -305,10 +305,7 @@ function ErrorArm({
     kind === undefined && noun ? t('common.couldNotLoad', noun) : t(ERROR_KEY[kind ?? 'default'])
   return (
     <div role="alert" data-phase={caught ? 'error' : undefined} className={ARM[arms]}>
-      <p
-        className={cn('text-sm text-foreground', arms === 'line' && 'm-0 min-w-0')}
-        title={arms === 'line' ? detail : undefined}
-      >
+      <p className={cn('text-sm text-foreground', arms === 'line' && 'm-0 min-w-0')}>
         <span className="inline-flex max-w-full items-center gap-1.5">
           {/* The same dot as core/error-dot, drawn here: an ejected card imports only published modules. */}
           <span
@@ -316,9 +313,7 @@ function ErrorArm({
             data-slot="error-dot"
             className="size-1.5 shrink-0 rounded-full bg-bad"
           />
-          <span className={cn(arms === 'line' && 'truncate')}>
-            {arms === 'line' && !raw && detail?.trim() ? detail : text}
-          </span>
+          <span>{arms === 'line' && !raw && detail?.trim() ? detail : text}</span>
         </span>
       </p>
       {detail !== undefined && arms === 'stack' && (
@@ -350,10 +345,7 @@ function EmptyArm({ empty, arms }: { empty: Empty; arms: Arms }): ReactElement {
   const { cause, action, filtered } = empty
   return (
     <div className={ARM[arms]}>
-      <p
-        className={cn('text-sm text-muted-foreground', arms === 'line' && 'm-0 min-w-0 truncate')}
-        title={arms === 'line' ? cause : undefined}
-      >
+      <p className={cn('text-sm text-muted-foreground', arms === 'line' && 'm-0 min-w-0')}>
         {cause}
       </p>
       {filtered !== undefined ? (

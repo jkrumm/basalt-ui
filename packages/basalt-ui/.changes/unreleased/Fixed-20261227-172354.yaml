@@ -1,0 +1,5 @@
+kind: Fixed
+body: A StatCard without a chart wraps its error and empty text at a narrow width instead of cutting it off.
+time: 2026-12-27T17:23:54.10345+01:00
+custom:
+    Issues: "12297"
