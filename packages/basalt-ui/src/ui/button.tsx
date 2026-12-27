@@ -1,6 +1,7 @@
 import { Button as BaseButton } from '@base-ui/react/button'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
+import { isValidElement } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core/control-scope'
@@ -174,6 +175,18 @@ export type ButtonProps = BaseProps &
   )
 
 /**
+ * A `render` that is an anchor with an `href` is a link. Base UI gives a non-native element `role="button"`
+ * and warns unless `nativeButton={false}` is passed, so this one case takes the link role and that default.
+ */
+function isLinkRender(render: ButtonProps['render']): boolean {
+  return (
+    isValidElement<{ href?: string }>(render) &&
+    render.type === 'a' &&
+    render.props.href !== undefined
+  )
+}
+
+/**
  * A button on Base UI. Works with no provider; polymorphism only through `render`. `variant="link"`
  * is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
  *
@@ -198,12 +211,18 @@ export function Button({
   focusableWhenDisabled,
   className,
   children,
+  nativeButton,
   ...props
 }: ButtonProps): ReactElement {
   const axes = useScopedAxes(variant, size)
+  const link = isLinkRender(props.render)
+  // An unset role key would hide Base UI's own role="button" on a label, so the link role is spread only when it applies.
+  const linkRole = link && props.role === undefined ? { role: 'link' } : {}
   return (
     <BaseButton
       {...props}
+      {...linkRole}
+      nativeButton={nativeButton ?? !link}
       disabled={disabled || loading}
       focusableWhenDisabled={focusableWhenDisabled || loading}
       aria-busy={loading || undefined}

@@ -1,0 +1,5 @@
+{
+  "by": 323,
+  "reason": "The Button link-role fix (anchor render with href) adds about 67 B gzip to this closure: button.tsx is in it through code-block. Master already sat at the 128 B headroom (84434 of 84306), so any addition trips the gate; the raise lifts the ceiling by the measured overage plus that headroom.",
+  "repo": "basalt-ui"
+}
