@@ -1,6 +1,6 @@
 /**
- * What the Software Factory console reads for its picture: every `/v1` answer of the Pulse, made up here. No project,
- * Issue or number is a real one. Each answer is parsed with the console's own contract, so a picture never shows a shape
+ * What the Software Factory console reads for its picture: every `/v1` answer of the Pulse and of the Overview, made up
+ * here. No project, Issue or number is a real one. Each answer is parsed with the console's own contract, so a picture never shows a shape
  * the app would refuse.
  */
 import { join } from "node:path";
@@ -342,6 +342,99 @@ const TREND_BUCKETS = Array.from({ length: 168 }, (_, i) => {
   };
 });
 
+/** Rounded to two places, so the picture's numbers read the same on every run. */
+const round = (value: number): number => Math.round(value * 100) / 100;
+const sumOf = (values: number[]): number => values.reduce((sum, value) => sum + value, 0);
+const minutesAgo = (minutes: number): string =>
+  new Date(Date.parse(NOW) - minutes * 60_000).toISOString();
+/** Oldest first: one value per step of a slow wave between `low` and `high`. */
+const wave = (count: number, low: number, high: number, phase = 0): number[] =>
+  Array.from({ length: count }, (_, i) =>
+    round(low + ((high - low) * (1 + Math.sin(i / 9 + phase))) / 2),
+  );
+/** Oldest first: a count of one in every `every` buckets. */
+const sparse = (count: number, every: number): number[] =>
+  Array.from({ length: count }, (_, i) => (i % every === 0 ? 1 : 0));
+
+/** The week the Overview's head reads: 56 three-hour buckets, the last one still running. */
+const SHIPPED_BY = { harbor: sparse(56, 4), lantern: sparse(56, 6), quill: sparse(56, 9) };
+const SHIPPED_ALL = Array.from(
+  { length: 56 },
+  (_, i) => SHIPPED_BY.harbor[i] + SHIPPED_BY.lantern[i] + SHIPPED_BY.quill[i],
+);
+const WORK_WAVE = wave(56, 3, 7);
+const QUEUE_WAVE = wave(56, 9, 14, 1.5);
+const WEEK_BUCKETS = Array.from({ length: 56 }, (_, i) => ({
+  from: hoursAgo(168 - 3 * i),
+  to: hoursAgo(168 - 3 * (i + 1)),
+  running: i === 55,
+  shipped: SHIPPED_ALL[i],
+  atWork: WORK_WAVE[i],
+  queued: QUEUE_WAVE[i],
+}));
+
+/** One minute of the host's day for each sample: a made-up load that rises and falls. */
+const HOST_SAMPLES = Array.from({ length: 240 }, (_, i) => {
+  const user = round(40 + 20 * Math.sin(i / 23));
+  const sys = round(8 + 3 * Math.cos(i / 11));
+  return {
+    at: minutesAgo(239 - i),
+    load: round(5 + 3 * Math.sin(i / 17)),
+    memoryUsedPct: round(58 + 6 * Math.sin(i / 31)),
+    swapUsedPct: round(10 + 4 * Math.sin(i / 41)),
+    swapoutMbPer300s: 0,
+    processes: 412 + (i % 9),
+    cpuUserPct: user,
+    cpuSysPct: sys,
+    cpuIdlePct: round(100 - user - sys),
+  };
+});
+
+const lane = (position: number) => ({
+  open: true,
+  position,
+  reason: null,
+  closed: null,
+  why: null,
+  opens_at: null,
+});
+/** One Claude account as the accounts view reads it: open on every lane, with its place for new leads. */
+const fixtureAccount = (id: string, used: number, leads: string[]) => ({
+  id,
+  plan: "max",
+  units: { session: 100, weekly: 1000 },
+  enabled: true,
+  auth_ok: true,
+  exhausted_until: null,
+  limits: [],
+  mode: {
+    kind: "normal",
+    for: null,
+    until: null,
+    until_at: null,
+    why: null,
+    source: "registry",
+    set_at: null,
+    set_on: null,
+    expired: false,
+  },
+  reserve: null,
+  closed: null,
+  lanes: { building: lane(1), research: lane(2), you: lane(3) },
+  forecast: null,
+  resets: [],
+  leads,
+  account: id,
+  fiveHourUsed: used,
+  weeklyUsed: round(used * 0.6),
+  fiveHourResetsAt: minutesAgo(-180),
+  weeklyResetsAt: hoursAgo(-96),
+  exhaustedUntil: null,
+  fresh: true,
+  rank: 1,
+  rankReason: null,
+});
+
 /** Path to the contract's schema for it and the answer given. */
 export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: unknown]>> = {
   "/v1/pulse": [
@@ -505,6 +598,324 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         shippedHourly: Array.from({ length: 168 }, () => 0),
         shippedDaily30: Array.from({ length: 30 }, () => 0),
       },
+    },
+  ],
+  "/v1/yours": [
+    "YoursModel",
+    {
+      asOf: NOW,
+      blindSince: null,
+      head: {
+        count: 2,
+        minutes: 6,
+        unknown: 0,
+        next: null,
+        sentence: "Two things, about 6 minutes.",
+        here: { count: 1, sentence: "One thing you can do here, about 4 minutes." },
+      },
+      matters: [
+        {
+          id: "decision_421",
+          ids: ["decision_421"],
+          kind: "decision",
+          act: "Pick the month view: a grid or a list",
+          product: "Harbor",
+          minutes: 4,
+          group: "here",
+          place: "In the console",
+          whyYou: "Only you can pick the product direction.",
+          ifYouLeave: null,
+          asked: hoursAgo(5),
+          need: null,
+          command: null,
+          said: [],
+          steps: [],
+          stepsWritten: false,
+          doneMeans: null,
+          checks: "none",
+          endsAt: null,
+          atEnd: null,
+          holds: { issues: ["issue_421"], rows: 4 },
+          about: ["issue_421"],
+        },
+        {
+          id: "errand_422",
+          ids: ["errand_422"],
+          kind: "errand",
+          act: "Accept the new store terms",
+          product: "Lantern",
+          minutes: 2,
+          group: "macbook",
+          place: "At the MacBook",
+          whyYou: "Only you can accept the terms.",
+          ifYouLeave: null,
+          asked: hoursAgo(26),
+          need: "approval",
+          command: null,
+          said: [],
+          steps: [],
+          stepsWritten: false,
+          doneMeans: null,
+          checks: "none",
+          endsAt: null,
+          atEnd: null,
+          holds: { issues: [], rows: 2 },
+          about: ["issue_422"],
+        },
+      ],
+      later: [],
+      intake: 0,
+    },
+  ],
+  "/v1/now": [
+    "NowModel",
+    {
+      at: NOW,
+      window: "7d",
+      bucket: "3h",
+      parts: {
+        work: { state: "ok", readAt: NOW },
+        queue: { state: "ok", readAt: NOW },
+        clock: { state: "ok", readAt: NOW },
+        lasts: { state: "ok", readAt: NOW },
+      },
+      limit: {
+        kind: "load",
+        words: "the mini's load",
+        project: null,
+        since: hoursAgo(1),
+        proof: [{ words: "load average", value: 9.4, unit: null }],
+        second: null,
+        readAt: NOW,
+      },
+      head: {
+        kind: "limit",
+        title: "The mini is at its load line",
+        line: "New steps wait for a slot until the load falls.",
+        under: null,
+      },
+      dates: [
+        {
+          at: hoursAgo(-264),
+          kind: "dated",
+          words: "Image host moves",
+          needsHim: false,
+          target: "/roadmap",
+        },
+      ],
+      faults: { count: 0, names: [] },
+      counts: {
+        atWork: 6,
+        proving: 1,
+        queued: 12,
+        canStart: 5,
+        cannotYet: 7,
+        shipped: sumOf(SHIPPED_ALL),
+        shipped24h: sumOf(SHIPPED_ALL.slice(-8)),
+        lastsHours: 96,
+      },
+      cannotYetReasons: [
+        { kind: "chain", words: "waits for another change", count: 5 },
+        { kind: "date", words: "waits for a date", count: 2 },
+      ],
+      buckets: WEEK_BUCKETS,
+      products: [
+        {
+          product: "Harbor",
+          project: "harbor-booking",
+          atWork: 3,
+          proving: 1,
+          queued: 5,
+          canStart: 2,
+          cannotYet: 3,
+          shipped: sumOf(SHIPPED_BY.harbor),
+          shipped24h: sumOf(SHIPPED_BY.harbor.slice(-8)),
+          shippedPerBucket: SHIPPED_BY.harbor,
+          lastsHours: 72,
+          own: null,
+        },
+        {
+          product: "Lantern",
+          project: "lantern-notes",
+          atWork: 2,
+          proving: 0,
+          queued: 6,
+          canStart: 3,
+          cannotYet: 3,
+          shipped: sumOf(SHIPPED_BY.lantern),
+          shipped24h: sumOf(SHIPPED_BY.lantern.slice(-8)),
+          shippedPerBucket: SHIPPED_BY.lantern,
+          lastsHours: 120,
+          own: { kind: "chain", words: "waits for another change", count: 3 },
+        },
+        {
+          product: "Quill",
+          project: "quill-press",
+          atWork: 1,
+          proving: 0,
+          queued: 1,
+          canStart: 0,
+          cannotYet: 1,
+          shipped: sumOf(SHIPPED_BY.quill),
+          shipped24h: sumOf(SHIPPED_BY.quill.slice(-8)),
+          shippedPerBucket: SHIPPED_BY.quill,
+          lastsHours: 48,
+          own: null,
+        },
+      ],
+      other: null,
+    },
+  ],
+  "/v1/at-work": [
+    "AtWork",
+    {
+      at: NOW,
+      agents: [
+        {
+          issue: "issue_412",
+          title: "Retry a declined payment once",
+          product: "Harbor",
+          plan: "harbor-booking/checkout",
+          startedAt: hoursAgo(1),
+          station: "building",
+          since: hoursAgo(1),
+          usualMinutes: 40,
+          stuck: false,
+          on: "the build of the branch",
+          agent: "/agents/issue_412",
+          seat: null,
+        },
+        {
+          issue: "issue_413",
+          title: "Back off the sync retries",
+          product: "Lantern",
+          plan: "lantern-notes/offline",
+          startedAt: hoursAgo(0.5),
+          station: "checking",
+          since: minutesAgo(12),
+          usualMinutes: 25,
+          stuck: false,
+          on: "the test slot",
+          agent: "/agents/issue_413",
+          seat: null,
+        },
+      ],
+      proving: [],
+      aside: [],
+    },
+  ],
+  "/v1/faults": ["FaultsModel", { at: NOW, faults: [] }],
+  "/v1/look-at": [
+    "LookAtModel",
+    {
+      at: NOW,
+      entries: [
+        {
+          id: "artifact_415",
+          kind: "document",
+          product: "Harbor",
+          plan: null,
+          title: "Why the checkout dropped a payment",
+          line: "A report on the payment step, four minutes to read.",
+          picture: null,
+          at: hoursAgo(2),
+          address: "/artifacts/artifact_415",
+          look: null,
+          minutes: 4,
+        },
+        {
+          id: "issue_418",
+          kind: "result",
+          product: "Lantern",
+          plan: "lantern-notes/offline",
+          title: "Sync conflicts show a clear choice",
+          line: "Shipped and watched: no conflict has come back since.",
+          picture: null,
+          at: hoursAgo(6),
+          address: "/issues/issue_418",
+          look: null,
+          minutes: null,
+        },
+      ],
+      more: 0,
+      minutes: 4,
+    },
+  ],
+  "/v1/accounts": [
+    "AccountsView",
+    {
+      schema: 1,
+      at: NOW,
+      machine: "mini",
+      rule: "1",
+      default_account: "max-1",
+      lanes: ["building", "research", "you"],
+      accounts: [
+        fixtureAccount("max-1", 42, ["issue_412"]),
+        fixtureAccount("max-2", 17, ["issue_413"]),
+      ],
+      health: null,
+      pool: null,
+      pool_reason: "no forecast yet",
+    },
+  ],
+  "/v1/machines": [
+    "MachinesModel",
+    {
+      at: NOW,
+      machines: [
+        {
+          name: "mini",
+          role: "factory",
+          state: "constrained",
+          reason: "the load is over its line",
+          usage: { cpuBusyPct: 88, memoryUsedPct: 61, memoryPressure: "normal" },
+          load: 9.4,
+          loadCeiling: 8,
+          swapUsedPct: 12,
+          steps: { running: ["test:unit", "build"], waiting: ["test:layout"], slots: 4 },
+          lastContactAt: NOW,
+          presence: null,
+        },
+        {
+          name: "workbench",
+          role: "step-host",
+          state: "available",
+          reason: null,
+          usage: { cpuBusyPct: 34, memoryUsedPct: 40, memoryPressure: null },
+          load: 2.1,
+          loadCeiling: 6,
+          swapUsedPct: 0,
+          steps: { running: [], waiting: [], slots: 2 },
+          lastContactAt: NOW,
+          presence: null,
+        },
+      ],
+    },
+  ],
+  "/v1/host": [
+    "HostHistoryModel",
+    {
+      at: NOW,
+      version: "1.0.0",
+      startedAt: hoursAgo(9),
+      samples: HOST_SAMPLES,
+      topByCpu: [
+        { pid: 4101, command: "bun", cpuPct: 46.2, memoryMb: 612 },
+        { pid: 2207, command: "node", cpuPct: 18.9, memoryMb: 340 },
+        { pid: 880, command: "postgres", cpuPct: 4.1, memoryMb: 128 },
+      ],
+      topByMemory: [
+        { pid: 2207, command: "node", cpuPct: 18.9, memoryMb: 340 },
+        { pid: 4101, command: "bun", cpuPct: 46.2, memoryMb: 612 },
+        { pid: 880, command: "postgres", cpuPct: 4.1, memoryMb: 128 },
+      ],
+      github: Array.from({ length: 24 }, (_, i) => ({
+        resetAt: hoursAgo(23 - i),
+        used: 900 + i * 40,
+        limit: 5000,
+        calls: [{ caller: "factory", counted: 120 + i, free: 30, refused: 0 }],
+      })),
     },
   ],
 };
