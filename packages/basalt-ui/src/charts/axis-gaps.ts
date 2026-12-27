@@ -9,6 +9,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { text } from '@tanstack/charts/text'
 import { reportOnce } from '../common/validate'
 import { BASALT } from '../tokens'
+import type { LabelBox } from './chart-labels'
 import { backingMarks } from './core/label-backing'
 import { CV, DASH } from './core/theme'
 import type { ChartMarks, ChartX, XRefAt, XRefLine } from './types'
@@ -458,6 +459,8 @@ export function xRefLineMarks<X extends ChartX>(opts: {
   domain?: readonly [number, number] | undefined
   /** `domain` is in a warped space (a log axis' decades): the inverse that carries a position back to a value. */
   unwarp?: ((w: number) => number) | undefined
+  /** Text the plot draws over the marks (the inside y labels), in plot px: a rule breaks around it. */
+  breaks?: readonly LabelBox[] | undefined
 }): ChartMarks {
   const fontSize = BASALT.text.micro
   const spots = xRefLabelSpots({
@@ -482,8 +485,9 @@ export function xRefLineMarks<X extends ChartX>(opts: {
       strokeWidth: 1,
       ...(r.dashed && { strokeDasharray: DASH }),
     })
+    const gap = ruleBreaks(f, opts, i)
     const spot = spotOf.get(i)
-    if (!r.label || spot === undefined) return [rule]
+    if (!r.label || spot === undefined) return [rule, ...gap]
     const rows = captionRows(spot.row, fontSize)
     // A caption no clear spot holds sits over the marks: a card-colored box under its glyphs lets the line give way to the word.
     const backing =
@@ -509,6 +513,7 @@ export function xRefLineMarks<X extends ChartX>(opts: {
         : []
     return [
       rule,
+      ...gap,
       ...backing,
       decorative(
         text([{ f }], {
@@ -526,6 +531,34 @@ export function xRefLineMarks<X extends ChartX>(opts: {
         }),
       ),
     ]
+  })
+}
+
+/** The surface boxes that cut the rule at plot fraction `f` where it would cross one of `breaks`. */
+function ruleBreaks<X extends ChartX>(
+  f: number,
+  opts: Parameters<typeof xRefLineMarks<X>>[0],
+  index: number,
+): ChartMarks {
+  const { plotWidth = 0, plotHeight = 0, domain, breaks = [] } = opts
+  if (domain === undefined) return []
+  const at = f * plotWidth
+  const crossed = breaks.filter(
+    (b) => at > b.left - X_RULE_REACH && at < b.left + b.width + X_RULE_REACH,
+  )
+  return backingMarks({
+    id: `xref-${index}-break`,
+    boxes: crossed.map((b) => ({
+      left: at - X_RULE_REACH,
+      top: b.top,
+      width: 2 * X_RULE_REACH,
+      height: b.height,
+    })),
+    frame: { width: plotWidth, height: plotHeight },
+    domain,
+    scale: 'y',
+    fill: 'var(--basalt-chart-guide-halo, var(--basalt-surface))',
+    ...(opts.unwarp !== undefined && { unwarp: opts.unwarp }),
   })
 }
 

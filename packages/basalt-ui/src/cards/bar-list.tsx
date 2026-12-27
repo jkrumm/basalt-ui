@@ -598,6 +598,7 @@ function Row({
           data-slot="bar-list-label"
           className={cn('min-w-0 flex-1 truncate text-sm', mono && 'font-mono tabular-nums')}
           title={item.label}
+          data-shot-cut="a row holds one line; its full name is in title"
         >
           {item.label}
         </span>

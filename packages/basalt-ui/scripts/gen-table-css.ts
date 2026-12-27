@@ -350,14 +350,22 @@ const cardsRules = (
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
     }
-    /* only a second value with a change claims its width: a mark's minimum does not squeeze a status word (Issue 7815) */
+    /* only a second value with a change, or one beside tags (which fold into +N), claims its width: a mark's minimum
+       does not squeeze a status word (Issue 7815) */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
       [data-slot='table-row']:not([data-group]):has(
-        [data-phone-meta='2'] [data-slot='table-cell-stack-change']
+        [data-phone-meta='2'] [data-slot='table-cell-stack-change'],
+        [data-phone-meta='1'] [data-slot='table-tags']
       ) {
       grid-template-columns:
         auto minmax(0, max-content) 1fr
         fit-content(calc(var(--basalt-space) * 44)) auto;
+    }
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-phone-meta='1']:has([data-slot='table-tags'])
+      ~ [data-phone-meta='2'] {
+      width: max-content;
+      max-width: calc(var(--basalt-space) * 40);
     }
     /* a second value that carries a change keeps it whole beside a first that gives way; when both carry one
        there is no room for the pair on a line, so the second takes a line of its own (Issue 7635) */

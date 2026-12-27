@@ -91,6 +91,33 @@ describe('text on a narrow chart keeps off the inside y labels', () => {
     expect(Math.abs(at('now') - at('\\$400'))).toBeGreaterThanOrEqual(lineHeight(BASALT.text.micro))
   })
 
+  test.each([350, 390])('a vertical rule breaks around the label it crosses, at %i px', (width) => {
+    const draw = (at: number): string =>
+      renderToString(
+        <ServerFrameContext value={{ width, height: 220 }}>
+          <CartesianChart
+            label="Spend"
+            data={data}
+            x={{ value: (d: Row): Date => d.x }}
+            height={220}
+            series={[
+              {
+                mark: 'line',
+                key: 'v',
+                label: 'V',
+                color: { light: 'red', dark: 'red' },
+                y: (d) => d.v,
+              },
+            ]}
+            y={{ domain: [0, 400], ticks: [0, 200, 400], format: (v) => `$${v}` }}
+            refLines={[{ axis: 'x', value: data[at]!.x, color: { light: 'blue', dark: 'blue' } }]}
+          />
+        </ServerFrameContext>,
+      )
+    expect(draw(1)).toContain('data-ts-key="xref-0-break"')
+    expect(draw(20)).not.toContain('data-ts-key="xref-0-break"')
+  })
+
   test('a rule caption over a label takes another spot, and is dropped before it overprints', () => {
     const opts = {
       lines: [{ x: 1, label: 'now', color: 'blue' }],

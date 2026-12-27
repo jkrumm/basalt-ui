@@ -1,0 +1,5 @@
+kind: Fixed
+body: On a phone card, a tags column in the first meta slot now folds into +N so the second value stays visible.
+time: 2026-12-27T21:37:45.553845+01:00
+custom:
+    Issues: "12375"
