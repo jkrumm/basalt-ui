@@ -179,8 +179,8 @@ describe('the names', () => {
     for (const n of VIZ_COLOR_NAMES) expect(vars[n]).toEqual(derived.colors[n])
   })
 
-  test('the public --basalt-* name count stays at or under the 96 ceiling', () => {
-    expect(tokenNames().length).toBeLessThanOrEqual(96)
+  test('the public --basalt-* name count stays at or under the 97 ceiling', () => {
+    expect(tokenNames().length).toBeLessThanOrEqual(97)
   })
 })
 

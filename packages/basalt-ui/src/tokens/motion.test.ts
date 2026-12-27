@@ -9,6 +9,7 @@ import {
   MOTION_DURATION_MS,
   MOTION_EASE_ENTER,
   MOTION_EASE_EXIT,
+  MOTION_EASE_LINEAR,
   MOTION_EASE_STANDARD,
   MOTION_SPRING,
   MOTION_SPRING_CSS,
@@ -33,6 +34,8 @@ describe('motion scale', () => {
     expect(css('ease')).toBe(cubicBezier(MOTION_EASE_STANDARD))
     expect(css('ease-enter')).toBe(cubicBezier(MOTION_EASE_ENTER))
     expect(css('ease-exit')).toBe(cubicBezier(MOTION_EASE_EXIT))
+    expect(css('ease-linear')).toBe(cubicBezier(MOTION_EASE_LINEAR))
+    expect(css('ease-linear')).toBe('cubic-bezier(0, 0, 1, 1)')
     expect(css('ease')).toBe('cubic-bezier(0.4, 0, 0.2, 1)')
   })
 

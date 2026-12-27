@@ -17,6 +17,7 @@ import {
   MOTION_DURATION_MS,
   MOTION_EASE_ENTER,
   MOTION_EASE_EXIT,
+  MOTION_EASE_LINEAR,
   MOTION_EASE_STANDARD,
   MOTION_SPRING_CSS,
   MOTION_STAGGER,
@@ -564,6 +565,12 @@ export const TOKENS: readonly TokenDef[] = [
     role: 'Accelerate: an element leaving',
     value: scalar(cubicBezier(MOTION_EASE_EXIT)),
     tw: ['--ease-exit'],
+  },
+  {
+    name: 'ease-linear',
+    family: 'motion',
+    role: 'Linear: scroll-linked and progress motion, time one to one',
+    value: scalar(cubicBezier(MOTION_EASE_LINEAR)),
   },
   {
     name: 'spring',
