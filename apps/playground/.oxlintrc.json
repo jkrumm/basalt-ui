@@ -153,7 +153,8 @@
         "SmartInput": "div",
         "StaticTable": "div",
         "DateTimePicker": "div",
-        "Photo": "div"
+        "Photo": "div",
+        "SwatchButton": "div"
       }
     }
   }
