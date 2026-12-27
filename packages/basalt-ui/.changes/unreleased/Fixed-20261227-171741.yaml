@@ -1,0 +1,5 @@
+kind: Fixed
+body: A pinned hand-drawn chart container now releases its pin on Escape, as its marks already do.
+time: 2026-12-27T17:17:41.835025+01:00
+custom:
+    Issues: "12284"
