@@ -114,7 +114,7 @@ export const SLOTS = {
   tabs: ['tabs', 'tabs-list', 'tabs-trigger', 'tabs-content'],
   'tag-input': ['tag-input'],
   textarea: ['textarea'],
-  toast: ['toast-viewport', 'toast', 'toast-title', 'toast-description', 'toast-close'],
+  toast: ['toast-region', 'toast', 'toast-title', 'toast-description', 'toast-close'],
   toolbar: ['toolbar', 'toolbar-group', 'toolbar-button', 'toolbar-separator'],
   tooltip: ['tooltip', 'rich-tooltip'],
   tree: ['tree'],
@@ -135,6 +135,13 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   },
   separator: {
     separator: 'separator',
+  },
+  toast: {
+    'toast-viewport': 'toast-region',
+    toast: 'toast',
+    'toast-title': 'toast-title',
+    'toast-description': 'toast-description',
+    'toast-close': 'toast-close',
   },
 }
 

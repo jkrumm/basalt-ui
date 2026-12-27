@@ -8,6 +8,7 @@
 @source '../../../src/ui/dialog.tsx';
 @source '../../../src/ui/sheet.tsx';
 @source '../../../src/ui/toast.tsx';
+@source '../../../src/page/toast-host.tsx';
 @source '../../../src/ui/button.tsx';
 @source '../../../src/ui/input.tsx';
 @source '../../../src/ui/field.tsx';

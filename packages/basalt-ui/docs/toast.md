@@ -5,21 +5,20 @@ never when: 'the message must be read to continue (use `Dialog`) or belongs next
 instead: [Dialog, Field]
 subpath: basalt-ui/ui/toast
 peers: []
-slots: [toast-viewport, toast, toast-title, toast-description, toast-close]
+slots: [toast-region, toast, toast-title, toast-description, toast-close]
 ---
 
 # Toast
 
-One toast: the surface with its `tone` dot. Pass the queue's toast object as `toast`.
+One toast: the surface with its `tone` dot, inside a `ToastViewport`'s render function.
 
 ## Props
 
 ### `ToastViewport`
 
-The live region that holds the toasts, portalled to the page edge above every popup. Named by
-the `toast.viewport` message. It reads a Base UI toast manager, so it renders inside a Base UI
-`Toast.Provider`; the app-level `ToastHost` that owns the provider and feeds the queue lands with
-`notify`.
+The stack of toasts of one toaster (`createToaster()` from UI SDK), in the top layer and usable
+while a modal dialog is open. Named by the `toast.viewport` message; `children` renders each
+toast. The app-level `ToastHost` owns the toaster that `notify` feeds.
 
 ```ts
 ToastViewport({ className, ...props }: ToastViewportProps): ReactElement
@@ -29,9 +28,10 @@ ToastViewport({ className, ...props }: ToastViewportProps): ReactElement
 ### `Toast`
 
 ```ts
-Toast({ tone, className, ...props }: ToastProps): ReactElement
+Toast({ tone, toast: _toast, className, ...props }: ToastProps): ReactElement
   className?: string  // Layout only (`mt-2`)
   tone?: "neutral" | "good" | "warn" | "bad" | "info" | null
+  toast?: ToastData<ReactNode>  // The toast the viewport's render function hands over
 ```
 
 ### `ToastTitle`
@@ -76,8 +76,8 @@ Part `toast`.
 
 ## Slots
 
-- `toast-viewport`
-- `toast`
-- `toast-title`
-- `toast-description`
-- `toast-close`
+- `toast-region`, `data-name="toast-viewport"`
+- `toast`, `data-name="toast"`
+- `toast-title`, `data-name="toast-title"`
+- `toast-description`, `data-name="toast-description"`
+- `toast-close`, `data-name="toast-close"`

@@ -93,7 +93,7 @@ export function gzipBytes(app: AppBundle): number {
 /** What the provider chunk must not contain: by module id (closure) or by emitted code. */
 const BANNED: readonly { name: string; id?: RegExp; code?: RegExp }[] = [
   { name: 'persisted', id: /(?:^|\/)persisted(?:[./-]|$)/ },
-  { name: 'base-ui-toast', id: /@base-ui\/react\/(?:esm\/)?toast(?:[./]|$)/ },
+  { name: 'ui-sdk-toast', id: /@ui-sdk\/(?:react|core)\/dist\/(?:components\/)?toast(?:[./-]|$)/ },
   {
     name: 'cn-table',
     id: /(?:^|\/)core\/cn(?:[./]|$)|node_modules\/(?:tailwind-merge|class-variance-authority)\//,

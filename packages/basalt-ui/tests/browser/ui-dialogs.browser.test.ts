@@ -4,8 +4,8 @@
  * here because happy-dom has no geometry, no stacking and no real focus: each overlay opens inside
  * the viewport, axe finds nothing serious or critical with it open, Escape closes it and gives
  * focus back, a closed overlay is no longer hit-testable (the page answers at its former rect), a
- * `Sheet` sits on the edge `present="auto"` picks for the width, and the toast viewport stacks
- * above an open dialog.
+ * `Sheet` sits on the edge `present="auto"` picks for the width, and a toast sits
+ * above an open modal and can be pressed.
  */
 import { describe, expect, test } from 'vitest'
 // @ts-expect-error Vite's `?raw` import has no declaration under the package's tsconfig.
@@ -182,33 +182,51 @@ describe('Dialog, AlertDialog, Sheet and Toast', () => {
         }
       })
 
-      test('the toast viewport renders above an open dialog and stays reachable', async () => {
-        const page = await open(viewport)
-        await show(page, OVERLAYS[0]!)
-        await page.raw.evaluate(() => {
-          document.querySelector<HTMLElement>('[data-testid="ud-add-toast"]')?.click()
+      for (const modal of [
+        {
+          name: 'the dialog',
+          open: 'ud-open-dialog',
+          add: 'ud-add-toast',
+          popup: 'Rename project',
+        },
+        {
+          name: 'a top-layer modal',
+          open: 'ud-open-sdk',
+          add: 'ud-sdk-toast',
+          popup: 'A UI SDK modal',
+        },
+      ]) {
+        test(`a toast is on top of ${modal.name} and can be pressed, and the modal stays open`, async () => {
+          const page = await open(viewport)
+          await page.raw.click(byId(modal.open))
+          await page.raw.waitForSelector('[role="dialog"]')
+          await page.settle()
+          await page.raw.evaluate((id) => {
+            document.querySelector<HTMLElement>(`[data-testid="${id}"]`)?.click()
+          }, modal.add)
+          await page.raw.waitForSelector('[data-slot="toast"]')
+          await page.settle()
+          const toast = await rectOf(page, '[data-slot="toast"]')
+          const hit = await page.raw.evaluate(
+            ({ x, y }) =>
+              document.elementFromPoint(x, y)?.closest('[data-slot]')?.getAttribute('data-slot') ??
+              null,
+            { x: toast.left + 4, y: toast.top + toast.height / 2 },
+          )
+          expect(hit).toBe('toast')
+          await page.raw.click('[data-slot="toast-close"]')
+          await page.raw.waitForSelector('[data-slot="toast"]', { state: 'detached' })
+          await page.settle()
+          const stillOpen = await page.raw.evaluate(
+            (title) =>
+              [...document.querySelectorAll('[role="dialog"]')].some((d) =>
+                d.textContent?.includes(title),
+              ),
+            modal.popup,
+          )
+          expect(stillOpen).toBe(true)
         })
-        await page.raw.waitForSelector('[data-slot="toast"]')
-        await page.settle()
-        const z = await page.raw.evaluate(() => ({
-          toast: Number(
-            getComputedStyle(document.querySelector('[data-slot="toast-viewport"]')!).zIndex,
-          ),
-          dialog: Number(
-            getComputedStyle(document.querySelector('[data-slot="dialog-content"]')!.parentElement!)
-              .zIndex,
-          ),
-        }))
-        expect(z.toast).toBeGreaterThan(z.dialog)
-        const toast = await rectOf(page, '[data-slot="toast"]')
-        const hit = await page.raw.evaluate(
-          ({ x, y }) =>
-            document.elementFromPoint(x, y)?.closest('[data-slot]')?.getAttribute('data-slot') ??
-            null,
-          { x: toast.left + 4, y: toast.top + toast.height / 2 },
-        )
-        expect(hit).toBe('toast')
-      })
+      }
     })
   }
 

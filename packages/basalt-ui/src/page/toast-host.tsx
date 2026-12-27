@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
-import type { ReactElement } from 'react'
+import { useEffect, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import { connectNotifyHost } from '../core/notify'
 import type { NotifyEntry } from '../core/notify'
-import { Toast as BaseToast } from '../ui/base-toast'
+import { createToaster } from '../ui/base-toast'
+import type { ToastType } from '../ui/base-toast'
 import { Button } from '../ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible'
 import { Toast, ToastClose, ToastDescription, ToastTitle, ToastViewport } from '../ui/toast'
@@ -13,51 +14,62 @@ type Tone = 'good' | 'warn' | 'bad' | 'info' | 'neutral'
 
 const TONE: Record<string, Tone> = { error: 'bad', success: 'good', warning: 'warn', info: 'info' }
 
-type ToastData = {
+/** What a toast carries besides its text, on the toast's `data`. */
+type ToastExtras = {
   revert?: () => void
   action?: { label: string; run: () => void }
   details?: readonly string[]
 }
 
-function Stack(): ReactElement {
+/**
+ * The one toast host: mount it once, inside the app, as an explicit child. It drains the `notify`
+ * queue (anything sent before it mounted included) into the viewport and never moves focus. An
+ * error is announced urgently (mirrored into a `role=alert`), everything else politely. The stack
+ * sits in the top layer and stays usable while a modal dialog is open.
+ *
+ * @useWhen the app calls `notify`
+ * @neverWhen the app has no toasts: leaving it out keeps the toast code out of the bundle
+ * @instead notify
+ *
+ * @example
+ * <ToastHost />
+ */
+export function ToastHost(): ReactElement {
   const t = useMessages(dialogs)
-  const manager = BaseToast.useToastManager<ToastData>()
-  const { add, close, toasts } = manager
+  const [toaster] = useState(() => createToaster<ReactNode>())
 
+  // Runs after the region below has attached to the toaster, so no second region is mounted for it.
   useEffect(() => {
     const show = (entry: NotifyEntry): void => {
-      add({
+      const timeout =
+        entry.undo === undefined || entry.timeout === 0
+          ? entry.timeout
+          : Math.max(entry.timeout, entry.undo.windowMs)
+      const data: ToastExtras = {
+        ...(entry.undo === undefined ? {} : { revert: entry.undo.revert }),
+        ...(entry.action === undefined ? {} : { action: entry.action }),
+        ...(entry.details === undefined ? {} : { details: entry.details }),
+      }
+      toaster({
         id: entry.id,
-        type: entry.kind,
-        priority: entry.priority,
-        timeout:
-          entry.undo === undefined || entry.timeout === 0
-            ? entry.timeout
-            : Math.max(entry.timeout, entry.undo.windowMs),
+        // A registered kind of the app's own is not one of UI SDK's; it lands on `data-type` as is.
+        type: entry.kind as ToastType,
+        priority: entry.priority === 'high' ? 'assertive' : 'polite',
+        duration: timeout === 0 ? Number.POSITIVE_INFINITY : timeout,
         title: entry.title ?? entry.message,
         ...(entry.title === undefined ? {} : { description: entry.message }),
-        ...(entry.undo === undefined && entry.action === undefined && entry.details === undefined
-          ? {}
-          : {
-              data: {
-                ...(entry.undo === undefined ? {} : { revert: entry.undo.revert }),
-                ...(entry.action === undefined ? {} : { action: entry.action }),
-                ...(entry.details === undefined ? {} : { details: entry.details }),
-              },
-            }),
+        data,
       })
     }
-    return connectNotifyHost({ add: show, close: (id) => close(id) })
-  }, [add, close])
+    return connectNotifyHost({ add: show, close: (id) => toaster.dismiss(id) })
+  }, [toaster])
 
   return (
-    <ToastViewport className="print:hidden">
-      {toasts.map((toast) => {
-        const revert = toast.data?.revert
-        const action = toast.data?.action
-        const details = toast.data?.details
+    <ToastViewport className="print:hidden" toaster={toaster}>
+      {(toast) => {
+        const { revert, action, details } = (toast.data ?? {}) as ToastExtras
         return (
-          <Toast key={toast.id} toast={toast} tone={TONE[toast.type ?? ''] ?? 'neutral'}>
+          <Toast tone={TONE[toast.type ?? ''] ?? 'neutral'}>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <ToastTitle />
               <ToastDescription />
@@ -83,7 +95,7 @@ function Stack(): ReactElement {
                       size="sm"
                       onClick={() => {
                         revert()
-                        close(toast.id)
+                        toaster.dismiss(toast.id)
                       }}
                     >
                       {t('toast.undo')}
@@ -95,7 +107,7 @@ function Stack(): ReactElement {
                       size="sm"
                       onClick={() => {
                         action.run()
-                        close(toast.id)
+                        toaster.dismiss(toast.id)
                       }}
                     >
                       {action.label}
@@ -107,27 +119,7 @@ function Stack(): ReactElement {
             <ToastClose />
           </Toast>
         )
-      })}
+      }}
     </ToastViewport>
-  )
-}
-
-/**
- * The one toast host: mount it once, inside the app, as an explicit child. It drains the `notify`
- * queue (anything sent before it mounted included) into the viewport and never moves focus. An
- * error is announced urgently (mirrored into a `role=alert`), everything else politely.
- *
- * @useWhen the app calls `notify`
- * @neverWhen the app has no toasts: leaving it out keeps Base UI Toast out of the bundle
- * @instead notify
- *
- * @example
- * <ToastHost />
- */
-export function ToastHost(): ReactElement {
-  return (
-    <BaseToast.Provider limit={3}>
-      <Stack />
-    </BaseToast.Provider>
   )
 }

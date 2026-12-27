@@ -21,7 +21,6 @@ import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
 import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
-import { Toast as BaseToast } from '@base-ui/react/toast'
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
@@ -29,6 +28,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'
+import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
 import { readdirSync } from 'node:fs'
 import { cloneElement, createElement } from 'react'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
@@ -125,12 +125,15 @@ export function overlayAncestry(
     createElement(BaseAlertDialog.Root, { defaultOpen: open }, p.children)
   const drawer = (p: { children?: ReactNode }): ReactElement =>
     createElement(BaseDrawer.Root, { defaultOpen: open }, p.children)
-  const toastProvider = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseToast.Provider, null, p.children)
+  // A toast part renders inside a region that holds one toast, which stays until dismissed.
+  const toaster = createToaster({ duration: Number.POSITIVE_INFINITY })
+  toaster({ id: 'a', title: 't' })
+  const region = (p: { children?: ReactNode }): ReactElement => {
+    const props = { toaster, children: () => p.children }
+    return createElement(ToastRegion, props)
+  }
   const toast = (p: { children?: ReactNode }): ReactElement =>
-    toastProvider({
-      children: createElement(BaseToast.Root, { toast: { id: 'a', title: 't' } }, p.children),
-    })
+    region({ children: createElement(SdkToast, null, p.children) })
   return {
     ...popupAncestry(open),
     'dialog-trigger': dialog,
@@ -144,8 +147,7 @@ export function overlayAncestry(
     'sheet-content': drawer,
     'sheet-title': drawer,
     'sheet-close': drawer,
-    'toast-viewport': toastProvider,
-    toast: toastProvider,
+    toast: region,
     'toast-title': toast,
     'toast-description': toast,
     'toast-close': toast,
@@ -310,7 +312,6 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'delta-badge': { value: 1, polarity: 'neutral' },
   'tabs-trigger': { value: 'a' },
   'tabs-content': { value: 'a' },
-  toast: { toast: { id: 'a', title: 't' } },
   tooltip: { label: 'x' },
   'menu-group': { label: 'x' },
   'menu-sub': { label: 'x' },

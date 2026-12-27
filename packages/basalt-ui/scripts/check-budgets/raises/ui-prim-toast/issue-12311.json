@@ -1,0 +1,5 @@
+{
+  "by": 23485,
+  "reason": "Issue 12311: the toast module bundles UI SDK (its own foundation) in place of Base UI Toast; measured against base0 with peers, so it holds the whole library core.",
+  "repo": "basalt-ui"
+}

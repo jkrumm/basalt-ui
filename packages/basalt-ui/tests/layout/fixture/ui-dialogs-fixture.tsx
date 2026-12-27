@@ -7,13 +7,20 @@
  * - `ud-open-dialog`, `ud-open-wide`, `ud-open-wizard`, `ud-open-alert`, `ud-open-sheet`: the
  *   triggers; each overlay holds a field and a `ud-close-*` close button (the wizard's is its own
  *   top-bar close);
- * - `ud-add-toast`: queues one toast through a Base UI toast manager (the real host is `ToastHost`,
- *   state-5); `ud-page`: the page content behind every overlay.
+ * - `ud-add-toast`: `notify` through the real `ToastHost`; `ud-open-sdk`: a modal UI SDK dialog
+ *   (top layer, page inert) with `ud-sdk-toast` inside; `ud-page`: the page content behind every overlay.
  */
-import { Toast as BaseToast } from '@base-ui/react/toast'
+import {
+  Dialog as SdkDialog,
+  DialogContent as SdkDialogContent,
+  DialogTitle,
+  DialogTrigger as SdkDialogTrigger,
+} from '@ui-sdk/react/dialog'
 import { createRoot } from 'react-dom/client'
 import { WizardDialog } from '../../../src/controls/wizard-dialog'
+import { notify } from '../../../src/core/notify'
 import { useAppForm } from '../../../src/form'
+import { ToastHost } from '../../../src/page/toast-host'
 import type { ReactElement } from 'react'
 import { Button } from '../../../src/ui/button'
 import {
@@ -27,15 +34,6 @@ import {
 } from '../../../src/ui/dialog'
 import { Input } from '../../../src/ui/input'
 import { Sheet, SheetClose, SheetContent, SheetTrigger } from '../../../src/ui/sheet'
-import {
-  Toast,
-  ToastClose,
-  ToastDescription,
-  ToastTitle,
-  ToastViewport,
-} from '../../../src/ui/toast'
-
-const manager = BaseToast.createToastManager()
 
 type Values = { name: string; plan: string }
 
@@ -86,21 +84,8 @@ function Wizard(): ReactElement {
   )
 }
 
-function ToastList(): ReactElement {
-  const { toasts } = BaseToast.useToastManager()
-  return (
-    <ToastViewport>
-      {toasts.map((toast) => (
-        <Toast key={toast.id} toast={toast} tone="good" data-testid="ud-toast">
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <ToastTitle />
-            <ToastDescription />
-          </div>
-          <ToastClose />
-        </Toast>
-      ))}
-    </ToastViewport>
-  )
+const addToast = (): void => {
+  notify('success', { title: 'Saved', message: 'Project renamed.' })
 }
 
 function Fixture(): ReactElement {
@@ -157,12 +142,18 @@ function Fixture(): ReactElement {
             <SheetClose render={<Button data-testid="ud-close-sheet" />}>Done</SheetClose>
           </SheetContent>
         </Sheet>
-        <Button
-          data-testid="ud-add-toast"
-          onClick={() => manager.add({ title: 'Saved', description: 'Project renamed.' })}
-        >
+        <Button data-testid="ud-add-toast" onClick={addToast}>
           Notify
         </Button>
+        <SdkDialog>
+          <SdkDialogTrigger data-testid="ud-open-sdk">Top layer</SdkDialogTrigger>
+          <SdkDialogContent>
+            <DialogTitle>A UI SDK modal</DialogTitle>
+            <Button data-testid="ud-sdk-toast" onClick={addToast}>
+              Notify
+            </Button>
+          </SdkDialogContent>
+        </SdkDialog>
       </div>
       <p className="max-w-prose text-sm text-muted-foreground">
         The page behind the overlays: it must stay out of reach while one is open and answer again
@@ -172,17 +163,13 @@ function Fixture(): ReactElement {
   )
 }
 
-function Root(): ReactElement {
-  return (
-    <BaseToast.Provider toastManager={manager}>
-      <Fixture />
-      <ToastList />
-    </BaseToast.Provider>
-  )
-}
-
 const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
 ;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
   async () => {}
-createRoot(container).render(<Root />)
+createRoot(container).render(
+  <>
+    <Fixture />
+    <ToastHost />
+  </>,
+)
