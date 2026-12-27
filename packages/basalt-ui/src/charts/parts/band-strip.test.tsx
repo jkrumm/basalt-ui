@@ -771,3 +771,19 @@ describe('as a pane and at 14 px', () => {
     expect(doc.querySelectorAll('text, [data-basalt-chart-legend]')).toHaveLength(0)
   })
 })
+
+describe('focus', () => {
+  test('a focused strip draws no y chip: no lone "1" reading on the cursor', async () => {
+    const el = await mount(<BandStrip {...props({ height: 100 })} />)
+    await settle()
+    const svg = el.querySelector('svg') as SVGSVGElement
+    await act(async () => {
+      svg.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+    })
+    await settle()
+    const chips = [...document.body.querySelectorAll('*')].filter(
+      (n) => n.children.length === 0 && n.textContent?.trim() === '1',
+    )
+    expect(chips.map((n) => n.outerHTML)).toEqual([])
+  })
+})

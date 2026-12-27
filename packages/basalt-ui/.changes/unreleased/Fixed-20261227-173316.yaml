@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'A BandStrip no longer draws a y chip reading 1 on its cursor: a strip has no value axis.'
+time: 2026-12-27T17:33:16.245697+01:00
+custom:
+    Issues: "12302"
