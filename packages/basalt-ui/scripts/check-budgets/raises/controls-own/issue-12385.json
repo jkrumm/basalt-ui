@@ -1,0 +1,5 @@
+{
+  "by": 293,
+  "reason": "The page bar's filter trigger is named by the word it shows: filters.triggerName carries the count format per locale, so speech input can press the trigger by its visible word (axe label-content-name-mismatch, Issue 12385).",
+  "repo": "basalt-ui"
+}

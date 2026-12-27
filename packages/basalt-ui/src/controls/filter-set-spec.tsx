@@ -330,7 +330,6 @@ function Body({
   if (home === 'page-bar' && specs.length >= MENU_FROM) {
     const labels = {
       title: t('common.filters'),
-      name: t('common.filtersCount', census.count),
       reset: t('common.resetAll'),
     }
     return <FilterMenu specs={specs} census={census} match={match} labels={labels} />

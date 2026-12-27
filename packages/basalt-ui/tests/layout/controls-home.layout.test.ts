@@ -436,6 +436,19 @@ layout('ControlHome', () => {
         expect(seen).toEqual({ escapes: 1, custom: 1, input: 1 })
       })
 
+      test('the closed page names each filter trigger by the word it shows', async () => {
+        const page = await open(viewport)
+        const violations = await axeViolations(page, axeSource, {
+          context: '[data-filter-trigger]',
+          // Experimental in axe, so off unless enabled: this rule is the one under test.
+          options: { rules: { 'label-content-name-mismatch': { enabled: true } } },
+          impacts: 'all',
+        })
+        expect(
+          violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
+        ).toEqual([])
+      })
+
       for (const scheme of [undefined, 'dark'] as const) {
         test(`axe finds nothing serious or critical with a pill's select open${scheme ? ` in ${scheme}` : ''}`, async () => {
           const page = await open(viewport, scheme)

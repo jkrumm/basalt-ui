@@ -33,7 +33,7 @@ export type Match = { shown: number; total: number }
 type Census = { count: number; reset(): void }
 
 /** The strings `FilterSet` already owns, handed in so each message keeps one home. */
-export type MenuLabels = { title: string; name: string; reset: string }
+export type MenuLabels = { title: string; reset: string }
 
 const CHIP =
   'relative inline-flex h-6 items-center rounded-ctrl border px-2 text-xs whitespace-nowrap focus-ring transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none'
@@ -224,7 +224,10 @@ export function FilterMenu({
   match: Match | undefined
   labels: MenuLabels
 }): ReactElement {
-  const { title, name, reset } = labels
+  const { title, reset } = labels
+  const t = useMessages(filters)
+  // Named by the word the trigger shows, so speech input can press it by that word.
+  const name = t('filters.triggerName', t('filters.filter'), census.count)
   return (
     <fieldset
       data-slot="filter-set"
