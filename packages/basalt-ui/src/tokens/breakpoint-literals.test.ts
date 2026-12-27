@@ -7,14 +7,16 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildPaletteCss } from './core'
-import { CONTAINER_CLASSES, SIZE_CLASSES, sizeClassMaxEm } from './size-classes'
+import { CONTAINER_CLASSES, SIZE_CLASSES, TOUCH_TABLET_PX, sizeClassMaxEm } from './size-classes'
 
 const SRC = join(import.meta.dir, '..')
 
 const sizeLiterals = new Set(
   Object.values(SIZE_CLASSES)
     .filter((px) => px > 0)
-    .flatMap((px) => [`${px / 16}em`, sizeClassMaxEm(px)]),
+    .flatMap((px) => [`${px / 16}em`, sizeClassMaxEm(px)])
+    // the `touch-tablet` variant's floor
+    .concat(`${TOUCH_TABLET_PX / 16}em`),
 )
 
 /**

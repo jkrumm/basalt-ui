@@ -154,7 +154,7 @@ export function Rail({
           )}
           <div
             data-slot="shell-rail-viewport"
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 touch-tablet:@max-[120px]:px-0.5 pb-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-12px),transparent)]"
           >
             {search !== undefined && <RailSearch onOpen={search.onOpen} />}
             <RailFavorites />
@@ -166,7 +166,10 @@ export function Rail({
             ))}
           </div>
           {hasFooter && (
-            <div data-slot="shell-rail-footer" className="flex flex-col gap-px px-1.5 pt-3 pb-2.5">
+            <div
+              data-slot="shell-rail-footer"
+              className="flex flex-col gap-px px-1.5 touch-tablet:@max-[120px]:px-0.5 pt-3 pb-2.5"
+            >
               {model.blocks.bottom.map((row) => (
                 <RailBlockView key={row.id} row={row} />
               ))}

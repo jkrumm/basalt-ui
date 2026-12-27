@@ -674,9 +674,16 @@ export function ChainView<T>({
               }}
             >
               <span className="truncate">
-                {candidate === undefined
-                  ? t('chain.focusNone')
-                  : t('chain.focus', titleOf(candidate))}
+                {candidate === undefined ? (
+                  <>
+                    <span className="pointer-coarse:hidden">{t('chain.focusNone')}</span>
+                    <span className="hidden pointer-coarse:inline">
+                      {t('chain.focusNoneTouch')}
+                    </span>
+                  </>
+                ) : (
+                  t('chain.focus', titleOf(candidate))
+                )}
               </span>
             </Button>
           ) : (

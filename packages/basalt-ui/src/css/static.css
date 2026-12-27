@@ -10,6 +10,7 @@
 @source '../page/prose.{js,tsx}';
 @source '../ui/alert.{js,tsx}';
 @source '../ui/table.{js,tsx}';
+@custom-variant touch-tablet (@media (pointer: coarse) and (width >= 37.5em));
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;

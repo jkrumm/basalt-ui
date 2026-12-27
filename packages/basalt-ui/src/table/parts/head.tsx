@@ -31,6 +31,7 @@ import { RowNumberHead } from './row-number'
 import { FilterEditor } from './toolbar-editor'
 import { openViewPanel } from './view-door'
 import { rankableSpecs } from './toolbar-filters'
+import { TOUCH_HEAD_ROW } from './touch-rows'
 import type { FilterableSpec } from './toolbar-filters'
 import { TriStateHeader } from './tri-state-header'
 
@@ -611,7 +612,7 @@ export function DataTableHead<T>({
   const offset = model.lead.cols + 1
 
   return (
-    <TableHeader role="rowgroup">
+    <TableHeader role="rowgroup" className={TOUCH_HEAD_ROW}>
       <GroupRow model={model} />
       <TableRow role="row" {...(rowIndex !== undefined && { 'aria-rowindex': rowIndex })}>
         <TriStateHeader model={model} />

@@ -166,6 +166,13 @@ export type ShellLayout = 'rail' | 'top'
 type ShellLayoutProps =
   | {
       layout?: 'rail'
+      /**
+       * How the folded rail opens from `md` up. `beside` (default): the rail takes its width and the
+       * page yields it. `over`: the column stays the 48 px icon rail and the open rail lies over the
+       * page until a destination, a press outside or Escape closes it; nothing is stored. A touch
+       * tablet keeps its width this way: `railOpens={coarse ? 'over' : 'beside'}`.
+       */
+      railOpens?: 'beside' | 'over'
       blocks?: readonly RailBlock[]
       /**
        * Where the rail's Favorites section keeps its entries. Default: `persisted` under
@@ -173,7 +180,7 @@ type ShellLayoutProps =
        */
       favorites?: FavoritesStore
     }
-  | { layout: 'top'; blocks?: never; favorites?: never }
+  | { layout: 'top'; railOpens?: never; blocks?: never; favorites?: never }
 
 /** `N` is the `defineNav` result passed as `nav`; `badges` is keyed by its item ids. */
 export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps & {

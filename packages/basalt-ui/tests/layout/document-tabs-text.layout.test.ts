@@ -1,7 +1,7 @@
 /**
- * `DocumentTabs` on the playground's `/kit/tree` page at 1280 px: a tab's label is drawn at the
- * text step of the tree rows beside it, and the strip is one band no taller than 36 px with a
- * hairline under it. Asserted in real Chrome because happy-dom has no computed style.
+ * `DocumentTabs` on the playground's `/kit/tree` page at 1280 px with a mouse: a tab's label is drawn
+ * at the text step of the tree rows beside it, and the strip is one band no taller than 36 px with a
+ * hairline under it (a touch pointer draws 44 px tabs: `touch-floor.layout`). Asserted in real Chrome because happy-dom has no computed style.
  *
  * It serves `apps/playground/dist`, which `make check` and CI build before the layout suite.
  */
@@ -24,11 +24,11 @@ afterAll(() => server?.stop())
 
 layout('DocumentTabs beside a Tree at 1280', () => {
   test('a tab label is at the tree row text step and the strip is a band of at most 36 px', async () => {
-    const page = await openDocument('<!doctype html><html><body></body></html>', {
-      name: 'desktop',
-      width: 1280,
-      height: 800,
-    })
+    const page = await openDocument(
+      '<!doctype html><html><body></body></html>',
+      { name: 'desktop', width: 1280, height: 800 },
+      { pointer: 'fine' },
+    )
     await page.raw.goto(new URL('/kit/tree', server!.url).href)
     await page.raw.waitForSelector('[role="treeitem"]')
     await page.raw.evaluate(() => localStorage.clear())

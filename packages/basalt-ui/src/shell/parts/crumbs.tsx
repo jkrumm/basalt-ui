@@ -15,14 +15,16 @@ import { AppLink } from '../../core/link'
 import { navAnchor } from '../../router/nav/anchor'
 import type { CrumbAncestor, CrumbTrail } from '../core/crumbs'
 
-const LINK = 'focus-ring hover:text-foreground'
+/** The crumb's own box is the target: `truncate` on the strip clips an overlay, so a coarse pointer gets padding its margin takes back. */
+const LINK = 'focus-ring hover:text-foreground pointer-coarse:-m-3 pointer-coarse:p-3'
 
 function handOffOnPlainClick(event: MouseEvent<HTMLAnchorElement>): void {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   requestMainFocus()
 }
 
-const BACK = 'inline-flex size-6 shrink-0 items-center justify-center rounded-ctrl'
+const BACK =
+  'inline-flex size-6 shrink-0 items-center justify-center rounded-ctrl pointer-coarse:-m-2.5 pointer-coarse:size-11'
 
 function BackGlyph(): ReactElement {
   return (

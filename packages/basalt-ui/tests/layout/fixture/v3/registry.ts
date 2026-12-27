@@ -15,6 +15,7 @@ import { shellFrameScenario } from './scenarios/shell-frame'
 import { shellMobileScenario } from './scenarios/shell-mobile'
 import { shellNativeScenario } from './scenarios/shell-native'
 import { staleAsideScenario } from './scenarios/stale-aside'
+import { touchFloorScenario } from './scenarios/touch-floor'
 
 export type ShellSlotName = string
 
@@ -28,6 +29,7 @@ export interface Scenario {
 }
 
 export const SCENARIOS: Readonly<Record<string, Scenario>> = {
+  'touch-floor': touchFloorScenario,
   'page-kit': pageKitScenario,
   'page-core': pageCoreScenario,
   'inner-nav': innerNavScenario,

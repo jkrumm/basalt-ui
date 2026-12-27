@@ -4,7 +4,15 @@
  * the keyboard's way. Geometry (44 px, the home indicator, the bottom half, the field)
  * is `tests/layout/shell-phone-nav.layout.test.ts`.
  */
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import {
   RouterProvider,
   createMemoryHistory,
@@ -23,7 +31,7 @@ import { RailControlProvider } from '../grid'
 import { control } from '../rail-test-kit'
 import type { BadgeMap, CoreNavConfig, CoreNavItem, CoreNavSection } from '../../core/types'
 import type { Account, GlobalAction, MobileBar, RailBlock } from '../../contract'
-import { raisesKeyboard } from './section-nav/chrome-state'
+import { raisesKeyboard, useKeyboardUp } from './section-nav/chrome-state'
 import { PhoneDrawer } from './section-nav/drawer'
 import { barModel } from './section-nav/model'
 import { drawerSizes } from './section-nav/snaps'
@@ -240,6 +248,25 @@ describe('the keyboard signal', () => {
     expect(raisesKeyboard(make('<input readonly>'))).toBe(false)
     expect(raisesKeyboard(make('<button></button>'))).toBe(false)
     expect(raisesKeyboard(null)).toBe(false)
+  })
+})
+
+describe('a field focused with no gesture', () => {
+  test('raises no keyboard until it is tapped', async () => {
+    const activation = { isActive: false }
+    Object.defineProperty(navigator, 'userActivation', { configurable: true, value: activation })
+    const field = document.body.appendChild(document.createElement('input'))
+    try {
+      field.focus()
+      const { result } = renderHook(() => useKeyboardUp())
+      expect(result.current).toBe(false)
+      activation.isActive = true
+      act(() => void field.click())
+      expect(result.current).toBe(true)
+    } finally {
+      field.remove()
+      Reflect.deleteProperty(navigator, 'userActivation')
+    }
   })
 })
 

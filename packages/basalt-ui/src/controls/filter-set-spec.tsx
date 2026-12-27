@@ -263,7 +263,7 @@ function PillSet({
           <div
             ref={rowRef}
             data-slot="filter-pills"
-            className="-mx-1 -my-1 hidden min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-clip p-1 @regular:flex"
+            className="-mx-1 -my-1 hidden min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-clip p-1 pointer-coarse:-my-2 pointer-coarse:py-2 @regular:flex"
           >
             {specs.map((spec, index) => (
               <div

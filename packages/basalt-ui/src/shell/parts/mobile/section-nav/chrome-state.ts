@@ -7,7 +7,7 @@
  * focused text field is the one fact both share, and a headless test can produce it.
  */
 import { useEffect, useState } from 'react'
-import { inAnchoredPopup, isTextField } from '../../../../core/keyboard'
+import { inAnchoredPopup, isTextField, keyboardCanOpen } from '../../../../core/keyboard'
 
 /** Whether focusing `el` raises the software keyboard (or the OS picker, for a select). */
 export function raisesKeyboard(el: Element | null): boolean {
@@ -20,16 +20,20 @@ export function useKeyboardUp(): boolean {
   useEffect(() => {
     const read = (): void => {
       const active = document.activeElement
-      setUp(raisesKeyboard(active) && !inAnchoredPopup(active))
+      const field = raisesKeyboard(active) && !inAnchoredPopup(active)
+      setUp((was) => field && (was || keyboardCanOpen()))
     }
     // `focusout` fires before focus lands on the next element: read once the move settles.
     const later = (): void => void queueMicrotask(read)
     document.addEventListener('focusin', read)
     document.addEventListener('focusout', later)
+    // a tap on a field that already has focus (an `autoFocus` on load) raises the keyboard now
+    document.addEventListener('click', read)
     read()
     return () => {
       document.removeEventListener('focusin', read)
       document.removeEventListener('focusout', later)
+      document.removeEventListener('click', read)
     }
   }, [])
   return up

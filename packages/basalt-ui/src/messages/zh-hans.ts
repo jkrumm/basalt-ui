@@ -159,6 +159,7 @@ export const zhHans: BasaltMessages = {
   'chain.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
   'chain.focus': (_f, name) => `聚焦“${name}”`,
   'chain.focusNone': '指向某个节点即可聚焦',
+  'chain.focusNoneTouch': '点按某个节点即可聚焦',
   'chain.controls': '链路视图',
 
   // flow

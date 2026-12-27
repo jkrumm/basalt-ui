@@ -186,6 +186,18 @@
   }
 }
 
+/* A part draws its own `::after` with utilities (a Button: `inset-x-0`, a `translate`), which outrank the layer
+ * above: the hit overlay states its box again among the utilities, so it stays centred on the control. A scope's
+ * other descendants keep their own `::after` (a stretched link). */
+@layer utilities {
+  :is([data-basalt-hit], [data-basalt-hit-scope] [data-slot='button'])::after {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+  }
+}
+
 /* View transitions. React names the pseudo-elements and runs the UA cross-fade; under
  * reduced motion we remove it, which React does not do itself. */
 @layer basalt {

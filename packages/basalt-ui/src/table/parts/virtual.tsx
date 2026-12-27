@@ -27,6 +27,7 @@ import { TableCaption, tableVariants } from '../../ui/table'
 import type { TableModel } from '../use-data-table'
 import { BodyItemRow, bodyDensity, cellEnvOf } from './body'
 import { useRowFocusLeave } from './row-focus'
+import { TOUCH_ROW } from './touch-rows'
 
 /** The row height until the first row is measured: `--basalt-row-h` at the default density. */
 export const FALLBACK_ROW_PX = 40
@@ -138,6 +139,7 @@ export function VirtualTable<T>({
         bodyProps={{
           'data-slot': 'table-body',
           role: 'rowgroup',
+          className: TOUCH_ROW,
           ...bodyDensity(model),
           ...(onPointerLeave !== undefined && { onPointerLeave }),
         }}

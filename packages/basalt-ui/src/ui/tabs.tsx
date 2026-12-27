@@ -21,12 +21,12 @@ import type { Tone } from '../core/ports'
  * tabsVariants({ size: 'sm' }) // class string for a non-`Tabs` element
  */
 export const tabsVariants = cva(
-  'flex flex-col gap-3 data-[orientation=vertical]:flex-row [--tabs-h:var(--basalt-ctl-h)]',
+  'flex flex-col gap-3 data-[orientation=vertical]:flex-row [--tabs-h:var(--basalt-ctl-h)] touch-tablet:[--tabs-h:2.75rem]',
   {
     variants: {
       size: {
         md: '',
-        sm: '[--tabs-h:1.5rem] text-xs',
+        sm: '[--tabs-h:1.5rem] touch-tablet:[--tabs-h:2.75rem] text-xs',
       },
     },
     defaultVariants: { size: 'md' },
@@ -206,7 +206,7 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
       {...props}
       data-slot="tabs-trigger"
       className={cn(
-        'relative inline-flex shrink-0 items-center gap-1.5 px-3 font-medium whitespace-nowrap text-muted-foreground select-none focus-ring focus-visible:-outline-offset-2 transition-colors hover:text-foreground data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none',
+        'relative inline-flex shrink-0 items-center gap-1.5 px-3 pointer-coarse:min-w-11 pointer-coarse:justify-center font-medium whitespace-nowrap text-muted-foreground select-none focus-ring focus-visible:-outline-offset-2 transition-colors hover:text-foreground data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11 motion-reduce:transition-none',
         look === 'segment' &&
           'h-[calc(var(--tabs-h)-0.25rem)] justify-center rounded-chip text-sm data-active:bg-segment data-active:shadow-raised forced-colors:border forced-colors:border-current forced-colors:data-active:border-2',
         look === 'pill' &&

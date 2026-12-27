@@ -132,18 +132,14 @@ describe('Composer — the draft goes out', () => {
   const given = (out: string[], last: string) =>
     settle({ until: () => expect(out.at(-1)).toBe(last) })
 
-  test('at most once in 200 ms while typing, and what is left at unmount', async () => {
+  test('every change goes out at once, so a box that remounts reads the latest', () => {
     const out: string[] = []
     const { type, unmount } = setup({ onDraftChange: (text) => out.push(text) })
     type('a')
     type('ab')
-    type('abc')
-    expect(out).toEqual([])
-    await given(out, 'abc')
-    expect(out).toEqual(['abc'])
-    type('abcd')
+    expect(out).toEqual(['a', 'ab'])
     unmount()
-    expect(out).toEqual(['abc', 'abcd'])
+    expect(out).toEqual(['a', 'ab'])
   })
 
   test('nothing for an untouched start value', () => {
@@ -171,7 +167,7 @@ describe('Composer — the draft goes out', () => {
     fireEvent.compositionEnd(box)
     unmount()
     expect(sent).toHaveLength(0)
-    expect(out).toEqual(['ê'])
+    expect(out.at(-1)).toBe('ê')
   })
 
   test('a send that unmounts the box gives an empty draft', () => {

@@ -76,6 +76,8 @@ export type RailControl = {
    * where the part sits in the top layout's header (`bottom`), so it never lands on the next tool.
    */
   readonly popupSide?: 'right' | 'bottom'
+  /** `railOpens="over"`: the column stays the icon rail and the open rail lies over the page. */
+  readonly over?: boolean
   /** Whether a rail part is drawn in this shell: false in the top layout, which draws none. */
   readonly drawn?: boolean
 }
@@ -118,8 +120,11 @@ export const RailControlProvider = RailControlContext
  * The rail's collapse, persisted under `basalt:<storageKey>`. While nothing is stored the state is
  * `auto` and CSS decides; any stored value, `false` included, wins. The server and the hydration
  * pass read the initial value, so the markup always matches.
+ *
+ * With `over` the column is always the icon rail and "expanded" is the rail opened over the page: it
+ * starts closed and nothing is stored.
  */
-export function useRailState(storageKey: string, sizeClass: SizeClass): RailControl {
+export function useRailState(storageKey: string, sizeClass: SizeClass, over = false): RailControl {
   const store = useMemo(
     () => persisted<boolean>(storageKey, { version: 1, initial: false }),
     [storageKey],
@@ -132,14 +137,24 @@ export function useRailState(storageKey: string, sizeClass: SizeClass): RailCont
   )
   const state: RailState = isSet ? (stored ? 'collapsed' : 'expanded') : 'auto'
   const collapsed = railWidth(sizeClass, state) === RAIL_COLLAPSED_PX
+  const [open, setOpen] = useState(false)
   return useMemo(
-    () => ({
-      state,
-      collapsed,
-      setCollapsed: setStored,
-      toggle: () => setStored(!collapsed),
-    }),
-    [state, collapsed, setStored],
+    () =>
+      over
+        ? {
+            state: 'collapsed' as const,
+            collapsed: !open,
+            over: true,
+            setCollapsed: (next: boolean) => setOpen(!next),
+            toggle: () => setOpen(!open),
+          }
+        : {
+            state,
+            collapsed,
+            setCollapsed: setStored,
+            toggle: () => setStored(!collapsed),
+          },
+    [over, open, state, collapsed, setStored],
   )
 }
 
@@ -191,6 +206,11 @@ export function useRailWidthState(storageKey: string): RailWidthControl {
     }),
     [width, setStored, store],
   )
+}
+
+/** Whether the open rail lies over the page (`railOpens="over"`); `false` for a rail drawn alone. */
+export function useRailOver(): boolean {
+  return useContext(RailControlContext)?.over === true
 }
 
 /** The rail control, for the rail's own toggle. Throws outside an `AppShell`. */

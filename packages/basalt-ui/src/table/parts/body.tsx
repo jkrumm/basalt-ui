@@ -44,6 +44,7 @@ import type { BodyItem } from './group-row-model'
 import { useDetailHost } from './detail-sheet'
 import { EmptyRow, ErrorRow, LoadingRows, OfflineRow } from './phases'
 import { useRowFocusLeave, useRowFocusProps } from './row-focus'
+import { TOUCH_ROW } from './touch-rows'
 import { SelectCell } from './select-cell'
 import { TickCell } from './tick-column'
 import type { TreeInfo } from './tree-row-model'
@@ -542,6 +543,7 @@ export function DataTableBody<T>({
   return (
     <TableBody
       role="rowgroup"
+      className={TOUCH_ROW}
       {...bodyDensity(model)}
       {...model.keyboard.rootProps}
       {...(onPointerLeave !== undefined && { onPointerLeave })}

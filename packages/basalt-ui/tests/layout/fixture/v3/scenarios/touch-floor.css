@@ -1,0 +1,4 @@
+/* The fixture sheet drops Tailwind's preflight (fixture/tailwind-precompile.ts); an app has it, and a target is measured on it. */
+@import 'tailwindcss/preflight.css' layer(base);
+/* what `basalt()` adds beside a table */
+@import '../../../../../src/table/table.css';

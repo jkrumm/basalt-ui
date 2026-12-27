@@ -29,6 +29,7 @@ import { LayoutPhase, shotPhase } from '../layouts/layout-phase'
 import { FrameArmRow } from './phases'
 import { RowFocusProvider, clearOnBlur, useRowLink } from './row-focus'
 import { TablePager } from './pager'
+import { TOUCH_APP_ROW, TOUCH_ROW } from './touch-rows'
 import {
   markScrolled,
   revealFocus,
@@ -269,10 +270,11 @@ function FramedArm<T>({
       {...tierAttributesOf(model)}
       // A windowed ready table keeps one row size and scrolls sideways when narrow, so its head stays.
       {...(windowed && { 'data-phone': 'scroll' as const })}
-      className="flex w-full max-w-full min-w-0 flex-col"
+      className={cn('flex w-full max-w-full min-w-0 flex-col', TOUCH_APP_ROW)}
     >
       <div
         data-slot="table-scroller"
+        className={TOUCH_ROW}
         {...bodyDensity(model)}
         ref={warnWithoutTierSheet}
         role="region"
@@ -414,6 +416,7 @@ function DataTableRoot<T, I = unknown>({
           className={cn(
             'flex max-w-full min-w-0 flex-col [&_[data-slot=table-cell]]:whitespace-nowrap',
             height === 'fill' && 'h-full min-h-0 flex-1',
+            TOUCH_APP_ROW,
           )}
         >
           <BulkBar table={table} />
@@ -423,7 +426,7 @@ function DataTableRoot<T, I = unknown>({
             {...bodyDensity(model)}
             ref={warnWithoutTierSheet}
             style={{ ...scrollportStyle(height), ...scrollMinWidth(model) }}
-            className="flex min-h-0 flex-1 flex-col"
+            className={cn('flex min-h-0 flex-1 flex-col', TOUCH_ROW)}
           >
             <VirtualTable
               model={model}
@@ -466,6 +469,7 @@ function DataTableRoot<T, I = unknown>({
         className={cn(
           'flex w-full max-w-full min-w-0 flex-col',
           height === 'fill' && 'h-full min-h-0 flex-1',
+          TOUCH_APP_ROW,
         )}
       >
         <BulkBar table={table} />
@@ -479,11 +483,11 @@ function DataTableRoot<T, I = unknown>({
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling region must be keyboard reachable (axe scrollable-region-focusable)
           tabIndex={scrolls && !focusable ? 0 : undefined}
           style={{ ...scrollportStyle(height), ...scrollMinWidth(model) }}
-          className={
-            typeof height === 'object' || height === 'fill'
-              ? 'min-h-0 flex-1 overflow-auto overscroll-contain'
-              : undefined
-          }
+          className={cn(
+            (typeof height === 'object' || height === 'fill') &&
+              'min-h-0 flex-1 overflow-auto overscroll-contain',
+            TOUCH_ROW,
+          )}
         >
           <Table
             // Nested rows make the table a tree grid: its rows carry a level and open or close.

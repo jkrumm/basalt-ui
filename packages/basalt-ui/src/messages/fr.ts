@@ -167,6 +167,7 @@ export const fr: BasaltMessages = {
   'chain.zoomLevel': (f, scale) => f.number(scale, { style: 'percent' }),
   'chain.focus': (_f, name) => `Mettre en évidence ${name}`,
   'chain.focusNone': 'Pointez un nœud pour le mettre en évidence',
+  'chain.focusNoneTouch': 'Touchez un nœud pour le mettre en évidence',
   'chain.controls': 'Affichage de la chaîne',
 
   // flow

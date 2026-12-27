@@ -1,0 +1,5 @@
+{
+  "by": 262,
+  "reason": "44 px touch-tablet targets: coarse-pointer classes on Input, Tabs and Collapsible among the 25 primitives (Issue 12154).",
+  "repo": "basalt-ui"
+}

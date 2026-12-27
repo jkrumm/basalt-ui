@@ -25,7 +25,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
 
 const LABEL =
-  'flex h-6 w-full items-center gap-1.5 px-2.5 text-micro font-medium tracking-wide text-faint uppercase @max-[120px]:hidden'
+  'flex h-6 touch-tablet:h-11 w-full items-center gap-1.5 px-2.5 text-micro font-medium tracking-wide text-faint uppercase @max-[120px]:hidden'
 
 /** The folded header's badge: the rollup of what the hidden rows carry. */
 function Rollup({ section }: { section: RailSection }): ReactElement | null {

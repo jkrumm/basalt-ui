@@ -33,6 +33,15 @@ export function inAnchoredPopup(el: Element | null): boolean {
 }
 
 /**
+ * Whether a focus that lands now can bring the software keyboard with it: the browser raises one only
+ * while a tap or a key is fresh, so a field focused by `autoFocus` on load holds focus with no
+ * keyboard. A tap on it then is read again (`click`). `true` where the browser cannot say.
+ */
+export function keyboardCanOpen(): boolean {
+  return navigator.userActivation?.isActive !== false
+}
+
+/**
  * While a text field has focus under a coarse pointer, `<html>` carries `data-keyboard`; the shell
  * hides its bottom bar on the attribute so the bar steps out of the keyboard's way. Nothing else
  * moves: the browser scrolls the focused field into view, and a Sheet is handled by Base UI's
@@ -55,7 +64,11 @@ export function useKeyboardInset(): void {
     let timer: ReturnType<typeof setTimeout> | undefined
     const sync = (): void => {
       const active = document.activeElement
-      const open = coarse.matches && isTextField(active) && !inAnchoredPopup(active)
+      const open =
+        coarse.matches &&
+        isTextField(active) &&
+        !inAnchoredPopup(active) &&
+        (el.hasAttribute('data-keyboard') || keyboardCanOpen())
       if (open) el.setAttribute('data-keyboard', '')
       else el.removeAttribute('data-keyboard')
     }
@@ -66,11 +79,13 @@ export function useKeyboardInset(): void {
     }
     document.addEventListener('focusin', later)
     document.addEventListener('focusout', later)
+    document.addEventListener('click', later)
     sync()
     return () => {
       clearTimeout(timer)
       document.removeEventListener('focusin', later)
       document.removeEventListener('focusout', later)
+      document.removeEventListener('click', later)
       el.removeAttribute('data-keyboard')
     }
   }, [])
