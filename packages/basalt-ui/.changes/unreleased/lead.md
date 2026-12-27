@@ -1,0 +1,1 @@
+Import and filter names now say what they are, and display faults on phones and narrow charts are fixed. Two changes need an edit: some imports moved or were renamed, and `NavBadge` from `basalt-ui/router` is now a different type. Run `basalt-ui migrate` with your profile to find each use.
