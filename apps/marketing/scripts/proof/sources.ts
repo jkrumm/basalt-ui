@@ -2,9 +2,9 @@
  * Where a picture's page comes from: the playground of this checkout or another repo.
  *
  * `fpp-room` is that repo's interface harness, built from a temporary worktree of its origin/master: only the checkout's
- * git data holds the worktree until the run removes it. `console`, `obsidian` and `draw` are built in the checkout under
- * PROOF_SOURCE_ROOT after its frozen install, which gets nothing but gitignored dependencies and build output; `draw`
- * serves its web app into a temp outDir.
+ * git data holds the worktree until the run removes it. `console` is built in the checkout under PROOF_SOURCE_ROOT after
+ * its frozen install, which gets nothing but gitignored dependencies and build output; `obsidian`, `draw` and `mail` serve
+ * their demo app into a temp outDir.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -13,7 +13,7 @@ import type { Page } from "playwright-core";
 
 import { consoleFixtures, mockConsole } from "./console-fixtures";
 
-export type SourceName = "playground" | "fpp-room" | "console" | "obsidian" | "draw";
+export type SourceName = "playground" | "fpp-room" | "console" | "obsidian" | "draw" | "mail";
 
 export type Source = {
   /** The built directory to serve. */
@@ -75,12 +75,20 @@ async function softwareConsole(): Promise<Source> {
   };
 }
 
-/** The reader over our own notes, into a temp outDir: its default build reads a private vault and writes what it serves. */
-async function obsidian(): Promise<Source> {
-  const repo = join(sourceRoot(), "basalt-ui-obsidian");
-  await install(repo);
-  await run(["bun", "run", "build"], repo);
-  const dist = mkdtempSync(join(tmpdir(), "proof-vault-"));
+/**
+ * A demo app of another repo over its own made-up data, built into a temp outDir: its default build reads a private
+ * source or writes what it serves, so the proof never takes it. `env` reaches the vite build alone.
+ */
+async function demoApp(
+  repo: string,
+  app: string,
+  prefix: string,
+  env: Record<string, string> = {},
+): Promise<Source> {
+  const root = join(sourceRoot(), repo);
+  await install(root);
+  await run(["bun", "run", "build"], root);
+  const dist = mkdtempSync(join(tmpdir(), prefix));
   const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
   try {
     await run(
@@ -95,44 +103,25 @@ async function obsidian(): Promise<Source> {
         "--logLevel",
         "error",
       ],
-      join(repo, "apps/demo"),
-      { VAULT_DIR: VAULT },
+      join(root, app),
+      env,
     );
-    return { dist, commit: headOf(repo), remove };
+    return { dist, commit: headOf(root), remove };
   } catch (error) {
     await remove();
     throw error;
   }
 }
 
-/** The drawing workspace over its own made-up sample drawings (it seeds them on a first visit), into a temp outDir. */
-async function drawApp(): Promise<Source> {
-  const repo = join(sourceRoot(), "basalt-ui-draw");
-  await install(repo);
-  await run(["bun", "run", "build"], repo);
-  const dist = mkdtempSync(join(tmpdir(), "proof-draw-"));
-  const remove = async (): Promise<void> => rmSync(dist, { recursive: true, force: true });
-  try {
-    await run(
-      [
-        "bunx",
-        "--no-install",
-        "vite",
-        "build",
-        "--outDir",
-        dist,
-        "--emptyOutDir",
-        "--logLevel",
-        "error",
-      ],
-      join(repo, "apps/web"),
-    );
-    return { dist, commit: headOf(repo), remove };
-  } catch (error) {
-    await remove();
-    throw error;
-  }
-}
+/** The reader over our own notes: the made-up vault in scripts/proof/vault, never the private one of its default build. */
+const obsidian = (): Promise<Source> =>
+  demoApp("basalt-ui-obsidian", "apps/demo", "proof-vault-", { VAULT_DIR: VAULT });
+
+/** The drawing workspace over its own seeded sample drawings (it seeds them on a first visit). */
+const drawApp = (): Promise<Source> => demoApp("basalt-ui-draw", "apps/web", "proof-draw-");
+
+/** The mail client over the invented mail its demo starts with (no server, stores nothing). */
+const mailApp = (): Promise<Source> => demoApp("basalt-ui-mail", "apps/demo", "proof-mail-");
 
 async function fppRoom(): Promise<Source> {
   const repo = join(sourceRoot(), "free-planning-poker");
@@ -166,5 +155,6 @@ export async function resolveSource(name: SourceName): Promise<Source> {
   if (name === "console") return softwareConsole();
   if (name === "obsidian") return obsidian();
   if (name === "draw") return drawApp();
+  if (name === "mail") return mailApp();
   return { dist: PLAYGROUND, remove: async () => {} };
 }
