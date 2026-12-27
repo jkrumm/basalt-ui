@@ -16,9 +16,12 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { Field as BaseField } from '@base-ui/react/field'
 import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
-import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
+import {
+  Accordion as SdkAccordion,
+  AccordionItem as SdkAccordionItem,
+} from '@ui-sdk/react/accordion'
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
-import { Collapsible as BaseCollapsible } from '@base-ui/react/collapsible'
+import { Collapsible as SdkCollapsible } from '@ui-sdk/react/collapsible'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 import { Menu as BaseMenu } from '@base-ui/react/menu'
@@ -26,7 +29,7 @@ import { Popover as BasePopover } from '@base-ui/react/popover'
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Select as BaseSelect } from '@base-ui/react/select'
-import { Tabs as BaseTabs } from '@base-ui/react/tabs'
+import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
 import { Toolbar as SdkToolbar } from '@ui-sdk/react/toolbar'
 import { readdirSync } from 'node:fs'
@@ -85,24 +88,24 @@ const PARENTS: Record<string, ComponentType<{ children?: ReactNode }>> = {
 }
 
 /**
- * The Base UI roots a disclosure part needs, open on the part's own item so a panel renders:
- * a tab and its panel under `Tabs.Root` on value `a`, an accordion item and its panel under an
- * `Accordion.Root` with item `a` open, a collapsible trigger and panel under an open root.
+ * The library roots a disclosure part needs, open on the part's own item so a panel renders:
+ * a tab and its panel under `Tabs` on value `a`, an accordion item and its panel under an
+ * `Accordion` with item `a` open, a collapsible trigger and panel under an open root.
  */
 export function disclosureAncestry(): Record<string, ComponentType<{ children?: ReactNode }>> {
   const tabs = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseTabs.Root, { defaultValue: 'a' }, p.children)
+    createElement(SdkTabs, { defaultValue: 'a' }, p.children)
   const accordion = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseAccordion.Root, { defaultValue: ['a'] }, p.children)
+    createElement(SdkAccordion, { defaultValue: ['a'] }, p.children)
   const item = (p: { children?: ReactNode }): ReactElement =>
     accordion({
-      children: createElement(BaseAccordion.Item, { value: 'a' }, p.children),
+      children: createElement(SdkAccordionItem, { value: 'a' }, p.children),
     })
   const collapsible = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseCollapsible.Root, { defaultOpen: true }, p.children)
+    createElement(SdkCollapsible, { defaultOpen: true }, p.children)
   return {
     'tabs-list': tabs,
-    'tabs-trigger': (p) => tabs({ children: createElement(BaseTabs.List, null, p.children) }),
+    'tabs-trigger': (p) => tabs({ children: createElement(SdkTabsList, null, p.children) }),
     'tabs-content': tabs,
     'accordion-item': accordion,
     'accordion-trigger': item,

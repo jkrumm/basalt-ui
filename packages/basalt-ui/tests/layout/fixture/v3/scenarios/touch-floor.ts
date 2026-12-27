@@ -23,7 +23,7 @@ export type TouchFloorSpec = FixtureSpec & {
 }
 
 export const touchFloorScenario: Scenario = {
-  slots: ['shell-header', 'shell-rail', 'page-bar', 'tabs-trigger', 'split-page'],
+  slots: ['shell-header', 'shell-rail', 'page-bar', 'tabs-tab', 'split-page'],
   matches: (spec) => (spec as TouchFloorSpec).touchFloor !== undefined,
   async mount(spec, container) {
     const { mount } = await import('./touch-floor-mount')

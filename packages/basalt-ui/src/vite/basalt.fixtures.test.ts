@@ -383,6 +383,8 @@ describe('an installed package composing basalt-ui', () => {
     expect(sourced(app)).toEqual([
       'core/cn-theme.ts',
       'core/cn.ts',
+      'core/disabled-click.ts',
+      'core/value-keys.ts',
       'page/index.ts',
       'table/index.ts',
       'ui/accordion.tsx',
@@ -614,6 +616,8 @@ describe('.basalt/sources.css', () => {
     expect(sourced(app)).toEqual([
       'core/cn-theme.ts',
       'core/cn.ts',
+      'core/disabled-click.ts',
+      'core/value-keys.ts',
       'page/facts.ts',
       'ui/accordion.tsx',
     ])

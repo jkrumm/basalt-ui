@@ -403,11 +403,10 @@ function DocumentTabItem({
           onCloseOthers={onCloseOthers}
           {...(tab.href !== undefined && {
             render: <AppLink href={tab.href} />,
-            nativeButton: false,
           })}
           className={cn(
             // The small text step of the tree and the table; only the shown tab is medium.
-            'text-sm font-normal data-active:font-medium',
+            'text-sm font-normal data-selected:font-medium',
             compact && 'h-11 min-w-11',
             (closable || pinned) && (compact ? 'pe-11' : 'pe-8'),
           )}

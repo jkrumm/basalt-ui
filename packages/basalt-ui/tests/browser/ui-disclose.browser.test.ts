@@ -69,6 +69,33 @@ describe('ui disclosure group', () => {
         expect(info!.clientWidth).toBeLessThanOrEqual(viewport.width)
       })
 
+      test('a tab the keyboard or a press reaches is scrolled whole into the list', async () => {
+        const page = await open(viewport)
+        const whole = (nth: 'first' | 'last'): Promise<boolean> =>
+          page.raw.evaluate((which) => {
+            const list = document.querySelector(
+              '[data-testid="tabs-many"] [data-slot="tabs-list"]',
+            ) as HTMLElement
+            const tabs = list.querySelectorAll('[role="tab"]')
+            const tab = tabs[which === 'first' ? 0 : tabs.length - 1] as HTMLElement
+            const view = list.getBoundingClientRect()
+            const box = tab.getBoundingClientRect()
+            return box.left >= view.left - 1 && box.right <= view.right + 1
+          }, nth)
+        // At rest the first tab is selected and the list has not moved.
+        expect(await whole('first')).toBe(true)
+        const tabs = '[data-testid="tabs-many"] [role="tab"]'
+        await page.raw.focus(`${tabs} >> nth=0`)
+        await page.raw.keyboard.press('End')
+        await page.raw.keyboard.press('Enter')
+        await page.settle()
+        expect(await whole('last')).toBe(true)
+        await page.raw.keyboard.press('Home')
+        await page.raw.keyboard.press('Enter')
+        await page.settle()
+        expect(await whole('first')).toBe(true)
+      })
+
       test('every trigger reaches the 44 px floor under a coarse pointer, drawn at its own height', async () => {
         const page = await open(viewport)
         const heights = await page.raw.evaluate((sel) => {
@@ -79,7 +106,7 @@ describe('ui disclosure group', () => {
               after.content === 'none' ? 0 : Number.parseFloat(after.height) || 0,
             )
           })
-        }, '[data-slot="tabs-trigger"], [data-slot="accordion-trigger"], [data-testid="collapsible-row"] button')
+        }, '[data-slot="tabs-tab"], [data-slot="accordion-trigger"], [data-testid="collapsible-row"] button')
         expect(heights.length).toBeGreaterThan(8)
         for (const h of heights) expect(h).toBeGreaterThanOrEqual(HIT_FLOOR - 0.5)
       })
@@ -118,7 +145,7 @@ describe('ui disclosure group', () => {
 
       test('a hiddenUntilFound panel opens when the browser searches it', async () => {
         const page = await open(viewport)
-        const panel = '[data-testid="accordion-found"] [data-slot="accordion-content"]'
+        const panel = '[data-testid="accordion-found"] [data-slot="accordion-panel"]'
         expect(await page.count(panel)).toBe(2)
         expect(await page.raw.getAttribute(`${panel} >> nth=1`, 'hidden')).toBe('until-found')
         // The browser fires `beforematch` on the panel that holds a find-in-page hit.
@@ -153,7 +180,7 @@ describe('ui disclosure group', () => {
 
       test('a collapsible clips while it moves and not once open, so a focus ring shows', async () => {
         const page = await open(viewport)
-        const panel = '[data-testid="collapsible-link"] [data-slot="collapsible-content"]'
+        const panel = '[data-testid="collapsible-link"] [data-slot="collapsible-panel"]'
         const button = '[data-testid="collapsible-link"] button'
         const overflow = (): Promise<string> =>
           page.raw.evaluate(

@@ -3,7 +3,7 @@
 
 /** Every `data-slot` each `basalt-ui/ui/*` module renders, keyed by module name. */
 export const SLOTS = {
-  accordion: ['accordion', 'accordion-item', 'accordion-trigger', 'accordion-content'],
+  accordion: ['accordion', 'accordion-item', 'accordion-trigger', 'accordion-panel'],
   alert: ['alert'],
   avatar: ['avatar', 'avatar-stack'],
   badge: ['badge', 'count-badge', 'delta-badge'],
@@ -13,7 +13,7 @@ export const SLOTS = {
   'checkbox-matrix': ['checkbox-matrix'],
   checkbox: ['checkbox-group', 'checkbox'],
   'choice-card': ['choice-card'],
-  collapsible: ['collapsible', 'collapsible-trigger', 'collapsible-content'],
+  collapsible: ['collapsible', 'collapsible-trigger', 'collapsible-panel'],
   combobox: [
     'combobox',
     'combobox-input',
@@ -111,7 +111,7 @@ export const SLOTS = {
     'table-caption',
     'static-table',
   ],
-  tabs: ['tabs', 'tabs-list', 'tabs-trigger', 'tabs-content'],
+  tabs: ['tabs', 'tabs-list', 'tabs-tab', 'tabs-panel'],
   'tag-input': ['tag-input'],
   textarea: ['textarea'],
   toast: ['toast-region', 'toast', 'toast-title', 'toast-description', 'toast-close'],
@@ -126,9 +126,20 @@ export const SLOTS = {
  * `data-slot` UI SDK gives it. A module that is not here writes its parts' slots itself.
  */
 export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  accordion: {
+    accordion: 'accordion',
+    'accordion-item': 'accordion-item',
+    'accordion-trigger': 'accordion-trigger',
+    'accordion-content': 'accordion-panel',
+  },
   button: {
     button: 'button',
     pressable: 'button',
+  },
+  collapsible: {
+    collapsible: 'collapsible',
+    'collapsible-trigger': 'collapsible-trigger',
+    'collapsible-content': 'collapsible-panel',
   },
   'copy-button': {
     'copy-button': 'button',
@@ -146,6 +157,12 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   },
   separator: {
     separator: 'separator',
+  },
+  tabs: {
+    tabs: 'tabs',
+    'tabs-list': 'tabs-list',
+    'tabs-trigger': 'tabs-tab',
+    'tabs-content': 'tabs-panel',
   },
   toast: {
     'toast-viewport': 'toast-region',

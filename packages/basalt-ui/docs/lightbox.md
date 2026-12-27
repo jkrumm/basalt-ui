@@ -34,9 +34,9 @@ Lightbox({ items, index, onIndexChange, open, onOpenChange, label, labelHidden, 
   labelHidden?: boolean  // Keeps `label` as the accessible name only, with no visible title; the counter takes its place
   variant?: "default" | "stage"  // `stage` is a black stage with white ink and controls in both color schemes
   arrows?: "always" | "fine" | "never"  // Which pointers get the previous and next buttons: all, only a fine one, or none
-  arrowsAtEnds?: "hidden" | "disabled"  // At the first and last picture the arrow with nowhere to go is disabled, or hidden in its place
+  arrowsAtEnds?: "disabled" | "hidden"  // At the first and last picture the arrow with nowhere to go is disabled, or hidden in its place
   thumbShape?: "square" | "ratio"  // Thumbnails cropped to squares, or as wide as each item's `ratio`
-  thumbSize?: "sm" | "md" | "auto"  // Thumbnail height: `auto` is 56 px (64 px on a coarse pointer), `md` 56 px, `sm` 40 px
+  thumbSize?: "auto" | "sm" | "md"  // Thumbnail height: `auto` is 56 px (64 px on a coarse pointer), `md` 56 px, `sm` 40 px
   thumbnails?: boolean  // The strip of thumbnails under the picture
   actions?: ReactNode  // Buttons for the picture shown (a like, a download menu, a strip toggle), between the counter and the close
   children?: ReactNode  // Drawn inside the viewer after the strip, for a panel the viewer does not own (a shortcut help)

@@ -60,7 +60,13 @@ function installPackage(app: string): string {
     }
   }
   mkdirSync(join(pkg, 'src/core'), { recursive: true })
-  for (const file of ['cn.ts', 'cn-theme.ts', 'control-scope.ts']) {
+  for (const file of [
+    'cn.ts',
+    'cn-theme.ts',
+    'control-scope.ts',
+    'value-keys.ts',
+    'disabled-click.ts',
+  ]) {
     cpSync(join(PKG_ROOT, 'src/core', file), join(pkg, 'src/core', file))
   }
   return pkg

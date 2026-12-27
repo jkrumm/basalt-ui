@@ -159,7 +159,7 @@ export function MailThread({
             const isOpen = open.includes(m.id)
             const extra = isOpen ? detail?.(m) : undefined
             return (
-              <AccordionItem key={m.id} value={m.id} data-slot="mail-message">
+              <AccordionItem key={m.id} value={m.id} render={<div data-slot="mail-message" />}>
                 <AccordionTrigger
                   className={cn(
                     'min-h-12 w-full min-w-0 gap-3 rounded-none px-4 focus-visible:-outline-offset-2',

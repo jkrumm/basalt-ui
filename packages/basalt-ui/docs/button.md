@@ -42,7 +42,7 @@ keeps its own radius, so the focus ring follows it.
 Pressable({ size, className, onClick, ...props }: PressableProps): ReactElement
   children?: ReactNode
   onClick?: MouseEventHandler<HTMLButtonElement>
-  size?: "none" | "row" | "chip" | "fill" | null
+  size?: "none" | "row" | "fill" | "chip" | null
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`), and a radius (`rounded-ctrl`, `rounded-chip`)
 ```
 

@@ -66,7 +66,7 @@ function Chevron(): ReactElement {
   return (
     <svg
       viewBox="0 0 16 16"
-      className="size-icon shrink-0 text-muted-foreground transition-[transform,color] group-hover:text-foreground group-data-panel-open:rotate-180 motion-reduce:transition-none"
+      className="size-icon shrink-0 text-muted-foreground transition-[transform,color] group-hover:text-foreground group-data-open:rotate-180 motion-reduce:transition-none"
       fill="none"
       aria-hidden="true"
     >

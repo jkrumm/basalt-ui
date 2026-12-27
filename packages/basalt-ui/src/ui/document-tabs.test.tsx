@@ -396,7 +396,7 @@ test('the strip draws at the small text step on a hairline, and only the shown t
   const rest = tabs.find((tab) => tab !== shown)!
   for (const tab of [shown, rest]) {
     expect(tab.className).toContain('font-normal')
-    expect(tab.className).toContain('data-active:font-medium')
+    expect(tab.className).toContain('data-selected:font-medium')
   }
   expect(document.querySelector('[data-slot="document-tabs"]')!.className).toContain(
     'border-b border-border',

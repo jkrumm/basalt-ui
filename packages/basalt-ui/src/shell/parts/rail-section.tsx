@@ -14,7 +14,6 @@ import { useId } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../core/cn'
 import { CountBadge } from '../../ui/badge'
-import { Collapsible, CollapsibleTrigger } from '../../ui/collapsible'
 import { isLit } from '../core/badges'
 import type { RailSection } from '../core/projector'
 import { ActiveCueDot, FoldChevron } from './fold-chevron'
@@ -23,6 +22,10 @@ import { dotFill } from './rail-text'
 import { setSectionFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
+
+/** The pointer and focus floor of a label band that folds its rows. */
+const FOLD =
+  'relative rounded-ctrl pointer-coarse:min-w-11 focus-ring text-start hover:text-muted-foreground after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-6 after:-translate-y-1/2 pointer-coarse:after:min-h-11'
 
 const LABEL =
   'flex h-6 touch-tablet:h-11 w-full items-center gap-1.5 px-2.5 text-micro font-medium tracking-wide text-faint uppercase @max-[120px]:hidden'
@@ -70,12 +73,15 @@ function Header({
   }
   const cue = section.folded && section.containsActive
   return (
-    <CollapsibleTrigger
+    <button
+      type="button"
       id={labelId}
       data-slot="shell-rail-section-label"
+      aria-expanded={!section.folded}
       aria-controls={rowsId}
       {...(cue && { 'data-contains-active': '' })}
-      className={cn(LABEL, 'text-start hover:text-muted-foreground')}
+      onClick={() => setSectionFold(section.id, !section.folded)}
+      className={cn(LABEL, FOLD)}
     >
       <span className="truncate">{section.label}</span>
       <FoldChevron open={!section.folded} />
@@ -86,7 +92,7 @@ function Header({
         </>
       )}
       {section.folded && <Rollup section={section} />}
-    </CollapsibleTrigger>
+    </button>
   )
 }
 
@@ -125,20 +131,8 @@ export function RailSectionView({
       aria-labelledby={section.label === '' ? undefined : labelId}
       className={className}
     >
-      {section.collapsible ? (
-        <Collapsible
-          open={!section.folded}
-          onOpenChange={(open) => setSectionFold(section.id, !open)}
-        >
-          <Header section={section} rowsId={rowsId} labelId={labelId} />
-          {rows}
-        </Collapsible>
-      ) : (
-        <>
-          <Header section={section} rowsId={rowsId} labelId={labelId} />
-          {rows}
-        </>
-      )}
+      <Header section={section} rowsId={rowsId} labelId={labelId} />
+      {rows}
     </section>
   )
 }

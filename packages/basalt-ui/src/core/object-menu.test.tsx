@@ -229,7 +229,7 @@ describe('an object menu', () => {
         </Tabs>
       </>,
     )
-    for (const slot of ['row-list-row', 'event-list-row', 'tabs-trigger']) {
+    for (const slot of ['row-list-row', 'event-list-row', 'tabs-tab']) {
       const part = container.querySelector(`[data-slot="${slot}"]`) as HTMLElement
       expect(fireEvent.contextMenu(part)).toBe(true)
     }
@@ -245,7 +245,7 @@ describe('an object menu', () => {
         </TabsList>
       </Tabs>,
     )
-    fireEvent.contextMenu(container.querySelector('[data-slot="tabs-trigger"]') as HTMLElement)
+    fireEvent.contextMenu(container.querySelector('[data-slot="tabs-tab"]') as HTMLElement)
     // A tab's menu is the native popover a card's menu uses, so a tab carries no menu library.
     await waitFor(() =>
       expect(
