@@ -98,6 +98,8 @@ export type FocusStore = {
   readonly step: (key: string) => number | null | undefined
   /** Clears after the grace, unless something sets the focus first (`core/focus-release`). */
   readonly release: (clear: () => void) => void
+  /** A pinned Escape lets go unless an open overlay keeps the pin. */
+  readonly dismiss: () => void
   /**
    * The ref of an element that stands for `indexes` (none: it dims with the rest). `shown` picks what a
    * step scrolls into view, for a wrapper that draws no box of its own.
@@ -122,7 +124,7 @@ const NO_READING: FocusReading = {
 
 /** What an Escape closes before it lets go of a pin. */
 const OVERLAYS =
-  '[data-slot="peek"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]'
+  '[data-slot="peek"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog:modal'
 
 /**
  * A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself,
@@ -355,10 +357,13 @@ export function createFocusStore(
   }
 
   // ---- State ----
+  // While a dialog, a menu or a peek is open the key is its own, and the next one lets go.
+  const dismiss = (): void => {
+    if (document.querySelector(OVERLAYS) === null) unpin()
+  }
   const onEscape = (event: KeyboardEvent): void => {
     if (event.key !== 'Escape' || event.defaultPrevented) return
-    // While a dialog, a menu or a peek is open the key is its own, and the next one lets go.
-    if (document.querySelector(OVERLAYS) === null) unpin()
+    dismiss()
   }
   const update = (next: FocusState): void => {
     if (next === state) return
@@ -589,6 +594,7 @@ export function createFocusStore(
     fromChart,
     step,
     release,
+    dismiss,
     mark,
     groupRow,
     claims,
@@ -647,6 +653,8 @@ export function targetProps(store: FocusStore, role: string): FocusTargetProps {
       const next = store.step(event.key)
       if (next === undefined) return
       event.preventDefault()
+      // A held pin lets go on this Escape, unless an open overlay keeps it; the key stays prevented either way.
+      if (event.key === 'Escape' && store.read().pinned !== null) return store.dismiss()
       store.set(next)
     },
     onBlur: clear,
@@ -704,6 +712,7 @@ export const NO_STORE: FocusStore = {
   fromChart: noop,
   step: () => undefined,
   release: (clear) => clear(),
+  dismiss: noop,
   mark: () => noop,
   groupRow: () => noop,
   claims: { ids: [], listeners: new Set() },
