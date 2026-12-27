@@ -71,6 +71,7 @@ export const AREA_PREVIEWS = {
     "AccentSwitch",
     "SiteBand",
     "SiteCallToAction",
+    "SiteHighlight",
     "SiteSection",
     "SiteSplit",
     "SiteStory",
