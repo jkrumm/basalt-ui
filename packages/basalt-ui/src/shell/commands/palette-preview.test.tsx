@@ -65,6 +65,14 @@ describe('CommandPalette preview', () => {
     expect(document.activeElement).toBe(input)
   })
 
+  test('the sheet and the dialog have one title', async () => {
+    await mount({ present: 'popup' })
+    expect(screen.getByRole('dialog', { name: 'Search' })).toBeDefined()
+    cleanup()
+    await mount({ present: 'sheet' })
+    expect(await screen.findByRole('dialog', { name: 'Search' })).toBeDefined()
+  })
+
   test('below the expanded class the list stands alone', async () => {
     setViewport(1000)
     await mount({ preview: () => 'never' })

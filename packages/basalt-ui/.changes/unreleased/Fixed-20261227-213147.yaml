@@ -1,0 +1,5 @@
+kind: Fixed
+body: The command palette's preview starts level with the list's first group heading, and its dialog is titled Search like its phone sheet.
+time: 2026-12-27T21:31:47.347873+01:00
+custom:
+    Issues: "12374"
