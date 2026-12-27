@@ -568,7 +568,7 @@ const cardsRules = (
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
       [data-phone-value]
-      :is([data-slot='meter'], [data-slot='table-meter-stack']) {
+      :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
       width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']

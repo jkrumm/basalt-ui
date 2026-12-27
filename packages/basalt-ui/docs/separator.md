@@ -10,7 +10,7 @@ slots: [separator]
 
 # Separator
 
-A hairline between groups, on Base UI so it carries `role="separator"` and its orientation.
+A hairline between groups, on UI SDK so it carries `role="separator"` and its orientation.
 
 ## Props
 
@@ -30,4 +30,4 @@ Part `separator`.
 
 ## Slots
 
-- `separator`
+- `separator`, `data-name="separator"`

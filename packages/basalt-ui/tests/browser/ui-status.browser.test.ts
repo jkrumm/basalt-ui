@@ -20,7 +20,7 @@ const VIEWPORTS: Viewport[] = [DESKTOP_1440, TABLET_768, PHONE, PHONE_SMALL]
 
 async function open(viewport: Viewport, scheme?: 'dark'): Promise<LayoutPage> {
   const page = await openStory('ui-status', viewport, 'reduce', 'fine')
-  await page.raw.waitForSelector('[data-slot="meter"]')
+  await page.raw.waitForSelector('[data-slot="meter"], [data-name="meter"]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
   }

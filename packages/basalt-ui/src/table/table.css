@@ -899,7 +899,7 @@
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='480'][data-phone='cards']
       [data-phone-value]
-      :is([data-slot='meter'], [data-slot='table-meter-stack']) {
+      :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
       width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='480'][data-phone='cards']
@@ -1526,7 +1526,7 @@
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='800'][data-phone='cards']
       [data-phone-value]
-      :is([data-slot='meter'], [data-slot='table-meter-stack']) {
+      :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
       width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='800'][data-phone='cards']
@@ -2154,7 +2154,7 @@
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='700'][data-phone='cards']
       [data-phone-value]
-      :is([data-slot='meter'], [data-slot='table-meter-stack']) {
+      :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
       width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='700'][data-phone='cards']
@@ -2791,7 +2791,7 @@
     /* a meter draws at a compact width, a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='always'][data-phone='cards']
       [data-phone-value]
-      :is([data-slot='meter'], [data-slot='table-meter-stack']) {
+      :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
       width: calc(var(--basalt-space) * 28);
     }
     [data-slot='table-root'][data-below='always'][data-phone='cards']

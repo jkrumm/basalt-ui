@@ -1,4 +1,4 @@
-import { Progress as BaseProgress } from '@base-ui/react/progress'
+import { Progress as UiProgress, ProgressIndicator } from '@ui-sdk/react/progress'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactElement } from 'react'
@@ -54,8 +54,11 @@ export const ringVariants = cva('relative inline-grid size-12 shrink-0 place-ite
   defaultVariants: { tone: 'accent' },
 })
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const progressParts = ['progress', 'ring'] as const
+/**
+ * Every part this module exports, by its name to the `data-slot` UI SDK gives it. Read by the generator for
+ * `SLOTS` and `UI_SDK_PARTS`. `ring` is basalt's own arc: UI SDK has no part for it, so its name is its slot.
+ */
+export const progressParts = { progress: 'progress', ring: 'ring' } as const
 
 /**
  * What the control is called. Required: a bar or a ring with no name is announced as "progress bar"
@@ -66,7 +69,7 @@ export type ProgressName =
   | { 'aria-labelledby': string; 'aria-label'?: string }
 
 export type ProgressProps = Omit<
-  BaseProgress.Root.Props,
+  ComponentProps<typeof UiProgress>,
   | 'className'
   | 'children'
   | 'render'
@@ -75,12 +78,15 @@ export type ProgressProps = Omit<
   | 'aria-label'
   | 'aria-labelledby'
   | 'aria-valuetext'
-  | 'getAriaValueText'
+  | 'getValueLabel'
+  | 'value'
 > &
   VariantProps<typeof progressVariants> &
   ProgressName & {
     /** Layout only (`max-w-xs`, `mt-2`). Height belongs to the table. */
     className?: string
+    /** The measure, from `min` to `max`; `null` is indeterminate. */
+    value: number | null
   }
 
 /** The fraction of `[min, max]` that `value` has covered, clamped to 0..1. */
@@ -110,20 +116,21 @@ export function Progress({
   ...props
 }: ProgressProps): ReactElement {
   const format = useFormat()
+  const measure = value !== null && Number.isFinite(value) ? value : null
   return (
-    <BaseProgress.Root
+    <UiProgress
       {...props}
-      value={value}
+      data-name="progress"
+      value={measure}
       min={min}
       max={max}
-      getAriaValueText={(_formatted, current) =>
+      getValueLabel={(current) =>
         current === null ? '' : format.percent(fractionOf(current, min, max))
       }
-      data-slot="progress"
       className={cn(progressVariants({ tone }), className)}
     >
-      <BaseProgress.Indicator />
-    </BaseProgress.Root>
+      <ProgressIndicator />
+    </UiProgress>
   )
 }
 
@@ -196,6 +203,7 @@ export function Ring({
       aria-valuetext={text}
       aria-label={sentence}
       data-slot="ring"
+      data-name="ring"
       className={cn(
         ringVariants({ tone }),
         label === false && 'size-4',

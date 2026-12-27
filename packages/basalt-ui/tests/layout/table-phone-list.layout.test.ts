@@ -81,7 +81,10 @@ const rowOf = (page: LayoutPage): Promise<Row> =>
         before: getComputedStyle(cell, '::before').content,
         headerText: ['Alpha', 'Beta', 'Gamma'].some((h) => (cell.textContent ?? '').includes(h)),
       })),
-      value: { ...box(value), hasMeter: value.querySelector('[data-slot="meter"]') !== null },
+      value: {
+        ...box(value),
+        hasMeter: value.querySelector('[data-slot="meter"], [data-name="meter"]') !== null,
+      },
       drawn: shown.length,
       alpha: (() => {
         const hidden = tr.querySelector('[data-col="c"]')

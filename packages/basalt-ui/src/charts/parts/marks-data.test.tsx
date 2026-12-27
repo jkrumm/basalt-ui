@@ -439,7 +439,7 @@ describe('a mark keeps the data it reduces for display', () => {
         sentence="Orders by channel"
       />,
     )
-    const meter = container.querySelector('[data-slot="meter"]')!
+    const meter = container.querySelector('[data-name="meter"][data-form="parts"]')!
     expect(meter.className).toContain('flex-wrap')
     const own = [...meter.children].filter((el) => el.className.includes('basis-full'))
     expect(own).toHaveLength(2)

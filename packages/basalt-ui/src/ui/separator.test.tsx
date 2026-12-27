@@ -11,7 +11,7 @@ describe('separator module', () => {
     const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>
       el.getAttribute('data-slot'),
     )
-    expect(slots).toEqual([...separatorParts])
+    expect(slots).toEqual(Object.values(separatorParts))
   })
 
   test('server render keeps the slot', () => {

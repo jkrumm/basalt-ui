@@ -482,7 +482,7 @@ export function geometryFindings({ tolerance }: GeometryOptions): GeometryFindin
     // (mini-bars.tsx) and the seams of a meter (meter.tsx) are mark geometry, not spacing.
     const markPitch =
       el.hasAttribute('data-basalt-chart-legend') ||
-      el.closest('[data-slot="spark-plot"], [data-slot="meter"]') !== null
+      el.closest('[data-slot="spark-plot"], [data-slot="meter"], [data-name="meter"]') !== null
     if (declared > 0 && !LADDER(declared) && !markPitch)
       report('gap', el, 'gap ' + declared + ' px is off the ladder')
     if (

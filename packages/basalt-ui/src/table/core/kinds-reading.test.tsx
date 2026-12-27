@@ -486,7 +486,9 @@ describe('the small marks as cell data', () => {
         }),
         ARGO,
       )
-      const name = td.querySelector('[data-slot="meter"]')?.getAttribute('aria-label')
+      const name = td
+        .querySelector('[data-name="meter"][data-form="segments"]')
+        ?.getAttribute('aria-label')
       cleanup()
       return name
     }

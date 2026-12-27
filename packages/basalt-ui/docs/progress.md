@@ -25,6 +25,7 @@ Progress({ tone, className, value, min, max, ...props }: ProgressProps): ReactEl
   aria-label?: string
   aria-labelledby?: string
   className?: string  // Layout only (`max-w-xs`, `mt-2`)
+  value: number | null  // The measure, from `min` to `max`; `null` is indeterminate
 ```
 
 ### `Ring`
@@ -60,5 +61,5 @@ Part `ring`.
 
 ## Slots
 
-- `progress`
-- `ring`
+- `progress`, `data-name="progress"`
+- `ring`, `data-name="ring"`
