@@ -10,7 +10,7 @@
     "repo:.claude/agents/basalt-v3-expression-design-reviewer.md": "0fe84910c195edbc8bd319a8b44d8825cfac6e072020af7bb1e8f4cb7aaf57e9",
     "repo:.claude/rules/basalt-v3-expression-charts.md": "847e4dffa52ffb45fbcd277f68dc5e4040a0838b35c41abdad2310ce3075fd69",
     "repo:.claude/rules/basalt-v3-expression-page.md": "539b92b377b16a1590fdb63d04ad6b15d2f7ec199ebea1e51ec3950f854a85c8",
-    "repo:.claude/rules/basalt-v3-expression-state.md": "5766864335e22729e28584b02fedb06ad091b7d62b8d663d8c9f997901a965af",
+    "repo:.claude/rules/basalt-v3-expression-state.md": "ae433c6c796a6a78c825351c347a6e8215d3440efbb7a567882f005596191e2e",
     "repo:.claude/rules/basalt-v3-expression-tokens.md": "15593ca5c66937cf6ef6b83e55c48ca23e0b3e375db515bfc38bc0faec2534b5",
     "repo:.claude/rules/basalt-v3-expression-ui.md": "880d4e0c7f40065c19a987e7b618481746f5aca3798eaab75094f9fdfd288413",
     "repo:.claude/skills/basalt-v3-expression-app/references/gate.md": "fe35d7dae40f6a86d7e558cf838388f98f95d1ffcd450a2dfbc2dfc8b8336269",
@@ -44,7 +44,7 @@
     "repo:.claude/skills/basalt-v3-expression-design/references/motion.md": "aa5c05fbcb73e91ad1b2b8bc47f7ce1f88a0eed25efc3911d0e01fe8f8efd312",
     "repo:.claude/skills/basalt-v3-expression-design/references/parts.md": "f1a35f7278a908206355d7d3f971aff99278c21789ba004ba54d7fd123407b76",
     "repo:.claude/skills/basalt-v3-expression-design/references/phone.md": "3cd2a2dc403dbf20759217c6cbf987e55f341bc36087ec45a7b9f3144e487ed6",
-    "repo:.claude/skills/basalt-v3-expression-design/references/state.md": "5656a8e50b0a551ba5c02d67a86b8057fc0ac7eb46a95028c9fbdc04ee9a9e68",
+    "repo:.claude/skills/basalt-v3-expression-design/references/state.md": "80dfdaa627667b209f81658556ecc44c42e7c0c3932b4520133e5d5a291fe778",
     "repo:.claude/skills/basalt-v3-expression-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",
     "repo:.claude/skills/basalt-v3-expression-design/references/table.md": "3f3288de3d1c061ea5bf3f944ac61e313d0d5cc3963bbff0da58c816277e56c1",
     "repo:.claude/skills/basalt-v3-expression-design/SKILL.md": "23bb8a4dc68dd8ee39d649c200edce2b38c7b26cba9b4dd1f4cabfb9ebd8aa5a"
