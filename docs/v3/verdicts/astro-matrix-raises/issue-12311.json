@@ -1,0 +1,12 @@
+{
+  "reason": "Issue 12311: toasts run on UI SDK, so a page with ToastHost carries it beside the Base UI parts until the last popup group has moved",
+  "by": {
+    "toast-host.js": 12339,
+    "toast-host.further": 12685,
+    "toast-host.css": 3101,
+    "family:page.visible": 31203,
+    "family:page.idle": 7627,
+    "family:page.load": 7629,
+    "family:page.only": 24792
+  }
+}
