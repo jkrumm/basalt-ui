@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `PageBar` tab count at an edge of the scrolling strip is drawn whole or not at all, so a cut 16 no longer reads as 1.
+time: 2026-12-27T16:00:00.000000+01:00
+custom:
+    Issues: "12239"

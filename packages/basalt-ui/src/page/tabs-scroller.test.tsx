@@ -61,6 +61,11 @@ beforeEach(() => {
       const { left, right } = boxOf(el)
       return { left, right, top: 0, bottom: 40, width: right - left, height: 40 } as DOMRect
     }
+    if (el.getAttribute('data-badge') === 'count') {
+      // The count is the last 16 px of its tab.
+      const { right } = boxOf(el.closest<HTMLElement>('[role="tab"]')!)
+      return { left: right - 16, right, top: 0, bottom: 40, width: 16, height: 40 } as DOMRect
+    }
     return { left: 0, right: VIEW, top: 0, bottom: 40, width: VIEW, height: 40 } as DOMRect
   })
 })
@@ -89,6 +94,7 @@ function strip(width: number): void {
             className="shrink-0"
           >
             {n === 5 ? 'Mail' : 'Tab ' + n}
+            <span data-badge="count">{n}</span>
           </div>
         ))}
       </div>
@@ -141,6 +147,19 @@ describe('TabsScroller and a late count', () => {
     await settle({ until: () => expect(home.hasAttribute('data-more-left')).toBe(true) })
     drag(0)
     await settle({ until: () => expect(home.hasAttribute('data-more-left')).toBe(false) })
+  })
+
+  test('hides a count an edge of the strip cuts', async () => {
+    strip(100)
+    await settle()
+    const hidden = (): boolean[] =>
+      tabsOf().map((tab) => tab.querySelector('[data-badge]')!.hasAttribute('data-cut'))
+    // Five tabs of 30, 30, 30, 30 and 100 in a view of 200: scrolled to its end, 20 px.
+    drag(20)
+    await settle({ until: () => expect(hidden()).toEqual([true, false, false, false, false]) })
+    // At the start the last 20 px of the last tab, and so its count, are past the end.
+    drag(0)
+    await settle({ until: () => expect(hidden()).toEqual([false, false, false, false, true]) })
   })
 
   test('keeps the selected tab whole after a scroll that left it in view', async () => {

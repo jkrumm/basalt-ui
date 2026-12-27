@@ -5,6 +5,19 @@
 const px = (length: string): number => Number.parseFloat(length) || 0
 
 /**
+ * The left and right edges of the window a strip's list shows whole: inside its padding and scroll
+ * padding, which both keep a tab clear of an arrow or a fade.
+ */
+export function stripWindow(list: HTMLElement): { left: number; right: number } {
+  const style = getComputedStyle(list)
+  const view = list.getBoundingClientRect()
+  return {
+    left: view.left + Math.max(px(style.scrollPaddingLeft), px(style.paddingLeft)),
+    right: view.right - Math.max(px(style.scrollPaddingRight), px(style.paddingRight)),
+  }
+}
+
+/**
  * How far the list must still scroll to show the element whole in the window past its padding and
  * scroll padding, the nearer edge first. 0: it is whole, the list is at its end, or the element is
  * wider than the window and already in it, where scrolling would only move the cut to the other edge.
@@ -14,10 +27,7 @@ const px = (length: string): number => Number.parseFloat(length) || 0
  */
 export function revealShift(list: HTMLElement, element: HTMLElement): number {
   const style = getComputedStyle(list)
-  const view = list.getBoundingClientRect()
-  // The end padding and the scroll padding both keep a tab clear of an arrow or a fade.
-  const left = view.left + Math.max(px(style.scrollPaddingLeft), px(style.paddingLeft))
-  const right = view.right - Math.max(px(style.scrollPaddingRight), px(style.paddingRight))
+  const { left, right } = stripWindow(list)
   const own = element.getBoundingClientRect()
   const cutLeft = own.left - left
   const cutRight = own.right - right
