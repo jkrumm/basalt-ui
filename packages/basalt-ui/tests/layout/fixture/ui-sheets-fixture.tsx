@@ -4,7 +4,7 @@
  * anchored popup). Probes, each in a `data-testid` box: `us-select` (an options Select), `us-parts`
  * (the parts form), `us-search` (a searchable Select), `us-forced` (`present="popup"` on a phone),
  * `us-nested` (a Sheet whose body holds a Select), `us-menu` (a Menu with a submenu and a
- * destructive row last), `us-combo` (a Combobox), `us-popover-short` and `us-popover-tall` (a
+ * destructive row last), `us-combo` (a Combobox), `us-combo-button` (the button form with a footer), `us-popover-short` and `us-popover-tall` (a
  * Popover that fits and one that does not), `us-date` (a DatePicker), `us-sheet-menu`
  * (`present="sheet"`, forced).
  */
@@ -137,6 +137,15 @@ function Fixture(): ReactElement {
       </div>
       <div className={ROW} data-testid="us-combo">
         <Combobox aria-label="Option" options={MANY} placeholder="Search options" />
+      </div>
+      <div className={ROW} data-testid="us-combo-button">
+        <Combobox
+          aria-label="Picker"
+          trigger="button"
+          options={MANY}
+          placeholder="Pick one"
+          footer={{ label: 'New option', onSelect: () => {} }}
+        />
       </div>
       <div className={ROW} data-testid="us-popover-short">
         <Popover>

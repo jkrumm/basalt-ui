@@ -95,6 +95,7 @@ const raw = {
     options?: { targetPosition?: { x: number; y: number } },
   ) => call('dragAndDrop', source, target, options),
   tap: (selector: string) => call('tap', selector),
+  swipeUp: (selector: string, distance: number) => call('swipeUp', selector, distance),
   focus: (selector: string) => call('focus', selector),
   hover: (selector: string, options?: object) => call('hover', selector, options),
   fill: (selector: string, value: string) => call('fill', selector, value),

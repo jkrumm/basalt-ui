@@ -10,7 +10,7 @@ export type ListSheetProps = {
    * The Base UI part's own portal, for a part whose positioner insists on one (`Combobox`,
    * `Menu`, `Popover`): it renders into the sheet, not the page.
    */
-  portal?: ComponentType<{ container: HTMLElement; children?: ReactNode }>
+  portal?: ComponentType<{ container: HTMLElement; className?: string; children?: ReactNode }>
   children: ReactNode
 }
 

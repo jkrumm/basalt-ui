@@ -260,6 +260,54 @@ describe('list overlays on a phone', () => {
       )
     })
 
+    for (const [name, trigger] of [
+      ['field', '[data-testid="us-combo"] [data-slot="combobox-input"]'],
+      ['button', '[data-testid="us-combo-button"] [data-slot="combobox-trigger"]'],
+    ] as const) {
+      test(`a long list in the ${name} form's sheet scrolls by touch to its last row`, async () => {
+        const page = await open(PHONE, 'coarse')
+        await page.raw.tap(trigger)
+        await page.raw.waitForSelector(`${SHEET} [role="option"]`)
+        await page.settle()
+        // one gesture travels at most about a screen, and how far differs by host, so the finger
+        // drags until the list stops moving
+        const scrolled = (): Promise<number> =>
+          page.raw.evaluate(() =>
+            Math.max(
+              ...[...document.querySelectorAll('[data-slot="sheet-content"] *')].map(
+                (el) => el.scrollTop,
+              ),
+            ),
+          )
+        const drags: number[] = []
+        for (let drag = 0; drag < 20; drag++) {
+          await page.raw.swipeUp(`${SHEET} [data-slot="combobox-content"]`, 300)
+          await page.settle()
+          drags.push(await scrolled())
+          if (drags.length > 2 && drags.at(-1) === drags.at(-3)) break
+        }
+        const seen = await page.raw.evaluate(() => {
+          const sheet = document
+            .querySelector('[data-slot="sheet-content"]')!
+            .getBoundingClientRect()
+          const inside = (el: Element): boolean => {
+            const box = el.getBoundingClientRect()
+            return box.top >= sheet.top && box.bottom <= sheet.bottom + 0.5
+          }
+          const footer = document.querySelector('[data-slot="combobox-footer"]')
+          return {
+            last: inside([...document.querySelectorAll('[role="option"]')].at(-1)!),
+            footer: footer === null ? null : inside(footer),
+          }
+        })
+        expect({ ...seen, drags: seen.last ? [] : drags }).toEqual({
+          last: true,
+          footer: name === 'button' ? true : null,
+          drags: [],
+        })
+      })
+    }
+
     test('axe passes with the combobox sheet open', async () => {
       const page = await open(PHONE, 'coarse')
       await page.raw.tap('[data-testid="us-combo"] [data-slot="combobox-input"]')

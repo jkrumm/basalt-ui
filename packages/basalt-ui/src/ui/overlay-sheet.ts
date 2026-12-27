@@ -13,6 +13,8 @@ function nameText(name: OverlayName | undefined): string {
   return document.getElementById(name['aria-labelledby'])?.textContent ?? ''
 }
 
+const HOST_CLASS = 'flex min-h-0 flex-1 flex-col'
+
 /**
  * The body of `ListSheet`, the one module that imports `Sheet` for the list overlays. `ListSheet` loads it
  * lazily, and it is written without JSX like it.
@@ -31,13 +33,15 @@ export function ListSheetBody({
       ? children
       : createElement(
           'div',
-          { ref: setHost, className: 'flex min-h-0 flex-1 flex-col' },
+          { ref: setHost, className: HOST_CLASS },
           host === null
             ? null
             : createElement(
                 ListHostContext,
                 { value: true },
-                createElement(portal, { container: host }, children),
+                // the portal adds its own div between the host and the positioner: it takes the same
+                // flex column, or the positioner's `min-h-0` bounds nothing and the list never scrolls
+                createElement(portal, { container: host, className: HOST_CLASS }, children),
               ),
         )
   const content = {

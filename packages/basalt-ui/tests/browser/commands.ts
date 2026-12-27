@@ -55,6 +55,31 @@ async function tap(page: Page, frame: Frame, selector: string): Promise<void> {
   await session.detach()
 }
 
+/**
+ * A finger dragged up from the element's middle by `distance` px, as touch events: the browser's own
+ * scroll answers them. `Input.synthesizeScrollGesture` moves nothing in the Linux headless shell.
+ */
+async function swipeUp(
+  page: Page,
+  frame: Frame,
+  selector: string,
+  distance: number,
+): Promise<void> {
+  const box = (await (await frame.$(selector))!.boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  const session = await page.context().newCDPSession(page)
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: number) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: at === undefined ? [] : [{ x, y: at }],
+    })
+  await send('touchStart', y)
+  for (let step = 1; step <= 8; step++) await send('touchMove', y - (distance * step) / 8)
+  await send('touchEnd')
+  await session.detach()
+}
+
 type Ops = Record<string, (frame: Frame, page: Page, ...args: never[]) => Promise<unknown>>
 
 const ops: Ops = {
@@ -74,6 +99,8 @@ const ops: Ops = {
   dragAndDrop: (frame, _page, source: string, target: string, options?: object) =>
     frame.dragAndDrop(source, target, options),
   tap: (frame, page, selector: string) => tap(page, frame, selector),
+  swipeUp: (frame, page, selector: string, distance: number) =>
+    swipeUp(page, frame, selector, distance),
   focus: (frame, _page, selector: string) => frame.focus(selector),
   hover: (frame, _page, selector: string, options?: object) => frame.hover(selector, options),
   fill: (frame, _page, selector: string, value: string) => frame.fill(selector, value),

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A long list in a phone sheet (`Combobox`, `Select`, `Menu`, `Popover`) now scrolls inside the sheet; before, rows below the fold and a picker's footer could not be reached.
+time: 2026-12-27T22:32:10.805483+01:00
+custom:
+    Issues: "12379"
