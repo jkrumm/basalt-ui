@@ -43,7 +43,8 @@ export const MAX_PROSE_LINES = 15
 // 54: context-meter (a Waffle of one cell per thousand tokens) and horizon (a series folded into three bands).
 // 55: unit-bars, one block per counted thing, each on its own delay.
 // 56: work-a-queue, when the next item may open by itself (only after an act with Undo).
-export const MAX_RECIPES = 56
+// 57: treemap-drill, zoom, breadcrumb and part shares composed by the app instead of Treemap props.
+export const MAX_RECIPES = 57
 const REGION_START = /^\s*\/\/ #region recipe:([\w-]+)\s*$/
 const ANY_REGION_START = /^\s*\/\/ #region\b/
 const REGION_END = /^\s*\/\/ #endregion\b/
