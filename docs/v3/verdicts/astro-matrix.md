@@ -43,7 +43,7 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | info-hint | InfoHint | clean | client:visible | 133.1 kB | 61.9 kB | 49.5 kB | Static picture first, the island adds behaviour: a press opens the definition without page JS; JS adds hover and focus. client:visible, up to 61.9 kB further (client:idle above the fold). |
 | scroll-area | ScrollArea | clean | client:visible | 77.6 kB | 6.3 kB | 49.5 kB | Static picture first, the island adds behaviour: native overflow scrolls; JS adds the keyboard tab stop when content overflows. client:visible, up to 6.3 kB further (client:idle above the fold). |
 | resizable | ResizablePanelGroup, ResizablePanel, ResizableHandle | clean | client:visible | 91.7 kB | 20.5 kB | 49.5 kB | Static picture first, the island adds behaviour: sizes render as static flex ratios; JS drags the divider. client:visible, up to 20.5 kB further (client:idle above the fold). |
-| virtual-list | VirtualList | clean | client:visible | 84.9 kB | 13.7 kB | 49.5 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 13.7 kB further (client:idle above the fold). |
+| virtual-list | VirtualList | clean | client:visible | 89.7 kB | 18.8 kB | 49.5 kB | Static picture first, the island adds behaviour: the first window renders statically; JS windows the scroll. client:visible, up to 18.8 kB further (client:idle above the fold). |
 | avatar | Avatar, AvatarStack | clean | no directive | 82.3 kB | 11.0 kB | 50.2 kB | The static HTML is the whole part, 0 bytes of JavaScript: initials or an image in a fixed box; the page passes the people. |
 | stat-card | StatCard | clean | no directive | 117.5 kB | 46.7 kB | 52.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figure, delta, verdict and sparkline are all drawn at rest. |
 | stat-group | StatGroup, StatCell | clean | no directive | 122.3 kB | 51.5 kB | 52.0 kB | The static HTML is the whole part, 0 bytes of JavaScript: figures, deltas and sparklines are drawn at rest; the chart sits in its box. |
@@ -57,17 +57,17 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | lines | Lines | differs | client:visible | 212.6 kB | 141.8 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 141.8 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | bars | Bars | differs | client:visible | 212.5 kB | 141.7 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 141.7 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | cartesian-chart | CartesianChart | differs | client:visible | 212.5 kB | 141.6 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 141.6 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| chart-card | ChartCard | differs | client:visible | 237.2 kB | 166.9 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 166.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
+| chart-card | ChartCard | differs | client:visible | 238.6 kB | 166.9 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 166.9 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | heatmap | Heatmap | differs | client:visible | 203.4 kB | 132.2 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 132.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
 | interval-track | IntervalTrack | differs | client:visible | 205.3 kB | 134.0 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 134.0 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-dark). |
 | sparkline | Sparkline | clean | client:visible | 89.6 kB | 18.4 kB | 52.0 kB | Static picture first, the island adds behaviour: the keyboard and pointer readout of a labelled sparkline. client:visible, up to 18.4 kB further (client:idle above the fold). |
-| band-strip | BandStrip | differs | client:visible | 199.4 kB | 128.2 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 128.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
-| data-table | DataTable | clean | client:visible | 382.2 kB | 311.4 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 311.4 kB further (client:idle above the fold). |
+| band-strip | BandStrip | differs | client:visible | 199.4 kB | 131.2 kB | 52.0 kB | Static picture first, the island adds behaviour: hover readout, focus and legend toggles. client:visible, up to 131.2 kB further (client:idle above the fold). The static picture differs from the hydrated one until it hydrates (most at 390-light). |
+| data-table | DataTable | clean | client:visible | 385.6 kB | 314.8 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, paging and selection. client:visible, up to 314.8 kB further (client:idle above the fold). |
 | static-table | Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, StaticTable | clean | no directive | 84.7 kB | 13.5 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: a static table; the picture is the whole part. |
 | table-toolbar | TableToolbar, BulkBar, TablePager | clean | client:visible | 318.1 kB | 246.8 kB | 49.5 kB | Static picture first, the island adds behaviour: search, filters, sorting, paging and bulk selection need JS. client:visible, up to 246.8 kB further (client:idle above the fold). |
-| data-table-body | DataTableBody | clean | client:visible | 367.4 kB | 296.5 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 296.5 kB further (client:idle above the fold). |
-| markdown | Markdown | clean | client:visible | 218.6 kB | 147.3 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 147.3 kB further (client:idle above the fold). |
-| code-block | CodeBlock | clean | client:visible | 174.1 kB | 102.9 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 102.9 kB further (client:idle above the fold). |
+| data-table-body | DataTableBody | clean | client:visible | 368.2 kB | 297.4 kB | 49.5 kB | Static picture first, the island adds behaviour: sorting, selection and row activation need JS over the body. client:visible, up to 297.4 kB further (client:idle above the fold). |
+| markdown | Markdown | clean | client:visible | 354.3 kB | 283.5 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; mermaid fences need JS. client:visible, up to 283.5 kB further (client:idle above the fold). |
+| code-block | CodeBlock | clean | client:visible | 310.5 kB | 239.7 kB | 49.5 kB | Static picture first, the island adds behaviour: the code is colored in the static HTML; the copy button needs JS. client:visible, up to 239.7 kB further (client:idle above the fold). |
 | article-layout | ArticleLayout, Prose | clean | client:visible | 138.3 kB | 67.1 kB | 49.9 kB | Static picture first, the island adds behaviour: the scroll-spy TOC and reading progress need JS. client:visible, up to 67.1 kB further (client:idle above the fold). |
 | toc | Toc | clean | client:visible | 83.1 kB | 11.9 kB | 49.9 kB | Static picture first, the island adds behaviour: the scroll-spy marks the current section with JS. client:visible, up to 11.9 kB further (client:idle above the fold). |
 | site-header | SiteHeader | clean | no directive | 80.0 kB | 8.8 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the panels are native popovers placed by CSS and the bar is the whole static picture; no component script. |
@@ -92,15 +92,15 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | toast-host | ToastHost | clean | client:idle | 115.1 kB | 44.0 kB | 49.9 kB | client:idle, because client:load hydrates and client:visible does not: the island has no box an observer can see (it drains notify() calls made after mount; the viewport is empty at rest). It adds up to 44.0 kB. |
 | app-shell | AppShell | fails | none works | 271.0 kB | 200.3 kB | 49.9 kB | fails on the server (Invalid value used as weak map key) and in the browser (Invalid value used as weak map key) |
 | command-palette | CommandPalette | clean | client:visible | 193.4 kB | 122.2 kB | 49.5 kB | Needs the island to work: the palette opens on a key or the search row; rendered closed, the trigger is the picture. client:idle above the fold, client:visible below, up to 122.2 kB further. |
-| controls | FilterSet, ViewTabs | fails | none works | 276.6 kB | 205.9 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
-| control-home | ControlHome, ControlView | fails | none works | 235.5 kB | 165.5 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| controls | FilterSet, ViewTabs | fails | none works | 280.0 kB | 209.3 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
+| control-home | ControlHome, ControlView | fails | none works | 239.5 kB | 168.8 kB | 49.5 kB | fails on the server (Cannot read properties of null (reading 'stores')) and in the browser (Cannot read properties of null (reading 'stores')) |
 | basalt-provider | BasaltProvider | clean | no directive | 83.4 kB | 12.2 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the provider only sets locale and scheme; a Button inside it is the whole picture. |
 | input | Input | clean | no directive | 84.4 kB | 13.2 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field needs no script. |
 | textarea | Textarea | clean | no directive | 84.0 kB | 12.8 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: native typing; the field grows with its content in CSS. |
 | checkbox | Checkbox, CheckboxGroup | clean | client:visible | 93.4 kB | 22.2 kB | 49.5 kB | Static picture first, the island adds behaviour: toggling and the indeterminate dash need JS; the checked state is the picture. client:visible, up to 22.2 kB further (client:idle above the fold). |
 | radio-group | RadioGroup, Radio | clean | client:visible | 101.0 kB | 29.8 kB | 49.5 kB | Static picture first, the island adds behaviour: arrow keys move the selection; the static picture shows the chosen value. client:visible, up to 29.8 kB further (client:idle above the fold). |
 | switch | Switch | clean | client:visible | 86.2 kB | 15.0 kB | 49.5 kB | Static picture first, the island adds behaviour: the toggle needs JS; the static on or off state is the picture. client:visible, up to 15.0 kB further (client:idle above the fold). |
-| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 161.0 kB | 89.9 kB | 49.5 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 89.9 kB further. |
+| select | Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem | clean | client:visible | 164.4 kB | 93.6 kB | 49.5 kB | Needs the island to work: the popup opens on JS; the closed trigger shows the label. client:idle above the fold, client:visible below, up to 93.6 kB further. |
 | native-select | NativeSelect | clean | no directive | 159.9 kB | 88.7 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the platform select works without JS. |
 | number-field | NumberField | clean | client:visible | 93.6 kB | 22.4 kB | 49.5 kB | Static picture first, the island adds behaviour: steppers and arrow keys need JS; the formatted value is static. client:visible, up to 22.4 kB further (client:idle above the fold). |
 | slider | Slider | clean | client:visible | 100.3 kB | 29.1 kB | 49.5 kB | Static picture first, the island adds behaviour: dragging and the keyboard need JS; the value is static. client:visible, up to 29.1 kB further (client:idle above the fold). |
@@ -108,11 +108,11 @@ Columns: `No directive` is the static HTML: `clean`, `differs` from the client:o
 | swatch-picker | SwatchPicker | clean | client:visible | 146.2 kB | 75.0 kB | 50.2 kB | Needs the island to work: choosing a swatch and the menu popup need JS; the grid shows only the picked color. client:idle above the fold, client:visible below, up to 75.0 kB further. |
 | date-picker | DatePicker | clean | client:visible | 167.2 kB | 96.4 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows the day. client:idle above the fold, client:visible below, up to 96.4 kB further. |
 | date-range-picker | DateRangePicker | clean | client:visible | 168.1 kB | 97.2 kB | 49.5 kB | Needs the island to work: the calendar popup is JS; the trigger shows both ends. client:idle above the fold, client:visible below, up to 97.2 kB further. |
-| combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 157.4 kB | 86.3 kB | 49.5 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 86.3 kB further. |
-| autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 157.4 kB | 86.2 kB | 49.5 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 86.2 kB further. |
+| combobox | Combobox, ComboboxInput, ComboboxContent, ComboboxItem, ComboboxChips | clean | client:visible | 160.5 kB | 89.7 kB | 49.5 kB | Needs the island to work: search, the popup and chip removal need JS; the closed input is the picture. client:idle above the fold, client:visible below, up to 89.7 kB further. |
+| autocomplete | Autocomplete, AutocompleteInput, AutocompleteContent, AutocompleteItem | clean | client:visible | 160.4 kB | 89.6 kB | 49.5 kB | Needs the island to work: suggestions need JS; the typed text is the static picture. client:idle above the fold, client:visible below, up to 89.6 kB further. |
 | file-upload | FileUpload | clean | client:visible | 89.3 kB | 18.1 kB | 49.5 kB | Needs the island to work: the picker and drop zone need JS. client:idle above the fold, client:visible below, up to 18.1 kB further. |
 | field | Form, Field, FieldLabel, FieldDescription, FieldError, Fieldset, FieldsetLegend | clean | client:visible | 92.7 kB | 21.5 kB | 49.5 kB | Static picture first, the island adds behaviour: Base UI validates on blur and submit with JS; labels are static (FieldLabel, FieldDescription and FieldError render through Field). client:visible, up to 21.5 kB further (client:idle above the fold). |
-| form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 116.4 kB | 46.3 kB | 49.5 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 46.3 kB further (client:idle above the fold). |
+| form-layout | FormSection, FormRow, FormField, FormFooter | clean | client:visible | 119.9 kB | 46.3 kB | 49.5 kB | Static picture first, the island adds behaviour: the footer tracks dirty and submitting state with JS; the fields are static. client:visible, up to 46.3 kB further (client:idle above the fold). |
 | stepper | Stepper | clean | no directive | 80.7 kB | 9.5 kB | 49.5 kB | The static HTML is the whole part, 0 bytes of JavaScript: the static step list is the whole part; steps are buttons only with onStepChange. |
 | calendar | Calendar | clean | client:visible | 102.2 kB | 30.9 kB | 50.2 kB | Static picture first, the island adds behaviour: the month is static; moving the month and picking a day need JS. client:visible, up to 30.9 kB further (client:idle above the fold). |
 | one-time-code | OneTimeCode | clean | client:visible | 93.4 kB | 22.1 kB | 50.2 kB | Needs the island to work: typing, paste and the arrow keys move between the boxes; the static boxes only show the code. client:idle above the fold, client:visible below, up to 22.1 kB further. |
@@ -124,13 +124,13 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
-| ui | 28 | 0 | 145.2 kB | 271.9 kB | 271.9 kB | 271.9 kB |
+| ui | 28 | 0 | 145.2 kB | 278.9 kB | 278.8 kB | 278.8 kB |
 | cards | 9 | 0 | 152.4 kB | 179.6 kB | 179.6 kB | 179.6 kB |
-| table | 4 | 0 | 382.6 kB | 400.7 kB | 400.6 kB | 400.6 kB |
-| content | 10 | 0 | 277.4 kB | 289.5 kB | 289.4 kB | 289.4 kB |
-| page | 19 | 0 | 228.4 kB | 315.0 kB | 314.9 kB | 423.2 kB |
-| forms | 22 | 0 | 193.5 kB | 270.3 kB | 270.2 kB | 270.2 kB |
-| charts | 8 | 0 | 238.2 kB | 259.5 kB | 259.5 kB | 259.5 kB |
+| table | 4 | 0 | 386.0 kB | 403.7 kB | 403.6 kB | 403.6 kB |
+| content | 10 | 0 | 412.5 kB | 424.8 kB | 424.7 kB | 424.8 kB |
+| page | 19 | 0 | 228.4 kB | 315.0 kB | 314.9 kB | 426.5 kB |
+| forms | 22 | 0 | 198.2 kB | 274.2 kB | 274.1 kB | 274.1 kB |
+| charts | 8 | 0 | 239.6 kB | 263.9 kB | 263.9 kB | 263.9 kB |
 
 ## Charts: is the static picture correct?
 
@@ -145,7 +145,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 | heatmap | correct at the declared width only | client:visible, up to 132.2 kB further |
 | interval-track | correct at the declared width only | client:visible, up to 134.0 kB further |
 | sparkline | correct | client:visible, up to 18.4 kB further |
-| band-strip | correct at the declared width only | client:visible, up to 128.2 kB further |
+| band-strip | correct at the declared width only | client:visible, up to 131.2 kB further |
 
 ## Raised budgets
 
@@ -175,7 +175,7 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - info-hint: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - scroll-area: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - resizable: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- virtual-list: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- virtual-list: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page; Issue 10904: dependency refresh, react-virtual 3.15, resizable-panels 4.27 and react-day-picker 10.0.3 grew upstream; an app gets the same bytes on a fresh install
 - avatar: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
 - stat-card: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
 - stat-group: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
@@ -189,17 +189,17 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - lines: Issue 10076: the chart core gained the point focus of Scatter and its turned-axis label pass, which every CartesianChart closure carries
 - bars: Issue 10076: the chart core gained the point focus of Scatter and its turned-axis label pass, which every CartesianChart closure carries
 - cartesian-chart: Issue 10076: the chart core gained the point focus of Scatter and its turned-axis label pass, which every CartesianChart closure carries
-- chart-card: Scatter's x.readout: false (Issue 10528) adds the no-chip path to the chart core (CI measured)
+- chart-card: Scatter's x.readout: false (Issue 10528) adds the no-chip path to the chart core (CI measured); the scheme module colors the browser bar with the picked scheme (syncThemeColor); the islands that import it grow; Scatter draws custom marks under its points: the cartesian host every chart island imports grows by the underlay pass; Scatter takes per-point opacity, hollow dots and legend-carrying marks (Issue 10526); the shared cartesian plot grows
 - heatmap: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - interval-track: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - sparkline: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- band-strip: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- data-table: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- band-strip: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page; BandStrip labels, selection and hatched absence and IntervalTrack hatching, rings, open spans, selection and row ends grow the chart islands (Issue 11496)
+- data-table: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Issue 12070: Combobox gained the button-triggered picker, carried by every part that imports combobox.tsx
 - static-table: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - table-toolbar: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- data-table-body: Issue 10152: CI measured 303073 B with the action scope in the table (CI measured)
-- markdown: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- code-block: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- data-table-body: Issue 10152: CI measured 303073 B with the action scope in the table (CI measured); Issue 10853: a sparkline's threshold name measures itself and takes the edge its line leaves clear, which the table's sparkline kind carries (CI measured data-table-body further at 305705 B against 303600 B and js at 378448 B against 376187 B, plus headroom)
+- markdown: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page; CodeBlock loads shiki's Oniguruma wasm engine with its first block: the JavaScript engine held a WebKit frame for 1.6 s compiling a grammar
+- code-block: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page; CodeBlock loads shiki's Oniguruma wasm engine with its first block: the JavaScript engine held a WebKit frame for 1.6 s compiling a grammar
 - article-layout: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - toc: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - site-header: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
@@ -224,15 +224,15 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - toast-host: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - app-shell: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
 - command-palette: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- controls: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
-- control-home: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- controls: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Base UI 1.10 ships more code in the same parts (project Issue 11906)
+- control-home: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Base UI 1.10 ships more code in the same parts (project Issue 11906)
 - basalt-provider: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - input: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - textarea: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - checkbox: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - radio-group: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - switch: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- select: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- select: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page; Base UI 1.10 ships more code in the same parts (project Issue 11906)
 - native-select: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - number-field: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - slider: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
@@ -240,22 +240,22 @@ Each kind renders in a box of a declared 640 px (the engine's server width, `INI
 - swatch-picker: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
 - date-picker: Issue 10091: ui/date-picker also carries DateTimePicker, so QuickPicks and Input join the module every date picker part loads (+9.9 kB gzip, CI measured)
 - date-range-picker: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
-- combobox: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
-- autocomplete: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- combobox: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Issue 12070: Combobox gained the button-triggered picker, carried by every part that imports combobox.tsx
+- autocomplete: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Issue 12070: Combobox gained the button-triggered picker, carried by every part that imports combobox.tsx
 - file-upload: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - field: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
-- form-layout: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
+- form-layout: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page; Base UI 1.10 ships more code in the same parts (project Issue 11906)
 - stepper: table.css gained the one-line phone group and summary rows in four card tiers (Issue 9675), shared CSS of every part page
 - calendar: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
 - one-time-code: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
 - tag-input: Issue 10042: the fixture site's showcase renders SiteTimeline, SiteDayBars and the dense SiteFacts, whose utilities ride in its one site sheet
-- family ui: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
+- family ui: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Issue 10904: dependency refresh, react-virtual 3.15, resizable-panels 4.27 and react-day-picker 10.0.3 grew upstream; an app gets the same bytes on a fresh install
 - family cards: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
-- family table: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
-- family content: SiteSearch joins the matrix as a required part (Issue 7243)
-- family page: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152)
-- family forms: Issue 10152: the lazy ConfirmDialog chunk reaches the form parts that carry card menus (CI measured)
-- family charts: Scatter's x.readout: false (Issue 10528): the chart core gained the no-chip path, about 0.2 kB gzip on the family page (CI measured)
+- family table: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Issue 11823: TabsTrigger took max (99+ plus the full number for a screen reader), which put the table family 19 B past its headroom; most of the growth since the last record predates it; Issue 12070: Combobox gained the button-triggered picker, carried by every part that imports combobox.tsx
+- family content: SiteSearch joins the matrix as a required part (Issue 7243); CodeBlock loads shiki's Oniguruma wasm engine with its first block: the JavaScript engine held a WebKit frame for 1.6 s compiling a grammar
+- family page: the one ConfirmDialog chunk and the action scope that card, row, split and table doors load (Issue 10152); Issue 11498: AppShell gained the rail's top and linked blocks and the phone bar's mobileBar (act in the middle, its dev warnings)
+- family forms: Issue 10152: the lazy ConfirmDialog chunk reaches the form parts that carry card menus (CI measured); Base UI 1.10 ships more code in the same parts (project Issue 11906)
+- family charts: Scatter's x.readout: false (Issue 10528): the chart core gained the no-chip path, about 0.2 kB gzip on the family page (CI measured); the scheme module colors the browser bar with the picked scheme (syncThemeColor); the islands that import it grow; Scatter draws custom marks under its points: the cartesian host every chart island imports grows by the underlay pass; Scatter takes per-point opacity, hollow dots and legend-carrying marks (Issue 10526); the shared cartesian plot grows; BandStrip labels, selection and hatched absence and IntervalTrack hatching, rings, open spans, selection and row ends grow the chart islands (Issue 11496)
 
 ## Findings
 
