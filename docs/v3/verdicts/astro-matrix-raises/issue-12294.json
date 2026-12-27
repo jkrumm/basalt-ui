@@ -1,0 +1,6 @@
+{
+  "reason": "Input gained the heading size for a title edited in place (Issue 12294); its class string rides in every island that draws a field, and master had about 60 B of headroom left",
+  "by": {
+    "form-layout.further": 3123
+  }
+}
