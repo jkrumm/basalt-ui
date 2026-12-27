@@ -8,7 +8,7 @@ import { useState } from 'react'
 import type { ListItems } from '../core/list/options'
 import { settle } from '../../tests/support/settle'
 import { Composer } from './composer'
-import type { ComposerMessage, ComposerProps } from './composer'
+import type { ComposerAttachment, ComposerMessage, ComposerProps } from './composer'
 
 afterEach(cleanup)
 
@@ -235,6 +235,65 @@ describe('Composer — paste and drop', () => {
     paste(box, [png('b.png', 2)])
     expect(chips('composer-files')).toEqual(['a.png'])
     expect(fireEvent.dragOver(box, { dataTransfer: { types: ['text/plain'] } })).toBe(true)
+  })
+})
+
+describe('Composer — a file list the app keeps', () => {
+  const png = (name: string): File => new File(['x'], name, { type: 'image/png' })
+  const list: ComposerAttachment[] = [
+    { id: 'a', name: 'ready.png' },
+    { id: 'b', name: 'going.png', status: 'uploading' },
+    { id: 'c', name: 'broke.png', status: 'failed', error: 'Too slow' },
+  ]
+  const files = (value: readonly ComposerAttachment[], log: string[] = []) => ({
+    value,
+    maxFiles: 2,
+    onFiles: (next: readonly File[]) => log.push(...next.map((f) => `add ${f.name}`)),
+    onRemove: (id: string) => log.push(`remove ${id}`),
+    onRetry: (id: string) => log.push(`retry ${id}`),
+  })
+
+  test('each state shows; retry and remove go to the app', () => {
+    const log: string[] = []
+    const { getByRole, box } = setup({ files: files(list, log) })
+    const shown = chips('composer-files')
+    expect(shown).toEqual(['ready.png', 'going.pngUploading…', 'broke.pngFailed'])
+    expect(document.querySelector('[data-slot="composer-refused"]')?.textContent).toBe(
+      'broke.png: Too slow',
+    )
+    fireEvent.click(getByRole('button', { name: 'Retry broke.png' }))
+    fireEvent.click(getByRole('button', { name: 'Remove going.png' }))
+    expect(log).toEqual(['retry c', 'remove b'])
+    expect(document.activeElement).toBe(box)
+  })
+
+  test('an uploading or failed file holds the send and keeps the draft', () => {
+    for (const held of [list[1]!, list[2]!]) {
+      const { getByRole, sent, box, type, unmount } = setup({ files: files([held]) })
+      type('look')
+      fireEvent.keyDown(box, { key: 'Enter' })
+      expect(sent).toEqual([])
+      expect(box.value).toBe('look')
+      expect((getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
+      unmount()
+    }
+  })
+
+  test('ready files alone can be sent; the app keeps its list', () => {
+    const log: string[] = []
+    const { sent, box } = setup({ files: files([list[0]!], log) })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(sent).toEqual([{ text: '', mentions: [], files: [], about: [] }])
+    expect(chips('composer-files')).toEqual(['ready.png'])
+    expect(log).toEqual([])
+  })
+
+  test('paste and drop reach onFiles, counted against the app’s list', () => {
+    const log: string[] = []
+    const { box } = setup({ files: files([list[0]!], log) })
+    paste(box, [png('one.png'), png('two.png')])
+    expect(log).toEqual(['add one.png'])
+    expect(document.querySelector('[data-slot="composer-refused"]')?.textContent).toContain('2')
   })
 })
 

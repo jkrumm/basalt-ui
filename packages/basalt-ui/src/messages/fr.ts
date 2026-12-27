@@ -551,6 +551,8 @@ export const fr: BasaltMessages = {
   'ai.composerMention': 'Mentionner',
   'ai.composerFiles': 'Fichiers joints',
   'ai.composerRemoveFile': 'Retirer',
+  'ai.composerUploading': 'Envoi…',
+  'ai.composerFailed': 'Échec',
   'ai.composerAbout': 'Références',
   'ai.mentions': 'Mentions',
   'ai.modelSearch': 'Rechercher des modèles',

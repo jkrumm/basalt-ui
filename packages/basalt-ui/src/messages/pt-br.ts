@@ -533,6 +533,8 @@ export const ptBR: BasaltMessages = {
   'ai.composerMention': 'Mencionar',
   'ai.composerFiles': 'Arquivos anexados',
   'ai.composerRemoveFile': 'Remover',
+  'ai.composerUploading': 'Enviando…',
+  'ai.composerFailed': 'Falhou',
   'ai.composerAbout': 'Referências',
   'ai.mentions': 'Menções',
   'ai.modelSearch': 'Buscar modelos',

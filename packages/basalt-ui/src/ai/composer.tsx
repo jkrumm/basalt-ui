@@ -16,6 +16,11 @@
  * With `files` set, a file pasted or dropped on the box is taken like one of the add menu: the same
  * limits, chips and refusal sentences. A clipboard that also holds text pastes the text alone.
  *
+ * With `files.value` the list is the app's, for files that upload before the send: the box gives
+ * each new `File` to `onFiles`, draws every entry with its state, and holds the send while one is
+ * uploading or has failed. The entries are plain data, so they persist beside the draft. It uploads
+ * nothing itself.
+ *
  * Mentions: `@` typed at a word start (or the `@` button) opens the list engine's rows for the text
  * after it, grouped and from a loader alike, in a popover at the caret. Focus stays in the textarea:
  * arrows move the highlight (`aria-activedescendant`), Enter or Tab picks, Escape closes the list
@@ -47,7 +52,15 @@ import { Button } from '../ui/button'
 import { FileUpload } from '../ui/file-upload'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { caretRect } from './caret'
-import { AtGlyph, CloseGlyph, FileGlyph, PlusGlyph, SendGlyph, StopGlyph } from './glyphs'
+import {
+  AtGlyph,
+  CloseGlyph,
+  FileGlyph,
+  PlusGlyph,
+  RegenerateGlyph,
+  SendGlyph,
+  StopGlyph,
+} from './glyphs'
 import { insertMention, mentionQuery, rebaseMentions } from './mention-text'
 import type { Mention, MentionQuery } from './mention-text'
 import { ModelPicker } from './model-picker'
@@ -90,12 +103,39 @@ export type ComposerMentions<Value = unknown> = {
   rank?: RankFn<ListOption<Value>> | undefined
 }
 
-/** Files the add menu takes through `FileUpload`, and a paste or a drop; the limits are its own. */
-export type ComposerFiles = {
+/** One attached file of a list the app keeps: plain data, never the `File` itself. */
+export type ComposerAttachment = {
+  id: string
+  name: string
+  /** `uploading` and `failed` hold the send. Default `ready`. */
+  status?: 'uploading' | 'ready' | 'failed'
+  /** Why it failed, printed under the chips. */
+  error?: string
+}
+
+type ComposerFileLimits = {
   accept?: string
   maxSize?: number
   maxFiles?: number
 }
+
+/**
+ * Files the add menu takes through `FileUpload`, and a paste or a drop; the limits are its own.
+ * Without `value` the composer holds the files and `onSend` gets them. With `value` the app holds
+ * the list: `onSend`'s `files` is empty, and the app clears its list once the message went.
+ */
+export type ComposerFiles = ComposerFileLimits &
+  (
+    | { value?: never; onFiles?: never; onRemove?: never; onRetry?: never }
+    | {
+        value: readonly ComposerAttachment[]
+        /** New files that passed the limits; a second copy of a listed one is not recognized. */
+        onFiles: (files: readonly File[]) => void
+        onRemove: (id: string) => void
+        /** Turns on the retry button of a failed file. */
+        onRetry?: (id: string) => void
+      }
+  )
 
 export type ComposerProps<Value = unknown> = {
   /** Names the text box: "Message". */
@@ -119,7 +159,7 @@ export type ComposerProps<Value = unknown> = {
   mentions?: ComposerMentions<Value>
   /** The add menu's entries. */
   add?: readonly ComposerAddItem[]
-  /** Turns on attachments: the add menu, and files pasted or dropped on the box. */
+  /** Turns on attachments (add menu, paste, drop); with `value`, `onRemove` and `onRetry` the app keeps the list. */
   files?: ComposerFiles
   /** A model picker in the footer. */
   model?: ModelPickerProps
@@ -150,7 +190,8 @@ function pickable<Value>(rows: readonly ListRow<Value>[]): ListOption<Value>[] {
 
 /**
  * A message box: a growing textarea over a footer of add, mention, model and send. Text, mentions
- * and files come back to `onSend` as data.
+ * and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
+ * takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
  *
  * @useWhen a person writes a message that is sent: a chat prompt, a reply, a mail body
  * @neverWhen the text is a field of a form that saves with the form (use Textarea), or a search box (use Input)
@@ -215,6 +256,30 @@ export function Composer<Value = unknown>({
   const [active, setActive] = useState(0)
   const nextCaret = useRef<number | null>(null)
   const busy = status === 'submitted' || status === 'streaming'
+  const limits: Limits = {
+    tokens: acceptTokens(fileRules?.accept),
+    multiple: true,
+    maxSize: fileRules?.maxSize,
+    maxFiles: fileRules?.maxFiles,
+  }
+
+  const attached = fileRules?.value
+  const held =
+    attached?.some((file) => file.status === 'uploading' || file.status === 'failed') === true
+  // The composer's own files as entries of the same shape, so one list draws both.
+  const chips: readonly ComposerAttachment[] =
+    attached ?? files.map((file, at) => ({ id: `${file.name}-${at}`, name: file.name }))
+  const count = chips.length
+  const sendable = !disabled && !held && (draft.text.trim() !== '' || count > 0)
+  const failures = (attached ?? []).flatMap((file) =>
+    file.status === 'failed' && file.error !== undefined ? [`${file.name}: ${file.error}`] : [],
+  )
+  const notices = [
+    ...new Set([
+      ...refused.map((rejection) => describeRejection(rejection, limits, format, fileText)),
+      ...failures,
+    ]),
+  ]
 
   const found = mentions === undefined ? undefined : mentionQuery(draft.text, caret, draft.tokens)
   const query: MentionQuery | undefined = found?.start === dismissed ? undefined : found
@@ -262,7 +327,7 @@ export function Composer<Value = unknown>({
 
   const send = (): void => {
     const text = draft.text.trim()
-    if (busy || disabled || (text === '' && files.length === 0)) return
+    if (busy || !sendable) return
     const lead = draft.text.length - draft.text.trimStart().length
     const message: ComposerMessage<Value> = {
       text,
@@ -296,19 +361,22 @@ export function Composer<Value = unknown>({
     }
   }
 
-  const limits: Limits = {
-    tokens: acceptTokens(fileRules?.accept),
-    multiple: true,
-    maxSize: fileRules?.maxSize,
-    maxFiles: fileRules?.maxFiles,
-  }
-
   /** Pasted and dropped files, checked as the add menu's are. */
   const take = (incoming: readonly File[]): void => {
     if (disabled || incoming.length === 0) return
-    const { accepted, rejected } = sortFiles(incoming, files, limits)
+    const { accepted, rejected } = sortFiles(incoming, files, limits, attached?.length)
     setRefused(rejected)
-    if (accepted.length > 0) setFiles([...files, ...accepted])
+    if (accepted.length === 0) return
+    if (fileRules?.value !== undefined) fileRules.onFiles(accepted)
+    else setFiles([...files, ...accepted])
+  }
+
+  const removeFile = (id: string, at: number): void => {
+    setRefused([])
+    if (fileRules?.value !== undefined) fileRules.onRemove(id)
+    else setFiles((now) => now.filter((_, i) => i !== at))
+    // The pressed button goes with its chip.
+    area.current?.focus()
   }
 
   // `contains`: an event from a popover of the box bubbles here through its portal.
@@ -455,25 +523,48 @@ export function Composer<Value = unknown>({
           ))}
         </ul>
       )}
-      {files.length > 0 && (
+      {chips.length > 0 && (
         <ul
           data-slot="composer-files"
           aria-label={t('ai.composerFiles')}
           className="flex flex-wrap gap-1.5"
         >
-          {files.map((file, at) => (
-            <li key={`${file.name}-${at}`} className={CHIP}>
+          {chips.map((file, at) => (
+            <li
+              key={file.id}
+              data-state={file.status ?? 'ready'}
+              className={cn(CHIP, attached && 'max-w-72 data-[state=failed]:border-bad')}
+            >
               <FileGlyph />
               <span className="min-w-0 truncate">{file.name}</span>
+              {file.status === 'uploading' && (
+                <span className="shrink-0 text-muted-foreground">{t('ai.composerUploading')}</span>
+              )}
+              {file.status === 'failed' && (
+                <span className="shrink-0 text-bad">{t('ai.composerFailed')}</span>
+              )}
+              {file.status === 'failed' && fileRules?.onRetry !== undefined && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  shape="icon"
+                  disabled={disabled}
+                  aria-label={`${fileText('common.retry')} ${file.name}`}
+                  onClick={() => {
+                    fileRules.onRetry?.(file.id)
+                    area.current?.focus()
+                  }}
+                >
+                  <RegenerateGlyph />
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="sm"
                 shape="icon"
+                disabled={disabled}
                 aria-label={`${t('ai.composerRemoveFile')} ${file.name}`}
-                onClick={() => {
-                  setRefused([])
-                  setFiles((now) => now.filter((_, i) => i !== at))
-                }}
+                onClick={() => removeFile(file.id, at)}
               >
                 <CloseGlyph />
               </Button>
@@ -485,13 +576,9 @@ export function Composer<Value = unknown>({
         // Always mounted: a live region that appears with its text is not announced.
         <output
           data-slot="composer-refused"
-          className={refused.length === 0 ? 'sr-only' : 'flex flex-col px-1 text-xs text-bad'}
+          className={notices.length === 0 ? 'sr-only' : 'flex flex-col px-1 text-xs text-bad'}
         >
-          {[
-            ...new Set(
-              refused.map((rejection) => describeRejection(rejection, limits, format, fileText)),
-            ),
-          ].map((message) => (
+          {notices.map((message) => (
             <span key={message}>{message}</span>
           ))}
         </output>
@@ -522,6 +609,7 @@ export function Composer<Value = unknown>({
             files={fileRules}
             attached={files}
             onFiles={(next) => {
+              if (attached !== undefined) return take(next)
               setRefused([])
               setFiles(next)
             }}
@@ -554,7 +642,7 @@ export function Composer<Value = unknown>({
             variant="primary"
             shape="icon"
             aria-label={t('ai.composerSend')}
-            disabled={disabled || (draft.text.trim() === '' && files.length === 0)}
+            disabled={!sendable}
             onClick={send}
           >
             <SendGlyph />
@@ -679,6 +767,8 @@ function AddMenu({
 }): ReactElement {
   const t = useMessages(ai)
   const [open, setOpen] = useState(false)
+  // The app's list is not `File`s: the picker starts empty and `Composer` counts for itself.
+  const controlled = files?.value !== undefined
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -712,12 +802,12 @@ function AddMenu({
           <FileUpload
             aria-label={t('ai.composerAttach')}
             multiple
-            value={attached}
+            value={controlled ? [] : attached}
             {...(files.accept !== undefined && { accept: files.accept })}
             {...(files.maxSize !== undefined && { maxSize: files.maxSize })}
-            {...(files.maxFiles !== undefined && { maxFiles: files.maxFiles })}
+            {...(!controlled && files.maxFiles !== undefined && { maxFiles: files.maxFiles })}
             onValueChange={(next) => {
-              const added = next.length > attached.length
+              const added = next.length > (controlled ? 0 : attached.length)
               onFiles(next)
               if (added) setOpen(false)
             }}

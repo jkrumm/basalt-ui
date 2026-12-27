@@ -22,7 +22,14 @@ export type {
   Resolved,
 } from './contract'
 export { Composer } from './composer'
-export type { ComposerMessage, ComposerProps, ComposerStatus, Mention } from './composer'
+export type {
+  ComposerAttachment,
+  ComposerFiles,
+  ComposerMessage,
+  ComposerProps,
+  ComposerStatus,
+  Mention,
+} from './composer'
 export { ModelPicker } from './model-picker'
 export type { ModelPickerProps } from './model-picker'
 export { ApprovalCard } from './approval-card'
