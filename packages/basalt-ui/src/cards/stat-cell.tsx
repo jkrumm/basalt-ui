@@ -565,13 +565,15 @@ function Row({ row }: { row: StatRow }): ReactElement {
 
 /** The meter's own paint for the part, so a row and its segment cannot read apart. */
 function RowKey({ part }: { part: NonNullable<StatRow['part']> }): ReactElement {
+  const paint = partPaint(part)
   return (
     <span
       data-slot="stat-row-key"
       data-tone={part.tone}
       data-outline={part.outline === true ? '' : undefined}
       aria-hidden="true"
-      className={cn('-mr-0.5 size-2 shrink-0 rounded-full', partPaint(part))}
+      style={paint.style}
+      className={cn('-mr-0.5 size-2 shrink-0 rounded-full', paint.className)}
     />
   )
 }

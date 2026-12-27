@@ -23,6 +23,24 @@ export const requires = (
 > => c
 
 // basalt:guard closed
+// The guard is also imported at run time, so the ref is a cast and not a declaration.
+const toolsSeries = 'var(--basalt-chart-1)' as import('../tokens/core').GroupRef
+
+// @ts-expect-error a part is a state or a category, never both
+export const tonedSeries: import('./meter').MeterPart = {
+  label: 'Tools',
+  value: 1,
+  tone: 'good',
+  series: toolsSeries,
+}
+
+export const rawSeries: import('./meter').MeterPart = {
+  label: 'Tools',
+  value: 1,
+  // @ts-expect-error a series is a `groupTokens` ref, never a raw color
+  series: '#2f6fed',
+}
+
 // @ts-expect-error tone is a closed union, not a free string
 export const closedTone: Pick<MeterProps, 'tone'> = { tone: 'purple' }
 

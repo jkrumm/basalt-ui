@@ -1,5 +1,6 @@
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { groupTokens } from '../tokens'
 import { Meter } from './meter'
 
 afterEach(cleanup)
@@ -7,6 +8,11 @@ afterEach(cleanup)
 const bands = (el: ParentNode): (string | null)[] =>
   [...el.querySelectorAll('[data-meter-band]')].map((rect) => rect.getAttribute('width'))
 
+/** Where a series mark takes its color from. */
+const paint = (element: Element) => [
+  (element as HTMLElement).style.getPropertyValue('--basalt-chart-part-ink'),
+  [...element.classList].filter((name) => name.includes('--basalt-chart-part-ink')),
+]
 describe('Meter marks', () => {
   test('an outlined part has the tone as its border and no fill, in the track and the key', () => {
     const { container } = render(
@@ -26,6 +32,31 @@ describe('Meter marks', () => {
     const dots = container.querySelectorAll('[data-meter-legend] .rounded-full')
     expect(dots[0]!.className).toContain('bg-brand')
     expect(dots[1]!.className).toContain('border-brand')
+  })
+
+  test('a series part has its series color in the track and the key', () => {
+    const app = groupTokens('app', {
+      hosting: { light: '#2871c7', dark: '#5190f7' },
+      tools: { light: '#1f7a4d', dark: '#4cc38a' },
+    })
+    const { container } = render(
+      <Meter
+        sentence="Spend"
+        legend
+        parts={[
+          { label: 'Hosting', value: 2, series: app.hosting },
+          { label: 'Tools', value: 1, series: app.tools, outline: true },
+        ]}
+      />,
+    )
+    const segments = [...container.querySelectorAll('[data-part]')]
+    expect(segments.map(paint)).toEqual([
+      [app.hosting, ['bg-(--basalt-chart-part-ink)']],
+      [app.tools, ['border-(--basalt-chart-part-ink)']],
+    ])
+    expect([...container.querySelectorAll('[data-meter-key]')].map(paint)).toEqual(
+      segments.map(paint),
+    )
   })
 
   test('bands split the track at their ends, behind the bar and the target', () => {

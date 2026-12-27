@@ -1,10 +1,12 @@
 /**
  * The paint of a small mark (`MiniBars`, the `Meter` segments and parts, the sparkline's breaches),
- * closed to the tone set. The common state is drawn quiet and the exception at full strength, so
- * twenty good runs read as texture and the one failed run stands out. No new token: the tone inks at
+ * closed to the tone set, except a category `Meter` part, which takes a series ref. A state is drawn
+ * quiet when common and at full strength when the exception, so twenty good runs read as texture and the one failed run stands out. No new token: the tone inks at
  * `MARK_QUIET_PCT` clear 2:1 on card and inset and at full clear 3:1 (`mark-tone.contrast.test.ts`).
  * `accent` paints with the `brand` ink: `brand-fill` fails 3:1 on a dark card.
  */
+import type { CSSProperties } from 'react'
+import type { GroupRef } from '../tokens/core'
 import type { Tone } from './ports'
 
 /** The share of its ink a quiet mark keeps, percent; the class strings below spell it out. */
@@ -61,9 +63,34 @@ export const markFill = (
   quiet?: boolean | undefined,
 ): string => ((quiet ?? isQuietTone(tone, common)) ? MARK_QUIET : MARK_FULL)[tone]
 
-/** The paint of a `Meter` part and of its key: its outline, else its fill by the quiet rule. */
+/**
+ * What paints a `Meter` part and its key: a state's tone, or a category's series color. A series is
+ * never quieted: it is the app's own color, so a mix of it has no contrast floor to hold.
+ */
+export type PartInk = {
+  /** An outline in the full ink or series color instead of a fill; `quiet` is not read. */
+  outline?: boolean | undefined
+} & (
+  | { tone: Tone; quiet?: boolean | undefined; series?: never }
+  /** A `groupTokens` ref, for parts that are categories and not verdicts. */
+  | { series: GroupRef; tone?: never; quiet?: never }
+)
+
+/** The paint of a `Meter` part and of its key: its outline, else its fill (a tone by the quiet rule). */
 export const partPaint = (
-  part: { tone: Tone; quiet?: boolean | undefined; outline?: boolean | undefined },
+  part: PartInk,
   common?: Tone | undefined,
-): string =>
-  part.outline === true ? MARK_OUTLINE[part.tone] : markFill(part.tone, common, part.quiet)
+): { className: string; style?: CSSProperties } => {
+  if (part.series === undefined)
+    return {
+      className:
+        part.outline === true ? MARK_OUTLINE[part.tone] : markFill(part.tone, common, part.quiet),
+    }
+  return {
+    className:
+      part.outline === true
+        ? 'border border-(--basalt-chart-part-ink)'
+        : 'bg-(--basalt-chart-part-ink)',
+    style: { '--basalt-chart-part-ink': part.series } as CSSProperties,
+  }
+}

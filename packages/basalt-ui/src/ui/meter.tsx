@@ -8,6 +8,7 @@ import { NON_FINITE, useFormat } from '../core/format'
 import { AppLink } from '../core/link'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
 import { markFill, partPaint } from '../core/mark-tone'
+import type { PartInk } from '../core/mark-tone'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
 import type { LinkHref, ListFocus, MeterSpec, MeterZone, Tone } from '../core/ports'
@@ -165,19 +166,16 @@ export type MeterSegmentsProps = MeterStripShared & {
 }
 
 /**
- * One part of a whole: its name, its size and its state. `quiet` sets the strength of its tone
- * against the rule (the `common` tone and `neutral` quiet, the rest full): `true` draws any tone at
- * the quiet strength, so two parts of one hue read apart; `false` draws it at full strength.
- * `outline` draws the part as its tone's outline with no fill (not started, beside the filled part in
- * work). `href` links the part to what it counts.
+ * One part of a whole: its name, its size and its paint. A part that is a state takes a `tone`; one
+ * that is a category takes a `series` color instead. `quiet` sets the strength of a tone against the
+ * rule (the `common` tone and `neutral` quiet, the rest full): `true` draws any tone at the quiet
+ * strength, so two parts of one hue read apart; `false` draws it at full strength. `outline` draws the
+ * part as an outline with no fill (not started, beside the filled part in work). `href` links the part
+ * to what it counts.
  */
-export type MeterPart = {
+export type MeterPart = PartInk & {
   label: string
   value: number
-  tone: Tone
-  quiet?: boolean | undefined
-  /** An outline in the tone's full ink instead of a fill; `quiet` is not read. */
-  outline?: boolean | undefined
   href?: LinkHref | undefined
   /**
    * One sentence about this part, printed under the readout while the part is focused. It is read
@@ -261,7 +259,8 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
  * minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
  * from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
- * state not started yet. A part's `detail` is one sentence printed in a muted line under the readout
+ * state not started yet. Parts that are categories take `series` (a `groupTokens` ref) instead of a
+ * tone, so the track and the legend share the color of the app's charts. A part's `detail` is one sentence printed in a muted line under the readout
  * while that part is focused (it needs `focus`, and a screen reader hears it only through the focus's
  * `announce`); a meter with a detail reserves that line (16 px and the 4 px gap, two lines at most), so
  * a `StatCard` `height` for it is 48 px at least without a legend. A stacked scale is an 8 px track and a 16 px readout under a
@@ -293,6 +292,14 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  *     { label: 'Done', value: 4, tone: 'neutral' },
  *     { label: 'In work', value: 2, tone: 'accent' },
  *     { label: 'Ready', value: 3, tone: 'accent', outline: true },
+ *   ]}
+ * />
+ * <Meter
+ *   sentence="Spend by category"
+ *   legend
+ *   parts={[
+ *     { label: 'Hosting', value: 40, series: app.hosting },
+ *     { label: 'Tools', value: 15, series: app.tools },
  *   ]}
  * />
  * <Meter
@@ -443,8 +450,10 @@ function PartMeter({
           inline && 'flex-1',
         )}
       >
-        {parts.map((part, i) =>
-          drawn[i] === 0 ? null : (
+        {parts.map((part, i) => {
+          if (drawn[i] === 0) return null
+          const paint = partPaint(part, common)
+          return (
             // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- prevent pointer focus on the hidden link without blocking its click
             <span
               key={part.label}
@@ -454,21 +463,21 @@ function PartMeter({
               aria-hidden={part.href === undefined ? undefined : 'true'}
               onMouseDown={part.href === undefined ? undefined : (event) => event.preventDefault()}
               {...markItem(focus, i)}
-              style={{ '--part': pct(drawn[i]! / scale) } as CSSProperties}
+              style={{ ...paint.style, '--part': pct(drawn[i]! / scale) } as CSSProperties}
               className={cn(
                 'h-full w-(--part) shrink-0',
                 // The track clips square corners off a border: an outlined part rounds its own.
                 part.outline === true && 'rounded-full',
                 PART_RING,
-                partPaint(part, common),
+                paint.className,
               )}
             >
               {part.href !== undefined && (
                 <AppLink href={part.href} tabIndex={-1} className="block size-full" />
               )}
             </span>
-          ),
-        )}
+          )
+        })}
       </div>
       {said !== '' && (
         <span
@@ -492,9 +501,14 @@ function PartMeter({
           )}
         >
           {parts.map((part, i) => {
+            const paint = partPaint(part, common)
             const content = (
               <>
-                <span className={cn('size-1.5 rounded-full', partPaint(part, common))} />
+                <span
+                  data-meter-key=""
+                  style={paint.style}
+                  className={cn('size-1.5 rounded-full', paint.className)}
+                />
                 <span className="tabular-nums">{print(drawn[i]!)}</span> {part.label}
               </>
             )

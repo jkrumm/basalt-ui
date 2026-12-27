@@ -29,11 +29,11 @@ import type {
   IconComponent,
   LinkHref,
   MeterSpec,
-  Tone,
   Verdict,
 } from '../core/ports'
 import type { SparkPoint } from '../core/mark-types'
 import type { GroupRef } from '../tokens/core'
+import type { PartInk } from '../core/mark-tone'
 
 // ---- Frame types the sketch files under ports (absent from ports.ts) ----------------------
 
@@ -113,11 +113,11 @@ export type StatRow = {
   label: string
   /**
    * The key of the row's segment in a `Meter` with `parts` in the cell, a dot before the label, so the
-   * rows are the meter's legend. Pass the `MeterPart` itself, or its `tone`, `quiet` and `outline`: the
+   * rows are the meter's legend. Pass the `MeterPart` itself, or its `tone` or `series`, `quiet` and `outline`: the
    * dot is painted by the meter's rule with its default `common`. A meter that names a `common` tone sets
    * `quiet` on each part and key.
    */
-  part?: { tone: Tone; quiet?: boolean | undefined; outline?: boolean | undefined } | undefined
+  part?: PartInk | undefined
   value: string | number
   delta?: Delta
   bar?: { value: number; max: number }
