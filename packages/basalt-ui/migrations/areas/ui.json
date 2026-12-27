@@ -874,7 +874,7 @@
       "since": "3.0.0",
       "kind": "map",
       "from": "@mantine/core#FileButton",
-      "to": "basalt-ui/ui/button#Button render={<label />}",
+      "to": "basalt-ui/ui/button#Button (onClick clicks a hidden file input beside it)",
       "note": "docs/recipes/file-drop.md; there is no upload primitive"
     },
     {
