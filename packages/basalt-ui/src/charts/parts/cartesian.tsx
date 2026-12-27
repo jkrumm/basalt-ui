@@ -811,6 +811,8 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
             (r?.(d) ?? BASALT.dotR) - (hollow ? HOLLOW_STROKE / 2 : 0)
           return dot(group, {
             id,
+            // The datum's index in the data: unique by construction, so the engine never infers a key.
+            key: (row: { datum: D }) => indexOf.get(row.datum) ?? -1,
             x: rowX,
             y: 'y',
             r: r || hollow ? (row: { datum: D }) => radius(row.datum) : BASALT.dotR,
