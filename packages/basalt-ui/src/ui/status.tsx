@@ -38,8 +38,20 @@ export const statusVariants = cva(
  */
 export const swatchVariants = cva('inline-block size-2.5 shrink-0 rounded-chip bg-(--swatch)')
 
+/**
+ * The `SwatchButton` cva table: a `Swatch`-sized round dot that is the control. The drawn box is the
+ * 10 px dot; only its invisible `::after` hit area is larger (24 px, 44 px for a coarse pointer), so it
+ * sits in a line of text without moving it. No axes: the color is data and arrives as `color`.
+ *
+ * @example
+ * swatchButtonVariants() // class string for a hand-built dot control
+ */
+export const swatchButtonVariants = cva(
+  'relative inline-block size-2.5 shrink-0 rounded-full border-0 bg-(--swatch) p-0 align-middle focus-ring after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11 data-disabled:opacity-50 disabled:opacity-50 forced-colors:border forced-colors:border-current',
+)
+
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const statusParts = ['status', 'swatch'] as const
+export const statusParts = ['status', 'swatch', 'swatch-button'] as const
 
 type Layout = Omit<ComponentProps<'span'>, 'className' | 'children' | 'color' | 'style'> & {
   /** Layout only (`ml-auto`, `shrink-0`). */
@@ -109,6 +121,36 @@ export function Swatch({ color, className, ...props }: SwatchProps): ReactElemen
       aria-hidden="true"
       data-slot="swatch"
       className={cn(swatchVariants(), className)}
+      style={{ '--swatch': color } as CSSProperties}
+    />
+  )
+}
+
+export type SwatchButtonProps = Omit<
+  ComponentProps<'button'>,
+  'className' | 'children' | 'color' | 'style' | 'type' | 'aria-label' | 'aria-labelledby'
+> & {
+  /** Layout only (`ml-1`, `mr-2`). */
+  className?: string
+  /** The color the dot shows. */
+  color: SwatchColor
+} & ({ 'aria-label': string } | { 'aria-labelledby': string })
+
+/**
+ * A round dot of one series color that is a button: the trigger of a panel or a menu from inside a
+ * line of text. Hand it to the trigger as `render`, so it needs no wrapper and no class of its own.
+ * The dot has no words, so its accessible name is required by type and should say what it opens.
+ *
+ * @example
+ * <PopoverTrigger render={<SwatchButton color={BASALT.warn} aria-label="About this stage" />} />
+ */
+export function SwatchButton({ color, className, ...props }: SwatchButtonProps): ReactElement {
+  return (
+    <button
+      {...props}
+      type="button"
+      data-slot="swatch-button"
+      className={cn(swatchButtonVariants(), className)}
       style={{ '--swatch': color } as CSSProperties}
     />
   )

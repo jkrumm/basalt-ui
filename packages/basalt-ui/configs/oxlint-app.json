@@ -134,6 +134,7 @@
         "StaticTable": "div",
         "Status": "div",
         "Swatch": "div",
+        "SwatchButton": "div",
         "SwatchPicker": "div",
         "Switch": "Switch",
         "Table": "table",
@@ -783,6 +784,12 @@
             "allow": ["layout"],
             "deny": ["h-*", "min-h-*", "size-*", "display"],
             "message": "Swatch owns its height and display: eject it (basalt-ui eject status) to change them."
+          },
+          {
+            "pattern": "^SwatchButton$",
+            "allow": ["layout"],
+            "deny": ["h-*", "min-h-*", "size-*", "display"],
+            "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
           },
           {
             "pattern": "^SwatchPicker$",

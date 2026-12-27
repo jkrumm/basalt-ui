@@ -1,0 +1,5 @@
+kind: Added
+body: ' (): a round color dot that is a button, for a popover or menu trigger in a line of text; no nested span or custom class.'
+time: 2026-12-27T18:06:02.447304+01:00
+custom:
+    Issues: "12291"
