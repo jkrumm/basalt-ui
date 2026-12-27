@@ -57,6 +57,15 @@ export const MOTION_EASE_ENTER: MotionBezier = [0, 0, 0.2, 1]
  * @instead useMotionPreset
  */
 export const MOTION_EASE_EXIT: MotionBezier = [0.4, 0, 1, 1]
+/**
+ * Linear: time maps one to one onto the progress (`--basalt-ease-linear`). A scroll-linked or progress
+ * motion (`animation-timeline`, a reading bar) takes it, because any other curve makes the bar lag the
+ * scroll. `cubic-bezier(0, 0, 1, 1)` is exactly the linear function, so `motion` and CSS agree.
+ *
+ * @useWhen a motion is driven by scroll or by a value the user moves, so its progress must map one to one.
+ * @neverWhen a time-based change (a hover, an enter, an exit, a change in place): it reads as mechanical; use MOTION_EASE_STANDARD.
+ */
+export const MOTION_EASE_LINEAR: MotionBezier = [0, 0, 1, 1]
 
 /** `cubic-bezier(…)` for a bezier array. */
 export const cubicBezier = (b: MotionBezier): string => `cubic-bezier(${b.join(', ')})`

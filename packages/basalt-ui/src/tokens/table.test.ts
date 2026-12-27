@@ -79,11 +79,12 @@ const BOOKED_74: readonly string[] = [
   'contract',
 ].map((name) => `--basalt-${name}`)
 
-/** Issue 2529: the motion scale beyond 3.2's two durations and one easing. */
+/** Issue 2529: the motion scale beyond 3.2's two durations and one easing; Issue 12402: the linear easing. */
 const MOTION_ADDED = [
   'dur-slow',
   'ease-enter',
   'ease-exit',
+  'ease-linear',
   'spring',
   'spring-bouncy',
   'stagger',
@@ -115,7 +116,7 @@ describe('public names', () => {
     expect(new Set(BOOKED_74).size).toBe(74)
   })
 
-  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill, the segment and card faces, the Han faces, the card lit edge and the spacing, tracking and layer scales, and is at most 96', () => {
+  test('the emitted --basalt-* name set equals the 74 names of 3.2, --basalt-input, the motion scale, the scrim wash, the field fill, the segment and card faces, the Han faces, the card lit edge and the spacing, tracking and layer scales, and is at most 97', () => {
     const css = emitTokensCss({ version: '3.0.0' })
     const emitted = new Set([...css.matchAll(/(--basalt-[a-z0-9-]+)\s*:/g)].map((m) => m[1]!))
     expect([...emitted].sort()).toEqual(
@@ -132,8 +133,8 @@ describe('public names', () => {
         ...HAN_ADDED,
       ].sort(),
     )
-    expect(emitted.size).toBe(96)
-    expect(emitted.size).toBeLessThanOrEqual(96)
+    expect(emitted.size).toBe(97)
+    expect(emitted.size).toBeLessThanOrEqual(97)
     expect([...tokenNames()].sort()).toEqual([...emitted].sort())
   })
 

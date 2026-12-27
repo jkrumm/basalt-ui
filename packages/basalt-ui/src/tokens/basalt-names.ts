@@ -61,6 +61,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-ease',
   '--basalt-ease-enter',
   '--basalt-ease-exit',
+  '--basalt-ease-linear',
   '--basalt-faint',
   '--basalt-field',
   '--basalt-fill-cyan',

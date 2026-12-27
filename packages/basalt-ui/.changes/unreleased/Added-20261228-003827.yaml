@@ -1,0 +1,5 @@
+kind: Added
+body: 'Added a linear easing token, `var(--basalt-ease-linear)`, for scroll-linked and progress motion, where time maps one to one onto the scroll: a reading bar takes it and the motion lint accepts it with no waiver. The token is CSS only; the basalt-ui/tokens scale does not export its constant.'
+time: 2026-12-28T00:38:27.817668+01:00
+custom:
+    Issues: "12402"
