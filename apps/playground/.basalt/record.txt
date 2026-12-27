@@ -134,6 +134,8 @@ waiver basalt/label-literal src/recipes/threshold-recolor.tsx -- recipe code the
 waiver basalt/label-literal src/recipes/threshold-recolor.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/threshold-recolor.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/timeline.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
+waiver basalt/label-literal src/recipes/treemap-drill.tsx -- recipe code the package docs print; it binds no catalogue: no basalt-ui gap
+waiver basalt/label-literal src/recipes/treemap-drill.tsx -- recipe code the package docs print; it binds no catalogue: no basalt-ui gap
 waiver basalt/label-literal src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
 waiver basalt/label-literal src/recipes/two-pane.tsx -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
@@ -226,6 +228,8 @@ waiver react/jsx-no-literals src/recipes/threshold-recolor.tsx -- recipe code th
 waiver react/jsx-no-literals src/recipes/timeline.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/timeline.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/timeline.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/treemap-drill.tsx -- recipe code the package docs print; it binds no catalogue
+waiver react/jsx-no-literals src/recipes/treemap-drill.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue
 waiver react/jsx-no-literals src/recipes/trend-line.tsx -- recipe code the package docs print; it binds no catalogue
