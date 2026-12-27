@@ -1,0 +1,5 @@
+kind: Added
+body: An IntervalTrack series takes a groupTokens ref as its color, as well as a { light, dark } pair.
+time: 2026-12-27T17:21:36.429339+01:00
+custom:
+    Issues: "12289"
