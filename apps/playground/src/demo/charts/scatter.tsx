@@ -94,6 +94,10 @@ export function ModelScatter(): ReactElement {
           seriesOf={(r) => r.line}
           opacity={(r) => (REPLACED.has(r.model) ? 0.3 : 1)}
           hollow={(r) => r.estimated === true}
+          required={(r) => r.estimated === true}
+          labelTone={(r) =>
+            REPLACED.has(r.model) ? 'muted' : r.effort === 'high' ? 'strong' : undefined
+          }
           marks={marks}
           height={box.height}
         />
