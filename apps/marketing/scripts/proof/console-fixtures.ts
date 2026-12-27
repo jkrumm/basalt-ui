@@ -805,6 +805,9 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
     },
   ],
   "/v1/faults": ["FaultsModel", { at: NOW, faults: [] }],
+  "/v1/limits": ["LimitsView", { hours: 24, readAt: NOW, limits: [] }],
+  "/v1/changes": ["ChangesView", { days: 7, readAt: NOW, changes: [] }],
+  "/v1/threads": ["ThreadsView", { threads: [], rest: [], used: [], on: [] }],
   "/v1/look-at": [
     "LookAtModel",
     {
