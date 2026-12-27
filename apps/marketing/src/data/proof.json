@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "18db2c71f",
+      "source": "35f05a529",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
