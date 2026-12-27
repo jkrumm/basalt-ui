@@ -16,9 +16,10 @@ size, width, options, clear). Pass the result as `as` in a spec of a handle of v
 ## Signature
 
 ```ts
-defineControlKind<T>(kind: { id: string; render(binding: ControlBinding<T>, context: ControlKindContext<T>): ReactNode; }): ControlKind<T>
+defineControlKind<T>(kind: { id: string; render(binding: ControlBinding<T>, context: ControlKindContext<T>): ReactNode; valueText?(value: T, context: Pick<ControlKindContext<T>, "label" | "options">): string; }): ControlKind<T>
   id: string  // A stable name for the kind: the `data-kind` it draws with
   render: (binding: ControlBinding<T>, context: ControlKindContext<T>) => ReactNode
+  valueText?: (value: T, context: Pick<ControlKindContext<T>, "label" | "options">) => string  // The text a pill prints beside the label (`Member: Ada`), and the override cue names: give one when the value is not one of the spec's `options`
 ```
 
 `ControlBinding`, `ControlKind`, `ControlKindContext` import from `basalt-ui/controls`: `import type { ControlBinding, ControlKind, ControlKindContext } from 'basalt-ui/controls'`.
