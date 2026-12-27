@@ -1,0 +1,5 @@
+{
+  "by": 265,
+  "reason": "Select on UI SDK: the overlay presenter also reads UI SDK's `canceled` and a context menu leaves an open Select list alone; master's Button raise had left no headroom for these few lines.",
+  "repo": "basalt-ui"
+}

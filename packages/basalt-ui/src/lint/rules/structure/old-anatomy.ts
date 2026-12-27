@@ -52,6 +52,45 @@ const meterStrip: AstForm = oldNames({
   fixture: 'old-anatomy/meter-strip.tsx',
 })
 
+/**
+ * The `Select` move (`sdk-select`): a trigger with no search marks an open list `data-open`, no longer
+ * `data-popup-open`; a searchable one is still the Combobox's and writes the old name. Menus and popovers still write the old name, so only a string that names a
+ * select trigger, and a class on `SelectTrigger` itself, are read.
+ */
+const selectOpen: AstForm = {
+  id: 'select-open',
+  fix: 'Read data-open on the trigger of a Select with no search: it no longer writes data-popup-open (a searchable Select still does)',
+  next: 'Style the open state from the value the Select reports to onOpenChange',
+  fixture: 'old-anatomy/select-open.tsx',
+  detect: ({ report }): Visitor => {
+    const triggers = new Set<string>()
+    const both = /select-trigger[^,{]*data-(?:\[)?popup-open/
+    const read = (node: Node, text: string): void => {
+      if (both.test(text)) report(node, 'data-popup-open on a select trigger')
+    }
+    return {
+      ImportDeclaration(node) {
+        for (const { name, local } of basaltImports(node)) {
+          if (name === 'SelectTrigger') triggers.add(local)
+        }
+      },
+      Literal: (node) => read(node, stringOf(node) ?? ''),
+      TemplateLiteral: (node) => read(node, templateQuasis(node).join(' ')),
+      JSXAttribute(node) {
+        if (nameOf(child(node, 'name')) !== 'className') return
+        const opening = node['parent'] as Node | undefined
+        if (opening?.type !== 'JSXOpeningElement') return
+        const tag = nameOf(child(opening, 'name'))
+        if (tag === undefined || !triggers.has(tag)) return
+        const value = child(node, 'value')
+        if (value !== undefined && /data-(?:\[)?popup-open/.test(stringOf(value) ?? '')) {
+          report(node, 'data-popup-open on a select trigger')
+        }
+      },
+    }
+  },
+}
+
 /** The names one group's move retires. */
 export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
   /** Old `data-slot` values (`tabs-trigger`). */
@@ -126,6 +165,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip, toast, buttons, disclosure],
+    forms: [partSlot, meterStrip, toast, buttons, disclosure, selectOpen],
   },
 })

@@ -38,10 +38,66 @@ function Form(): ReactElement {
 describe('select module', () => {
   test('the options form renders with no provider and the trigger shows the selected label', () => {
     const { container, getByRole } = render(<Form />)
-    expect(slots(container)).toEqual(['select', 'select-trigger', 'select-value'])
+    // the hidden input is UI SDK's own slot, beside the trigger
+    expect(slots(container)).toEqual([
+      'select',
+      'select-trigger',
+      'select-value',
+      'select-form-input',
+    ])
     const trigger = getByRole('combobox', { name: 'Stage' })
     expect(trigger.getAttribute('data-slot')).toBe('select-trigger')
     expect(trigger.textContent).toContain('Beta')
+  })
+
+  test('an items entry for null is what the trigger says while nothing is selected', () => {
+    const { getByRole } = render(
+      <Select
+        items={[
+          { value: null, label: 'Pick a stage' },
+          { value: 'a', label: 'Alpha' },
+        ]}
+      >
+        <SelectTrigger aria-label="Stage">
+          <SelectValue />
+        </SelectTrigger>
+      </Select>,
+    )
+    expect(getByRole('combobox').textContent).toBe('Pick a stage')
+    expect(getByRole('combobox').hasAttribute('data-placeholder')).toBe(true)
+  })
+
+  test("a closed select shows the label of a '' option", () => {
+    const { getByRole } = render(
+      <Select
+        aria-label="Stage"
+        value=""
+        options={[
+          { value: '', label: 'Any' },
+          { value: 'a', label: 'Alpha' },
+        ]}
+      />,
+    )
+    expect(getByRole('combobox').textContent).toBe('Any')
+  })
+
+  test('a function child of SelectValue gets the value, and grouped items name it', () => {
+    const groups = [{ items: [{ value: 'a', label: 'Alpha' }] }]
+    const { getAllByRole } = render(
+      <>
+        <Select defaultValue="a">
+          <SelectTrigger aria-label="own">
+            <SelectValue>{(value) => `Stage ${String(value)}`}</SelectValue>
+          </SelectTrigger>
+        </Select>
+        <Select items={groups} defaultValue="a">
+          <SelectTrigger aria-label="grouped">
+            <SelectValue />
+          </SelectTrigger>
+        </Select>
+      </>,
+    )
+    expect(getAllByRole('combobox').map((el) => el.textContent)).toEqual(['Stage a', 'Alpha'])
   })
 
   test('a width class lands on the wrapper and the trigger fills it', () => {
@@ -51,15 +107,14 @@ describe('select module', () => {
     expect(wrapper?.className).not.toContain('w-full')
   })
 
-  test('a sheet select, options or parts form, shows its list at full opacity', async () => {
-    const opacityOf = (): string | undefined =>
-      (document.querySelector('[data-slot="select-content"]')?.parentElement as HTMLElement | null)
-        ?.style.opacity
+  test('a sheet select, options or parts form, draws its list in the sheet, not the top layer', async () => {
+    const inSheet = (): boolean | undefined =>
+      document.querySelector('[data-slot="sheet-content"] [data-slot="select-content"]') !== null
     const options = render(<Select aria-label="Stage" options={OPTIONS} open present="sheet" />)
     await waitFor(() =>
       expect(document.querySelector('[data-slot="select-content"]')).not.toBeNull(),
     )
-    expect(opacityOf()).toBe('1')
+    expect(inSheet()).toBe(true)
     options.unmount()
     render(
       <Select open present="sheet">
@@ -74,7 +129,7 @@ describe('select module', () => {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="select-content"]')).not.toBeNull(),
     )
-    expect(opacityOf()).toBe('1')
+    expect(inSheet()).toBe(true)
   })
 
   test('the parts form composes the same trigger', () => {
@@ -120,7 +175,7 @@ describe('select module', () => {
   })
 
   test('selectParts lists every slot the module can render', () => {
-    expect([...selectParts]).toEqual([
+    expect(Object.keys(selectParts)).toEqual([
       'select',
       'select-trigger',
       'select-value',
@@ -214,11 +269,14 @@ describe('Select on the list engine', () => {
   ]
   const rows = (): string[] =>
     [
-      ...document.querySelectorAll('[data-slot="option-group-label"], [data-slot="option-row"]'),
+      ...document.querySelectorAll(
+        '[data-name="option-group-label"], [data-slot="option-group-label"], [data-slot="option-row"], [data-name="option-row"]',
+      ),
     ].map((el) =>
-      el.getAttribute('data-slot') === 'option-group-label'
+      (el.getAttribute('data-name') ?? el.getAttribute('data-slot')) === 'option-group-label'
         ? `# ${el.textContent ?? ''}`
-        : (el.querySelector('[data-slot="option-label"]')?.textContent ?? ''),
+        : (el.querySelector('[data-name="option-label"], [data-slot="option-label"]')
+            ?.textContent ?? ''),
     )
 
   test('groups render as headers over the shared option row', async () => {

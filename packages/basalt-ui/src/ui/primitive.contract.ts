@@ -28,7 +28,6 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
-import { Select as BaseSelect } from '@base-ui/react/select'
 import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
 import { Toolbar as SdkToolbar } from '@ui-sdk/react/toolbar'
@@ -41,7 +40,7 @@ import { AutocompleteContent, ComboboxContent } from './combobox'
 import { ContextMenu } from './context-menu'
 import { MenuContent, MenuRadioGroup } from './menu'
 import { ResizablePanelGroup } from './resizable'
-import { SelectContent } from './select'
+import { Select, SelectContent } from './select'
 
 type PartComponent = ComponentType<Record<string, unknown>>
 
@@ -215,15 +214,23 @@ export const ROOTLESS = new Set([
 ])
 
 /**
- * The Base UI roots a picker part needs. A popup part renders inside an open root (the popup is
+ * The roots a picker part needs. A popup part renders inside an open root (the popup is
  * portalled, so the checker reads `baseElement`): a select trigger, value and group under a root,
  * a select content under an open root, an item under that root's own content; the same for the
  * combobox and autocomplete, and a chip under a `multiple` combobox.
  */
 export function pickerAncestry(): Record<string, ComponentType<{ children?: ReactNode }>> {
   type Wrap = ComponentType<{ children?: ReactNode }>
-  const select: Wrap = (p) => createElement(BaseSelect.Root, { defaultValue: 'a' }, p.children)
-  const openSelect: Wrap = (p) => createElement(BaseSelect.Root, { defaultOpen: true }, p.children)
+  // The parts form's children are required by type, and `createElement` passes them as arguments.
+  const Root = Select as ComponentType<{
+    children?: ReactNode
+    defaultValue?: string
+    defaultOpen?: boolean
+    present?: 'popup'
+  }>
+  const select: Wrap = (p) => createElement(Root, { defaultValue: 'a' }, p.children)
+  const openSelect: Wrap = (p) =>
+    createElement(Root, { defaultOpen: true, present: 'popup' }, p.children)
   const combobox: Wrap = (p) => createElement(BaseCombobox.Root, { defaultOpen: true }, p.children)
   const multiple: Wrap = (p) =>
     createElement(BaseCombobox.Root, { multiple: true, defaultOpen: true }, p.children)

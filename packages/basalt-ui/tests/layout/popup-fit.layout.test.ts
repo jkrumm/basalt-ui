@@ -124,9 +124,13 @@ async function offenders(page: LayoutPage, gutter = 8, popup?: string): Promise<
     ({ gutter, popup, vw }) => {
       const problems: string[] = []
       const vh = window.innerHeight
-      // The positioner and the popup inside it both carry `data-side`: the popup is the inner one.
+      // A UI SDK popup is one top-layer element with `data-side`. A Base UI one is a positioner and
+      // the popup inside it, which both carry it: the popup is the inner one.
       const popups = [...document.querySelectorAll<HTMLElement>(popup ?? '[data-side]')].filter(
-        (el) => popup !== null || (el.parentElement?.closest('[data-side]') ?? null) !== null,
+        (el) =>
+          popup !== null ||
+          el.hasAttribute('popover') ||
+          (el.parentElement?.closest('[data-side]') ?? null) !== null,
       )
       if (popups.length === 0) problems.push('no popup is open')
       for (const el of popups) {

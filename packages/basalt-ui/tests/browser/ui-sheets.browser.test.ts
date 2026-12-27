@@ -444,7 +444,13 @@ describe('list overlays on a phone', () => {
       await page.raw.click('[data-testid="us-nested"] button')
       await page.raw.waitForSelector(SHEET)
       await page.raw.click(`${SHEET} [data-slot="select-trigger"]`)
-      await page.raw.waitForSelector(CONTENT)
+      // a UI SDK popup renders in place, so it is inside the sheet's own DOM
+      await page.raw.waitForSelector(`${SHEET} ${CONTENT}`)
+      expect(await count(page, SHEET)).toBe(1)
+      // Escape closes the popup alone, not the sheet around it
+      await page.raw.keyboard.press('Escape')
+      await page.raw.waitForSelector(`${SHEET} ${CONTENT}`, { state: 'hidden' })
+      await page.settle()
       expect(await count(page, SHEET)).toBe(1)
     })
 

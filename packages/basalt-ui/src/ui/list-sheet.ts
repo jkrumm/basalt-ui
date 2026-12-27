@@ -19,8 +19,8 @@ const SheetBody = lazy(() => import('./overlay-sheet').then((m) => ({ default: m
 
 /**
  * A plain bottom sheet around a list part (`Select`, `Menu`, `Combobox`): it opens and closes with
- * the root's open state and holds the Base UI positioner and popup, so keyboard and screen-reader
- * behaviour stay the part's own. `height: 'tall'` fixes a searchable list's height so the sheet
+ * the root's open state and holds the part's own popup (a Base UI part its positioner too), so
+ * keyboard and screen-reader behaviour stay the part's own. `height: 'tall'` fixes a searchable list's height so the sheet
  * does not jump as the matches change. Written without JSX so `ui/` keeps one component module per
  * primitive; the body is `overlay-sheet`, loaded on demand.
  */

@@ -3275,7 +3275,8 @@
     :is([data-slot='select-trigger'], [data-slot='combobox-input']):not(
       :focus-visible,
       :focus-within,
-      [data-popup-open]
+      [data-popup-open],
+      [data-open]
     ) {
     border-color: var(--basalt-table-edit-line, transparent) !important;
     background-color: var(--basalt-table-edit-ground, transparent) !important;

@@ -1867,6 +1867,86 @@
       "manual": true,
       "note": "only for an onClick that calls event.preventDefault: drop the call, or keep it where the press should do nothing",
       "verify": "press such a trigger: it selects or opens as before"
+    },
+    {
+      "id": "ui-select-actionsRef",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/select#Select.actionsRef",
+      "note": "Select runs on UI SDK: the list is closed through open and onOpenChange",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-inputRef",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/select#Select.inputRef",
+      "note": "the hidden input is UI SDK's own",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-highlightItemOnHover",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/select#Select.highlightItemOnHover",
+      "note": "a pointer always highlights the row under it",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-onItemHighlighted",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/select#Select.onItemHighlighted",
+      "note": "UI SDK reports no highlight change",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-details",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/select",
+      "to": "onValueChange and onOpenChange report UI SDK's details",
+      "manual": true,
+      "note": "only for a callback that reads its second argument: details.isCanceled is details.canceled, reason names are UI SDK's (item-press, trigger-press, outside-press, escape-key, focus-out, reset), and a searchable Select still reports the Base UI shape until the Combobox moves",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-parts-props",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/select",
+      "to": "the parts of Select take UI SDK's props",
+      "manual": true,
+      "note": "only for the parts form: SelectContent takes side, align, sideOffset and container as before but no Base UI positioner or popup props, SelectContent's container is an element, not a ref, SelectTrigger and SelectItem take no nativeButton; a render prop is UI SDK's",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-parts-export",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/select#selectParts",
+      "to": "an object from the part's name to its data-slot",
+      "manual": true,
+      "note": "only for code that reads the list: use Object.keys(selectParts)",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-select-test-shims",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/select",
+      "to": "installDomShims() in the test preload",
+      "manual": true,
+      "note": "only for tests that open a Select: its list is a popover, which jsdom hides without the shims",
+      "verify": "run the tests"
     }
   ],
   "tokens": {
@@ -1980,6 +2060,31 @@
       "from": "[data-slot=\"table\"][data-look] and [data-slot=\"table-root\"][data-look]",
       "since": "3.0.0",
       "to": "[data-variant] on the same elements"
+    },
+    {
+      "since": "next",
+      "from": "data-popup-open on [data-slot=\"select-trigger\"] of a Select with no search",
+      "to": "data-open"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"option-row\"] in a Select with no search",
+      "to": "[data-slot=\"select-item\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"option-label\"] in a Select with no search",
+      "to": "[data-slot=\"select-item-text\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"option-group\"] in a Select with no search",
+      "to": "[data-slot=\"select-group\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"option-group-label\"] in a Select with no search",
+      "to": "[data-slot=\"select-group-label\"]"
     }
   ],
   "rules": []
