@@ -180,6 +180,16 @@ describe('StatCard', () => {
     expect(document.body.textContent).toContain('Could not load “Success rate”.')
   })
 
+  test('the line arm wraps a failed or empty card: its words are never truncated', () => {
+    render(<StatCard title="Profiles" value={null} phase={failed} />)
+    expect(q('[role="alert"]')?.innerHTML).not.toContain('truncate')
+    cleanup()
+    const cause = 'No runs have been recorded for this window yet, so there is nothing to count'
+    render(<StatCard title="Runs" value={null} empty={{ cause }} />)
+    const line = [...document.querySelectorAll('p')].find((p) => p.textContent === cause)
+    expect(line?.className).not.toContain('truncate')
+  })
+
   test('a number written as text keeps the display size; a word or a long figure steps down', () => {
     render(<StatCard title="Rate" value="98.2%" />)
     expect(q('[data-slot="stat-figure"] > span')?.className).not.toContain('@max-regular:text-lg')
