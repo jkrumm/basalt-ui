@@ -967,6 +967,8 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
       band: true,
       tooltipBelow: true,
       y: STRIP_AXIS,
+      // A strip has no value axis: its focused slot reads no y chip (a lone `1` on the cursor).
+      yAxis: false,
       xZones: ZX_ANCHOR,
       ...(yGutter !== undefined && { yGutter }),
       ...(bare && { bare: true, stripTooltip: true }),
