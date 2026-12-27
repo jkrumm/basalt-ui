@@ -227,7 +227,7 @@ export function EntityCell({
   mono = false,
   subMono = false,
   subLines,
-  oneLine = false,
+  wrap,
   image,
   id,
   tag,
@@ -251,11 +251,11 @@ export function EntityCell({
   subMono?: boolean
   /** The sub wraps instead of truncating: `'all'` whole, a number clamped to that many lines. */
   subLines?: DetailLines | undefined
-  /** The name never wraps, whatever the sheet's tier says. */
-  oneLine?: boolean
+  /** `false`: the name never wraps, whatever the sheet's tier says. `true`: it wraps in every tier. */
+  wrap?: boolean | undefined
 }): ReactNode {
   // a tagged two-line record keeps its title on one line: the chip never squeezes it into more
-  const single = oneLine || (stacked && tag !== undefined)
+  const single = wrap === false || (wrap !== true && stacked && tag !== undefined)
   // a one-line name's link is clipped to the name's box, so its own box ends where the ellipsis does;
   // the link and the clip around it both carry the block padding the 24 px hit floor (44 px on touch) asks, taken back by a negative margin
   const reach =
@@ -341,6 +341,7 @@ export function EntityCell({
       data-stacked={stacked ? '' : undefined}
       data-tagged={stacked && tag !== undefined ? '' : undefined}
       data-sub-lines={subLines === undefined ? undefined : ''}
+      data-wrap-name={wrap === true ? '' : undefined}
       className={cn('flex min-w-0 items-center', stacked ? 'gap-2.5' : 'gap-2')}
     >
       {face}

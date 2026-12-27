@@ -42,6 +42,23 @@ describe('entity name link', () => {
   })
 })
 
+describe('entity name wrap', () => {
+  const entity = (): Element | null => document.querySelector('[data-slot="table-entity"]')
+
+  test('is marked for the sheet only when asked', () => {
+    render(<Subject entity={{}} />)
+    expect(entity()?.hasAttribute('data-wrap-name')).toBe(false)
+    cleanup()
+    render(<Subject entity={{ wrap: true }} />)
+    expect(entity()?.hasAttribute('data-wrap-name')).toBe(true)
+  })
+
+  test('a tagged stacked name wraps when asked', () => {
+    render(<Subject entity={{ wrap: true, stacked: true, tag: () => ({ label: 'Paused' }) }} />)
+    expect(document.querySelector('[data-slot="table-entity-name"][data-one-line]')).toBeNull()
+  })
+})
+
 describe('entity sub line', () => {
   test('truncates to one line by default', () => {
     render(<Subject entity={{}} />)

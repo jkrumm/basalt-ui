@@ -2936,6 +2936,21 @@
     white-space: nowrap !important;
   }
 
+  /* `wrap: true`: the title's cell, lines and name give up the one line a phone card holds them to */
+  [data-slot='table-root'][data-phone]:not([data-virtual])
+    [data-slot='table-row']:not([data-group])
+    [data-slot='table-cell'][data-place]:has([data-wrap-name]) {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    & [data-wrap-name] {
+      height: auto !important;
+    }
+    & [data-wrap-name] [data-slot='table-entity-name'] {
+      white-space: normal !important;
+      overflow-wrap: break-word;
+    }
+  }
+
   /* and a stacked entity's two lines are one */
   [data-virtual] [data-slot='table-entity-lines'] {
     display: flex !important;
