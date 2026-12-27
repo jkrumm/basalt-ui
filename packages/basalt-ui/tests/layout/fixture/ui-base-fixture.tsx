@@ -14,9 +14,9 @@
  * - `ui-skel-block`: a skeleton with a `height` in px;
  * - `ui-card-plain` / `ui-card-link`: one inset in a flush card, without and with a leading `CardLink`;
  * - `ui-card-phase`: a linked card whose inset holds a `CardPhase` body and a raised button;
- * - `ui-picker`: a `Button` rendered as a `<label>` around a file input, which counts its clicks.
+ * - `ui-picker`: a `Button` that clicks a hidden file input beside it, which counts its clicks.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Button } from '../../../src/ui/button'
 import { createRoot } from 'react-dom/client'
 import { Card, CardLink, CardPhase, Inset } from '../../../src/ui/card'
@@ -29,12 +29,21 @@ const ROWS = (n: number) => Array.from({ length: n }, (_, i) => <p key={i}>Row {
 
 function Picker() {
   const [opened, setOpened] = useState(0)
+  const picker = useRef<HTMLInputElement>(null)
   return (
-    // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label is the Button's render target
-    <Button data-testid="ui-picker" data-opened={opened} render={<label />}>
-      Pick a file
-      <input type="file" className="sr-only" onClick={() => setOpened((n) => n + 1)} />
-    </Button>
+    <>
+      <Button data-testid="ui-picker" data-opened={opened} onClick={() => picker.current?.click()}>
+        Pick a file
+      </Button>
+      <input
+        ref={picker}
+        type="file"
+        tabIndex={-1}
+        aria-hidden
+        className="sr-only"
+        onClick={() => setOpened((n) => n + 1)}
+      />
+    </>
   )
 }
 

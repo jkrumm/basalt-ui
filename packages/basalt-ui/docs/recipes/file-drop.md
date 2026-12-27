@@ -4,13 +4,13 @@ use-when: a form takes a file from the person, by a picker first and by dropping
 ---
 
 `FileUpload` (`basalt-ui/ui/file-upload`) ships the picker and the drop zone: use it first. The transport, progress and limits stay the app's. This recipe is the hand-built fallback for a surface `FileUpload` does not fit.
-The picker is a `Button` rendered as a `<label>` around a visually hidden `<input type="file">`. The button is focusable and Enter or Space opens the dialog, so a keyboard and a screen reader never need the drop.
+A file picker is one focusable Button: Enter or Space opens the file dialog, so picking never requires a drop. The Button opens a visually hidden `<input type="file">` beside it. That input is out of the tab order and hidden from assistive technology, leaving the Button as the one keyboard and screen reader control.
 `label` is a required string: it names the control. Dropping is an enhancement on the wrapper, and `data-over` is the only state it draws.
 The recipe hands back `File[]` and holds none of them: validate the type and size where the app decides, and show the failure through the form's error.
 
 ```tsx
 import { Button } from 'basalt-ui/ui/button'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { DragEvent, ReactElement } from 'react'
 
 /** The label is required: it names the picker for a screen reader as well as for the eye. */
@@ -20,6 +20,7 @@ export function FileDrop(p: {
   onFiles: (files: File[]) => void
 }): ReactElement {
   const [over, setOver] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
   const drop = (event: DragEvent): void => {
     event.preventDefault()
     setOver(false)
@@ -36,20 +37,22 @@ export function FileDrop(p: {
       onDragLeave={() => setOver(false)}
       onDrop={drop}
     >
-      {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label is the Button's render target; its text and the input inside are its children */}
-      <Button variant="secondary" render={<label />}>
+      <Button variant="secondary" onClick={() => picker.current?.click()}>
         {p.label}
-        <input
-          type="file"
-          multiple
-          className="sr-only"
-          {...(p.accept !== undefined && { accept: p.accept })}
-          onChange={(event) => {
-            p.onFiles([...(event.currentTarget.files ?? [])])
-            event.currentTarget.value = '' // the same file picked again is a change
-          }}
-        />
       </Button>
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        tabIndex={-1}
+        aria-hidden
+        className="sr-only"
+        {...(p.accept !== undefined && { accept: p.accept })}
+        onChange={(event) => {
+          p.onFiles([...(event.currentTarget.files ?? [])])
+          event.currentTarget.value = '' // the same file picked again is a change
+        }}
+      />
     </div>
   )
 }
