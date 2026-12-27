@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "c42910e1f",
+      "source": "ba4dbc5a0",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 77253
+          "bytes": 112568
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 81288
+          "bytes": 102658
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 73461
+          "bytes": 105027
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 76562
+          "bytes": 94236
         },
         {
           "viewport": "phone",
@@ -858,7 +858,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 32231
+          "bytes": 58474
         },
         {
           "viewport": "phone",
@@ -867,7 +867,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 29980
+          "bytes": 45098
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 30752
+          "bytes": 54642
         },
         {
           "viewport": "phone",
@@ -885,7 +885,7 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 28714
+          "bytes": 41308
         }
       ]
     },
