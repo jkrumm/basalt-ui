@@ -2,9 +2,9 @@ import { MRR, PAYMENTS, TODAY } from "./data";
 import type { Payment, Plan } from "./data";
 
 /** The payments the hero's feed holds when the page loads: they are already part of the month's total. */
-export const SEEDED = 3;
+const SEEDED = 3;
 /** Two passes through the payments, then the afternoon starts over, so the figures stay believable. */
-export const CYCLE = PAYMENTS.length * 2;
+const CYCLE = PAYMENTS.length * 2;
 const MINUTE = 60_000;
 /** The afternoon the feed runs on: the made-up company's day, 14:00 UTC. */
 const OPENED = TODAY + 14 * 60 * MINUTE;
@@ -12,7 +12,7 @@ const OPENED = TODAY + 14 * 60 * MINUTE;
 export type LandedPayment = Payment & { id: string; at: number };
 
 /** The payment that lands on beat n (the list repeats), stamped a few minutes after the one before. */
-export function paymentAt(n: number): LandedPayment {
+function paymentAt(n: number): LandedPayment {
   const p = PAYMENTS[n % PAYMENTS.length] ?? PAYMENTS[0];
   return { ...p, id: `pay-${n}`, at: OPENED + n * 4 * MINUTE + (n % 3) * MINUTE };
 }

@@ -5,7 +5,7 @@ import { isApp, isChart, isRecipe } from "../../lib/previews";
 const FRAME = "min-w-0 rounded-card border border-border bg-card p-4";
 
 /** What stands where a preview is loading: a box of a chart's height. */
-export function PreviewFallback(): ReactElement {
+function PreviewFallback(): ReactElement {
   return <div className={`h-64 ${FRAME}`} />;
 }
 
