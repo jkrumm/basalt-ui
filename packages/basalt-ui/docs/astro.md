@@ -470,6 +470,16 @@ The build fails rather than overwrite a file the site has itself (`public/robots
 and on a `twins` folder that matches no page. Serve `.md` as `text/markdown; charset=utf-8`: nginx's
 `mime.types` does not know the extension.
 
+### Titles and descriptions
+
+The crawl build reports bad page titles and descriptions, and `headIssues` decides what happens. `'warn'`, the default, prints them in the build log. `'error'` fails the build with all of them and writes no crawl file.
+
+It checks for a title two pages share (compared without the site name), a shared or missing description, and a description over 160 characters, one line each with the paths. It never names `noindex` pages, redirects, the 404 or `disallow` paths, and does not check title length, headings, structured data or canonical addresses.
+
+```js
+basaltAstro({ crawl: { headIssues: 'error' } })
+```
+
 ## Page types
 
 Each page type is a recipe on shipped parts. The working copy of each is `apps/playground-astro/site/`
