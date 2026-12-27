@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui shot detect` no longer reports cut text on a DataTable phone card for the disclosure button''s touch hit area.'
+time: 2026-12-27T10:18:40.494279+01:00
+custom:
+    Issues: "12164"

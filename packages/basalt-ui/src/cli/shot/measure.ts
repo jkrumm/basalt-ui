@@ -460,12 +460,32 @@ export function measureAnchor(root: Element): Reading {
   // cutText: the innermost clipping box with a text run past one of its sides. A clipped decoration (a glow, a picture)
   // cuts no word; a scroller between the two keeps its text reachable.
   const cutText: string[] = []
+  // A box out of the flow (a control's 44 px `::after` hit area, a stretched link) widens `scrollWidth` and is no word.
+  const outOfFlow = (box: Element): boolean =>
+    [box, ...Array.from(box.querySelectorAll('*'))].some((el) =>
+      [null, '::before', '::after'].some((pseudo) => {
+        if (pseudo === null && el === box) return false
+        const s = getComputedStyle(el, pseudo)
+        if (pseudo !== null && (s.content === 'none' || s.content === 'normal')) return false
+        return shown(s) && (s.position === 'absolute' || s.position === 'fixed')
+      }),
+    )
   const cuts = clipping.filter((box) => {
-    // An ellipsis over words is a cut whatever overflowed, a pseudo-element's unit too.
+    // An ellipsis over words is a cut whatever overflowed, a pseudo-element's unit too, unless an out-of-flow box
+    // may be what overflowed: then the words decide, at the content edge the ellipsis sets in at.
     // A figure's ellipsis is craft-6/cut-figure's, read for the whole page.
-    if (getComputedStyle(box).textOverflow === 'ellipsis' && box.textContent?.trim())
-      return box.closest('[data-basalt-figure]') === null
-    const r = box.getBoundingClientRect()
+    const style = getComputedStyle(box)
+    const ellipsis = style.textOverflow === 'ellipsis' && !!box.textContent?.trim()
+    if (ellipsis && box.closest('[data-basalt-figure]') !== null) return false
+    if (ellipsis && !outOfFlow(box)) return true
+    const b = box.getBoundingClientRect()
+    const r = {
+      left:
+        b.left + (ellipsis ? (px(style.borderLeftWidth) || 0) + (px(style.paddingLeft) || 0) : 0),
+      right:
+        b.right -
+        (ellipsis ? (px(style.borderRightWidth) || 0) + (px(style.paddingRight) || 0) : 0),
+    }
     const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const holder = node.parentElement
@@ -480,10 +500,10 @@ export function measureAnchor(root: Element): Reading {
       if (scrolls) continue
       range.selectNodeContents(node)
       const t = range.getBoundingClientRect()
-      // Text wholly outside the box is hidden (a drawer off screen), not cut. An inline holder's box counts too: what a
-      // pseudo-element draws (a figure's unit) is in no text range.
+      // Text wholly outside the box is hidden (a drawer off screen), not cut; past an ellipsis edge it is cut. An inline
+      // holder's box counts too: what a pseudo-element draws (a figure's unit) is in no text range.
       const past = (b: DOMRect): boolean => b.right - r.right > 1 || r.left - b.left > 1
-      if (t.width <= 0 || t.right <= r.left || t.left >= r.right) continue
+      if (t.width <= 0 || t.right <= r.left || (!ellipsis && t.left >= r.right)) continue
       if (past(t) || (holder !== box && s.display.startsWith('inline') && past(h))) return true
     }
     return false
