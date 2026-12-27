@@ -388,7 +388,10 @@ export type ChartFocus<D> = {
    * as its legend highlight: that series at full strength, the others dimmed.
    */
   readonly series: string | null
-  /** Emphasises one series by key (`null` clears); a chart's legend hover writes it too. */
+  /**
+   * Emphasises one series by key (`null` clears); a chart's legend hover writes it too, and so does a
+   * pointer on one of its lines.
+   */
   readonly setSeries: (key: string | null) => void
   /**
    * The props of a list row that stands for one series of the chart (a key of its `series`):

@@ -16,9 +16,11 @@ import { Chart } from '@tanstack/charts/react/tooltip'
 import type { ChartProps } from '@tanstack/charts/react/tooltip'
 import type { ChartBounds, ChartValue } from '@tanstack/charts/types/core'
 import { renderChartSvg } from '@tanstack/charts/svg'
-import { useEffect, useMemo, useSyncExternalStore } from 'react'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useSyncExternalStore } from 'react'
+import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import type { CartesianDefinition } from './core/compile'
+import { lineAt } from './core/line-hit'
+import type { LineHitPoint } from './core/line-hit'
 import {
   drawnXAxisOf,
   measuredPlots,
@@ -60,6 +62,11 @@ export type ChartEngineProps = {
   onFocusDatum?: ((datum: unknown) => void) | undefined
   /** Told the plot's place in the box after every layout, px. */
   onFrame?: ((plot: ChartBounds) => void) | undefined
+  /**
+   * The mark ids of the drawn lines and who to tell which one the pointer is on (`null`: none).
+   * Told only of a change.
+   */
+  lineHover?: { lines: ReadonlySet<string>; onLine: (id: string | null) => void } | undefined
   /** A layer drawn over the plot, inside the chart box. */
   overlay?: ReactNode
   /** Told the size the chart was drawn at after every layout, as one value to compare. */
@@ -88,6 +95,51 @@ const HOST_STYLE: CSSProperties = {
   fontVariantNumeric: 'tabular-nums',
 }
 const COARSE_STYLE: CSSProperties = { ...HOST_STYLE, touchAction: 'pan-y' }
+
+/** How near a line a pointer must be to be on it, px: a mouse, a finger. */
+const LINE_REACH = 8
+const LINE_REACH_COARSE = 16
+
+/** Listens on the chart box and tells `lineHover` the line under the pointer. */
+function useLineHover(
+  hover: ChartEngineProps['lineHover'],
+  coarse: boolean,
+): {
+  box: RefObject<HTMLDivElement | null>
+  scene: RefObject<readonly LineHitPoint[]>
+} {
+  const box = useRef<HTMLDivElement>(null)
+  const scene = useRef<readonly LineHitPoint[]>([])
+  const on = useRef<string | null>(null)
+  const tell = useEffectEvent((id: string | null) => {
+    if (id === on.current) return
+    on.current = id
+    hover?.onLine(id)
+  })
+  const at = useEffectEvent((event: PointerEvent) => {
+    const chart = box.current?.querySelector('.basalt-chart')
+    if (!hover || !chart) return
+    const rect = chart.getBoundingClientRect()
+    const pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+    tell(lineAt(scene.current, hover.lines, pointer, coarse ? LINE_REACH_COARSE : LINE_REACH))
+  })
+  const active = hover !== undefined
+  useEffect(() => {
+    const element = box.current
+    if (!active || !element) return undefined
+    const leave = (): void => tell(null)
+    element.addEventListener('pointermove', at)
+    element.addEventListener('pointerdown', at)
+    element.addEventListener('pointerleave', leave)
+    return () => {
+      element.removeEventListener('pointermove', at)
+      element.removeEventListener('pointerdown', at)
+      element.removeEventListener('pointerleave', leave)
+      leave()
+    }
+  }, [active])
+  return { box, scene }
+}
 
 /** How far the box may be from the width the server drew for before the picture is parked, px. */
 const DRAWN_SLACK = 2
@@ -141,8 +193,10 @@ export function ChartEngine({
   onFrame,
   overlay,
   onSize,
+  lineHover,
   frame: stated,
 }: ChartEngineProps): ReactElement {
+  const { box, scene } = useLineHover(lineHover, coarse)
   useEffect(() => {
     if (!onPlot) return
     watchPlotReads(definition, () => {
@@ -159,6 +213,7 @@ export function ChartEngine({
     () =>
       onPlot &&
       ((context) => {
+        scene.current = context.scene.points
         const sizes = plotSizesOf(context.scene)
         recordPlots(definition, sizes, drawnXAxisOf(context.scene))
         if (readsPlot(definition)) onPlot(sizes)
@@ -167,7 +222,7 @@ export function ChartEngine({
         onFrame?.(context.scene.chart)
         onSize?.(`${context.scene.width}x${context.scene.height}`)
       }),
-    [onPlot, onPlotLeft, onFrame, onSize, definition],
+    [onPlot, onPlotLeft, onFrame, onSize, definition, scene],
   )
   const enclosing = useServerFrame()
   const frame = stated ?? enclosing
@@ -195,7 +250,7 @@ export function ChartEngine({
     },
   }
   return (
-    <ChartBox height={height}>
+    <ChartBox ref={box} height={height}>
       <Chart {...props} />
       {overlay}
     </ChartBox>
