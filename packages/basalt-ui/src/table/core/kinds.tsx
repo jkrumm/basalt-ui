@@ -761,7 +761,8 @@ export type Col<T> = {
   /**
    * The table's state schema, read off its column list: ids, kinds and a status column's options, so
    * `tableCodec` writes and reads only what the columns hold. Build the list at module scope and pass
-   * the same list to `useDataTable`; a codec over other columns does not compile there.
+   * the same list, or one that adds columns to it, to `useDataTable`: a codec over a column the list
+   * lacks does not compile there, and an added column has no sort and no column filter.
    */
   codec<C extends readonly KindColumn<T, string, string>[]>(
     columns: C,

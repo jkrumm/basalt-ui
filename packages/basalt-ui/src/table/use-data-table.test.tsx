@@ -12,11 +12,12 @@ import { Page } from '../page/page'
 import { PageAside } from '../page/page-aside'
 import { installLayoutDoubles, restoreLayoutDoubles, setWidth } from '../page/page.test-support'
 import { tableEngine } from './core/features'
+import { tableCodec } from './core/codec'
 import { col } from './core/kinds'
 import { useMemoryHandle } from './core/state'
 import { DataTable } from './parts/data-table'
 import { modelOf, useDataTable } from './use-data-table'
-import type { BulkTarget, UseDataTable } from './contract'
+import type { BulkTarget, ColumnKeysOf, StateHandle, TableState, UseDataTable } from './contract'
 import { settle } from '../../tests/support/settle'
 
 beforeEach(installLayoutDoubles)
@@ -1390,5 +1391,38 @@ describe('a page multi filter whose default is not empty', () => {
       />,
     )
     expect(names()).toHaveLength(3)
+  })
+})
+
+describe('a codec that holds only some of the columns', () => {
+  test('a column beyond it offers no sort; a held one does', () => {
+    const c = col<Row>()
+    const fixed = [c.text('name', { header: 'Name', filter: 'text' })]
+    const codec = tableCodec(c.codec(fixed))
+    function Partial(): ReactElement {
+      const memory = useMemoryHandle()
+      const t = useDataTable({
+        id: 'partial-codec',
+        label: 'Rows',
+        columns: [...fixed, c.money('amount', { currency: 'EUR', header: 'Amount' })],
+        data: ROWS,
+        getRowId: (r) => r.id,
+        mode: { kind: 'client' },
+        state: { ...memory, codec } as unknown as StateHandle<
+          TableState<ColumnKeysOf<typeof fixed>>
+        >,
+      })
+      return <DataTable table={t} />
+    }
+    render(<Partial />)
+    const sortItem = { name: 'Sort ascending' }
+    fireEvent.click(headerButton('Amount (EUR)'))
+    expect(screen.queryByRole('menuitemradio', sortItem)).toBeNull()
+    expect(
+      screen.getByRole('columnheader', { name: /^Amount/ }).getAttribute('aria-sort'),
+    ).toBeNull()
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+    fireEvent.click(headerButton('Name'))
+    expect(screen.getByRole('menuitemradio', sortItem)).toBeDefined()
   })
 })

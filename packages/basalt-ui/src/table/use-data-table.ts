@@ -40,6 +40,8 @@ import type {
   TableEscape,
   TableState,
   BuiltinLayout,
+  ColumnKeys,
+  ColumnKeysOf,
   TableLayoutSpec,
   TableRequest,
   Totals,
@@ -52,6 +54,7 @@ import { bodyItems, toggled } from './parts/group-row-model'
 import { treeItems } from './parts/tree-row-model'
 import type { TreeInfo } from './parts/tree-row-model'
 import type { BodyItem } from './parts/group-row-model'
+import type { TableCodec } from './core/codec'
 import { tableEngine } from './core/features'
 import { constructFilterFn, dayOf, toColumnFilters } from './core/filters'
 import type { FilterFn, RangeDomain } from './core/filters'
@@ -571,9 +574,10 @@ export function useDataTable<
   T,
   const F extends readonly unknown[] = readonly [],
   C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[],
+  K extends ColumnKeys = ColumnKeysOf<C>,
 >(
   // The second member carries `T` from the columns, so a table whose data is still loading infers it.
-  options: UseDataTable<T, F, C> & { columns: readonly KindColumn<T, string, string>[] },
+  options: UseDataTable<T, F, C, K> & { columns: readonly KindColumn<T, string, string>[] },
 ): DataTableInstance<T> {
   const { mode, getRowId, columns } = options
   const t = useMessages(table, common)
@@ -601,7 +605,14 @@ export function useDataTable<
   // language, so every part below sees plain text.
   const locale = useIntl().locale
   const words = { yes: t('common.yes'), no: t('common.no') }
-  const specs = columns.map((column: KindColumn<T>) => specAt(specOf(column), locale, words))
+  // A URL handle holds the columns of its codec; any other column has no state to sort or filter by.
+  const held = (options.state as { codec?: Partial<TableCodec> } | undefined)?.codec?.['~columns']
+  const specs = columns.map((column: KindColumn<T>) => {
+    const spec = specAt(specOf(column), locale, words)
+    return held === undefined || held.includes(spec.id)
+      ? spec
+      : { ...spec, sort: null, filter: null }
+  })
   const rowActions = specs.find((spec) => spec.kind === 'actions')?.actions
   const known = new Set(specs.map((spec) => spec.id))
 

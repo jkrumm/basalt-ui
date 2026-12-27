@@ -12,7 +12,8 @@ slots: []
 
 The URL codec of a table: `field.composite(tableCodec(schema))` makes the whole table state one
 route field. The schema comes from `c.codec(columns)`, read off the table's own column list, so the
-field's handle is typed by those columns and `useDataTable` takes it only over the same ones.
+field's handle is typed by those columns and `useDataTable` takes it only over a list that has them
+all; a column beyond them has no sort and no column filter.
 
 ## Signature
 

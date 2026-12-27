@@ -4,6 +4,8 @@
  * the columns, and the codec is read off the same column list. One `@ts-expect-error` per bad line,
  * proven by `tsc --noEmit`; nothing runs.
  */
+import { defineControls } from '../router/controls/define'
+import { field } from '../router/controls/field'
 import { col } from './core/kinds'
 import { tableCodec } from './core/codec'
 import { useDataTable } from './use-data-table'
@@ -110,6 +112,26 @@ export function Valid(): void {
     mode: { kind: 'client' },
     group: { by: 'count' },
   })
+  // Columns named by data join the fixed ones the codec holds, as do fixed columns beyond it.
+  const declared: Record<string, string> = { a: 'A' }
+  const fixed = [c.entity('payee'), c.status('state', { options: ['open', 'paid'] })]
+  const fixedSearch = defineControls({
+    id: 't',
+    scope: 'page',
+    fields: { table: field.composite(tableCodec(c.codec(fixed))) },
+  })
+  useDataTable({
+    ...base,
+    columns: [...fixed, ...Object.keys(declared).map((key) => c.text('payee', { id: key }))],
+    mode: { kind: 'client' },
+    state: fixedSearch.field.table,
+  })
+  useDataTable({
+    ...base,
+    columns: [...fixed, c.number('amount', { id: 'count' })],
+    mode: { kind: 'client' },
+    state: fixedSearch.field.table,
+  })
   // An explicit row type keeps the ids loose.
   useDataTable<Booking>({ ...base, columns, mode: { kind: 'client' }, group: { by: 'anything' } })
 }
@@ -131,9 +153,9 @@ export function Invalid(): void {
   })
   // @ts-expect-error group.by names a column of the table
   useDataTable({ ...base, columns, mode: { kind: 'client' }, group: { by: 'stat' } })
-  const other = [c.entity('payee')]
+  const other = [c.entity('payee'), c.number('amount', { id: 'elsewhere' })]
   const otherHandle = {} as StateHandle<TableState<ColumnKeysOf<typeof other>>>
-  // @ts-expect-error the state handle comes from a codec over the same columns
+  // @ts-expect-error the codec holds a column the table does not have
   useDataTable({ ...base, columns, mode: { kind: 'client' }, state: otherHandle })
   useDataTable({
     ...base,

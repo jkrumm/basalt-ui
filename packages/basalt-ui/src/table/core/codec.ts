@@ -42,6 +42,8 @@ export type Raw = Record<string, unknown>
 export type TableCodec<K extends ColumnKeys = ColumnKeys> = {
   readonly kind: 'composite'
   readonly fallback: TableState<K>
+  /** Internal: the column ids the state can hold, which `useDataTable` reads off the handle. */
+  readonly '~columns'?: readonly string[]
   params(key: string): readonly string[]
   decode(key: string, search: Raw): TableState<K> | undefined
   encode(key: string, value: TableState<K>): Raw
@@ -264,7 +266,8 @@ const sortText = (s: { id: string; desc: boolean }): string => `${s.id}.${s.desc
 /**
  * The URL codec of a table: `field.composite(tableCodec(schema))` makes the whole table state one
  * route field. The schema comes from `c.codec(columns)`, read off the table's own column list, so the
- * field's handle is typed by those columns and `useDataTable` takes it only over the same ones.
+ * field's handle is typed by those columns and `useDataTable` takes it only over a list that has them
+ * all; a column beyond them has no sort and no column filter.
  *
  * @useWhen search, filters, sort and page of the table belong in the URL (a shared or saved view)
  * @neverWhen the table keeps its own memory (omit `state` on `useDataTable`)
@@ -327,6 +330,7 @@ function looseCodec(schema: TableSchema, options?: TableCodecOptions): TableCode
   return {
     kind: 'composite',
     fallback,
+    '~columns': Object.keys(schema.kinds),
     params: () => owned,
     decode(_key, search) {
       if (!owned.some((param) => search[param] !== undefined)) return undefined
