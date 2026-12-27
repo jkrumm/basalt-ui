@@ -78,11 +78,13 @@ export function sortFiles(
   incoming: readonly File[],
   current: readonly File[],
   { tokens, multiple, maxSize, maxFiles }: Limits,
+  /** Places already used by files the caller does not hold as `File`s. */
+  taken = 0,
 ): { accepted: File[]; rejected: FileRejection[] } {
   const accepted: File[] = []
   const rejected: FileRejection[] = []
   const capacity = multiple ? (maxFiles ?? Infinity) : 1
-  const room = multiple ? capacity - current.length : capacity
+  const room = multiple ? capacity - current.length - taken : capacity
   for (const file of incoming) {
     if (!matchesAccept(file, tokens)) {
       rejected.push({ file, reason: 'type' })

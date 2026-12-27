@@ -98,6 +98,10 @@ const KEPT_APART: { keys: string[]; reason: string }[] = [
       'the name of the time field in a date picker, and the header of a time column in a list',
   },
   {
+    keys: ['ai.composerFailed', 'lists.stepFailed'],
+    reason: 'a file whose upload failed, and a step of a list: languages agree with another noun',
+  },
+  {
     keys: ['ai.toolShowAll', 'common.showAll'],
     reason: 'uncuts one long text in a tool step, where the other brings back every item of a list',
   },

@@ -124,6 +124,30 @@ layout('composer at phone width', () => {
     }
   })
 
+  test('the app’s list shows its states, holds the send and fits', async () => {
+    const page = await open()
+    const { raw } = page
+    await raw.click('[data-testid="switch"]')
+    await raw.fill(BOX, 'What do these show?')
+    const send = raw.getByRole('button', { name: 'Send' })
+    expect(await send.isDisabled()).toBe(true)
+    expect(await overflow(page)).toBe(0)
+    const shots = process.env['COMPOSER_SHOTS']
+    if (shots !== undefined)
+      for (const theme of ['light', 'dark']) {
+        await raw.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme)
+        await raw.locator('[data-slot="composer"]').screenshot({
+          path: `${shots}/composer-states-${theme}.png`,
+          animations: 'disabled',
+        })
+      }
+    await raw.getByRole('button', { name: 'Retry whiteboard.png' }).click()
+    await raw
+      .getByRole('button', { name: 'Remove a-long-photo-name-from-the-camera-roll.png' })
+      .click()
+    expect(await send.isDisabled()).toBe(false)
+  })
+
   test('Backspace in the empty box takes a chip off', async () => {
     const page = await open()
     expect(await page.raw.locator(ABOUT).count()).toBe(2)

@@ -11,7 +11,8 @@ slots: [composer, composer-about, composer-files, composer-footer, composer-inpu
 # Composer
 
 A message box: a growing textarea over a footer of add, mention, model and send. Text, mentions
-and files come back to `onSend` as data.
+and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
+takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
 
 ## Signature
 
@@ -28,13 +29,13 @@ Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeho
   tall?: boolean  // Starts the box three lines high instead of two, for a message that invites long text
   mentions?: ComposerMentions<Value>  // Turns on `@` mentions over these options
   add?: readonly ComposerAddItem[]  // The add menu's entries
-  files?: ComposerFiles  // Turns on attachments: the add menu, and files pasted or dropped on the box
+  files?: ComposerFiles  // Turns on attachments (add menu, paste, drop); with `value`, `onRemove` and `onRetry` the app keeps the list
   model?: ModelPickerProps  // A model picker in the footer
   disabled?: boolean
   className?: string  // Layout only (`w-full`, `max-w-3xl`)
 ```
 
-`ComposerMessage`, `ComposerProps`, `ComposerStatus`, `ModelPickerProps` import from `basalt-ui/ai`: `import type { ComposerMessage, ComposerProps, ComposerStatus, ModelPickerProps } from 'basalt-ui/ai'`.
+`ComposerFiles`, `ComposerMessage`, `ComposerProps`, `ComposerStatus`, `ModelPickerProps` import from `basalt-ui/ai`: `import type { ComposerFiles, ComposerMessage, ComposerProps, ComposerStatus, ModelPickerProps } from 'basalt-ui/ai'`.
 
 ## Example
 

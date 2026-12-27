@@ -3,6 +3,7 @@ import { StrictMode, useState } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Composer } from 'basalt-ui/ai'
+import type { ComposerAttachment } from 'basalt-ui/ai'
 
 const FIGURES = [
   { id: 'revenue', label: 'Revenue, last 30 days' },
@@ -14,6 +15,11 @@ function Fixture(): ReactElement {
   const [drafts, setDrafts] = useState({ a: '', b: '' })
   const [chat, setChat] = useState<'a' | 'b'>('a')
   const [ids, setIds] = useState(FIGURES.map((f) => f.id))
+  const [attached, setAttached] = useState<readonly ComposerAttachment[]>([
+    { id: '1', name: 'receipt.png' },
+    { id: '2', name: 'a-long-photo-name-from-the-camera-roll.png', status: 'uploading' },
+    { id: '3', name: 'whiteboard.png', status: 'failed', error: 'The upload timed out.' },
+  ])
   const about = FIGURES.filter((f) => ids.includes(f.id)).map((f) => ({
     ...f,
     onRemove: () => setIds((now) => now.filter((id) => id !== f.id)),
@@ -31,7 +37,26 @@ function Fixture(): ReactElement {
         defaultValue={drafts[chat]}
         onDraftChange={(text) => setDrafts((now) => ({ ...now, [chat]: text }))}
         about={about}
-        files={{ accept: 'image/*', maxSize: 1000 }}
+        // The second chat keeps its own list, as an app that uploads before the send does.
+        files={
+          chat === 'a'
+            ? { accept: 'image/*', maxSize: 1000 }
+            : {
+                accept: 'image/*',
+                maxSize: 1000,
+                value: attached,
+                onFiles: (files) =>
+                  setAttached((now) => [
+                    ...now,
+                    ...files.map((f) => ({ id: f.name, name: f.name })),
+                  ]),
+                onRemove: (id) => setAttached((now) => now.filter((f) => f.id !== id)),
+                onRetry: (id) =>
+                  setAttached((now) =>
+                    now.map((f) => (f.id === id ? { id: f.id, name: f.name } : f)),
+                  ),
+              }
+        }
         tall
         onSend={() => undefined}
       />
