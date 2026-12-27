@@ -5,6 +5,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { checkboxGroupVariants, checkboxVariants } from './checkbox'
+import { radioGroupVariants } from './radio-group'
 import { requiresCheckbox, requiresGroup } from './checkbox.guard'
 
 type CalledCheckbox = Parameters<typeof requiresCheckbox>[0]
@@ -30,6 +31,12 @@ describe('checkbox guard', () => {
     expect(requiresGroup({ value: ['a'] })).toEqual({ value: ['a'] })
     expect(requiresCheckbox({ checked: true, value: 'a' })).toEqual({ checked: true, value: 'a' })
     expect(checkboxGroupVariants()).toContain('flex-col')
+    // The two groups share one layout law, and each module keeps its own table.
+    for (const variant of ['list', 'card', 'tile'] as const)
+      for (const orientation of ['vertical', 'horizontal'] as const)
+        expect(checkboxGroupVariants({ variant, orientation })).toBe(
+          radioGroupVariants({ variant, orientation }),
+        )
     expect(checkboxVariants()).toContain('after:size-6')
   })
 })

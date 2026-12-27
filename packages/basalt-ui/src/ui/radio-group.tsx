@@ -9,8 +9,9 @@ import { ChoiceCard } from './choice-card'
 /**
  * The `RadioGroup` cva table. `list` stacks the options with one gap, wide enough on a coarse pointer
  * that no two 44 px hit areas overlap; `card` stacks choice cards; `tile` lays them in a wrapping
- * grid for options with a preview. Display belongs to the table, so a caller never re-lays the
- * group out.
+ * grid for options with a preview. `orientation: 'horizontal'` puts cards and tiles in one
+ * row of equal columns in a `@wide` box, and in two or three columns below it. Display belongs to the
+ * table, so a caller never re-lays the group out.
  *
  * @example
  * radioGroupVariants({ variant: 'card' }) // class string for a hand-built wrapper
@@ -19,11 +20,27 @@ export const radioGroupVariants = cva('', {
   variants: {
     variant: {
       list: 'flex flex-col gap-2 pointer-coarse:gap-7',
-      card: 'flex flex-col gap-2',
-      tile: 'grid grid-cols-1 gap-2 @narrow:grid-cols-2 @regular:grid-cols-3 @wide:grid-cols-4',
+      card: '',
+      tile: '',
     },
+    orientation: { vertical: '', horizontal: '' },
   },
-  defaultVariants: { variant: 'list' },
+  compoundVariants: [
+    { variant: 'card', orientation: 'vertical', className: 'flex flex-col gap-2' },
+    {
+      variant: 'tile',
+      orientation: 'vertical',
+      className:
+        'grid grid-cols-1 gap-2 @narrow:grid-cols-2 @regular:grid-cols-3 @wide:grid-cols-4',
+    },
+    {
+      variant: ['card', 'tile'],
+      orientation: 'horizontal',
+      className:
+        'grid grid-cols-1 gap-2 @narrow:grid-cols-2 @regular:grid-cols-3 @wide:grid-flow-col @wide:auto-cols-fr @wide:grid-cols-none',
+    },
+  ],
+  defaultVariants: { variant: 'list', orientation: 'vertical' },
 })
 
 /**
@@ -61,11 +78,16 @@ export type ChoiceOption<Value = string> = {
 /** How a group draws its `options`: plain rows, stacked cards, or cards in a wrapping grid. */
 export type ChoiceVariant = 'list' | 'card' | 'tile'
 
+/** Which way cards and tiles run: down the box (default) or across it. */
+export type ChoiceOrientation = 'vertical' | 'horizontal'
+
 export type RadioGroupProps<Value = string> = Layout<BaseRadioGroup.Props<Value>> & {
   /** The choices, each a row with its label and description. When given, it replaces `children`. */
   options?: readonly ChoiceOption<Value>[]
   /** `list` (default) is plain rows; `card` and `tile` draw each option as a `ChoiceCard`. Needs `options`. */
   variant?: ChoiceVariant
+  /** `horizontal` lays cards and tiles in one row of equal columns, two or three below `@wide`. No effect on `list`. */
+  orientation?: ChoiceOrientation
 }
 export type RadioProps<Value = string> = Layout<Omit<BaseRadio.Root.Props<Value>, 'children'>>
 
@@ -73,7 +95,8 @@ export type RadioProps<Value = string> = Layout<Omit<BaseRadio.Root.Props<Value>
  * A group of radios on Base UI: one selected value, arrow keys move it in DOM order. Works with no
  * provider and joins a Base UI `Field` when wrapped in one. Name each radio with a wrapping
  * `<label>`, or give `options` and each row is labelled and described for you. `variant="card"` or
- * `"tile"` draws the options as selectable cards with a trailing value and a preview.
+ * `"tile"` draws the options as selectable cards with a trailing value and a preview, and
+ * `orientation="horizontal"` puts them side by side.
  *
  * @useWhen one value of a few (up to about five) that the user should see all at once
  * @neverWhen more than about five options (use Select), several values at once (use Checkbox), or a view switch (use Segmented)
@@ -91,16 +114,20 @@ export type RadioProps<Value = string> = Layout<Omit<BaseRadio.Root.Props<Value>
 export function RadioGroup<Value = string>({
   className,
   variant = 'list',
+  orientation = 'vertical',
   options,
   children,
   ...props
 }: RadioGroupProps<Value>): ReactElement {
+  // A tile grid and a horizontal row key their columns on the width their box is given, so they
+  // sit in a size container. That box takes `className`, so a caller's width is the one measured.
+  const contained = variant === 'tile' || (variant === 'card' && orientation === 'horizontal')
   const group = (
     <BaseRadioGroup
       {...props}
       data-slot="radio-group"
       data-variant={variant}
-      className={cn(radioGroupVariants({ variant }), className)}
+      className={cn(radioGroupVariants({ variant, orientation }), !contained && className)}
     >
       {options === undefined
         ? children
@@ -109,8 +136,7 @@ export function RadioGroup<Value = string>({
           ))}
     </BaseRadioGroup>
   )
-  // The tile grid keys its columns on the width its box is given, so it sits in a size container.
-  return variant === 'tile' ? <div className="@container min-w-0">{group}</div> : group
+  return contained ? <div className={cn('@container min-w-0', className)}>{group}</div> : group
 }
 
 /**
