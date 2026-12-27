@@ -2,6 +2,26 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.63.0](https://github.com/jkrumm/basalt-ui/compare/v3.62.0...v3.63.0) (2026-12-27)
+Import and filter names now say what they are, and display faults on phones and narrow charts are fixed. Two changes need an edit: some imports moved or were renamed, and `NavBadge` from `basalt-ui/router` is now a different type. Run `basalt-ui migrate` with your profile to find each use.
+
+
+### Breaking
+
+* cn and vars come from basalt-ui, combineQueries from basalt-ui/data, toSubmitErrors from basalt-ui/form; filterSlot and spec are now filters and filter. Run `basalt-ui migrate --from 3.62.0 --profile app` (or parts) to find each use. <!-- upstream: 11951 -->
+* `NavBadge` from `basalt-ui/router` is now the badge `AppShell badges` takes; type an `InnerNav` badge as `InnerNavItem['badge']`. Run `basalt-ui migrate --from 3.62.0 --profile app`. <!-- upstream: 12055 -->
+
+### Added
+
+* A nav dot takes `tone` (`warn` or `bad`), drawn in the rail, on the phone bar and in its lists, so a state no longer looks like "new". <!-- upstream: 12051 -->
+* `basaltAstro({ crawl })` reports a title or description two pages share, a missing description and one over 160 characters: a build warning by default, a failed build with `headIssues: "error"`. <!-- upstream: 12011 -->
+
+### Fixed
+
+* A phone card shows a date with its time whole: in a table whose second meta value is a dateTime column, the card's answering value now sits on the title line. <!-- upstream: 11946 -->
+* The lowest y tick label drawn inside a narrow chart's plot now stands 2 px higher, so it no longer cuts the x axis under it. <!-- upstream: 11948 -->
+* The command palette's result list fills the sheet on a phone or an upright tablet instead of stopping at 320 px. <!-- upstream: 12046 -->
+* The phone bar draws a count with `attention` in the warn color, apart from a plain count. <!-- upstream: 12055 -->
 ## [3.62.0](https://github.com/jkrumm/basalt-ui/compare/v3.61.0...v3.62.0) (2026-12-26)
 This release fixes code blocks, chats and charts, and lets a page declare a short reading pane to the screenshot check. A code block's first highlighting no longer freezes WebKit, the wheel over a chat's latest button scrolls the thread, and Enter selects a chart's focused datum.
 

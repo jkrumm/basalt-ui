@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "cards-combine-queries-data",
-      "since": "next",
+      "since": "3.63.0",
       "kind": "moved",
       "from": "basalt-ui/cards#combineQueries",
       "to": "basalt-ui/data#combineQueries",

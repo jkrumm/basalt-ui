@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'cn and vars come from basalt-ui, combineQueries from basalt-ui/data, toSubmitErrors from basalt-ui/form; filterSlot and spec are now filters and filter. Run `basalt-ui migrate --from 3.62.0 --profile app` (or parts) to find each use.'
-time: 2026-12-27T00:59:55.926661+01:00
-custom:
-    Issues: "11951"

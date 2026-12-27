@@ -1,5 +1,0 @@
-kind: Fixed
-body: The command palette's result list fills the sheet on a phone or an upright tablet instead of stopping at 320 px.
-time: 2026-12-27T01:20:23.002297+01:00
-custom:
-    Issues: "12046"

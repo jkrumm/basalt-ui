@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'The phone bar draws a count with `attention` in the warn color, apart from a plain count.'
-time: 2026-12-27T01:21:44.024082+01:00
-custom:
-    Issues: "12055"

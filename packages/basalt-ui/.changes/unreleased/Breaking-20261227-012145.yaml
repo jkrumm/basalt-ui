@@ -1,5 +1,0 @@
-kind: Breaking
-body: '`NavBadge` from `basalt-ui/router` is now the badge `AppShell badges` takes; type an `InnerNav` badge as `InnerNavItem[''badge'']`. Run `basalt-ui migrate --from 3.62.0 --profile app`.'
-time: 2026-12-27T01:21:45.202315+01:00
-custom:
-    Issues: "12055"

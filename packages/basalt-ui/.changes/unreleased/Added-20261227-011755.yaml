@@ -1,5 +1,0 @@
-kind: Added
-body: '`basaltAstro({ crawl })` reports a title or description two pages share, a missing description and one over 160 characters: a build warning by default, a failed build with `headIssues: "error"`.'
-time: 2026-12-27T01:17:55.84602+01:00
-custom:
-    Issues: "12011"

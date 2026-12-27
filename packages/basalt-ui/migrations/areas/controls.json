@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "ctl-filter-slot-filters",
-      "since": "next",
+      "since": "3.63.0",
       "kind": "renamed",
       "from": "basalt-ui/controls#filterSlot",
       "to": "basalt-ui/controls#filters",
@@ -15,7 +15,7 @@
     },
     {
       "id": "ctl-spec-filter",
-      "since": "next",
+      "since": "3.63.0",
       "kind": "renamed",
       "from": "basalt-ui/controls#spec",
       "to": "basalt-ui/controls#filter",
@@ -26,7 +26,7 @@
     },
     {
       "id": "ctl-to-submit-errors-form",
-      "since": "next",
+      "since": "3.63.0",
       "kind": "moved",
       "from": "basalt-ui/controls#toSubmitErrors",
       "to": "basalt-ui/form#toSubmitErrors",

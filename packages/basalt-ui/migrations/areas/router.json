@@ -145,7 +145,7 @@
     },
     {
       "id": "router-nav-badge-shell",
-      "since": "next",
+      "since": "3.63.0",
       "kind": "replace",
       "from": "basalt-ui/router#NavBadge",
       "to": "NavBadge is now the badge `AppShell badges` takes; type an `InnerNav` badge as `InnerNavItem['badge']` from basalt-ui/page",

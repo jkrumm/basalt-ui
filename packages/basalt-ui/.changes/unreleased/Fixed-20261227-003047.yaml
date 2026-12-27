@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A phone card shows a date with its time whole: in a table whose second meta value is a dateTime column, the card''s answering value now sits on the title line.'
-time: 2026-12-27T00:30:47.938267+01:00
-custom:
-    Issues: "11946"

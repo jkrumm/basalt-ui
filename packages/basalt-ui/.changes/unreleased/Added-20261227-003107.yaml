@@ -1,5 +1,0 @@
-kind: Added
-body: A nav dot takes `tone` (`warn` or `bad`), drawn in the rail, on the phone bar and in its lists, so a state no longer looks like "new".
-time: 2026-12-27T00:31:07.686932+01:00
-custom:
-    Issues: "12051"
