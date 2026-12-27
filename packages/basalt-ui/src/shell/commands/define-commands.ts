@@ -96,11 +96,6 @@ export type ShellTextKey =
   | 'shell.groupNavigate'
   | 'shell.groupGeneral'
 
-/** The palette's name, its dialog title; the same word the palette's chord carries in a list. */
-export function paletteName(text: (key: ShellTextKey) => string): string {
-  return text('shell.commandPalette')
-}
-
 /** The shortcut list's name, its dialog title. */
 export function shortcutsName(text: (key: ShellTextKey) => string): string {
   return text('shell.keyboardShortcuts')

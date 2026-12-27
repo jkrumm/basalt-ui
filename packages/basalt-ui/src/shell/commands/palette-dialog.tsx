@@ -24,7 +24,7 @@ import { ChordKeys } from '../../core/chord-keys'
 import { LabelText } from '../../core/label-text'
 import { Marked } from '../../core/marked'
 import type { CommandPaletteProps } from './command-palette'
-import { SHELL_TOGGLE_RAIL, commandLabel, groupName, paletteName } from './define-commands'
+import { SHELL_TOGGLE_RAIL, commandLabel, groupName } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
 import type { PaletteResult, PaletteRow, PaletteSource, ShownResult } from './palette-sources'
 import { defaultRank, orderByMatch } from './rank'
@@ -319,7 +319,7 @@ export function CommandPaletteView({
             aria-label={t('shell.preview')}
             // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region takes focus so the keyboard can scroll it
             tabIndex={0}
-            className="min-h-0 min-w-0 overflow-y-auto border-l border-border pl-4 text-sm wrap-break-word"
+            className="min-h-0 min-w-0 overflow-y-auto border-l border-border pt-2.5 pl-4 text-sm wrap-break-word"
           >
             {previewRow !== undefined && preview(previewRow, query.trim())}
           </section>
@@ -344,7 +344,7 @@ export function CommandPaletteView({
     <Dialog open={shown} onOpenChange={setOpen}>
       {/* Anchored near the top, not centred: the list changes height with the query, the field stays put. */}
       <DialogContent
-        title={paletteName(t)}
+        title={t('common.search')}
         {...(wide && { size: 'wide' as const })}
         initialFocus={focusSearch}
         className="mt-[10dvh] max-h-[calc(90dvh-2rem)] self-start"
