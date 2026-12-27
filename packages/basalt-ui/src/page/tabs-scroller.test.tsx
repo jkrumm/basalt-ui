@@ -133,6 +133,16 @@ describe('TabsScroller and a late count', () => {
     expect(scroll).toBe(0)
   })
 
+  test('marks the start edge only while tabs sit behind it', async () => {
+    strip(100)
+    await settle()
+    const home = document.querySelector('[data-slot="page-bar-tabs"]')!
+    drag(20)
+    await settle({ until: () => expect(home.hasAttribute('data-more-left')).toBe(true) })
+    drag(0)
+    await settle({ until: () => expect(home.hasAttribute('data-more-left')).toBe(false) })
+  })
+
   test('keeps the selected tab whole after a scroll that left it in view', async () => {
     strip(100)
     await settle()
