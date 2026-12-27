@@ -155,7 +155,8 @@ export type DefinedNav = AnyNavConfig & { readonly [builtByDefineNav]: true }
 /**
  * One badge per row: a count (optionally attention-tinted) or a dot, never both. A dot's `label` is
  * what it means, said after the row's name ("Settings, connection lost"); never drawn. Without one
- * the phone bar says "new". A dot's `tone` colors it for a state (`warn` or `bad`); give it a
+ * the phone bar says "new". On the phone bar, where every count is filled, an attention count takes
+ * the warn color. A dot's `tone` colors it for a state (`warn` or `bad`); give it a
  * `label` too, so the state is not told by color alone.
  */
 export type NavBadge =
