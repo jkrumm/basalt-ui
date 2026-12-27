@@ -1513,15 +1513,17 @@ function keyed<T>(
 }
 
 /**
- * The column factory, typed by the row. Call it at module scope; it carries `T` and nothing else. The
- * column plan is silent in a production build, so know its three rules: more than two priority 1 columns
- * demote to 2 by declaration order, the identity column first; a visible width sum above 1800 px stays
- * reduced, so priority 3 never shows; and above 800 px of priority 1 and 2 the trailing priority 2
- * columns demote to 3. Dev builds warn, and the toolbar's Display list says from which width a priority 3
- * column draws (or that it never does); `basalt-ui shot detect` names a column hidden at 1800 px or
- * missing from every phone card (`craft-6/hidden-column`). The folding is the reading look's: a
- * fixed matrix that must draw every column takes `variant: 'grid'` on `useDataTable`, which scrolls
- * sideways beside a pinned identity column (`columnMenu: false` drops the header menu).
+ * The column factory, typed by the row. Call it at module scope; it carries `T` and nothing else. The column
+ * plan is silent in a production build, so know its three rules: more than two priority 1 columns demote to 2
+ * by declaration order, the identity column first. The identity column is the first `entity` column, else the
+ * first that is not `actions`; it always draws, so `show: false` on it does nothing, and a hidden column
+ * declared before the one you meant takes the identity slot. A visible width sum above 1800 px stays reduced,
+ * so priority 3 never shows; and above 800 px of priority 1 and 2 the trailing priority 2 columns demote to 3.
+ * Dev builds warn, and the toolbar's Display list says from which width a priority 3 column draws (or that it
+ * never does); `basalt-ui shot detect` names a column hidden at 1800 px or missing from every phone card
+ * (`craft-6/hidden-column`). The folding is the reading look's: a fixed matrix that must draw every column
+ * takes `variant: 'grid'` on `useDataTable`, which scrolls sideways beside a pinned identity column
+ * (`columnMenu: false` drops the header menu).
  *
  * @useWhen declaring the columns of a v3 data table: each column is a kind (`entity`, `money`, `status`, ...)
  * @neverWhen the table is static with no sort, filter, page or selection (use `ui/table`), or a cell needs free markup (`cell` is the recorded seam for a value no kind fits)
