@@ -1,0 +1,9 @@
+{
+  "reason": "Issue 12295: a stacked BarList row prints a sentence per part; the cards family closure carries it",
+  "by": {
+    "family:cards.visible": 4043,
+    "family:cards.idle": 3994,
+    "family:cards.load": 3994,
+    "family:cards.only": 3994
+  }
+}
