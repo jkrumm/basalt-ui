@@ -7,6 +7,8 @@ const CHANGELOG = join(process.cwd(), "../../packages/basalt-ui/CHANGELOG.md");
 
 type Group = { label: string; items: string[] };
 type Parsed = { release: SiteRelease; lead: string[]; groups: Group[] };
+/** A release, plus the change its lead was taken from and no longer lists. */
+export type Release = SiteRelease & { lifted?: { label: string; item: string } };
 
 /** A version heading, semantic-release's and changie's: `## [3.0.0](url) (day) — title` or `# 0.1.0 (day)`. */
 const HEADING =
@@ -39,14 +41,19 @@ const rank = (group: Group): number => {
 };
 
 /** A release's lead is its own paragraph; without one, its first change, which then leaves its group. */
-function withLead({ release, lead, groups }: Parsed): SiteRelease {
+function withLead({ release, lead, groups }: Parsed): Release {
   const listed = groups.filter((group) => group.items.length > 0);
   let summary = plain(lead.join(" "));
-  if (summary === "")
-    summary = listed.toSorted((a, b) => rank(a) - rank(b))[0]?.items.shift() ?? "";
+  let lifted: Release["lifted"];
+  if (summary === "") {
+    const first = listed.toSorted((a, b) => rank(a) - rank(b))[0];
+    summary = first?.items.shift() ?? "";
+    if (first !== undefined) lifted = { label: first.label, item: summary };
+  }
   return {
     ...release,
     ...(summary && { summary }),
+    ...(lifted && { lifted }),
     groups: listed.filter((group) => group.items.length > 0),
   };
 }
@@ -56,7 +63,7 @@ function withLead({ release, lead, groups }: Parsed): SiteRelease {
  * `###` group per kind or area, a `*` or `-` line per entry. A `<details>` block, the release's raw
  * commit list, is not read.
  */
-export function releases(count = Number.POSITIVE_INFINITY, path = CHANGELOG): SiteRelease[] {
+export function releases(count = Number.POSITIVE_INFINITY, path = CHANGELOG): Release[] {
   const found: Parsed[] = [];
   let current: Parsed | undefined;
   let group: Group | undefined;
@@ -110,4 +117,25 @@ export function releases(count = Number.POSITIVE_INFINITY, path = CHANGELOG): Si
     } else entry = false;
   }
   return found.map(withLead);
+}
+
+/** Whether an entry opens on the name as a whole word: "Scatter: …" does, "Scatterplot …" does not. */
+const opensOn = (item: string, name: string): boolean =>
+  item.startsWith(name) && !/^[\w-]/.test(item.slice(name.length));
+
+/** The part the newest release leads with: one that opens an Added entry, else a Changed one. */
+export function featuredPart(
+  all: readonly Release[],
+  names: readonly string[],
+): string | undefined {
+  const [newest] = all;
+  for (const label of ["Added", "Changed"]) {
+    const lifted = newest?.lifted?.label === label ? [newest.lifted.item] : [];
+    const listed = newest?.groups?.find((group) => group.label === label)?.items ?? [];
+    for (const item of [...lifted, ...listed]) {
+      const name = names.find((candidate) => opensOn(String(item), candidate));
+      if (name !== undefined) return name;
+    }
+  }
+  return undefined;
 }

@@ -235,7 +235,8 @@ test.skipIf(unbuilt)(
         (MDX_ISLANDS.includes(name) ||
           !content ||
           islands.size === 0 ||
-          (name.startsWith("docs/parts/") && [...islands].every((i) => i === "PartPreview")));
+          ((name.startsWith("docs/parts/") || name === "changelog/index.html") &&
+            [...islands].every((i) => i === "PartPreview")));
       if (!ok) wrong.push(`${name}: ${[...islands].join(", ") || "no island"}`);
     }
     expect(wrong).toEqual([]);
