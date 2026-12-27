@@ -1,0 +1,5 @@
+kind: Fixed
+body: BandStrip's legend key draws the glyph its bands draw, so a state told apart by glyph reads the same in the legend as in the strip.
+time: 2026-12-27T17:28:28.690534+01:00
+custom:
+    Issues: "12303"

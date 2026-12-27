@@ -755,6 +755,33 @@ describe('hatched absence', () => {
   })
 })
 
+describe('the legend key', () => {
+  test('draws the glyph its bands draw, and none where the state has none', async () => {
+    const el = await mount(<BandStrip {...props({ states: [up, { ...down, glyph: '×' }] })} />)
+    expect(el.querySelector('[data-legend-key="down"] [data-legend-glyph]')?.textContent).toBe('×')
+    expect(el.querySelector('[data-legend-key="up"] [data-legend-glyph]')).toBeNull()
+    const bandGlyphs = [...el.querySelectorAll('g[data-ts-key="band-glyphs"] text')].map(
+      (t) => t.textContent,
+    )
+    expect(bandGlyphs).toContain('×')
+  })
+  test('a hatched absent state with a glyph keeps its glyph in the key', async () => {
+    const el = await mount(
+      <BandStrip
+        {...props({
+          states: [up, { ...none, glyph: '?' }],
+          absentState: 'none',
+          absent: 'hatched',
+          data: slots(4),
+          getBand: (): BandSpan => ({ state: 'none' }),
+        })}
+      />,
+    )
+    expect(el.querySelector('[data-legend-key="none"] [data-legend-glyph]')?.textContent).toBe('?')
+    expect(el.querySelector('[data-legend-key="none"] [data-legend-hatch]')).toBeNull()
+  })
+})
+
 describe('as a pane and at 14 px', () => {
   test('at 14 px the tooltip still names the state, and the legend stays', async () => {
     const el = await mount(<BandStrip {...props({ height: 14 })} />)

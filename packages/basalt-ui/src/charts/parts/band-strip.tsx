@@ -33,6 +33,7 @@ import { samePlots } from '../core/plot-context'
 import type { PlotSizes } from '../core/plot-context'
 import { ChartEngine, idPrefixOf } from '../host'
 import { ChartLegend, legendEntries } from '../legend'
+import type { GlyphKey } from '../legend'
 import { PaneGutterContext } from '../pane-gutter'
 import { useChartSize } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
@@ -646,7 +647,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   const stretchEnds = useMemo(() => new Map<number, number>(), [])
   const stretchKeys = useMemo(() => new WeakMap<object, number>(), [])
 
-  const series = useMemo<(ChartSeries<T> & { hatch?: string })[]>(
+  const series = useMemo<(ChartSeries<T> & GlyphKey & { hatch?: string })[]>(
     () =>
       states.map((s) => ({
         key: s.key,
@@ -667,6 +668,9 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
           return s.key === absentKey && share > 0 ? 1 : null
         },
         formatValue: (_v, d) => stateValue(s, d),
+        // The key draws the mark its bands draw: the same glyph, in the surface ink the band glyphs use.
+        glyph: glyphOf(s),
+        glyphInk: CV.surface,
       })),
     [states, getBand, absentKey, hatched],
   )
