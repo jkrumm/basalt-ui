@@ -1,0 +1,12 @@
+{
+  "reason": "Issue 12070: Combobox gained the button-triggered picker, carried by every part that imports combobox.tsx",
+  "by": {
+    "data-table.js": 3484,
+    "data-table.further": 3484,
+    "combobox.js": 3151,
+    "combobox.further": 3520,
+    "autocomplete.js": 3153,
+    "autocomplete.further": 3522,
+    "family:table.visible": 3485
+  }
+}
