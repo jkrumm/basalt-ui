@@ -154,7 +154,10 @@
         "StaticTable": "div",
         "DateTimePicker": "div",
         "Photo": "div",
-        "SwatchButton": "button"
+        "SwatchButton": "button",
+        "MeterIndicator": "div",
+        "MeterTrack": "div",
+        "ProgressIndicator": "div"
       }
     }
   }
