@@ -94,7 +94,7 @@ const toast = oldNames({
   slots: ['toast-viewport'],
   states: ['limited'],
   vars: ['toast-offset-y', 'toast-frontmost-height', 'toast-swipe-movement-[xy]'],
-  fix: 'The stack is data-slot="toast-region"; --toast-offset, --toast-front-height and --toast-swipe-x/-y are the variables',
+  fix: 'The stack is data-slot="toast-region"; --toast-offset, --toast-front-height and --toast-swipe-x/-y are the variables; data-limited is gone',
   next: 'Select your own attribute (data-testid) on the part instead of its slot',
   fixture: 'old-anatomy/toast.tsx',
 })
