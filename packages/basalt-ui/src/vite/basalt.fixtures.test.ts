@@ -214,6 +214,32 @@ describe('first load', () => {
     expect(engines?.code).not.toContain('page')
   })
 
+  it('an entry that awaits a lazy page at the top level still runs', async () => {
+    const app = makeApp('parts')
+    const files = {
+      'src/shared.ts': "export const shared = 'booted'\n",
+      'src/page.ts':
+        "import { shared } from './shared'\nexport const render = () => console.log(shared)\n",
+      // The await sits below the entry, which only imports it.
+      'src/boot.ts':
+        "import { shared } from './shared'\nconst page = await import('./page')\nconsole.log(shared)\npage.render()\n",
+      // CommonJS with a top-level return, which an ES parser rejects, and the word await.
+      'src/legacy.cjs': '// no await here\nif (!globalThis.window) return\n',
+      'src/main.tsx': "import './legacy.cjs'\nimport './boot'\n",
+    }
+    for (const [file, code] of Object.entries(files)) writeFileSync(join(app.dir, file), code)
+
+    // Without the preload helper, which needs a document, the built entry runs in bun.
+    const out = (await build(config(app, { build: { modulePreload: false } }))) as {
+      output: Chunk[]
+    }
+    const entry = out.output.find((file) => file.isEntry)
+    const run = Bun.spawnSync(['bun', join(app.dir, 'dist', entry?.fileName ?? '')], {
+      timeout: 10_000,
+    })
+    expect(run.stdout.toString()).toBe('booted\nbooted\n')
+  })
+
   it('a rolldown release candidate, which ignores tags, gets the vendor groups alone', () => {
     const [main] = basalt() as { configEnvironment: (...args: unknown[]) => unknown }[]
     const split = (rolldownVersion: string): string =>

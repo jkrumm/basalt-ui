@@ -28,6 +28,7 @@ import type { Plugin, PluginOption, UserConfig } from 'vite'
 import { peerAddLine } from '../cli/peers'
 import { ALLOTMENT } from './allotment'
 import { appModules } from './app-modules'
+import { asyncModules } from './async-modules'
 import { codeLanguagesPlugin } from './code-languages'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
@@ -110,8 +111,10 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
  * 830 kB for one chart and one table). The lazy engines and charts are split by `entriesAware`, which
  * keeps them out of the first load. Each group takes its modules' dependencies with it, so no chunk
  * imports back into one that imports it; a `maxSize` cut did, and on Vite 8.0.0 that app threw on
- * load. An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a library build
- * keeps one.
+ * load. No group takes a module that evaluates asynchronously (async-modules.ts): a lazy chunk
+ * imports back into the groups, and an entry that awaits one at the top level would never finish.
+ * An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a library build keeps
+ * one.
  */
 const REACT_CHUNK = /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/
 const ENGINES_CHUNK =
@@ -123,18 +126,22 @@ const INITIAL = ['$initial' as const]
  * `tags` came with rolldown 1.0.0. A release candidate (Vite 8.0.0) ignores it, and a tagged group
  * would then take the lazy modules too, so there the vendor groups stand alone.
  */
-function chunkGroups(rolldownVersion: string) {
-  const react = { name: 'react', test: REACT_CHUNK, priority: 5 }
+function chunkGroups(rolldownVersion: string, isAsync: (id: string) => boolean) {
+  const sync =
+    (pattern?: RegExp) =>
+    (id: string): boolean =>
+      (pattern?.test(id) ?? true) && !isAsync(id)
+  const react = { name: 'react', test: sync(REACT_CHUNK), priority: 5 }
   const lazy = [
-    { name: 'engines', test: ENGINES_CHUNK, priority: 1, entriesAware: true },
-    { name: 'charts', test: CHARTS_CHUNK, entriesAware: true },
+    { name: 'engines', test: sync(ENGINES_CHUNK), priority: 1, entriesAware: true },
+    { name: 'charts', test: sync(CHARTS_CHUNK), entriesAware: true },
   ]
   if (!/^[1-9]\d*\.\d+\.\d+$/.test(rolldownVersion)) return [react, ...lazy]
   return [
     react,
-    { name: 'engines', test: ENGINES_CHUNK, tags: INITIAL, priority: 4 },
-    { name: 'charts', test: CHARTS_CHUNK, tags: INITIAL, priority: 3 },
-    { name: 'initial', tags: INITIAL, priority: 2 },
+    { name: 'engines', test: sync(ENGINES_CHUNK), tags: INITIAL, priority: 4 },
+    { name: 'charts', test: sync(CHARTS_CHUNK), tags: INITIAL, priority: 3 },
+    { name: 'initial', test: sync(), tags: INITIAL, priority: 2 },
     ...lazy,
   ]
 }
@@ -150,6 +157,7 @@ function ownSplitting(output: unknown): boolean {
 function vendorChunks(
   options: { build?: { lib?: unknown; rolldownOptions?: { output?: unknown } } },
   rolldownVersion: string,
+  isAsync: (id: string) => boolean,
 ): UserConfig | null {
   const { build } = options
   if (build?.lib !== undefined && build.lib !== false) return null
@@ -157,7 +165,7 @@ function vendorChunks(
   return {
     build: {
       rolldownOptions: {
-        output: { codeSplitting: { groups: chunkGroups(rolldownVersion) } },
+        output: { codeSplitting: { groups: chunkGroups(rolldownVersion, isAsync) } },
       },
     },
   }
@@ -227,6 +235,8 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
   let ejects: AppEjects = { installRoot: null, ejected: [] }
   let installed: InstalledConsumer[] = []
   let building = false
+  // Filled when the client's module graph is complete, read when its chunks are cut.
+  let awaiting = new Set<string>()
 
   const main: Plugin = {
     name: 'basalt',
@@ -239,7 +249,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     configEnvironment(name, options, env) {
       return name === 'client' && env.command === 'build'
-        ? vendorChunks(options, this.meta.rolldownVersion)
+        ? vendorChunks(options, this.meta.rolldownVersion, (id) => awaiting.has(id))
         : null
     },
     configResolved(config) {
@@ -251,6 +261,11 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
       const prose = withProseSheet(tiers, id) ?? tiers
       const next = withInstalledSheets(prose, id, installed) ?? prose
       return next === code ? null : { code: next, map: null }
+    },
+    buildEnd(error) {
+      if (error === undefined && building && this.environment.name === 'client') {
+        awaiting = asyncModules(this)
+      }
     },
     buildStart() {
       const pkgRoot = installedPackage(root)
