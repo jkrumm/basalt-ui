@@ -81,7 +81,7 @@ describe('the check tiers', () => {
     }
   })
 
-  test('the static step leaves out what the one-second gates have run, and make check runs it all', () => {
+  test('the static gates leave out what the one-second gates have run, and make check runs it all', () => {
     const fast = recipes('check-fast')
     const later = recipes('check-pre-static') + recipes('check-gates')
     expect(recipes('check-static')).not.toContain('bun run pre:first')
@@ -98,7 +98,7 @@ describe('the check tiers', () => {
   })
 
   // bun lint and bun check take seconds: they queue for no slot and run once
-  test('check-fast runs lint and the type checks once, after the build and before the static slot', () => {
+  test('check-fast runs lint and the type checks once, after the build and before the static gates', () => {
     const fast = recipes('check-fast')
     const lint = fast.indexOf('bun run lint')
     expect(lint).toBeGreaterThan(fast.indexOf('cd packages/basalt-ui && bun run build'))
@@ -117,7 +117,7 @@ describe('the check tiers', () => {
     expect(full).toContain('bun run types:bun')
   })
 
-  test('the static step runs the budgets and the app doctors before the later static gates', () => {
+  test('the static gates run the budgets and the app doctors before the later ones', () => {
     const step = recipes('check-static')
     const rest = step.indexOf('bun run pre:rest')
     for (const gate of ['bun run check-budgets', 'sync --force > /dev/null']) {
@@ -147,23 +147,27 @@ describe('the check tiers', () => {
     expect(recipes('check-pack')).toContain('bun run pack-test')
   })
 
-  // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.
-  test('the static and pack slots take only their verdict-only targets', () => {
+  // in a slot these gates queued for hours a week: they run one after another in seconds, so they take none
+  test('the static gates take no slot and are no declared step', () => {
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
-    // one caller of static (check-fast), one of pack (check): a caller that loses its slot fails here
-    for (const [slot, target, callers] of [
-      ['static', 'check-static', 1],
-      ['pack', 'check-pack', 1],
-    ] as const) {
-      const taken = [...makefile.matchAll(new RegExp(`\\$\\(call slot,${slot}\\)([^;\\n]*)`, 'g'))]
-      expect({ slot, callers: taken.length }).toEqual({ slot, callers })
-      for (const [, command] of taken)
-        expect(command?.trim()).toBe(`$(MAKE) --no-print-directory ${target}`)
-    }
+    expect(makefile).not.toMatch(/call slot,[^\n]*check-static/)
+    expect(recipes('check-fast')).toContain('bun run check-budgets')
+    expect(recipes('check-static')).not.toContain('slot run')
+    expect(readFileSync(join(ROOT, 'project.yaml'), 'utf8')).not.toContain('check-static')
+  })
+
+  // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.
+  test('the pack slot takes only its verdict-only target', () => {
+    const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
+    // one caller (check): a caller that loses its slot fails here
+    const taken = [...makefile.matchAll(/\$\(call slot,pack\)([^;\n]*)/g)]
+    expect(taken.map(([, command]) => command?.trim())).toEqual([
+      '$(MAKE) --no-print-directory check-pack',
+    ])
   })
 
   // a step host returns no app build, and the layout suite serves one that lies there instead of building it
-  test('check-fast removes the old app builds before the static step', () => {
+  test('check-fast removes the old app builds before the static gates', () => {
     const fast = recipes('check-fast')
     const removed = fast.indexOf('rm -rf apps/playground/dist apps/expression/dist')
     expect(removed).toBeGreaterThan(-1)
@@ -178,7 +182,7 @@ describe('the check tiers', () => {
     expect(recipes('ci-gate')).toMatch(app)
   })
 
-  test('check-fast builds the package here, before the static step reads its dist', () => {
+  test('check-fast builds the package here, before the static gates read its dist', () => {
     const fast = recipes('check-fast')
     const build = fast.indexOf('cd packages/basalt-ui && bun run build')
     expect(build).toBeGreaterThan(-1)
