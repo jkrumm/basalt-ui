@@ -537,6 +537,16 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
   // set the same key, so either marks the other.
   const highlighted = focus === undefined ? ownHighlight : focus.series
   const setHighlighted = focus === undefined ? setOwnHighlight : focus.setSeries
+  // A pointer on a line emphasises its series for the other parts of the `focus`.
+  const setSeries = focus?.setSeries
+  const lineKeys = series.flatMap((s) => (s.mark === 'line' ? [s.key] : [])).join('\n')
+  const lineHover = useMemo(
+    () =>
+      setSeries && lineKeys !== ''
+        ? { lines: new Set(lineKeys.split('\n')), onLine: setSeries }
+        : undefined,
+    [setSeries, lineKeys],
+  )
   const stable = useShallowStable({
     data,
     x,
@@ -1183,6 +1193,7 @@ export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>)
               coarse={coarse}
               onPlot={onPlot}
               onPlotLeft={reportLeft}
+              lineHover={lineHover}
               {...(props.morph === true && { onSize: setDrawnSize })}
               {...(ranged && {
                 onFrame,

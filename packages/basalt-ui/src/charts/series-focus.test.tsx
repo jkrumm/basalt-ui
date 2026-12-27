@@ -165,6 +165,31 @@ describe('a list row stands for a chart series', () => {
   })
 })
 
+/** The first drawn point of a series' line, in chart px (the test box sits at the origin). */
+function lineStart(el: HTMLElement, key: string): { clientX: number; clientY: number } {
+  const d = el.querySelector(`path[data-ts-key^="${key}"]`)?.getAttribute('d') ?? ''
+  const [, x, y] = /M\s*([\d.]+)[\s,]+([\d.]+)/.exec(d) ?? []
+  return { clientX: Number(x), clientY: Number(y) }
+}
+
+describe('a pointer on a line', () => {
+  test('marks its row in the table, and clears it off the line and on leave', async () => {
+    const el = await mount(<WithTable />)
+    const svg = el.querySelector('.basalt-chart svg') as Element
+    const start = lineStart(el, 'isp')
+    await act(async () => fireEvent.pointerMove(svg, start))
+    expect(series(el)).toBe('isp')
+    expect(bodyRows(el).map((r) => r.hasAttribute('data-focused'))).toEqual([false, true, false])
+    const between = (start.clientY + lineStart(el, 'provider').clientY) / 2
+    await act(async () => fireEvent.pointerMove(svg, { ...start, clientY: between }))
+    expect(series(el)).toBe('')
+    await act(async () => fireEvent.pointerMove(svg, lineStart(el, 'home')))
+    expect(series(el)).toBe('home')
+    await leave(el.querySelector('[data-basalt-box]') as Element)
+    expect(series(el)).toBe('')
+  })
+})
+
 describe('DataTable focus by series', () => {
   test('pointing at a row emphasises the series its key names; leaving the rows clears it', async () => {
     const el = await mount(<WithTable />)
