@@ -135,7 +135,7 @@ describe('the real tree', () => {
       expect(keys).toEqual([...FRONTMATTER_KEYS])
     }
     expect(files.get('docs/button.md')).toContain('subpath: basalt-ui/ui/button\n')
-    expect(files.get('docs/button.md')).toContain('slots: [button, pressable]\n')
+    expect(files.get('docs/button.md')).toContain('slots: [button]\n')
   })
 
   test('no primitive doc has an empty use when or never when', () => {
