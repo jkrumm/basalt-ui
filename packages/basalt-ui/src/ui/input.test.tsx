@@ -45,6 +45,16 @@ describe('input module', () => {
     expect(el.hasAttribute('size')).toBe(false)
   })
 
+  test('the heading size draws title type and no field border at rest', () => {
+    const { getByLabelText } = render(<Input size="heading" aria-label="Title" />)
+    const classes = getByLabelText('Title').className.split(' ')
+    expect(classes).toContain('text-lg')
+    expect(classes).toContain('word-head')
+    expect(classes).toContain('border-transparent')
+    expect(classes).not.toContain('border-input')
+    expect(classes).not.toContain('bg-field')
+  })
+
   test('mono sets the mono face, bare and inside the group, and stays off the DOM', () => {
     const { getByLabelText } = render(
       <>

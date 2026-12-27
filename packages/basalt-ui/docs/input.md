@@ -20,7 +20,7 @@ input.
 
 ```ts
 Input(all: InputProps): ReactElement
-  size?: "sm" | "md" | null
+  size?: "sm" | "md" | "heading" | null
   className?: string  // Layout only (`w-full`, `max-w-xs`, `flex-1`)
   mono?: boolean  // Draw the value in the mono face: ids, hashes, paths, code
   start?: IconComponent  // A non-interactive leading icon, drawn inside the field
@@ -31,7 +31,7 @@ Input(all: InputProps): ReactElement
 
 Part `input`.
 
-- `size`: `md`, `sm` (default `md`)
+- `size`: `md`, `sm`, `heading` (default `md`)
 
 ## Slots
 

@@ -1,0 +1,5 @@
+kind: Added
+body: 'Input takes size="heading": a title edited where it stands, in the page title type with no border until hover or focus, so it needs no restyle waiver.'
+time: 2026-12-27T20:14:43.922129+01:00
+custom:
+    Issues: "12294"
