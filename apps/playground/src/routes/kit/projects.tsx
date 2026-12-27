@@ -2,7 +2,7 @@ import { i18n } from '@lingui/core'
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
@@ -213,9 +213,9 @@ function ProjectsRoute(): ReactElement {
           label: t(msg`Search projects`),
           placeholder: t(msg`Project name`),
         }}
-        controls={filterSlot([
-          spec(store.field.rows, t(msg`Rows`), { as: 'segmented' }),
-          spec(store.field.height, t(msg`Row height`), { as: 'segmented' }),
+        controls={filters([
+          filter(store.field.rows, t(msg`Rows`), { as: 'segmented' }),
+          filter(store.field.height, t(msg`Row height`), { as: 'segmented' }),
         ])}
       />
       <div data-shot="projects" className="flex min-h-0 min-w-0 flex-1 flex-col">

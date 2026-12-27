@@ -2,7 +2,7 @@ import { useFormat, useControl, externalField, type Format, type PlainStore } fr
 import type { Phase } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, useChartFocus } from 'basalt-ui/charts'
 import type { ChartFocus, ChartZone, LegendEntry } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { BASALT, alpha } from 'basalt-ui/tokens'
 import { useState } from 'react'
@@ -216,7 +216,7 @@ function Scenario({
     <Page area="expr-n95">
       <PageBar
         title="Factory work by state"
-        controls={filterSlot([spec(windowField, 'Window', { as: 'segmented' })])}
+        controls={filters([filter(windowField, 'Window', { as: 'segmented' })])}
       />
       <ChartCard
         title="Counts per state"

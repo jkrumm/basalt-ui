@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
 import { DataPanel, frameTabs, frameTiles } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
-import { defineControlKind, facetCounts, filterSlot, spec } from 'basalt-ui/controls'
+import { defineControlKind, facetCounts, filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, tableCodec, useDataTable } from 'basalt-ui/table'
@@ -186,15 +186,15 @@ type Filters = {
 }
 
 /** The rows every filter keeps but `skip`: what a counted tile or tab counts, so it never counts its own choice away. */
-function keep(filters: Filters, skip?: 'intent' | 'owner'): Prospect[] {
-  const needle = filters.q.trim().toLowerCase()
+function keep(values: Filters, skip?: 'intent' | 'owner'): Prospect[] {
+  const needle = values.q.trim().toLowerCase()
   return PROSPECTS.filter(
     (row) =>
       row.company.toLowerCase().includes(needle) &&
-      (filters.industry === 'any' || row.industry === filters.industry) &&
-      row.touched <= WINDOW_DAYS[filters.window] &&
-      (skip === 'intent' || filters.intent === 'any' || row.intent === filters.intent) &&
-      (skip === 'owner' || filters.owner === 'all' || row.group === filters.owner),
+      (values.industry === 'any' || row.industry === values.industry) &&
+      row.touched <= WINDOW_DAYS[values.window] &&
+      (skip === 'intent' || values.intent === 'any' || row.intent === values.intent) &&
+      (skip === 'owner' || values.owner === 'all' || row.group === values.owner),
   )
 }
 
@@ -206,19 +206,19 @@ function ProspectsPanel(): ReactElement {
   const [intent] = useControl(store.field.intent)
   const [owner] = useControl(store.field.owner)
   const [day] = useControl(store.field.day)
-  const filters: Filters = {
+  const values: Filters = {
     q,
     industry,
     window: span.preset,
     intent,
     owner,
   }
-  const rows = keep(filters)
+  const rows = keep(values)
   const ownerFacets = [
-    { value: 'all' as const, count: keep(filters, 'owner').length },
-    ...facetCounts(keep(filters, 'owner'), (row) => (row.group === 'team' ? undefined : row.group)),
+    { value: 'all' as const, count: keep(values, 'owner').length },
+    ...facetCounts(keep(values, 'owner'), (row) => (row.group === 'team' ? undefined : row.group)),
   ]
-  const intentRows = keep(filters, 'intent')
+  const intentRows = keep(values, 'intent')
   const unassigned = (level: Intent): number =>
     intentRows.filter((row) => row.intent === level && row.group === 'unassigned').length
   const note = (level: Intent): string => {
@@ -248,9 +248,9 @@ function ProspectsPanel(): ReactElement {
         t(msg`${plural(total, { one: '# company', other: '# companies' })}`),
         t(msg`${shown} in view`),
       ]}
-      controls={filterSlot([spec(store.widget.reach.window, t`Window`, { as: 'segmented' })])}
+      controls={filters([filter(store.widget.reach.window, t`Window`, { as: 'segmented' })])}
       tiles={frameTiles(
-        spec(store.field.intent, t`Intent`, {
+        filter(store.field.intent, t`Intent`, {
           options: [
             { value: 'high', label: t(INTENT_LABELS.high) },
             { value: 'medium', label: t(INTENT_LABELS.medium) },
@@ -267,10 +267,10 @@ function ProspectsPanel(): ReactElement {
           },
         },
       )}
-      tabs={frameTabs(spec(store.field.owner, t`Owner`, { facets: ownerFacets }))}
-      toolbar={filterSlot([
-        spec(store.widget.prospects.q, t`Search`, { as: 'search' }),
-        spec(store.widget.prospects.industry, t`Industry`),
+      tabs={frameTabs(filter(store.field.owner, t`Owner`, { facets: ownerFacets }))}
+      toolbar={filters([
+        filter(store.widget.prospects.q, t`Search`, { as: 'search' }),
+        filter(store.widget.prospects.industry, t`Industry`),
       ])}
       empty={rows.length === 0 ? { cause: t`No company matches these filters.` } : null}
       bodySize={{ rows: 10 }}
@@ -310,9 +310,9 @@ function VisitsCard(): ReactElement {
     <ChartCard
       title={t`Site visits`}
       height="short"
-      controls={filterSlot([
-        spec(store.widget.visits.day, t`Day`, { as: 'date-stepper' }),
-        spec(store.widget.visits.tone, t`Color`, { as: swatch }),
+      controls={filters([
+        filter(store.widget.visits.day, t`Day`, { as: 'date-stepper' }),
+        filter(store.widget.visits.tone, t`Color`, { as: swatch }),
       ])}
       figure={{ value: last?.visits ?? null, unit: 'visits', period: t`on the last day` }}
       chart={(box) => (
@@ -341,7 +341,7 @@ function ProspectsRoute(): ReactElement {
   return (
     <Page area="kit-prospects">
       <PageBar
-        controls={filterSlot([spec(store.field.day, t`Day`, { as: 'date-stepper', unit: 'week' })])}
+        controls={filters([filter(store.field.day, t`Day`, { as: 'date-stepper', unit: 'week' })])}
       />
       <ProspectsPanel />
       <VisitsCard />

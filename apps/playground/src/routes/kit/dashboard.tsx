@@ -7,7 +7,7 @@ import { DataPanel } from 'basalt-ui/cards'
 import type { Delta, Empty } from 'basalt-ui/cards'
 import { CartesianChart, ChartCard, Lines, RangeNavigator, useChartFocus } from 'basalt-ui/charts'
 import type { ChartFigure, ChartWindowSpans, Series } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { CardGrid, Page, PageBar, useSizeClass } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -293,9 +293,9 @@ function DashboardRoute(): ReactElement {
     <Page area="dashboard">
       <PageBar
         tabs={{ state: page.field.metricsView, label: t`Metrics view` }}
-        controls={filterSlot([
-          spec(page.field.metrics, t`Metrics`),
-          spec(page.field.diminishing, t`Diminishing returns`),
+        controls={filters([
+          filter(page.field.metrics, t`Metrics`),
+          filter(page.field.diminishing, t`Diminishing returns`),
         ])}
       />
       <div className="grid h-120 shrink-0 grid-rows-1">

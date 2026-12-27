@@ -8,7 +8,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useControl, useFormat } from 'basalt-ui'
 import { CartesianChart, ChartCard, lineY, useChartFocus } from 'basalt-ui/charts'
 import type { Series } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -175,9 +175,9 @@ function InboundLeadsRoute(): ReactElement {
       <ChartCard
         title={t`Inbound leads`}
         subtitle={t`Web forms, chat and demo requests`}
-        controls={filterSlot([
-          spec(W.grain, t`Grain`, { as: 'segmented' }),
-          spec(W.trend, t`Trend`),
+        controls={filters([
+          filter(W.grain, t`Grain`, { as: 'segmented' }),
+          filter(W.trend, t`Trend`),
         ])}
         actions={[
           {

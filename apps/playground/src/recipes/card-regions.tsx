@@ -2,11 +2,11 @@
 // #region recipe:card-regions
 import { useQuery } from '@tanstack/react-query'
 import { CardFigure, CardFooter, CardStrip, CardTabs, DataPanel, frameTabs } from 'basalt-ui/cards'
-import { spec } from 'basalt-ui/controls'
+import { filter } from 'basalt-ui/controls'
 import { Card, CardBand, CardPhase, Inset } from 'basalt-ui/ui/card'
 import { deployFilters, deploysQuery } from '../queries/deploys'
 
-const tabs = frameTabs(spec(deployFilters.field.state, 'State'))
+const tabs = frameTabs(filter(deployFilters.field.state, 'State'))
 const strip = [
   // oxlint-disable-next-line basalt/label-literal -- recipe code the package docs print; it binds no catalogue; no basalt-ui gap
   { label: 'Failed', value: 1 },

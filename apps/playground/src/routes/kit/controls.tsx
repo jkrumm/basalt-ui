@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useControl } from 'basalt-ui'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar, Section } from 'basalt-ui/page'
 import { defineControls, field, navTarget } from 'basalt-ui/router'
 import { col, DataTable, TableToolbar, tableCodec, useDataTable } from 'basalt-ui/table'
@@ -110,15 +110,15 @@ function Photos(): ReactElement {
  */
 function ControlsRoute(): ReactElement {
   const { t } = useLingui()
-  const filters = filterSlot([
-    spec(store.field.search, t`Search`),
-    spec(store.field.collection, t`Collection`),
-    spec(store.field.verdict, t`Verdict`, { as: 'segmented' }),
-    spec(store.field.taken, t`Taken`),
+  const slot = filters([
+    filter(store.field.search, t`Search`),
+    filter(store.field.collection, t`Collection`),
+    filter(store.field.verdict, t`Verdict`, { as: 'segmented' }),
+    filter(store.field.taken, t`Taken`),
   ])
   return (
     <Page area="kit-controls">
-      <PageBar tabs={{ state: store.field.as, label: t`Photos view` }} controls={filters} />
+      <PageBar tabs={{ state: store.field.as, label: t`Photos view` }} controls={slot} />
       <Section title={t`Photos`}>
         <Photos />
       </Section>

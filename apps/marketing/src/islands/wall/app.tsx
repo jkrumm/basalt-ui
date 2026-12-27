@@ -7,7 +7,7 @@ import {
   FormGroupRow,
   FormRow,
   FormSection,
-  spec,
+  filter,
   Stepper,
   useLocalControl,
 } from "basalt-ui/controls";
@@ -302,7 +302,7 @@ function Bound(): ReactElement {
       { value: "30d", label: "30 days" },
     ],
   });
-  return <ControlView spec={spec(range, "Range")} />;
+  return <ControlView spec={filter(range, "Range")} />;
 }
 
 export const PREVIEWS: Record<(typeof AREA_PREVIEWS)[AppArea][number], Preview> = {

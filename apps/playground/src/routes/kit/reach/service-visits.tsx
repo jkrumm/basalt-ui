@@ -12,7 +12,7 @@ import { notify, useControl, useFormat } from 'basalt-ui'
 import type { IconComponent, LazyLabel } from 'basalt-ui'
 import { DataPanel } from 'basalt-ui/cards'
 import type { LegendEntry } from 'basalt-ui/cards'
-import { facetCounts, filterSlot, spec } from 'basalt-ui/controls'
+import { facetCounts, filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Facts, Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -406,8 +406,8 @@ function ServiceVisitsRoute(): ReactElement {
           ]}
           info={t`Each day shows its visit: a check is done, a calendar confirmed, a clock awaits the vendor's confirmation, an alert was missed.`}
           phase={query}
-          controls={filterSlot([
-            spec(store.widget.plan.week, t`Week`, { as: 'date-stepper', unit: 'week', now: NOW }),
+          controls={filters([
+            filter(store.widget.plan.week, t`Week`, { as: 'date-stepper', unit: 'week', now: NOW }),
           ])}
           actions={[
             { id: 'add-kitchen', label: t`Add kitchen`, icon: Store, run: unwired },
@@ -426,13 +426,13 @@ function ServiceVisitsRoute(): ReactElement {
               run: unwired,
             },
           ]}
-          toolbar={filterSlot([
-            spec(store.widget.visits.q, t`Search`, {
+          toolbar={filters([
+            filter(store.widget.visits.q, t`Search`, {
               as: 'search',
               placeholder: t`Kitchen, manager, crew`,
             }),
-            spec(store.widget.visits.service, t`Service`),
-            spec(store.widget.visits.status, t`Status`, { facets: statusFacets }),
+            filter(store.widget.visits.service, t`Service`),
+            filter(store.widget.visits.status, t`Status`, { facets: statusFacets }),
           ])}
           empty={empty}
           legend={coverageLegend(t)}

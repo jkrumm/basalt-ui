@@ -14,7 +14,7 @@ import { useControl } from 'basalt-ui'
 import { StatCard } from 'basalt-ui/cards'
 import type { Delta, Phase } from 'basalt-ui/cards'
 import { ChartCard, Lines, Sparkline } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import {
   CardGrid,
   EmptyState,
@@ -140,9 +140,9 @@ function TrendCard({ phase }: { phase: Phase }): ReactElement {
       title={t`Issues over time`}
       subtitle={t`Issues, never sessions: the most at any instant of ${span} and the average over it`}
       info={definitionsOf(t)[count]}
-      controls={filterSlot([
-        spec(overview.widget.issuesOverTime.count, t`Count`, { as: 'segmented' }),
-        spec(overview.widget.issuesOverTime.window, t`Window`, { as: 'segmented' }),
+      controls={filters([
+        filter(overview.widget.issuesOverTime.count, t`Count`, { as: 'segmented' }),
+        filter(overview.widget.issuesOverTime.window, t`Window`, { as: 'segmented' }),
       ])}
       figure={{
         value: Math.max(0, ...buckets.map((b) => b.peak)),
@@ -293,10 +293,10 @@ export function Overview(): ReactElement {
       <Section
         title={t`Issues`}
         summary={t`As of ${AS_OF}`}
-        controls={filterSlot([
-          spec(overview.field.project, t`Project`),
-          spec(overview.field.origin, t`Origin`),
-          spec(overview.field.state, t`State`),
+        controls={filters([
+          filter(overview.field.project, t`Project`),
+          filter(overview.field.origin, t`Origin`),
+          filter(overview.field.state, t`State`),
         ])}
       >
         <IssueTable phase={phase} />

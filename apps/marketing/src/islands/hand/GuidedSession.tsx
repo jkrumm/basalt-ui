@@ -6,7 +6,7 @@ import { Badge } from "basalt-ui/ui/badge";
 import { Check } from "lucide-react";
 import { useFormat } from "basalt-ui";
 import { SiteWindow } from "basalt-ui/static";
-import { cn } from "basalt-ui/core/cn";
+import { cn } from "basalt-ui";
 import { useEffect, useRef, useState } from "react";
 import type { ReactElement, RefObject } from "react";
 import { ACCOUNTS, MRR, RATES, TODAY } from "../../components/hand/data";

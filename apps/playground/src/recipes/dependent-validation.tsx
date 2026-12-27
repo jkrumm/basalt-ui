@@ -1,8 +1,7 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 // #region recipe:dependent-validation
 import { revalidateLogic } from '@tanstack/react-form'
-import { toSubmitErrors } from 'basalt-ui/controls'
-import { useAppForm } from 'basalt-ui/form'
+import { toSubmitErrors, useAppForm } from 'basalt-ui/form'
 import { z } from 'zod'
 import type { RunValues } from './optimistic'
 

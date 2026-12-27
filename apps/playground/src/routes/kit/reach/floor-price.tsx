@@ -8,7 +8,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useControl, useFormat } from 'basalt-ui'
 import { CartesianChart, ChartCard } from 'basalt-ui/charts'
 import type { Series } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -129,7 +129,7 @@ function FloorPriceRoute(): ReactElement {
           COLLECTION.name,
           t`${plural(COLLECTION.items, { one: '# item', other: '# items' })}`,
         ]}
-        controls={filterSlot([spec(store.widget.floor.window, t`Window`, { as: 'segmented' })])}
+        controls={filters([filter(store.widget.floor.window, t`Window`, { as: 'segmented' })])}
         actions={[
           { kind: 'toggle', id: 'alert', label: t`Alert`, icon: Bell, handle: store.field.notify },
         ]}

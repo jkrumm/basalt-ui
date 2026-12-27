@@ -3,7 +3,7 @@ import { BarList } from 'basalt-ui/cards'
 import type { Format } from 'basalt-ui'
 import { ChartCard, Heatmap, useChartFocus } from 'basalt-ui/charts'
 import type { HeatmapState } from 'basalt-ui/charts'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { BASALT } from 'basalt-ui/tokens'
@@ -23,7 +23,7 @@ const store = defineControls({
   },
 })
 
-const CONTROLS = filterSlot([spec(store.field.measure, 'Measure', { as: 'segmented' })])
+const CONTROLS = filters([filter(store.field.measure, 'Measure', { as: 'segmented' })])
 
 // cycle-expression-17: Heatmap takes accessors with a stable identity, so the number formats the cells print are built at module scope; the page's own text goes through useFormat.
 const cellFormat = createFormat({ locale: 'en-GB' })

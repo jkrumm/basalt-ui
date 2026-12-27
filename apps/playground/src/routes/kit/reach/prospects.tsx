@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { notify, useControl, useFormat } from 'basalt-ui'
 import type { IconComponent } from 'basalt-ui'
 import { DataPanel, frameTiles } from 'basalt-ui/cards'
-import { facetCounts, filterSlot, spec } from 'basalt-ui/controls'
+import { facetCounts, filters, filter } from 'basalt-ui/controls'
 import { shotState } from 'basalt-ui/data'
 import { Facts, Page } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
@@ -335,7 +335,7 @@ function ProspectsRoute(): ReactElement {
             },
           ]}
           tiles={frameTiles(
-            spec(store.widget.tiles.intent, t`Intent`, {
+            filter(store.widget.tiles.intent, t`Intent`, {
               options: INTENTS.map((level) => ({ value: level, label: t(INTENT_WORD[level]) })),
               facets: facetCounts(kept, (p) => p.intent),
             }),
@@ -348,12 +348,12 @@ function ProspectsRoute(): ReactElement {
               },
             },
           )}
-          toolbar={filterSlot([
-            spec(store.widget.toolbar.q, t`Search`, {
+          toolbar={filters([
+            filter(store.widget.toolbar.q, t`Search`, {
               as: 'search',
               placeholder: t`Search companies`,
             }),
-            spec(store.widget.toolbar.mine, t`My accounts`),
+            filter(store.widget.toolbar.mine, t`My accounts`),
           ])}
           empty={
             rows.length > 0
