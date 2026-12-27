@@ -214,7 +214,7 @@ describe('CopyButton', () => {
         <CopyButton value="https://example.com/hook" label="Webhook URL" showLabel />
       </>,
     )
-    const names = [...container.querySelectorAll('[data-slot="copy-button"]')].map((el) =>
+    const names = [...container.querySelectorAll('[data-name="copy-button"]')].map((el) =>
       el.getAttribute('aria-label'),
     )
     expect(names).toEqual(['Copy API key', 'Copy Webhook URL'])
@@ -231,7 +231,7 @@ describe('CopyButton', () => {
         <CopyButton value="sk-123" label="API key" />
       </IntlScope>,
     )
-    const names = [...container.querySelectorAll('[data-slot="copy-button"]')].map((el) =>
+    const names = [...container.querySelectorAll('[data-name="copy-button"]')].map((el) =>
       el.getAttribute('aria-label'),
     )
     expect(names).toEqual([message, key])
@@ -248,7 +248,7 @@ describe('CopyButton', () => {
         <CopyButton value="sk-123" label="API key" onCopied={onCopied} />,
       )
       const button = byName(container, 'Copy API key')
-      expect(button.getAttribute('data-slot')).toBe('copy-button')
+      expect(button.getAttribute('data-name')).toBe('copy-button')
       await act(async () => {
         fireEvent.click(button)
       })

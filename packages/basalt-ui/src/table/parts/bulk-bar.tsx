@@ -143,7 +143,6 @@ function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElemen
             variant={variant}
             disabled={disabled}
             render={<AppLink href={action.href} />}
-            nativeButton={false}
           >
             {content}
           </Button>
@@ -271,12 +270,7 @@ function BulkRowBody<T>({
         )
         const disabled = !actionEnabled(action, target)
         return action.href !== undefined ? (
-          <Button
-            key={action.id}
-            disabled={disabled}
-            render={<AppLink href={action.href} />}
-            nativeButton={false}
-          >
+          <Button key={action.id} disabled={disabled} render={<AppLink href={action.href} />}>
             {content}
           </Button>
         ) : (

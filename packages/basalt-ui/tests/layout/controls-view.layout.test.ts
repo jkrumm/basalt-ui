@@ -189,7 +189,7 @@ layout('ControlView', () => {
             // A switch is judged by height (its width may be the track), and so is a segmented option: adjacent options may not overlap, so each keeps its own width.
             const heightOnly =
               el.getAttribute('role') === 'switch' ||
-              el.getAttribute('data-slot') === 'segmented-item'
+              el.getAttribute('data-name') === 'segmented-item'
             if (h + 0.5 < need || (w + 0.5 < HIT && !heightOnly && !textEntry))
               short.push(
                 `${el.tagName.toLowerCase()}[${el.getAttribute('data-slot') ?? ''}] "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}" ${w.toFixed(0)}x${h.toFixed(0)}`,

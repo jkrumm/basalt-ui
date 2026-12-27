@@ -3,6 +3,56 @@
   "area": "ui",
   "rows": [
     {
+      "id": "ui-button-native-button",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/button#Button.nativeButton",
+      "to": "none: render={<a />}, a router Link and render={<label />} keep their semantics by themselves",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: a Button with nativeButton does not compile"
+    },
+    {
+      "id": "ui-toolbar-button-native-button",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/toolbar#ToolbarButton.nativeButton",
+      "to": "none: a rendered link or element keeps its semantics by itself",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: a ToolbarButton with nativeButton does not compile"
+    },
+    {
+      "id": "ui-pressable-native-button",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/button#Pressable.nativeButton",
+      "to": "none: a rendered link or element keeps its semantics by itself",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: a Pressable with nativeButton does not compile"
+    },
+    {
+      "id": "ui-copy-button-native-button",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/copy-button#CopyButton.nativeButton",
+      "to": "none: a rendered link or element keeps its semantics by itself",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: a CopyButton with nativeButton does not compile"
+    },
+    {
+      "id": "ui-segmented-item-native-button",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/segmented#SegmentedItem.nativeButton",
+      "to": "none: a rendered link or element keeps its semantics by itself",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: a SegmentedItem with nativeButton does not compile"
+    },
+    {
       "id": "ui-dialog-composite-keys",
       "since": "3.61.0",
       "kind": "manual",
@@ -824,7 +874,7 @@
       "since": "3.0.0",
       "kind": "map",
       "from": "@mantine/core#FileButton",
-      "to": "basalt-ui/ui/button#Button nativeButton={false} render={<label />}",
+      "to": "basalt-ui/ui/button#Button render={<label />}",
       "note": "docs/recipes/file-drop.md; there is no upload primitive"
     },
     {
@@ -1697,6 +1747,13 @@
   "storage": [],
   "urls": [],
   "attrs": [
+    { "since": "next", "from": "data-slot=\"copy-button\"", "to": "data-name=\"copy-button\"" },
+    { "since": "next", "from": "data-slot=\"pressable\"", "to": "data-name=\"pressable\"" },
+    {
+      "since": "next",
+      "from": "data-slot=\"segmented-item\"",
+      "to": "data-name=\"segmented-item\""
+    },
     {
       "from": "[data-slot=\"toast-viewport\"]",
       "since": "next",

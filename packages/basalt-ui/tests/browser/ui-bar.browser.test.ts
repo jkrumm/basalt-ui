@@ -48,7 +48,9 @@ const height = (page: LayoutPage, testid: string): Promise<number> =>
 const focusPath = (page: LayoutPage): Promise<string> =>
   page.raw.evaluate(() => {
     const el = document.activeElement as HTMLElement | null
-    return `${el?.getAttribute('data-slot') ?? el?.tagName}:${el?.getAttribute('aria-label') ?? el?.textContent?.trim()}`
+    // A toggle's slot is UI SDK's "toggle", so a segmented item is named by basalt's mark.
+    const part = el?.getAttribute('data-name') === 'segmented-item' ? 'segmented-item' : undefined
+    return `${part ?? el?.getAttribute('data-slot') ?? el?.tagName}:${el?.getAttribute('aria-label') ?? el?.textContent?.trim()}`
   })
 
 describe('Toolbar, Num and VirtualList', () => {

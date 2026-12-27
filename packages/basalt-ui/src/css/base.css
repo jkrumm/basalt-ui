@@ -190,7 +190,10 @@
  * above: the hit overlay states its box again among the utilities, so it stays centred on the control. A scope's
  * other descendants keep their own `::after` (a stretched link). */
 @layer utilities {
-  :is([data-basalt-hit], [data-basalt-hit-scope] [data-slot='button'])::after {
+  :is(
+    [data-basalt-hit],
+    [data-basalt-hit-scope] [data-slot='button']:where(:not([data-name]), [data-name='button'])
+  )::after {
     inset: auto;
     top: 50%;
     left: 50%;

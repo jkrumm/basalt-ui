@@ -99,6 +99,14 @@ const toast = oldNames({
   fixture: 'old-anatomy/toast.tsx',
 })
 
+const buttons = oldNames({
+  id: 'buttons',
+  slots: ['copy-button', 'pressable', 'segmented-item'],
+  fix: 'Select data-name="<part>": UI SDK gives a copy button and a pressable the slot "button" and a segmented item "toggle"',
+  next: 'Mark the element with an attribute of your own',
+  fixture: 'old-anatomy/buttons.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -108,6 +116,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip, toast],
+    forms: [partSlot, meterStrip, toast, buttons],
   },
 })

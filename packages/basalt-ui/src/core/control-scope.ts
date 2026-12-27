@@ -1,3 +1,4 @@
+import type { DOMAttributes, SyntheticEvent } from 'react'
 import { createContext, useContext } from 'react'
 
 /**
@@ -47,4 +48,25 @@ export const GROUPED_SMALL_BUTTON =
 /** A button's share of `scopeClass`: it grows in a `fill` group and keeps its own width otherwise. */
 export function buttonScopeClass(scope: ControlScope | null): string | undefined {
   return scope?.fill === true ? 'grow' : undefined
+}
+
+const PRESS_EVENTS = ['onMouseDown', 'onPointerDown', 'onKeyDown', 'onKeyUp'] as const
+type PressProps = Pick<DOMAttributes<Element>, (typeof PRESS_EVENTS)[number]>
+
+/**
+ * A focusably disabled button still receives events, so what a parent trigger passed (a menu that
+ * opens on mouse down or ArrowDown) is held back; UI SDK guards the click alone. Read from the
+ * element, so a disabled toolbar or group holds its buttons too. Tab passes.
+ */
+export function holdPressWhileDisabled<P extends object>(props: P): P {
+  const held = { ...props } as Record<string, unknown>
+  for (const name of PRESS_EVENTS) {
+    const handler = (props as PressProps)[name] as ((event: SyntheticEvent) => void) | undefined
+    if (handler === undefined) continue
+    held[name] = (event: SyntheticEvent): void => {
+      const tab = 'key' in event && event.key === 'Tab'
+      if (tab || !event.currentTarget.matches(':disabled, [aria-disabled="true"]')) handler(event)
+    }
+  }
+  return held as P
 }

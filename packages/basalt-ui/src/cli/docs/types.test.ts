@@ -51,6 +51,7 @@ function typeParameters(signature: string): Set<string> {
  * `@tanstack/react-hotkeys` types of `useHotkey`. Read them in the dependency.
  */
 const EXTERNAL_TYPES: ReadonlySet<string> = new Set([
+  'HTMLButtonElement',
   'LinkCallOptions',
   'CartesianChartMark',
   'ChannelOutput',

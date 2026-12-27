@@ -102,7 +102,13 @@ function basaltConfig(resolved: ResolvedConfig): {
 
 describe('peer gate', () => {
   it('names every missing peer of the closure in one command, and no engine', async () => {
-    const app = makeApp('parts', ['class-variance-authority', 'clsx', '@base-ui/react'])
+    const app = makeApp('parts', [
+      'class-variance-authority',
+      'clsx',
+      '@base-ui/react',
+      '@ui-sdk/core',
+      '@ui-sdk/react',
+    ])
     const message = await failure(build(config(app)))
     expect(message).toContain('basalt-ui needs react')
     expect(message).toContain('basalt-ui/ui/button needs react-dom')

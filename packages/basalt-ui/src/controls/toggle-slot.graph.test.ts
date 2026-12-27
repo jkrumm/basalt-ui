@@ -29,14 +29,13 @@ function reached(entry: string): { files: string[]; packages: string[] } {
   return { files: [...files], packages: [...packages] }
 }
 
-test('toggleSlot reaches the segmented and switch primitives of Base UI and no other', () => {
+test('toggleSlot reaches the segmented and switch primitives and no other primitive', () => {
   const { files, packages } = reached(join(import.meta.dir, 'toggle-slot.tsx'))
-  const primitives = packages.filter((p) => p.startsWith('@base-ui/react')).toSorted()
+  const primitives = packages.filter((p) => /^@(?:base-ui|ui-sdk)\/react/.test(p)).toSorted()
   expect(primitives).toEqual([
-    '@base-ui/react/button',
     '@base-ui/react/switch',
-    '@base-ui/react/toggle',
-    '@base-ui/react/toggle-group',
+    '@ui-sdk/react/button',
+    '@ui-sdk/react/toggle',
   ])
   expect(
     files.filter((f) => /renderers|filter-set|control-home|popover|sheet|select/.test(f)),

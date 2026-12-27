@@ -262,7 +262,7 @@ layout('ControlHome', () => {
             // A switch is judged by height (its width may be the track), and so is a segmented option or an icon of the layout toggle's track: adjacent options may not overlap, so each keeps its own width.
             const heightOnly =
               el.getAttribute('role') === 'switch' ||
-              el.getAttribute('data-slot') === 'segmented-item' ||
+              el.getAttribute('data-name') === 'segmented-item' ||
               el.closest('[data-slot="page-bar-layout"]') !== null
             if (h + 0.5 < need || (w + 0.5 < HIT && !heightOnly))
               short.push(

@@ -110,8 +110,8 @@ describe('doctor eject rows', () => {
     ],
     [
       'missing SLOTS entry',
-      (d) => replaceIn(d, FILE, 'data-slot="pressable"', ''),
-      `${FILE} dropped the data-slot "pressable" SLOTS lists for button`,
+      (d) => replaceIn(d, FILE, 'data-name="pressable"', ''),
+      `${FILE} dropped the data-name "pressable" SLOTS lists for button`,
     ],
     [
       'ejects over budget.json',

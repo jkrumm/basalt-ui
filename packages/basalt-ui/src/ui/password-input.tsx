@@ -1,4 +1,3 @@
-import { Button as BaseButton } from '@base-ui/react/button'
 import { Input as BaseInput } from '@base-ui/react/input'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
@@ -65,7 +64,9 @@ export function PasswordInput({
         )}
       />
       <span className="absolute inset-y-0 end-0 flex items-center pe-2.5 text-muted-foreground">
-        <BaseButton
+        <button
+          type="button"
+          data-disabled={props.disabled === true ? '' : undefined}
           aria-label={shown ? t('base.password.hide') : t('base.password.show')}
           aria-pressed={shown}
           disabled={props.disabled}
@@ -76,7 +77,7 @@ export function PasswordInput({
           onClick={() => setShown((was) => !was)}
         >
           <EyeGlyph open={shown} />
-        </BaseButton>
+        </button>
       </span>
     </div>
   )

@@ -17,7 +17,7 @@ const slots = (root: ParentNode): string[] =>
   [...root.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot') ?? '')
 
 const pressed = (root: ParentNode): string[] =>
-  [...root.querySelectorAll('[data-slot="segmented-item"]')]
+  [...root.querySelectorAll('[data-name="segmented-item"]')]
     .filter((el) => el.getAttribute('aria-pressed') === 'true')
     .map((el) => el.textContent ?? '')
 
@@ -41,17 +41,18 @@ describe('segmented module', () => {
     const { container } = render(
       <Segmented aria-label="Range" options={OPTIONS} defaultValue="day" />,
     )
-    const found = new Set(slots(container))
-    expect(found.has('segmented')).toBe(true)
-    expect(found.has('segmented-item')).toBe(true)
-    for (const slot of found) expect(segmentedParts).toContain(slot as never)
+    const names = new Set(
+      [...container.querySelectorAll('[data-name]')].map((el) => el.getAttribute('data-name')),
+    )
+    expect([...names]).toEqual(Object.keys(segmentedParts))
+    expect(new Set(slots(container))).toEqual(new Set(Object.values(segmentedParts)))
   })
 
   test('server render shows the selection on the item, drawn in CSS from its pressed state', () => {
     const html = renderToString(
       <Segmented aria-label="Range" options={OPTIONS} defaultValue="week" />,
     )
-    expect(html).toContain('data-slot="segmented-item"')
+    expect(html).toContain('data-name="segmented-item"')
     expect(html).toMatch(/data-pressed[^>]*>Week/)
     expect(html).toContain('data-pressed:bg-segment')
     expect(html).not.toContain('data-pill')
@@ -121,6 +122,35 @@ describe('segmented module', () => {
     expect(getByText('Locked').hasAttribute('data-disabled')).toBe(true)
   })
 
+  test('an arrow key that reaches a disabled option or group selects nothing', () => {
+    const seen: string[] = []
+    const locked = { value: 'x', label: 'Locked', disabled: true }
+    const { getByRole, getByText } = render(
+      <>
+        <Segmented
+          aria-label="One"
+          options={[...OPTIONS.slice(0, 2), locked]}
+          value="week"
+          onValueChange={(v) => seen.push(v)}
+        />
+        <Segmented
+          aria-label="All"
+          options={[{ value: 'all', label: 'Everything' }]}
+          disabled
+          onValueChange={(v) => seen.push(v)}
+        />
+      </>,
+    )
+    for (const [name, label] of [
+      ['One', 'Locked'],
+      ['All', 'Everything'],
+    ] as const) {
+      fireEvent.keyDown(getByRole('group', { name }), { key: 'ArrowRight' })
+      act(() => getByText(label).focus())
+    }
+    expect(seen).toEqual([])
+  })
+
   test('the pressed option keeps a frame under forced colors, where the shadow is dropped', () => {
     const html = renderToString(
       <Segmented aria-label="Range" options={OPTIONS} defaultValue="week" />,
@@ -151,7 +181,7 @@ describe('segmented module', () => {
     const track = container.querySelector('[data-slot="segmented"]')
     expect(track?.getAttribute('data-fill')).toBe('true')
     expect(track?.className).toContain('w-full')
-    const item = container.querySelector('[data-slot="segmented-item"]')?.className
+    const item = container.querySelector('[data-name="segmented-item"]')?.className
     expect(item).toContain('group-data-[fill=true]/segmented:flex-1')
     expect(item).toContain('group-data-[fill=true]/segmented:basis-0')
     cleanup()

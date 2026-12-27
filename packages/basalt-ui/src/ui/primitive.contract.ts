@@ -27,8 +27,8 @@ import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { Tabs as BaseTabs } from '@base-ui/react/tabs'
-import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
+import { Toolbar as SdkToolbar } from '@ui-sdk/react/toolbar'
 import { readdirSync } from 'node:fs'
 import { cloneElement, createElement } from 'react'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
@@ -188,9 +188,9 @@ export function popupAncestry(
   }
 }
 
-/** The Base UI `Toolbar.Root` every toolbar part throws without. */
+/** The UI SDK `Toolbar` every toolbar part throws without. */
 export function toolbarAncestry(): Record<string, ComponentType<{ children?: ReactNode }>> {
-  const root = (p: { children?: ReactNode }): ReactElement => createElement(BaseToolbar.Root, p)
+  const root = (p: { children?: ReactNode }): ReactElement => createElement(SdkToolbar, p)
   return { 'toolbar-group': root, 'toolbar-button': root, 'toolbar-separator': root }
 }
 

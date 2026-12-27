@@ -53,7 +53,7 @@
       "kind": "replace",
       "from": "file:components/ui/button.tsx",
       "to": "basalt-ui/ui/button",
-      "note": "a shadcn copy: delete the file and import the shipped part. variant default (and none) is \"primary\"; outline and secondary are \"secondary\" (the default here); ghost is \"ghost\"; destructive is \"danger\"; link is an <a> with no Button. size default and lg are \"md\"; sm and xs are \"sm\"; icon is shape=\"icon\" with a required aria-label; icon-sm and icon-xs are shape=\"icon\" size=\"sm\". asChild is render (with nativeButton={false} for a link). buttonVariants takes the same values",
+      "note": "a shadcn copy: delete the file and import the shipped part. variant default (and none) is \"primary\"; outline and secondary are \"secondary\" (the default here); ghost is \"ghost\"; destructive is \"danger\"; link is an <a> with no Button. size default and lg are \"md\"; sm and xs are \"sm\"; icon is shape=\"icon\" with a required aria-label; icon-sm and icon-xs are shape=\"icon\" size=\"sm\". asChild is render. buttonVariants takes the same values",
       "verify": "tsc, then basalt-ui doctor"
     },
     {

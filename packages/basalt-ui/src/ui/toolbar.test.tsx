@@ -31,7 +31,7 @@ describe('toolbar module', () => {
     const found = new Set(
       [...container.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot')),
     )
-    expect([...found].toSorted()).toEqual([...toolbarParts].toSorted())
+    expect([...found].toSorted()).toEqual(Object.values(toolbarParts).toSorted())
   })
 
   test('the root is a toolbar, the group is role=group and the separator is vertical', () => {
@@ -94,10 +94,7 @@ describe('toolbar module', () => {
   test('a button with render keeps the rendered element its own classes', () => {
     const { container } = render(
       <Toolbar aria-label="V">
-        <ToolbarButton
-          render={<a href="/x" aria-label="Link" className="mine" />}
-          nativeButton={false}
-        >
+        <ToolbarButton render={<a href="/x" aria-label="Link" className="mine" />}>
           Link
         </ToolbarButton>
       </Toolbar>,

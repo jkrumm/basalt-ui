@@ -72,7 +72,7 @@ describe('eject.e2e (linewatch)', () => {
     // The consumer edits its file: the composite must pick the edit up.
     writeFileSync(
       join(fx.dir, 'src/components/ui/button.tsx'),
-      local.replace('data-slot="button"', `data-slot="button" ${EDIT}`),
+      local.replace('data-name="button"', `data-name="button" ${EDIT}`),
     )
     expect(read(fx.dir, 'src/components/ui/button.tsx')).toContain(EDIT)
 

@@ -70,7 +70,7 @@ layout('a card-header segmented group', () => {
           cardBg: card === null ? '' : getComputedStyle(card).backgroundColor,
           overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           groups: groups.map((group) => {
-            const items = [...group.querySelectorAll<HTMLElement>('[data-slot="segmented-item"]')]
+            const items = [...group.querySelectorAll<HTMLElement>('[data-name="segmented-item"]')]
             const lineHeight = Number.parseFloat(getComputedStyle(items[0]!).lineHeight)
             const row = group.querySelector('[role="group"]')!
             return {

@@ -240,8 +240,7 @@ function RowButtons({
           { id, label, run, enabled, loading } as Action<RowListItem>,
           item,
         )
-        const link =
-          href === undefined ? {} : { nativeButton: false, render: <AppLink href={href} /> }
+        const link = href === undefined ? {} : { render: <AppLink href={href} /> }
         return (
           <Button
             key={id}

@@ -27,7 +27,7 @@ async function open(
   scheme?: 'dark',
 ): Promise<LayoutPage> {
   const page = await openStory('ui-range', viewport, 'reduce', pointer)
-  await page.raw.waitForSelector('[data-slot="segmented-item"]')
+  await page.raw.waitForSelector('[data-name="segmented-item"]')
   if (scheme === 'dark') {
     await page.raw.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'))
   }
@@ -36,7 +36,7 @@ async function open(
 }
 
 const IN = (id: string, selector: string): string => `[data-testid="${id}"] ${selector}`
-const ITEMS = (id: string): string => IN(id, '[data-slot="segmented-item"]')
+const ITEMS = (id: string): string => IN(id, '[data-name="segmented-item"]')
 
 const log = (page: LayoutPage): Promise<string> =>
   page.raw.evaluate(() => document.querySelector('[data-testid="ur-log"]')!.textContent ?? '')
@@ -114,8 +114,8 @@ describe('Slider and Segmented', () => {
           const page = await open(viewport, pointer)
           const floor = pointer === 'coarse' ? 44 : 24
           const probes = [
-            IN('ur-seg', '[data-slot="segmented-item"]'),
-            IN('ur-seg-small', '[data-slot="segmented-item"]'),
+            IN('ur-seg', '[data-name="segmented-item"]'),
+            IN('ur-seg-small', '[data-name="segmented-item"]'),
             IN('ur-slider', '[data-thumb]'),
             IN('ur-range', '[data-thumb]'),
           ]
@@ -137,7 +137,7 @@ describe('Slider and Segmented', () => {
                   `[data-testid="${id}"] [data-slot="segmented"]`,
                 )!
                 track.scrollIntoView({ block: 'center' })
-                const item = track.querySelector('[data-slot="segmented-item"]')!
+                const item = track.querySelector('[data-name="segmented-item"]')!
                 const box = item.getBoundingClientRect()
                 const x = box.left + box.width / 2
                 const y = box.top + box.height / 2
@@ -146,7 +146,7 @@ describe('Slider and Segmented', () => {
                     (dy) =>
                       document
                         .elementFromPoint(x, y + dy)
-                        ?.closest('[data-slot="segmented-item"]') !== item,
+                        ?.closest('[data-name="segmented-item"]') !== item,
                   ),
                   // The row scrolls sideways only: a rounding pixel must not make it draggable down.
                   rowOverflowY: getComputedStyle(track.querySelector('[role="group"]')!).overflowY,

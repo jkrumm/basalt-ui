@@ -5,7 +5,7 @@ never when: 'the action does more than copy (use Button), or the text is long pr
 instead: [Button]
 subpath: basalt-ui/ui/copy-button
 peers: []
-slots: [copy-button]
+slots: [button]
 ---
 
 # CopyButton
@@ -32,4 +32,4 @@ CopyButton({ value, label, showLabel, onCopied, variant, size, className, onPoin
 
 ## Slots
 
-- `copy-button`
+- `button`, `data-name="copy-button"`

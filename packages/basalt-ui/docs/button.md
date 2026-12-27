@@ -5,12 +5,13 @@ never when: 'the target is another page (use a link, or `render` a link through 
 instead: [Switch, Segmented, Select]
 subpath: basalt-ui/ui/button
 peers: []
-slots: [button, pressable]
+slots: [button]
 ---
 
 # Button
 
-A button on Base UI. Works with no provider; polymorphism only through `render`. `variant="link"`
+A button on UI SDK. Works with no provider; polymorphism only through `render`, and a link rendered
+through it (an `<a href>` or a router link) stays a link. `variant="link"`
 is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
 
 ## Props
@@ -18,8 +19,10 @@ is a text action that reads as a link (unclamp, "Show all"): brand ink, underlin
 ### `Button`
 
 ```ts
-Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, className, children, nativeButton, ...props }: ButtonProps): ReactElement
+Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, className, children, onClick, ...props }: ButtonProps): ReactElement
   // either aria-label + shape, shape or neither
+  children?: ReactNode
+  onClick?: MouseEventHandler<HTMLButtonElement>
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
   size?: "key" | "sm" | "md" | "pad" | null
   variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
@@ -36,7 +39,9 @@ positioned parent (a card face that is one button): the parent places and sizes 
 keeps its own radius, so the focus ring follows it.
 
 ```ts
-Pressable({ size, className, ...props }: PressableProps): ReactElement
+Pressable({ size, className, onClick, ...props }: PressableProps): ReactElement
+  children?: ReactNode
+  onClick?: MouseEventHandler<HTMLButtonElement>
   size?: "none" | "row" | "chip" | "fill" | null
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`), and a radius (`rounded-ctrl`, `rounded-chip`)
 ```
@@ -57,5 +62,5 @@ Part `pressable`.
 
 ## Slots
 
-- `button`
-- `pressable`
+- `button`, `data-name="button"`
+- `button`, `data-name="pressable"`

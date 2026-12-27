@@ -262,15 +262,15 @@ node --input-type=module -e "
 
 echo "==> app: eject button, edit it, build, doctor"
 out=$(./node_modules/.bin/basalt-ui eject button --reason "pack-test: the eject round trip" 2>&1) || { echo "FAILED: eject"; echo "$out"; exit 1; }
-grep -qF 'declare what your source imports' <<<"$out" && grep -qF '@base-ui/react@' <<<"$out" ||
+grep -qF 'declare what your source imports' <<<"$out" && grep -qF '@ui-sdk/react@' <<<"$out" ||
   { echo "FAILED: eject did not name the engine the ejected button imports"; echo "$out"; exit 1; }
 EJECTED=src/components/ui/button.tsx
 [ -f "$EJECTED" ] || { echo "FAILED: eject wrote no $EJECTED"; exit 1; }
 node -e "
   const fs = require('node:fs')
   const text = fs.readFileSync('$EJECTED', 'utf8')
-  if (!text.includes('data-slot=\"button\"')) { console.error('FAILED: the seed has no data-slot=\"button\"'); process.exit(1) }
-  fs.writeFileSync('$EJECTED', text.replace('data-slot=\"button\"', 'data-slot=\"button\"\n      data-pack-ejected=\"edited\"'))
+  if (!text.includes('data-name=\"button\"')) { console.error('FAILED: the seed has no data-name=\"button\"'); process.exit(1) }
+  fs.writeFileSync('$EJECTED', text.replace('data-name=\"button\"', 'data-name=\"button\"\n      data-pack-ejected=\"edited\"'))
 "
 quiet bun run build
 grep -rqF 'data-pack-ejected' dist/assets || { echo "FAILED: the edited ejected button is not in the bundle"; exit 1; }

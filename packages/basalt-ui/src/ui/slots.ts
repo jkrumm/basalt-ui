@@ -7,7 +7,7 @@ export const SLOTS = {
   alert: ['alert'],
   avatar: ['avatar', 'avatar-stack'],
   badge: ['badge', 'count-badge', 'delta-badge'],
-  button: ['button', 'pressable'],
+  button: ['button'],
   calendar: ['calendar'],
   card: ['card', 'card-band', 'icon-tile', 'inset', 'card-phase', 'card-link'],
   'checkbox-matrix': ['checkbox-matrix'],
@@ -29,7 +29,7 @@ export const SLOTS = {
   'confirm-dialog': [],
   'context-menu': ['context-menu-trigger', 'context-menu-content'],
   'control-group': ['button-group', 'control-group', 'input-group', 'input-addon'],
-  'copy-button': ['copy-button'],
+  'copy-button': ['button'],
   'date-picker': ['date-picker', 'date-range-picker', 'date-time-picker'],
   dialog: [
     'dialog-trigger',
@@ -82,7 +82,7 @@ export const SLOTS = {
   'remote-pad': ['remote-pad'],
   resizable: ['resizable-panel-group', 'resizable-panel', 'resizable-handle'],
   'scroll-area': ['scroll-area'],
-  segmented: ['segmented', 'segmented-item'],
+  segmented: ['segmented', 'toggle'],
   select: [
     'select',
     'select-trigger',
@@ -126,12 +126,23 @@ export const SLOTS = {
  * `data-slot` UI SDK gives it. A module that is not here writes its parts' slots itself.
  */
 export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  button: {
+    button: 'button',
+    pressable: 'button',
+  },
+  'copy-button': {
+    'copy-button': 'button',
+  },
   meter: {
     meter: 'meter',
   },
   progress: {
     progress: 'progress',
     ring: 'ring',
+  },
+  segmented: {
+    segmented: 'segmented',
+    'segmented-item': 'toggle',
   },
   separator: {
     separator: 'separator',
@@ -142,6 +153,12 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     'toast-title': 'toast-title',
     'toast-description': 'toast-description',
     'toast-close': 'toast-close',
+  },
+  toolbar: {
+    toolbar: 'toolbar',
+    'toolbar-group': 'toolbar-group',
+    'toolbar-button': 'toolbar-button',
+    'toolbar-separator': 'toolbar-separator',
   },
 }
 

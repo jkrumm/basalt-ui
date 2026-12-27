@@ -21,7 +21,7 @@ const VIEWPORTS: Viewport[] = [DESKTOP_1440, PHONE]
 /** The drawn box of each control: the element that carries its border or its fill. */
 const BOXES = [
   '[data-slot="button"]',
-  '[data-slot="copy-button"]',
+  '[data-name="copy-button"]',
   'input[data-slot="input"]',
   'input[data-slot="password-input"]',
   '[data-slot="native-select"] select',
@@ -215,7 +215,7 @@ describe('control vocabulary and groups', () => {
               for (const animation of el.getAnimations()) animation.finish()
               const s = getComputedStyle(el)
               if (s.outlineStyle === 'solid' && s.outlineWidth !== '0px') {
-                const inset = el.dataset['slot'] === 'segmented-item'
+                const inset = el.dataset['name'] === 'segmented-item'
                 const slot = el.closest<HTMLElement>('[data-slot]')?.dataset['slot'] ?? el.tagName
                 return `${slot}|${s.outlineWidth} ${s.outlineColor} ${inset ? 'inset' : s.outlineOffset}`
               }
