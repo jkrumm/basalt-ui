@@ -1,0 +1,5 @@
+kind: Added
+body: '`Scatter` takes `required` (a label that is never left out, farther out with a hairline when its dot is crowded), `labelText` (a label''s own text, apart from the tooltip title) and `labelTone` (strong or muted per point).'
+time: 2026-12-27T10:00:00.000000Z
+custom:
+    Issues: "12183"

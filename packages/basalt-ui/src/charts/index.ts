@@ -27,6 +27,7 @@ export { Sankey, type SankeyProps } from './parts/sankey'
 export { Waffle, type WaffleProps } from './parts/waffle'
 export {
   Scatter,
+  type ScatterLabelTone,
   type ScatterMark,
   type ScatterProps,
   type ScatterSeries,

@@ -93,6 +93,46 @@ const RING_FAR = 84
 /** The directions tried at each distance of the ring, in turns of a circle (a ring starts to the right, then goes round). */
 const RING_DIRECTIONS = 16
 
+/** `label` set in `box` away from its anchor, with a hairline from the anchor to the box. */
+export function farPlaced<K extends string>(
+  label: ChartLabel<K>,
+  box: LabelBox,
+  size: number,
+): PlacedLabel<K> {
+  const { width, height } = box
+  const textAnchor = box.left >= label.x ? 'start' : box.left + width <= label.x ? 'end' : 'middle'
+  const textX =
+    textAnchor === 'start'
+      ? box.left
+      : textAnchor === 'end'
+        ? box.left + width
+        : box.left + width / 2
+  // The leader leaves the anchor for the nearest point of the box.
+  const to = {
+    x: Math.min(Math.max(label.x, box.left), box.left + width),
+    y: Math.min(Math.max(label.y, box.top), box.top + height),
+  }
+  return {
+    ...label,
+    size,
+    spot:
+      box.left >= label.x
+        ? 'right'
+        : box.left + width <= label.x
+          ? 'left'
+          : box.top > label.y
+            ? 'below'
+            : 'above',
+    ...box,
+    textAnchor,
+    baselineY: box.top + height / 2 + size * BASELINE_OFFSET,
+    textX,
+    dx: textX - label.x,
+    dy: box.top + height / 2 - label.y,
+    leader: { from: { x: label.x, y: label.y }, to },
+  }
+}
+
 /** Whether the segment from `a` to `b` runs through `box`, sampled every 2 px. */
 function crosses(a: { x: number; y: number }, b: { x: number; y: number }, box: LabelBox): boolean {
   const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2))
@@ -238,44 +278,10 @@ export function placeWith<K extends string>(
             y: Math.min(Math.max(label.y, box.top), box.top + height),
           }
           if (placed.some((p) => crosses({ x: label.x, y: label.y }, to, p))) continue
-          return landFar(box)
+          return farPlaced(label, box, size)
         }
       }
       return undefined
-    }
-    const landFar = (box: LabelBox): PlacedLabel<K> => {
-      const textAnchor =
-        box.left >= label.x ? 'start' : box.left + width <= label.x ? 'end' : 'middle'
-      const textX =
-        textAnchor === 'start'
-          ? box.left
-          : textAnchor === 'end'
-            ? box.left + width
-            : box.left + width / 2
-      // The leader leaves the anchor for the nearest point of the box.
-      const to = {
-        x: Math.min(Math.max(label.x, box.left), box.left + width),
-        y: Math.min(Math.max(label.y, box.top), box.top + height),
-      }
-      return {
-        ...label,
-        size,
-        spot:
-          box.left >= label.x
-            ? 'right'
-            : box.left + width <= label.x
-              ? 'left'
-              : box.top > label.y
-                ? 'below'
-                : 'above',
-        ...box,
-        textAnchor,
-        baselineY: box.top + height / 2 + size * BASELINE_OFFSET,
-        textX,
-        dx: textX - label.x,
-        dy: box.top + height / 2 - label.y,
-        leader: { from: { x: label.x, y: label.y }, to },
-      }
     }
     for (const spot of label.spots ?? SPOTS) {
       const at = boxFor(spot, label.x, label.y, width, height, gap)

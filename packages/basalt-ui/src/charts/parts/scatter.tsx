@@ -26,9 +26,9 @@ import type {
   YConfig,
 } from '../contract'
 import { CV } from '../core/theme'
-import { recordPlacedLabels } from '../label-obstacles'
-import { placeWith } from '../label-place'
-import type { LabelBox, PlacedLabel } from '../chart-labels'
+import { hostObstacles, recordLabelTies, recordPlacedLabels } from '../label-obstacles'
+import { farPlaced, lineHeight, overlaps, placeWith } from '../label-place'
+import type { LabelBox, LabelWeight, PlacedLabel } from '../chart-labels'
 import { measure } from '../label-widths'
 import { cssColor } from './cartesian-adapt'
 import { CartesianPlot } from './cartesian'
@@ -49,6 +49,9 @@ export type ScatterMark<D> = {
   /** The engine marks, as the function form of `marks` draws them; `ink` is `color` as CSS. */
   draw: (plot: ChartPlot<D>, ink: string) => ChartMarks
 }
+
+/** How a point's label reads: `'strong'` in semibold, `'muted'` in muted ink. */
+export type ScatterLabelTone = 'strong' | 'muted'
 
 /** The x axis of a `Scatter`: a `CartesianChart` x whose values are numbers. */
 export type ScatterX<D> = Omit<XConfig<D, number>, 'domain'> & {
@@ -86,10 +89,19 @@ export type ScatterProps<D> = Pick<
   ChartName & {
     x: ScatterX<D>
     y: ScatterY<D>
-    /** A point's name: the tooltip title, and its text on the plot when `labelled`. */
+    /** A point's name: the tooltip title, and the text of its label unless `labelText` says other. */
     name: (d: D) => string
-    /** The points that carry their name on the plot. A label with no free room is left out. */
+    /** The points that carry a label on the plot. A label with no free room is left out. */
     labelled?: (d: D) => boolean
+    /**
+     * The points whose label is never left out, `labelled` or not. With no free spot beside the dot
+     * it goes farther out, held inside the plot, with a hairline back to its dot.
+     */
+    required?: (d: D) => boolean
+    /** A label's text where it differs from the name. Default `name`. */
+    labelText?: (d: D) => string
+    /** A label set apart from the others. Default plain ink. */
+    labelTone?: (d: D) => ScatterLabelTone | undefined
     /** A point's radius in px. Default the kit's dot radius. */
     radius?: (d: D) => number
     /** A point's opacity, 0 to 1: a dimmed point. The focused point draws in full. Default 1. */
@@ -114,6 +126,12 @@ export type ScatterProps<D> = Pick<
 /** Room a log axis keeps past its end points, so a dot there is drawn whole. */
 const LOG_PAD = 1.15
 const LABEL_GAP = 3
+/** The step of the search for a required label's spot, px. */
+const SEARCH_STEP = 4
+/** What one dot (or rule) under a required label costs against its distance from its own dot, px. */
+const COVER_COST = 40
+/** A required label farther than this from its dot takes a hairline back to it, px. */
+const LEADER_FROM = 10
 
 /** A page's marks drawn but never focused or clicked: the pointer names the points alone. */
 const inert = (marks: ChartMarks): ChartMarks => marks.map((m) => decorative(m))
@@ -131,36 +149,104 @@ function logDomain<D>(data: readonly D[], x: (d: D) => number): [number, number]
   return lo > hi ? undefined : [lo / LOG_PAD, hi * LOG_PAD]
 }
 
+type ScatterPointPx<D> = { datum: D; x: number; y: number; r: number }
+
+type ScatterLabel<D> = PlacedLabel & { datum: D; plate?: boolean }
+
+const clamp = (v: number, max: number): number => Math.min(Math.max(v, 0), Math.max(max, 0))
+
 /**
- * The labels of the points `of` names, in the plot's px: the larger point first, each on the first of
- * eight spots that clears the plot's edge, every dot and every label placed before it.
+ * A required label with no free spot beside its dot: the box inside the frame clear of every label
+ * that lies nearest the dot, each dot or rule it covers counted as distance. Where the labels leave
+ * no room at all it stands beside its dot, held inside the frame.
+ */
+function farLabel<D>(
+  p: ScatterPointPx<D>,
+  label: { key: string; text: string; weight: LabelWeight; size: number },
+  frame: { width: number; height: number },
+  { labels, covered }: { labels: readonly LabelBox[]; covered: readonly LabelBox[] },
+): ScatterLabel<D> {
+  const { size } = label
+  const width = measure(label.text, size, label.weight)
+  const height = lineHeight(size)
+  // How far the nearest point of a box lies past the dot's edge.
+  const past = (box: LabelBox): number => {
+    const x = Math.min(Math.max(p.x, box.left), box.left + width)
+    const y = Math.min(Math.max(p.y, box.top), box.top + height)
+    return Math.max(Math.hypot(x - p.x, y - p.y) - p.r, 0)
+  }
+  let best: { box: LabelBox; cost: number } | undefined
+  for (let left = 0; left <= frame.width - width; left += SEARCH_STEP) {
+    for (let top = 0; top <= frame.height - height; top += SEARCH_STEP) {
+      const box = { left, top, width, height }
+      const far = past(box)
+      // What a box covers only adds to its distance.
+      if (best !== undefined && far >= best.cost) continue
+      if (labels.some((other) => overlaps(box, other))) continue
+      const cost = far + COVER_COST * covered.filter((o) => overlaps(box, o)).length
+      if (best === undefined || cost < best.cost) best = { box, cost }
+    }
+  }
+  const box = best?.box ?? {
+    left: clamp(p.x + p.r + LABEL_GAP, frame.width - width),
+    top: clamp(p.y - height / 2, frame.height - height),
+    width,
+    height,
+  }
+  const { leader, ...placed } = farPlaced({ ...label, x: p.x, y: p.y }, box, size)
+  return {
+    ...placed,
+    datum: p.datum,
+    plate: covered.some((o) => overlaps(box, o)),
+    ...(past(box) > LEADER_FROM && leader && { leader }),
+  }
+}
+
+/**
+ * The labels of the points `of` names, in the plot's px: the required ones first, then the larger
+ * point, each on the first of eight spots that clears the plot's edge, every dot and every label
+ * placed before it. A required label with no such spot goes farther out, the others are left out.
  */
 export function scatterLabels<D>(
-  points: readonly { datum: D; x: number; y: number; r: number }[],
-  of: { name: (d: D) => string; labelled: (d: D) => boolean },
+  points: readonly ScatterPointPx<D>[],
+  of: {
+    name: (d: D) => string
+    labelled?: (d: D) => boolean
+    required?: (d: D) => boolean
+    labelText?: (d: D) => string
+    labelTone?: (d: D) => ScatterLabelTone | undefined
+  },
   frame: { width: number; height: number },
-): (PlacedLabel & { datum: D })[] {
+): ScatterLabel<D>[] {
   const size = BASALT.text.micro
-  const taken: LabelBox[] = points.map((p) => ({
+  const dots: LabelBox[] = points.map((p) => ({
     left: p.x - p.r,
     top: p.y - p.r,
     width: 2 * p.r,
     height: 2 * p.r,
   }))
-  const out: (PlacedLabel & { datum: D })[] = []
-  const named = points.filter((p) => of.labelled(p.datum)).toSorted((a, b) => b.r - a.r)
+  const out: ScatterLabel<D>[] = []
+  const must = (d: D): boolean => of.required?.(d) === true
+  const named = points
+    .filter((p) => must(p.datum) || of.labelled?.(p.datum) === true)
+    .toSorted((a, b) => Number(must(b.datum)) - Number(must(a.datum)) || b.r - a.r)
   for (const p of named) {
+    const label = {
+      key: String(out.length),
+      text: (of.labelText ?? of.name)(p.datum),
+      weight: (of.labelTone?.(p.datum) === 'strong' ? 600 : 400) as LabelWeight,
+      size,
+    }
     const { placed } = placeWith(
       measure,
-      [{ key: String(out.length), text: of.name(p.datum), x: p.x, y: p.y }],
+      [{ ...label, x: p.x, y: p.y }],
       frame,
       // Past the dot's own box: its radius is the gap's floor.
-      { gap: p.r + LABEL_GAP, obstacles: taken, size },
+      { gap: p.r + LABEL_GAP, obstacles: [...dots, ...out], size },
     )
-    const label = placed[0]
-    if (label === undefined) continue
-    taken.push(label)
-    out.push({ ...label, datum: p.datum })
+    if (placed[0] !== undefined) out.push({ ...placed[0], datum: p.datum })
+    else if (must(p.datum))
+      out.push(farLabel(p, label, frame, { labels: out, covered: [...dots, ...hostObstacles()] }))
   }
   return out
 }
@@ -168,8 +254,10 @@ export function scatterLabels<D>(
 /**
  * Points on two numeric axes: each row one dot, with a name, an optional radius and group. The
  * pointer (or a finger) focuses the point nearest in both dimensions, arrow keys step the points
- * from left to right, and `focus` links a table to them. `labelled` names the points that carry their
- * text on the plot, placed so no label lies over another or over a dot. Either axis takes
+ * from left to right, and `focus` links a table to them. `labelled` names the points that carry a
+ * label on the plot, placed so no label lies over another or over a dot; a `required` one is never
+ * left out. `labelText` words a label apart from the name and `labelTone` sets one strong or muted.
+ * Either axis takes
  * `scale: 'log'`, and a `domain` from high to low reverses it. `zones` with `axis: 'x'` mark ranges of x
  * with a caption. `tooltip.rows` gives a point's tooltip its own rows under its name, in place of the
  * y and x rows; `x.readout: false` also keeps the focused point's x off the axis.
@@ -203,6 +291,9 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
     y,
     name,
     labelled,
+    required,
+    labelText,
+    labelTone,
     radius,
     opacity,
     hollow,
@@ -256,45 +347,57 @@ export function Scatter<D>(props: ScatterProps<D>): ReactElement {
   // `plot.y` maps an ascending domain; on a reversed one the same value sits mirrored.
   const turned = (plot: ChartPlot<D>): ChartPlot<D> =>
     turnedY ? { ...plot, y: (v, axis) => plot.plotHeight - plot.y(v, axis) } : plot
-  const labels = labelled
-    ? (plot: ChartPlot<D>) => {
-        // A series' rows are the whole data, so a row is read once, under the group it is in.
-        const shown = new Set(plot.visible.map((s) => s.key))
-        const pixelY = turned(plot).y
-        const points = plot.data.flatMap((d) => {
-          const v = plottedY(d)
-          const px = plot.x(x.value(d))
-          return v === null || px === null || !shown.has(groupOf(d))
-            ? []
-            : [{ datum: d, x: px, y: pixelY(v), r: radius?.(d) ?? BASALT.dotR }]
-        })
-        const placed = scatterLabels(
-          points,
-          { name, labelled },
-          {
-            width: plot.plotWidth,
-            height: plot.plotHeight,
-          },
-        )
-        // The zone and rule captions, placed after the marks, keep clear of these.
-        recordPlacedLabels(placed)
-        return placed.map((l) =>
-          decorative(
-            text([l.datum], {
-              id: `scatter-label-${l.key}`,
-              x: x.value,
-              y: (d: D) => plottedY(d) as number,
-              text: () => l.text,
-              dx: l.dx,
-              dy: l.dy,
-              anchor: l.textAnchor,
-              fontSize: l.size,
-              fill: CV.ink,
-            }),
-          ),
-        )
-      }
-    : undefined
+  const labels =
+    (labelled ?? required)
+      ? (plot: ChartPlot<D>) => {
+          // A series' rows are the whole data, so a row is read once, under the group it is in.
+          const shown = new Set(plot.visible.map((s) => s.key))
+          const pixelY = turned(plot).y
+          const points = plot.data.flatMap((d) => {
+            const v = plottedY(d)
+            const px = plot.x(x.value(d))
+            return v === null || px === null || !shown.has(groupOf(d))
+              ? []
+              : [{ datum: d, x: px, y: pixelY(v), r: radius?.(d) ?? BASALT.dotR }]
+          })
+          const placed = scatterLabels(
+            points,
+            {
+              name,
+              ...(labelled && { labelled }),
+              ...(required && { required }),
+              ...(labelText && { labelText }),
+              ...(labelTone && { labelTone }),
+            },
+            {
+              width: plot.plotWidth,
+              height: plot.plotHeight,
+            },
+          )
+          // The zone and rule captions, placed after the marks, keep clear of these.
+          recordPlacedLabels(placed)
+          recordLabelTies({
+            leaders: placed.flatMap((l) => l.leader ?? []),
+            plates: placed.filter((l) => l.plate === true),
+          })
+          return placed.map((l) =>
+            decorative(
+              text([l.datum], {
+                id: `scatter-label-${l.key}`,
+                x: x.value,
+                y: (d: D) => plottedY(d) as number,
+                text: () => l.text,
+                dx: l.dx,
+                dy: l.dy,
+                anchor: l.textAnchor,
+                fontSize: l.size,
+                ...(l.weight !== 400 && { fontWeight: l.weight }),
+                fill: labelTone?.(l.datum) === 'muted' ? CV.inkMuted : CV.ink,
+              }),
+            ),
+          )
+        }
+      : undefined
 
   const drawn = (draw: (plot: ChartPlot<D>) => ChartMarks) => (plot: ChartPlot<D>) =>
     inert(draw(turned(plot)))
