@@ -1001,6 +1001,24 @@ describe.concurrent('measured layout', () => {
     expect(clean.cutText).toEqual([])
   }, 120_000)
 
+  test('cut text: a hit area past an ellipsis cell is no cut, a cut word beside it still is', async () => {
+    const style =
+      '<style>.cell{width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;justify-content:space-between}' +
+      ".tap{position:relative;width:28px;height:20px;flex:none;padding:0;border:0}.tap::after{content:'';position:absolute;inset:-8px}" +
+      '.name{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}</style>'
+    const clean = await measure(
+      `${style}<div class="cell"><span class="name">invoice</span><button class="tap" aria-label="open"></button></div>`,
+    )
+    const hit = await measure(
+      `${style}<div class="cell"><span class="name">${long}</span><button class="tap" aria-label="open"></button></div>` +
+        `<div class="cell" style="display:block;width:40px;padding-right:20px;position:relative">invoices<button class="tap" aria-label="open" style="position:absolute;right:-4px;top:0"></button></div>` +
+        `<div class="cell"><span style="flex:none;width:200px">name</span><span style="flex:none">hidden</span><button class="tap" aria-label="open"></button></div>`,
+    )
+    if (!clean || !hit) return
+    expect(clean.cutText).toEqual([])
+    expect(hit.cutText).toHaveLength(3)
+  }, 120_000)
+
   test('data-shot-short: its box is no empty region, and every other check still reads it', async () => {
     const pane = (mark: string) =>
       `<div style="height:800px" ${mark}><p style="margin:0">One short mail</p><div class="cut">${long}</div></div>`
