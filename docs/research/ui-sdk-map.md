@@ -63,7 +63,7 @@ Across every family, `core/provider.closure`, `core/base-ui-seam`, `base-ui-reac
 
 ### Library entries, gzip B
 
-Vite 8.3.8 production build of `export * as … from` each entry, peers bundled, minus React's `createRoot` baseline (77521 B), the measure of the first spike (`scripts/check-budgets/ui-bundle.ts`). **First** is the entry chunk and its static imports, **whole** adds the lazy chunks. Base UI 1.10.0, UI SDK 0.1.0-beta.26, React 19.3.1, Bun 1.5.0. Command, with the script below saved as `packages/basalt-ui/scripts/ui-sdk-map-measure.ts` and both libraries installed: `bun scripts/ui-sdk-map-measure.ts`.
+Vite 8.3.8 production build of `export * as … from` each entry, peers bundled, minus React's `createRoot` baseline (77521 B), the measure of the first spike (`scripts/check-budgets/ui-bundle.ts`). **First** is the entry chunk and its static imports, **whole** adds the lazy chunks. Base UI 1.10.0, UI SDK 0.1.0-beta.26, React 19.3.1, Bun 1.5.0. One group's growth, with basalt's own code in it: `bun packages/basalt-ui/scripts/ui-sdk-bytes.ts <group>` (its groups are the plan's, which cut this table's differently). This table's command, with the script below saved as `packages/basalt-ui/scripts/ui-sdk-map-measure.ts` and both libraries installed: `bun scripts/ui-sdk-map-measure.ts`.
 
 | Group                                | Base UI first | Base UI whole | UI SDK first | UI SDK whole | Delta first     | Delta whole |
 | ------------------------------------ | ------------- | ------------- | ------------ | ------------ | --------------- | ----------- |
@@ -236,6 +236,27 @@ Read on 0.1.0-beta.26.
 | Menubar, NavigationMenu, HoverCard, Label                          | shell navigation, `Menu`                                             | keep ours until an app asks                                                                                                                                                                                   |
 | Carousel, ColorPicker, Rating, ImageCropper                        | gaps                                                                 | later: add when an app asks                                                                                                                                                                                   |
 | Avatar, Meter, Progress, Separator                                 | basalt parts with marks and tokens                                   | keep ours; Meter, Progress and Separator move to the UI SDK behaviour, Avatar is already basalt's own                                                                                                         |
+
+## How a group moves
+
+The ground is laid: the pin, the layer, the slot rule, the byte script and the lint rule. The figures and the command of each group are its plan row's. In this order:
+
+1. **Check the "before".** `packages/basalt-ui/scripts/ui-sdk-bytes.json` holds each group's own code as it was on 2026-12-27. When other work changed the group's modules since, run `bun packages/basalt-ui/scripts/ui-sdk-bytes.ts <group> --before` on the commit the move starts from.
+2. **Port the parts.** Import `@ui-sdk/react/<entry>` from `src/ui` alone. A `ui/base-<primitive>.ts` seam keeps its file name and re-exports the UI SDK entry of the same primitive. Every part of one root moves together, and public part and prop names stay.
+3. **Slots.** UI SDK keeps its own `data-slot` and drops one it is passed. In the ported file `data-slot="tabs-trigger"` becomes `data-name="tabs-trigger"`, and `<name>Parts` becomes an object from the part's name to UI SDK's slot: `export const tabsParts = { 'tabs-trigger': 'tabs-tab' } as const`. `gen-ui.ts` then writes UI SDK's slots to `SLOTS` and the object to `UI_SDK_PARTS`. basalt's own classes and tests select `data-name` where the slot name changed or two parts share one.
+4. **Migration rows** in `packages/basalt-ui/migrations/areas/ui.json` with `since: "next"`: each renamed slot, state attribute and CSS variable (`attrs`), each changed prop.
+5. **Lint form** in `src/lint/rules/structure/old-anatomy.ts`: `oldNames({ id, slots, states, fix, next, fixture })` with the old names, added to `forms`, and a fixture under `test/fixtures/lint/old-anatomy/`. It reads class strings and selector strings.
+6. **Deletions.** The workarounds the group's line in the table above names, each with the test that shows it is not needed.
+7. **Bytes.** The same script without `--before`. Over 15 % of the 25-part page (29977 B) it exits 1: land nothing of the group and ask. Else both figures go in the pull request.
+8. **Budget raises.** `FACTORY_SLOT_REMOTE=0 bun run check-budgets -- --write` in `packages/basalt-ui` writes `raises/<row id>/issue-<n>.json`; each gets its reason. Without the prefix a step host may take the run and the files stay there. While both libraries are in the package a module's own budget holds two foundations, so a raise is expected and is not the stop. `sdk-base-out` lowers the ceilings again.
+9. **A changie fragment**, then `make regen`.
+
+What every group touches beside its parts:
+
+- **The part's parent in `src/ui/primitive.contract.ts`**: the `*Ancestry` tables wrap a part in its root, and the root must come from the part's library. The tables are keyed by part name.
+- **The roles in `src/lint/preset.ts`** (`OWN_ROLE_SLOTS`, `NATIVE_ELEMENT`): also keyed by part name, so a renamed slot keeps its role through `UI_SDK_PARTS`. A part missing there silently reads as `div`; a part exported under a new name needs its entry.
+- **Shipped code that selects the old slots**: `git grep` each old slot and state name in `packages/basalt-ui/src`, `packages/basalt-ui/tests` and `apps`. A selector on a name that is gone fails nothing.
+- **The Astro budgets**, a second record: `make astro-matrix ASTRO_PARTS=all UPDATE=1 REASON="..."` writes the raises. CI measures every part and stops at the first one over, so measure them all before the push.
 
 ## Order
 
