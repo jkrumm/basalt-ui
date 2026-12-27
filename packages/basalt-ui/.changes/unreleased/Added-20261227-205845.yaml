@@ -1,0 +1,5 @@
+kind: Added
+body: 'A `Board` swimlane row takes `static: true` (its cards are not dragged, take no drop and offer no move), `addable: false` (no plus in its cells) and `counted: false` (its cards stay out of the column head counts).'
+time: 2026-12-27T20:58:45.452425+01:00
+custom:
+    Issues: "12349"

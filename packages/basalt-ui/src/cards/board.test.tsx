@@ -10,7 +10,7 @@ import { cubicBezier, MOTION_DURATION_MS, MOTION_EASE_STANDARD } from '../tokens
 import { applyMove, Board } from './board'
 import type { BoardProps } from './board'
 import type { Move } from './contract'
-import { KanbanCard } from './kanban-card'
+import { KanbanCard, resetKanbanWarnings } from './kanban-card'
 import { frame, settle } from '../../tests/support/settle'
 
 type Col = 'todo' | 'doing' | 'done'
@@ -569,6 +569,118 @@ describe('Board rows', () => {
     document.querySelector(`[data-slot="board-column"][data-row="${row}"][data-column="${col}"]`)
   const rowHead = (index: number): HTMLElement =>
     document.querySelectorAll<HTMLElement>('[data-slot="board-row-head"]')[index]!
+
+  test('a static, uncounted, unaddable row sits beside editable rows', () => {
+    const d = fakeDrag()
+    const rowMoves: object[] = []
+    const items = initial()
+    items.todo.push(...lane('m', 'mail', 2))
+    render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={items}
+        rows={[
+          ...ROWS,
+          { id: 'mail', label: 'Mail', static: true, addable: false, counted: false },
+        ]}
+        rowOf={(c: Lane) => c.lane}
+        drag={d.engine}
+        onMove={(m) => moves.push(m)}
+        onRowMove={(m) => rowMoves.push(m)}
+        onCreate={() => undefined}
+        card={(item, move) => (
+          <KanbanCard
+            id={item.id}
+            title={item.title}
+            move={move}
+            menu={[{ id: 'open', label: 'Open mail', run: () => undefined }]}
+          />
+        )}
+      />,
+    )
+    const heads = [...document.querySelectorAll('[data-slot="board-column-head"]')]
+    expect(heads.map((h) => h.textContent)).toEqual(['To do3', 'Doing1$1,200', 'Done1'])
+    expect(rowHead(2).textContent).toBe('Mail2')
+    expect(cell('mail', 'todo')!.querySelector('[data-board-add]')).toBeNull()
+    expect(cell('r1', 'todo')!.querySelector('[data-board-add]')).not.toBeNull()
+    expect(d.items.has(d.itemOf('m0'))).toBe(false)
+    expect(d.items.has(d.itemOf('a0'))).toBe(true)
+    d.start('a0')
+    expect(d.targets.has(cell('mail', 'todo')!)).toBe(false)
+    expect(d.targets.has(d.itemOf('m0'))).toBe(false)
+    expect([...d.targets.values()].some((t) => t.data['rowHead'] === 'mail')).toBe(false)
+    // A target the engine still holds from before the row turned static moves nothing.
+    d.dropData({ ...d.targets.get(cell('r2', 'todo')!)!.data, row: 'mail' })
+    expect(rowMoves).toEqual([])
+  })
+
+  test('a static row offers no move in a card menu, and no row moves into it', async () => {
+    const rows = [...ROWS, { id: 'mail', label: 'Mail', static: true }]
+    render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={{ ...initial(), done: lane('m', 'mail', 1) }}
+        rows={rows}
+        rowOf={(c: Lane) => c.lane}
+        onMove={(m) => moves.push(m)}
+        onRowMove={() => undefined}
+        card={(item, move) => (
+          <KanbanCard
+            id={item.id}
+            title={item.title}
+            move={move}
+            menu={[
+              { id: 'archive', label: 'Archive', run: () => undefined },
+              { id: 'flag', label: 'Flag', run: () => undefined },
+            ]}
+          />
+        )}
+      />,
+    )
+    const entries = async (id: string): Promise<string[]> => {
+      fireEvent.click(document.querySelector(`[data-card-id="${id}"] [data-slot="kanban-menu"]`)!)
+      await waitFor(() => expect(document.querySelector('[role="menuitem"]')).not.toBeNull())
+      return [...document.querySelectorAll('[role="menuitem"]')].map((i) => i.textContent ?? '')
+    }
+    expect(await entries('m0')).toEqual(['Archive', 'Flag'])
+    cleanup()
+    render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={initial()}
+        rows={rows}
+        rowOf={(c: Lane) => c.lane}
+        onMove={(m) => moves.push(m)}
+        onRowMove={() => undefined}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />,
+    )
+    const listed = await entries('a0')
+    expect(listed).toContain('Move to Argo')
+    expect(listed).not.toContain('Move to Mail')
+  })
+
+  test("moveInMenu='app' asks no menu of a static row's card", () => {
+    resetKanbanWarnings()
+    const warn = spyOn(console, 'warn').mockImplementation(() => {})
+    render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={{ todo: lane('m', 'mail', 1), doing: [], done: [] }}
+        rows={[{ id: 'mail', label: 'Mail', static: true }]}
+        rowOf={(c: Lane) => c.lane}
+        moveInMenu="app"
+        onMove={(m) => moves.push(m)}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />,
+    )
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
 
   test('draws one header strip over a header and a cell per column in each row', () => {
     render(<Rows />)

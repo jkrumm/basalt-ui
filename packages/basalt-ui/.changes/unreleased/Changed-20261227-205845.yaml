@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A `KanbanCard` meta line wraps to a second line instead of being cut at the card''s edge; in a `virtual` column it stays one line.'
+time: 2026-12-27T20:58:45.520512+01:00
+custom:
+    Issues: "12349"

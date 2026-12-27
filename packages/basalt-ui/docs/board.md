@@ -25,6 +25,8 @@ do not fit they scroll sideways in one region whose clipped edge fades. Below th
 edits its title in place: the board keeps that card mounted and does not drag it.
 With `rows` and `rowOf` it draws swimlanes: the column headers once, then per row a header that
 folds it and a cell per column; `folded` or `defaultFolded` with `onFoldedChange` fold rows from outside.
+A row's `static` holds its cards where they are (no drag, no drop, no move in a menu), `addable: false`
+draws no plus in its cells and `counted: false` keeps its cards out of the column head counts.
 A card's menu, its drag and `index` stay inside its own row and cell, unless `onRowMove` is passed:
 a drop in another row's cell then changes its row and column at once (no `onMove`, no slot line),
 and a drop on another row's header (folded or open) or Move to <row> in the menu changes its row and
@@ -53,14 +55,14 @@ Board<C extends string, T extends { id: string; title: string; }>(props: BoardPr
   addLabel?: ((at: { column: C; row?: string; }) => string)  // The accessible name of a plus button and of its inline field, default "Add to <column>" (`<row> · <column>` in a swimlane cell)
   onCreate?: ((at: { column: C; row?: string; title: string; }) => void | Promise<void>)  // Adds a card by its title: with it the plus buttons (where `onAdd` draws them) open a one-line field at the end of that cell
   createPlaceholder?: string  // The inline field's placeholder, default its accessible name
-  items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length
+  items: Readonly<Record<C, readonly T[]>>  // Every column's cards in order; a column's count is its length, less the cards of `counted: false` rows
   active?: C  // The one column shown below the regular container tier, where a switch above the board picks it
   onActiveChange?: ((column: C) => void)
   virtual?: { list: VirtualLike; cardHeight: number; }  // Window every column: `VirtualList` from `basalt-ui/ui/virtual-list` and the fixed px height of one card
   reveal?: string  // A card id to bring into view, what a search picked: each change scrolls its column, the board and the page to it once, shows its column below the regular tier and opens its folded row
   layout?: "columns" | "matrix"  // `'matrix'` draws exactly four columns as a two by two grid, row by row: the first two on top
   axes?: { across: readonly [string, string]; down: readonly [string, string]; }  // What the grid's two tracks (`across`) and two rows (`down`) stand for, in cell order
-  rows?: readonly { id: string; label: string; }[]  // Swimlanes, in order, under one strip of column headers: each row has a header that folds it and one cell per column
+  rows?: readonly { id: string; label: string; static?: boolean | undefined; addable?: boolean | undefined; counted?: boolean | undefined; }[]  // Swimlanes, in order, under one strip of column headers: each row has a header that folds it and one cell per column
   rowOf?: (item: T) => string  // The id of the row a card sits in; a card whose row is not listed is not drawn
   folded?: readonly string[]  // The ids of the folded rows, controlled: pass it with `onFoldedChange` to hold the choice in a URL field or a store
   defaultFolded?: readonly string[]  // The rows folded at first (an app folds its empty rows) when `folded` is not passed; a row header then folds and opens it

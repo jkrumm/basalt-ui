@@ -1,0 +1,10 @@
+/*
+ * The `board-rows` fixture's Tailwind v4 entry, compiled with preflight and the font faces: the lines
+ * a meta wraps to depend on the face, so it is the package's own on every platform.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@import '../../../src/css/fonts.css';
+@source './board-rows-fixture.tsx';
+@source '../../../src/cards';
+@source '../../../src/core';
+@source '../../../src/ui';
