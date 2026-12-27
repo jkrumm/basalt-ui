@@ -1,0 +1,4 @@
+{
+  "by": 16300,
+  "reason": "Issue 12307: Button, Segmented and Toolbar run on UI SDK, which the islands carry beside Base UI while both libraries ship; CI measured the landing islands at 527289 B against 511116. sdk-base-out lowers the ceiling again."
+}
