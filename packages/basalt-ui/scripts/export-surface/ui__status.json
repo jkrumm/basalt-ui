@@ -1,1 +1,9 @@
-["Status", "Swatch", "statusParts", "statusVariants", "swatchVariants"]
+[
+  "Status",
+  "Swatch",
+  "SwatchButton",
+  "statusParts",
+  "statusVariants",
+  "swatchButtonVariants",
+  "swatchVariants"
+]
