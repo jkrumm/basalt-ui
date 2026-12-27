@@ -80,7 +80,8 @@ export function assertNoUrlThunk(id: string, fields: Record<string, AnyFieldSpec
     throw new Error(
       `basalt-ui: controls "${id}": field "${name}" has a thunk fallback on the URL. ` +
         'validateSearch would evaluate it on every navigation and pin the result into links. ' +
-        'Pass a value, or move the field off the URL ({ url: false }).',
+        'Pass a value, or move the field off the URL ({ url: false }). To reopen on the last pick, ' +
+        'pass a value and { remember: true }.',
     )
   }
 }

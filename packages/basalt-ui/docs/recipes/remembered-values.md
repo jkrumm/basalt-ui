@@ -3,7 +3,8 @@ name: remembered-values
 use-when: a page's filter (a time window) should reopen at the value the user last chose
 ---
 
-A remembered value is a preference, and a link is not a preference: v3 has no URL-field `persist` and no redirect on entry.
+Start with `{ remember: true }` on the URL field (`docs/define-controls.md`): a page opened without the param shows the last pick and writes it into the address.
+This recipe is for the other case, where a bare URL must keep meaning the default and only the nav link carries the preference.
 Keep a `persisted` mirror of the resolved value and hand it to the nav link as `search`, so it resolves at click time, the moment `linkSearch` resolved it in 2.x.
 The 2.x store kept one record per store, `{ fieldName: value }`, under `basalt:<key>`. `persisted(key)` with the same key and version reads that record as it stands, and a write keeps the sibling fields.
 The recipe holds four cases:

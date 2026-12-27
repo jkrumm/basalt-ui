@@ -1,8 +1,8 @@
 /**
  * The field vocabulary of `defineControls`. Every builder returns plain declarative data plus its
  * codec; no router, no storage. Lanes are declared once, here: a URL field (`url` omitted or true)
- * takes `history`; a device field (`url: false`) takes `persist` (default true, `basalt:<store id>`)
- * and may have a thunk fallback, which a URL field may not (`defineControls` throws).
+ * takes `history` and `remember` (an absent param reads the last pick); a device field
+ * (`url: false`) takes `persist` (default true, `basalt:<store id>`) and may have a thunk fallback, which a URL field may not (`defineControls` throws).
  */
 import { readLabel } from '../../core/label'
 import type { LazyLabel } from '../../core/label'
@@ -20,15 +20,17 @@ import type { Codec, CodecKind, NumberBounds, RangeParams, RangeValue } from './
 
 export type History = 'replace' | 'push'
 
-/** Lane options. `persist` exists on `url: false` fields only (URL-field persist was removed). */
+/** Lane options. `remember` exists on URL fields only, `persist` on `url: false` fields only. */
 export type LaneOptions =
-  | { readonly url?: true; readonly history?: History }
+  | { readonly url?: true; readonly history?: History; readonly remember?: boolean }
   | { readonly url: false; readonly persist?: boolean }
 
 export type ResolvedLane = {
   readonly url: boolean
   readonly persist: boolean
   readonly history: History
+  /** A URL field whose absent param reads the value last picked on this device. */
+  readonly remember: boolean
 }
 
 /** A value, or a thunk resolved per read: `url: false` fields only. */
@@ -146,6 +148,7 @@ const resolveLane = (lane: LaneOptions | undefined): ResolvedLane => {
   return {
     url: !local,
     persist: local && (lane as { persist?: boolean }).persist !== false,
+    remember: !local && (lane as { remember?: boolean } | undefined)?.remember === true,
     history:
       !local && (lane as { history?: History } | undefined)?.history === 'push'
         ? 'push'
@@ -155,11 +158,20 @@ const resolveLane = (lane: LaneOptions | undefined): ResolvedLane => {
 
 /** `persist` on a URL field is a 2.x shape the v3 lanes dropped; refused rather than ignored. */
 const assertLane = (lane: object | undefined): void => {
-  if (lane === undefined || (lane as { url?: unknown }).url === false) return
+  if (lane === undefined) return
+  if ((lane as { url?: unknown }).url === false) {
+    if ('remember' in lane) {
+      throw new Error(
+        'basalt-ui: `remember` is a URL field option; a `url: false` field is already kept on the ' +
+          'device (`persist`). Drop `remember`.',
+      )
+    }
+    return
+  }
   if ('persist' in lane) {
     throw new Error(
-      'basalt-ui: `persist` is a `url: false` lane option; a URL field is remembered by its link, ' +
-        'not by storage (concept 4.5). Drop `persist`, or move the field off the URL.',
+      'basalt-ui: `persist` is a `url: false` lane option. A URL field that reopens on the last ' +
+        'pick takes `{ remember: true }`; drop `persist`.',
     )
   }
 }
