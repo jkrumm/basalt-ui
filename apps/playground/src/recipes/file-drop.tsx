@@ -28,7 +28,7 @@ export function FileDrop(p: {
       onDrop={drop}
     >
       {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label is the Button's render target; its text and the input inside are its children */}
-      <Button variant="secondary" nativeButton={false} render={<label />}>
+      <Button variant="secondary" render={<label />}>
         {p.label}
         <input
           type="file"
