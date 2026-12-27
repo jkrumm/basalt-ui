@@ -339,10 +339,12 @@ export function xRefLabelSpots<X extends ChartX>(opts: {
   fontSize: number
   /** Whether a mark (a bar, a dot) fills the box (px across the plot, px below its top): a caption never sits on one. */
   blocked?: ((box: { x0: number; x1: number; top: number; bottom: number }) => boolean) | undefined
+  /** Whether the box meets text the plot draws itself (an inside y label): no caption sits there, a forced one included. */
+  avoid?: ((box: { x0: number; x1: number; top: number; bottom: number }) => boolean) | undefined
   /** The plot's height in px: a row never hangs below it. Absent, every row counts. */
   plotHeight?: number | undefined
 }): XRefLabelSpot[] {
-  const { fraction, plotWidth, fontSize, blocked, plotHeight } = opts
+  const { fraction, plotWidth, fontSize, blocked, avoid, plotHeight } = opts
   const named = (opts.lines ?? []).flatMap((r, index) => {
     const f = r.label ? fraction(r.x, r.at) : null
     return r.label && f !== null && f >= 0 && f <= 1 ? [{ index, f, text: r.label }] : []
@@ -369,8 +371,11 @@ export function xRefLabelSpots<X extends ChartX>(opts: {
           x1: toRight ? at + width : at - X_REF_LABEL_DX,
         })
     }
+    const hitsAvoided = (c: XRefLabelSpot): boolean =>
+      avoid?.({ x0: c.x0, x1: c.x1, ...captionRows(c.row, fontSize) }) === true
     const placed = (c: XRefLabelSpot): boolean =>
       (plotWidth <= 0 || (c.x0 >= 0 && c.x1 <= plotWidth)) &&
+      !hitsAvoided(c) &&
       taken.every(
         (t) => t.row !== c.row || t.x1 + X_LABEL_AIR <= c.x0 || t.x0 >= c.x1 + X_LABEL_AIR,
       )
@@ -384,7 +389,9 @@ export function xRefLabelSpots<X extends ChartX>(opts: {
     const forced =
       free !== undefined || plotWidth <= 0
         ? undefined
-        : spots.slice(0, 2 * X_LABEL_ROWS).find(placed)
+        : (spots.slice(0, 2 * X_LABEL_ROWS).find(placed) ??
+          // Lower rows only for a caption the avoided text pushed out of the first two.
+          (spots.slice(0, 2 * X_LABEL_ROWS).some(hitsAvoided) ? spots.find(placed) : undefined))
     const spot = free ?? (forced === undefined ? undefined : { ...forced, over: true as const })
     if (spot !== undefined) taken.push(spot)
   }
@@ -444,6 +451,8 @@ export function xRefLineMarks<X extends ChartX>(opts: {
   /** See {@link xRefLabelSpots}. */
   blocked?: Parameters<typeof xRefLabelSpots>[0]['blocked']
   /** See {@link xRefLabelSpots}. */
+  avoid?: Parameters<typeof xRefLabelSpots>[0]['avoid']
+  /** See {@link xRefLabelSpots}. */
   plotHeight?: number | undefined
   /** The left y domain (in the warped space `unwarp` carries back to values, when given): a caption forced over a mark is drawn on a surface backing, which needs the plot's px and values. */
   domain?: readonly [number, number] | undefined
@@ -457,6 +466,7 @@ export function xRefLineMarks<X extends ChartX>(opts: {
     plotWidth: opts.plotWidth ?? 0,
     fontSize,
     blocked: opts.blocked,
+    avoid: opts.avoid,
     plotHeight: opts.plotHeight,
   })
   const spotOf = new Map(spots.map((s) => [s.index, s]))
