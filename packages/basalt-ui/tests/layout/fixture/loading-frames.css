@@ -9,3 +9,4 @@
 @source '../../../src/cards';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
 @source '../../../src/page';
+@source '../../../src/core/fit-words.tsx';

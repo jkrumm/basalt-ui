@@ -10,3 +10,4 @@
 @source '../../../src/charts/parts';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
 @source '../../../src/table';
+@source '../../../src/core/fit-words.tsx';

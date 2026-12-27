@@ -5,3 +5,4 @@
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
 @source '../../../src/controls';
 @source '../../../src/page/{page-bar,page-tabs,tabs-scroller}.tsx';
+@source '../../../src/core/fit-words.tsx';

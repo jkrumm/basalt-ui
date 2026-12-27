@@ -26,3 +26,4 @@
 @source '../../../src/shell/app-shell.tsx';
 @source '../../../src/shell/chrome.tsx';
 @source '../../../src/shell/commands';
+@source '../../../src/core/fit-words.tsx';
