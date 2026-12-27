@@ -191,7 +191,8 @@ export type FilterSlotOptions = {
  * page bar: one `Filter` trigger, its popover counting `match`; one enum there stays its input and
  * folds behind `Filters (n)` on a narrow page); a `row` home with
  * several specs adds `Reset all`. No specs, nothing drawn. The slot keeps its specs' scope in its type: a card (`StatCard`, `ChartCard`,
- * `DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error.
+ * `DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error (a page field a card and a
+ * table beside it both read: `widgets.md`).
  *
  * @useWhen you give a composite (`PageBar`, `Section`, a card) its controls
  * @neverWhen the control needs an input the kinds do not draw and is alone in its slot: use `filters.custom` (beside other specs, `defineControlKind`); a static site's card holds only segmented views and switches: `toggleSlot` carries no other input

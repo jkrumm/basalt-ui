@@ -16,7 +16,8 @@ presentation of the home around them; in a pill home (`page-bar`, `section-heade
 page bar: one `Filter` trigger, its popover counting `match`; one enum there stays its input and
 folds behind `Filters (n)` on a narrow page); a `row` home with
 several specs adds `Reset all`. No specs, nothing drawn. The slot keeps its specs' scope in its type: a card (`StatCard`, `ChartCard`,
-`DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error.
+`DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error (a page field a card and a
+table beside it both read: `widgets.md`).
 
 ## Signature
 
