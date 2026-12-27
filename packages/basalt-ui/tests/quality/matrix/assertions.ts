@@ -296,7 +296,7 @@ export async function hitFloor(page: Page, pointer: 'fine' | 'coarse'): Promise<
         const gap = parseFloat(style.getPropertyValue('--basalt-hit-gap')) || 0
         const gapBlock = parseFloat(style.getPropertyValue('--basalt-hit-gap-block')) || gap
         // A segmented option sits flush against its neighbours: it keeps its own width and reaches the floor in height.
-        const flush = el.getAttribute('data-slot') === 'segmented-item'
+        const flush = el.getAttribute('data-name') === 'segmented-item'
         const needW = flush ? 0 : gap ? Math.min(floor, r.width + gap) : floor
         const needH = gapBlock ? Math.min(needFloor, r.height + gapBlock) : needFloor
         checked++

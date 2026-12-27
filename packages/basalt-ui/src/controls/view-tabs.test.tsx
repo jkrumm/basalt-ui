@@ -88,7 +88,7 @@ describe('the two forms', () => {
   test('the value comes from the handle in both forms', () => {
     const { getByRole, container } = show(<ViewTabs state={handleOf('history')} />)
     expect(getByRole('tab', { name: 'History' }).getAttribute('aria-selected')).toBe('true')
-    const pressed = container.querySelector('[data-slot="segmented-item"][data-pressed]')
+    const pressed = container.querySelector('[data-name="segmented-item"][data-pressed]')
     expect(pressed?.textContent).toBe('History')
   })
 
@@ -97,7 +97,7 @@ describe('the two forms', () => {
     const { getByRole, container } = show(<ViewTabs state={handle} />)
     fireEvent.click(getByRole('tab', { name: 'History' }))
     expect(handle.writes).toEqual(['history'])
-    const items = container.querySelectorAll<HTMLElement>('[data-slot="segmented-item"]')
+    const items = container.querySelectorAll<HTMLElement>('[data-name="segmented-item"]')
     fireEvent.click(items[2] as HTMLElement)
     expect(handle.writes).toEqual(['history', 'train'])
   })
@@ -127,7 +127,7 @@ describe('only', () => {
   test("'sm-down' keeps a tab off the strip, 'sm-up' keeps it off the track", () => {
     const { getAllByRole, container } = show(<ViewTabs state={handleOf()} options={options} />)
     expect(getAllByRole('tab').map((t) => t.textContent)).toEqual(['Overview', 'History', 'Export'])
-    const track = [...container.querySelectorAll('[data-slot="segmented-item"]')]
+    const track = [...container.querySelectorAll('[data-name="segmented-item"]')]
     expect(track.map((t) => t.textContent)).toEqual(['Overview', 'History', 'Train'])
   })
 

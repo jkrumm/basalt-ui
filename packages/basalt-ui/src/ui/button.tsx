@@ -1,10 +1,15 @@
-import { Button as BaseButton } from '@base-ui/react/button'
+import { Button as SdkButton } from '@ui-sdk/react/button'
+import type { ButtonProps as SdkButtonProps } from '@ui-sdk/react/button'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { isValidElement } from 'react'
-import type { ReactElement } from 'react'
+import type { MouseEvent, MouseEventHandler, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
-import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core/control-scope'
+import {
+  GROUPED_SMALL_BUTTON,
+  buttonScopeClass,
+  useControlScope,
+  holdPressWhileDisabled,
+} from '../core/control-scope'
 
 /**
  * The `Button` cva table: the one source the generator reads for the type union, the `no-restyle`
@@ -113,8 +118,8 @@ export const pressableVariants = cva(
   },
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const buttonParts = ['button', 'pressable'] as const
+/** Each part's `data-name` to the `data-slot` UI SDK gives it. Read by the generator for `SLOTS`. */
+export const buttonParts = { button: 'button', pressable: 'button' } as const
 
 /**
  * A button inside a group: its axes fall back to the group's, a small one lifts to the 44 px floor
@@ -154,7 +159,24 @@ function Spinner(): ReactElement {
   )
 }
 
-type BaseProps = Omit<BaseButton.Props, 'className'> & {
+/**
+ * A part's props with every optional one also taking `undefined`. UI SDK types refuse an explicit
+ * `undefined` under `exactOptionalPropertyTypes`; basalt's parts take it (`disabled={action.disabled}`)
+ * and UI SDK reads it as unset.
+ */
+export type Undefinable<T> = {
+  [K in keyof T]: Record<never, never> extends Pick<T, K> ? T[K] | undefined : T[K]
+}
+
+/**
+ * A native button's props with `render` and `focusableWhenDisabled`. UI SDK's `pendingAnnouncement`
+ * and `debug` are not part of the surface: a handler's Promise never makes a button pending, `loading` does.
+ */
+type BaseProps = Undefinable<
+  Omit<SdkButtonProps, 'children' | 'className' | 'onClick' | 'pendingAnnouncement' | 'debug'>
+> & {
+  children?: ReactNode | undefined
+  onClick?: MouseEventHandler<HTMLButtonElement> | undefined
   /** Layout only (`w-full`, `flex-1`, `mt-2`). Height and display belong to `size` and `shape`. */
   className?: string
 }
@@ -175,19 +197,27 @@ export type ButtonProps = BaseProps &
   )
 
 /**
- * A `render` that is an anchor with an `href` is a link. Base UI gives a non-native element `role="button"`
- * and warns unless `nativeButton={false}` is passed, so this one case takes the link role and that default.
+ * The handler as UI SDK takes it, its return value dropped so a Promise starts no pending state. UI
+ * SDK catches a throw and logs it only in dev, so it is reported here as any click handler's is.
  */
-function isLinkRender(render: ButtonProps['render']): boolean {
-  return (
-    isValidElement<{ href?: string }>(render) &&
-    render.type === 'a' &&
-    render.props.href !== undefined
-  )
+function pressHandler(
+  onClick: MouseEventHandler<HTMLButtonElement> | undefined,
+): Pick<SdkButtonProps, 'onClick'> {
+  if (onClick === undefined) return {}
+  return {
+    onClick: (event) => {
+      try {
+        onClick(event as MouseEvent<HTMLButtonElement>)
+      } catch (error) {
+        reportError(error)
+      }
+    },
+  }
 }
 
 /**
- * A button on Base UI. Works with no provider; polymorphism only through `render`. `variant="link"`
+ * A button on UI SDK. Works with no provider; polymorphism only through `render`, and a link rendered
+ * through it (an `<a href>` or a router link) stays a link. `variant="link"`
  * is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
  *
  * @useWhen an action the user takes: save, delete, open
@@ -196,7 +226,7 @@ function isLinkRender(render: ButtonProps['render']): boolean {
  * @example
  * <Button variant="primary" onClick={save}>Save</Button>
  * <Button variant="link" size="sm" aria-expanded={all} onClick={toggle}>Show all</Button>
- * <Button shape="icon" aria-label="Close" render={<a href="/home" />} nativeButton={false} />
+ * <Button shape="icon" aria-label="Close" render={<a href="/home" />} />
  * <div className="flex flex-wrap gap-2 pointer-coarse:gap-5">
  *   <Button shape="icon" aria-label="Previous" />
  *   <Button shape="icon" aria-label="Next" />
@@ -211,23 +241,19 @@ export function Button({
   focusableWhenDisabled,
   className,
   children,
-  nativeButton,
+  onClick,
   ...props
 }: ButtonProps): ReactElement {
   const axes = useScopedAxes(variant, size)
-  const link = isLinkRender(props.render)
-  // An unset role key would hide Base UI's own role="button" on a label, so the link role is spread only when it applies.
-  const linkRole = link && props.role === undefined ? { role: 'link' } : {}
   return (
-    <BaseButton
-      {...props}
-      {...linkRole}
-      nativeButton={nativeButton ?? !link}
-      disabled={disabled || loading}
-      focusableWhenDisabled={focusableWhenDisabled || loading}
+    <SdkButton
+      {...(holdPressWhileDisabled(props) as SdkButtonProps)}
+      {...pressHandler(onClick)}
+      disabled={disabled === true || loading === true}
+      focusableWhenDisabled={focusableWhenDisabled === true || loading === true}
       aria-busy={loading || undefined}
       data-loading={loading ? '' : undefined}
-      data-slot="button"
+      data-name="button"
       className={cn(
         buttonVariants({ variant: axes.variant, size: axes.size, shape }),
         axes.scoped,
@@ -242,7 +268,7 @@ export function Button({
       ) : (
         children
       )}
-    </BaseButton>
+    </SdkButton>
   )
 }
 
@@ -263,11 +289,12 @@ export type PressableProps = Omit<BaseProps, 'className'> &
  *   {label}
  * </Pressable>
  */
-export function Pressable({ size, className, ...props }: PressableProps): ReactElement {
+export function Pressable({ size, className, onClick, ...props }: PressableProps): ReactElement {
   return (
-    <BaseButton
-      {...props}
-      data-slot="pressable"
+    <SdkButton
+      {...(holdPressWhileDisabled(props) as SdkButtonProps)}
+      {...pressHandler(onClick)}
+      data-name="pressable"
       className={cn(pressableVariants({ size }), className)}
     />
   )

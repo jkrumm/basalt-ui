@@ -1,10 +1,16 @@
-import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar'
+import {
+  Toolbar as SdkToolbar,
+  ToolbarButton as SdkToolbarButton,
+  ToolbarGroup as SdkToolbarGroup,
+  ToolbarSeparator as SdkToolbarSeparator,
+} from '@ui-sdk/react/toolbar'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { buttonScopeClass, useControlScope } from '../core/control-scope'
+import { buttonScopeClass, useControlScope, holdPressWhileDisabled } from '../core/control-scope'
 import { buttonVariants } from './button'
+import type { Undefinable } from './button'
 
 /**
  * The `Toolbar` cva table: one row of controls at control height that wraps instead of overflowing,
@@ -44,19 +50,24 @@ export const toolbarSeparatorVariants = cva(
   'mx-1 h-5 w-px shrink-0 self-center bg-border aria-[orientation=horizontal]:my-1 aria-[orientation=horizontal]:mx-0 aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-5',
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const toolbarParts = [
-  'toolbar',
-  'toolbar-group',
-  'toolbar-button',
-  'toolbar-separator',
-] as const
+/** Each part's `data-name` to the `data-slot` UI SDK gives it. Read by the generator for `SLOTS`. */
+export const toolbarParts = {
+  toolbar: 'toolbar',
+  'toolbar-group': 'toolbar-group',
+  'toolbar-button': 'toolbar-button',
+  'toolbar-separator': 'toolbar-separator',
+} as const
 
 /** The accessible name a toolbar must carry: a label, or the id of one. */
 export type ToolbarName = { 'aria-label': string } | { 'aria-labelledby': string }
 
-export type ToolbarProps = Omit<BaseToolbar.Root.Props, 'className'> &
+export type ToolbarProps = Undefinable<
+  Omit<ComponentProps<typeof SdkToolbar>, 'className' | 'loop' | 'controller' | 'debug'>
+> &
   ToolbarName & {
+    /** Whether the arrow keys wrap from the last control to the first; true by default. */
+    loopFocus?: boolean
+
     /** Layout only (`w-full`, `justify-between`). Height belongs to the part. */
     className?: string
   }
@@ -77,18 +88,26 @@ export type ToolbarProps = Omit<BaseToolbar.Root.Props, 'className'> &
  *   <ToolbarButton>Export</ToolbarButton>
  * </Toolbar>
  */
-export function Toolbar({ className, orientation, ...props }: ToolbarProps): ReactElement {
+export function Toolbar({
+  className,
+  orientation,
+  loopFocus,
+  ...props
+}: ToolbarProps): ReactElement {
   return (
-    <BaseToolbar.Root
-      {...props}
-      orientation={orientation}
-      data-slot="toolbar"
+    <SdkToolbar
+      {...(props as ComponentProps<typeof SdkToolbar>)}
+      {...(orientation !== undefined && { orientation })}
+      {...(loopFocus !== undefined && { loop: loopFocus })}
+      data-name="toolbar"
       className={cn(toolbarVariants({ orientation }), className)}
     />
   )
 }
 
-export type ToolbarGroupProps = Omit<BaseToolbar.Group.Props, 'className'> & {
+export type ToolbarGroupProps = Undefinable<
+  Omit<ComponentProps<typeof SdkToolbarGroup>, 'className'>
+> & {
   /** Layout only (`ml-auto`). Height belongs to the part. */
   className?: string
 }
@@ -102,9 +121,9 @@ export type ToolbarGroupProps = Omit<BaseToolbar.Group.Props, 'className'> & {
  */
 export function ToolbarGroup({ className, ...props }: ToolbarGroupProps): ReactElement {
   return (
-    <BaseToolbar.Group
-      {...props}
-      data-slot="toolbar-group"
+    <SdkToolbarGroup
+      {...(props as ComponentProps<typeof SdkToolbarGroup>)}
+      data-name="toolbar-group"
       className={cn(toolbarGroupVariants(), className)}
     />
   )
@@ -112,7 +131,9 @@ export function ToolbarGroup({ className, ...props }: ToolbarGroupProps): ReactE
 
 type ButtonAxes = VariantProps<typeof buttonVariants>
 
-export type ToolbarButtonProps = Omit<BaseToolbar.Button.Props, 'className'> &
+export type ToolbarButtonProps = Undefinable<
+  Omit<ComponentProps<typeof SdkToolbarButton>, 'className'>
+> &
   Omit<ButtonAxes, 'shape' | 'size'> & {
     /** Control height; the remote sizes `key` and `pad` are `Button`'s alone. */
     size?: 'md' | 'sm' | null | undefined
@@ -145,22 +166,19 @@ export function ToolbarButton({
   const scope = useControlScope()
   const axes = { variant: variant ?? scope?.variant ?? 'ghost', size: size ?? scope?.size, shape }
   return (
-    <BaseToolbar.Button
-      {...props}
-      render={render}
-      data-slot="toolbar-button"
-      className={
-        render === undefined
-          ? cn(buttonVariants(axes), buttonScopeClass(scope), className)
-          : className
-      }
+    <SdkToolbarButton
+      {...(holdPressWhileDisabled(props) as ComponentProps<typeof SdkToolbarButton>)}
+      {...(render !== undefined && { render })}
+      data-name="toolbar-button"
+      {...(render === undefined
+        ? { className: cn(buttonVariants(axes), buttonScopeClass(scope), className) }
+        : className !== undefined && { className })}
     />
   )
 }
 
-export type ToolbarSeparatorProps = Omit<
-  BaseToolbar.Separator.Props,
-  'className' | 'orientation'
+export type ToolbarSeparatorProps = Undefinable<
+  Omit<ComponentProps<typeof SdkToolbarSeparator>, 'className'>
 > & {
   /** Layout only (`mx-2`). */
   className?: string
@@ -174,9 +192,9 @@ export type ToolbarSeparatorProps = Omit<
  */
 export function ToolbarSeparator({ className, ...props }: ToolbarSeparatorProps): ReactElement {
   return (
-    <BaseToolbar.Separator
-      {...props}
-      data-slot="toolbar-separator"
+    <SdkToolbarSeparator
+      {...(props as ComponentProps<typeof SdkToolbarSeparator>)}
+      data-name="toolbar-separator"
       className={cn(toolbarSeparatorVariants(), className)}
     />
   )

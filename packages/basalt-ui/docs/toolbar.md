@@ -20,9 +20,10 @@ with ArrowUp and ArrowDown; the layout needs no `className`.
 ### `Toolbar`
 
 ```ts
-Toolbar({ className, orientation, ...props }: ToolbarProps): ReactElement
+Toolbar({ className, orientation, loopFocus, ...props }: ToolbarProps): ReactElement
   // either aria-label or aria-labelledby
   aria-label: string
+  loopFocus?: boolean  // Whether the arrow keys wrap from the last control to the first; true by default
   className?: string  // Layout only (`w-full`, `justify-between`)
   aria-labelledby: string
 ```
@@ -82,7 +83,7 @@ No variant axes.
 
 ## Slots
 
-- `toolbar`
-- `toolbar-group`
-- `toolbar-button`
-- `toolbar-separator`
+- `toolbar`, `data-name="toolbar"`
+- `toolbar-group`, `data-name="toolbar-group"`
+- `toolbar-button`, `data-name="toolbar-button"`
+- `toolbar-separator`, `data-name="toolbar-separator"`

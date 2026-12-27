@@ -29,6 +29,8 @@ const PEERS = [
   'react',
   'react-dom',
   '@base-ui/react',
+  '@ui-sdk/core',
+  '@ui-sdk/react',
   'class-variance-authority',
   'clsx',
   '@types/react',

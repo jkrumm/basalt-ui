@@ -60,7 +60,7 @@ describe.each([
     const controls = band.querySelector<HTMLElement>(`[data-slot="${slot}-controls"]`)!
     expect(controls).not.toBeNull()
     expect(band.contains(controls)).toBe(true)
-    expect(controls.querySelectorAll('[data-slot="segmented-item"]')).toHaveLength(2)
+    expect(controls.querySelectorAll('[data-name="segmented-item"]')).toHaveLength(2)
     expect(getByRole('switch', { name: 'Reduce inactivity' })).toBeTruthy()
     const children = [...band.children]
     const title = children.find((el) => el.querySelector('h3'))!

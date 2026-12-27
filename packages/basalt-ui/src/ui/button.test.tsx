@@ -1,5 +1,8 @@
 import { cleanup, fireEvent, render } from '@testing-library/react'
+import { Glob } from 'bun'
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 import { Button, Pressable, buttonParts, buttonVariants } from './button'
 
@@ -16,7 +19,10 @@ describe('button module', () => {
         <Pressable>Row</Pressable>
       </>,
     )
-    expect(slots(container)).toEqual([...buttonParts])
+    expect(
+      [...container.querySelectorAll('[data-name]')].map((el) => el.getAttribute('data-name')),
+    ).toEqual(Object.keys(buttonParts))
+    expect(new Set(slots(container))).toEqual(new Set(Object.values(buttonParts)))
   })
 
   test('server render keeps the slots', () => {
@@ -26,7 +32,10 @@ describe('button module', () => {
         <Pressable>Row</Pressable>
       </>,
     )
-    for (const part of buttonParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const [part, slot] of Object.entries(buttonParts)) {
+      expect(html).toContain(`data-name="${part}"`)
+      expect(html).toContain(`data-slot="${slot}"`)
+    }
   })
 
   test('className is merged after the variant classes and cannot replace the slot', () => {
@@ -100,16 +109,14 @@ describe('button module', () => {
 
   test('polymorphism goes through render', () => {
     const { container } = render(
-      <Button nativeButton={false} render={<a href="/home" aria-label="Home" />}>
-        Home
-      </Button>,
+      <Button render={<a href="/home" aria-label="Home" />}>Home</Button>,
     )
     const a = container.querySelector('a')
     expect(a?.getAttribute('data-slot')).toBe('button')
     expect(a?.getAttribute('href')).toBe('/home')
   })
 
-  test('a render anchor with an href keeps the link role, with no nativeButton override and no warning', () => {
+  test('a render anchor with an href keeps the link role, with no warning', () => {
     const errors = spyOn(console, 'error').mockImplementation(() => {})
     try {
       const { getByRole } = render(<Button render={<a href="/home" />}>Home</Button>)
@@ -121,18 +128,98 @@ describe('button module', () => {
   })
 
   test('a render label keeps the button role, a non-link element', () => {
-    const { getByRole } = render(
-      <Button nativeButton={false} render={<span />}>
-        Pick
-      </Button>,
-    )
+    const { getByRole } = render(<Button render={<span />}>Pick</Button>)
     expect(getByRole('button', { name: 'Pick' }).tagName).toBe('SPAN')
+  })
+
+  test('a handler that returns a Promise starts no pending state', () => {
+    let clicks = 0
+    const { getByRole } = render(
+      <Button onClick={() => (clicks++, new Promise<void>(() => {}))}>Save</Button>,
+    )
+    const el = getByRole('button')
+    fireEvent.click(el)
+    fireEvent.click(el)
+    expect(clicks).toBe(2)
+    expect(el.hasAttribute('data-pending')).toBe(false)
+  })
+
+  test('a handler that throws is reported, not swallowed', () => {
+    const reported = spyOn(globalThis, 'reportError').mockImplementation(() => {})
+    try {
+      const thrown = new Error('save failed')
+      const fail = (): void => {
+        throw thrown
+      }
+      const { getByRole } = render(
+        <>
+          <Button onClick={fail}>Save</Button>
+          <Pressable onClick={fail}>Row</Pressable>
+        </>,
+      )
+      fireEvent.click(getByRole('button', { name: 'Save' }))
+      fireEvent.click(getByRole('button', { name: 'Row' }))
+      expect(reported.mock.calls).toEqual([[thrown], [thrown]])
+    } finally {
+      reported.mockRestore()
+    }
+  })
+
+  test('a focusably disabled button holds back the press events a parent trigger passed', () => {
+    const seen: string[] = []
+    const events = {
+      onMouseDown: () => seen.push('mousedown'),
+      onPointerDown: () => seen.push('pointerdown'),
+      onKeyDown: (event: { key: string }) => seen.push(event.key),
+    }
+    const { getByRole } = render(
+      <>
+        <Button loading {...events}>
+          Busy
+        </Button>
+        <Pressable disabled focusableWhenDisabled {...events}>
+          Row
+        </Pressable>
+        <Button {...events}>Live</Button>
+      </>,
+    )
+    for (const name of [/Busy/, /Row/, /Live/]) {
+      const el = getByRole('button', { name })
+      fireEvent.mouseDown(el)
+      fireEvent.pointerDown(el)
+      fireEvent.keyDown(el, { key: 'ArrowDown' })
+      fireEvent.keyDown(el, { key: 'Tab' })
+    }
+    expect(seen).toEqual(['Tab', 'Tab', 'mousedown', 'pointerdown', 'ArrowDown', 'Tab'])
+  })
+
+  test('the props type refuses nativeButton', () => {
+    // @ts-expect-error a link or a label keeps its semantics by itself
+    expect(<Button nativeButton={false}>Save</Button>).toBeTruthy()
   })
 
   test('Pressable has no color of its own', () => {
     const { getByRole } = render(<Pressable size="chip">Tag</Pressable>)
     expect(getByRole('button').className).not.toContain('bg-')
   })
+})
+
+/**
+ * UI SDK gives a pressable and a copy button the slot `button` too, so a shipped selector on that
+ * slot names which parts it means.
+ */
+test('no shipped stylesheet selects the button slot bare', () => {
+  const src = join(import.meta.dir, '..')
+  const sheets = [...new Glob('**/*.css').scanSync(src)]
+  const reads = sheets.flatMap((sheet) =>
+    [...readFileSync(join(src, sheet), 'utf8').matchAll(/\[data-slot=['"]?button['"]?\]/g)].map(
+      (found) => ({ sheet, rest: found.input.slice(found.index + found[0].length) }),
+    ),
+  )
+  expect(reads.length).toBeGreaterThan(0)
+  expect(
+    reads.filter(({ rest }) => !rest.startsWith(":where(:not([data-name]), [data-name='button'])")),
+  ).toEqual([])
 })
 
 describe('button loading spinner', () => {

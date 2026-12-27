@@ -1,4 +1,3 @@
-import { Button as BaseButton } from '@base-ui/react/button'
 import { Input as BaseInput } from '@base-ui/react/input'
 import { useFieldRootContext } from '@base-ui/react/internals/field-root-context'
 import { cva } from 'class-variance-authority'
@@ -205,8 +204,10 @@ export function TagInput({
             <span className="truncate">{tag}</span>
             {problem !== undefined && <span className="sr-only">{problem}</span>}
             {!readOnly && (
-              <BaseButton
+              <button
+                type="button"
                 disabled={disabled}
+                data-disabled={disabled === true ? '' : undefined}
                 aria-label={t('common.remove', tag)}
                 className="relative inline-flex size-4 items-center justify-center rounded-chip text-muted-foreground hover:bg-selected after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11"
                 onClick={() => remove(index)}
@@ -219,7 +220,7 @@ export function TagInput({
                     strokeLinecap="round"
                   />
                 </svg>
-              </BaseButton>
+              </button>
             )}
             {name !== undefined && (
               <input type="hidden" name={name} value={tag} disabled={disabled} />

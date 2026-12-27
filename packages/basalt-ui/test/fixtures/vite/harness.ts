@@ -31,6 +31,8 @@ export const PARTS_PEERS = [
   'react',
   'react-dom',
   '@base-ui/react',
+  '@ui-sdk/core',
+  '@ui-sdk/react',
   'class-variance-authority',
   'clsx',
 ] as const
@@ -103,11 +105,12 @@ export function eject(app: App, name: string): void {
   const header = ejectHeader(name, '3.0.0-fixture', 'fixture')
   const file = join(app.dir, 'src/components/ui', `${name}.tsx`)
   mkdirSync(dirname(file), { recursive: true })
+  // A UI SDK part carries basalt's mark as `data-name`; the rest write their `data-slot`.
   const local = withHeader(header, source.text).replace(
-    `data-slot="${name}"`,
-    `data-slot="${name}" ${EDIT}`,
+    new RegExp(`data-(?:slot|name)="${name}"`),
+    (mark) => `${mark} ${EDIT}`,
   )
-  if (!local.includes(EDIT)) throw new Error(`${name}: no data-slot="${name}" to mark`)
+  if (!local.includes(EDIT)) throw new Error(`${name}: no part mark "${name}" to edit`)
   writeFileSync(file, local)
   const manifest = readManifest(app)
   manifest.ejected[`src#${name}`] = {

@@ -13,9 +13,11 @@
  *   `ui-grow` adds rows;
  * - `ui-skel-block`: a skeleton with a `height` in px;
  * - `ui-card-plain` / `ui-card-link`: one inset in a flush card, without and with a leading `CardLink`;
- * - `ui-card-phase`: a linked card whose inset holds a `CardPhase` body and a raised button.
+ * - `ui-card-phase`: a linked card whose inset holds a `CardPhase` body and a raised button;
+ * - `ui-picker`: a `Button` rendered as a `<label>` around a file input, which counts its clicks.
  */
 import { useState } from 'react'
+import { Button } from '../../../src/ui/button'
 import { createRoot } from 'react-dom/client'
 import { Card, CardLink, CardPhase, Inset } from '../../../src/ui/card'
 import { Kbd } from '../../../src/ui/kbd'
@@ -24,6 +26,17 @@ import { Separator } from '../../../src/ui/separator'
 import { Skeleton, Spinner } from '../../../src/ui/skeleton'
 
 const ROWS = (n: number) => Array.from({ length: n }, (_, i) => <p key={i}>Row {i + 1}</p>)
+
+function Picker() {
+  const [opened, setOpened] = useState(0)
+  return (
+    // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label is the Button's render target
+    <Button data-testid="ui-picker" data-opened={opened} render={<label />}>
+      Pick a file
+      <input type="file" className="sr-only" onClick={() => setOpened((n) => n + 1)} />
+    </Button>
+  )
+}
 
 function Growing() {
   const [rows, setRows] = useState(2)
@@ -104,6 +117,7 @@ function Fixture() {
         </ScrollArea>
         <Growing />
       </section>
+      <Picker />
     </main>
   )
 }

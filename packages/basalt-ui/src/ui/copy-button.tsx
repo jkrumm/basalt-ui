@@ -1,23 +1,37 @@
-import { Button as BaseButton } from '@base-ui/react/button'
+import { Button as SdkButton } from '@ui-sdk/react/button'
 import type { VariantProps } from 'class-variance-authority'
 import { useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { writeClipboard } from '../core/clipboard'
 import { cn } from '../core/cn'
-import { GROUPED_SMALL_BUTTON, buttonScopeClass, useControlScope } from '../core/control-scope'
+import {
+  GROUPED_SMALL_BUTTON,
+  buttonScopeClass,
+  useControlScope,
+  holdPressWhileDisabled,
+} from '../core/control-scope'
 import { base as baseMessages } from '../core/messages/base'
 import { useText } from '../core/messages/use-text'
 import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
+import type { ButtonProps } from './button'
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const copyButtonParts = ['copy-button'] as const
+/** Each part's `data-name` to the `data-slot` UI SDK gives it. Read by the generator for `SLOTS`. */
+export const copyButtonParts = { 'copy-button': 'button' } as const
 
 type ButtonAxes = VariantProps<typeof buttonVariants>
 
 export type CopyButtonProps = Omit<
-  BaseButton.Props,
-  'className' | 'children' | 'onClick' | 'aria-label' | 'value'
+  ButtonProps,
+  | 'className'
+  | 'children'
+  | 'onClick'
+  | 'aria-label'
+  | 'value'
+  | 'variant'
+  | 'size'
+  | 'shape'
+  | 'loading'
 > &
   Omit<ButtonAxes, 'shape' | 'size'> & {
     /** Control height; the remote sizes `key` and `pad` are `Button`'s alone. */
@@ -99,11 +113,11 @@ export function CopyButton({
   const resolved = size ?? scope?.size
   const shape = showLabel ? 'default' : 'icon'
   return (
-    <BaseButton
-      {...props}
+    <SdkButton
+      {...(holdPressWhileDisabled(props) as ComponentProps<typeof SdkButton>)}
       // The name holds the visible word (case aside) in every pack's order, for label-in-name.
       aria-label={name}
-      data-slot="copy-button"
+      data-name="copy-button"
       data-copied={done ? '' : undefined}
       className={cn(
         buttonVariants({ variant: variant ?? scope?.variant ?? 'ghost', size: resolved, shape }),
@@ -123,6 +137,6 @@ export function CopyButton({
     >
       <CopyGlyph done={done} />
       {showLabel && <span>{word}</span>}
-    </BaseButton>
+    </SdkButton>
   )
 }

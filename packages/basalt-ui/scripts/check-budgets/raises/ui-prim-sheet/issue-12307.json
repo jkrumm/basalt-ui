@@ -1,0 +1,5 @@
+{
+  "by": 15110,
+  "reason": "UI SDK button, toggle and toolbar beside Base UI while both libraries ship (issue 12307); sdk-base-out lowers the ceiling again",
+  "repo": "basalt-ui"
+}

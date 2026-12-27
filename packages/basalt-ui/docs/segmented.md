@@ -5,12 +5,12 @@ never when: 'the options are more than five (use Select), or they open different
 instead: [Select, Tabs, InnerNav]
 subpath: basalt-ui/ui/segmented
 peers: []
-slots: [segmented, segmented-item]
+slots: [segmented, toggle]
 ---
 
 # Segmented
 
-A row of options on Base UI's toggle group. Single select (the default) keeps exactly one option
+A row of options on UI SDK's toggle group. Single select (the default) keeps exactly one option
 on and draws it raised; the arrow keys move the selection through the options in DOM order.
 `multiple` lets several be on. The raised face is CSS on the pressed option, so a server render
 shows the selection with no script. Works with no provider.
@@ -62,5 +62,5 @@ Part `segmented-item`.
 
 ## Slots
 
-- `segmented`
-- `segmented-item`
+- `segmented`, `data-name="segmented"`
+- `toggle`, `data-name="segmented-item"`

@@ -709,7 +709,8 @@ const columnsRules = (
       :is([data-slot='table-head'], [data-slot='table-cell']) {
       padding-inline: calc(var(--basalt-space) * 2) !important;
     }
-    [data-below='${below}'][data-phone='columns'] [data-slot='table-head'] [data-slot='button'] {
+    [data-below='${below}'][data-phone='columns'] [data-slot='table-head']
+      [data-slot='button']:where(:not([data-name]), [data-name='button']) {
       inline-size: calc(var(--basalt-space) * 4);
       min-inline-size: 0;
     }

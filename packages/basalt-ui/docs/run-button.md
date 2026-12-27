@@ -19,6 +19,8 @@ A button that starts a task on a queue and is busy until that task's latest run 
 ```ts
 RunButton<D = unknown>({ queue, task, repeatable, onClick, loading, ...props }: RunButtonProps<D>): ReactElement
   // either aria-label + shape, shape or neither
+  children?: ReactNode
+  onClick?: MouseEventHandler<HTMLButtonElement>
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
   variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   size?: "key" | "sm" | "md" | "pad" | null

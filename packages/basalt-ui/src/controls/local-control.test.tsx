@@ -59,7 +59,7 @@ describe('useLocalControl', () => {
     }
     const { getByText, container } = render(<Card />)
     const pressed = () =>
-      [...container.querySelectorAll('[data-slot="segmented-item"][data-pressed]')].map(
+      [...container.querySelectorAll('[data-name="segmented-item"][data-pressed]')].map(
         (item) => item.textContent,
       )
     expect(container.querySelector('[data-slot="chart-controls"]')).not.toBeNull()

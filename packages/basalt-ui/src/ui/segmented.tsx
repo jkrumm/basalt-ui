@@ -1,11 +1,11 @@
-import { Toggle as BaseToggle } from '@base-ui/react/toggle'
-import { ToggleGroup as BaseToggleGroup } from '@base-ui/react/toggle-group'
+import { Toggle as SdkToggle, ToggleGroup as SdkToggleGroup } from '@ui-sdk/react/toggle'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { createContext, useContext, useRef, useState } from 'react'
-import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
+import type { Undefinable } from './button'
 
 /**
  * The `Segmented` cva table: the drawn track holding a row of options; the selected one is drawn
@@ -36,8 +36,8 @@ export const segmentedVariants = cva(
 
 // The scroll box inside the track. It clips on both axes, so for a coarse pointer it is as tall as
 // the option's hit target: padding grows it past the track and the same negative margin takes it out
-// of the layout. It is the toggle group itself, which Base UI scrolls to the selected option, and
-// the options' focus ring sits inside them so this box does not clip it.
+// of the layout. It is the toggle group itself, and the options' focus ring sits inside them so this
+// box does not clip it.
 const SCROLLER =
   'relative flex min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden rounded-[inherit] -my-(--basalt-hit-reach,0px) px-0.5 py-[calc(var(--basalt-hit-reach,0px)+0.125rem)] [scrollbar-width:none]'
 
@@ -67,8 +67,11 @@ export const segmentedItemVariants = cva(
   },
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const segmentedParts = ['segmented', 'segmented-item'] as const
+/** Each part's `data-name` to its `data-slot`: the item's is UI SDK's. Read by the generator for `SLOTS`. */
+export const segmentedParts = {
+  segmented: 'segmented',
+  'segmented-item': 'toggle',
+} as const
 
 type Size = NonNullable<VariantProps<typeof segmentedVariants>['size']>
 
@@ -140,7 +143,7 @@ function dataAttributes(props: object): Record<string, unknown> {
 }
 
 /**
- * A row of options on Base UI's toggle group. Single select (the default) keeps exactly one option
+ * A row of options on UI SDK's toggle group. Single select (the default) keeps exactly one option
  * on and draws it raised; the arrow keys move the selection through the options in DOM order.
  * `multiple` lets several be on. The raised face is CSS on the pressed option, so a server render
  * shows the selection with no script. Works with no provider.
@@ -183,11 +186,16 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
 
   const groupValue =
     rest.multiple === true
-      ? { value: rest.value, defaultValue: rest.defaultValue }
+      ? {
+          value: rest.value === undefined ? undefined : [...rest.value],
+          defaultValue: rest.defaultValue === undefined ? undefined : [...rest.defaultValue],
+        }
       : { value: current === undefined ? [] : [current] }
 
   const groupProps = {
     multiple,
+    // A single select never ends up with nothing on.
+    deselectable: multiple,
     disabled: rest.disabled,
     'aria-label': rest['aria-label'],
     'aria-labelledby': rest['aria-labelledby'],
@@ -203,12 +211,15 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
       <div
         {...dataAttributes(rest)}
         data-slot="segmented"
+        data-name="segmented"
         data-fill={fill}
         data-multiple={multiple ? '' : undefined}
         className={cn(segmentedVariants({ size, fill }), scopeClass(scope), className)}
       >
-        <BaseToggleGroup
-          {...groupProps}
+        <SdkToggleGroup
+          {...(groupProps as ComponentProps<typeof SdkToggleGroup>)}
+          // The scroller is basalt's own box, not a part: it carries no `data-slot`.
+          render={({ 'data-slot': _slot, ...group }: Record<string, unknown>) => <div {...group} />}
           className={SCROLLER}
           onKeyDownCapture={(event: KeyboardEvent) => {
             viaArrow.current = ARROWS.has(event.key)
@@ -229,15 +240,24 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
                   {option.label}
                 </SegmentedItem>
               ))}
-        </BaseToggleGroup>
+        </SdkToggleGroup>
       </div>
     </GroupContext>
   )
 }
 
-export type SegmentedItemProps = Omit<
-  BaseToggle.Props<string>,
-  'className' | 'render' | 'pressed' | 'defaultPressed' | 'onPressedChange' | 'value'
+export type SegmentedItemProps = Undefinable<
+  Omit<
+    ComponentProps<typeof SdkToggle>,
+    | 'className'
+    | 'render'
+    | 'pressed'
+    | 'defaultPressed'
+    | 'onPressedChange'
+    | 'value'
+    | 'controller'
+    | 'debug'
+  >
 > & {
   value: string
   /** Layout only (`px-4`). */
@@ -254,13 +274,15 @@ export type SegmentedItemProps = Omit<
 export function SegmentedItem({ className, onFocus, ...props }: SegmentedItemProps): ReactElement {
   const group = useContext(GroupContext)
   return (
-    <BaseToggle
-      {...props}
-      data-slot="segmented-item"
+    <SdkToggle
+      {...(props as ComponentProps<typeof SdkToggle>)}
+      data-name="segmented-item"
       className={cn(segmentedItemVariants({ size: group.size }), className)}
       onFocus={(event) => {
         onFocus?.(event)
-        if (group.viaArrow?.current === true) group.select?.(props.value)
+        // UI SDK keeps a disabled option focusable: an arrow key reaches it and must not select it.
+        const disabled = event.currentTarget.matches(':disabled, [aria-disabled="true"]')
+        if (group.viaArrow?.current === true && !disabled) group.select?.(props.value)
       }}
     />
   )

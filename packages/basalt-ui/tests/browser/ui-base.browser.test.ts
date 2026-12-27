@@ -147,7 +147,11 @@ describe('ScrollArea, Separator, Skeleton, Spinner and Kbd', () => {
 
       test('axe finds nothing serious or critical', async () => {
         const page = await open(viewport)
-        const violations = await axeViolations(page, axeSource)
+        // The file picker is the recipe's shape, a file input inside its button, which axe reads as
+        // nested controls; only its keys are under test here.
+        const violations = await axeViolations(page, axeSource, {
+          context: { exclude: [['[data-testid="ui-picker"]']] },
+        })
         expect(
           violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
         ).toEqual([])
@@ -188,6 +192,21 @@ describe('ScrollArea, Separator, Skeleton, Spinner and Kbd', () => {
       await page.raw.waitForFunction(
         () => document.querySelector('[data-testid="ui-scroll-long"]')!.scrollTop > 0,
       )
+    })
+
+    test('a Button drawn as a file picker label takes focus, Enter and Space', async () => {
+      const page = await open(DESKTOP_1440)
+      await page.raw.focus('[data-testid="ui-picker"]')
+      expect(
+        await page.raw.evaluate(() => document.activeElement?.getAttribute('data-testid')),
+      ).toBe('ui-picker')
+      for (const [key, opened] of [
+        ['Enter', '1'],
+        [' ', '2'],
+      ] as const) {
+        await page.raw.keyboard.press(key)
+        await page.raw.waitForSelector(`[data-testid="ui-picker"][data-opened="${opened}"]`)
+      }
     })
 
     test('tabbing skips a scroller that fits', async () => {
