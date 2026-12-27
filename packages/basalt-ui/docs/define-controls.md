@@ -27,6 +27,10 @@ root throws in development. `retain: [keys]` on a page store keeps those params 
 subtree of the layout route that mounts it; `widgets: { card: { field: handle } }` binds a card to a
 URL handle (a global or page field): it inherits the value and writes only its own
 `w.<card>.<field>` key (`store.widget`, `store.useOverrides()`; see `docs/widgets.md`).
+A route mounts one page store: `extend()` takes foreign params, and `a.extend(b.validateSearch)` keeps only
+the brand of `a`, so a write of `b` throws. A second page store on a leaf mounts on a pathless layout
+route above it (its `validateSearch` and `middlewares` there, the first store's on the leaf); both stores
+then read and write on the leaf. Give them different param names.
 The store reads whole: `useValues()` gives every URL field's value in one call, as its `useValue()` returns it
 (a range as its `RangeValue`, so `toWindow(values.opened)` compiles), instead of one `useValue()` per field; `useActiveCount()` counts the fields that differ from their fallback (the `n` of
 `Filters (n)`); `useReset()` returns the callback that unsets every field, the view tab and the open
@@ -79,6 +83,11 @@ createFileRoute('/list')({
   validateSearch: list.extend(z.object({ item: z.string().optional() })),
   search: { middlewares: list.middlewares },
 })
+
+// a second page store on the same page: a pathless layout route above the leaf mounts it
+export const view = defineControls({ id: 'view', scope: 'page', fields: { dense: field.boolean(false) } })
+createFileRoute('/_view')({ validateSearch: view.validateSearch, search: { middlewares: view.middlewares } })
+// and the leaf above moves to createFileRoute('/_view/list'), its URL still `/list`
 
 const [q, setQ] = useControl(list.field.q)
 <Link to="/list" {...list.field.status.link(['open'])} />

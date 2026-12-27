@@ -1,0 +1,5 @@
+kind: Fixed
+body: A push enum chosen at its default stays in the URL when a child route mounts a second store; `defineControls` now documents mounting a second page store on a pathless layout route.
+time: 2026-12-27T20:27:52.617251+01:00
+custom:
+    Issues: "12304"

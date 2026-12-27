@@ -116,6 +116,76 @@ describe('defineControls: brand and ownership', () => {
     expect(router.state.location.href).toBe('/mine?tab=b')
   })
 
+  test('two page stores on one leaf: the second mounts on a pathless layout route', async () => {
+    const view = defineControls({
+      id: 'two-view',
+      scope: 'page',
+      fields: {
+        dense: field.boolean(false),
+        section: field.enum(['general', 'more'], 'general', { history: 'push' }),
+      },
+    })
+    const list = defineControls({ id: 'two-list', scope: 'page', fields: { q: field.string('') } })
+    let setDense: (v: boolean) => void = () => {}
+    let setQ: (v: string) => void = () => {}
+    const Probe = () => {
+      setDense = view.field.dense.useValue()[1]
+      setQ = list.field.q.useValue()[1]
+      return null
+    }
+    const root = createRootRoute()
+    const layout = createRoute({
+      getParentRoute: () => root,
+      id: '_view',
+      validateSearch: view.validateSearch,
+      search: { middlewares: view.middlewares as never },
+    })
+    const leaf = createRoute({
+      getParentRoute: () => layout,
+      path: '/list',
+      validateSearch: list.validateSearch,
+      search: { middlewares: list.middlewares as never },
+      component: Probe,
+    })
+    const create = createRouter as unknown as (o: object) => Loose
+    const router = create({
+      routeTree: root.addChildren([layout.addChildren([leaf])]),
+      history: createMemoryHistory({ initialEntries: ['/list'] }),
+    })
+    await router.load()
+    render(createElement(RouterProvider as never, { router }))
+    await act(async () => {
+      setDense(true)
+      await router.load()
+    })
+    await act(async () => {
+      setQ('a')
+      await router.load()
+    })
+    expect(router.state.location.href).toBe('/list?dense=true&q=a')
+    await act(async () => {
+      setDense(false)
+      await router.load()
+    })
+    expect(router.state.location.href).toBe('/list?q=a')
+    await act(async () => {
+      view.field.section.choose('general')
+      await router.load()
+    })
+    expect(router.state.location.href).toBe('/list?q=a&section=general')
+  })
+
+  test('a keep mark no mounted store owns never reaches the URL', async () => {
+    const other = defineControls({
+      id: 'keep-other',
+      scope: 'page',
+      fields: { dense: field.boolean(false) },
+    })
+    const router = await mount({ pages: { '/a': undefined, '/b': other }, url: '/a' })
+    await act(() => router.navigate({ to: '/b', search: { view: 'table', '~keep': ['view'] } }))
+    expect(router.state.location.href).not.toContain('keep')
+  })
+
   test('a global store mounted on a non-root route throws in dev', async () => {
     const global = defineControls({
       id: 'misplaced',
