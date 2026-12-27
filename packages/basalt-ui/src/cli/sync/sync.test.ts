@@ -247,6 +247,47 @@ describe('edited and retired files', () => {
     expect(run(dir, { check: true }).code).toBe(0)
   })
 
+  it('refreshes a file an earlier manifest recorded, after a pull brought the newer one', () => {
+    const dir = consumer('single-root')
+    rmSync(join(dir, '.git'), { recursive: true })
+    const git = (...args: string[]): void => {
+      const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com']
+      const done = Bun.spawnSync(['git', '-C', dir, ...identity, ...args])
+      expect(done.exitCode).toBe(0)
+    }
+    const commitManifest = (): void => {
+      git('add', '-f', '.basalt/manifest.json')
+      git('commit', '-qm', 'manifest', '--no-verify', '--no-gpg-sign')
+    }
+    const newer = tmp()
+    cpSync(PKG, newer, { recursive: true })
+    const source = 'agent/rules/basalt-state.md'
+    write(newer, source, `${read(newer, source)}\n- a newer bullet\n`)
+    const placed = '.claude/rules/basalt-state.md'
+
+    git('init', '-q')
+    run(dir)
+    commitManifest()
+    const older = read(dir, placed)
+    run(dir, { pkgRoot: newer })
+    commitManifest()
+    write(dir, placed, older)
+
+    expect(run(dir, { check: true, pkgRoot: newer }).log).toContain(`${placed}: out of date`)
+    expect(run(dir, { pkgRoot: newer }).code).toBe(0)
+    expect(read(dir, placed)).toContain('a newer bullet')
+
+    write(dir, placed, `${older}\n- our own bullet\n`)
+    const check = run(dir, { check: true, pkgRoot: newer })
+    expect(check.log).toContain(`${placed}: edited locally`)
+
+    // The same ownership rule retires it once a release stops shipping the rule.
+    write(dir, placed, older)
+    rmSync(join(newer, source))
+    expect(run(dir, { pkgRoot: newer }).code).toBe(0)
+    expect(existsSync(join(dir, placed))).toBe(false)
+  })
+
   it('keeps an edit through a roots change while the untouched rules move', () => {
     const dir = consumer('single-root')
     run(dir)

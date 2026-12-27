@@ -2,7 +2,8 @@
  * The placement engine: compare what `render.ts` produced with the tree, then (not under `--check`)
  * write the difference. Render-then-compare on raw bytes, no normalisation. A managed file is
  * `current` when its bytes equal the render, `stale` when they differ but still hash to the digest
- * `sync` recorded (the render moved, nobody edited), `edited` otherwise: never clobbered without
+ * `sync` recorded (the render moved, nobody edited) or one the committed manifest held earlier
+ * (`./history`), `edited` otherwise: never clobbered without
  * `--force` (invariant 24, guardrails E1). A generated file has no local content worth keeping.
  */
 import {
@@ -20,6 +21,7 @@ import { sha256 } from '../project'
 import { AGENTS_FILE, agentsPath } from '../manifest'
 import type { Manifest } from '../manifest'
 import { scanBlock, spliceBlock } from './block'
+import { everRecorded } from './history'
 import { unitPath } from './sibling'
 import type { Unit } from './render'
 
@@ -48,10 +50,18 @@ const readText = (root: string, path: string, repo: string): string | null => {
   }
 }
 
-function stateOf(unit: Unit, current: string | null, digest: string | undefined): State {
+/** Whether `sync` wrote these bytes at `path`: the recorded digest, or one committed before it. */
+type Wrote = (path: string, current: string, digest: string | undefined) => boolean
+
+function stateOf(
+  unit: Unit,
+  current: string | null,
+  digest: string | undefined,
+  wrote: Wrote,
+): State {
   if (current === null) return 'missing'
   if (current === unit.content) return 'current'
-  return unit.generated === true || digest === sha256(current) ? 'stale' : 'edited'
+  return unit.generated === true || wrote(unit.path, current, digest) ? 'stale' : 'edited'
 }
 
 /** Reads the tree under `root`; writes nothing. A `null` block takes an existing one out. */
@@ -63,8 +73,14 @@ export function planSync(
   repo: string = root,
   drops: readonly string[] = [],
 ): Plan {
+  const recorded = everRecorded(root)
+  const wrote: Wrote = (path, current, digest) => {
+    const hash = sha256(current)
+    return hash === digest || recorded(path, hash)
+  }
   const items = units.map((unit): Item => {
-    const state = stateOf(unit, readText(root, unit.path, repo), manifest.managed[unit.path])
+    const current = readText(root, unit.path, repo)
+    const state = stateOf(unit, current, manifest.managed[unit.path], wrote)
     return {
       ...unit,
       state,
@@ -77,7 +93,8 @@ export function planSync(
     .toSorted(([a], [b]) => a.localeCompare(b))
     .map(([path, digest]): Retired => {
       const current = readText(root, path, repo)
-      const state = current === null ? 'gone' : sha256(current) === digest ? 'untouched' : 'edited'
+      const state =
+        current === null ? 'gone' : wrote(path, current, digest) ? 'untouched' : 'edited'
       return { path, state }
     })
 

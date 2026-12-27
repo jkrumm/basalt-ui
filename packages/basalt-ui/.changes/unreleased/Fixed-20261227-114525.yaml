@@ -1,0 +1,5 @@
+kind: Fixed
+body: "`sync` and `doctor` no longer call a file edited locally when an earlier basalt-ui placed it and a `git pull` brought the newer manifest: a digest the committed `.basalt/manifest.json` ever held counts as sync's own, so the file is refreshed and a hand edit is still left."
+time: 2026-12-27T11:45:25.173628+01:00
+custom:
+    Issues: "12196"
