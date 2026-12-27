@@ -1,0 +1,14 @@
+{
+  "reason": "sdk-meters: UI SDK runtime (@ui-sdk/core) adds about 9 KB gzip to each island variant of Meter, Progress and Separator; their static mode stays 0 B of JavaScript, 0 hydration errors",
+  "by": {
+    "meter.js": 10435,
+    "meter.further": 10833,
+    "progress.js": 9983,
+    "progress.further": 10373,
+    "separator.js": 9557,
+    "separator.further": 9947,
+    "family:ui.idle": 5217,
+    "family:ui.load": 5217,
+    "family:ui.only": 5217
+  }
+}
