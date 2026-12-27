@@ -1,0 +1,4 @@
+{
+  "by": 11300,
+  "reason": "sdk-tabs: Tabs, Accordion and Collapsible now run on UI SDK, whose core loads beside Base UI until the last group has moved; measured 530442 B against a 520116 B ceiling before this raise"
+}
