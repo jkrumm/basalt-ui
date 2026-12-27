@@ -12,8 +12,8 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import ts from 'typescript'
 
+import { importedNames } from '../packages/basalt-ui/scripts/part-users'
 import { answered, cli } from './bump-issues'
 import { createImportGraph } from './import-graph'
 
@@ -59,50 +59,6 @@ export function publicPages(root: string): Page[] {
   ]
 }
 
-const isBasalt = (specifier: string): boolean =>
-  specifier === 'basalt-ui' || specifier.startsWith('basalt-ui/')
-
-/** The code of a file the compiler cannot read whole: an Astro frontmatter, or the import lines of an MDX file. */
-function moduleCode(file: string, text: string): string {
-  if (file.endsWith('.astro')) return /^---\r?\n([\s\S]*?)^---/m.exec(text)?.[1] ?? ''
-  if (!file.endsWith('.mdx')) return text
-  const prose = text.replace(/^(```|~~~)[\s\S]*?^\1/gm, '')
-  return (prose.match(/^(?:import|export)\s+[^'";]*?\sfrom\s+['"][^'"]+['"]/gm) ?? []).join('\n')
-}
-
-/** An Astro part with its own file is a default import: `import SiteSearch from 'basalt-ui/astro/SiteSearch.astro'`. */
-const ASTRO_PART = /^basalt-ui\/astro\/(\w+)\.astro$/
-
-/** The value names a file imports or re-exports from basalt-ui. */
-export function basaltNames(file: string, text: string): string[] {
-  const source = ts.createSourceFile(
-    file.endsWith('x') ? 'module.tsx' : 'module.ts',
-    moduleCode(file, text),
-    ts.ScriptTarget.Latest,
-  )
-  return source.statements.flatMap((statement) => {
-    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) return []
-    const from = statement.moduleSpecifier
-    if (from === undefined || !ts.isStringLiteral(from) || !isBasalt(from.text)) return []
-    const astroPart = ASTRO_PART.exec(from.text)?.[1]
-    if (astroPart !== undefined) return [astroPart]
-    let bindings: ts.NamedImports | ts.NamedExports | undefined
-    if (ts.isImportDeclaration(statement)) {
-      const clause = statement.importClause
-      if (clause?.phaseModifier === ts.SyntaxKind.TypeKeyword) return []
-      const named = clause?.namedBindings
-      bindings = named !== undefined && ts.isNamedImports(named) ? named : undefined
-    } else {
-      if (statement.isTypeOnly) return []
-      const named = statement.exportClause
-      bindings = named !== undefined && ts.isNamedExports(named) ? named : undefined
-    }
-    return [...(bindings?.elements ?? [])]
-      .filter((element) => !element.isTypeOnly)
-      .map((element) => (element.propertyName ?? element.name).text)
-  })
-}
-
 /** The demo's root layout, drawn around every demo page, which no page imports. */
 const DEMO_ROOT = `${DEMO_ROUTES}/__root.tsx`
 /** A shipped block is source an app renders: what it imports, the page that reaches it draws. */
@@ -116,7 +72,7 @@ export function shownParts(root: string): Map<string, string> {
     let known = names.get(file)
     if (known === undefined) {
       known = /\.(?:[cm]?[jt]sx?|astro|mdx)$/.test(file)
-        ? basaltNames(file, readFileSync(join(root, file), 'utf8'))
+        ? [...importedNames(file, readFileSync(join(root, file), 'utf8'))]
         : []
       names.set(file, known)
     }
