@@ -2973,9 +2973,10 @@ export function compileCartesian<T, X extends ChartX>(
   }
 
   // The axes with room for the value labels that stand past a bar's end: under the most negative bar of a
-  // series that prints its values, and over the tallest stack of two or more bar series (its total never goes
-  // inside or beside it; a lone bar's value finds a spot of its own). A domain the page fixed as a tuple is the
-  // page's; a log axis has no bars.
+  // series that prints its values, and over the tallest one (a grouped bar or a stack total). Without it a
+  // bar that ends at the plot's top pushes its value beside it, where it reads as the neighbour's. A stack
+  // that only labels its segments needs none. A domain the page fixed as a tuple is the page's; a log axis
+  // has no bars.
   const valueRoomAxes = (base: Axes<T>, access: PlotAccess, frameHeight: number): Axes<T> => {
     if (input.y?.scale === 'log' || input.stack === 'normalized') return base
     const endsOn = (side: 'left' | 'right'): { floor: number | null; ceil: number | null } => {
@@ -2989,11 +2990,13 @@ export function compileCartesian<T, X extends ChartX>(
       const drawn = marksOn(side).bars
       const low = Math.min(0, ...drawn.map((b) => b.y0))
       const high = Math.max(0, ...drawn.map((b) => b.y1))
-      const totals =
-        input.stack === 'stacked' &&
-        bars.length > 1 &&
-        bars.some((s) => s.values !== undefined && s.values !== false && s.valuesAt !== 'segment')
-      return { floor: low < 0 ? low : null, ceil: totals && high > 0 ? high : null }
+      const overEnd = bars.some(
+        (s) =>
+          s.values !== undefined &&
+          s.values !== false &&
+          (input.stack === undefined || s.valuesAt !== 'segment'),
+      )
+      return { floor: low < 0 ? low : null, ceil: overEnd && high > 0 ? high : null }
     }
     const none = { floor: null, ceil: null }
     const [onLeft, onRight] = [endsOn('left'), base.right === null ? none : endsOn('right')]
