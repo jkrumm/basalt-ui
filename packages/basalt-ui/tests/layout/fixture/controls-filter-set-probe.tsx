@@ -8,7 +8,8 @@
  * - `fs-0`: none, which draws nothing;
  * - `fs-w560`: the same eight in a 560 px box, so the fold is forced on a desktop and a tablet;
  * - `fs-bar`: a `FilterSet` beside a button, the sibling whose position must not move after hydration;
- * - `fs-aside`: three filters in an `aside` home, drawn as stacked rows.
+ * - `fs-aside`: three filters in an `aside` home, drawn as stacked rows;
+ * - `fs-section`: three filters in a `Section` head, on a line with room to spare.
  *
  * Three of the eight are off their default, so `Filters (3)` is the count everywhere.
  */
@@ -16,6 +17,8 @@ import type { ReactElement, ReactNode } from 'react'
 import { ControlHome } from '../../../src/controls/control-home'
 import { memoryHandle } from '../../../src/controls/control-view.handles'
 import { FilterSet } from '../../../src/controls/filter-set'
+import { filters } from '../../../src/controls/filter-slot'
+import { Section } from '../../../src/page/section'
 import { filter } from '../../../src/controls/spec'
 import { Button } from '../../../src/ui/button'
 
@@ -82,6 +85,16 @@ function eight(id: string) {
   ]
 }
 
+const headChoice = (key: string, label: string, options: readonly string[]) =>
+  filter(
+    memoryHandle(`s.${key}`, options[0]!, {
+      kind: 'enum',
+      options: options.map((value) => ({ value, label: value })) as never,
+    }),
+    label,
+    { as: options.length > 2 ? 'select' : 'segmented' },
+  )
+
 function Frame({
   testid,
   className = '',
@@ -130,6 +143,20 @@ export function Probe(): ReactElement {
         <ControlHome home="aside">
           <FilterSet specs={eight('e').slice(0, 3)} />
         </ControlHome>
+      </Frame>
+      <Frame testid="fs-section" className="@container w-full">
+        <div data-testid="section-box">
+          <Section
+            title="Runs"
+            controls={filters([
+              headChoice('unit', 'Unit', ['Count', 'Share']),
+              headChoice('split', 'Split', ['Model', 'Repo']),
+              headChoice('window', 'Window', ['Last 7 days', 'Last 30 days', 'Last quarter']),
+            ])}
+          >
+            <p className="m-0">Body</p>
+          </Section>
+        </div>
       </Frame>
     </main>
   )

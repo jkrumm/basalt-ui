@@ -489,6 +489,31 @@ layout('FilterSet', () => {
     })
   }
 
+  test('a section head with room to spare keeps all three filters in the row, also after it was narrow', async () => {
+    const page = await open({ name: 'wide', width: 1800, height: 1200 })
+    const head = () =>
+      page.raw.evaluate(() => {
+        const frame = document.querySelector('[data-testid="fs-section"]')!
+        return {
+          shown: frame.querySelectorAll('[data-slot="filter-set-pill"]:not([hidden])').length,
+          folded: frame.querySelector('[data-fold-trigger]')?.textContent ?? null,
+        }
+      })
+    const all = { shown: 3, folded: null }
+    expect(await head()).toEqual(all)
+    const resize = async (width: string): Promise<void> => {
+      await page.raw.evaluate((value) => {
+        document.querySelector<HTMLElement>('[data-testid="section-box"]')!.style.width = value
+      }, width)
+      await page.settle()
+    }
+    // Narrow enough for the pills to fold, then wide again.
+    await resize('240px')
+    expect(await head()).not.toEqual(all)
+    await resize('')
+    expect(await head()).toEqual(all)
+  })
+
   if (SHOTS !== undefined && SHOTS !== '') {
     describe('screenshots', () => {
       for (const [name, viewport] of [

@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'Filters in a Section head or a section-header home stay in the row when there is room: a row that once folded them behind +N now brings them back'
+time: 2026-12-27T20:19:44.039729+01:00
+custom:
+    Issues: "12298"

@@ -253,9 +253,10 @@ function PillSet({
   const visible = useFold(
     rowRef,
     specs.map((s) => s.handle.key),
-    // In a page bar the row claims the width of all its pills, folded ones too, so the view tabs
-    // shrink before a pill folds and a folded pill comes back when there is room.
-    { claim: home === 'page-bar' },
+    // In a page bar or a section header the row is sized by its content, so it claims the width of
+    // all its pills, folded ones too: what sits beside it shrinks or wraps before a pill folds, and
+    // a folded pill comes back when there is room.
+    { claim: home !== undefined },
   )
   const size = presentation === 'inline' ? 'sm' : 'md'
   const inBar = home !== undefined

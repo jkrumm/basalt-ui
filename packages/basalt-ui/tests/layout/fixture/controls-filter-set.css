@@ -9,4 +9,5 @@
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';
 @source '../../../src/core/panel.tsx';
 @source '../../../src/controls';
+@source '../../../src/page/section.tsx';
 @source '../../../src/core/fit-words.tsx';
