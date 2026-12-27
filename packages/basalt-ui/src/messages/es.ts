@@ -262,6 +262,7 @@ export const es: BasaltMessages = {
   'filters.on': 'Activado',
   'filters.off': 'Desactivado',
   'filters.filter': 'Filtrar',
+  'filters.triggerName': (f, word, n) => (n > 0 ? `${word} (${f.number(n)})` : word),
   'filters.showing': (f, shown, total) => `Mostrando ${f.number(shown)} de ${f.number(total)}`,
   'filters.moreFilters': (f, n) => `Más filtros (${f.number(n)})`,
 

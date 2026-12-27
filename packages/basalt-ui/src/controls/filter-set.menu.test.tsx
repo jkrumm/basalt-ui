@@ -82,7 +82,7 @@ describe('FilterSet in the page bar', () => {
         />,
       )
     const { rerender } = render(bar(50))
-    expect(trigger().getAttribute('aria-label')).toBe('Filters')
+    expect(trigger().getAttribute('aria-label')).toBe('Filter')
     expect(trigger().querySelector('[data-slot="count-badge"]')).toBeNull()
     act(() => {
       trigger().click()
@@ -101,13 +101,13 @@ describe('FilterSet in the page bar', () => {
     )
     const triggers = [...document.querySelectorAll('[data-filter-trigger]')]
     for (const el of triggers) {
-      expect(el.getAttribute('aria-label')).toBe('Filters (2)')
+      expect(el.getAttribute('aria-label')).toBe('Filter (2)')
       expect(el.querySelector('[data-slot="count-badge"]')?.textContent).toBe('2')
     }
     const menu = document.querySelector('[data-slot="filter-menu"]')!
     fireEvent.click(menu.querySelector<HTMLElement>('[data-slot="filter-reset"]')!)
     expect(s.isDefault && t.isDefault && o.isDefault).toBe(true)
-    expect(trigger().getAttribute('aria-label')).toBe('Filters')
+    expect(trigger().getAttribute('aria-label')).toBe('Filter')
   })
 })
 

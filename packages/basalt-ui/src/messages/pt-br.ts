@@ -261,6 +261,7 @@ export const ptBR: BasaltMessages = {
   'filters.on': 'Ativado',
   'filters.off': 'Desativado',
   'filters.filter': 'Filtrar',
+  'filters.triggerName': (f, word, n) => (n > 0 ? `${word} (${f.number(n)})` : word),
   'filters.showing': (f, shown, total) => `Mostrando ${f.number(shown)} de ${f.number(total)}`,
   'filters.moreFilters': (f, n) => `Mais filtros (${f.number(n)})`,
 

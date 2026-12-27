@@ -12,6 +12,7 @@ import type { BasaltMessages } from './index'
  * - `common.selectedCount(n)`: a pill whose multi selection holds more than one value;
  * - `filters.on`, `filters.off`: the value a switch filter prints in its pill;
  * - `filters.filter`: the word on the page bar's filter trigger (three filters or more);
+ * - `filters.triggerName(word, n)`: the accessible name of that trigger: the word it shows, with the active count in brackets when there is one;
  * - `filters.showing(shown, total)`: the trigger popover's live match line.
  */
 export type FiltersMessages = Record<
@@ -19,7 +20,8 @@ export type FiltersMessages = Record<
   string
 > &
   Record<'filters.showing', (f: Format, shown: number, total: number) => string> &
-  Record<'filters.moreFilters', (f: Format, n: number) => string>
+  Record<'filters.moreFilters', (f: Format, n: number) => string> &
+  Record<'filters.triggerName', (f: Format, word: string, n: number) => string>
 
 export const filters = {
   'filters.showMore': 'More filters',
@@ -28,4 +30,5 @@ export const filters = {
   'filters.filter': 'Filter',
   'filters.showing': (f, shown, total) => `Showing ${f.number(shown)} of ${f.number(total)}`,
   'filters.moreFilters': (f, n) => `${f.number(n)} more filters`,
+  'filters.triggerName': (f, word, n) => (n > 0 ? `${word} (${f.number(n)})` : word),
 } satisfies Partial<BasaltMessages>

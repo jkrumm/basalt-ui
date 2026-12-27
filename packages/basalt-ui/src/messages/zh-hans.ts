@@ -255,6 +255,7 @@ export const zhHans: BasaltMessages = {
   'filters.on': '开',
   'filters.off': '关',
   'filters.filter': '筛选',
+  'filters.triggerName': (f, word, n) => (n > 0 ? `${word}（${f.number(n)}）` : word),
   'filters.showing': (f, shown, total) => `显示 ${f.number(shown)} 项，共 ${f.number(total)} 项`,
   'filters.moreFilters': (f, n) => `另外 ${f.number(n)} 个筛选条件`,
 
