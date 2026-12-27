@@ -337,7 +337,8 @@ export function applyMove<C extends string, T extends { id: string }>(
  * column under it takes a brand border and a line marks the slot. A card the app moves (by drop or menu) slides to its new
  * cell on the base motion step and jumps under reduced motion. Each move is said in a polite
  * live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
- * columns share the board's width, each 12 to 18 rem (11 from five columns on); where they still
+ * columns share the board's width, each at least 12 rem (11 from five columns on) and at most 32 rem up to
+ * three columns, 24 at four and 18 from six on; where they still
  * do not fit they scroll sideways in one region whose clipped edge fades. Below the regular tier only `active` shows.
  * `reveal` scrolls to one card by its id, in a `virtual` column too, and a card with `onRename`
  * edits its title in place: the board keeps that card mounted and does not drag it.

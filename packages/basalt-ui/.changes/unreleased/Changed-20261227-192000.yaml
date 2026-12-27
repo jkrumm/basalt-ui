@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A `Board` with few columns uses the width of a wide page: up to three columns grow to 32 rem each and four to 24 rem, where they stopped at 18 rem. The loading board of `DataTable` follows.'
+time: 2026-12-27T19:20:00.000000+01:00
+custom:
+    Issues: "12299"
