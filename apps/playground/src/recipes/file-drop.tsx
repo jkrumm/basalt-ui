@@ -1,7 +1,7 @@
 // A recipe file the playground typecheck compiles; gen-recipes copies the region into the doc.
 // #region recipe:file-drop
 import { Button } from 'basalt-ui/ui/button'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { DragEvent, ReactElement } from 'react'
 
 /** The label is required: it names the picker for a screen reader as well as for the eye. */
@@ -11,6 +11,7 @@ export function FileDrop(p: {
   onFiles: (files: File[]) => void
 }): ReactElement {
   const [over, setOver] = useState(false)
+  const picker = useRef<HTMLInputElement>(null)
   const drop = (event: DragEvent): void => {
     event.preventDefault()
     setOver(false)
@@ -27,20 +28,22 @@ export function FileDrop(p: {
       onDragLeave={() => setOver(false)}
       onDrop={drop}
     >
-      {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the label is the Button's render target; its text and the input inside are its children */}
-      <Button variant="secondary" render={<label />}>
+      <Button variant="secondary" onClick={() => picker.current?.click()}>
         {p.label}
-        <input
-          type="file"
-          multiple
-          className="sr-only"
-          {...(p.accept !== undefined && { accept: p.accept })}
-          onChange={(event) => {
-            p.onFiles([...(event.currentTarget.files ?? [])])
-            event.currentTarget.value = '' // the same file picked again is a change
-          }}
-        />
       </Button>
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        tabIndex={-1}
+        aria-hidden
+        className="sr-only"
+        {...(p.accept !== undefined && { accept: p.accept })}
+        onChange={(event) => {
+          p.onFiles([...(event.currentTarget.files ?? [])])
+          event.currentTarget.value = '' // the same file picked again is a change
+        }}
+      />
     </div>
   )
 }
