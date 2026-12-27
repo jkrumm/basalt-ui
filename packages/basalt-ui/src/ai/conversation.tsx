@@ -155,6 +155,7 @@ export function Conversation<T extends ConversationItem>({
   const stand = useRef<Stand>({ at: 'end' })
   const held = useRef<Held>([])
   const written = useRef(0)
+  const tall = useRef(0)
   // `null` before the first look: what is there at the mount is history, what follows an empty one is not.
   const known = useRef<readonly string[] | null>(null)
   const opened = useRef(false)
@@ -190,12 +191,21 @@ export function Conversation<T extends ConversationItem>({
   }
 
   /**
+   * A view that grew (a keyboard that closed) lowers `scrollTop` by itself to stay inside the
+   * content, and more can arrive before anyone looks: that move is the browser's, not the reader's.
+   */
+  const clamped = (view: HTMLElement): boolean => {
+    const by = written.current - view.scrollTop
+    return stand.current.at !== 'read' && by > 0 && by <= view.clientHeight - tall.current + 1
+  }
+
+  /**
    * The reader may have scrolled with its event still to come, while the content changed under him:
    * hear him first, so what moves the view next does not undo it.
    */
   const heard = (view: HTMLElement, rows: HTMLElement): void => {
     const by = view.scrollTop - written.current
-    if (Math.abs(by) < 1 || gapOf(view) < END_SLACK) return
+    if (Math.abs(by) < 1 || gapOf(view) < END_SLACK || clamped(view)) return
     held.current =
       stand.current.at === 'read'
         ? held.current.map(({ node, top }) => ({ node, top: top - by }))
@@ -221,6 +231,7 @@ export function Conversation<T extends ConversationItem>({
       }
     } else view.scrollTop += drift(held.current, edgeOf(view))
     written.current = view.scrollTop
+    tall.current = view.clientHeight
     show()
     tell()
   }
@@ -244,7 +255,9 @@ export function Conversation<T extends ConversationItem>({
     const rows = list.current!
     // Its own writes come back as scroll events too; only the reader's are read.
     if (Math.abs(view.scrollTop - written.current) < 1) return
+    if (clamped(view)) return keep()
     written.current = view.scrollTop
+    tall.current = view.clientHeight
     const atEnd = gapOf(view) < END_SLACK
     stand.current = atEnd ? { at: 'end' } : { at: 'read' }
     const edge = edgeOf(view)
