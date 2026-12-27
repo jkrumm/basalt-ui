@@ -45,6 +45,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-chart-micro',
   '--basalt-chart-narrow',
   '--basalt-chart-pane-grow',
+  '--basalt-chart-part-ink',
   '--basalt-chart-regular',
   '--basalt-chart-wide',
   '--basalt-chrome-lead-inset',
