@@ -100,7 +100,7 @@ ejected part can import them. They are reachable, not part of the frozen surface
 with no row. The modules behind `./ui/*`:
 
 <!-- generated:helpers -->
-`calendar-grid`, `drag-auto-scroll`, `header-actions`, `leave-confirm`, `list-sheet`, `overlay-presenter`, `overlay-sheet`
+`calendar-grid`, `drag-auto-scroll`, `field-bridge`, `header-actions`, `leave-confirm`, `list-sheet`, `overlay-presenter`, `overlay-sheet`, `popup-size-vars`
 <!-- /generated -->
 
 **Router.** TanStack Router is the router. Without it run the parts (`basalt-ui/ui/*`, `./page`, `./cards`,
