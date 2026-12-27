@@ -1645,6 +1645,8 @@ type RefLabelContext<T, X extends ChartX> = {
   xBlocked: NonNullable<Parameters<typeof xRefLabelSpots>[0]['blocked']>
   /** The bar bodies and dots on the line's axis: a caption keeps off them. */
   marks: (side: 'left' | 'right' | undefined) => { bars: LabelBox[]; dots: DotMark[] }
+  /** Whether a box meets a y label standing inside the plot: a rule caption never sits on one. */
+  xAvoid: NonNullable<Parameters<typeof xRefLabelSpots>[0]['avoid']>
   /** Whether a line path crosses a caption box (px across, px below the plot top). */
   lineHits: (box: { x0: number; x1: number; top: number; bottom: number }) => boolean
   /** The end labels placed on the left axis: a caption there keeps clear of them. */
@@ -3139,6 +3141,15 @@ export function compileCartesian<T, X extends ChartX>(
           )
         }
         const marksBlock = xBlocked(plotWidth, size?.height ?? height)
+        const ticks = insideTickLines(size?.height ?? height)
+        const onTick: RefLabelContext<T, X>['xAvoid'] = (box) =>
+          ticks.some(
+            (t) =>
+              t.left < box.x1 &&
+              t.left + t.width > box.x0 &&
+              t.top < box.bottom &&
+              t.top + t.height > box.top,
+          )
         const xSpots = xRefLabelSpots({
           lines: xRefLines,
           fraction: (x, at) => edgeFraction(model, x, at),
@@ -3146,6 +3157,7 @@ export function compileCartesian<T, X extends ChartX>(
           fontSize: BASALT.text.micro,
           // A line path or a horizontal rule through a rule's caption strikes it as a bar or a dot does.
           blocked: (box) => marksBlock(box) || lineHits(box),
+          avoid: onTick,
           plotHeight: size?.height ?? height,
         })
         captions = {
@@ -3162,6 +3174,7 @@ export function compileCartesian<T, X extends ChartX>(
             return heads.length === 0 ? found : { ...found, bars: [...found.bars, ...heads] }
           },
           xBlocked: marksBlock,
+          xAvoid: onTick,
           lineHits,
           get claimed() {
             return [...claimedLabelBoxes(plot), ...pageClaims(), ...insideTickClaims()]
@@ -3175,12 +3188,20 @@ export function compileCartesian<T, X extends ChartX>(
       }
       // The y labels a narrow chart stands inside the plot: a caption keeps off them as off any label.
       const insideTickClaims = (): LabelBox[] => {
-        if (!yInsideOf(laid, cls, axes.right !== null)) return []
         const frame = { width: captions?.plotWidth ?? 0, height: captions?.plotHeight ?? 0 }
         const domain = warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain)
-        return insideTickBoxes(input, axes, cls, frame.height).map((b) =>
-          valueBox(b, domain, frame),
-        )
+        return insideTickLines(frame.height).map((b) => valueBox(b, domain, frame))
+      }
+      // The drawn line box of each inside tick label, which is taller than its font size.
+      const insideTickLines = (plotHeight: number): PxBox[] => {
+        if (!yInsideOf(laid, cls, axes.right !== null)) return []
+        const tall = lineHeight(TICK_FONT)
+        return insideTickBoxes(input, axes, cls, plotHeight).map((b) => ({
+          left: b.left,
+          top: b.top - (tall - b.height) / 2,
+          width: b.width,
+          height: tall,
+        }))
       }
       const pageClaims = (): LabelBox[] => {
         const frame = { width: captions?.plotWidth ?? 0, height: captions?.plotHeight ?? 0 }
@@ -3431,7 +3452,7 @@ export function compileCartesian<T, X extends ChartX>(
       // caption is the first thing to give way to a data label.
       const captionsFirst = placedCaptions !== undefined
       if (yInsideOf(laid, cls, axes.right !== null)) {
-        claimInsideTicks(plot, () => insideTickBoxes(input, axes, cls, plot.plotHeight))
+        claimInsideTicks(plot, () => insideTickLines(plot.plotHeight))
       }
       const kindMarks = withHostObstacles(
         captionsFirst
@@ -3565,6 +3586,7 @@ export function compileCartesian<T, X extends ChartX>(
             blocked: hasXCaption
               ? (box) => captionContext().xBlocked(box) || captionContext().lineHits(box)
               : undefined,
+            avoid: hasXCaption ? (box) => captionContext().xAvoid(box) : undefined,
             plotHeight: hasXCaption ? captionContext().plotHeight : undefined,
             domain: warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain),
             unwarp: warpFor(axes.left.log, axes.left.turned).from,

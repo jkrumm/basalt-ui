@@ -1,0 +1,5 @@
+kind: Fixed
+body: A narrow chart's vertical rule captions and the labels a page places with chartLabels keep off the y labels standing inside the plot. A caption with no spot clear of them drops.
+time: 2026-12-27T20:38:30.64945+01:00
+custom:
+    Issues: "12322"
