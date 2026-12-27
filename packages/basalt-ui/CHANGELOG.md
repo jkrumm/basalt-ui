@@ -2,6 +2,16 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.67.1](https://github.com/jkrumm/basalt-ui/compare/v3.67.0...v3.67.1) (2026-12-27)
+
+### Changed
+
+* A `Board` with few columns uses the width of a wide page: up to three columns grow to 32 rem each and four to 24 rem, where they stopped at 18 rem. The loading board of `DataTable` follows. <!-- upstream: 12299 -->
+
+### Fixed
+
+* Filters in a Section head or a section-header home stay in the row when there is room: a row that once folded them behind +N now brings them back <!-- upstream: 12298 -->
+* Pointing at a line of a chart with a focus now emphasises its series, so a table or list of the series marks that row. <!-- upstream: 12306 -->
 ## [3.67.0](https://github.com/jkrumm/basalt-ui/compare/v3.66.0...v3.67.0) (2026-12-27)
 The command palette can show the highlighted result beside the list and mark the words you searched for. Long names can wrap on a phone table card instead of being cut, and the chain and page tabs no longer cut what you need to read.
 

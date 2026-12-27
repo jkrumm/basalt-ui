@@ -1,5 +1,0 @@
-kind: Fixed
-body: Pointing at a line of a chart with a focus now emphasises its series, so a table or list of the series marks that row.
-time: 2026-12-27T20:22:09.282019+01:00
-custom:
-    Issues: "12306"
