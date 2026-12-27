@@ -14,6 +14,17 @@
       "verify": "open a dialog on that page and press the key: the page behind does not move"
     },
     {
+      "id": "ui-toast-region",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/toast",
+      "to": "ToastViewport takes a UI SDK toaster and renders each toast through its children function; Toast is used inside it",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "`ToastHost` and `notify` are unchanged. If you compose `ToastViewport` yourself, replace Base UI's `Toast.Provider` and `useToastManager` with `createToaster()` from `@ui-sdk/react/toast`, and render `<ToastViewport toaster={toaster}>{(toast) => <Toast>...</Toast>}</ToastViewport>`. `data-slot=\"toast-viewport\"` is now `\"toast-region\"`. In tests, `[data-slot=toast]` and `[data-slot=toast-title]` still select the same. The region is a landmark only while it holds a toast, and it is no live region. Announcements go through `[data-ui-sdk-announcer]` regions that stay in the body, so `getByRole('alert')` or `getByRole('status')` may match them: scope the query or remove those regions between tests.",
+      "verify": "tsc, then trigger a toast while a dialog is open: it shows above and can be dismissed"
+    },
+    {
       "id": "ui-preview-card",
       "since": "3.0.0",
       "kind": "removed",
@@ -1686,6 +1697,31 @@
   "storage": [],
   "urls": [],
   "attrs": [
+    {
+      "from": "[data-slot=\"toast-viewport\"]",
+      "since": "next",
+      "to": "[data-slot=\"toast-region\"]"
+    },
+    {
+      "from": "--toast-offset-y",
+      "since": "next",
+      "to": "--toast-offset"
+    },
+    {
+      "from": "--toast-frontmost-height",
+      "since": "next",
+      "to": "--toast-front-height"
+    },
+    {
+      "from": "--toast-swipe-movement-x",
+      "since": "next",
+      "to": "--toast-swipe-x"
+    },
+    {
+      "from": "--toast-swipe-movement-y",
+      "since": "next",
+      "to": "--toast-swipe-y"
+    },
     {
       "from": "[data-slot=\"lozenge\"]",
       "since": "3.0.0",

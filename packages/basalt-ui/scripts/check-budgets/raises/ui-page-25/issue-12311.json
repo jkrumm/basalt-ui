@@ -1,0 +1,5 @@
+{
+  "by": 30406,
+  "reason": "Issue 12311: toasts moved to UI SDK while the rest of the page stays on Base UI, so the page carries both foundations until the last popup group has moved; sdk-base-out lowers it.",
+  "repo": "basalt-ui"
+}

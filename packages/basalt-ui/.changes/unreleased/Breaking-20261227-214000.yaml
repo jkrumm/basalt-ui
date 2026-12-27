@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'Toasts now run on UI SDK and stay visible and pressable above an open modal. `ToastHost` and `notify` are unchanged; check your code if you compose `ToastViewport` yourself, and tests that query `alert` or `status` roles. Run `basalt-ui migrate --from 3.67.1 --profile parts` to find each use.'
+time: 2026-12-27T21:40:00+01:00
+custom:
+    Issues: "12311"

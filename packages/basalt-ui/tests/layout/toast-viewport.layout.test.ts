@@ -1,7 +1,7 @@
 /**
  * The toast viewport (docs/v3/concepts/state-persistence-forms.md section 9) at 1800x1200 and
  * 390x844: the real `ToastHost` and `notify` in Chrome. Asserted here because happy-dom has no
- * geometry or print media: the viewport is a named polite region inside the viewport on both
+ * geometry or print media: the viewport is a named region in the top layer, inside the viewport on both
  * sizes, a notification sent before the host mounted shows (S5), an error mirrors into
  * `role=alert`, the viewport is `print:hidden` under print media, axe finds nothing serious, and a
  * toast never takes focus.
@@ -33,7 +33,7 @@ const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..')
 const DESKTOP: Viewport = { name: 'desktop 1800', width: 1800, height: 1200 }
 const VIEWPORTS: Viewport[] = [DESKTOP, PHONE]
 const EMPTY_SPEC = { sections: [] } as FixtureSpec
-const VIEWPORT = '[data-slot="toast-viewport"]'
+const VIEWPORT = '[data-slot="toast-region"]'
 
 let documentPath = ''
 let axeSource = ''
@@ -77,7 +77,7 @@ layout('toast viewport', () => {
         expect(text).toContain('Sent before the host mounted.')
       })
 
-      test('the viewport is a named polite region inside the viewport, no sideways scroll', async () => {
+      test('the viewport is a named region in the top layer, inside the viewport, no sideways scroll', async () => {
         const page = await open(viewport)
         await press(page, 'tv-error')
         const info = await page.raw.evaluate((sel) => {
@@ -85,7 +85,7 @@ layout('toast viewport', () => {
           const r = el.getBoundingClientRect()
           return {
             role: el.getAttribute('role'),
-            live: el.getAttribute('aria-live'),
+            topLayer: el.matches(':popover-open'),
             label: el.getAttribute('aria-label'),
             left: r.left,
             right: r.right,
@@ -95,7 +95,7 @@ layout('toast viewport', () => {
           }
         }, VIEWPORT)
         expect(info.role).toBe('region')
-        expect(info.live).toBe('polite')
+        expect(info.topLayer).toBe(true)
         expect(info.label).toBe('Notifications')
         expect(info.left).toBeGreaterThanOrEqual(-0.5)
         expect(info.right).toBeLessThanOrEqual(page.viewport.width + 0.5)
@@ -106,6 +106,10 @@ layout('toast viewport', () => {
       test('an error mirrors into role=alert and no toast takes focus', async () => {
         const page = await open(viewport)
         await press(page, 'tv-error')
+        // UI SDK writes its own live region a moment after the toast renders.
+        await page.raw.waitForFunction(() =>
+          document.querySelector('[role="alert"]')?.textContent?.includes('Upload failed'),
+        )
         const state = await page.raw.evaluate(() => ({
           alert: document.querySelector('[role="alert"]')?.textContent ?? '',
           focus: document.activeElement?.closest('[data-slot^="toast"]') !== null,
@@ -137,32 +141,16 @@ layout('toast viewport', () => {
 
       test('axe finds nothing serious or critical with one error toast alone', async () => {
         const page = await open(viewport)
-        // The queued info toast is a `role=dialog`, which axe reads as an open modal and then reports
-        // `aria-hidden-focus` as incomplete instead of a violation: it has to be gone.
         await page.raw.evaluate(() => {
           document.querySelector<HTMLElement>('[data-slot="toast-close"]')?.click()
         })
         await page.raw.waitForSelector('[data-slot="toast"]', { state: 'detached' })
         await press(page, 'tv-error')
         const violations = await axeViolations(page, axeSource)
-        const state = await page.raw.evaluate(() => {
-          const root = document.querySelector('[data-slot="toast"]')!
-          return {
-            toasts: document.querySelectorAll('[data-slot="toast"]').length,
-            live: root.getAttribute('aria-live'),
-            hidden: root.querySelectorAll('[aria-hidden="true"] button, button[aria-hidden="true"]')
-              .length,
-            alert: document.querySelector('[role="alert"]')?.textContent ?? '',
-          }
-        })
         expect(
           violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`),
         ).toEqual([])
-        expect(state.toasts).toBe(1)
-        expect(state.hidden).toBe(0)
-        // The urgent announcement is the mirrored alert alone: the polite region skips this toast.
-        expect(state.alert).toContain('Upload failed')
-        expect(state.live).toBe('off')
+        expect(await page.count('[data-slot="toast"]')).toBe(1)
       })
 
       test('adding, replacing and closing toasts shift no layout (CLS)', async () => {

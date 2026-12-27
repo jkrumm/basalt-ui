@@ -584,7 +584,7 @@ describe('toast-shell', () => {
       const info = {
         gap:
           win.innerHeight -
-          doc.querySelector('[data-slot="toast-viewport"]')!.getBoundingClientRect().bottom,
+          doc.querySelector('[data-slot="toast-region"]')!.getBoundingClientRect().bottom,
         bar: doc.documentElement.style.getPropertyValue('--basalt-phone-bar-h'),
       }
       expect(info.gap).toBeCloseTo(16, 0)

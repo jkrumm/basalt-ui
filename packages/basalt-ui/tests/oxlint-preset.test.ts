@@ -31,7 +31,7 @@ import {
   OFF_REACT_RULES,
   REACT_RULES,
 } from '../src/lint/preset'
-import { SLOTS } from '../src/ui/slots'
+import { SLOTS, UI_SDK_PARTS } from '../src/ui/slots'
 
 const PKG = resolve(import.meta.dir, '..')
 const ROOT = resolve(PKG, '../..')
@@ -320,9 +320,14 @@ describe('jsx-a11y and oxfmt', () => {
     const { components } = read('oxlint-parts.json').settings['jsx-a11y'] as {
       components: Record<string, string>
     }
-    const parts = Object.values(SLOTS).flat()
+    // By part name: on UI SDK the slot is the library's (`toast-region` is `ToastViewport`).
+    const parts = Object.entries(SLOTS).flatMap(([module, slots]) =>
+      Object.keys(UI_SDK_PARTS[module] ?? {}).length > 0
+        ? Object.keys(UI_SDK_PARTS[module]!)
+        : slots,
+    )
     expect(parts.length).toBeGreaterThan(50)
-    for (const slot of parts) expect(components[pascal(slot)]).toBeString()
+    for (const part of parts) expect(components[pascal(part)]).toBeString()
     expect(components['Button']).toBe('button')
     expect(a11yComponents(SLOTS)).toEqual(components)
     // A renamed slot keeps its part's role: the map is by part name, never by the slot UI SDK gives it.

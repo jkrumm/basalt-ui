@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { settle } from '../../tests/support/settle'
 import { IntlScope } from '../core/provider-props'
 import { notify, resetNotify } from '../core/notify'
 import { ToastHost } from './toast-host'
@@ -39,12 +40,16 @@ describe('ToastHost', () => {
     await act(async () => {
       notify('error', { message: 'Boom' })
     })
-    const region = document.querySelector('[data-slot="toast-viewport"]')
+    const regions = document.querySelectorAll('[data-slot="toast-region"]')
+    expect(regions).toHaveLength(1)
+    const region = regions[0]
     expect(region?.getAttribute('role')).toBe('region')
-    expect(region?.getAttribute('aria-live')).toBe('polite')
     expect(region?.getAttribute('aria-label')).toBe('Notifications')
     expect(region?.className).toContain('print:hidden')
-    expect(document.querySelector('[role="alert"]')?.textContent).toContain('Boom')
+    // UI SDK announces through a live region of its own, a moment after the toast renders.
+    await settle({
+      until: () => expect(document.querySelector('[role="alert"]')?.textContent).toContain('Boom'),
+    })
   })
 
   test('the Undo action reverts once, closes the toast, and never takes focus', async () => {

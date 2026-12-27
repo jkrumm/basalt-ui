@@ -110,4 +110,7 @@ configure({ asyncUtilTimeout: 5000 })
 
 afterEach(() => {
   cleanup()
+  // UI SDK's toast appends its live regions to the body once and leaves them, so a later test's
+  // `getByRole('alert')` would find them.
+  for (const region of document.querySelectorAll('[data-ui-sdk-announcer]')) region.remove()
 })

@@ -1,7 +1,14 @@
-import { Toast as BaseToast } from '@base-ui/react/toast'
+import {
+  Toast as SdkToast,
+  ToastClose as SdkToastClose,
+  ToastDescription as SdkToastDescription,
+  ToastRegion as SdkToastRegion,
+  ToastTitle as SdkToastTitle,
+} from '@ui-sdk/react/toast'
+import type { ToastData } from '@ui-sdk/react/toast'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
@@ -10,8 +17,9 @@ import { buttonVariants } from './button'
 
 /**
  * The `ToastViewport` cva table: the fixed stack in the bottom-right corner (full width on a
- * phone), lifted above the shell's section bar by `--basalt-phone-bar-h` (0 without one), portalled
- * and above every popup (`z-toast`; popups are `z-overlay`). No axes.
+ * phone), lifted above the shell's section bar by `--basalt-phone-bar-h` (0 without one). It sits
+ * in the top layer, over every popup and dialog (`z-toast` orders it where there is no top layer).
+ * No axes.
  *
  * @example
  * toastViewportVariants()
@@ -27,11 +35,12 @@ export const toastViewportVariants = cva(
  * @example
  * toastVariants({ tone: 'bad' })
  */
-// The toasts stack by transform on a zero-height viewport: Base UI's --toast-offset-y is the sum of the
-// heights above, --toast-index the gap count. A transform is not layout, so adding or replacing a toast
-// records no layout shift; a list in flow would move the viewport and every toast in it.
+// The toasts stack by transform on a zero-height region: UI SDK's --toast-offset is the sum of the
+// heights in front, --toast-index the gap count, and --toast-swipe-x/y follow a swipe. A transform is
+// not layout, so adding or replacing a toast records no layout shift; a list in flow would move the
+// region and every toast in it.
 export const toastVariants = cva(
-  'absolute inset-x-0 bottom-0 flex items-start gap-3 rounded-card bg-popover p-3 [transform:translateY(calc(var(--toast-offset-y)*-1_-_var(--toast-index)*var(--spacing)*2))] before:mt-1.5 before:size-2 before:shrink-0 before:rounded-full text-foreground shadow-overlay transition-[opacity,translate] duration-fast ease-enter data-ending-style:ease-exit data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0 motion-reduce:transition-none',
+  'absolute inset-x-0 bottom-0 flex items-start gap-3 rounded-card bg-popover p-3 [transform:translate(var(--toast-swipe-x,0px),calc(var(--toast-offset,0px)*-1_-_var(--toast-index,0)*var(--spacing)*2_+_var(--toast-swipe-y,0px)))] before:mt-1.5 before:size-2 before:shrink-0 before:rounded-full text-foreground shadow-overlay transition-[opacity,translate] duration-fast ease-enter data-ending-style:ease-exit data-swiping:transition-none data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0 motion-reduce:transition-none',
   {
     variants: {
       tone: {
@@ -46,51 +55,52 @@ export const toastVariants = cva(
   },
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const toastParts = [
-  'toast-viewport',
-  'toast',
-  'toast-title',
-  'toast-description',
-  'toast-close',
-] as const
+/** Each part by its `data-name`, to the `data-slot` UI SDK gives it. Read by the generator. */
+export const toastParts = {
+  'toast-viewport': 'toast-region',
+  toast: 'toast',
+  'toast-title': 'toast-title',
+  'toast-description': 'toast-description',
+  'toast-close': 'toast-close',
+} as const
 
 type Layout<P> = Omit<P, 'className'> & {
   /** Layout only (`mt-2`). Display belongs to the part. */
   className?: string
 }
 
-export type ToastViewportProps = Layout<BaseToast.Viewport.Props>
-export type ToastProps = Layout<BaseToast.Root.Props> & VariantProps<typeof toastVariants>
-export type ToastTitleProps = Layout<BaseToast.Title.Props>
-export type ToastDescriptionProps = Layout<BaseToast.Description.Props>
-export type ToastCloseProps = Layout<BaseToast.Close.Props>
+export type ToastViewportProps = Layout<ComponentProps<typeof SdkToastRegion>>
+export type ToastProps = Layout<ComponentProps<typeof SdkToast>> &
+  VariantProps<typeof toastVariants> & {
+    /** The toast the viewport's render function hands over. The viewport provides it already. */
+    toast?: ToastData<ReactNode>
+  }
+export type ToastTitleProps = Layout<ComponentProps<typeof SdkToastTitle>>
+export type ToastDescriptionProps = Layout<ComponentProps<typeof SdkToastDescription>>
+export type ToastCloseProps = Layout<ComponentProps<typeof SdkToastClose>>
 
 /**
- * The live region that holds the toasts, portalled to the page edge above every popup. Named by
- * the `toast.viewport` message. It reads a Base UI toast manager, so it renders inside a Base UI
- * `Toast.Provider`; the app-level `ToastHost` that owns the provider and feeds the queue lands with
- * `notify`.
+ * The stack of toasts of one toaster (`createToaster()` from UI SDK), in the top layer and usable
+ * while a modal dialog is open. Named by the `toast.viewport` message; `children` renders each
+ * toast. The app-level `ToastHost` owns the toaster that `notify` feeds.
  *
  * @example
- * <ToastViewport>{toasts.map((toast) => <Toast key={toast.id} toast={toast}>...</Toast>)}</ToastViewport>
+ * <ToastViewport toaster={toaster}>{(toast) => <Toast toast={toast}><ToastTitle /></Toast>}</ToastViewport>
  */
 export function ToastViewport({ className, ...props }: ToastViewportProps): ReactElement {
   const t = useMessages(dialogs, common)
   return (
-    <BaseToast.Portal>
-      <BaseToast.Viewport
-        aria-label={t('toast.viewport')}
-        {...props}
-        data-slot="toast-viewport"
-        className={cn(toastViewportVariants(), className)}
-      />
-    </BaseToast.Portal>
+    <SdkToastRegion
+      aria-label={t('toast.viewport')}
+      {...props}
+      data-name="toast-viewport"
+      className={cn(toastViewportVariants(), className)}
+    />
   )
 }
 
 /**
- * One toast: the surface with its `tone` dot. Pass the queue's toast object as `toast`.
+ * One toast: the surface with its `tone` dot, inside a `ToastViewport`'s render function.
  *
  * @useWhen a result needs a short, passing note the user can ignore (toast vs inline vs inbox)
  * @neverWhen the message must be read to continue (use `Dialog`) or belongs next to a field (use inline `FieldError`)
@@ -99,21 +109,9 @@ export function ToastViewport({ className, ...props }: ToastViewportProps): Reac
  * @example
  * <Toast toast={toast} tone="good"><ToastTitle /><ToastClose /></Toast>
  */
-export function Toast({ tone, className, ...props }: ToastProps): ReactElement {
-  // Base UI hides an urgent toast that is not focused (`aria-hidden`), because the viewport already
-  // mirrors it into a `role=alert`, but leaves it focusable: axe's serious `aria-hidden-focus`. It
-  // stays exposed here, and `aria-live="off"` keeps the polite viewport from announcing it twice.
-  const urgent =
-    props.toast.priority === 'high'
-      ? ({ 'aria-hidden': undefined, 'aria-live': 'off' } as const)
-      : undefined
+export function Toast({ tone, toast: _toast, className, ...props }: ToastProps): ReactElement {
   return (
-    <BaseToast.Root
-      {...urgent}
-      {...props}
-      data-slot="toast"
-      className={cn(toastVariants({ tone }), className)}
-    />
+    <SdkToast {...props} data-name="toast" className={cn(toastVariants({ tone }), className)} />
   )
 }
 
@@ -125,9 +123,9 @@ export function Toast({ tone, className, ...props }: ToastProps): ReactElement {
  */
 export function ToastTitle({ className, ...props }: ToastTitleProps): ReactElement {
   return (
-    <BaseToast.Title
+    <SdkToastTitle
       {...props}
-      data-slot="toast-title"
+      data-name="toast-title"
       className={cn('min-w-0 flex-1 text-sm font-medium', className)}
     />
   )
@@ -141,9 +139,9 @@ export function ToastTitle({ className, ...props }: ToastTitleProps): ReactEleme
  */
 export function ToastDescription({ className, ...props }: ToastDescriptionProps): ReactElement {
   return (
-    <BaseToast.Description
+    <SdkToastDescription
       {...props}
-      data-slot="toast-description"
+      data-name="toast-description"
       className={cn('text-sm text-muted-foreground', className)}
     />
   )
@@ -158,26 +156,18 @@ export function ToastDescription({ className, ...props }: ToastDescriptionProps)
  */
 export function ToastClose({ className, children, ...props }: ToastCloseProps): ReactElement {
   const t = useMessages(dialogs, common)
-  // Base UI sets `aria-hidden` on the close button of a stack that is not hovered or focused. This
-  // stack always shows the button and it stays focusable, so it is never hidden.
   if (children !== undefined) {
     return (
-      <BaseToast.Close
-        aria-hidden={undefined}
-        {...props}
-        data-slot="toast-close"
-        className={cn('focus-ring', className)}
-      >
+      <SdkToastClose {...props} data-name="toast-close" className={cn('focus-ring', className)}>
         {children}
-      </BaseToast.Close>
+      </SdkToastClose>
     )
   }
   return (
-    <BaseToast.Close
+    <SdkToastClose
       aria-label={t('common.dismiss')}
-      aria-hidden={undefined}
       {...props}
-      data-slot="toast-close"
+      data-name="toast-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}
     >
       <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
@@ -188,6 +178,6 @@ export function ToastClose({ className, children, ...props }: ToastCloseProps): 
           strokeLinecap="round"
         />
       </svg>
-    </BaseToast.Close>
+    </SdkToastClose>
   )
 }

@@ -58,6 +58,8 @@ export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
   readonly slots?: readonly string[]
   /** Old state attributes, without `data-` (`panel-open`). */
   readonly states?: readonly string[]
+  /** Old CSS variables, without `--` (`toast-offset-y`). */
+  readonly vars?: readonly string[]
 }
 
 /**
@@ -65,10 +67,11 @@ export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
  * `group-data-panel-open:`) or a selector string (`[data-slot="tabs-trigger"]`, `[data-panel-open]`),
  * wherever the string stands. A name is read whole: `tabs-trigger` is not found in `tabs-trigger-icon`.
  */
-export function oldNames({ slots = [], states = [], ...form }: OldNames): AstForm {
+export function oldNames({ slots = [], states = [], vars = [], ...form }: OldNames): AstForm {
   const patterns = [
     ...(slots.length > 0 ? [`data-\\[?slot[~|^$*]?=\\\\?['"]?(?:${slots.join('|')})`] : []),
     ...(states.length > 0 ? [`data-\\[?(?:${states.join('|')})`] : []),
+    ...(vars.length > 0 ? [`--(?:${vars.join('|')})`] : []),
   ]
   const old = new RegExp(`(?:${patterns.join('|')})(?![\\w-])`)
   return {
@@ -86,6 +89,16 @@ export function oldNames({ slots = [], states = [], ...form }: OldNames): AstFor
   }
 }
 
+const toast = oldNames({
+  id: 'toast',
+  slots: ['toast-viewport'],
+  states: ['limited'],
+  vars: ['toast-offset-y', 'toast-frontmost-height', 'toast-swipe-movement-[xy]'],
+  fix: 'The stack is data-slot="toast-region"; --toast-offset, --toast-front-height and --toast-swipe-x/-y are the variables',
+  next: 'Select your own attribute (data-testid) on the part instead of its slot',
+  fixture: 'old-anatomy/toast.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -95,6 +108,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip],
+    forms: [partSlot, meterStrip, toast],
   },
 })
