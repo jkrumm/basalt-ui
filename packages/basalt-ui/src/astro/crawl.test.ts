@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, it } from 'bun:test'
+import { afterAll, describe, expect, it, spyOn } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -229,6 +229,71 @@ describe('writeCrawlFiles', () => {
     const b = build()
     writeFileSync(join(b.outDir, 'robots.txt'), 'User-agent: *\n')
     expect(() => writeCrawlFiles(b)).toThrow('would overwrite robots.txt')
+  })
+
+  const heads = (
+    pages: Record<string, string>,
+    headIssues?: 'error',
+  ): { run: CrawlBuild; warned: string[] } => {
+    const run = build({
+      options: headIssues === undefined ? {} : { headIssues },
+      outDir: folder(pages),
+    })
+    const warned: string[] = []
+    const warn = spyOn(console, 'warn').mockImplementation((line: string) => {
+      warned.push(line.replace('[basalt-ui] crawl: ', ''))
+    })
+    try {
+      writeCrawlFiles(run)
+    } finally {
+      warn.mockRestore()
+    }
+    return { run, warned }
+  }
+
+  const long = 'x'.repeat(161)
+  const findings: [string, Record<string, string>, string][] = [
+    [
+      'a title two pages share',
+      { 'a.html': page('Same', 'One.'), 'b.html': page('Same', 'Two.') },
+      'repeated title "Same": /a, /b',
+    ],
+    [
+      'a description two pages share',
+      { 'a.html': page('A', 'Same.'), 'b.html': page('B', 'Same.') },
+      'repeated description "Same.": /a, /b',
+    ],
+    ['a missing description', { 'a.html': page('A', '') }, 'missing description: /a'],
+    [
+      'a description over 160 characters',
+      { 'a.html': page('A', long), 'b.html': page('B', 'y'.repeat(160)) },
+      'description of 161 characters (over 160): /a',
+    ],
+  ]
+
+  it.each(findings)('warns by default of %s and writes the files', (_, pages, finding) => {
+    const { run, warned } = heads(pages)
+    expect(warned).toEqual([finding])
+    expect(existsSync(join(run.outDir, 'robots.txt'))).toBe(true)
+  })
+
+  it('throws every finding and writes nothing with headIssues "error"', () => {
+    const out = folder({ 'a.html': page('Same', ''), 'b.html': page('Same', long) })
+    const run = build({ options: { headIssues: 'error', llms: true }, outDir: out })
+    expect(() => writeCrawlFiles(run)).toThrow(
+      'repeated title "Same": /a, /b\nmissing description: /a\ndescription of 161 characters (over 160): /b',
+    )
+    expect(existsSync(join(out, 'robots.txt'))).toBe(false)
+    expect(existsSync(join(out, 'llms.txt'))).toBe(false)
+  })
+
+  it('never names a noindex page', () => {
+    const noindex = '<meta name="robots" content="noindex">'
+    const { warned } = heads(
+      { 'a.html': page('Same', 'Same.'), 'b.html': page('Same', 'Same.', noindex) },
+      'error',
+    )
+    expect(warned).toEqual([])
   })
 
   it('runs from the integration: setup reads the config, build:done writes the files', async () => {

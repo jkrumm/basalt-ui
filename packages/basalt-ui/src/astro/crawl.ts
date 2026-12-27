@@ -20,6 +20,11 @@ export type BasaltCrawlOptions = {
    * its pages are served under, such as `{ 'src/content/docs': '/', 'src/guides': '/guides/' }`.
    */
   twins?: Readonly<Record<string, string>>
+  /**
+   * What a repeated title, a repeated or missing description and a description over 160 characters do:
+   * `warn` (the default) prints each, `error` fails the build before a crawl file is written.
+   */
+  headIssues?: 'warn' | 'error'
 }
 
 /**
@@ -141,6 +146,31 @@ function readPage(outDir: string, file: string, home: URL): Page | null {
     siteName,
     date: (content('article:modified_time') ?? content('article:published_time'))?.slice(0, 10),
   }
+}
+
+/** The longest description `headIssues` passes; a search result cuts a longer one. */
+const DESCRIPTION_MAX = 160
+
+/** One line per title or description two pages share, and per missing or over-long description. */
+function headFindings(pages: readonly Page[]): string[] {
+  const sorted = pages.toSorted((a, b) => a.path.localeCompare(b.path, 'en'))
+  const repeated = (key: 'title' | 'description'): string[] => {
+    const paths = new Map<string, string[]>()
+    for (const page of sorted) paths.set(page[key], [...(paths.get(page[key]) ?? []), page.path])
+    return [...paths]
+      .filter(([value, same]) => value !== '' && same.length > 1)
+      .map(([value, same]) => `repeated ${key} "${value}": ${same.join(', ')}`)
+  }
+  return [
+    ...repeated('title'),
+    ...repeated('description'),
+    ...sorted.flatMap(({ path, description }) => {
+      if (description === '') return [`missing description: ${path}`]
+      return description.length > DESCRIPTION_MAX
+        ? [`description of ${description.length} characters (over ${DESCRIPTION_MAX}): ${path}`]
+        : []
+    }),
+  ]
 }
 
 /** One path segment as Astro's content loaders write an id. */
@@ -343,6 +373,11 @@ export function writeCrawlFiles(build: CrawlBuild): string[] {
       return disallow.some((path) => pathname.startsWith(path)) ? [] : [[page.path, page] as const]
     }),
   )
+  const findings = headFindings([...pages.values()])
+  if (options.headIssues === 'error' && findings.length > 0)
+    throw new Error(`basalt-ui: crawl.headIssues:\n${findings.join('\n')}`)
+  // oxlint-disable-next-line no-console -- the build log is where a warning about a built page belongs
+  for (const finding of findings) console.warn(`[basalt-ui] crawl: ${finding}`)
   const today = build.today ?? new Date().toISOString().slice(0, 10)
   const twins = twinsOf(build.root, options.twins ?? {}, pages, today)
   const files = new Map(twins.map((twin) => [twin.file, twin.text]))

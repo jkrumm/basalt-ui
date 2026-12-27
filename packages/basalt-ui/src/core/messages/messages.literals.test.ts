@@ -275,6 +275,11 @@ const EXEMPT: Exemption[] = [
   { file: 'astro/crawl.ts', text: 'Googlebot', reason: 'a crawler token of robots.txt' },
   { file: 'astro/crawl.ts', text: 'Applebot', reason: 'a crawler token of robots.txt' },
   { file: 'astro/crawl.ts', text: 'description', reason: 'a head meta name' },
+  {
+    file: 'astro/crawl.ts',
+    text: 'missing description: ',
+    reason: 'a build log line, developer text',
+  },
   { file: 'astro/head.ts', text: 'Person', reason: 'a JSON-LD type' },
   { file: 'astro/head.ts', text: 'Article', reason: 'a JSON-LD type' },
   { file: 'astro/head.ts', text: 'Organization', reason: 'a JSON-LD type' },
