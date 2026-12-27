@@ -92,6 +92,10 @@ export function ToastViewport({ className, ...props }: ToastViewportProps): Reac
   return (
     <SdkToastRegion
       aria-label={t('toast.viewport')}
+      // A modal's aria-hidden pass leaves a live region alone, and the toasts must stay reachable.
+      // UI SDK announces them itself, so this one speaks no additions (`aria-relevant`).
+      aria-live="polite"
+      aria-relevant="removals"
       {...props}
       data-name="toast-viewport"
       className={cn(toastViewportVariants(), className)}

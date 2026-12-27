@@ -214,6 +214,9 @@ describe('Dialog, AlertDialog, Sheet and Toast', () => {
             { x: toast.left + 4, y: toast.top + toast.height / 2 },
           )
           expect(hit).toBe('toast')
+          // Reachable for a screen reader too: no modal pass may hide the stack.
+          const hidden = await page.count('[aria-hidden="true"] [data-slot="toast"]')
+          expect(hidden).toBe(0)
           await page.raw.click('[data-slot="toast-close"]')
           await page.raw.waitForSelector('[data-slot="toast"]', { state: 'detached' })
           await page.settle()
