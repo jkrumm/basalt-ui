@@ -142,6 +142,17 @@
       "manual": true,
       "note": "in src/components/route-error.tsx: delete `MAIN_ID`, `const router = useRouter()`, the hand-written `retry` with its two `requestAnimationFrame`s and the `useRouter` import; call `const retry = useRouteRetry(reset)` before any status branch. The words, the title and the 401 and 403 branches stay",
       "verify": "tsc"
+    },
+    {
+      "id": "router-nav-badge-shell",
+      "since": "next",
+      "kind": "replace",
+      "from": "basalt-ui/router#NavBadge",
+      "to": "NavBadge is now the badge `AppShell badges` takes; type an `InnerNav` badge as `InnerNavItem['badge']` from basalt-ui/page",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "only a `NavBadge` used for an `InnerNav` item breaks: there a dot may carry `attention`, which the shell's dot does not (it takes `tone`)",
+      "verify": "tsc"
     }
   ],
   "tokens": {

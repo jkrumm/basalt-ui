@@ -21,7 +21,7 @@ import type {
   Tone,
 } from '../core/ports'
 
-// ---- Targets and badges shared with the shell (`shell -> page` is the declared edge) -------
+// ---- Targets shared with the shell (`shell -> page` is the declared edge), InnerNav's badge -----
 
 export type { LinkHref, NavTarget }
 
@@ -29,9 +29,9 @@ export type { LinkHref, NavTarget }
  * One field per row: a count, or a dot. A dot's `label` is what it means, said after the item's
  * name ("Settings, connection lost"); never drawn. Without one the phone bar says "new".
  */
-export type NavBadge =
-  | { count: number; attention?: boolean; label?: never }
-  | { dot: true; attention?: boolean; label?: LazyLabel }
+export type InnerNavBadge =
+  | { count: number; attention?: boolean; label?: never; tone?: never }
+  | { dot: true; attention?: boolean; label?: LazyLabel; tone?: never }
 
 // ---- Page and PageBar (3.2) ---------------------------------------------------------------
 
@@ -249,7 +249,7 @@ export type InnerNavItem = {
   icon?: IconComponent
   /** Leaves the field: a route or URL the item opens instead of writing the field. A `navTarget` is a typed route. */
   href?: LinkHref
-  badge?: NavBadge
+  badge?: InnerNavBadge
   menu?: CardMenu
 }
 

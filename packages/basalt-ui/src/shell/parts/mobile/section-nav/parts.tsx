@@ -100,7 +100,9 @@ export function IconBadge({
         'absolute end-0 border border-transparent ring-2',
         flat ? '-top-2' : '-top-1.5',
         ringClass,
-        !attention && 'bg-brand-fill text-on-brand',
+        // Every count here is filled, so the brand fill says nothing: attention takes the warn color,
+        // as its dot does.
+        attention ? 'bg-warn text-card' : 'bg-brand-fill text-on-brand',
       )}
     />
   )

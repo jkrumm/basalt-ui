@@ -4,6 +4,8 @@
 // shipped rule makes: a badge key, a route target and the nav object itself are checked.
 import { linkOptions } from '@tanstack/react-router'
 import { expect, test } from 'bun:test'
+import type { InnerNavItem } from '../page'
+import type { NavBadge } from '../router'
 import { defineNav } from '../router/nav/define-nav'
 import { COLUMN_NAV, NAV } from '../router/nav/nav.type-guard.test'
 import { navTarget } from '../router/nav-target'
@@ -28,6 +30,14 @@ export const typoBadge = () => (
     }}
   />
 )
+
+// The exported `NavBadge` is the one `badges` takes: a constant annotated with it fits, toned dot too.
+const toned: NavBadge = { dot: true, tone: 'warn', label: 'Sync is late' }
+export const annotatedBadge = () => <AppShell nav={NAV} brand={brand} badges={{ gal: toned }} />
+
+// `InnerNav` draws no tone, so a toned shell badge is no item badge of it.
+// @ts-expect-error a tone would be dropped on the InnerNav row
+export const innerNavToned: InnerNavItem['badge'] = toned
 
 // ── 2. a hand-written nav object is not a `defineNav` result ──────────────────────────────────────
 
