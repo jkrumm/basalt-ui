@@ -371,6 +371,26 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     await page.close()
   }, 120_000)
 
+  test('a keyboard closing over a growing answer keeps following', async () => {
+    const page = await ready()
+    await page.$eval(SCROLLER, (el) => void ((el as HTMLElement).style.maxHeight = '300px'))
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(2)
+    // The view grows, the browser lowers scrollTop by itself, and text arrives before the part
+    // has looked: all in one task, as a busy phone does it.
+    await page.$eval(SCROLLER, (el) => {
+      ;(el as HTMLElement).style.maxHeight = ''
+      void el.scrollTop
+      const more = document.createElement('div')
+      more.style.height = '600px'
+      more.style.flexShrink = '0'
+      el.querySelector('ol > li:last-child')!.append(more)
+    })
+    await settle(page)
+    expect(await gap(page)).toBeLessThan(2)
+    await page.close()
+  }, 120_000)
+
   test('a scroll through all of it drops no frame over 50 ms', async () => {
     // A busy host stalls a frame at random; the part's own slow frame would come back on a fresh
     // page each time. So the best of three pages is what the part costs.
