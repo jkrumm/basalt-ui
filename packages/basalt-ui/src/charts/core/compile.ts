@@ -1976,13 +1976,22 @@ function zoneEdgesOn<T, X extends ChartX>(
     .flatMap((z) => [z.from, z.to])
 }
 
+/**
+ * The hidden `[0, 1]` x scale `zx`, so any x scale places a mark by its share of the plot. Every chart has
+ * it: a label pass asks for a leader or a plate while the marks are built, past any test of who needs it.
+ */
+const zxScale = () => ({
+  channel: 'x' as const,
+  scale: scaleLinear().domain([0, 1]),
+  axis: false as const,
+})
+
 function buildScales<T, X extends ChartX>(opts: {
   input: CartesianInput<T, X>
   model: XScaleModel<X>
   axes: Axes<T>
   formatX: (v: ChartValue) => string
   cls: ContainerClass
-  zoneScale: boolean
   /** The chart's width in px. */
   width?: number
   /** What the drawn x chip prints (`chipTextOf`); absent, the x format. */
@@ -1990,7 +1999,7 @@ function buildScales<T, X extends ChartX>(opts: {
   /** The laid-out plot's size, px: the hover's corner is measured on it. */
   plotSize: () => PlotSize
 }): StoredChartSpec['scales'] {
-  const { input, model, axes, formatX, cls, zoneScale, width, plotSize, chipText } = opts
+  const { input, model, axes, formatX, cls, width, plotSize, chipText } = opts
   const edgesOn = (side: 'left' | 'right'): number[] => zoneEdgesOn(input, axes, side)
   const strongOn = (side: 'left' | 'right'): number[] =>
     (input.refLines ?? []).flatMap((r) =>
@@ -2026,9 +2035,7 @@ function buildScales<T, X extends ChartX>(opts: {
           axis: false as const,
         },
       }),
-      ...(zoneScale && {
-        zx: { channel: 'x' as const, scale: scaleLinear().domain([0, 1]), axis: false as const },
-      }),
+      zx: zxScale(),
     }
   }
   const { wrapped, ...xAxis } = xGuide({
@@ -2085,9 +2092,7 @@ function buildScales<T, X extends ChartX>(opts: {
         }),
       },
     }),
-    ...(zoneScale && {
-      zx: { channel: 'x' as const, scale: scaleLinear().domain([0, 1]), axis: false as const },
-    }),
+    zx: zxScale(),
     // A y title is a caption above the tick column; the micro class draws no axes, so no titles.
     ...(cls !== 'micro' &&
       input.y?.title && {
@@ -2719,7 +2724,6 @@ export function compileCartesian<T, X extends ChartX>(
     }),
   ]
   const dayOnly = dayGranular(model.values)
-  const names = (input.refLines ?? []).some((r) => r.label !== undefined && r.label !== '')
   // What an unpinned reference caption avoids: each visible series as (x share, y) points. A bar is
   // a filled column from zero, so it walks round its body instead of through its top centre.
   const barHalf = model.halfStep * BAR_BODY
@@ -3592,14 +3596,6 @@ export function compileCartesian<T, X extends ChartX>(
               width: Math.max(0, width - yRoomPx(yInsideOf(laid, cls, axes.right !== null))),
               height: Math.max(height - X_AXIS_PX, 1),
             },
-          zoneScale:
-            under.length > 0 ||
-            names ||
-            (input.xRefLines?.length ?? 0) > 0 ||
-            offScale.length > 0 ||
-            stackCaps.length > 0 ||
-            valueLabels.backed ||
-            visible.some((s) => s.mark === 'line'),
         }),
         theme: CHART_THEME,
         ...(input.bare === true
