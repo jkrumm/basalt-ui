@@ -4,7 +4,7 @@
  * was called for. Test-only; never exported from the package.
  */
 import { useState } from 'react'
-import { spec } from '../controls/spec'
+import { filter } from '../controls/spec'
 import type { FilterSpec } from '../controls/contract'
 import type { ControlHandle } from './ports'
 
@@ -58,7 +58,7 @@ export function enumSpec(
   const probe = probeHandle<Status | ''>('enum', initial ?? '', '', STATUS_OPTIONS)
   return {
     probe,
-    spec: spec(probe.handle as ControlHandle<Status>, 'Intent', {
+    spec: filter(probe.handle as ControlHandle<Status>, 'Intent', {
       ...(facets !== undefined && { facets }),
     }),
   }
@@ -72,7 +72,7 @@ export function multiSpec(
   const probe = probeHandle<readonly Status[]>('multi', initial, [], STATUS_OPTIONS)
   return {
     probe,
-    spec: spec(probe.handle, 'Intent', {
+    spec: filter(probe.handle, 'Intent', {
       ...(facets !== undefined && {
         facets: facets as unknown as readonly { value: readonly Status[]; count: number }[],
       }),

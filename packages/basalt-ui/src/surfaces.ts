@@ -231,7 +231,7 @@ export const SURFACES = {
       'C12 — one shape for refresh/sync (RefreshButton); only the alias table sees a renamed copy',
     ],
     description:
-      'The control tier (docs/v3/concepts/controls-url-state.md). Exports: `FilterSet` (a list of `spec(...)`s as one nowrap row of pills, a measured +N fold and the mobile Filters (n) sheet), `ViewTabs` bound to a control handle, `ControlView`, `ControlHome`, `filterSlot`, `spec`, and the v3 forms `FormField`/`FormRow`/`FormFooter`/`useFormDraft`/`toSubmitErrors`. The home picks the presentation (pill, row, inline), never a prop. Every control owns its own desktop/mobile swap in CSS and resolves with only its own peers.',
+      'The control tier (docs/v3/concepts/controls-url-state.md). Exports: `FilterSet` (a list of `filter(...)`s as one nowrap row of pills, a measured +N fold and the mobile Filters (n) sheet), `ViewTabs` bound to a control handle, `ControlView`, `ControlHome`, `filters`, `filter`, and the v3 forms `FormField`/`FormRow`/`FormFooter`/`useFormDraft`. The home picks the presentation (pill, row, inline), never a prop. Every control owns its own desktop/mobile swap in CSS and resolves with only its own peers.',
     globs: ['packages/basalt-ui/src/controls/**'],
     forbiddenImports: [],
   },

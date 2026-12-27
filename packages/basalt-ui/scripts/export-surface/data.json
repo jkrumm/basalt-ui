@@ -1,5 +1,6 @@
 [
   "bindInvalidation",
+  "combineQueries",
   "createChannel",
   "createQueryClient",
   "createSyncedState",

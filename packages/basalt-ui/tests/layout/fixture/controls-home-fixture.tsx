@@ -1,6 +1,6 @@
 /**
  * The `controls-home` fixture (docs/v3/issues/g1/v3-ctl-4b-control-home.json): `ControlHome` and
- * `filterSlot` on their own markup, no shell and no provider. The entry the `controls-home` layout
+ * `filters` on their own markup, no shell and no provider. The entry the `controls-home` layout
  * test bundles; the harness is told to "mount" it by a no-op `window.basaltMountFixture`.
  *
  * Probes, each a `data-testid` box:
@@ -8,7 +8,7 @@
  * - `ch-<pill|row|inline>-<bound|override>`: one widget control per presentation, once following
  *   its global and once overriding it;
  * - `ch-fold`: a page-bar home whose fold opens a popover holding the same controls;
- * - `ch-custom`: a `filterSlot.custom` control, counted in `window.basaltEscapes`;
+ * - `ch-custom`: a `filters.custom` control, counted in `window.basaltEscapes`;
  * - `bar-lone`: a real `PageBar` with three view tabs and one enum filter;
  * - `bar-many-1`, `bar-many-2`: a real `PageBar` in a narrow box whose eleven view tabs outgrow it,
  *   beside one and two filters;
@@ -21,8 +21,8 @@ import type { ReactElement, ReactNode } from 'react'
 import type { ControlHome as HomeName } from '../../../src/controls/contract'
 import { ControlHome, FoldedControls } from '../../../src/controls/control-home'
 import { memoryHandle, widgetHandle } from '../../../src/controls/control-view.handles'
-import { countEscapes, filterSlot } from '../../../src/controls/filter-slot'
-import { spec } from '../../../src/controls/spec'
+import { countEscapes, filters } from '../../../src/controls/filter-slot'
+import { filter } from '../../../src/controls/spec'
 import { Page } from '../../../src/page/page'
 import { PageBar } from '../../../src/page/page-bar'
 import { Button } from '../../../src/ui/button'
@@ -43,7 +43,7 @@ const REGIONS = [
 
 function eight(id: string) {
   return [
-    spec(
+    filter(
       memoryHandle(`${id}.env`, 'prod', {
         kind: 'enum',
         options: [
@@ -53,7 +53,7 @@ function eight(id: string) {
       }),
       'Environment',
     ),
-    spec(
+    filter(
       memoryHandle(`${id}.view`, 'all', {
         kind: 'enum',
         options: [
@@ -64,25 +64,25 @@ function eight(id: string) {
       'View',
       { as: 'segmented' },
     ),
-    spec(
+    filter(
       memoryHandle<readonly string[]>(`${id}.regions`, ['eu'], {
         kind: 'multi',
         options: REGIONS as never,
       }),
       'Regions',
     ),
-    spec(memoryHandle(`${id}.q`, 'latency', { kind: 'string' }), 'Search', {
+    filter(memoryHandle(`${id}.q`, 'latency', { kind: 'string' }), 'Search', {
       clearable: true,
       placeholder: 'Search',
     }),
-    spec(
+    filter(
       memoryHandle(`${id}.limit`, 20, { kind: 'number', bounds: { min: 1, max: 100, int: true } }),
       'Limit',
       { clearable: true },
     ),
-    spec(memoryHandle(`${id}.live`, true, { kind: 'boolean' }), 'Live'),
-    spec(memoryHandle(`${id}.range`, '24h', { kind: 'enum', options: RANGES }), 'Range'),
-    spec(
+    filter(memoryHandle(`${id}.live`, true, { kind: 'boolean' }), 'Live'),
+    filter(memoryHandle(`${id}.range`, '24h', { kind: 'enum', options: RANGES }), 'Range'),
+    filter(
       memoryHandle(`${id}.tier`, 'a', {
         kind: 'enum',
         options: [
@@ -122,7 +122,7 @@ const HOMES: readonly HomeName[] = [
   'sheet',
 ]
 const SHARED = { page: 'pill', row: 'row', inline: 'inline' } as const
-// `page-bar` draws `filterSlot` as the folding `FilterSet`; `view-mode` is the pill home that keeps one `ControlView` per spec.
+// `page-bar` draws `filters` as the folding `FilterSet`; `view-mode` is the pill home that keeps one `ControlView` per spec.
 const SHARED_HOME: Record<keyof typeof SHARED, HomeName> = {
   page: 'view-mode',
   row: 'aside',
@@ -130,19 +130,19 @@ const SHARED_HOME: Record<keyof typeof SHARED, HomeName> = {
 }
 
 const customHandle = memoryHandle('ch.custom', 'abc', { kind: 'string' })
-const customSlot = filterSlot.custom(customHandle, 'Free text', (bind) => <Input {...bind} />)
-const plainSlot = filterSlot([eight('plain')[0]!])
+const customSlot = filters.custom(customHandle, 'Free text', (bind) => <Input {...bind} />)
+const plainSlot = filters([eight('plain')[0]!])
 ;(window as unknown as { basaltEscapes: number }).basaltEscapes = countEscapes([
   customSlot,
   plainSlot,
 ])
 
 function Fold(): ReactElement {
-  const slot = filterSlot(eight('fold').slice(0, 3))
+  const slot = filters(eight('fold').slice(0, 3))
   return (
     <Frame testid="ch-fold">
       <ControlHome home="page-bar">
-        <ControlHome home="view-mode">{filterSlot([eight('foldbar')[0]!]).render()}</ControlHome>
+        <ControlHome home="view-mode">{filters([eight('foldbar')[0]!]).render()}</ControlHome>
         <Popover>
           <PopoverTrigger render={<Button variant="secondary" />}>More filters</PopoverTrigger>
           <PopoverContent aria-label="More filters" className="w-80 max-w-[90vw]">
@@ -192,21 +192,21 @@ function Fixture(): ReactElement {
     <main lang="en" className="flex flex-col gap-4 p-4 text-foreground">
       {HOMES.flatMap((home) => [
         <Frame key={`${home}-8`} testid={`ch-${home}-8`}>
-          <ControlHome home={home}>{filterSlot(eight(home)).render()}</ControlHome>
+          <ControlHome home={home}>{filters(eight(home)).render()}</ControlHome>
         </Frame>,
         <Frame key={`${home}-0`} testid={`ch-${home}-0`}>
-          <ControlHome home={home}>{filterSlot([]).render()}</ControlHome>
+          <ControlHome home={home}>{filters([]).render()}</ControlHome>
         </Frame>,
       ])}
       {(Object.keys(SHARED) as (keyof typeof SHARED)[]).flatMap((kind) => [
         <Frame key={`${kind}-bound`} testid={`ch-${kind}-bound`}>
           <ControlHome home={SHARED_HOME[kind]}>
-            {filterSlot([spec(widget(`${kind}.bound`), 'Range')]).render()}
+            {filters([filter(widget(`${kind}.bound`), 'Range')]).render()}
           </ControlHome>
         </Frame>,
         <Frame key={`${kind}-override`} testid={`ch-${kind}-override`}>
           <ControlHome home={SHARED_HOME[kind]}>
-            {filterSlot([spec(widget(`${kind}.override`, '7d'), 'Range')]).render()}
+            {filters([filter(widget(`${kind}.override`, '7d'), 'Range')]).render()}
           </ControlHome>
         </Frame>,
       ])}
@@ -215,7 +215,7 @@ function Fixture(): ReactElement {
         <Page>
           <PageBar
             tabs={{ state: viewHandle, label: 'Views' }}
-            controls={filterSlot([spec(tagHandle, 'Department')])}
+            controls={filters([filter(tagHandle, 'Department')])}
           />
         </Page>
       </div>
@@ -224,8 +224,8 @@ function Fixture(): ReactElement {
           <Page>
             <PageBar
               tabs={{ state: siteHandle, label: 'Sites' }}
-              controls={filterSlot(
-                [spec(rangeHandle, 'Range'), spec(tagHandle, 'Department')].slice(0, count),
+              controls={filters(
+                [filter(rangeHandle, 'Range'), filter(tagHandle, 'Department')].slice(0, count),
               )}
             />
           </Page>
@@ -235,9 +235,9 @@ function Fixture(): ReactElement {
         <Page>
           <PageBar
             tabs={{ state: siteHandle, label: 'Sites' }}
-            controls={filterSlot([
-              spec(rangeHandle, 'Range of the reported period'),
-              spec(tagHandle, 'Department of the property'),
+            controls={filters([
+              filter(rangeHandle, 'Range of the reported period'),
+              filter(tagHandle, 'Department of the property'),
             ])}
           />
         </Page>
@@ -246,7 +246,7 @@ function Fixture(): ReactElement {
         <Page>
           <PageBar
             tabs={{ state: siteHandle, label: 'Sites' }}
-            controls={filterSlot([spec(flagHandle, 'Only the reported properties')])}
+            controls={filters([filter(flagHandle, 'Only the reported properties')])}
             actions={[
               { id: 'export', label: 'Export the whole report', primary: true, onClick: () => {} },
             ]}

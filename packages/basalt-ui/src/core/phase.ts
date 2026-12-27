@@ -280,7 +280,7 @@ export type StripStat = {
 export type FrameStrip = readonly [StripStat, StripStat, ...StripStat[]]
 
 /**
- * Counted tabs, built by `frameTabs(spec(handle, label, { facets }))`: the spec's options as line tabs,
+ * Counted tabs, built by `frameTabs(filter(handle, label, { facets }))`: the spec's options as line tabs,
  * each with its facet count. Opaque, so a handle of any option type fits one frame prop.
  */
 export type FrameTabs = {
@@ -297,7 +297,7 @@ export type FrameTabs = {
 }
 
 /**
- * Counted tiles, built by `frameTiles(spec(handle, label, { facets }), …)`: one pressable tile per option of
+ * Counted tiles, built by `frameTiles(filter(handle, label, { facets }), …)`: one pressable tile per option of
  * an enum or multi handle, with its tone, count, share of the total and note. Opaque, so a handle of any
  * option type fits one frame prop. `useValue` is a hook: the pressed values and a toggle that presses a tile or,
  * on the pressed one, clears the handle (a multi keeps the other members).

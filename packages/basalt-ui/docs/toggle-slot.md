@@ -1,8 +1,8 @@
 ---
 name: toggleSlot
 use when: 'a card on a static site holds only segmented views and switches, where the island''s JavaScript counts'
-never when: 'any other input is in the slot, or the row has to fold on a phone: use `filterSlot`'
-instead: [filterSlot]
+never when: 'any other input is in the slot, or the row has to fold on a phone: use `filters`'
+instead: [filters]
 subpath: basalt-ui/controls
 peers: []
 slots: [control-view, filter-reset, override-badge, override-note, override-reset]
@@ -11,8 +11,8 @@ slots: [control-view, filter-reset, override-badge, override-note, override-rese
 # toggleSlot
 
 The controls of segmented views and switches: an enum spec `as: 'segmented'` or a boolean spec,
-drawn as `filterSlot` draws them, label, override cue and reset included. No other input, popup or
-sheet enters the bundle. It does not fold: in a page bar with more than a line holds, use `filterSlot`. Any other
+drawn as `filters` draws them, label, override cue and reset included. No other input, popup or
+sheet enters the bundle. It does not fold: in a page bar with more than a line holds, use `filters`. Any other
 spec does not compile (a multi, number or range) or throws (another `as`, a typed string).
 
 ## Signature
@@ -27,5 +27,5 @@ toggleSlot<Scope extends FilterScope, const S extends readonly FilterSpec<any, S
 
 ```tsx
 const metric = useLocalControl('votes', { key: 'metric', kind: 'enum', options: METRICS })
-<ChartCard title="History" controls={toggleSlot([spec(metric, 'Metric', { as: 'segmented' })])} chart={…} />
+<ChartCard title="History" controls={toggleSlot([filter(metric, 'Metric', { as: 'segmented' })])} chart={…} />
 ```

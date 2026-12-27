@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { useLayoutEffect } from 'react'
 import { renderToString } from 'react-dom/server'
 import { memoryHandle } from '../controls/control-view.handles'
-import { filterSlot } from '../controls/filter-slot'
-import { spec } from '../controls/spec'
+import { filters } from '../controls/filter-slot'
+import { filter } from '../controls/spec'
 import type { PageAction } from './contract'
 import { Page, PageHostContext } from './page'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
@@ -137,7 +137,7 @@ describe('PageBar without a shell', () => {
     expect(band()?.querySelector('[data-slot="page-bar-controls"]')?.textContent).toBe('Range')
   })
 
-  test('a filterSlot in the controls slot renders as a FilterSet, and its pills take the room the row leaves', () => {
+  test('a filters in the controls slot renders as a FilterSet, and its pills take the room the row leaves', () => {
     const range = memoryHandle<string>('range', 'a', {
       kind: 'enum',
       options: [
@@ -148,9 +148,9 @@ describe('PageBar without a shell', () => {
     render(
       <Page>
         <PageBar
-          controls={filterSlot([
-            spec(range, 'Range'),
-            spec(
+          controls={filters([
+            filter(range, 'Range'),
+            filter(
               memoryHandle<string>('team', 'a', {
                 kind: 'enum',
                 options: [{ value: 'a', label: 'A' }],

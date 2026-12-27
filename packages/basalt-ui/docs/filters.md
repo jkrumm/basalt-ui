@@ -1,14 +1,14 @@
 ---
-name: filterSlot
+name: filters
 use when: 'you give a composite (`PageBar`, `Section`, a card) its controls'
-never when: 'the control needs an input the kinds do not draw and is alone in its slot: use `filterSlot.custom` (beside other specs, `defineControlKind`); a static site''s card holds only segmented views and switches: `toggleSlot` carries no other input'
-instead: [FilterSet, spec, toggleSlot]
+never when: 'the control needs an input the kinds do not draw and is alone in its slot: use `filters.custom` (beside other specs, `defineControlKind`); a static site''s card holds only segmented views and switches: `toggleSlot` carries no other input'
+instead: [FilterSet, filter, toggleSlot]
 subpath: basalt-ui/controls
 peers: []
 slots: [filter-reset]
 ---
 
-# filterSlot
+# filters
 
 Typed data a composite takes its controls through. Specs render with `ControlView` in the
 presentation of the home around them; in a pill home (`page-bar`, `section-header`) they draw as
@@ -21,7 +21,7 @@ several specs adds `Reset all`. No specs, nothing drawn. The slot keeps its spec
 ## Signature
 
 ```ts
-filterSlot<Scope extends FilterScope, const S extends readonly FilterSpec<any, Scope>[]>(specs: S & readonly FilterSpec<any, Scope>[], options?: FilterSlotOptions): ControlsSlot<Scope> & { readonly count: S["length"]; readonly handles: readonly { readonly key: string; }[]; }
+filters<Scope extends FilterScope, const S extends readonly FilterSpec<any, Scope>[]>(specs: S & readonly FilterSpec<any, Scope>[], options?: FilterSlotOptions): ControlsSlot<Scope> & { readonly count: S["length"]; readonly handles: readonly { readonly key: string; }[]; }
 ```
 
 `ControlsSlot`, `FilterScope`, `FilterSpec` import from `basalt-ui/controls`: `import type { ControlsSlot, FilterScope, FilterSpec } from 'basalt-ui/controls'`.
@@ -29,5 +29,5 @@ filterSlot<Scope extends FilterScope, const S extends readonly FilterSpec<any, S
 ## Example
 
 ```tsx
-<PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />
+<PageBar controls={filters([filter(overview.field.q, 'Search')])} />
 ```

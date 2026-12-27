@@ -13,7 +13,7 @@ import { memoryHandle } from './control-view.handles'
 import { catalogueOf, isActive, withCurrentValue } from './control-census'
 import { fitCount } from './filter-set-fold'
 import { FilterSet } from './filter-set'
-import { spec } from './spec'
+import { filter } from './spec'
 
 afterEach(cleanup)
 
@@ -24,7 +24,7 @@ const REGIONS = [
 ]
 
 const env = (initial = 'prod') =>
-  spec(
+  filter(
     memoryHandle(`env.${initial}`, initial, {
       kind: 'enum',
       options: [
@@ -36,7 +36,7 @@ const env = (initial = 'prod') =>
   )
 
 const regions = () =>
-  spec(
+  filter(
     memoryHandle<readonly string[]>('regions', [], { kind: 'multi', options: REGIONS as never }),
     'Regions',
   )
@@ -52,7 +52,7 @@ const count = (container: HTMLElement) =>
 
 describe('FilterSet specs', () => {
   test("a number filter's pill writes the number as the locale does", () => {
-    const share = spec(memoryHandle('share', 1.5, { kind: 'number' }), 'Share')
+    const share = filter(memoryHandle('share', 1.5, { kind: 'number' }), 'Share')
     const { container } = render(
       <IntlScope locale="de">
         <FilterSet specs={[share]} />
@@ -64,7 +64,7 @@ describe('FilterSet specs', () => {
   test("a string with options draws a pick with no as, and its pill prints the option's label", () => {
     const options = [{ value: 'a', label: 'Alpha' }]
     const site = (value: string, key: string, as?: 'select' | 'search') =>
-      spec(memoryHandle(key, value, { kind: 'string' }), 'Site', {
+      filter(memoryHandle(key, value, { kind: 'string' }), 'Site', {
         options,
         ...(as !== undefined && { as }),
       })
@@ -91,7 +91,7 @@ describe('FilterSet specs', () => {
       { value: 'a', label: 'Alpha' },
       { value: 'b', label: 'Beta' },
     ]
-    const picked = spec(memoryHandle('svc', 'a', { kind: 'string', options }), 'Service', {
+    const picked = filter(memoryHandle('svc', 'a', { kind: 'string', options }), 'Service', {
       as: 'select',
     })
     const view = render(
@@ -102,7 +102,7 @@ describe('FilterSet specs', () => {
     expect(view.container.querySelector('input[type="text"]')).toBeNull()
     expect(view.getByRole('combobox', { name: 'Service' }).textContent).toContain('Alpha')
     cleanup()
-    const typed = spec(memoryHandle('svc2', 'a', { kind: 'string' }), 'Service')
+    const typed = filter(memoryHandle('svc2', 'a', { kind: 'string' }), 'Service')
     const text = render(
       <ControlHome home="form-row">
         <ControlView spec={typed} />
@@ -155,7 +155,7 @@ describe('FilterSet specs', () => {
   })
 
   test('an option marked disabled keeps its flag in the catalogue the input draws', () => {
-    const archived = spec(
+    const archived = filter(
       memoryHandle('arch', 'prod', {
         kind: 'enum',
         options: [
@@ -192,7 +192,7 @@ describe('FilterSet specs', () => {
 
   test('Filters (n) counts the handles off their default, and Reset all unsets them', () => {
     const a = env('prod')
-    const q = spec(memoryHandle('q', '', { kind: 'string' }), 'Search')
+    const q = filter(memoryHandle('q', '', { kind: 'string' }), 'Search')
     const { container } = render(<FilterSet specs={[a, q]} />)
     expect(count(container)).toBe('Filters')
     act(() => {
@@ -233,7 +233,7 @@ describe('FilterSet specs', () => {
     )
     const e = env()
     const { container, getByLabelText, queryByLabelText } = render(
-      <FilterSet specs={[spec(range, 'Range'), e]} />,
+      <FilterSet specs={[filter(range, 'Range'), e]} />,
     )
     const trigger = (label: string): HTMLElement =>
       container.querySelector<HTMLElement>(

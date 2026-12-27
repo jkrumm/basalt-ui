@@ -8,8 +8,8 @@ import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { memoryHandle } from '../../../src/controls/control-view.handles'
 import type { MemoryHandle } from '../../../src/controls/control-view.handles'
-import { filterSlot } from '../../../src/controls/filter-slot'
-import { spec } from '../../../src/controls/spec'
+import { filters } from '../../../src/controls/filter-slot'
+import { filter } from '../../../src/controls/spec'
 import { ChartCard } from '../../../src/charts/parts/chart-card'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
@@ -31,7 +31,7 @@ const count = memoryHandle('fl.count', 'running', { kind: 'enum', options: COUNT
 const windowField = memoryHandle('fl.window', '7d', { kind: 'enum', options: WINDOW })
 // A card slot takes widget specs; the memory handle has the shape, the brand is the type's.
 const widget = (handle: MemoryHandle<string>, label: string) =>
-  spec(Object.assign(handle, { scope: 'widget' as const }), label, { as: 'segmented' })
+  filter(Object.assign(handle, { scope: 'widget' as const }), label, { as: 'segmented' })
 
 type Row = { id: string; title: string; state: 'open' | 'closedRecently' | 'done' }
 const ROWS: Row[] = [
@@ -70,7 +70,7 @@ function Fixture(): ReactElement {
         <ChartCard
           title="Issues over time"
           subtitle="Issues, never sessions"
-          controls={filterSlot([widget(count, 'Count'), widget(windowField, 'Window')])}
+          controls={filters([widget(count, 'Count'), widget(windowField, 'Window')])}
           chart={() => <div className="h-24" />}
         />
       </div>

@@ -6,7 +6,7 @@
  * `globalControls(specs)` returns the `ControlsSlot` the header renders. Both forms are in the
  * server HTML and the swap is CSS, never a JS media query:
  *
- * - from `md` up, one pill per spec (`ControlView` in the `pill` presentation, what `filterSlot`
+ * - from `md` up, one pill per spec (`ControlView` in the `pill` presentation, what `filters`
  *   draws);
  * - below `md`, `FilterSet`'s own `Filters (n)` button on a container too narrow for its pill row,
  *   which opens the specs as row forms in a sheet. Count, `Reset all` and the cue are `FilterSet`'s,
@@ -49,11 +49,11 @@ function GlobalControls({ specs }: { specs: readonly AnySpec[] }): ReactElement 
  * routes where it returns false, from its pill, its row in the sheet and the `Filters (n)` count.
  *
  * @useWhen global controls fill the shell header and need the `Filters (n)` sheet below md
- * @neverWhen a page or card control (use filterSlot in its PageBar or card)
- * @instead filterSlot
+ * @neverWhen a page or card control (use filters in its PageBar or card)
+ * @instead filters
  *
  * @example
- * <AppShell nav={NAV} brand={BRAND} globalControls={globalControls([spec(globals.field.env, 'Environment', { as: 'segmented' })])}>
+ * <AppShell nav={NAV} brand={BRAND} globalControls={globalControls([filter(globals.field.env, 'Environment', { as: 'segmented' })])}>
  */
 export function globalControls(specs: readonly AnySpec[]): ControlsSlot {
   return {

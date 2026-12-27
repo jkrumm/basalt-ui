@@ -10,8 +10,7 @@ The async delta is two options on one field: `onDynamicAsync` and `onDynamicAsyn
 
 ```tsx
 import { revalidateLogic } from '@tanstack/react-form'
-import { toSubmitErrors } from 'basalt-ui/controls'
-import { useAppForm } from 'basalt-ui/form'
+import { toSubmitErrors, useAppForm } from 'basalt-ui/form'
 import { z } from 'zod'
 import type { RunValues } from './optimistic'
 

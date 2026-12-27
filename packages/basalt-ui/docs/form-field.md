@@ -1,7 +1,7 @@
 ---
 name: FormField
 use when: 'a form control needs a label, a description or an error'
-never when: 'the control is a filter: `spec` and a `ControlHome` draw it'
+never when: 'the control is a filter: `filter` and a `ControlHome` draw it'
 instead: [Field]
 subpath: basalt-ui/controls
 peers: []

@@ -1,8 +1,8 @@
 ---
 name: ControlView
 use when: 'a home draws one `FilterSpec` and must show when a card overrides its global'
-never when: 'you are laying out a page: put a `spec` in a `filterSlot` and let the home render it'
-instead: [filterSlot]
+never when: 'you are laying out a page: put a `filter` in a `filters` and let the home render it'
+instead: [filters]
 subpath: basalt-ui/controls
 peers: []
 slots: [control-view, override-badge, override-note, override-reset]
@@ -10,7 +10,7 @@ slots: [control-view, override-badge, override-note, override-reset]
 
 # ControlView
 
-One bound control, drawn from its `spec`: the label (visible in every presentation, so a select at
+One bound control, drawn from its `filter`: the label (visible in every presentation, so a select at
 a generic default such as `All` still says what it filters), the input of the handle's kind and, when a
 widget overrides its global, the cue and the reset. The cue is a neutral `Local` chip (text, never
 color alone) titled `Overrides global: <value>`, with `Use global` on a row and `Reset <label> to
@@ -29,5 +29,5 @@ ControlView({ spec, className }: ControlViewProps): ReactElement
 ## Example
 
 ```tsx
-<ControlView spec={spec(overview.widget.latency.range, 'Range')} />
+<ControlView spec={filter(overview.widget.latency.range, 'Range')} />
 ```

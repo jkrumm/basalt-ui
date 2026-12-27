@@ -22,7 +22,7 @@ import { isEmptyTabs, renderTabs } from './page-tabs'
  *
  * `info` puts the card head's definition glyph beside the title and `divided` rules a hairline under
  * the row. There is no free node beside the title: words go in `summary`, a control in `controls`
- * (`filterSlot.custom` for your own) or `tabs`.
+ * (`filters.custom` for your own) or `tabs`.
  *
  * `summary` is one line beside the title, shown while the section is collapsed too. `collapsible`
  * makes the heading the trigger of a region around the body: `defaultOpen` for an uncontrolled
@@ -37,7 +37,7 @@ import { isEmptyTabs, renderTabs } from './page-tabs'
  * @instead ChartCard, DataPanel, Card
  *
  * @example
- * <Section title="Latency" controls={filterSlot([widgetRange])}>
+ * <Section title="Latency" controls={filters([widgetRange])}>
  *   <ChartCard title="p95" chart={…} />
  * </Section>
  */

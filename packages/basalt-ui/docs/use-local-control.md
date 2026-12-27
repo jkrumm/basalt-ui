@@ -31,5 +31,5 @@ const view = useLocalControl<'list' | 'grid'>('list')
 
 ```tsx
 const window = useLocalControl('24h', { key: 'window', kind: 'enum', options: WINDOWS })
-<ChartCard title="Throughput" controls={filterSlot([spec(window, 'Window', { as: 'segmented' })])} chart={…} />
+<ChartCard title="Throughput" controls={filters([filter(window, 'Window', { as: 'segmented' })])} chart={…} />
 ```

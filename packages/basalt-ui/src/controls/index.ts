@@ -5,7 +5,7 @@
  * desktop/mobile swap in CSS (law C9).
  */
 
-// Filters are data: `spec(handle, label, options?)` entries a `FilterSet` or a `ControlHome` renders.
+// Filters are data: `filter(handle, label, options?)` entries a `FilterSet` or a `ControlHome` renders.
 export { FilterSet } from './filter-set'
 export { ViewTabs } from './view-tabs'
 export type { ViewTabsOption, ViewTabsProps } from './view-tabs'
@@ -57,22 +57,21 @@ export type { WizardDialogProps, WizardForm, WizardStep } from './wizard-dialog'
 
 // v3 forms, state side: the local draft, the save-error mapper and the action row (`FormLike` is structural; the form engine stays the app's).
 export { useFormDraft } from './draft'
-export { toSubmitErrors } from './submit'
 export { FormFooter } from './form-footer'
 
-// v3 control-view: the cue and the reset live in `ControlView` alone; `spec` is the data a home renders.
+// v3 control-view: the cue and the reset live in `ControlView` alone; `filter` is the data a home renders.
 export { ControlView } from './control-view'
-export { spec } from './spec'
+export { filter } from './spec'
 export type { FilterSpec } from './contract'
 
-// v3 control-home: the home decides the presentation; `filterSlot` is the typed channel into it.
+// v3 control-home: the home decides the presentation; `filters` is the typed channel into it.
 export { ControlHome } from './control-home'
-export { filterSlot } from './filter-slot'
+export { filters } from './filter-slot'
 export { toggleSlot } from './toggle-slot'
 export { globalControls } from './globals'
 export type { CustomControlHome } from './filter-slot'
 
-// A control kind an app declares once, drawn by every home from its binding (`spec(..., { as: kind })`).
+// A control kind an app declares once, drawn by every home from its binding (`filter(..., { as: kind })`).
 export { defineControlKind } from './control-kind'
 
 // Counts per option over the rows the other filters keep: the facets of a spec, its tabs and its tiles.

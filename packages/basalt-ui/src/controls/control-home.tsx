@@ -60,7 +60,7 @@ const PLAIN_SLOT: Partial<Record<HomeName, string>> = {
   picker: 'control-picker',
 }
 
-/** Homes whose `filterSlot` draws the folding `FilterSet`. */
+/** Homes whose `filters` draws the folding `FilterSet`. */
 const FOLDING_HOMES: ReadonlySet<HomeName> = new Set<HomeName>(['page-bar', 'section-header'])
 
 /** `true` inside `FoldedControls`: a home there keeps the row form whatever its own presentation. */
@@ -85,7 +85,7 @@ const SLOT: Record<ControlPresentation, string> = {
 }
 
 /**
- * Hosts controls and gives them the presentation of its `home`. A `FilterSet` or a `filterSlot`
+ * Hosts controls and gives them the presentation of its `home`. A `FilterSet` or a `filters`
  * inside reads it; with no home around, a control is a `pill`. A home with nothing to draw renders
  * nothing, so an empty slot leaves no gap. A control that sends a request and holds no stored value
  * (an absolute volume sent on release) goes in `home="command"`: it is named by its own label, and
@@ -95,10 +95,10 @@ const SLOT: Record<ControlPresentation, string> = {
  *
  * @useWhen you place controls in a surface that is not a slot of a composite (an aside, a sheet, a toolbar)
  * @neverWhen you want a different look for one control: the home decides the look, never a prop
- * @instead filterSlot, FilterSet
+ * @instead filters, FilterSet
  *
  * @example
- * <ControlHome home="aside">{filterSlot([spec(overview.field.q, 'Search')]).render()}</ControlHome>
+ * <ControlHome home="aside">{filters([filter(overview.field.q, 'Search')]).render()}</ControlHome>
  */
 export function ControlHome({ home, children }: ControlHomeProps): ReactElement | null {
   const t = useMessages(homeMessages, common)

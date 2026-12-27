@@ -275,7 +275,7 @@ export const SHADCN_MESSAGES: Readonly<
     // `basalt/primitive-bypass`'s html-data-marks, so this text claims no custom-property route
     // (lint-5.6, lint-10.4).
     'no-inline-styles':
-      'An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ "--x": v })}, vars from basalt-ui/core/cn); any other value is a class, or a theme token in CSS.',
+      'An inline style sets a value outside the design system. A bar, column or mark sized from data is BarList from basalt-ui/cards, ui/progress, ui/meter or a chart kind; a mark placed from state is a custom property a class reads (style={vars({ "--x": v })}, vars from basalt-ui); any other value is a class, or a theme token in CSS.',
     // One string for the unknown class and the unknown variant; `rounded-card` is surface-recipe's to report.
     'no-unknown-classes': `"{{className}}" is no class or variant this project's Tailwind knows. ${TOKEN_CLASSES} Nearest spelling: {{suggestions|none}}. A radius is rounded-ctrl or rounded-chip; a card surface is owned by Card and Inset; no class or variant is declared per app.`,
   }

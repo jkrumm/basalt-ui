@@ -3,6 +3,39 @@
   "area": "controls",
   "rows": [
     {
+      "id": "ctl-filter-slot-filters",
+      "since": "next",
+      "kind": "renamed",
+      "from": "basalt-ui/controls#filterSlot",
+      "to": "basalt-ui/controls#filters",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "filterSlot(specs, options) is filters(specs, options), and filterSlot.custom is filters.custom; signatures are unchanged. The record names the seam filters-custom now: run basalt-ui lint --stats and commit .basalt/record.txt if the app has one",
+      "verify": "tsc"
+    },
+    {
+      "id": "ctl-spec-filter",
+      "since": "next",
+      "kind": "renamed",
+      "from": "basalt-ui/controls#spec",
+      "to": "basalt-ui/controls#filter",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "spec(handle, label, options) is filter(handle, label, options), unchanged otherwise; the types with Spec in their name keep it. A local variable called filter or filters can shadow the import: rename the local",
+      "verify": "tsc"
+    },
+    {
+      "id": "ctl-to-submit-errors-form",
+      "since": "next",
+      "kind": "moved",
+      "from": "basalt-ui/controls#toSubmitErrors",
+      "to": "basalt-ui/form#toSubmitErrors",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "import toSubmitErrors from basalt-ui/form; it needs the @tanstack/react-form peer, and the ToSubmitErrors and SubmitErrors types stay in basalt-ui/controls",
+      "verify": "tsc"
+    },
+    {
       "id": "ctl-createSearchStore",
       "since": "3.0.0",
       "kind": "removed",

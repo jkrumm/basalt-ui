@@ -3,7 +3,7 @@
  * controls, a footer two facts or one status line. Checked by `tsc --noEmit`; nothing here runs.
  */
 import type { ReactElement } from 'react'
-import { filterSlot } from '../controls/filter-slot'
+import { filters } from '../controls/filter-slot'
 import type { FilterSpec } from '../controls/contract'
 import { frameTabs, frameTiles } from '../core/frame-regions'
 import type { FrameFooter, HeadAction, HeadActions, HeadControls } from '../core/phase'
@@ -13,9 +13,9 @@ import { StatCard } from './stat-card'
 declare const range: FilterSpec<string, 'widget'>
 declare const action: HeadAction
 
-const one = filterSlot([range])
-const two = filterSlot([range, range])
-const three = filterSlot([range, range, range])
+const one = filters([range])
+const two = filters([range, range])
+const three = filters([range, range, range])
 
 export const oneControl: HeadControls = one
 export const twoControls: HeadControls = two

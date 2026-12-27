@@ -11,7 +11,7 @@
  * A control is in a home when an ancestor (or the control itself) is
  *
  * - `FormField` (a form hook's `f.FormField` included), `FilterSet`, `ViewTabs` or `ControlHome`;
- * - a render passed to `filterSlot.custom(...)`, the `render` of a `defineControlKind({ … })` or a
+ * - a render passed to `filters.custom(...)`, the `render` of a `defineControlKind({ … })` or a
  *   control written inline in `createAppForm({ controls })`, that keeps no state of its own (`useState` or `useReducer` in that function, or a control value
  *   prop reading such state from an enclosing function, is a value with no handle, so the render
  *   is not a home);
@@ -145,11 +145,11 @@ const expressionOf = (attr: Node): Node | undefined => {
   return value?.type === 'JSXExpressionContainer' ? child(value, 'expression') : undefined
 }
 
-/** `filterSlot.custom` as a callee. */
+/** `filters.custom` as a callee. */
 const isCustomSlot = (callee: Node | undefined): boolean =>
   callee?.type === 'MemberExpression' &&
   callee['computed'] !== true &&
-  nameOf(child(callee, 'object')) === 'filterSlot' &&
+  nameOf(child(callee, 'object')) === 'filters' &&
   nameOf(child(callee, 'property')) === 'custom'
 
 const isFunction = (node: Node | undefined): node is Node =>
@@ -207,7 +207,7 @@ type Use = {
 
 const outsideHome: AstForm = {
   id: 'outside-home',
-  fix: 'Put the control in a home: FormField (or f.FormField from basalt-ui/form), FilterSet, ViewTabs or ControlHome around it, or filterSlot.custom(handle, label, render) over a field handle',
+  fix: 'Put the control in a home: FormField (or f.FormField from basalt-ui/form), FilterSet, ViewTabs or ControlHome around it, or filters.custom(handle, label, render) over a field handle',
   next: 'A value that lives as long as its dialog is useLocalControl(...) bound through FormField control= or a handle prop; a panel-local value of another store takes <ControlHome home="..."> with externalField; a control that sends a request and stores nothing (a volume sent on release) takes <ControlHome home="command">; a view switch takes home="view-mode", a control of one table row home="cell", a card picker in the page body home="picker"; a counted line waiver names why no home fits',
   fixture: 'control-home/outside-home.tsx',
   detect: ({ report }): Visitor => {
@@ -218,7 +218,7 @@ const outsideHome: AstForm = {
     const nativeSelects = new Set<string>()
     /** Names assigned a `.field.<name>` chain anywhere in the file. */
     const hoisted = new Set<string>()
-    /** Render functions handed to `filterSlot.custom`, and the functions that keep state. */
+    /** Render functions handed to `filters.custom`, and the functions that keep state. */
     const customRenders = new Set<Node>()
     const stateful = new Set<Node>()
     /** Names bound by `const [x, set] = useState(...)` or `useReducer` anywhere in the file. */

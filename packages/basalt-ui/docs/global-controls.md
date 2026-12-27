@@ -1,8 +1,8 @@
 ---
 name: globalControls
 use when: 'global controls fill the shell header and need the `Filters (n)` sheet below md'
-never when: 'a page or card control (use filterSlot in its PageBar or card)'
-instead: [filterSlot]
+never when: 'a page or card control (use filters in its PageBar or card)'
+instead: [filters]
 subpath: basalt-ui/controls
 peers: []
 slots: [global-compact, global-pills]
@@ -26,5 +26,5 @@ globalControls(specs: readonly AnySpec[]): ControlsSlot
 ## Example
 
 ```tsx
-<AppShell nav={NAV} brand={BRAND} globalControls={globalControls([spec(globals.field.env, 'Environment', { as: 'segmented' })])}>
+<AppShell nav={NAV} brand={BRAND} globalControls={globalControls([filter(globals.field.env, 'Environment', { as: 'segmented' })])}>
 ```

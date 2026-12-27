@@ -1,5 +1,5 @@
 /**
- * Controls contract: the public types of `spec`, `filterSlot`, `FilterSet`, `ViewTabs`,
+ * Controls contract: the public types of `filter`, `filters`, `FilterSet`, `ViewTabs`,
  * `ControlHome`, `FormField`, `useFormDraft`, `FormFooter` and `toSubmitErrors`. Types only, no
  * value symbols. Sketched in docs/v3/concepts/controls-url-state.md section 5 and
  * docs/v3/concepts/state-persistence-forms.md section 6. The handle, slot and structural form
@@ -64,7 +64,7 @@ export type FilterOption<T> =
 // minimal; concept elides it
 export type FilterScope = 'global' | 'page' | 'widget'
 
-/** Product of `spec(handle, label, options)`. `Scope` lets a card slot reject a global spec. */
+/** Product of `filter(handle, label, options)`. `Scope` lets a card slot reject a global spec. */
 export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
   handle: ControlHandle<T>
   label: string
@@ -91,7 +91,7 @@ export type FilterSpec<T, Scope extends FilterScope = FilterScope> = {
 }
 
 /**
- * Options argument of `spec(handle, label, options)`. `T` types the options and facets (a multi's
+ * Options argument of `filter(handle, label, options)`. `T` types the options and facets (a multi's
  * members, a range's presets), `V` the handle's whole value, which picks the forms `as` takes.
  */
 export type SpecOptions<T, V = T> = Pick<

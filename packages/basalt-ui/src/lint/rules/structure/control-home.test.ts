@@ -63,14 +63,14 @@ describe('oxlint plugins-dev RuleTester', () => {
 })
 
 describe('control-home form', () => {
-  it('is one live form at parts and app that names ControlHome and filterSlot.custom', () => {
+  it('is one live form at parts and app that names ControlHome and filters.custom', () => {
     expect(ENTRY.forms.map((form) => form.id)).toEqual(['outside-home'])
     expect(ENTRY.forms.every(isEnabled)).toBe(true)
     expect(ENTRY.profiles).toEqual(['parts', 'app'])
     const message = buildRule('control-home', ENTRY).meta.messages['outside-home'] ?? ''
     expect(message).toBe(formMessage(ENTRY.forms[0]!))
     expect(message).toContain('ControlHome')
-    expect(message).toContain('filterSlot.custom')
+    expect(message).toContain('filters.custom')
   })
 
   it('has valid and invalid fixture blocks', () => {
@@ -88,12 +88,12 @@ describe('through lint --hook post-edit', () => {
   })
   afterAll(() => install.dispose())
 
-  for (const name of ['body-children', 'filterSlot-custom-with-useState']) {
+  for (const name of ['body-children', 'filters-custom-with-useState']) {
     it(`${name} exits 2 and names the fix`, () => {
       const out = install.run(`${name}.tsx`, fixture(`${name}.tsx`))
       expect(out.code).toBe(2)
       expect(out.stderr).toContain('basalt/control-home')
-      expect(out.stderr).toMatch(/ControlHome|filterSlot\.custom/)
+      expect(out.stderr).toMatch(/ControlHome|filters\.custom/)
     })
   }
 

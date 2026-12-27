@@ -42,7 +42,7 @@ Section<K extends string = string>(props: SectionProps<K>): ReactElement
 ## Example
 
 ```tsx
-<Section title="Latency" controls={filterSlot([widgetRange])}>
+<Section title="Latency" controls={filters([widgetRange])}>
   <ChartCard title="p95" chart={…} />
 </Section>
 ```

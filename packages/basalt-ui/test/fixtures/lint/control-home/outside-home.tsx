@@ -28,7 +28,7 @@ export const Bar = () => <PageBar controls={<Slider value={v} />} />
 // @invalid
 import { Slider } from 'basalt-ui/ui/slider'
 export const slot = (handle) =>
-  filterSlot.custom(handle, 'Opacity', () => {
+  filters.custom(handle, 'Opacity', () => {
     const [opacity, setOpacity] = useState(0.5)
     return <Slider value={opacity} onValueChange={setOpacity} />
   })
@@ -76,7 +76,7 @@ import { useState } from 'react'
 import { Slider } from 'basalt-ui/ui/slider'
 export function Panel(handle) {
   const [opacity, setOpacity] = useState(0.5)
-  return filterSlot.custom(handle, 'Opacity', () => (
+  return filters.custom(handle, 'Opacity', () => (
     <Slider value={opacity} onValueChange={setOpacity} />
   ))
 }
@@ -147,7 +147,7 @@ export const Views = () => (
 // @valid
 import { Slider } from 'basalt-ui/ui/slider'
 export const slot = (handle) =>
-  filterSlot.custom(handle, 'Opacity', (bind) => <Slider {...bind} />)
+  filters.custom(handle, 'Opacity', (bind) => <Slider {...bind} />)
 
 // @valid
 import { Switch } from 'basalt-ui/ui/switch'
@@ -180,7 +180,7 @@ import { useState } from 'react'
 import { Slider } from 'basalt-ui/ui/slider'
 export function Panel(handle) {
   const [open, setOpen] = useState(false)
-  return filterSlot.custom(handle, 'Opacity', (bind) => (
+  return filters.custom(handle, 'Opacity', (bind) => (
     <Slider {...bind} onPointerDown={() => setOpen(true)} />
   ))
 }
@@ -193,7 +193,7 @@ export function Other() {
   return value + setValue
 }
 export function Panel(handle) {
-  return filterSlot.custom(handle, 'Opacity', (bind) => <Slider {...bind} />)
+  return filters.custom(handle, 'Opacity', (bind) => <Slider {...bind} />)
 }
 
 // @valid

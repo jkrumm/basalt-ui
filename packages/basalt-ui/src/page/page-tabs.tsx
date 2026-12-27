@@ -23,7 +23,7 @@ const PHONE_EQUAL = '@max-regular:flex-1 @max-regular:basis-0'
  * closure to the page barrel. In the page bar it is the `pill` look, a tab per named view with its
  * count, scrolling sideways when the tabs outgrow the row. In a section it is the segment look of
  * `ViewTabs`' strip, and below the `regular` container tier its home takes the full line and every
- * tab an equal share. A `Select` for many options is the slot form: `filterSlot` or a
+ * tab an equal share. A `Select` for many options is the slot form: `filters` or a
  * `ControlsSlot` whose `render` returns a `ViewTabs`.
  */
 function HandleTabs<K extends string>({

@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "CustomProperty, the key type of vars, is exported with it from the root.",
+  "repo": "basalt-ui"
+}

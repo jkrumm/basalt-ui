@@ -9,7 +9,7 @@ import { ControlView } from './control-view'
 import type { ControlPresentation } from './contract'
 import { defineControlKind } from './control-kind'
 import { memoryHandle, widgetHandle } from './control-view.handles'
-import { spec } from './spec'
+import { filter } from './spec'
 
 afterEach(cleanup)
 
@@ -35,7 +35,7 @@ describe('the override cue', () => {
         options: RANGES,
         override: '7d',
       })
-      const { container } = show(<ControlView spec={spec(handle, 'Range')} />, presentation)
+      const { container } = show(<ControlView spec={filter(handle, 'Range')} />, presentation)
       const view = container.querySelector<HTMLElement>('[data-slot="control-view"]')!
       expect(view.dataset['source']).toBe('override')
       const badge = container.querySelector<HTMLElement>('[data-slot="override-badge"]')!
@@ -51,7 +51,7 @@ describe('the override cue', () => {
       options: RANGES,
       override: '7d',
     })
-    const { container, getByRole } = show(<ControlView spec={spec(handle, 'Range')} />, 'row')
+    const { container, getByRole } = show(<ControlView spec={filter(handle, 'Range')} />, 'row')
     expect(container.querySelector('[data-slot="override-note"]')?.textContent).toBe(
       'Overrides global: Last 24 h',
     )
@@ -64,7 +64,7 @@ describe('the override cue', () => {
       options: RANGES,
       override: '7d',
     })
-    const { getByRole } = show(<ControlView spec={spec(handle, 'Range')} />, 'inline')
+    const { getByRole } = show(<ControlView spec={filter(handle, 'Range')} />, 'inline')
     expect(getByRole('button', { name: 'Reset Range to global' })).toBeTruthy()
   })
 
@@ -74,7 +74,7 @@ describe('the override cue', () => {
       options: RANGES,
       override: '7d',
     })
-    const { container, getByRole } = show(<ControlView spec={spec(handle, 'Range')} />, 'inline')
+    const { container, getByRole } = show(<ControlView spec={filter(handle, 'Range')} />, 'inline')
     expect(container.textContent).toContain('Last 7 days')
     fireEvent.click(getByRole('button', { name: 'Reset Range to global' }))
     expect(handle.clears.count).toBe(1)
@@ -89,7 +89,7 @@ describe('the override cue', () => {
 
   test('a widget that follows the global shows no cue; moving the global moves it', () => {
     const handle = widgetHandle('w.latency.range', '24h', { kind: 'enum', options: RANGES })
-    const { container } = show(<ControlView spec={spec(handle, 'Range')} />, 'inline')
+    const { container } = show(<ControlView spec={filter(handle, 'Range')} />, 'inline')
     expect(container.querySelector('[data-slot="override-badge"]')).toBeNull()
     act(() => {
       handle.setGlobal('7d')
@@ -99,7 +99,7 @@ describe('the override cue', () => {
 
   test('a plain field has source own and no cue', () => {
     const handle = memoryHandle('range', '24h', { kind: 'enum', options: RANGES })
-    const { container } = show(<ControlView spec={spec(handle, 'Range')} />)
+    const { container } = show(<ControlView spec={filter(handle, 'Range')} />)
     const view = container.querySelector<HTMLElement>('[data-slot="control-view"]')!
     expect(view.dataset['source']).toBe('own')
     expect(view.dataset['presentation']).toBe('pill')
@@ -120,7 +120,7 @@ describe('the field name is visible text', () => {
           options: OPTIONS,
         })
         const { container } = show(
-          <ControlView spec={spec(handle, 'Verdict', { as })} />,
+          <ControlView spec={filter(handle, 'Verdict', { as })} />,
           presentation,
         )
         const view = container.querySelector<HTMLElement>('[data-slot="control-view"]')!
@@ -142,10 +142,10 @@ describe('the field name is visible text', () => {
 describe('one renderer per kind', () => {
   test('enum: a select by default, a segmented control with as', () => {
     const handle = memoryHandle('range', '24h', { kind: 'enum', options: RANGES })
-    const a = show(<ControlView spec={spec(handle, 'Range')} />)
+    const a = show(<ControlView spec={filter(handle, 'Range')} />)
     expect(a.container.querySelector('[data-slot="select"]')).not.toBeNull()
     a.unmount()
-    const b = show(<ControlView spec={spec(handle, 'Range', { as: 'segmented' })} />)
+    const b = show(<ControlView spec={filter(handle, 'Range', { as: 'segmented' })} />)
     expect(b.container.querySelector('[data-slot="segmented"]')).not.toBeNull()
     fireEvent.click(b.getByRole('button', { name: 'Last 7 days' }))
     expect(handle.writes).toEqual(['7d'])
@@ -155,7 +155,7 @@ describe('one renderer per kind', () => {
     const handle = memoryHandle('range', '24h', { kind: 'enum', options: RANGES })
     const { container } = show(
       <ControlView
-        spec={spec(handle, 'Range', {
+        spec={filter(handle, 'Range', {
           as: 'segmented',
           facets: [
             { value: '24h', count: 12 },
@@ -175,10 +175,10 @@ describe('one renderer per kind', () => {
         { value: 'us', label: 'US' },
       ] as never,
     })
-    const a = show(<ControlView spec={spec(handle, 'Regions')} />)
+    const a = show(<ControlView spec={filter(handle, 'Regions')} />)
     expect(a.container.querySelector('[data-slot="combobox"]')).not.toBeNull()
     a.unmount()
-    const b = show(<ControlView spec={spec(handle, 'Regions', { as: 'segmented' })} />)
+    const b = show(<ControlView spec={filter(handle, 'Regions', { as: 'segmented' })} />)
     fireEvent.click(b.getByRole('button', { name: 'EU' }))
     expect(handle.writes).toEqual([['eu']])
   })
@@ -192,7 +192,7 @@ describe('one renderer per kind', () => {
       ] as never,
     })
     const { container, getByRole, queryByRole } = show(
-      <ControlView spec={spec(handle, 'Regions')} />,
+      <ControlView spec={filter(handle, 'Regions')} />,
     )
     const input = getByRole('combobox')
     await act(async () => {
@@ -216,27 +216,27 @@ describe('one renderer per kind', () => {
 
   test('boolean: a switch by default, a checkbox with as', () => {
     const handle = memoryHandle('live', false, { kind: 'boolean' })
-    const a = show(<ControlView spec={spec(handle, 'Live')} />)
+    const a = show(<ControlView spec={filter(handle, 'Live')} />)
     fireEvent.click(a.getByRole('switch', { name: 'Live' }))
     expect(handle.writes).toEqual([true])
     a.unmount()
-    const b = show(<ControlView spec={spec(handle, 'Live', { as: 'checkbox' })} />)
+    const b = show(<ControlView spec={filter(handle, 'Live', { as: 'checkbox' })} />)
     expect(b.getByRole('checkbox', { name: 'Live' })).toBeTruthy()
   })
 
   test('number: a slider with as and bounds, a number field without them', () => {
     const bounded = memoryHandle('n', 5, { kind: 'number', bounds: { min: 0, max: 10 } })
-    const a = show(<ControlView spec={spec(bounded, 'Count', { as: 'slider' })} />)
+    const a = show(<ControlView spec={filter(bounded, 'Count', { as: 'slider' })} />)
     expect(a.container.querySelector('[data-slot="slider"]')).not.toBeNull()
     a.unmount()
     const open = memoryHandle('n', 5, { kind: 'number' })
-    const b = show(<ControlView spec={spec(open, 'Count', { as: 'slider' })} />)
+    const b = show(<ControlView spec={filter(open, 'Count', { as: 'slider' })} />)
     expect(b.container.querySelector('[data-slot="number-field"]')).not.toBeNull()
   })
 
   test('number: a slider prints its value', () => {
     const handle = memoryHandle('n', 5, { kind: 'number', bounds: { min: 0, max: 10 } })
-    const { container } = show(<ControlView spec={spec(handle, 'Count', { as: 'slider' })} />)
+    const { container } = show(<ControlView spec={filter(handle, 'Count', { as: 'slider' })} />)
     expect(container.querySelector('[data-slot="slider"]')?.textContent).toContain('5')
   })
 
@@ -248,7 +248,7 @@ describe('one renderer per kind', () => {
   test('number: a catalogue draws a pick that writes a number', async () => {
     const handle = memoryHandle('d', 0, { kind: 'number' })
     const { container, getByRole } = show(
-      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY })} />,
+      <ControlView spec={filter(handle, 'Difficulty', { options: DIFFICULTY })} />,
     )
     expect(container.querySelector('[data-slot="number-field"]')).toBeNull()
     expect(container.textContent).toContain('Any')
@@ -268,7 +268,7 @@ describe('one renderer per kind', () => {
   test('number: a clearable catalogue pick clears the handle from its clear button', () => {
     const handle = memoryHandle('d', 1, { kind: 'number' })
     const { container } = show(
-      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY, clearable: true })} />,
+      <ControlView spec={filter(handle, 'Difficulty', { options: DIFFICULTY, clearable: true })} />,
     )
     fireEvent.click(container.querySelector<HTMLElement>('[data-control-clear]')!)
     expect(handle.clears.count).toBe(1)
@@ -277,7 +277,7 @@ describe('one renderer per kind', () => {
   test('number: an `as` that names a form keeps it over the catalogue', () => {
     const handle = memoryHandle('d', 0, { kind: 'number', bounds: { min: 0, max: 5 } })
     const { container } = show(
-      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY, as: 'slider' })} />,
+      <ControlView spec={filter(handle, 'Difficulty', { options: DIFFICULTY, as: 'slider' })} />,
     )
     expect(container.querySelector('[data-slot="slider"]')).not.toBeNull()
   })
@@ -285,7 +285,7 @@ describe('one renderer per kind', () => {
   test('number: `as: number` keeps the field over the catalogue', () => {
     const handle = memoryHandle('d', 0, { kind: 'number' })
     const { container } = show(
-      <ControlView spec={spec(handle, 'Difficulty', { options: DIFFICULTY, as: 'number' })} />,
+      <ControlView spec={filter(handle, 'Difficulty', { options: DIFFICULTY, as: 'number' })} />,
     )
     expect(container.querySelector('[data-slot="number-field"]')).not.toBeNull()
   })
@@ -296,7 +296,7 @@ describe('one renderer per kind', () => {
     const now = Date.parse('2026-03-01T23:30:00Z')
     const { getByRole } = show(
       <ControlView
-        spec={spec(handle, 'Day', { as: 'date-stepper', now, timeZone: 'Europe/Berlin' })}
+        spec={filter(handle, 'Day', { as: 'date-stepper', now, timeZone: 'Europe/Berlin' })}
       />,
     )
     fireEvent.click(getByRole('button', { name: 'Next' }))
@@ -306,7 +306,7 @@ describe('one renderer per kind', () => {
   test('string: a date stepper with as, its next step written and today unset', () => {
     const handle = memoryHandle('day', '2026-03-31', { kind: 'string' })
     const { getByRole } = show(
-      <ControlView spec={spec(handle, 'Day', { as: 'date-stepper', unit: 'month' })} />,
+      <ControlView spec={filter(handle, 'Day', { as: 'date-stepper', unit: 'month' })} />,
     )
     expect(getByRole('group', { name: 'Day' })).toBeTruthy()
     fireEvent.click(getByRole('button', { name: 'Next' }))
@@ -335,7 +335,9 @@ describe('one renderer per kind', () => {
         </button>
       ),
     })
-    const { getByRole, container } = show(<ControlView spec={spec(handle, 'Tone', { as: tone })} />)
+    const { getByRole, container } = show(
+      <ControlView spec={filter(handle, 'Tone', { as: tone })} />,
+    )
     expect(container.querySelector('[data-kind="tone"]')).not.toBeNull()
     const button = getByRole('button', { name: 'Tone' })
     expect(button.textContent).toBe('calm')
@@ -345,7 +347,7 @@ describe('one renderer per kind', () => {
 
   test('string: search type with as', () => {
     const handle = memoryHandle('q', '', { kind: 'string' })
-    const { getByLabelText } = show(<ControlView spec={spec(handle, 'Find', { as: 'search' })} />)
+    const { getByLabelText } = show(<ControlView spec={filter(handle, 'Find', { as: 'search' })} />)
     expect((getByLabelText('Find') as HTMLInputElement).type).toBe('search')
   })
 
@@ -361,13 +363,13 @@ describe('one renderer per kind', () => {
         ] as never,
       },
     )
-    const a = show(<ControlView spec={spec(handle, 'Range')} />)
+    const a = show(<ControlView spec={filter(handle, 'Range')} />)
     expect(a.container.querySelector('[data-slot="range-days"]')).toBeNull()
     a.unmount()
     act(() => {
       handle.put({ preset: 'custom', from: '2026-01-01', to: '2026-01-31' })
     })
-    const b = show(<ControlView spec={spec(handle, 'Range')} />)
+    const b = show(<ControlView spec={filter(handle, 'Range')} />)
     const from = b.getByLabelText('Range: from') as HTMLInputElement
     expect(from.value).toBe('2026-01-01')
     fireEvent.change(b.getByLabelText('Range: to'), { target: { value: '2026-02-01' } })
@@ -394,7 +396,7 @@ describe('a range changed from outside while mounted', () => {
         ] as never,
       },
     )
-    const { container, getByLabelText } = show(<ControlView spec={spec(handle, 'Range')} />)
+    const { container, getByLabelText } = show(<ControlView spec={filter(handle, 'Range')} />)
     expect((getByLabelText('Range: from') as HTMLInputElement).value).toBe('2026-01-01')
     act(() => {
       handle.put({ preset: '7d' })
@@ -424,7 +426,7 @@ describe('a disabled option', () => {
   test('a disabled segmented option is disabled and its reason is in the hint', () => {
     const handle = view()
     const { container, getByRole } = show(
-      <ControlView spec={spec(handle, 'View', { as: 'segmented', options: VIEW })} />,
+      <ControlView spec={filter(handle, 'View', { as: 'segmented', options: VIEW })} />,
     )
     const option = getByRole('button', { name: 'Candidate' })
     expect(option.hasAttribute('data-disabled')).toBe(true)
@@ -440,7 +442,7 @@ describe('a disabled option', () => {
   test('a counted option keeps disabled', () => {
     const { getByRole } = show(
       <ControlView
-        spec={spec(view(), 'View', {
+        spec={filter(view(), 'View', {
           as: 'segmented',
           options: VIEW,
           facets: [{ value: 'candidate', count: 4 }],
@@ -455,7 +457,7 @@ describe('a disabled option', () => {
   test('a disabled Select option is not pickable', async () => {
     const handle = view()
     const { getByRole } = show(
-      <ControlView spec={spec(handle, 'View', { as: 'select', options: VIEW })} />,
+      <ControlView spec={filter(handle, 'View', { as: 'select', options: VIEW })} />,
     )
     await act(async () => {
       fireEvent.click(getByRole('combobox', { name: 'View' }))
@@ -473,7 +475,7 @@ describe('a disabled option', () => {
   test('a disabled multi Combobox item is not pickable', async () => {
     const base = memoryHandle<readonly string[]>('views', [], { kind: 'multi' })
     const handle = { ...base, options: VIEW }
-    const { getByRole } = show(<ControlView spec={spec(handle, 'Views', { options: VIEW })} />)
+    const { getByRole } = show(<ControlView spec={filter(handle, 'Views', { options: VIEW })} />)
     const input = getByRole('combobox')
     await act(async () => {
       input.focus()
@@ -489,7 +491,7 @@ describe('a disabled option', () => {
 
   test('no disabled option draws no hint', () => {
     const handle = memoryHandle('range', '24h', { kind: 'enum', options: RANGES })
-    const { container } = show(<ControlView spec={spec(handle, 'Range', { as: 'segmented' })} />)
+    const { container } = show(<ControlView spec={filter(handle, 'Range', { as: 'segmented' })} />)
     expect(container.querySelector('[data-slot="info-hint"]')).toBeNull()
   })
 })
@@ -497,7 +499,7 @@ describe('a disabled option', () => {
 describe('a control writes when the user is done', () => {
   const slider = () => {
     const handle = memoryHandle('s', 0, { kind: 'number', bounds: { min: 0, max: 10 } })
-    const view = show(<ControlView spec={spec(handle, 'Level', { as: 'slider' })} />)
+    const view = show(<ControlView spec={filter(handle, 'Level', { as: 'slider' })} />)
     return { handle, ...view, input: view.getByRole('slider') as HTMLInputElement }
   }
 
@@ -528,7 +530,7 @@ describe('a control writes when the user is done', () => {
       { preset: 'custom' },
       { kind: 'range', options: RANGES as never },
     )
-    const { container } = show(<ControlView spec={spec(handle, 'Range')} />)
+    const { container } = show(<ControlView spec={filter(handle, 'Range')} />)
     const [from, to] = container.querySelectorAll<HTMLInputElement>('input[type="date"]')
     fireEvent.change(to!, { target: { value: '2026-03-09' } })
     for (const year of ['0002', '0020', '0202', '2026']) {
@@ -540,7 +542,7 @@ describe('a control writes when the user is done', () => {
   test('a clearable pick keeps its trigger through the first pick', async () => {
     const handle = memoryHandle('p', '', { kind: 'string' })
     const { getByRole } = show(
-      <ControlView spec={spec(handle, 'Window', { options: RANGES, clearable: true })} />,
+      <ControlView spec={filter(handle, 'Window', { options: RANGES, clearable: true })} />,
     )
     const trigger = getByRole('combobox', { name: 'Window' })
     await act(async () => {
@@ -563,7 +565,7 @@ describe('a control writes when the user is done', () => {
       { value: 2, label: 'Two', disabled: true, reason: 'No data' },
     ]
     const { container } = show(
-      <ControlView spec={spec(handle, 'Count', { options: options as never })} />,
+      <ControlView spec={filter(handle, 'Count', { options: options as never })} />,
     )
     expect(container.querySelector('[data-slot="info-hint"]')).not.toBeNull()
   })

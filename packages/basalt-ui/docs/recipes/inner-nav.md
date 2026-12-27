@@ -8,6 +8,7 @@ use-when: a page of sibling sections or records with a list beside the one open 
 ```tsx
 import { useControl } from 'basalt-ui'
 import { useRouterState } from '@tanstack/react-router'
+import { filter } from 'basalt-ui/controls'
 import { InnerNav, Page, PageBar, SettingsLayout, SplitPage } from 'basalt-ui/page'
 import type { ReactElement } from 'react'
 

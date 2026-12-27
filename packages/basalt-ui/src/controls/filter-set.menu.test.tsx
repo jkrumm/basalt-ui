@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import { SlotHomeContext } from '../core/slot-home'
 import { memoryHandle } from './control-view.handles'
 import { FilterSet } from './filter-set'
-import { spec } from './spec'
+import { filter } from './spec'
 
 afterEach(cleanup)
 
@@ -46,14 +46,14 @@ const trigger = (): HTMLElement => document.querySelector<HTMLElement>('[data-fi
 describe('FilterSet in the page bar', () => {
   test('two filters stay pills; three are one Filter trigger', () => {
     const { rerender } = render(
-      inBar(<FilterSet specs={[spec(status(), 'Status'), spec(owner(), 'Owner')]} />),
+      inBar(<FilterSet specs={[filter(status(), 'Status'), filter(owner(), 'Owner')]} />),
     )
     expect(document.querySelector('[data-slot="filter-pills"]')).not.toBeNull()
     expect(document.querySelector('[data-filter-trigger]')).toBeNull()
     rerender(
       inBar(
         <FilterSet
-          specs={[spec(status(), 'Status'), spec(tags(), 'Tags'), spec(owner(), 'Owner')]}
+          specs={[filter(status(), 'Status'), filter(tags(), 'Tags'), filter(owner(), 'Owner')]}
         />,
       ),
     )
@@ -64,7 +64,7 @@ describe('FilterSet in the page bar', () => {
   test('outside the page bar three filters stay pills', () => {
     render(
       <FilterSet
-        specs={[spec(status(), 'Status'), spec(tags(), 'Tags'), spec(owner(), 'Owner')]}
+        specs={[filter(status(), 'Status'), filter(tags(), 'Tags'), filter(owner(), 'Owner')]}
       />,
     )
     expect(document.querySelector('[data-filter-trigger]')).toBeNull()
@@ -77,7 +77,7 @@ describe('FilterSet in the page bar', () => {
     const bar = (shown: number) =>
       inBar(
         <FilterSet
-          specs={[spec(s, 'Status'), spec(t, 'Tags'), spec(o, 'Owner')]}
+          specs={[filter(s, 'Status'), filter(t, 'Tags'), filter(o, 'Owner')]}
           match={{ shown, total: 50 }}
         />,
       )
@@ -126,14 +126,14 @@ describe('a disabled option in the Filter menu', () => {
       ],
     })
   const specs = () => [
-    spec(state(), 'State', {
+    filter(state(), 'State', {
       options: [
         { value: 'all', label: 'All' },
         { value: 'archived', label: 'Archived', disabled: true, reason: 'Nothing is archived yet' },
       ],
     }),
-    spec({ ...tags(), options: TAG_OPTIONS }, 'Tags', { options: TAG_OPTIONS }),
-    spec(owner(), 'Owner'),
+    filter({ ...tags(), options: TAG_OPTIONS }, 'Tags', { options: TAG_OPTIONS }),
+    filter(owner(), 'Owner'),
   ]
 
   test('a disabled chip is disabled and its reason is named', () => {

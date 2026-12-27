@@ -194,7 +194,7 @@ function HandleViewTabs<T extends string>({
  * tabs when the field is `history: 'push'`. One mount per form, swapped in CSS at `md`.
  *
  * @useWhen a page or section has a few views of the same data and the visitor must be able to link to one
- * @neverWhen the choice filters rows (use a `spec` in a `FilterSet`) or is a list of sections beside the page (use `InnerNav`)
+ * @neverWhen the choice filters rows (use a `filter` in a `FilterSet`) or is a list of sections beside the page (use `InnerNav`)
  * @instead FilterSet, InnerNav
  *
  * @example

@@ -42,5 +42,5 @@ frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs
 ## Example
 
 ```tsx
-tabs={frameTabs(spec(slos.field.status, 'Status', { facets: facetCounts(rows, (row) => row.status) }))}
+tabs={frameTabs(filter(slos.field.status, 'Status', { facets: facetCounts(rows, (row) => row.status) }))}
 ```
