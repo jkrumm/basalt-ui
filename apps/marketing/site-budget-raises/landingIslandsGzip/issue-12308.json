@@ -1,0 +1,4 @@
+{
+  "by": 8000,
+  "reason": "sdk-meters: the Meter, Progress and Separator parts now run on UI SDK, whose runtime adds to the landing islands that draw them; measured 519034 B against 511116 B"
+}
