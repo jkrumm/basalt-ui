@@ -3,8 +3,9 @@
  * row per value, in the same columns as the data rows. The first column holds the disclosure (the
  * value as its column draws it, and the row count) and the `summary` box slot; with selection on,
  * the tick column holds a checkbox over every matching row of the group (all pages); a column with a
- * `footer` holds the same reduce over the group's rows. One line at the table's row height, so a
- * virtual window keeps one row size; in the card tier the row is the section header above its
+ * `footer` holds the same reduce over the group's rows. In the reading look a cell with a summary
+ * spans the empty columns after it, and text too long for that wraps. In a virtual window the row
+ * stays one line at the table's row height, so the window keeps one row size; in the card tier the row is the section header above its
  * cards. The collapsed set lives in `display.collapsed`, so it survives a reload and a saved view.
  */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
@@ -91,6 +92,18 @@ export function GroupRow<T>({
       ((group?.spec.heading ?? group?.spec.render)?.(first, env) ?? item.value)
     )
 
+  // The summary takes the empty cells after the first: up to a reduce, or a column a tier may hide
+  // (a span over a hidden column would add one). The grid look pins its first column, so it spans none.
+  let span = 1
+  if (group?.summary !== undefined && model.variant !== 'grid') {
+    for (const { spec, planned } of columns.slice(1)) {
+      const hideable = planned.priority === 3 || (model.phone === 'columns' && !planned.phoneKeep)
+      if (hideable || model.aggregateOf(spec.id) !== undefined) break
+      span += 1
+    }
+  }
+  const windowed = rowIndex !== undefined
+
   return (
     <TableRow
       role="row"
@@ -119,6 +132,8 @@ export function GroupRow<T>({
       )}
       <RowNumberCell model={model} />
       {columns.map(({ spec, planned }, index) => {
+        if (index > 0 && index < span) return null
+        const spans = index === 0 && span > 1
         const { numeric, className } = alignProps(spec)
         const fn = model.aggregateOf(spec.id)
         return (
@@ -132,6 +147,8 @@ export function GroupRow<T>({
             {...(index > 0 && fn === undefined && { 'data-card': 'hidden' })}
             {...pinEdge(planned)}
             style={pinStyle(planned)}
+            // a spanning cell is not pinned: a sticky cell that wide would cover a sideways scroll
+            {...(spans && { colSpan: span, 'data-pin': undefined, 'data-pin-edge': undefined })}
             numeric={numeric}
             className={cn(className, 'font-medium', quiet && 'text-muted-foreground')}
           >
@@ -157,7 +174,10 @@ export function GroupRow<T>({
                 {group?.summary !== undefined && (
                   <span
                     data-slot="table-group-summary"
-                    className="flex min-w-0 flex-1 items-center"
+                    className={cn(
+                      'flex min-w-0 flex-1 items-center',
+                      !windowed && 'whitespace-normal',
+                    )}
                   >
                     {group.summary(members, { height: env.box.height, phase: env.box.phase })}
                   </span>
