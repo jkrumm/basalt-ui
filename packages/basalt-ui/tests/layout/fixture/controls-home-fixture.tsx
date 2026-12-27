@@ -180,6 +180,10 @@ const rangeHandle = memoryHandle('bar.range', '30d', { kind: 'enum', options: RA
 
 const flagHandle = memoryHandle('bar.flag', true, { kind: 'boolean' })
 
+const barWords = memoryHandle('words.bar', '', { kind: 'string' })
+const toolWords = memoryHandle('words.tool', '', { kind: 'string' })
+const longFlagHandle = memoryHandle('words.flag', false, { kind: 'boolean' })
+
 const layoutHandle = memoryHandle<string>('bar.layout', 'board', { kind: 'enum' })
 const Square = ({ className }: { className?: string }): ReactElement => (
   <svg viewBox="0 0 16 16" className={className} fill="currentColor" aria-hidden="true">
@@ -253,6 +257,28 @@ function Fixture(): ReactElement {
           />
         </Page>
       </div>
+      <div data-testid="bar-words">
+        <Page>
+          <PageBar search={{ state: barWords, label: 'Search by number, subject or owner' }} />
+        </Page>
+      </div>
+      <Page>
+        <Frame testid="ch-words">
+          <ControlHome home="tool">
+            {filters([
+              filter(toolWords, 'Find', {
+                as: 'search',
+                placeholder: 'Search by number or subject',
+              }),
+            ]).render()}
+          </ControlHome>
+          <ControlHome home="section-header">
+            {filters([
+              filter(longFlagHandle, 'Only the items that wait for my own answer'),
+            ]).render()}
+          </ControlHome>
+        </Frame>
+      </Page>
       <div data-testid="bar-layout">
         <Page>
           <PageBar

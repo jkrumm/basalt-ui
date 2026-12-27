@@ -1236,7 +1236,7 @@ describe('PageBar view row', () => {
     const row = band()!.querySelector('[data-slot="page-bar-row"]')!
     expect(row.contains(boxes[0]!)).toBe(true)
     expect(boxes[0]!.className).toContain('hidden')
-    expect(boxes[0]!.className).toContain('@wide:block')
+    expect(boxes[0]!.className).toContain('@wide:flex')
     expect(band()!.contains(boxes[1]!)).toBe(false)
     const line = boxes[1]!.closest('[data-slot="page-bar-search-line"]')!
     expect(line.className).toContain('@wide:hidden')

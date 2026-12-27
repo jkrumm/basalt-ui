@@ -356,6 +356,38 @@ layout('ControlHome', () => {
         expect(seen.strip).toBeGreaterThanOrEqual(128)
       })
 
+      test('a field and a pill are as wide as their words', async () => {
+        const page = await open(viewport)
+        const cut = await page.raw.evaluate(() => {
+          const out: string[] = []
+          const measure = document.createElement('canvas').getContext('2d')!
+          const fields = document.querySelectorAll<HTMLInputElement>(
+            '[data-testid="bar-words"] input, [data-testid="ch-words"] input',
+          )
+          for (const input of fields) {
+            if (input.getClientRects().length === 0) continue
+            const style = getComputedStyle(input)
+            measure.font = style.font
+            // `clientWidth` of a search input leaves out more than its padding.
+            const room = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight']
+              .map((side) => parseFloat(style[side as 'paddingLeft']))
+              .reduce((left, taken) => left - taken, input.offsetWidth)
+            const need = measure.measureText(input.placeholder).width
+            if (need > room)
+              out.push(`${input.placeholder}: ${need.toFixed(0)} in ${room.toFixed(0)}`)
+          }
+          for (const text of document.querySelectorAll(
+            '[data-testid="ch-words"] [data-slot="filter-set-pill"] button > span',
+          ))
+            if (text.getClientRects().length > 0 && text.scrollWidth > text.clientWidth)
+              out.push(`pill: ${text.textContent}`)
+          return out
+        })
+        // A phone has not the room for every word: there the field takes its column.
+        if (viewport.width >= TABLET_768.width) expect(cut).toEqual([])
+        expectNoHorizontalOverflow(await page.horizontalOverflow(), 'words', viewport)
+      })
+
       test('a pill squeezed by a narrow bar comes back whole when it widens', async () => {
         if (viewport.width < 1440) return
         const page = await open(viewport)

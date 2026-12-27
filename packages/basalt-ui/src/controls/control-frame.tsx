@@ -13,6 +13,7 @@ import { controls } from '../core/messages/controls'
 import { home as homeMessages } from '../core/messages/home'
 import { Badge } from '../ui/badge'
 import { buttonVariants } from '../ui/button'
+import { FitWords } from '../core/fit-words'
 import type { ControlPresentation, ControlSize, FilterSpec } from './contract'
 import { useCensus } from './control-census'
 import { describeValue } from './option-text'
@@ -31,6 +32,14 @@ const WIDTH: Record<ControlPresentation, string> = {
   row: 'w-full',
   inline: 'w-32 max-w-full',
 }
+/** The same widths as a floor, for a field that grows to hold its placeholder. */
+const FLOOR: Record<ControlPresentation, string> = {
+  pill: 'min-w-[min(11rem,100%)]',
+  row: 'w-full',
+  inline: 'min-w-[min(8rem,100%)]',
+}
+/** The text and select kinds; a number field's steppers take room this does not count. */
+const PLACEHOLDER_KINDS: ReadonlySet<string> = new Set(['string', 'enum', 'multi'])
 /** A segmented group sizes to its labels; only a `row` stretches it to the column. */
 const SEGMENTED_WIDTH: Record<ControlPresentation, string> = {
   ...WIDTH,
@@ -71,7 +80,17 @@ export function ControlFrame({ spec, className, input: draw }: ControlFrameProps
   const title = t('common.overridesGlobal', describeValue(spec, inherited, format))
   const row = presentation === 'row'
 
-  const input = draw({
+  // A row already takes the column; anywhere else a written placeholder sets the field's width.
+  const words =
+    !row &&
+    PLACEHOLDER_KINDS.has(spec.handle.kind) &&
+    spec.as !== 'segmented' &&
+    spec.as !== 'slider' &&
+    spec.as !== 'date-stepper'
+      ? spec.placeholder
+      : undefined
+
+  const drawn = draw({
     spec,
     value,
     onChange: set,
@@ -79,8 +98,21 @@ export function ControlFrame({ spec, className, input: draw }: ControlFrameProps
       spec.handle.clear()
     },
     size: SIZE[presentation],
-    className: (spec.as === 'segmented' ? SEGMENTED_WIDTH : WIDTH)[presentation],
+    className:
+      words === undefined
+        ? (spec.as === 'segmented' ? SEGMENTED_WIDTH : WIDTH)[presentation]
+        : 'w-full',
   })
+  const input =
+    words === undefined ? (
+      drawn
+    ) : (
+      <div className={cn('flex max-w-full flex-col', FLOOR[presentation])}>
+        <FitWords words={words} size={SIZE[presentation]} pad="ps-4 pe-10">
+          {drawn}
+        </FitWords>
+      </div>
+    )
 
   const badge = overrides && (
     <span data-slot="override-badge" title={title} className="inline-flex shrink-0">

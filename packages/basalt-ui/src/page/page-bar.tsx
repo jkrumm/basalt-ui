@@ -14,6 +14,7 @@ import { requestMainFocus } from '../common/focus'
 import { cn } from '../core/cn'
 import { commitsDraft } from '../core/commit-key'
 import { useDebouncedCallback } from '../core/debounce'
+import { FitWords } from '../core/fit-words'
 import { AppLink } from '../core/link'
 import { page } from '../core/messages/page'
 import { SlotHomeContext } from '../core/slot-home'
@@ -438,16 +439,26 @@ function SearchBox({ search, className }: { search: PageSearch; className: strin
       }}
     />
   )
+  const placeholder = search.placeholder ?? search.label
   return (
-    <div ref={box} data-slot="page-bar-search" className={className}>
-      {search.attached === undefined ? (
-        field
-      ) : (
-        <InputGroup>
-          {field}
-          <AttachedButton attached={search.attached} />
-        </InputGroup>
-      )}
+    <div ref={box} data-slot="page-bar-search" className={cn('flex-col', className)}>
+      <FitWords
+        // The joined button takes its own room beside the words.
+        words={
+          search.attached === undefined ? placeholder : `${placeholder}    ${search.attached.label}`
+        }
+        size="md"
+        pad="ps-8 pe-12"
+      >
+        {search.attached === undefined ? (
+          field
+        ) : (
+          <InputGroup>
+            {field}
+            <AttachedButton attached={search.attached} />
+          </InputGroup>
+        )}
+      </FitWords>
     </div>
   )
 }
@@ -731,7 +742,7 @@ export function PageBar<K extends string = string, L extends string = string>({
             className="ms-auto flex flex-auto flex-nowrap items-center justify-end gap-2 *:shrink-0 has-[[data-slot=filter-pills]]:min-w-0"
           >
             {search !== undefined && (
-              <SearchBox search={search} className="hidden w-56 shrink-0 @wide:block" />
+              <SearchBox search={search} className="hidden max-w-96 min-w-56 shrink-0 @wide:flex" />
             )}
             {!isEmptySlot(controls) && (
               // Pills take the room left and fold to it; a lone trigger keeps its own width beside the search.
@@ -771,7 +782,7 @@ export function PageBar<K extends string = string, L extends string = string>({
           data-slot="page-bar-search-line"
           className="flex items-center gap-2 @wide:hidden in-data-fill:px-[max(var(--basalt-page-gutter,0px),--spacing(1))] in-data-fill:pt-2"
         >
-          <SearchBox search={search} className="min-w-0 flex-1" />
+          <SearchBox search={search} className="flex min-w-0 flex-1" />
           {/* Beside the search, where there is room: in the band it would cut the tabs. */}
           {layout !== undefined && <LayoutMenu layout={layout} />}
         </div>

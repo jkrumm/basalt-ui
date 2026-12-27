@@ -10,3 +10,4 @@
 @source '../../../src/core/panel.tsx';
 @source '../../../src/controls';
 @source '../../../src/page/{layout-toggle,page,page-bar,page-tabs,tabs-scroller}.tsx';
+@source '../../../src/core/fit-words.tsx';

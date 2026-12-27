@@ -143,8 +143,8 @@ function Pill({ spec, size }: { spec: AnySpec; size: 'sm' | 'md' }): ReactElemen
             variant="secondary"
             size={size}
             aria-label={name}
-            // Two written-out dates are longer than a label: the wider cap keeps the end day whole.
-            className={spec.handle.kind === 'range' ? 'max-w-80' : 'max-w-56'}
+            // A written label with its value, or two written-out dates, stay whole up to this cap.
+            className="max-w-80"
           />
         }
       >

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A page bar search and a control with a placeholder grow to hold it instead of cutting it, and a filter pill keeps a long label with its value whole.
+time: 2026-12-27T19:05:40.385215+01:00
+custom:
+    Issues: "12293"
