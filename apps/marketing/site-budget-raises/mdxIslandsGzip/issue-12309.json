@@ -1,0 +1,4 @@
+{
+  "by": 35400,
+  "reason": "Issue 12309: Select runs on UI SDK, so the islands that draw one carry UI SDK popup code beside Base UI's until the last popup group has moved (sdk-base-out lowers it): CI measure 34799 B over the ceiling before this raise, after the Tabs and Accordion move"
+}
