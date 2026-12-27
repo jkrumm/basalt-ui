@@ -12,6 +12,7 @@ import { AiCard } from './ai-card'
 import { Thread } from './chat-thread'
 import { toCsv } from './export'
 import { LinesForm } from './field-array'
+import { DrillMap } from './treemap-drill'
 
 const realFetch = window.fetch
 const realGlobalFetch = globalThis.fetch
@@ -141,5 +142,32 @@ describe('localise-app recipe', () => {
     expect(set).toEqual(['fr'])
     expect(i18n.locale).toBe('fr')
     if (before.locale) i18n.loadAndActivate(before)
+  })
+})
+
+describe('treemap-drill recipe', () => {
+  const data = [
+    { group: 'North', part: 'Alpha', open: false, size: 40 },
+    { group: 'North', part: 'Alpha', open: true, size: 10 },
+    { group: 'South', part: 'Beta', open: false, size: 20 },
+  ]
+  const tiles = (el: HTMLElement) =>
+    el.querySelectorAll('rect[data-ts-key^="basalt-treemap:node"]:not([data-ts-key$=":ring"])')
+
+  test('Enter on a tile opens its group over its parts, All goes back', async () => {
+    const { container } = render(
+      <div data-motion="reduced">
+        <DrillMap data={data} />
+      </div>,
+    )
+    await waitFor(() => expect(tiles(container)).toHaveLength(3))
+    const chart = container.querySelector('svg[tabindex]') as SVGSVGElement
+    fireEvent.focusIn(chart)
+    fireEvent.keyDown(chart, { key: 'ArrowRight' })
+    fireEvent.keyDown(chart, { key: 'Enter' })
+    await waitFor(() => expect(tiles(container)).toHaveLength(2))
+    expect(screen.getByRole('navigation', { name: 'Breadcrumb' }).textContent).toContain('/ North')
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    await waitFor(() => expect(tiles(container)).toHaveLength(3))
   })
 })
