@@ -2,14 +2,14 @@
  * The page bar's tabs home. The tabs stay on the band's one line and scroll sideways; from the
  * `regular` container tier an arrow sits on each edge of the tab list that has more behind it, so a
  * mouse without a sideways wheel reaches every tab. Below that tier a finger scrolls, and each edge
- * with tabs behind it fades so a cut tab reads as more. The arrows are for a pointer alone: the arrow keys of the tab
+ * with tabs behind it fades so a cut tab reads as more. A count an edge would cut is not drawn. The arrows are for a pointer alone: the arrow keys of the tab
  * list already walk every tab into view.
  */
 import { useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { cn } from '../core/cn'
-import { revealShift } from '../core/reveal-in-strip'
+import { revealShift, stripWindow } from '../core/reveal-in-strip'
 import { buttonVariants } from '../ui/button'
 
 /** The edges of the tab list with tabs behind them, as offsets into the home; `null`: none. */
@@ -34,6 +34,22 @@ function measure(home: HTMLElement): Cut {
   return {
     left: from > 1 ? box.left - origin : null,
     right: from + list.clientWidth < list.scrollWidth - 1 ? box.right - origin : null,
+  }
+}
+
+/**
+ * Marks each count that an edge of the strip would cut, so it draws whole or not at all: a half
+ * count reads as another number. An edge with tabs behind it keeps the list's padding, or scroll
+ * padding, free for its fade or arrow.
+ */
+function markCounts(list: HTMLElement, cut: Cut): void {
+  const view = list.getBoundingClientRect()
+  const clear = stripWindow(list)
+  const left = cut.left === null ? view.left : clear.left
+  const right = cut.right === null ? view.right : clear.right
+  for (const count of list.querySelectorAll('[data-badge="count"]')) {
+    const own = count.getBoundingClientRect()
+    count.toggleAttribute('data-cut', own.left < left - 0.5 || own.right > right + 0.5)
   }
 }
 
@@ -104,6 +120,7 @@ export function TabsScroller({
       const tab = selectedOf(home)
       seen = list === null || tab === null ? undefined : { tab, cut: revealShift(list, tab) !== 0 }
       const next = measure(home)
+      if (list !== null) markCounts(list, next)
       setCut((last) => (last.left === next.left && last.right === next.right ? last : next))
     }
     // Runs on a change of the tabs or the strip, never on a scroll: a tab the reader scrolled away
@@ -145,7 +162,7 @@ export function TabsScroller({
       data-more-left={cut.left === null ? undefined : ''}
       // The list keeps an arrow's width as scroll padding, so a tab the keys reach is not under one;
       // below `regular` it keeps the fades' width free instead. The start fades once tabs sit behind it.
-      className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:data-more-left:mask-[linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4 @max-regular:[&_[data-slot=tabs-list]]:scroll-ps-6"
+      className="relative flex min-w-0 shrink-[999] @regular:min-w-32 @regular:[&_[data-slot=tabs-list]]:scroll-px-12 @max-regular:mask-[linear-gradient(to_right,black_calc(100%-1rem),transparent)] @max-regular:data-more-left:mask-[linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-1rem),transparent)] @max-regular:[&_[data-slot=tabs-list]]:pe-4 @max-regular:[&_[data-slot=tabs-list]]:scroll-ps-6 [&_[data-cut]]:opacity-0"
     >
       {children}
       {cut.left !== null && (
