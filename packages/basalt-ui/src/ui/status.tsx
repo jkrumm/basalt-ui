@@ -46,7 +46,7 @@ export const swatchVariants = cva('inline-block size-2.5 shrink-0 rounded-chip b
  * @example
  * swatchButtonVariants() // class string for a hand-built dot control
  */
-export const swatchButtonVariants = cva(
+export const swatchButtonVariants = /* @__PURE__ */ cva(
   'relative inline-block size-2.5 shrink-0 rounded-full border-0 bg-(--swatch) p-0 align-middle focus-ring after:absolute after:top-1/2 after:left-1/2 after:size-6 after:-translate-1/2 pointer-coarse:after:size-11 data-disabled:opacity-50 disabled:opacity-50 forced-colors:border forced-colors:border-current',
 )
 
