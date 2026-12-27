@@ -5,13 +5,14 @@ import { useId } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { ChoiceCard } from './choice-card'
-import type { ChoiceOption, ChoiceVariant } from './radio-group'
+import type { ChoiceOption, ChoiceOrientation, ChoiceVariant } from './radio-group'
 
 /**
  * The `CheckboxGroup` cva table. `list` stacks the options with one gap, wide enough on a coarse
  * pointer that no two 44 px hit areas overlap; `card` stacks choice cards; `tile` lays them in a
- * wrapping grid for options with a preview. Display belongs to the table, so a caller never
- * re-lays the group out.
+ * wrapping grid for options with a preview. `orientation: 'horizontal'` puts cards and tiles in one
+ * row of equal columns in a `@wide` box, and in two or three columns below it. Display belongs
+ * to the table, so a caller never re-lays the group out.
  *
  * @example
  * checkboxGroupVariants({ variant: 'card' }) // class string for a hand-built wrapper
@@ -20,11 +21,27 @@ export const checkboxGroupVariants = cva('', {
   variants: {
     variant: {
       list: 'flex flex-col gap-2 pointer-coarse:gap-7',
-      card: 'flex flex-col gap-2',
-      tile: 'grid grid-cols-1 gap-2 @narrow:grid-cols-2 @regular:grid-cols-3 @wide:grid-cols-4',
+      card: '',
+      tile: '',
     },
+    orientation: { vertical: '', horizontal: '' },
   },
-  defaultVariants: { variant: 'list' },
+  compoundVariants: [
+    { variant: 'card', orientation: 'vertical', className: 'flex flex-col gap-2' },
+    {
+      variant: 'tile',
+      orientation: 'vertical',
+      className:
+        'grid grid-cols-1 gap-2 @narrow:grid-cols-2 @regular:grid-cols-3 @wide:grid-cols-4',
+    },
+    {
+      variant: ['card', 'tile'],
+      orientation: 'horizontal',
+      className:
+        'grid grid-cols-1 gap-2 @narrow:grid-cols-2 @regular:grid-cols-3 @wide:grid-flow-col @wide:auto-cols-fr @wide:grid-cols-none',
+    },
+  ],
+  defaultVariants: { variant: 'list', orientation: 'vertical' },
 })
 
 /**
@@ -54,6 +71,8 @@ export type CheckboxGroupProps = Layout<BaseCheckboxGroup.Props> & {
   options?: readonly ChoiceOption[]
   /** `list` (default) is plain rows; `card` and `tile` draw each option as a `ChoiceCard`. Needs `options`. */
   variant?: ChoiceVariant
+  /** `horizontal` lays cards and tiles in one row of equal columns, two or three below `@wide`. No effect on `list`. */
+  orientation?: ChoiceOrientation
 }
 export type CheckboxProps = Layout<Omit<BaseCheckbox.Root.Props, 'children'>>
 
@@ -61,7 +80,8 @@ export type CheckboxProps = Layout<Omit<BaseCheckbox.Root.Props, 'children'>>
  * A group of checkboxes on Base UI: the value is the list of checked options' `value`s. Works with
  * no provider and joins a Base UI `Field` when wrapped in one. Name each checkbox with a wrapping
  * `<label>`, or give `options` and each row is labelled and described for you. `variant="card"` or
- * `"tile"` draws the options as selectable cards.
+ * `"tile"` draws the options as selectable cards, and `orientation="horizontal"` puts them side by
+ * side.
  *
  * @example
  * <CheckboxGroup value={tags} onValueChange={setTags} aria-label="Tags"
@@ -74,16 +94,20 @@ export type CheckboxProps = Layout<Omit<BaseCheckbox.Root.Props, 'children'>>
 export function CheckboxGroup({
   className,
   variant = 'list',
+  orientation = 'vertical',
   options,
   children,
   ...props
 }: CheckboxGroupProps): ReactElement {
+  // A tile grid and a horizontal row key their columns on the width their box is given, so they
+  // sit in a size container. That box takes `className`, so a caller's width is the one measured.
+  const contained = variant === 'tile' || (variant === 'card' && orientation === 'horizontal')
   const group = (
     <BaseCheckboxGroup
       {...props}
       data-slot="checkbox-group"
       data-variant={variant}
-      className={cn(checkboxGroupVariants({ variant }), className)}
+      className={cn(checkboxGroupVariants({ variant, orientation }), !contained && className)}
     >
       {options === undefined
         ? children
@@ -92,8 +116,7 @@ export function CheckboxGroup({
           ))}
     </BaseCheckboxGroup>
   )
-  // The tile grid keys its columns on the width its box is given, so it sits in a size container.
-  return variant === 'tile' ? <div className="@container min-w-0">{group}</div> : group
+  return contained ? <div className={cn('@container min-w-0', className)}>{group}</div> : group
 }
 
 /**

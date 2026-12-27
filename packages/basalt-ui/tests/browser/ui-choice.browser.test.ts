@@ -44,8 +44,10 @@ const hitsOf = (page: LayoutPage): Promise<Hit[]> =>
         const cy = rect.y + rect.height / 2
         const hw = Math.max(rect.width, Number.isNaN(w) ? 0 : w)
         const hh = Math.max(rect.height, Number.isNaN(h) ? 0 : h)
+        // A card's radio takes no test id of its own; its title names it.
+        const title = document.getElementById(el.getAttribute('aria-labelledby') ?? '')?.textContent
         return {
-          testid: el.dataset['testid'] ?? '',
+          testid: el.dataset['testid'] ?? `uc-radio-row-${title}`,
           drawn: [rect.width, rect.height] as [number, number],
           hit: [hw, hh] as [number, number],
           box: new DOMRect(cx - hw / 2, cy - hh / 2, hw, hh),
@@ -76,6 +78,9 @@ describe('RadioGroup and Switch', () => {
             'uc-switch-sync',
             'uc-switch-beta',
             'uc-switch-lock',
+            ...['Draft', 'Review', 'Approve', 'Build', 'Ship', 'Watch'].map(
+              (title) => `uc-radio-row-${title}`,
+            ),
           ])
           for (const { testid, drawn, hit } of hits) {
             const radio = testid.startsWith('uc-radio')
@@ -120,6 +125,32 @@ describe('RadioGroup and Switch', () => {
       })
     }
   }
+
+  describe('a row of six cards', () => {
+    /** The cards' tops and widths, in DOM order. */
+    const cards = (page: LayoutPage): Promise<{ top: number; width: number }[]> =>
+      page.raw.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="uc-row"] [data-slot="choice-card"]')].map(
+          (el) => {
+            const { top, width } = el.getBoundingClientRect()
+            return { top: Math.round(top), width: Math.round(width) }
+          },
+        ),
+      )
+
+    test('one row of equal columns at 1280 px', async () => {
+      const page = await open({ name: 'desktop 1280', width: 1280, height: 800 }, 'fine')
+      const found = await cards(page)
+      expect(found).toHaveLength(6)
+      expect(new Set(found.map((c) => c.top)).size).toBe(1)
+      expect(new Set(found.map((c) => c.width)).size).toBe(1)
+    })
+
+    test('wraps on a phone', async () => {
+      const page = await open(PHONE, 'coarse')
+      expect(new Set((await cards(page)).map((c) => c.top)).size).toBeGreaterThan(1)
+    })
+  })
 
   describe('keyboard, desktop fine pointer', () => {
     test('arrow keys move the selection in DOM order and wrap', async () => {

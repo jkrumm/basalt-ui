@@ -7,4 +7,5 @@
 @source './ui-choice-fixture.tsx';
 @source '../../../src/ui/radio-group.tsx';
 @source '../../../src/ui/switch.tsx';
+@source '../../../src/ui/choice-card.tsx';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';

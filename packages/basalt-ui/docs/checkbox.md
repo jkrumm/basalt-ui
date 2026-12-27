@@ -21,13 +21,15 @@ drawn by the part; children are not accepted.
 A group of checkboxes on Base UI: the value is the list of checked options' `value`s. Works with
 no provider and joins a Base UI `Field` when wrapped in one. Name each checkbox with a wrapping
 `<label>`, or give `options` and each row is labelled and described for you. `variant="card"` or
-`"tile"` draws the options as selectable cards.
+`"tile"` draws the options as selectable cards, and `orientation="horizontal"` puts them side by
+side.
 
 ```ts
-CheckboxGroup({ className, variant, options, children, ...props }: CheckboxGroupProps): ReactElement
+CheckboxGroup({ className, variant, orientation, options, children, ...props }: CheckboxGroupProps): ReactElement
   className?: string  // Layout only (`w-full`, `max-w-sm`, `mt-2`)
   options?: readonly ChoiceOption[]  // The choices, each a row with its label and description
   variant?: ChoiceVariant  // `list` (default) is plain rows; `card` and `tile` draw each option as a `ChoiceCard`
+  orientation?: ChoiceOrientation  // `horizontal` lays cards and tiles in one row of equal columns, two or three below `@wide`
 ```
 
 ### `Checkbox`
@@ -42,6 +44,7 @@ Checkbox({ className, ...props }: CheckboxProps): ReactElement
 Part `checkbox-group`.
 
 - `variant`: `list`, `card`, `tile` (default `list`)
+- `orientation`: `vertical`, `horizontal` (default `vertical`)
 
 ## `checkboxVariants`
 

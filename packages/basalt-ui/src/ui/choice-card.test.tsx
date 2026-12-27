@@ -56,6 +56,22 @@ describe('choice-card', () => {
     expect(container.querySelector('[data-slot="radio-group"]')?.className).toContain('grid')
   })
 
+  test('the caller width sits on the box a horizontal row measures', () => {
+    const { container } = render(
+      <RadioGroup
+        variant="card"
+        orientation="horizontal"
+        aria-label="Plan"
+        className="max-w-sm"
+        options={plans}
+      />,
+    )
+    const group = container.querySelector('[data-slot="radio-group"]')
+    expect(group?.parentElement?.className).toContain('@container')
+    expect(group?.parentElement?.className).toContain('max-w-sm')
+    expect(group?.className).not.toContain('max-w-sm')
+  })
+
   test('a disabled option stays disabled in the card', () => {
     const { getByRole } = render(
       <RadioGroup
