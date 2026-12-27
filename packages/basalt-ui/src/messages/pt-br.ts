@@ -712,6 +712,7 @@ export const ptBR: BasaltMessages = {
   'shell.settings': 'Configurações',
   'shell.paletteHint': 'Digite um comando ou uma página',
   'shell.searchCommands': 'Buscar comandos',
+  'shell.preview': 'Pré-visualização do resultado',
   'shell.commandPalette': 'Paleta de comandos',
   'shell.keyboardShortcuts': 'Atalhos de teclado',
   'shell.pressToOpen': 'Pressione ? para abrir esta lista.',

@@ -22,10 +22,11 @@ import type { Action } from '../../core/action'
 import { isApplePlatform } from '../../core/chord'
 import { ChordKeys } from '../../core/chord-keys'
 import { LabelText } from '../../core/label-text'
+import { Marked } from '../../core/marked'
 import type { CommandPaletteProps } from './command-palette'
 import { SHELL_TOGGLE_RAIL, commandLabel, groupName, paletteName } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
-import type { PaletteRow, PaletteSource, ShownResult } from './palette-sources'
+import type { PaletteResult, PaletteRow, PaletteSource, ShownResult } from './palette-sources'
 import { defaultRank, orderByMatch } from './rank'
 import type { PaletteItem } from './rank'
 import { groupOf } from './shortcut-rows'
@@ -48,13 +49,13 @@ function focusSearch(): HTMLElement | null {
 
 /** A record row (a source's result, or a row of an app group) as the list draws and chooses it. */
 type RecordRow = {
-  row: Pick<ShownResult, 'kind' | 'reference' | 'actions'>
+  row: Omit<PaletteResult, 'to'>
   choose: () => void
 }
 
 type CommandPaletteViewProps = Pick<
   CommandPaletteProps,
-  'rank' | 'placeholder' | 'present' | 'sources' | 'groups'
+  'rank' | 'placeholder' | 'present' | 'sources' | 'groups' | 'mark' | 'preview'
 > & {
   open: boolean
   setOpen: (open: boolean) => void
@@ -76,6 +77,8 @@ export function CommandPaletteView({
   present,
   sources = NO_SOURCES,
   groups,
+  mark = false,
+  preview,
 }: CommandPaletteViewProps): ReactElement {
   const t = useMessages(shell, common)
   const router = useRouter()
@@ -83,6 +86,8 @@ export function CommandPaletteView({
   const [listHost, setListHost] = useState<HTMLDivElement | null>(null)
   const [recentsVersion, setRecentsVersion] = useState(0)
   const highlighted = useRef<unknown>(undefined)
+  // The highlighted value again as state, for the preview alone: an app without one never re-renders.
+  const [previewed, setPreviewed] = useState<string | undefined>(undefined)
 
   // Every opening starts clean, whoever flips `open`: the chord, a row, or a controlling parent.
   useIsomorphicLayoutEffect(() => {
@@ -205,6 +210,12 @@ export function CommandPaletteView({
   const sheetPresent = useSheetPresent(present)
   // The section bar opens search as a sheet on any compact screen; `present="popup"` keeps the dialog.
   const phoneSheet = present !== 'popup' && (sheetPresent || sizeClass === 'compact')
+  // A preview takes the wide form from the expanded class (1200 px); narrower, the list stands alone.
+  const wide = preview !== undefined && !phoneSheet && sizeClass === 'expanded'
+  // The list and the popup take the height they are given, instead of the list's own cap.
+  const filled = phoneSheet || wide
+  const previewRow = previewed === undefined ? undefined : records.get(previewed)?.row
+  const markText = mark ? (text: string) => <Marked text={text} query={query} /> : undefined
 
   // In the sheet the list takes the free height, down through the body's padding to the sheet's edge.
   const body = (
@@ -224,6 +235,7 @@ export function CommandPaletteView({
         itemToStringValue={list.textOf}
         onItemHighlighted={(value) => {
           highlighted.current = value
+          if (preview !== undefined) setPreviewed(value)
         }}
       >
         <AutocompleteInput
@@ -237,7 +249,8 @@ export function CommandPaletteView({
           slot="autocomplete-content"
           className={cn(
             'relative overflow-y-auto outline-none',
-            phoneSheet ? 'min-h-0 flex-1 pb-2' : 'max-h-80',
+            filled ? 'min-h-0 flex-1' : 'max-h-80',
+            phoneSheet && 'pb-2',
           )}
           container={listHost ?? undefined}
           popupProps={{ role: 'presentation' }}
@@ -248,6 +261,7 @@ export function CommandPaletteView({
             kind="autocomplete"
             highlight={highlight}
             virtual={undefined}
+            mark={markText}
             checked={false}
             trailing={(option) => {
               const record = records.get(option.value)
@@ -278,17 +292,39 @@ export function CommandPaletteView({
           />
         </PopupFrame>
       </Autocomplete>
-      {/* The popup's positioner is pulled back into the flow: the palette is a list, not a dropdown. */}
+      {/* The wide form stands the list and the preview side by side at one height, so the palette
+          does not move as the highlight does. */}
       <div
-        ref={setListHost}
-        data-slot="command-palette-list"
         className={cn(
-          'mt-2 [&>*>*]:static! [&>*>*]:transform-none! [&>*>*]:translate-none!',
-          // The sheet's height runs through the portal's node and the positioner to the popup.
-          phoneSheet &&
-            'flex min-h-0 flex-1 flex-col [&>*]:flex [&>*]:min-h-0 [&>*]:flex-1 [&>*]:flex-col [&>*>*]:flex [&>*>*]:min-h-0 [&>*>*]:flex-1 [&>*>*]:flex-col',
+          wide ? 'mt-2 grid h-[min(30rem,60dvh)] grid-cols-2 grid-rows-1 gap-4' : 'contents',
         )}
-      />
+      >
+        {/* The popup's positioner is pulled back into the flow: the palette is a list, not a dropdown. */}
+        <div
+          ref={setListHost}
+          data-slot="command-palette-list"
+          className={cn(
+            '[&>*>*]:static! [&>*>*]:transform-none! [&>*>*]:translate-none!',
+            !wide && 'mt-2',
+            // The given height runs through the portal's node and the positioner to the popup.
+            filled &&
+              'flex min-h-0 flex-1 flex-col [&>*]:flex [&>*]:min-h-0 [&>*]:flex-1 [&>*]:flex-col [&>*>*]:flex [&>*>*]:min-h-0 [&>*>*]:flex-1 [&>*>*]:flex-col',
+          )}
+        />
+        {wide && (
+          <section
+            // A new row starts at its own top.
+            key={previewed}
+            data-slot="command-palette-preview"
+            aria-label={t('shell.preview')}
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region takes focus so the keyboard can scroll it
+            tabIndex={0}
+            className="min-h-0 min-w-0 overflow-y-auto border-l border-border pl-4 text-sm wrap-break-word"
+          >
+            {previewRow !== undefined && preview(previewRow, query.trim())}
+          </section>
+        )}
+      </div>
     </div>
   )
 
@@ -309,6 +345,7 @@ export function CommandPaletteView({
       {/* Anchored near the top, not centred: the list changes height with the query, the field stays put. */}
       <DialogContent
         title={paletteName(t)}
+        {...(wide && { size: 'wide' as const })}
         initialFocus={focusSearch}
         className="mt-[10dvh] max-h-[calc(90dvh-2rem)] self-start"
       >

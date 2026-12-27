@@ -696,6 +696,7 @@ export const zhHans: BasaltMessages = {
   'shell.settings': '设置',
   'shell.paletteHint': '输入命令或页面名称',
   'shell.searchCommands': '搜索命令',
+  'shell.preview': '结果预览',
   'shell.commandPalette': '命令面板',
   'shell.keyboardShortcuts': '键盘快捷键',
   'shell.pressToOpen': '按 ? 打开此列表。',

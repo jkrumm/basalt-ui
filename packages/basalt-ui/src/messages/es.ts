@@ -712,6 +712,7 @@ export const es: BasaltMessages = {
   'shell.settings': 'Ajustes',
   'shell.paletteHint': 'Escribe un comando o una página',
   'shell.searchCommands': 'Buscar comandos',
+  'shell.preview': 'Vista previa del resultado',
   'shell.commandPalette': 'Paleta de comandos',
   'shell.keyboardShortcuts': 'Atajos de teclado',
   'shell.pressToOpen': 'Pulsa ? para abrir esta lista.',

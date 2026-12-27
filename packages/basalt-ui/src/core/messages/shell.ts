@@ -29,6 +29,7 @@ export type ShellMessages = Record<
   | 'shell.settings'
   | 'shell.paletteHint'
   | 'shell.searchCommands'
+  | 'shell.preview'
   | 'shell.commandPalette'
   | 'shell.keyboardShortcuts'
   | 'shell.pressToOpen'
@@ -63,6 +64,7 @@ export const shell = {
   'shell.settings': 'Settings',
   'shell.paletteHint': 'Type a command or a page',
   'shell.searchCommands': 'Search commands',
+  'shell.preview': 'Result preview',
   'shell.commandPalette': 'Command palette',
   'shell.keyboardShortcuts': 'Keyboard shortcuts',
   'shell.pressToOpen': 'Press ? to open this list.',

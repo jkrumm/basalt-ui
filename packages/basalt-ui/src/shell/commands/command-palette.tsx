@@ -1,5 +1,5 @@
 import { lazy, Suspense, useContext, useEffect, useState } from 'react'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import type { OverlayPresent } from '../../ui/overlay-presenter'
 import { RailControlProvider } from '../parts/grid'
@@ -7,7 +7,7 @@ import { currentArea } from './area'
 import { useChordBindings, usePaletteKeys } from './bindings'
 import { SHELL_PALETTE } from './define-commands'
 import type { CommandSet } from './define-commands'
-import type { PaletteGroup, PaletteSource } from './palette-sources'
+import type { PaletteGroup, PaletteResult, PaletteSource } from './palette-sources'
 import type { RankFn } from './rank'
 import { useRunnable } from './runnable'
 import { ShortcutOverlay } from './shortcut-overlay'
@@ -43,6 +43,17 @@ export type CommandPaletteProps = {
    * app filters and orders them, and an empty group is left out.
    */
   groups?: (query: string) => readonly PaletteGroup[]
+  /** Marks the typed words in each row's title and detail; `Marked` does the same in a preview. */
+  mark?: boolean
+  /**
+   * A pane beside the list for the highlighted row of `groups` or `sources`, called with that row and
+   * the trimmed query; a command row leaves it empty. The row's type leaves out `to` and `run`:
+   * the pane shows a record, choosing the row opens it. It gives the palette its wide form from a
+   * 1200 px viewport: a wide dialog of one height, the pane scrolling on its own while focus stays
+   * in the field. Below that, and in the sheet, the list stands alone. A source's remembered row
+   * carries only its text, so read anything else by `id`.
+   */
+  preview?: (row: Omit<PaletteResult, 'to'>, query: string) => ReactNode
 }
 
 /**
@@ -116,6 +127,8 @@ export function CommandPalette({
   present,
   sources,
   groups,
+  mark,
+  preview,
 }: CommandPaletteProps): ReactElement {
   const rail = useContext(RailControlProvider)
   const [own, setOwn] = useState(false)
@@ -176,6 +189,8 @@ export function CommandPalette({
             {...(present !== undefined && { present })}
             {...(sources !== undefined && { sources })}
             {...(groups !== undefined && { groups })}
+            {...(mark !== undefined && { mark })}
+            {...(preview !== undefined && { preview })}
           />
         </Suspense>
       )}

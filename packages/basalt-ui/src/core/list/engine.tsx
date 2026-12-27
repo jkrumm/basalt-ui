@@ -417,6 +417,8 @@ export type ListBodyProps<Value> = {
   trailing?: ((option: ListOption<Value>) => ReactNode) | undefined
   /** Called when a row is clicked, before Base UI selects it. */
   onRowClick?: ((option: ListOption<Value>) => void) | undefined
+  /** Draws a row's label and description text: the palette marks the searched words. */
+  mark?: ((text: string) => ReactNode) | undefined
 }
 
 type Heights = { row: number; tall: number; header: number }
@@ -493,6 +495,7 @@ export function OptionListBody<Value>({
   checked = true,
   trailing,
   onRowClick,
+  mark,
 }: ListBodyProps<Value>): ReactElement {
   const List = kind === 'combobox' ? BaseCombobox.List : BaseAutocomplete.List
   const Item = kind === 'combobox' ? BaseCombobox.Item : BaseAutocomplete.Item
@@ -540,6 +543,7 @@ export function OptionListBody<Value>({
           option={option}
           size={size}
           trailing={trailing?.(option)}
+          mark={mark}
           check={
             checked && kind === 'combobox' ? (
               <BaseCombobox.ItemIndicator render={<CheckMark />} />

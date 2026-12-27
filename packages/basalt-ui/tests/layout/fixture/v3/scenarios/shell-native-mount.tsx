@@ -16,6 +16,7 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
+import { Marked } from '../../../../../src/core/marked'
 import { Page } from '../../../../../src/page/page'
 import { PageBar } from '../../../../../src/page/page-bar'
 import { Section } from '../../../../../src/page/section'
@@ -121,6 +122,17 @@ const recentRows = (count: number) =>
     run: noop,
   }))
 
+const PASSAGE =
+  'The reader gets to the word Tablet only after a long run of words, which is why the passage is cut around it before it reaches the row.'
+
+const passageRows = Array.from({ length: 6 }, (_, i) => ({
+  id: `doc-${i}`,
+  title: `Notes on the Tablet layout, part ${i + 1}`,
+  detail: PASSAGE,
+  kind: 'Document',
+  run: noop,
+}))
+
 let root: Root | null = null
 
 export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<void> {
@@ -147,6 +159,22 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
         <Outlet />
         <CommandPalette
           commands={COMMANDS}
+          {...(options.palettePreview === true && {
+            mark: true,
+            groups: () => [{ label: 'Documents', rows: passageRows }],
+            preview: (row: { title: string }, query: string) => (
+              <>
+                <h3 className="font-medium">
+                  <Marked text={row.title} query={query} />
+                </h3>
+                {Array.from({ length: row.title.endsWith('1') ? 12 : 2 }, (_, i) => (
+                  <p key={i} className="mt-2 text-muted-foreground">
+                    <Marked text={PASSAGE} query={query} />
+                  </p>
+                ))}
+              </>
+            ),
+          })}
           {...(options.paletteRows !== undefined && {
             groups: () => [{ label: 'Recent', rows: recentRows(options.paletteRows ?? 0) }],
           })}
