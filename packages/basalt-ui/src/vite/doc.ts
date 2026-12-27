@@ -56,7 +56,8 @@ app with many lazy routes does not preload hundreds of small files. A first app 
 table stays under Vite's 500 kB chunk warning, and an app release leaves the vendor chunks cached. Parts
 that load on demand stay out of the first load, their engines and charts split by who imports them. A module
 with a top-level await, and every module that imports it, is left out of these chunks: a part loaded on
-demand imports from them, so an entry awaiting one would never finish. A Vite
+demand imports from them, so an entry awaiting one would never finish. The entry's own module is left out
+too, so the Vite build manifest keeps the entry chunk (index.html, isEntry) for a host that reads it. A Vite
 release whose rolldown is a release candidate (8.0.0) gets the vendor groups alone. An app that sets
 build.rolldownOptions.output.codeSplitting or manualChunks keeps its own, and a library build (build.lib)
 is left alone.

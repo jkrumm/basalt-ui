@@ -208,10 +208,29 @@ describe('first load', () => {
   it('what the entry imports of a group is one chunk, the lazy pages stay out', async () => {
     const out = (await build(config(lazyApp(), { build: { write: false } }))) as { output: Chunk[] }
     const entry = out.output.find((file) => file.isEntry)
-    expect(entry?.imports).toHaveLength(1)
-    const engines = out.output.find((file) => file.fileName === entry?.imports?.[0])
-    expect(engines?.fileName).toContain('engines-')
+    // The engines in one chunk; Vite's preload helper in another, apart from the entry's own module.
+    const names = entry?.imports?.map((name) => name.replace(/-[\w-]{8}\.js$/, '')).toSorted()
+    expect(names).toEqual(['assets/engines', 'assets/initial'])
+    const engines = out.output.find((file) => file.fileName.startsWith('assets/engines-'))
     expect(engines?.code).not.toContain('page')
+  })
+
+  it('the build manifest keeps the entry, with its own modules', async () => {
+    const app = lazyApp()
+    // A lazy page that awaits (so no group takes it) and loads its own part lazily shares Vite's
+    // preload helper with the entry from outside the groups.
+    writeFileSync(join(app.dir, 'src/deep.ts'), "import { a } from 'd3-a'\nconsole.log(a)\n")
+    appendFileSync(
+      join(app.dir, 'src/page-a.ts'),
+      "\nawait Promise.resolve()\nvoid import('./deep')\n",
+    )
+    await build(config(app, { build: { manifest: true } }))
+    const manifest = JSON.parse(read(app.dir, 'dist/.vite/manifest.json')) as Record<
+      string,
+      { isEntry?: boolean; imports?: string[] }
+    >
+    const entries = Object.entries(manifest).filter(([, record]) => record.isEntry)
+    expect(entries.map(([key]) => key)).toEqual(['index.html'])
   })
 
   it('an entry that awaits a lazy page at the top level still runs', async () => {

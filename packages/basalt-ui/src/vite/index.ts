@@ -32,6 +32,7 @@ import { asyncModules } from './async-modules'
 import { codeLanguagesPlugin } from './code-languages'
 import { appEjects, staleEjects } from './ejects'
 import type { AppEjects } from './ejects'
+import { entryModules } from './entry-modules'
 import {
   appImports,
   closureOf,
@@ -113,6 +114,7 @@ function ejectConfig(ejects: AppEjects): UserConfig | null {
  * imports back into one that imports it; a `maxSize` cut did, and on Vite 8.0.0 that app threw on
  * load. No group takes a module that evaluates asynchronously (async-modules.ts): a lazy chunk
  * imports back into the groups, and an entry that awaits one at the top level would never finish.
+ * No group takes the entry's own module either (entry-modules.ts): the manifest keeps its entry chunk.
  * An app that sets its own `codeSplitting` or `manualChunks` keeps its own; a library build keeps
  * one.
  */
@@ -126,11 +128,11 @@ const INITIAL = ['$initial' as const]
  * `tags` came with rolldown 1.0.0. A release candidate (Vite 8.0.0) ignores it, and a tagged group
  * would then take the lazy modules too, so there the vendor groups stand alone.
  */
-function chunkGroups(rolldownVersion: string, isAsync: (id: string) => boolean) {
+function chunkGroups(rolldownVersion: string, isApart: (id: string) => boolean) {
   const sync =
     (pattern?: RegExp) =>
     (id: string): boolean =>
-      (pattern?.test(id) ?? true) && !isAsync(id)
+      (pattern?.test(id) ?? true) && !isApart(id)
   const react = { name: 'react', test: sync(REACT_CHUNK), priority: 5 }
   const lazy = [
     { name: 'engines', test: sync(ENGINES_CHUNK), priority: 1, entriesAware: true },
@@ -157,7 +159,7 @@ function ownSplitting(output: unknown): boolean {
 function vendorChunks(
   options: { build?: { lib?: unknown; rolldownOptions?: { output?: unknown } } },
   rolldownVersion: string,
-  isAsync: (id: string) => boolean,
+  isApart: (id: string) => boolean,
 ): UserConfig | null {
   const { build } = options
   if (build?.lib !== undefined && build.lib !== false) return null
@@ -165,7 +167,7 @@ function vendorChunks(
   return {
     build: {
       rolldownOptions: {
-        output: { codeSplitting: { groups: chunkGroups(rolldownVersion, isAsync) } },
+        output: { codeSplitting: { groups: chunkGroups(rolldownVersion, isApart) } },
       },
     },
   }
@@ -235,8 +237,9 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
   let ejects: AppEjects = { installRoot: null, ejected: [] }
   let installed: InstalledConsumer[] = []
   let building = false
-  // Filled when the client's module graph is complete, read when its chunks are cut.
-  let awaiting = new Set<string>()
+  // The modules no group may take: filled when the client's module graph is complete, read when its
+  // chunks are cut.
+  let apart = new Set<string>()
 
   const main: Plugin = {
     name: 'basalt',
@@ -249,7 +252,7 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     configEnvironment(name, options, env) {
       return name === 'client' && env.command === 'build'
-        ? vendorChunks(options, this.meta.rolldownVersion, (id) => awaiting.has(id))
+        ? vendorChunks(options, this.meta.rolldownVersion, (id) => apart.has(id))
         : null
     },
     configResolved(config) {
@@ -264,7 +267,8 @@ export function basalt(options: BasaltOptions = {}): PluginOption[] {
     },
     buildEnd(error) {
       if (error === undefined && building && this.environment.name === 'client') {
-        awaiting = asyncModules(this)
+        // Spread, not `Set#union`: Vite 8 also runs on Node 20, which has none.
+        apart = new Set([...asyncModules(this), ...entryModules(this)])
       }
     },
     buildStart() {
