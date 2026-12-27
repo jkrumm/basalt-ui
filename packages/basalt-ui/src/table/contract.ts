@@ -197,6 +197,22 @@ export type KindColumn<T, Id extends string = string, V extends string = string>
   readonly __values?: V
 }
 
+/**
+ * Refuses a state handle whose codec holds a column, or a status option, the list does not have. A
+ * list with data-named ids (`string`) cannot be checked and takes any handle.
+ */
+export type CodecWithin<
+  K extends ColumnKeys,
+  C extends readonly KindColumn<never, string, string>[],
+> =
+  string extends ColumnIdOf<C>
+    ? unknown
+    : [keyof K] extends [ColumnIdOf<C>]
+      ? K extends Pick<ColumnKeysOf<C>, keyof K & ColumnIdOf<C>>
+        ? unknown
+        : { codecError: 'the codec holds an option its column does not have' }
+      : { codecError: 'the codec holds a column this table does not have' }
+
 /** The id union of a column list. */
 export type ColumnIdOf<C extends readonly KindColumn<never, string, string>[]> = C[number]['id']
 
@@ -405,6 +421,7 @@ export type UseDataTable<
   T,
   F extends readonly unknown[] = readonly [],
   C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[],
+  K extends ColumnKeys = ColumnKeysOf<C>,
 > = {
   id: string
   label: string
@@ -427,8 +444,12 @@ export type UseDataTable<
   data?: readonly T[] | undefined
   getRowId: (row: T) => string
   mode: Mode
-  /** The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the same columns. */
-  state?: StateHandle<TableState<ColumnKeysOf<C>>>
+  /**
+   * The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the columns, or
+   * over some of them (columns built from data beside fixed ones): a column the codec does not hold
+   * has no sort and no column filter.
+   */
+  state?: StateHandle<TableState<K>> & CodecWithin<NoInfer<K>, NoInfer<C>>
   phase?: Phase | QueryStateLike
   /**
    * The rows the page expects: a table that mounts loading draws this many skeleton rows, so the

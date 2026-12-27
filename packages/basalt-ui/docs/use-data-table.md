@@ -23,7 +23,7 @@ what `shot detect` reports of a column it hides, are in `col`.
 ## Signature
 
 ```ts
-useDataTable<T, const F extends readonly unknown[] = readonly [], C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[]>(options: UseDataTable<T, F, C> & { columns: readonly KindColumn<T, string, string>[]; }): DataTableInstance<T>
+useDataTable<T, const F extends readonly unknown[] = readonly [], C extends readonly KindColumn<T, string, string>[] = readonly KindColumn<T>[], K extends ColumnKeys = ColumnKeysOf<C>>(options: UseDataTable<T, F, C, K> & { columns: readonly KindColumn<T, string, string>[]; }): DataTableInstance<T>
   // either detail, detailById or onRowActivate + activeRowId
   id: string
   label: string
@@ -33,7 +33,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   data?: readonly T[]  // Optional while `phase` is a pending query: the table shows its loading phase until rows arrive
   getRowId: (row: T) => string
   mode: Mode
-  state?: StateHandle<TableState<ColumnKeysOf<C>>>  // The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the same columns
+  state?: StateHandle<TableState<K>> & CodecWithin<NoInfer<K>, NoInfer<C>>  // The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the columns, or over some of them (columns built from data beside fixed ones): a column the codec does not hold has no sort and no column filter
   phase?: Phase | QueryStateLike
   bodyRows?: number  // The rows the page expects: a table that mounts loading draws this many skeleton rows, so the frame does not jump when they arrive; default 6
   now?: number  // A fixed clock in epoch ms for the relative-time cells (a fixture, a test)
