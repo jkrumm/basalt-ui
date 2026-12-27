@@ -3569,6 +3569,11 @@ export function compileCartesian<T, X extends ChartX>(
         },
         yScaleOf: (s) => axes.scaleId(axes.onRight(s) ? 'right' : 'left'),
       })
+      // The inside y labels draw over the marks: a vertical rule through one breaks around it.
+      const ruleBreaks =
+        (xRefLines?.length ?? 0) > 0 && yInsideOf(laid, cls, axes.right !== null)
+          ? insideTickLines(captionContext().plotHeight)
+          : undefined
       return {
         marks: [
           ...under,
@@ -3582,12 +3587,13 @@ export function compileCartesian<T, X extends ChartX>(
             fraction: (x, at) => edgeFraction(model, x, at),
             // A turned domain has its lower value at the plot's top.
             top: axes.left.turned === true ? axes.left.domain[1] : Math.max(...axes.left.domain),
-            plotWidth: xPlotWidth,
+            plotWidth: ruleBreaks ? captionContext().plotWidth : xPlotWidth,
             blocked: hasXCaption
               ? (box) => captionContext().xBlocked(box) || captionContext().lineHits(box)
               : undefined,
             avoid: hasXCaption ? (box) => captionContext().xAvoid(box) : undefined,
-            plotHeight: hasXCaption ? captionContext().plotHeight : undefined,
+            plotHeight: hasXCaption || ruleBreaks ? captionContext().plotHeight : undefined,
+            breaks: ruleBreaks,
             domain: warpFor(axes.left.log, axes.left.turned).domain(axes.left.domain),
             unwarp: warpFor(axes.left.log, axes.left.turned).from,
           }),
