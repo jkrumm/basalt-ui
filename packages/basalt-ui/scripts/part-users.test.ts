@@ -55,6 +55,8 @@ describe('an Astro part', () => {
   test('a default import of its file counts under its name', () => {
     const text = `---\nimport SiteSearch from 'basalt-ui/astro/SiteSearch.astro'\n---\n<SiteSearch />`
     expect(names(text, 'a.astro')).toEqual(['SiteSearch'])
+    const nested = `---\nimport DataTable from 'basalt-ui/astro/mdx/DataTable.astro'\n---`
+    expect(names(nested, 'b.astro')).toEqual(['DataTable'])
   })
 })
 
@@ -76,6 +78,17 @@ describe('drawGraph', () => {
     const sheet = drawGraph([[entry, ['Rail', 'Sheet']]]).get('Sheet')
     expect(sheet?.drawnBy).toEqual(['Rail'])
     expect(sheet?.drawnIn['Rail']).toBe(join(dirname(rail), 'popup.tsx'))
+  })
+
+  test('a bare loader of a star barrel draws what the barrel re-exports', () => {
+    put('star/src/sheet.tsx', 'export function Sheet() {\n  return null\n}\n')
+    put('star/src/parts/index.ts', "export * from '../sheet'\n")
+    put('star/src/rail.tsx', "export const Rail = () => chunk(() => import('./parts'))\n")
+    const entry = put(
+      'star/src/index.ts',
+      "export { Rail } from './rail'\nexport { Sheet } from './sheet'\n",
+    )
+    expect(drawGraph([[entry, ['Rail', 'Sheet']]]).get('Sheet')?.drawnBy).toEqual(['Rail'])
   })
 
   test('a part drawn only inside another part is listed under that part', () => {
