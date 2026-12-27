@@ -1,0 +1,5 @@
+{
+  "by": 13952,
+  "reason": "sdk-meters: the table's meter kind draws the Meter part, now on UI SDK, so its own code counts both foundations until sdk-base-out lowers the ceiling.",
+  "repo": "basalt-ui"
+}

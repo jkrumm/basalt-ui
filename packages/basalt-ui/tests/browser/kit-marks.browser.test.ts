@@ -46,12 +46,12 @@ const marksIn = (page: LayoutPage, scope: string): Promise<Record<string, number
     }
     for (const area of document.querySelectorAll(root)) {
       for (const el of area.querySelectorAll<HTMLElement>(
-        '[data-slot="mini-bars"],[data-slot="sparkline"],[data-slot="meter"],[data-slot="ring"]',
+        '[data-slot="mini-bars"],[data-slot="sparkline"],[data-slot="meter"],[data-name="meter"],[data-slot="ring"]',
       )) {
         const box = el.getBoundingClientRect()
         if (box.width < 12 || box.height < 4) continue
         if ((el.getAttribute('aria-label') ?? '') === '') add('unnamed')
-        const slot = el.dataset['slot']!
+        const slot = (el.dataset['slot'] ?? el.dataset['name'])!
         if (slot === 'mini-bars') add(el.querySelector('[data-form]')!.getAttribute('data-form')!)
         else if (slot === 'meter') {
           if (el.dataset['form'] !== undefined) add(el.dataset['form'])

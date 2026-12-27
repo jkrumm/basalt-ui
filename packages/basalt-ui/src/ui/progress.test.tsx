@@ -17,7 +17,7 @@ describe('progress module', () => {
     const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>
       el.getAttribute('data-slot'),
     )
-    expect(slots).toEqual([...progressParts])
+    for (const slot of Object.values(progressParts)) expect(slots).toContain(slot)
   })
 
   test('server render keeps the slots', () => {
@@ -49,6 +49,17 @@ describe('Progress', () => {
     const bar = getByRole('progressbar')
     expect(bar.hasAttribute('data-indeterminate')).toBe(true)
     expect(bar.hasAttribute('aria-valuenow')).toBe(false)
+  })
+
+  test('a non-finite value is indeterminate, as null is, never 0 percent', () => {
+    const nan = render(<Progress value={Number.NaN} aria-label="Upload" />).container.querySelector(
+      '[role="progressbar"]',
+    )!
+    const none = render(<Progress value={null} aria-label="Upload" />).container.querySelector(
+      '[role="progressbar"]',
+    )!
+    expect(nan.getAttribute('aria-valuenow')).toBe(none.getAttribute('aria-valuenow'))
+    expect(nan.getAttribute('aria-valuenow')).not.toBe('0')
   })
 
   test('tone colors the fill, default accent', () => {

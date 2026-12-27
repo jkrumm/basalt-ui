@@ -6,6 +6,7 @@
  *
  * - `part-slot`: `data-slot` passed to a part imported from `basalt-ui`. The slot is the part's: UI SDK
  *   drops a passed one, and any other part loses the name its own styles and tests select.
+ * - `meter-strip`: a segments or parts meter is `data-name="meter"`; `data-slot="meter"` is UI SDK's scale root, which a selector on the old name also matches.
  *
  * A group adds one form with `oldNames({ slots, states, … })`.
  *
@@ -38,6 +39,18 @@ const partSlot: AstForm = {
     }
   },
 }
+
+/**
+ * The segments and parts meters are basalt's own marks, so `data-name`. A selector on `data-slot="meter"` also matches a
+ * scale meter, so a read of a scale warns too: point it at `data-name` only where it means a strip.
+ */
+const meterStrip: AstForm = oldNames({
+  id: 'meter-strip',
+  slots: ['meter'],
+  fix: 'A segments or parts meter is marked data-name="meter" now; data-slot="meter" is the scale root',
+  next: 'Select [data-name="meter"][data-form="parts"] (or data-form="segments") for a strip',
+  fixture: 'old-anatomy/meter-strip.tsx',
+})
 
 /** The names one group's move retires. */
 export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
@@ -82,6 +95,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot],
+    forms: [partSlot, meterStrip],
   },
 })

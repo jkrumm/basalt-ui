@@ -1,4 +1,4 @@
-import { Meter as BaseMeter } from '@base-ui/react/meter'
+import { Meter as UiMeter, MeterIndicator, MeterTrack } from '@ui-sdk/react/meter'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { useId } from 'react'
@@ -34,8 +34,12 @@ export const meterVariants = cva('flex w-full flex-col gap-1', {
   defaultVariants: { tone: 'neutral' },
 })
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const meterParts = ['meter'] as const
+/**
+ * Every part this module exports, by its name to the `data-slot` UI SDK gives it. Read by the generator for
+ * `SLOTS` and `UI_SDK_PARTS`. The track and indicator are UI SDK's inner slots, not exports of this module.
+ * The segment and parts strips are basalt's own marks: `data-name`.
+ */
+export const meterParts = { meter: 'meter' } as const
 
 /** One class string per tone, written out so the scanner sees each. */
 const ZONE_FILL: Record<Tone, string> = {
@@ -367,7 +371,7 @@ function SegmentMeter({
       {...props}
       {...stripProps(sentence, focus, chartRole)}
       aria-describedby={cause === undefined ? undefined : causeId}
-      data-slot="meter"
+      data-name="meter"
       data-form="segments"
       className={cn('flex w-full min-w-0 flex-col gap-1', focus && STRIP_RING, className)}
     >
@@ -429,7 +433,7 @@ function PartMeter({
     ...props,
     'aria-describedby':
       cause === undefined || (linked && focus === undefined) ? undefined : causeId,
-    'data-slot': 'meter',
+    'data-name': 'meter',
     'data-form': 'parts',
     className: cn(
       'flex w-full min-w-0 gap-1',
@@ -614,16 +618,18 @@ function ScaleMeter({
   const inline =
     bare !== true &&
     (layout ?? (target !== undefined && zones === undefined ? 'inline' : 'stacked')) === 'inline'
+  const { id, ...rest } = props
   return (
-    <BaseMeter.Root
-      {...props}
+    <UiMeter
+      {...rest}
+      {...(id === undefined ? {} : { id })}
+      data-name="meter"
       aria-label={sentence}
       value={present ? value : min}
       min={min}
       max={max}
       aria-describedby={cause === undefined ? undefined : causeId}
-      getAriaValueText={() => (active ? `${said}, ${active.label}` : said)}
-      data-slot="meter"
+      getValueLabel={() => (active ? `${said}, ${active.label}` : said)}
       data-form={bare === true ? 'bare' : undefined}
       data-layout={inline ? 'inline' : undefined}
       className={cn(
@@ -636,7 +642,7 @@ function ScaleMeter({
       )}
     >
       <div aria-hidden="true" className={cn('relative', inline && 'min-w-6 flex-1')}>
-        <BaseMeter.Track
+        <MeterTrack
           className={cn(
             'relative block w-full overflow-hidden bg-selected',
             bullet ? 'h-3 rounded-chip' : 'h-2 rounded-full',
@@ -662,7 +668,7 @@ function ScaleMeter({
           )}
           {zones === undefined ? (
             present && (
-              <BaseMeter.Indicator
+              <MeterIndicator
                 data-fill=""
                 // A bare bar has no readout to say the value, so a few percent of a narrow one keeps a stub.
                 className={cn(
@@ -700,7 +706,7 @@ function ScaleMeter({
               )}
             </svg>
           )}
-        </BaseMeter.Track>
+        </MeterTrack>
         {ticks?.map((tick) => (
           <span
             key={tick}
@@ -781,6 +787,6 @@ function ScaleMeter({
           <Cause id={causeId} cause={cause} />
         </div>
       )}
-    </BaseMeter.Root>
+    </UiMeter>
   )
 }

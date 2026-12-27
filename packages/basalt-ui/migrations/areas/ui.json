@@ -1641,6 +1641,17 @@
       "manual": true,
       "note": "a labelled CopyButton takes its name from common.copyNamed, so common.copy alone no longer changes it",
       "verify": "search your messages for common.copy"
+    },
+    {
+      "id": "ui-meter-strip-name",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/meter",
+      "to": "data-name=\"meter\" on a segments or parts meter; a scale meter keeps data-slot=\"meter\"",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "UI SDK gives the scale root its own data-slot, so basalt's segments and parts strips move to data-name. A Meter's track and indicator and a Progress's indicator now carry a data-slot too; no slot is renamed or removed otherwise",
+      "verify": "search your selectors and CSS for data-slot=\"meter\" with data-form=\"parts\" or \"segments\""
     }
   ],
   "tokens": {

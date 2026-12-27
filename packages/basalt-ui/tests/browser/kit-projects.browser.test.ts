@@ -139,7 +139,7 @@ describe('the projects table at 1800', () => {
         const figure = arrow.closest('[data-slot="table-figure"]')
         if (!/(up|down|unchanged) from/.test(figure?.textContent ?? '')) out.push('trend')
       }
-      for (const track of table.querySelectorAll('[data-slot="meter"][data-form="parts"]')) {
+      for (const track of table.querySelectorAll('[data-name="meter"][data-form="parts"]')) {
         if ((track.getAttribute('aria-label') ?? '') === '') out.push('meter')
       }
       for (const figure of table.querySelectorAll('[data-slot="table-figure"][data-tone]')) {

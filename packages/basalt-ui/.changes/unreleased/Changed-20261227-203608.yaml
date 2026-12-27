@@ -1,0 +1,3 @@
+kind: Changed
+body: Meter, Progress and Separator now run on UI SDK; their names, props and marks stay. A segments or parts meter marks itself data-name="meter" (its data-slot is UI SDK's scale root), and the track and indicator of a Meter and the indicator of a Progress gain a data-slot.
+time: 2026-12-27T20:36:08.340831+01:00

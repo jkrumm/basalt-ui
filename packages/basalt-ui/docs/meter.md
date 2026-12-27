@@ -77,4 +77,4 @@ Part `meter`.
 
 ## Slots
 
-- `meter`
+- `meter`, `data-name="meter"`

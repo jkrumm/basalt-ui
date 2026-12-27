@@ -1,7 +1,7 @@
-import { Separator as BaseSeparator } from '@base-ui/react/separator'
+import { Separator as UiSeparator } from '@ui-sdk/react/separator'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
 
 /**
@@ -22,17 +22,20 @@ export const separatorVariants = cva('shrink-0 bg-border', {
   defaultVariants: { orientation: 'horizontal' },
 })
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const separatorParts = ['separator'] as const
+/** Every part this module renders, by its name to the `data-slot` UI SDK gives it. Read by the generator for `SLOTS` and `UI_SDK_PARTS`. */
+export const separatorParts = { separator: 'separator' } as const
 
-export type SeparatorProps = Omit<BaseSeparator.Props, 'className' | 'children' | 'orientation'> &
+export type SeparatorProps = Omit<
+  ComponentProps<typeof UiSeparator>,
+  'className' | 'children' | 'orientation'
+> &
   VariantProps<typeof separatorVariants> & {
     /** Layout only (`my-4`, `mx-2`). The hairline belongs to the part. */
     className?: string
   }
 
 /**
- * A hairline between groups, on Base UI so it carries `role="separator"` and its orientation.
+ * A hairline between groups, on UI SDK so it carries `role="separator"` and its orientation.
  *
  * @useWhen a hairline divides two groups that are not already apart by a gap or a surface
  * @neverWhen a gap or a Section heading already separates them (a rule on top of it is noise)
@@ -43,10 +46,10 @@ export type SeparatorProps = Omit<BaseSeparator.Props, 'className' | 'children' 
  */
 export function Separator({ orientation, className, ...props }: SeparatorProps): ReactElement {
   return (
-    <BaseSeparator
+    <UiSeparator
       {...props}
+      data-name="separator"
       orientation={orientation ?? 'horizontal'}
-      data-slot="separator"
       className={cn(separatorVariants({ orientation }), className)}
     />
   )
