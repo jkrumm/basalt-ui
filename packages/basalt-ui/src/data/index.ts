@@ -3,6 +3,8 @@
 export { createQueryClient, shouldRetryQuery } from './query-client'
 export { optimistic } from './optimistic'
 export { unwrap } from './unwrap'
+// One phase for a part that several queries feed.
+export { combineQueries } from '../core/phase'
 export { keepShotState, shotState } from './shot-state'
 export { liveQuery } from './live/live-query'
 export type { Freshness } from './live/live-query'

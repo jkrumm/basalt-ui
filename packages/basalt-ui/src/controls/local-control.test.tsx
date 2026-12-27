@@ -4,10 +4,10 @@ import { ChartCard } from '../charts/parts/chart-card'
 import { externalField } from '../core/external-field'
 import { Input } from '../ui/input'
 import { ResetAll } from './control-frame'
-import { filterSlot } from './filter-slot'
+import { filters } from './filter-slot'
 import { FormField } from './form-field'
 import { useLocalControl } from './local-control'
-import { spec } from './spec'
+import { filter } from './spec'
 
 afterEach(cleanup)
 
@@ -53,7 +53,7 @@ describe('useLocalControl', () => {
         <ChartCard
           title="Throughput"
           chart={() => null}
-          controls={filterSlot([spec(window, 'Window', { as: 'segmented' })])}
+          controls={filters([filter(window, 'Window', { as: 'segmented' })])}
         />
       )
     }
@@ -145,7 +145,7 @@ describe('a list default in a widget or external multi', () => {
           empty
         </button>
         <output>{value.join()}</output>
-        <ResetAll specs={[spec(handle as never, 'Region', { options })]} />
+        <ResetAll specs={[filter(handle as never, 'Region', { options })]} />
       </>
     )
   }

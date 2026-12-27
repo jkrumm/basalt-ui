@@ -2,7 +2,7 @@
 name: ControlHome
 use when: 'you place controls in a surface that is not a slot of a composite (an aside, a sheet, a toolbar)'
 never when: 'you want a different look for one control: the home decides the look, never a prop'
-instead: [filterSlot, FilterSet]
+instead: [filters, FilterSet]
 subpath: basalt-ui/controls
 peers: []
 slots: []
@@ -10,7 +10,7 @@ slots: []
 
 # ControlHome
 
-Hosts controls and gives them the presentation of its `home`. A `FilterSet` or a `filterSlot`
+Hosts controls and gives them the presentation of its `home`. A `FilterSet` or a `filters`
 inside reads it; with no home around, a control is a `pill`. A home with nothing to draw renders
 nothing, so an empty slot leaves no gap. A control that sends a request and holds no stored value
 (an absolute volume sent on release) goes in `home="command"`: it is named by its own label, and
@@ -31,5 +31,5 @@ ControlHome({ home, children }: ControlHomeProps): ReactElement | null
 ## Example
 
 ```tsx
-<ControlHome home="aside">{filterSlot([spec(overview.field.q, 'Search')]).render()}</ControlHome>
+<ControlHome home="aside">{filters([filter(overview.field.q, 'Search')]).render()}</ControlHome>
 ```

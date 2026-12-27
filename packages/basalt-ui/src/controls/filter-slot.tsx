@@ -1,12 +1,12 @@
 /**
- * `filterSlot(specs)`: the typed-data channel a composite takes its controls through. A composite
+ * `filters(specs)`: the typed-data channel a composite takes its controls through. A composite
  * (`PageBar`, `Section`, `StatCard`, `ChartCard`, `DataPanel`, `AppShell globalControls`) gets a
  * `ControlsSlot`, never children, so a page author cannot hand it a raw `Select`. The slot draws
  * each spec with `ControlView`, which reads its presentation from the home around it; a pill home
  * folds several filters into a `FilterSet` and draws a lone enum filter as its input (in the page
  * bar, below the `@regular` container, behind the `Filters (n)` button).
  *
- * `filterSlot.custom(handle, label, render)` is the one escape: the author draws the input from the
+ * `filters.custom(handle, label, render)` is the one escape: the author draws the input from the
  * slot's `ControlBinding`, the slot keeps the label, the override cue and the reset. It is a seam:
  * `lint --stats` records each use in the app's `.basalt/record.txt`.
  */
@@ -37,16 +37,16 @@ import { describeValue } from './option-text'
 import { visibleOn } from './spec'
 
 /** The name an escape slot carries; `countEscapes` counts slots by it. */
-export const FILTER_SLOT_CUSTOM = 'filterSlot.custom'
+export const FILTERS_CUSTOM = 'filters.custom'
 
-/** A slot made by `filterSlot.custom`: a `ControlsSlot` that says it is an escape. */
+/** A slot made by `filters.custom`: a `ControlsSlot` that says it is an escape. */
 export type CustomControlsSlot = ControlsSlot & {
   readonly count: 1
-  readonly escape: typeof FILTER_SLOT_CUSTOM
+  readonly escape: typeof FILTERS_CUSTOM
   readonly handles: readonly { readonly key: string }[]
 }
 
-/** What `filterSlot.custom` hands its `render` beside the binding. */
+/** What `filters.custom` hands its `render` beside the binding. */
 export type CustomControlHome = {
   /** Unsets the field (`handle.clear()`). */
   clear(): void
@@ -160,7 +160,7 @@ function CustomView<T>({
       data-slot="control-view"
       data-source={source}
       data-presentation={presentation}
-      data-escape={FILTER_SLOT_CUSTOM}
+      data-escape={FILTERS_CUSTOM}
       className={cn('flex min-w-0 max-w-full gap-1.5', row ? 'flex-col' : 'flex-wrap items-center')}
     >
       <span
@@ -175,7 +175,7 @@ function CustomView<T>({
   )
 }
 
-/** What `filterSlot` takes beside its specs. */
+/** What `filters` takes beside its specs. */
 export type FilterSlotOptions = {
   /**
    * The rows the filters keep, of all. In the page bar three filters or more fold into one
@@ -194,13 +194,13 @@ export type FilterSlotOptions = {
  * `DataPanel`) takes widget specs only, so a global or page spec in a card slot is a type error.
  *
  * @useWhen you give a composite (`PageBar`, `Section`, a card) its controls
- * @neverWhen the control needs an input the kinds do not draw and is alone in its slot: use `filterSlot.custom` (beside other specs, `defineControlKind`); a static site's card holds only segmented views and switches: `toggleSlot` carries no other input
- * @instead FilterSet, spec, toggleSlot
+ * @neverWhen the control needs an input the kinds do not draw and is alone in its slot: use `filters.custom` (beside other specs, `defineControlKind`); a static site's card holds only segmented views and switches: `toggleSlot` carries no other input
+ * @instead FilterSet, filter, toggleSlot
  *
  * @example
- * <PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />
+ * <PageBar controls={filters([filter(overview.field.q, 'Search')])} />
  */
-export function filterSlot<
+export function filters<
   Scope extends FilterScope,
   // oxlint-disable-next-line typescript/no-explicit-any -- the concept's `FilterSpec<any>[]`: handles of different `T` share one list
   const S extends readonly FilterSpec<any, Scope>[],
@@ -228,15 +228,15 @@ export function filterSlot<
  * The counted escape: one control bound to `handle`, its input drawn by `render`. The slot keeps the
  * label, the `Local` cue and the reset, so the escape cannot drop the override. Every use is a
  * line of the app's record (`lint --stats`). The slot is the control alone: beside other specs in a
- * filter list, a one-off control is a `defineControlKind` used once (`spec(handle, label, { as: kind })`).
+ * filter list, a one-off control is a `defineControlKind` used once (`filter(handle, label, { as: kind })`).
  *
  * @useWhen no kind draws the input you need and the control still has to keep its URL state and cue, alone in its slot
- * @neverWhen a kind or an `as` hint draws it (use `filterSlot` with a `spec`), or the control shares a filter list (use `defineControlKind`)
+ * @neverWhen a kind or an `as` hint draws it (use `filters` with a `filter`), or the control shares a filter list (use `defineControlKind`)
  *
  * @example
- * filterSlot.custom(globals.field.range, 'Range', (bind) => <MyPicker {...bind} />)
+ * filters.custom(globals.field.range, 'Range', (bind) => <MyPicker {...bind} />)
  */
-filterSlot.custom = function custom<T>(
+filters.custom = function custom<T>(
   handle: ControlHandle<T>,
   label: string,
   render: (bind: ControlBinding<T>, home: CustomControlHome) => ReactNode,
@@ -245,12 +245,12 @@ filterSlot.custom = function custom<T>(
     kind: 'controls-slot',
     count: 1,
     handles: [handle],
-    escape: FILTER_SLOT_CUSTOM,
+    escape: FILTERS_CUSTOM,
     render: () => <CustomView handle={handle} label={label} render={render} />,
   }
 }
 
-/** How many of `slots` are the app's own `filterSlot.custom`. The fixtures read this. */
+/** How many of `slots` are the app's own `filters.custom`. The fixtures read this. */
 export function countEscapes(slots: readonly ControlsSlot[]): number {
-  return slots.filter((s) => (s as { escape?: unknown }).escape === FILTER_SLOT_CUSTOM).length
+  return slots.filter((s) => (s as { escape?: unknown }).escape === FILTERS_CUSTOM).length
 }

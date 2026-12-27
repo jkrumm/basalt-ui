@@ -10,11 +10,11 @@ The query and the filter are in `src/queries/deploys.ts`.
 ```tsx
 import { useQuery } from '@tanstack/react-query'
 import { CardFigure, CardFooter, CardStrip, CardTabs, DataPanel, frameTabs } from 'basalt-ui/cards'
-import { spec } from 'basalt-ui/controls'
+import { filter } from 'basalt-ui/controls'
 import { Card, CardBand, CardPhase, Inset } from 'basalt-ui/ui/card'
 import { deployFilters, deploysQuery } from '../queries/deploys'
 
-const tabs = frameTabs(spec(deployFilters.field.state, 'State'))
+const tabs = frameTabs(filter(deployFilters.field.state, 'State'))
 const strip = [
   { label: 'Failed', value: 1 },
   { label: 'Running', value: 1 },

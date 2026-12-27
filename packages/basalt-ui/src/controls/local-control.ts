@@ -15,7 +15,7 @@ export type LocalControl<T> = {
 }
 
 /**
- * What a local value needs to stand as a card's control: the identity and the kind a `spec` is drawn
+ * What a local value needs to stand as a card's control: the identity and the kind a `filter` is drawn
  * from, as `externalField` takes them.
  */
 export type LocalFieldOptions<T> = {
@@ -26,7 +26,7 @@ export type LocalFieldOptions<T> = {
 }
 
 /**
- * A local value as a widget-scoped `ControlHandle`: `spec(handle, label)` makes a spec a card's
+ * A local value as a widget-scoped `ControlHandle`: `filter(handle, label)` makes a spec a card's
  * `controls` slot takes (`ChartCard`, `StatCard`, `DataPanel`). It has no lane and `clear()` writes
  * the starting value back.
  */
@@ -49,7 +49,7 @@ function isRange(value: unknown): value is RangeValue {
  * called and pass the result to `FormField control=`.
  *
  * Given `{ key, kind }` it is a card's own control instead: a window or a mode that only that card
- * reads, drawn through `filterSlot([spec(handle, 'Window')])` in the card's `controls`.
+ * reads, drawn through `filters([filter(handle, 'Window')])` in the card's `controls`.
  *
  * @useWhen a control's value lives as long as one dialog, sheet, popover or card and nothing outside it reads it
  * @neverWhen the value should survive a reload (use `persisted`), appear in a shared link (use a router field) or is another store's (use `externalField`)
@@ -61,7 +61,7 @@ function isRange(value: unknown): value is RangeValue {
  *
  * @example
  * const window = useLocalControl('24h', { key: 'window', kind: 'enum', options: WINDOWS })
- * <ChartCard title="Throughput" controls={filterSlot([spec(window, 'Window', { as: 'segmented' })])} chart={…} />
+ * <ChartCard title="Throughput" controls={filters([filter(window, 'Window', { as: 'segmented' })])} chart={…} />
  */
 export function useLocalControl<T>(initial: T | (() => T)): LocalControl<T>
 export function useLocalControl<T>(

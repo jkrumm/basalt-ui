@@ -340,7 +340,11 @@ const isPlainBody = (decl: ts.TypeAliasDeclaration | ts.InterfaceDeclaration): b
 export function namedOptionTypes(
   checker: ts.TypeChecker,
   type: ts.Type,
+  seen: ReadonlySet<ts.Type> = new Set(),
 ): (ts.TypeAliasDeclaration | ts.InterfaceDeclaration)[] {
+  // A type that names itself (clsx's `ClassValue`, through `cn`) would recurse for ever.
+  if (seen.has(type)) return []
+  const inner = new Set(seen).add(type)
   const t = checker.getNonNullableType(type)
   const direct = t.aliasSymbol ?? t.getSymbol()
   const decl = direct?.declarations?.find(
@@ -359,9 +363,9 @@ export function namedOptionTypes(
   if (checker.isArrayType(t))
     return checker
       .getTypeArguments(t as ts.TypeReference)
-      .flatMap((a) => namedOptionTypes(checker, a))
+      .flatMap((a) => namedOptionTypes(checker, a, inner))
   return t.isUnion() && t.aliasSymbol === undefined
-    ? t.types.flatMap((member) => namedOptionTypes(checker, member))
+    ? t.types.flatMap((member) => namedOptionTypes(checker, member, inner))
     : []
 }
 

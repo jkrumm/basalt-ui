@@ -44,5 +44,5 @@ frameTiles<V extends string>(spec: FilterSpec<V>, options?: TileOptions<V>): Fra
 ## Example
 
 ```tsx
-tiles={frameTiles(spec(leads.field.intent, 'Intent', { facets }), { tones: { high: 'good', low: 'neutral' }, notes: { high: '1 unassigned' } })}
+tiles={frameTiles(filter(leads.field.intent, 'Intent', { facets }), { tones: { high: 'good', low: 'neutral' }, notes: { high: '1 unassigned' } })}
 ```

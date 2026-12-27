@@ -21,7 +21,7 @@ const NAMED: readonly SeamKind[] = [
   'custom-field',
   'custom-marks',
   'custom-series',
-  'filter-slot',
+  'filters-custom',
   'form-control',
   'frame-body',
   'frame-region',
@@ -70,7 +70,7 @@ describe('countSeams', () => {
     const source = `
 import { col as columns } from 'basalt-ui/table'
 import { CartesianChart as Chart } from 'basalt-ui/charts'
-import { filterSlot as slots } from 'basalt-ui/controls'
+import { filters as slots } from 'basalt-ui/controls'
 const c = columns<Row>()
 const alias = c
 export const a = [c.cell('a', {}), alias.cell('b', {}), columns<Row>().cell('c', {})]
@@ -125,7 +125,7 @@ export const s = { mark: 'custom' as const, key: 's' }
       'custom-marks',
       'custom-marks',
       'custom-series',
-      'filter-slot',
+      'filters-custom',
     ])
   })
 
@@ -134,7 +134,7 @@ export const s = { mark: 'custom' as const, key: 's' }
 import { field } from 'basalt-ui/router'
 import { tableCodec } from 'basalt-ui/table'
 const table = { cell: (id: string) => id }
-export const a = [table.cell('a'), other.custom(1), chart.custom, 'filterSlot.custom(x)']
+export const a = [table.cell('a'), other.custom(1), chart.custom, 'filters.custom(x)']
 // c.cell('b') in a comment
 export const b = series.mark === 'custom'
 export const c = field.composite(tableCodec(schema))

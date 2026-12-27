@@ -1,5 +1,5 @@
 /**
- * `spec(handle, label, options)`: the data a control renders from. A spec is plain data, so the
+ * `filter(handle, label, options)`: the data a control renders from. A spec is plain data, so the
  * home that hosts it (a page bar, a card header, a sheet) picks the surface and a page author never
  * writes markup.
  *
@@ -43,7 +43,7 @@ export function visibleOn<S extends { when?: ((route: SpecRoute) => boolean) | u
 /** The scopes a spec built from a non-widget handle can have. */
 export type StoreScope = Exclude<FilterScope, 'widget'>
 
-/** What `spec` needs of a handle: the frozen `ControlHandle`, which a widget handle also carries. */
+/** What `filter` needs of a handle: the frozen `ControlHandle`, which a widget handle also carries. */
 type WidgetHandle<T> = ControlHandle<T> & { readonly scope: 'widget' }
 
 /**
@@ -63,36 +63,36 @@ type WidgetMemberHandle<T, M> = MemberHandle<T, M> & { readonly scope: 'widget' 
  * multi's `'a'`, a range's `'7d'`), the way its handle lists them.
  *
  * @useWhen you bind a global, page or widget field to a filter slot
- * @neverWhen you need a control the kinds do not cover (use `defineControlKind`, or `filterSlot.custom` for one alone in its slot)
- * @instead filterSlot, defineControlKind
+ * @neverWhen you need a control the kinds do not cover (use `defineControlKind`, or `filters.custom` for one alone in its slot)
+ * @instead filters, defineControlKind
  *
  * @example
- * spec(overview.widget.latency.range, 'Range', { as: 'segmented' }) // for a card slot
- * spec(globals.field.range, 'Range') // for a page bar or the shell
- * spec(plan.widget.week.start, 'Week', { as: 'date-stepper', unit: 'week', now: AS_OF }) // a fixed clock
- * spec(globals.field.tags, 'Tags', { options: [{ value: 'api', label: 'API' }] }) // a multi
+ * filter(overview.widget.latency.range, 'Range', { as: 'segmented' }) // for a card slot
+ * filter(globals.field.range, 'Range') // for a page bar or the shell
+ * filter(plan.widget.week.start, 'Week', { as: 'date-stepper', unit: 'week', now: AS_OF }) // a fixed clock
+ * filter(globals.field.tags, 'Tags', { options: [{ value: 'api', label: 'API' }] }) // a multi
  */
-export function spec<T>(
+export function filter<T>(
   handle: WidgetHandle<T>,
   label: string,
   options?: SpecOptions<T>,
 ): FilterSpec<T, 'widget'>
-export function spec<T>(
+export function filter<T>(
   handle: ControlHandle<T>,
   label: string,
   options?: SpecOptions<T>,
 ): FilterSpec<T, StoreScope>
-export function spec<T, M>(
+export function filter<T, M>(
   handle: WidgetMemberHandle<T, M>,
   label: string,
   options?: SpecOptions<NoInfer<M>, NoInfer<T>>,
 ): FilterSpec<T, 'widget'>
-export function spec<T, M>(
+export function filter<T, M>(
   handle: MemberHandle<T, M>,
   label: string,
   options?: SpecOptions<NoInfer<M>, NoInfer<T>>,
 ): FilterSpec<T, StoreScope>
-export function spec(
+export function filter(
   handle: Omit<ControlHandle<unknown>, 'options'> & {
     readonly options?: readonly FilterOption<unknown>[]
   },

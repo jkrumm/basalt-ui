@@ -5,8 +5,8 @@
 import { defineControls } from '../../../src/router/controls/define'
 import { field } from '../../../src/router/controls/field'
 import type { WidgetHandle } from '../../../src/router/controls/widgets'
-import { filterSlot } from '../../../src/controls/filter-slot'
-import { spec } from '../../../src/controls/spec'
+import { filters } from '../../../src/controls/filter-slot'
+import { filter } from '../../../src/controls/spec'
 import type { ControlsSlot } from '../../../src/core/ports'
 import type { ChartCardProps } from '../../../src/charts/contract'
 import type { DataPanelProps, StatCardProps } from '../../../src/cards/contract'
@@ -97,15 +97,15 @@ const four = defineControls({
   },
 })
 const fourSpecs = [
-  spec(four.widget.toolbar.q, 'Search'),
-  spec(four.widget.toolbar.team, 'Team'),
-  spec(four.widget.toolbar.window, 'Window'),
-  spec(four.widget.toolbar.mine, 'Mine'),
+  filter(four.widget.toolbar.q, 'Search'),
+  filter(four.widget.toolbar.team, 'Team'),
+  filter(four.widget.toolbar.window, 'Window'),
+  filter(four.widget.toolbar.mine, 'Mine'),
 ] as const
-export const fourInToolbar: DataPanelProps['toolbar'] = filterSlot(fourSpecs)
-export const twoInHead: DataPanelProps['controls'] = filterSlot([fourSpecs[0], fourSpecs[1]])
+export const fourInToolbar: DataPanelProps['toolbar'] = filters(fourSpecs)
+export const twoInHead: DataPanelProps['controls'] = filters([fourSpecs[0], fourSpecs[1]])
 // @ts-expect-error '3' is not assignable to '1 | 2': a card head holds one or two controls
-export const threeInHead: DataPanelProps['controls'] = filterSlot([
+export const threeInHead: DataPanelProps['controls'] = filters([
   fourSpecs[0],
   fourSpecs[1],
   fourSpecs[2],
@@ -115,7 +115,7 @@ export const threeInHead: DataPanelProps['controls'] = filterSlot([
 export function useFourResets(): void {
   four.useReset({ only: [four.widget.toolbar.q, four.widget.toolbar.window] })
   four.useReset({ only: [four.widget.toolbar.mine, four.field.page] })
-  four.useReset({ only: filterSlot(fourSpecs) })
+  four.useReset({ only: filters(fourSpecs) })
   // @ts-expect-error another store's widget handle is not this store's
   four.useReset({ only: [ok.widget.latency.n] })
 }
@@ -176,20 +176,20 @@ defineControls({
 // A multi's or a range's widget handle is a card-slot spec, in the head or the toolbar, with options by member.
 const inStat = (controls: StatCardProps['controls']) => controls
 const inChart = (controls: ChartCardProps['controls']) => controls
-export const rangeInCard = inChart(filterSlot([spec(ownedKinds.widget.w.window, 'Range')]))
-export const multiInCard = inStat(filterSlot([spec(ownedKinds.widget.w.regions, 'Regions')]))
-export const boundRangeInCard = inChart(filterSlot([spec(bound.widget.w.window, 'Window')]))
+export const rangeInCard = inChart(filters([filter(ownedKinds.widget.w.window, 'Range')]))
+export const multiInCard = inStat(filters([filter(ownedKinds.widget.w.regions, 'Regions')]))
+export const boundRangeInCard = inChart(filters([filter(bound.widget.w.window, 'Window')]))
 const inToolbar = (toolbar: ControlsSlot<'widget'>) => toolbar
-export const rangeInToolbar = inToolbar(filterSlot([spec(ownedKinds.widget.w.window, 'Range')]))
+export const rangeInToolbar = inToolbar(filters([filter(ownedKinds.widget.w.window, 'Range')]))
 export const withMembers = inChart(
-  filterSlot([
-    spec(ownedKinds.widget.w.window, 'Range', { options: [{ value: '7d', label: '7 days' }] }),
-    spec(ownedKinds.widget.w.regions, 'Regions', { options: [{ value: 'eu', label: 'EU' }] }),
+  filters([
+    filter(ownedKinds.widget.w.window, 'Range', { options: [{ value: '7d', label: '7 days' }] }),
+    filter(ownedKinds.widget.w.regions, 'Regions', { options: [{ value: 'eu', label: 'EU' }] }),
   ]),
 )
 // @ts-expect-error 'nope' is not a preset of the widget range
-spec(ownedKinds.widget.w.window, 'Range', { options: [{ value: 'nope', label: 'Nope' }] })
+filter(ownedKinds.widget.w.window, 'Range', { options: [{ value: 'nope', label: 'Nope' }] })
 // @ts-expect-error 'nope' is not a member of the widget multi
-spec(ownedKinds.widget.w.regions, 'Regions', { options: [{ value: 'nope', label: 'Nope' }] })
+filter(ownedKinds.widget.w.regions, 'Regions', { options: [{ value: 'nope', label: 'Nope' }] })
 // @ts-expect-error a global range is not a card-slot spec
-inChart(filterSlot([spec(globals.field.window, 'Window')]))
+inChart(filters([filter(globals.field.window, 'Window')]))

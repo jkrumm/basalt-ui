@@ -15,7 +15,7 @@ import type { ControlPresentation } from '../../../src/controls/contract'
 import { ControlPresentationContext } from '../../../src/controls/control-frame'
 import { ControlView } from '../../../src/controls/control-view'
 import { memoryHandle, widgetHandle } from '../../../src/controls/control-view.handles'
-import { spec } from '../../../src/controls/spec'
+import { filter } from '../../../src/controls/spec'
 
 const RANGES = [
   { value: '1h', label: 'Last hour' },
@@ -62,7 +62,7 @@ function Frame({
 function Kinds({ presentation }: { presentation: ControlPresentation }): ReactElement {
   const id = presentation
   const specs = [
-    spec(
+    filter(
       memoryHandle(`${id}.env`, 'prod', {
         kind: 'enum',
         options: [
@@ -72,7 +72,7 @@ function Kinds({ presentation }: { presentation: ControlPresentation }): ReactEl
       }),
       'Environment',
     ),
-    spec(
+    filter(
       memoryHandle(`${id}.view`, 'all', {
         kind: 'enum',
         options: [
@@ -83,24 +83,24 @@ function Kinds({ presentation }: { presentation: ControlPresentation }): ReactEl
       'View',
       { as: 'segmented' },
     ),
-    spec(
+    filter(
       memoryHandle<readonly string[]>(`${id}.regions`, ['eu'], {
         kind: 'multi',
         options: REGIONS as never,
       }),
       'Regions',
     ),
-    spec(memoryHandle(`${id}.q`, 'latency', { kind: 'string' }), 'Search', {
+    filter(memoryHandle(`${id}.q`, 'latency', { kind: 'string' }), 'Search', {
       clearable: true,
       placeholder: 'Search',
     }),
-    spec(
+    filter(
       memoryHandle(`${id}.limit`, 20, { kind: 'number', bounds: { min: 1, max: 100, int: true } }),
       'Limit',
       { clearable: true },
     ),
-    spec(memoryHandle(`${id}.live`, true, { kind: 'boolean' }), 'Live'),
-    spec(
+    filter(memoryHandle(`${id}.live`, true, { kind: 'boolean' }), 'Live'),
+    filter(
       memoryHandle(
         `${id}.range`,
         { preset: 'custom', from: '2026-01-01', to: '2026-01-31' } as {
@@ -131,14 +131,14 @@ function Fixture(): ReactElement {
           presentation={presentation}
           testid={`cv-${presentation}-bound`}
         >
-          <ControlView spec={spec(widget(`${presentation}.bound`), 'Range')} />
+          <ControlView spec={filter(widget(`${presentation}.bound`), 'Range')} />
         </Frame>,
         <Frame
           key={`${presentation}-override`}
           presentation={presentation}
           testid={`cv-${presentation}-override`}
         >
-          <ControlView spec={spec(widget(`${presentation}.override`, '7d'), 'Range')} />
+          <ControlView spec={filter(widget(`${presentation}.override`, '7d'), 'Range')} />
         </Frame>,
         <Kinds key={`${presentation}-kinds`} presentation={presentation} />,
       ])}

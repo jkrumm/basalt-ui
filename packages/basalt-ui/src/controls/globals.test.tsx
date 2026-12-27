@@ -18,8 +18,8 @@ import { AppShell } from '../shell/app-shell'
 import type { ControlsSlot } from '../core/ports'
 import { globalControls } from './globals'
 import { globalControls as exported } from './index'
-import { filterSlot } from './filter-slot'
-import { spec } from './spec'
+import { filters } from './filter-slot'
+import { filter } from './spec'
 import { mountApp } from './view-tabs.test-support'
 import { defineNav } from '../../tests/support/router-nav'
 
@@ -66,13 +66,13 @@ const shell = (slot: ControlsSlot) => (outlet: ReactElement) => (
 )
 
 describe('the header slot', () => {
-  test('filterSlot renders the global in the header, in the server HTML', async () => {
+  test('filters renders the global in the header, in the server HTML', async () => {
     const { globals } = stores()
     const { app } = await mountApp({
       url: '/p?range=7d',
       globals,
       page: () => <Page>Body</Page>,
-      layout: shell(filterSlot([spec(globals.field.range, 'Range')])),
+      layout: shell(filters([filter(globals.field.range, 'Range')])),
     })
     const html = renderToString(app)
     const center = html.slice(html.indexOf('data-slot="shell-center"'))
@@ -82,8 +82,8 @@ describe('the header slot', () => {
   test('globalControls draws pills and, below md, a Filters (n) button, both in the server HTML', async () => {
     const { globals } = stores()
     const slot = globalControls([
-      spec(globals.field.range, 'Range'),
-      spec(globals.field.region, 'Region'),
+      filter(globals.field.range, 'Range'),
+      filter(globals.field.region, 'Region'),
     ])
     const { app } = await mountApp({
       url: '/p?range=30d',
@@ -106,8 +106,8 @@ describe('the header slot', () => {
   test('the compact sheet holds the globals as row forms', async () => {
     const { globals } = stores()
     const slot = globalControls([
-      spec(globals.field.range, 'Range'),
-      spec(globals.field.region, 'Region'),
+      filter(globals.field.range, 'Range'),
+      filter(globals.field.region, 'Region'),
     ])
     const { app } = await mountApp({
       url: '/p?range=30d&region=eu',
@@ -135,8 +135,8 @@ describe('the header slot', () => {
   test('when false hides the pill and the compact sheet row on that pathname', async () => {
     const { globals } = stores()
     const slot = globalControls([
-      spec(globals.field.range, 'Range', { when: (r) => r.pathname !== '/p' }),
-      spec(globals.field.region, 'Region'),
+      filter(globals.field.range, 'Range', { when: (r) => r.pathname !== '/p' }),
+      filter(globals.field.region, 'Region'),
     ])
     const { app } = await mountApp({
       url: '/p',
@@ -164,7 +164,7 @@ describe('the header slot', () => {
   test('when true on another pathname shows it again after a navigation', async () => {
     const { globals } = stores()
     const slot = globalControls([
-      spec(globals.field.range, 'Range', { when: (r) => r.pathname === '/q' }),
+      filter(globals.field.range, 'Range', { when: (r) => r.pathname === '/q' }),
     ])
     const { app, router } = await mountApp({
       url: '/p',
@@ -188,15 +188,15 @@ describe('the header slot', () => {
   test('a hidden spec leaves the Filters (n) count', async () => {
     const { globals } = stores()
     const specs = (hide: boolean) => [
-      spec(globals.field.range, 'Range', { when: () => !hide }),
-      spec(globals.field.region, 'Region'),
+      filter(globals.field.range, 'Range', { when: () => !hide }),
+      filter(globals.field.region, 'Region'),
     ]
     const render1 = async (hide: boolean) => {
       resetControlsOwnersForTests()
       const s = stores().globals
       const slot = globalControls([
-        spec(s.field.range, 'Range', { when: () => !hide }),
-        spec(s.field.region, 'Region'),
+        filter(s.field.range, 'Range', { when: () => !hide }),
+        filter(s.field.region, 'Region'),
       ])
       const { app } = await mountApp({
         url: '/p?range=30d&region=eu',
@@ -220,7 +220,7 @@ describe('the header slot', () => {
       page: () => (
         <Page>
           <PageBar
-            controls={filterSlot([spec(overview.field.q, 'Search', { when: () => false })])}
+            controls={filters([filter(overview.field.q, 'Search', { when: () => false })])}
           />
         </Page>
       ),
@@ -244,14 +244,14 @@ describe('the header slot', () => {
 
   test('a root globalControls and a leaf PageBar controls draw together', async () => {
     const { globals, overview } = stores()
-    const slot = globalControls([spec(globals.field.range, 'Range')])
+    const slot = globalControls([filter(globals.field.range, 'Range')])
     const { app } = await mountApp({
       url: '/p',
       globals,
       store: overview,
       page: () => (
         <Page>
-          <PageBar controls={filterSlot([spec(overview.field.q, 'Search')])} />
+          <PageBar controls={filters([filter(overview.field.q, 'Search')])} />
         </Page>
       ),
       layout: shell(slot),
@@ -320,7 +320,7 @@ describe('retained keys', () => {
 })
 
 describe.each([
-  ['filterSlot', filterSlot],
+  ['filters', filters],
   ['globalControls', globalControls],
 ] as const)('render counts through %s', (_name, makeSlot) => {
   test('a widget override re-renders neither the header pill nor a memoised sibling; global G re-renders only its pill', async () => {
@@ -336,8 +336,8 @@ describe.each([
         },
       }) as H
     const slot = makeSlot([
-      spec(counted(globals.field.range, 'range'), 'Range'),
-      spec(counted(globals.field.region, 'region'), 'Region'),
+      filter(counted(globals.field.range, 'range'), 'Range'),
+      filter(counted(globals.field.region, 'region'), 'Region'),
     ])
 
     let siblingRenders = 0

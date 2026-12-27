@@ -253,7 +253,7 @@ export const field = {
 
   /**
    * Any-of over values that come from data (project ids from an API): holds any strings, and the
-   * control's `spec(handle, label, { options })` offers them. Empty is "all".
+   * control's `filter(handle, label, { options })` offers them. Empty is "all".
    */
   openMulti<const L extends LaneOptions = {}>(
     fallback: Fallback<readonly string[]> = [],

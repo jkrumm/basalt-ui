@@ -10,8 +10,8 @@ import { defineControls, field } from '../router'
 import { resetControlsOwnersForTests } from '../router/controls/define'
 import type { FilterSpec } from './contract'
 import { defineControlKind } from './control-kind'
-import { filterSlot } from './filter-slot'
-import { spec } from './spec'
+import { filters } from './filter-slot'
+import { filter } from './spec'
 
 // one process runs many files: free the params an earlier file's global claimed
 resetControlsOwnersForTests()
@@ -34,9 +34,9 @@ type CardSlot = readonly FilterSpec<any, 'widget'>[]
 // oxlint-disable-next-line typescript/no-explicit-any -- as above
 type PageSlot = readonly FilterSpec<any, 'global' | 'page'>[]
 
-const widgetSpec = spec(overview.widget.latency.range, 'Range')
-const globalSpec = spec(globals.field.range, 'Range')
-const pageSpec = spec(overview.field.tab, 'Tab', { as: 'segmented' })
+const widgetSpec = filter(overview.widget.latency.range, 'Range')
+const globalSpec = filter(globals.field.range, 'Range')
+const pageSpec = filter(overview.field.tab, 'Tab', { as: 'segmented' })
 
 export const card: CardSlot = [widgetSpec]
 export const page: PageSlot = [globalSpec, pageSpec]
@@ -48,28 +48,28 @@ export const pageInCard: CardSlot = [pageSpec]
 // @ts-expect-error a widget spec is not a page-level spec
 export const widgetInPage: PageSlot = [widgetSpec]
 
-// The scope survives `filterSlot`: the product of widget specs fits a card, the others do not.
+// The scope survives `filters`: the product of widget specs fits a card, the others do not.
 const inStat = (controls: StatCardProps['controls']) => controls
 const inChart = (controls: ChartCardProps['controls']) => controls
 
-export const widgetInStat = inStat(filterSlot([widgetSpec]))
-export const widgetInChart = inChart(filterSlot([widgetSpec]))
-export const customInStat = inStat(filterSlot.custom(globals.field.range, 'Range', () => null))
-// @ts-expect-error a global spec in a filterSlot does not fit a StatCard
-export const globalInStat = inStat(filterSlot([globalSpec]))
-// @ts-expect-error a page spec in a filterSlot does not fit a StatCard
-export const pageInStat = inStat(filterSlot([pageSpec]))
-// @ts-expect-error a mixed filterSlot does not fit a StatCard
-export const mixedInStat = inStat(filterSlot([widgetSpec, globalSpec]))
-// @ts-expect-error a global spec in a filterSlot does not fit a ChartCard
-export const globalInChart = inChart(filterSlot([globalSpec]))
+export const widgetInStat = inStat(filters([widgetSpec]))
+export const widgetInChart = inChart(filters([widgetSpec]))
+export const customInStat = inStat(filters.custom(globals.field.range, 'Range', () => null))
+// @ts-expect-error a global spec in a filters does not fit a StatCard
+export const globalInStat = inStat(filters([globalSpec]))
+// @ts-expect-error a page spec in a filters does not fit a StatCard
+export const pageInStat = inStat(filters([pageSpec]))
+// @ts-expect-error a mixed filters does not fit a StatCard
+export const mixedInStat = inStat(filters([widgetSpec, globalSpec]))
+// @ts-expect-error a global spec in a filters does not fit a ChartCard
+export const globalInChart = inChart(filters([globalSpec]))
 
 test('a card slot takes widget specs only', () => {
   expect(widgetSpec.scope).toBe('widget')
   expect(globalSpec.scope).not.toBe('widget')
 })
 
-// Every field kind `defineControls` makes: `spec` takes its handle with no cast.
+// Every field kind `defineControls` makes: `filter` takes its handle with no cast.
 const kinds = defineControls({
   id: 'kinds',
   scope: 'page',
@@ -84,40 +84,40 @@ const kinds = defineControls({
 })
 
 export const everyKind = [
-  spec(kinds.field.mode, 'Tab'),
-  spec(kinds.field.tags, 'Tags'),
-  spec(kinds.field.text, 'Search'),
-  spec(kinds.field.limit, 'Limit'),
-  spec(kinds.field.live, 'Live'),
-  spec(kinds.field.window, 'Window'),
+  filter(kinds.field.mode, 'Tab'),
+  filter(kinds.field.tags, 'Tags'),
+  filter(kinds.field.text, 'Search'),
+  filter(kinds.field.limit, 'Limit'),
+  filter(kinds.field.live, 'Live'),
+  filter(kinds.field.window, 'Window'),
 ]
 
 export const withOptions = [
-  spec(kinds.field.tags, 'Tags', { options: [{ value: 'a', label: 'A' }], clearable: true }),
-  spec(kinds.field.window, 'Window', { options: [{ value: '7d', label: '7 days' }] }),
+  filter(kinds.field.tags, 'Tags', { options: [{ value: 'a', label: 'A' }], clearable: true }),
+  filter(kinds.field.window, 'Window', { options: [{ value: '7d', label: '7 days' }] }),
 ]
 
 // @ts-expect-error a multi's options are its members, and 'nope' is not one
-spec(kinds.field.tags, 'Tags', { options: [{ value: 'nope', label: 'Nope' }] })
+filter(kinds.field.tags, 'Tags', { options: [{ value: 'nope', label: 'Nope' }] })
 // @ts-expect-error a range's options are its presets, and 'nope' is not one
-spec(kinds.field.window, 'Window', { options: [{ value: 'nope', label: 'Nope' }] })
+filter(kinds.field.window, 'Window', { options: [{ value: 'nope', label: 'Nope' }] })
 // @ts-expect-error an array is not a member of a multi
-spec(kinds.field.tags, 'Tags', { options: [{ value: ['a'], label: 'A' }] })
+filter(kinds.field.tags, 'Tags', { options: [{ value: ['a'], label: 'A' }] })
 
 // `as` is closed: a built-in form of the value or a declared kind of it, never a free name.
 const tone = defineControlKind<string>({ id: 'tone', render: () => null })
 const count = defineControlKind<number>({ id: 'count', render: () => null })
-export const declared = spec(kinds.field.text, 'Tone', { as: tone })
-export const stepper = spec(kinds.field.text, 'Day', { as: 'date-stepper', unit: 'week' })
-export const multiForm = spec(kinds.field.tags, 'Tags', { as: 'segmented' })
+export const declared = filter(kinds.field.text, 'Tone', { as: tone })
+export const stepper = filter(kinds.field.text, 'Day', { as: 'date-stepper', unit: 'week' })
+export const multiForm = filter(kinds.field.tags, 'Tags', { as: 'segmented' })
 // @ts-expect-error an undeclared name is not a form
-spec(kinds.field.text, 'Tone', { as: 'tone' })
+filter(kinds.field.text, 'Tone', { as: 'tone' })
 // @ts-expect-error a kind declared for a number does not draw a string
-spec(kinds.field.text, 'Tone', { as: count })
+filter(kinds.field.text, 'Tone', { as: count })
 // @ts-expect-error a slider is a number's form, not a string's
-spec(kinds.field.text, 'Search', { as: 'slider' })
+filter(kinds.field.text, 'Search', { as: 'slider' })
 // @ts-expect-error a multi's forms are combobox and segmented
-spec(kinds.field.tags, 'Tags', { as: 'search' })
+filter(kinds.field.tags, 'Tags', { as: 'search' })
 
 test('every field kind makes a spec', () => {
   expect(everyKind.map((s) => s.handle.kind)).toEqual([
@@ -132,7 +132,7 @@ test('every field kind makes a spec', () => {
 })
 
 test('a disabled option with a reason compiles', () => {
-  const s = spec(globals.field.range, 'Range', {
+  const s = filter(globals.field.range, 'Range', {
     as: 'segmented',
     options: [
       { value: '24h', label: 'Last 24 h' },
@@ -143,13 +143,13 @@ test('a disabled option with a reason compiles', () => {
 })
 
 test('a disabled option with no reason does not', () => {
-  spec(globals.field.range, 'Range', {
+  filter(globals.field.range, 'Range', {
     options: [
       // @ts-expect-error a disabled option names its reason
       { value: '7d', label: 'Last 7 days', disabled: true },
     ],
   })
-  spec(globals.field.range, 'Range', {
+  filter(globals.field.range, 'Range', {
     options: [
       // @ts-expect-error disabled: false is not a form: leave the key out
       { value: '7d', label: 'Last 7 days', disabled: false },

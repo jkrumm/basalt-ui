@@ -1,7 +1,7 @@
 /**
  * `ControlView`: the one place a bound control of any kind is drawn. `ControlFrame` owns the label
  * and the override cue, `KindRenderer` the input of the handle's kind, so a page author who writes
- * `spec(...)` cannot leave the cue out. A control that overrides its global shows a neutral `Local`
+ * `filter(...)` cannot leave the cue out. A control that overrides its global shows a neutral `Local`
  * chip (text, never color alone) titled `Overrides global: <value>`, and a reset that unsets the
  * override.
  *
@@ -21,18 +21,18 @@ export type ControlViewProps = {
 }
 
 /**
- * One bound control, drawn from its `spec`: the label (visible in every presentation, so a select at
+ * One bound control, drawn from its `filter`: the label (visible in every presentation, so a select at
  * a generic default such as `All` still says what it filters), the input of the handle's kind and, when a
  * widget overrides its global, the cue and the reset. The cue is a neutral `Local` chip (text, never
  * color alone) titled `Overrides global: <value>`, with `Use global` on a row and `Reset <label> to
  * global` elsewhere. The presentation comes from the home; there is no `variant` prop.
  *
  * @useWhen a home draws one `FilterSpec` and must show when a card overrides its global
- * @neverWhen you are laying out a page: put a `spec` in a `filterSlot` and let the home render it
- * @instead filterSlot
+ * @neverWhen you are laying out a page: put a `filter` in a `filters` and let the home render it
+ * @instead filters
  *
  * @example
- * <ControlView spec={spec(overview.widget.latency.range, 'Range')} />
+ * <ControlView spec={filter(overview.widget.latency.range, 'Range')} />
  */
 export function ControlView({ spec, className }: ControlViewProps): ReactElement {
   return (

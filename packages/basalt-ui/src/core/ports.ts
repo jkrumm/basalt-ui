@@ -180,10 +180,10 @@ export type ControlHandle<T> = {
 }
 
 /**
- * Opaque product of `filterSlot(specs)` from `./controls`. Composites render it and never read
+ * Opaque product of `filters(specs)` from `./controls`. Composites render it and never read
  * the specs; `count` lets a dev assertion cap inline controls without opening it. `Scope` is a
- * type-only brand `filterSlot` sets from its specs, so a card slot (`ControlsSlot<'widget'>`)
- * rejects a slot built from a global or page spec; an unbranded slot (`filterSlot.custom`,
+ * type-only brand `filters` sets from its specs, so a card slot (`ControlsSlot<'widget'>`)
+ * rejects a slot built from a global or page spec; an unbranded slot (`filters.custom`,
  * `globalControls`) fits anywhere. In a pill home (`page-bar`, `section-header`) the slot renders
  * as `FilterSet`, so the measured fold and the phone's `Filters (n)` sheet apply (F2 amendment n12).
  */
@@ -461,7 +461,7 @@ export type ControlKindContext<T> = {
   clear(): void
 }
 
-/** A control kind an app declares once with `defineControlKind`; `spec(..., { as: kind })` draws it. */
+/** A control kind an app declares once with `defineControlKind`; `filter(..., { as: kind })` draws it. */
 export type ControlKind<T> = {
   readonly kind: 'control-kind'
   readonly id: string

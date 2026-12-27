@@ -60,7 +60,7 @@ type WidgetParams<Key extends string, V> = [V] extends [RangeValue<infer P>]
  * A widget field's handle: the frozen `ControlHandle` over the effective value, where `key` is the
  * URL key `w.<widget>.<field>` and `isDefault` means "no override". `scope: 'widget'` keeps a
  * global handle from standing in for one. `options` list members, as a field handle's do, so
- * `spec(handle, label, options)` takes a multi's or a range's handle in a card slot.
+ * `filter(handle, label, options)` takes a multi's or a range's handle in a card slot.
  */
 export type WidgetHandle<V, K extends WidgetKind = WidgetKind, S = Raw> = Omit<
   ControlHandle<V>,

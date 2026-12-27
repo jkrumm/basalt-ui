@@ -1,9 +1,9 @@
 /**
- * `ControlHome` and `filterSlot` in real Chrome at 1440, 768, 390 and 320
+ * `ControlHome` and `filters` in real Chrome at 1440, 768, 390 and 320
  * (docs/v3/issues/g1/v3-ctl-4b-control-home.json): no sideways scroll with eight filters and with
  * none, a 44 px hit box on a coarse pointer, the override cue as text in the pill, row and inline
  * homes, a folded pill drawing the row form (and a select inside it not closing the popover), axe
- * clean with a pill's select open, and `filterSlot.custom` counted as an escape.
+ * clean with a pill's select open, and `filters.custom` counted as an escape.
  *
  * The page is self-contained like `controls-view`: `fixture/controls-home.css` is compiled with the
  * Tailwind CLI into a temp directory and `fixture/controls-home-fixture.tsx` is bundled in memory.
@@ -390,12 +390,12 @@ layout('ControlHome', () => {
         })
       })
 
-      test('filterSlot.custom is counted, and its control keeps the home frame', async () => {
+      test('filters.custom is counted, and its control keeps the home frame', async () => {
         const page = await open(viewport)
         const seen = await page.raw.evaluate(() => ({
           escapes: (window as unknown as { basaltEscapes: number }).basaltEscapes,
           custom: document.querySelectorAll(
-            '[data-testid="ch-custom"] [data-escape="filterSlot.custom"]',
+            '[data-testid="ch-custom"] [data-escape="filters.custom"]',
           ).length,
           input: document.querySelectorAll(
             '[data-testid="ch-custom"] input[aria-label="Free text"]',

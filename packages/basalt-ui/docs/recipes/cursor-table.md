@@ -11,14 +11,14 @@ The filters are URL fields, so a reload or a shared link keeps them.
 ```tsx
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useControl } from 'basalt-ui'
-import { filterSlot, spec } from 'basalt-ui/controls'
+import { filters, filter } from 'basalt-ui/controls'
 import { Page, PageBar } from 'basalt-ui/page'
 import { defineControls, field } from 'basalt-ui/router'
 import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { type Issue, issuesQuery } from '../queries/issues'
 
 // URL fields: a reload or a shared link keeps the filters.
-const filters = defineControls({
+const deploys = defineControls({
   id: 'issues',
   scope: 'page',
   fields: { q: field.string(''), state: field.enum(['all', 'open', 'closed'], 'all') },
@@ -28,8 +28,8 @@ const c = col<Issue>()
 const columns = [c.entity('title'), c.status('state', { options: ['open', 'closed'] })]
 
 export function Issues() {
-  const [q] = useControl(filters.field.q)
-  const [state] = useControl(filters.field.state)
+  const [q] = useControl(deploys.field.q)
+  const [state] = useControl(deploys.field.state)
   const query = useInfiniteQuery(issuesQuery({ q, state }))
   const t = useDataTable({
     id: 'issues',
@@ -47,7 +47,10 @@ export function Issues() {
   return (
     <Page area="issues" fill>
       <PageBar
-        controls={filterSlot([spec(filters.field.q, 'Search'), spec(filters.field.state, 'State')])}
+        controls={filters([
+          filter(deploys.field.q, 'Search'),
+          filter(deploys.field.state, 'State'),
+        ])}
       />
       <DataTable table={t} />
     </Page>

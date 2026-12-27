@@ -1,6 +1,6 @@
 /**
  * The one builder of a `ControlBinding`: every control home (`FormField`, a kind renderer, a declared
- * kind, `filterSlot.custom`) hands its control what this returns, so a home cannot forget the name,
+ * kind, `filters.custom`) hands its control what this returns, so a home cannot forget the name,
  * the blur or the invalid state.
  */
 import type { ReactNode } from 'react'

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, jest, test } from 'bun:test'
 import { memoryHandle } from './control-view.handles'
 import type { MemoryHandle } from './control-view.handles'
 import { ControlView } from './control-view'
-import { spec } from './spec'
+import { filter } from './spec'
 
 beforeEach(() => jest.useFakeTimers())
 afterEach(() => {
@@ -30,8 +30,8 @@ const setup = (kind: 'string' | 'number') => {
     <ControlView
       spec={
         kind === 'string'
-          ? spec(handle as MemoryHandle<string>, 'Field', { clearable: true })
-          : spec(handle as MemoryHandle<number>, 'Field', { clearable: true })
+          ? filter(handle as MemoryHandle<string>, 'Field', { clearable: true })
+          : filter(handle as MemoryHandle<number>, 'Field', { clearable: true })
       }
     />,
   )
@@ -119,7 +119,7 @@ for (const kind of ['string', 'number'] as const) {
 describe('an outside change', () => {
   test('replaces the draft when nothing is pending', () => {
     const handle = memoryHandle<string>('q', '', { kind: 'string' })
-    const { getByLabelText } = render(<ControlView spec={spec(handle, 'Field')} />)
+    const { getByLabelText } = render(<ControlView spec={filter(handle, 'Field')} />)
     const input = getByLabelText('Field') as HTMLInputElement
     act(() => {
       handle.put('from a link')
@@ -129,7 +129,7 @@ describe('an outside change', () => {
 
   test('never overwrites a keystroke that is still waiting to commit', () => {
     const handle = memoryHandle<string>('q', '', { kind: 'string' })
-    const { getByLabelText } = render(<ControlView spec={spec(handle, 'Field')} />)
+    const { getByLabelText } = render(<ControlView spec={filter(handle, 'Field')} />)
     const input = getByLabelText('Field') as HTMLInputElement
     type(input, 'typing')
     act(() => {
@@ -143,7 +143,7 @@ describe('the clear button from the keyboard', () => {
   test('a keyboard click (detail 0) clears; a pointer click after mousedown does not clear twice', () => {
     const handle = memoryHandle<string>('q', '', { kind: 'string' })
     const { container, getByLabelText } = render(
-      <ControlView spec={spec(handle, 'Field', { clearable: true })} />,
+      <ControlView spec={filter(handle, 'Field', { clearable: true })} />,
     )
     type(getByLabelText('Field') as HTMLInputElement, 'abc')
     const clear = container.querySelector<HTMLElement>('[data-control-clear]')!
@@ -163,7 +163,7 @@ describe('an integer number field', () => {
       kind: 'number',
       bounds: { min: 0, max: 100, int: true },
     })
-    const { getByLabelText } = render(<ControlView spec={spec(handle, 'Count')} />)
+    const { getByLabelText } = render(<ControlView spec={filter(handle, 'Count')} />)
     const input = getByLabelText('Count') as HTMLInputElement
     type(input, '1.5')
     fireEvent.keyDown(input, { key: 'Enter' })

@@ -32,9 +32,9 @@ export const SEAMS = {
       "a URL field over the app's own codec, `field.composite(codec)` (a basalt codec is free)",
     words: ['composite'],
   },
-  'filter-slot': {
-    counts: 'a filter control the page draws, `filterSlot.custom(...)`',
-    words: ['filterSlot'],
+  'filters-custom': {
+    counts: 'a filter control the page draws, `filters.custom(...)`',
+    words: ['filters'],
   },
   'form-control': {
     counts: 'a control the app registers on its form, each key of `createAppForm({ controls })`',
@@ -103,7 +103,7 @@ const returned = (fn) => (fn.body?.type === 'BlockStatement' ? returnsOf(fn.body
 const rule = {
   meta: { type: 'problem', schema: [] },
   create(context) {
-    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filterSlot: new Set(['filterSlot']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']), Tree: new Set(['Tree']), CardBand: new Set(['CardBand']) }
+    const named = { col: new Set(['col']), CartesianChart: new Set(['CartesianChart']), filters: new Set(['filters']), field: new Set(['field']), DataPanel: new Set(['DataPanel']), ChartCard: new Set(['ChartCard']), StatCard: new Set(['StatCard']), StatCell: new Set(['StatCell']), defineControlKind: new Set(['defineControlKind']), createAppForm: new Set(['createAppForm']), Tree: new Set(['Tree']), CardBand: new Set(['CardBand']) }
     const shipped = new Set()
     const bindings = new Set()
     const aliases = []
@@ -274,7 +274,7 @@ const rule = {
         const property = callee.property?.name
         const object = unwrap(callee.object)
         if (property === 'cell') members.push([object, node])
-        else if (property === 'custom' && object?.type === 'Identifier') composites.push(['filterSlot', object.name, node])
+        else if (property === 'custom' && object?.type === 'Identifier') composites.push(['filters', object.name, node])
         else if (property === 'composite' && object?.type === 'Identifier') composites.push(['field', object.name, node])
       },
       ObjectExpression(node) {
@@ -314,8 +314,8 @@ const rule = {
         }
         for (const [name, local, node] of composites) {
           if (!is(name, local)) continue
-          if (name === 'filterSlot') {
-            report(node, 'filter-slot')
+          if (name === 'filters') {
+            report(node, 'filters-custom')
             continue
           }
           const codec = unwrap(node.arguments?.[0])

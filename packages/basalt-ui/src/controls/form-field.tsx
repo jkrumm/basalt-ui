@@ -382,7 +382,7 @@ function PreferenceField<T>({
  * an instant-apply preference; passing both, or no `label`, is a type error.
  *
  * @useWhen a form control needs a label, a description or an error
- * @neverWhen the control is a filter: `spec` and a `ControlHome` draw it
+ * @neverWhen the control is a filter: `filter` and a `ControlHome` draw it
  * @instead Field
  *
  * @example

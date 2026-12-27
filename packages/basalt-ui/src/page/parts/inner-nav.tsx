@@ -247,7 +247,7 @@ function Group({
  * <InnerNav
  *   label="Settings"
  *   state={store.field.section}
- *   filter={filterSlot([qSpec])}
+ *   filter={filters([qSpec])}
  *   groups={[{ id: 'account', label: 'Account', items: [
  *     { id: 'general', label: 'General', icon: Cog },
  *     { id: 'billing', label: 'Billing', badge: { dot: true }, menu: [exportItem, resetItem] },

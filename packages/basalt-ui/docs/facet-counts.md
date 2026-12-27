@@ -24,5 +24,5 @@ facetCounts<Row, V extends string>(rows: readonly Row[], value: (row: Row) => V 
 
 ```tsx
 const facets = facetCounts(rowsWithout('status'), (row) => row.status)
-tabs={frameTabs(spec(store.field.status, 'Status', { facets }))}
+tabs={frameTabs(filter(store.field.status, 'Status', { facets }))}
 ```

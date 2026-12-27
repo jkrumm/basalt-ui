@@ -1,6 +1,6 @@
 /**
- * `ControlHome` and `filterSlot`: the home decides the presentation, a folded pill draws the row
- * form, `Reset all` belongs to a `row` home, and `filterSlot.custom` is a counted escape that keeps
+ * `ControlHome` and `filters`: the home decides the presentation, a folded pill draws the row
+ * form, `Reset all` belongs to a `row` home, and `filters.custom` is a counted escape that keeps
  * the override cue.
  */
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
@@ -8,8 +8,8 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import type { ControlHome as HomeName, ControlPresentation } from './contract'
 import { ControlHome, FoldedControls, HOME_PRESENTATION, presentationOf } from './control-home'
 import { memoryHandle, widgetHandle } from './control-view.handles'
-import { countEscapes, filterSlot } from './filter-slot'
-import { spec } from './spec'
+import { countEscapes, filters } from './filter-slot'
+import { filter } from './spec'
 
 afterEach(cleanup)
 
@@ -21,7 +21,7 @@ const RANGES = [
 const homes = Object.keys(HOME_PRESENTATION) as HomeName[]
 
 const enumSpec = (key: string) =>
-  spec(memoryHandle(key, 'a', { kind: 'enum', options: RANGES.map((o) => ({ ...o })) }), key)
+  filter(memoryHandle(key, 'a', { kind: 'enum', options: RANGES.map((o) => ({ ...o })) }), key)
 
 describe('home to presentation', () => {
   const expected: Record<ControlPresentation, HomeName[]> = {
@@ -35,7 +35,7 @@ describe('home to presentation', () => {
         expect(presentationOf(home)).toBe(presentation as ControlPresentation)
         const { container } = render(
           <ControlHome home={home}>
-            {filterSlot([enumSpec(`k.${home}`), enumSpec(`j.${home}`)]).render()}
+            {filters([enumSpec(`k.${home}`), enumSpec(`j.${home}`)]).render()}
           </ControlHome>,
         )
         // A page-bar or section-header slot draws the folding FilterSet, which carries the presentation.
@@ -50,7 +50,7 @@ describe('home to presentation', () => {
 
   test('a pill home draws a lone enum as its input, not as a pill', () => {
     const { container } = render(
-      <ControlHome home="page-bar">{filterSlot([enumSpec('lone')]).render()}</ControlHome>,
+      <ControlHome home="page-bar">{filters([enumSpec('lone')]).render()}</ControlHome>,
     )
     expect(container.querySelector('[data-slot="filter-set"]')).toBeNull()
     expect(container.querySelector('[data-slot="control-view"]')).not.toBeNull()
@@ -62,7 +62,7 @@ describe('home to presentation', () => {
 
   test('frames carry the slot of their presentation', () => {
     const slot = (home: HomeName) =>
-      render(<ControlHome home={home}>{filterSlot([enumSpec('s')]).render()}</ControlHome>)
+      render(<ControlHome home={home}>{filters([enumSpec('s')]).render()}</ControlHome>)
         .container.querySelector('[data-home]')
         ?.getAttribute('data-slot')
     expect(slot('page-bar')).toBe('filter-pill')
@@ -87,16 +87,14 @@ describe('home to presentation', () => {
   }
 
   test('with no home a control is a pill', () => {
-    const { container } = render(<>{filterSlot([enumSpec('s')]).render()}</>)
+    const { container } = render(<>{filters([enumSpec('s')]).render()}</>)
     expect(
       container.querySelector<HTMLElement>('[data-slot="control-view"]')?.dataset['presentation'],
     ).toBe('pill')
   })
 
   test('an empty home draws nothing', () => {
-    const { container } = render(
-      <ControlHome home="page-bar">{filterSlot([]).render()}</ControlHome>,
-    )
+    const { container } = render(<ControlHome home="page-bar">{filters([]).render()}</ControlHome>)
     expect(container.innerHTML).toBe('')
   })
 })
@@ -105,7 +103,7 @@ describe('a folded pill', () => {
   test('draws the row form, and a pill home inside keeps it', () => {
     const { container } = render(
       <FoldedControls>
-        <ControlHome home="page-bar">{filterSlot([enumSpec('f')]).render()}</ControlHome>
+        <ControlHome home="page-bar">{filters([enumSpec('f')]).render()}</ControlHome>
       </FoldedControls>,
     )
     expect(container.querySelectorAll('[data-presentation="pill"]').length).toBe(0)
@@ -118,7 +116,7 @@ describe('Reset all', () => {
   const two = () => {
     const a = memoryHandle('r.a', 'a', { kind: 'enum', options: RANGES.map((o) => ({ ...o })) })
     const b = memoryHandle('r.b', 'a', { kind: 'enum', options: RANGES.map((o) => ({ ...o })) })
-    return { a, b, slot: filterSlot([spec(a, 'A'), spec(b, 'B')]) }
+    return { a, b, slot: filters([filter(a, 'A'), filter(b, 'B')]) }
   }
 
   test('a row home offers it only once something changed, and it clears what changed', () => {
@@ -148,8 +146,8 @@ describe('Reset all', () => {
   })
 })
 
-describe('filterSlot in a pill home', () => {
-  const two = () => filterSlot([enumSpec('p.a'), enumSpec('p.b')])
+describe('filters in a pill home', () => {
+  const two = () => filters([enumSpec('p.a'), enumSpec('p.b')])
 
   for (const home of ['page-bar', 'section-header'] as const) {
     test(`${home} renders the slot as a FilterSet with one pill per spec and its Filters button`, () => {
@@ -188,15 +186,15 @@ describe('filterSlot in a pill home', () => {
   })
 })
 
-describe('filterSlot', () => {
+describe('filters', () => {
   test('count is the number of specs, and the slot is the contract shape', () => {
-    const slot = filterSlot([enumSpec('c1'), enumSpec('c2')])
+    const slot = filters([enumSpec('c1'), enumSpec('c2')])
     expect(slot.kind).toBe('controls-slot')
     expect(slot.count).toBe(2)
   })
 })
 
-describe('filterSlot.custom', () => {
+describe('filters.custom', () => {
   const widget = (override?: string) =>
     widgetHandle<string>('w.custom', '24h', {
       kind: 'enum',
@@ -206,7 +204,7 @@ describe('filterSlot.custom', () => {
 
   test('draws only the input; the slot keeps the label, the cue and the reset', () => {
     const handle = widget('7d')
-    const slot = filterSlot.custom(handle, 'Range', (bind) => (
+    const slot = filters.custom(handle, 'Range', (bind) => (
       <button
         type="button"
         data-testid="mine"
@@ -231,10 +229,10 @@ describe('filterSlot.custom', () => {
     expect(container.querySelector('[data-slot="override-badge"]')).toBeNull()
   })
 
-  test('is counted as an escape; filterSlot is not', () => {
-    const custom = filterSlot.custom(widget(), 'Range', () => null)
-    expect(custom.escape).toBe('filterSlot.custom')
-    expect(countEscapes([custom, filterSlot([enumSpec('e')]), custom])).toBe(2)
+  test('is counted as an escape; filters is not', () => {
+    const custom = filters.custom(widget(), 'Range', () => null)
+    expect(custom.escape).toBe('filters.custom')
+    expect(countEscapes([custom, filters([enumSpec('e')]), custom])).toBe(2)
     expect(custom.count).toBe(1)
   })
 })

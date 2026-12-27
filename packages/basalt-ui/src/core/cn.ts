@@ -409,6 +409,16 @@ const MERGE_CACHE_LIMIT = 512
 const mergeCache = new Map<string, string>()
 let mergeMisses = 0
 
+/**
+ * Joins class names and lets the last of two conflicting utilities win.
+ *
+ * @useWhen you compose a class list from conditions or a `className` prop
+ * @neverWhen the class is one static string (write it)
+ * @instead vars
+ *
+ * @example
+ * <div className={cn('flex gap-2', active && 'text-brand', className)} />
+ */
 export function cn(...inputs: ClassValue[]): string {
   const joined = clsx(inputs)
   const cached = mergeCache.get(joined)
@@ -441,6 +451,10 @@ export type CustomProperty = `--${string}`
  * the lint knows this call (`shadcn/no-inline-styles` takes it where it refuses a spread or a helper's
  * return), so write it at the prop: `style={vars({ '--x': x })}`. Only custom properties: a regular
  * property is a class.
+ *
+ * @useWhen you place a mark from state, such as a position or a length a class reads
+ * @neverWhen the value is a design token or a fixed class
+ * @instead cn
  *
  * @example
  * <span className="absolute left-(--x) top-(--y)" style={vars({ '--x': `${x}px`, '--y': `${y}px` })} />

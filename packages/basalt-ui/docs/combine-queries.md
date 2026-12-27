@@ -3,8 +3,8 @@ name: combineQueries
 use when: 'a card, table or page summary draws from two or more queries and needs one phase'
 never when: 'the frame has one query (pass it as it is) or each query has its own frame'
 instead: [QueryState]
-subpath: basalt-ui/cards
-peers: []
+subpath: basalt-ui/data
+peers: ['@tanstack/react-query']
 slots: []
 ---
 

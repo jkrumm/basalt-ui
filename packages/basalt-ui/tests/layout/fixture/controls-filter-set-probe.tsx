@@ -16,7 +16,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { ControlHome } from '../../../src/controls/control-home'
 import { memoryHandle } from '../../../src/controls/control-view.handles'
 import { FilterSet } from '../../../src/controls/filter-set'
-import { spec } from '../../../src/controls/spec'
+import { filter } from '../../../src/controls/spec'
 import { Button } from '../../../src/ui/button'
 
 const REGIONS = [
@@ -47,19 +47,19 @@ function eight(id: string) {
   const q = memoryHandle(`${id}.q`, '', { kind: 'string' })
   q.put('latency regression')
   return [
-    spec(env, 'Environment of the deployment'),
-    spec(regions, 'Operating regions worldwide'),
-    spec(q, 'Search the full text', { placeholder: 'Search the full text' }),
-    spec(
+    filter(env, 'Environment of the deployment'),
+    filter(regions, 'Operating regions worldwide'),
+    filter(q, 'Search the full text', { placeholder: 'Search the full text' }),
+    filter(
       memoryHandle(`${id}.tier`, 'free', { kind: 'enum', options: TIERS as never }),
       'Subscription tier',
     ),
-    spec(
+    filter(
       memoryHandle(`${id}.limit`, 20, { kind: 'number', bounds: { min: 1, max: 100, int: true } }),
       'Maximum rows per page',
     ),
-    spec(memoryHandle(`${id}.live`, true, { kind: 'boolean' }), 'Live updates'),
-    spec(
+    filter(memoryHandle(`${id}.live`, true, { kind: 'boolean' }), 'Live updates'),
+    filter(
       memoryHandle(`${id}.view`, 'all', {
         kind: 'enum',
         options: [
@@ -69,7 +69,7 @@ function eight(id: string) {
       }),
       'View',
     ),
-    spec(
+    filter(
       memoryHandle(`${id}.sort`, 'recent', {
         kind: 'enum',
         options: [

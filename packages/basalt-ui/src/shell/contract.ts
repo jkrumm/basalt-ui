@@ -191,7 +191,7 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>
   /**
    * `globalControls(specs)` from `basalt-ui/controls` keeps its `Filters (n)` sheet below md;
-   * `filterSlot(specs)` also fits but is hidden below md.
+   * `filters(specs)` also fits but is hidden below md.
    */
   globalControls?: ControlsSlot
   globalActions?: readonly GlobalAction[]

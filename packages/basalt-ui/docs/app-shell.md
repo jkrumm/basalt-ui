@@ -51,7 +51,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalContr
   badges?: NoInfer<Partial<Record<Extract<keyof NavIndex<N>, string>, NavBadge>>>
   hidden?: NoInfer<readonly Extract<keyof NavIndex<N>, string>[]>  // This is not access control (guard the route): the ids here are left out of every projection (rail, top layout, section column, phone bar and More tray, command palette) while the reader's role lacks them
   columnFooter?: NoInfer<Partial<Record<NavColumnId<N>, ColumnFooter>>>  // The foot of each section column, keyed by the id of the item that opens it
-  globalControls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }  // `globalControls(specs)` from `basalt-ui/controls` keeps its `Filters (n)` sheet below md; `filterSlot(specs)` also fits but is hidden below md
+  globalControls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }  // `globalControls(specs)` from `basalt-ui/controls` keeps its `Filters (n)` sheet below md; `filters(specs)` also fits but is hidden below md
   globalActions?: readonly GlobalAction[]
   settings?: SettingsConfig
   account?: Account

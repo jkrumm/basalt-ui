@@ -67,14 +67,18 @@ function localFactories(program: AstNode | undefined): ReadonlySet<string> {
   return new Set([...local].filter((name) => VARIANT_FACTORIES.has(name)))
 }
 
-/** The package module that exports `vars`. */
-const VARS_MODULE = 'basalt-ui/core/cn'
+/** The package modules that export `vars`: the root, and `core/cn` for an ejected copy. */
+const VARS_MODULES: ReadonlySet<string> = new Set(['basalt-ui', 'basalt-ui/core/cn'])
 
-/** The local names the program binds `vars` to by importing it from `basalt-ui/core/cn`. */
+/** The local names the program binds `vars` to by importing it from `basalt-ui` or `basalt-ui/core/cn`. */
 function importedVars(program: AstNode | undefined): ReadonlySet<string> {
   const names = new Set<string>()
   for (const statement of program?.body ?? []) {
-    if (statement.type !== 'ImportDeclaration' || statement.source?.value !== VARS_MODULE) continue
+    if (
+      statement.type !== 'ImportDeclaration' ||
+      !VARS_MODULES.has(String(statement.source?.value))
+    )
+      continue
     for (const specifier of statement.specifiers ?? []) {
       const imported = specifier.imported?.name ?? specifier.imported?.value
       if (specifier.type === 'ImportSpecifier' && imported === 'vars' && specifier.local?.name)

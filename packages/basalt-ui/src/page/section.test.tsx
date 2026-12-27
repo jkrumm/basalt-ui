@@ -6,8 +6,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
 import { memoryHandle } from '../controls/control-view.handles'
-import { filterSlot } from '../controls/filter-slot'
-import { spec } from '../controls/spec'
+import { filters } from '../controls/filter-slot'
+import { filter } from '../controls/spec'
 import { Page } from './page'
 import { slotOf } from './page.test-support'
 import { Section } from './section'
@@ -267,9 +267,9 @@ describe('Section collapsible', () => {
 })
 
 describe('Section controls home', () => {
-  test('a filterSlot in the controls slot renders as a FilterSet', () => {
-    const slot = filterSlot([
-      spec(
+  test('a filters in the controls slot renders as a FilterSet', () => {
+    const slot = filters([
+      filter(
         memoryHandle<string>('r', 'a', {
           kind: 'enum',
           options: [
@@ -279,7 +279,7 @@ describe('Section controls home', () => {
         }),
         'Range',
       ),
-      spec(
+      filter(
         memoryHandle<string>('t', 'a', { kind: 'enum', options: [{ value: 'a', label: 'A' }] }),
         'Team',
       ),

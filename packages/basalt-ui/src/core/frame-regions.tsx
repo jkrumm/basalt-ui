@@ -424,7 +424,7 @@ function countsOf(
  * @neverWhen the tabs switch the page (`ViewTabs`), filter by several fields (the toolbar) or the options are tiles with a share (`frameTiles`)
  * @instead ViewTabs, frameTiles
  * @example
- * tabs={frameTabs(spec(slos.field.status, 'Status', { facets: facetCounts(rows, (row) => row.status) }))}
+ * tabs={frameTabs(filter(slos.field.status, 'Status', { facets: facetCounts(rows, (row) => row.status) }))}
  */
 export function frameTabs<T extends string>(spec: FilterSpec<T>): FrameTabs {
   const count = countsOf(spec.facets)
@@ -462,7 +462,7 @@ type TileOptions<V extends string> = {
  * @neverWhen the options are only a switch with counts (`frameTabs`), the figures are not the options of one filter (`strip`) or the page needs a chart of the split
  * @instead frameTabs, StatGroup
  * @example
- * tiles={frameTiles(spec(leads.field.intent, 'Intent', { facets }), { tones: { high: 'good', low: 'neutral' }, notes: { high: '1 unassigned' } })}
+ * tiles={frameTiles(filter(leads.field.intent, 'Intent', { facets }), { tones: { high: 'good', low: 'neutral' }, notes: { high: '1 unassigned' } })}
  */
 export function frameTiles<V extends string>(
   spec: FilterSpec<V>,

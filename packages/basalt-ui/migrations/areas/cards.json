@@ -3,6 +3,17 @@
   "area": "cards",
   "rows": [
     {
+      "id": "cards-combine-queries-data",
+      "since": "next",
+      "kind": "moved",
+      "from": "basalt-ui/cards#combineQueries",
+      "to": "basalt-ui/data#combineQueries",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "import combineQueries from basalt-ui/data; it needs the @tanstack/react-query peer. phaseTag stays in basalt-ui/cards",
+      "verify": "tsc"
+    },
+    {
       "id": "cards-datapanel-bodysize",
       "since": "3.0.0",
       "kind": "renamed-prop",

@@ -2,7 +2,7 @@
 name: defineControlKind
 use when: 'a control no built-in form draws recurs in filter slots, a page bar or a card head (a swatch, a rating), or one sits in a filter list beside other specs'
 never when: 'a built-in form draws it (`as: ''segmented''`, `''search''`, `''date-stepper''`)'
-instead: [spec, filterSlot]
+instead: [filter, filters]
 subpath: basalt-ui/controls
 peers: []
 slots: []
@@ -27,5 +27,5 @@ defineControlKind<T>(kind: { id: string; render(binding: ControlBinding<T>, cont
 
 ```tsx
 export const swatch = defineControlKind<string>({ id: 'swatch', render: (bind, { label, options }) => <SwatchPicker {...bind} aria-label={label} options={options} /> })
-filterSlot([spec(store.widget.chart.color, 'Color', { as: swatch })])
+filters([filter(store.widget.chart.color, 'Color', { as: swatch })])
 ```

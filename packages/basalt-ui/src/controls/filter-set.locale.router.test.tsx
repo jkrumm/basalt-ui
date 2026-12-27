@@ -19,7 +19,7 @@ import { defineControls, resetControlsOwnersForTests } from '../router/controls/
 import { field } from '../router/controls/field'
 import { settled } from '../testing/settled'
 import { FilterSet } from './filter-set'
-import { spec } from './spec'
+import { filter } from './spec'
 
 afterEach(cleanup)
 beforeEach(resetControlsOwnersForTests)
@@ -38,9 +38,9 @@ const Page = (): ReactNode => (
   <IntlScope locale="de">
     <FilterSet
       specs={[
-        spec(store.field.window, 'Window'),
-        spec(store.field.day, 'Day', { as: 'date-stepper' }),
-        spec(store.field.state, 'State', {
+        filter(store.field.window, 'Window'),
+        filter(store.field.day, 'Day', { as: 'date-stepper' }),
+        filter(store.field.state, 'State', {
           options: [
             { value: 'open', label: 'Open' },
             { value: 'done', label: 'Done' },

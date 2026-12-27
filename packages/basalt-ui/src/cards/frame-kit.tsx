@@ -24,7 +24,7 @@ import type { FrameFigure, FrameFooter, FrameStrip, FrameTabs, LegendEntry } fro
  * @neverWhen the frame is a DataPanel or a ChartCard (pass `tabs`) or the tabs switch the page (`ViewTabs`)
  * @instead ViewTabs, DataPanel
  * @example
- * <Inset><CardTabs tabs={frameTabs(spec(store.field.status, 'Status', { facets }))} />…</Inset>
+ * <Inset><CardTabs tabs={frameTabs(filter(store.field.status, 'Status', { facets }))} />…</Inset>
  */
 export function CardTabs({ tabs, phase }: { tabs: FrameTabs; phase?: RegionPhase }): ReactElement {
   return (

@@ -1,8 +1,8 @@
 ---
 name: FilterSet
 use when: 'a page has two or more filters for the same data and they must fit a phone without scrolling or wrapping'
-never when: 'the control is a single field of a form (use `FormField`) or one control that overrides a global in a card (use `filterSlot`)'
-instead: [ViewTabs, filterSlot]
+never when: 'the control is a single field of a form (use `FormField`) or one control that overrides a global in a card (use `filters`)'
+instead: [ViewTabs, filters]
 subpath: basalt-ui/controls
 peers: []
 slots: []
@@ -10,7 +10,7 @@ slots: []
 
 # FilterSet
 
-Draws a list of `spec(...)`s as pills in one row: each pill names its filter beside its value
+Draws a list of `filter(...)`s as pills in one row: each pill names its filter beside its value
 (`Region: All`), opens as a row form, and the tail that does not fit folds into `+N`. Below the
 `@regular` container the row becomes one `Filters (n)` button that opens a sheet. `n` counts the filters off their default (with an empty
 default, a multi that holds every option counts as none). The row ends with `Reset all` while any spec differs from its
@@ -35,8 +35,8 @@ FilterSet(props: FilterSetProps): ReactElement | ReactNode
 ```tsx
 <FilterSet
   specs={[
-    spec(overview.field.range, 'Range'),
-    spec(overview.field.region, 'Region', { options: regions }),
+    filter(overview.field.range, 'Range'),
+    filter(overview.field.region, 'Region', { options: regions }),
   ]}
 />
 ```

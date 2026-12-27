@@ -18,8 +18,8 @@ import { defineControls, resetControlsOwnersForTests } from '../router/controls/
 import { field } from '../router/controls/field'
 import { ControlHome } from './control-home'
 import { FilterSet } from './filter-set'
-import { filterSlot } from './filter-slot'
-import { spec } from './spec'
+import { filters } from './filter-slot'
+import { filter } from './spec'
 
 afterEach(cleanup)
 beforeEach(resetControlsOwnersForTests)
@@ -74,7 +74,9 @@ async function mount(
 }
 
 const Page = (): ReactNode => (
-  <FilterSet specs={[spec(store.field.currency, 'Currency'), spec(store.field.region, 'Region')]} />
+  <FilterSet
+    specs={[filter(store.field.currency, 'Currency'), filter(store.field.region, 'Region')]}
+  />
 )
 
 describe('the desktop row Reset all', () => {
@@ -131,9 +133,9 @@ describe('the row home Reset all', () => {
   test('appears on a deep link and unsets both fields in one navigate', async () => {
     const router = await mount('/dashboard?currency=EUR&region=eu', () => (
       <ControlHome home="aside">
-        {filterSlot([
-          spec(store.field.currency, 'Currency'),
-          spec(store.field.region, 'Region'),
+        {filters([
+          filter(store.field.currency, 'Currency'),
+          filter(store.field.region, 'Region'),
         ]).render()}
       </ControlHome>
     ))
@@ -161,7 +163,7 @@ describe('an open multi', () => {
   const Projects = (): ReactNode => (
     <FilterSet
       specs={[
-        spec(store.field.projects, 'Projects', { options: [{ value: 'p1', label: 'Atlas' }] }),
+        filter(store.field.projects, 'Projects', { options: [{ value: 'p1', label: 'Atlas' }] }),
       ]}
     />
   )
@@ -180,9 +182,9 @@ describe('an open multi', () => {
 
 describe('useReset({ only: slot })', () => {
   test('unsets exactly the fields the slot draws and keeps the view and the record', async () => {
-    const slot = filterSlot([
-      spec(store.field.currency, 'Currency'),
-      spec(store.field.region, 'Region'),
+    const slot = filters([
+      filter(store.field.currency, 'Currency'),
+      filter(store.field.region, 'Region'),
     ])
     let reset = () => {}
     const router = await mount(
@@ -203,7 +205,7 @@ describe('useReset({ only: slot })', () => {
   test('a slot that names no fields does not compile', () => {
     const bare = { kind: 'controls-slot', count: 0, render: () => null } as const
     const call = (): unknown =>
-      // @ts-expect-error -- only a filterSlot(...) names its fields
+      // @ts-expect-error -- only a filters(...) names its fields
       store.useReset({ only: bare })
     expect(call).toBeInstanceOf(Function)
   })
@@ -228,9 +230,9 @@ describe('Reset all on a multi whose default is not empty', () => {
           read = value
           return (
             <ControlHome home="aside">
-              {filterSlot([
-                spec(lists.field[key] as never, 'Region', { options }),
-                spec(store.field.currency, 'Currency'),
+              {filters([
+                filter(lists.field[key] as never, 'Region', { options }),
+                filter(store.field.currency, 'Currency'),
               ]).render()}
             </ControlHome>
           )

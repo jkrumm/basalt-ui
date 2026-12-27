@@ -60,6 +60,10 @@ export type {
 } from './core/ports'
 export { externalHref, inAppHref } from './core/href'
 
+// Class composition and the typed custom-property `style`, the two helpers a page needs beside the parts.
+export { cn, vars } from './core/cn'
+export type { CustomProperty } from './core/cn'
+
 // The one action shape: a row's menu, a card's menu, the bulk bar, the palette and a chord.
 export type { Action } from './core/action'
 // A label an app writes may be a function of the locale; parts read it with the provider's locale.

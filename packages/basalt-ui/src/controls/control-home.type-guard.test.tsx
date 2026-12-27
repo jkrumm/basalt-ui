@@ -1,6 +1,6 @@
 /**
  * Compile-time proof (checked by `tsc --noEmit`) that a home takes a known home name and no
- * `variant`, that a slot refuses a spec list of the wrong shape, and that `filterSlot.custom` hands
+ * `variant`, that a slot refuses a spec list of the wrong shape, and that `filters.custom` hands
  * `render` the handle's own value type. The valid lines prove each `@ts-expect-error` fails for that
  * reason and not everywhere.
  */
@@ -8,8 +8,8 @@ import { expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 import { ControlHome } from './control-home'
 import { memoryHandle } from './control-view.handles'
-import { filterSlot } from './filter-slot'
-import { spec } from './spec'
+import { filters } from './filter-slot'
+import { filter } from './spec'
 
 const text = memoryHandle('tg.q', 'x', { kind: 'string' })
 
@@ -22,13 +22,13 @@ export const variant: ReactElement = <ControlHome home="aside" variant="pill" />
 // @ts-expect-error the home is required
 export const noHome: ReactElement = <ControlHome>{null}</ControlHome>
 
-export const slot = filterSlot([spec(text, 'Search')])
+export const slot = filters([filter(text, 'Search')])
 // @ts-expect-error a slot takes specs, not bare handles
-export const bare = filterSlot([text])
+export const bare = filters([text])
 
-export const custom = filterSlot.custom(text, 'Search', (bind) => bind.value.toUpperCase())
+export const custom = filters.custom(text, 'Search', (bind) => bind.value.toUpperCase())
 // @ts-expect-error the value is the handle's `string`, not a number
-export const wrongValue = filterSlot.custom(text, 'Search', (bind) => bind.value.toFixed(0))
+export const wrongValue = filters.custom(text, 'Search', (bind) => bind.value.toFixed(0))
 
 test('the guards compile', () => {
   expect(slot.count).toBe(1)

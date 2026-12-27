@@ -25,5 +25,5 @@ CardTabs({ tabs, phase }: { tabs: FrameTabs; phase?: RegionPhase; }): ReactEleme
 ## Example
 
 ```tsx
-<Inset><CardTabs tabs={frameTabs(spec(store.field.status, 'Status', { facets }))} />…</Inset>
+<Inset><CardTabs tabs={frameTabs(filter(store.field.status, 'Status', { facets }))} />…</Inset>
 ```

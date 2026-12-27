@@ -472,7 +472,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * <PageBar
  *   tabs={{ state: store.field.status, label: 'Invoices', badges: { all: { count: 236 }, overdue: { count: 17, attention: true } } }}
  *   search={{ state: store.field.q, label: 'Search invoices' }}
- *   controls={filterSlot([customerSpec, methodSpec, issuedSpec], { match: { shown, total } })}
+ *   controls={filters([customerSpec, methodSpec, issuedSpec], { match: { shown, total } })}
  *   layout={{ state: store.field.layout, label: 'Layout', options: [{ value: 'table', label: 'Table', icon: Rows3 }, { value: 'cards', label: 'Cards', icon: LayoutGrid }] }}
  *   settings={{ label: 'View settings', onClick: openView }}
  *   actions={[{ id: 'new', label: 'New invoice', icon: Plus, primary: true, onClick: create }]}
@@ -482,7 +482,7 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * <PageBar
  *   title={run.name}
  *   parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }}
- *   controls={filterSlot([rangeSpec, envSpec])}
+ *   controls={filters([rangeSpec, envSpec])}
  *   refresh={{ scope: 'page', ...freshness.button }}
  * />
  *

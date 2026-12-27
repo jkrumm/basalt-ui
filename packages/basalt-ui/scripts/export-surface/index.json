@@ -1,6 +1,7 @@
 [
   "BasaltProvider",
   "IntlScope",
+  "cn",
   "createFormat",
   "externalField",
   "externalHref",
@@ -12,5 +13,6 @@
   "useControl",
   "useFormat",
   "useNow",
-  "useResolvedTokens"
+  "useResolvedTokens",
+  "vars"
 ]
