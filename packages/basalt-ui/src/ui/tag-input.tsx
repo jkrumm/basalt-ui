@@ -1,9 +1,9 @@
-import { Input as BaseInput } from '@base-ui/react/input'
-import { useFieldRootContext } from '@base-ui/react/internals/field-root-context'
+import { Input as UiInput } from '@ui-sdk/react/input'
 import { cva } from 'class-variance-authority'
 import { useRef, useState } from 'react'
 import type { ClipboardEvent, FocusEvent, KeyboardEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { useFieldRoot, useFormValue } from './form-values'
 import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
@@ -29,7 +29,7 @@ const tagChipVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const tagInputParts = ['tag-input'] as const
+export const tagInputParts = { 'tag-input': 'tag-input' } as const
 
 export type TagInputProps = {
   value?: readonly string[]
@@ -69,7 +69,7 @@ const escape = (chars: string): string => chars.replaceAll(/[\\\]\-^]/g, String.
  * Free values as removable chips inside one field. Enter, a typed separator or leaving the field
  * turns the typed text into a tag; Backspace on an empty entry removes the last tag; a pasted list
  * splits on the separators and line breaks. Duplicates are ignored. `validate` marks a failing tag
- * as an invalid chip and the entry `aria-invalid`. The entry is a Base UI input, so a wrapping
+ * as an invalid chip and the entry `aria-invalid`. The entry is a UI SDK input, so a wrapping
  * `Field` or `FormField` names and describes it. Controlled with `value` or uncontrolled.
  *
  * @useWhen a list of free values the user types or pastes: emails to invite, keywords, domains
@@ -100,8 +100,8 @@ export function TagInput({
   className,
 }: TagInputProps): ReactElement {
   const t = useMessages(baseMessages, common)
-  // the entry takes a Field's `disabled` from Base UI on its own; the chips and the box need it too
-  const disabled = useFieldRootContext().disabled === true || ownDisabled
+  // the entry takes a Field's `disabled` from UI SDK on its own; the chips and the box need it too
+  const { name: submitted, disabled } = useFieldRoot({ name, disabled: ownDisabled })
   const entry = useRef<HTMLInputElement>(null)
   const [inner, setInner] = useState<readonly string[]>(defaultValue ?? [])
   const [draft, setDraft] = useState('')
@@ -109,6 +109,7 @@ export function TagInput({
   const split = new RegExp(`[${escape(separators)}\\r\\n\\t]+`)
   const problems = tags.map((tag) => validate?.(tag))
   const invalid = invalidProp || problems.some((problem) => problem !== undefined)
+  useFormValue(submitted, tags, disabled)
 
   const change = (next: readonly string[]): void => {
     setInner(next)
@@ -172,6 +173,8 @@ export function TagInput({
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- pointer and blur delegation for the entry
     <div
       data-slot="tag-input"
+      // How a `Field` learns the name: with no tags yet there is no named input.
+      {...(submitted !== undefined && { 'data-field-name': submitted })}
       {...(disabled && { 'data-disabled': '' })}
       className={cn(tagInputVariants(), className)}
       onMouseDown={(event) => {
@@ -222,14 +225,16 @@ export function TagInput({
                 </svg>
               </button>
             )}
-            {name !== undefined && (
-              <input type="hidden" name={name} value={tag} disabled={disabled} />
+            {submitted !== undefined && (
+              <input type="hidden" name={submitted} value={tag} disabled={disabled} />
             )}
           </span>
         )
       })}
-      <BaseInput
+      <UiInput
         ref={entry}
+        // The draft is not a value: it submits nothing, whatever the field is called.
+        name=""
         value={draft}
         onValueChange={onType}
         onKeyDown={onKeyDown}

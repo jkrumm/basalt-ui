@@ -7,11 +7,14 @@
  * - `ui-note`: a textarea, three rows; `ui-note-one`: one row;
  * - `ui-qty`: a number field, 1234.5 in `de-DE`; `ui-qty-sm`: the same at size `sm`;
  * - `ui-tag-*`: a three-option checkbox group, `team` checked; `ui-agree`: a lone checkbox, off;
- *   `ui-mixed`: an indeterminate one; `ui-lock`: a disabled one.
+ *   `ui-mixed`: an indeterminate one; `ui-lock`: a disabled one;
+ * - `ui-locked`: an input in a `Field` in a native `<fieldset disabled>`.
  */
 /* oxlint-disable jsx-a11y/label-has-associated-control -- the wrapped controls are custom components the rule cannot see */
 import { createRoot } from 'react-dom/client'
 import { Checkbox, CheckboxGroup } from '../../../src/ui/checkbox'
+import { Field } from '../../../src/ui/field'
+import { Input } from '../../../src/ui/input'
 import { NumberField } from '../../../src/ui/number-field'
 import { Textarea } from '../../../src/ui/textarea'
 
@@ -39,6 +42,12 @@ function Fixture() {
           defaultValue={1234.5}
           data-testid="ui-qty-sm"
         />
+        {/* Only the browser disables these: nothing between the fieldset and the input says so. */}
+        <fieldset disabled>
+          <Field label="Locked text">
+            <Input data-testid="ui-locked" />
+          </Field>
+        </fieldset>
       </section>
       <section aria-label="Checkboxes" className="flex flex-col gap-12">
         <CheckboxGroup aria-label="Tags" defaultValue={['team']}>

@@ -81,7 +81,7 @@ describe('CommandPalette preview', () => {
 
   test('marks the typed words in title and detail only with mark', async () => {
     const input = await mount({ mark: true })
-    fireEvent.change(input, { target: { value: 'tablet passage' } })
+    fireEvent.input(input, { target: { value: 'tablet passage' } })
     await waitFor(() =>
       expect([...document.querySelectorAll('mark')].map((node) => node.textContent)).toEqual([
         'Tablet',

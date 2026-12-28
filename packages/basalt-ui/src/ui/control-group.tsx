@@ -71,7 +71,7 @@ export const controlGroupVariants = cva('gap-0.5', {
  * inputGroupVariants()
  */
 export const inputGroupVariants = cva(
-  `isolate flex w-full min-w-0 items-stretch ${FUSE_X} ${STACK} [&>*]:shrink-0 [&>:is([data-slot=input],[data-slot=password-input],[data-input-group],[data-slot=number-field],[data-slot=combobox],[data-slot=autocomplete])]:min-w-0 [&>:is([data-slot=input],[data-slot=password-input],[data-input-group],[data-slot=number-field],[data-slot=combobox],[data-slot=autocomplete])]:flex-auto`,
+  `isolate flex w-full min-w-0 items-stretch ${FUSE_X} ${STACK} [&>*]:shrink-0 [&>:is([data-slot=input],[data-slot=password-input],[data-input-group],[data-slot=number-input],[data-slot=combobox],[data-slot=autocomplete])]:min-w-0 [&>:is([data-slot=input],[data-slot=password-input],[data-input-group],[data-slot=number-input],[data-slot=combobox],[data-slot=autocomplete])]:flex-auto`,
 )
 
 /**

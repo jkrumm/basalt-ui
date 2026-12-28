@@ -83,7 +83,7 @@ describe('DocumentViewer', () => {
     await ready(view)
     layOut(view)
     const scroll = spyOn(HTMLElement.prototype, 'scrollTo')
-    fireEvent.change(input(view, '1 of 5'), { target: { value: '4' } })
+    fireEvent.input(input(view, '1 of 5'), { target: { value: '4' } })
     expect(onPageChange).not.toHaveBeenCalled()
     fireEvent.keyDown(input(view, '1 of 5'), { key: 'Enter' })
     expect(onPageChange.mock.calls).toEqual([[4]])

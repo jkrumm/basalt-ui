@@ -1164,7 +1164,7 @@ describe('Board virtual', () => {
     render(<Renaming />)
     const input = startRename('b1')
     const scroller = input.closest<HTMLElement>('[data-slot="virtual-list"]')!
-    fireEvent.change(input, { target: { value: 'half typed' } })
+    fireEvent.input(input, { target: { value: 'half typed' } })
     act(() => {
       scroller.scrollTop = 150 * 90
       fireEvent.scroll(scroller)
@@ -1205,7 +1205,7 @@ describe('KanbanCard rename', () => {
     const names: string[] = []
     const input = open(names)
     expect(document.activeElement).toBe(input)
-    fireEvent.change(input, { target: { value: '  New  ' } })
+    fireEvent.input(input, { target: { value: '  New  ' } })
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(names).toEqual(['New'])
     expect(field()).toBeNull()
@@ -1215,7 +1215,7 @@ describe('KanbanCard rename', () => {
   test('the Enter that confirms an IME candidate does not commit; leaving the field does', () => {
     const names: string[] = []
     const input = open(names)
-    fireEvent.change(input, { target: { value: 'にほん' } })
+    fireEvent.input(input, { target: { value: 'にほん' } })
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
     fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
     expect(names).toEqual([])
@@ -1231,7 +1231,7 @@ describe('KanbanCard rename', () => {
     ] as const) {
       const names: string[] = []
       const input = open(names)
-      fireEvent.change(input, { target: { value } })
+      fireEvent.input(input, { target: { value } })
       fireEvent.keyDown(input, { key })
       expect(names).toEqual([])
       expect(field()).toBeNull()
@@ -1253,7 +1253,7 @@ describe('KanbanCard rename', () => {
       />,
     )
     await waitFor(() => expect(field()).not.toBeNull())
-    fireEvent.change(field()!, { target: { value: 'Draft' } })
+    fireEvent.input(field()!, { target: { value: 'Draft' } })
     unmount()
     await settle()
     expect(names).toEqual(['Draft'])
@@ -1270,7 +1270,7 @@ describe('KanbanCard rename', () => {
     fireEvent.keyDown(document.querySelector('[data-card-id="a"]')!, { key: 'F2' })
     await settle()
     expect(field()).not.toBeNull()
-    fireEvent.change(field()!, { target: { value: 'Draft' } })
+    fireEvent.input(field()!, { target: { value: 'Draft' } })
     fireEvent.keyDown(field()!, { key: 'Escape' })
     unmount()
     await settle()
@@ -1350,7 +1350,7 @@ describe('KanbanCard renaming', () => {
     start()
     const input = await open('a')
     expect(document.activeElement).toBe(input)
-    fireEvent.change(input, { target: { value: 'New' } })
+    fireEvent.input(input, { target: { value: 'New' } })
     fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
     expect(names).toEqual([])
     fireEvent.keyDown(input, { key: 'Enter' })
@@ -1363,10 +1363,10 @@ describe('KanbanCard renaming', () => {
   test('Escape cancels and blur commits, each reporting closed', async () => {
     start()
     const first = await open('a')
-    fireEvent.change(first, { target: { value: 'New' } })
+    fireEvent.input(first, { target: { value: 'New' } })
     fireEvent.keyDown(first, { key: 'Escape' })
     const second = await open('a')
-    fireEvent.change(second, { target: { value: 'Kept' } })
+    fireEvent.input(second, { target: { value: 'Kept' } })
     fireEvent.blur(second)
     expect(names).toEqual(['Kept'])
     expect(changes).toEqual([false, false])
@@ -1375,7 +1375,7 @@ describe('KanbanCard renaming', () => {
   test('naming another card saves the first and leaves the second open', async () => {
     start('a')
     await waitFor(() => expect(field('a')).not.toBeNull())
-    fireEvent.change(field('a')!, { target: { value: 'Moved on' } })
+    fireEvent.input(field('a')!, { target: { value: 'Moved on' } })
     press('b')
     await waitFor(() => expect(field('b')).not.toBeNull())
     await settle()
@@ -1609,7 +1609,7 @@ describe('Board create in a virtual column', () => {
     const name = `[aria-label="Add to ${column}"]`
     fireEvent.click(document.querySelector(`button${name}`)!)
     const input = document.querySelector<HTMLInputElement>(`input${name}`)!
-    fireEvent.change(input, { target: { value: title } })
+    fireEvent.input(input, { target: { value: title } })
     await act(async () => void fireEvent.keyDown(input, { key: 'Enter' }))
   }
   const scrollBack = (): void => {
@@ -1695,7 +1695,7 @@ describe('Board create', () => {
   const field = (name: string): HTMLInputElement | null =>
     document.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)
   const type = (input: HTMLInputElement, value: string): void => {
-    fireEvent.change(input, { target: { value } })
+    fireEvent.input(input, { target: { value } })
   }
   const count = (col: Col): string | null | undefined =>
     document.querySelector(`[data-column="${col}"] [data-slot="board-count"]`)?.textContent

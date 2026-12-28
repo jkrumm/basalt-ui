@@ -10,9 +10,9 @@ slots: [textarea]
 
 # Textarea
 
-A multi-line text field on Base UI's `Input`, rendered as a `<textarea>`. It grows with its
+A multi-line text field on UI SDK's `Textarea`, a native `<textarea>`. It grows with its
 content from `rows` lines (default 3) to 10, then scrolls; where `field-sizing` is unsupported it
-stays the fixed `rows` box. Works with no provider and joins a Base UI `Field` when wrapped in one.
+stays the fixed `rows` box. Works with no provider and joins a `Field` when wrapped in one.
 
 ## Props
 
@@ -22,7 +22,7 @@ stays the fixed `rows` box. Works with no provider and joins a Base UI `Field` w
 Textarea({ size, className, mono, rows, style, onFocus, ...props }: TextareaProps): ReactElement
   value?: string
   defaultValue?: string
-  onValueChange?: ((value: string, eventDetails: BaseInput.ChangeEventDetails) => void)  // Fires with the next text; use it to control the field
+  onValueChange?: ((value: string, details: ChangeDetails<InputValueChangeReason>) => void)  // Fires with the next text; use it to control the field
   className?: string  // Layout only (`max-w-md`, `resize-none`, a taller ceiling `max-h-96`)
   mono?: boolean  // Draw the text in the mono face: ids, snippets, config
   size?: "sm" | "md" | null

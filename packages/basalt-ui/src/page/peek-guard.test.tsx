@@ -99,7 +99,7 @@ function Subject({
 
 const input = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Name' })
 const type = (value: string): void => {
-  fireEvent.change(input(), { target: { value } })
+  fireEvent.input(input(), { target: { value } })
 }
 const close = (): void => {
   fireEvent.click(screen.getByRole('button', { name: /^Close/ }))

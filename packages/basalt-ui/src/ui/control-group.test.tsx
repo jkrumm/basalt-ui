@@ -196,7 +196,7 @@ describe('PasswordInput', () => {
       <PasswordInput aria-label="Password" autoComplete="current-password" />,
     )
     const field = container.querySelector('input')!
-    expect(field.getAttribute('data-slot')).toBe('password-input')
+    expect(field.getAttribute('data-slot')).toBe('password-input-control')
     expect(field.type).toBe('password')
     const reveal = byName(container, 'Show password')
     expect(reveal.getAttribute('aria-pressed')).toBe('false')

@@ -5,7 +5,7 @@
 import type { RadioGroup as UiRadioGroup } from '@ui-sdk/react/radio'
 import { createContext, createElement, isValidElement, useContext, useState } from 'react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
-import { useBridged, useFieldBridge, useFieldBridgeRoot } from './field-bridge'
+import { useFieldRoot, useFormValue } from './form-values'
 
 type UiProps = ComponentProps<typeof UiRadioGroup>
 
@@ -50,12 +50,7 @@ export function holdsNullRadio(children: unknown): boolean {
   return props.value === null || holdsNullRadio(props.children)
 }
 
-const groupInput = (group: HTMLElement): HTMLInputElement | null =>
-  group.querySelector<HTMLInputElement>('input[type="radio"]')
-
 type RadioGroupRoot<Value> = {
-  /** The caller's remaining group props: id, naming, handlers and ref. */
-  props: Pick<UiProps, 'id' | 'aria-labelledby' | 'aria-describedby' | 'ref' | 'onFocus' | 'onBlur'>
   value: Value | null | undefined
   defaultValue: Value | null | undefined
   onValueChange: ((value: Value, details: RadioGroupChangeDetails) => void) | undefined
@@ -70,7 +65,6 @@ type RadioGroupRoot<Value> = {
  * UI SDK's `RadioGroup` and wrap it in `RadioValues` with `values`.
  */
 export function useRadioGroupRoot<Value>({
-  props,
   value,
   defaultValue,
   onValueChange,
@@ -88,26 +82,13 @@ export function useRadioGroupRoot<Value>({
     picked === undefined || (picked === null && !hasNull && !values.has(keyOf(null)))
       ? null
       : keyOf(picked)
-  const root = useFieldBridgeRoot({ name, disabled })
-  const bridge = useFieldBridge({
-    input: groupInput,
-    id: props.id,
-    value: picked ?? null,
-    formValue: picked ?? null,
-    serialized: keyOf(picked),
-    name: root.name,
-    disabled: root.disabled,
-    isEqual: Object.is,
-    'aria-labelledby': props['aria-labelledby'],
-    'aria-describedby': props['aria-describedby'],
-  })
-  const bridged = useBridged(bridge, props)
+  const { name: submitted, disabled: off } = useFieldRoot({ name, disabled })
+  useFormValue(submitted, picked ?? null, off)
   return {
     values,
     ui: {
-      ...bridged,
-      ...(root.name !== undefined && { name: root.name }),
-      disabled: root.disabled,
+      ...(submitted !== undefined && { name: submitted }),
+      disabled: off,
       value: key,
       // An uncontrolled group resets to its default, or to nothing picked.
       ...((defaultValue !== undefined || value === undefined) && {

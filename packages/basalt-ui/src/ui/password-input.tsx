@@ -1,4 +1,8 @@
-import { Input as BaseInput } from '@base-ui/react/input'
+import {
+  PasswordInput as UiPasswordInput,
+  PasswordInputControl,
+  PasswordInputToggle,
+} from '@ui-sdk/react/password-input'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
@@ -10,7 +14,7 @@ import { inputVariants } from './input'
 import type { InputProps } from './input'
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const passwordInputParts = ['password-input'] as const
+export const passwordInputParts = { 'password-input': 'password-input' } as const
 
 export type PasswordInputProps = Omit<InputProps, 'type' | 'start' | 'end'>
 
@@ -43,20 +47,39 @@ export function PasswordInput({
   size,
   className,
   mono,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  form,
+  disabled,
+  readOnly,
+  required,
+  autoComplete,
   ...props
 }: PasswordInputProps): ReactElement {
   const t = useMessages(baseMessages)
   const scope = useControlScope()
   const [shown, setShown] = useState(false)
   return (
-    <div
+    <UiPasswordInput
       data-input-group=""
+      data-name="password-input"
+      visible={shown}
+      onVisibleChange={(next) => setShown(next)}
       className={cn('relative w-full min-w-0', scopeClass(scope), className)}
+      {...(value !== undefined && { value: String(value) })}
+      {...(defaultValue !== undefined && { defaultValue: String(defaultValue) })}
+      {...(onValueChange !== undefined && { onValueChange })}
+      {...(name !== undefined && { name })}
+      {...(form !== undefined && { form })}
+      {...(disabled !== undefined && { disabled })}
+      {...(readOnly !== undefined && { readOnly })}
+      {...(required !== undefined && { required })}
+      {...(autoComplete !== undefined && { autoComplete })}
     >
-      <BaseInput
+      <PasswordInputControl
         {...props}
-        type={shown ? 'text' : 'password'}
-        data-slot="password-input"
         className={cn(
           inputVariants({ size: size ?? scope?.size }),
           mono === true && 'font-mono',
@@ -64,21 +87,17 @@ export function PasswordInput({
         )}
       />
       <span className="absolute inset-y-0 end-0 flex items-center pe-2.5 text-muted-foreground">
-        <button
-          type="button"
-          data-disabled={props.disabled === true ? '' : undefined}
+        <PasswordInputToggle
+          data-disabled={disabled === true ? '' : undefined}
           aria-label={shown ? t('base.password.hide') : t('base.password.show')}
-          aria-pressed={shown}
-          disabled={props.disabled}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }),
             '-me-1.5 text-muted-foreground',
           )}
-          onClick={() => setShown((was) => !was)}
         >
           <EyeGlyph open={shown} />
-        </button>
+        </PasswordInputToggle>
       </span>
-    </div>
+    </UiPasswordInput>
   )
 }

@@ -350,7 +350,7 @@ describe('DateTimePicker', () => {
       <DateTimePicker aria-label="Send at" defaultOpen onValueChange={(v) => picked.push(v)} />,
     )
     fireEvent.click(dayButton('2026-11-20'))
-    fireEvent.change(document.querySelector('input[type="time"]') as Element, {
+    fireEvent.input(document.querySelector('input[type="time"]') as Element, {
       target: { value: '17:45' },
     })
     fireEvent.click(done())
@@ -361,7 +361,7 @@ describe('DateTimePicker', () => {
     expect(done().disabled).toBe(true)
     fireEvent.click(dayButton('2026-11-20'))
     expect(done().disabled).toBe(true) // 08:00 is before 10:00
-    fireEvent.change(document.querySelector('input[type="time"]') as Element, {
+    fireEvent.input(document.querySelector('input[type="time"]') as Element, {
       target: { value: '10:00' },
     })
     expect(done().disabled).toBe(false)
@@ -397,7 +397,7 @@ describe('a popup the parent opens again', () => {
     const picker = (open: boolean) => <DateTimePicker aria-label="Send at" open={open} />
     const { rerender } = render(picker(true))
     fireEvent.click(dayButton('2026-11-20'))
-    fireEvent.change(document.querySelector('input[type="time"]') as Element, {
+    fireEvent.input(document.querySelector('input[type="time"]') as Element, {
       target: { value: '17:45' },
     })
     rerender(picker(false))

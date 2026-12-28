@@ -51,7 +51,7 @@ describe('useAppForm', () => {
     const seen: { name: string }[] = []
     const { container, getByRole } = render(<NameForm onSubmit={(v) => seen.push(v)} />)
     expect(container.querySelector('form')!.hasAttribute('novalidate')).toBe(true)
-    fireEvent.change(getByRole('textbox'), { target: { value: 'checkout' } })
+    fireEvent.input(getByRole('textbox'), { target: { value: 'checkout' } })
     fireEvent.click(getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(seen).toEqual([{ name: 'checkout' }]))
   })
@@ -59,8 +59,8 @@ describe('useAppForm', () => {
   test('onDynamic runs on blur before the first submit, not on change', async () => {
     const { getByRole, getByText, queryByText } = render(<NameForm onSubmit={() => {}} />)
     const input = getByRole('textbox')
-    fireEvent.change(input, { target: { value: 'a' } })
-    fireEvent.change(input, { target: { value: '' } })
+    fireEvent.input(input, { target: { value: 'a' } })
+    fireEvent.input(input, { target: { value: '' } })
     expect(queryByText('Enter a name.')).toBeNull()
     fireEvent.blur(input)
     await waitFor(() => expect(getByText('Enter a name.')).toBeTruthy())
@@ -77,7 +77,7 @@ describe('useAppForm', () => {
   test('the fields are disabled and the footer busy while the form submits', async () => {
     const { promise: hold, resolve: release } = Promise.withResolvers<void>()
     const { container, getByRole } = render(<NameForm onSubmit={() => {}} hold={hold} />)
-    fireEvent.change(getByRole('textbox'), { target: { value: 'checkout' } })
+    fireEvent.input(getByRole('textbox'), { target: { value: 'checkout' } })
     fireEvent.click(getByRole('button', { name: 'Save' }))
     const fieldset = container.querySelector('fieldset')!
     const footer = container.querySelector('[data-slot="form-footer"]')!

@@ -1,5 +1,5 @@
-import { Input as BaseInput } from '@base-ui/react/input'
 import { Popover as BasePopover } from '@base-ui/react/popover'
+import { Input as UiInput } from '@ui-sdk/react/input'
 import { cva } from 'class-variance-authority'
 import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, Ref } from 'react'
@@ -21,7 +21,7 @@ export const smartInputVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const smartInputParts = ['smart-input'] as const
+export const smartInputParts = { 'smart-input': 'smart-input' } as const
 
 /** The tint of a recognised span: a brand or status tint, or the neutral fill. */
 export type SmartInputTone = 'brand' | 'good' | 'warn' | 'bad' | 'muted'
@@ -286,7 +286,7 @@ export function SmartInput({
             )}
           </span>
         </div>
-        <BaseInput
+        <UiInput
           ref={setInput}
           value={value}
           placeholder={placeholder}

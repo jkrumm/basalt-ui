@@ -53,7 +53,7 @@ const row = (n: number): HTMLElement =>
 const input = (): HTMLInputElement =>
   screen.getByRole('textbox', { name: 'Name', hidden: true }) as HTMLInputElement
 const type = async (value: string): Promise<void> => {
-  fireEvent.change(input(), { target: { value } })
+  fireEvent.input(input(), { target: { value } })
   await settled()
 }
 

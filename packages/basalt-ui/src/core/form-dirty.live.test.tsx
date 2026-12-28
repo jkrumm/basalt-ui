@@ -57,7 +57,7 @@ function Draft({
 }
 
 const type = async (value: string): Promise<void> => {
-  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value } })
+  fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value } })
   await settled()
 }
 const asked = (): boolean => screen.queryByText('Discard unsaved changes?') !== null

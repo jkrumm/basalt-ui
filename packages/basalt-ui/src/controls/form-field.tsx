@@ -14,7 +14,7 @@
  * the end, stacked once the field's own width is under the `regular` size. A switch or a checkbox
  * stays at the end at every width. Inside a `FormSection` the section's `layout` is the default.
  */
-import { createContext, use, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, use, useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import type { FieldLike, IconComponent } from '../core/ports'
@@ -129,40 +129,6 @@ function read(entry: unknown): string | undefined {
   return undefined
 }
 
-/**
- * True while a native `<fieldset disabled>` encloses the field: Base UI's `Field` only reads its own
- * `Fieldset`, and a native one disables buttons and inputs but not a custom trigger. Watches each
- * enclosing fieldset's `disabled`, which a form flips while it submits.
- */
-function useNativeFieldsetDisabled(): [boolean, (el: HTMLElement | null) => void] {
-  const element = useRef<HTMLElement | null>(null)
-  const [disabled, setDisabled] = useState(false)
-  useLayoutEffect(() => {
-    const sets: HTMLFieldSetElement[] = []
-    let next = element.current?.parentElement?.closest('fieldset') ?? null
-    while (next !== null) {
-      sets.push(next)
-      next = next.parentElement?.closest('fieldset') ?? null
-    }
-    const sync = (): void => {
-      setDisabled(sets.some((set) => set.disabled))
-    }
-    sync()
-    const observer = new MutationObserver(sync)
-    for (const set of sets)
-      observer.observe(set, { attributes: true, attributeFilter: ['disabled'] })
-    return () => {
-      observer.disconnect()
-    }
-  }, [])
-  return [
-    disabled,
-    (el) => {
-      element.current = el
-    },
-  ]
-}
-
 type FrameProps = {
   id: string | undefined
   icon: IconComponent | undefined
@@ -208,14 +174,11 @@ function Frame({
   className,
   children,
 }: FrameProps): ReactElement {
-  const [nativeDisabled, ref] = useNativeFieldsetDisabled()
   const inherited = use(FormFieldLayoutContext)
   // A row is the label beside the control: with no visible label there is none.
   const row = labelHidden !== true && (own ?? inherited) === 'row'
-  const off = disabled === true || nativeDisabled
   const field = (
     <Field
-      ref={ref}
       label={
         <span id={labelId} className="inline-flex items-center gap-1">
           {label}
@@ -234,7 +197,7 @@ function Frame({
         </span>
       }
       invalid={error !== undefined}
-      {...(off && { disabled: true })}
+      {...(disabled === true && { disabled: true })}
       {...(dirty && { 'data-dirty': '' })}
       className={cn(
         'min-w-0',

@@ -2,11 +2,13 @@ import { cva } from 'class-variance-authority'
 import { useId, useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFieldMember } from './form-values'
+import { OutsideField } from './outside-field'
 import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
 import { checkboxVariants } from './checkbox'
 import { drawCheckbox } from './checkbox-box'
-import { useFieldBridgeRoot, useFieldMember } from './field-bridge'
+import { useFieldControl } from '@ui-sdk/react/field'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table'
 
 /**
@@ -203,9 +205,8 @@ export function CheckboxMatrix({
   }
 
   // A surrounding `Field` disables every box; each cell keeps its own `name`.
-  const field = useFieldBridgeRoot({})
-  // Every box carries the field's description, invalid state and flags, as a field's own control does.
-  const member = useFieldMember(field.disabled)
+  const field = useFieldControl()
+  const member = useFieldMember()
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement
@@ -248,17 +249,19 @@ export function CheckboxMatrix({
                   <span className="inline-flex flex-col items-center gap-1 py-1">
                     <span id={colHeadId(column)}>{column.label}</span>
                     {columnToggles && (
-                      <Box
-                        {...member}
-                        aria-label={t(
-                          'base.matrix.allForColumn',
-                          column.name ?? text(column.label),
-                        )}
-                        checked={toggle.indeterminate ? 'indeterminate' : toggle.checked}
-                        disabled={field.disabled || toggle.cells.length === 0}
-                        onCheckedChange={() => commit(toggle.cells, !toggle.allOpenOn)}
-                        className={checkboxVariants()}
-                      />
+                      <OutsideField>
+                        <Box
+                          aria-label={t(
+                            'base.matrix.allForColumn',
+                            column.name ?? text(column.label),
+                          )}
+                          checked={toggle.indeterminate ? 'indeterminate' : toggle.checked}
+                          {...member}
+                          disabled={field?.disabled === true || toggle.cells.length === 0}
+                          onCheckedChange={() => commit(toggle.cells, !toggle.allOpenOn)}
+                          className={checkboxVariants()}
+                        />
+                      </OutsideField>
                     )}
                   </span>
                 </TableHead>
@@ -293,37 +296,41 @@ export function CheckboxMatrix({
                   const state = stateOf(row, column)
                   return (
                     <TableCell key={column.id} className="px-1.5 text-center">
-                      <Box
-                        {...member}
-                        data-matrix-row={r}
-                        data-matrix-col={c}
-                        aria-labelledby={`${rowHeadId(row)} ${colHeadId(column)}`}
-                        {...(invalid && { 'aria-invalid': true })}
-                        checked={isChecked(row, column)}
-                        disabled={field.disabled || state === 'disabled'}
-                        readOnly={state === 'locked'}
-                        {...(name !== undefined && {
-                          name: `${name}[${row.id}]`,
-                          value: column.id,
-                        })}
-                        className={cn(checkboxVariants(), 'aria-invalid:border-bad')}
-                        onCheckedChange={(on) => commit([[row, column]], on === true)}
-                      />
+                      <OutsideField>
+                        <Box
+                          data-matrix-row={r}
+                          data-matrix-col={c}
+                          aria-labelledby={`${rowHeadId(row)} ${colHeadId(column)}`}
+                          {...(invalid && { 'aria-invalid': true })}
+                          checked={isChecked(row, column)}
+                          {...member}
+                          disabled={field?.disabled === true || state === 'disabled'}
+                          readOnly={state === 'locked'}
+                          {...(name !== undefined && {
+                            name: `${name}[${row.id}]`,
+                            value: column.id,
+                          })}
+                          className={cn(checkboxVariants(), 'aria-invalid:border-bad')}
+                          onCheckedChange={(on) => commit([[row, column]], on === true)}
+                        />
+                      </OutsideField>
                     </TableCell>
                   )
                 })}
                 {rowToggles && (
                   <TableCell className="px-1.5 text-center">
-                    <Box
-                      {...member}
-                      data-matrix-row={r}
-                      data-matrix-col={columns.length}
-                      aria-label={t('base.matrix.allForRow', row.name ?? text(row.label))}
-                      checked={toggle.indeterminate ? 'indeterminate' : toggle.checked}
-                      disabled={field.disabled || toggle.cells.length === 0}
-                      onCheckedChange={() => commit(toggle.cells, !toggle.allOpenOn)}
-                      className={checkboxVariants()}
-                    />
+                    <OutsideField>
+                      <Box
+                        data-matrix-row={r}
+                        data-matrix-col={columns.length}
+                        aria-label={t('base.matrix.allForRow', row.name ?? text(row.label))}
+                        checked={toggle.indeterminate ? 'indeterminate' : toggle.checked}
+                        {...member}
+                        disabled={field?.disabled === true || toggle.cells.length === 0}
+                        onCheckedChange={() => commit(toggle.cells, !toggle.allOpenOn)}
+                        className={checkboxVariants()}
+                      />
+                    </OutsideField>
                   </TableCell>
                 )}
               </TableRow>

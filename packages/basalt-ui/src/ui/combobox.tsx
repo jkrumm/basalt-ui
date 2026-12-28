@@ -23,7 +23,7 @@ import type { AutocompleteProps as SdkSuggestProps } from '@ui-sdk/react/autocom
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { Fragment, createContext, useContext, useRef, useState, use } from 'react'
-import type { ComponentProps, ContextType, ReactElement, ReactNode, Ref, RefObject } from 'react'
+import type { ComponentProps, ContextType, ReactElement, ReactNode, RefObject } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
@@ -36,7 +36,6 @@ import { itemKey } from '../core/list/item-key'
 import {
   PopupFrame,
   inFlow,
-  mergeRefs,
   ListCombobox,
   ListController,
   useCloseOnEscape,
@@ -46,7 +45,7 @@ import {
 import { CheckMark, CreateRowText } from '../core/list/option-row'
 import { Avatar } from './avatar'
 import type { IconComponent } from '../core/ports'
-import { ownInput, useFieldBridge, useFieldBridgeRoot, wrappedInput } from './field-bridge'
+import { useFieldRoot, useFormValue } from './form-values'
 import { ListSheet } from './list-sheet'
 import { inheritPopupSizes } from './popup-size-vars'
 import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from './overlay-presenter'
@@ -429,31 +428,6 @@ function useCombo(): ComboState {
   return state
 }
 
-/** The field's control attributes on a combobox's input or button: id, label, state and focus. */
-function useComboBridge(
-  labelledBy: string | undefined,
-  id: string | undefined,
-): { ref: Ref<never>; props: ReturnType<typeof useFieldBridge>['props'] } {
-  const combo = useCombo()
-  const { value } = combo
-  const bridge = useFieldBridge({
-    input: wrappedInput,
-    id: id ?? combo.id,
-    value,
-    serialized: Array.isArray(value)
-      ? value.map(combo.serialize).join(',')
-      : value === null || value === undefined
-        ? ''
-        : combo.serialize(value),
-    name: combo.name,
-    disabled: combo.disabled,
-    isEqual: combo.equal,
-    'aria-labelledby': labelledBy,
-    'aria-describedby': undefined,
-  })
-  return { ref: bridge.ref as Ref<never>, props: bridge.props }
-}
-
 function Field({
   slot,
   table,
@@ -596,6 +570,12 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
   )
 }
 
+/** What a combobox's value submits as: a list joined by commas, nothing as `''`. */
+function formText(value: unknown, serialize: (item: unknown) => string): string {
+  if (Array.isArray(value)) return value.map(serialize).join(',')
+  return value === null || value === undefined ? '' : serialize(value)
+}
+
 /** The props both roots hand UI SDK unchanged. */
 function sdkRootProps(
   props: ComboboxRootProps<unknown, boolean | undefined>,
@@ -658,7 +638,7 @@ function PartsRoot(props: PartsRootProps): ReactElement {
   const appLocale = useLocale()
   const locale = ownLocale ?? appLocale
   const sheet = useOverlay()?.sheet === true
-  const field = useFieldBridgeRoot({ name, disabled })
+  const field = useFieldRoot({ name, disabled })
   const single = multiple !== true
   const [created, setCreated] = useState<readonly unknown[]>([])
   const [inner, setInner] = useState<unknown>(defaultValue ?? (single ? null : []))
@@ -734,6 +714,7 @@ function PartsRoot(props: PartsRootProps): ReactElement {
     itemToStringValue !== undefined && item !== CREATE_ITEM
       ? itemToStringValue(item)
       : itemKey(item)
+  useFormValue(field.name, formText(current, serialize), field.disabled)
   const state: ComboState = {
     value: current,
     label,
@@ -815,7 +796,7 @@ function OptionsCombobox(props: OptionsComboboxProps): ReactElement {
   } = props
   const scope = useControlScope()
   const sheet = useOverlay()?.sheet === true
-  const field = useFieldBridgeRoot({ name, disabled })
+  const field = useFieldRoot({ name, disabled })
   const anchor = useContext(AnchorContext)
   const { list, highlight, selectedIndex, virtual, root } = useListRoot({
     options,
@@ -835,6 +816,7 @@ function OptionsCombobox(props: OptionsComboboxProps): ReactElement {
     searchInPopup: trigger === 'button',
     virtual: port,
   })
+  useFormValue(field.name, formText(root.value, itemKey), field.disabled)
   const rows = (
     <OptionListBody
       list={list}
@@ -980,15 +962,13 @@ function PickerTrigger<Value>({
 }): ReactElement {
   const scope = useControlScope()
   const combo = useCombo()
-  const bridge = useComboBridge(undefined, undefined)
   const options = selected(combo.value)
   return (
     <ComboboxTrigger
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props -- a button that opens a listbox is a combobox; UI SDK writes its aria-expanded and aria-controls
       role="combobox"
       aria-label={label}
-      {...bridge.props}
-      ref={bridge.ref}
+      {...(combo.id !== undefined && { id: combo.id })}
       data-name="combobox-trigger"
       className={cn(
         comboboxInputVariants({ size: size ?? scope?.size }),
@@ -1123,8 +1103,7 @@ export function ComboboxInput({
   const scope = useControlScope()
   const overlay = useOverlay()
   const combo = useCombo()
-  const bridge = useComboBridge(props['aria-labelledby'], id)
-  const { onFocus: fieldFocus, onBlur: fieldBlur, ...field } = bridge.props
+  const controlId = id ?? combo.id
   if (overlay?.sheet === true) {
     // on a phone the field is a button that opens the sheet; the search field lives in the sheet
     const { 'aria-label': label, placeholder } = props
@@ -1135,10 +1114,7 @@ export function ComboboxInput({
         role="combobox"
         data-box="combobox"
         aria-label={label}
-        {...field}
-        ref={bridge.ref}
-        onFocus={fieldFocus}
-        onBlur={fieldBlur}
+        {...(controlId !== undefined && { id: controlId })}
         {...(shown === '' && { 'data-placeholder': '' })}
         className={cn(
           comboboxInputVariants({ size: size ?? scope?.size }),
@@ -1159,16 +1135,10 @@ export function ComboboxInput({
       <SdkComboboxInput
         {...props}
         data-name="combobox-input"
-        {...field}
-        ref={mergeRefs(bridge.ref, ref)}
-        onFocus={(event) => {
-          onFocus?.(event)
-          fieldFocus()
-        }}
-        onBlur={(event) => {
-          onBlur?.(event)
-          fieldBlur(event)
-        }}
+        {...(controlId !== undefined && { id: controlId })}
+        {...(ref !== undefined && { ref })}
+        {...(onFocus !== undefined && { onFocus })}
+        {...(onBlur !== undefined && { onBlur })}
         onKeyDown={(event) => {
           onKeyDown?.(event)
           // an open list takes the Escape; a closed one lets it reach a dialog or a Peek around it
@@ -1316,8 +1286,6 @@ export function ComboboxChips({
   const closeOnEscape = useCloseOnEscape()
   const scope = useControlScope()
   const combo = useCombo()
-  const bridge = useComboBridge(undefined, undefined)
-  const { onFocus, onBlur, ...field } = bridge.props
   const text = (value: unknown): string =>
     (itemToLabel as ((v: unknown) => string) | undefined)?.(value) ?? combo.label(value)
   const values = Array.isArray(combo.value) ? (combo.value as readonly unknown[]) : []
@@ -1332,10 +1300,7 @@ export function ComboboxChips({
       ))}
       <SdkComboboxInput
         aria-label={label}
-        {...field}
-        ref={bridge.ref}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        {...(combo.id !== undefined && { id: combo.id })}
         onKeyDown={(event) => {
           if (event.currentTarget.getAttribute('aria-expanded') === 'true') closeOnEscape(event)
         }}
@@ -1489,9 +1454,10 @@ export function Autocomplete<Item = string>({
   const [ownController] = useState(createAutocompleteController)
   const controller = driven ?? ownController
   const locale = ownLocale ?? appLocale
-  const field = useFieldBridgeRoot({ name, disabled })
+  const field = useFieldRoot({ name, disabled })
   const [own, setOwn] = useState(defaultValue ?? '')
   const text = value ?? own
+  useFormValue(field.name, text, field.disabled)
   const toText = (item: Item): string => itemToStringValue?.(item) ?? labelOf(item, undefined)
   const needle = folded(text.trim(), locale)
   const narrows = filter !== null && mode !== 'none' && mode !== 'inline'
@@ -1581,18 +1547,7 @@ export function AutocompleteInput({
   const closeOnEscape = useCloseOnEscape()
   const scope = useControlScope()
   const suggest = useSuggest()
-  const bridge = useFieldBridge({
-    input: ownInput,
-    id: id ?? suggest.id,
-    value: suggest.text,
-    serialized: suggest.text,
-    name: suggest.name,
-    disabled: suggest.disabled,
-    isEqual: Object.is,
-    'aria-labelledby': props['aria-labelledby'],
-    'aria-describedby': undefined,
-  })
-  const { onFocus: fieldFocus, onBlur: fieldBlur, ...field } = bridge.props
+  const controlId = id ?? suggest.id
   return (
     <div
       data-box="autocomplete"
@@ -1602,16 +1557,10 @@ export function AutocompleteInput({
       <SdkAutocompleteInput
         {...props}
         data-name="autocomplete-input"
-        {...field}
-        ref={mergeRefs(bridge.ref as Ref<HTMLInputElement>, ref)}
-        onFocus={(event) => {
-          onFocus?.(event)
-          fieldFocus()
-        }}
-        onBlur={(event) => {
-          onBlur?.(event)
-          fieldBlur(event)
-        }}
+        {...(controlId !== undefined && { id: controlId })}
+        {...(ref !== undefined && { ref })}
+        {...(onFocus !== undefined && { onFocus })}
+        {...(onBlur !== undefined && { onBlur })}
         onKeyDown={(event) => {
           onKeyDown?.(event)
           if (!suggest.held && event.currentTarget.getAttribute('aria-expanded') === 'true') {

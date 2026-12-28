@@ -241,7 +241,7 @@ layout('ControlHome', () => {
             const el =
               input instanceof HTMLInputElement
                 ? (input.closest<HTMLElement>(
-                    '[data-slot="number-field"], [data-slot="combobox-chips"]',
+                    '[data-slot="number-input"], [data-slot="combobox-chips"]',
                   ) ?? input)
                 : input
             // A text field cannot own a pseudo-element: its hit target is its own box, which keeps the density's height on a phone (WCAG 2.5.8's 24 px); a button, a stepper and a switch reach 44 through `::after`.

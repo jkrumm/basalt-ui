@@ -13,10 +13,11 @@ import { ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/c
 import type { SelectProps as UiSelectProps } from '@ui-sdk/react/select'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { createContext, useCallback, useContext, useState, useRef } from 'react'
+import { createContext, useContext, useState, useRef } from 'react'
 import type { ComponentProps, ReactElement, ReactNode, Ref, RefObject } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
+import { useFieldRoot, useFormValue } from './form-values'
 import { base } from '../core/messages/base'
 import { select } from '../core/messages/select'
 import { useMessages } from '../core/messages/use-messages'
@@ -27,13 +28,12 @@ import { CheckMark, OptionRowBody, groupLabelVariants } from '../core/list/optio
 import type { RowSize } from '../core/list/option-row'
 import { itemKey } from '../core/list/item-key'
 import { flatOptions, isGroup } from '../core/list/options'
-import { PopupFrame, inFlow, ListCombobox, mergeRefs } from '../core/list/popup'
+import { PopupFrame, inFlow, ListCombobox } from '../core/list/popup'
 import type { ListVirtual } from '../core/list/engine'
 import type { ListItems, ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 import { POPUP_POSITIONER } from '../core/popup-position'
-import { useFieldBridge, useFieldBridgeRoot, wrappedInput } from './field-bridge'
 import { inheritPopupSizes } from './popup-size-vars'
 import { ListSheet } from './list-sheet'
 import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from './overlay-presenter'
@@ -52,11 +52,6 @@ export type { ListVirtual } from '../core/list/engine'
 // `NativeSelect` lives in `./native-select`, so a bundler can load it without this module.
 export { NativeSelect, nativeSelectVariants } from './native-select'
 export type { NativeSelectProps } from './native-select'
-
-const selectFormInput = (trigger: HTMLElement): HTMLInputElement | null =>
-  trigger
-    .closest('[data-slot="select"]')
-    ?.querySelector<HTMLInputElement>('[data-slot="select-form-input"]') ?? null
 
 // Before the first UI SDK popup of the page registers them.
 inheritPopupSizes()
@@ -476,7 +471,7 @@ function PlainSelect<Value>({
   } = root
   const [picked, setPicked] = useState<Value | null>(defaultValue ?? null)
   const current = value === undefined ? picked : value
-  const field = useFieldBridgeRoot({ name: ownName, disabled: ownDisabled })
+  const field = useFieldRoot({ name: ownName, disabled: ownDisabled })
   const toString = (entry: unknown): string =>
     itemToStringValue !== undefined && entry !== null && entry !== undefined
       ? itemToStringValue(entry as Value)
@@ -494,6 +489,11 @@ function PlainSelect<Value>({
   const blank = Array.isArray(items)
     ? itemEntries(items).find((item) => item.value === null)?.label
     : (items as Record<string, ReactNode> | undefined)?.['null']
+  useFormValue(
+    field.name,
+    current === null || current === undefined ? '' : toString(current),
+    field.disabled,
+  )
   const state: SelectState = {
     blank,
     size,
@@ -616,7 +616,7 @@ function SearchableSelect({
 }): ReactElement {
   const anchor = useRef<HTMLButtonElement | null>(null)
   const t = useMessages(select, common, base)
-  const field = useFieldBridgeRoot({ name: ownName, disabled: ownDisabled })
+  const field = useFieldRoot({ name: ownName, disabled: ownDisabled })
   const {
     list,
     highlight,
@@ -638,6 +638,11 @@ function SearchableSelect({
   const inputName = 'aria-label' in label ? label['aria-label'] : undefined
   const selected: unknown = engine.value
   const toString = itemToStringValue ?? itemKey
+  useFormValue(
+    field.name,
+    selected === null || selected === undefined ? '' : toString(selected),
+    field.disabled,
+  )
   const rows = (
     <>
       <ComboboxInput
@@ -678,11 +683,6 @@ function SearchableSelect({
           anchor={anchor}
           {...label}
           id={id}
-          value={selected}
-          serialized={selected === null || selected === undefined ? '' : toString(selected)}
-          name={field.name}
-          disabled={field.disabled}
-          isEqual={isItemEqualToValue ?? Object.is}
           className={selectTriggerVariants({ size })}
         >
           {selected === null || selected === undefined ? (
@@ -726,15 +726,10 @@ function SearchableSelect({
   )
 }
 
-/** The searchable select's trigger, bridged to a Base UI `Field` as the plain one is. */
+/** The searchable select's trigger, wired to the `Field` around it as the plain one is. */
 function SearchTrigger({
   anchor,
   id,
-  value,
-  serialized,
-  name,
-  disabled,
-  isEqual,
   className,
   children,
   'aria-label': ariaLabel,
@@ -743,38 +738,19 @@ function SearchTrigger({
   /** What the popup is placed against. */
   anchor: RefObject<HTMLButtonElement | null>
   id: string | undefined
-  value: unknown
-  serialized: string
-  name: string | undefined
-  disabled: boolean
-  isEqual: (item: unknown, value: unknown) => boolean
   className: string
   children: ReactNode
   'aria-label'?: string
   'aria-labelledby'?: string
 }): ReactElement {
-  const bridge = useFieldBridge({
-    input: wrappedInput,
-    id,
-    value,
-    serialized,
-    name,
-    disabled,
-    isEqual,
-    'aria-labelledby': labelledBy,
-    'aria-describedby': undefined,
-  })
-  const { onFocus, onBlur, ...props } = bridge.props
   return (
     <ComboboxTrigger
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props -- a button that opens a listbox is a combobox; UI SDK writes its aria-expanded and aria-controls
       role="combobox"
       {...(ariaLabel !== undefined && { 'aria-label': ariaLabel })}
       {...(labelledBy !== undefined && { 'aria-labelledby': labelledBy })}
-      {...props}
-      ref={mergeRefs(bridge.ref as Ref<HTMLButtonElement>, anchor)}
-      onFocus={onFocus}
-      onBlur={onBlur}
+      {...(id !== undefined && { id })}
+      ref={anchor}
       data-name="select-trigger"
       className={className}
     >
@@ -803,53 +779,18 @@ export function SelectTrigger({
   className,
   children,
   ref,
-  onFocus,
-  onBlur,
   ...props
 }: SelectTriggerProps): ReactElement {
   const scope = useControlScope()
   const state = useSelectState()
-  const given = props as {
-    id?: string
-    'aria-label'?: string
-    'aria-labelledby'?: string
-    'aria-describedby'?: string
-  }
-  const bridge = useFieldBridge({
-    input: selectFormInput,
-    id: given.id ?? state.id,
-    value: state.value,
-    serialized: state.serialize(state.value),
-    name: state.name,
-    disabled: state.disabled,
-    isEqual: state.equal,
-    'aria-labelledby': given['aria-labelledby'],
-    'aria-describedby': given['aria-describedby'],
-  })
-  const { onFocus: fieldFocus, onBlur: fieldBlur, ...field } = bridge.props
-  const { ref: bridgeRef } = bridge
-  const merged = useCallback(
-    (el: HTMLButtonElement | null) => {
-      bridgeRef.current = el
-      if (typeof ref === 'function') ref(el)
-      else if (ref) ref.current = el
-    },
-    [bridgeRef, ref],
-  )
+  const given = props as { id?: string }
+  const id = given.id ?? state.id
   return (
     <UiSelectTrigger
       {...props}
-      {...field}
+      {...(id !== undefined && { id })}
       data-name="select-trigger"
-      ref={merged}
-      onFocus={(event) => {
-        onFocus?.(event)
-        fieldFocus()
-      }}
-      onBlur={(event) => {
-        onBlur?.(event)
-        fieldBlur(event)
-      }}
+      {...(ref !== undefined && { ref })}
       className={cn(selectTriggerVariants({ size: size ?? state.size ?? scope?.size }), className)}
     >
       {children}

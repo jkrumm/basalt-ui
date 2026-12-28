@@ -5,23 +5,24 @@ never when: 'the secret is long or free-form (use PasswordInput) or the digits a
 instead: [Input, PasswordInput]
 subpath: basalt-ui/ui/one-time-code
 peers: []
-slots: [one-time-code]
+slots: [otp-input]
 ---
 
 # OneTimeCode
 
-A verification code in one box per character, on Base UI's OTP field. The first box carries
-`autocomplete="one-time-code"`, so the platform suggestion (an SMS code, a password manager)
-fills every box at once; a pasted code does the same; the digit keypad opens on touch. Typing
-moves on, Backspace moves back, the arrows move between boxes. `aria-invalid` is the error state
-of the whole code. Works with no provider and joins a Base UI `Field` when wrapped in one.
+A verification code in one box per character, on UI SDK's OTP input: one native input lies over
+the boxes, with `autocomplete="one-time-code"`, so the platform suggestion (an SMS code, a
+password manager) and a paste fill them all at once, and the digit keypad opens on touch. Screen
+readers hear one input. Typing moves on, Backspace moves back, the arrows move between boxes.
+`aria-invalid` is the error state of the whole code. Works with no provider and joins a `Field`
+when wrapped in one.
 
 ## Props
 
 ### `OneTimeCode`
 
 ```ts
-OneTimeCode({ length, onValueChange, onComplete, "aria-invalid": invalid, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, onBlur, className, autoFocus, ...props }: OneTimeCodeProps): ReactElement
+OneTimeCode({ length, value, defaultValue, onValueChange, onComplete, validationType, mask, "aria-invalid": invalid, onBlur, className, ...props }: OneTimeCodeProps): ReactElement
   length?: number  // The number of boxes
   value?: string
   defaultValue?: string
@@ -33,7 +34,7 @@ OneTimeCode({ length, onValueChange, onComplete, "aria-invalid": invalid, "aria-
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
-  autoFocus?: boolean  // Focuses the first box on mount
+  autoFocus?: boolean  // Focuses the input on mount
   aria-invalid?: boolean
   aria-label?: string
   aria-labelledby?: string
@@ -50,4 +51,4 @@ No variant axes.
 
 ## Slots
 
-- `one-time-code`
+- `otp-input`, `data-name="one-time-code"`

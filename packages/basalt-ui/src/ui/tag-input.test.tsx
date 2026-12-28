@@ -40,11 +40,11 @@ describe('tag-input', () => {
   test('Enter and a typed separator make a chip; duplicates and blanks are ignored', () => {
     const { container, getByRole } = render(<Tags />)
     const entry = getByRole('textbox', { name: 'Invitees' })
-    fireEvent.change(entry, { target: { value: 'a@x.io' } })
+    fireEvent.input(entry, { target: { value: 'a@x.io' } })
     fireEvent.keyDown(entry, { key: 'Enter' })
-    fireEvent.change(entry, { target: { value: 'b@x.io,' } })
-    fireEvent.change(entry, { target: { value: 'a@x.io;' } })
-    fireEvent.change(entry, { target: { value: ' ,' } })
+    fireEvent.input(entry, { target: { value: 'b@x.io,' } })
+    fireEvent.input(entry, { target: { value: 'a@x.io;' } })
+    fireEvent.input(entry, { target: { value: ' ,' } })
     expect(chips(container)).toEqual(['a@x.io', 'b@x.io'])
     expect((entry as HTMLInputElement).value).toBe('')
   })
@@ -92,7 +92,7 @@ describe('tag-input', () => {
     let blurs = 0
     const { container, getByRole } = render(<Tags onBlur={() => blurs++} />)
     const entry = getByRole('textbox')
-    fireEvent.change(entry, { target: { value: 'late' } })
+    fireEvent.input(entry, { target: { value: 'late' } })
     fireEvent.blur(entry, { relatedTarget: document.body })
     expect(chips(container)).toEqual(['late'])
     expect(blurs).toBe(1)
@@ -108,7 +108,7 @@ describe('tag-input', () => {
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Tags initial={['a']} />)
-    for (const part of tagInputParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(tagInputParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 })
 

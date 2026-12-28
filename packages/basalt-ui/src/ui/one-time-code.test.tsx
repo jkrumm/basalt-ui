@@ -30,34 +30,26 @@ function Code(props: {
   )
 }
 
-const boxes = (root: ParentNode): HTMLInputElement[] => [
-  ...root.querySelectorAll<HTMLInputElement>(
-    'input:not([type="hidden"]):not([aria-hidden="true"])',
-  ),
-]
+const codeInput = (root: ParentNode): HTMLInputElement =>
+  root.querySelector<HTMLInputElement>('[data-slot="otp-input-control"]') as HTMLInputElement
+
+const boxes = (root: ParentNode): string[] =>
+  [...root.querySelectorAll('[data-slot="otp-input-slot"]')].map((el) => el.textContent ?? '')
 
 describe('one-time-code', () => {
-  test('renders one named box per character in a named group', () => {
+  test('renders one named input over a box per character', () => {
     const { container, getByRole } = render(<Code />)
     expect(boxes(container)).toHaveLength(6)
-    expect(getByRole('group', { name: 'Verification code' })).toBeDefined()
-    // The first box is named by the group's label; the rest by their place.
-    expect(boxes(container).map((b) => b.getAttribute('aria-label'))).toEqual([
-      null,
-      ...[2, 3, 4, 5, 6].map((n) => `Character ${n} of 6`),
-    ])
-    expect(boxes(container)[0]?.getAttribute('aria-labelledby')).toBeTruthy()
+    expect(getByRole('textbox', { name: 'Verification code' })).toBe(codeInput(container))
   })
 
-  test('the first box asks the platform for the code and every box opens the digit keypad', () => {
+  test('the input asks the platform for the code and opens the digit keypad', () => {
     const { container } = render(<Code />)
-    const [first, second] = boxes(container)
-    expect(first?.getAttribute('autocomplete')).toBe('one-time-code')
-    expect(first?.getAttribute('inputmode')).toBe('numeric')
-    expect(second?.getAttribute('inputmode')).toBe('numeric')
+    expect(codeInput(container).getAttribute('autocomplete')).toBe('one-time-code')
+    expect(codeInput(container).getAttribute('inputmode')).toBe('numeric')
   })
 
-  test('autoFocus focuses the first box on mount', () => {
+  test('autoFocus focuses the input on mount', () => {
     const { container } = render(
       <OneTimeCode
         aria-label="Verification code"
@@ -65,68 +57,52 @@ describe('one-time-code', () => {
         autoFocus
       />,
     )
-    expect(document.activeElement === boxes(container)[0]).toBe(true)
+    expect(document.activeElement === codeInput(container)).toBe(true)
   })
 
   test('does not take focus by default', () => {
     const { container } = render(<OneTimeCode aria-label="Verification code" />)
-    expect(boxes(container)).not.toContain(document.activeElement)
+    expect(document.activeElement === codeInput(container)).toBe(false)
   })
 
-  test('a pasted code fills every box and completes once', () => {
+  test('a whole code arrives as one change, fills every box and completes once', () => {
     const done: string[] = []
     const { container } = render(<Code onComplete={(v) => done.push(v)} />)
-    fireEvent.paste(boxes(container)[0] as HTMLElement, {
-      clipboardData: { getData: () => '123456' },
-    })
-    expect(
-      boxes(container)
-        .map((b) => b.value)
-        .join(''),
-    ).toBe('123456')
+    fireEvent.input(codeInput(container), { target: { value: '123456' } })
+    expect(boxes(container).join('')).toBe('123456')
     expect(done).toEqual(['123456'])
   })
 
-  test('the platform suggestion arrives as one multi-character change on the first box', () => {
+  test('length sets the boxes, and letters are rejected by the numeric default', () => {
     const { container } = render(<Code length={4} />)
-    fireEvent.change(boxes(container)[0] as HTMLElement, { target: { value: '9876' } })
-    expect(
-      boxes(container)
-        .map((b) => b.value)
-        .join(''),
-    ).toBe('9876')
+    fireEvent.input(codeInput(container), { target: { value: 'ab' } })
+    expect(boxes(container).join('')).toBe('')
+    fireEvent.input(codeInput(container), { target: { value: '98' } })
+    expect(boxes(container)).toHaveLength(4)
+    expect(boxes(container).join('')).toBe('98')
   })
 
-  test('letters are rejected by the numeric default', () => {
-    const { container } = render(<Code />)
-    fireEvent.paste(boxes(container)[0] as HTMLElement, {
-      clipboardData: { getData: () => 'abc123' },
-    })
-    expect(
-      boxes(container)
-        .map((b) => b.value)
-        .join(''),
-    ).not.toContain('a')
+  test('mask hides the characters', () => {
+    const { container } = render(<OneTimeCode aria-label="PIN" mask defaultValue="12" />)
+    expect(boxes(container).join('')).toBe('••')
   })
 
-  test('aria-invalid marks the whole group', () => {
+  test('aria-invalid marks the input', () => {
     const { container } = render(<Code invalid />)
-    expect(boxes(container).every((b) => b.getAttribute('aria-invalid') === 'true')).toBe(true)
+    expect(codeInput(container).getAttribute('aria-invalid')).toBe('true')
   })
 
-  test('onBlur fires once when focus leaves the group, not between boxes', () => {
+  test('onBlur fires when focus leaves the code', () => {
     let blurs = 0
     const { container } = render(<Code onBlur={() => blurs++} />)
-    const a = boxes(container)[0] as HTMLElement
-    const b = boxes(container)[1] as HTMLElement
-    fireEvent.blur(a, { relatedTarget: b })
-    expect(blurs).toBe(0)
-    fireEvent.blur(b, { relatedTarget: document.body })
+    fireEvent.blur(codeInput(container), { relatedTarget: document.body })
     expect(blurs).toBe(1)
   })
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Code />)
-    for (const part of oneTimeCodeParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(oneTimeCodeParts)) {
+      expect(html).toContain(`data-slot="${part}"`)
+    }
   })
 })

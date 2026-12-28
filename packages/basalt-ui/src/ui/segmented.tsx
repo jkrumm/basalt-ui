@@ -1,3 +1,4 @@
+import { useFieldControl } from '@ui-sdk/react/field'
 import { Toggle as SdkToggle, ToggleGroup as SdkToggleGroup } from '@ui-sdk/react/toggle'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
@@ -176,6 +177,8 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
   )
   const current = rest.multiple === true ? undefined : (rest.value ?? inner)
   const viaArrow = useRef(false)
+  // The group is a field's control: unclaimed, UI SDK's Field names its first button instead.
+  const field = useFieldControl()
 
   const select = (value: string): void => {
     if (rest.multiple === true) return
@@ -219,7 +222,9 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
         <SdkToggleGroup
           {...(groupProps as ComponentProps<typeof SdkToggleGroup>)}
           // The scroller is basalt's own box, not a part: it carries no `data-slot`.
-          render={({ 'data-slot': _slot, ...group }: Record<string, unknown>) => <div {...group} />}
+          render={({ 'data-slot': _slot, ...group }: Record<string, unknown>) => (
+            <div {...(field ? field.props(group) : group)} />
+          )}
           className={SCROLLER}
           onKeyDownCapture={(event: KeyboardEvent) => {
             viaArrow.current = ARROWS.has(event.key)

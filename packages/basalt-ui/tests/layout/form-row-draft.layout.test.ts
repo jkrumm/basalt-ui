@@ -55,7 +55,7 @@ layout('a restored draft in a Sheet leaves every FormRow field visible', () => {
       await page.raw.waitForFunction(
         () =>
           document.querySelector('output')?.textContent === 'Draft restored from this device.' &&
-          document.querySelector<HTMLInputElement>('[data-slot="number-field"] input')?.value ===
+          document.querySelector<HTMLInputElement>('[data-slot="number-input"] input')?.value ===
             '€4,321.00',
       )
       await page.settle()

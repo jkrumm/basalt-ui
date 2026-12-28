@@ -1,7 +1,7 @@
-import { Input as BaseInput } from '@base-ui/react/input'
+import { Textarea as UiTextarea } from '@ui-sdk/react/textarea'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ComponentProps, CSSProperties, FocusEvent, ReactElement } from 'react'
+import type { ComponentProps, CSSProperties, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useControlScope } from '../core/control-scope'
 
@@ -67,12 +67,12 @@ export const textareaParts = ['textarea'] as const
 
 export type TextareaProps = Omit<
   ComponentProps<'textarea'>,
-  'className' | 'value' | 'defaultValue' | 'children'
+  'className' | 'value' | 'defaultValue' | 'children' | 'onSubmit'
 > & {
   value?: string
   defaultValue?: string
   /** Fires with the next text; use it to control the field. */
-  onValueChange?: BaseInput.Props['onValueChange']
+  onValueChange?: ComponentProps<typeof UiTextarea>['onValueChange']
   /** Layout only (`max-w-md`, `resize-none`, a taller ceiling `max-h-96`). The floor belongs to `rows`. */
   className?: string
   /** Draw the text in the mono face: ids, snippets, config. */
@@ -80,9 +80,9 @@ export type TextareaProps = Omit<
 } & VariantProps<typeof textareaVariants>
 
 /**
- * A multi-line text field on Base UI's `Input`, rendered as a `<textarea>`. It grows with its
+ * A multi-line text field on UI SDK's `Textarea`, a native `<textarea>`. It grows with its
  * content from `rows` lines (default 3) to 10, then scrolls; where `field-sizing` is unsupported it
- * stays the fixed `rows` box. Works with no provider and joins a Base UI `Field` when wrapped in one.
+ * stays the fixed `rows` box. Works with no provider and joins a `Field` when wrapped in one.
  *
  * @useWhen free text of several lines (a note, a message)
  * @neverWhen one line (use Input) or markdown the user reads back (use Markdown for the display)
@@ -102,17 +102,14 @@ export function Textarea({
 }: TextareaProps): ReactElement {
   const scope = useControlScope()
   return (
-    <BaseInput
-      // The textarea attributes are a superset of what Base UI's input props type; the runtime
-      // control is the same Field.Control and the element is swapped by `render`.
-      {...(props as BaseInput.Props)}
-      render={<textarea rows={rows} />}
+    <UiTextarea
+      {...(props as ComponentProps<typeof UiTextarea>)}
+      rows={rows}
       style={{ ...style, '--textarea-rows': rows } as CSSProperties}
       onFocus={(event) => {
-        onFocus?.(event as unknown as FocusEvent<HTMLTextAreaElement>)
+        onFocus?.(event)
         revealOnFocus(event.currentTarget)
       }}
-      data-slot="textarea"
       className={cn(
         textareaVariants({ size: size ?? scope?.size }),
         mono === true && 'font-mono',

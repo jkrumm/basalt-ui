@@ -23,7 +23,34 @@ const reachers = (root: string): string[] =>
     .filter((f) => f.split(sep)[0] !== 'ui')
     .filter((f) => LIBRARY.test(readFileSync(join(root, f), 'utf8')))
 
+/** A library's `internals/` path is private: it moves in any release, with no notice. */
+const DEEP =
+  /(?<!@)\b(?:from|import)\s*\(?\s*['"]@(?:base-ui|ui-sdk)\/[^'"]*\/internals\/[^'"]*['"]/
+
+const deep = (root: string): string[] =>
+  readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((f) => SOURCE.test(f) && !NOT_SOURCE.test(f))
+    .filter((f) => DEEP.test(readFileSync(join(root, f), 'utf8')))
+
 describe('the primitive libraries are reached from src/ui alone', () => {
+  test('no source imports a private path of either library, src/ui included', () => {
+    expect(deep(SRC)).toEqual([])
+  })
+
+  test('control: a fixture that imports a private path is found', () => {
+    const fixture = mkdtempSync(join(tmpdir(), 'base-ui-deep-'))
+    try {
+      writeFileSync(
+        join(fixture, 'bridge.ts'),
+        "import { useX } from '@base-ui/react/internals/field-root-context'\n",
+      )
+      writeFileSync(join(fixture, 'field.tsx'), "import { Field } from '@ui-sdk/react/field'\n")
+      expect(deep(fixture)).toEqual(['bridge.ts'])
+    } finally {
+      rmSync(fixture, { recursive: true, force: true })
+    }
+  })
+
   test('no non-test source outside src/ui imports @base-ui/react or @ui-sdk/*', () => {
     expect(reachers(SRC)).toEqual([])
   })

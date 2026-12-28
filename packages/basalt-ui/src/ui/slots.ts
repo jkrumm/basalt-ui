@@ -48,8 +48,8 @@ export const SLOTS = {
     'field-label',
     'field-description',
     'field-error',
-    'fieldset',
-    'fieldset-legend',
+    'field-set',
+    'field-legend',
     'form',
   ],
   'file-upload': ['file-upload'],
@@ -71,8 +71,8 @@ export const SLOTS = {
   meter: ['meter'],
   'native-select': ['native-select'],
   num: ['num'],
-  'number-field': ['number-field'],
-  'one-time-code': ['one-time-code'],
+  'number-field': ['number-input'],
+  'one-time-code': ['otp-input'],
   'password-input': ['password-input'],
   photo: ['photo'],
   popover: ['popover-trigger', 'popover-content'],
@@ -160,8 +160,26 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   'copy-button': {
     'copy-button': 'button',
   },
+  field: {
+    field: 'field',
+    'field-label': 'field-label',
+    'field-description': 'field-description',
+    'field-error': 'field-error',
+    fieldset: 'field-set',
+    'fieldset-legend': 'field-legend',
+    form: 'form',
+  },
   meter: {
     meter: 'meter',
+  },
+  'number-field': {
+    'number-field': 'number-input',
+  },
+  'one-time-code': {
+    'one-time-code': 'otp-input',
+  },
+  'password-input': {
+    'password-input': 'password-input',
   },
   progress: {
     progress: 'progress',
@@ -193,6 +211,9 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   slider: {
     slider: 'slider',
   },
+  'smart-input': {
+    'smart-input': 'smart-input',
+  },
   'swatch-picker': {
     'swatch-picker': 'radio-group',
   },
@@ -204,6 +225,9 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     'tabs-list': 'tabs-list',
     'tabs-trigger': 'tabs-tab',
     'tabs-content': 'tabs-panel',
+  },
+  'tag-input': {
+    'tag-input': 'tag-input',
   },
   toast: {
     'toast-viewport': 'toast-region',

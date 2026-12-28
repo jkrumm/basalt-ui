@@ -276,7 +276,7 @@ async function menu(active: string, item: string): Promise<void> {
 async function addView(name: string): Promise<void> {
   await click(screen.getByRole('button', { name: 'Add view' }))
   const box = within(panel()).getByRole('textbox', { name: 'Name' })
-  fireEvent.change(box, { target: { value: name } })
+  fireEvent.input(box, { target: { value: name } })
   await click(within(panel()).getByRole('button', { name: 'Rename' }))
 }
 
@@ -313,7 +313,7 @@ describe('views as tabs', () => {
     const { unmount } = render(<Subject />)
     await click(tab(/^Open/))
     await menu('Open', 'Rename')
-    fireEvent.change(within(panel()).getByRole('textbox', { name: 'Name' }), {
+    fireEvent.input(within(panel()).getByRole('textbox', { name: 'Name' }), {
       target: { value: 'Mine' },
     })
     await click(within(panel()).getByRole('button', { name: 'Rename' }))
@@ -703,7 +703,7 @@ describe("a caller's ViewStore", () => {
     await settled()
     await click(tab(/^Open/))
     await menu('Open', 'Rename')
-    fireEvent.change(within(panel()).getByRole('textbox', { name: 'Name' }), {
+    fireEvent.input(within(panel()).getByRole('textbox', { name: 'Name' }), {
       target: { value: 'Mine' },
     })
     await click(within(panel()).getByRole('button', { name: 'Rename' }))
@@ -782,12 +782,12 @@ describe('the PageBar view row', () => {
     await settled()
     const [box] = screen.getAllByRole('searchbox', { name: 'Search rows' }) as HTMLInputElement[]
     jest.useFakeTimers()
-    fireEvent.change(box!, { target: { value: 'acme' } })
+    fireEvent.input(box!, { target: { value: 'acme' } })
     expect(model().state.request.q).toBe('')
     elapse(SEARCH_DEBOUNCE_MS)
     expect(model().state.request.q).toBe('acme')
     jest.useRealTimers()
-    fireEvent.change(box!, { target: { value: '' } })
+    fireEvent.input(box!, { target: { value: '' } })
     await settled()
     expect(model().state.request.q).toBe('')
   })
@@ -797,7 +797,7 @@ describe('the PageBar view row', () => {
     await settled()
     const [box] = screen.getAllByRole('searchbox', { name: 'Search rows' }) as HTMLInputElement[]
     jest.useFakeTimers()
-    fireEvent.change(box!, { target: { value: 'ac' } })
+    fireEvent.input(box!, { target: { value: 'ac' } })
     act(() => model().state.setRequest({ q: 'view' }))
     elapse(SEARCH_DEBOUNCE_MS)
     expect(model().state.request.q).toBe('view')

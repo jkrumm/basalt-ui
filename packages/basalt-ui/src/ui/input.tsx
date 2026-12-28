@@ -1,7 +1,7 @@
-import { Input as BaseInput } from '@base-ui/react/input'
+import { Input as UiInput } from '@ui-sdk/react/input'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider, scopeClass, useControlScope } from '../core/control-scope'
 import type { IconComponent } from '../core/ports'
@@ -52,7 +52,7 @@ function followEndWidth(slot: HTMLSpanElement | null): (() => void) | undefined 
   }
 }
 
-export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
+export type InputProps = Omit<ComponentProps<typeof UiInput>, 'className' | 'size'> &
   VariantProps<typeof inputVariants> & {
     /** Layout only (`w-full`, `max-w-xs`, `flex-1`). Height belongs to `size`. With `start` or `end` it sits on the wrapper. */
     className?: string
@@ -68,7 +68,7 @@ export type InputProps = Omit<BaseInput.Props, 'className' | 'size'> &
   }
 
 /**
- * A text input on Base UI. Works with no provider and joins a Base UI `Field` when wrapped in one.
+ * A text input on UI SDK. Works with no provider and joins a `Field` when wrapped in one.
  * `start` and `end` put an icon or a unit inside the field; without either prop the DOM is the bare
  * input.
  *
@@ -91,22 +91,15 @@ export function Input(all: InputProps): ReactElement {
   // The unit takes the value's own size, so a field reads as one line of type.
   const unitSize = (size ?? scope?.size) === 'sm' ? 'text-xs' : 'text-sm'
   if (!grouped) {
-    return (
-      <BaseInput
-        {...props}
-        data-slot="input"
-        className={cn(table, face, scopeClass(scope), className)}
-      />
-    )
+    return <UiInput {...props} className={cn(table, face, scopeClass(scope), className)} />
   }
   return (
     <div
       data-input-group=""
       className={cn('relative w-full min-w-0', scopeClass(scope), className)}
     >
-      <BaseInput
+      <UiInput
         {...props}
-        data-slot="input"
         className={cn(
           table,
           face,

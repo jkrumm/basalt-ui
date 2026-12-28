@@ -66,7 +66,7 @@ describe('textarea module', () => {
     const { getByLabelText } = render(
       <Textarea aria-label="Note" onValueChange={(next) => (value = next)} />,
     )
-    fireEvent.change(getByLabelText('Note'), { target: { value: 'a\nb' } })
+    fireEvent.input(getByLabelText('Note'), { target: { value: 'a\nb' } })
     expect(value).toBe('a\nb')
   })
 

@@ -36,6 +36,7 @@ test('toggleSlot reaches the segmented and switch primitives and no other primit
     .toSorted()
   expect(primitives).toEqual([
     '@ui-sdk/react/button',
+    '@ui-sdk/react/field',
     '@ui-sdk/react/switch',
     '@ui-sdk/react/toggle',
   ])

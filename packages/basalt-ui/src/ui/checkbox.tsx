@@ -5,13 +5,7 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { drawCheckbox } from './checkbox-box'
 import { ChoiceCard } from './choice-card'
-import {
-  useBridged,
-  useFieldBridge,
-  useFieldBridgeRoot,
-  useFieldMember,
-  useToggleBridge,
-} from './field-bridge'
+import { useFieldMember, useFieldRoot, useFormValue } from './form-values'
 import type { ChoiceOption, ChoiceOrientation, ChoiceVariant } from './radio-group'
 
 /**
@@ -120,12 +114,6 @@ const ROOT_MARK = { 'data-name': 'checkbox' } as const
 /** Whether the checkbox is a member of a `CheckboxGroup`, which then owns its value and field. */
 const InGroup = createContext(false)
 
-const sameList = (a: unknown, b: unknown): boolean =>
-  Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i])
-
-const groupInput = (group: HTMLElement): HTMLInputElement | null =>
-  group.querySelector<HTMLInputElement>(':scope > input')
-
 /**
  * A group of checkboxes: the value is the list of checked options' `value`s. Works with
  * no provider and joins a `Field` when wrapped in one. Name each checkbox with a wrapping
@@ -156,20 +144,8 @@ export function CheckboxGroup({
 }: CheckboxGroupProps): ReactElement {
   const [inner, setInner] = useState<string[]>(defaultValue ?? [])
   const checked = value ?? inner
-  const root = useFieldBridgeRoot({ name, disabled })
-  const bridge = useFieldBridge({
-    input: groupInput,
-    id: props.id,
-    value: checked,
-    formValue: checked,
-    serialized: checked.join(','),
-    name: root.name,
-    disabled: root.disabled,
-    isEqual: sameList,
-    'aria-labelledby': props['aria-labelledby'],
-    'aria-describedby': props['aria-describedby'],
-  })
-  const bridged = useBridged(bridge, props)
+  const { name: submitted, disabled: off } = useFieldRoot({ name, disabled })
+  useFormValue(submitted, checked, off)
   // A tile grid and a horizontal row key their columns on the width their box is given, so they
   // sit in a size container. That box takes `className`, so a caller's width is the one measured.
   const contained = variant === 'tile' || (variant === 'card' && orientation === 'horizontal')
@@ -177,10 +153,9 @@ export function CheckboxGroup({
     <InGroup value>
       <UiCheckboxGroup
         {...props}
-        {...bridged}
         data-name="checkbox-group"
-        {...(root.name !== undefined && { name: root.name })}
-        disabled={root.disabled}
+        {...(submitted !== undefined && { name: submitted })}
+        disabled={off}
         value={checked}
         // Only a default the caller gave or an uncontrolled group's own: a controlled group with
         // none keeps its value on a form reset.
@@ -231,7 +206,7 @@ function MemberCheckbox({
   'aria-describedby': describedBy,
   ...props
 }: CheckboxProps): ReactElement {
-  const member = useFieldMember(props.disabled === true, describedBy)
+  const member = useFieldMember(describedBy)
   return drawCheckbox({
     ...props,
     ...member,
@@ -258,15 +233,14 @@ function LoneCheckbox({
 }: CheckboxProps): ReactElement {
   const [inner, setInner] = useState(defaultChecked ?? false)
   const on = checked ?? inner
-  const root = useFieldBridgeRoot({ name, disabled })
-  const bridged = useToggleBridge(props, on, root)
+  const { name: submitted, disabled: off } = useFieldRoot({ name, disabled })
+  useFormValue(submitted, on, off)
   return drawCheckbox({
     ...props,
-    ...bridged,
     className: cn(checkboxVariants(), props.className),
     ...ROOT_MARK,
-    ...(root.name !== undefined && { name: root.name }),
-    disabled: root.disabled,
+    ...(submitted !== undefined && { name: submitted }),
+    disabled: off,
     checked: indeterminate === true ? 'indeterminate' : on,
     ...((defaultChecked !== undefined || checked === undefined) && {
       defaultChecked: defaultChecked ?? false,

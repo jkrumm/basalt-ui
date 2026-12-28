@@ -44,7 +44,7 @@ const hitsOf = (page: LayoutPage): Promise<Hit[]> =>
   page.raw.evaluate(() => {
     const targets = [
       ...document.querySelectorAll<HTMLElement>(
-        '[data-slot="checkbox"], [data-slot="number-field"] button',
+        '[data-slot="checkbox"], [data-slot="number-input"] button',
       ),
     ]
     return targets.map((el) => {
@@ -136,7 +136,7 @@ describe('Textarea, NumberField and Checkbox', () => {
               return {
                 sel,
                 fontSize: getComputedStyle(el).fontSize,
-                height: (el.closest('[data-slot="number-field"]') ?? el).getBoundingClientRect()
+                height: (el.closest('[data-slot="number-input"]') ?? el).getBoundingClientRect()
                   .height,
               }
             }),
@@ -242,11 +242,20 @@ describe('Textarea, NumberField and Checkbox', () => {
       expect(await checkedOf(page, 'ui-tag-ops')).toBe('false')
     })
 
+    test('a native disabled fieldset disables the input of a Field inside it', async () => {
+      const page = await open(DESKTOP_1440, 'fine')
+      const disabled = () =>
+        document.querySelector('[data-testid="ui-locked"]')!.matches(':disabled')
+      expect(await page.raw.evaluate(disabled)).toBe(true)
+      expect(await page.computed('[data-testid="ui-locked"]', 'opacity')).toBe('0.5')
+    })
+
     test('ArrowUp steps the number and the text keeps its locale', async () => {
       const page = await open(DESKTOP_1440, 'fine')
       await page.raw.focus('[data-testid="ui-qty"] input')
       await page.raw.keyboard.press('ArrowUp')
-      expect(await inputValue(page, 'ui-qty')).toBe('1.235,5')
+      // A step from between two steps goes to the next one, as native `stepUp()` does.
+      expect(await inputValue(page, 'ui-qty')).toBe('1.235')
     })
 
     test('a keyboard-focused checkbox and number field paint a solid outline', async () => {

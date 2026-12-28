@@ -13,7 +13,7 @@ slots: [tag-input]
 Free values as removable chips inside one field. Enter, a typed separator or leaving the field
 turns the typed text into a tag; Backspace on an empty entry removes the last tag; a pasted list
 splits on the separators and line breaks. Duplicates are ignored. `validate` marks a failing tag
-as an invalid chip and the entry `aria-invalid`. The entry is a Base UI input, so a wrapping
+as an invalid chip and the entry `aria-invalid`. The entry is a UI SDK input, so a wrapping
 `Field` or `FormField` names and describes it. Controlled with `value` or uncontrolled.
 
 ## Props
@@ -50,4 +50,4 @@ No variant axes.
 
 ## Slots
 
-- `tag-input`
+- `tag-input`, `data-name="tag-input"`

@@ -230,7 +230,7 @@ describe('one renderer per kind', () => {
     a.unmount()
     const open = memoryHandle('n', 5, { kind: 'number' })
     const b = show(<ControlView spec={filter(open, 'Count', { as: 'slider' })} />)
-    expect(b.container.querySelector('[data-slot="number-field"]')).not.toBeNull()
+    expect(b.container.querySelector('[data-slot="number-input"]')).not.toBeNull()
   })
 
   test('number: a slider prints its value', () => {
@@ -249,7 +249,7 @@ describe('one renderer per kind', () => {
     const { container, getByRole } = show(
       <ControlView spec={filter(handle, 'Difficulty', { options: DIFFICULTY })} />,
     )
-    expect(container.querySelector('[data-slot="number-field"]')).toBeNull()
+    expect(container.querySelector('[data-slot="number-input"]')).toBeNull()
     expect(container.textContent).toContain('Any')
     await act(async () => {
       fireEvent.click(getByRole('combobox', { name: 'Difficulty' }))
@@ -286,7 +286,7 @@ describe('one renderer per kind', () => {
     const { container } = show(
       <ControlView spec={filter(handle, 'Difficulty', { options: DIFFICULTY, as: 'number' })} />,
     )
-    expect(container.querySelector('[data-slot="number-field"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="number-input"]')).not.toBeNull()
   })
 
   test('string: a date stepper steps from the clock it is given, in its zone', () => {
