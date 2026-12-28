@@ -7,7 +7,7 @@
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
  *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
  *   bun apps/marketing/scripts/proof.ts --check    whether the committed pictures and transcripts are whole; writes nothing; a
- *                                                  picture whose page changed since it was taken, and a console fixture the software-factory contract no longer parses, are warnings
+ *                                                  picture whose page changed since it was taken, a watched path a sibling checkout lacks, and a console fixture the software-factory contract no longer parses, are warnings
  *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture or a drifted fixture fails the run
  *   bun apps/marketing/scripts/proof.ts --stale    retake only the stale pictures (the route's files, or the other repo's app folder)
  *   bun apps/marketing/scripts/proof.ts --rehash   record today's route files as the playground pictures' state; takes nothing
@@ -20,7 +20,7 @@ import { MAX_BYTES, SHOTS, capturePictures, expectedFiles } from "./proof/pictur
 import type { Picture } from "./proof/pictures";
 import { contractFile, drift, loadContract } from "./proof/console-fixtures";
 import { run, sourceRoot } from "./proof/sources";
-import { missingRepos, stale, watchHash } from "./proof/stale";
+import { missingRepos, missingWatched, stale, watchHash } from "./proof/stale";
 import type { Stale } from "./proof/stale";
 import type { Transcripts } from "./proof/transcripts";
 
@@ -130,6 +130,13 @@ async function main(args: string[]): Promise<number> {
         console.log(`::warning title=Stale proof picture::${id}: ${why}`);
       }
     }
+    const unwatched = missingWatched(SHOTS, sourceRoot());
+    for (const line of unwatched) {
+      console.log(`warning: ${line}`);
+      if (process.env["GITHUB_ACTIONS"] === "true") {
+        console.log(`::warning title=Watched path missing::${line}`);
+      }
+    }
     const unparsed = await fixtureDrift();
     for (const line of unparsed) {
       console.log(`console fixtures: ${line}`);
@@ -137,7 +144,7 @@ async function main(args: string[]): Promise<number> {
         console.log(`::warning title=Console fixture drift::${line}`);
       }
     }
-    const warned = old.length + unparsed.length > 0;
+    const warned = old.length + unwatched.length + unparsed.length > 0;
     return broken.length > 0 || (args.includes("--strict") && warned) ? 1 : 0;
   }
   if (args.includes("--rehash")) {

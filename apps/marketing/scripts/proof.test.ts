@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -7,8 +7,8 @@ import { type Facts, readFacts, writeFacts } from "./facts";
 import { ASSETS, mergePictures, problems, readProof } from "./proof";
 import { MAX_BYTES, SHOTS, expectedFiles } from "./proof/pictures";
 import { ANSWERS, type Contract, consoleFixtures, drift } from "./proof/console-fixtures";
-import { resolveSource, sourceRoot } from "./proof/sources";
-import { REPOS, stale, watchHash } from "./proof/stale";
+import { resolveSource } from "./proof/sources";
+import { missingWatched, stale, watchHash } from "./proof/stale";
 
 const ROOT = join(import.meta.dir, "../../..");
 const playground = (shot: (typeof SHOTS)[number]): boolean =>
@@ -142,14 +142,52 @@ test("stale() accepts hashes of today's files, and every playground picture reco
   }
 });
 
+// another repo's watched paths are `proof.ts --check`'s warning (missingWatched), so a sibling checkout's state does not decide the unit suite
 test("every watched path exists", () => {
   for (const shot of SHOTS.filter(playground)) {
     for (const path of shot.watch) expect(existsSync(join(ROOT, path))).toBe(true);
   }
-  for (const shot of SHOTS.filter((one) => !playground(one))) {
-    const repo = join(sourceRoot(), REPOS[shot.source!]!);
-    // another repo's checkout may be absent: then there is nothing to look in
-    if (!existsSync(repo)) continue;
-    for (const path of shot.watch) expect(existsSync(join(repo, path))).toBe(true);
+});
+
+// a room is built from origin/master, so its watched paths are read there, not from a checkout's working tree
+test("a room's watched paths are read at origin/master, the commit its picture is built from", () => {
+  const root = mkdtempSync(join(tmpdir(), "proof-room-watch-"));
+  const git = (cwd: string, ...args: string[]): void => {
+    const done = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@t", ...args], {
+      cwd,
+    });
+    if (!done.success) throw new Error(done.stderr.toString());
+  };
+  try {
+    git(root, "init", "-q", "-b", "master", "origin");
+    mkdirSync(join(root, "origin", "apps/room/src"), { recursive: true });
+    mkdirSync(join(root, "origin", "apps/room/test/ui"), { recursive: true });
+    writeFileSync(join(root, "origin", "apps/room/src/room.ts"), "");
+    writeFileSync(join(root, "origin", "apps/room/test/ui/index.html"), "");
+    git(join(root, "origin"), "add", "-A");
+    git(join(root, "origin"), "commit", "-q", "-m", "room");
+    git(root, "clone", "-q", "origin", "free-planning-poker");
+    // the working tree lost the harness, origin/master still has it: the picture is built from origin/master
+    rmSync(join(root, "free-planning-poker", "apps/room/test/ui"), { recursive: true });
+    expect(missingWatched(SHOTS, root)).toEqual([]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a sibling checkout that lacks a watched path is named, and an absent checkout is not", () => {
+  const root = mkdtempSync(join(tmpdir(), "proof-siblings-"));
+  const app = join(root, "software-factory", "apps", "console", "src");
+  try {
+    // no checkout at all: missingRepos names it, this names no path
+    expect(missingWatched(SHOTS, root)).toEqual([]);
+    mkdirSync(app, { recursive: true });
+    expect(missingWatched(SHOTS, root)).toEqual([]);
+    rmSync(app, { recursive: true });
+    expect(missingWatched(SHOTS, root)).toEqual([
+      "apps/console/src is watched by the console picture but not in software-factory",
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
