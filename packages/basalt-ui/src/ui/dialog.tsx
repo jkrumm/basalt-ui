@@ -1,12 +1,30 @@
-import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
-import { Dialog as BaseDialog } from '@base-ui/react/dialog'
+import {
+  AlertDialog as SdkAlertDialog,
+  AlertDialogBackdrop as SdkAlertDialogBackdrop,
+  AlertDialogClose as SdkAlertDialogClose,
+  AlertDialogContent as SdkAlertDialogContent,
+  AlertDialogDescription as SdkAlertDialogDescription,
+  AlertDialogTitle as SdkAlertDialogTitle,
+  AlertDialogTrigger as SdkAlertDialogTrigger,
+} from '@ui-sdk/react/alert-dialog'
+import {
+  Dialog as SdkDialog,
+  DialogBackdrop as SdkDialogBackdrop,
+  DialogClose as SdkDialogClose,
+  DialogContent as SdkDialogContent,
+  DialogDescription as SdkDialogDescription,
+  DialogTitle as SdkDialogTitle,
+  DialogTrigger as SdkDialogTrigger,
+  DialogViewport as SdkDialogViewport,
+} from '@ui-sdk/react/dialog'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { useContext, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { useContext } from 'react'
+import type { ComponentProps, ReactElement, ReactNode, RefObject } from 'react'
 import { cn } from '../core/cn'
-import { DrawerHostContext, raiseOverDrawer, useDrawerHost } from '../core/drawer-host'
 import { ControlScopeProvider } from '../core/control-scope'
+import { AlertContext, EscapeThroughContext } from '../core/layer-context'
+import { useInBody } from '../core/in-body'
 import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
@@ -15,7 +33,8 @@ import type { IconComponent } from '../core/ports'
 import { buttonVariants } from './button'
 import { headerActions } from './header-actions'
 import { LeaveConfirm } from './leave-confirm'
-import { useSheetPresent } from './overlay-presenter'
+import { useOverlayRoot, useSheetPresent } from './overlay-presenter'
+import { focusFrom } from './popup-anchor'
 import type { OverlayPresent } from './overlay-presenter'
 
 /**
@@ -54,15 +73,15 @@ export const alertDialogContentVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const dialogParts = [
-  'dialog-trigger',
-  'dialog-content',
-  'dialog-title',
-  'dialog-description',
-  'dialog-close',
-  'alert-dialog-trigger',
-  'alert-dialog-content',
-] as const
+export const dialogParts = {
+  'dialog-trigger': 'dialog-trigger',
+  'dialog-content': 'dialog-content',
+  'dialog-title': 'dialog-title',
+  'dialog-description': 'dialog-description',
+  'dialog-close': 'dialog-close',
+  'alert-dialog-trigger': 'alert-dialog-trigger',
+  'alert-dialog-content': 'alert-dialog-content',
+} as const
 
 const BACKDROP_BASE =
   'fixed inset-0 z-overlay transition-opacity duration-fast data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none'
@@ -70,6 +89,8 @@ const BACKDROP_BASE =
 const WASH = `${BACKDROP_BASE} bg-scrim-wash`
 /** An `AlertDialog` asks for an answer: the strong scrim. */
 const SCRIM = `${BACKDROP_BASE} bg-scrim`
+/** The viewport takes the content's place in the top layer: the popover's own box comes off it. */
+const TOP_LAYER = 'm-0 size-full max-h-none max-w-none border-0 bg-transparent text-inherit'
 const VIEWPORT =
   'fixed inset-0 z-overlay grid place-items-center overflow-hidden p-4 data-ending-style:pointer-events-none'
 /** The phone's form: the panel rises from the bottom edge, nearly the full height. */
@@ -77,6 +98,9 @@ const SHEET_VIEWPORT =
   'fixed inset-0 z-overlay flex items-end overflow-hidden data-ending-style:pointer-events-none'
 const SHEET_POPUP =
   'relative flex h-[calc(100dvh-env(safe-area-inset-top)-0.5rem)] w-full max-w-none flex-col gap-4 overflow-y-auto rounded-t-card bg-popover p-4 pr-[calc(1rem+env(safe-area-inset-right))] pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] text-foreground shadow-overlay outline-none transition-transform duration-slow ease-standard data-ending-style:translate-y-full data-starting-style:translate-y-full motion-reduce:transition-none'
+
+/** An alert panel is the top-layer box itself (no viewport): the popover's inset and margin centre it. */
+const ALERT_CENTRED = 'fixed inset-0 z-overlay m-auto h-fit w-[calc(100%-2rem)]'
 
 /** The wizard panel (`split`): 68.75 rem by 43.75 rem, no padding, its two panes fill it. */
 const SPLIT = 'h-175 max-w-275 gap-0 overflow-hidden p-0'
@@ -94,8 +118,48 @@ type Heading = {
   description?: ReactNode
 }
 
-export type DialogProps = BaseDialog.Root.Props
-export type DialogTriggerProps = Layout<BaseDialog.Trigger.Props>
+type SdkRootProps = ComponentProps<typeof SdkDialog>
+type SdkContentProps = ComponentProps<typeof SdkDialogContent>
+type SdkInitialFocus = NonNullable<SdkContentProps['initialFocus']>
+type SdkFinalFocus = NonNullable<SdkContentProps['finalFocus']>
+
+/** Where focus goes: a ref, an element, a selector, a function, or `false` to leave it alone. */
+type FocusProps = {
+  initialFocus?: SdkInitialFocus | RefObject<HTMLElement | null> | boolean | undefined
+  finalFocus?: SdkFinalFocus | RefObject<HTMLElement | null> | boolean | undefined
+}
+
+type ContentBase<P> = Layout<
+  Omit<P, 'title' | 'initialFocus' | 'finalFocus' | 'container' | 'children'>
+> &
+  FocusProps & { children?: ReactNode }
+
+function focusProps({ initialFocus, finalFocus }: FocusProps): {
+  initialFocus?: SdkInitialFocus
+  finalFocus?: SdkFinalFocus
+} {
+  const opening = initialFocus === undefined ? undefined : focusFrom<SdkInitialFocus>(initialFocus)
+  const closing = finalFocus === undefined ? undefined : focusFrom<SdkFinalFocus>(finalFocus)
+  return {
+    ...(opening !== undefined && { initialFocus: opening as SdkInitialFocus }),
+    ...(closing !== undefined && { finalFocus: closing as SdkFinalFocus }),
+  }
+}
+
+export type DialogProps = Pick<
+  SdkRootProps,
+  | 'children'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'onOpenChangeComplete'
+  | 'controller'
+  | 'modal'
+> & {
+  /** A press outside leaves it open: only Escape and a close button dismiss it. */
+  disablePointerDismissal?: boolean
+}
+export type DialogTriggerProps = Layout<ComponentProps<typeof SdkDialogTrigger>>
 /** One typed action of a viewer's header: an icon button named by its `label`. */
 export type DialogAction = {
   /** The accessible name and the tooltip. */
@@ -107,7 +171,7 @@ export type DialogAction = {
   destructive?: boolean | undefined
 }
 
-export type DialogContentProps = Layout<Omit<BaseDialog.Popup.Props, 'title'>> &
+export type DialogContentProps = ContentBase<SdkContentProps> &
   Heading &
   VariantProps<typeof dialogContentVariants> & {
     /**
@@ -129,16 +193,20 @@ export type DialogContentProps = Layout<Omit<BaseDialog.Popup.Props, 'title'>> &
     /** Forces the presentation: `popup` centred, `sheet` full height from the bottom, `auto` by `form` and the viewport. */
     present?: OverlayPresent
   }
-export type DialogTitleProps = Layout<BaseDialog.Title.Props>
-export type DialogDescriptionProps = Layout<BaseDialog.Description.Props>
-export type DialogCloseProps = Layout<BaseDialog.Close.Props>
-export type AlertDialogProps = BaseAlertDialog.Root.Props
-export type AlertDialogTriggerProps = Layout<BaseAlertDialog.Trigger.Props>
-export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, 'title'>> & Heading
+export type DialogTitleProps = Layout<ComponentProps<typeof SdkDialogTitle>>
+export type DialogDescriptionProps = Layout<ComponentProps<typeof SdkDialogDescription>>
+export type DialogCloseProps = Layout<ComponentProps<typeof SdkDialogClose>>
+export type AlertDialogProps = Pick<
+  ComponentProps<typeof SdkAlertDialog>,
+  'children' | 'open' | 'defaultOpen' | 'onOpenChange' | 'onOpenChangeComplete' | 'controller'
+>
+export type AlertDialogTriggerProps = Layout<ComponentProps<typeof SdkAlertDialogTrigger>>
+export type AlertDialogContentProps = ContentBase<ComponentProps<typeof SdkAlertDialogContent>> &
+  Heading
 
 /**
- * A modal dialog on Base UI: focus is trapped, Escape and the corner close dismiss it, and it is
- * always portalled above the page. Open state stays with the caller (`open`/`onOpenChange`) or the
+ * A modal dialog on UI SDK: focus is trapped, Escape and the corner close dismiss it, and it is
+ * always in the top layer above the page. Open state stays with the caller (`open`/`onOpenChange`) or the
  * trigger. Works with no provider. For viewer keys use `useHotkey` with `enabled: open`: an app
  * with the shell imports it from `basalt-ui/shell`; a parts-profile app declares
  * `@tanstack/react-hotkeys` at basalt's pinned version and imports it from there. Target the popup
@@ -165,15 +233,25 @@ export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, '
  *   </DialogContent>
  * </Dialog>
  */
-export function Dialog({ open, defaultOpen, onOpenChange, ...props }: DialogProps): ReactElement {
+export function Dialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  disablePointerDismissal = false,
+  ...props
+}: DialogProps): ReactElement {
   const { guard, owned } = useLeaveGuard()
   const guarded = useGuardedOpen({ guard, open, defaultOpen, onOpenChange })
-  const host = useDrawerHost(guarded.open)
   return (
     <LeaveGuardContext value={guard}>
-      <DrawerHostContext value={host}>
-        <BaseDialog.Root {...props} open={guarded.open} onOpenChange={guarded.onOpenChange} />
-      </DrawerHostContext>
+      <EscapeThroughContext value={(details) => guarded.onOpenChange(false, details as never)}>
+        <SdkDialog
+          {...props}
+          {...(disablePointerDismissal && { closeOnOutsidePress: false })}
+          open={guarded.open}
+          onOpenChange={guarded.onOpenChange}
+        />
+      </EscapeThroughContext>
       {owned && <LeaveConfirm guard={guard} />}
     </LeaveGuardContext>
   )
@@ -187,9 +265,9 @@ export function Dialog({ open, defaultOpen, onOpenChange, ...props }: DialogProp
  */
 export function DialogTrigger({ className, ...props }: DialogTriggerProps): ReactElement {
   return (
-    <BaseDialog.Trigger
+    <SdkDialogTrigger
       {...props}
-      data-slot="dialog-trigger"
+      data-name="dialog-trigger"
       className={cn('focus-ring', className)}
     />
   )
@@ -217,56 +295,63 @@ export function DialogContent({
   present,
   className,
   children,
+  initialFocus,
+  finalFocus,
   ...props
 }: DialogContentProps): ReactElement {
   const sheet = useSheetPresent(present ?? (form === true || split ? 'auto' : 'popup'))
-  const host = useContext(DrawerHostContext)
+  const inBody = useInBody()
   return (
     <ControlScopeProvider value={null}>
-      <BaseDialog.Portal {...(host !== null && { container: host })}>
-        <div ref={raiseOverDrawer} className="contents">
-          <BaseDialog.Backdrop forceRender className={WASH} />
-          <BaseDialog.Viewport className={sheet ? SHEET_VIEWPORT : VIEWPORT}>
-            <BaseDialog.Popup
-              {...props}
-              data-slot="dialog-content"
-              {...(sheet && { 'data-present': 'sheet' })}
-              className={cn(
-                sheet
-                  ? cn(SHEET_POPUP, split && 'gap-0 overflow-hidden p-0')
-                  : cn(dialogContentVariants({ size }), split && SPLIT),
-                className,
-              )}
-            >
-              {split ? (
-                <>
-                  <DialogTitle className="sr-only">{title}</DialogTitle>
-                  {description === undefined ? null : (
-                    <DialogDescription className="sr-only">{description}</DialogDescription>
-                  )}
-                </>
-              ) : (
-                <header className="flex items-start gap-3">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <DialogTitle>{title}</DialogTitle>
+      <AlertContext value={false}>
+        {inBody(
+          <>
+            <SdkDialogBackdrop className={WASH} />
+            <SdkDialogViewport className={cn(TOP_LAYER, sheet ? SHEET_VIEWPORT : VIEWPORT)}>
+              <SdkDialogContent
+                {...props}
+                {...focusProps({ initialFocus, finalFocus })}
+                data-name="dialog-content"
+                {...(sheet && { 'data-present': 'sheet' })}
+                className={cn(
+                  sheet
+                    ? cn(SHEET_POPUP, split && 'gap-0 overflow-hidden p-0')
+                    : cn(dialogContentVariants({ size }), split && SPLIT),
+                  className,
+                )}
+              >
+                {split ? (
+                  <>
+                    <DialogTitle className="sr-only">{title}</DialogTitle>
                     {description === undefined ? null : (
-                      <DialogDescription>{description}</DialogDescription>
+                      <DialogDescription className="sr-only">{description}</DialogDescription>
                     )}
-                    {meta === undefined ? null : (
-                      <p className="m-0 text-xs text-muted-foreground">{meta}</p>
+                  </>
+                ) : (
+                  <header className="flex items-start gap-3">
+                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                      <DialogTitle>{title}</DialogTitle>
+                      {description === undefined ? null : (
+                        <DialogDescription>{description}</DialogDescription>
+                      )}
+                      {meta === undefined ? null : (
+                        <p className="m-0 text-xs text-muted-foreground">{meta}</p>
+                      )}
+                    </div>
+                    {actions === undefined ? null : (
+                      <div className="flex shrink-0 items-center gap-1">
+                        {headerActions(actions)}
+                      </div>
                     )}
-                  </div>
-                  {actions === undefined ? null : (
-                    <div className="flex shrink-0 items-center gap-1">{headerActions(actions)}</div>
-                  )}
-                  <DialogClose />
-                </header>
-              )}
-              {children}
-            </BaseDialog.Popup>
-          </BaseDialog.Viewport>
-        </div>
-      </BaseDialog.Portal>
+                    <DialogClose />
+                  </header>
+                )}
+                {children}
+              </SdkDialogContent>
+            </SdkDialogViewport>
+          </>,
+        )}
+      </AlertContext>
     </ControlScopeProvider>
   )
 }
@@ -279,10 +364,12 @@ export function DialogContent({
  * <DialogTitle>Rename project</DialogTitle>
  */
 export function DialogTitle({ className, ...props }: DialogTitleProps): ReactElement {
+  const alert = useContext(AlertContext)
+  const Title = alert ? SdkAlertDialogTitle : SdkDialogTitle
   return (
-    <BaseDialog.Title
+    <Title
       {...props}
-      data-slot="dialog-title"
+      data-name="dialog-title"
       className={cn('text-base font-medium text-foreground', className)}
     />
   )
@@ -295,10 +382,12 @@ export function DialogTitle({ className, ...props }: DialogTitleProps): ReactEle
  * <DialogDescription>Shown in the sidebar.</DialogDescription>
  */
 export function DialogDescription({ className, ...props }: DialogDescriptionProps): ReactElement {
+  const alert = useContext(AlertContext)
+  const Description = alert ? SdkAlertDialogDescription : SdkDialogDescription
   return (
-    <BaseDialog.Description
+    <Description
       {...props}
-      data-slot="dialog-description"
+      data-name="dialog-description"
       className={cn('text-sm text-muted-foreground', className)}
     />
   )
@@ -313,18 +402,20 @@ export function DialogDescription({ className, ...props }: DialogDescriptionProp
  */
 export function DialogClose({ className, children, ...props }: DialogCloseProps): ReactElement {
   const t = useMessages(dialogs, common)
+  const alert = useContext(AlertContext)
+  const Close = alert ? SdkAlertDialogClose : SdkDialogClose
   if (children !== undefined) {
     return (
-      <BaseDialog.Close {...props} data-slot="dialog-close" className={cn('focus-ring', className)}>
+      <Close {...props} data-name="dialog-close" className={cn('focus-ring', className)}>
         {children}
-      </BaseDialog.Close>
+      </Close>
     )
   }
   return (
-    <BaseDialog.Close
+    <Close
       aria-label={t('common.close')}
       {...props}
-      data-slot="dialog-close"
+      data-name="dialog-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}
     >
       <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
@@ -335,7 +426,7 @@ export function DialogClose({ className, children, ...props }: DialogCloseProps)
           strokeLinecap="round"
         />
       </svg>
-    </BaseDialog.Close>
+    </Close>
   )
 }
 
@@ -352,21 +443,18 @@ export function DialogClose({ className, children, ...props }: DialogCloseProps)
  *   </AlertDialogContent>
  * </AlertDialog>
  */
-export function AlertDialog(props: AlertDialogProps): ReactElement {
-  const { open, defaultOpen, onOpenChange, ...rest } = props
-  const [held, setHeld] = useState(defaultOpen ?? false)
-  const host = useDrawerHost(open ?? held)
+export function AlertDialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  ...props
+}: AlertDialogProps): ReactElement {
+  // It holds the open state only so a list held open inside can close the alert.
+  const { root } = useOverlayRoot({ present: 'popup', open, defaultOpen, onOpenChange })
   return (
-    <DrawerHostContext value={host}>
-      <BaseAlertDialog.Root
-        {...rest}
-        open={open ?? held}
-        onOpenChange={(next, details) => {
-          onOpenChange?.(next, details)
-          if (open === undefined && !details.isCanceled) setHeld(next)
-        }}
-      />
-    </DrawerHostContext>
+    <EscapeThroughContext value={(details) => root.onOpenChange(false, details as never)}>
+      <SdkAlertDialog {...props} {...root} />
+    </EscapeThroughContext>
   )
 }
 
@@ -378,9 +466,9 @@ export function AlertDialog(props: AlertDialogProps): ReactElement {
  */
 export function AlertDialogTrigger({ className, ...props }: AlertDialogTriggerProps): ReactElement {
   return (
-    <BaseAlertDialog.Trigger
+    <SdkAlertDialogTrigger
       {...props}
-      data-slot="alert-dialog-trigger"
+      data-name="alert-dialog-trigger"
       className={cn('focus-ring', className)}
     />
   )
@@ -398,19 +486,22 @@ export function AlertDialogContent({
   description,
   className,
   children,
+  initialFocus,
+  finalFocus,
   ...props
 }: AlertDialogContentProps): ReactElement {
-  const host = useContext(DrawerHostContext)
+  const inBody = useInBody()
   return (
     <ControlScopeProvider value={null}>
-      <BaseAlertDialog.Portal {...(host !== null && { container: host })}>
-        <div ref={raiseOverDrawer} className="contents">
-          <BaseAlertDialog.Backdrop forceRender className={SCRIM} />
-          <BaseAlertDialog.Viewport className={VIEWPORT}>
-            <BaseAlertDialog.Popup
+      <AlertContext value>
+        {inBody(
+          <>
+            <SdkAlertDialogBackdrop className={SCRIM} />
+            <SdkAlertDialogContent
               {...props}
-              data-slot="alert-dialog-content"
-              className={cn(alertDialogContentVariants(), className)}
+              {...focusProps({ initialFocus, finalFocus })}
+              data-name="alert-dialog-content"
+              className={cn(alertDialogContentVariants(), ALERT_CENTRED, className)}
             >
               <div className="flex flex-col gap-1">
                 <DialogTitle>{title}</DialogTitle>
@@ -421,10 +512,10 @@ export function AlertDialogContent({
               {children === undefined ? null : (
                 <div className="flex justify-end gap-2">{children}</div>
               )}
-            </BaseAlertDialog.Popup>
-          </BaseAlertDialog.Viewport>
-        </div>
-      </BaseAlertDialog.Portal>
+            </SdkAlertDialogContent>
+          </>,
+        )}
+      </AlertContext>
     </ControlScopeProvider>
   )
 }

@@ -7,6 +7,7 @@ import { cva } from 'class-variance-authority'
 import { createContext, use, useLayoutEffect, useState } from 'react'
 import type { ComponentProps, ReactElement, RefObject } from 'react'
 import { cn } from '../core/cn'
+import { EscapeThroughContext } from '../core/layer-context'
 import { ControlScopeProvider } from '../core/control-scope'
 import { inFlow } from '../core/in-flow'
 import { POPUP_GUTTER, stopEscape, TOP_LAYER } from '../core/popup-place'
@@ -158,18 +159,22 @@ export function Popover({
   return (
     <OverlayProvider value={overlay}>
       <HoverContext value={setHover}>
-        <SdkPopover
-          {...props}
-          {...hover}
-          {...presenter.root}
-          onOpenChange={(next, details) => {
-            // In a sheet the sheet dismisses: it takes the focus and draws the backdrop, both of
-            // which the popover inside it reads as the reader having left.
-            const left = details.reason === 'focus-out' || details.reason === 'outside-press'
-            if (!next && left && presenter.overlay.sheet) return details.cancel()
-            presenter.root.onOpenChange(next, details)
-          }}
-        />
+        <EscapeThroughContext
+          value={(details) => presenter.root.onOpenChange(false, details as never)}
+        >
+          <SdkPopover
+            {...props}
+            {...hover}
+            {...presenter.root}
+            onOpenChange={(next, details) => {
+              // In a sheet the sheet dismisses: it takes the focus and draws the backdrop, both of
+              // which the popover inside it reads as the reader having left.
+              const left = details.reason === 'focus-out' || details.reason === 'outside-press'
+              if (!next && left && presenter.overlay.sheet) return details.cancel()
+              presenter.root.onOpenChange(next, details)
+            }}
+          />
+        </EscapeThroughContext>
       </HoverContext>
     </OverlayProvider>
   )

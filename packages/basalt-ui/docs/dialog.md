@@ -10,8 +10,8 @@ slots: [dialog-trigger, dialog-content, dialog-title, dialog-description, dialog
 
 # Dialog
 
-A modal dialog on Base UI: focus is trapped, Escape and the corner close dismiss it, and it is
-always portalled above the page. Open state stays with the caller (`open`/`onOpenChange`) or the
+A modal dialog on UI SDK: focus is trapped, Escape and the corner close dismiss it, and it is
+always in the top layer above the page. Open state stays with the caller (`open`/`onOpenChange`) or the
 trigger. Works with no provider. For viewer keys use `useHotkey` with `enabled: open`: an app
 with the shell imports it from `basalt-ui/shell`; a parts-profile app declares
 `@tanstack/react-hotkeys` at basalt's pinned version and imports it from there. Target the popup
@@ -26,7 +26,8 @@ through the popup, so a page's own key on `window` fires behind the open dialog 
 ### `Dialog`
 
 ```ts
-Dialog({ open, defaultOpen, onOpenChange, ...props }: DialogProps): ReactElement
+Dialog({ open, defaultOpen, onOpenChange, disablePointerDismissal, ...props }: DialogProps): ReactElement
+  disablePointerDismissal?: boolean  // A press outside leaves it open: only Escape and a close button dismiss it
 ```
 
 ### `DialogTrigger`
@@ -48,8 +49,11 @@ padding, the title and description are read by assistive tech only, and the chil
 `WizardDialog`) draw their own top bar with a `DialogClose`.
 
 ```ts
-DialogContent({ title, description, meta, actions, size, split, form, present, className, children, ...props }: DialogContentProps): ReactElement
+DialogContent({ title, description, meta, actions, size, split, form, present, className, children, initialFocus, finalFocus, ...props }: DialogContentProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  initialFocus?: boolean | RefObject<HTMLElement | null> | SdkInitialFocus
+  finalFocus?: boolean | RefObject<HTMLElement | null> | SdkFinalFocus
+  children?: ReactNode
   title: ReactNode  // The accessible name and the visible heading
   description?: ReactNode  // One sentence under the title; it also describes the dialog to assistive tech
   size?: "sm" | "md" | "lg" | "wide" | null
@@ -96,7 +100,7 @@ not dismiss it. A plain destructive confirm is `ConfirmDialog` (or `confirm` on 
 `AlertDialog` for answers of your own, otherwise `Dialog`.
 
 ```ts
-AlertDialog(props: AlertDialogProps): ReactElement
+AlertDialog({ open, defaultOpen, onOpenChange, ...props }: AlertDialogProps): ReactElement
 ```
 
 ### `AlertDialogTrigger`
@@ -114,8 +118,11 @@ The alert panel: required `title`, optional `description`, and the answers as ch
 `DialogClose`).
 
 ```ts
-AlertDialogContent({ title, description, className, children, ...props }: AlertDialogContentProps): ReactElement
+AlertDialogContent({ title, description, className, children, initialFocus, finalFocus, ...props }: AlertDialogContentProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  initialFocus?: boolean | RefObject<HTMLElement | null> | SdkInitialFocus
+  finalFocus?: boolean | RefObject<HTMLElement | null> | SdkFinalFocus
+  children?: ReactNode
   title: ReactNode  // The accessible name and the visible heading
   description?: ReactNode  // One sentence under the title; it also describes the dialog to assistive tech
 ```
@@ -134,10 +141,10 @@ No variant axes.
 
 ## Slots
 
-- `dialog-trigger`
-- `dialog-content`
-- `dialog-title`
-- `dialog-description`
-- `dialog-close`
-- `alert-dialog-trigger`
-- `alert-dialog-content`
+- `dialog-trigger`, `data-name="dialog-trigger"`
+- `dialog-content`, `data-name="dialog-content"`
+- `dialog-title`, `data-name="dialog-title"`
+- `dialog-description`, `data-name="dialog-description"`
+- `dialog-close`, `data-name="dialog-close"`
+- `alert-dialog-trigger`, `data-name="alert-dialog-trigger"`
+- `alert-dialog-content`, `data-name="alert-dialog-content"`

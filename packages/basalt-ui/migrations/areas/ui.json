@@ -163,6 +163,121 @@
       "verify": "tsc: neither prop type-checks"
     },
     {
+      "id": "ui-dialog-alert-close",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/dialog#AlertDialogContent",
+      "to": "inside an alert dialog, DialogClose, DialogTitle and DialogDescription carry data-slot alert-dialog-close, alert-dialog-title and alert-dialog-description",
+      "manual": true,
+      "note": "only for an app that selects dialog-close, dialog-title or dialog-description inside an alert, in CSS or a test",
+      "verify": "open the alert and query the new slot"
+    },
+    {
+      "id": "ui-dialog-new-slots",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/dialog#DialogContent",
+      "to": "two new slots around the panel: dialog-backdrop and dialog-viewport (alert-dialog-backdrop in an alert, which has no viewport); the popup renders in body as before",
+      "manual": true,
+      "note": "only for an app that counts or selects the elements around a dialog",
+      "verify": "open a dialog and inspect the DOM"
+    },
+    {
+      "id": "ui-dialog-change-details",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/dialog#Dialog",
+      "to": "the second argument of onOpenChange and the state a render function reads are UI SDK's",
+      "manual": true,
+      "note": "only for an app that reads them: isCanceled is canceled, reasons are trigger-press, close-press, outside-press, escape-key, back, parent-close, imperative (focus-out, imperative-action and close-watcher are gone); Lightbox's details.event is now optional",
+      "verify": "tsc on the callbacks"
+    },
+    {
+      "id": "ui-dialog-lightbox-slot",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/lightbox#Lightbox",
+      "to": "the viewer is [data-name=\"lightbox\"]; its data-slot is dialog-content now",
+      "manual": true,
+      "note": "update app CSS and test selectors on [data-slot=\"lightbox\"]; a count of [data-slot=\"dialog-content\"] includes an open viewer",
+      "verify": "basalt-ui lint (old-anatomy) and the app tests"
+    },
+    {
+      "id": "ui-dialog-focus-props",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/dialog#DialogContent",
+      "to": "DialogTrigger and DialogClose take no nativeButton; initialFocus and finalFocus take a ref, an element, a selector, a function returning an element (null or undefined for the default, no longer true) or false",
+      "manual": true,
+      "note": "delete nativeButton; a focus function no longer receives the interaction type",
+      "verify": "tsc on the parts"
+    },
+    {
+      "id": "ui-dialog-handle",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/dialog#Dialog.handle",
+      "to": "controller",
+      "note": "a detached trigger takes a UI SDK controller",
+      "verify": "tsc: Dialog with handle does not compile"
+    },
+    {
+      "id": "ui-dialog-actions-ref",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/dialog#Dialog.actionsRef",
+      "to": "controller",
+      "note": "open and close through the controller, or hold `open`",
+      "verify": "tsc: Dialog with actionsRef does not compile"
+    },
+    {
+      "id": "ui-dialog-trigger-id",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/dialog#Dialog.triggerId",
+      "to": "none: UI SDK reads the trigger that opened it",
+      "note": "delete the prop",
+      "verify": "tsc: Dialog with triggerId does not compile"
+    },
+    {
+      "id": "ui-dialog-default-trigger-id",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/dialog#Dialog.defaultTriggerId",
+      "to": "none: UI SDK reads the trigger that opened it",
+      "note": "delete the prop",
+      "verify": "tsc: Dialog with defaultTriggerId does not compile"
+    },
+    {
+      "id": "ui-alertdialog-handle",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/dialog#AlertDialog.handle",
+      "to": "controller",
+      "note": "a detached trigger takes a UI SDK controller",
+      "verify": "tsc: AlertDialog with handle does not compile"
+    },
+    {
+      "id": "ui-alertdialog-actions-ref",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/dialog#AlertDialog.actionsRef",
+      "to": "controller",
+      "note": "open and close through the controller, or hold `open`",
+      "verify": "tsc: AlertDialog with actionsRef does not compile"
+    },
+    {
       "id": "ui-dialog-composite-keys",
       "since": "3.61.0",
       "kind": "manual",

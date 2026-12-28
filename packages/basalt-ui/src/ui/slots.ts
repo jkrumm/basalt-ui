@@ -56,7 +56,7 @@ export const SLOTS = {
   'info-hint': ['info-hint'],
   input: ['input'],
   kbd: ['kbd'],
-  lightbox: ['lightbox'],
+  lightbox: ['dialog-content'],
   menu: [
     'menu-trigger',
     'menu-content',
@@ -163,6 +163,15 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   'copy-button': {
     'copy-button': 'button',
   },
+  dialog: {
+    'dialog-trigger': 'dialog-trigger',
+    'dialog-content': 'dialog-content',
+    'dialog-title': 'dialog-title',
+    'dialog-description': 'dialog-description',
+    'dialog-close': 'dialog-close',
+    'alert-dialog-trigger': 'alert-dialog-trigger',
+    'alert-dialog-content': 'alert-dialog-content',
+  },
   field: {
     field: 'field',
     'field-label': 'field-label',
@@ -171,6 +180,9 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     fieldset: 'field-set',
     'fieldset-legend': 'field-legend',
     form: 'form',
+  },
+  lightbox: {
+    lightbox: 'dialog-content',
   },
   menu: {
     'menu-trigger': 'menu-trigger',

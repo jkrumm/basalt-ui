@@ -1,0 +1,5 @@
+{
+  "by": 11459,
+  "reason": "Tabs reaches a confirm through its tab menu, which now carries the UI SDK dialog beside Base UI until row sdk-base-out",
+  "repo": "basalt-ui"
+}

@@ -30,12 +30,12 @@ function Page({ start = 0, thumbnails }: { start?: number; thumbnails?: boolean 
 }
 
 const popup = (): HTMLElement => {
-  const el = document.querySelector<HTMLElement>('[data-slot="lightbox"]')
+  const el = document.querySelector<HTMLElement>('[data-name="lightbox"]')
   if (el === null) throw new Error('no lightbox open')
   return el
 }
 const shownSrc = (): string | null =>
-  document.querySelector('[data-slot="lightbox"] figure img')?.getAttribute('src') ?? null
+  document.querySelector('[data-name="lightbox"] figure img')?.getAttribute('src') ?? null
 const position = (): string | undefined =>
   document.querySelector('[aria-live="polite"]')?.textContent ?? undefined
 const button = (name: string): HTMLButtonElement => {
@@ -58,7 +58,7 @@ describe('lightbox', () => {
         onOpenChange={() => undefined}
       />,
     )
-    expect(document.querySelector('[data-slot="lightbox"]')).toBeNull()
+    expect(document.querySelector('[data-name="lightbox"]')).toBeNull()
     rerender(
       <Lightbox
         label="Step photos"
@@ -87,7 +87,7 @@ describe('lightbox', () => {
         onOpenChange={() => undefined}
       />,
     )
-    expect(document.querySelector('[data-slot="lightbox"]')).toBeNull()
+    expect(document.querySelector('[data-name="lightbox"]')).toBeNull()
   })
 
   test('the arrow keys, Home and End page and stop at the ends', () => {
@@ -165,7 +165,7 @@ describe('lightbox', () => {
       expect(img.getAttribute('decoding')).toBe('async')
     }
     expect(
-      document.querySelector('[data-slot="lightbox"] figure img')?.getAttribute('loading'),
+      document.querySelector('[data-name="lightbox"] figure img')?.getAttribute('loading'),
     ).toBeNull()
   })
 
@@ -197,8 +197,8 @@ describe('lightbox', () => {
         onOpenChange={() => undefined}
       />,
     )
-    expect(document.querySelector('[data-slot="lightbox"] [aria-label="Previous"]')).toBeNull()
-    expect(document.querySelector('[data-slot="lightbox"] [aria-label="Next"]')).toBeNull()
+    expect(document.querySelector('[data-name="lightbox"] [aria-label="Previous"]')).toBeNull()
+    expect(document.querySelector('[data-name="lightbox"] [aria-label="Next"]')).toBeNull()
     expect(document.querySelector('[aria-live="polite"]')).toBeNull()
     expect(shownSrc()).toBe('one.png')
     unmount()
@@ -250,10 +250,11 @@ describe('lightbox', () => {
 
   test('every slot it renders is listed', () => {
     render(<Page />)
-    const own = [...document.querySelectorAll('[data-slot]')]
-      .map((el) => el.getAttribute('data-slot') ?? '')
-      .filter((slot) => (lightboxParts as readonly string[]).includes(slot))
+    const own = [...document.querySelectorAll('[data-name]')]
+      .map((el) => el.getAttribute('data-name') ?? '')
+      .filter((name) => name in lightboxParts)
     expect(own).toEqual(['lightbox'])
+    expect(popup().getAttribute('data-slot')).toBe(lightboxParts.lightbox)
   })
 
   test('in a right-to-left page the arrows follow the reading direction', async () => {
@@ -299,7 +300,7 @@ const rich: LightboxItem[] = [
   { src: 'c.jpg', alt: 'C' },
 ]
 const stageImg = (): HTMLImageElement =>
-  document.querySelector('[data-slot="lightbox"] figure img') as HTMLImageElement
+  document.querySelector('[data-name="lightbox"] figure img') as HTMLImageElement
 const tap = (stage: Element, pointerType = 'touch', dx = 0, dy = 0): void => {
   fireEvent.pointerDown(stage, {
     clientX: 100,
@@ -378,7 +379,7 @@ describe('lightbox: what a public photo viewer adds', () => {
     )
     expect(roles).toContain('stage')
     expect(roles).toContain('thumb')
-    expect(document.querySelectorAll('[data-slot="lightbox"] img[alt="own"]')).toHaveLength(4)
+    expect(document.querySelectorAll('[data-name="lightbox"] img[alt="own"]')).toHaveLength(4)
     const before = mounts
     fireEvent.keyDown(popup(), { key: 'ArrowRight' })
     expect(mounts).toBe(before + 1)
@@ -599,7 +600,7 @@ describe('lightbox: what a fixed black photo viewer needs', () => {
   })
 })
 
-const images = (): number => document.querySelectorAll('[data-slot="lightbox"] img').length
+const images = (): number => document.querySelectorAll('[data-name="lightbox"] img').length
 const strip = (): HTMLElement => document.querySelector('ul[aria-label="Pictures"]') as HTMLElement
 const pointer = (clientX: number, buttons = 1) => ({
   clientX,

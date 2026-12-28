@@ -82,7 +82,7 @@ export function useActionRunScope(): { run: ActionRun; dialog: ReactNode } {
           destructive={question.destructive}
           onConfirm={question.answer}
           finalFocus={() =>
-            question.opener?.isConnected === true ? (question.opener as HTMLElement) : true
+            question.opener?.isConnected === true ? (question.opener as HTMLElement) : undefined
           }
         />
       </Suspense>

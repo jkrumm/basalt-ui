@@ -28,6 +28,8 @@ import { inFlow } from '../core/in-flow'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
+import { EscapeThroughContext } from '../core/layer-context'
+import type { EscapeDetails } from '../core/layer-context'
 import { select } from '../core/messages/select'
 import { useLocale } from '../core/use-locale'
 import { useMessages } from '../core/messages/use-messages'
@@ -1471,6 +1473,8 @@ export function Autocomplete<Item = string>({
       : (matching as readonly { items: readonly Item[] }[]).flatMap((group) => group.items)
     return rows.find((item) => itemKey(item) === key) ?? (key as Item)
   }
+  const outer = use(EscapeThroughContext)
+  const held = props.open === true && props.onOpenChange === undefined
   const rootProps = {
     ...props,
     value: text,
@@ -1491,6 +1495,12 @@ export function Autocomplete<Item = string>({
     ...(field.disabled && { disabled: true }),
     filter: false,
     controller,
+    ...(held &&
+      outer !== null && {
+        onOpenChange: (next: boolean, details: EscapeDetails) => {
+          if (!next && details.reason === 'escape-key') outer(details)
+        },
+      }),
   } as unknown as SdkSuggestProps
   return (
     <Field slot="autocomplete" table={autocompleteVariants()} className={className}>
@@ -1501,7 +1511,7 @@ export function Autocomplete<Item = string>({
           name: field.name,
           disabled: field.disabled,
           id,
-          held: props.open === true && props.onOpenChange === undefined,
+          held,
           toText: toText as (item: unknown) => string,
         }}
       >
