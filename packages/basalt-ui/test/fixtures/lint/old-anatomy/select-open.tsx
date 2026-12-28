@@ -6,6 +6,8 @@ export const a = 'data-[slot=select-trigger]:data-popup-open:bg-accent'
 // @invalid
 import { SelectTrigger as Trigger } from 'basalt-ui/ui/select'
 export const a = <Trigger aria-label="Stage" className="data-popup-open:bg-accent" />
+// @invalid
+export const a = 'data-[slot=combobox-trigger]:data-popup-open:bg-accent'
 // @valid
 export const a = '[data-slot="select-trigger"][data-open]'
 // @valid

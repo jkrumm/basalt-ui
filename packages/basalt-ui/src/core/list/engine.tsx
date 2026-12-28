@@ -1,16 +1,28 @@
 /**
  * The list engine behind `Combobox`, a searchable `Select` and the command palette: one hook that
  * turns a source (static or a loader), a query, a rank and a create rule into rows, and one body
- * that draws those rows on Base UI's Combobox list, windowed through a `virtual` port (`VirtualList`)
- * past `VIRTUAL_THRESHOLD` rows. Base UI receives the exact flat values the body draws (`filter={null}`),
- * so its indices are the rows' indices, windowed or not.
+ * that draws those rows on UI SDK's Combobox or Autocomplete list, windowed through a `virtual` port
+ * (`VirtualList`) past `VIRTUAL_THRESHOLD` rows. basalt filters and ranks (`filter={false}`), and a
+ * windowed list hands UI SDK the exact flat values the body draws as `items`, so its indices are the
+ * rows' indices, mounted or not.
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import type { VirtualItem } from '../ports'
-import { Autocomplete as BaseAutocomplete } from '../../ui/base-autocomplete'
-import { Combobox as BaseCombobox } from '../../ui/base-combobox'
+import {
+  AutocompleteGroup,
+  AutocompleteGroupLabel,
+  AutocompleteItem,
+  AutocompleteList,
+} from '../../ui/base-autocomplete'
+import {
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxItem,
+  ComboboxItemIndicator,
+  ComboboxList,
+} from '../../ui/base-combobox'
 import {
   CheckMark,
   CreateRowText,
@@ -20,6 +32,7 @@ import {
   optionRowVariants,
 } from './option-row'
 import type { ListStatus, RowSize } from './option-row'
+import { itemKey } from './item-key'
 import { CREATE_ROW, buildRows, flatOptions, optionText } from './options'
 import type { ListItems, ListLoader, ListModel, ListOption, ListRow, ListSource } from './options'
 import type { RankFn } from './rank'
@@ -161,12 +174,20 @@ export function useOptionList<Value>({
   }
 }
 
-type Change = (value: unknown, details: never) => void
-type Typing = (value: string, details: EscapeDetails) => void
-type Opening = (open: boolean, details: { reason: string }) => void
-type Highlighting = (value: unknown, details: { reason: string; index: number }) => void
+/** What UI SDK's change details carry here: why, and whether someone canceled the change. */
+export type ListChangeDetails = {
+  reason: string
+  canceled?: boolean
+  cancel(): void
+  event?: Event | undefined
+}
 
-/** The Base UI Combobox root props the engine reads and owns; the rest pass through. */
+type Change = (value: unknown, details: ListChangeDetails) => void
+type Typing = (value: string, details: ListChangeDetails) => void
+type Opening = (open: boolean, details: ListChangeDetails) => void
+type Highlighting = (value: unknown, details: { index: number; event?: Event | undefined }) => void
+
+/** The root props the engine reads and owns; the rest pass through. */
 export type ListRootInput = {
   options: ListSource<unknown>
   rank?: RankFn<ListOption<unknown>> | undefined
@@ -184,8 +205,6 @@ export type ListRootInput = {
   onItemHighlighted?: unknown
   /** The text field sits in the popup as a search: it starts empty and never shows the selection. */
   searchInPopup?: boolean | undefined
-  /** Drops Base UI's clear on Escape from a closed list: the value and the typed text stay. */
-  keepOnEscape?: boolean | undefined
   /** The windowing port; without it a long list renders every row. */
   virtual?: ListVirtual | undefined
 }
@@ -197,28 +216,29 @@ export type ListRoot = {
   selectedIndex: number | undefined
   /** The port when the list is windowed, else undefined. */
   virtual: ListVirtual | undefined
-  /** Spread on `BaseCombobox.Root`: items, value, text, open, highlight, windowing. */
+  /** Spread on the Combobox root: value, text, open, highlight, and the items when windowed. */
   root: {
-    multiple: boolean | undefined
-    items: readonly unknown[]
-    filter: null
-    itemToStringLabel: (value: unknown) => string
-    value: unknown
+    multiple?: true
+    items?: { value: unknown; label: string; disabled?: boolean }[]
+    filter: false
+    itemToLabel: (value: unknown) => string
+    itemToValue: (value: unknown) => string
+    value: never
     onValueChange: never
-    onInputValueChange: never
+    onQueryChange: never
     onOpenChange: never
-    onItemHighlighted: never
-    virtualized: boolean
-    inputValue: string
+    onHighlight: never
+    autoHighlight: 'always'
+    query: string
     open: boolean
   }
 }
 
 /**
- * The state a Base UI Combobox root needs to draw the engine's rows. It owns the selection (to swap
+ * The state a UI SDK Combobox root needs to draw the engine's rows. It owns the selection (to swap
  * the create row for the created value) and mirrors the typed text and the open state. In single
  * mode the text is no query until the person types after opening: the input then shows the selected
- * label and the whole list opens under it, as Base UI does.
+ * label and the whole list opens under it.
  */
 export function useListRoot({
   options,
@@ -236,7 +256,6 @@ export function useListRoot({
   onOpenChange,
   onItemHighlighted,
   searchInPopup = false,
-  keepOnEscape,
   virtual: port,
 }: ListRootInput): ListRoot {
   const single = multiple !== true
@@ -265,25 +284,25 @@ export function useListRoot({
   const highlight = useListHighlight()
   const virtual = windowed(port, list.rows.length)
 
-  // The input is controlled (Base UI rewrites an uncontrolled one whenever the rows change), so
-  // the selected label is written here: when the value changes from outside, on a pick, on close.
+  // The input is controlled, so the selected label is written here: when the value changes from
+  // outside, on a pick, on close.
   const [synced, setSynced] = useState<unknown>(current)
   if (labelled && !Object.is(synced, current)) {
     setSynced(current)
     setTypedState(list.textOf(current))
   }
 
-  const commit = (next: unknown, details: never): void => {
+  const commit = (next: unknown, details: ListChangeDetails): void => {
+    ;(onValueChange as Change | undefined)?.(next, details)
+    if (details.canceled === true) return
     setInner(next)
     if (single) {
       setSynced(next)
       setTypedState(labelled ? list.textOf(next) : '')
       setTypedSinceOpen(false)
     }
-    ;(onValueChange as Change | undefined)?.(next, details)
   }
   const change: Change = (next, details) => {
-    if (dropEscapeClear(details, keepOnEscape)) return
     const picked = Array.isArray(next) ? next.includes(CREATE_ROW) : next === CREATE_ROW
     if (!picked || onCreate === undefined) return commit(next, details)
     const text = query.trim()
@@ -292,20 +311,24 @@ export function useListRoot({
     setCreated([...created, option])
     if (!single) setTypedState('')
     commit(Array.isArray(next) ? next.map((v) => (v === CREATE_ROW ? made : v)) : made, details)
-    if (labelled) setTypedState(text)
+    if (labelled && details.canceled !== true) setTypedState(text)
   }
   const typing: Typing = (next, details) => {
-    if (dropEscapeClear(details, keepOnEscape)) return
-    setTypedState(next)
-    if (TYPED.has(details.reason)) setTypedSinceOpen(true)
-    ;(onInputValueChange as Typing | undefined)?.(next, details)
+    const byHand = details.reason === 'input-change'
+    // A search field or a multiple list never takes a label the library writes after a choice.
+    const text = byHand || labelled ? next : ''
+    if (byHand) setTypedSinceOpen(true)
+    if (text === typed) return
+    ;(onInputValueChange as Typing | undefined)?.(text, details)
+    if (details.canceled !== true) setTypedState(text)
   }
   const opening: Opening = (next, details) => {
+    ;(onOpenChange as Opening | undefined)?.(next, details)
+    if (details.canceled === true) return
     setOwnOpen(next)
     // A closed combobox opens on its first key: that key already counts as typed.
-    setTypedSinceOpen(next && TYPED.has(details.reason))
+    setTypedSinceOpen(next && details.reason === 'input-change')
     if (!next && single) setTypedState(labelled ? list.textOf(current) : '')
-    ;(onOpenChange as Opening | undefined)?.(next, details)
   }
   const highlighting: Highlighting = (item, details) => {
     highlight.onItemHighlighted(item, details)
@@ -323,42 +346,41 @@ export function useListRoot({
     selectedIndex: at >= 0 ? at : undefined,
     virtual,
     root: {
-      multiple,
-      items: list.values,
-      filter: null,
-      itemToStringLabel: list.textOf,
-      value: current,
+      ...(!single && { multiple: true as const }),
+      // Only a windowed list needs its items as data: the keys walk past the mounted rows.
+      ...(virtual !== undefined && { items: listData(list) }),
+      filter: false,
+      itemToLabel: list.textOf,
+      itemToValue: itemKey,
+      value: current as never,
       onValueChange: change as never,
-      inputValue: shown,
-      onInputValueChange: typing as never,
+      query: shown,
+      onQueryChange: typing as never,
       onOpenChange: opening as never,
-      onItemHighlighted: highlighting as never,
-      virtualized: virtual !== undefined,
+      onHighlight: highlighting as never,
+      autoHighlight: 'always',
       open: isOpen,
     },
   }
 }
 
-/** The reasons Base UI gives when the person typed or pasted into the input. */
-const TYPED: ReadonlySet<string> = new Set(['input-change', 'input-paste'])
-
-/** The details of a Base UI change that can be dropped (`dropEscapeClear`). */
-export type EscapeDetails = { reason: string; allowPropagation(): void; cancel(): void }
-
-/**
- * Base UI clears a closed combobox on Escape: the value goes to `[]` or `null`, the text to ''. With
- * `keepOnEscape` the change is dropped and the Escape goes on to a parent (`allowPropagation`), so a
- * Peek around the field still closes. True when the change was dropped.
- */
-export function dropEscapeClear(
-  details: EscapeDetails,
-  keepOnEscape: boolean | undefined,
-): boolean {
-  if (keepOnEscape !== true || details.reason !== 'escape-key') return false
-  // Cancelled too: Base UI keeps its own uncontrolled value unless the change is cancelled.
-  details.cancel()
-  details.allowPropagation()
-  return true
+/** The rows as UI SDK's items as data, the create row included. */
+function listData(
+  list: OptionList<unknown>,
+): { value: unknown; label: string; disabled?: boolean }[] {
+  return list.rows.flatMap((row) =>
+    row.kind === 'header'
+      ? []
+      : row.kind === 'create'
+        ? [{ value: CREATE_ROW, label: row.text }]
+        : [
+            {
+              value: row.option.value,
+              label: optionText(row.option),
+              ...(row.option.disabled === true && { disabled: true }),
+            },
+          ],
+  )
 }
 
 /** The port when `count` rows pass the threshold, else undefined: a short list is never windowed. */
@@ -380,11 +402,11 @@ function staticText(options: ListSource<unknown>, value: unknown): string {
 export type ListHighlight = {
   active: number
   reveal: number | undefined
-  onItemHighlighted(value: unknown, details: { reason: string; index: number }): void
+  onItemHighlighted(value: unknown, details: { index: number; event?: Event | undefined }): void
 }
 
 /**
- * Follows Base UI's highlight for a windowed list: the active row stays mounted, and a highlight
+ * Follows UI SDK's highlight for a windowed list: the active row stays mounted, and a highlight
  * that the pointer did not make (a key, typing, the list changing) scrolls it into view.
  */
 export function useListHighlight(): ListHighlight {
@@ -393,9 +415,11 @@ export function useListHighlight(): ListHighlight {
   return {
     active,
     reveal,
-    onItemHighlighted: (_value, { reason, index }) => {
-      setActive(index)
-      if (reason !== 'pointer' && index >= 0) setReveal(index)
+    onItemHighlighted: (value, { index, event }) => {
+      const at = value === null ? -1 : index
+      setActive(at)
+      const pointed = /^(pointer|mouse|touch)/.test(event?.type ?? '')
+      if (!pointed && at >= 0) setReveal(at)
     },
   }
 }
@@ -403,7 +427,7 @@ export function useListHighlight(): ListHighlight {
 export type ListBodyProps<Value> = {
   list: OptionList<Value>
   size: RowSize
-  /** Which Base UI root the rows sit in. */
+  /** Which UI SDK root the rows sit in. */
   kind: 'combobox' | 'autocomplete'
   highlight: ListHighlight
   /** The windowing port, set only past the threshold (`windowed`). */
@@ -415,7 +439,7 @@ export type ListBodyProps<Value> = {
   checked?: boolean | undefined
   /** A row's trailing part after its hint: a shortcut's keys. */
   trailing?: ((option: ListOption<Value>) => ReactNode) | undefined
-  /** Called when a row is clicked, before Base UI selects it. */
+  /** Called when a row is clicked, before UI SDK selects it. */
   onRowClick?: ((option: ListOption<Value>) => void) | undefined
   /** Draws a row's label and description text: the palette marks the searched words. */
   mark?: ((text: string) => ReactNode) | undefined
@@ -481,7 +505,7 @@ function Probes({
 }
 
 /**
- * The open list's inside: the state row, then the rows. Grouped rows sit in Base UI groups; past
+ * The open list's inside: the state row, then the rows. Grouped rows sit in UI SDK groups; past
  * `VIRTUAL_THRESHOLD` rows the list is windowed and a header is a row of its own.
  */
 export function OptionListBody<Value>({
@@ -497,8 +521,12 @@ export function OptionListBody<Value>({
   onRowClick,
   mark,
 }: ListBodyProps<Value>): ReactElement {
-  const List = kind === 'combobox' ? BaseCombobox.List : BaseAutocomplete.List
-  const Item = kind === 'combobox' ? BaseCombobox.Item : BaseAutocomplete.Item
+  const List = kind === 'combobox' ? ComboboxList : AutocompleteList
+  const Item = (kind === 'combobox' ? ComboboxItem : AutocompleteItem) as typeof ComboboxItem
+  const Group = (kind === 'combobox' ? ComboboxGroup : AutocompleteGroup) as typeof ComboboxGroup
+  const GroupLabel = (
+    kind === 'combobox' ? ComboboxGroupLabel : AutocompleteGroupLabel
+  ) as typeof ComboboxGroupLabel
   const [heights, probe] = useRowHeights(size)
   const { rows } = list
 
@@ -507,7 +535,7 @@ export function OptionListBody<Value>({
       return windowed ? (
         <div
           key={row.key}
-          data-slot="option-group-label"
+          data-name="option-group-label"
           aria-hidden="true"
           className={groupLabelVariants({ size })}
         >
@@ -519,9 +547,10 @@ export function OptionListBody<Value>({
       return (
         <Item
           key={row.key}
-          value={CREATE_ROW}
+          value={CREATE_ROW as never}
+          label={row.text}
           {...(windowed && { index: row.index })}
-          data-slot="option-create"
+          data-name="option-create"
           className={optionRowVariants({ size })}
         >
           <CreateRowText text={row.text} />
@@ -532,11 +561,12 @@ export function OptionListBody<Value>({
     return (
       <Item
         key={row.key}
-        value={option.value}
+        value={option.value as never}
+        label={optionText(option)}
         disabled={option.disabled ?? false}
         {...(windowed && { index: row.index })}
         {...(onRowClick !== undefined && { onClick: () => onRowClick(option) })}
-        data-slot="option-row"
+        data-name="option-row"
         className={optionRowVariants({ size })}
       >
         <OptionRowBody
@@ -546,7 +576,9 @@ export function OptionListBody<Value>({
           mark={mark}
           check={
             checked && kind === 'combobox' ? (
-              <BaseCombobox.ItemIndicator render={<CheckMark />} />
+              <ComboboxItemIndicator className="flex">
+                <CheckMark />
+              </ComboboxItemIndicator>
             ) : undefined
           }
         />
@@ -583,7 +615,7 @@ export function OptionListBody<Value>({
       <>
         {status}
         <Probes size={size} probe={probe} />
-        <List data-slot="option-list" className="outline-none">
+        <List data-name="option-list" className="min-h-0 overflow-y-auto outline-none">
           <Window
             className="max-h-80"
             count={rows.length}
@@ -615,21 +647,18 @@ export function OptionListBody<Value>({
       members.push(item(rows[at] as ListRow<Value>, false))
     }
     runs.push(
-      <BaseCombobox.Group key={row.key} data-slot="option-group">
-        <BaseCombobox.GroupLabel
-          data-slot="option-group-label"
-          className={groupLabelVariants({ size })}
-        >
+      <Group key={row.key} data-name="option-group">
+        <GroupLabel data-name="option-group-label" className={groupLabelVariants({ size })}>
           {row.label}
-        </BaseCombobox.GroupLabel>
+        </GroupLabel>
         {members}
-      </BaseCombobox.Group>,
+      </Group>,
     )
   }
   return (
     <>
       {status}
-      <List data-slot="option-list" className="outline-none">
+      <List data-name="option-list" className="min-h-0 overflow-y-auto outline-none">
         {runs}
       </List>
     </>

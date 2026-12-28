@@ -1,129 +1,148 @@
 /**
  * The popup every combobox-shaped list opens in (`Combobox`, `Autocomplete`, the palette's list):
- * portalled, anchored to the whole field box and with Base UI's hidden close buttons named.
+ * UI SDK's content in the browser's top layer, anchored to the whole field box, or drawn in the flow
+ * of a sheet or a dialog that is already the layer.
  */
-import { createContext, useCallback, useContext } from 'react'
-import type { ReactElement, ReactNode, Ref } from 'react'
-import { Autocomplete as BaseAutocomplete } from '../../ui/base-autocomplete'
-import { Combobox as BaseCombobox } from '../../ui/base-combobox'
+import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode, Ref, RefObject } from 'react'
+import { createContext, use, useState } from 'react'
+import { AutocompleteContent } from '../../ui/base-autocomplete'
+import type { createAutocompleteController } from '../../ui/base-autocomplete'
+import { Combobox, ComboboxContent, createComboboxController } from '../../ui/base-combobox'
+import type { ComboboxProps } from '../../ui/base-combobox'
+import { cn } from '../cn'
 import { ControlScopeProvider } from '../control-scope'
-import { usePopupLandmark } from '../popup-landmark'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../popup-position'
-import { select } from '../messages/select'
-import { useMessages } from '../messages/use-messages'
-import { common } from '../messages/common'
+import { POPUP_POSITIONER } from '../popup-position'
 
-/** The popup anchors to the whole field box (input or chips), and its width follows it. */
-export const AnchorContext = createContext<Ref<HTMLDivElement> | undefined>(undefined)
+/** UI SDK leaves the browser's popover box on the content: margin and ink come off it. */
+const TOP_LAYER = 'z-overlay m-0 text-foreground'
 
 /**
- * Base UI hardcodes `aria-label="Dismiss"` on the two hidden buttons that close an open combobox
- * and offers no prop for it (spike Q4). The wrapper rewrites the attribute on the nodes it owns,
- * now and on every mount, before paint. Drop this when Base UI ships a localisation prop.
+ * A list kept in the flow of the layer around it (a sheet, the palette's dialog) stays out of the
+ * top layer by never being shown as a popover; the caller's `static!` drops the position UI SDK
+ * writes. The author `flex` outranks the closed-popover rule that would hide it.
  */
-function relabel(root: Element, text: string): void {
-  if (text === 'Dismiss') return
-  for (const node of root.querySelectorAll('[aria-label="Dismiss"]')) {
-    node.setAttribute('aria-label', text)
+function staysInFlow(element: HTMLElement | null): void {
+  if (element !== null) element.showPopover = () => {}
+}
+
+/** `render` of a content drawn in flow: the same element, marked before UI SDK binds to it. */
+export function inFlow({ ref, ...props }: ComponentProps<'div'>): ReactElement {
+  return (
+    <div
+      {...props}
+      ref={(element) => {
+        staysInFlow(element)
+        if (typeof ref === 'function') return ref(element)
+        if (ref) ref.current = element
+        return undefined
+      }}
+    />
+  )
+}
+
+/** The controller of the list a part stands in, so an Escape can close it from the part. */
+export const ListController = createContext<
+  Pick<ReturnType<typeof createComboboxController>, 'setOpen'> | undefined
+>(undefined)
+
+/**
+ * Escape on an open list closes it and goes no further. UI SDK closes from a `document` listener,
+ * and a dialog or sheet around the list listens there too and would close on the same key: the
+ * event stops at the part, which closes the list itself. Call it only while the list is open.
+ */
+export function useCloseOnEscape(): (event: KeyboardEvent) => void {
+  const controller = use(ListController)
+  return (event) => {
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
+    controller?.setOpen(false, { reason: 'escape-key', event: event.nativeEvent })
+    event.preventDefault()
+    event.stopPropagation()
   }
 }
 
-export function useDismissRef(): (node: HTMLElement | null) => (() => void) | undefined {
-  const text = useMessages(select, common)('common.dismiss')
-  return useCallback(
-    (node) => {
-      if (node === null) return undefined
-      relabel(node, text)
-      const observer = new MutationObserver(() => relabel(node, text))
-      observer.observe(node, { childList: true, subtree: true })
-      return () => observer.disconnect()
-    },
-    [text],
+/** UI SDK's `Combobox` with a controller for the parts inside it. */
+export function ListCombobox(
+  // the engine hands over values it keeps as `unknown`, which UI SDK's value type does not take
+  props: { children?: ReactNode; [prop: string]: unknown },
+): ReactElement {
+  const [controller] = useState(createComboboxController)
+  return (
+    <ListController value={controller}>
+      <Combobox {...(props as ComboboxProps)} controller={controller} />
+    </ListController>
   )
 }
 
-/**
- * While a list whose input sits outside the popup is open, Base UI sets `aria-hidden` on the rest of
- * the page and leaves it focusable (axe `aria-hidden-focus`, mui/base-ui#6071). The APG combobox is
- * not modal, so those marks are taken back. Drop this when Base UI stops setting them.
- */
-function exposePage(positioner: HTMLElement): () => void {
-  // `modal` renders a backdrop before the positioner: that list hides the page on purpose.
-  if (positioner.previousElementSibling?.getAttribute('role') === 'presentation') return () => {}
-  const page = positioner.ownerDocument
-  const observer = new MutationObserver((records) => {
-    // A dialog opened over the list hides the list too: its marks stay.
-    if (positioner.closest('[aria-hidden="true"]') !== null) return
-    // Not `activeElement`: a pointer opens the list on `mousedown`, before the input has focus.
-    const input = page.querySelector('[role="combobox"][aria-expanded="true"]')
-    for (const { target, oldValue } of records) {
-      const node = target as Element
-      // Base UI marks the siblings of the popup's and the input's ancestors, nothing else.
-      const beside = node.parentElement
-      if (oldValue !== null || beside === null) continue
-      if (beside.contains(positioner) || beside.contains(input)) {
-        node.removeAttribute('aria-hidden')
-      }
-    }
-  })
-  observer.observe(page.body, {
-    subtree: true,
-    attributeFilter: ['aria-hidden'],
-    attributeOldValue: true,
-  })
-  return () => observer.disconnect()
-}
+type FrameProps = Omit<ComponentProps<typeof ComboboxContent>, 'className' | 'children' | 'anchor'>
 
-/**
- * The portalled, anchored popup every combobox-shaped list opens in. It anchors to the whole field
- * box (input or chips) and relabels Base UI's hidden close buttons.
- */
+/** The anchored popup of a combobox-shaped list; it follows the field box, input or chips. */
 export function PopupFrame({
   kind,
-  slot,
+  anchor,
   className,
-  container,
-  popupProps,
   children,
-}: {
+  onKeyDown,
+  ...props
+}: FrameProps & {
   kind: 'combobox' | 'autocomplete'
-  slot: string
+  anchor: RefObject<HTMLElement | null> | undefined
   className: string
-  container: BaseCombobox.Portal.Props['container'] | undefined
-  popupProps?: Omit<BaseCombobox.Popup.Props, 'className' | 'children'>
   children: ReactNode
 }): ReactElement {
-  const anchor = useContext(AnchorContext)
-  const dismiss = useDismissRef()
-  const positioner = useCallback(
-    (node: HTMLElement | null) => {
-      if (node === null) return undefined
-      const stopRelabel = dismiss(node)
-      const stopExpose = exposePage(node)
-      return () => {
-        stopRelabel?.()
-        stopExpose()
-      }
-    },
-    [dismiss],
-  )
-  const landmark = usePopupLandmark('base.popup.list')
-  const Base = kind === 'combobox' ? BaseCombobox : BaseAutocomplete
+  const closeOnEscape = useCloseOnEscape()
+  const Content = (
+    kind === 'combobox' ? ComboboxContent : AutocompleteContent
+  ) as typeof ComboboxContent
   return (
     <ControlScopeProvider value={null}>
-      <Base.Portal {...landmark} {...(container !== undefined && { container })}>
-        <Base.Positioner
-          {...POPUP_POSITIONER}
-          sideOffset={4}
-          className={POPUP_POSITIONER_CLASS}
-          ref={positioner}
-          {...(anchor !== undefined && { anchor: anchor as never })}
-        >
-          <Base.Popup {...popupProps} data-slot={slot} className={className}>
-            {children}
-          </Base.Popup>
-        </Base.Positioner>
-      </Base.Portal>
+      <Content
+        {...(anchor !== undefined && {
+          anchor: {
+            // read on every check, so a box that grows with its chips carries the popup along
+            getBoundingClientRect: () => anchor.current?.getBoundingClientRect() ?? new DOMRect(),
+          },
+        })}
+        collisionPadding={POPUP_POSITIONER.collisionPadding}
+        sideOffset={4}
+        {...props}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          closeOnEscape(event)
+        }}
+        className={cn(TOP_LAYER, className)}
+      >
+        {children}
+      </Content>
     </ControlScopeProvider>
   )
+}
+
+/**
+ * Enter presses the highlighted row, so the row's `onClick` runs from the keyboard. UI SDK's
+ * Autocomplete only fills the field. A link row is left to UI SDK, which clicks it itself.
+ */
+export function pressHighlighted(event: KeyboardEvent<HTMLElement>): void {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing || event.keyCode === 229) return
+  const input = event.target as HTMLElement
+  const id = input.getAttribute('aria-activedescendant')
+  if (input.getAttribute('aria-expanded') !== 'true' || id === null) return
+  const row = input.ownerDocument.getElementById(id)
+  if (row === null || row.matches('a[href]')) return
+  event.preventDefault()
+  row.click()
+}
+
+/** Lets basalt drive the highlight of an `Autocomplete` it renders, with no public prop for it. */
+export const SuggestController = createContext<
+  ReturnType<typeof createAutocompleteController> | undefined
+>(undefined)
+
+/** The field's ref and a caller's on one element. */
+export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): (node: T | null) => void {
+  return (node) => {
+    for (const ref of refs) {
+      if (typeof ref === 'function') ref(node)
+      else if (ref) ref.current = node
+    }
+  }
 }

@@ -145,6 +145,18 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     'collapsible-trigger': 'collapsible-trigger',
     'collapsible-content': 'collapsible-panel',
   },
+  combobox: {
+    combobox: 'combobox',
+    'combobox-input': 'combobox-input',
+    'combobox-content': 'combobox-content',
+    'combobox-item': 'combobox-item',
+    'combobox-chips': 'combobox-chips',
+    'combobox-chip': 'combobox-chip',
+    autocomplete: 'autocomplete',
+    'autocomplete-input': 'autocomplete-input',
+    'autocomplete-content': 'autocomplete-content',
+    'autocomplete-item': 'autocomplete-item',
+  },
   'copy-button': {
     'copy-button': 'button',
   },

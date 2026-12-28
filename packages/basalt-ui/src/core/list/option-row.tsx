@@ -16,7 +16,7 @@ import type { ListOption } from './options'
 export type RowSize = 'sm' | 'md' | 'lg'
 
 /**
- * The row box. It is the Base UI item itself, so the highlight and the disabled state are its data
+ * The row box. It is the list library's item itself, so the highlight and the disabled state are its data
  * attributes. A coarse pointer lifts it to the 44 px floor.
  */
 export const optionRowVariants = cva(
@@ -91,10 +91,10 @@ export type OptionRowBodyProps<Value> = {
 }
 
 /**
- * The inside of a row; the shell's Base UI item is the box (`optionRowVariants`).
+ * The inside of a row; the shell's list item is the box (`optionRowVariants`).
  *
  * @example
- * <BaseCombobox.Item className={optionRowVariants({ size })}><OptionRowBody option={o} size={size} /></BaseCombobox.Item>
+ * <ComboboxItem className={optionRowVariants({ size })}><OptionRowBody option={o} size={size} /></ComboboxItem>
  */
 export function OptionRowBody<Value>({
   option,

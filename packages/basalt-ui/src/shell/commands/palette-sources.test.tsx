@@ -87,18 +87,18 @@ async function mount(
 }
 
 const labels = (): string[] =>
-  [...document.querySelectorAll('[data-slot="option-row"]')].map(
+  [...document.querySelectorAll('[data-name="option-row"]')].map(
     (el) => el.querySelector('[data-slot="option-label"]')?.textContent ?? '',
   )
 
 const highlighted = (): string | null =>
   document
-    .querySelector('[data-slot="option-row"][data-highlighted]')
+    .querySelector('[data-name="option-row"][data-highlighted]')
     ?.querySelector('[data-slot="option-label"]')?.textContent ?? null
 
 async function openAndType(query: string): Promise<HTMLElement> {
   press('k', { mod: true })
-  const input = await screen.findByLabelText('Search commands')
+  const input = await screen.findByRole('combobox', { name: 'Search commands' })
   fireEvent.change(input, { target: { value: query } })
   return input
 }
@@ -291,7 +291,7 @@ describe('openResult', () => {
 
 /** The text of every row's cell in one column, in row order. */
 const column = (slot: 'reference' | 'kind'): (string | null)[] =>
-  [...document.querySelectorAll('[data-slot="option-row"]')].map(
+  [...document.querySelectorAll('[data-name="option-row"]')].map(
     (row) => row.querySelector(`[data-slot="command-palette-${slot}"]`)?.textContent ?? null,
   )
 

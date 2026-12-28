@@ -103,7 +103,7 @@ async function mountShell({ commands, layout, rank, body, area, onOpenChange, pr
 }
 
 const labels = (): string[] =>
-  [...document.querySelectorAll('[data-slot="option-row"]')].map(
+  [...document.querySelectorAll('[data-name="option-row"]')].map(
     (el) => el.querySelector('[data-slot="option-label"]')?.textContent ?? '',
   )
 
@@ -347,7 +347,7 @@ describe('palette', () => {
   test('ranks with the default rank: a prefix beats a later substring', async () => {
     await mountShell({ commands: COMMANDS })
     press('k', { mod: true })
-    const input = await screen.findByLabelText('Search commands')
+    const input = await screen.findByRole('combobox', { name: 'Search commands' })
     fireEvent.change(input, { target: { value: 'dep' } })
     await waitFor(() => expect(labels()[0]).toBe('Deploy now'))
   })
@@ -379,7 +379,7 @@ describe('palette', () => {
       onOpenChange,
     })
     press('k', { mod: true })
-    await screen.findByLabelText('Search commands')
+    await screen.findByRole('combobox', { name: 'Search commands' })
     press('j', { mod: true })
     expect(run).toHaveBeenCalledTimes(0)
     press('k', { mod: true })
@@ -393,7 +393,9 @@ describe('palette', () => {
     fireEvent.click(await screen.findByText('Do it'))
     press('k', { mod: true })
     await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByLabelText('Search commands')),
+      expect(document.activeElement).toBe(
+        screen.getByRole('combobox', { name: 'Search commands' }),
+      ),
     )
   })
 
@@ -402,8 +404,10 @@ describe('palette', () => {
     await mountShell({ commands: COMMANDS, body: <Under />, onOpenChange })
     await screen.findByText('Underneath')
     press('k', { mod: true })
-    await screen.findByLabelText('Search commands')
-    const event = press('Escape', { target: screen.getByLabelText('Search commands') })
+    await screen.findByRole('combobox', { name: 'Search commands' })
+    const event = press('Escape', {
+      target: screen.getByRole('combobox', { name: 'Search commands' }),
+    })
     // Asserted on the state change: waiting for the exit transition to unmount costs seconds in happy-dom.
     expect(onOpenChange.mock.calls).toEqual([[true], [false]])
     expect(event.defaultPrevented).toBe(true)
@@ -444,7 +448,7 @@ describe('palette', () => {
     await router.load()
     render(<RouterProvider router={router} />)
     fireEvent.click(await screen.findByText('search'))
-    await screen.findByLabelText('Search commands')
+    await screen.findByRole('combobox', { name: 'Search commands' })
     press('Escape')
     expect(seen).toEqual([false])
   })
@@ -477,7 +481,7 @@ describe('palette', () => {
     })
     await router.load()
     render(<RouterProvider router={router} />)
-    const input = await screen.findByLabelText('Search commands')
+    const input = await screen.findByRole('combobox', { name: 'Search commands' })
     fireEvent.change(input, { target: { value: 'dep' } })
     await waitFor(() => expect(labels()).toEqual(['Deploy now']))
     act(() => {
@@ -487,7 +491,9 @@ describe('palette', () => {
       fireEvent.click(screen.getByText('search'))
     })
     await waitFor(() => expect(labels().length).toBeGreaterThan(1))
-    expect((screen.getByLabelText('Search commands') as HTMLInputElement).value).toBe('')
+    expect(
+      (screen.getByRole('combobox', { name: 'Search commands' }) as HTMLInputElement).value,
+    ).toBe('')
   })
 })
 
@@ -559,7 +565,7 @@ describe('sequences', () => {
     await mountShell({ commands: go() })
     press('k', { mod: true })
     await waitFor(() => expect(labels()).toContain('Next'))
-    const row = screen.getByText('Next').closest('[data-slot="option-row"]')
+    const row = screen.getByText('Next').closest('[data-name="option-row"]')
     expect(row?.textContent).toContain('then')
     expect(
       [...(row?.querySelectorAll('[data-slot="kbd"]') ?? [])].map((k) => k.textContent),
@@ -699,11 +705,15 @@ describe('live actions and the palette scope', () => {
     press('u', { mod: true })
     expect(onKey).toHaveBeenCalledTimes(1)
     press('k', { mod: true })
-    await waitFor(() => expect(screen.queryByLabelText('Search commands')).not.toBeNull())
-    press('u', { mod: true, target: screen.getByLabelText('Search commands') })
+    await waitFor(() =>
+      expect(screen.queryByRole('combobox', { name: 'Search commands' })).not.toBeNull(),
+    )
+    press('u', { mod: true, target: screen.getByRole('combobox', { name: 'Search commands' }) })
     expect(onKey).toHaveBeenCalledTimes(1)
-    press('k', { mod: true, target: screen.getByLabelText('Search commands') })
-    await waitFor(() => expect(screen.queryByLabelText('Search commands')).toBeNull())
+    press('k', { mod: true, target: screen.getByRole('combobox', { name: 'Search commands' }) })
+    await waitFor(() =>
+      expect(screen.queryByRole('combobox', { name: 'Search commands' })).toBeNull(),
+    )
     press('u', { mod: true })
     expect(onKey).toHaveBeenCalledTimes(2)
   })

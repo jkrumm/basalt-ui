@@ -291,7 +291,7 @@ export async function hitFloor(page: Page, pointer: 'fine' | 'coarse'): Promise<
           el instanceof HTMLTextAreaElement ||
           el instanceof HTMLSelectElement ||
           // a combobox's closed box is a field: it keeps the density's height and holds an input of its own, so no `::after` can cover it
-          ['combobox-input', 'autocomplete-input'].includes(el.getAttribute('data-slot') ?? '')
+          el.getAttribute('data-box') === 'combobox'
         const needFloor = textEntry ? Math.min(floor, 24) : floor
         const gap = parseFloat(style.getPropertyValue('--basalt-hit-gap')) || 0
         const gapBlock = parseFloat(style.getPropertyValue('--basalt-hit-gap-block')) || gap

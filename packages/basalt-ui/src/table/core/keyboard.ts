@@ -36,6 +36,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, MouseEvent, RefObject } from 'react'
+import { LIST_POPUP } from '../../core/list-popup'
 
 export type RowKeyboardOptions = {
   /** The ids of the rows in display order (the page, or the virtual set). */
@@ -104,7 +105,7 @@ export type RowKeyboard = {
 
 const EDITABLE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
 /** What keeps its click from the row. A definition's panel is a popup, though it sits in the row's DOM. */
-const INTERACTIVE = `${EDITABLE}, button, a[href], label, summary, [role="checkbox"], [role="menuitem"], [role="option"], [data-info-panel]`
+const INTERACTIVE = `${EDITABLE}, button, a[href], label, summary, [role="checkbox"], [role="menuitem"], [role="option"], [data-info-panel], ${LIST_POPUP}`
 
 const NON_TEXT_INPUTS = new Set([
   'checkbox',

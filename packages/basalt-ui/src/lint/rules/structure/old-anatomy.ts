@@ -53,25 +53,25 @@ const meterStrip: AstForm = oldNames({
 })
 
 /**
- * The `Select` move (`sdk-select`): a trigger with no search marks an open list `data-open`, no longer
- * `data-popup-open`; a searchable one is still the Combobox's and writes the old name. Menus and popovers still write the old name, so only a string that names a
- * select trigger, and a class on `SelectTrigger` itself, are read.
+ * The `Select` and `Combobox` moves: their triggers mark an open list `data-open`, no longer
+ * `data-popup-open`. Menus and popovers still write the old name, so only a string that names one of
+ * those triggers, and a class on `SelectTrigger` or `ComboboxTrigger` itself, are read.
  */
 const selectOpen: AstForm = {
   id: 'select-open',
-  fix: 'Read data-open on the trigger of a Select with no search: it no longer writes data-popup-open (a searchable Select still does)',
+  fix: 'Read data-open on the trigger of a Select or Combobox: it no longer writes data-popup-open',
   next: 'Style the open state from the value the Select reports to onOpenChange',
   fixture: 'old-anatomy/select-open.tsx',
   detect: ({ report }): Visitor => {
     const triggers = new Set<string>()
-    const both = /select-trigger[^,{]*data-(?:\[)?popup-open/
+    const both = /(?:select|combobox)-trigger[^,{]*data-(?:\[)?popup-open/
     const read = (node: Node, text: string): void => {
       if (both.test(text)) report(node, 'data-popup-open on a select trigger')
     }
     return {
       ImportDeclaration(node) {
         for (const { name, local } of basaltImports(node)) {
-          if (name === 'SelectTrigger') triggers.add(local)
+          if (name === 'SelectTrigger' || name === 'ComboboxTrigger') triggers.add(local)
         }
       },
       Literal: (node) => read(node, stringOf(node) ?? ''),
@@ -165,6 +165,24 @@ const choiceControls = oldNames({
   fixture: 'old-anatomy/choice-controls.tsx',
 })
 
+/** Combobox, Autocomplete, the searchable Select, ModelPicker and the palette on UI SDK. */
+const combobox = oldNames({
+  id: 'combobox',
+  slots: [
+    'option-row',
+    'option-create',
+    'option-group',
+    'option-group-label',
+    'option-list',
+    'select-search',
+    'model-picker',
+    'model-picker-content',
+  ],
+  fix: 'A list row is data-slot="combobox-item" ("autocomplete-item" in an Autocomplete and the palette); every other name is a data-name now',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/combobox.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -174,6 +192,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip, toast, buttons, disclosure, selectOpen, choiceControls],
+    forms: [partSlot, meterStrip, toast, buttons, disclosure, selectOpen, choiceControls, combobox],
   },
 })

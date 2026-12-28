@@ -1,19 +1,19 @@
 /**
- * `ModelPicker`: which model (or models) answers, on the list engine. Base UI's Combobox with the
+ * `ModelPicker`: which model (or models) answers, on the list engine. UI SDK's Combobox with the
  * search inside the popup, the engine's grouped rows and checks, and a count footer when several may
  * be chosen. The models are `ListOption`s the app passes; nothing here knows a provider.
  */
-import type { ReactElement } from 'react'
+import { useRef } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { ControlScopeProvider } from '../core/control-scope'
-import { Combobox as BaseCombobox } from '../core/list/combobox'
+import { Combobox, ComboboxInput, ComboboxTrigger } from '../core/list/combobox'
 import { OptionListBody, useListRoot } from '../core/list/engine'
 import type { ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 import { ai } from '../core/messages/ai'
 import { base } from '../core/messages/base'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
+import { PopupFrame, ListCombobox } from '../core/list/popup'
 import { useMessages } from '../core/messages/use-messages'
 import { buttonVariants } from '../ui/button'
 import { ChevronGlyph } from './glyphs'
@@ -76,16 +76,19 @@ export function ModelPicker(props: ModelPickerProps): ReactElement {
       ? []
       : [root.value]
   const first = chosen[0]
+  // the popup is placed against the trigger: UI SDK's own anchor is the search field, which stands in it
+  const anchor = useRef<HTMLButtonElement | null>(null)
   return (
-    <BaseCombobox.Root
-      {...(root as Omit<BaseCombobox.Root.Props<unknown, boolean>, 'items'>)}
-      items={root.items}
-      disabled={disabled}
-      autoHighlight
+    <ListCombobox
+      {...(root as unknown as ComponentProps<typeof Combobox>)}
+      {...(disabled !== undefined && { disabled })}
     >
-      <BaseCombobox.Trigger
+      <ComboboxTrigger
+        ref={anchor}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props -- a button that opens a listbox is a combobox; UI SDK writes its aria-expanded and aria-controls
+        role="combobox"
         aria-label={label}
-        data-slot="model-picker"
+        data-name="model-picker"
         className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'max-w-48', className)}
       >
         {first === undefined ? (
@@ -98,49 +101,43 @@ export function ModelPicker(props: ModelPickerProps): ReactElement {
         <span className="text-muted-foreground">
           <ChevronGlyph open />
         </span>
-      </BaseCombobox.Trigger>
-      <ControlScopeProvider value={null}>
-        <BaseCombobox.Portal>
-          <BaseCombobox.Positioner
-            {...POPUP_POSITIONER}
-            sideOffset={4}
-            align="start"
-            className={POPUP_POSITIONER_CLASS}
+      </ComboboxTrigger>
+      <PopupFrame
+        kind="combobox"
+        anchor={anchor}
+        align="start"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a popover with a search field is a dialog, and UI SDK draws the element
+        role="dialog"
+        aria-label={t('base.popup.list')}
+        data-name="model-picker-content"
+        className="flex max-h-(--available-height) w-72 max-w-(--available-width) flex-col overflow-hidden rounded-ctrl border border-border bg-popover shadow-overlay outline-none"
+      >
+        <div className="border-b border-border p-1">
+          <ComboboxInput
+            aria-label={t('ai.modelSearch')}
+            placeholder={t('ai.modelSearch')}
+            className="h-ctl w-full rounded-chip bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-faint"
+          />
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-1">
+          <OptionListBody
+            list={list}
+            size="md"
+            kind="combobox"
+            highlight={highlight}
+            virtual={virtual}
+            selectedIndex={selectedIndex}
+          />
+        </div>
+        {multiple === true && (
+          <output
+            data-slot="model-picker-count"
+            className="border-t border-border px-3 py-2 text-xs text-muted-foreground tabular-nums"
           >
-            <BaseCombobox.Popup
-              aria-label={t('base.popup.list')}
-              data-slot="model-picker-content"
-              className="flex max-h-(--available-height) w-72 max-w-(--available-width) flex-col overflow-hidden rounded-ctrl border border-border bg-popover shadow-overlay outline-none"
-            >
-              <div className="border-b border-border p-1">
-                <BaseCombobox.Input
-                  aria-label={t('ai.modelSearch')}
-                  placeholder={t('ai.modelSearch')}
-                  className="h-ctl w-full rounded-chip bg-transparent px-2 text-sm text-foreground outline-none placeholder:text-faint"
-                />
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto p-1">
-                <OptionListBody
-                  list={list}
-                  size="md"
-                  kind="combobox"
-                  highlight={highlight}
-                  virtual={virtual}
-                  selectedIndex={selectedIndex}
-                />
-              </div>
-              {multiple === true && (
-                <output
-                  data-slot="model-picker-count"
-                  className="border-t border-border px-3 py-2 text-xs text-muted-foreground tabular-nums"
-                >
-                  {t('ai.modelsSelected', chosen.length)}
-                </output>
-              )}
-            </BaseCombobox.Popup>
-          </BaseCombobox.Positioner>
-        </BaseCombobox.Portal>
-      </ControlScopeProvider>
-    </BaseCombobox.Root>
+            {t('ai.modelsSelected', chosen.length)}
+          </output>
+        )}
+      </PopupFrame>
+    </ListCombobox>
   )
 }

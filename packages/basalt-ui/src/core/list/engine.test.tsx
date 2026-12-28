@@ -10,17 +10,17 @@ afterEach(cleanup)
 const rowTexts = (): string[] =>
   [
     ...document.querySelectorAll(
-      '[data-slot="option-row"], [data-slot="option-group-label"], [data-slot="option-create"]',
+      '[data-name="option-row"], [data-name="option-group-label"], [data-name="option-create"]',
     ),
   ].map((el) =>
-    el.getAttribute('data-slot') === 'option-group-label'
+    el.getAttribute('data-name') === 'option-group-label'
       ? `# ${el.textContent ?? ''}`
-      : el.getAttribute('data-slot') === 'option-create'
+      : el.getAttribute('data-name') === 'option-create'
         ? `+ ${el.textContent ?? ''}`
         : (el.querySelector('[data-slot="option-label"]')?.textContent ?? ''),
   )
 
-const rows = (): number => document.querySelectorAll('[data-slot="option-row"]').length
+const rows = (): number => document.querySelectorAll('[data-name="option-row"]').length
 
 const status = (): string | null =>
   document.querySelector('[data-slot="option-status"]')?.textContent ?? null
@@ -84,7 +84,7 @@ describe('Combobox options form', () => {
     await act(async () => {
       render(<Combobox aria-label="City" options={CITIES} defaultOpen defaultValue="ber" />)
     })
-    const rowEls = [...document.querySelectorAll('[data-slot="option-row"]')]
+    const rowEls = [...document.querySelectorAll('[data-name="option-row"]')]
     expect(rowEls.length).toBe(4)
     for (const row of rowEls) expect(row.querySelector('[data-slot="option-check"]')).not.toBeNull()
   })
@@ -147,7 +147,7 @@ describe('Combobox options form', () => {
     expect(rowTexts()).toEqual(['# France', 'Lyon', '+ Create "Ly"'])
     await type('Zurich')
     await act(async () => {
-      fireEvent.click(document.querySelector('[data-slot="option-create"]') as Element)
+      fireEvent.click(document.querySelector('[data-name="option-create"]') as Element)
     })
     expect(onCreate).toHaveBeenCalledWith('Zurich')
     expect(onValueChange.mock.calls.at(-1)?.[0]).toBe('zurich')
@@ -206,9 +206,9 @@ describe('Combobox options form', () => {
         fireEvent.keyDown(input(), { key: 'ArrowDown' })
       })
     }
-    const active = document.querySelector('[data-slot="option-row"][data-highlighted]')
-    // The first key highlights the first row, so forty keys land on the fortieth.
-    expect(active?.textContent).toContain('Option 39')
+    const active = document.querySelector('[data-name="option-row"][data-highlighted]')
+    // The first row is highlighted on open, so forty keys land forty rows further.
+    expect(active?.textContent).toContain('Option 40')
     expect(input().getAttribute('aria-activedescendant')).toBe(active?.id ?? '')
     expect(rows()).toBeLessThan(60)
     // The active row is scrolled into view: the window has moved off the top.

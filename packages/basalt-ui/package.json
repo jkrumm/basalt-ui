@@ -188,6 +188,11 @@
       "import": "./dist/core/list/engine.js",
       "default": "./dist/core/list/engine.js"
     },
+    "./core/list/item-key": {
+      "types": "./dist/core/list/item-key.d.ts",
+      "import": "./dist/core/list/item-key.js",
+      "default": "./dist/core/list/item-key.js"
+    },
     "./core/list/option-row": {
       "types": "./dist/core/list/option-row.d.ts",
       "import": "./dist/core/list/option-row.js",

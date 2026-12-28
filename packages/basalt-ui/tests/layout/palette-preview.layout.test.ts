@@ -41,7 +41,7 @@ layout('command palette with a preview', () => {
         return range.getClientRects()[0]!.top
       }
       return {
-        heading: textTop('[data-slot="option-group-label"]'),
+        heading: textTop('[data-name="option-group-label"]'),
         pane: textTop('[data-slot="command-palette-preview"] p'),
       }
     })) as { heading: number; pane: number }

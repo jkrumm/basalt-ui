@@ -19,6 +19,7 @@ import type {
   ReactElement,
 } from 'react'
 import { RELEASE_MS } from './focus-release'
+import { LIST_POPUP } from './list-popup'
 
 export const FOCUS_STORE: unique symbol = Symbol.for('basalt.focusStore')
 
@@ -130,8 +131,7 @@ const OVERLAYS =
  * A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself,
  * and so does a definition's panel: a popup, though it sits in the row's DOM.
  */
-const CONTROLS =
-  'a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"],[data-info-panel]'
+const CONTROLS = `a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"],[data-info-panel],${LIST_POPUP}`
 
 function isOwnClick({ target, currentTarget }: FocusClick): boolean {
   if (!(target instanceof Element) || !(currentTarget instanceof Element)) return true

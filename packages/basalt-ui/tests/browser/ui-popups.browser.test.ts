@@ -169,7 +169,13 @@ describe('list popups over the page', () => {
     await page.raw.click('[data-testid="up-modal-combobox"] input')
     await page.raw.waitForSelector('[role="option"]')
     await page.settle()
-    expect(await hidden(page, byId('up-open-menu'))).toBe(true)
+    // UI SDK makes the page inert, which hides it from assistive tech as `aria-hidden` did
+    expect(
+      await page.raw.evaluate(
+        (sel) => document.querySelector(sel)!.closest('[inert], [aria-hidden="true"]') !== null,
+        byId('up-open-menu'),
+      ),
+    ).toBe(true)
   })
 
   test('a dialog opened over an open combobox still hides the page', async () => {

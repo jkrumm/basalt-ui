@@ -11,6 +11,7 @@ import { useLabelableContext, useLabelableId } from '@base-ui/react/internals/la
 import { useValueChanged } from '@base-ui/react/internals/useValueChanged'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import type { FocusEvent, Ref, RefObject } from 'react'
+import { LIST_POPUP } from '../core/list-popup'
 
 /** The field's `name` and `disabled` win over the control's own, as on a Base UI control. */
 export function useFieldBridgeRoot(own: {
@@ -50,8 +51,17 @@ export type FieldBridge = {
   }
 }
 
-/** The popup of a bridged control: focus that moves into it has not left the control. */
-const POPUP = '[data-slot="select-content"]'
+/** The wrapper of a list control and the hidden input it renders inside it. */
+const WRAPPER = '[data-slot="select"], [data-slot="combobox"]'
+const FORM_INPUT = '[data-slot="select-form-input"], [data-slot="combobox-form-input"]'
+
+/** The hidden input of a searchable select or a combobox, inside the wrapper around the control. */
+export const wrappedInput = (control: HTMLElement): HTMLInputElement | null =>
+  control.closest(WRAPPER)?.querySelector<HTMLInputElement>(FORM_INPUT) ?? null
+
+/** A control that is its own form input: an Autocomplete's text field. */
+export const ownInput = (control: HTMLElement): HTMLInputElement | null =>
+  control instanceof HTMLInputElement ? control : null
 
 /**
  * The field's description, invalid state and state attributes, on an item of a bridged group: the
@@ -169,9 +179,11 @@ export function useFieldBridge(control: FieldBridgeControl): FieldBridge {
       },
       onBlur: (event: FocusEvent<HTMLElement>) => {
         const next = event.relatedTarget
-        // Focus moving inside a group, or into the control's popup, has not left the control.
+        // Focus moving inside a group, to another part of the control or into its popup has not
+        // left the control.
         if (next instanceof Element) {
-          if (event.currentTarget.contains(next) || next.closest(POPUP) !== null) return
+          if (event.currentTarget.contains(next) || next.closest(LIST_POPUP) !== null) return
+          if (event.currentTarget.closest(WRAPPER)?.contains(next) === true) return
         }
         field.setTouched(true)
         field.setFocused(false)

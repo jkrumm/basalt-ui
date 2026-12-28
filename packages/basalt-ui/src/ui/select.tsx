@@ -1,4 +1,3 @@
-import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import {
   Select as UiSelect,
   SelectContent as UiSelectContent,
@@ -10,11 +9,12 @@ import {
   SelectTrigger as UiSelectTrigger,
   SelectValue as UiSelectValue,
 } from '@ui-sdk/react/select'
+import { ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox'
 import type { SelectProps as UiSelectProps } from '@ui-sdk/react/select'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
-import { createContext, useCallback, useContext, useState } from 'react'
-import type { ComponentProps, ReactElement, ReactNode, Ref } from 'react'
+import { createContext, useCallback, useContext, useState, useRef } from 'react'
+import type { ComponentProps, ReactElement, ReactNode, Ref, RefObject } from 'react'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { base } from '../core/messages/base'
@@ -25,23 +25,18 @@ import { scopeClass, useControlScope, ControlScopeProvider } from '../core/contr
 import { OptionListBody, VIRTUAL_THRESHOLD, useListRoot } from '../core/list/engine'
 import { CheckMark, OptionRowBody, groupLabelVariants } from '../core/list/option-row'
 import type { RowSize } from '../core/list/option-row'
+import { itemKey } from '../core/list/item-key'
 import { flatOptions, isGroup } from '../core/list/options'
+import { PopupFrame, inFlow, ListCombobox, mergeRefs } from '../core/list/popup'
 import type { ListVirtual } from '../core/list/engine'
 import type { ListItems, ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
-import { useFieldBridge, useFieldBridgeRoot } from './field-bridge'
+import { POPUP_POSITIONER } from '../core/popup-position'
+import { useFieldBridge, useFieldBridgeRoot, wrappedInput } from './field-bridge'
 import { inheritPopupSizes } from './popup-size-vars'
 import { ListSheet } from './list-sheet'
-import {
-  OverlayProvider,
-  SHEET_LIST_CLASS,
-  SHEET_POSITIONER,
-  SHEET_POSITIONER_CLASS,
-  useOverlay,
-  useOverlayRoot,
-} from './overlay-presenter'
+import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
 
 export type {
@@ -262,14 +257,6 @@ function TriggerLabel({ option }: { option: Pick<SelectOption, 'label' | 'icon'>
   )
 }
 
-/** The string a value is identified and submitted by: itself, or its `value`, or its JSON. */
-function serialize(value: unknown): string {
-  if (value === null || value === undefined) return ''
-  if (typeof value === 'string') return value
-  if (typeof value === 'object' && 'value' in value) return serialize(value.value)
-  return typeof value === 'object' ? JSON.stringify(value) : String(value)
-}
-
 /** The label `items` gives a value, `undefined` when it names none. */
 function itemLabel(
   items: SelectItems | undefined,
@@ -279,7 +266,7 @@ function itemLabel(
   if (items === undefined) return undefined
   if (Array.isArray(items))
     return itemEntries(items).find((item) => equal(item.value, value))?.label
-  return (items as Record<string, ReactNode>)[serialize(value)]
+  return (items as Record<string, ReactNode>)[itemKey(value)]
 }
 
 /** The row's label: UI SDK drops a passed `data-slot`, so the part keeps basalt's name in `data-name`. */
@@ -493,7 +480,7 @@ function PlainSelect<Value>({
   const toString = (entry: unknown): string =>
     itemToStringValue !== undefined && entry !== null && entry !== undefined
       ? itemToStringValue(entry as Value)
-      : serialize(entry)
+      : itemKey(entry)
   const equal = (item: unknown, other: unknown): boolean =>
     other !== null && other !== undefined && isItemEqualToValue !== undefined
       ? isItemEqualToValue(item as Value, other as Value)
@@ -571,7 +558,7 @@ function PlainSelect<Value>({
   )
 }
 
-/** The root props a searchable select forwards to Base UI's Combobox. */
+/** The root props a searchable select forwards to UI SDK's Combobox. */
 type SearchRootProps = Pick<
   SelectRootProps<unknown>,
   | 'value'
@@ -584,12 +571,14 @@ type SearchRootProps = Pick<
   | 'readOnly'
   | 'required'
   | 'name'
+  | 'form'
   | 'id'
   | 'isItemEqualToValue'
+  | 'itemToStringValue'
 >
 
 /**
- * A select with a search field: Base UI's Combobox with the input inside the popup, a trigger drawn
+ * A select with a search field: UI SDK's Combobox with the input inside the popup, a trigger drawn
  * as the select's own, and the engine's rows (windowed past 100 when `virtual` is given).
  */
 function SearchableSelect({
@@ -608,6 +597,11 @@ function SearchableSelect({
   defaultOpen,
   onOpenChange,
   sheet,
+  id,
+  name: ownName,
+  disabled: ownDisabled,
+  isItemEqualToValue,
+  itemToStringValue,
   ...root
 }: SearchRootProps & {
   sheet: ReturnType<typeof useOverlayRoot<SelectOpenChangeDetails>>['overlay']
@@ -620,7 +614,9 @@ function SearchableSelect({
   placeholder: string | undefined
   empty: ReactNode
 }): ReactElement {
+  const anchor = useRef<HTMLButtonElement | null>(null)
   const t = useMessages(select, common, base)
+  const field = useFieldBridgeRoot({ name: ownName, disabled: ownDisabled })
   const {
     list,
     highlight,
@@ -640,95 +636,147 @@ function SearchableSelect({
     virtual: port,
   })
   const inputName = 'aria-label' in label ? label['aria-label'] : undefined
-  const searchField = (
-    <BaseCombobox.Input
-      {...(inputName !== undefined
-        ? { 'aria-label': inputName }
-        : {
-            'aria-labelledby': (label as { 'aria-labelledby': string })['aria-labelledby'],
-          })}
-      data-slot="select-search"
-      placeholder={t('common.search')}
-      className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
-    />
-  )
+  const selected: unknown = engine.value
+  const toString = itemToStringValue ?? itemKey
   const rows = (
-    <OptionListBody
-      list={list}
-      size={rowSize}
-      kind="combobox"
-      highlight={highlight}
-      virtual={virtual}
-      empty={empty}
-      selectedIndex={selectedIndex}
-    />
+    <>
+      <ComboboxInput
+        {...(inputName !== undefined
+          ? { 'aria-label': inputName }
+          : { 'aria-labelledby': (label as { 'aria-labelledby': string })['aria-labelledby'] })}
+        data-name="select-search"
+        placeholder={t('common.search')}
+        className="mb-1 h-ctl w-full shrink-0 rounded-chip border border-input bg-field px-2 text-sm text-foreground focus-ring placeholder:text-faint"
+      />
+      <OptionListBody
+        list={list}
+        size={rowSize}
+        kind="combobox"
+        highlight={highlight}
+        virtual={virtual}
+        empty={empty}
+        selectedIndex={selectedIndex}
+      />
+    </>
   )
+  const contentClass = cn('relative', virtual !== undefined && 'overflow-hidden')
   return (
     <OverlayProvider value={sheet}>
-      <BaseCombobox.Root<unknown, false>
-        {...(root as Omit<BaseCombobox.Root.Props<unknown, false>, 'items'>)}
-        {...(engine as Omit<typeof engine, 'multiple'>)}
-        autoHighlight
+      <ListCombobox
+        {...(root as object)}
+        {...engine}
+        itemToValue={toString as (value: unknown) => string}
+        {...(isItemEqualToValue !== undefined && { isItemEqualToValue })}
+        {...(field.name !== undefined && { name: field.name })}
+        {...(field.disabled && { disabled: true })}
+        {...(sheet.sheet && { modal: false, dismissible: false })}
       >
-        <BaseCombobox.Trigger
+        <SearchTrigger
+          anchor={anchor}
           {...label}
-          data-slot="select-trigger"
+          id={id}
+          value={selected}
+          serialized={selected === null || selected === undefined ? '' : toString(selected)}
+          name={field.name}
+          disabled={field.disabled}
+          isEqual={isItemEqualToValue ?? Object.is}
           className={selectTriggerVariants({ size })}
         >
-          <BaseCombobox.Value>
-            {(selected: unknown) =>
-              selected === null || selected === undefined ? (
-                <span className="truncate text-faint">{placeholder}</span>
-              ) : (
-                <TriggerLabel option={list.find(selected) ?? { label: list.textOf(selected) }} />
-              )
-            }
-          </BaseCombobox.Value>
+          {selected === null || selected === undefined ? (
+            <span className="truncate text-faint">{placeholder}</span>
+          ) : (
+            <TriggerLabel option={list.find(selected) ?? { label: list.textOf(selected) }} />
+          )}
           <Chevron />
-        </BaseCombobox.Trigger>
+        </SearchTrigger>
         {sheet.sheet ? (
-          <ListSheet height="tall" portal={BaseCombobox.Portal}>
-            <BaseCombobox.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
-              <BaseCombobox.Popup
-                aria-label={t('base.popup.list')}
-                data-slot="select-content"
-                className={cn(
-                  SHEET_LIST_CLASS,
-                  'relative',
-                  virtual !== undefined && 'overflow-hidden',
-                )}
-              >
-                {searchField}
-                {rows}
-              </BaseCombobox.Popup>
-            </BaseCombobox.Positioner>
+          <ListSheet height="tall">
+            <ComboboxContent
+              data-name="select-content"
+              render={inFlow}
+              // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
+              className={cn(SHEET_LIST_CLASS, contentClass, 'static!')}
+            >
+              {rows}
+            </ComboboxContent>
           </ListSheet>
         ) : (
-          <ControlScopeProvider value={null}>
-            <BaseCombobox.Portal>
-              <BaseCombobox.Positioner
-                {...POPUP_POSITIONER}
-                sideOffset={4}
-                className={POPUP_POSITIONER_CLASS}
-              >
-                <BaseCombobox.Popup
-                  aria-label={t('base.popup.list')}
-                  data-slot="select-content"
-                  className={cn(
-                    selectContentVariants(),
-                    'relative',
-                    virtual !== undefined && 'overflow-hidden',
-                  )}
-                >
-                  {searchField}
-                  {rows}
-                </BaseCombobox.Popup>
-              </BaseCombobox.Positioner>
-            </BaseCombobox.Portal>
-          </ControlScopeProvider>
+          <PopupFrame
+            kind="combobox"
+            // the trigger: UI SDK's own anchor is the search field, which stands in this popup
+            anchor={anchor}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a popover with a search field is a dialog, and UI SDK draws the element
+            role="dialog"
+            aria-label={t('base.popup.list')}
+            data-name="select-content"
+            className={cn(
+              selectContentVariants(),
+              'flex-col overflow-hidden open:flex',
+              contentClass,
+            )}
+          >
+            {rows}
+          </PopupFrame>
         )}
-      </BaseCombobox.Root>
+      </ListCombobox>
     </OverlayProvider>
+  )
+}
+
+/** The searchable select's trigger, bridged to a Base UI `Field` as the plain one is. */
+function SearchTrigger({
+  anchor,
+  id,
+  value,
+  serialized,
+  name,
+  disabled,
+  isEqual,
+  className,
+  children,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+}: {
+  /** What the popup is placed against. */
+  anchor: RefObject<HTMLButtonElement | null>
+  id: string | undefined
+  value: unknown
+  serialized: string
+  name: string | undefined
+  disabled: boolean
+  isEqual: (item: unknown, value: unknown) => boolean
+  className: string
+  children: ReactNode
+  'aria-label'?: string
+  'aria-labelledby'?: string
+}): ReactElement {
+  const bridge = useFieldBridge({
+    input: wrappedInput,
+    id,
+    value,
+    serialized,
+    name,
+    disabled,
+    isEqual,
+    'aria-labelledby': labelledBy,
+    'aria-describedby': undefined,
+  })
+  const { onFocus, onBlur, ...props } = bridge.props
+  return (
+    <ComboboxTrigger
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/role-has-required-aria-props -- a button that opens a listbox is a combobox; UI SDK writes its aria-expanded and aria-controls
+      role="combobox"
+      {...(ariaLabel !== undefined && { 'aria-label': ariaLabel })}
+      {...(labelledBy !== undefined && { 'aria-labelledby': labelledBy })}
+      {...props}
+      ref={mergeRefs(bridge.ref as Ref<HTMLButtonElement>, anchor)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      data-name="select-trigger"
+      className={className}
+    >
+      {children}
+    </ComboboxTrigger>
   )
 }
 
@@ -856,30 +904,6 @@ export type SelectContentProps = Omit<
   'className' | 'children'
 > &
   Layout & { children?: ReactNode }
-
-/**
- * Keeps the content inside basalt's sheet in its flow. `Select`'s content takes no `inline`, so
- * it stays out of the top layer by never being shown as a popover, and `static!` below drops the
- * position UI SDK writes. The author `flex` outranks the closed-popover rule that would hide it.
- */
-function staysInFlow(element: HTMLElement | null): void {
-  if (element !== null) element.showPopover = () => {}
-}
-
-/** The content drawn in the sheet: the same element, marked before UI SDK binds to it. */
-function inFlow({ ref, ...props }: ComponentProps<'div'>): ReactElement {
-  return (
-    <div
-      {...props}
-      ref={(element) => {
-        staysInFlow(element)
-        if (typeof ref === 'function') return ref(element)
-        if (ref) ref.current = element
-        return undefined
-      }}
-    />
-  )
-}
 
 /**
  * The popup, in the browser's top layer. It scrolls inside the room left on screen.

@@ -4,11 +4,12 @@
  * palette stays closed loads no combobox; the keys live in `command-palette.tsx`.
  */
 import { useRouter } from '@tanstack/react-router'
-import { lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState, useLayoutEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
 import { requestMainFocus } from '../../common/focus'
 import { cn } from '../../core/cn'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
+import { createAutocompleteController } from '../../ui/base-autocomplete'
 import { Autocomplete, AutocompleteInput } from '../../ui/combobox'
 import { useSizeClass } from '../../page/use-size-class'
 import { Button } from '../../ui/button'
@@ -17,7 +18,7 @@ import { useSheetPresent } from '../../ui/overlay-presenter'
 import { OptionListBody, useListHighlight, useOptionList } from '../../core/list/engine'
 import { flatOptions, isGroup } from '../../core/list/options'
 import type { ListGroup, ListItems, ListOption } from '../../core/list/options'
-import { PopupFrame } from '../../core/list/popup'
+import { PopupFrame, SuggestController, inFlow } from '../../core/list/popup'
 import type { Action } from '../../core/action'
 import { isApplePlatform } from '../../core/chord'
 import { ChordKeys } from '../../core/chord-keys'
@@ -83,7 +84,6 @@ export function CommandPaletteView({
   const t = useMessages(shell, common)
   const router = useRouter()
   const [query, setQuery] = useState('')
-  const [listHost, setListHost] = useState<HTMLDivElement | null>(null)
   const [recentsVersion, setRecentsVersion] = useState(0)
   const highlighted = useRef<unknown>(undefined)
   // The highlighted value again as state, for the preview alone: an app without one never re-renders.
@@ -147,7 +147,7 @@ export function CommandPaletteView({
     })
   }
 
-  // Mod+Enter runs the first action of the highlighted result, before Base UI reads it as a choice.
+  // Mod+Enter runs the first action of the highlighted result, before UI SDK reads it as a choice.
   const onKeyDownCapture = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== 'Enter' || !(isApplePlatform() ? event.metaKey : event.ctrlKey)) return
     const action = records.get(String(highlighted.current))?.row.actions?.[0]
@@ -205,6 +205,14 @@ export function CommandPaletteView({
   const kindColumn =
     shownRows.some((row) => row.kind !== undefined) || rows.some((row) => row.kind !== undefined)
   const highlight = useListHighlight()
+  // The first row holds the highlight whenever the query or the rows change, so Enter runs the best
+  // match. UI SDK's Autocomplete highlights only typed text and keeps a row that stays listed.
+  const [controller] = useState(createAutocompleteController)
+  const listed = (list.values as readonly string[]).join('\n')
+  useLayoutEffect(() => {
+    // After the rows of this render registered themselves.
+    queueMicrotask(() => controller.highlight(listed.split('\n')[0] || null))
+  }, [controller, listed, query, open])
   const shown = useOpenAfterMount(open)
   const sizeClass = useSizeClass()
   const sheetPresent = useSheetPresent(present)
@@ -224,107 +232,106 @@ export function CommandPaletteView({
       className={cn(phoneSheet && '-mb-4 flex min-h-0 flex-1 flex-col')}
       onKeyDownCapture={onKeyDownCapture}
     >
-      <Autocomplete
-        items={list.values as readonly string[]}
-        mode="none"
-        inline
-        open
-        autoHighlight="always"
-        value={query}
-        onValueChange={setQuery}
-        itemToStringValue={list.textOf}
-        onItemHighlighted={(value) => {
-          highlighted.current = value
-          if (preview !== undefined) setPreviewed(value)
-        }}
-      >
-        <AutocompleteInput
-          className="touch-tablet:h-11"
-          aria-label={t('shell.searchCommands')}
-          placeholder={placeholder ?? t('shell.paletteHint')}
-        />
-        {/* Inline in the palette's own dialog: the listbox is the semantics, so the popup is no second dialog. */}
-        <PopupFrame
-          kind="autocomplete"
-          slot="autocomplete-content"
-          className={cn(
-            'relative overflow-y-auto outline-none',
-            filled ? 'min-h-0 flex-1' : 'max-h-80',
-            phoneSheet && 'pb-2',
-          )}
-          container={listHost ?? undefined}
-          popupProps={{ role: 'presentation' }}
+      <SuggestController value={controller}>
+        <Autocomplete
+          items={list.values as readonly string[]}
+          mode="none"
+          open
+          value={query}
+          onValueChange={(next, details) => {
+            // a chosen row runs its command; its label is not a new search
+            if (details.reason !== 'item-press') setQuery(next)
+          }}
+          itemToStringValue={list.textOf}
+          onItemHighlighted={(value) => {
+            highlighted.current = value ?? undefined
+            if (preview !== undefined) setPreviewed(value ?? undefined)
+          }}
+          {...(filled && { className: 'flex min-h-0 flex-1 flex-col' })}
         >
-          <OptionListBody
-            list={list}
-            size="lg"
-            kind="autocomplete"
-            highlight={highlight}
-            virtual={undefined}
-            mark={markText}
-            checked={false}
-            trailing={(option) => {
-              const record = records.get(option.value)
-              const command = record === undefined ? byId.get(option.value) : undefined
-              const steps = command?.steps ?? []
-              return (
-                <RowTrailing
-                  actions={record?.row.actions}
-                  reference={
-                    record?.row.reference ??
-                    (steps.length > 0 ? <ChordKeys steps={steps} /> : undefined)
-                  }
-                  kind={record === undefined ? command?.kind : record.row.kind}
-                  referenceColumn={referenceColumn}
-                  kindColumn={kindColumn}
-                  // The sheet is too narrow for fixed columns: its cells take their own width.
-                  aligned={!phoneSheet}
-                  onAction={runAction}
-                />
-              )
-            }}
-            onRowClick={(option) => {
-              const record = records.get(option.value)
-              if (record !== undefined) return record.choose()
-              const item = byId.get(option.value)
-              if (item !== undefined) choose(item)
-            }}
+          <AutocompleteInput
+            className="touch-tablet:h-11"
+            aria-label={t('shell.searchCommands')}
+            placeholder={placeholder ?? t('shell.paletteHint')}
           />
-        </PopupFrame>
-      </Autocomplete>
-      {/* The wide form stands the list and the preview side by side at one height, so the palette
-          does not move as the highlight does. */}
-      <div
-        className={cn(
-          wide ? 'mt-2 grid h-[min(30rem,60dvh)] grid-cols-2 grid-rows-1 gap-4' : 'contents',
-        )}
-      >
-        {/* The popup's positioner is pulled back into the flow: the palette is a list, not a dropdown. */}
-        <div
-          ref={setListHost}
-          data-slot="command-palette-list"
-          className={cn(
-            '[&>*>*]:static! [&>*>*]:transform-none! [&>*>*]:translate-none!',
-            !wide && 'mt-2',
-            // The given height runs through the portal's node and the positioner to the popup.
-            filled &&
-              'flex min-h-0 flex-1 flex-col [&>*]:flex [&>*]:min-h-0 [&>*]:flex-1 [&>*]:flex-col [&>*>*]:flex [&>*>*]:min-h-0 [&>*>*]:flex-1 [&>*>*]:flex-col',
-          )}
-        />
-        {wide && (
-          <section
-            // A new row starts at its own top.
-            key={previewed}
-            data-slot="command-palette-preview"
-            aria-label={t('shell.preview')}
-            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region takes focus so the keyboard can scroll it
-            tabIndex={0}
-            className="min-h-0 min-w-0 overflow-y-auto border-l border-border pt-2.5 pl-4 text-sm wrap-break-word"
+          {/* The wide form stands the list and the preview side by side at one height, so the palette
+            does not move as the highlight does. */}
+          <div
+            className={cn(
+              wide ? 'mt-2 grid h-[min(30rem,60dvh)] grid-cols-2 grid-rows-1 gap-4' : 'contents',
+            )}
           >
-            {previewRow !== undefined && preview(previewRow, query.trim())}
-          </section>
-        )}
-      </div>
+            <div
+              data-slot="command-palette-list"
+              className={cn(!wide && 'mt-2', filled && 'flex min-h-0 flex-1 flex-col')}
+            >
+              {/* In flow in the palette's own dialog: the listbox is the semantics, so the popup is
+                no second dialog. */}
+              <PopupFrame
+                kind="autocomplete"
+                anchor={undefined}
+                role="presentation"
+                render={inFlow}
+                className={cn(
+                  // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
+                  'static! relative flex flex-col overflow-hidden outline-none',
+                  filled ? 'min-h-0 flex-1' : 'max-h-80',
+                  phoneSheet && 'pb-2',
+                )}
+              >
+                <OptionListBody
+                  list={list}
+                  size="lg"
+                  kind="autocomplete"
+                  highlight={highlight}
+                  virtual={undefined}
+                  mark={markText}
+                  checked={false}
+                  trailing={(option) => {
+                    const record = records.get(option.value)
+                    const command = record === undefined ? byId.get(option.value) : undefined
+                    const steps = command?.steps ?? []
+                    return (
+                      <RowTrailing
+                        actions={record?.row.actions}
+                        reference={
+                          record?.row.reference ??
+                          (steps.length > 0 ? <ChordKeys steps={steps} /> : undefined)
+                        }
+                        kind={record === undefined ? command?.kind : record.row.kind}
+                        referenceColumn={referenceColumn}
+                        kindColumn={kindColumn}
+                        // The sheet is too narrow for fixed columns: its cells take their own width.
+                        aligned={!phoneSheet}
+                        onAction={runAction}
+                      />
+                    )
+                  }}
+                  onRowClick={(option) => {
+                    const record = records.get(option.value)
+                    if (record !== undefined) return record.choose()
+                    const item = byId.get(option.value)
+                    if (item !== undefined) choose(item)
+                  }}
+                />
+              </PopupFrame>
+            </div>
+            {wide && (
+              <section
+                // A new row starts at its own top.
+                key={previewed}
+                data-slot="command-palette-preview"
+                aria-label={t('shell.preview')}
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll region takes focus so the keyboard can scroll it
+                tabIndex={0}
+                className="min-h-0 min-w-0 overflow-y-auto border-l border-border pt-2.5 pl-4 text-sm wrap-break-word"
+              >
+                {previewRow !== undefined && preview(previewRow, query.trim())}
+              </section>
+            )}
+          </div>
+        </Autocomplete>
+      </SuggestController>
     </div>
   )
 
