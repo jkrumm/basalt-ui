@@ -66,6 +66,33 @@ export type StaleScope = {
   sourceRoot: string;
 };
 
+/** Whether `path` is in the commit `ref` of the checkout at `dir`, read without a fetch. */
+const inRef = (dir: string, ref: string, path: string): boolean =>
+  Bun.spawnSync(["git", "-C", dir, "cat-file", "-e", `${ref}:${path}`], {
+    stdout: "ignore",
+    stderr: "ignore",
+  }).exitCode === 0;
+
+/**
+ * The watched paths another repo's pictures name that its checkout under `sourceRoot` does not have, one line each: a moved
+ * path turns the picture's source build red, so `proof.ts --check` warns of it. The room is built from origin/master
+ * (BUILT_FROM), so its paths are read there; the others are built from their working tree. A checkout that is absent is
+ * `missingRepos`' line, not this one.
+ */
+export const missingWatched = (shots: readonly Shot[], sourceRoot: string): string[] =>
+  shots.flatMap((shot) => {
+    const repo = shot.source === undefined ? undefined : REPOS[shot.source];
+    if (repo === undefined || !existsSync(join(sourceRoot, repo))) return [];
+    const dir = join(sourceRoot, repo);
+    const ref = shot.source === "fpp-room" ? BUILT_FROM[shot.source] : undefined;
+    const has = (path: string): boolean =>
+      ref === undefined ? existsSync(join(dir, path)) : inRef(dir, ref, path);
+    const where = ref === undefined ? `in ${repo}` : `at ${ref} of ${repo}`;
+    return shot.watch
+      .filter((path) => !has(path))
+      .map((path) => `${path} is watched by the ${shot.id} picture but not ${where}`);
+  });
+
 /** The pictures whose page changed since they were taken. A repo that is not under `sourceRoot` is skipped. */
 export function stale(
   pictures: readonly Picture[],
