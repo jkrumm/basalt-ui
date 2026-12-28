@@ -256,18 +256,22 @@ describe('treemap', () => {
         }
         try {
           document.querySelector<HTMLButtonElement>('[data-testid="tm-next"]')!.click()
-          // React commits the click on a later task; the engine asks for its first frame then.
-          // A reduced-motion chart never asks, so the wait is capped.
-          const asked = performance.now() + 500
-          while (queue.length === 0 && performance.now() < asked)
-            await new Promise((done) => setTimeout(done, 0))
-          seen.push(read())
+          // React commits the click on a later task, after any delay on a loaded host. So pump frames
+          // until the width has changed and the engine asks for no more; a reduced-motion chart snaps
+          // and never asks. The cap only ends a chart that never moves.
+          const deadline = performance.now() + 10_000
           let clock = 0
-          for (let step = 0; queue.length > 0 && step < 600; step++) {
+          while (performance.now() < deadline) {
+            if (queue.length === 0) {
+              if (read() !== seen[0]) break
+              await new Promise((done) => setTimeout(done, 0))
+              continue
+            }
             clock += 1000 / 60
             for (const frame of queue.splice(0)) frame(clock)
             seen.push(read())
           }
+          seen.push(read())
         } finally {
           window.requestAnimationFrame = real
         }
