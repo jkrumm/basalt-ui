@@ -22,7 +22,7 @@ test('a draft with one letter in one field survives a reload', async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'New contract' }))
     return screen.findByLabelText<HTMLInputElement>(/^Customer/)
   }
-  fireEvent.change(await open(), { target: { value: 'A' } })
+  fireEvent.input(await open(), { target: { value: 'A' } })
   cleanup()
   expect((await open()).value).toBe('A')
 })

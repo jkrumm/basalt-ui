@@ -155,7 +155,7 @@ test('a draft left on the first step survives a reload', async () => {
     )
   }
   open()
-  fireEvent.change(await screen.findByLabelText(/^Reference/), { target: { value: 'PO-77' } })
+  fireEvent.input(await screen.findByLabelText(/^Reference/), { target: { value: 'PO-77' } })
   cleanup()
   open()
   // A restored draft opens on its first unfinished step; the preview beside it names the reference.
