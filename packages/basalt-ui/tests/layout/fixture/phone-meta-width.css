@@ -1,0 +1,9 @@
+/*
+ * The Tailwind v4 entry of the `phone-meta-width` fixture, compiled like a Tailwind consumer.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './phone-meta-width-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/table';
+@source '../../../src/cards';
+@source '../../../src/core';

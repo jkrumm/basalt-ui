@@ -424,7 +424,7 @@ export function StatusCell({
       className="inline-flex max-w-full items-center gap-1.5 align-middle text-sm whitespace-nowrap text-foreground"
     >
       <Icon aria-hidden="true" size={14} className={cn('shrink-0', TONE_INK[tone])} />
-      {value}
+      <span>{value}</span>
     </span>
   )
 }
