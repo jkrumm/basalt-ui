@@ -26,6 +26,8 @@
   "RunButton",
   "RunList",
   "Section",
+  "SectionGrid",
+  "SectionGridItem",
   "SettingsLayout",
   "SplitPage",
   "ToastHost",
