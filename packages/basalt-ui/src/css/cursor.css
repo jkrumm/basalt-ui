@@ -17,7 +17,8 @@
  */
 /* A label names what a click on it changes: the arrow, until the pointer rule below finds a checkbox, radio, switch
    or file input it toggles (inside it, or beside it in a `Field` of one control: the label of a group names it and
-   toggles nothing). A text field's label stays on the arrow. CSS cannot follow
+   toggles nothing). A text field's label stays on the arrow. A `Field` label of a list
+   trigger or a file field opens that list or picker, so it shows the pointer. CSS cannot follow
    `label[for]` across the page, so a bare label that names a toggle it neither wraps nor shares a `Field` with takes
    `cursor-pointer` itself. */
 :where(label) {
@@ -56,6 +57,20 @@
       [role='checkbox']:not([data-disabled]),
       [role='radio']:not([aria-checked='true'], [data-disabled]),
       [role='switch']:not([data-disabled])
+    )
+    > label[for],
+  [data-slot='field']:has(
+      > *
+        > :is([data-name='select-trigger'], [data-name='combobox-trigger']):enabled:not(
+          [data-readonly]
+        ),
+      > [data-slot='field-control']
+        > *
+        > :is([data-name='select-trigger'], [data-name='combobox-trigger']):enabled:not(
+          [data-readonly]
+        ),
+      > [data-slot='file-upload'] > input[type='file']:enabled,
+      > [data-slot='field-control'] > [data-slot='file-upload'] > input[type='file']:enabled
     )
     > label[for],
   input:is(

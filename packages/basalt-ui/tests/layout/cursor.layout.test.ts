@@ -68,6 +68,8 @@ layout('the cursor law', () => {
     ['the label of a checkbox', '[data-testid="labels"] label:has([role="checkbox"])'],
     ['the label of a Field around a switch', '[data-testid="labels"] [data-slot="field"] > label'],
     ['a select trigger', '[data-testid="select"] [data-slot="select-trigger"]'],
+    ['the label of a Field around a select', '[data-testid="field-select"] > label'],
+    ['the label of a Field around a file field', '[data-testid="field-file"] > label'],
     ['a clickable table row', '[data-testid="table"] tbody tr[data-activatable]'],
     ['a clickable stat card', '[data-testid="stat"] [data-slot="stat-target"]'],
   ]
@@ -86,6 +88,10 @@ layout('the cursor law', () => {
       '[data-testid="segmented"] [aria-pressed="true"]',
     ],
     ['the label of a text field', '[data-testid="labels"] label[for="cursor-name"]'],
+    [
+      'the label of a Field around a read-only select',
+      '[data-testid="field-select-readonly"] > label',
+    ],
   ]
   for (const [name, selector] of ARROW)
     test(`${name} shows the arrow`, async () => {
@@ -117,6 +123,13 @@ layout('the cursor law', () => {
     const page = await open()
     expect(await cursorOf(page, '[data-testid="board"] [data-slot="board-item"]')).toBe('grab')
     expect(await cursorOf(page, '[data-testid="sortable"] [data-sortable="handle"]')).toBe('grab')
+  })
+
+  test('the surroundings of a password field show the text cursor', async () => {
+    const page = await open()
+    expect(await cursorOf(page, '[data-testid="pickers"] [data-slot="password-input"]')).toBe(
+      'text',
+    )
   })
 
   test('a text input keeps the text cursor', async () => {

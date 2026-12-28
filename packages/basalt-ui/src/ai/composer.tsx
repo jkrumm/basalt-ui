@@ -470,6 +470,8 @@ export function Composer<Value = unknown>({
     const text = `${before}${insert}${draft.text.slice(el.selectionEnd)}`
     edit(text, at + insert.length)
     nextCaret.current = at + insert.length
+    // Before the list opens: focus arriving in the box afterwards closes it as a focus-out.
+    el.focus()
   }
 
   const anchor = {

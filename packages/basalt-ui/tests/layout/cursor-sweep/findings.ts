@@ -81,6 +81,8 @@ export function cursorFindings(): CursorFinding[] {
       return 'a summary that cannot toggle'
     if (target instanceof HTMLLabelElement) {
       const control = target.control
+      if (control?.matches('button[data-readonly][data-name$="-trigger"]'))
+        return 'the label of a read-only list trigger'
       if (control instanceof HTMLInputElement) {
         if (control.type === 'checkbox' || control.type === 'file') return null
         if (control.type === 'radio') return control.checked ? 'the label of a checked radio' : null
