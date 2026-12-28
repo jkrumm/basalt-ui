@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basaltAstro({ shareImages })` frees each picture''s native memory as it goes; a build of a few hundred pages held over a gigabyte more than it needed.'
+time: 2026-12-28T13:02:40.771454+01:00
+custom:
+    Issues: "12553"

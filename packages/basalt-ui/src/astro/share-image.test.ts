@@ -155,6 +155,26 @@ describe('drawShareImages', () => {
     expect(head).toContain('<meta name="twitter:card" content="summary_large_image">')
     expect(existsSync(join(outDir, 'pictures/own.png'))).toBe(false)
   })
+
+  it('gives the event loop a turn between pictures, so native memory is freed', async () => {
+    const titled = document(property('og:title', 'A page'))
+    let turned = false
+    const seen: boolean[] = []
+    await drawShareImages({
+      outDir: tmp({ 'a.html': titled, 'b.html': titled }),
+      site: SITE,
+      base: '/',
+      colors: shareColors([]),
+      mark: undefined,
+      ...shareImageFonts(PKG),
+      engine: () => {
+        seen.push(turned)
+        setImmediate(() => (turned = true))
+        return Promise.resolve(new Uint8Array())
+      },
+    })
+    expect(seen).toEqual([false, true])
+  })
 })
 
 describe('what a picture is drawn from', () => {
