@@ -1,7 +1,8 @@
 /**
  * The prospects list of `kit/reach/prospects` in brief, at 390 px in a pseudo-locale (bracketed, accented,
  * about a third longer): an entity with an icon, a meta industry and a long meta status, a spark, a meter as the
- * value, detail columns, an owner select and the row actions. `data-testid="pmw"` is the table.
+ * value, detail columns, an owner select and the row actions. `data-testid="pmw"` is the table; `pmw-parts`
+ * splits its meter into parts.
  * Entry of `phone-meta-width.layout.test.ts`.
  */
 import { createRoot } from 'react-dom/client'
@@ -53,15 +54,30 @@ const OWNERS = ['me', 'anna'] as const
 const LONG_STATUS = '[!! Ĉōńŧåċŧēď Ŵîŧĥ Ŝàļēŝ !!]'
 const STATUSES = ['New', LONG_STATUS] as const
 
+const PARTS = [
+  { label: 'Fit', value: (p: Prospect) => p.score / 2, tone: 'good' as const },
+  { label: 'Reach', value: (p: Prospect) => p.score / 4, tone: 'info' as const },
+]
+
 function Table({
   id,
   icon,
   readout,
+  parts,
 }: {
   id: string
   icon?: boolean
+  parts?: boolean
   readout?: (score: number) => string
 }): ReactElement {
+  const INTENT = {
+    header: 'Intent',
+    max: 100,
+    format: readout ?? ((score: number) => `[!! ${score} ĥĩ !!]`),
+    sentence: (p: Prospect) => `Intent ${p.score} of 100`,
+    card: 'value' as const,
+    priority: 1 as const,
+  }
   const table = useDataTable<Prospect>({
     id,
     label: 'Prospects',
@@ -80,15 +96,9 @@ function Table({
         priority: 2,
       }),
       c.number('size', { header: 'Employees', card: 'detail', priority: 3 }),
-      c.meter('score', {
-        header: 'Intent',
-        max: 100,
-        tone: () => 'good',
-        format: readout ?? ((score) => `[!! ${score} ĥĩ !!]`),
-        sentence: (p) => `Intent ${p.score} of 100`,
-        card: 'value',
-        priority: 1,
-      }),
+      parts === true
+        ? c.meter('score', { ...INTENT, parts: PARTS })
+        : c.meter('score', { ...INTENT, tone: () => 'good' }),
       c.number('contacts', { header: 'Contacts', card: 'detail', priority: 3 }),
       c.status('status', {
         header: 'Status',
@@ -129,6 +139,7 @@ function Fixture(): ReactElement {
     <main className="flex flex-col gap-8 p-4 text-foreground">
       <Table id="pmw" />
       <Table id="pmw-icon" icon />
+      <Table id="pmw-parts" parts />
       <Table id="pmw-long" readout={(score) => `[!! ${score} ōūţ ōƒ ōńē ĥūńďŕēď !!]`} />
     </main>
   )
