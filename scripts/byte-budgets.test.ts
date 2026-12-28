@@ -3,6 +3,15 @@ import { byteReads, siteTouched } from './byte-budgets'
 
 const SRC = 'packages/basalt-ui/src/ui/button.tsx'
 
+describe('check-site-bytes', () => {
+  // a dist left behind switches on unit tests that fail from the repo root, in the step that runs after this one
+  test('leaves no built site behind, red or green', async () => {
+    const makefile = await Bun.file(new URL('../Makefile', import.meta.url)).text()
+    const recipe = makefile.split('\ncheck-site-bytes:\n')[1]!.split('\n\n')[0]!
+    expect(recipe.split('rm -rf apps/marketing/dist')).toHaveLength(3)
+  })
+})
+
 describe('byteReads', () => {
   test('a package source change reads every part and the site', () => {
     expect(byteReads('ASTRO_PARTS=all ASTRO_SITE=1', [SRC])).toEqual([

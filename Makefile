@@ -203,9 +203,11 @@ check-astro-bytes: browser-shell
 	@out="$$(bun --filter @basalt-ui/playground-astro build 2>&1)" || { echo "$$out"; exit 1; }
 	@bun apps/playground-astro/scripts/measure.ts --bytes $(if $(filter-out all,$(ASTRO_PARTS)),--parts $(ASTRO_PARTS))
 
+# The built site goes again: left behind, the unit step after this one runs the tests that only a built site switches on, and
+# they expect to run from the app's directory.
 check-site-bytes:
-	@out="$$(bun --filter marketing build 2>&1)" || { echo "$$out"; exit 1; }
-	@bun apps/marketing/scripts/measure.ts --check > /dev/null
+	@out="$$(bun --filter marketing build 2>&1)" || { echo "$$out"; rm -rf apps/marketing/dist; exit 1; }
+	@rc=0; bun apps/marketing/scripts/measure.ts --check > /dev/null || rc=$$?; rm -rf apps/marketing/dist; exit $$rc
 
 # The heap is pinned: node sizes its default from the memory ceiling of the step host's container (the step's learned peak
 # times 1.5), and under 1.7 GiB that is about 870 MB, where the build's tsc6 dies of it.
