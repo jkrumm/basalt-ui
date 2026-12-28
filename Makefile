@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-astro-bytes check-site-bytes check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -69,7 +69,8 @@ endif
 endif
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
-# It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head.
+# It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head. It does
+# read the byte budgets CI's Astro matrix and site jobs judge (byte-budgets.ts), so a part over one is red here.
 # Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (lint and
 # the type checks, the app doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
 # the static gates and the unit step read its dist, and a step host's copy of the unit step carries it.
@@ -84,6 +85,7 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-lint-types
 	@rm -rf apps/playground/dist apps/expression/dist
 	@$(MAKE) --no-print-directory check-static
+	@bun scripts/byte-budgets.ts
 	@$(MAKE) --no-print-directory test-fast
 
 # `check-fast` takes a slot per step. Inside an outer `factory slot run` those are the outer slot's: the whole check is one
@@ -187,6 +189,16 @@ check-gates-built:
 	@bun --smol packages/basalt-ui/scripts/check-agent-doc-drift.ts
 	@bun packages/basalt-ui/scripts/check-managed-lint.ts
 	@bun test ./packages/basalt-ui/src/ui/primitive.contract.test.tsx
+
+# The byte budgets of `check-fast` (scripts/byte-budgets.ts picks them and takes their slots): what CI's `astro-matrix` and
+# `site` jobs judge, without pictures. Each builds what it measures, so a step host needs the package's dist alone.
+check-astro-bytes: browser-shell
+	@out="$$(bun --filter @basalt-ui/playground-astro build 2>&1)" || { echo "$$out"; exit 1; }
+	@bun apps/playground-astro/scripts/measure.ts --bytes $(if $(filter-out all,$(ASTRO_PARTS)),--parts $(ASTRO_PARTS))
+
+check-site-bytes:
+	@out="$$(bun --filter marketing build 2>&1)" || { echo "$$out"; exit 1; }
+	@bun apps/marketing/scripts/measure.ts --check > /dev/null
 
 # The heap is pinned: node sizes its default from the memory ceiling of the step host's container (the step's learned peak
 # times 1.5), and under 1.7 GiB that is about 870 MB, where the build's tsc6 dies of it.
