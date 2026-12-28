@@ -257,6 +257,27 @@ const fieldsPlacement = (
 const CARDS_HEAD = `    /* cards: a list row. The title over its muted meta values (\`data-phone-meta\`, from the plan; two, or three),
        the answering value at the end, centred over both lines; every other column is behind the tap */`
 
+/** A row with two meta values: the second reserves `floor` spacing units beside a long first one; a mark, a change
+ *  and tags claim theirs below or not at all. */
+const secondFloor = (
+  below: Below,
+  value: string,
+  floor: number,
+): string => `    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group]):has([data-phone-meta='1']):has(
+        [data-phone-meta='2']:not([data-kind='spark'], [data-kind='meter'], [data-kind='progress'])
+      )${value}:not(
+        :has(
+          [data-phone-meta='1'] [data-slot='table-cell-stack-change'],
+          [data-phone-meta='2'] [data-slot='table-cell-stack-change'],
+          [data-phone-meta='1'] [data-slot='table-tags']
+        )
+      ) {
+      grid-template-columns:
+        auto minmax(0, max-content) minmax(calc(var(--basalt-space) * ${floor}), 1fr)
+        fit-content(calc(var(--basalt-space) * 44)) auto;
+    }`
+
 /** The list row (`cards`), under `CARDS_HEAD`. */
 const cardsRules = (
   below: Below,
@@ -350,21 +371,9 @@ const cardsRules = (
       [data-slot='table-cell']:is([data-phone-value], [data-kind='actions'], [data-kind='tick']) {
       grid-row: 1 / span 3;
     }
-    /* a second value keeps room beside a long first one; a mark, a change and tags claim theirs below or not at all */
-    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
-      [data-slot='table-row']:not([data-group]):has([data-phone-meta='1']):has(
-        [data-phone-meta='2']:not([data-kind='spark'], [data-kind='meter'], [data-kind='progress'])
-      ):not(
-        :has(
-          [data-phone-meta='1'] [data-slot='table-cell-stack-change'],
-          [data-phone-meta='2'] [data-slot='table-cell-stack-change'],
-          [data-phone-meta='1'] [data-slot='table-tags']
-        )
-      ) {
-      grid-template-columns:
-        auto minmax(0, max-content) minmax(calc(var(--basalt-space) * 32), 1fr)
-        fit-content(calc(var(--basalt-space) * 44)) auto;
-    }
+${secondFloor(below, '', 32)}
+    /* a meter or progress answer is wide: the second value reserves less, so the first keeps a width (Issue 12476) */
+${secondFloor(below, `:has([data-phone-value]:is([data-kind='meter'], [data-kind='progress']))`, 16)}
     /* only a second value with a change, or one beside tags (which fold into +N), claims its width: a mark's minimum
        does not squeeze a status word (Issue 7815) */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
@@ -499,6 +508,30 @@ const cardsRules = (
       [data-phone-meta]
       [data-slot='table-cell-stack-sub'] {
       display: none !important;
+    }
+    /* a status word on a meta line truncates inside its cell: as an inline box beside the separator dot it
+       would be replaced whole by the ellipsis (Issue 12476) */
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-kind='status'][data-phone-meta]:has(
+        > :is([data-slot='status'], [data-slot='table-status'], [data-slot='table-category'])
+      ) {
+      display: flex;
+      align-items: baseline;
+    }
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-slot='table-row']:not([data-group])
+      [data-slot='table-cell'][data-kind='status'][data-phone-meta]
+      > :is([data-slot='status'], [data-slot='table-status'], [data-slot='table-category']) {
+      min-width: 0;
+    }
+    /* an icon status holds its word in a span of its own; only the card's meta line cuts it */
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-phone-meta]
+      [data-slot='table-status']
+      > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     /* a mark on a meta line (spark, meter, progress) sits on the separator dot's line, with width to draw in */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']

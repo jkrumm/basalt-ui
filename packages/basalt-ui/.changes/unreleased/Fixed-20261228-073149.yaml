@@ -1,0 +1,5 @@
+kind: Fixed
+body: A phone table card whose answer is a meter or progress mark keeps the first meta value readable beside a long second one, and a status word on a meta line truncates in place of vanishing into an ellipsis
+time: 2026-12-28T07:31:49.844634+01:00
+custom:
+    Issues: "12476"
