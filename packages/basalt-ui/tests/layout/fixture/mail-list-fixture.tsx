@@ -41,7 +41,13 @@ function Thread(): ReactElement {
           defaultActive="b"
           messages={[
             { id: 'a', from: { name: NAMES[0]! }, at: Date.UTC(2018, 2, 28, 9, 0), body: 'First.' },
-            { id: 'b', from: { name: NAMES[1]! }, at: NOW - 30 * HOUR, body: 'Second.' },
+            {
+              id: 'b',
+              from: { name: NAMES[1]! },
+              to: 'to Robin Vale · Cc front.desk@example.org',
+              at: NOW - 30 * HOUR,
+              body: 'Second.',
+            },
             { id: 'c', from: { name: NAMES[2]! }, at: NOW - HOUR, body: 'Third.' },
           ]}
         />

@@ -185,6 +185,31 @@ layout('MailThread focus', () => {
   })
 })
 
+layout('MailThread on a phone', () => {
+  test('the recipient and time line of the open message wraps, none of it cut', async () => {
+    const page = await openFixture(
+      EMPTY_SPEC,
+      DESKTOP_1440,
+      `${documentPath}#w=358&thread`,
+      'reduce',
+      'fine',
+    )
+    await page.raw.waitForSelector('[data-slot="mail-thread"]')
+    await page.settle()
+    const line = await page.raw.evaluate(() => {
+      const el = [...document.querySelectorAll('[data-slot="accordion-trigger"] span')].find(
+        (span) => span.textContent?.startsWith('to Robin Vale'),
+      )!
+      return {
+        cut: el.scrollWidth - el.clientWidth,
+        lines: Math.round(el.clientHeight / Number.parseFloat(getComputedStyle(el).lineHeight)),
+      }
+    })
+    expect(line.cut).toBeLessThanOrEqual(0)
+    expect(line.lines).toBeGreaterThan(1)
+  })
+})
+
 layout('MailList day groups', () => {
   test('the header of the group under the top edge sticks there while the list scrolls', async () => {
     const page = await open()
