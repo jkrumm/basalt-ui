@@ -185,10 +185,11 @@ export function MailThread({
                         )}
                       </span>
                       {isOpen ? (
-                        <span className="truncate text-xs font-normal text-muted-foreground tabular-nums">
-                          {[m.to, `${dayOf(f, m.at)}, ${f.time(m.at)}`]
-                            .filter((part) => part !== undefined)
-                            .join(' · ')}
+                        <span className="text-xs font-normal wrap-anywhere text-muted-foreground tabular-nums">
+                          {m.to !== undefined && `${m.to} · `}
+                          <span className="whitespace-nowrap">
+                            {`${dayOf(f, m.at)}, ${f.time(m.at)}`}
+                          </span>
                         </span>
                       ) : (
                         <span className="truncate text-xs font-normal text-muted-foreground">
