@@ -1,8 +1,8 @@
 ---
 name: CardGrid
 use when: 'cards of one kind sit side by side and the column count should follow the space they get'
-never when: 'the layout needs a fixed column count (compose the page with `Section`s)'
-instead: [Section]
+never when: 'each section has its own width or sequence, say from data (use `SectionGrid`), or the page is a plain stack (compose it with `Section`s)'
+instead: [SectionGrid, Section]
 subpath: basalt-ui/page
 peers: []
 slots: [card-grid]

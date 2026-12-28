@@ -103,6 +103,8 @@
   "FormActionRow": "basalt-ui:apps/playground/src/routes/settings.tsx",
   "FormConfirmRow": "basalt-ui:apps/playground/src/routes/settings.tsx",
   "FormGroupRow": "basalt-ui:apps/playground/src/routes/settings.tsx",
+  "SectionGrid": "basalt-ui:apps/playground/src/routes/kit/section-grid.tsx (a page's sections laid out by span and order from data; first app is basalt-ui-startpage, plan row sp-lib-grid)",
+  "SectionGridItem": "basalt-ui:apps/playground/src/routes/kit/section-grid.tsx (one cell of a SectionGrid)",
   "SettingsLayout": "basalt-ui:apps/playground/src/routes/settings.tsx",
   "FormField": "argo:apps/dashboard/src/features/documents/library/print-dialog.tsx",
   "FormFooter": "basalt-ui:apps/marketing/src/islands/wall/app.tsx",

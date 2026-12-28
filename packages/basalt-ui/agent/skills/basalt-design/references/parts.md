@@ -53,6 +53,8 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `RunButton` (`basalt-ui/page`): a press sends a command that takes seconds
 - `RunList` (`basalt-ui/page`): commands started with `RunButton` or a queue need their outcome on the page
 - `Section` (`basalt-ui/page`): a page has several parts that each need a heading, their own controls or an anchor
+- `SectionGrid` (`basalt-ui/page`): the sections of a page have a written sequence and width, above all one that is data (a saved layout, a config, a manifest)
+- `SectionGridItem` (`basalt-ui/page`): a cell of a `SectionGrid`
 - `SettingsLayout` (`basalt-ui/page`): a page is settings: sections of rows under one title, with rows a link can point at
 - `SplitPage` (`basalt-ui/page`): a page is a list of things plus the pane for the chosen one (settings sections, a record browser)
 - `ToastHost` (`basalt-ui/page`): the app calls `notify`

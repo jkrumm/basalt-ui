@@ -137,8 +137,8 @@ function revealCard(event: FocusEvent<HTMLElement>): void {
  * Where one card leads, `split` gives it two thirds (`2:1`) or three fifths (`3:2`) of the row instead.
  *
  * @useWhen cards of one kind sit side by side and the column count should follow the space they get
- * @neverWhen the layout needs a fixed column count (compose the page with `Section`s)
- * @instead Section
+ * @neverWhen each section has its own width or sequence, say from data (use `SectionGrid`), or the page is a plain stack (compose it with `Section`s)
+ * @instead SectionGrid, Section
  *
  * @example
  * <CardGrid min="regular">
