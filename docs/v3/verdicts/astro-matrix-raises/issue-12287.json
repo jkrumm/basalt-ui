@@ -1,7 +1,0 @@
-{
-  "reason": "The group row spans its summary over the free cells and lets it wrap, so a one-sentence summary reads in full.",
-  "by": {
-    "data-table-body.js": 3101,
-    "data-table-body.further": 3162
-  }
-}
