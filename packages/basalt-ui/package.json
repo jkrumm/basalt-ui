@@ -108,6 +108,16 @@
       "import": "./dist/core/disabled-click.js",
       "default": "./dist/core/disabled-click.js"
     },
+    "./core/layer-context": {
+      "types": "./dist/core/layer-context.d.ts",
+      "import": "./dist/core/layer-context.js",
+      "default": "./dist/core/layer-context.js"
+    },
+    "./core/in-body": {
+      "types": "./dist/core/in-body.d.ts",
+      "import": "./dist/core/in-body.js",
+      "default": "./dist/core/in-body.js"
+    },
     "./core/value-keys": {
       "types": "./dist/core/value-keys.d.ts",
       "import": "./dist/core/value-keys.js",
@@ -152,11 +162,6 @@
       "types": "./dist/core/drag-landing.d.ts",
       "import": "./dist/core/drag-landing.js",
       "default": "./dist/core/drag-landing.js"
-    },
-    "./core/drawer-host": {
-      "types": "./dist/core/drawer-host.d.ts",
-      "import": "./dist/core/drawer-host.js",
-      "default": "./dist/core/drawer-host.js"
     },
     "./core/file-rules": {
       "types": "./dist/core/file-rules.d.ts",

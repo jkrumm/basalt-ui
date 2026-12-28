@@ -1,0 +1,5 @@
+{
+  "by": 25151,
+  "reason": "The stat card reaches a confirm dialog, which now carries the UI SDK dialog beside Base UI until row sdk-base-out",
+  "repo": "basalt-ui"
+}

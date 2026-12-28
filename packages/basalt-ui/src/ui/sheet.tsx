@@ -16,7 +16,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { createPortal } from 'react-dom'
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import {
   PANEL_BODY,
@@ -30,7 +29,9 @@ import {
 } from '../core/panel'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
+import { EscapeThroughContext } from '../core/layer-context'
 import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
+import { useInBody } from '../core/in-body'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
@@ -295,9 +296,6 @@ const subscribeWide = (notify: () => void): (() => void) => {
 // the same swipe-axis read
 const readWide = (): boolean => window.matchMedia(WIDE).matches
 const serverWide = (): boolean => false
-const subscribeNever = (): (() => void) => () => {}
-const onClient = (): boolean => true
-const onServer = (): boolean => false
 
 /**
  * A panel beside the page on UI SDK's drawer: edit a record without leaving it. `present="auto"`
@@ -426,26 +424,28 @@ function PlainSheet({
   return (
     <LeaveGuardContext value={guard}>
       <FrameContext value={frame}>
-        <SdkDrawer
-          {...props}
-          open={shown}
-          onOpenChange={guarded.onOpenChange}
-          side={resolved === 'right' ? 'right' : 'bottom'}
-          // one motion for touch, pen and mouse, and the sheet's own box stays what CSS says
-          driver="pointer"
-          {...(modeless ? { modal: false } : modal !== undefined && { modal })}
-          {...((modeless || disablePointerDismissal) && { closeOnOutsidePress: false })}
-          {...(snapToSequentialPoints && { physics: { skipSnapPoints: false } })}
-          {...(snapped && {
-            snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]),
-            defaultSnapPoint: SNAP_FRACTION[defaultSnapPoint ?? snapPoints[0]!],
-            ...(snapPoint !== undefined && { snapPoint: SNAP_FRACTION[snapPoint] }),
-            onSnapPointChange: (point) => {
-              const next = snapPoints.find((snap) => SNAP_FRACTION[snap] === point)
-              if (next !== undefined) onSnapPointChange?.(next)
-            },
-          })}
-        />
+        <EscapeThroughContext value={(details) => guarded.onOpenChange(false, details as never)}>
+          <SdkDrawer
+            {...props}
+            open={shown}
+            onOpenChange={guarded.onOpenChange}
+            side={resolved === 'right' ? 'right' : 'bottom'}
+            // one motion for touch, pen and mouse, and the sheet's own box stays what CSS says
+            driver="pointer"
+            {...(modeless ? { modal: false } : modal !== undefined && { modal })}
+            {...((modeless || disablePointerDismissal) && { closeOnOutsidePress: false })}
+            {...(snapToSequentialPoints && { physics: { skipSnapPoints: false } })}
+            {...(snapped && {
+              snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]),
+              defaultSnapPoint: SNAP_FRACTION[defaultSnapPoint ?? snapPoints[0]!],
+              ...(snapPoint !== undefined && { snapPoint: SNAP_FRACTION[snapPoint] }),
+              onSnapPointChange: (point) => {
+                const next = snapPoints.find((snap) => SNAP_FRACTION[snap] === point)
+                if (next !== undefined) onSnapPointChange?.(next)
+              },
+            })}
+          />
+        </EscapeThroughContext>
       </FrameContext>
       {owned && <LeaveConfirm guard={guard} />}
     </LeaveGuardContext>
@@ -540,8 +540,7 @@ const keepSelection = (event: { pointerType: string; currentTarget: Element }): 
 function SheetFrame({ className, handle, children, ...props }: SheetFrameProps): ReactElement {
   const { present, snapped, first, fill, inset, modeless, report } = useContext(FrameContext)
   const right = present === 'right'
-  // A portal has no server render: false there and while hydrating, true from then on.
-  const client = useSyncExternalStore(subscribeNever, onClient, onServer)
+  const inBody = useInBody()
   const drawn = (
     <>
       {!modeless && (
@@ -576,13 +575,7 @@ function SheetFrame({ className, handle, children, ...props }: SheetFrameProps):
       </SdkDrawerContent>
     </>
   )
-  // In `body`, so a sheet opened inside a form never submits it. Not UI SDK's `container`: every
-  // popup inside would inherit it and leave the sheet.
-  return (
-    <ControlScopeProvider value={null}>
-      {client ? createPortal(drawn, document.body) : drawn}
-    </ControlScopeProvider>
-  )
+  return <ControlScopeProvider value={null}>{inBody(drawn)}</ControlScopeProvider>
 }
 
 /**

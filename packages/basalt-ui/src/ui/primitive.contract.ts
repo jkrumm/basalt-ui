@@ -19,9 +19,9 @@ import {
   Accordion as SdkAccordion,
   AccordionItem as SdkAccordionItem,
 } from '@ui-sdk/react/accordion'
-import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
+import { AlertDialog as SdkAlertDialog } from '@ui-sdk/react/alert-dialog'
 import { Collapsible as SdkCollapsible } from '@ui-sdk/react/collapsible'
-import { Dialog as BaseDialog } from '@base-ui/react/dialog'
+import { Dialog as SdkDialog } from '@ui-sdk/react/dialog'
 import { Drawer as SdkDrawer } from '@ui-sdk/react/drawer'
 import { Popover as SdkPopover } from '@ui-sdk/react/popover'
 import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
@@ -114,16 +114,16 @@ export function disclosureAncestry(): Record<string, ComponentType<{ children?: 
 }
 
 /**
- * The Base UI roots an overlay part needs. `open` renders the popup (portalled to `document.body`);
+ * The roots an overlay part needs. `open` renders the popup (portalled to `document.body`);
  * closed it renders no element, which is the state the SSR/hydration check also covers.
  */
 export function overlayAncestry(
   open: boolean,
 ): Record<string, ComponentType<{ children?: ReactNode }>> {
   const dialog = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseDialog.Root, { defaultOpen: open }, p.children)
+    createElement(SdkDialog, { defaultOpen: open }, p.children)
   const alert = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseAlertDialog.Root, { defaultOpen: open }, p.children)
+    createElement(SdkAlertDialog, { defaultOpen: open }, p.children)
   const drawer = (p: { children?: ReactNode }): ReactElement =>
     createElement(SdkDrawer, { defaultOpen: open }, p.children)
   // A toast part renders inside a region that holds one toast, which stays until dismissed.

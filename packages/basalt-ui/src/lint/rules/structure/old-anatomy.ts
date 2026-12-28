@@ -273,6 +273,34 @@ const drawer = oldNames({
   fixture: 'old-anatomy/drawer.tsx',
 })
 
+/** Dialog, AlertDialog and Lightbox on UI SDK: the viewer's slot, and the alert's own close, title and description. */
+const dialogs = oldNames({
+  id: 'dialogs',
+  slots: ['lightbox'],
+  fix: 'The viewer is data-name="lightbox"; its data-slot is "dialog-content" now',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/dialogs.tsx',
+})
+
+/** A selector that reaches `dialog-close` through an alert: the alert's close is `alert-dialog-close`. */
+const alertClose: AstForm = {
+  id: 'alert-close',
+  fix: 'Inside an alert dialog the close, title and description are data-slot="alert-dialog-close", "alert-dialog-title" and "alert-dialog-description"',
+  next: 'Mark the button with an attribute of your own and select that',
+  fixture: 'old-anatomy/alert-close.tsx',
+  detect: ({ report }): Visitor => {
+    const old =
+      /slot=\\?['"]?alert-dialog-content[^,{]*?data-(?:\[)?slot[~|^$*]?=\\?['"]?(?<![\w-])dialog-(?:close|title|description)(?![\w-])/
+    const read = (node: Node, text: string): void => {
+      if (old.test(text)) report(node, 'dialog-close inside an alert dialog')
+    }
+    return {
+      Literal: (node) => read(node, stringOf(node) ?? ''),
+      TemplateLiteral: (node) => read(node, templateQuasis(node).join(' ')),
+    }
+  },
+}
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -295,6 +323,8 @@ export const oldAnatomyRules = defineRules({
       menus,
       popups,
       drawer,
+      dialogs,
+      alertClose,
     ],
   },
 })

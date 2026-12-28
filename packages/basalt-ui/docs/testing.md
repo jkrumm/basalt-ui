@@ -32,9 +32,10 @@ options it is the mount tick alone.
 - **`Select.Value` shows the raw value unless `items` is passed.** The `options` form of `Select`
   passes them; the parts form must give `Select` an `items` array, or the trigger reads `b`, not
   `Beta`.
-- **An open modal hides the rest of the page.** Base UI sets `aria-hidden` on everything behind a
-  Dialog or Sheet, so `getByRole('button', { name: 'Open' })` no longer finds the trigger. Use
-  `{ hidden: true }` for anything outside the dialog.
+- **An open modal makes the rest of the page inert.** A Dialog or Sheet sets `inert` on everything
+  behind it, one paint after it opens. Testing Library's role queries do not read `inert`, so
+  `getByRole('button', { name: 'Open' })` still finds the trigger: assert on the dialog, or `waitFor` an
+  ancestor whose `inert` property is set (jsdom writes no attribute).
 - **Geometry is a browser-lane assertion.** Neither jsdom nor happy-dom lays anything out: every
   rect is zero and a floating popup has no position. Overflow, placement, focus-not-obscured and
   print belong to the real-browser lane; a DOM test asserts structure, roles and state.

@@ -33,7 +33,7 @@ ConfirmDialog({ open, onOpenChange, title, description, label, cancelLabel, test
   testIds?: { panel?: string; cancel?: string; confirm?: string; }  // `data-testid` of the panel, the Cancel button and the answer button
   onConfirm: () => void | Promise<void>  // Runs once the reader presses the answer button
   destructive?: boolean  // The answer button is drawn as a danger button; `false` draws it primary
-  finalFocus?: boolean | RefObject<HTMLElement | null> | ((closeType: InteractionType) => boolean | HTMLElement | null | void)  // Where focus goes once the dialog closes: the opener, where the reader opened it from a menu
+  finalFocus?: boolean | RefObject<HTMLElement | null> | SdkFinalFocus  // Where focus goes once the dialog closes: the opener, where the reader opened it from a menu
 ```
 
 ## Slots

@@ -5,7 +5,7 @@ never when: 'the content is not pictures (use `Dialog`) or the pictures sit in t
 instead: [Dialog, CardGrid]
 subpath: basalt-ui/ui/lightbox
 peers: []
-slots: [lightbox]
+slots: [dialog-content]
 ---
 
 # Lightbox
@@ -56,4 +56,4 @@ Part `lightbox`.
 
 ## Slots
 
-- `lightbox`
+- `dialog-content`, `data-name="lightbox"`

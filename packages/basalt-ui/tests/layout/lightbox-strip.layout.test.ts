@@ -62,7 +62,7 @@ const geometry = (page: LayoutPage): Promise<{ run: number; off: number; images:
     return {
       run: strip.scrollWidth / pitch,
       off: Math.abs(own.x + own.width / 2 - (box.x + box.width / 2)),
-      images: document.querySelectorAll('[data-slot="lightbox"] img').length,
+      images: document.querySelectorAll('[data-name="lightbox"] img').length,
     }
   }, STRIP)
 
@@ -147,7 +147,7 @@ layout('Lightbox as a fixed black photo viewer', () => {
     test(`${name}: black with white ink in the light scheme, 40 px thumbnails at their ratio`, async () => {
       const page = await openStage(viewport, pointer)
       const seen = await page.raw.evaluate((selector) => {
-        const popup = document.querySelector<HTMLElement>('[data-slot="lightbox"]')!
+        const popup = document.querySelector<HTMLElement>('[data-name="lightbox"]')!
         const thumb = document.querySelector<HTMLElement>(selector)!.getBoundingClientRect()
         const arrow = document.querySelector<HTMLElement>('[aria-label="Next"]')!
         return {

@@ -1,0 +1,5 @@
+kind: Breaking
+body: '`Dialog`, `AlertDialog` and `Lightbox` run on UI SDK: an alert''s close, title and description slots are `alert-dialog-*`, `[data-slot="lightbox"]` is `[data-name="lightbox"]` and `onOpenChange` reasons changed. Run `basalt-ui migrate --from 3.69.0 --profile <profile>`.'
+time: 2026-12-28T19:41:03.452414+01:00
+custom:
+    Issues: "12603"

@@ -4,12 +4,14 @@ import { IntlScope } from '../core/provider-props'
 import {
   AlertDialog,
   AlertDialogContent,
+  AlertDialogTrigger,
   Dialog,
   DialogClose,
   DialogContent,
   DialogTrigger,
   dialogParts,
 } from './dialog'
+import { Autocomplete, AutocompleteContent, AutocompleteInput, AutocompleteItem } from './combobox'
 
 afterEach(cleanup)
 
@@ -45,7 +47,9 @@ describe('dialog module', () => {
     expect(panel?.getAttribute('aria-describedby')).toBe(
       document.querySelector('[data-slot="dialog-description"]')?.id ?? 'missing',
     )
-    for (const slot of slots()) expect(dialogParts as readonly string[]).toContain(slot)
+    // The backdrop and the viewport are UI SDK's own elements: no basalt component draws them.
+    const known = [...Object.values(dialogParts), 'dialog-backdrop', 'dialog-viewport'] as string[]
+    for (const slot of slots()) expect(known).toContain(slot)
   })
 
   test('the corner close is named by the dialog.close message and an override replaces it', () => {
@@ -147,8 +151,8 @@ describe('dialog module', () => {
       </Dialog>,
     )
     const backdrop = (): string =>
-      document.querySelector('[role="dialog"], [role="alertdialog"]')?.parentElement
-        ?.previousElementSibling?.className ?? ''
+      document.querySelector('[data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]')
+        ?.className ?? ''
     expect(backdrop()).toContain('bg-scrim-wash')
     cleanup()
     render(
@@ -180,6 +184,64 @@ describe('dialog module', () => {
       </AlertDialog>,
     )
     expect(document.querySelector('[role="alertdialog"]')).not.toBeNull()
-    expect(document.querySelectorAll('[data-slot="dialog-close"]')).toHaveLength(1)
+    expect(document.querySelectorAll('[data-slot="alert-dialog-close"]')).toHaveLength(1)
+    expect(document.querySelector('[data-slot="dialog-close"]')).toBeNull()
+  })
+})
+
+describe('nested layers', () => {
+  const openSlots = (): string[] =>
+    [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].map(
+      (el) => el.getAttribute('data-name') ?? '',
+    )
+
+  test('a Dialog inside an alert closes itself and keeps the alert', () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogContent title="Outer">
+          <Dialog defaultOpen>
+            <DialogContent title="Inner">Body</DialogContent>
+          </Dialog>
+        </AlertDialogContent>
+      </AlertDialog>,
+    )
+    const inner = document.querySelector('[data-name="dialog-content"]') as HTMLElement
+    expect(inner.querySelector('[data-slot="dialog-close"]')).not.toBeNull()
+    fireEvent.click(inner.querySelector('[data-name="dialog-close"]') as HTMLElement)
+    expect(openSlots()).toContain('alert-dialog-content')
+  })
+
+  test('Escape in a held Autocomplete closes the alert around it, not the Dialog under it', () => {
+    const alert: boolean[] = []
+    const dialog: boolean[] = []
+    render(
+      <Dialog defaultOpen onOpenChange={(open) => dialog.push(open)}>
+        <DialogContent title="Outer">
+          <AlertDialog onOpenChange={(open) => alert.push(open)}>
+            {/* Opened by a press: a layer opened later is the one on top. */}
+            <AlertDialogTrigger>Pick</AlertDialogTrigger>
+            <AlertDialogContent title="Pick a city">
+              <Autocomplete items={['Berlin']} open>
+                <AutocompleteInput aria-label="City" />
+                <AutocompleteContent>
+                  {(city: string) => (
+                    <AutocompleteItem key={city} value={city}>
+                      {city}
+                    </AutocompleteItem>
+                  )}
+                </AutocompleteContent>
+              </Autocomplete>
+            </AlertDialogContent>
+          </AlertDialog>
+        </DialogContent>
+      </Dialog>,
+    )
+    fireEvent.click(document.querySelector('[data-name="alert-dialog-trigger"]') as HTMLElement)
+    const input = document.querySelector('[aria-label="City"]') as HTMLElement
+    input.focus()
+    alert.length = 0
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(alert).toEqual([false])
+    expect(dialog).toEqual([])
   })
 })

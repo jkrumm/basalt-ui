@@ -12,7 +12,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, test } from 'bun:test'
 import type { ReactElement } from 'react'
 
@@ -59,9 +59,14 @@ describe('testing.kit', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Rename' })
     await settled()
     expect(dialog.getAttribute('data-slot')).toBe('dialog-content')
-    // An open modal aria-hides the rest of the page: the trigger only resolves with `hidden: true`.
-    expect(screen.queryByRole('button', { name: 'Open rename' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Open rename', hidden: true })).toBeTruthy()
+    // An open modal makes the rest of the page inert one paint later, which role queries ignore.
+    // jsdom sets the property without the attribute, so walk up reading it.
+    const trigger = screen.getByRole('button', { name: 'Open rename' })
+    await waitFor(() => {
+      let behind: HTMLElement | null = trigger
+      while (behind && !behind.inert) behind = behind.parentElement
+      expect(behind).not.toBeNull()
+    })
   })
 
   test('Popover: content is absent until the trigger is pressed', async () => {
