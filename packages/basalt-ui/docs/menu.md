@@ -5,13 +5,13 @@ never when: 'the list picks a form value (use `Select`) or holds arbitrary conte
 instead: [Select, ContextMenu, CommandPalette]
 subpath: basalt-ui/ui/menu
 peers: []
-slots: [menu-trigger, menu-content, menu-item, menu-group, menu-checkbox-item, menu-radio-group, menu-radio-item, menu-sub, menu-separator]
+slots: [menu-trigger, menu-content, menu-item, menu-group, menu-checkbox-item, menu-radio-group, menu-radio-item, menu-separator]
 ---
 
 # Menu
 
-A list of actions on Base UI: Enter, Space or a click opens it, arrows and typeahead move,
-Enter or a click runs an item, Escape closes it and gives focus back, and it is always portalled
+A list of actions on UI SDK: Enter, Space or a click opens it, arrows and typeahead move,
+Enter or a click runs an item, Escape closes it and gives focus back, and it opens in the top layer
 above the page. Open state stays with the caller (`open`/`onOpenChange`) or the trigger. Works
 with no provider.
 
@@ -20,8 +20,9 @@ with no provider.
 ### `Menu`
 
 ```ts
-Menu({ present, open, defaultOpen, onOpenChange, ...props }: MenuProps): ReactElement
+Menu({ present, open, defaultOpen, onOpenChange, loopFocus, controller, ...props }: MenuProps): ReactElement
   present?: OverlayPresent  // How the list opens: `auto` is an action sheet from the bottom on a phone (compact width, coarse pointer) and the anchored popup elsewhere; `popup` and `sheet` force one
+  loopFocus?: boolean  // Whether the arrow keys wrap from the last item to the first
 ```
 
 ### `MenuTrigger`
@@ -35,15 +36,16 @@ MenuTrigger({ className, ...props }: MenuTriggerProps): ReactElement
 
 ### `MenuContent`
 
-The popup, portalled and positioned by Base UI. `anchor` takes an element or a virtual rect when
-the menu has no trigger, and then focus lands on the first item. `finalFocus` names where focus
-goes when it closes (a ref, an element, or `false` to leave it); the default is the trigger, or
-the element that held focus before.
+The popup, in the top layer and positioned by UI SDK. `anchor` takes an element, a point, a
+virtual rect or a ref when the menu has no trigger, and then focus lands on the first item.
+`finalFocus` names where focus goes when it closes (a ref, an element, or `false` to leave it);
+the default is the trigger, or the element that held focus before.
 
 ```ts
-MenuContent({ anchor, side, align, sideOffset, alignOffset, collisionAvoidance, container, className, children, ...props }: MenuContentProps): ReactElement
+MenuContent({ anchor, finalFocus, sideOffset, className, children, onKeyDown, ...props }: MenuContentProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
-  container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null  // Where the popup renders
+  anchor?: SdkAnchor | RefObject<Element | null> | null  // An element, a selector, a point, a virtual rect, or a ref to an element
+  finalFocus?: boolean | RefObject<HTMLElement | null> | SdkFinalFocus  // Where focus goes when it closes: a ref, an element, a selector, a function, or `false` to leave it
 ```
 
 ### `MenuItem`
@@ -51,9 +53,11 @@ MenuContent({ anchor, side, align, sideOffset, alignOffset, collisionAvoidance, 
 One action. `onClick` runs it and the menu closes; `closeOnClick={false}` keeps the menu open.
 
 ```ts
-MenuItem({ className, destructive, ...props }: MenuItemProps): ReactElement
+MenuItem({ className, destructive, closeOnClick, disabled, onClick, ...props }: MenuItemProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  disabled?: boolean
   destructive?: boolean  // Deletes or cannot be undone: drawn in the destructive ink
+  closeOnClick?: boolean  // Whether running the item closes the menu
 ```
 
 ### `MenuGroup`
@@ -63,6 +67,7 @@ A labelled run of items.
 ```ts
 MenuGroup({ className, label, children, ...props }: MenuGroupProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  children?: ReactNode
   label: ReactNode  // The group heading; it names the group for assistive tech
 ```
 
@@ -72,8 +77,12 @@ A toggle: it carries a check while `checked`. It keeps the menu open by default 
 flipped in one visit; `closeOnClick` closes it.
 
 ```ts
-MenuCheckboxItem({ className, children, closeOnClick, ...props }: MenuCheckboxItemProps): ReactElement
+MenuCheckboxItem({ className, children, closeOnClick, disabled, value, onClick, ...props }: MenuCheckboxItemProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  closeOnClick?: boolean  // Whether choosing the item closes the menu
+  children?: ReactNode
+  disabled?: boolean
+  value?: string  // Names the item in the menu's `onCheckedChange`
 ```
 
 ### `MenuRadioGroup`
@@ -81,8 +90,9 @@ MenuCheckboxItem({ className, children, closeOnClick, ...props }: MenuCheckboxIt
 The group of `MenuRadioItem`s that share one value (`value`/`onValueChange`).
 
 ```ts
-MenuRadioGroup({ className, ...props }: MenuRadioGroupProps): ReactElement
+MenuRadioGroup({ className, disabled, ...props }: MenuRadioGroupProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  disabled?: boolean  // Disables every item of the group
 ```
 
 ### `MenuRadioItem`
@@ -91,20 +101,24 @@ One choice of a `MenuRadioGroup`; the chosen one carries a dot. It closes the me
 default (`closeOnClick={false}` keeps it open).
 
 ```ts
-MenuRadioItem({ className, children, closeOnClick, ...props }: MenuRadioItemProps): ReactElement
+MenuRadioItem({ className, children, closeOnClick, disabled: own, onClick, ...props }: MenuRadioItemProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
+  closeOnClick?: boolean  // Whether choosing the item closes the menu
+  children?: ReactNode
+  disabled?: boolean
 ```
 
 ### `MenuSub`
 
 A nested menu: the row (`label`, with an optional `icon`) opens a submenu of its `children` to the side on hover, click or
-the arrow key. The submenu is portalled and stacks above its parent.
+the arrow key. The submenu opens in the top layer above its parent.
 
 ```ts
-MenuSub({ label, icon, children, sideOffset, alignOffset, className, ...props }: MenuSubProps): ReactElement
+MenuSub({ label, icon, children, sideOffset, alignOffset, disabled, className, ...props }: MenuSubProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
   label: string  // The row that opens the submenu
   icon?: ReactNode  // A glyph drawn after the label, where an item's icon sits
+  disabled?: boolean
   children: ReactNode  // The submenu's items
 ```
 
@@ -131,12 +145,12 @@ Part `menu-item`.
 
 ## Slots
 
-- `menu-trigger`
-- `menu-content`
-- `menu-item`
-- `menu-group`
-- `menu-checkbox-item`
-- `menu-radio-group`
-- `menu-radio-item`
-- `menu-sub`
-- `menu-separator`
+- `menu-trigger`, `data-name="menu-trigger"`
+- `menu-content`, `data-name="menu-content"`
+- `menu-item`, `data-name="menu-item"`
+- `menu-group`, `data-name="menu-group"`
+- `menu-checkbox-item`, `data-name="menu-checkbox-item"`
+- `menu-radio-group`, `data-name="menu-radio-group"`
+- `menu-radio-item`, `data-name="menu-radio-item"`
+- `menu-trigger`, `data-name="menu-sub"`
+- `menu-separator`, `data-name="menu-separator"`

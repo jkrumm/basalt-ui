@@ -93,9 +93,12 @@ describe('the one header menu holds every action the three controls offered', ()
     const checked = (): (string | null)[] =>
       SORT_ITEMS.map((name) => item(name).getAttribute('aria-checked'))
     expect(checked()).toEqual(['false', 'false', 'true'])
+    // a choice closes the menu: it opens again to read the tick
     fireEvent.click(item('Sort descending'))
+    fireEvent.click(headerButton('Amount (EUR)'))
     expect(checked()).toEqual(['false', 'true', 'false'])
     fireEvent.click(item('Sort ascending'))
+    fireEvent.click(headerButton('Amount (EUR)'))
     expect(checked()).toEqual(['true', 'false', 'false'])
   })
 

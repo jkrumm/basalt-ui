@@ -5,13 +5,15 @@ import { cn } from '../core/cn'
 import { ControlScopeProvider, scopeClass, useControlScope } from '../core/control-scope'
 import type { ControlScope } from '../core/control-scope'
 
+// A menu open in the group is a child too (`[popover]`): no rule here counts or styles it.
+//
 // Fused edges: each child after the first overlaps its neighbour's border by 1 px and squares the
 // corners it shares, so a row of three reads as one control with the outer radius only. A field
 // drawn inside a wrapper (`Input` with `start`, `NativeSelect`, `Select`) squares the box inside it too.
 const FUSE_X =
-  '[&>*:not(:first-child)]:-ms-px [&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>:not(:first-child)>*]:rounded-s-none [&>:not(:last-child)>*]:rounded-e-none'
+  '[&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:-ms-px [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:rounded-s-none [&>*:not([popover]):not(:nth-last-child(1_of_:not([popover])))]:rounded-e-none [&>:not([popover]):not(:nth-child(1_of_:not([popover])))>*]:rounded-s-none [&>:not([popover]):not(:nth-last-child(1_of_:not([popover])))>*]:rounded-e-none'
 const FUSE_Y =
-  '[&>*:not(:first-child)]:-mt-px [&>*:not(:first-child)]:rounded-t-none [&>*:not(:last-child)]:rounded-b-none'
+  '[&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:-mt-px [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:rounded-t-none [&>*:not([popover]):not(:nth-last-child(1_of_:not([popover])))]:rounded-b-none'
 // The stacking order of a fused row: the hovered child above its neighbours, an invalid border above
 // that, the focused child and its ring on top, so no neighbour paints over the edge that matters.
 const STACK =
@@ -20,7 +22,7 @@ const STACK =
 // A stacked secondary button has only a drop shadow in light, so the one below covers its neighbour's
 // edge; a hairline over each fused top edge keeps the buttons apart.
 const DIVIDE_Y =
-  '[&>*:not(:first-child)]:before:pointer-events-none [&>*:not(:first-child)]:before:absolute [&>*:not(:first-child)]:before:inset-x-0 [&>*:not(:first-child)]:before:top-0 [&>*:not(:first-child)]:before:h-px [&>*:not(:first-child)]:before:bg-border'
+  '[&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:before:pointer-events-none [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:before:absolute [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:before:inset-x-0 [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:before:top-0 [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:before:h-px [&>*:not([popover]):not(:nth-child(1_of_:not([popover])))]:before:bg-border'
 
 // A fused row of secondary buttons has only a drop shadow in light, so it reads as loose raised tiles.
 // An inset hairline on each child, 1 px apart under the overlap, is one shared line between neighbours

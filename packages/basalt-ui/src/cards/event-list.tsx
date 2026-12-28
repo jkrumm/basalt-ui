@@ -366,7 +366,10 @@ export function EventList(props: EventListProps): ReactElement {
   const standard = useStandardActions()
 
   return (
-    <div data-slot="event-list" className="@container min-w-0 [:where(&:only-child)]:h-full">
+    <div
+      data-slot="event-list"
+      className="@container min-w-0 [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full"
+    >
       <Card flush>
         <CardBand
           title={title}
@@ -576,7 +579,7 @@ function Row({
           onBlur: link.focus.leave,
         })}
       className={cn(
-        'relative flex min-h-14 items-start gap-3 py-1.5 data-popup-open:rounded-ctrl data-popup-open:bg-accent',
+        'relative flex min-h-14 items-start gap-3 py-1.5 data-open:rounded-ctrl data-open:bg-accent',
         arrived && 'animate-enter-item',
         actionable && 'focus-ring focus-visible:-outline-offset-2',
         link !== undefined && 'rounded-ctrl data-focused:bg-accent',

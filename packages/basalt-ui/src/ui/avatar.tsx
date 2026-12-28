@@ -45,15 +45,15 @@ export const avatarVariants = cva(
 export const avatarStackVariants = cva('inline-flex shrink-0 items-center', {
   variants: {
     size: {
-      xs: '[&>*]:ring-1 [&>*+*]:-ml-0.5',
-      sm: '[&>*]:ring-1 [&>*+*]:-ml-1',
-      md: '[&>*]:ring-2 [&>*+*]:-ml-1.5',
-      lg: '[&>*]:ring-2 [&>*+*]:-ml-2.5',
+      xs: '[&>*:not([popover])]:ring-1 [&>:not([popover])+:not([popover])]:-ml-0.5',
+      sm: '[&>*:not([popover])]:ring-1 [&>:not([popover])+:not([popover])]:-ml-1',
+      md: '[&>*:not([popover])]:ring-2 [&>:not([popover])+:not([popover])]:-ml-1.5',
+      lg: '[&>*:not([popover])]:ring-2 [&>:not([popover])+:not([popover])]:-ml-2.5',
     },
     ground: {
-      surface: '[&>*]:ring-surface',
-      card: '[&>*]:ring-card-face',
-      popover: '[&>*]:ring-popover',
+      surface: '[&>*:not([popover])]:ring-surface',
+      card: '[&>*:not([popover])]:ring-card-face',
+      popover: '[&>*:not([popover])]:ring-popover',
     },
   },
   defaultVariants: { size: 'sm', ground: 'surface' },

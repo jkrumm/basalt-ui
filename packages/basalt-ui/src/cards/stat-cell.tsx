@@ -395,7 +395,7 @@ export function StatCell(props: StatCellProps): ReactElement {
         className={cn(
           cardVariants({ flush: true }),
           root,
-          'px-(--basalt-card-edge) py-3 [:where(&:only-child)]:h-full [:where(&:only-child)]:min-h-fit',
+          'px-(--basalt-card-edge) py-3 [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:min-h-fit',
         )}
       >
         {inner}

@@ -266,11 +266,11 @@ describe('a popup chunk that fails', () => {
       render(<Card />)
       const card = screen.getByTestId('card')
       fireEvent.touchStart(card, { touches: [{ clientX: 5, clientY: 5 }] })
-      await waitFor(() => expect(card.hasAttribute('data-popup-open')).toBe(true), {
+      await waitFor(() => expect(card.hasAttribute('data-open')).toBe(true), {
         timeout: 2000,
       })
       fail(new Error('chunk'))
-      await waitFor(() => expect(card.hasAttribute('data-popup-open')).toBe(false))
+      await waitFor(() => expect(card.hasAttribute('data-open')).toBe(false))
     } finally {
       objectMenuChunk.load = load
     }

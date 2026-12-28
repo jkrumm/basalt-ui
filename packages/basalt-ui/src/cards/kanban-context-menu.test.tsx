@@ -38,7 +38,7 @@ describe('KanbanCard context menu', () => {
     await waitFor(() => expect(names().length).toBeGreaterThan(0))
     expect(names()).toEqual(fromButton)
     expect(fromButton).toContain('Open')
-    expect(root().hasAttribute('data-popup-open')).toBe(true)
+    expect(root().hasAttribute('data-open')).toBe(true)
   })
 
   test('Shift+F10 on the card opens it', async () => {

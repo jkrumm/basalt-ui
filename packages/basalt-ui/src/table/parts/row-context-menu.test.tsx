@@ -33,7 +33,7 @@ describe('DataTable row context menu', () => {
 
     const again = renderTable({ columns: [c.text('name'), c.actions(actions)] })
     const row = firstRow(again.container)
-    expect(row.hasAttribute('data-popup-open')).toBe(false)
+    expect(row.hasAttribute('data-open')).toBe(false)
     expect(fireEvent.contextMenu(row, { clientX: 30, clientY: 40 })).toBe(false)
     await settled()
     // The right click lists the row's actions, then the standard items: Open, as a click on the row.
@@ -41,7 +41,7 @@ describe('DataTable row context menu', () => {
     expect(screen.getByRole('menuitem', { name: 'Archive' }).hasAttribute('data-disabled')).toBe(
       true,
     )
-    expect(firstRow(again.container).hasAttribute('data-popup-open')).toBe(true)
+    expect(firstRow(again.container).hasAttribute('data-open')).toBe(true)
   })
 
   test('Shift+F10 on the focused row opens it', async () => {

@@ -103,7 +103,7 @@ export function RelationshipCard({
     <div
       data-slot="relationship-card"
       data-context-trigger=""
-      className="flex min-w-0 flex-col [:where(&:only-child)]:h-full"
+      className="flex min-w-0 flex-col [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full"
     >
       <ActionRunScope>
         <TargetMenu

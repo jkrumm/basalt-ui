@@ -123,6 +123,13 @@ export const drag: DragLike = {
       adapter.draggable({
         element,
         ...(handle === undefined ? {} : { dragHandle: handle }),
+        // A menu is drawn inside its item: a press in it selects text or a row, never drags the item.
+        canDrag: ({ input }) => {
+          const popup = document
+            .elementFromPoint(input.clientX, input.clientY)
+            ?.closest('[popover]')
+          return popup === null || popup === undefined || !element.contains(popup)
+        },
         getInitialData: () => ({ ...data }),
         onGenerateDragPreview({ nativeSetDragImage, location }) {
           if (tilt !== true) return

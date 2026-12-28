@@ -128,10 +128,10 @@ const OVERLAYS =
   '[data-slot="peek"],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog:modal'
 
 /**
- * A control inside a marked row (a link, a checkbox, a menu in a portal) keeps its click to itself,
- * and so does a definition's panel: a popup, though it sits in the row's DOM.
+ * A control inside a marked row (a link, a checkbox, a menu) keeps its click to itself, and so does
+ * a definition's panel: popups, though they sit in the row's DOM.
  */
-const CONTROLS = `a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"],[data-info-panel],${LIST_POPUP}`
+const CONTROLS = `a[href],button,input,select,textarea,label,summary,[role="button"],[role="checkbox"],[role="menuitem"],[role="switch"],[role="menu"],[data-info-panel],${LIST_POPUP}`
 
 function isOwnClick({ target, currentTarget }: FocusClick): boolean {
   if (!(target instanceof Element) || !(currentTarget instanceof Element)) return true

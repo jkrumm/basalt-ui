@@ -154,11 +154,13 @@ export function RichTooltip({
 const NAVIGATION_KEY = /^(Tab|Home|End|Arrow(Up|Down|Left|Right))$/
 
 /** What a trigger carries while its panel is open. */
-const PANEL_ATTRIBUTES = ['aria-expanded', 'data-popup-open']
+const PANEL_ATTRIBUTES = ['aria-expanded', 'data-popup-open', 'data-open']
 
-/** Whether a control inside `wrapper` has its panel open. A portalled panel is not inside it. */
+/** Whether a control inside `wrapper` has its panel open. A context menu's area has no `aria-expanded`. */
 const panelOpen = (wrapper: Element): boolean =>
-  wrapper.querySelector('[aria-expanded="true"], [data-popup-open]') !== null
+  wrapper.querySelector(
+    '[aria-expanded="true"], [data-popup-open], [data-slot="context-menu-trigger"][data-open]',
+  ) !== null
 
 /**
  * Whether `node` is in `wrapper`'s own DOM. React bubbles events out of the child's portals, so a

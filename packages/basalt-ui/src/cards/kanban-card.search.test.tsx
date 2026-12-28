@@ -38,8 +38,8 @@ async function openTags(entries: MenuEntry[]): Promise<void> {
   const trigger = document.querySelector<HTMLButtonElement>('[data-slot="kanban-menu"]')!
   fireEvent.pointerEnter(trigger)
   fireEvent.click(trigger)
-  await waitFor(() => expect(document.querySelector('[data-slot="menu-sub"]')).not.toBeNull())
-  const sub = document.querySelector<HTMLElement>('[data-slot="menu-sub"]')!
+  await waitFor(() => expect(document.querySelector('[data-name="menu-sub"]')).not.toBeNull())
+  const sub = document.querySelector<HTMLElement>('[data-name="menu-sub"]')!
   sub.focus()
   fireEvent.keyDown(sub, { key: 'ArrowRight' })
   await waitFor(() => expect(rows()).not.toEqual([]))
@@ -67,6 +67,40 @@ describe('KanbanCard submenu search', () => {
     await waitFor(() => expect(rows()).toEqual(['Errand']))
     fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() => expect(ran).toEqual(['Errand']))
+  })
+
+  test('the highlighted row is scrolled into its list', async () => {
+    const scrolled: string[] = []
+    const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView')
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this.textContent ?? '')
+    }
+    try {
+      await openTags(menu([], { search: true }))
+      fireEvent.keyDown(field()!, { key: 'ArrowDown' })
+      expect(scrolled).toContain('Home')
+
+      // a new match list starts at its top again
+      const list = document.querySelector<HTMLElement>('[role="group"][aria-label="Tags"]')!
+      list.scrollTop = 40
+      await type('o')
+      expect(list.scrollTop).toBe(0)
+    } finally {
+      if (own === undefined) delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView
+      else Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', own)
+    }
+  })
+
+  test('a submenu opened again starts unfiltered', async () => {
+    await openTags(menu([], { search: true }))
+    const input = await type('err')
+    input.setSelectionRange(0, 0)
+    fireEvent.keyDown(input, { key: 'ArrowLeft' })
+    await waitFor(() => expect(field()).toBeNull())
+    const sub = document.querySelector<HTMLElement>('[data-name="menu-sub"]')!
+    sub.focus()
+    fireEvent.keyDown(sub, { key: 'ArrowRight' })
+    await waitFor(() => expect(field()?.value).toBe(''))
   })
 
   test('the arrows move over the matches while the field keeps the focus', async () => {

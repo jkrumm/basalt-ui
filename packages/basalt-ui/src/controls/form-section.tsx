@@ -198,7 +198,7 @@ export function FormSection({
         >
           <div
             data-slot="form-section-body"
-            className="flex min-w-0 flex-col *:min-w-0 *:border-b *:border-border *:px-5 *:py-3.5 *:last:border-b-0"
+            className="flex min-w-0 flex-col [&>*:not([popover])]:min-w-0 [&>*:not([popover])]:border-b [&>*:not([popover])]:border-border [&>*:not([popover])]:px-5 [&>*:not([popover])]:py-3.5 [&>:nth-last-child(1_of_:not([popover]))]:border-b-0"
           >
             {loading ? (
               LOADING_ROWS.map((row) => <LoadingRow key={row} />)

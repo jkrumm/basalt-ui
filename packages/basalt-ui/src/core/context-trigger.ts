@@ -83,8 +83,8 @@ const hitOf = (e: Evt): ContextHit | null =>
   inside(e) ? { target: e.target as Element, host: e.currentTarget as Element } : null
 
 /**
- * The event is this trigger's: it came from inside its own DOM (not a portalled popup that bubbles
- * to it), and no more specific trigger sits between the target and it. A card that holds a table
+ * The event is this trigger's: it came from inside its own DOM (not a popup drawn in it or one that
+ * bubbles to it), and no more specific trigger sits between the target and it. A card that holds a table
  * with row menus yields to the row; a trigger that opted out marks nothing, so the card still answers.
  */
 const inside = (e: Evt): boolean => {
@@ -94,8 +94,10 @@ const inside = (e: Evt): boolean => {
   }
   // A definition's panel is a popup like a portalled one, though it sits in the host's DOM (a column head).
   if (target.closest('[data-info-panel]') !== null) return false
-  // A list popup is drawn inside whatever holds its trigger; its options are not the host's surface.
+  // A list or menu popup is drawn inside whatever holds its trigger; its rows are not the host's surface.
   if (target.closest(LIST_POPUP) !== null) return false
+  const menu = target.closest('[data-slot="menu-content"]')
+  if (menu !== null && menu !== host && host.contains(menu)) return false
   const nearest = target.closest('[data-context-trigger]')
   return nearest === null || nearest === host || !host.contains(nearest)
 }

@@ -793,7 +793,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
         {([visible]) => (
           // The card's height is fixed here, so a long meta line does not wrap.
           <div
-            className="h-(--board-row) pb-2.5 *:h-full **:data-[slot=kanban-meta]:line-clamp-1"
+            className="h-(--board-row) pb-2.5 [&>*:not([popover])]:h-full **:data-[slot=kanban-meta]:line-clamp-1"
             style={rowHeight}
           >
             {renderAt(visible!.index)}

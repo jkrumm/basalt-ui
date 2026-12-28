@@ -413,6 +413,53 @@ describe('Tree keys and menus', () => {
     }
   })
 
+  test("a row's menu is drawn outside the element the tree takes keys from", async () => {
+    render(<Plain />)
+    await act(async () =>
+      fireEvent.click(document.querySelector<HTMLElement>('[aria-label="Actions for Areas"]')!),
+    )
+    const frame = screen.getByRole('tree').closest('[role="presentation"]')!
+    expect(frame.contains(screen.getByRole('menu'))).toBe(false)
+    await act(async () =>
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Enter', code: 'Enter' }),
+    )
+    expect(expandedOf()).toBe('false')
+  })
+
+  test('a router link chosen in a row menu closes it', async () => {
+    // a link that prevents the default before it runs the handler it was given: the menu then
+    // closes from a `window` listener, which the row's wrapper must let the event reach
+    const Router: LinkComponent = ({ href, match: _match, onClick, children, ...rest }) => (
+      <a
+        {...rest}
+        href={typeof href === 'string' ? href : ''}
+        onClick={(event) => {
+          event.preventDefault()
+          ;(onClick as ((event: React.MouseEvent) => void) | undefined)?.(event)
+        }}
+      >
+        {children}
+      </a>
+    )
+    render(
+      <LinkContext value={Router}>
+        <Tree<N>
+          label="Notes"
+          header={false}
+          items={NODES}
+          itemLabel={(n) => n.id}
+          itemChildren={(n) => n.children}
+          actions={() => [{ id: 'go', label: 'Open page', href: inAppHref('/notes') }]}
+        />
+      </LinkContext>,
+    )
+    await act(async () =>
+      fireEvent.click(document.querySelector<HTMLElement>('[aria-label="Actions for Areas"]')!),
+    )
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: 'Open page' })))
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  })
+
   test('multiple selection keeps Enter and Space from flipping a folder', async () => {
     render(<Plain selection="multiple" />)
     await press(itemOf('Areas'), 'Enter')

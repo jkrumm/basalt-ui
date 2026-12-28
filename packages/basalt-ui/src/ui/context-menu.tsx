@@ -1,24 +1,32 @@
-import { Menu as BaseMenu } from '@base-ui/react/menu'
-import { useRender } from '@base-ui/react/use-render'
+import { renderElement } from '@ui-sdk/react/primitive'
+import type { RenderProp } from '@ui-sdk/react/primitive'
 import { createContext, use, useMemo, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
-import { ControlScopeProvider } from '../core/control-scope'
 import { useContextTrigger } from '../core/context-trigger'
-import { usePopupLandmark } from '../core/popup-landmark'
+import { popupHostFor, stopAtPopup } from '../core/popup-events'
 import type { ContextHit, ContextPoint } from '../core/context-trigger'
-import { menuContentVariants } from './menu'
+import { Menu, MenuContent } from './menu'
 import type { MenuContentProps } from './menu'
+import { OverlayProvider } from './overlay-presenter'
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const contextMenuParts = ['context-menu-trigger', 'context-menu-content'] as const
+/**
+ * Each part's `data-name` to the `data-slot` its element carries: the content's is UI SDK's. Read
+ * by the generator for `SLOTS` and `UI_SDK_PARTS`.
+ */
+export const contextMenuParts = {
+  'context-menu-trigger': 'context-menu-trigger',
+  'context-menu-content': 'menu-content',
+} as const
 
 type ContextMenuState = {
   open: boolean
   /** Where the last open happened; `null` until the first, which is also when the popup mounts. */
   at: ContextPoint | null
   disabled: boolean
-  openAt(at: ContextPoint): void
+  /** Where the popup renders when its place in the tree cannot hold one (a table row's). */
+  container: Element | null
+  openAt(at: ContextPoint, host: Element): void
   setOpen(open: boolean): void
 }
 
@@ -40,7 +48,9 @@ export type ContextMenuProps = {
   onOpenChange?: ((open: boolean) => void) | undefined
 }
 
-export type ContextMenuTriggerProps = Omit<useRender.ComponentProps<'div'>, 'className'> & {
+export type ContextMenuTriggerProps = Omit<ComponentProps<'div'>, 'className'> & {
+  /** The element to draw in place of the `div`, or a function of the trigger's props. */
+  render?: RenderProp | undefined
   /** Layout only (`w-full`, `mt-2`). */
   className?: string | undefined
   /**
@@ -53,32 +63,11 @@ export type ContextMenuTriggerProps = Omit<useRender.ComponentProps<'div'>, 'cla
 export type ContextMenuContentProps = Omit<MenuContentProps, 'anchor' | 'container'>
 
 /**
- * The popup's way to name the pointer: a zero-size rect at the point, stable while the point holds
- * so the positioner does not re-measure on every render.
- */
-function useVirtualAnchor(at: ContextPoint | null): { getBoundingClientRect: () => DOMRect } {
-  const x = at?.x ?? 0
-  const y = at?.y ?? 0
-  return useMemo(
-    () => ({ getBoundingClientRect: () => DOMRect.fromRect({ x, y, width: 0, height: 0 }) }),
-    [x, y],
-  )
-}
-
-/** Focus the first enabled row once the popup is on screen, the way a keyboard open does. */
-function focusFirstItem(popup: HTMLElement | null): void {
-  if (popup === null) return
-  requestAnimationFrame(() => {
-    popup.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')?.focus()
-  })
-}
-
-/**
  * The same list of actions as a part's "..." button, opened where the pointer is. Right click,
  * a long press on touch, and Shift+F10 or the context-menu key on the focused part open it; a
  * modifier right click (Shift), and a right click inside a text field, in prose or code within the
  * trigger, or on selected text keep the browser's menu.
- * While it is open the trigger carries `data-popup-open`, which a part styles as selected. The
+ * While it is open the trigger carries `data-open`, which a part styles as selected. The
  * popup mounts on the first open, so a closed one costs a state hook and a few handlers.
  *
  * Compose the items from `MenuItem`, `MenuGroup` and `MenuSeparator` in `basalt-ui/ui/menu`, built
@@ -104,12 +93,15 @@ export function ContextMenu({
 }: ContextMenuProps): ReactElement {
   const [open, setOpen] = useState(defaultOpen)
   const [at, setAt] = useState<ContextPoint | null>(defaultOpen ? { x: 0, y: 0 } : null)
+  const [container, setContainer] = useState<Element | null>(null)
   const state = useMemo<ContextMenuState>(
     () => ({
       open,
       at,
       disabled,
-      openAt: (point) => {
+      container,
+      openAt: (point, host) => {
+        setContainer(popupHostFor(host))
         setAt(point)
         setOpen(true)
         onOpenChange?.(true)
@@ -119,7 +111,7 @@ export function ContextMenu({
         onOpenChange?.(next)
       },
     }),
-    [open, at, disabled, onOpenChange],
+    [open, at, disabled, container, onOpenChange],
   )
   return <ContextMenuContext value={state}>{children}</ContextMenuContext>
 }
@@ -141,21 +133,22 @@ export function ContextMenuTrigger({
   const trigger = useContextTrigger({
     onOpen: (at, hit) => {
       onMenuHit?.(hit)
-      state.openAt(at)
+      state.openAt(at, hit.host)
     },
     disabled: state.disabled,
   })
-  return useRender({
-    render,
-    defaultTagName: 'div',
-    props: {
+  return renderElement(
+    'div',
+    {
       ...trigger,
       ...props,
       'data-slot': 'context-menu-trigger',
-      'data-popup-open': state.open ? '' : undefined,
+      'data-name': 'context-menu-trigger',
+      'data-open': state.open ? '' : undefined,
       className: cn(className),
     },
-  })
+    render,
+  )
 }
 
 /**
@@ -172,45 +165,41 @@ export function ContextMenuContent({
   alignOffset = 2,
   className,
   children,
+  onClick,
+  onKeyDown,
   ...props
 }: ContextMenuContentProps): ReactElement | null {
   const state = useContextMenuState('ContextMenuContent')
-  const landmark = usePopupLandmark('base.popup.menu')
-  const anchor = useVirtualAnchor(state.at)
   if (state.at === null) return null
   return (
-    <BaseMenu.Root open={state.open} onOpenChange={state.setOpen}>
-      <ControlScopeProvider value={null}>
-        <BaseMenu.Portal {...landmark}>
-          <BaseMenu.Positioner
-            anchor={anchor}
-            side={side}
-            align={align}
-            sideOffset={sideOffset}
-            alignOffset={alignOffset}
-            className="z-overlay outline-none"
-          >
-            <BaseMenu.Popup
-              {...props}
-              // The popup is portalled but React still bubbles its events to the trigger's tree: a
-              // click or a key in it must not reach the row or card it opens from.
-              onClick={(event) => {
-                props.onClick?.(event)
-                event.stopPropagation()
-              }}
-              onKeyDown={(event) => {
-                props.onKeyDown?.(event)
-                event.stopPropagation()
-              }}
-              ref={focusFirstItem}
-              data-slot="context-menu-content"
-              className={cn(menuContentVariants(), className)}
-            >
-              {children}
-            </BaseMenu.Popup>
-          </BaseMenu.Positioner>
-        </BaseMenu.Portal>
-      </ControlScopeProvider>
-    </BaseMenu.Root>
+    // a context menu is a popover everywhere, also inside a sheet
+    <OverlayProvider value={null}>
+      <Menu open={state.open} onOpenChange={state.setOpen} present="popup">
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the handlers stop the popup's events at its edge; UI SDK gives the element its menu role */}
+        <MenuContent
+          data-name="context-menu-content"
+          {...props}
+          anchor={state.at}
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
+          alignOffset={alignOffset}
+          {...(state.container !== null && { container: state.container })}
+          // React bubbles the popup's events to the trigger's tree: a click or a key in it must
+          // not reach the row or card it opens from.
+          onClick={(event) => {
+            onClick?.(event)
+            stopAtPopup(event)
+          }}
+          onKeyDown={(event) => {
+            onKeyDown?.(event)
+            event.stopPropagation()
+          }}
+          {...(className !== undefined && { className })}
+        >
+          {children}
+        </MenuContent>
+      </Menu>
+    </OverlayProvider>
   )
 }

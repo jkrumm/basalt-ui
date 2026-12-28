@@ -306,7 +306,7 @@ describe('option-list', () => {
 
 // == file: ui-context-menu ==
 describe('ui-context-menu', () => {
-  const POPUP = '[data-slot="context-menu-content"]'
+  const POPUP = '[data-name="context-menu-content"]'
   const byId = (id: string): string => `[data-testid="${id}"]`
 
   async function open(viewport: Viewport): Promise<Frame> {
@@ -333,6 +333,33 @@ describe('ui-context-menu', () => {
   const background = ({ doc, win }: Frame, selector: string): string =>
     win.getComputedStyle(doc.querySelector(selector)!).backgroundColor
 
+  describe('an open popup beside its trigger', () => {
+    test('leaves a fused group and an only card as they are', async () => {
+      const frame = await open(DESKTOP_1440)
+      const { doc, win } = frame
+      const shape = () => {
+        const corner = win.getComputedStyle(doc.querySelector(byId('cm-last'))!)
+        return {
+          radius: [corner.borderTopLeftRadius, corner.borderTopRightRadius],
+          card: boxOf(frame, byId('cm-card')).height,
+        }
+      }
+      const closed = shape()
+      expect(closed.radius[0]).toBe('0px')
+      expect(closed.card).toBeGreaterThan(90)
+
+      await at(byId('cm-last')).click()
+      await shownNow(frame, '[role="menu"]')
+      expect(shape()).toEqual(closed)
+
+      await userEvent.keyboard('{Escape}')
+      await gone(frame, '[role="menu"]')
+      await at(byId('cm-card')).click({ button: 'right' })
+      await shownNow(frame, POPUP)
+      expect(shape()).toEqual(closed)
+    })
+  })
+
   describe('ContextMenu', () => {
     for (const viewport of [DESKTOP_1440, PHONE]) {
       describe(`${viewport.name} ${viewport.width}`, () => {
@@ -356,7 +383,7 @@ describe('ui-context-menu', () => {
           expect(Math.abs(popup.y - pointer.y)).toBeLessThanOrEqual(6)
           const after = background(frame, byId('cm-row'))
           expect(after).not.toBe(before)
-          expect(frame.doc.querySelector(byId('cm-row'))!.getAttribute('data-popup-open')).toBe('')
+          expect(frame.doc.querySelector(byId('cm-row'))!.getAttribute('data-open')).toBe('')
         })
 
         test('near the corner the popup flips and stays inside the viewport', async () => {

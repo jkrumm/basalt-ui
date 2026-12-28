@@ -49,7 +49,7 @@ function GalleryCard<T>({
       data-slot="table-gallery-card"
       data-selected={ticked ? '' : undefined}
       className={cn(
-        'group/gallery relative min-w-0 p-px data-popup-open:*:bg-accent',
+        'group/gallery relative min-w-0 p-px data-open:*:bg-accent',
         model.activation.kind !== 'none' &&
           'transition-transform duration-fast ease-standard hover:-translate-y-0.5 motion-reduce:transition-none',
       )}

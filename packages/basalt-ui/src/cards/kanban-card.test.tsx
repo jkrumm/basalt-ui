@@ -129,8 +129,10 @@ describe('KanbanCard menu', () => {
 
   test('every item sends one Move: in-column by one, another column appended at its count', async () => {
     draw(movable(1))
-    const items = await open().then(() => [...document.querySelectorAll('[role="menuitem"]')])
     for (const label of ['Move up', 'Move down', 'Move to Doing', 'Move to Done']) {
+      // an item closes the menu: each one opens it again
+      await open()
+      const items = [...document.querySelectorAll('[role="menuitem"]')]
       fireEvent.click(items.find((el) => el.textContent === label)!)
     }
     expect(moves).toEqual([

@@ -2359,6 +2359,160 @@
       "manual": true,
       "note": "The message key base.otp.character is gone; base.number.decrease and base.number.increase name the stepper buttons. Only for an app that writes messages of its own.",
       "verify": "tsc"
+    },
+    {
+      "id": "ui-menu-sub-slot",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu#MenuSub",
+      "to": "data-slot=\"menu-trigger\" (data-name=\"menu-sub\")",
+      "note": "data-slot=\"menu-sub\" is gone: UI SDK marks the row that opens a submenu as a menu trigger; data-name=\"menu-sub\" tells it from the menu's own trigger",
+      "verify": "run basalt-ui lint and the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-open-attr",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu",
+      "to": "data-open",
+      "note": "a menu's trigger, a submenu row, and a row, card or cell whose menu is open (right click, long press, the context-menu key or its \"...\" button) carry data-open, not data-popup-open. Popovers, tooltips and an info hint still write data-popup-open",
+      "verify": "run basalt-ui lint and the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-radio-value",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu#MenuRadioGroup",
+      "to": "a string value",
+      "note": "MenuRadioGroup value, defaultValue and MenuRadioItem value are strings; a number or object is kept in your own map",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-removed-props",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu",
+      "to": "none",
+      "note": "gone, by part. Menu: disabled (disable the trigger), highlightItemOnHover, onItemHighlighted, orientation, closeParentOnEsc, actionsRef, handle, triggerId, defaultTriggerId (a controller replaces them) and children as a function of the trigger's payload. MenuContent and ContextMenuContent: collisionAvoidance (the popup flips and shifts by itself). MenuTrigger: handle, openOnHover, delay, closeDelay, nativeButton. MenuSub: openOnHover, delay, closeDelay, nativeButton (a submenu always opens on hover). MenuItem, MenuCheckboxItem, MenuRadioItem: nativeButton. MenuSeparator: orientation. The DOM onChange of every part but the root and the separator, the DOM onSelect of MenuTrigger, MenuSub, MenuRadioGroup and the checkbox and radio rows, and the value attribute of MenuTrigger",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-value-types",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu",
+      "to": "UI SDK's value types",
+      "note": "narrower values. MenuContent and ContextMenuContent: container takes an element or a DocumentFragment, not a ref (keep the element in state); sideOffset and alignOffset (also on MenuSub) are numbers, not functions; finalFocus as a function gets UI SDK's arguments; anchor is an element, selector, point, virtual rect or ref, not a function. MenuItem onSelect is UI SDK's select event, (event, details), not the DOM text-selection event. Menu children is a node, not a function of a payload. A style or render function gets UI SDK's state. Under exactOptionalPropertyTypes these no longer take an explicit undefined: Menu open, defaultOpen and onOpenChangeComplete, MenuTrigger disabled, MenuCheckboxItem checked and defaultChecked, the items' label, MenuSeparator id: leave the key out instead",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-events",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu#Menu.onOpenChange",
+      "to": "UI SDK's reasons and details",
+      "note": "onOpenChange(open, details): details.cancel() is as before, the reasons are UI SDK's (trigger-press, item-press, outside-press, escape-key, focus-out), and onCheckedChange's details names the item in value",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-modal",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu#Menu.modal",
+      "to": "modal={true} where the page must not scroll",
+      "note": "a menu no longer locks page scroll by default: an outside press only closes it",
+      "verify": "look at the menu",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-render-state",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu",
+      "to": "UI SDK's state and part types",
+      "note": "a render or className function gets UI SDK's state (highlighted, disabled, checked) instead of Base UI's; MenuContent finalFocus keeps taking a ref, anchor keeps taking a ref, element or virtual rect",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-render-prop",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/card#Card.render",
+      "to": "an element, or UI SDK's render function",
+      "note": "render on Card and ContextMenuTrigger takes UI SDK's render prop (basalt no longer uses Base UI's useRender): an element works as before, a function gets the props and no second Base UI state argument",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-context-menu-slot",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/context-menu#ContextMenuContent",
+      "to": "data-slot=\"menu-content\" (data-name=\"context-menu-content\")",
+      "note": "data-slot=\"context-menu-content\" is gone: the popup is a UI SDK menu; data-name=\"context-menu-content\" tells it from a \"...\" menu",
+      "verify": "run basalt-ui lint and the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-in-place",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu",
+      "to": "the popup is drawn where its trigger stands, in the top layer",
+      "note": "menus and context menus are no longer portalled to document.body: a descendant CSS selector, a contains() check or a native key or click listener around a trigger now sees the open menu too, and a MenuContent stands inside whatever element holds it, so a parent rule such as :only-child, :last-child or `> *` counts the open popup (skip it with :not([popover])); pass container to draw it elsewhere",
+      "verify": "open each menu that sits in a list, a table or a widget with its own listeners",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-parts-export",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu#menuParts",
+      "to": "an object from the part's name to its data-slot",
+      "note": "only for code that reads the list: use Object.keys(menuParts)",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-context-menu-parts-export",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/context-menu#contextMenuParts",
+      "to": "an object from the part's name to its data-slot",
+      "note": "only for code that reads the list: use Object.keys(contextMenuParts)",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-menu-test-shims",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/menu",
+      "to": "installDomShims() in the test preload",
+      "note": "only for tests that open a menu (a Menu or ContextMenu, or the \"...\" and right-click menus of tables, cards and the tree): it is a popover, which jsdom hides without the shims",
+      "verify": "run the tests",
+      "manual": true
     }
   ],
   "tokens": {
@@ -2557,6 +2711,16 @@
       "since": "next",
       "from": "[data-slot=\"one-time-code-slot\"]",
       "to": "[data-slot=\"otp-input-slot\"]"
+    },
+    {
+      "since": "next",
+      "from": "data-slot=\"menu-sub\"",
+      "to": "data-name=\"menu-sub\""
+    },
+    {
+      "since": "next",
+      "from": "data-slot=\"context-menu-content\"",
+      "to": "data-name=\"context-menu-content\""
     }
   ],
   "rules": []

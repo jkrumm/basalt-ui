@@ -321,7 +321,7 @@ export function FormGroupRow({
         <CollapsibleContent keepMounted hiddenUntilFound className="-mx-1 data-open:-mb-1">
           <div
             data-slot="form-group-row-panel"
-            className="mx-1 mt-3.5 mb-1 flex min-w-0 flex-col border-t border-border *:min-w-0 *:border-b *:border-border *:py-3 *:last:border-b-0 *:last:pb-0"
+            className="mx-1 mt-3.5 mb-1 flex min-w-0 flex-col border-t border-border [&>*:not([popover])]:min-w-0 [&>*:not([popover])]:border-b [&>*:not([popover])]:border-border [&>*:not([popover])]:py-3 [&>:nth-last-child(1_of_:not([popover]))]:border-b-0 [&>:nth-last-child(1_of_:not([popover]))]:pb-0"
           >
             <FormFieldLayoutContext value="row">{children}</FormFieldLayoutContext>
           </div>

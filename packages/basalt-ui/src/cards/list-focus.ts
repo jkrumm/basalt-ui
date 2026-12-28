@@ -291,7 +291,7 @@ export function linkedList(
       const to = event.relatedTarget
       if (to instanceof Node && event.currentTarget.contains(to)) return
       // The cursor row's menu takes focus into its popup; the cursor stays for when it comes back.
-      if (event.currentTarget.querySelector(':scope > li[data-popup-open]') !== null) return
+      if (event.currentTarget.querySelector(':scope > li[data-open]') !== null) return
       clear()
     },
     onPointerLeave: (event) => {

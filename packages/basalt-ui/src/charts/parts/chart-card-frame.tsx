@@ -20,7 +20,7 @@ import { ErrorDot } from '../../core/error-dot'
 
 /** The card surface (`cardVariants({ flush: true })` of `ui/card`, which this closure cannot import). */
 export const SURFACE =
-  'flex flex-col overflow-clip rounded-card bg-card-face p-0 text-foreground shadow-card data-popup-open:bg-accent [--basalt-card-edge:1rem] @max-regular:[--basalt-card-edge:0.75rem] [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]'
+  'flex flex-col overflow-clip rounded-card bg-card-face p-0 text-foreground shadow-card data-open:bg-accent [--basalt-card-edge:1rem] @max-regular:[--basalt-card-edge:0.75rem] [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]'
 
 const ACTION =
   'relative inline-flex h-6 items-center rounded-ctrl bg-secondary px-2 text-xs font-medium text-foreground shadow-raised hover:bg-accent focus-ring after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 pointer-coarse:after:min-h-11'

@@ -13,6 +13,8 @@ export type ListSheetProps = {
   portal?: ComponentType<{ container: HTMLElement; className?: string; children?: ReactNode }>
   /** What takes the focus when the sheet closes, for a list whose own library does not return it. */
   finalFocus?: (() => HTMLElement | null) | undefined
+  /** What takes the focus when the sheet opens, for a list that does not take it itself. */
+  initialFocus?: (() => HTMLElement | null) | undefined
   children: ReactNode
 }
 

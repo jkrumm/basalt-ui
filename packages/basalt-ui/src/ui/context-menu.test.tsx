@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test, jest } from 'bun:test'
 import { LONG_PRESS_MS } from '../core/context-trigger'
 import {
@@ -8,6 +8,7 @@ import {
   contextMenuParts,
 } from './context-menu'
 import { MenuItem } from './menu'
+import { RichTooltip } from '../core/rich-tooltip'
 
 afterEach(() => {
   cleanup()
@@ -37,12 +38,26 @@ const items = (): string[] =>
   [...document.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent ?? '')
 
 describe('context-menu module', () => {
-  test('the portal is a named landmark', () => {
+  test("a list row's popup is drawn beside the list, in the top layer", () => {
     const { getByTestId } = render(<Fixture />)
     fireEvent.contextMenu(getByTestId('label'))
-    const region = document.querySelector('[role="region"][aria-label="Menu popup"]')
-    expect(region).not.toBeNull()
-    expect(region?.querySelector('[role="menu"]')).not.toBeNull()
+    const popup = document.querySelector('[role="menu"]')
+    expect(popup?.getAttribute('popover')).not.toBeNull()
+    const list = getByTestId('label').closest('[data-slot="context-menu-trigger"]')?.parentElement
+    expect(popup?.parentElement).toBe(list?.parentElement ?? null)
+  })
+
+  test('a RichTooltip around the area closes when the menu opens', async () => {
+    const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
+    const { getByTestId } = render(
+      <RichTooltip title="Invoice" delay={0}>
+        <Fixture />
+      </RichTooltip>,
+    )
+    fireEvent.pointerOver(getByTestId('label'))
+    await waitFor(() => expect(tip()).not.toBeNull())
+    await act(async () => void fireEvent.contextMenu(getByTestId('label')))
+    await waitFor(() => expect(tip()).toBeNull())
   })
 
   test('closed, it renders its trigger element and no popup', () => {
@@ -50,7 +65,7 @@ describe('context-menu module', () => {
     const trigger = document.querySelector('[data-slot="context-menu-trigger"]')
     expect(trigger?.tagName).toBe('LI')
     expect(document.querySelector('[role="menu"]')).toBeNull()
-    expect(trigger?.hasAttribute('data-popup-open')).toBe(false)
+    expect(trigger?.hasAttribute('data-open')).toBe(false)
   })
 
   test('a right click opens the items and marks the trigger while it is open', () => {
@@ -59,10 +74,10 @@ describe('context-menu module', () => {
     expect(allowed).toBe(false)
     expect(items()).toEqual(['Rename', 'Delete'])
     expect(
-      document.querySelector('[data-slot="context-menu-trigger"]')?.hasAttribute('data-popup-open'),
+      document.querySelector('[data-slot="context-menu-trigger"]')?.hasAttribute('data-open'),
     ).toBe(true)
-    expect(document.querySelector('[data-slot="context-menu-content"]')).not.toBeNull()
-    for (const slot of contextMenuParts) {
+    expect(document.querySelector('[data-name="context-menu-content"]')).not.toBeNull()
+    for (const slot of Object.values(contextMenuParts)) {
       expect(document.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
     }
   })

@@ -224,6 +224,29 @@ describe('list overlays on a phone', () => {
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
     })
 
+    test('a sheet menu opened by keyboard hands each sheet the focus', async () => {
+      const page = await open(PHONE, 'coarse')
+      const focusIn = (role: string): Promise<unknown> =>
+        page.raw.waitForFunction(
+          (wanted) => document.activeElement?.closest(`[role="${wanted}"]`) !== null,
+          role,
+        )
+      await page.raw.focus(MENU_TRIGGER)
+      await page.raw.keyboard.press('Enter')
+      await focusIn('menu')
+      await page.raw.keyboard.press('ArrowDown')
+      await page.raw.waitForFunction(() => document.activeElement?.textContent === 'Move to')
+      await page.raw.keyboard.press('ArrowRight')
+      await page.raw.waitForFunction((sel) => document.querySelectorAll(sel).length === 2, SHEET)
+      await page.raw.waitForFunction(
+        (sel) =>
+          [...document.querySelectorAll(sel)][1]
+            ?.querySelector('[role="menu"]')
+            ?.contains(document.activeElement) === true,
+        SHEET,
+      )
+    })
+
     test('axe passes with the action sheet open', async () => {
       const page = await open(PHONE, 'coarse')
       await page.raw.tap(MENU_TRIGGER)
@@ -442,6 +465,25 @@ describe('list overlays on a phone', () => {
   })
 
   describe('1440 fine: the anchored popup', () => {
+    test('a Menu with no `align` is centred on its trigger', async () => {
+      const page = await open(DESKTOP_1440, 'fine')
+      const trigger = '[data-testid="us-menu"] button'
+      await page.raw.click(trigger)
+      await page.raw.waitForSelector('[data-slot="menu-content"]')
+      await page.settle()
+      const { placed, wanted } = await page.raw.evaluate((sel) => {
+        const trigger = document.querySelector(sel)!.getBoundingClientRect()
+        const menu = document.querySelector('[data-slot="menu-content"]')!.getBoundingClientRect()
+        const centred = trigger.left + trigger.width / 2 - menu.width / 2
+        // the collision padding keeps it 8px inside the window
+        return {
+          placed: menu.left,
+          wanted: Math.min(Math.max(centred, 8), window.innerWidth - 8 - menu.width),
+        }
+      }, trigger)
+      expect(Math.abs(placed - wanted)).toBeLessThan(1)
+    })
+
     test('a Select opens the popup, no sheet', async () => {
       const page = await open(DESKTOP_1440, 'fine')
       await page.raw.click(TRIGGER('us-select'))

@@ -3,21 +3,26 @@
  * action that carries a tick. It is imported by the lazily loaded popup alone, so a table, a tree or a
  * nav that draws `actionMenuItems` pays nothing for the submenu or the checkbox row.
  */
-import { Fragment, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { confirmsComposition } from './commit-key'
+import { foldText } from './list/rank'
+import { Fragment, use, useId, useState } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
 import { actionEnabled, isSubmenu } from './action'
 import type { CheckedAction, MenuEntry, SubmenuAction } from './action'
 import { actionMenuItems } from './action-menu-items'
+import { useActionRun } from './action-run-context'
 import { AppLink } from './link'
+import type { LinkHref } from './ports'
 import { LabelText } from './label-text'
 import { readLabel } from './label'
 import { common } from './messages/common'
 import { select } from './messages/select'
 import { useMessages } from './messages/use-messages'
 import { useLocale } from './use-locale'
-import { Menu } from '../ui/base-menu'
+import { CheckMark } from './list/option-row'
+import { MenuCloseContext } from './menu-close'
 import { Input } from '../ui/input'
-import { MenuCheckboxItem, MenuItem, MenuSub } from '../ui/menu'
+import { MenuCheckboxItem, MenuSub, menuItemVariants } from '../ui/menu'
 
 /** What an entry's rows need from the menu: `after` runs once an action has run. */
 type Options = { after?: () => void; chords?: boolean }
@@ -43,7 +48,7 @@ export function entryMenuItems(entries: readonly MenuEntry[], options: Options):
           aria-busy={entry.loading?.(undefined) === true || undefined}
           checked={entry.checked === true}
           closeOnClick
-          render={entry.href === undefined ? undefined : <AppLink href={entry.href} />}
+          {...(entry.href !== undefined && { render: <AppLink href={entry.href} /> })}
           onCheckedChange={() => {
             options.after?.()
             void entry.run?.()
@@ -78,10 +83,61 @@ function EntrySubmenu({
   return <MenuSub {...row}>{entryMenuItems(entry.items, options)}</MenuSub>
 }
 
+/** One row of the filtered list; the field keeps the focus, so it is highlighted and never focused. */
+type SearchRow = {
+  id: string
+  disabled: boolean
+  highlighted: boolean
+  onPick: () => void
+  onPoint: () => void
+}
+
+function SearchItem({
+  checked,
+  destructive,
+  busy,
+  href,
+  row,
+  children,
+}: {
+  /** Set for a row that shows a tick. */
+  checked?: boolean | undefined
+  destructive?: boolean | undefined
+  busy?: boolean | undefined
+  href?: LinkHref | undefined
+  row: SearchRow
+  children: ReactNode
+}): ReactElement {
+  const props = {
+    id: row.id,
+    role: checked === undefined ? 'menuitem' : 'menuitemcheckbox',
+    ...(checked !== undefined && { 'aria-checked': checked }),
+    ...(row.disabled && { 'aria-disabled': true, 'data-disabled': '' }),
+    ...(busy === true && { 'aria-busy': true }),
+    ...(row.highlighted && { 'data-highlighted': '' }),
+    'data-name': 'menu-search-item',
+    className: menuItemVariants({ destructive }),
+    // the field keeps the focus: a press on a row must not take it
+    onMouseDown: (event: MouseEvent) => event.preventDefault(),
+    onPointerMove: row.onPoint,
+    onClick: (event: MouseEvent) => {
+      if (row.disabled) return event.preventDefault()
+      row.onPick()
+    },
+  }
+  return href === undefined ? (
+    <div {...props}>{children}</div>
+  ) : (
+    <AppLink href={href} {...props}>
+      {children}
+    </AppLink>
+  )
+}
+
 /**
- * A submenu on Base UI's filterable menu: the field holds the focus and the list is walked with
- * `aria-activedescendant`, the first match highlighted while text is typed, so Enter runs it. The
- * popup and, on a phone, the sheet keep one size while the matches change.
+ * A submenu with a field above its items: the field holds the focus and the list is walked with
+ * `aria-activedescendant`, the first match highlighted, so Enter runs it. The popup and, on a
+ * phone, the sheet keep one size while the matches change.
  */
 function SearchSubmenu({
   label,
@@ -94,40 +150,145 @@ function SearchSubmenu({
   entry: SubmenuAction
   options: Options
 }): ReactElement {
+  return (
+    <MenuSub label={label} icon={icon}>
+      <SearchList label={label} entry={entry} options={options} />
+    </MenuSub>
+  )
+}
+
+/** The open submenu's field and rows: mounted with them, so each opening starts unfiltered. */
+function SearchList({
+  label,
+  entry,
+  options,
+}: {
+  label: string
+  entry: SubmenuAction
+  options: Options
+}): ReactElement {
   const locale = useLocale()
   const t = useMessages(select, common)
+  const run = useActionRun()
+  const close = use(MenuCloseContext)
+  const listId = useId()
   const [query, setQuery] = useState('')
+  const [at, setAt] = useState(0)
   const text = query.trim()
   const { onCreate } = entry
+  const needle = foldText(text, locale)
+  const found = entry.items.filter((item) =>
+    foldText(readLabel(item.label, locale), locale).includes(needle),
+  )
   const creatable =
     onCreate !== undefined &&
     text !== '' &&
     !entry.items.some((item) => readLabel(item.label, locale).toLowerCase() === text.toLowerCase())
+  const count = found.length + (creatable ? 1 : 0)
+  const active = Math.min(at, count - 1)
+  const rowId = (index: number): string => `${listId}-${index}`
+  const row = (index: number, disabled: boolean, pick: () => void): SearchRow => ({
+    id: rowId(index),
+    disabled,
+    highlighted: index === active,
+    onPoint: () => setAt(index),
+    onPick: () => {
+      options.after?.()
+      close()
+      pick()
+    },
+  })
+  // the field keeps the focus, so nothing scrolls the list to the highlighted row by itself
+  const step = (to: number, field: HTMLInputElement): void => {
+    setAt(to)
+    field.ownerDocument.getElementById(rowId(to))?.scrollIntoView?.({ block: 'nearest' })
+  }
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    // Escape closes the submenu and Tab leaves it: the menu's keys, all others are the field's
+    if (event.key === 'Escape' || event.key === 'Tab') return
+    // at the start of the field the arrow that goes back closes the submenu
+    const field = event.currentTarget
+    const back = getComputedStyle(field).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+    if (event.key === back && field.selectionStart === 0 && field.selectionEnd === 0) return
+    event.stopPropagation()
+    if (confirmsComposition(event) || count === 0) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      step((active + 1) % count, field)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      step((active - 1 + count) % count, field)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      event.currentTarget.ownerDocument.getElementById(rowId(active))?.click()
+    }
+  }
   return (
-    <Menu.FilterProvider autoHighlight locale={locale} value={query} onValueChange={setQuery}>
-      <MenuSub label={label} icon={icon}>
-        <Menu.Input
-          render={<Input />}
-          aria-label={t('common.search')}
-          placeholder={t('common.search')}
-        />
-        <Menu.Empty className="px-2 py-1.5 text-sm text-muted-foreground empty:hidden">
-          {t('select.empty')}
-        </Menu.Empty>
-        <Menu.List className="mt-1 max-h-64 w-56 overflow-y-auto outline-none in-data-[present=sheet]:h-80 in-data-[present=sheet]:max-h-[50dvh] in-data-[present=sheet]:w-full">
-          {entryMenuItems(entry.items, options)}
-          {creatable && (
-            <MenuItem
-              onClick={() => {
-                options.after?.()
-                void onCreate(text, undefined)
-              }}
+    <>
+      <Input
+        ref={focusOnMount}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a text field that steers a list of menu rows: no native element is that
+        role="combobox"
+        aria-expanded="true"
+        aria-controls={listId}
+        {...(count > 0 && { 'aria-activedescendant': rowId(active) })}
+        aria-label={t('common.search')}
+        placeholder={t('common.search')}
+        autoComplete="off"
+        value={query}
+        onChange={(event) => {
+          setQuery(event.currentTarget.value)
+          setAt(0)
+          // the first match is highlighted again: back to the top of the list it heads
+          const list = event.currentTarget.ownerDocument.getElementById(listId)
+          if (list !== null) list.scrollTop = 0
+        }}
+        onKeyDown={onKeyDown}
+      />
+      {count === 0 && (
+        <p className="px-2 py-1.5 text-sm text-muted-foreground">{t('select.empty')}</p>
+      )}
+      <div
+        id={listId}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- rows of a menu are grouped by role; a fieldset is for form fields
+        role="group"
+        aria-label={label}
+        className="mt-1 max-h-64 w-56 overflow-y-auto in-data-[present=sheet]:h-80 in-data-[present=sheet]:max-h-[50dvh] in-data-[present=sheet]:w-full"
+      >
+        {found.map((item, index) => {
+          const Icon = item.icon
+          const disabled = !actionEnabled(item, undefined)
+          return (
+            <SearchItem
+              key={item.id}
+              checked={item.checked}
+              destructive={item.destructive}
+              busy={item.loading?.(undefined)}
+              href={item.href}
+              row={row(index, disabled, () => {
+                if (ticked(item)) void item.run?.()
+                else run(item, undefined)
+              })}
             >
-              <span className="min-w-0 flex-1 truncate">{t('combobox.create', text)}</span>
-            </MenuItem>
-          )}
-        </Menu.List>
-      </MenuSub>
-    </Menu.FilterProvider>
+              <span className="min-w-0 flex-1 truncate">
+                <LabelText label={item.label} />
+              </span>
+              {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
+              {ticked(item) && item.checked === true && <CheckMark />}
+            </SearchItem>
+          )
+        })}
+        {creatable && (
+          <SearchItem row={row(found.length, false, () => void onCreate(text, undefined))}>
+            <span className="min-w-0 flex-1 truncate">{t('combobox.create', text)}</span>
+          </SearchItem>
+        )}
+      </div>
+    </>
   )
+}
+
+/** The field takes the focus as its submenu opens, after UI SDK has placed it. */
+function focusOnMount(input: HTMLInputElement | null): void {
+  if (input !== null) requestAnimationFrame(() => input.focus())
 }

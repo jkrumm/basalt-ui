@@ -28,6 +28,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import type { Action } from '../core/action'
 import { actionMenuItems } from '../core/action-menu-items'
 import { ActionRunScope } from '../core/action-run'
@@ -41,6 +42,7 @@ import type { Translate } from '../core/messages/use-messages'
 import { useObjectMenu } from '../core/object-menu'
 import type { ObjectMenuGroups } from '../core/object-menu'
 import { persisted } from '../core/persisted'
+import { stopAtPopup } from '../core/popup-events'
 import type { Persisted } from '../core/persisted'
 import type { IconComponent, LinkHref, StorageLike, Tone } from '../core/ports'
 import { bindActions } from '../core/standard-actions'
@@ -450,6 +452,8 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
   const [edited, setEdited] = useState<{ ids: readonly string[] } | null>(null)
   const refetched = useRef<{ ids: readonly string[] } | null>(null)
   const frame = useRef<HTMLDivElement>(null)
+  // The tree listens for keys natively on its frame, so a row's menu is drawn beside the frame.
+  const [popupHost, setPopupHost] = useState<HTMLDivElement | null>(null)
   const probe = useRef<HTMLDivElement>(null)
 
   // oxlint-disable-next-line react-hooks/exhaustive-deps -- the accessors are read with the nodes they describe: a new inline function is not new data
@@ -1027,10 +1031,11 @@ export function Tree<T extends { id: string }>(props: TreeProps<T>): ReactElemen
     // The defaults always hold Copy path, so only an app's own list is read per drawn row.
     hasMenu: (id) => actions === undefined || groupsOf(id).length > 0,
     matches: view.matches,
+    popupHost,
   }
 
   return (
-    <div data-slot="tree" className={cn(treeVariants(), className)}>
+    <div ref={setPopupHost} data-slot="tree" className={cn(treeVariants(), className)}>
       {header && (
         <TreeHeader
           label={label}
@@ -1249,6 +1254,8 @@ type RowContext<T> = {
   groupsOf: (id: string) => ObjectMenuGroups
   hasMenu: (id: string) => boolean
   matches: ReadonlySet<string> | null
+  /** Where a row's menu is drawn; `null` before the tree has mounted. */
+  popupHost: HTMLElement | null
 }
 
 const FolderGlyph: IconComponent = ({ className, size = 16 }) => (
@@ -1506,11 +1513,19 @@ function TreeRow<T extends { id: string }>({
           trailing
         )}
         {hasMenu && (
-          <RowMenu name={name} groups={() => ctx.groupsOf(id)} t={ctx.t} raised={linked} />
+          <RowMenu
+            name={name}
+            groups={() => ctx.groupsOf(id)}
+            t={ctx.t}
+            raised={linked}
+            host={ctx.popupHost}
+          />
         )}
         {!renaming && <CutName name={name} />}
       </div>
-      {menu.popup}
+      {menu.popup !== null && ctx.popupHost !== null
+        ? createPortal(menu.popup, ctx.popupHost)
+        : menu.popup}
     </>
   )
 }
@@ -1642,21 +1657,25 @@ function RowMenu({
   groups,
   t,
   raised,
+  host,
 }: {
   name: string
   groups: () => ObjectMenuGroups
   t: Translate<typeof treeMessages & typeof common>
   /** Above the row's link. */
   raised: boolean
+  /** Where the menu is drawn, outside the frame the tree takes keys from. */
+  host: HTMLElement | null
 }): ReactElement {
   const [open, setOpen] = useState(false)
   const shown = open ? groups() : []
   return (
-    // The menu is portaled, but React bubbles its clicks through here to the row: they stop here.
+    // React bubbles the menu's clicks through here to the row: they stop here, and a followed router
+    // link still closes the menu.
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops propagation only; the button inside carries the interaction
     <span
       className={cn('ms-auto inline-flex shrink-0', raised && 'relative z-1')}
-      onClick={(event) => event.stopPropagation()}
+      onClick={stopAtPopup}
     >
       <ActionRunScope>
         <Menu open={open} onOpenChange={setOpen}>
@@ -1668,7 +1687,7 @@ function RowMenu({
                 variant="ghost"
                 aria-label={t('common.actionsFor', name)}
                 tabIndex={-1}
-                className="size-6 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+                className="size-6 opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 group-data-selected/row:opacity-100 data-open:opacity-100 pointer-coarse:opacity-100"
               />
             }
           >
@@ -1678,7 +1697,7 @@ function RowMenu({
               <circle cx="13" cy="8" r="1.3" />
             </svg>
           </MenuTrigger>
-          <MenuContent align="end">
+          <MenuContent align="end" {...(host !== null && { container: host })}>
             {shown.map((group, i) => (
               <MenuGroupItems key={i} first={i === 0} actions={group} />
             ))}

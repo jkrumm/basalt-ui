@@ -24,6 +24,7 @@ export function ListSheetBody({
   height,
   portal,
   finalFocus,
+  initialFocus,
   children,
 }: ListSheetProps): ReactElement | null {
   const overlay = useOverlay()
@@ -50,6 +51,7 @@ export function ListSheetBody({
     title: nameText(name ?? overlay.name),
     'data-present': 'sheet',
     ...(finalFocus !== undefined && { finalFocus }),
+    ...(initialFocus !== undefined && { initialFocus }),
     ...(height === 'tall' && { className: 'h-[min(34rem,80dvh)]' }),
   }
   return createElement(

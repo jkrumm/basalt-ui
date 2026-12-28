@@ -8,6 +8,7 @@ import type { ReactElement, ReactNode, RefObject } from 'react'
 import { Menu, MenuContent, MenuSeparator } from '../ui/menu'
 import { actionMenuItems } from './action-menu-items'
 import { isSubmenu } from './action'
+import { stopAtPopup } from './popup-events'
 import type { Action, MenuEntry } from './action'
 
 export type ObjectMenuPopupProps = {
@@ -27,6 +28,8 @@ export type ObjectMenuPopupProps = {
   label?: string | undefined
   /** Prints the actions' chords: only for a part that binds them (a table's rows). */
   chords?: boolean | undefined
+  /** Where the popup is drawn, when the part cannot hold it (a list or table row). */
+  container?: HTMLElement | undefined
 }
 
 export function ObjectMenuPopup({
@@ -39,6 +42,7 @@ export function ObjectMenuPopup({
   items,
   label,
   chords = false,
+  container,
 }: ObjectMenuPopupProps): ReactElement {
   const close = (): void => onOpenChange(false)
   const shown = groups.filter((group) => group.length > 0)
@@ -46,12 +50,13 @@ export function ObjectMenuPopup({
     <Menu open={open} onOpenChange={onOpenChange}>
       <MenuContent
         anchor={anchor}
+        {...(container !== undefined && { container })}
         align={pointer ? 'start' : 'end'}
         {...(label !== undefined && { 'aria-label': label })}
         {...(!pointer && { finalFocus: anchor as RefObject<HTMLElement | null> })}
-        // The popup is portalled but React still bubbles its events to the part it opens from: a
-        // click or a key in it must not reach the row or card.
-        onClick={(event) => event.stopPropagation()}
+        // React bubbles the popup's events to the part it opens from: a click or a key in it must
+        // not reach the row or card.
+        onClick={stopAtPopup}
         onKeyDown={(event) => event.stopPropagation()}
       >
         {lead}

@@ -34,7 +34,7 @@ describe('CardGrid', () => {
       .split(' ')
       .filter((name) => name.startsWith('has-'))
     const allowed = rules.map((rule) => [
-      Number(/nth-child\((\d)\)/.exec(rule)?.[1]),
+      Number(/nth-child\((\d)_of_/.exec(rule)?.[1]),
       [...rule.matchAll(/\)\/(\d)_-_1px/g)].map((m) => Number(m[1])),
     ])
     expect(allowed).toEqual(
@@ -81,13 +81,13 @@ describe('CardGrid', () => {
 
 describe('CardGrid split', () => {
   test.each([
-    ['2:1', ['@wide:grid-cols-3', '@wide:[&>:first-child]:col-span-2']],
+    ['2:1', ['@wide:grid-cols-3', '@wide:[&>:nth-child(1_of_:not([popover]))]:col-span-2']],
     [
       '3:2',
       [
         '@wide:grid-cols-5',
-        '@wide:[&>:first-child]:col-span-3',
-        '@wide:[&>:last-child]:col-span-2',
+        '@wide:[&>:nth-child(1_of_:not([popover]))]:col-span-3',
+        '@wide:[&>:nth-last-child(1_of_:not([popover]))]:col-span-2',
       ],
     ],
   ] as const)('%s is one column, then the ratio from wide in its own container', (split, ratio) => {
@@ -100,7 +100,7 @@ describe('CardGrid split', () => {
     const grid = container.querySelector('[data-slot="card-grid"]')
     expect(grid?.parentElement?.className).toContain('@container')
     expect(grid?.className.split(' ')).toEqual(
-      expect.arrayContaining(['grid-cols-1', '*:min-w-0', ...ratio]),
+      expect.arrayContaining(['grid-cols-1', '[&>*:not([popover])]:min-w-0', ...ratio]),
     )
     expect(grid?.className).not.toContain('has-')
   })
@@ -120,20 +120,24 @@ describe('a Card in a cell', () => {
   test.each(['h-20', 'min-h-40', 'max-h-80', 'size-24', '@regular:h-40'])(
     'keeps its own %s: no fill class beside it',
     (height) => {
-      expect(renderToString(<Card className={height} />)).not.toContain('only-child')
+      expect(renderToString(<Card className={height} />)).not.toContain('nth-last-child(1_of_')
     },
   )
 
   test('keeps its content height with fill={false}, and the prop stays off the element', () => {
     const html = renderToString(<Card fill={false} />)
-    expect(html).not.toContain('only-child')
+    expect(html).not.toContain('nth-last-child(1_of_')
     expect(html).not.toContain('fill=')
   })
 
   test('fills its parent otherwise, never shorter than its content', () => {
     const html = renderToString(<Card className="col-span-2" />)
-    expect(html).toContain('[:where(&amp;:only-child)]:h-full')
-    expect(html).toContain('[:where(&amp;:only-child)]:min-h-fit')
+    expect(html).toContain(
+      '[:where(&amp;:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full',
+    )
+    expect(html).toContain(
+      '[:where(&amp;:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:min-h-fit',
+    )
   })
 })
 
@@ -147,7 +151,7 @@ describe('CardGrid stat row', () => {
     expect(scroller()).not.toBeNull()
     expect(scroller()?.className).toContain('@max-regular:snap-mandatory')
     const grid = document.querySelector('[data-slot="card-grid"]')
-    expect(grid?.className).toContain('@max-regular:[&>*]:snap-start')
+    expect(grid?.className).toContain('@max-regular:[&>*:not([popover])]:snap-start')
     expect(grid?.getAttribute('data-narrow')).toBe('scroll')
   })
 

@@ -36,7 +36,7 @@ beforeAll(async () => {
 })
 
 const FIELD = 'input[aria-label="Search"]'
-const ROWS = '[role="menuitemcheckbox"], [role="menuitem"]:not([data-slot="menu-sub"])'
+const ROWS = '[role="menuitemcheckbox"], [role="menuitem"]:not([data-name="menu-sub"])'
 
 /** What holds the focus, by its label or text. */
 const focused = (page: LayoutPage): Promise<string> =>
@@ -71,7 +71,7 @@ async function openByKeyboard(page: LayoutPage): Promise<void> {
   // The actions take no clicks until the pointer is on the card, so the pointer arrives first, as a person's does.
   await page.raw.hover('[data-slot="kanban-card"]')
   await page.raw.click('[data-slot="kanban-menu"]')
-  await page.raw.waitForSelector('[data-slot="menu-sub"]')
+  await page.raw.waitForSelector('[data-name="menu-sub"]')
   await page.settle()
   await page.raw.keyboard.press('ArrowDown')
   for (let i = 0; i < 3 && !(await focused(page)).startsWith('Tags'); i++)
@@ -100,7 +100,8 @@ layout('card menu searchable submenu', () => {
     await page.raw.keyboard.press('Enter')
     await page.settle()
     expect(await ran(page)).toBe('Tag 20')
-    expect(await page.raw.locator(FIELD).count()).toBe(0)
+    // the menu closes through its exit transition
+    await page.raw.waitForSelector(FIELD, { state: 'detached', timeout: 4000 })
   })
 
   test('a new text is created; a left arrow goes back and Escape closes', async () => {
@@ -108,7 +109,7 @@ layout('card menu searchable submenu', () => {
     await openByKeyboard(page)
     await page.raw.keyboard.press('ArrowLeft')
     await page.settle()
-    expect(await page.raw.locator(FIELD).count()).toBe(0)
+    await page.raw.waitForSelector(FIELD, { state: 'detached', timeout: 4000 })
     expect(await focused(page)).toStartWith('Tags')
     await page.raw.keyboard.press('ArrowRight')
     await page.raw.waitForSelector(FIELD)
@@ -119,19 +120,21 @@ layout('card menu searchable submenu', () => {
     await page.raw.keyboard.press('Enter')
     await page.settle()
     expect(await ran(page)).toBe('new:Garden')
+    // reopen only once the closing menu is gone, or its rows are read as the new one's
+    await page.raw.waitForSelector('[data-name="menu-sub"]', { state: 'detached', timeout: 4000 })
 
     await openByKeyboard(page)
     await page.raw.keyboard.press('Escape')
     await page.settle()
-    expect(await page.raw.locator(FIELD).count()).toBe(0)
+    await page.raw.waitForSelector(FIELD, { state: 'detached', timeout: 4000 })
   })
 
   test('phone: a sheet that keeps its height and leaves the keyboard down until a tap', async () => {
     const page = await openDocument(html, PHONE, { pointer: 'coarse' })
     await page.raw.tap('[data-slot="kanban-menu"]')
-    await page.raw.waitForSelector('[data-slot="menu-sub"]')
+    await page.raw.waitForSelector('[data-name="menu-sub"]')
     await page.settle()
-    await page.raw.tap('[data-slot="menu-sub"]')
+    await page.raw.tap('[data-name="menu-sub"]')
     await page.raw.waitForSelector(FIELD)
     await page.settle()
     expect(await focused(page)).not.toBe('Search')

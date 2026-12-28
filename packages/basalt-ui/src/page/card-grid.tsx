@@ -14,12 +14,12 @@ import { ScrollArea } from '../ui/scroll-area'
  * and keeps its tracks.
  */
 const NO_LONE_CARD = [
-  'has-[>:nth-child(3):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999))]',
-  'has-[>:nth-child(4):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999))]',
-  'has-[>:nth-child(5):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999999))]',
-  'has-[>:nth-child(6):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999999))]',
-  'has-[>:nth-child(7):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_6*var(--basalt-card-grid-gap))/7_-_1px,(7*var(--basalt-card-grid-min)_+_6*var(--basalt-card-grid-gap)_-_100%)*999999))]',
-  'has-[>:nth-child(8):last-child]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_7*var(--basalt-card-grid-gap))/8_-_1px,(8*var(--basalt-card-grid-min)_+_7*var(--basalt-card-grid-gap)_-_100%)*999999))]',
+  'has-[>:nth-child(3_of_:not([popover])):nth-last-child(1_of_:not([popover]))]:[--basalt-card-grid-track:min(100%,max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999))]',
+  'has-[>:nth-child(4_of_:not([popover])):nth-last-child(1_of_:not([popover]))]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999))]',
+  'has-[>:nth-child(5_of_:not([popover])):nth-last-child(1_of_:not([popover]))]:[--basalt-card-grid-track:min(100%,max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999999))]',
+  'has-[>:nth-child(6_of_:not([popover])):nth-last-child(1_of_:not([popover]))]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999999))]',
+  'has-[>:nth-child(7_of_:not([popover])):nth-last-child(1_of_:not([popover]))]:[--basalt-card-grid-track:min(100%,max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_6*var(--basalt-card-grid-gap))/7_-_1px,(7*var(--basalt-card-grid-min)_+_6*var(--basalt-card-grid-gap)_-_100%)*999999))]',
+  'has-[>:nth-child(8_of_:not([popover])):nth-last-child(1_of_:not([popover]))]:[--basalt-card-grid-track:min(100%,max((100%_-_1*var(--basalt-card-grid-gap))/2_-_1px,(2*var(--basalt-card-grid-min)_+_1*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_2*var(--basalt-card-grid-gap))/3_-_1px,(3*var(--basalt-card-grid-min)_+_2*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_3*var(--basalt-card-grid-gap))/4_-_1px,(4*var(--basalt-card-grid-min)_+_3*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_4*var(--basalt-card-grid-gap))/5_-_1px,(5*var(--basalt-card-grid-min)_+_4*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_5*var(--basalt-card-grid-gap))/6_-_1px,(6*var(--basalt-card-grid-min)_+_5*var(--basalt-card-grid-gap)_-_100%)*999999),max((100%_-_7*var(--basalt-card-grid-gap))/8_-_1px,(8*var(--basalt-card-grid-min)_+_7*var(--basalt-card-grid-gap)_-_100%)*999999))]',
 ]
 
 /** The grid and its gap, written once: the track math of `NO_LONE_CARD` reads the same value. */
@@ -70,15 +70,16 @@ const SCROLL =
 
 /** Below `regular`: one line, each card 85% of the container so the next one's edge shows. */
 const ROW =
-  '@max-regular:flex @max-regular:[&>*]:w-[85cqw] @max-regular:[&>*]:shrink-0 @max-regular:[&>*]:snap-start'
+  '@max-regular:flex @max-regular:[&>*:not([popover])]:w-[85cqw] @max-regular:[&>*:not([popover])]:shrink-0 @max-regular:[&>*:not([popover])]:snap-start'
 
 /**
  * The uneven row: one column, and from `wide` a lead and a side on tracks of the written ratio. The
  * first child spans the lead's tracks, the last the side's.
  */
 const SPLIT = {
-  '2:1': '@wide:grid-cols-3 @wide:[&>:first-child]:col-span-2',
-  '3:2': '@wide:grid-cols-5 @wide:[&>:first-child]:col-span-3 @wide:[&>:last-child]:col-span-2',
+  '2:1': '@wide:grid-cols-3 @wide:[&>:nth-child(1_of_:not([popover]))]:col-span-2',
+  '3:2':
+    '@wide:grid-cols-5 @wide:[&>:nth-child(1_of_:not([popover]))]:col-span-3 @wide:[&>:nth-last-child(1_of_:not([popover]))]:col-span-2',
 }
 
 type EqualTracks = {
@@ -155,7 +156,10 @@ export function CardGrid({ min, narrow, split, children }: CardGridProps): React
     // Its own container, so the row stacks by the grid's width in an aside as on a page.
     return (
       <div className="@container min-w-0">
-        <div data-slot="card-grid" className={cn(GRID, 'grid-cols-1 *:min-w-0', SPLIT[split])}>
+        <div
+          data-slot="card-grid"
+          className={cn(GRID, 'grid-cols-1 [&>*:not([popover])]:min-w-0', SPLIT[split])}
+        >
           {children}
         </div>
       </div>
