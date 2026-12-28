@@ -388,6 +388,9 @@ export async function drawShareImages(input: DrawShareImages): Promise<string[]>
     mkdirSync(dirname(target), { recursive: true })
     writeFileSync(target, await input.engine(node, input.fonts))
     written.push(target)
+    // Native memory of a drawn picture is freed by finalizers Node runs only between turns of the event
+    // loop, and nothing else here leaves microtasks: without this a site of 400 pages holds gigabytes.
+    await new Promise((done) => setImmediate(done))
   }
   return written
 }
