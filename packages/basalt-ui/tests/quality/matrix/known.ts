@@ -101,7 +101,8 @@ export const KNOWN: readonly KnownFinding[] = [
     route: '/kit/forms/choices',
     assertion: 'ringWalk',
     // The pseudo catalog widens the matrix past its card at 390, so its last column's toggles scroll under the edge.
-    item: /(th\[table-head\]>span>button\[checkbox\] "\[Ĝûéšţ~+\] for every row"|td\[table-cell\]>button\[checkbox\] ""): outline is clipped by main/,
+    // `div[field]` is the wrapper that keeps a box out of the form field around the matrix.
+    item: /(th\[table-head\]>span>(div\[field\]>)?button\[checkbox\] "\[Ĝûéšţ~+\] for every row"|td\[table-cell\]>(div\[field\]>)?button\[checkbox\] ""): outline is clipped by main/,
     owner:
       'forms: the checkbox matrix scrolls sideways under the pseudo-locale and clips the last column rings',
   },
