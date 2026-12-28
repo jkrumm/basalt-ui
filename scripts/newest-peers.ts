@@ -13,10 +13,10 @@ import { join } from 'node:path'
 const FIELDS = ['dependencies', 'devDependencies'] as const
 const PACKAGE_MANIFEST = 'packages/basalt-ui/package.json'
 
-/** The newest stable version in `versions` that `range` admits, or null. */
+/** The newest version in `versions` that `range` admits, or null: a prerelease only where the range names one. */
 export function newestInRange(versions: readonly string[], range: string): string | null {
-  const stable = versions.filter((v) => /^\d+\.\d+\.\d+$/.test(v) && Bun.semver.satisfies(v, range))
-  return stable.toSorted((a, b) => Bun.semver.order(a, b)).at(-1) ?? null
+  const admitted = versions.filter((v) => Bun.semver.satisfies(v, range))
+  return admitted.toSorted((a, b) => Bun.semver.order(a, b)).at(-1) ?? null
 }
 
 type Manifest = Record<string, unknown> & {
@@ -74,7 +74,7 @@ async function main(): Promise<void> {
   const newest = new Map<string, string>()
   for (const [name, range] of Object.entries(declared)) {
     const version = newestInRange(await registryVersions(name), range)
-    if (version === null) throw new Error(`no stable ${name} satisfies ${range}`)
+    if (version === null) throw new Error(`no ${name} version satisfies ${range}`)
     newest.set(name, version)
   }
 

@@ -21,6 +21,12 @@ describe('newestInRange', () => {
     expect(newestInRange(versions, '^4 || ^5')).toBe('5.0.0')
   })
 
+  it('takes a prerelease the range names, pinned or newer', () => {
+    const betas = ['0.1.0-beta.9', '0.1.0-beta.10', '0.2.0-beta.1']
+    expect(newestInRange(betas, '0.1.0-beta.9')).toBe('0.1.0-beta.9')
+    expect(newestInRange(betas, '^0.1.0-beta.9')).toBe('0.1.0-beta.10')
+  })
+
   it('is null when nothing fits', () => {
     expect(newestInRange(versions, '^6.0.0')).toBeNull()
   })
