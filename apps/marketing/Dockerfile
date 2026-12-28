@@ -14,6 +14,8 @@ COPY apps/playground/package.json ./apps/playground/package.json
 COPY apps/expression/package.json ./apps/expression/package.json
 COPY apps/playground-astro/package.json ./apps/playground-astro/package.json
 COPY packages/basalt-ui/package.json ./packages/basalt-ui/package.json
+# The root override that stands in for the npm CLI (package.json `overrides`).
+COPY tools/npm-stub/package.json ./tools/npm-stub/package.json
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     bun install --frozen-lockfile --ignore-scripts
 

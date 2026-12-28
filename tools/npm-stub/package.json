@@ -1,0 +1,6 @@
+{
+  "name": "npm",
+  "version": "11.99.0-stub",
+  "private": true,
+  "description": "Empty stand-in for the npm CLI that @semantic-release/npm depends on: the release config loads no such plugin, and the real package bundles dependencies no override reaches."
+}

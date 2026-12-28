@@ -1443,7 +1443,8 @@ describe('the release workspace lock', () => {
     const lock = Bun.JSONC.parse(readFileSync(join(root, 'bun.lock'), 'utf8')) as {
       workspaces: Record<string, unknown>
     }
-    for (const workspace of Object.keys(lock.workspaces)) {
+    // The npm stub the root `overrides` names is no workspace, and the install needs it too.
+    for (const workspace of [...Object.keys(lock.workspaces), 'tools/npm-stub']) {
       const path = join(workspace, 'package.json')
       mkdirSync(dirname(join(dir, path)), { recursive: true })
       writeFileSync(join(dir, path), readFileSync(join(root, path)))
