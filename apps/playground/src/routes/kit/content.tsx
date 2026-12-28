@@ -4,6 +4,7 @@ import { navTarget } from 'basalt-ui/router'
 import { createFileRoute, linkOptions } from '@tanstack/react-router'
 import { CodeBlock } from 'basalt-ui/content'
 import { ArticleLayout, Page, mdxComponents } from 'basalt-ui/page'
+import { StaticTable } from 'basalt-ui/ui/table'
 import type { ComponentProps, ReactElement } from 'react'
 import Article from '../../demo/content-article.mdx'
 import ArticleDe from '../../demo/content-article.de.mdx'
@@ -42,7 +43,7 @@ function ContentRoute(): ReactElement {
         prev={{ label: t`Charts`, href: navTarget(linkOptions({ to: '/charts' })) }}
         next={{ label: t`States`, href: navTarget(linkOptions({ to: '/kit/states' })) }}
       >
-        <Body components={{ ...mdxComponents, pre: Pre }} />
+        <Body components={{ ...mdxComponents, pre: Pre, StaticTable }} />
       </ArticleLayout>
     </Page>
   )
