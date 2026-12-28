@@ -11,7 +11,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright-core";
 
-import { consoleFixtures, mockConsole } from "./console-fixtures";
+import { consoleFixtures, loadContract, mockConsole } from "./console-fixtures";
 
 export type SourceName = "playground" | "fpp-room" | "console" | "obsidian" | "draw" | "mail";
 
@@ -66,7 +66,7 @@ async function softwareConsole(): Promise<Source> {
   const app = join(repo, "apps/console");
   await install(repo);
   await run(["bunx", "--no-install", "vite", "build"], app);
-  const fixtures = await consoleFixtures(sourceRoot());
+  const fixtures = consoleFixtures(await loadContract(sourceRoot()));
   return {
     dist: join(app, "dist"),
     commit: headOf(repo),

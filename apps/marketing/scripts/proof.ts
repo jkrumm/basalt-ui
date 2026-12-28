@@ -7,8 +7,8 @@
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
  *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
  *   bun apps/marketing/scripts/proof.ts --check    whether the committed pictures and transcripts are whole; writes nothing; a
- *                                                  picture whose page changed since it was taken is a warning
- *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture fails the run
+ *                                                  picture whose page changed since it was taken, and a console fixture the software-factory contract no longer parses, are warnings
+ *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture or a drifted fixture fails the run
  *   bun apps/marketing/scripts/proof.ts --stale    retake only the stale pictures (the route's files, or the other repo's app folder)
  *   bun apps/marketing/scripts/proof.ts --rehash   record today's route files as the playground pictures' state; takes nothing
  */
@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { writeFacts } from "./facts";
 import { MAX_BYTES, SHOTS, capturePictures, expectedFiles } from "./proof/pictures";
 import type { Picture } from "./proof/pictures";
+import { contractFile, drift, loadContract } from "./proof/console-fixtures";
 import { run, sourceRoot } from "./proof/sources";
 import { missingRepos, stale, watchHash } from "./proof/stale";
 import type { Stale } from "./proof/stale";
@@ -101,6 +102,21 @@ function stalePictures(proof: Proof): Stale[] {
   return stale(proof.pictures, SHOTS, { root: ROOT, sourceRoot: root });
 }
 
+/** The console fixtures the software-factory checkout's contract no longer parses, as warning lines: a warning here, a refusal at the capture. A contract that cannot be read is a warning too. */
+async function fixtureDrift(): Promise<string[]> {
+  const root = sourceRoot();
+  if (!existsSync(contractFile(root))) return [];
+  try {
+    return drift(await loadContract(root)).map(
+      ({ path, name }) => `${path} is no ${name} in the software-factory contract`,
+    );
+  } catch (error) {
+    return [
+      `the software-factory contract could not be read: ${error instanceof Error ? error.message : String(error)}`,
+    ];
+  }
+}
+
 async function main(args: string[]): Promise<number> {
   if (args.includes("--check")) {
     const proof = readProof();
@@ -114,7 +130,15 @@ async function main(args: string[]): Promise<number> {
         console.log(`::warning title=Stale proof picture::${id}: ${why}`);
       }
     }
-    return broken.length > 0 || (args.includes("--strict") && old.length > 0) ? 1 : 0;
+    const unparsed = await fixtureDrift();
+    for (const line of unparsed) {
+      console.log(`console fixtures: ${line}`);
+      if (process.env["GITHUB_ACTIONS"] === "true") {
+        console.log(`::warning title=Console fixture drift::${line}`);
+      }
+    }
+    const warned = old.length + unparsed.length > 0;
+    return broken.length > 0 || (args.includes("--strict") && warned) ? 1 : 0;
   }
   if (args.includes("--rehash")) {
     const proof = readProof();
