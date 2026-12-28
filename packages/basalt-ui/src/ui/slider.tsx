@@ -190,7 +190,7 @@ export function Slider<Value extends SliderValue = number>({
       {...(ariaLabelledBy !== undefined && { 'aria-labelledby': ariaLabelledBy })}
       className={cn(sliderVariants(), className)}
     >
-      <UiSliderControl className="flex h-full w-full min-w-0 items-center">
+      <UiSliderControl className="flex h-full w-full min-w-0 cursor-pointer items-center in-data-disabled:cursor-not-allowed in-data-readonly:cursor-default">
         <UiSliderTrack className="h-1 w-full rounded-full bg-input">
           <UiSliderIndicator className="rounded-full bg-primary" />
           {Array.from({ length: count }, (_, index) => (

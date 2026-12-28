@@ -48,7 +48,10 @@
     [role='radio']:not([aria-checked='true']),
     [role='switch']
   ),
-  [data-slot='field']:not([data-disabled], :has([role='radiogroup'], [role='group'])):has(
+  [data-slot='field']:not(
+      [data-disabled],
+      :has([role='radiogroup'], [role='group'], [data-slot='checkbox-matrix'])
+    ):has(
       input:is([type='checkbox'], [type='file']):enabled,
       [role='checkbox']:not([data-disabled]),
       [role='radio']:not([aria-checked='true'], [data-disabled]),
