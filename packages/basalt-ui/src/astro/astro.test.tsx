@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { renderToString } from 'react-dom/server'
 
 import { SiteSearch } from '../search'
@@ -261,6 +261,34 @@ describe('.basalt/sources.css', () => {
       writeFileSync(join(root, 'table', dir, 'out.js'), "import 'basalt-ui/ui/menu'\n")
     symlinkSync(join(root, 'table/gone.tsx'), join(root, 'table/src/old.tsx'))
     expect(siteImports(join(root, 'site/src')).keys).toEqual(['charts', 'ui/control-group'])
+  })
+
+  it("imports the site's token sheets, a shared one and a library's, never another app's", () => {
+    const root = tmp()
+    const put = (path: string, value: unknown = {}): void => {
+      mkdirSync(dirname(join(root, path)), { recursive: true })
+      writeFileSync(join(root, path), JSON.stringify(value))
+    }
+    put('package.json')
+    put('apps/room/package.json')
+    put('apps/arena/package.json')
+    put('apps/site/package.json', { dependencies: { '@app/brand': '*' } })
+    put('packages/brand/package.json', { name: '@app/brand' })
+    mkdirSync(join(root, 'apps/site/node_modules/@app'), { recursive: true })
+    symlinkSync(join(root, 'packages/brand'), join(root, 'apps/site/node_modules/@app/brand'))
+    const sheets = [
+      'apps/room/src/tokens.css',
+      'apps/arena/tokens.css',
+      'apps/site/src/tokens.css',
+      'packages/brand/tokens.css',
+      'styles/tokens.css',
+    ]
+    put('.basalt/manifest.json', { tokens: sheets.map((out) => ({ out, format: 'css' })) })
+    expect(tokenSheets(join(root, 'apps/site'))).toEqual(
+      sheets.slice(2).map((out) => join(root, out)),
+    )
+    // A site at the repo root holds the other apps' directories, not their sheets.
+    expect(tokenSheets(root)).toEqual([join(root, 'styles/tokens.css')])
   })
 
   it('sources what a dialog island reaches, its button included, and never drops a static.css primitive', () => {

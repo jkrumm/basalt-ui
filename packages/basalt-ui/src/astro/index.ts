@@ -31,7 +31,7 @@ import type { BasaltCrawlOptions, CrawlBuild } from './crawl'
 import { deadIslandMessage, deadIslands } from './islands'
 import { wireNotes } from './notes'
 import type { MarkdownConfig } from './notes'
-import { renderSiteSources, siteImports, tokenRows, tokenSheets } from './sources'
+import { renderSiteSources, siteImports, siteTokenRows, tokenSheets } from './sources'
 import {
   drawShareImages,
   loadShareImageEngine,
@@ -305,7 +305,7 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
                 site,
                 base,
                 colors: shareColors(
-                  tokenRows(root).rows.map((row) =>
+                  siteTokenRows(root).rows.map((row) =>
                     Array.isArray(row.flags) ? row.flags.map(String) : [],
                   ),
                 ),

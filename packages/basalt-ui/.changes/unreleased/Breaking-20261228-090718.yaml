@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'In a monorepo, `basaltAstro()` and share images skip token rows in another app''s package, so declare a shared sheet''s package as a dependency of the site or import it yourself. Run `basalt-ui migrate --from 3.68.0 --profile site`.'
+time: 2026-12-28T09:07:18.339944+01:00
+custom:
+    Issues: "12487"
