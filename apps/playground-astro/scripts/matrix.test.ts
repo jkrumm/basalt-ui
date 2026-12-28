@@ -7,6 +7,7 @@ import {
   BUDGET_HEADROOM,
   BYTE_SLACK,
   PIXEL_TOLERANCE,
+  breachedParts,
   budgetBreach,
   compare,
   decide,
@@ -111,6 +112,19 @@ const grown = (by: number, key: 'js' | 'further' = 'js'): Run => {
 
 /** The most a run may load past what it was recorded at: the slack the budget holds, plus the headroom. */
 const TOLERATED = BYTE_SLACK + BUDGET_HEADROOM
+
+describe('breachedParts', () => {
+  test('names the parts over and the parts of a family over, in one list', () => {
+    const parts = [
+      { id: 'button', family: 'ui' },
+      { id: 'card', family: 'cards' },
+      { id: 'lines', family: 'charts' },
+    ]
+    const breaches = ['button: JavaScript 2 B', 'family cards load: JavaScript 2 B']
+    expect(breachedParts(breaches, parts)).toEqual(['button', 'card'])
+    expect(breachedParts(['the island runtime is 2 B'], parts)).toEqual([])
+  })
+})
 
 describe('budgetBreach', () => {
   test("names each budget a part's loads exceed past the headroom (the check of measure.ts --bail)", () => {

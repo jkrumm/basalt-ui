@@ -268,11 +268,7 @@ export function judge(
       css: f.modes.load.css,
       cls: f.modes.load.cls,
     })),
-    zeroJs: {
-      pages: noIsland.length,
-      js: noIsland.reduce((a, m) => a + m.js, 0),
-      scriptTags: noIsland.reduce((a, m) => a + m.htmlScriptTags + m.scriptTags, 0),
-    },
+    zeroJs: zeroJsOf(noIsland),
     uncovered: exported.filter((n) => !covered.has(n)),
     missingFonts: Math.max(0, ...every.map((m) => m.errors.filter(isFont404).length)),
   }
@@ -555,6 +551,19 @@ export function compare(
   for (const p of fresh.parts)
     if (!recorded.parts.some((r) => r.id === p.id))
       notes.push(`${p.id}: new part with no budget; record it with UPDATE=1`)
+  failures.push(...pageBreaches(recorded, fresh))
+  return { failures, notes }
+}
+
+/**
+ * The budgets no single part holds: each family page's JavaScript, the island runtime, and zero script on a page
+ * without an island. `compare` and `measure.ts`'s byte pass judge them alike.
+ */
+export function pageBreaches(
+  recorded: MatrixRecord,
+  fresh: Pick<Run, 'families' | 'zeroJs'> & { runtime: Pick<Run['runtime'], 'js'> },
+): string[] {
+  const failures: string[] = []
   const families = new Map(fresh.families.map((f) => [f.family, f]))
   for (const was of recorded.families) {
     const is = families.get(was.family)
@@ -573,7 +582,31 @@ export function compare(
     failures.push(
       `the island runtime is ${fresh.runtime.js} B gzip, budget ${recorded.runtime.js} B ${PLUS_HEADROOM}; ${RAISE}`,
     )
-  return { failures, notes }
+  return failures
+}
+
+/**
+ * The parts one raise command has to measure to reach every breach: a part named by its line, and each part of a family
+ * whose page is over. Empty when a breach is no part's and no family's (the runtime, a page without an island).
+ */
+export function breachedParts(
+  breaches: readonly string[],
+  parts: readonly { id: string; family: string }[],
+): string[] {
+  return parts
+    .filter((p) =>
+      breaches.some((b) => b.startsWith(`${p.id}: `) || b.startsWith(`family ${p.family} `)),
+    )
+    .map((p) => p.id)
+}
+
+/** The script bytes and tags the pages without an island carried. */
+export function zeroJsOf(pages: readonly ModeResult[]): Run['zeroJs'] {
+  return {
+    pages: pages.length,
+    js: pages.reduce((a, m) => a + m.js, 0),
+    scriptTags: pages.reduce((a, m) => a + m.htmlScriptTags + m.scriptTags, 0),
+  }
 }
 
 const LABEL: Record<Mode, string> = {

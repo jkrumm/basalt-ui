@@ -86,6 +86,16 @@ steps:
     needs: [browser]
     remote: true
     carry: [packages/basalt-ui/dist, apps/playground-astro/dist, apps/playground-astro/dist-site]
+  # `check-fast`'s byte budgets (scripts/byte-budgets.ts): each builds what it reads and answers with a verdict alone
+  astro-bytes:
+    make: check-astro-bytes
+    needs: [browser]
+    remote: true
+    carry: [packages/basalt-ui/dist]
+  site-bytes:
+    make: check-site-bytes
+    remote: true
+    carry: [packages/basalt-ui/dist]
   # `build`, `gates` and `playground-builds` are one label each for one Makefile target (`check-build`, `check-gates`,
   # `check-playground-builds`). `build` names in `writes` the package's dist and llms.txt, and `playground-builds` the app dists and
   # their sources.css, which a later step reads: the step host copies them back after the run. A step host returns no build stamp, so

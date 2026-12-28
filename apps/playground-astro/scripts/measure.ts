@@ -1,12 +1,14 @@
 /**
  * Measures the built playground (dist/) in a real browser and writes the raw results as JSON.
  *
- *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b] [--shard n/of] [--bail]
+ *   bun scripts/measure.ts [--out <file>] [--shots <dir>] [--parts a,b] [--shard n/of] [--bail] [--bytes]
  *
- * `--bail` ends the run at the first part whose pages load more than its recorded budget plus the headroom (matrix.ts's `budgetBreach`, the same
- * judgement the check makes), before the part's pictures, which are most of the minutes: a run that will fail the check
- * fails in the first minutes, not after the whole measure. The check reads results the bailed run never writes, so a
- * bailed run is red by its exit code alone. It names one part; a run that must raise every budget (`UPDATE=1`) runs whole.
+ * `--bail` judges every part's, family's and runtime's bytes against the record plus the headroom (matrix.ts, the same judgement
+ * the check makes) before the pictures, which are most of the minutes: a run that will fail the check fails after the loads and
+ * names every budget at once. The check reads results the bailed run never writes, so a bailed run is red by its exit code
+ * alone. A run that must raise a budget (`UPDATE=1`) runs without it.
+ *
+ * `--bytes` is `--bail` with no pictures and no results file: the byte budgets alone, `make check-fast`'s read of them.
  *
  * `--shard` measures every `of`-th part from the `n`-th (CI splits the whole matrix over jobs); a family's page is measured
  * by every shard that holds one of its parts.
@@ -33,7 +35,7 @@ import {
 } from '../../../packages/basalt-ui/tests/support/test-browser'
 import { FAMILIES, MODES, PARTS } from '../src/parts/registry'
 import type { Mode } from '../src/parts/registry'
-import { budgetBreach } from './matrix'
+import { breachedParts, budgetBreach, pageBreaches, zeroJsOf } from './matrix'
 import { readRaises, withRaises } from './raises'
 import type { MatrixRecord } from './matrix'
 import type { FamilyResult, ModeResult, PartResult, Picture, Results } from './results'
@@ -48,6 +50,7 @@ const { values } = parseArgs({
     parts: { type: 'string' },
     shard: { type: 'string' },
     bail: { type: 'boolean', default: false },
+    bytes: { type: 'boolean', default: false },
   },
 })
 
@@ -352,14 +355,15 @@ async function pool<T, R>(
   return out
 }
 
-const recorded = values.bail
-  ? withRaises(
-      JSON.parse(
-        await readFile(join(ROOT, '../../docs/v3/verdicts/astro-matrix.json'), 'utf8'),
-      ) as MatrixRecord,
-      readRaises(),
-    )
-  : null
+const recorded =
+  values.bail || values.bytes
+    ? withRaises(
+        JSON.parse(
+          await readFile(join(ROOT, '../../docs/v3/verdicts/astro-matrix.json'), 'utf8'),
+        ) as MatrixRecord,
+        readRaises(),
+      )
+    : null
 
 const server = serve()
 const base = `http://localhost:${server.port}`
@@ -378,22 +382,75 @@ const baseline: Record<string, Load> = {}
 for (const mode of MODES) baseline[mode] = await load(browser, base, `/m/baseline/${mode}/`)
 const runtime = new Set(baseline['load']!.files)
 
-const partResults = await pool(parts, 4, async (part): Promise<PartResult> => {
+// A byte read is loads alone, so it runs twice as wide as a run that also shoots.
+const width = values.bytes ? 8 : 4
+const partLoads = await pool(parts, width, async (part) => {
   const modes = {} as Record<Mode, ModeResult & { further: number }>
   for (const mode of MODES) {
     const { files, ...rest } = await load(browser, base, `/m/${part.id}/${mode}/`)
     const extra = await Promise.all(files.filter((f) => !runtime.has(f)).map(distGz))
     modes[mode] = { ...rest, further: extra.reduce((a, b) => a + b, 0) }
   }
-  const was = recorded?.parts.find((p) => p.id === part.id)
-  const breach = was ? budgetBreach(was, modes) : []
-  if (breach.length) {
-    for (const b of breach) console.error(`astro-matrix: FAIL ${b}`)
+  return { part, modes }
+})
+
+const families: FamilyResult[] = await pool(
+  FAMILIES.filter((family) => parts.some((p) => p.family === family)),
+  width,
+  async (family) => {
+    const modes = {} as Record<Mode, ModeResult>
+    for (const mode of MODES) {
+      const { files: _files, ...rest } = await load(browser, base, `/f/${family}/${mode}/`)
+      modes[mode] = rest
+    }
+    return { family, parts: PARTS.filter((p) => p.family === family).length, modes }
+  },
+)
+const index = await load(browser, base, '/')
+
+// Every size is in before the pictures, which are most of the minutes, so one red run names every budget at once.
+if (recorded) {
+  const breaches = [
+    ...partLoads.flatMap(({ part, modes }) => {
+      const was = recorded.parts.find((p) => p.id === part.id)
+      return was ? budgetBreach(was, modes) : []
+    }),
+    ...pageBreaches(recorded, {
+      families: families.map((f) => ({
+        family: f.family,
+        parts: f.parts,
+        js: Object.fromEntries(MODES.map((m) => [m, f.modes[m].js])) as Record<Mode, number>,
+        css: f.modes.load.css,
+        cls: f.modes.load.cls,
+      })),
+      runtime: { js: baseline['load']!.js },
+      zeroJs: zeroJsOf([
+        ...partLoads.map((p) => p.modes.static),
+        ...families.map((f) => f.modes.static),
+        index,
+        baseline['static']!,
+      ]),
+    }),
+  ]
+  if (breaches.length) {
+    for (const b of breaches) console.error(`astro-matrix: FAIL ${b}`)
+    const ids = breachedParts(breaches, parts)
     console.error(
-      'measure: --bail stopped at the first part past its budget and headroom; the rest is not measured (UPDATE=1 runs whole)',
+      `measure: ${breaches.length} budgets over. To raise on purpose: make astro-matrix-run ASTRO_PARTS=${ids.join(',') || 'all'} UPDATE=1 REASON="<why>"`,
     )
     process.exit(1)
   }
+}
+if (values.bytes) {
+  await browser.close()
+  server.stop(true)
+  console.log(
+    `measure: ${parts.length} parts inside their byte budgets in ${Math.round((Date.now() - started) / 1000)}s`,
+  )
+  process.exit(0)
+}
+
+const partResults = await pool(partLoads, 4, async ({ part, modes }): Promise<PartResult> => {
   const html = await readFile(join(DIST, `m/${part.id}/static/index.html`), 'utf8')
   const ssr = (html.match(/data-ssr="(ok|partial|fail)"/)?.[1] ?? 'fail') as PartResult['ssr']
   const ssrError = html.match(/data-ssr-error="([^"]*)"/)?.[1] ?? ''
@@ -401,19 +458,6 @@ const partResults = await pool(parts, 4, async (part): Promise<PartResult> => {
   console.log(`measured ${part.id}`)
   return { id: part.id, ssr, ssrError, modes, views, textMatch }
 })
-
-const families: FamilyResult[] = []
-for (const family of FAMILIES) {
-  const count = PARTS.filter((p) => p.family === family).length
-  if (!count || !parts.some((p) => p.family === family)) continue
-  const modes = {} as Record<Mode, ModeResult>
-  for (const mode of MODES) {
-    const { files: _files, ...rest } = await load(browser, base, `/f/${family}/${mode}/`)
-    modes[mode] = rest
-  }
-  families.push({ family, parts: count, modes })
-}
-const index = await load(browser, base, '/')
 
 await browser.close()
 server.stop(true)
