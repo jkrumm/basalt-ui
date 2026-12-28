@@ -72,4 +72,30 @@ layout('phone card meta at 390', () => {
       expect(m.kebabRight, m.tracks).toBeLessThanOrEqual(m.rowRight + 0.5)
     })
   }
+
+  test('a long meter readout stays in the value column and keeps the actions on the row', async () => {
+    const page = await open()
+    const m = await page.raw.evaluate(() => {
+      const row = document.querySelector('[data-testid="pmw-long"] tbody tr')!
+      const box = (sel: string) => row.querySelector(sel)!.getBoundingClientRect()
+      const readout = row.querySelector('[data-phone-value] [data-readout] > span')!
+      return {
+        value: box('[data-phone-value]').width,
+        readoutRight: box('[data-phone-value] [data-readout]').right,
+        valueRight: box('[data-phone-value]').right,
+        cut: readout.scrollWidth > readout.clientWidth,
+        clip: [getComputedStyle(readout).overflowX, getComputedStyle(readout).textOverflow],
+        textRight: readout.getBoundingClientRect().right,
+        tracks: getComputedStyle(row).gridTemplateColumns,
+        rowRight: row.getBoundingClientRect().right,
+        kebabRight: box("[data-kind='actions']").right,
+      }
+    })
+    expect(m.value, m.tracks).toBeLessThanOrEqual(176)
+    expect(m.kebabRight, m.tracks).toBeLessThanOrEqual(m.rowRight + 0.5)
+    expect(m.readoutRight, m.tracks).toBeLessThanOrEqual(m.valueRight + 0.5)
+    expect(m.cut, m.tracks).toBe(true)
+    expect(m.clip, m.tracks).toEqual(['hidden', 'ellipsis'])
+    expect(m.textRight, m.tracks).toBeLessThanOrEqual(m.valueRight + 0.5)
+  })
 })

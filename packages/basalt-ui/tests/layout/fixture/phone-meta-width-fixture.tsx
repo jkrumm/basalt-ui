@@ -53,7 +53,15 @@ const OWNERS = ['me', 'anna'] as const
 const LONG_STATUS = '[!! Ĉōńŧåċŧēď Ŵîŧĥ Ŝàļēŝ !!]'
 const STATUSES = ['New', LONG_STATUS] as const
 
-function Table({ id, icon }: { id: string; icon?: boolean }): ReactElement {
+function Table({
+  id,
+  icon,
+  readout,
+}: {
+  id: string
+  icon?: boolean
+  readout?: (score: number) => string
+}): ReactElement {
   const table = useDataTable<Prospect>({
     id,
     label: 'Prospects',
@@ -76,7 +84,7 @@ function Table({ id, icon }: { id: string; icon?: boolean }): ReactElement {
         header: 'Intent',
         max: 100,
         tone: () => 'good',
-        format: (score) => `[!! ${score} ĥĩ !!]`,
+        format: readout ?? ((score) => `[!! ${score} ĥĩ !!]`),
         sentence: (p) => `Intent ${p.score} of 100`,
         card: 'value',
         priority: 1,
@@ -121,6 +129,7 @@ function Fixture(): ReactElement {
     <main className="flex flex-col gap-8 p-4 text-foreground">
       <Table id="pmw" />
       <Table id="pmw-icon" icon />
+      <Table id="pmw-long" readout={(score) => `[!! ${score} ōūţ ōƒ ōńē ĥūńďŕēď !!]`} />
     </main>
   )
 }

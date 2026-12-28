@@ -1,0 +1,5 @@
+kind: Fixed
+body: A long meter or progress readout on a phone table card stays inside the value column and ellipsizes, so the row's actions stay on the card
+time: 2026-12-28T08:46:00.000000+01:00
+custom:
+    Issues: "12486"

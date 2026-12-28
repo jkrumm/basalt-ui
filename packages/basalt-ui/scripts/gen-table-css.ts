@@ -619,6 +619,16 @@ ${secondFloor(below, `:has([data-phone-value]:is([data-kind='meter'], [data-kind
       :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
       width: calc(var(--basalt-space) * 28);
     }
+    /* a long readout gives way: the value cell stops at its column's cap less its margin, the readout keeps what the
+       bar and the gap leave (Issue 12486) */
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards']
+      [data-phone-value]:is([data-kind='meter'], [data-kind='progress']) {
+      max-width: calc(var(--basalt-space) * 41);
+    }
+    [data-slot='table-root'][data-below='${below}'][data-phone='cards'] [data-phone-value] [data-readout] {
+      min-width: min(var(--readout, 0px), 100% - var(--basalt-space) * 8) !important;
+      flex-shrink: 1 !important;
+    }
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
       [data-phone-value]
       [data-slot='table-lamp-word'] {
