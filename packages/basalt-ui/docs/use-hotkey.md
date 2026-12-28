@@ -22,6 +22,10 @@ them first: pass `capture: true` with the popup as `target` there.
 While an `AlertDialog` (a `ConfirmDialog`) is open, a key that types a character (`5`, `Shift+K`,
 `Space`, the last step of `G E`) and an arrow, Home or End key rest, unless the `target` is
 inside that dialog. Enter, Escape and chords with `Mod`, `Ctrl`, `Meta` or `Alt` fire as before.
+Opt in with `restUnderLayers: true` to make a page key rest while something is open over the page.
+It does not run while any dialog, alert dialog, menu or listbox not containing `target` is open,
+even one under a dialog that does. Without `target`, any open one blocks it. Held-key repeats never
+run it.
 A second shell in one document may bind the same key: `conflictBehavior` defaults to `'allow'` here
 (as for the shell's own chords), so no "already registered" warning; pass `'warn'` to get it back.
 A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
@@ -30,13 +34,20 @@ A key with `meta: { name }` is listed under `?` beside the commands while it is 
 ## Signature
 
 ```ts
-useHotkey<T extends AppHotkey>(hotkey: T | null | undefined, callback: HotkeyCallback, options?: UseAppHotkeyOptions<T>): void
+useHotkey<T extends AppHotkey>(hotkey: T | null | undefined, callback: HotkeyCallback, options?: UseAppHotkeyOptions<T> & { restUnderLayers?: boolean | undefined; }): void
 ```
 
 ## Example
 
 ```tsx
 useHotkey('D', () => setOpen(true), { target: ref })
+```
+
+## Example
+
+```tsx
+// Rests behind an open dialog or menu, and does not repeat while the key is held
+useHotkey('E', archive, { restUnderLayers: true })
 ```
 
 ## Example
