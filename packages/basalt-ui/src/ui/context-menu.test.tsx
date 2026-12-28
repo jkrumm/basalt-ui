@@ -48,7 +48,7 @@ describe('context-menu module', () => {
   })
 
   test('a RichTooltip around the area closes when the menu opens', async () => {
-    const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
+    const tip = (): Element | null => document.querySelector('[data-slot="tooltip-content"]')
     const { getByTestId } = render(
       <RichTooltip title="Invoice" delay={0}>
         <Fixture />

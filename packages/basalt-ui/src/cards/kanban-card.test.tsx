@@ -447,7 +447,7 @@ describe('KanbanCard done', () => {
 
 describe('KanbanCard title tooltip', () => {
   const title = 'Support for all kind of export formats in the reporting module'
-  const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
+  const tip = (): Element | null => document.querySelector('[data-slot="tooltip-content"]')
 
   /** The title as a browser lays it out: `clamped` is a clamp that cuts it. */
   function hoverTitle(clamped: boolean): void {

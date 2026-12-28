@@ -10,7 +10,7 @@ afterEach(() => {
   jest.useRealTimers()
 })
 
-const tip = (): Element | null => document.querySelector('[data-slot="tooltip"]')
+const tip = (): Element | null => document.querySelector('[data-slot="tooltip-content"]')
 /** Moves the faked clock past a `delay={0}` open: only for the cases behind the preload. */
 const pass = (): void => act(() => void jest.advanceTimersByTime(20))
 /** An open tip leaves a frame after its close: Base UI waits for the exit transition. */
@@ -100,7 +100,7 @@ describe('RichTooltip', () => {
       const { container, trigger } = room()
       hover(trigger)
       expect(tip()?.textContent).toBe('InviteIShare this room')
-      expect(tip()?.closest('[role="region"]')?.getAttribute('aria-label')).toBe('Tooltip')
+      expect(tip()?.getAttribute('popover')).not.toBeNull()
       expect(tip()?.querySelectorAll('kbd')).toHaveLength(1)
       expect(container.querySelectorAll('button')).toHaveLength(1)
       fireEvent.pointerOut(trigger, { pointerType: 'mouse' })

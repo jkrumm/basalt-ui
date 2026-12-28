@@ -66,7 +66,6 @@ describe('exports map', () => {
       './ui/base-autocomplete',
       './ui/base-combobox',
       './ui/base-drawer',
-      './ui/base-popover',
       './ui/base-toast',
       './ui/base-tooltip',
       './ui/guard-completeness',

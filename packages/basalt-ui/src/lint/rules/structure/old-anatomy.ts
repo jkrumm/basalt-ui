@@ -53,27 +53,28 @@ const meterStrip: AstForm = oldNames({
 })
 
 /**
- * The `Select`, `Combobox` and menu moves: their triggers mark an open list `data-open`, no longer
- * `data-popup-open`. Popovers still write the old name, so only a string that names one of those
- * triggers, and a class on `SelectTrigger`, `ComboboxTrigger`, `MenuTrigger`, `MenuSub` or
- * `ContextMenuTrigger` itself, are read.
+ * The `Select`, `Combobox`, menu and popover moves: their triggers mark an open popup `data-open`,
+ * no longer `data-popup-open`. An info hint still writes the old name, so only a string that names one
+ * of those triggers, and a class on `SelectTrigger`, `ComboboxTrigger`, `MenuTrigger`, `MenuSub`,
+ * `ContextMenuTrigger` or `PopoverTrigger` itself, are read.
  */
 const selectOpen: AstForm = {
   id: 'select-open',
-  fix: 'Read data-open on the trigger of a Select, Combobox, Menu or ContextMenu: it no longer writes data-popup-open',
+  fix: 'Read data-open on the trigger of a Select, Combobox, Menu, ContextMenu or Popover: it no longer writes data-popup-open',
   next: 'Style the open state from the value the part reports to onOpenChange',
   fixture: 'old-anatomy/select-open.tsx',
   detect: ({ report }): Visitor => {
     const triggers = new Set<string>()
     // a whole slot name: an app's own `dropdown-menu-trigger` did not move
     const both =
-      /(?<![\w-])(?:select|combobox|context-menu|menu)-(?:trigger|sub)(?![\w-])[^,{]*data-(?:\[)?popup-open/
+      /(?<![\w-])(?:select|combobox|context-menu|menu|popover)-(?:trigger|sub)(?![\w-])[^,{]*data-(?:\[)?popup-open/
     const named = new Set([
       'SelectTrigger',
       'ComboboxTrigger',
       'MenuTrigger',
       'MenuSub',
       'ContextMenuTrigger',
+      'PopoverTrigger',
     ])
     const read = (node: Node, text: string): void => {
       if (both.test(text)) report(node, 'data-popup-open on a moved trigger')
@@ -100,6 +101,15 @@ const selectOpen: AstForm = {
     }
   },
 }
+
+/** Popover and Tooltip on UI SDK: the tooltip's slot is UI SDK's. */
+const popups = oldNames({
+  id: 'popups',
+  slots: ['tooltip'],
+  fix: 'A tooltip is data-slot="tooltip-content" now',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/popups.tsx',
+})
 
 /** Menu and context menu on UI SDK. */
 const menus = oldNames({
@@ -242,6 +252,7 @@ export const oldAnatomyRules = defineRules({
       combobox,
       fields,
       menus,
+      popups,
     ],
   },
 })

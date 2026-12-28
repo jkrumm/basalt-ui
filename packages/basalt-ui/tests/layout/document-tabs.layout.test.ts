@@ -166,7 +166,7 @@ for (const viewport of [DESKTOP_1440, TABLET, PHONE]) {
       const page = await openLone(viewport, LONG)
       expect(await isCut(page)).toBe(true)
       await page.raw.keyboard.press('Tab')
-      const tip = page.raw.locator('[data-slot="tooltip"]')
+      const tip = page.raw.locator('[data-slot="tooltip-content"]')
       await tip.waitFor()
       expect(await tip.textContent()).toBe(LONG)
     })

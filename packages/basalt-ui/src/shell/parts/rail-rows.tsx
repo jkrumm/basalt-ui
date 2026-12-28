@@ -221,7 +221,7 @@ function useItemOpen(row: RailRow, foldable: boolean) {
   return { open, toggle, reveal, containsActive: active !== undefined }
 }
 
-/** The next Tab stop in the page after everything `el` holds; panels portalled out of it do not count. */
+/** The next Tab stop in the page after everything `el` holds; open popovers do not count. */
 function tabStopAfter(el: HTMLElement): HTMLElement | undefined {
   const stops = [
     ...document.querySelectorAll<HTMLElement>(
@@ -232,7 +232,7 @@ function tabStopAfter(el: HTMLElement): HTMLElement | undefined {
       e.tabIndex >= 0 &&
       !e.matches(':disabled') &&
       e.checkVisibility() &&
-      !e.closest('[inert], [data-base-ui-focus-guard], [data-slot="popover-content"]'),
+      !e.closest('[inert], [popover]'),
   )
   return stops.find(
     (e) => !el.contains(e) && el.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -244,7 +244,7 @@ function tabStopAfter(el: HTMLElement): HTMLElement | undefined {
  * display-none and a popover beside the group lists them instead. The popover is controlled and
  * anchored to the group, not a trigger: a trigger would turn the link into a button, and the parent
  * must stay a link in both forms. Hover, press and focus on the group open it; React events bubble
- * out of the portal, so the pointer resting on the popover keeps it open.
+ * out of the popover, so the pointer resting on the popover keeps it open.
  */
 function ParentRow({ row }: RowProps): ReactElement {
   const t = useMessages(shell)
@@ -335,7 +335,17 @@ function ParentRow({ row }: RowProps): ReactElement {
           </li>
         ))}
       </ul>
-      <Popover open={collapsed && popover} onOpenChange={setPopover}>
+      <Popover
+        open={collapsed && popover}
+        onOpenChange={(open, details) => {
+          // The group is the popover's anchor, not its trigger, so UI SDK reads focus on the
+          // group's own link as having left the popover.
+          if (!open && details.reason === 'focus-out' && group.current?.matches(':focus-within')) {
+            return details.cancel()
+          }
+          setPopover(open)
+        }}
+      >
         <PopoverContent
           anchor={group}
           side="right"
@@ -343,17 +353,20 @@ function ParentRow({ row }: RowProps): ReactElement {
           aria-label={row.label}
           initialFocus={false}
           className="w-56 p-1.5"
-          // Base UI finds its way out of a panel from a trigger, and this one has none: a Tab past the
-          // last link stays on a focus guard and the next one restarts at the top of the page.
+          // The popover has no trigger, so UI SDK takes whatever was focused before it opened for one:
+          // a Tab past either end of the links goes back to this group or on from it.
           onKeyDown={(event) => {
-            if (event.key !== 'Tab' || event.shiftKey || !group.current) return
+            if (event.key !== 'Tab' || !group.current) return
             const items = event.currentTarget.querySelectorAll<HTMLElement>('a[href]')
-            if (document.activeElement !== items[items.length - 1]) return
-            const next = tabStopAfter(group.current)
+            const edge = items[event.shiftKey ? 0 : items.length - 1]
+            if (document.activeElement !== edge) return
+            const next = event.shiftKey
+              ? group.current.querySelector<HTMLElement>('a[href]')
+              : tabStopAfter(group.current)
             if (!next) return
             event.preventDefault()
             next.focus()
-            setPopover(false)
+            if (!event.shiftKey) setPopover(false)
           }}
         >
           <RailFolding.Provider value={false}>

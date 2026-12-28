@@ -47,12 +47,7 @@ const SEAMS = readdirSync(UI).filter((f) => /^base-[a-z-]+\.ts$/.test(f))
 describe('src/core reaches the primitive libraries through the ui/base-* seam', () => {
   test('the seam modules exist', () => {
     expect(SEAMS).toEqual(
-      expect.arrayContaining([
-        'base-autocomplete.ts',
-        'base-combobox.ts',
-        'base-popover.ts',
-        'base-tooltip.ts',
-      ]),
+      expect.arrayContaining(['base-autocomplete.ts', 'base-combobox.ts', 'base-tooltip.ts']),
     )
   })
 

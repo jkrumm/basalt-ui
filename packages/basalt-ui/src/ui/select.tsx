@@ -34,7 +34,7 @@ import type { ListVirtual } from '../core/list/engine'
 import type { ListItems, ListOption, ListSource } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
-import { POPUP_POSITIONER } from '../core/popup-position'
+import { POPUP_GUTTER } from '../core/popup-place'
 import { inheritPopupSizes } from './popup-size-vars'
 import { ListSheet } from './list-sheet'
 import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from './overlay-presenter'
@@ -883,7 +883,7 @@ export function SelectContent({
   return (
     <ControlScopeProvider value={null}>
       <UiSelectContent
-        collisionPadding={POPUP_POSITIONER.collisionPadding}
+        collisionPadding={POPUP_GUTTER}
         sideOffset={4}
         // Base UI's default, kept: a mouse opens the list with the selected row over the trigger.
         alignItemWithTrigger

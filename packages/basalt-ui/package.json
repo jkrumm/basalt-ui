@@ -343,15 +343,10 @@
       "import": "./dist/core/popup-events.js",
       "default": "./dist/core/popup-events.js"
     },
-    "./core/popup-landmark": {
-      "types": "./dist/core/popup-landmark.d.ts",
-      "import": "./dist/core/popup-landmark.js",
-      "default": "./dist/core/popup-landmark.js"
-    },
-    "./core/popup-position": {
-      "types": "./dist/core/popup-position.d.ts",
-      "import": "./dist/core/popup-position.js",
-      "default": "./dist/core/popup-position.js"
+    "./core/popup-place": {
+      "types": "./dist/core/popup-place.d.ts",
+      "import": "./dist/core/popup-place.js",
+      "default": "./dist/core/popup-place.js"
     },
     "./core/ports": {
       "types": "./dist/core/ports.d.ts",
@@ -492,7 +487,6 @@
     "./ui/base-autocomplete": null,
     "./ui/base-combobox": null,
     "./ui/base-drawer": null,
-    "./ui/base-popover": null,
     "./ui/base-toast": null,
     "./ui/base-tooltip": null,
     "./ui/guard-completeness": null,

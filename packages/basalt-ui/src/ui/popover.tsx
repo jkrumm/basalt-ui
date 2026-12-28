@@ -1,21 +1,29 @@
-import { Popover as BasePopover } from '@base-ui/react/popover'
+import {
+  Popover as SdkPopover,
+  PopoverContent as SdkPopoverContent,
+  PopoverTrigger as SdkPopoverTrigger,
+} from '@ui-sdk/react/popover'
 import { cva } from 'class-variance-authority'
-import { useState } from 'react'
-import type { ReactElement } from 'react'
+import { createContext, use, useLayoutEffect, useState } from 'react'
+import type { ComponentProps, ReactElement, RefObject } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
+import { inFlow } from '../core/in-flow'
+import { POPUP_GUTTER, stopEscape, TOP_LAYER } from '../core/popup-place'
 import { ListSheet } from './list-sheet'
 import {
   OverlayProvider,
   SHEET_LIST_CLASS,
-  SHEET_POSITIONER,
-  SHEET_POSITIONER_CLASS,
   useOverlay,
   useOverlayRoot,
   useSheetPresent,
 } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
+import { anchorFrom, focusFrom } from './popup-anchor'
+import { inheritPopupSizes } from './popup-size-vars'
+
+// Before the first UI SDK popup of the page registers them.
+inheritPopupSizes()
 
 /**
  * The `PopoverContent` cva table: a floating panel on the popup surface, 288 px wide unless a width
@@ -29,8 +37,14 @@ export const popoverContentVariants = cva(
   'max-h-(--available-height) w-72 max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-3 text-sm shadow-overlay outline-none transition-[opacity,scale] duration-fast ease-enter data-ending-style:ease-exit data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none',
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const popoverParts = ['popover-trigger', 'popover-content'] as const
+/**
+ * Each part's `data-name` to the `data-slot` UI SDK gives its element. Read by the generator for
+ * `SLOTS` and `UI_SDK_PARTS`.
+ */
+export const popoverParts = {
+  'popover-trigger': 'popover-trigger',
+  'popover-content': 'popover-content',
+} as const
 
 type Layout<P> = Omit<P, 'className'> & {
   /** Layout only (`w-96`, `mt-2`). Height, display and stacking belong to the part. */
@@ -40,34 +54,66 @@ type Layout<P> = Omit<P, 'className'> & {
 /** The accessible name a popover panel must carry: a label, or the id of one. */
 export type PopoverName = { 'aria-label': string } | { 'aria-labelledby': string }
 
-/**
- * Where the panel sits against its anchor. Collisions flip it; the panel never leaves the screen.
- * `collisionAvoidance` replaces the shared rule (flip, shift, fall to the other axis) for a panel
- * that holds its side and scrolls inside the room it has.
- */
-export type PopoverPlacement = Pick<
-  BasePopover.Positioner.Props,
-  'anchor' | 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionAvoidance'
->
+type SdkRootProps = ComponentProps<typeof SdkPopover>
+type SdkContentProps = ComponentProps<typeof SdkPopoverContent>
+type SdkAnchor = NonNullable<SdkContentProps['anchor']>
+type SdkFinalFocus = NonNullable<SdkContentProps['finalFocus']>
+type SdkInitialFocus = NonNullable<SdkContentProps['initialFocus']>
 
-export type PopoverProps = BasePopover.Root.Props & {
+/** Where the panel sits against its anchor. Collisions flip and shift it; it never leaves the screen. */
+export type PopoverPlacement = Pick<
+  SdkContentProps,
+  'side' | 'align' | 'sideOffset' | 'alignOffset'
+> & {
+  /** An element, a selector, a point, a virtual rect, or a ref to an element. */
+  anchor?: SdkAnchor | RefObject<Element | null> | null | undefined
+}
+
+export type PopoverProps = Pick<
+  SdkRootProps,
+  | 'children'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'onOpenChangeComplete'
+  | 'controller'
+  | 'modal'
+> & {
   /**
    * How the panel opens: `auto` keeps it anchored, and on a phone (compact width, coarse pointer)
    * lifts it into a bottom sheet only when it would not fit the viewport; `popup` and `sheet` force one.
    */
   present?: OverlayPresent
 }
-export type PopoverTriggerProps = Layout<BasePopover.Trigger.Props>
-export type PopoverContentProps = Layout<Omit<BasePopover.Popup.Props, 'ref'>> &
+/** UI SDK reads hover opening on the root; basalt takes it on the trigger. */
+type Hover = Pick<SdkRootProps, 'openOnHover' | 'delay' | 'closeDelay'>
+export type PopoverTriggerProps = Layout<ComponentProps<typeof SdkPopoverTrigger>> & Hover
+export type PopoverContentProps = Layout<
+  Omit<
+    SdkContentProps,
+    | 'anchor'
+    | 'initialFocus'
+    | 'finalFocus'
+    | 'side'
+    | 'align'
+    | 'sideOffset'
+    | 'alignOffset'
+    | 'ref'
+  >
+> &
   PopoverPlacement &
   PopoverName & {
-    /** Where the panel renders. Default `document.body`. */
-    container?: BasePopover.Portal.Props['container']
+    /** Where focus goes when it opens: a ref, an element, a selector, a function, or `false`. */
+    initialFocus?: SdkInitialFocus | RefObject<HTMLElement | null> | boolean | undefined
+    /** Where focus goes when it closes. The default is the trigger. */
+    finalFocus?: SdkFinalFocus | RefObject<HTMLElement | null> | boolean | undefined
   }
 
+const HoverContext = createContext<((hover: Hover) => void) | null>(null)
+
 /**
- * A floating panel anchored to its trigger on Base UI: click or Enter opens it, Escape and an
- * outside click close it, focus moves in and returns, and it is always portalled above the page.
+ * A floating panel anchored to its trigger on UI SDK: click or Enter opens it, Escape and an
+ * outside click close it, focus moves in and returns, and it opens in the top layer above the page.
  * Open state stays with the caller (`open`/`onOpenChange`) or the trigger. Works with no provider.
  *
  * Which job, which part: a modal decision, `Dialog`; edit beside the page, `Sheet`; name an icon,
@@ -96,9 +142,8 @@ export function Popover({
   const phone = useSheetPresent('auto')
   // `auto` on a phone starts anchored and escalates when the panel does not fit; it resets on close.
   const [grown, setGrown] = useState(false)
-  const presenter = useOverlayRoot<
-    Parameters<NonNullable<BasePopover.Root.Props['onOpenChange']>>[1]
-  >({
+  const [hover, setHover] = useState<Hover>({})
+  const presenter = useOverlayRoot<Parameters<NonNullable<SdkRootProps['onOpenChange']>>[1]>({
     present: present === 'auto' ? (phone && grown ? 'sheet' : 'popup') : present,
     open,
     defaultOpen,
@@ -112,7 +157,20 @@ export function Popover({
   }
   return (
     <OverlayProvider value={overlay}>
-      <BasePopover.Root {...props} {...presenter.root} />
+      <HoverContext value={setHover}>
+        <SdkPopover
+          {...props}
+          {...hover}
+          {...presenter.root}
+          onOpenChange={(next, details) => {
+            // In a sheet the sheet dismisses: it takes the focus and draws the backdrop, both of
+            // which the popover inside it reads as the reader having left.
+            const left = details.reason === 'focus-out' || details.reason === 'outside-press'
+            if (!next && left && presenter.overlay.sheet) return details.cancel()
+            presenter.root.onOpenChange(next, details)
+          }}
+        />
+      </HoverContext>
     </OverlayProvider>
   )
 }
@@ -140,11 +198,27 @@ function escalateWhenClipped(escalate: (() => void) | undefined): (el: HTMLEleme
  * @example
  * <PopoverTrigger render={<Button />} openOnHover>Details</PopoverTrigger>
  */
-export function PopoverTrigger({ className, ...props }: PopoverTriggerProps): ReactElement {
+export function PopoverTrigger({
+  openOnHover,
+  delay,
+  closeDelay,
+  className,
+  ...props
+}: PopoverTriggerProps): ReactElement {
+  const register = use(HoverContext)
+  useLayoutEffect(() => {
+    if (openOnHover !== true) return undefined
+    register?.({
+      openOnHover,
+      ...(delay !== undefined && { delay }),
+      ...(closeDelay !== undefined && { closeDelay }),
+    })
+    return () => register?.({})
+  }, [register, openOnHover, delay, closeDelay])
   return (
-    <BasePopover.Trigger
+    <SdkPopoverTrigger
       {...props}
-      data-slot="popover-trigger"
+      data-name="popover-trigger"
       className={cn('focus-ring', className)}
     />
   )
@@ -156,7 +230,7 @@ const nameOf = (props: PopoverName): { 'aria-label': string } | { 'aria-labelled
     : { 'aria-labelledby': props['aria-labelledby'] }
 
 /**
- * The panel, portalled and positioned by Base UI. It must be named: pass `aria-label` or
+ * The panel, drawn in the top layer and positioned by UI SDK. It must be named: pass `aria-label` or
  * `aria-labelledby`, or a missing name fails to type-check. `finalFocus` and `initialFocus` name
  * where focus goes when it closes and opens.
  *
@@ -169,53 +243,60 @@ export function PopoverContent({
   align,
   sideOffset = 4,
   alignOffset,
-  collisionAvoidance,
-  container,
+  initialFocus,
+  finalFocus,
+  onKeyDown,
   className,
   children,
   ...props
 }: PopoverContentProps): ReactElement {
   const overlay = useOverlay()
+  const first = initialFocus === undefined ? undefined : focusFrom<SdkInitialFocus>(initialFocus)
+  const last = finalFocus === undefined ? undefined : focusFrom<SdkFinalFocus>(finalFocus)
+  const shared = {
+    ...(first !== undefined && { initialFocus: first as SdkInitialFocus }),
+    ...(last !== undefined && { finalFocus: last as SdkFinalFocus }),
+    onKeyDown: (event: Parameters<NonNullable<SdkContentProps['onKeyDown']>>[0]): void => {
+      onKeyDown?.(event)
+      stopEscape(event)
+    },
+  }
   if (overlay?.sheet === true) {
     return (
-      <ListSheet name={nameOf(props)} portal={BasePopover.Portal}>
-        <BasePopover.Positioner style={SHEET_POSITIONER} className={SHEET_POSITIONER_CLASS}>
-          <BasePopover.Popup
-            // it is the sheet's scrollport, so the keyboard reaches it when nothing inside takes focus
-            tabIndex={0}
-            {...props}
-            data-slot="popover-content"
-            className={cn(SHEET_LIST_CLASS, 'p-3 text-sm')}
-          >
-            {children}
-          </BasePopover.Popup>
-        </BasePopover.Positioner>
+      <ListSheet name={nameOf(props)}>
+        <SdkPopoverContent
+          {...props}
+          {...shared}
+          data-name="popover-content"
+          // it is the sheet's scrollport, so the keyboard reaches it when nothing inside takes focus;
+          // UI SDK writes its own `tabindex` over a passed one
+          render={(popup) => inFlow({ ...popup, tabIndex: 0 })}
+          // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
+          className={cn(SHEET_LIST_CLASS, 'static! m-0 p-3 text-sm text-foreground')}
+        >
+          {children}
+        </SdkPopoverContent>
       </ListSheet>
     )
   }
+  const at = anchor === undefined || anchor === null ? undefined : anchorFrom<SdkAnchor>(anchor)
   return (
     <ControlScopeProvider value={null}>
-      <BasePopover.Portal {...(container !== undefined && { container })}>
-        <BasePopover.Positioner
-          {...(anchor !== undefined && { anchor })}
-          {...(side !== undefined && { side })}
-          {...(align !== undefined && { align })}
-          {...(alignOffset !== undefined && { alignOffset })}
-          {...POPUP_POSITIONER}
-          {...(collisionAvoidance !== undefined && { collisionAvoidance })}
-          sideOffset={sideOffset}
-          className={POPUP_POSITIONER_CLASS}
-        >
-          <BasePopover.Popup
-            {...props}
-            ref={escalateWhenClipped(overlay?.escalate)}
-            data-slot="popover-content"
-            className={cn(popoverContentVariants(), className)}
-          >
-            {children}
-          </BasePopover.Popup>
-        </BasePopover.Positioner>
-      </BasePopover.Portal>
+      <SdkPopoverContent
+        {...props}
+        {...shared}
+        {...(at !== undefined && { anchor: at })}
+        {...(side !== undefined && { side })}
+        {...(align !== undefined && { align })}
+        {...(alignOffset !== undefined && { alignOffset })}
+        sideOffset={sideOffset}
+        collisionPadding={POPUP_GUTTER}
+        ref={escalateWhenClipped(overlay?.escalate)}
+        data-name="popover-content"
+        className={cn(TOP_LAYER, popoverContentVariants(), className)}
+      >
+        {children}
+      </SdkPopoverContent>
     </ControlScopeProvider>
   )
 }

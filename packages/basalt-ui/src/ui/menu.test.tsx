@@ -59,7 +59,9 @@ describe('menu module', () => {
     const internal = ['menu-group-label', 'menu-item-indicator']
     for (const slot of found)
       expect([...Object.values(menuParts), ...internal] as string[]).toContain(slot)
-    expect(document.querySelector('[data-slot="menu-content"]')?.className).toContain('z-overlay')
+    expect(
+      document.querySelector('[data-slot="menu-content"]')?.getAttribute('popover'),
+    ).not.toBeNull()
   })
 
   test('a sheet keeps its list: where a popup would be drawn does not apply to it', async () => {

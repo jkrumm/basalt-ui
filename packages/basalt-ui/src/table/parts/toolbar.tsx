@@ -15,7 +15,7 @@ import type { ReactElement } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { commitsDraft } from '../../core/commit-key'
-import { HOLD_BELOW, holdsBelow } from '../../core/popup-position'
+import { heightBelow } from '../../core/popup-place'
 import { table } from '../../core/messages/table'
 import { Button } from '../../ui/button'
 import { Checkbox } from '../../ui/checkbox'
@@ -71,7 +71,7 @@ function Search<T>({ model }: { model: TableModel<T> }): ReactElement {
  * `Display`: which columns the table shows and in what order, written to the device lane
  * (`display.visibility`, `display.order`). The identity column is listed first, always shown and
  * never moved; the trigger names how many columns are hidden. The popup opens below the trigger
- * and scrolls inside the room there; it flips above only when almost none is left (`holdsBelow`).
+ * and scrolls inside the room there; it flips above only when almost none is left (`heightBelow`).
  */
 function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
   const t = useMessages(table, common)
@@ -88,11 +88,11 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
     return fullAt === null ? t('table.displayNever') : t('table.displayFrom', fullAt)
   }
   const trigger = useRef<HTMLButtonElement>(null)
-  const [holdBelow, setHoldBelow] = useState(true)
+  const [maxHeight, setMaxHeight] = useState<number>()
   return (
     <Popover
       onOpenChange={(open) => {
-        if (open) setHoldBelow(holdsBelow(trigger.current))
+        if (open) setMaxHeight(heightBelow(trigger.current))
       }}
     >
       <PopoverTrigger render={<Button ref={trigger} />}>
@@ -102,7 +102,7 @@ function Display<T>({ model }: { model: TableModel<T> }): ReactElement {
         aria-label={t('table.display')}
         side="bottom"
         align="end"
-        {...(holdBelow && { collisionAvoidance: HOLD_BELOW })}
+        {...(maxHeight !== undefined && { style: { maxHeight } })}
       >
         <div className="flex min-w-0 flex-col gap-2">
           <span id={titleId} className="font-medium">

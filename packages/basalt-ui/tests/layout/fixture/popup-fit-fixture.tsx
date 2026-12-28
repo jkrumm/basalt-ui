@@ -18,6 +18,7 @@ import {
   Combobox,
 } from '../../../src/ui/combobox'
 import { DatePicker } from '../../../src/ui/date-picker'
+import { FormField } from '../../../src/controls/form-field'
 import { InfoHint } from '../../../src/ui/info-hint'
 import {
   Menu,
@@ -102,6 +103,7 @@ function VirtualMenu(): ReactElement {
 }
 
 const WIDE = 'w-[700px] h-8 bg-accent'
+const DUE = { state: { value: '', meta: { errors: [] } }, handleChange() {}, handleBlur() {} }
 
 const FIELD_KINDS = ['select', 'combobox', 'autocomplete', 'date-picker', 'model-picker']
 
@@ -205,6 +207,12 @@ function Case({ kind }: { kind: string }): ReactElement {
       )
     case 'date-picker':
       return <DatePicker aria-label="Due" defaultValue="2026-11-24" />
+    case 'form-date-picker':
+      return (
+        <FormField label="Due" field={DUE}>
+          {() => <DatePicker aria-label="Due" defaultValue="2026-11-24" />}
+        </FormField>
+      )
     case 'model-picker':
       return <ModelPicker aria-label="Model" options={MODELS} defaultValue="opus" />
     case 'tooltip':

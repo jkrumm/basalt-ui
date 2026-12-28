@@ -28,8 +28,11 @@ export const a = 'data-[slot=dropdown-menu-trigger]:data-popup-open:bg-accent'
 export const a = '[data-slot="navigation-menu-trigger"][data-popup-open]'
 // @valid
 export const a = '[data-slot="select-trigger"][data-open]'
-// @valid
+// @invalid
 export const a = '[data-slot="popover-trigger"][data-popup-open]'
+// @invalid
+import { PopoverTrigger } from 'basalt-ui/ui/popover'
+export const a = <PopoverTrigger className="data-popup-open:bg-accent">Open</PopoverTrigger>
 // @valid
 import { Button } from 'basalt-ui/ui/button'
 export const a = <Button className="data-popup-open:bg-accent">Open</Button>

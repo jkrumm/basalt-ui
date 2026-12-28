@@ -121,13 +121,13 @@ describe('testing.kit', () => {
         <button type="button">Copy</button>
       </Tooltip>,
     )
-    expect(slot('tooltip')).toBeNull()
+    expect(slot('tooltip-content')).toBeNull()
     const trigger = screen.getByRole('button', { name: 'Copy' })
     fireEvent.pointerEnter(trigger)
     fireEvent.mouseEnter(trigger)
     fireEvent.pointerMove(trigger)
     fireEvent.mouseMove(trigger)
-    expect((await screen.findByText('Copy link')).getAttribute('data-slot')).toBe('tooltip')
+    expect((await screen.findByText('Copy link')).getAttribute('data-slot')).toBe('tooltip-content')
     await settled()
   })
 

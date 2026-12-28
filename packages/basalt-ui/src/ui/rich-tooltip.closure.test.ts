@@ -1,5 +1,5 @@
 /**
- * A page that draws `RichTooltip` loads neither Base UI's Tooltip nor the popup before a hover or a
+ * A page that draws `RichTooltip` loads neither the UI SDK Tooltip nor the popup before a hover or a
  * focus: they are not in the entry's static chunks, also where a screen loaded later draws
  * `Tooltip`. The control proves the walk sees them where `Tooltip` imports them statically.
  */
@@ -10,10 +10,8 @@ import { join } from 'node:path'
 
 import { SRC, bundleSource, reExportNamed } from '../../scripts/check-budgets/ui-bundle'
 
-// Base UI's own `utils/popups/element` reads two attribute names from the tooltip's constants module,
-// so every button loads it: it holds no tooltip code.
 const POPUP =
-  /@base-ui\/react\/tooltip\/(?!trigger\/TooltipTriggerDataAttributes\.)|core\/(?:rich-tooltip-popup|chord-keys)\.tsx/
+  /@ui-sdk\/(?:react\/dist\/tooltip\.js|core\/dist\/components\/tooltip\/)|core\/(?:rich-tooltip-popup|chord-keys)\.tsx/
 
 type Chunk = {
   fileName: string
@@ -51,18 +49,18 @@ writeFileSync(SCREEN, `export { Tooltip } from '${join(SRC, 'ui/tooltip')}'\n`)
 const BOTH = `${RICH}\nexport const later = () => import('${SCREEN}')`
 
 describe('rich tooltip closure', () => {
-  test('RichTooltip asks for Base UI Tooltip only on intent', async () => {
+  test('RichTooltip asks for the UI SDK Tooltip only on intent', async () => {
     const { upFront, later } = await closure(RICH)
     expect(upFront).toEqual([])
     expect(later.length).toBeGreaterThan(0)
   }, 60_000)
 
-  test('a Tooltip loaded later does not bring Base UI Tooltip up front', async () => {
+  test('a Tooltip loaded later does not bring the UI SDK Tooltip up front', async () => {
     expect((await closure(BOTH)).upFront).toEqual([])
   }, 60_000)
 
   // `RowList` asks for the tooltip lazily, through a module of its own (`cards/row-tooltip`).
-  test('a RowList beside it does not bring Base UI Tooltip up front', async () => {
+  test('a RowList beside it does not bring the UI SDK Tooltip up front', async () => {
     const list = reExportNamed('cards/row-list', ['RowList'])
     expect((await closure(`${RICH}\n${list}`)).upFront).toEqual([])
   }, 60_000)

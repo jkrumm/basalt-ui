@@ -115,7 +115,7 @@ export const SLOTS = {
   textarea: ['textarea'],
   toast: ['toast-region', 'toast', 'toast-title', 'toast-description', 'toast-close'],
   toolbar: ['toolbar', 'toolbar-group', 'toolbar-button', 'toolbar-separator'],
-  tooltip: ['tooltip', 'rich-tooltip'],
+  tooltip: ['tooltip-content', 'rich-tooltip'],
   tree: ['tree'],
   'virtual-list': ['virtual-list'],
 } as const
@@ -195,6 +195,10 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   'password-input': {
     'password-input': 'password-input',
   },
+  popover: {
+    'popover-trigger': 'popover-trigger',
+    'popover-content': 'popover-content',
+  },
   progress: {
     progress: 'progress',
     ring: 'ring',
@@ -255,6 +259,10 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     'toolbar-group': 'toolbar-group',
     'toolbar-button': 'toolbar-button',
     'toolbar-separator': 'toolbar-separator',
+  },
+  tooltip: {
+    tooltip: 'tooltip-content',
+    'rich-tooltip': 'rich-tooltip',
   },
 }
 

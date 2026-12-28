@@ -2378,7 +2378,7 @@
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
       "to": "data-open",
-      "note": "a menu's trigger, a submenu row, and a row, card or cell whose menu is open (right click, long press, the context-menu key or its \"...\" button) carry data-open, not data-popup-open. Popovers, tooltips and an info hint still write data-popup-open",
+      "note": "a menu's trigger, a submenu row, and a row, card or cell whose menu is open (right click, long press, the context-menu key or its \"...\" button) carry data-open, not data-popup-open. An info hint still writes data-popup-open",
       "verify": "run basalt-ui lint and the tests",
       "manual": true
     },
@@ -2513,6 +2513,121 @@
       "note": "only for tests that open a menu (a Menu or ContextMenu, or the \"...\" and right-click menus of tables, cards and the tree): it is a popover, which jsdom hides without the shims",
       "verify": "run the tests",
       "manual": true
+    },
+    {
+      "id": "ui-popup-open-attr",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/popover#PopoverTrigger",
+      "to": "data-open",
+      "note": "a popover trigger (also a date, swatch or filter trigger) carries data-open while its panel is open, not data-popup-open",
+      "verify": "run basalt-ui lint and the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-popover-in-place",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/popover#PopoverContent",
+      "to": "the panel is drawn where it is rendered, in the top layer",
+      "note": "popovers, tooltips and the SmartInput list are no longer portalled to document.body and have no positioner: a descendant CSS selector, a contains() check or a native listener around a trigger now sees the open popup, and a parent rule such as :only-child, :last-child or `> *` counts it (skip it with :not([popover])). The panel is its own element, not the child of a positioner",
+      "verify": "run basalt-ui lint and the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-popover-removed-props",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/popover",
+      "to": "none",
+      "note": "gone: PopoverContent collisionAvoidance (the panel flips and shifts by itself), Popover actionsRef, handle, triggerId and defaultTriggerId (controller replaces them), PopoverTrigger nativeButton and handle. container takes an element or a DocumentFragment, not a ref; sideOffset and alignOffset are numbers, not functions; anchor is an element, selector, point, virtual rect or ref, not a function; a finalFocus or initialFocus function gets UI SDK's arguments. An autoFocus inside the panel no longer decides where focus lands (the first control takes it): name another one with initialFocus",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-popover-events",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/popover#Popover.onOpenChange",
+      "to": "UI SDK's reasons and details",
+      "note": "onOpenChange(open, details) of Popover and Tooltip: details.cancel() is as before, the reasons are UI SDK's (trigger-press, trigger-hover, outside-press, escape-key, focus-out). A render or className function gets UI SDK's state",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-tooltip-group",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/tooltip#Tooltip",
+      "to": "delay",
+      "note": "while another tooltip is open, or was a moment ago, the next opens at once, anywhere on the page. It opens on focus only when a key brought it: focus() from code, as in a test, no longer opens it",
+      "verify": "run basalt-ui lint and the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-popover-parts-export",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/popover#popoverParts",
+      "to": "an object from the part's name to its data-slot",
+      "note": "only for code that reads the list: use Object.keys(popoverParts) or Object.keys(tooltipParts)",
+      "verify": "tsc",
+      "manual": true
+    },
+    {
+      "id": "ui-popover-test-shims",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/popover",
+      "to": "installDomShims() in the test preload",
+      "note": "only for tests that open a popover or a tooltip (a date or swatch picker, a filter pill): the popup is a popover element, which jsdom hides without the shims. jsdom boxes are empty, so a test that closes a tooltip by leaving passes the leave a point outside (clientX and clientY: 500)",
+      "verify": "run the tests",
+      "manual": true
+    },
+    {
+      "id": "ui-popup-position",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed",
+      "from": "basalt-ui/core/popup-position",
+      "to": "none: a popup opens in the top layer and needs no positioner class",
+      "note": "only an ejected primitive imports it"
+    },
+    {
+      "id": "ui-popup-landmark",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed",
+      "from": "basalt-ui/core/popup-landmark",
+      "to": "none: UI SDK names and places its popups",
+      "note": "only an ejected primitive imported it"
+    },
+    {
+      "id": "ui-popup-message-keys",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed",
+      "from": "base.popup.menu",
+      "to": "none: UI SDK names its popups",
+      "note": "drop the key from the app's catalogue",
+      "verify": "tsc: the key is not in BasaltMessages"
+    },
+    {
+      "id": "ui-popup-message-key-tooltip",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed",
+      "from": "base.popup.tooltip",
+      "to": "none: UI SDK names its popups",
+      "note": "drop the key from the app's catalogue",
+      "verify": "tsc: the key is not in BasaltMessages"
     }
   ],
   "tokens": {
@@ -2721,6 +2836,16 @@
       "since": "next",
       "from": "data-slot=\"context-menu-content\"",
       "to": "data-name=\"context-menu-content\""
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"tooltip\"]",
+      "to": "[data-slot=\"tooltip-content\"]"
+    },
+    {
+      "since": "next",
+      "from": "data-popup-open on a popover trigger",
+      "to": "data-open"
     }
   ],
   "rules": []

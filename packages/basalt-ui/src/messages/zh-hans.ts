@@ -104,8 +104,6 @@ export const zhHans: BasaltMessages = {
   'base.number.decrease': '减少',
   'base.number.increase': '增加',
   'base.matrix.all': '全部',
-  'base.popup.menu': '弹出菜单',
-  'base.popup.tooltip': '工具提示',
   'base.popup.list': '列表弹出层',
   'base.matrix.allForRow': (_f, row) => `“${row}”的全部项`,
   'base.matrix.allForColumn': (_f, column) => `所有行的“${column}”`,

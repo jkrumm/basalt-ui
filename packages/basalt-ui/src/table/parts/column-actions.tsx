@@ -12,7 +12,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { cn } from '../../core/cn'
-import { holdsBelow } from '../../core/popup-position'
+import { heightBelow } from '../../core/popup-place'
 import { Pressable } from '../../ui/button'
 import {
   Menu,
@@ -62,16 +62,6 @@ function reset<T>(model: TableModel<T>, column: string): void {
 }
 
 const SORTS = ['asc', 'desc', 'none'] as const
-
-/**
- * The height that keeps a menu below its header, or `undefined` where almost no room is left and it
- * may flip above: a popup capped to the room never overflows it. Measured as the menu opens.
- */
-function heightBelow(trigger: Element | null): number | undefined {
-  if (trigger === null || !holdsBelow(trigger)) return undefined
-  // less the gap to the header (4) and to the window's edge (8)
-  return window.innerHeight - trigger.getBoundingClientRect().bottom - 12
-}
 
 /**
  * The column menu of one header: sort ascending, descending or none, filter, move, pin (grid), group

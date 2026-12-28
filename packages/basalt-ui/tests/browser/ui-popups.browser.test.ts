@@ -31,7 +31,7 @@ const POPUPS: Popup[] = [
     trigger: 'up-open-menu',
     popup: '[data-slot="menu-content"]',
   },
-  { name: 'tooltip', trigger: 'up-tip', popup: '[data-slot="tooltip"]' },
+  { name: 'tooltip', trigger: 'up-tip', popup: '[data-slot="tooltip-content"]' },
 ]
 
 async function open(viewport: Viewport): Promise<LayoutPage> {
@@ -45,8 +45,12 @@ const byId = (id: string): string => `[data-testid="${id}"]`
 
 /** Opens a popup the way a person does: a click, or keyboard focus for the tooltip. */
 async function show(page: LayoutPage, popup: Popup): Promise<void> {
-  if (popup.name === 'tooltip') await page.raw.focus(byId(popup.trigger))
-  else await page.raw.click(byId(popup.trigger))
+  if (popup.name === 'tooltip') {
+    // UI SDK opens on focus a key brought, not on focus from code
+    await page.raw.focus(byId(popup.trigger))
+    await page.raw.keyboard.press('Shift+Tab')
+    await page.raw.keyboard.press('Tab')
+  } else await page.raw.click(byId(popup.trigger))
   await page.raw.waitForSelector(popup.popup)
   await page.settle()
 }
@@ -110,7 +114,7 @@ const slotAt = (page: LayoutPage, x: number, y: number): Promise<string | null> 
     ({ x, y }) =>
       document
         .elementFromPoint(x, y)
-        ?.closest('[data-slot^="popover"],[data-slot^="menu"],[data-slot="tooltip"]')
+        ?.closest('[data-slot^="popover"],[data-slot^="menu"],[data-slot="tooltip-content"]')
         ?.getAttribute('data-slot') ?? null,
     { x, y },
   )
@@ -369,13 +373,15 @@ describe('Popover, Tooltip and Menu', () => {
       const page = await open(DESKTOP_1440)
       await page.raw.focus(byId('up-open-popover'))
       await page.raw.keyboard.press('Tab')
-      await page.raw.waitForSelector('[data-slot="tooltip"]')
+      await page.raw.waitForSelector('[data-slot="tooltip-content"]')
       expect(await activeTestId(page)).toBe('up-tip')
       expect(
-        await page.raw.evaluate(() => document.querySelector('[data-slot="tooltip"]')!.textContent),
+        await page.raw.evaluate(
+          () => document.querySelector('[data-slot="tooltip-content"]')!.textContent,
+        ),
       ).toBe('Copy link')
       await page.raw.keyboard.press('Tab')
-      await page.raw.waitForSelector('[data-slot="tooltip"]', {
+      await page.raw.waitForSelector('[data-slot="tooltip-content"]', {
         state: 'detached',
       })
     })

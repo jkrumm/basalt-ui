@@ -712,7 +712,6 @@ describeShell(
           if (at === null || at === document.body) return 'body'
           if (at.closest('[data-slot="popover-content"]') !== null)
             return `flyout ${at.textContent}`
-          if (at.hasAttribute('data-base-ui-focus-guard')) return 'guard'
           return at.closest('[data-slot="shell-rail"]') === null ? 'out' : `rail ${at.textContent}`
         })
       const walk = async (key: string, until: (at: string) => boolean): Promise<string[]> => {

@@ -19,10 +19,7 @@ import { Combobox, ComboboxContent, createComboboxController } from '../../ui/ba
 import type { ComboboxProps } from '../../ui/base-combobox'
 import { cn } from '../cn'
 import { ControlScopeProvider } from '../control-scope'
-import { POPUP_POSITIONER } from '../popup-position'
-
-/** UI SDK leaves the browser's popover box on the content: margin and ink come off it. */
-const TOP_LAYER = 'z-overlay m-0 text-foreground'
+import { POPUP_GUTTER, TOP_LAYER } from '../popup-place'
 
 // Both contexts are annotated: an inferred type spells out UI SDK's core in the published declarations.
 type ListControl = Pick<ReturnType<typeof createComboboxController>, 'setOpen'>
@@ -112,7 +109,7 @@ export function PopupFrame({
             getBoundingClientRect: () => anchor.current?.getBoundingClientRect() ?? new DOMRect(),
           },
         })}
-        collisionPadding={POPUP_POSITIONER.collisionPadding}
+        collisionPadding={POPUP_GUTTER}
         sideOffset={4}
         {...props}
         onKeyDown={(event) => {

@@ -213,7 +213,7 @@ function PickerShell({
   return (
     <Popover open={open} onOpenChange={setOpen} present={present}>
       <PopoverTrigger
-        render={<button type="button" data-slot={slot} />}
+        render={<button type="button" data-slot={slot} data-name={slot} />}
         id={id}
         disabled={layout.disabled === true}
         {...(text === null && { 'data-placeholder': '' })}
@@ -228,7 +228,13 @@ function PickerShell({
         <span className="truncate">{shown}</span>
         <CalendarGlyph />
       </PopoverTrigger>
-      <PopoverContent {...(popupName as DatePickerName)} align="start" className="w-auto">
+      <PopoverContent
+        {...(popupName as DatePickerName)}
+        align="start"
+        className="w-auto"
+        // UI SDK moves focus to the first control and reads no `autoFocus`: name the day
+        initialFocus={'[role="gridcell"] button[tabindex="0"]'}
+      >
         {presets}
         {children}
         {action}

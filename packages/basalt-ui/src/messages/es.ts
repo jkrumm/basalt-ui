@@ -105,8 +105,6 @@ export const es: BasaltMessages = {
   'base.number.decrease': 'Disminuir',
   'base.number.increase': 'Aumentar',
   'base.matrix.all': 'Todo',
-  'base.popup.menu': 'Menú emergente',
-  'base.popup.tooltip': 'Información emergente',
   'base.popup.list': 'Ventana de lista',
   'base.matrix.allForRow': (_f, row) => `Todo para ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} en todas las filas`,

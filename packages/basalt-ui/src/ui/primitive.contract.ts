@@ -23,7 +23,7 @@ import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
 import { Collapsible as SdkCollapsible } from '@ui-sdk/react/collapsible'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
-import { Popover as BasePopover } from '@base-ui/react/popover'
+import { Popover as SdkPopover } from '@ui-sdk/react/popover'
 import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
 import { Toolbar as SdkToolbar } from '@ui-sdk/react/toolbar'
@@ -164,7 +164,7 @@ export function popupAncestry(
   open: boolean,
 ): Record<string, ComponentType<{ children?: ReactNode }>> {
   type Wrap = ComponentType<{ children?: ReactNode }>
-  const popover: Wrap = (p) => createElement(BasePopover.Root, { defaultOpen: open }, p.children)
+  const popover: Wrap = (p) => createElement(SdkPopover, { defaultOpen: open }, p.children)
   const menu: Wrap = (p) => createElement(Menu, { defaultOpen: open, present: 'popup' }, p.children)
   const inMenu: Wrap = (p) => menu({ children: createElement(MenuContent, null, p.children) })
   return {

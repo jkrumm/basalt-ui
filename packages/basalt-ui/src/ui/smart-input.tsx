@@ -1,13 +1,18 @@
-import { Popover as BasePopover } from '@base-ui/react/popover'
 import { Input as UiInput } from '@ui-sdk/react/input'
+import { Popover as SdkPopover, PopoverContent as SdkPopoverContent } from '@ui-sdk/react/popover'
 import { cva } from 'class-variance-authority'
 import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactElement, Ref } from 'react'
 import { cn } from '../core/cn'
 import { ControlScopeProvider } from '../core/control-scope'
 import { optionRowVariants } from '../core/list/option-row'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
+import { POPUP_GUTTER, TOP_LAYER } from '../core/popup-place'
 import type { IconComponent } from '../core/ports'
+import { anchorFrom } from './popup-anchor'
+import { inheritPopupSizes } from './popup-size-vars'
+
+// Before the first UI SDK popup of the page registers them.
+inheritPopupSizes()
 
 /**
  * The `SmartInput` cva table: the field box the input and its painted layer share. It looks like an
@@ -330,71 +335,64 @@ export function SmartInput({
           {labels.join(', ')}
         </span>
       )}
-      <BasePopover.Root
+      <SdkPopover
         open={open}
         onOpenChange={(next) => {
           if (!next && active !== null) setDismissed({ start: active.range.start, word: typedWord })
         }}
       >
         <ControlScopeProvider value={null}>
-          <BasePopover.Portal>
-            <BasePopover.Positioner
-              {...POPUP_POSITIONER}
-              anchor={anchor}
-              side="bottom"
-              align="start"
-              sideOffset={4}
-              className={POPUP_POSITIONER_CLASS}
-            >
-              <BasePopover.Popup
-                initialFocus={false}
-                finalFocus={false}
-                id={listId}
-                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the popup of an input combobox, which a select or datalist cannot be
-                role="listbox"
-                aria-label={ariaLabel}
-                className="max-h-(--available-height) max-w-(--available-width) min-w-48 overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-1 text-sm shadow-overlay outline-none"
-              >
-                {options.map((option, at) => {
-                  const Icon = option.icon
-                  return (
-                    // The input keeps focus; a row is picked with a press, never focused.
-                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the input's keys drive the list (aria-activedescendant)
-                    <div
-                      key={option.id}
-                      id={optionId(at)}
-                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an activedescendant option, which a native option cannot be
-                      role="option"
-                      tabIndex={-1}
-                      aria-selected={at === index}
-                      {...(at === index && { 'data-highlighted': '' })}
-                      className={optionRowVariants({ size: 'md' })}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onMouseMove={() => {
-                        if (at !== index) setHighlight({ key: listKey, index: at })
-                      }}
-                      onClick={() => pick(at)}
-                    >
-                      {Icon !== undefined && (
-                        <Icon
-                          className="size-icon shrink-0 text-muted-foreground"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                      {option.hint !== undefined && (
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {option.hint}
-                        </span>
-                      )}
-                    </div>
-                  )
-                })}
-              </BasePopover.Popup>
-            </BasePopover.Positioner>
-          </BasePopover.Portal>
+          <SdkPopoverContent
+            anchor={anchorFrom<{ getBoundingClientRect(): DOMRect }>(anchor)}
+            side="bottom"
+            align="start"
+            sideOffset={4}
+            collisionPadding={POPUP_GUTTER}
+            initialFocus="none"
+            finalFocus="none"
+            id={listId}
+            // UI SDK writes the dialog role over a passed one; this popup is the combobox's list
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the popup of an input combobox, which a select or datalist cannot be
+            render={(popup) => <div {...popup} role="listbox" />}
+            aria-label={ariaLabel}
+            className={cn(
+              TOP_LAYER,
+              'max-h-(--available-height) max-w-(--available-width) min-w-48 overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-1 text-sm shadow-overlay outline-none',
+            )}
+          >
+            {options.map((option, at) => {
+              const Icon = option.icon
+              return (
+                // The input keeps focus; a row is picked with a press, never focused.
+                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- the input's keys drive the list (aria-activedescendant)
+                <div
+                  key={option.id}
+                  id={optionId(at)}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- an activedescendant option, which a native option cannot be
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={at === index}
+                  {...(at === index && { 'data-highlighted': '' })}
+                  className={optionRowVariants({ size: 'md' })}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onMouseMove={() => {
+                    if (at !== index) setHighlight({ key: listKey, index: at })
+                  }}
+                  onClick={() => pick(at)}
+                >
+                  {Icon !== undefined && (
+                    <Icon className="size-icon shrink-0 text-muted-foreground" aria-hidden="true" />
+                  )}
+                  <span className="min-w-0 flex-1 truncate">{option.label}</span>
+                  {option.hint !== undefined && (
+                    <span className="shrink-0 text-xs text-muted-foreground">{option.hint}</span>
+                  )}
+                </div>
+              )
+            })}
+          </SdkPopoverContent>
         </ControlScopeProvider>
-      </BasePopover.Root>
+      </SdkPopover>
     </div>
   )
 }

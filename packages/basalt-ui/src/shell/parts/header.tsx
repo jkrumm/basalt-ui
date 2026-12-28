@@ -383,7 +383,7 @@ export function Header({
             data-slot="shell-breadcrumb"
             className={cn(
               top && 'md:hidden',
-              'ms-(--basalt-shell-gutter) flex min-w-0 items-center gap-2 text-sm text-muted-foreground [&>*]:min-w-0 [&>*]:truncate [&>[data-slot=page-breadcrumb-leaf]]:font-medium [&>[data-slot=page-breadcrumb-leaf]]:text-foreground [&>[data-slot=page-breadcrumb-separator]]:shrink-0 [&>[data-slot=page-breadcrumb-separator]]:overflow-visible',
+              'ms-(--basalt-shell-gutter) flex min-w-0 items-center gap-2 text-sm text-muted-foreground [&>*:not([popover])]:min-w-0 [&>*:not([popover])]:truncate [&>[data-slot=page-breadcrumb-leaf]]:font-medium [&>[data-slot=page-breadcrumb-leaf]]:text-foreground [&>[data-slot=page-breadcrumb-separator]]:shrink-0 [&>[data-slot=page-breadcrumb-separator]]:overflow-visible',
               // The phone's title is never cut to one line: it takes two.
               'max-md:[&>[data-slot=page-breadcrumb-leaf]]:line-clamp-2 max-md:[&>[data-slot=page-breadcrumb-leaf]]:leading-snug max-md:[&>[data-slot=page-breadcrumb-leaf]]:whitespace-normal max-md:[&>[data-slot=page-breadcrumb-leaf]]:[overflow-wrap:anywhere]',
             )}

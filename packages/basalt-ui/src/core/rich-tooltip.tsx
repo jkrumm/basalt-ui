@@ -1,11 +1,18 @@
-import type { Tooltip as BaseTooltip } from '../ui/base-tooltip'
+import type { TooltipContent } from '../ui/base-tooltip'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import type { FocusEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react'
+import type {
+  ComponentProps,
+  FocusEvent,
+  MouseEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode,
+} from 'react'
 import { chunk, useChunk } from './use-chunk'
 
 /*
  * `RichTooltip`, a module of its own beside `Tooltip` (`ui/tooltip` re-exports it): a bundler splits
- * by module, so sharing one would load Base UI's Tooltip with the first paint of any app that draws
+ * by module, so sharing one would load UI SDK's Tooltip with the first paint of any app that draws
  * `Tooltip` somewhere else.
  */
 
@@ -20,7 +27,7 @@ export function preloadRichTooltip(): Promise<void> {
   return POPUP.load()
 }
 
-/** How long after a grouped tip closes the next one opens at once: Base UI's own group timeout. */
+/** How long after a grouped tip closes the next rich one opens at once. */
 export const GROUP_TIMEOUT_MS = 400
 
 /** The open clock a group shares: a rich tip that opens within the timeout of a closed one waits no delay. */
@@ -57,7 +64,7 @@ export function TooltipGroup({ children, on }: { children: ReactNode; on: boolea
 }
 
 export type RichTooltipProps = Pick<
-  BaseTooltip.Positioner.Props,
+  ComponentProps<typeof TooltipContent>,
   'side' | 'align' | 'sideOffset'
 > & {
   /** What the control is, in a few words. */
@@ -90,7 +97,7 @@ export type RichTooltipProps = Pick<
  * `Tooltip` it is a visual aid: never the control's accessible name (an icon-only button keeps its
  * own `aria-label`), never interactive, and nothing on touch, so no fact may live only there. The
  * popup is a chunk of its own, asked for on the first hover or focus, so a control drawn on first
- * paint does not load Base UI's Tooltip with it. The `body` shows on hover and on keyboard focus and never on touch, and a screen reader does not
+ * paint does not load UI SDK's Tooltip with it. The `body` shows on hover and on keyboard focus and never on touch, and a screen reader does not
  * get it (the popup does not name or describe the control), so every fact in it also sits somewhere
  * a phone and a screen reader reach (a table, a card, a sheet). The child must be an HTML element a
  * pointer can rest on: one drawn inside an SVG is out of reach because the wrapper is a span, so

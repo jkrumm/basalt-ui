@@ -212,7 +212,8 @@ function Frame({
       <div
         data-slot="field-control"
         className={cn(
-          'min-w-0 *:not-data-[slot=switch]:not-data-[slot=checkbox]:not-data-[name=swatch-picker]:w-full',
+          // a popup opened by the control is a child too (`[popover]`) and keeps its own width
+          'min-w-0 *:not-data-[slot=switch]:not-data-[slot=checkbox]:not-data-[name=swatch-picker]:not-[[popover]]:w-full',
           row && toggle && 'flex min-h-5 items-center',
         )}
       >
