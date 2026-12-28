@@ -547,8 +547,8 @@
                 "pattern": "^Pressable$",
                 "allow": [
                   "layout",
-                  "rounded-ctrl",
-                  "rounded-chip"
+                  "rounded-ctr*",
+                  "rounded-chi*"
                 ],
                 "deny": [
                   "h-*",
