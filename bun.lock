@@ -60,7 +60,7 @@
         "@types/react-dom": "^19.3.0",
         "@typescript/native": "npm:typescript@7.1.2",
         "@vitejs/plugin-react": "^6.1.1",
-        "basalt-config": "2.1.0",
+        "basalt-config": "2.1.1",
         "motion": "15.0.2",
         "oxfmt": "0.81.0",
         "oxlint": "1.96.0",
@@ -96,7 +96,7 @@
         "@types/react": "^19.2.13",
         "@types/react-dom": "^19.2.3",
         "@typescript/native": "npm:typescript@7.1.2",
-        "basalt-config": "2.1.0",
+        "basalt-config": "2.1.1",
         "oxfmt": "0.81.0",
         "oxlint": "1.96.0",
         "pagefind": "1.6.0",
@@ -141,7 +141,7 @@
         "@typescript/native": "npm:typescript@7.1.2",
         "@vitejs/plugin-react": "^6.1.1",
         "ai": "7.0.166",
-        "basalt-config": "2.1.0",
+        "basalt-config": "2.1.1",
         "motion": "15.0.2",
         "oxfmt": "0.81.0",
         "oxlint": "1.96.0",
@@ -238,7 +238,7 @@
         "@typescript/native": "npm:typescript@7.1.2",
         "@vitest/browser-playwright": "5.1.2",
         "ai": "7.0.166",
-        "basalt-config": "2.1.0",
+        "basalt-config": "2.1.1",
         "eslint": "10.17.0",
         "fast-check": "5.0.1",
         "motion": "15.0.2",
@@ -1767,7 +1767,7 @@
 
     "balanced-match": ["balanced-match@4.0.4", "", {}, "sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA=="],
 
-    "basalt-config": ["basalt-config@2.1.0", "", { "bin": { "basalt-release": "src/release/cli.ts", "basalt-public-scan": "src/public-scan.ts" } }, "sha512-PsqrmC7SB9YME6KoSxBSEPnxfOZKDGO9XRUpWZ3cSXUM1aooYS35urFh0qmcJ4zwaQJ05pBQqN8W4fVlkOVpfA=="],
+    "basalt-config": ["basalt-config@2.1.1", "", { "bin": { "basalt-release": "src/release/cli.ts", "basalt-public-scan": "src/public-scan.ts" } }, "sha512-266WzdbAZeftWPdvGrxvtLwAgljqVT7GEQZ8jj6OyKYo0ADWLPj9WdE2SgBXS/L/usWfMLkbO+VvVbfb7esJOQ=="],
 
     "basalt-ui": ["basalt-ui@workspace:packages/basalt-ui"],
 
