@@ -505,7 +505,8 @@ function readoutRoom(write: (value: number) => string, max: number, floor: boole
   return vars({ '--readout': floor ? `max(3rem,${ch})` : ch })
 }
 
-const READOUT = '**:data-readout:min-w-(--readout) **:data-readout:justify-end'
+const READOUT =
+  '**:data-readout:min-w-(--readout) **:data-readout:justify-end **:data-readout:*:truncate'
 
 export function MeterCell({
   label,
