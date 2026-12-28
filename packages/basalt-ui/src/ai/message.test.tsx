@@ -38,14 +38,14 @@ describe('ModelPicker', () => {
     expect(trigger.textContent).toContain('2 models')
     fireEvent.click(trigger)
     await waitFor(() =>
-      expect(document.querySelectorAll('[data-slot="option-row"]')).toHaveLength(3),
+      expect(document.querySelectorAll('[data-name="option-row"]')).toHaveLength(3),
     )
     expect(document.body.textContent).toContain('Fast')
     expect(document.body.textContent).toContain('Deep')
     expect(document.querySelector('[data-slot="model-picker-count"]')?.textContent).toBe(
       '2 models selected',
     )
-    fireEvent.click([...document.querySelectorAll('[data-slot="option-row"]')][1]!)
+    fireEvent.click([...document.querySelectorAll('[data-name="option-row"]')][1]!)
     await waitFor(() => expect(value).toEqual(['a', 'c', 'b']))
     expect(document.querySelector('[data-slot="model-picker-count"]')?.textContent).toBe(
       '3 models selected',

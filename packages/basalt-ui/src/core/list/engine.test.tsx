@@ -10,17 +10,17 @@ afterEach(cleanup)
 const rowTexts = (): string[] =>
   [
     ...document.querySelectorAll(
-      '[data-slot="option-row"], [data-slot="option-group-label"], [data-slot="option-create"]',
+      '[data-name="option-row"], [data-name="option-group-label"], [data-name="option-create"]',
     ),
   ].map((el) =>
-    el.getAttribute('data-slot') === 'option-group-label'
+    el.getAttribute('data-name') === 'option-group-label'
       ? `# ${el.textContent ?? ''}`
-      : el.getAttribute('data-slot') === 'option-create'
+      : el.getAttribute('data-name') === 'option-create'
         ? `+ ${el.textContent ?? ''}`
         : (el.querySelector('[data-slot="option-label"]')?.textContent ?? ''),
   )
 
-const rows = (): number => document.querySelectorAll('[data-slot="option-row"]').length
+const rows = (): number => document.querySelectorAll('[data-name="option-row"]').length
 
 const status = (): string | null =>
   document.querySelector('[data-slot="option-status"]')?.textContent ?? null
@@ -67,6 +67,28 @@ function fakeLoader(): {
   }
 }
 
+/** happy-dom measures every box as 0: give the scroller its viewport and its scroll length. */
+function layOutList(): void {
+  const sizes = { offsetHeight: 320, clientHeight: 320, scrollHeight: 320_000 }
+  const originals = Object.keys(sizes).map(
+    (prop) => [prop, Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop)] as const,
+  )
+  for (const [prop, px] of Object.entries(sizes)) {
+    Object.defineProperty(HTMLElement.prototype, prop, {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.dataset['slot'] === 'virtual-list' ? px : 0
+      },
+    })
+  }
+  afterEach(() => {
+    for (const [prop, descriptor] of originals) {
+      if (descriptor) Object.defineProperty(HTMLElement.prototype, prop, descriptor)
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[prop]
+    }
+  })
+}
+
 describe('Combobox options form', () => {
   test('groups get a header and search ranks across them', async () => {
     await act(async () => {
@@ -84,7 +106,7 @@ describe('Combobox options form', () => {
     await act(async () => {
       render(<Combobox aria-label="City" options={CITIES} defaultOpen defaultValue="ber" />)
     })
-    const rowEls = [...document.querySelectorAll('[data-slot="option-row"]')]
+    const rowEls = [...document.querySelectorAll('[data-name="option-row"]')]
     expect(rowEls.length).toBe(4)
     for (const row of rowEls) expect(row.querySelector('[data-slot="option-check"]')).not.toBeNull()
   })
@@ -147,7 +169,7 @@ describe('Combobox options form', () => {
     expect(rowTexts()).toEqual(['# France', 'Lyon', '+ Create "Ly"'])
     await type('Zurich')
     await act(async () => {
-      fireEvent.click(document.querySelector('[data-slot="option-create"]') as Element)
+      fireEvent.click(document.querySelector('[data-name="option-create"]') as Element)
     })
     expect(onCreate).toHaveBeenCalledWith('Zurich')
     expect(onValueChange.mock.calls.at(-1)?.[0]).toBe('zurich')
@@ -172,26 +194,35 @@ describe('Combobox options form', () => {
     expect(rows()).toBe(150)
   })
 
-  test('10,000 options render windowed and keep the keyboard', async () => {
-    // happy-dom measures every box as 0: give the scroller its viewport and its scroll length.
-    const sizes = { offsetHeight: 320, clientHeight: 320, scrollHeight: 320_000 }
-    const originals = Object.keys(sizes).map(
-      (prop) => [prop, Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop)] as const,
-    )
-    for (const [prop, px] of Object.entries(sizes)) {
-      Object.defineProperty(HTMLElement.prototype, prop, {
-        configurable: true,
-        get(this: HTMLElement) {
-          return this.dataset['slot'] === 'virtual-list' ? px : 0
-        },
-      })
-    }
-    afterEach(() => {
-      for (const [prop, descriptor] of originals) {
-        if (descriptor) Object.defineProperty(HTMLElement.prototype, prop, descriptor)
-        else delete (HTMLElement.prototype as unknown as Record<string, unknown>)[prop]
-      }
+  test('a windowed list marks and mounts the create row a key reaches', async () => {
+    layOutList()
+    const many = Array.from({ length: 150 }, (_, i) => ({ value: `v${i}`, label: `Option ${i}` }))
+    const seen: unknown[] = []
+    await act(async () => {
+      render(
+        <Combobox
+          aria-label="Some"
+          options={many}
+          defaultOpen
+          virtual={VirtualList}
+          onCreate={(text) => text}
+          onItemHighlighted={(value, { index }) => seen.push([value, index])}
+        />,
+      )
     })
+    await type('Option')
+    await act(async () => {
+      fireEvent.keyDown(input(), { key: 'ArrowUp' })
+    })
+    const created = document.querySelector('[data-name="option-create"]')
+    expect(created?.hasAttribute('data-highlighted')).toBe(true)
+    expect(input().getAttribute('aria-activedescendant')).toBe(created?.id ?? '')
+    // the row is no value of the app's, so it is reported as none, at its own index
+    expect(seen.at(-1)).toEqual([null, 150])
+  })
+
+  test('10,000 options render windowed and keep the keyboard', async () => {
+    layOutList()
     const many = Array.from({ length: 10_000 }, (_, i) => ({
       value: `v${i}`,
       label: `Option ${i}`,
@@ -206,9 +237,9 @@ describe('Combobox options form', () => {
         fireEvent.keyDown(input(), { key: 'ArrowDown' })
       })
     }
-    const active = document.querySelector('[data-slot="option-row"][data-highlighted]')
-    // The first key highlights the first row, so forty keys land on the fortieth.
-    expect(active?.textContent).toContain('Option 39')
+    const active = document.querySelector('[data-name="option-row"][data-highlighted]')
+    // The first row is highlighted on open, so forty keys land forty rows further.
+    expect(active?.textContent).toContain('Option 40')
     expect(input().getAttribute('aria-activedescendant')).toBe(active?.id ?? '')
     expect(rows()).toBeLessThan(60)
     // The active row is scrolled into view: the window has moved off the top.

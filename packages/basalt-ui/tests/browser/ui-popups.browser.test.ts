@@ -119,6 +119,7 @@ const slotAt = (page: LayoutPage, x: number, y: number): Promise<string | null> 
 const LISTS = [
   { name: 'select', trigger: '[data-testid="up-select"] [role="combobox"]' },
   { name: 'searchable select', trigger: '[data-testid="up-search-select"] [role="combobox"]' },
+  { name: 'button combobox', trigger: '[data-testid="up-button-combobox"] [role="combobox"]' },
   { name: 'combobox', trigger: '[data-testid="up-combobox"] input' },
   { name: 'autocomplete', trigger: '[data-testid="up-autocomplete"] input', key: 'ArrowDown' },
   { name: 'model picker', trigger: '[data-testid="up-model"] button' },
@@ -146,6 +147,49 @@ describe('list popups', () => {
   }
 })
 
+/** A list whose search field sits in its popup: the field goes with the list, so the button takes focus. */
+describe('a list with its search field inside', () => {
+  for (const list of LISTS.filter(({ name }) => /searchable|button|model/.test(name))) {
+    for (const key of ['Escape', 'Enter']) {
+      test(`${list.name}: ${key} closes it and focus returns to the button`, async () => {
+        const page = await open(DESKTOP_1440)
+        await page.raw.click(list.trigger)
+        await page.raw.waitForSelector('[role="option"]')
+        await page.settle()
+        await page.raw.keyboard.type('pear')
+        await page.settle()
+        expect(await page.count('[role="option"]')).toBe(1)
+        await page.raw.keyboard.press(key)
+        await page.raw.waitForSelector('[role="option"]', { state: 'hidden' })
+        await page.settle()
+        expect(
+          await page.raw.evaluate(
+            (sel) => document.activeElement === document.querySelector(sel),
+            list.trigger,
+          ),
+        ).toBe(true)
+      })
+    }
+
+    test(`${list.name}: a press on another field keeps the focus there`, async () => {
+      const page = await open(DESKTOP_1440)
+      const other = '[data-testid="up-autocomplete"] input'
+      await page.raw.click(list.trigger)
+      await page.raw.waitForSelector('[role="option"]')
+      await page.settle()
+      await page.raw.focus(other)
+      await page.raw.keyboard.press('Escape')
+      await page.settle()
+      expect(
+        await page.raw.evaluate(
+          (sel) => document.activeElement === document.querySelector(sel),
+          other,
+        ),
+      ).toBe(true)
+    })
+  }
+})
+
 const hidden = (page: LayoutPage, selector: string): Promise<boolean> =>
   page.raw.evaluate(
     (sel) => document.querySelector(sel)!.closest('[aria-hidden="true"]') !== null,
@@ -169,7 +213,13 @@ describe('list popups over the page', () => {
     await page.raw.click('[data-testid="up-modal-combobox"] input')
     await page.raw.waitForSelector('[role="option"]')
     await page.settle()
-    expect(await hidden(page, byId('up-open-menu'))).toBe(true)
+    // UI SDK makes the page inert, which hides it from assistive tech as `aria-hidden` did
+    expect(
+      await page.raw.evaluate(
+        (sel) => document.querySelector(sel)!.closest('[inert], [aria-hidden="true"]') !== null,
+        byId('up-open-menu'),
+      ),
+    ).toBe(true)
   })
 
   test('a dialog opened over an open combobox still hides the page', async () => {

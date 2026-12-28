@@ -44,11 +44,6 @@ function Cities(props: { defaultOpen?: boolean }): ReactElement {
   )
 }
 
-const dismissLabels = (): string[] =>
-  [...document.querySelectorAll('[aria-label="Dismiss"], [aria-label="Schließen"]')].map(
-    (el) => el.getAttribute('aria-label') ?? '',
-  )
-
 const open = async (ui: ReactElement): Promise<void> => {
   await act(async () => {
     render(ui)
@@ -56,7 +51,7 @@ const open = async (ui: ReactElement): Promise<void> => {
 }
 
 describe('combobox module', () => {
-  test('a sheet combobox shows its list at full opacity', async () => {
+  test('a sheet combobox draws its search field and list in the sheet', async () => {
     render(
       <Combobox items={ITEMS} open present="sheet">
         <ComboboxInput aria-label="City" />
@@ -70,16 +65,16 @@ describe('combobox module', () => {
       </Combobox>,
     )
     await waitFor(() =>
-      expect(document.querySelector('[data-slot="combobox-content"]')).not.toBeNull(),
+      expect(document.querySelector('[data-name="select-search"]')).not.toBeNull(),
     )
-    const positioner = document.querySelector('[data-slot="combobox-content"]')
-      ?.parentElement as HTMLElement
-    expect(positioner.style.opacity).toBe('1')
+    const content = document.querySelector('[data-slot="combobox-content"]')
+    expect(content?.closest('[role="dialog"]')).not.toBeNull()
+    expect(content?.querySelectorAll('[data-slot="combobox-item"]').length).toBe(ITEMS.length)
   })
 
   test('renders closed with no provider; the input is named', () => {
     const { container, getByRole } = render(<Cities />)
-    expect(slots(container)).toEqual(['combobox', 'combobox-input'])
+    expect(slots(container)).toEqual(['combobox', 'combobox-input', 'combobox-form-input'])
     expect(getByRole('combobox', { name: 'City' }).tagName).toBe('INPUT')
   })
 
@@ -94,49 +89,6 @@ describe('combobox module', () => {
     expect(
       [...document.querySelectorAll('[data-slot="combobox-item"]')].map((e) => e.textContent),
     ).toEqual(ITEMS)
-  })
-
-  test('the hidden dismiss buttons are named in English by default', async () => {
-    await open(<Cities defaultOpen />)
-    expect(dismissLabels().length).toBeGreaterThan(0)
-    expect(new Set(dismissLabels())).toEqual(new Set(['Dismiss']))
-  })
-
-  test('overriding the message key combobox.dismiss changes the rendered label', async () => {
-    await open(
-      <IntlScope messages={{ 'common.dismiss': 'Schließen' }}>
-        <Cities defaultOpen />
-      </IntlScope>,
-    )
-    expect(dismissLabels().length).toBeGreaterThan(0)
-    expect(new Set(dismissLabels())).toEqual(new Set(['Schließen']))
-    expect(document.querySelector('[aria-label="Dismiss"]')).toBeNull()
-  })
-
-  test('closing and reopening keeps the override (open/close cycles)', async () => {
-    const view = (isOpen: boolean): ReactElement => (
-      <IntlScope messages={{ 'common.dismiss': 'Schließen' }}>
-        <Combobox items={ITEMS} open={isOpen}>
-          <ComboboxInput aria-label="City" />
-          <ComboboxContent>
-            {(item: string) => (
-              <ComboboxItem key={item} value={item}>
-                {item}
-              </ComboboxItem>
-            )}
-          </ComboboxContent>
-        </Combobox>
-      </IntlScope>
-    )
-    let rerender: (ui: ReactElement) => void = () => {}
-    await act(async () => {
-      rerender = render(view(true)).rerender
-    })
-    for (const next of [false, true, false, true]) {
-      await act(async () => rerender(view(next)))
-    }
-    expect(document.querySelector('[aria-label="Dismiss"]')).toBeNull()
-    expect(dismissLabels().length).toBeGreaterThan(0)
   })
 
   test('chips: selected values render as chips whose remove buttons are named', async () => {
@@ -224,7 +176,7 @@ describe('autocomplete', () => {
   })
 
   test('comboboxParts lists every slot the module can render', () => {
-    expect([...comboboxParts]).toEqual([
+    expect(Object.keys(comboboxParts)).toEqual([
       'combobox',
       'combobox-input',
       'combobox-content',
@@ -417,6 +369,188 @@ describe('creatable combobox', () => {
     })
     expect(seen).toEqual(['BREMEN'])
   })
+
+  test('a controlled text takes the created label', async () => {
+    const texts: string[] = []
+    function Controlled(): ReactElement {
+      const [text, setText] = useState('')
+      return (
+        <Combobox
+          items={ITEMS}
+          inputValue={text}
+          onInputValueChange={(next) => {
+            texts.push(next)
+            setText(next)
+          }}
+          onCreate={(typed) => typed.toUpperCase()}
+        >
+          <ComboboxInput aria-label="City" />
+          <ComboboxContent>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxContent>
+        </Combobox>
+      )
+    }
+    const { getByRole } = render(<Controlled />)
+    const input = getByRole('combobox', { name: 'City' }) as HTMLInputElement
+    await type(input, 'Bremen')
+    await act(async () => {
+      fireEvent.keyDown(input, { key: 'Enter' })
+    })
+    expect(texts).toEqual(['Bremen', 'BREMEN'])
+    expect(input.value).toBe('BREMEN')
+  })
+})
+
+describe('a suggestion whose row says more than its value', () => {
+  test('writes the value into the field when chosen', async () => {
+    let written = ''
+    const { getByRole } = render(
+      <Autocomplete items={['Berlin']} onValueChange={(next) => (written = next)}>
+        <AutocompleteInput aria-label="City" />
+        <AutocompleteContent empty="No results">
+          {(item: string) => (
+            <AutocompleteItem key={item} value={item}>
+              <span>{item}</span>
+              <span>Germany</span>
+            </AutocompleteItem>
+          )}
+        </AutocompleteContent>
+      </Autocomplete>,
+    )
+    await type(getByRole('combobox', { name: 'City' }), 'Ber')
+    await act(async () => {
+      fireEvent.click(document.querySelector('[data-slot="autocomplete-item"]')!)
+    })
+    expect(written).toBe('Berlin')
+  })
+
+  test('two suggestions that read the same stay two rows, and the highlight reports the item', async () => {
+    const cities = [
+      { id: 1, label: 'Springfield', state: 'Illinois' },
+      { id: 2, label: 'Springfield', state: 'Ohio' },
+    ]
+    const seen: unknown[] = []
+    let written = ''
+    const { getByRole } = render(
+      <Autocomplete
+        items={cities}
+        onValueChange={(next) => (written = next)}
+        onItemHighlighted={(item) => seen.push(item)}
+      >
+        <AutocompleteInput aria-label="City" />
+        <AutocompleteContent>
+          {(city: (typeof cities)[number]) => (
+            <AutocompleteItem key={city.id} value={city}>
+              {city.label}, {city.state}
+            </AutocompleteItem>
+          )}
+        </AutocompleteContent>
+      </Autocomplete>,
+    )
+    const input = getByRole('combobox', { name: 'City' })
+    await type(input, 'Spring')
+    const lit = (): (string | null)[] =>
+      [...document.querySelectorAll('[data-slot="autocomplete-item"][data-highlighted]')].map(
+        (row) => row.textContent,
+      )
+    await act(async () => fireEvent.keyDown(input, { key: 'ArrowDown' }))
+    expect(lit()).toEqual(['Springfield, Illinois'])
+    await act(async () => fireEvent.keyDown(input, { key: 'ArrowDown' }))
+    expect(lit()).toEqual(['Springfield, Ohio'])
+    expect(seen.at(-1)).toBe(cities[1])
+    await act(async () => fireEvent.click(document.querySelector('[data-highlighted]')!))
+    expect(written).toBe('Springfield')
+  })
+
+  test('a chosen combobox item shows its label in the field, not the row', async () => {
+    const berlin = { value: 'ber', label: 'Berlin' }
+    const { getByRole } = render(
+      <Combobox items={[berlin]}>
+        <ComboboxInput aria-label="City" />
+        <ComboboxContent>
+          {(city: typeof berlin) => (
+            <ComboboxItem key={city.value} value={city}>
+              {city.label} Germany
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>,
+    )
+    const input = getByRole('combobox', { name: 'City' }) as HTMLInputElement
+    await type(input, 'Ber')
+    await act(async () => fireEvent.click(document.querySelector('[data-slot="combobox-item"]')!))
+    expect(input.value).toBe('Berlin')
+  })
+})
+
+describe('grouped items in the parts form', () => {
+  const groups = [
+    { value: 'North', items: ['Hamburg', 'Kiel'] },
+    { value: 'South', items: ['Munich'] },
+  ]
+  const drawn = (group: { value: string; items: string[] }): ReactElement => (
+    <div key={group.value}>
+      <p>{group.value}</p>
+      {group.items.map((item) => (
+        <ComboboxItem key={item} value={item}>
+          {item}
+        </ComboboxItem>
+      ))}
+    </div>
+  )
+  const rows = (slot: string): (string | null)[] =>
+    [...document.querySelectorAll(`[data-slot="${slot}"]`)].map((row) => row.textContent)
+
+  test('typing filters inside the groups and drops an emptied group', async () => {
+    const { getByRole, queryByText } = render(
+      <Combobox items={groups}>
+        <ComboboxInput aria-label="City" />
+        <ComboboxContent empty="No results">{drawn}</ComboboxContent>
+      </Combobox>,
+    )
+    await type(getByRole('combobox', { name: 'City' }), 'Ham')
+    expect(rows('combobox-item')).toEqual(['Hamburg'])
+    expect(queryByText('South')).toBeNull()
+  })
+
+  test('an autocomplete filters the same way', async () => {
+    const { getByRole } = render(
+      <Autocomplete items={groups}>
+        <AutocompleteInput aria-label="City" />
+        <AutocompleteContent empty="No results">
+          {(group: { value: string; items: string[] }) => (
+            <div key={group.value}>
+              {group.items.map((item) => (
+                <AutocompleteItem key={item} value={item}>
+                  {item}
+                </AutocompleteItem>
+              ))}
+            </div>
+          )}
+        </AutocompleteContent>
+      </Autocomplete>,
+    )
+    await type(getByRole('combobox', { name: 'City' }), 'Mun')
+    expect(rows('autocomplete-item')).toEqual(['Munich'])
+  })
+
+  test('a chosen plain object submits as JSON', async () => {
+    const berlin = { label: 'Berlin', code: 'BER' }
+    const { container } = render(
+      <form>
+        <Combobox name="city" items={[berlin]} defaultValue={berlin}>
+          <ComboboxInput aria-label="City" />
+        </Combobox>
+      </form>,
+    )
+    await act(async () => {})
+    expect(new FormData(container.querySelector('form')!).get('city')).toBe(JSON.stringify(berlin))
+  })
 })
 
 describe('hit floors', () => {
@@ -456,7 +590,7 @@ describe('combobox Escape on a closed list', () => {
     return el
   }
 
-  // Keys that reach the document: an Escape a Base UI field stops never gets here.
+  // Keys that reach the document: an Escape the field stops never gets here.
   const documentKeys = (): { keys: string[]; stop: () => void } => {
     const keys: string[] = []
     const onKey = (event: KeyboardEvent): void => {
@@ -466,106 +600,84 @@ describe('combobox Escape on a closed list', () => {
     return { keys, stop: () => document.removeEventListener('keydown', onKey) }
   }
 
-  test('a multiple combobox clears every value on Escape, as before', () => {
-    const changes: unknown[] = []
-    render(
-      <Combobox
-        multiple
-        items={ITEMS}
-        defaultValue={['Berlin', 'Hamburg']}
-        onValueChange={(next: unknown) => changes.push(next)}
-      >
-        <ComboboxChips aria-label="Cities" />
-        <ComboboxContent>
-          {(item: string) => (
-            <ComboboxItem key={item} value={item}>
-              {item}
-            </ComboboxItem>
-          )}
-        </ComboboxContent>
-      </Combobox>,
-    )
-    fireEvent.keyDown(field('Cities'), { key: 'Escape' })
-    expect(changes).toEqual([[]])
-  })
-
   const chipLabels = (): string[] =>
     [...document.querySelectorAll('[data-slot="combobox-chip"]')].map((el) => el.textContent ?? '')
 
-  test('keepOnEscape keeps the values and lets Escape reach a parent (parts form)', () => {
-    const changes: unknown[] = []
-    const keys = documentKeys()
-    render(
-      <Combobox
-        multiple
-        items={ITEMS}
-        defaultValue={['Berlin', 'Hamburg']}
-        keepOnEscape
-        onValueChange={(next: unknown) => changes.push(next)}
-      >
-        <ComboboxChips aria-label="Cities" />
-        <ComboboxContent>
-          {(item: string) => (
-            <ComboboxItem key={item} value={item}>
-              {item}
-            </ComboboxItem>
-          )}
-        </ComboboxContent>
-      </Combobox>,
-    )
-    fireEvent.keyDown(field('Cities'), { key: 'Escape' })
-    keys.stop()
-    expect(changes).toEqual([])
-    expect(chipLabels()).toEqual(['Berlin', 'Hamburg'])
-    expect(keys.keys).toEqual(['Escape'])
-  })
+  const chips = (changes: unknown[], keepOnEscape: boolean): ReactElement => (
+    <Combobox
+      multiple
+      items={ITEMS}
+      defaultValue={['Berlin', 'Hamburg']}
+      {...(keepOnEscape && { keepOnEscape })}
+      onValueChange={(next: unknown) => changes.push(next)}
+    >
+      <ComboboxChips aria-label="Cities" />
+      <ComboboxContent>
+        {(item: string) => (
+          <ComboboxItem key={item} value={item}>
+            {item}
+          </ComboboxItem>
+        )}
+      </ComboboxContent>
+    </Combobox>
+  )
 
-  test('keepOnEscape keeps the values and lets Escape reach a parent (options form)', () => {
+  for (const keepOnEscape of [false, true]) {
+    test(`keeps the values and lets Escape reach a parent (keepOnEscape ${keepOnEscape})`, async () => {
+      const changes: unknown[] = []
+      const keys = documentKeys()
+      await open(chips(changes, keepOnEscape))
+      await act(async () => {
+        fireEvent.keyDown(field('Cities'), { key: 'Escape' })
+      })
+      keys.stop()
+      expect(changes).toEqual([])
+      expect(chipLabels()).toEqual(['Berlin', 'Hamburg'])
+      expect(keys.keys).toEqual(['Escape'])
+    })
+  }
+
+  for (const [form, list] of [
+    ['chips', chips([], false)],
+    [
+      'options',
+      <Combobox key="o" aria-label="Cities" options={[{ value: 'a', label: 'Alpha' }]} />,
+    ],
+  ] as const) {
+    test(`Escape on an open list closes it and reaches no parent (${form})`, async () => {
+      await open(list)
+      await act(async () => {
+        fireEvent.keyDown(field('Cities'), { key: 'ArrowDown' })
+      })
+      expect(field('Cities').getAttribute('aria-expanded')).toBe('true')
+      const keys = documentKeys()
+      await act(async () => {
+        fireEvent.keyDown(field('Cities'), { key: 'Escape' })
+      })
+      keys.stop()
+      expect(field('Cities').getAttribute('aria-expanded')).toBe('false')
+      expect(keys.keys).toEqual([])
+    })
+  }
+
+  test('a single combobox keeps its value and its text (options form)', async () => {
     const changes: unknown[] = []
     const keys = documentKeys()
-    render(
+    await open(
       <Combobox
-        multiple
         aria-label="Tags"
-        options={[
-          { value: 'a', label: 'a' },
-          { value: 'b', label: 'b' },
-        ]}
-        defaultValue={['a']}
-        keepOnEscape
+        options={[{ value: 'a', label: 'Alpha' }]}
+        defaultValue="a"
         onValueChange={(next: unknown) => changes.push(next)}
       />,
     )
-    fireEvent.keyDown(field('Tags'), { key: 'Escape' })
+    await act(async () => {
+      fireEvent.keyDown(field('Tags'), { key: 'Escape' })
+    })
     keys.stop()
     expect(changes).toEqual([])
+    expect(field('Tags').value).toBe('Alpha')
     expect(keys.keys).toEqual(['Escape'])
-  })
-
-  test('a creatable multiple combobox keeps its values on Escape with keepOnEscape', () => {
-    const changes: unknown[] = []
-    render(
-      <Combobox
-        multiple
-        items={ITEMS}
-        defaultValue={['Berlin', 'Hamburg']}
-        keepOnEscape
-        onCreate={(text: string) => text}
-        onValueChange={(next: unknown) => changes.push(next)}
-      >
-        <ComboboxChips aria-label="Cities" />
-        <ComboboxContent>
-          {(item: string) => (
-            <ComboboxItem key={item} value={item}>
-              {item}
-            </ComboboxItem>
-          )}
-        </ComboboxContent>
-      </Combobox>,
-    )
-    fireEvent.keyDown(field('Cities'), { key: 'Escape' })
-    expect(changes).toEqual([])
-    expect(chipLabels()).toEqual(['Berlin', 'Hamburg'])
   })
 })
 
@@ -664,7 +776,7 @@ function Picker({ present }: { present?: 'sheet' }): ReactElement {
 const trigger = (): HTMLElement =>
   document.querySelector('[data-slot="combobox-trigger"]') as HTMLElement
 const rows = (): HTMLElement[] => [
-  ...document.querySelectorAll<HTMLElement>('[data-slot="option-row"]'),
+  ...document.querySelectorAll<HTMLElement>('[data-name="option-row"]'),
 ]
 const footer = (): HTMLElement =>
   document.querySelector('[data-slot="combobox-footer"] button') as HTMLElement
@@ -681,7 +793,7 @@ describe('a button-triggered combobox', () => {
       expect(trigger().textContent).toBe('Several products')
       await press(trigger())
       await waitFor(() => expect(rows()).toHaveLength(3))
-      expect(document.querySelector('[data-slot="select-search"]')).not.toBeNull()
+      expect(document.querySelector('[data-name="select-search"]')).not.toBeNull()
       expect(document.querySelectorAll('[data-testid="state"]')).toHaveLength(3)
       expect(footer().textContent).toBe('Choose several')
 

@@ -5,7 +5,7 @@ never when: 'the choice is no model (use Select or Combobox from basalt-ui/ui)'
 instead: [Select, Combobox]
 subpath: basalt-ui/ai
 peers: []
-slots: [model-picker, model-picker-content, model-picker-count]
+slots: [model-picker-count]
 ---
 
 # ModelPicker

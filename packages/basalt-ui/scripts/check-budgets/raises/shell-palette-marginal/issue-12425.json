@@ -1,0 +1,5 @@
+{
+  "by": 60077,
+  "reason": "the palette is the first part of the shell on UI SDK, so it alone carries that runtime until the other shell parts move (issue 12425)",
+  "repo": "basalt-ui"
+}

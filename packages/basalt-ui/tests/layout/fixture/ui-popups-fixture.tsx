@@ -58,6 +58,9 @@ function Lists(): ReactElement {
       <div data-testid="up-combobox" className="w-40">
         <Combobox aria-label="Picked fruit" options={FRUIT} />
       </div>
+      <div data-testid="up-button-combobox" className="w-40">
+        <Combobox aria-label="Chosen fruit" options={FRUIT} trigger="button" />
+      </div>
       <div data-testid="up-modal-combobox" className="w-40">
         <Combobox aria-label="Locked fruit" options={FRUIT} modal />
       </div>

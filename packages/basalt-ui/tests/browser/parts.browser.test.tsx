@@ -227,7 +227,7 @@ describe('page-bar-tabs', () => {
 describe('option-list', () => {
   async function open(viewport: Viewport): Promise<Frame> {
     const frame = await story(viewport, 'option-list')
-    await shownNow(frame, '[data-slot="combobox-content"] [data-slot="option-row"]')
+    await shownNow(frame, '[data-slot="combobox-content"] [data-name="option-row"]')
     await settle(frame)
     return frame
   }
@@ -237,10 +237,10 @@ describe('option-list', () => {
       '[data-slot="combobox-content"] [data-slot="virtual-list"]',
     )!
     const box = scroller.getBoundingClientRect()
-    const active = doc.querySelector<HTMLElement>('[data-slot="option-row"][data-highlighted]')
+    const active = doc.querySelector<HTMLElement>('[data-name="option-row"][data-highlighted]')
     const at = active?.getBoundingClientRect()
     return {
-      rows: doc.querySelectorAll('[data-slot="option-row"]').length,
+      rows: doc.querySelectorAll('[data-name="option-row"]').length,
       scroller: box.height,
       inView: at !== undefined && at.top >= box.top - 0.5 && at.bottom <= box.bottom + 0.5,
       active: active?.querySelector('[data-slot="option-label"]')?.textContent ?? null,
@@ -264,7 +264,7 @@ describe('option-list', () => {
         '[data-slot="combobox-content"] [data-slot="virtual-list"]',
       )!
       const box = scroller.getBoundingClientRect()
-      const row = [...doc.querySelectorAll<HTMLElement>('[data-slot="option-row"]')].find((el) =>
+      const row = [...doc.querySelectorAll<HTMLElement>('[data-name="option-row"]')].find((el) =>
         el.querySelector('[data-slot="option-label"]')?.textContent?.startsWith('Part 500 '),
       )
       const at = row?.getBoundingClientRect()

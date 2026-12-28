@@ -214,7 +214,7 @@ const OPENERS: Record<OverlayKind, string> = {
   dialog: '[data-quality-open~="dialog"], [data-slot="dialog-trigger"]',
   sheet: '[data-quality-open~="sheet"], [data-slot="sheet-trigger"]',
   popover: '[data-quality-open~="popover"], [data-slot="popover-trigger"]',
-  select: '[data-quality-open~="select"], [data-slot="select-trigger"]',
+  select: '[data-quality-open~="select"], [data-name="select-trigger"]',
   menu: '[data-quality-open~="menu"], [data-slot="menu-trigger"]',
   toast: '[data-quality-open~="toast"]',
 }

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { Form } from '@base-ui/react/form'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { Autocomplete, AutocompleteInput } from './combobox'
 import { Field } from './field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select'
 
@@ -116,5 +117,25 @@ describe('a UI SDK Select in a Base UI Field', () => {
     )
     fireEvent.click(document.querySelector('button[type="submit"]') as Element)
     await waitFor(() => expect(submitted).toEqual({ stage: 'b' }))
+  })
+})
+
+describe('a UI SDK Autocomplete in a Base UI Field', () => {
+  test('a required one with no text stops the submit and turns invalid', async () => {
+    let submitted = false
+    render(
+      <Form onFormSubmit={() => (submitted = true)}>
+        <Field label="City" name="city">
+          <Autocomplete items={['Kiel']}>
+            <AutocompleteInput aria-label="City" required />
+          </Autocomplete>
+        </Field>
+        <button type="submit">Save</button>
+      </Form>,
+    )
+    const input = document.querySelector('[data-name="autocomplete-input"]') as Element
+    fireEvent.click(document.querySelector('button[type="submit"]') as Element)
+    await waitFor(() => expect(input.getAttribute('aria-invalid')).toBe('true'))
+    expect(submitted).toBe(false)
   })
 })

@@ -192,9 +192,7 @@ describe('one renderer per kind', () => {
         { value: 'us', label: 'US' },
       ] as never,
     })
-    const { container, getByRole, queryByRole } = show(
-      <ControlView spec={filter(handle, 'Regions')} />,
-    )
+    const { container, getByRole } = show(<ControlView spec={filter(handle, 'Regions')} />)
     const input = getByRole('combobox')
     await act(async () => {
       input.focus()
@@ -204,13 +202,13 @@ describe('one renderer per kind', () => {
       fireEvent.click(getByRole('option', { name: 'EU' }))
     })
     expect(handle.writes).toEqual([['eu']])
-    // First Escape closes the list; the second is the one that reached the store.
+    // The first Escape closes the list; a second one on the closed field must not unset the filter.
     for (let press = 0; press < 2; press += 1) {
       await act(async () => {
         fireEvent.keyDown(input, { key: 'Escape' })
       })
     }
-    expect(queryByRole('listbox')).toBeNull()
+    expect(input.getAttribute('aria-expanded')).toBe('false')
     expect(handle.writes).toEqual([['eu']])
     expect(container.querySelector('[data-slot="combobox-chip"]')?.textContent).toBe('EU')
   })

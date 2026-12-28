@@ -270,7 +270,7 @@ describe('Select on the list engine', () => {
   const rows = (): string[] =>
     [
       ...document.querySelectorAll(
-        '[data-name="option-group-label"], [data-slot="option-group-label"], [data-slot="option-row"], [data-name="option-row"]',
+        '[data-name="option-group-label"], [data-name="option-group-label"], [data-name="option-row"], [data-name="option-row"]',
       ),
     ].map((el) =>
       (el.getAttribute('data-name') ?? el.getAttribute('data-slot')) === 'option-group-label'
@@ -291,16 +291,16 @@ describe('Select on the list engine', () => {
     await act(async () => {
       render(<Select aria-label="Country" options={GROUPED} searchable defaultOpen />)
     })
-    const search = document.querySelector('[data-slot="select-search"]') as HTMLInputElement
+    const search = document.querySelector('[data-name="select-search"]') as HTMLInputElement
     expect(search).not.toBeNull()
     await act(async () => {
       fireEvent.change(search, { target: { value: 'jap' } })
     })
     expect(rows()).toEqual(['# Asia', 'Japan'])
     await act(async () => {
-      fireEvent.click(document.querySelector('[data-slot="option-row"]') as Element)
+      fireEvent.click(document.querySelector('[data-name="option-row"]') as Element)
     })
-    expect(document.querySelector('[data-slot="select-trigger"]')?.textContent).toContain('Japan')
+    expect(document.querySelector('[data-name="select-trigger"]')?.textContent).toContain('Japan')
     expect(search.value).toBe('')
   })
 
@@ -315,7 +315,7 @@ describe('Select on the list engine', () => {
     })
     await waitFor(() => expect(rows()).toEqual(['Result for nothing']))
     await act(async () => {
-      fireEvent.change(document.querySelector('[data-slot="select-search"]') as Element, {
+      fireEvent.change(document.querySelector('[data-name="select-search"]') as Element, {
         target: { value: 'ui' },
       })
     })

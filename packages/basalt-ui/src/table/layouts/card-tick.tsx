@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react'
+import { LIST_POPUP } from '../../core/list-popup'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
@@ -33,5 +34,4 @@ export function CardTick<T>({
  * A click that lands on a control or a definition's panel inside a card belongs to it, never to
  * the card.
  */
-export const INTERACTIVE_IN_CARD =
-  'a, button, input, select, textarea, [role="checkbox"], [role="menuitem"], [role="combobox"], [data-info-panel]'
+export const INTERACTIVE_IN_CARD = `a, button, input, select, textarea, [role="checkbox"], [role="menuitem"], [role="combobox"], [data-info-panel], ${LIST_POPUP}`

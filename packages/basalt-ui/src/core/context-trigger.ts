@@ -1,3 +1,4 @@
+import { LIST_POPUP } from './list-popup'
 import { isMenuKey } from './menu-key'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, TouchEvent } from 'react'
@@ -93,8 +94,8 @@ const inside = (e: Evt): boolean => {
   }
   // A definition's panel is a popup like a portalled one, though it sits in the host's DOM (a column head).
   if (target.closest('[data-info-panel]') !== null) return false
-  // A `Select` list is drawn inside whatever holds its trigger; its options are not the host's surface.
-  if (target.closest('[data-slot="select-content"]') !== null) return false
+  // A list popup is drawn inside whatever holds its trigger; its options are not the host's surface.
+  if (target.closest(LIST_POPUP) !== null) return false
   const nearest = target.closest('[data-context-trigger]')
   return nearest === null || nearest === host || !host.contains(nearest)
 }
