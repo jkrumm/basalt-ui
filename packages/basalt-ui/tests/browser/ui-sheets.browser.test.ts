@@ -191,6 +191,52 @@ describe('list overlays on a phone', () => {
     })
   })
 
+  describe('390 coarse: every list fills its sheet', () => {
+    const BUTTON = (id: string): string => `[data-testid="${id}"] button`
+    for (const [name, trigger, list] of [
+      ['a Select', TRIGGER('us-select'), CONTENT],
+      ['a parts Select', TRIGGER('us-parts'), CONTENT],
+      ['a searchable Select', TRIGGER('us-search'), '[data-slot="combobox-content"]'],
+      ['a Menu', BUTTON('us-menu'), '[data-slot="menu-content"]'],
+      [
+        'a Combobox',
+        '[data-testid="us-combo"] [role="combobox"]',
+        '[data-slot="combobox-content"]',
+      ],
+      ['a button Combobox', BUTTON('us-combo-button'), '[data-slot="combobox-content"]'],
+      ['a tall Popover', BUTTON('us-popover-tall'), '[data-slot="popover-content"]'],
+      ['a DatePicker', BUTTON('us-date'), '[data-slot="popover-content"]'],
+    ] as const) {
+      test(`${name} is as wide as its sheet and paints no surface of its own`, async () => {
+        const page = await open(PHONE, 'coarse')
+        await page.raw.tap(trigger)
+        await page.raw.waitForSelector(`${SHEET} ${list}`)
+        await page.settle()
+        const geo = await page.raw.evaluate(
+          ([sheetSel, listSel]) => {
+            const sheet = document.querySelector<HTMLElement>(sheetSel!)!
+            const el = sheet.querySelector<HTMLElement>(listSel!)!
+            const outer = sheet.getBoundingClientRect()
+            const inner = el.getBoundingClientRect()
+            return {
+              sheet: [outer.left, outer.right],
+              list: [inner.left, inner.right],
+              listBg: getComputedStyle(el).backgroundColor,
+              sheetBg: getComputedStyle(sheet).backgroundColor,
+              color: getComputedStyle(el).color,
+              ink: getComputedStyle(document.querySelector('main')!).color,
+            }
+          },
+          [SHEET, list],
+        )
+        expect(geo.list[0]).toBeCloseTo(geo.sheet[0]!, 0)
+        expect(geo.list[1]).toBeCloseTo(geo.sheet[1]!, 0)
+        expect(['rgba(0, 0, 0, 0)', geo.sheetBg]).toContain(geo.listBg)
+        expect(geo.color).toBe(geo.ink)
+      })
+    }
+  })
+
   describe('390 coarse: Menu, Combobox, Popover, DatePicker', () => {
     const MENU_TRIGGER = '[data-testid="us-menu"] button'
 

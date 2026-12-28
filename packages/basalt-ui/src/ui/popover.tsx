@@ -272,7 +272,7 @@ export function PopoverContent({
           // UI SDK writes its own `tabindex` over a passed one
           render={(popup) => inFlow({ ...popup, tabIndex: 0 })}
           // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
-          className={cn(SHEET_LIST_CLASS, 'static! m-0 p-3 text-sm text-foreground')}
+          className={cn(SHEET_LIST_CLASS, 'static! m-0 p-3 text-sm')}
         >
           {children}
         </SdkPopoverContent>
