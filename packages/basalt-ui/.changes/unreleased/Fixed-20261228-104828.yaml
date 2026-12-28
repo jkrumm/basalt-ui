@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'MailThread: the open message''s recipient and time line wraps instead of being cut on a phone; closed rows stay truncated.'
-time: 2026-12-28T10:48:28.42915+01:00
-custom:
-    Issues: "12537"

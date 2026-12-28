@@ -2165,7 +2165,7 @@
     },
     {
       "id": "ui-field-validate",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Field.validate",
       "to": "none: pass the message as `error`, or render a FieldError with `match`",
@@ -2175,7 +2175,7 @@
     },
     {
       "id": "ui-field-validationMode",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Field.validationMode",
       "to": "none: pass the message as `error`, or render a FieldError with `match`",
@@ -2185,7 +2185,7 @@
     },
     {
       "id": "ui-field-validationDebounceTime",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Field.validationDebounceTime",
       "to": "none: pass the message as `error`, or render a FieldError with `match`",
@@ -2195,7 +2195,7 @@
     },
     {
       "id": "ui-field-actionsRef",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Field.actionsRef",
       "to": "none",
@@ -2205,7 +2205,7 @@
     },
     {
       "id": "ui-field-dirty",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Field.dirty",
       "to": "none",
@@ -2215,7 +2215,7 @@
     },
     {
       "id": "ui-field-touched",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Field.touched",
       "to": "none",
@@ -2225,7 +2225,7 @@
     },
     {
       "id": "ui-form-actionsRef",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Form.actionsRef",
       "to": "none",
@@ -2235,7 +2235,7 @@
     },
     {
       "id": "ui-form-validationMode",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Form.validationMode",
       "to": "none: a Form validates on submit",
@@ -2245,7 +2245,7 @@
     },
     {
       "id": "ui-form-render",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#Form.render",
       "to": "none: Form is a native <form>",
@@ -2255,7 +2255,7 @@
     },
     {
       "id": "ui-field-label-nativeLabel",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/field#FieldLabel.nativeLabel",
       "to": "none",
@@ -2265,7 +2265,7 @@
     },
     {
       "id": "ui-textarea-render",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/textarea#Textarea.render",
       "to": "none: Textarea is a native <textarea>",
@@ -2275,7 +2275,7 @@
     },
     {
       "id": "ui-number-field-allowOutOfRange",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/number-field#NumberField.allowOutOfRange",
       "to": "none: a typed value outside min and max is clamped on commit",
@@ -2285,7 +2285,7 @@
     },
     {
       "id": "ui-field-state-attrs",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "basalt-ui/ui/field",
       "to": "data-disabled, data-required, data-focused, data-invalid, data-valid",
@@ -2296,7 +2296,7 @@
     },
     {
       "id": "ui-field-label-name",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "basalt-ui/ui/field#Field",
       "to": "a control's own aria-label names it, over the Field label",
@@ -2307,7 +2307,7 @@
     },
     {
       "id": "ui-field-events",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "basalt-ui/ui/input#Input",
       "to": "fireEvent.input in a test",
@@ -2318,7 +2318,7 @@
     },
     {
       "id": "ui-number-field-details",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "basalt-ui/ui/number-field#NumberField",
       "to": "UI SDK change and commit details",
@@ -2329,7 +2329,7 @@
     },
     {
       "id": "ui-one-time-code-input",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "basalt-ui/ui/one-time-code#OneTimeCode",
       "to": "one input, named by the code's label",
@@ -2340,7 +2340,7 @@
     },
     {
       "id": "ui-password-input-slots",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "data-slot=\"password-input\"",
       "to": "data-slot=\"password-input-control\"",
@@ -2351,7 +2351,7 @@
     },
     {
       "id": "ui-field-messages",
-      "since": "next",
+      "since": "3.69.0",
       "kind": "manual",
       "from": "basalt-ui#BasaltProvider.messages",
       "to": "base.number.decrease and base.number.increase",
@@ -2362,7 +2362,7 @@
     },
     {
       "id": "ui-menu-sub-slot",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu#MenuSub",
@@ -2373,7 +2373,7 @@
     },
     {
       "id": "ui-menu-open-attr",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
@@ -2384,7 +2384,7 @@
     },
     {
       "id": "ui-menu-radio-value",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu#MenuRadioGroup",
@@ -2395,7 +2395,7 @@
     },
     {
       "id": "ui-menu-removed-props",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
@@ -2406,7 +2406,7 @@
     },
     {
       "id": "ui-menu-value-types",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
@@ -2417,7 +2417,7 @@
     },
     {
       "id": "ui-menu-events",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu#Menu.onOpenChange",
@@ -2428,7 +2428,7 @@
     },
     {
       "id": "ui-menu-modal",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu#Menu.modal",
@@ -2439,7 +2439,7 @@
     },
     {
       "id": "ui-menu-render-state",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
@@ -2450,7 +2450,7 @@
     },
     {
       "id": "ui-menu-render-prop",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/card#Card.render",
@@ -2461,7 +2461,7 @@
     },
     {
       "id": "ui-context-menu-slot",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/context-menu#ContextMenuContent",
@@ -2472,7 +2472,7 @@
     },
     {
       "id": "ui-menu-in-place",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
@@ -2483,7 +2483,7 @@
     },
     {
       "id": "ui-menu-parts-export",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu#menuParts",
@@ -2494,7 +2494,7 @@
     },
     {
       "id": "ui-context-menu-parts-export",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/context-menu#contextMenuParts",
@@ -2505,7 +2505,7 @@
     },
     {
       "id": "ui-menu-test-shims",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/menu",
@@ -2516,7 +2516,7 @@
     },
     {
       "id": "ui-popup-open-attr",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/popover#PopoverTrigger",
@@ -2527,7 +2527,7 @@
     },
     {
       "id": "ui-popover-in-place",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/popover#PopoverContent",
@@ -2538,7 +2538,7 @@
     },
     {
       "id": "ui-popover-removed-props",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/popover",
@@ -2549,7 +2549,7 @@
     },
     {
       "id": "ui-popover-events",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/popover#Popover.onOpenChange",
@@ -2560,7 +2560,7 @@
     },
     {
       "id": "ui-tooltip-group",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/tooltip#Tooltip",
@@ -2571,7 +2571,7 @@
     },
     {
       "id": "ui-popover-parts-export",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/popover#popoverParts",
@@ -2582,7 +2582,7 @@
     },
     {
       "id": "ui-popover-test-shims",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/popover",
@@ -2593,7 +2593,7 @@
     },
     {
       "id": "ui-popup-position",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "removed",
       "from": "basalt-ui/core/popup-position",
@@ -2602,7 +2602,7 @@
     },
     {
       "id": "ui-popup-landmark",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "removed",
       "from": "basalt-ui/core/popup-landmark",
@@ -2611,7 +2611,7 @@
     },
     {
       "id": "ui-popup-message-keys",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "removed",
       "from": "base.popup.menu",
@@ -2621,7 +2621,7 @@
     },
     {
       "id": "ui-popup-message-key-tooltip",
-      "since": "next",
+      "since": "3.69.0",
       "profiles": ["parts", "app"],
       "kind": "removed",
       "from": "base.popup.tooltip",
@@ -2778,72 +2778,72 @@
       "to": "[data-name=\"swatch-picker\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"fieldset\"]",
       "to": "[data-slot=\"field-set\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"fieldset-legend\"]",
       "to": "[data-slot=\"field-legend\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"number-field\"]",
       "to": "[data-slot=\"number-input\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"number-field-control\"]",
       "to": "[data-slot=\"number-input-control\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"number-field-decrement\"]",
       "to": "[data-slot=\"number-input-decrement\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"number-field-increment\"]",
       "to": "[data-slot=\"number-input-increment\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"one-time-code\"]",
       "to": "[data-slot=\"otp-input\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"one-time-code-input\"]",
       "to": "[data-slot=\"otp-input-control\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"one-time-code-group\"]",
       "to": "[data-slot=\"otp-input-group\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"one-time-code-slot\"]",
       "to": "[data-slot=\"otp-input-slot\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "data-slot=\"menu-sub\"",
       "to": "data-name=\"menu-sub\""
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "data-slot=\"context-menu-content\"",
       "to": "data-name=\"context-menu-content\""
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "[data-slot=\"tooltip\"]",
       "to": "[data-slot=\"tooltip-content\"]"
     },
     {
-      "since": "next",
+      "since": "3.69.0",
       "from": "data-popup-open on a popover trigger",
       "to": "data-open"
     }

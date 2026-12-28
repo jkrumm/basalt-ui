@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'On a phone card, a DataTable group row no longer cuts a long group label: the label wraps and the sums move to a second line.'
-time: 2026-12-28T11:06:27.246211+01:00
-custom:
-    Issues: "12539"

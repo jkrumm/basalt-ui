@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'Popovers, tooltips and the SmartInput list run on UI SDK in the top layer: a popover trigger marks `data-open`, a tooltip is `data-slot="tooltip-content"` and some popover props are gone. `basalt-ui migrate --from 3.68.0 --profile <profile>` lists what to change.'
-time: 2026-12-28T12:45:00+01:00
-custom:
-    Issues: "12564"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: On phones, the list in Select, Combobox and Menu bottom sheets now fills the sheet's width instead of sitting in a narrow box that taps and swipes could miss.
-time: 2026-12-28T16:25:24.802157+01:00
-custom:
-    Issues: "12583"
