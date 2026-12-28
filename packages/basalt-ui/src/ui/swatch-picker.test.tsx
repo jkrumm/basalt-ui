@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
+import { Field } from './field'
 import { SwatchPicker, swatchPickerParts } from './swatch-picker'
 import type { SwatchToken } from './swatch-picker'
 
@@ -160,4 +161,27 @@ test('menu: a disabled picker submits nothing with a native form', () => {
     </form>,
   )
   expect([...new FormData(container.querySelector('form')!)]).toEqual([])
+})
+
+test('menu: in a disabled Field the trigger is disabled and the form submits nothing', () => {
+  const { container, getByRole } = render(
+    <form>
+      <Field label="Stage" name="stage" disabled>
+        <SwatchPicker aria-label="Stage color" display="menu" options={options} value="good" />
+      </Field>
+    </form>,
+  )
+  expect(getByRole('button', { name: 'Stage color: Green' }).hasAttribute('disabled')).toBe(true)
+  expect([...new FormData(container.querySelector('form')!)]).toEqual([])
+})
+
+test('menu: in a named Field the picked color submits under the field name', () => {
+  const { container } = render(
+    <form>
+      <Field label="Stage" name="stage">
+        <SwatchPicker aria-label="Stage color" display="menu" options={options} value="good" />
+      </Field>
+    </form>,
+  )
+  expect([...new FormData(container.querySelector('form')!)]).toEqual([['stage', 'good']])
 })
