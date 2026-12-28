@@ -1,0 +1,5 @@
+kind: Added
+body: '`useHotkey` takes `restUnderLayers: true`, so a page key rests while a dialog, menu or listbox is open over the page, and ignores the repeat of a held key.'
+time: 2026-12-28T07:41:25.013283+01:00
+custom:
+    Issues: "12482"

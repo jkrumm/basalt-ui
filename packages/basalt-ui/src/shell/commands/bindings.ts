@@ -5,7 +5,15 @@
  * The one hook an app binds its own keys with (`useHotkey`) leaves the engine from here too.
  */
 import { getHotkeyManager, useHotkey as engineUseHotkey, useHotkeys } from '@tanstack/react-hotkeys'
-import type { UseHotkeyDefinition } from '@tanstack/react-hotkeys'
+import type {
+  AppHotkey,
+  HotkeyCallback,
+  HotkeyCallbackContextFor,
+  RegisterableHotkey,
+  UseAppHotkeyOptions,
+  UseHotkeyDefinition,
+  UseHotkeyOptionsFor,
+} from '@tanstack/react-hotkeys'
 import { useEffect, useMemo } from 'react'
 import { chordHotkey, sequenceId, yieldsToControls } from '../../core/chord'
 import type { Chord } from '../../core/chord'
@@ -25,6 +33,10 @@ import type { PaletteItem } from './rank'
  * While an `AlertDialog` (a `ConfirmDialog`) is open, a key that types a character (`5`, `Shift+K`,
  * `Space`, the last step of `G E`) and an arrow, Home or End key rest, unless the `target` is
  * inside that dialog. Enter, Escape and chords with `Mod`, `Ctrl`, `Meta` or `Alt` fire as before.
+ * Opt in with `restUnderLayers: true` to make a page key rest while something is open over the page.
+ * It does not run while any dialog, alert dialog, menu or listbox not containing `target` is open,
+ * even one under a dialog that does. Without `target`, any open one blocks it. Held-key repeats never
+ * run it.
  * A second shell in one document may bind the same key: `conflictBehavior` defaults to `'allow'` here
  * (as for the shell's own chords), so no "already registered" warning; pass `'warn'` to get it back.
  * A key with `meta: { name }` is listed under `?` beside the commands while it is mounted and enabled
@@ -38,6 +50,10 @@ import type { PaletteItem } from './rank'
  * useHotkey('D', () => setOpen(true), { target: ref })
  *
  * @example
+ * // Rests behind an open dialog or menu, and does not repeat while the key is held
+ * useHotkey('E', archive, { restUnderLayers: true })
+ *
+ * @example
  * // Listed in the keyboard-shortcut list under "Chart"
  * useHotkey('[', narrow, { meta: { name: 'Narrow the window', group: 'Chart' } })
  *
@@ -46,6 +62,7 @@ import type { PaletteItem } from './rank'
  * useHotkey('ArrowRight', next, { target: popupRef, enabled: open })
  */
 export const useHotkey = ((hotkey: unknown, callback: AppCallback, options?: AppOptions): void => {
+  const { restUnderLayers, ...engineOptions } = options ?? {}
   // The engine prevents and stops a chord before the callback, so a resting key needs both done here.
   // It still counts a prevention made in the callback as its own, so its other bindings fire as before.
   // A sequence keeps the engine's: it also prevents the steps before the last one.
@@ -53,18 +70,33 @@ export const useHotkey = ((hotkey: unknown, callback: AppCallback, options?: App
   engineUseHotkey(
     hotkey as never,
     ((event: KeyboardEvent, context: unknown): void => {
+      if (restUnderLayers && (event.repeat || restsUnderLayer(options?.target))) return
       if (restsUnderQuestion(event, options?.target)) return
       if (chord && (options?.preventDefault ?? true)) event.preventDefault()
       if (chord && (options?.stopPropagation ?? true)) event.stopPropagation()
       callback(event, context)
     }) as never,
     {
-      ...options,
+      ...engineOptions,
       ...(chord && { preventDefault: false, stopPropagation: false }),
       conflictBehavior: options?.conflictBehavior ?? 'allow',
     } as never,
   )
-}) as typeof engineUseHotkey
+}) as UseBasaltHotkey
+
+/** The engine's hook, its two call forms widened by basalt's one option. */
+type UseBasaltHotkey = {
+  <T extends AppHotkey>(
+    hotkey: T | null | undefined,
+    callback: HotkeyCallback,
+    options?: UseAppHotkeyOptions<T> & { restUnderLayers?: boolean | undefined },
+  ): void
+  <const T extends RegisterableHotkey>(
+    hotkey: T | null | undefined,
+    callback: HotkeyCallback<HotkeyCallbackContextFor<T>>,
+    options?: UseHotkeyOptionsFor<T> & { restUnderLayers?: boolean | undefined },
+  ): void
+}
 
 type AppCallback = (event: KeyboardEvent, context: unknown) => void
 
@@ -73,6 +105,7 @@ type AppOptions = {
   preventDefault?: boolean | undefined
   stopPropagation?: boolean | undefined
   conflictBehavior?: 'warn' | 'error' | 'replace' | 'allow' | undefined
+  restUnderLayers?: boolean | undefined
 }
 
 /** The open `AlertDialog`, which asks for an answer: the keys of the page under it wait. */
@@ -88,9 +121,29 @@ function restsUnderQuestion(event: KeyboardEvent, target: AppOptions['target']):
   if (event.ctrlKey || event.metaKey || event.altKey) return false
   if (event.key.length !== 1 && !MOVE_KEY.test(event.key)) return false
   const modal = openQuestion()
-  if (modal === null) return false
+  return modal !== null && !holds(modal, target)
+}
+
+/** Whether `layer` holds the element a key is bound on; a key with no `target` is held by none. */
+function holds(layer: Element, target: AppOptions['target']): boolean {
   const node = target && 'current' in target ? target.current : target
-  return !(node instanceof Node && modal.contains(node))
+  return node instanceof Node && layer.contains(node)
+}
+
+/** The open layers over a page, as `restUnderLayers` reads them. */
+const OPEN_LAYER = [
+  '[data-open]:is([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"])',
+  // A searchable list: the open popup is presentational and the listbox sits inside it.
+  '[popover][data-open]:has([role="listbox"])',
+  // basalt's native menus (a card's "...", a context menu, a filter menu); the info hint is a tooltip.
+  '[popover="auto"]:popover-open:not([data-info-panel])',
+  // A `showModal()` dialog (an expanded chart, the site search); `<dialog open>` is a panel.
+  'dialog:modal',
+].join(', ')
+
+/** Whether a key with `restUnderLayers` waits: a layer is open that it is not bound inside. */
+function restsUnderLayer(target: AppOptions['target']): boolean {
+  return [...document.querySelectorAll(OPEN_LAYER)].some((layer) => !holds(layer, target))
 }
 
 /** A key of the app's own as the shortcut list takes it. */
