@@ -47,6 +47,10 @@ msgstr "30 campaigns"
 msgid "Updated"
 msgstr "Updated"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Section grid"
+msgstr "Section grid"
+
 #: src/routes/kit/top-layout.tsx
 msgid "Nav"
 msgstr "Nav"
@@ -62,6 +66,10 @@ msgstr "6 marketplaces"
 #: src/routes/kit/frames.tsx
 msgid "Spend this cycle"
 msgstr "Spend this cycle"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Deploys"
+msgstr "Deploys"
 
 #: src/routes/kit/tree.tsx
 msgid "{changed} changed files in the working tree"
@@ -218,6 +226,10 @@ msgstr "Each invoice goes to the billing contact."
 #: src/routes/kit/-account-panes.tsx
 msgid "Calendars and weekly totals begin on Monday."
 msgstr "Calendars and weekly totals begin on Monday."
+
+#: src/routes/kit/section-grid.tsx
+msgid "Failed"
+msgstr "Failed"
 
 #: src/routes/kit/frames.tsx
 msgid "2 near limit"
@@ -489,6 +501,7 @@ msgid "SLOs"
 msgstr "SLOs"
 
 #: src/routes/kit/frames.tsx
+#: src/routes/kit/section-grid.tsx
 msgid "Live"
 msgstr "Live"
 
@@ -819,6 +832,10 @@ msgstr "{total, plural, one {# company} other {# companies}}"
 msgid "Site visits per day"
 msgstr "Site visits per day"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Incidents"
+msgstr "Incidents"
+
 #: src/routes/kit/series-figures.tsx
 msgid "By channel, 12 weeks"
 msgstr "By channel, 12 weeks"
@@ -1000,6 +1017,10 @@ msgstr "Page controls"
 msgid "Package"
 msgstr "Package"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Services"
+msgstr "Services"
+
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "Recently opened"
@@ -1163,6 +1184,10 @@ msgstr "Space"
 #: src/routes/kit/frames.tsx
 msgid "-0.082 ETH past 90 days"
 msgstr "-0.082 ETH past 90 days"
+
+#: src/routes/kit/section-grid.tsx
+msgid "deploys today"
+msgstr "deploys today"
 
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
@@ -1505,6 +1530,10 @@ msgstr "From a row"
 #: src/routes/kit/projects.tsx
 msgid "Row height"
 msgstr "Row height"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Rolled back"
+msgstr "Rolled back"
 
 #: src/routes/kit/overlays.tsx
 msgid "Select, searchable"

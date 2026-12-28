@@ -86,6 +86,10 @@ msgstr "La versión anterior vuelve a recibir el tráfico; puedes desplegar esta
 msgid "Button variants, sizes, states and groups."
 msgstr "Variantes, tamaños, estados y grupos de botones."
 
+#: src/demo/all-pages.ts
+msgid "Section grid"
+msgstr "Cuadrícula de secciones"
+
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
 msgstr "Nota interna"
@@ -509,6 +513,10 @@ msgstr "Piezas bajo mínimo"
 #: src/demo/kit-marks.ts
 msgid "Skipped"
 msgstr "Omitido"
+
+#: src/demo/all-pages.ts
+msgid "Cards placed by width and sequence from a list."
+msgstr "Tarjetas colocadas por anchura y orden a partir de una lista."
 
 #: src/demo/palette-sources.ts
 msgid "Suppliers"
