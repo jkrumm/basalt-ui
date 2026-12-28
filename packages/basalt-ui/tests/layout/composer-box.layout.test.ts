@@ -132,6 +132,9 @@ layout('composer at phone width', () => {
     const send = raw.getByRole('button', { name: 'Send' })
     expect(await send.isDisabled()).toBe(true)
     expect(await overflow(page)).toBe(0)
+    const thumb = raw.locator(`${FILES} [data-slot="photo"][data-image]`)
+    await thumb.waitFor()
+    expect(await thumb.boundingBox()).toMatchObject({ width: 32, height: 32 })
     const shots = process.env['COMPOSER_SHOTS']
     if (shots !== undefined)
       for (const theme of ['light', 'dark']) {

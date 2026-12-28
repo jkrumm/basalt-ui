@@ -13,6 +13,7 @@ slots: [composer, composer-about, composer-files, composer-footer, composer-inpu
 A message box: a growing textarea over a footer of add, mention, model and send. Text, mentions
 and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
 takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
+An entry's `preview` URL is drawn as a thumbnail; `onPreviewError` names one that did not load.
 
 ## Signature
 
