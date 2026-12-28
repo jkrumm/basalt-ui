@@ -161,7 +161,7 @@ verdict and the reason, and files a factory Issue in each app the release has to
   name the version, the matched items, the migration rows and waivers since the app's pin, and the steps. Each `migrate`
   command is written out whole (`--from`, `--profile`, the directory it runs in; never a package of another major). The filing key
   is `basalt-bump-<repo>-<version>`, so a rerun files nothing twice. Sync and doctor are requested only when the app has a tracked `.basalt/manifest.json`.
-- **A lead's token** may not file or amend Issues: the step files a signal per app, titled `Bump basalt-ui to <version> (<version in words>)`. Intake fingerprints digits out, so the words keep two releases apart. The step reads intake's answer: outcome `filed` or `amended` is done; `dropped` (a repeat of an Issue closed within the window), `held` or `incident` is a `FAIL` line and exit 1, and a drop names the rerun.
+- **A lead's token** may not file or amend Issues: the step files a signal per app, titled `basalt-ui <version>`. Intake's fingerprint keeps a release version, so two releases stay two signals. The step reads intake's answer: outcome `filed` or `amended` is done; `dropped` (a repeat of an Issue closed within the window), `held` or `incident` is a `FAIL` line and exit 1, and a drop names the rerun.
 - A repo it cannot judge or file is a `FAIL` line and exit 1. The release stays published; rerun
   `git fetch --tags && bun scripts/bump-issues.ts --from <previous tag> --to <new tag>`.
 - `--dry-run` prints the verdicts and the facts and files nothing; `make release-dry` runs it against `HEAD`.
