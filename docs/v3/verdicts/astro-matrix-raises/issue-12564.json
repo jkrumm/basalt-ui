@@ -1,7 +1,0 @@
-{
-  "reason": "Popover and Tooltip on UI SDK: an island that draws one carries UI SDK's popup runtime",
-  "by": {
-    "article-layout.js": 9053,
-    "article-layout.further": 9451
-  }
-}
