@@ -1,9 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { SiteRelease } from "basalt-ui/static";
 
 // The build runs from apps/marketing (the Dockerfile and `bun run build`); the bundled page has no source URL to go by.
-const CHANGELOG = join(process.cwd(), "../../packages/basalt-ui/CHANGELOG.md");
+// The unit suite runs from the repo root, so the app is found from there too.
+const APP = existsSync("apps/marketing/package.json")
+  ? join(process.cwd(), "apps/marketing")
+  : process.cwd();
+const CHANGELOG = join(APP, "../../packages/basalt-ui/CHANGELOG.md");
 
 type Group = { label: string; items: string[] };
 type Parsed = { release: SiteRelease; lead: string[]; groups: Group[] };
