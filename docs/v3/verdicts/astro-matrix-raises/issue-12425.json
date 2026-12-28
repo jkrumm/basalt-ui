@@ -1,0 +1,15 @@
+{
+  "reason": "Combobox, Autocomplete, the searchable Select and the palette run on UI SDK (issue 12425)",
+  "by": {
+    "combobox.js": 17291,
+    "combobox.further": 17291,
+    "autocomplete.js": 17289,
+    "autocomplete.further": 17289,
+    "meter.js": 3116,
+    "meter.further": 3116,
+    "stat-group.js": 3168,
+    "stat-group.further": 3168,
+    "data-panel.js": 3353,
+    "data-panel.further": 3353
+  }
+}
