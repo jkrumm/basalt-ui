@@ -236,7 +236,10 @@ describe('treemap', () => {
       const page = await openStory('charts-treemap', DESKTOP_1440, motion, 'fine')
       await page.raw.waitForSelector(`[data-testid="tm-status"] svg ${TILE}`)
       await page.raw.waitForTimeout(600)
-      // Every width the first tile takes, one reading per frame, from the click on.
+      // Every width the first tile takes, one reading per frame, from the click on. The engine's glide
+      // reads its clock from each frame's timestamp, so on a loaded host the frames it gets depend on
+      // what the host paints in the glide's 200 ms. Here the frame clock steps 1/60 s per frame: the glide gets the
+      // same frames on any host. The real frame clock is restored after.
       const widths = await page.raw.evaluate(async () => {
         const read = () =>
           Math.round(
@@ -244,12 +247,29 @@ describe('treemap', () => {
               .querySelector('[data-testid="tm-status"] rect[data-ts-key$="tile:Checkout errors"]')!
               .getBoundingClientRect().width,
           )
+        const real = window.requestAnimationFrame.bind(window)
+        const queue: FrameRequestCallback[] = []
         const seen = [read()]
-        document.querySelector<HTMLButtonElement>('[data-testid="tm-next"]')!.click()
-        const until = performance.now() + 600
-        while (performance.now() < until) {
-          await new Promise((frame) => requestAnimationFrame(frame))
+        window.requestAnimationFrame = (frame) => {
+          queue.push(frame)
+          return queue.length
+        }
+        try {
+          document.querySelector<HTMLButtonElement>('[data-testid="tm-next"]')!.click()
+          // React commits the click on a later task; the engine asks for its first frame then.
+          // A reduced-motion chart never asks, so the wait is capped.
+          const asked = performance.now() + 500
+          while (queue.length === 0 && performance.now() < asked)
+            await new Promise((done) => setTimeout(done, 0))
           seen.push(read())
+          let clock = 0
+          for (let step = 0; queue.length > 0 && step < 600; step++) {
+            clock += 1000 / 60
+            for (const frame of queue.splice(0)) frame(clock)
+            seen.push(read())
+          }
+        } finally {
+          window.requestAnimationFrame = real
         }
         return [...new Set(seen)]
       })
