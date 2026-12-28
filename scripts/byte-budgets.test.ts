@@ -32,5 +32,6 @@ describe('byteReads', () => {
     ).toBe(false)
     expect(siteTouched(['apps/marketing/src/pages/index.astro'])).toBe(true)
     expect(siteTouched(['bun.lock'])).toBe(true)
+    expect(siteTouched(['packages/basalt-ui/tsup.config.ts'])).toBe(true)
   })
 })

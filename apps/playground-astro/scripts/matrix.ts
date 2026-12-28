@@ -203,6 +203,33 @@ async function exportedParts(shards: string): Promise<string[]> {
   return [...out].sort()
 }
 
+/**
+ * The figures of the pages no single part holds: each family page, the island runtime and the script bytes of the pages
+ * without an island. `judge` and `measure.ts`'s byte pass read them from here, so both judge the same numbers.
+ */
+export function pageFigures(
+  results: Pick<Results, 'families' | 'index' | 'baseline'> & {
+    parts: readonly Pick<PartResult, 'modes'>[]
+  },
+): Pick<Run, 'runtime' | 'families' | 'zeroJs'> {
+  return {
+    runtime: { js: results.baseline.load.js, css: results.baseline.load.css },
+    families: results.families.map((f) => ({
+      family: f.family,
+      parts: f.parts,
+      js: Object.fromEntries(MODES.map((m) => [m, f.modes[m].js])) as Record<Mode, number>,
+      css: f.modes.load.css,
+      cls: f.modes.load.cls,
+    })),
+    zeroJs: zeroJsOf([
+      ...results.parts.map((p) => p.modes.static),
+      ...results.families.map((f) => f.modes.static),
+      results.index,
+      results.baseline.static,
+    ]),
+  }
+}
+
 export function judge(
   results: Results,
   parts: readonly PartEntry[],
@@ -246,12 +273,6 @@ export function judge(
     verdicts.push({ ...base, ...decide(part, base) })
   }
   const covered = new Set(parts.flatMap((p) => p.covers))
-  const noIsland = [
-    ...results.parts.map((p) => p.modes.static),
-    ...results.families.map((f) => f.modes.static),
-    results.index,
-    results.baseline.static,
-  ]
   const every = [
     ...results.parts.flatMap((p) => MODES.map((m) => p.modes[m])),
     ...results.families.flatMap((f) => MODES.map((m) => f.modes[m])),
@@ -259,16 +280,8 @@ export function judge(
   ]
   return {
     browser: results.browser,
-    runtime: { js: results.baseline.load.js, css: results.baseline.load.css },
     parts: verdicts,
-    families: results.families.map((f) => ({
-      family: f.family,
-      parts: f.parts,
-      js: Object.fromEntries(MODES.map((m) => [m, f.modes[m].js])) as Record<Mode, number>,
-      css: f.modes.load.css,
-      cls: f.modes.load.cls,
-    })),
-    zeroJs: zeroJsOf(noIsland),
+    ...pageFigures(results),
     uncovered: exported.filter((n) => !covered.has(n)),
     missingFonts: Math.max(0, ...every.map((m) => m.errors.filter(isFont404).length)),
   }
@@ -601,7 +614,7 @@ export function breachedParts(
 }
 
 /** The script bytes and tags the pages without an island carried. */
-export function zeroJsOf(pages: readonly ModeResult[]): Run['zeroJs'] {
+function zeroJsOf(pages: readonly ModeResult[]): Run['zeroJs'] {
   return {
     pages: pages.length,
     js: pages.reduce((a, m) => a + m.js, 0),
