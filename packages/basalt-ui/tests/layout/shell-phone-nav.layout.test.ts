@@ -109,19 +109,23 @@ const SEARCH = slot('shell-phone-search')
  * fixed time to wait for.
  */
 async function rested(p: LayoutPage): Promise<void> {
-  await p.raw.waitForFunction(async (sel) => {
-    const running = document
-      .getAnimations()
-      .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-    await Promise.all(running.map((a) => a.finished.catch(() => undefined)))
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  // The poll runs inside one evaluate. A predicate that is async hands waitForFunction a Promise, which is
+  // truthy, so it would resolve on the first answer, rested or not.
+  await p.raw.evaluate(async (sel) => {
+    const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     const box = () => JSON.stringify(document.querySelector(sel)?.getBoundingClientRect() ?? null)
-    await frame()
-    const first = box()
-    await frame()
-    const sheet = document.querySelector(sel)
-    if (sheet?.hasAttribute('data-starting-style') === true) return false
-    return box() === first
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const running = document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+      await Promise.all(running.map((a) => a.finished.catch(() => undefined)))
+      await frame()
+      const first = box()
+      await frame()
+      const starting = document.querySelector(sel)?.hasAttribute('data-starting-style') === true
+      if (!starting && box() === first) return
+    }
+    throw new Error(`${sel} did not rest`)
   }, SHEET)
 }
 
