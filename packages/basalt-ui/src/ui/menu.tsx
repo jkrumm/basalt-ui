@@ -279,9 +279,29 @@ export function Menu({
  * @example
  * <MenuTrigger render={<Button />}>Actions</MenuTrigger>
  */
-export function MenuTrigger({ className, ...props }: MenuTriggerProps): ReactElement {
+export function MenuTrigger({ className, onKeyDown, ...props }: MenuTriggerProps): ReactElement {
+  const closeAround = use(MenuCloseContext)
   return (
-    <SdkMenuTrigger {...props} data-name="menu-trigger" className={cn('focus-ring', className)} />
+    <SdkMenuTrigger
+      {...props}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        // UI SDK moves focus into the list a frame after it opens. Until then Escape lands here, and
+        // a Dialog around the trigger would take it before the menu hears it.
+        if (
+          event.key === 'Escape' &&
+          event.currentTarget.getAttribute('aria-expanded') === 'true'
+        ) {
+          event.preventDefault()
+          event.stopPropagation()
+          // a detached trigger names its menu by `controller`; no `Menu` stands around it
+          if (props.controller === undefined) closeAround()
+          else void props.controller.close()
+        }
+      }}
+      data-name="menu-trigger"
+      className={cn('focus-ring', className)}
+    />
   )
 }
 

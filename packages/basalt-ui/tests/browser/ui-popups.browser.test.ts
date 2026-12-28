@@ -404,6 +404,32 @@ describe('Popover, Tooltip and Menu', () => {
       expect(await activeTestId(page)).toBe('up-open-menu')
     })
 
+    // UI SDK moves focus into the list a frame after a press. Holding the frame back keeps focus on
+    // the trigger, so Escape arrives where a fast user's or a test's does.
+    for (const inDialog of [false, true]) {
+      test(`Escape pressed before the first frame closes a menu${inDialog ? ' in a dialog, not the dialog' : ''}`, async () => {
+        const page = await open(DESKTOP_1440)
+        const trigger = byId(inDialog ? 'up-dialog-menu' : 'up-open-menu')
+        if (inDialog) {
+          await page.raw.click(byId('up-open-dialog'))
+          await page.raw.waitForSelector(trigger)
+          await page.settle()
+        }
+        await page.raw.evaluate(() => {
+          window.requestAnimationFrame = () => 0
+        })
+        await page.raw.click(trigger)
+        await page.raw.keyboard.press('Escape')
+        await page.raw.waitForSelector('[data-slot="menu-content"]', { state: 'detached' })
+        expect(await activeTestId(page)).toBe(inDialog ? 'up-dialog-menu' : 'up-open-menu')
+        expect(
+          await page.raw.evaluate(
+            () => document.querySelector('[data-slot="dialog-content"]') !== null,
+          ),
+        ).toBe(inDialog)
+      })
+    }
+
     test('a popover moves focus in on open and gives it back on close', async () => {
       const page = await open(DESKTOP_1440)
       await page.raw.click(byId('up-open-popover'))

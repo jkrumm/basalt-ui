@@ -7,7 +7,8 @@
  * - `up-open-popover`, `up-open-menu`, `up-tip`, `up-open-virtual`, `up-open-dialog`: the triggers
  *   (`up-tip` is the tooltip's trigger, opened by hover or keyboard focus);
  * - `up-popover-input`: the field inside the popover; `up-virtual-first`: the first item of the
- *   virtual menu; `up-nested-popover`: the popover trigger inside the dialog;
+ *   virtual menu; `up-nested-popover`, `up-dialog-menu`: the popover and menu triggers inside the
+ *   dialog;
  * - `up-page`: the page content behind every overlay.
  */
 import { createRoot } from 'react-dom/client'
@@ -157,6 +158,13 @@ function Fixture(): ReactElement {
               </PopoverTrigger>
               <PopoverContent aria-label="Hint">Letters and dashes only.</PopoverContent>
             </Popover>
+            <Menu>
+              <MenuTrigger render={<Button data-testid="up-dialog-menu" />}>Download</MenuTrigger>
+              <MenuContent>
+                <MenuItem>Original</MenuItem>
+                <MenuItem>Web size</MenuItem>
+              </MenuContent>
+            </Menu>
             <div data-testid="up-dialog-combobox">
               <Combobox aria-label="Owner" options={FRUIT} />
             </div>

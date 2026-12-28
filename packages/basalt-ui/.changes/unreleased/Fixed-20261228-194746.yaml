@@ -1,0 +1,5 @@
+kind: Fixed
+body: Escape pressed right after a click opens a menu now closes it, also inside a Dialog. Before, the menu could stay open.
+time: 2026-12-28T19:47:46.963658+01:00
+custom:
+    Issues: "12604"
