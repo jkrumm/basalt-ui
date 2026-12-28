@@ -53,22 +53,12 @@ if (import.meta.main) {
   const reads = byteReads(pick, changed)
   if (reads.length === 0)
     console.log('byte-budgets: the branch can move no byte of the Astro matrix or the site')
-  const slotted = Bun.which('factory') !== null
   let red = false
   for (const [target, ...vars] of reads) {
-    const make = ['make', '--no-print-directory', target!, ...vars]
-    const [cmd, ...args] = slotted
-      ? [
-          'factory',
-          'slot',
-          'run',
-          '--name',
-          `basalt-ui ${target!.replace('check-', '')}`,
-          '--',
-          ...make,
-        ]
-      : make
-    red = spawnSync(cmd!, args, { stdio: 'inherit' }).status !== 0 || red
+    const slot = target!.replace('check-', 'slot-')
+    red =
+      spawnSync('make', ['--no-print-directory', slot, ...vars], { stdio: 'inherit' }).status !==
+        0 || red
   }
   process.exit(red ? 1 : 0)
 }

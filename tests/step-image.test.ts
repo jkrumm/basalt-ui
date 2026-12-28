@@ -34,6 +34,7 @@ describe('the step image', () => {
     expect(defaults.image).toBe('tools/step-image/Dockerfile')
     expect(defaults.platforms).toEqual(['linux/amd64', 'linux/arm64'])
     expect(Object.keys(steps).toSorted()).toEqual([
+      'astro-bytes',
       'astro-matrix',
       'build',
       'gates',
@@ -41,6 +42,7 @@ describe('the step image', () => {
       'pack',
       'playground-builds',
       'quality-matrix',
+      'site-bytes',
       'unit',
       'unit-fast',
     ])
