@@ -1,5 +1,0 @@
-{
-  "by": 11562,
-  "reason": "sdk-meters: Meter, Progress and Separator take their behaviour from UI SDK (@ui-sdk/react/meter, progress, separator), so both foundations are in the package until the last popup group moves and its bytes count twice. sdk-base-out lowers this ceiling again. ui/progress holds the UI SDK parts beside its own Ring.",
-  "repo": "basalt-ui"
-}

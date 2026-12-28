@@ -1,5 +1,0 @@
-{
-  "by": 15243,
-  "reason": "SmartInput's entry runs on UI SDK's input beside Base UI's popover (Issue 12455)",
-  "repo": "basalt-ui"
-}

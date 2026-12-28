@@ -1,5 +1,0 @@
-{
-  "by": 10,
-  "reason": "An ejected copy of a part on UI SDK marks its parts with data-name, so eject and doctor read that mark instead of the data-slot UI SDK writes itself.",
-  "repo": "basalt-ui"
-}

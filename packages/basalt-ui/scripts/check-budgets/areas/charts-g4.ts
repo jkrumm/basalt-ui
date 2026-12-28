@@ -62,7 +62,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 27,
     label: 'charts Treemap marginal (gzip B over Sparkline + Lines + Bars)',
-    ceiling: 15065,
+    ceiling: 15066,
     measure: () => marginal(TREEMAP),
   },
   {

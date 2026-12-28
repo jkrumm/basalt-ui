@@ -1,5 +1,0 @@
-{
-  "by": 259,
-  "reason": "The viewer's page entry runs on UI SDK's input (Issue 12455)",
-  "repo": "basalt-ui"
-}

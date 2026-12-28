@@ -1,5 +1,0 @@
-{
-  "by": 13724,
-  "reason": "Switch runs on UI SDK, beside Base UI's foundation until sdk-base-out. The group costs +17208 B first load by ui-sdk-bytes.",
-  "repo": "basalt-ui"
-}

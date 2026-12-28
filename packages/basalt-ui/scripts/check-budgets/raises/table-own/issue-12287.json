@@ -1,5 +1,0 @@
-{
-  "by": 285,
-  "reason": "An app's one-sentence group summary was cut at the first column: the group row now spans the free cells after it and lets long text wrap.",
-  "repo": "basalt-ui"
-}

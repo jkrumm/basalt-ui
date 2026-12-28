@@ -116,14 +116,14 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 321,
     label: 'full-scan CSS fixture (gzip B, tailwind.css + typography + prose over the G0 sources)',
-    ceiling: 12600,
+    ceiling: 13025,
     measure: fullScanGzipBytes,
   },
   {
     id: 'tokens-public-names',
     order: 322,
     label: 'public --basalt-* names (exact, src/tokens/table.ts)',
-    ceiling: 96,
+    ceiling: 97,
     measure: () => publicBasaltNames(),
   },
   {

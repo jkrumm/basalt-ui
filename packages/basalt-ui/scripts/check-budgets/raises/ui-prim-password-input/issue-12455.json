@@ -1,5 +1,0 @@
-{
-  "by": 12894,
-  "reason": "PasswordInput runs on UI SDK's password input over its input (Issue 12455)",
-  "repo": "basalt-ui"
-}

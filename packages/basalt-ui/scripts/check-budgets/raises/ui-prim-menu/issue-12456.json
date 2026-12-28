@@ -1,5 +1,0 @@
-{
-  "by": 27388,
-  "reason": "Menus moved to UI SDK: an isolated part page now carries the UI SDK popup runtime instead of Base UI code other parts no longer share; the group is 8699 B smaller on the 25-part page",
-  "repo": "basalt-ui"
-}

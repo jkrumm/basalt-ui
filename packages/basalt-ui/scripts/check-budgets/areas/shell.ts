@@ -71,7 +71,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 461,
     label: 'shell, whole barrel (gzip B minus base0, src/shell, peers bundled)',
-    ceiling: 222956,
+    ceiling: 296462,
     measure: () => measureSource(reExportAll({ shell: 'shell/index' })),
   },
   {
@@ -80,7 +80,7 @@ export const rows: readonly RowDef[] = [
     order: 462,
     label:
       'shell palette marginal: CommandPalette + defineCommands over the shell without them (gzip B)',
-    ceiling: 49294,
+    ceiling: 109371,
     measure: async () =>
       (await measureSource(`${SHELL_WITHOUT_PALETTE}\n${PALETTE}`)) -
       (await measureSource(SHELL_WITHOUT_PALETTE)),

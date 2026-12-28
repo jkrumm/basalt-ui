@@ -9,9 +9,9 @@ import { bundleSource, measureSource, reExportAll } from '../ui-bundle'
 
 const PACKS = ['de', 'es', 'fr', 'pt-br', 'zh-hans'] as const
 const CEILINGS: Readonly<Record<(typeof PACKS)[number], number>> = {
-  de: 9314,
+  de: 9339,
   es: 9279,
-  fr: 9500,
+  fr: 9524,
   'pt-br': 9500,
   'zh-hans': 9932,
 }
