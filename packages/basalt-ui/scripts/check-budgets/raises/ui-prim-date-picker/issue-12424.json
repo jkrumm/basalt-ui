@@ -1,5 +1,0 @@
-{
-  "by": 5694,
-  "reason": "DatePicker's quick picks are a UI SDK radio group, beside Base UI's popover until sdk-base-out.",
-  "repo": "basalt-ui"
-}

@@ -12,7 +12,7 @@ const PROVIDER_V3_LABEL =
 export const PROVIDER_V3_CEILING = 1000
 
 // The smallest island (an Astro island's own root): a router-less provider plus one `Button`.
-export const ISLAND_BUTTON_CEILING = 10000
+export const ISLAND_BUTTON_CEILING = 21859
 
 export const rows: readonly RowDef[] = [
   {

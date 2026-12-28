@@ -1,5 +1,0 @@
-{
-  "by": 45221,
-  "reason": "Combobox and Autocomplete run on UI SDK: its state machine, popup and collection code replace the Base UI parts (issue 12425)",
-  "repo": "basalt-ui"
-}

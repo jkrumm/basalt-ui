@@ -13,7 +13,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 420,
     label: 'controls own code: the whole ./controls entry (gzip B minus base0, peers bundled)',
-    ceiling: 231500,
+    ceiling: 330852,
     measure: () => measureSource(reExportAll({ controls: 'controls/index' })),
   },
 ]

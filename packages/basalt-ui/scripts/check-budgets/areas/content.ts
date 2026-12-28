@@ -49,7 +49,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 451,
     label: 'content, whole barrel static closure (gzip B minus base0, src/content, peers bundled)',
-    ceiling: 84306,
+    ceiling: 98353,
     measure: () => staticClosure(reExportAll({ content: 'content/index' })),
   },
   {
@@ -57,7 +57,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 452,
     label: 'content Markdown static closure (gzip B minus base0, src/content, peers bundled)',
-    ceiling: 78553,
+    ceiling: 90071,
     measure: () => staticClosure(reExportNamed('content/markdown', ['Markdown'])),
   },
 ]

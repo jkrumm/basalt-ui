@@ -1,5 +1,0 @@
-{
-  "by": 17406,
-  "reason": "NumberField runs on UI SDK's number input, with its parsing and form value (Issue 12455)",
-  "repo": "basalt-ui"
-}

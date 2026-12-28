@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "reason": "Issue 12402 adds --basalt-ease-linear, the linear easing for scroll-linked motion; the name is booked in table.test.ts (MOTION_ADDED), so the public name ceiling goes up by one to match.",
-  "repo": "basalt-ui"
-}

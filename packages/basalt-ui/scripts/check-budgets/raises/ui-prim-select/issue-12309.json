@@ -1,5 +1,0 @@
-{
-  "by": 75826,
-  "reason": "Select runs on UI SDK, so this carries UI SDK's foundation beside Base UI's until the last popup group has moved (sdk-base-out lowers it). Select's own growth by ui-sdk-bytes is 14229 B first load.",
-  "repo": "basalt-ui"
-}

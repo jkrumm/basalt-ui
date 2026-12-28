@@ -1,5 +1,0 @@
-{
-  "by": 273,
-  "reason": "Any narrow CartesianChart with inside y labels: rule captions and placed labels keep off them (they overprinted).",
-  "repo": "basalt-ui"
-}

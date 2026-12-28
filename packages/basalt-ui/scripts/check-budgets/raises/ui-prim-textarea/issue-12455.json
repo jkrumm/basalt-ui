@@ -1,5 +1,0 @@
-{
-  "by": 11787,
-  "reason": "Textarea runs on UI SDK's textarea, which wires itself into UI SDK's field (Issue 12455)",
-  "repo": "basalt-ui"
-}

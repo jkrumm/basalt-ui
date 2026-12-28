@@ -1,5 +1,0 @@
-{
-  "by": 31402,
-  "reason": "Popover and Tooltip on UI SDK: an isolated part page carries UI SDK's popup runtime, and Base UI too where it still draws a sheet or a list, until sdk-base-out; the group is 988 B larger on the 25-part page",
-  "repo": "basalt-ui"
-}

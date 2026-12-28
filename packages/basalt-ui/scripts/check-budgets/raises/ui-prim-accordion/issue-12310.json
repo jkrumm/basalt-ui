@@ -1,5 +1,0 @@
-{
-  "by": 12622,
-  "reason": "Tabs, Accordion and Collapsible run on UI SDK: its core loads beside Base UI until the last group has moved; sdk-base-out lowers the ceiling again.",
-  "repo": "basalt-ui"
-}

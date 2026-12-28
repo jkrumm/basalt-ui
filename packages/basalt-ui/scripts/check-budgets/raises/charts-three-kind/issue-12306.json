@@ -1,5 +1,0 @@
-{
-  "by": 708,
-  "reason": "Pointing at a line of a chart with a focus sets the series focus: the line hit test and its pointer listeners in the engine host (factory Issue 12306).",
-  "repo": "basalt-ui"
-}

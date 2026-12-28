@@ -1,5 +1,0 @@
-{
-  "by": 14373,
-  "reason": "Slider runs on UI SDK, beside Base UI's foundation until sdk-base-out; basalt renders the hidden inputs of a range. The group costs +17208 B first load by ui-sdk-bytes.",
-  "repo": "basalt-ui"
-}

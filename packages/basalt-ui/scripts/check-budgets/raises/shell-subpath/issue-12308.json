@@ -1,5 +1,0 @@
-{
-  "by": 10765,
-  "reason": "sdk-meters: the progress block draws the Progress part, now on UI SDK, so the shell counts both foundations until sdk-base-out lowers the ceiling.",
-  "repo": "basalt-ui"
-}

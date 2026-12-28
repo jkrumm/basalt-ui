@@ -1,5 +1,0 @@
-{
-  "by": 8837,
-  "reason": "Tree draws the UI SDK checkbox, so it carries UI SDK's foundation beside Base UI's until sdk-base-out.",
-  "repo": "basalt-ui"
-}

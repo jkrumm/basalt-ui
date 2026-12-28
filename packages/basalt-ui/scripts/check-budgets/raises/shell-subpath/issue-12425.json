@@ -1,5 +1,0 @@
-{
-  "by": 50099,
-  "reason": "the command palette runs on UI SDK Autocomplete, so the shell carries the UI SDK runtime beside Base UI until the other groups move (issue 12425)",
-  "repo": "basalt-ui"
-}
