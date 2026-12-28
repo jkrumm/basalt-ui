@@ -761,6 +761,23 @@ export const d = <Pressable className="rounded-full" />`
     }
   })
 
+  it('a project with no sheet to read lints with no contract-entry warning, and the token radii stay', () => {
+    const code = `import { Pressable } from 'basalt-ui/ui/button'
+export const a = <Pressable className="rounded-ctrl hover:rounded-chip" />
+export const b = <Pressable className="rounded-card" />`
+    for (const profile of ['parts', 'app'] as const) {
+      // Its own directory: the shared project's components.json names a theme that knows the radii.
+      const dir = mkdtempSync(join(tmpdir(), 'basalt-preset-bare-'))
+      symlinkSync(join(tmp, 'node_modules'), join(dir, 'node_modules'))
+      write(join(dir, '.oxlintrc.json'), JSON.stringify({ extends: [extend(profile)] }))
+      write(join(dir, 'src/a.tsx'), code)
+      // `lint` also asserts an empty stderr, where the plugin prints its warnings.
+      const found = lint(dir).filter((d) => d.code === 'shadcn(no-restyle)')
+      rmSync(dir, { recursive: true, force: true })
+      expect(found).toHaveLength(1)
+    }
+  })
+
   it('no-inline-styles reads vars() from basalt-ui/core/cn as the custom-property literal, and nothing else that is dynamic', () => {
     const ok = `import { vars } from 'basalt-ui/core/cn'
 export const a = (x: number) => <span className="left-(--x)" style={vars({ '--x': x })} />

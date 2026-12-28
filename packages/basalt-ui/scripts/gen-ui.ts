@@ -97,10 +97,12 @@ export const DENY = ['h-*', 'min-h-*', 'size-*', 'display']
 
 /**
  * What a part's `className` takes beyond layout. `Pressable` carries no look of its own, so a caller
- * that makes it a card face states the face's radius: the two token radii, never another.
+ * that makes it a card face states the face's radius: the two token radii, never another. Each is a
+ * glob matching only its radius: `@shadcn/lint` warns on a bare entry in a project whose theme it
+ * cannot read, and checks no glob.
  */
 export const ALLOW_EXTRA: Readonly<Record<string, readonly string[]>> = {
-  pressable: ['rounded-ctrl', 'rounded-chip'],
+  pressable: ['rounded-ctr*', 'rounded-chi*'],
 }
 
 /** Parts whose size is the caller's, so `size-*` is not denied: the bare `Ring` arc is sized in place. */

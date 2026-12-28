@@ -1,0 +1,5 @@
+kind: Fixed
+body: The oxlint presets no longer print two `@shadcn/lint` warnings about `rounded-ctrl` and `rounded-chip` on every lint run in a project whose theme the plugin cannot read.
+time: 2026-12-29T00:52:02.197572+01:00
+custom:
+    Issues: "12654"
