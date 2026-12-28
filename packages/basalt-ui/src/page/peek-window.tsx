@@ -4,6 +4,7 @@
  * corner. Internal: `Peek` owns the record, the header and the keys.
  */
 import { useState } from 'react'
+import { LIST_POPUP } from '../core/list-popup'
 import type {
   CSSProperties,
   KeyboardEvent,
@@ -127,7 +128,7 @@ function track(
 }
 
 /** A press on the header's own controls is theirs, not a drag. */
-const CONTROL = 'button, a, input, select, textarea, [role="separator"], [role="menuitem"]'
+const CONTROL = `button, a, input, select, textarea, [role="separator"], [role="menuitem"], ${LIST_POPUP}`
 
 export type PeekWindowProps = {
   kind: string

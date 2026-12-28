@@ -152,7 +152,7 @@ layout('chrome web', () => {
 
 layout('command palette', () => {
   const PALETTE = slot('command-palette')
-  const ITEMS = `${PALETTE} ${slot('option-row')}`
+  const ITEMS = `${PALETTE} [data-name="option-row"]`
 
   for (const viewport of [DESKTOP_1800, PHONE]) {
     test(`opens on Mod+K inside the window at ${viewport.width}x${viewport.height}`, async () => {
@@ -189,7 +189,7 @@ layout('command palette', () => {
     await p.raw.keyboard.type('deploy now')
     await p.raw.waitForFunction(
       (count) =>
-        document.querySelectorAll('[data-slot="command-palette"] [data-slot="option-row"]').length <
+        document.querySelectorAll('[data-slot="command-palette"] [data-name="option-row"]').length <
         count,
       all,
     )
@@ -205,7 +205,7 @@ layout('command palette', () => {
     await p.raw.keyboard.type('dep')
     await p.raw.waitForFunction(() =>
       document
-        .querySelector('[data-slot="command-palette"] [data-slot="option-row"]')
+        .querySelector('[data-slot="command-palette"] [data-name="option-row"]')
         ?.textContent?.startsWith('Deploy now'),
     )
     await p.raw.keyboard.press('Enter')
@@ -251,7 +251,7 @@ layout('command palette', () => {
     const p = await open(specOf({ chrome: 'web', palettePreview: true }), viewport)
     await p.raw.keyboard.press('ControlOrMeta+k')
     await p.raw.waitForSelector('[data-slot="command-palette"] input')
-    await p.raw.waitForSelector('[data-slot="command-palette"] [data-slot="option-row"]')
+    await p.raw.waitForSelector('[data-slot="command-palette"] [data-name="option-row"]')
     await p.raw.keyboard.type('tablet')
     await p.raw.waitForSelector('[data-slot="command-palette-list"] mark')
     return p

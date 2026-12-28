@@ -26,4 +26,27 @@ describe('contextHandlers', () => {
     fireEvent.contextMenu(screen.getByText('Cycle', { selector: '[data-testid="head"] > span' }))
     expect(opened).toBe(1)
   })
+
+  test.each(['select-content', 'combobox-content', 'autocomplete-content'])(
+    "a right click in a list popup is not the host's, though %s sits in it",
+    (slot) => {
+      let opened = 0
+      const handlers = contextHandlers(() => ({
+        onOpen: () => {
+          opened += 1
+        },
+        disabled: false,
+      }))
+      render(
+        <div data-testid="card">
+          <div data-slot={slot}>
+            <span>Berlin</span>
+          </div>
+        </div>,
+      )
+      screen.getByTestId('card').addEventListener('contextmenu', handlers.contextmenu)
+      fireEvent.contextMenu(screen.getByText('Berlin'))
+      expect(opened).toBe(0)
+    },
+  )
 })

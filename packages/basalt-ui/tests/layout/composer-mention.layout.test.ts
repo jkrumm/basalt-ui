@@ -102,10 +102,10 @@ layout('assistant composer lists', () => {
     test(`a model row toggles by ${name}`, async () => {
       const page = await open(viewport, pointer)
       await press(page, MODEL, pointer)
-      await page.raw.waitForSelector('[data-slot="model-picker-content"] [role="option"]')
+      await page.raw.waitForSelector('[data-name="model-picker-content"] [role="option"]')
       await press(
         page,
-        '[data-slot="model-picker-content"] [role="option"]:has-text("Swift 2 mini")',
+        '[data-name="model-picker-content"] [role="option"]:has-text("Swift 2 mini")',
         pointer,
       )
       await page.raw.waitForFunction(

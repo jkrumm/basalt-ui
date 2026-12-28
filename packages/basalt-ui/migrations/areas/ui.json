@@ -1980,6 +1980,188 @@
       "manual": true,
       "note": "only for a select-all inside a CheckboxGroup that sets checked or indeterminate: give it parent, and the group allValues",
       "verify": "run the tests"
+    },
+    {
+      "id": "ui-combobox-item-slot",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox",
+      "to": "data-slot=\"combobox-item\" (autocomplete-item in an Autocomplete and the palette)",
+      "manual": true,
+      "note": "for CSS and tests: data-slot=\"option-row\" and data-slot=\"option-create\" are gone; data-name=\"option-row\" and data-name=\"option-create\" tell a row from the create row",
+      "verify": "run basalt-ui lint and the tests"
+    },
+    {
+      "id": "ui-combobox-list-slots",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox#ComboboxContent",
+      "to": "data-slot=\"combobox-list\", \"combobox-group\", \"combobox-group-label\" (autocomplete-* in an Autocomplete and the palette)",
+      "manual": true,
+      "note": "data-slot=\"option-list\", \"option-group\" and \"option-group-label\" are gone; the same names stay as data-name",
+      "verify": "run basalt-ui lint and the tests"
+    },
+    {
+      "id": "ui-combobox-marks",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui",
+      "to": "data-name with the same value",
+      "manual": true,
+      "note": "data-slot=\"select-search\", \"model-picker\", \"model-picker-content\", and \"select-trigger\" and \"select-content\" of a searchable Select, are UI SDK's now (combobox-input, combobox-trigger, combobox-content); a Select with no search keeps its slots and carries the data-name too",
+      "verify": "run basalt-ui lint and the tests"
+    },
+    {
+      "id": "ui-combobox-box",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox#ComboboxInput",
+      "to": "data-box=\"combobox\" and data-box=\"autocomplete\"",
+      "manual": true,
+      "note": "data-slot=\"combobox-input\" and \"autocomplete-input\" sit on the text field itself now; only a selector that styles or measures the field box changes",
+      "verify": "look at the field"
+    },
+    {
+      "id": "ui-combobox-state",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox#ComboboxTrigger",
+      "to": "data-open",
+      "manual": true,
+      "note": "data-popup-open is gone: Combobox, a searchable Select and ModelPicker write UI SDK's data-open; a chosen item is data-selected and the highlighted one data-highlighted, as before",
+      "verify": "run basalt-ui lint and the tests"
+    },
+    {
+      "id": "ui-combobox-inputRef",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.inputRef",
+      "note": "the form input is UI SDK's own; a ref on ComboboxInput still reaches the text field",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-actionsRef",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.actionsRef",
+      "note": "open and close through open and onOpenChange",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-highlightItemOnHover",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.highlightItemOnHover",
+      "note": "a pointer always highlights the row under it",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-openOnInputClick",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.openOnInputClick",
+      "note": "a press on the field opens the list",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-virtualized",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.virtualized",
+      "note": "pass virtual={VirtualList} to the options form",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-grid",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.grid",
+      "note": "no grid navigation",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-filteredItems",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.filteredItems",
+      "note": "pass the narrowed items as items with filter={null}",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-inline",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/combobox#Combobox.inline",
+      "note": "delete the prop",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-parts-props",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox",
+      "to": "the parts of Combobox and Autocomplete take UI SDK's props",
+      "manual": true,
+      "note": "only for the parts form: ComboboxContent and AutocompleteContent take side, align, sideOffset, collisionPadding and container, no Base UI positioner or popup props; the list renders in place in the top layer, not in a portal; a render prop is UI SDK's",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-details",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox#Combobox.onValueChange",
+      "to": "onValueChange, onInputValueChange and onOpenChange report UI SDK's details",
+      "manual": true,
+      "note": "only for a callback that reads its second argument: details.isCanceled is details.canceled and reason names are UI SDK's (item-press, input-change, outside-press, escape-key, focus-out)",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-escape",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox#Combobox.keepOnEscape",
+      "to": "keeps the values",
+      "manual": true,
+      "note": "keepOnEscape changes nothing now and can be deleted; a callback that returned early on reason \"escape-key\" to keep a value can go. Clearing is a chip remove or your own control",
+      "verify": "run the tests"
+    },
+    {
+      "id": "ui-combobox-parts-export",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox#comboboxParts",
+      "to": "an object from the part's name to its data-slot",
+      "manual": true,
+      "note": "only for code that reads the list: use Object.keys(comboboxParts)",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-combobox-test-shims",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/combobox",
+      "to": "installDomShims() in the test preload",
+      "manual": true,
+      "note": "only for tests that open a Combobox, a searchable Select, a ModelPicker or the palette: the list is a popover, which jsdom hides without the shims",
+      "verify": "run the tests"
     }
   ],
   "tokens": {

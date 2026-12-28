@@ -16,13 +16,13 @@ import { heightSpread, onlyRises, onlySinks, recordFrames } from '../layout/shee
 
 async function open(viewport: Viewport, pointer: 'fine' | 'coarse'): Promise<LayoutPage> {
   const page = await openStory('ui-sheets', viewport, 'reduce', pointer)
-  await page.raw.waitForSelector('[data-slot="select-trigger"]')
+  await page.raw.waitForSelector('[data-name="select-trigger"]')
   await page.settle()
   return page
 }
 
 const IN = (id: string, selector: string): string => `[data-testid="${id}"] ${selector}`
-const TRIGGER = (id: string): string => IN(id, '[data-slot="select-trigger"]')
+const TRIGGER = (id: string): string => IN(id, '[data-name="select-trigger"]')
 const CONTENT = '[data-slot="select-content"]'
 const SHEET = '[data-slot="sheet-content"]'
 
@@ -54,7 +54,7 @@ describe('list overlays on a phone', () => {
       closing: Awaited<ReturnType<typeof recordFrames>>
     }> {
       const page = await openStory('ui-sheets', PHONE, 'no-preference', 'coarse')
-      await page.raw.waitForSelector('[data-slot="select-trigger"]')
+      await page.raw.waitForSelector('[data-name="select-trigger"]')
       await page.settle()
       const opening = await recordFrames(page, SHEET, async () => {
         await page.raw.tap(trigger)
@@ -142,14 +142,20 @@ describe('list overlays on a phone', () => {
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       await page.raw.tap(TRIGGER('us-search'))
       await page.settle()
-      await page.raw.waitForSelector(`${SHEET} [data-slot="select-search"]`)
+      await page.raw.waitForSelector(`${SHEET} [data-name="select-search"]`)
       await page.settle()
-      await page.raw.fill('[data-slot="select-search"]', 'Option 07')
+      await page.raw.fill('[data-name="select-search"]', 'Option 07')
       await page.settle()
       expect(await count(page, `${SHEET} [role="option"]`)).toBe(1)
       await page.raw.tap('[role="option"]')
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       expect(await page.raw.locator(TRIGGER('us-search')).innerText()).toContain('Option 07')
+      expect(
+        await page.raw.evaluate(
+          (sel) => document.activeElement === document.querySelector(sel),
+          TRIGGER('us-search'),
+        ),
+      ).toBe(true)
     })
 
     test('present="popup" keeps the anchored popup on a phone', async () => {
@@ -172,7 +178,7 @@ describe('list overlays on a phone', () => {
       await page.raw.tap('[data-testid="us-nested"] button')
       await page.raw.waitForSelector(SHEET)
       await page.settle()
-      await page.raw.tap(`${SHEET} [data-slot="select-trigger"]`)
+      await page.raw.tap(`${SHEET} [data-name="select-trigger"]`)
       await page.raw.waitForSelector(`${SHEET} ${CONTENT}`)
       await page.settle()
       expect(await count(page, SHEET)).toBe(2)
@@ -228,18 +234,18 @@ describe('list overlays on a phone', () => {
 
     test('a Combobox opens a sheet with the search field on top; a row is chosen by touch', async () => {
       const page = await open(PHONE, 'coarse')
-      await page.raw.tap('[data-testid="us-combo"] [data-slot="combobox-input"]')
-      await page.raw.waitForSelector(`${SHEET} [data-slot="select-search"]`)
+      await page.raw.tap('[data-testid="us-combo"] [data-box="combobox"]')
+      await page.raw.waitForSelector(`${SHEET} [data-name="select-search"]`)
       await page.settle()
       const top = await page.raw.evaluate(() => {
-        const s = document.querySelector('[data-slot="select-search"]')!.getBoundingClientRect()
+        const s = document.querySelector('[data-name="select-search"]')!.getBoundingClientRect()
         const o = document.querySelector('[role="option"]')!.getBoundingClientRect()
         return { searchTop: s.top, optionTop: o.top }
       })
       expect(top.searchTop).toBeLessThan(top.optionTop)
       // the sheet's search field is the desktop size and the density's height (iOS's focus zoom is stopped in the head)
       const field = await page.raw.evaluate(() => {
-        const el = document.querySelector<HTMLElement>('[data-slot="select-search"]')!
+        const el = document.querySelector<HTMLElement>('[data-name="select-search"]')!
         return {
           font: Number.parseFloat(getComputedStyle(el).fontSize),
           height: el.getBoundingClientRect().height,
@@ -247,21 +253,25 @@ describe('list overlays on a phone', () => {
       })
       expect(field.font).toBeLessThan(16)
       expect(field.height).toBeLessThan(40)
-      await page.raw.fill('[data-slot="select-search"]', 'Option 12')
+      await page.raw.fill('[data-name="select-search"]', 'Option 12')
       await page.settle()
       expect(await count(page, `${SHEET} [role="option"]`)).toBe(1)
       await page.raw.tap(`${SHEET} [role="option"]`)
       await page.raw.waitForSelector(SHEET, { state: 'detached' })
       expect(
-        await page.raw.locator('[data-testid="us-combo"] [data-slot="combobox-input"]').innerText(),
+        await page.raw.locator('[data-testid="us-combo"] [data-box="combobox"]').innerText(),
       ).toContain('Option 12')
-      expect(await page.raw.evaluate(() => document.activeElement?.getAttribute('data-slot'))).toBe(
-        'combobox-input',
-      )
+      expect(
+        await page.raw.evaluate(
+          () =>
+            document.activeElement?.getAttribute('data-box') ??
+            document.activeElement?.outerHTML.slice(0, 200),
+        ),
+      ).toBe('combobox')
     })
 
     for (const [name, trigger] of [
-      ['field', '[data-testid="us-combo"] [data-slot="combobox-input"]'],
+      ['field', '[data-testid="us-combo"] [data-box="combobox"]'],
       ['button', '[data-testid="us-combo-button"] [data-slot="combobox-trigger"]'],
     ] as const) {
       test(`a long list in the ${name} form's sheet scrolls by touch to its last row`, async () => {
@@ -310,7 +320,7 @@ describe('list overlays on a phone', () => {
 
     test('axe passes with the combobox sheet open', async () => {
       const page = await open(PHONE, 'coarse')
-      await page.raw.tap('[data-testid="us-combo"] [data-slot="combobox-input"]')
+      await page.raw.tap('[data-testid="us-combo"] [data-box="combobox"]')
       await page.raw.waitForSelector(`${SHEET} [role="option"]`)
       await page.settle()
       expect(await openViolations(page)).toEqual([])
@@ -443,7 +453,7 @@ describe('list overlays on a phone', () => {
       const page = await open(DESKTOP_1440, 'fine')
       await page.raw.click('[data-testid="us-nested"] button')
       await page.raw.waitForSelector(SHEET)
-      await page.raw.click(`${SHEET} [data-slot="select-trigger"]`)
+      await page.raw.click(`${SHEET} [data-name="select-trigger"]`)
       // a UI SDK popup renders in place, so it is inside the sheet's own DOM
       await page.raw.waitForSelector(`${SHEET} ${CONTENT}`)
       expect(await count(page, SHEET)).toBe(1)

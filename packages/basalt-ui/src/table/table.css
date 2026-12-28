@@ -3272,7 +3272,7 @@
      its row is hovered with a fine pointer, while it is focused or open, while it is pending, and on
      a phone card (each sets the three properties) */
   [data-slot='table-select-cell']
-    :is([data-slot='select-trigger'], [data-slot='combobox-input']):not(
+    :is([data-name='select-trigger'], [data-box='combobox']):not(
       :focus-visible,
       :focus-within,
       [data-popup-open],
@@ -3294,15 +3294,15 @@
       --basalt-table-edit-chevron: 1;
     }
   }
-  [data-slot='table-select-cell'] [data-slot='select-trigger'] > svg:last-child {
+  [data-slot='table-select-cell'] [data-name='select-trigger'] > svg:last-child {
     opacity: var(--basalt-table-edit-mark, 1);
   }
   /* the value sits where the column's text does; a trigger reads at the cell's size (a combobox input
      keeps its own, which spares iOS a zoom) */
-  [data-slot='table-select-cell'] :is([data-slot='select-trigger'], [data-slot='combobox-input']) {
+  [data-slot='table-select-cell'] :is([data-name='select-trigger'], [data-box='combobox']) {
     margin-inline: calc(var(--basalt-space) * -2);
   }
-  [data-slot='table-select-cell'] [data-slot='select-trigger'] {
+  [data-slot='table-select-cell'] [data-name='select-trigger'] {
     font-size: inherit !important;
   }
 

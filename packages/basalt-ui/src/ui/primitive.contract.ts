@@ -26,8 +26,6 @@ import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Popover as BasePopover } from '@base-ui/react/popover'
-import { Autocomplete as BaseAutocomplete } from '@base-ui/react/autocomplete'
-import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
 import { Toolbar as SdkToolbar } from '@ui-sdk/react/toolbar'
@@ -36,7 +34,8 @@ import { cloneElement, createElement } from 'react'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
-import { AutocompleteContent, ComboboxContent } from './combobox'
+import { ComboboxChips } from './base-combobox'
+import { Autocomplete, AutocompleteContent, Combobox, ComboboxContent } from './combobox'
 import { ContextMenu } from './context-menu'
 import { MenuContent, MenuRadioGroup } from './menu'
 import { RadioGroup } from './radio-group'
@@ -238,11 +237,21 @@ export function pickerAncestry(): Record<string, ComponentType<{ children?: Reac
   const select: Wrap = (p) => createElement(Root, { defaultValue: 'a' }, p.children)
   const openSelect: Wrap = (p) =>
     createElement(Root, { defaultOpen: true, present: 'popup' }, p.children)
-  const combobox: Wrap = (p) => createElement(BaseCombobox.Root, { defaultOpen: true }, p.children)
+  const ListRoot = Combobox as ComponentType<{
+    children?: ReactNode
+    defaultOpen?: boolean
+    multiple?: boolean
+    present?: 'popup'
+  }>
+  const combobox: Wrap = (p) =>
+    createElement(ListRoot, { defaultOpen: true, present: 'popup' }, p.children)
   const multiple: Wrap = (p) =>
-    createElement(BaseCombobox.Root, { multiple: true, defaultOpen: true }, p.children)
-  const autocomplete: Wrap = (p) =>
-    createElement(BaseAutocomplete.Root, { defaultOpen: true }, p.children)
+    createElement(ListRoot, { multiple: true, defaultOpen: true, present: 'popup' }, p.children)
+  const SuggestRoot = Autocomplete as ComponentType<{
+    children?: ReactNode
+    defaultOpen?: boolean
+  }>
+  const autocomplete: Wrap = (p) => createElement(SuggestRoot, { defaultOpen: true }, p.children)
   return {
     'select-trigger': select,
     'select-value': select,
@@ -256,7 +265,7 @@ export function pickerAncestry(): Record<string, ComponentType<{ children?: Reac
     'combobox-chips': multiple,
     'combobox-chip': (p) =>
       multiple({
-        children: createElement(BaseCombobox.Chips, null, p.children),
+        children: createElement(ComboboxChips, null, p.children),
       }),
     'autocomplete-input': autocomplete,
     'autocomplete-content': autocomplete,

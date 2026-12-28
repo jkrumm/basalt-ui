@@ -11,6 +11,8 @@ export type ListSheetProps = {
    * `Menu`, `Popover`): it renders into the sheet, not the page.
    */
   portal?: ComponentType<{ container: HTMLElement; className?: string; children?: ReactNode }>
+  /** What takes the focus when the sheet closes, for a list whose own library does not return it. */
+  finalFocus?: (() => HTMLElement | null) | undefined
   children: ReactNode
 }
 

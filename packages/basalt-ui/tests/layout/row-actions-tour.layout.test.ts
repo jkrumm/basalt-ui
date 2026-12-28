@@ -57,7 +57,7 @@ layout('a table row action declared once', () => {
     // With the row as the reader's, the palette lists the action under the table's label.
     await row.focus()
     await raw.keyboard.press('ControlOrMeta+k')
-    const option = raw.locator('[data-slot="command-palette"] [data-slot="option-row"]', {
+    const option = raw.locator('[data-slot="command-palette"] [data-name="option-row"]', {
       hasText: 'Make rule',
     })
     await option.waitFor()

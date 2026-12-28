@@ -22,13 +22,13 @@ type Pointer = (typeof POINTERS)[number]
 
 async function open(viewport: Viewport, pointer: Pointer): Promise<LayoutPage> {
   const page = await openStory('ui-select', viewport, 'reduce', pointer)
-  await page.raw.waitForSelector('[data-slot="select-trigger"]')
+  await page.raw.waitForSelector('[data-name="select-trigger"]')
   await page.settle()
   return page
 }
 
 const IN = (id: string, selector: string): string => `[data-testid="${id}"] ${selector}`
-const SELECT_TRIGGER = IN('us-select', '[data-slot="select-trigger"]')
+const SELECT_TRIGGER = IN('us-select', '[data-name="select-trigger"]')
 const COMBO_INPUT = IN('us-combobox', 'input')
 
 const rectOf = (page: LayoutPage, selector: string): Promise<{ w: number; h: number }> =>
@@ -50,21 +50,10 @@ async function openCombobox(page: LayoutPage): Promise<void> {
   await page.settle()
 }
 
-/**
- * While a popup is open Base UI keeps focus inside it and marks the rest of the page
- * `aria-hidden` (`data-base-ui-inert`), and parks focusable `aria-hidden` sentinels beside the
- * popup (`data-base-ui-focus-guard`). axe's `aria-hidden-focus` reads both as a violation although
- * focus cannot reach them while the popup is open. They are the two things excluded; the popup and
- * the control that opened it are judged.
- */
-const BASE_UI_FOCUS_MACHINERY = ['[data-base-ui-focus-guard]', '[data-base-ui-inert]']
-
 const openViolations = async (page: LayoutPage): Promise<string[]> => {
-  return (
-    await axeViolations(page, axeSource, {
-      context: { exclude: BASE_UI_FOCUS_MACHINERY.map((selector) => [selector]) },
-    })
-  ).map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
+  return (await axeViolations(page, axeSource)).map(
+    (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`,
+  )
 }
 
 describe('Select, NativeSelect, Combobox and Autocomplete', () => {
@@ -82,12 +71,12 @@ describe('Select, NativeSelect, Combobox and Autocomplete', () => {
               }
             }
             return {
-              select: read('[data-testid="us-select"] [data-slot="select-trigger"]'),
-              small: read('[data-testid="us-select-small"] [data-slot="select-trigger"]'),
+              select: read('[data-testid="us-select"] [data-name="select-trigger"]'),
+              small: read('[data-testid="us-select-small"] [data-name="select-trigger"]'),
               native: read('[data-testid="us-native"] select'),
-              combobox: read('[data-testid="us-combobox"] [data-slot="combobox-input"]'),
+              combobox: read('[data-testid="us-combobox"] [data-box="combobox"]'),
               comboInput: read('[data-testid="us-combobox"] input'),
-              autocomplete: read('[data-testid="us-auto"] [data-slot="autocomplete-input"]'),
+              autocomplete: read('[data-testid="us-auto"] [data-box="autocomplete"]'),
             }
           })
           for (const [name, { h, font }] of Object.entries(heights)) {
@@ -207,16 +196,6 @@ describe('Select, NativeSelect, Combobox and Autocomplete', () => {
       await page.raw.keyboard.press('Enter')
       await page.settle()
       expect(await page.raw.inputValue(COMBO_INPUT)).toBe('Option 42')
-    })
-
-    test('Combobox: the open popup renders its hidden dismiss buttons with the English catalog default (the override is proved in combobox.test.tsx)', async () => {
-      const page = await open(DESKTOP_1440, 'fine')
-      await openCombobox(page)
-      const labels = await page.raw.evaluate(
-        () => [...document.querySelectorAll('[aria-label="Dismiss"]')].length,
-      )
-      // The default catalog is English, so "Dismiss" is the override target's own default.
-      expect(labels).toBeGreaterThan(0)
     })
 
     test('Chips: the selected values render as chips with named remove buttons', async () => {

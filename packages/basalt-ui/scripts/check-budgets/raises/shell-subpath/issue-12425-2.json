@@ -1,0 +1,5 @@
+{
+  "by": 283,
+  "reason": "the list controls on the Field bridge and the palette on UI SDK together, measured after the rebase onto the choice controls (issue 12425)",
+  "repo": "basalt-ui"
+}

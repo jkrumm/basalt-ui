@@ -2,6 +2,7 @@ import type { CSSProperties, MouseEvent, ReactElement } from 'react'
 import { ActionRunScope } from '../core/action-run'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
+import { LIST_POPUP } from '../core/list-popup'
 import { useFormat } from '../core/format'
 import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
@@ -382,7 +383,7 @@ function pressTarget(event: MouseEvent<HTMLElement>): void {
       }),
     )
 }
-const CONTROL = 'a, button, input, select, textarea, [role="button"]'
+const CONTROL = `a, button, input, select, textarea, [role="button"], ${LIST_POPUP}`
 
 /**
  * The stretched target: one transparent link or button over the whole card, the header band and the

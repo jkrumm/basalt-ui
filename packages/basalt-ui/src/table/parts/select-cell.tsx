@@ -47,7 +47,7 @@ function onKey(event: KeyboardEvent<HTMLElement>): void {
   if (!(control instanceof HTMLElement) || !event.currentTarget.contains(control)) return
   if (control.closest('[role="listbox"]') !== null) return
   if (control.getAttribute('aria-expanded') === 'true') return
-  const trigger = control.closest('[data-slot="select-trigger"]') === control
+  const trigger = control.closest('[data-name="select-trigger"]') === control
   if (event.key !== 'F2' && !(event.key === 'Enter' && trigger)) return
   event.preventDefault()
   control.click()

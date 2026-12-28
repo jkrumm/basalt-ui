@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'Combobox, Autocomplete, searchable Select, ModelPicker and the command palette run on UI SDK. List rows are `data-slot="combobox-item"`, and other slots and Base UI props are renamed or removed. Run `basalt-ui migrate --from 3.67.1 --profile <profile>`.'
+time: 2026-12-28T03:21:06.339778+01:00
+custom:
+    Issues: "12425"
