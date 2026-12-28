@@ -42,11 +42,18 @@ export async function axeViolations(
   // Runs in the page, so it closes over nothing of this module.
   return page.raw.evaluate(
     async (run) => {
-      // an overlay fades in, under reduced motion too, and axe would read its ink halfway there
+      // an overlay fades in, under reduced motion too, and axe would read its ink halfway there.
+      // Only what the clock ends is waited for: a scroll-driven animation (ArticleProgress) finishes
+      // at the end of the scroll and an infinite or paused one never, so those hang the run.
       await Promise.all(
         document
           .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+          .filter(
+            (a) =>
+              a.timeline instanceof DocumentTimeline &&
+              a.playState === 'running' &&
+              a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY,
+          )
           .map((a) => a.finished.catch(() => undefined)),
       )
       const { axe } = window as unknown as {
