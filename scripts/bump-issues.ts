@@ -43,29 +43,12 @@ const PKG = 'packages/basalt-ui'
 /** One title for every release: `amend` cannot retitle, and the open Issue is found by it. */
 export const TITLE = 'Bump basalt-ui to the latest 3.x release'
 
-const WORD: Record<string, string> = {
-  '0': 'zero',
-  '1': 'one',
-  '2': 'two',
-  '3': 'three',
-  '4': 'four',
-  '5': 'five',
-  '6': 'six',
-  '7': 'seven',
-  '8': 'eight',
-  '9': 'nine',
-}
-
 /**
- * The signal title of one release. Intake fingerprints a signal by its repo and title with digits and punctuation
- * dropped, so `3.4.0` and `3.5.0` alone would be one fingerprint: the version is spelled in words too.
+ * The signal title of one release. Intake's fingerprint keeps a release version (software-factory intake/rules.ts,
+ * `fingerprintOf`), so `basalt-ui 3.4.0` and `basalt-ui 3.5.0` are two signals without the version spelled out.
  */
 export function signalTitle(version: string): string {
-  const spelled = version
-    .split('.')
-    .map((part) => [...part].map((char) => WORD[char] ?? char).join(' '))
-    .join(' point ')
-  return `Bump basalt-ui to ${version} (${spelled})`
+  return `basalt-ui ${version}`
 }
 const SKIPPED_REPOS = /^(?:basalt-ui|basalt-trial-.*)$/
 const VENDORED = /(?:^|\/)(?:node_modules|vendor|dist|\.claude|\.agents)\//

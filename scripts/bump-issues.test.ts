@@ -285,13 +285,17 @@ type Call = {
 
 const FILED: SignalAnswer = { outcome: 'filed', detail: 'new', issue: 'issue_9', reason: null }
 
-/** intake's fingerprint key of a title (software-factory `fingerprintOf`): lower-cased, digits and punctuation out. */
-const intakeKey = (title: string): string =>
-  title
+/** Intake's fingerprint of a title (software-factory intake/rules.ts, `fingerprintOf`): versions kept, other digits and punctuation out. */
+const intakeKey = (title: string): string => {
+  const versions = [...title.matchAll(/\d+\.\d+\.\d+/g)].map((m) => m[0]).join(' ')
+  const words = title
     .toLowerCase()
+    .replace(/\d+\.\d+\.\d+/g, ' ')
     .replace(/[\p{N}\p{P}\p{S}]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
+  return `${words}\n${versions}`
+}
 
 function fakeFactory(
   open: { id: string; title: string }[] = [],
@@ -577,7 +581,8 @@ describe('filing', () => {
     commit(options.repo, { [`${PKG}/package.json`]: manifest('3.2.0'), ...next }, 'v3.2.0')
     run({ ...options, from: 'v3.1.0', to: 'v3.2.0', dryRun: false }, factory, silent)
     const titles = calls.filter((c) => c.verb === 'signal').map((c) => c.title ?? '')
-    expect(titles).toEqual([signalTitle('3.1.0'), signalTitle('3.2.0')])
+    expect(titles).toEqual(['basalt-ui 3.1.0', 'basalt-ui 3.2.0'])
+    expect(signalTitle('3.70.0')).toBe('basalt-ui 3.70.0')
     expect(new Set(titles.map(intakeKey)).size).toBe(2)
   })
 })
