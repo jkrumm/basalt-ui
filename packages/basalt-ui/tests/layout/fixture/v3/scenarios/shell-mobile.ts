@@ -18,7 +18,6 @@ export const shellMobileScenario: Scenario = {
     'shell-phone-search',
     'shell-phone-bar-host',
     'shell-phone-list-scrim',
-    'shell-phone-sheet',
     'shell-phone-rail',
   ],
   // Last in the registry: a spec an earlier scenario owns never reaches this one.

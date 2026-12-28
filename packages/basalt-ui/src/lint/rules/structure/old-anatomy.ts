@@ -128,6 +128,8 @@ export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
   readonly states?: readonly string[]
   /** Old CSS variables, without `--` (`toast-offset-y`). */
   readonly vars?: readonly string[]
+  /** Old attributes an app wrote on its own elements, without `data-`: read as JSX attributes too. */
+  readonly marks?: readonly string[]
 }
 
 /**
@@ -135,7 +137,13 @@ export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
  * `group-data-panel-open:`) or a selector string (`[data-slot="tabs-trigger"]`, `[data-panel-open]`),
  * wherever the string stands. A name is read whole: `tabs-trigger` is not found in `tabs-trigger-icon`.
  */
-export function oldNames({ slots = [], states = [], vars = [], ...form }: OldNames): AstForm {
+export function oldNames({
+  slots = [],
+  states = [],
+  vars = [],
+  marks = [],
+  ...form
+}: OldNames): AstForm {
   const patterns = [
     ...(slots.length > 0 ? [`data-\\[?slot[~|^$*]?=\\\\?['"]?(?:${slots.join('|')})`] : []),
     ...(states.length > 0 ? [`data-\\[?(?:${states.join('|')})`] : []),
@@ -152,6 +160,11 @@ export function oldNames({ slots = [], states = [], vars = [], ...form }: OldNam
       return {
         Literal: (node) => read(node, stringOf(node) ?? ''),
         TemplateLiteral: (node) => read(node, templateQuasis(node).join(' ')),
+        JSXAttribute: (node) => {
+          const attribute = (node as { name?: { name?: unknown } }).name?.name
+          if (typeof attribute !== 'string') return
+          if (marks.some((mark) => attribute === `data-${mark}`)) report(node, attribute)
+        },
       }
     },
   }
@@ -232,6 +245,34 @@ const fields = oldNames({
   fixture: 'old-anatomy/fields.tsx',
 })
 
+/** Sheet and the phone tray on UI SDK's drawer. */
+const drawer = oldNames({
+  id: 'drawer',
+  slots: ['sheet-content', 'sheet-trigger', 'sheet-title', 'sheet-close', 'shell-phone-sheet'],
+  states: [
+    'swiping',
+    'swipe-direction',
+    'swipe-dismiss',
+    'base-ui-swipe-ignore',
+    'nested-drawer-open',
+    'nested-drawer-swiping',
+  ],
+  marks: ['base-ui-swipe-ignore'],
+  vars: [
+    'drawer-snap-point-offset',
+    'drawer-swipe-movement-[xy]',
+    'drawer-swipe-progress',
+    'drawer-swipe-strength',
+    'drawer-height',
+    'drawer-frontmost-height',
+    'drawer-keyboard-inset',
+    'nested-drawers',
+  ],
+  fix: 'Select data-name="sheet-<part>" (data-slot is "drawer-<part>" now); a drag is data-dragging, the edge is data-side, and UI SDK moves the sheet itself',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/drawer.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -253,6 +294,7 @@ export const oldAnatomyRules = defineRules({
       fields,
       menus,
       popups,
+      drawer,
     ],
   },
 })

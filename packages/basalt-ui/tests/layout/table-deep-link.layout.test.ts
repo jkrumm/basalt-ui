@@ -138,7 +138,7 @@ for (const scheme of ['light', 'dark'] as const)
 // painted open, never finished its exit and stayed mounted, closed and focusable, a keyboard trap.
 const sheets = (page: LayoutPage): Promise<{ open: boolean }[]> =>
   page.raw.evaluate(() =>
-    [...document.querySelectorAll('[data-slot="sheet-content"]')].map((el) => ({
+    [...document.querySelectorAll('[data-name="sheet-content"]')].map((el) => ({
       open: el.hasAttribute('data-open'),
     })),
   )
@@ -150,7 +150,7 @@ async function tabToEnd(page: LayoutPage): Promise<number> {
     await page.raw.keyboard.press('Tab')
     const now = await page.raw.evaluate(() => ({
       end: document.activeElement === document.body || document.activeElement === null,
-      sheet: document.activeElement?.closest('[data-slot="sheet-content"]') !== null,
+      sheet: document.activeElement?.closest('[data-name="sheet-content"]') !== null,
     }))
     if (now.sheet) inSheet++
     if (now.end) return inSheet
@@ -170,7 +170,7 @@ for (const mode of MODES)
     test('at 390 no sheet outlives the record it closed', async () => {
       const page = await open(mode, PHONE)
       expect((await sheets(page)).every((sheet) => sheet.open)).toBe(true)
-      await page.raw.click('[data-aside-close], [data-slot="sheet-close"]')
+      await page.raw.click('[data-aside-close], [data-name="sheet-close"]')
       await page.settle()
       await page.raw.waitForTimeout(600)
       expect(await sheets(page)).toEqual([])

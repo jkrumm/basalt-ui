@@ -153,6 +153,11 @@
       "import": "./dist/core/drag-landing.js",
       "default": "./dist/core/drag-landing.js"
     },
+    "./core/drawer-host": {
+      "types": "./dist/core/drawer-host.d.ts",
+      "import": "./dist/core/drawer-host.js",
+      "default": "./dist/core/drawer-host.js"
+    },
     "./core/file-rules": {
       "types": "./dist/core/file-rules.d.ts",
       "import": "./dist/core/file-rules.js",

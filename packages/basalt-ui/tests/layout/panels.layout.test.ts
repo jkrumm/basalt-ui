@@ -27,7 +27,7 @@ const WIDE: Viewport = { name: 'wide', width: 1800, height: 1200 }
 const TOLERANCE = 0.5
 const MAIN = '[data-slot="shell-main"]'
 const PEEK = '[data-slot="peek"]'
-const SHEET = '[data-slot="sheet-content"]'
+const SHEET = '[data-name="sheet-content"]'
 
 const PANELS: readonly { name: string; frame: Frame; panel: string }[] = [
   { name: 'Peek', frame: { peek: true }, panel: PEEK },
@@ -187,7 +187,7 @@ async function probe(
         (document.elementFromPoint(point.x, point.y)?.closest(main) ?? null) !== null,
       inert: document.querySelector('[inert]') !== null,
       // drawn only: the closed section tray keeps a hidden scrim in the page
-      scrim: [...document.querySelectorAll('.bg-scrim, [data-slot="sheet-content"]')].some(
+      scrim: [...document.querySelectorAll('.bg-scrim, [data-name="sheet-content"]')].some(
         (el) => el.getClientRects().length > 0,
       ),
     }),

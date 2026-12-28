@@ -1,0 +1,5 @@
+{
+  "by": 481,
+  "reason": "ConfirmDialog takes the drawer host with the dialog it draws (src/core/drawer-host.ts), until row sdk-dialog ports it",
+  "repo": "basalt-ui"
+}

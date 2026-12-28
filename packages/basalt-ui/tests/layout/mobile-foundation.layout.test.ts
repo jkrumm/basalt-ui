@@ -41,7 +41,7 @@ const ROOT = slot('shell')
 const HEADER = S('shell-header')
 const BAR = slot('shell-phone-bar')
 const FOOTER = slot('shell-phone-bar-host')
-const SHEET = slot('sheet-content')
+const SHEET = '[data-name="sheet-content"]'
 const GRABBER = '[data-panel="grabber"]'
 
 const INSETS = { top: 47, left: 20, bottom: 34, right: 30 } as const
@@ -223,6 +223,13 @@ layout('Mobile foundation — the keyboard', () => {
 })
 
 layout('Mobile foundation — the Sheet', () => {
+  /** UI SDK fades a sheet in under reduced motion, and takes no drag until it has arrived. */
+  const arrived = async (p: LayoutPage): Promise<void> => {
+    await p.settle()
+    await p.raw.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
+    await p.settle()
+  }
+
   const TOP = (p: LayoutPage) => boxOf(p, SHEET)
 
   test('a bottom Sheet has a grabber and hugs its content under 90dvh', async () => {
@@ -254,7 +261,7 @@ layout('Mobile foundation — the Sheet', () => {
       PHONE,
     )
     await p.raw.waitForSelector(SHEET)
-    await p.settle()
+    await arrived(p)
     const half = (await TOP(p))!
     expect(Math.abs(half.top - PHONE.height * 0.5)).toBeLessThan(PHONE.height * 0.06)
     const save = (await boxOf(p, '[data-testid="sheet-save"]'))!
@@ -277,7 +284,9 @@ layout('Mobile foundation — the Sheet', () => {
     const full = (await TOP(p))!
     expect(Math.abs(full.top - PHONE.height * 0.1)).toBeLessThan(PHONE.height * 0.06)
     await frame(p, 'sheet-snap-full')
-    await p.raw.mouse.move(x, full.top + 12)
+    // the wait above passes mid-settle, and a press on a moving sheet is not the next drag
+    await arrived(p)
+    await p.raw.mouse.move(x, (await TOP(p))!.top + 12)
     await p.raw.mouse.down()
     await p.raw.mouse.move(x, PHONE.height - 20, { steps: 10 })
     await p.raw.mouse.up()
@@ -292,7 +301,7 @@ layout('Mobile foundation — the Sheet', () => {
       PHONE,
     )
     await p.raw.waitForSelector(SHEET)
-    await p.settle()
+    await arrived(p)
     const half = (await TOP(p))!
     expect(Math.abs(half.top - PHONE.height * 0.5)).toBeLessThan(PHONE.height * 0.06)
     const x = PHONE.width / 2
@@ -308,7 +317,7 @@ layout('Mobile foundation — the Sheet', () => {
     expect(Math.abs(peek.top - PHONE.height * 0.8)).toBeLessThan(PHONE.height * 0.06)
     await frame(p, 'sheet-fill-peek')
     // Every open starts at the named rest, not at the one the last open was dragged to.
-    await p.raw.click('[data-slot="sheet-close"]')
+    await p.raw.click('[data-name="sheet-close"]')
     await p.raw.waitForSelector(SHEET, { state: 'detached' })
     await p.raw.click('[data-testid="sheet-open"]')
     await p.raw.waitForSelector(SHEET)
@@ -344,7 +353,7 @@ layout('Mobile foundation — the Sheet', () => {
   test('a drag down on a content-height Sheet past half its height dismisses it', async () => {
     const p = await openFixture(specOf({ sheet: true }), PHONE)
     await p.raw.waitForSelector(SHEET)
-    await p.settle()
+    await arrived(p)
     const sheet = (await TOP(p))!
     const x = PHONE.width / 2
     await p.raw.mouse.move(x, sheet.top + 12)

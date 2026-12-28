@@ -1,0 +1,5 @@
+{
+  "by": 34269,
+  "reason": "Sheet on UI SDK's drawer also carries Base UI's dialog for its discard question, which Base UI's drawer used to share; row sdk-dialog removes that second runtime",
+  "repo": "basalt-ui"
+}

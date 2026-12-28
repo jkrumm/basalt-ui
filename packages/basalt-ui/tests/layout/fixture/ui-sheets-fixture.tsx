@@ -3,7 +3,7 @@
  * test opens it at a phone width with a coarse pointer (a sheet) and at 1440 with a fine one (the
  * anchored popup). Probes, each in a `data-testid` box: `us-select` (an options Select), `us-parts`
  * (the parts form), `us-search` (a searchable Select), `us-forced` (`present="popup"` on a phone),
- * `us-nested` (a Sheet whose body holds a Select), `us-menu` (a Menu with a submenu and a
+ * `us-nested` (a Sheet whose body holds a Select), `us-guard` (a Sheet whose edited form asks before it closes), `us-menu` (a Menu with a submenu and a
  * destructive row last), `us-combo` (a Combobox), `us-combo-button` (the button form with a footer), `us-popover-short` and `us-popover-tall` (a
  * Popover that fits and one that does not), `us-date` (a DatePicker), `us-sheet-menu`
  * (`present="sheet"`, forced).
@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { Button } from '../../../src/ui/button'
+import { useAppForm } from '../../../src/form'
 import { Dock } from '../../../src/page/dock'
 import { Combobox } from '../../../src/ui/combobox'
 import { Dialog, DialogContent, DialogTrigger } from '../../../src/ui/dialog'
@@ -79,6 +80,25 @@ function DockProbe({
         </Dock>
       )}
     </>
+  )
+}
+
+function GuardedSheet({ modeless = false }: { modeless?: boolean }): ReactElement {
+  const form = useAppForm({ defaultValues: { name: 'Hex bolt' } })
+  return (
+    <Sheet modeless={modeless}>
+      <SheetTrigger render={<Button />}>Guarded</SheetTrigger>
+      <SheetContent title="Edit part">
+        <form.AppForm>
+          <form.Form>
+            <form.AppField name="name">
+              {(f) => <f.FormField label="Name">{(bind) => <Input {...bind} />}</f.FormField>}
+            </form.AppField>
+            <form.Footer actions={[{ label: 'Save', primary: true }]} />
+          </form.Form>
+        </form.AppForm>
+      </SheetContent>
+    </Sheet>
   )
 }
 
@@ -187,6 +207,13 @@ function Fixture(): ReactElement {
       </div>
       <div className={ROW} data-testid="us-dock-tall">
         <DockProbe lines={60} label="Open tall dock" />
+      </div>
+      <div className={ROW} data-testid="us-guard">
+        <GuardedSheet />
+      </div>
+      <div className={ROW} data-testid="us-guard-modeless">
+        <span>Modeless form</span>
+        <GuardedSheet modeless />
       </div>
       <div className={ROW} data-testid="us-nested">
         <Sheet>

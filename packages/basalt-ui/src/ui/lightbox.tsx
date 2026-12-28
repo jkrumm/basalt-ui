@@ -11,6 +11,7 @@ import type {
   UIEvent,
 } from 'react'
 import { cn } from '../core/cn'
+import { raiseOverDrawer, useDrawerHost } from '../core/drawer-host'
 import { ControlScopeProvider } from '../core/control-scope'
 import { common } from '../core/messages/common'
 import { lightbox } from '../core/messages/lightbox'
@@ -274,6 +275,7 @@ export function Lightbox({
   swipeDownToClose = false,
 }: LightboxProps): ReactElement | null {
   const t = useMessages(lightbox, common)
+  const host = useDrawerHost(open)
   const start = useRef<{ x: number; y: number; id: number } | null>(null)
   const popupRef = useRef<HTMLDivElement | null>(null)
   const [heldChrome, setHeldChrome] = useState(true)
@@ -548,147 +550,151 @@ export function Lightbox({
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       <ControlScopeProvider value={null}>
-        <BaseDialog.Portal>
-          <BaseDialog.Popup
-            ref={popupRef}
-            data-slot="lightbox"
-            data-chrome={chromeShown ? 'shown' : 'hidden'}
-            data-variant={variant}
-            className={lightboxVariants({ variant })}
-            onKeyDown={onKeyDown}
-          >
-            <header
-              inert={!chromeShown}
-              className={cn(
-                'flex items-center gap-3 transition-opacity duration-fast',
-                chromeClass,
-              )}
+        <BaseDialog.Portal {...(host !== null && { container: host })}>
+          <div ref={raiseOverDrawer} className="contents">
+            <BaseDialog.Popup
+              ref={popupRef}
+              data-slot="lightbox"
+              data-chrome={chromeShown ? 'shown' : 'hidden'}
+              data-variant={variant}
+              className={lightboxVariants({ variant })}
+              onKeyDown={onKeyDown}
             >
-              <DialogTitle className={labelHidden ? 'sr-only' : 'min-w-0 flex-1 truncate'}>
-                {label}
-              </DialogTitle>
-              {labelHidden ? <div className="min-w-0 flex-1">{counter}</div> : counter}
-              {actions === undefined ? null : (
-                <div className="flex shrink-0 items-center gap-1">{actions}</div>
-              )}
-              <DialogClose {...(onStage ? { className: STAGE_BUTTON } : {})} />
-            </header>
-            <div
-              className={cn(
-                'grid min-h-0 flex-1 items-center gap-2',
-                lone || arrows === 'never' ? 'grid-cols-1' : 'grid-cols-[auto_minmax(0,1fr)_auto]',
-                arrows === 'fine' && 'pointer-coarse:grid-cols-1',
-              )}
-            >
-              {previousArrow}
-              <figure
+              <header
+                inert={!chromeShown}
                 className={cn(
-                  'm-0 flex h-full min-h-0 flex-col items-center justify-center gap-2',
-                  isZoomed
-                    ? 'touch-auto'
-                    : swipeDownToClose
-                      ? 'touch-pinch-zoom'
-                      : 'touch-pan-y touch-pinch-zoom',
+                  'flex items-center gap-3 transition-opacity duration-fast',
+                  chromeClass,
                 )}
-                onPointerDown={onPointerDown}
-                onPointerUp={onPointerUp}
-                onPointerCancel={() => {
-                  start.current = null
-                }}
               >
-                {renderImage === undefined ? (
-                  <img key={item.src} {...stage} alt={item.alt} />
-                ) : (
-                  <Fragment key={item.src}>{drawn}</Fragment>
+                <DialogTitle className={labelHidden ? 'sr-only' : 'min-w-0 flex-1 truncate'}>
+                  {label}
+                </DialogTitle>
+                {labelHidden ? <div className="min-w-0 flex-1">{counter}</div> : counter}
+                {actions === undefined ? null : (
+                  <div className="flex shrink-0 items-center gap-1">{actions}</div>
                 )}
-                {item.caption === undefined ? null : (
-                  <figcaption
+                <DialogClose {...(onStage ? { className: STAGE_BUTTON } : {})} />
+              </header>
+              <div
+                className={cn(
+                  'grid min-h-0 flex-1 items-center gap-2',
+                  lone || arrows === 'never'
+                    ? 'grid-cols-1'
+                    : 'grid-cols-[auto_minmax(0,1fr)_auto]',
+                  arrows === 'fine' && 'pointer-coarse:grid-cols-1',
+                )}
+              >
+                {previousArrow}
+                <figure
+                  className={cn(
+                    'm-0 flex h-full min-h-0 flex-col items-center justify-center gap-2',
+                    isZoomed
+                      ? 'touch-auto'
+                      : swipeDownToClose
+                        ? 'touch-pinch-zoom'
+                        : 'touch-pan-y touch-pinch-zoom',
+                  )}
+                  onPointerDown={onPointerDown}
+                  onPointerUp={onPointerUp}
+                  onPointerCancel={() => {
+                    start.current = null
+                  }}
+                >
+                  {renderImage === undefined ? (
+                    <img key={item.src} {...stage} alt={item.alt} />
+                  ) : (
+                    <Fragment key={item.src}>{drawn}</Fragment>
+                  )}
+                  {item.caption === undefined ? null : (
+                    <figcaption
+                      className={cn(
+                        'shrink-0 text-center text-sm text-muted-foreground transition-opacity duration-fast',
+                        chromeClass,
+                      )}
+                    >
+                      {item.caption}
+                    </figcaption>
+                  )}
+                </figure>
+                {nextArrow}
+              </div>
+              {showStrip && (
+                // The drag is heard here, around the list, as its thumbnails' events pass through.
+                <div
+                  role="presentation"
+                  className="shrink-0"
+                  // A drag with no click of its own (touch) must not eat the next key press on a thumbnail.
+                  onKeyDown={() => {
+                    scrub.current = null
+                  }}
+                  onPointerDown={onStripDown}
+                  onPointerMove={onStripMove}
+                  onPointerCancel={() => {
+                    scrub.current = null
+                  }}
+                  onClickCapture={onStripClick}
+                >
+                  <ul
+                    ref={setStrip}
+                    aria-label={t('lightbox.pictures')}
+                    inert={!chromeShown}
                     className={cn(
-                      'shrink-0 text-center text-sm text-muted-foreground transition-opacity duration-fast',
+                      'm-0 flex shrink-0 touch-pan-y list-none gap-2 overflow-x-auto p-1 transition-opacity duration-fast select-none',
+                      THUMB_HEIGHT[thumbSize],
                       chromeClass,
                     )}
+                    onScroll={onStripScroll}
                   >
-                    {item.caption}
-                  </figcaption>
-                )}
-              </figure>
-              {nextArrow}
-            </div>
-            {showStrip && (
-              // The drag is heard here, around the list, as its thumbnails' events pass through.
-              <div
-                role="presentation"
-                className="shrink-0"
-                // A drag with no click of its own (touch) must not eat the next key press on a thumbnail.
-                onKeyDown={() => {
-                  scrub.current = null
-                }}
-                onPointerDown={onStripDown}
-                onPointerMove={onStripMove}
-                onPointerCancel={() => {
-                  scrub.current = null
-                }}
-                onClickCapture={onStripClick}
-              >
-                <ul
-                  ref={setStrip}
-                  aria-label={t('lightbox.pictures')}
-                  inert={!chromeShown}
-                  className={cn(
-                    'm-0 flex shrink-0 touch-pan-y list-none gap-2 overflow-x-auto p-1 transition-opacity duration-fast select-none',
-                    THUMB_HEIGHT[thumbSize],
-                    chromeClass,
-                  )}
-                  onScroll={onStripScroll}
-                >
-                  {from > 0 && (
-                    <li
-                      aria-hidden="true"
-                      className="shrink-0"
-                      style={{ width: thumbRun(from, heights(0, from)) }}
-                    />
-                  )}
-                  {items.slice(from, to).map((thumb, offset) => {
-                    const i = from + offset
-                    return (
+                    {from > 0 && (
                       <li
-                        key={`${i}-${thumb.src}`}
-                        aria-setsize={items.length}
-                        aria-posinset={i + 1}
+                        aria-hidden="true"
                         className="shrink-0"
-                      >
-                        <button
-                          ref={keepFocus}
-                          type="button"
-                          aria-label={thumb.alt}
-                          aria-current={i === at}
-                          onClick={() => go(i)}
-                          style={
-                            thumbShape === 'ratio' ? { aspectRatio: thumb.ratio ?? 1 } : undefined
-                          }
-                          className={cn(
-                            'block h-(--basalt-lightbox-thumb) overflow-hidden rounded-ctrl border border-border focus-ring',
-                            thumbShape === 'square' && 'w-(--basalt-lightbox-thumb)',
-                            i === at ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100',
-                          )}
+                        style={{ width: thumbRun(from, heights(0, from)) }}
+                      />
+                    )}
+                    {items.slice(from, to).map((thumb, offset) => {
+                      const i = from + offset
+                      return (
+                        <li
+                          key={`${i}-${thumb.src}`}
+                          aria-setsize={items.length}
+                          aria-posinset={i + 1}
+                          className="shrink-0"
                         >
-                          {renderThumb(thumb)}
-                        </button>
-                      </li>
-                    )
-                  })}
-                  {to < items.length && (
-                    <li
-                      aria-hidden="true"
-                      className="shrink-0"
-                      style={{ width: thumbRun(items.length - to, heights(to, items.length)) }}
-                    />
-                  )}
-                </ul>
-              </div>
-            )}
-            {children}
-          </BaseDialog.Popup>
+                          <button
+                            ref={keepFocus}
+                            type="button"
+                            aria-label={thumb.alt}
+                            aria-current={i === at}
+                            onClick={() => go(i)}
+                            style={
+                              thumbShape === 'ratio' ? { aspectRatio: thumb.ratio ?? 1 } : undefined
+                            }
+                            className={cn(
+                              'block h-(--basalt-lightbox-thumb) overflow-hidden rounded-ctrl border border-border focus-ring',
+                              thumbShape === 'square' && 'w-(--basalt-lightbox-thumb)',
+                              i === at ? 'ring-2 ring-primary' : 'opacity-70 hover:opacity-100',
+                            )}
+                          >
+                            {renderThumb(thumb)}
+                          </button>
+                        </li>
+                      )
+                    })}
+                    {to < items.length && (
+                      <li
+                        aria-hidden="true"
+                        className="shrink-0"
+                        style={{ width: thumbRun(items.length - to, heights(to, items.length)) }}
+                      />
+                    )}
+                  </ul>
+                </div>
+              )}
+              {children}
+            </BaseDialog.Popup>
+          </div>
         </BaseDialog.Portal>
       </ControlScopeProvider>
     </BaseDialog.Root>

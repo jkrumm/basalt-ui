@@ -109,7 +109,7 @@ describe('select module', () => {
 
   test('a sheet select, options or parts form, draws its list in the sheet, not the top layer', async () => {
     const inSheet = (): boolean | undefined =>
-      document.querySelector('[data-slot="sheet-content"] [data-slot="select-content"]') !== null
+      document.querySelector('[data-name="sheet-content"] [data-slot="select-content"]') !== null
     const options = render(<Select aria-label="Stage" options={OPTIONS} open present="sheet" />)
     await waitFor(() =>
       expect(document.querySelector('[data-slot="select-content"]')).not.toBeNull(),

@@ -173,7 +173,7 @@ export const USAGE =
   '  rest, hover, focus, keys, tooltip, empty, loading, error. `keys` focuses a chart or row host, presses its\n' +
   '  arrow key twice, shoots the frame and logs the live text and focus; a page error is a named defect, under a URL state too (the state and the stack). An anchor is a data-shot element, else the\n' +
   '  outermost stat-card, chart-card, data-table, section, card or board data-slot, plus each open dialog-content,\n' +
-  "  alert-dialog-content, sheet-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Of one grid's (else\n" +
+  "  alert-dialog-content, drawer-content or peek panel; a hover, focus, keys or tooltip step under an open overlay is absent. Of one grid's (else\n" +
   "  parent's) plain card slots only the first six are anchors, the rest are in the full-page shot. Viewports come from\n" +
   '  .basalt/manifest.json (default 1800x1200 and 390x844; --profile app: four widths, below). --dist serves a built SPA dir itself.\n' +
   "  A round run in a root that is a `site` (the directory it runs in, or the manifest's roots under it) anchors each page's article, each section outside an article and each landing block with no data-shot (main when\n" +

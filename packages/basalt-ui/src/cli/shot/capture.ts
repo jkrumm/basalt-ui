@@ -545,7 +545,7 @@ export function revealInPage(el: Element): string {
 export function coveredInPage(el: Element): string {
   const open = Array.from(
     document.querySelectorAll(
-      '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"], [data-slot="peek"]',
+      '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="drawer-content"], [data-slot="peek"]',
     ),
   ).find((o) => o.getBoundingClientRect().width > 0)
   if (!open) return ''

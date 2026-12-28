@@ -1,6 +1,5 @@
-import { createElement, useState } from 'react'
-import { ListHostContext } from '../core/sheet-tools'
-import type { ReactElement } from 'react'
+import { createElement } from 'react'
+import type { KeyboardEvent, ReactElement } from 'react'
 import { useOverlay } from './overlay-presenter'
 import type { OverlayName } from './overlay-presenter'
 import type { ListSheetProps } from './list-sheet'
@@ -13,8 +12,6 @@ function nameText(name: OverlayName | undefined): string {
   return document.getElementById(name['aria-labelledby'])?.textContent ?? ''
 }
 
-const HOST_CLASS = 'flex min-h-0 flex-1 flex-col'
-
 /**
  * The body of `ListSheet`, the one module that imports `Sheet` for the list overlays. `ListSheet` loads it
  * lazily, and it is written without JSX like it.
@@ -22,34 +19,26 @@ const HOST_CLASS = 'flex min-h-0 flex-1 flex-col'
 export function ListSheetBody({
   name,
   height,
-  portal,
   finalFocus,
   initialFocus,
   children,
 }: ListSheetProps): ReactElement | null {
   const overlay = useOverlay()
-  const [host, setHost] = useState<HTMLElement | null>(null)
   if (overlay === null) return null
-  const inner =
-    portal === undefined
-      ? children
-      : createElement(
-          'div',
-          { ref: setHost, className: HOST_CLASS },
-          host === null
-            ? null
-            : createElement(
-                ListHostContext,
-                { value: true },
-                // the portal adds its own div between the host and the positioner: it takes the same
-                // flex column, or the positioner's `min-h-0` bounds nothing and the list never scrolls
-                createElement(portal, { container: host, className: HOST_CLASS }, children),
-              ),
-        )
+  // The list's own layer is above the drawer's and refuses Escape in a sheet, so the sheet's body
+  // closes it. A key from a sheet opened over this one reaches it through React alone.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing || event.keyCode === 229) return
+    if (!event.currentTarget.contains(event.target as Node)) return
+    event.preventDefault()
+    event.stopPropagation()
+    overlay.setOpen(false)
+  }
   const content = {
     plain: true,
     title: nameText(name ?? overlay.name),
     'data-present': 'sheet',
+    'data-list-sheet': '',
     ...(finalFocus !== undefined && { finalFocus }),
     ...(initialFocus !== undefined && { initialFocus }),
     ...(height === 'tall' && { className: 'h-[min(34rem,80dvh)]' }),
@@ -57,6 +46,6 @@ export function ListSheetBody({
   return createElement(
     Sheet,
     { open: overlay.open, onOpenChange: overlay.setOpen, present: 'bottom' },
-    createElement(SheetContent, content, inner),
+    createElement(SheetContent, { ...content, onKeyDown }, children),
   )
 }

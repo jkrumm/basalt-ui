@@ -143,7 +143,7 @@ layout('TableToolbar', () => {
         const dialogs = await page.count('[role="dialog"]')
         expect(dialogs).toBe(1)
         if (door === 'table-filters-sheet') {
-          expect(await page.count('[data-slot="sheet-content"]')).toBe(1)
+          expect(await page.count('[data-name="sheet-content"]')).toBe(1)
         } else {
           expect(await page.count('[data-slot="popover-content"]')).toBe(1)
         }

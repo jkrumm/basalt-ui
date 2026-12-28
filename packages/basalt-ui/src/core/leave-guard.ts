@@ -232,8 +232,16 @@ export function useGuardedOpen<Details>({
         if (!controlled) setHeld(next)
         onOpenChange?.(next, details)
       }
-      if (next) apply()
-      else guard.request(apply)
+      if (next) {
+        apply()
+        return
+      }
+      guard.request(apply)
+      // The question mounts while the key that asked for it is still being dispatched, and would
+      // take that key as its own answer: the close that asks consumes it.
+      if (guard.pending()) {
+        ;(details as { event?: Event } | undefined)?.event?.stopImmediatePropagation?.()
+      }
     },
   }
 }

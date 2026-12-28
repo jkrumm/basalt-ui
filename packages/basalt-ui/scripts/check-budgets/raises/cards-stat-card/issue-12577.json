@@ -1,0 +1,5 @@
+{
+  "by": 526,
+  "reason": "The stat card reaches a dialog, which now carries the drawer host (src/core/drawer-host.ts)",
+  "repo": "basalt-ui"
+}

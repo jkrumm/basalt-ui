@@ -42,6 +42,13 @@ export async function axeViolations(
   // Runs in the page, so it closes over nothing of this module.
   return page.raw.evaluate(
     async (run) => {
+      // an overlay fades in, under reduced motion too, and axe would read its ink halfway there
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+          .map((a) => a.finished.catch(() => undefined)),
+      )
       const { axe } = window as unknown as {
         axe: {
           run: (context: unknown, options: unknown) => Promise<{ violations: AxeViolation[] }>

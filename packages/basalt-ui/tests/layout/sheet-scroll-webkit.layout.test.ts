@@ -48,7 +48,7 @@ afterAll(async () => {
 /** The sheet's top edge, and every box above the control that has scrolled, by its `data-*` name. */
 const read = (page: Page) =>
   page.evaluate(() => {
-    const popup = document.querySelector<HTMLElement>('[data-slot="sheet-content"]')!
+    const popup = document.querySelector<HTMLElement>('[data-name="sheet-content"]')!
     const scrolled: string[] = []
     for (let el = document.getElementById('row-30')!.parentElement; el; el = el.parentElement) {
       if (el.scrollTop === 0) continue
@@ -63,10 +63,12 @@ const read = (page: Page) =>
  */
 const rested = async (page: Page): Promise<void> => {
   await page.waitForSelector('#row-30', { state: 'attached' })
+  // UI SDK fades a sheet in under reduced motion: it has not arrived while that runs.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
   // The loop is in the page: `waitForFunction` takes a returned promise as met and never polls again.
   await page.evaluate(async () => {
     const top = () =>
-      document.querySelector('[data-slot="sheet-content"]')!.getBoundingClientRect().top
+      document.querySelector('[data-name="sheet-content"]')!.getBoundingClientRect().top
     for (;;) {
       const before = top()
       await new Promise((done) => setTimeout(done, 100))

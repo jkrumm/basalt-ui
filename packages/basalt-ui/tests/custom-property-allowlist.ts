@@ -15,13 +15,12 @@ export const TAILWIND_THEME: readonly RegExp[] = [
 
 /** Another library's contract: its names, which the package reads or has to set. */
 export const FOREIGN: readonly RegExp[] = [
-  // Base UI popups, accordion, collapsible and drawer.
+  // Base UI popups, accordion and collapsible.
   /^--(?:anchor|available)-(?:width|height)$/,
   // UI SDK toast: the stack offset, index and swipe distance the region sets on each toast.
   /^--toast-(?:offset|index|swipe-[xy])$/,
   /^--transform-origin$/,
   /^--(?:accordion|collapsible)-panel-height$/,
-  /^--drawer-(?:snap-point-offset|swipe-movement-[xy])$/,
   // TanStack Charts, Shiki and the Mermaid renderer.
   /^--(?:ts-chart|shiki|pele)-/,
   // The diff renderer `DiffView` themes from its host element (`@pierre/diffs`).
@@ -70,6 +69,8 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--peek-w',
   '--readout',
   '--sheet-rest-h',
+  '--sheet-offset',
+  '--sheet-inset',
   '--site-dir',
   '--site-picture-narrow',
   '--site-picture-ratio',

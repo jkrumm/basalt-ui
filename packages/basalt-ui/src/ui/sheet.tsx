@@ -1,4 +1,11 @@
-import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
+import {
+  Drawer as SdkDrawer,
+  DrawerBackdrop as SdkDrawerBackdrop,
+  DrawerClose as SdkDrawerClose,
+  DrawerContent as SdkDrawerContent,
+  DrawerTitle as SdkDrawerTitle,
+  DrawerTrigger as SdkDrawerTrigger,
+} from '@ui-sdk/react/drawer'
 import { cva } from 'class-variance-authority'
 import {
   createContext,
@@ -9,7 +16,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import type { ComponentProps, CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import {
   PANEL_BODY,
   PANEL_DIVIDER,
@@ -27,18 +35,18 @@ import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { persisted } from '../core/persisted'
-import { ListHostContext, SheetToolsContext } from '../core/sheet-tools'
+import { SheetToolsContext } from '../core/sheet-tools'
 import type { ControlHandle } from '../core/ports'
 import { buttonVariants } from './button'
 import type { DialogAction } from './dialog'
 import { headerActions } from './header-actions'
 import { LeaveConfirm } from './leave-confirm'
+import { focusFrom } from './popup-anchor'
 
 /** A layout effect where there is a layout (the browser), a plain effect on the server: a primitive imports nothing from `common/`, so `eject` can seed it alone. */
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 type Present = 'bottom' | 'right' | 'auto'
-type Swipe = 'down' | 'right'
 
 /**
  * A height a bottom sheet rests at besides its content height: `peek` is a fifth of the viewport (a
@@ -48,7 +56,7 @@ type Swipe = 'down' | 'right'
  */
 export type SheetSnap = 'peek' | 'third' | 'half' | 'full'
 
-/** The viewport fractions Base UI's `snapPoints` takes (a number below 1 is a fraction of the height). */
+/** The viewport fractions UI SDK's `snapPoints` takes (a number up to 1 is a fraction of the height). */
 const SNAP_FRACTION: Record<SheetSnap, number> = {
   peek: 0.2,
   third: 1 / 3,
@@ -119,11 +127,11 @@ const RIGHT_INSET =
  * than the first one it is that tall and rests lower. While it leaves it keeps the height it had
  * (`--sheet-rest-h`, written by `PopupWatch`), so a list that unmounts first never shrinks it mid-slide.
  */
-const BOTTOM = `mt-auto max-h-[90dvh] w-full rounded-t-card ${BOTTOM_INSET} translate-y-[var(--drawer-swipe-movement-y,0px)] data-starting-style:translate-y-full data-ending-style:h-(--sheet-rest-h,auto) data-ending-style:translate-y-full`
+const BOTTOM = `max-h-[90dvh] w-full rounded-t-card ${BOTTOM_INSET} data-ending-style:h-(--sheet-rest-h,auto)`
 
 /**
- * The `SheetContent` cva table: a panel that slides in from an edge, its header, body and footer
- * drawn inside it (no padding of its own). `bottom` hugs its content
+ * The `SheetContent` cva table: a panel on an edge, its header, body and footer drawn inside it
+ * (no padding of its own). UI SDK slides it, so no class here moves it. `bottom` hugs its content
  * up to 90dvh, `right` is a full-height column 360 px wide (a `w-80`, `w-90`, `w-120` or
  * `w-160` class in `className` picks 320, 360, 480 or 640), and `auto` is the `bottom` table: `Sheet`
  * resolves `auto` to `bottom` below the `md` breakpoint and `right` from it, and hands `SheetContent`
@@ -133,12 +141,12 @@ const BOTTOM = `mt-auto max-h-[90dvh] w-full rounded-t-card ${BOTTOM_INSET} tran
  * sheetContentVariants({ present: 'right' }) // class string for a hand-built popup
  */
 export const sheetContentVariants = cva(
-  'relative flex flex-col overflow-hidden bg-popover text-foreground shadow-overlay outline-none transition-transform duration-slow ease-standard data-swiping:transition-none motion-reduce:transition-none',
+  'relative flex flex-col overflow-hidden bg-popover text-foreground shadow-overlay outline-none',
   {
     variants: {
       present: {
         bottom: BOTTOM,
-        right: `ml-auto h-full w-90 max-w-full ${RIGHT_INSET} translate-x-[var(--drawer-swipe-movement-x,0px)] data-starting-style:translate-x-full data-ending-style:translate-x-full`,
+        right: `h-full w-90 max-w-full ${RIGHT_INSET}`,
         auto: BOTTOM,
       },
     },
@@ -157,18 +165,39 @@ const GRABBER = (
   </div>
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const sheetParts = ['sheet-trigger', 'sheet-content', 'sheet-title', 'sheet-close'] as const
+/**
+ * Each part's `data-name` to the `data-slot` UI SDK gives its element. Read by the generator for
+ * `SLOTS` and `UI_SDK_PARTS`.
+ */
+export const sheetParts = {
+  'sheet-trigger': 'drawer-trigger',
+  'sheet-content': 'drawer-content',
+  'sheet-title': 'drawer-title',
+  'sheet-close': 'drawer-close',
+} as const
 
 type Layout<P> = Omit<P, 'className'> & {
   /** Layout only (`w-120`, `mt-2`). Display and height belong to the part. */
   className?: string
 }
 
-type SheetBase = Omit<
-  BaseDrawer.Root.Props,
-  'swipeDirection' | 'snapPoints' | 'snapPoint' | 'defaultSnapPoint' | 'onSnapPointChange'
+type SdkRootProps = ComponentProps<typeof SdkDrawer>
+type SdkContentProps = ComponentProps<typeof SdkDrawerContent>
+type SdkInitialFocus = NonNullable<SdkContentProps['initialFocus']>
+type SdkFinalFocus = NonNullable<SdkContentProps['finalFocus']>
+
+type SheetBase = Pick<
+  SdkRootProps,
+  | 'children'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'onOpenChangeComplete'
+  | 'controller'
+  | 'modal'
 > & {
+  /** A press outside leaves it open: only Escape, a swipe and the close button dismiss it. */
+  disablePointerDismissal?: boolean
   /** The edge it opens from. `auto` is the bottom on a phone and the right edge from 840 px. */
   present?: Present
   /**
@@ -189,6 +218,8 @@ type SheetBase = Omit<
   snapPoint?: SheetSnap
   /** Called with the rest a drag settles on. A close is not a rest: `onOpenChange` reports it. */
   onSnapPointChange?: (snapPoint: SheetSnap) => void
+  /** A fling moves one rest at a time; by default its speed may carry it past rests. */
+  snapToSequentialPoints?: boolean
   /**
    * A bottom sheet is as tall as its highest rest (90 % with no `snapPoints`) whatever it holds, so
    * short content has the same rests as long content.
@@ -220,8 +251,11 @@ export type SheetProps =
       defaultOpen?: never
       onOpenChange?: never
     })
-export type SheetTriggerProps = Layout<BaseDrawer.Trigger.Props>
-export type SheetContentProps = Layout<Omit<BaseDrawer.Popup.Props, 'title'>> & {
+export type SheetTriggerProps = Layout<ComponentProps<typeof SdkDrawerTrigger>>
+export type SheetContentProps = Layout<
+  Omit<SdkContentProps, 'title' | 'initialFocus' | 'finalFocus' | 'ref' | 'container' | 'children'>
+> & {
+  children?: ReactNode
   /** The accessible name and the visible heading. Required. */
   title: ReactNode
   /** A short mono tag before the title (`#12`). */
@@ -236,13 +270,20 @@ export type SheetContentProps = Layout<Omit<BaseDrawer.Popup.Props, 'title'>> & 
    * phone.
    */
   plain?: boolean
+  /** Where focus goes when it opens: a ref, an element, a selector, a function, or `false`. */
+  initialFocus?: SdkInitialFocus | RefObject<HTMLElement | null> | boolean | undefined
+  /** Where focus goes when it closes. The default is what had it before. */
+  finalFocus?: SdkFinalFocus | RefObject<HTMLElement | null> | boolean | undefined
+  ref?: ((el: HTMLDivElement | null) => void) | RefObject<HTMLDivElement | null> | undefined
 }
-type SheetFrameProps = Layout<Omit<BaseDrawer.Popup.Props, 'title'>> & {
+type SheetFrameProps = Layout<Omit<SdkContentProps, 'title' | 'children'>> & {
+  children?: ReactNode
+  ref?: (el: HTMLDivElement | null) => void
   /** Drawn after the grabber and before the children: a right sheet's resize handle. */
   handle?: ReactNode
 }
-export type SheetTitleProps = Layout<BaseDrawer.Title.Props>
-export type SheetCloseProps = Layout<BaseDrawer.Close.Props>
+export type SheetTitleProps = Layout<ComponentProps<typeof SdkDrawerTitle>>
+export type SheetCloseProps = Layout<ComponentProps<typeof SdkDrawerClose>>
 
 /** The `auto` width flip as an external store: the server and the hydration pass read `false`. */
 const subscribeWide = (notify: () => void): (() => void) => {
@@ -254,9 +295,12 @@ const subscribeWide = (notify: () => void): (() => void) => {
 // the same swipe-axis read
 const readWide = (): boolean => window.matchMedia(WIDE).matches
 const serverWide = (): boolean => false
+const subscribeNever = (): (() => void) => () => {}
+const onClient = (): boolean => true
+const onServer = (): boolean => false
 
 /**
- * A panel beside the page on Base UI Drawer: edit a record without leaving it. `present="auto"`
+ * A panel beside the page on UI SDK's drawer: edit a record without leaving it. `present="auto"`
  * moves it with the width: one media query read picks the edge and the swipe-to-dismiss axis, and
  * it reads as narrow on the server and during hydration, so server and client markup never differ.
  * Open state stays with the caller or the trigger, or binds to a handle: `state` is a boolean field
@@ -328,14 +372,13 @@ function BoundSheet({
 }
 
 /**
- * Base UI plays the open transition when `open` turns true on a root that is already mounted; a root
- * that mounts open shows at rest, with no motion at all. A sheet mounted open (a record panel, a list
- * sheet whose chunk loaded after the tap) mounts closed and opens in the layout pass, before paint.
+ * A drawer that mounts open skips its entrance. A sheet mounted open (a record panel, a list sheet
+ * whose chunk loaded after the tap) mounts closed and opens in the layout pass, before paint.
  */
-function useOpensFromClosed(open: boolean | undefined): boolean | undefined {
-  const [armed, setArmed] = useState(open !== true)
+function useOpensFromClosed(open: boolean): boolean {
+  const [armed, setArmed] = useState(!open)
   useIsomorphicLayoutEffect(() => setArmed(true), [])
-  return armed ? open : false
+  return armed && open
 }
 
 function PlainSheet({
@@ -347,6 +390,9 @@ function PlainSheet({
   fill = false,
   bottomInset,
   modeless = false,
+  disablePointerDismissal = false,
+  snapToSequentialPoints = false,
+  modal,
   open,
   defaultOpen,
   onOpenChange,
@@ -356,21 +402,13 @@ function PlainSheet({
   const guarded = useGuardedOpen({ guard, open, defaultOpen, onOpenChange })
   const wide = useSyncExternalStore(subscribeWide, readWide, serverWide)
   const resolved: Present = present === 'auto' ? (wide ? 'right' : 'bottom') : present
-  const swipe: Swipe = resolved === 'right' ? 'right' : 'down'
-  const wanted = resolved !== 'right' && snapPoints !== undefined && snapPoints.length > 0
+  const bottom = resolved !== 'right'
+  const wanted = bottom && snapPoints !== undefined && snapPoints.length > 0
   const shown = useOpensFromClosed(guarded.open)
-  // The rest an uncontrolled sheet was dragged to; `null` is the default one, which every open starts from.
-  const [dragged, setDragged] = useState<SheetSnap | null>(null)
-  const [wasShown, setWasShown] = useState(shown)
-  if (shown !== wasShown) {
-    setWasShown(shown)
-    if (shown === true) setDragged(null)
-  }
   const [fit, setFit] = useState<Fit>('unknown')
   // Without `fill`, snap points come only with content taller than the first one: content that fits
   // opens at its own height.
   const snapped = wanted && (fill || fit === 'taller')
-  const bottom = resolved !== 'right'
   const frame: SheetFrame = {
     present: resolved,
     snapped,
@@ -385,37 +423,28 @@ function PlainSheet({
     modeless,
     report: setFit,
   }
-  const standing = wanted ? (snapPoint ?? dragged ?? defaultSnapPoint ?? snapPoints[0]!) : null
-  // Base UI resets the rest as part of a close it runs, one the leave guard then holds back included:
-  // that call is not a drag.
-  const closing = useRef(false)
-  const rest = (point: unknown): void => {
-    if (closing.current) return
-    const next = snapPoints?.find((snap) => SNAP_FRACTION[snap] === point)
-    if (next === undefined) return
-    setDragged(next)
-    onSnapPointChange?.(next)
-  }
   return (
     <LeaveGuardContext value={guard}>
       <FrameContext value={frame}>
-        <BaseDrawer.Root
+        <SdkDrawer
           {...props}
           open={shown}
-          onOpenChange={(next, details) => {
-            guarded.onOpenChange(next, details)
-            if (next || details.isCanceled) return
-            closing.current = true
-            queueMicrotask(() => {
-              closing.current = false
-            })
-          }}
-          swipeDirection={swipe}
-          {...(modeless && { modal: false, disablePointerDismissal: true })}
-          {...(snapped && { snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]) })}
-          // The rest is held here, so Base UI never holds one of its own across an open.
-          snapPoint={snapped && standing !== null ? SNAP_FRACTION[standing] : null}
-          onSnapPointChange={rest}
+          onOpenChange={guarded.onOpenChange}
+          side={resolved === 'right' ? 'right' : 'bottom'}
+          // one motion for touch, pen and mouse, and the sheet's own box stays what CSS says
+          driver="pointer"
+          {...(modeless ? { modal: false } : modal !== undefined && { modal })}
+          {...((modeless || disablePointerDismissal) && { closeOnOutsidePress: false })}
+          {...(snapToSequentialPoints && { physics: { skipSnapPoints: false } })}
+          {...(snapped && {
+            snapPoints: snapPoints.map((snap) => SNAP_FRACTION[snap]),
+            defaultSnapPoint: SNAP_FRACTION[defaultSnapPoint ?? snapPoints[0]!],
+            ...(snapPoint !== undefined && { snapPoint: SNAP_FRACTION[snapPoint] }),
+            onSnapPointChange: (point) => {
+              const next = snapPoints.find((snap) => SNAP_FRACTION[snap] === point)
+              if (next !== undefined) onSnapPointChange?.(next)
+            },
+          })}
         />
       </FrameContext>
       {owned && <LeaveConfirm guard={guard} />}
@@ -424,7 +453,8 @@ function PlainSheet({
 }
 
 /**
- * Sits in the popup and watches it, before paint. It keeps the height the popup rests at
+ * Sits in the popup and watches it, before paint. It stands the viewport on `bottomInset`, keeps the
+ * part of a lower rest that hangs below the edge clear (`--sheet-offset`), keeps the height the popup rests at
  * (`--sheet-rest-h`), frozen once the popup starts to leave, and, for a sheet that asked for snap
  * points, reports whether the content is taller than the first one. It measures the popup hugging its
  * content, so a fit decided here costs no second resize after the sheet is on screen; a sheet that
@@ -433,29 +463,46 @@ function PlainSheet({
 function PopupWatch({
   first,
   snapped,
+  inset,
   report,
 }: {
   first: number | null
   snapped: boolean
+  inset: string | null
   report: (fit: Fit) => void
 }): ReactElement {
   const mark = useRef<HTMLSpanElement | null>(null)
   useIsomorphicLayoutEffect(() => {
-    const popup = mark.current?.closest<HTMLElement>('[data-slot="sheet-content"]')
+    const popup = mark.current?.closest<HTMLElement>('[data-name="sheet-content"]')
     if (popup === null || popup === undefined) return undefined
+    if (inset !== null) popup.parentElement?.style.setProperty('--sheet-inset', inset)
     const note = (): void => {
       if (popup.hasAttribute('data-ending-style')) return
       popup.style.setProperty('--sheet-rest-h', `${popup.offsetHeight}px`)
-      if (first === null || snapped) return
       const room = popup.parentElement?.clientHeight ?? 0
+      // UI SDK shows its full-screen viewport a step after the popup mounts: nothing is measured
+      // against a box that still hugs the popup.
+      if (room === 0 || popup.parentElement?.style.position !== 'fixed') return
+      const rest = Number(popup.getAttribute('data-snap-point') ?? Number.NaN)
+      popup.style.setProperty(
+        '--sheet-offset',
+        `${snapped && rest <= 1 ? Math.max(0, popup.offsetHeight - rest * room) : 0}px`,
+      )
+      if (first === null || snapped) return
       report(popup.offsetHeight > first * room + 1 ? 'taller' : 'fits')
     }
     note()
     if (typeof ResizeObserver === 'undefined') return undefined
     const observer = new ResizeObserver(note)
     observer.observe(popup)
-    return () => observer.disconnect()
-  }, [first, snapped, report])
+    if (popup.parentElement !== null) observer.observe(popup.parentElement)
+    const rests = new MutationObserver(note)
+    rests.observe(popup, { attributeFilter: ['data-snap-point'] })
+    return () => {
+      observer.disconnect()
+      rests.disconnect()
+    }
+  }, [first, snapped, inset, report])
   // A closed sheet forgets it: the next open measures its content again.
   useIsomorphicLayoutEffect(() => () => report('unknown'), [report])
   return <span ref={mark} hidden />
@@ -469,78 +516,71 @@ function PopupWatch({
  */
 export function SheetTrigger({ className, ...props }: SheetTriggerProps): ReactElement {
   return (
-    <BaseDrawer.Trigger
+    <SdkDrawerTrigger
       {...props}
-      data-slot="sheet-trigger"
+      data-name="sheet-trigger"
       className={cn('focus-ring', className)}
     />
   )
 }
 
+const touches = (): boolean =>
+  typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true
+
+/** A mouse drag on the body selects text; touch and pen still drag the sheet from it. */
+const keepSelection = (event: { pointerType: string; currentTarget: Element }): void => {
+  event.currentTarget.toggleAttribute('data-drawer-no-drag', event.pointerType === 'mouse')
+}
+
 /**
- * The frame every sheet is drawn in: the portal, the scrim, the viewport and the popup with its
- * grabber, keyboard provider and safe-area padding. `SheetContent` fills it with the panel anatomy,
- * or with the bare children under `plain`.
+ * The frame every sheet is drawn in: the scrim and the popup with its grabber and safe-area padding,
+ * in UI SDK's viewport in the top layer. `SheetContent` fills it with the panel anatomy, or with the
+ * bare children under `plain`.
  */
-function SheetFrame({
-  className,
-  style,
-  ref,
-  handle,
-  children,
-  ...props
-}: SheetFrameProps): ReactElement {
+function SheetFrame({ className, handle, children, ...props }: SheetFrameProps): ReactElement {
   const { present, snapped, first, fill, inset, modeless, report } = useContext(FrameContext)
-  const hosted = useContext(ListHostContext)
   const right = present === 'right'
+  // A portal has no server render: false there and while hydrating, true from then on.
+  const client = useSyncExternalStore(subscribeNever, onClient, onServer)
+  const drawn = (
+    <>
+      {!modeless && (
+        <SdkDrawerBackdrop
+          className="fixed inset-0 bg-scrim"
+          {...(inset !== null && { style: { bottom: inset } })}
+        />
+      )}
+      <SdkDrawerContent
+        {...props}
+        data-name="sheet-content"
+        {...(inset !== null && { 'data-sheet-inset': '' })}
+        className={cn(
+          sheetContentVariants({ present }),
+          fill && 'h-[90dvh]',
+          snapped &&
+            'h-[90dvh] max-h-none pb-[calc(env(safe-area-inset-bottom)+var(--sheet-offset,0px))]',
+          // The bar below takes the home indicator, and the viewport ends at its top edge, so the
+          // sheet's 90 % is a share of what is above it.
+          inset !== null && 'max-h-[90%] pb-0',
+          inset !== null && (fill || snapped) && 'h-[90%]',
+          inset !== null && snapped && 'max-h-none pb-(--sheet-offset,0px)',
+          className,
+        )}
+      >
+        {!right && <PopupWatch first={first} snapped={snapped} inset={inset} report={report} />}
+        {!right && GRABBER}
+        {handle}
+        <div className="flex min-h-0 flex-1 flex-col" onPointerDownCapture={keepSelection}>
+          {children}
+        </div>
+      </SdkDrawerContent>
+    </>
+  )
+  // In `body`, so a sheet opened inside a form never submits it. Not UI SDK's `container`: every
+  // popup inside would inherit it and leave the sheet.
   return (
     <ControlScopeProvider value={null}>
-      <BaseDrawer.VirtualKeyboardProvider>
-        <BaseDrawer.Portal {...(hosted && { container: document.body })}>
-          {!modeless && (
-            <BaseDrawer.Backdrop
-              forceRender
-              className="fixed inset-0 z-overlay bg-scrim transition-opacity duration-slow data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
-              {...(inset !== null && { style: { bottom: inset } })}
-            />
-          )}
-          <BaseDrawer.Viewport
-            {...(inset !== null && { style: { bottom: inset } })}
-            className={cn(
-              // `clip`, not `hidden`: a popup resting below its full height reaches past the edge, and
-              // a hidden box would still scroll to a control down there, lifting the sheet.
-              'fixed inset-0 z-overlay flex overflow-clip data-ending-style:pointer-events-none',
-              // A drawer that leaves the page live lets the taps outside its popup through.
-              modeless && 'pointer-events-none',
-            )}
-          >
-            <BaseDrawer.Popup
-              {...props}
-              ref={ref}
-              data-slot="sheet-content"
-              style={style}
-              className={cn(
-                sheetContentVariants({ present }),
-                fill && 'h-[90dvh]',
-                snapped &&
-                  'h-[90dvh] max-h-none pb-[calc(env(safe-area-inset-bottom)+var(--drawer-snap-point-offset,0px))] translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))]',
-                // The bar below takes the home indicator, and the viewport ends at its top edge, so the
-                // sheet's 90 % is a share of what is above it.
-                inset !== null && 'max-h-[90%] pb-0',
-                inset !== null && (fill || snapped) && 'h-[90%]',
-                inset !== null && snapped && 'max-h-none pb-(--drawer-snap-point-offset,0px)',
-                modeless && 'pointer-events-auto',
-                className,
-              )}
-            >
-              {!right && <PopupWatch first={first} snapped={snapped} report={report} />}
-              {!right && GRABBER}
-              {handle}
-              {children}
-            </BaseDrawer.Popup>
-          </BaseDrawer.Viewport>
-        </BaseDrawer.Portal>
-      </BaseDrawer.VirtualKeyboardProvider>
+      {client ? createPortal(drawn, document.body) : drawn}
     </ControlScopeProvider>
   )
 }
@@ -565,6 +605,8 @@ export function SheetContent({
   className,
   style,
   ref,
+  initialFocus,
+  finalFocus,
   children,
   ...props
 }: SheetContentProps): ReactElement {
@@ -579,9 +621,19 @@ export function SheetContent({
   const sized: CSSProperties | undefined = right
     ? { maxWidth: SHEET_MAX, ...(width.width !== null && { width: `${width.width}px` }) }
     : undefined
+  // a finger gets the sheet itself by default: a field focused unasked raises the on-screen keyboard
+  const opening =
+    initialFocus === undefined
+      ? touches()
+        ? 'content'
+        : undefined
+      : focusFrom<SdkInitialFocus>(initialFocus)
+  const closing = finalFocus === undefined ? undefined : focusFrom<SdkFinalFocus>(finalFocus)
   return (
     <SheetFrame
       {...props}
+      {...(opening !== undefined && { initialFocus: opening as SdkInitialFocus })}
+      {...(closing !== undefined && { finalFocus: closing as SdkFinalFocus })}
       ref={(el: HTMLDivElement | null) => {
         popup.current = el
         if (typeof ref === 'function') ref(el)
@@ -603,41 +655,39 @@ export function SheetContent({
     >
       {/* The tools are this sheet's alone: a sheet or a menu inside it starts with none. */}
       <SheetToolsContext value={null}>
-        <BaseDrawer.Content className="flex min-h-0 flex-1 flex-col">
-          {plain === true ? (
-            <>
-              <SheetTitle className="sr-only">{title}</SheetTitle>
-              {children}
-            </>
-          ) : (
-            <>
-              <header data-panel="header" className={PANEL_HEADER}>
-                {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
-                <SheetTitle className={PANEL_TITLE}>{title}</SheetTitle>
-                <div className="flex shrink-0 items-center gap-1">
-                  {tools}
-                  {typed}
-                  {(extras || typed !== null) && (
-                    <span aria-hidden="true" className={PANEL_DIVIDER} />
-                  )}
-                  <SheetClose data-panel="close" />
-                </div>
-              </header>
-              {/* A native scroll, so the sheet renders only its own slots. */}
-              <div
-                data-panel="body"
-                className={cn(PANEL_BODY, 'flex flex-col gap-4 overflow-y-auto')}
-              >
-                {children}
+        {plain === true ? (
+          <>
+            <SheetTitle className="sr-only">{title}</SheetTitle>
+            {children}
+          </>
+        ) : (
+          <>
+            <header data-panel="header" className={PANEL_HEADER}>
+              {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
+              <SheetTitle className={PANEL_TITLE}>{title}</SheetTitle>
+              <div className="flex shrink-0 items-center gap-1">
+                {tools}
+                {typed}
+                {(extras || typed !== null) && (
+                  <span aria-hidden="true" className={PANEL_DIVIDER} />
+                )}
+                <SheetClose data-panel="close" />
               </div>
-              {footer !== undefined && footer !== null && footer !== false && (
-                <div data-panel="footer" className={PANEL_FOOTER}>
-                  {footer}
-                </div>
-              )}
-            </>
-          )}
-        </BaseDrawer.Content>
+            </header>
+            {/* A native scroll, so the sheet renders only its own slots. */}
+            <div
+              data-panel="body"
+              className={cn(PANEL_BODY, 'flex flex-col gap-4 overflow-y-auto')}
+            >
+              {children}
+            </div>
+            {footer !== undefined && footer !== null && footer !== false && (
+              <div data-panel="footer" className={PANEL_FOOTER}>
+                {footer}
+              </div>
+            )}
+          </>
+        )}
       </SheetToolsContext>
     </SheetFrame>
   )
@@ -651,9 +701,9 @@ export function SheetContent({
  */
 export function SheetTitle({ className, ...props }: SheetTitleProps): ReactElement {
   return (
-    <BaseDrawer.Title
+    <SdkDrawerTitle
       {...props}
-      data-slot="sheet-title"
+      data-name="sheet-title"
       className={cn('text-base font-medium text-foreground', className)}
     />
   )
@@ -670,16 +720,16 @@ export function SheetClose({ className, children, ...props }: SheetCloseProps): 
   const t = useMessages(dialogs, common)
   if (children !== undefined) {
     return (
-      <BaseDrawer.Close {...props} data-slot="sheet-close" className={cn('focus-ring', className)}>
+      <SdkDrawerClose {...props} data-name="sheet-close" className={cn('focus-ring', className)}>
         {children}
-      </BaseDrawer.Close>
+      </SdkDrawerClose>
     )
   }
   return (
-    <BaseDrawer.Close
+    <SdkDrawerClose
       aria-label={t('common.close')}
       {...props}
-      data-slot="sheet-close"
+      data-name="sheet-close"
       className={cn(buttonVariants({ variant: 'ghost', size: 'sm', shape: 'icon' }), className)}
     >
       <svg viewBox="0 0 16 16" className="size-icon" fill="none" aria-hidden="true">
@@ -690,6 +740,6 @@ export function SheetClose({ className, children, ...props }: SheetCloseProps): 
           strokeLinecap="round"
         />
       </svg>
-    </BaseDrawer.Close>
+    </SdkDrawerClose>
   )
 }

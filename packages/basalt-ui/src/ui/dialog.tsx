@@ -2,8 +2,10 @@ import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
+import { useContext, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { DrawerHostContext, raiseOverDrawer, useDrawerHost } from '../core/drawer-host'
 import { ControlScopeProvider } from '../core/control-scope'
 import { LeaveGuardContext, useGuardedOpen, useLeaveGuard } from '../core/leave-guard'
 import { dialogs } from '../core/messages/dialogs'
@@ -166,9 +168,12 @@ export type AlertDialogContentProps = Layout<Omit<BaseAlertDialog.Popup.Props, '
 export function Dialog({ open, defaultOpen, onOpenChange, ...props }: DialogProps): ReactElement {
   const { guard, owned } = useLeaveGuard()
   const guarded = useGuardedOpen({ guard, open, defaultOpen, onOpenChange })
+  const host = useDrawerHost(guarded.open)
   return (
     <LeaveGuardContext value={guard}>
-      <BaseDialog.Root {...props} open={guarded.open} onOpenChange={guarded.onOpenChange} />
+      <DrawerHostContext value={host}>
+        <BaseDialog.Root {...props} open={guarded.open} onOpenChange={guarded.onOpenChange} />
+      </DrawerHostContext>
       {owned && <LeaveConfirm guard={guard} />}
     </LeaveGuardContext>
   )
@@ -215,49 +220,52 @@ export function DialogContent({
   ...props
 }: DialogContentProps): ReactElement {
   const sheet = useSheetPresent(present ?? (form === true || split ? 'auto' : 'popup'))
+  const host = useContext(DrawerHostContext)
   return (
     <ControlScopeProvider value={null}>
-      <BaseDialog.Portal>
-        <BaseDialog.Backdrop forceRender className={WASH} />
-        <BaseDialog.Viewport className={sheet ? SHEET_VIEWPORT : VIEWPORT}>
-          <BaseDialog.Popup
-            {...props}
-            data-slot="dialog-content"
-            {...(sheet && { 'data-present': 'sheet' })}
-            className={cn(
-              sheet
-                ? cn(SHEET_POPUP, split && 'gap-0 overflow-hidden p-0')
-                : cn(dialogContentVariants({ size }), split && SPLIT),
-              className,
-            )}
-          >
-            {split ? (
-              <>
-                <DialogTitle className="sr-only">{title}</DialogTitle>
-                {description === undefined ? null : (
-                  <DialogDescription className="sr-only">{description}</DialogDescription>
-                )}
-              </>
-            ) : (
-              <header className="flex items-start gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <DialogTitle>{title}</DialogTitle>
+      <BaseDialog.Portal {...(host !== null && { container: host })}>
+        <div ref={raiseOverDrawer} className="contents">
+          <BaseDialog.Backdrop forceRender className={WASH} />
+          <BaseDialog.Viewport className={sheet ? SHEET_VIEWPORT : VIEWPORT}>
+            <BaseDialog.Popup
+              {...props}
+              data-slot="dialog-content"
+              {...(sheet && { 'data-present': 'sheet' })}
+              className={cn(
+                sheet
+                  ? cn(SHEET_POPUP, split && 'gap-0 overflow-hidden p-0')
+                  : cn(dialogContentVariants({ size }), split && SPLIT),
+                className,
+              )}
+            >
+              {split ? (
+                <>
+                  <DialogTitle className="sr-only">{title}</DialogTitle>
                   {description === undefined ? null : (
-                    <DialogDescription>{description}</DialogDescription>
+                    <DialogDescription className="sr-only">{description}</DialogDescription>
                   )}
-                  {meta === undefined ? null : (
-                    <p className="m-0 text-xs text-muted-foreground">{meta}</p>
+                </>
+              ) : (
+                <header className="flex items-start gap-3">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <DialogTitle>{title}</DialogTitle>
+                    {description === undefined ? null : (
+                      <DialogDescription>{description}</DialogDescription>
+                    )}
+                    {meta === undefined ? null : (
+                      <p className="m-0 text-xs text-muted-foreground">{meta}</p>
+                    )}
+                  </div>
+                  {actions === undefined ? null : (
+                    <div className="flex shrink-0 items-center gap-1">{headerActions(actions)}</div>
                   )}
-                </div>
-                {actions === undefined ? null : (
-                  <div className="flex shrink-0 items-center gap-1">{headerActions(actions)}</div>
-                )}
-                <DialogClose />
-              </header>
-            )}
-            {children}
-          </BaseDialog.Popup>
-        </BaseDialog.Viewport>
+                  <DialogClose />
+                </header>
+              )}
+              {children}
+            </BaseDialog.Popup>
+          </BaseDialog.Viewport>
+        </div>
       </BaseDialog.Portal>
     </ControlScopeProvider>
   )
@@ -345,7 +353,21 @@ export function DialogClose({ className, children, ...props }: DialogCloseProps)
  * </AlertDialog>
  */
 export function AlertDialog(props: AlertDialogProps): ReactElement {
-  return <BaseAlertDialog.Root {...props} />
+  const { open, defaultOpen, onOpenChange, ...rest } = props
+  const [held, setHeld] = useState(defaultOpen ?? false)
+  const host = useDrawerHost(open ?? held)
+  return (
+    <DrawerHostContext value={host}>
+      <BaseAlertDialog.Root
+        {...rest}
+        open={open ?? held}
+        onOpenChange={(next, details) => {
+          onOpenChange?.(next, details)
+          if (open === undefined && !details.isCanceled) setHeld(next)
+        }}
+      />
+    </DrawerHostContext>
+  )
 }
 
 /**
@@ -378,27 +400,30 @@ export function AlertDialogContent({
   children,
   ...props
 }: AlertDialogContentProps): ReactElement {
+  const host = useContext(DrawerHostContext)
   return (
     <ControlScopeProvider value={null}>
-      <BaseAlertDialog.Portal>
-        <BaseAlertDialog.Backdrop forceRender className={SCRIM} />
-        <BaseAlertDialog.Viewport className={VIEWPORT}>
-          <BaseAlertDialog.Popup
-            {...props}
-            data-slot="alert-dialog-content"
-            className={cn(alertDialogContentVariants(), className)}
-          >
-            <div className="flex flex-col gap-1">
-              <DialogTitle>{title}</DialogTitle>
-              {description === undefined ? null : (
-                <DialogDescription>{description}</DialogDescription>
+      <BaseAlertDialog.Portal {...(host !== null && { container: host })}>
+        <div ref={raiseOverDrawer} className="contents">
+          <BaseAlertDialog.Backdrop forceRender className={SCRIM} />
+          <BaseAlertDialog.Viewport className={VIEWPORT}>
+            <BaseAlertDialog.Popup
+              {...props}
+              data-slot="alert-dialog-content"
+              className={cn(alertDialogContentVariants(), className)}
+            >
+              <div className="flex flex-col gap-1">
+                <DialogTitle>{title}</DialogTitle>
+                {description === undefined ? null : (
+                  <DialogDescription>{description}</DialogDescription>
+                )}
+              </div>
+              {children === undefined ? null : (
+                <div className="flex justify-end gap-2">{children}</div>
               )}
-            </div>
-            {children === undefined ? null : (
-              <div className="flex justify-end gap-2">{children}</div>
-            )}
-          </BaseAlertDialog.Popup>
-        </BaseAlertDialog.Viewport>
+            </BaseAlertDialog.Popup>
+          </BaseAlertDialog.Viewport>
+        </div>
       </BaseAlertDialog.Portal>
     </ControlScopeProvider>
   )

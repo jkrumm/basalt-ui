@@ -96,7 +96,7 @@ describe('defineOverlays + OverlayHost', () => {
     const overlays = make()
     render(<OverlayHost overlays={overlays} />)
     act(() => overlays.open('logs:filter'))
-    expect(document.querySelector('[data-slot="sheet-content"]')).not.toBeNull()
+    expect(document.querySelector('[data-name="sheet-content"]')).not.toBeNull()
     expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull()
   })
 

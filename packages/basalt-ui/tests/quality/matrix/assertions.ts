@@ -234,8 +234,11 @@ export async function reducedMotion(page: Page): Promise<void> {
       )
     })
   const all = await running()
-  for (const slot of ['dialog-trigger', 'sheet-trigger']) {
-    const trigger = page.locator(`[data-slot="${slot}"]:visible`).first()
+  for (const [slot, selector] of [
+    ['dialog-trigger', '[data-slot="dialog-trigger"]'],
+    ['sheet-trigger', '[data-name="sheet-trigger"]'],
+  ]) {
+    const trigger = page.locator(`${selector}:visible`).first()
     if ((await trigger.count()) === 0) continue
     await trigger.click()
     await page.waitForTimeout(150)

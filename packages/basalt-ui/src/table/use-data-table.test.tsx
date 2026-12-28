@@ -784,7 +784,7 @@ describe('detail bound to a field', () => {
             expect(screen.getByRole('complementary', { name: /./ }).textContent).toContain(
               'Project 2 body',
             )
-            expect(document.querySelector('[data-slot="sheet-content"]') === null).toBe(true)
+            expect(document.querySelector('[data-name="sheet-content"]') === null).toBe(true)
           },
         })
       })
@@ -810,7 +810,7 @@ describe('detail bound to a field', () => {
     render(<Bare />)
     await settle({
       until: () =>
-        expect(document.querySelector('[data-slot="sheet-content"]')?.textContent).toContain(
+        expect(document.querySelector('[data-name="sheet-content"]')?.textContent).toContain(
           'Project 2 body',
         ),
     })

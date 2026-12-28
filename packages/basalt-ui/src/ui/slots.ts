@@ -92,7 +92,7 @@ export const SLOTS = {
     'native-select',
   ],
   separator: ['separator'],
-  sheet: ['sheet-trigger', 'sheet-content', 'sheet-title', 'sheet-close'],
+  sheet: ['drawer-trigger', 'drawer-content', 'drawer-title', 'drawer-close'],
   skeleton: ['skeleton', 'spinner'],
   slider: ['slider'],
   'smart-input': ['smart-input'],
@@ -225,6 +225,12 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   },
   separator: {
     separator: 'separator',
+  },
+  sheet: {
+    'sheet-trigger': 'drawer-trigger',
+    'sheet-content': 'drawer-content',
+    'sheet-title': 'drawer-title',
+    'sheet-close': 'drawer-close',
   },
   slider: {
     slider: 'slider',

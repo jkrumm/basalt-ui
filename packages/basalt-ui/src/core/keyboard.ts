@@ -44,8 +44,8 @@ export function keyboardCanOpen(): boolean {
 /**
  * While a text field has focus under a coarse pointer, `<html>` carries `data-keyboard`; the shell
  * hides its bottom bar on the attribute so the bar steps out of the keyboard's way. Nothing else
- * moves: the browser scrolls the focused field into view, and a Sheet is handled by Base UI's
- * `Drawer.VirtualKeyboardProvider`. (A bottom padding by the keyboard's height was tried and
+ * moves: the browser scrolls the focused field into view, and a Sheet ends above the keyboard by UI
+ * SDK's `--keyboard-inset` on the drawer's viewport. (A bottom padding by the keyboard's height was tried and
  * removed: iOS does not resize the layout viewport, so the padding showed as an empty block above
  * the keyboard.) The attribute is written to the element, not to React state: a keystroke re-renders
  * nothing.

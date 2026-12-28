@@ -1,0 +1,5 @@
+kind: Breaking
+body: '`Sheet` and the phone navigation tray run on UI SDK''s drawer: `[data-slot="sheet-*"]` is now `[data-name="sheet-*"]`, `data-swiping` is `data-dragging` and some `Sheet` props are gone. `basalt-ui migrate --from 3.69.0 --profile <profile>` lists what to change.'
+time: 2026-12-28T16:22:29.353708+01:00
+custom:
+    Issues: "12577"

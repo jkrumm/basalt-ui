@@ -51,7 +51,7 @@ function Subject({
 
 const row = (n: number): HTMLElement =>
   document.querySelectorAll<HTMLElement>('tbody tr')[n] as HTMLElement
-const sheet = (): HTMLElement | null => document.querySelector('[data-slot="sheet-content"]')
+const sheet = (): HTMLElement | null => document.querySelector('[data-name="sheet-content"]')
 
 describe('neither detail nor onRowActivate', () => {
   test('a row tap opens a sheet titled by the identity, listing every column with its value', async () => {
@@ -60,7 +60,7 @@ describe('neither detail nor onRowActivate', () => {
     fireEvent.click(row(0))
     await settled()
     const panel = sheet() as HTMLElement
-    expect(panel.querySelector('[data-slot="sheet-title"]')?.textContent).toBe('Alpha')
+    expect(panel.querySelector('[data-name="sheet-title"]')?.textContent).toBe('Alpha')
     const labels = [...panel.querySelectorAll('dt')].map((dt) => dt.textContent)
     expect(labels).toEqual(['Name', 'Amount (EUR)', 'State'])
     expect(panel.textContent).toContain('Open')
@@ -70,7 +70,7 @@ describe('neither detail nor onRowActivate', () => {
     render(<Subject />)
     fireEvent.keyDown(row(1), { key: 'Enter' })
     await settled()
-    expect(sheet()?.querySelector('[data-slot="sheet-title"]')?.textContent).toBe('Beta')
+    expect(sheet()?.querySelector('[data-name="sheet-title"]')?.textContent).toBe('Beta')
   })
 })
 
@@ -131,7 +131,7 @@ describe('an editable record', () => {
   }
   const detail = (r: Row): ReactElement => <Edit key={r.id} name={r.name} />
   const title = (): string | null | undefined =>
-    sheet()?.querySelector('[data-slot="sheet-title"]')?.textContent
+    sheet()?.querySelector('[data-name="sheet-title"]')?.textContent
   const input = (): HTMLInputElement => screen.getByRole('textbox', { name: 'Name' })
 
   test('another row waits until the reader discards the edits', async () => {
@@ -176,7 +176,7 @@ describe('onRowActivate and the Details door', () => {
     })
     await settled()
     expect(onRowActivate).not.toHaveBeenCalled()
-    expect(sheet()?.querySelector('[data-slot="sheet-title"]')?.textContent).toBe('Beta')
+    expect(sheet()?.querySelector('[data-name="sheet-title"]')?.textContent).toBe('Beta')
     expect(sheet()?.textContent).toContain('Done')
   })
 

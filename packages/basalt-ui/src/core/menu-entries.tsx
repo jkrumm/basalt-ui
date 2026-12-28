@@ -290,5 +290,8 @@ function SearchList({
 
 /** The field takes the focus as its submenu opens, after UI SDK has placed it. */
 function focusOnMount(input: HTMLInputElement | null): void {
-  if (input !== null) requestAnimationFrame(() => input.focus())
+  // a list sheet holds the focus itself, which leaves the on-screen keyboard down until a tap
+  if (input !== null && input.closest('[data-list-sheet]') === null) {
+    requestAnimationFrame(() => input.focus())
+  }
 }

@@ -50,8 +50,8 @@ const PANELS: readonly {
   {
     name: 'sheet',
     frame: { guard: 'sheet' },
-    panel: '[data-slot="sheet-content"]',
-    close: '[data-slot="sheet-content"] [data-panel="close"]',
+    panel: '[data-name="sheet-content"]',
+    close: '[data-name="sheet-content"] [data-panel="close"]',
   },
   {
     name: 'dock',
@@ -74,8 +74,8 @@ const PANELS: readonly {
   {
     name: 'overlay sheet',
     frame: { guard: 'overlay-sheet' },
-    panel: '[data-slot="sheet-content"]',
-    close: '[data-slot="sheet-content"] [data-panel="close"]',
+    panel: '[data-name="sheet-content"]',
+    close: '[data-name="sheet-content"] [data-panel="close"]',
   },
 ]
 

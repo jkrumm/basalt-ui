@@ -84,7 +84,7 @@ layout('Dock over the shell at 1440', () => {
         inert: document.querySelector('[inert]') !== null,
         // Drawn ones only: the section bar keeps its closed tray's backdrop in the DOM, `hidden`.
         scrim: [
-          ...document.querySelectorAll('[data-slot="sheet-content"], [role="presentation"]'),
+          ...document.querySelectorAll('[data-name="sheet-content"], [role="presentation"]'),
         ].some((el) => el.getClientRects().length > 0),
       }),
       { x: dock.left - 20, y: dock.top + 200, main: MAIN },

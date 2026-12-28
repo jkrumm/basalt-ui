@@ -1691,6 +1691,39 @@
       }
     },
     {
+      "id": "ui-sheet-change-details",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/sheet#Sheet",
+      "to": "the second argument of onOpenChange and the state a render function reads are UI SDK's",
+      "manual": true,
+      "note": "only for an app that reads them: isCanceled is canceled, reason has UI SDK words (close-press, escape-key, outside-press, swipe)",
+      "verify": "tsc on the callbacks"
+    },
+    {
+      "id": "ui-sheet-starting-style",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/sheet#SheetContent",
+      "to": "the sheet and its scrim never carry data-starting-style: style the entry with @starting-style (Tailwind starting:)",
+      "manual": true,
+      "note": "only for an app that styles a sheet's entry itself",
+      "verify": "open the sheet and watch its entry"
+    },
+    {
+      "id": "ui-sheet-native-button",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/sheet#SheetTrigger",
+      "to": "SheetTrigger and SheetClose take no nativeButton: a render element keeps its own semantics",
+      "manual": true,
+      "note": "delete the prop where you pass it",
+      "verify": "tsc: no nativeButton on the part"
+    },
+    {
       "id": "ui-sheet-present",
       "since": "3.0.0",
       "kind": "renamed-prop",
@@ -2628,6 +2661,55 @@
       "to": "none: UI SDK names its popups",
       "note": "drop the key from the app's catalogue",
       "verify": "tsc: the key is not in BasaltMessages"
+    },
+    {
+      "id": "ui-sheet-handle",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/sheet#Sheet.handle",
+      "to": "controller",
+      "note": "a detached trigger takes a UI SDK controller",
+      "verify": "tsc: a Sheet with handle does not compile"
+    },
+    {
+      "id": "ui-sheet-actions-ref",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/sheet#Sheet.actionsRef",
+      "to": "controller",
+      "note": "open and close through the controller, or hold `open`",
+      "verify": "tsc: a Sheet with actionsRef does not compile"
+    },
+    {
+      "id": "ui-sheet-trigger-id",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/sheet#Sheet.triggerId",
+      "to": "none: UI SDK reads the trigger that opened it",
+      "note": "delete the prop",
+      "verify": "tsc: a Sheet with triggerId does not compile"
+    },
+    {
+      "id": "ui-sheet-default-trigger-id",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/sheet#Sheet.defaultTriggerId",
+      "to": "none: UI SDK reads the trigger that opened it",
+      "note": "delete the prop",
+      "verify": "tsc: a Sheet with defaultTriggerId does not compile"
+    },
+    {
+      "id": "ui-base-drawer",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "removed",
+      "from": "basalt-ui/ui/base-drawer#Drawer.Root",
+      "to": "Drawer, DrawerContent and DrawerTitle from the same module, which are UI SDK's parts",
+      "note": "only an ejected primitive imports it; UI SDK has no Portal, Popup or Viewport part"
     }
   ],
   "tokens": {
@@ -2846,6 +2928,106 @@
       "since": "3.69.0",
       "from": "data-popup-open on a popover trigger",
       "to": "data-open"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"sheet-content\"]",
+      "to": "[data-name=\"sheet-content\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"sheet-trigger\"]",
+      "to": "[data-name=\"sheet-trigger\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"sheet-title\"]",
+      "to": "[data-name=\"sheet-title\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"sheet-close\"]",
+      "to": "[data-name=\"sheet-close\"]"
+    },
+    {
+      "since": "next",
+      "from": "data-slot=\"shell-phone-sheet\"",
+      "to": "data-name=\"shell-phone-sheet\""
+    },
+    {
+      "since": "next",
+      "from": "data-swiping",
+      "to": "data-dragging"
+    },
+    {
+      "since": "next",
+      "from": "data-swipe-direction",
+      "to": "data-side"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-snap-point-offset",
+      "to": "none: UI SDK moves the sheet itself, and the snap it rests at is data-snap-point"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-swipe-movement-x",
+      "to": "none: UI SDK moves the sheet itself (--drawer-progress is how far out it is)"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-swipe-movement-y",
+      "to": "none: UI SDK moves the sheet itself (--drawer-progress is how far out it is)"
+    },
+    {
+      "since": "next",
+      "from": "data-base-ui-swipe-ignore",
+      "to": "data-drawer-no-drag"
+    },
+    {
+      "since": "next",
+      "from": "data-nested-drawer-open",
+      "to": "data-nested-open"
+    },
+    {
+      "since": "next",
+      "from": "data-nested-drawer-swiping",
+      "to": "none: the drawer under a dragged one carries no mark of the drag"
+    },
+    {
+      "since": "next",
+      "from": "data-swipe-dismiss",
+      "to": "none: a sheet that leaves carries data-ending-style, however it was closed"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-height",
+      "to": "none: UI SDK's drawer writes no such variable"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-frontmost-height",
+      "to": "none: UI SDK's drawer writes no such variable"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-keyboard-inset",
+      "to": "--keyboard-inset"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-swipe-progress",
+      "to": "--drawer-progress"
+    },
+    {
+      "since": "next",
+      "from": "--drawer-swipe-strength",
+      "to": "none: UI SDK's drawer writes no such variable"
+    },
+    {
+      "since": "next",
+      "from": "--nested-drawers",
+      "to": "--drawer-stack"
     }
   ],
   "rules": []
