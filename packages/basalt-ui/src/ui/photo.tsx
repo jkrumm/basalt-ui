@@ -32,6 +32,8 @@ export type PhotoProps = Omit<
    * so give it phrasing content where the picture sits in a paragraph.
    */
   fallback?: ReactNode | 'none'
+  /** The picture did not load, also when it failed before the page hydrated. A new `src` tries again. */
+  onFail?: () => void
 }
 
 /**
@@ -63,6 +65,7 @@ function PhotoBox({
   loading = 'lazy',
   fit = 'cover',
   fallback,
+  onFail,
   className,
   ...props
 }: PhotoProps): ReactElement | null {
@@ -73,6 +76,10 @@ function PhotoBox({
   if (!showsImage && fallback === 'none') return null
   const named = alt !== ''
   const node = fallback === undefined || fallback === 'none' ? undefined : fallback
+  const fail = (failed: string): void => {
+    setSeen({ src: failed, state: 'failed' })
+    onFail?.()
+  }
   const natural = fit === 'natural'
   const picture = showsImage && (
     <img
@@ -86,10 +93,11 @@ function PhotoBox({
       draggable={false}
       ref={(img) => {
         if (!img || state !== undefined || url === undefined || !img.complete) return
-        setSeen({ src: url, state: img.naturalWidth > 0 ? 'loaded' : 'failed' })
+        if (img.naturalWidth > 0) setSeen({ src: url, state: 'loaded' })
+        else fail(url)
       }}
       onLoad={() => url !== undefined && setSeen({ src: url, state: 'loaded' })}
-      onError={() => url !== undefined && setSeen({ src: url, state: 'failed' })}
+      onError={() => url !== undefined && fail(url)}
       className={cn(
         'transition-opacity',
         natural ? 'block h-auto max-w-full' : 'absolute inset-0 size-full object-cover',

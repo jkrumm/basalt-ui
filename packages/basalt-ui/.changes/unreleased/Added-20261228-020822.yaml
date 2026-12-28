@@ -1,0 +1,5 @@
+kind: Added
+body: 'A `Composer` attachment with a `preview` URL now shows a thumbnail in its chip. `files.onPreviewError` reports a preview that fails to load. `Photo` gains `onFail` for the same.'
+time: 2026-12-28T02:08:22.947081+01:00
+custom:
+    Issues: "12429"

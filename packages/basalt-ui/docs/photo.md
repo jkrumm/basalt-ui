@@ -31,6 +31,7 @@ Photo(props: PhotoProps): ReactElement | null
   loading?: "lazy" | "eager"  // Default `lazy`: the browser fetches the image when it nears the viewport
   fit?: "cover" | "natural"  // `cover` (default) fills the box of `className` and crops
   fallback?: ReactNode  // What stands in when there is no picture, or `none` to draw nothing
+  onFail?: () => void  // The picture did not load, also when it failed before the page hydrated
 ```
 
 ## Slots

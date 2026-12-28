@@ -17,8 +17,8 @@
  *
  * With `files.value` the list is the app's, for files that upload before the send: the box gives
  * each new `File` to `onFiles`, draws every entry with its state, and holds the send while one is
- * uploading or has failed. The entries are plain data, so they persist beside the draft. It uploads
- * nothing itself.
+ * uploading or has failed. The entries are plain data, so they persist beside the draft; one with a
+ * `preview` URL draws it as a thumbnail. It uploads nothing itself.
  *
  * Mentions: `@` typed at a word start (or the `@` button) opens the list engine's rows for the text
  * after it, grouped and from a loader alike, in a popover at the caret. Focus stays in the textarea:
@@ -48,6 +48,7 @@ import { useMessages } from '../core/messages/use-messages'
 import type { IconComponent } from '../core/ports'
 import { Button } from '../ui/button'
 import { FileUpload } from '../ui/file-upload'
+import { Photo } from '../ui/photo'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { caretRect } from './caret'
 import {
@@ -109,6 +110,8 @@ export type ComposerAttachment = {
   status?: 'uploading' | 'ready' | 'failed'
   /** Why it failed, printed under the chips. */
   error?: string
+  /** A picture's URL, drawn as a thumbnail in its chip; the file glyph stands in if it fails to load. */
+  preview?: string
 }
 
 type ComposerFileLimits = {
@@ -124,7 +127,7 @@ type ComposerFileLimits = {
  */
 export type ComposerFiles = ComposerFileLimits &
   (
-    | { value?: never; onFiles?: never; onRemove?: never; onRetry?: never }
+    | { value?: never; onFiles?: never; onRemove?: never; onRetry?: never; onPreviewError?: never }
     | {
         value: readonly ComposerAttachment[]
         /** New files that passed the limits; a second copy of a listed one is not recognized. */
@@ -132,6 +135,8 @@ export type ComposerFiles = ComposerFileLimits &
         onRemove: (id: string) => void
         /** Turns on the retry button of a failed file. */
         onRetry?: (id: string) => void
+        /** A `preview` did not load, as an expired URL: give the entry a new one to try again. */
+        onPreviewError?: (id: string) => void
       }
   )
 
@@ -187,6 +192,7 @@ function pickable<Value>(rows: readonly ListRow<Value>[]): ListOption<Value>[] {
  * A message box: a growing textarea over a footer of add, mention, model and send. Text, mentions
  * and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
  * takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
+ * An entry's `preview` URL is drawn as a thumbnail; `onPreviewError` names one that did not load.
  *
  * @useWhen a person writes a message that is sent: a chat prompt, a reply, a mail body
  * @neverWhen the text is a field of a form that saves with the form (use Textarea), or a search box (use Input)
@@ -528,9 +534,24 @@ export function Composer<Value = unknown>({
             <li
               key={file.id}
               data-state={file.status ?? 'ready'}
-              className={cn(CHIP, attached && 'max-w-72 data-[state=failed]:border-bad')}
+              className={cn(
+                CHIP,
+                attached && 'max-w-72 data-[state=failed]:border-bad',
+                file.preview && 'h-10 pl-1',
+              )}
             >
-              <FileGlyph />
+              {file.preview ? (
+                <Photo
+                  src={file.preview}
+                  alt=""
+                  loading="eager"
+                  fallback={<FileGlyph />}
+                  className="size-8 shrink-0 rounded-chip"
+                  onFail={() => fileRules?.onPreviewError?.(file.id)}
+                />
+              ) : (
+                <FileGlyph />
+              )}
               <span className="min-w-0 truncate">{file.name}</span>
               {file.status === 'uploading' && (
                 <span className="shrink-0 text-muted-foreground">{t('ai.composerUploading')}</span>

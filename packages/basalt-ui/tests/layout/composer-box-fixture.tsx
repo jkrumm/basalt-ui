@@ -10,13 +10,18 @@ const FIGURES = [
   { id: 'margin', label: 'Gross margin by product group, second quarter' },
 ]
 
+// A 4:3 picture as a data URL, so the thumbnail has something to crop.
+const PICTURE = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="teal"/><circle cx="20" cy="15" r="9" fill="gold"/></svg>',
+)}`
+
 function Fixture(): ReactElement {
   // One unsent text per chat: the box is keyed by the chat, so each keeps its own.
   const [drafts, setDrafts] = useState({ a: '', b: '' })
   const [chat, setChat] = useState<'a' | 'b'>('a')
   const [ids, setIds] = useState(FIGURES.map((f) => f.id))
   const [attached, setAttached] = useState<readonly ComposerAttachment[]>([
-    { id: '1', name: 'receipt.png' },
+    { id: '1', name: 'receipt.png', preview: PICTURE },
     { id: '2', name: 'a-long-photo-name-from-the-camera-roll.png', status: 'uploading' },
     { id: '3', name: 'whiteboard.png', status: 'failed', error: 'The upload timed out.' },
   ])

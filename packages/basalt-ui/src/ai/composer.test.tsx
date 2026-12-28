@@ -3,7 +3,7 @@
  * while streaming, and mentions picked from a grouped async list and returned as data.
  */
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { useState } from 'react'
 import type { ListItems } from '../core/list/options'
 import { settle } from '../../tests/support/settle'
@@ -282,6 +282,41 @@ describe('Composer — a file list the app keeps', () => {
     expect(sent).toEqual([{ text: '', mentions: [], files: [], about: [] }])
     expect(chips('composer-files')).toEqual(['ready.png'])
     expect(log).toEqual([])
+  })
+
+  test('a preview is drawn in its chip, and one that fails falls back and is reported', () => {
+    // happy-dom loads nothing and calls every image complete; a real one is pending until it errors.
+    const complete = spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(false)
+    const log: string[] = []
+    setup({
+      files: {
+        ...files([
+          { id: 'p', name: 'shot.png', preview: 'https://example.com/shot.png' },
+          list[0]!,
+        ]),
+        onPreviewError: (id: string) => log.push(`preview ${id}`),
+      },
+    })
+    const pictures = document.querySelectorAll('[data-slot="composer-files"] img')
+    expect(pictures.length).toBe(1)
+    expect(pictures[0]?.getAttribute('src')).toBe('https://example.com/shot.png')
+    fireEvent.error(pictures[0]!)
+    expect(log).toEqual(['preview p'])
+    expect(document.querySelector('[data-slot="composer-files"] img')).toBeNull()
+    expect(chips('composer-files')).toEqual(['shot.png', 'ready.png'])
+    complete.mockRestore()
+  })
+
+  test('a preview that had already failed when the box mounted is reported too', () => {
+    const log: string[] = []
+    // happy-dom calls every image complete with no width, as one that failed before hydration is.
+    setup({
+      files: {
+        ...files([{ id: 'p', name: 'shot.png', preview: 'https://example.com/gone.png' }]),
+        onPreviewError: (id: string) => log.push(`preview ${id}`),
+      },
+    })
+    expect(log).toContain('preview p')
   })
 
   test('paste and drop reach onFiles, counted against the app’s list', () => {
