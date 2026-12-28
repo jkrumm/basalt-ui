@@ -120,7 +120,6 @@ const EXEMPT: Exemption[] = [
   { file: 'ui/sheet.tsx', text: 'rejected', reason: 'a promise status, not text' },
   { file: 'ui/tree.tsx', text: 'use no memo', reason: 'the React Compiler directive' },
   { file: 'ui/tree.tsx', text: 'count', reason: 'a discriminant of a badge union' },
-  { file: 'ui/slots.ts', text: 'tooltip', reason: 'a slot name' },
   { file: 'ui/card.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'page/page-bar.tsx', text: 'title', reason: 'a prop name' },
   { file: 'page/page-bar.tsx', text: 'pill', reason: 'an element type' },

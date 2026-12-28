@@ -42,7 +42,7 @@ export const buttonGroupVariants = cva(`isolate items-stretch ${STACK}`, {
     // Stacked, every button takes the group's width: an icon button gives up its square for the column.
     orientation: {
       horizontal: `flex-row ${FUSE_X}`,
-      vertical: `flex-col ${FUSE_Y} ${DIVIDE_Y} [&>*]:w-auto`,
+      vertical: `flex-col ${FUSE_Y} ${DIVIDE_Y} [&>*:not([popover])]:w-auto`,
     },
     fill: { true: 'flex w-full', false: 'inline-flex' },
   },

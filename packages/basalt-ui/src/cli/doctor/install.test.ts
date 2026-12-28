@@ -46,6 +46,7 @@ const NOT_FOR_SITES: Record<string, string> = {
   'overlay-sheet': INTERNAL,
   'password-input': UNMEASURED,
   photo: UNMEASURED,
+  'popup-anchor': INTERNAL,
   'popup-size-vars': INTERNAL,
   'radio-values': INTERNAL,
   'form-values': INTERNAL,

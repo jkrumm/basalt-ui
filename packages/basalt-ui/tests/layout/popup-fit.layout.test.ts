@@ -54,7 +54,7 @@ type Kind = {
   sub?: string
   minWidth?: number
   gutter?: number
-  /** The open popup of a part that is not a Base UI one, which carries no `data-side`. */
+  /** The open popup of a part basalt places itself, which carries no `data-side`. */
   popup?: string
 }
 const KINDS: Kind[] = [
@@ -100,8 +100,12 @@ async function openPopup(page: LayoutPage, kind: Kind, pos: string): Promise<voi
   )
   await page.raw.waitForSelector(TRIGGER)
   await page.settle()
-  if (kind.open === 'focus') await page.raw.focus(TRIGGER)
-  else if (kind.open === 'hover') await page.raw.hover(TRIGGER)
+  if (kind.open === 'focus') {
+    // UI SDK opens on focus a key brought, not on focus from code
+    await page.raw.focus(TRIGGER)
+    await page.raw.keyboard.press('Shift+Tab')
+    await page.raw.keyboard.press('Tab')
+  } else if (kind.open === 'hover') await page.raw.hover(TRIGGER)
   else await page.raw.click(TRIGGER)
   if (kind.open === 'type') await page.raw.keyboard.press('ArrowDown')
   await page.raw.waitForSelector(kind.popup ?? '[data-side]', { timeout: 4000 })
@@ -139,7 +143,7 @@ async function offenders(page: LayoutPage, gutter = 8, popup?: string): Promise<
         const box = `[${Math.round(r.left)}, ${Math.round(r.top)}, ${Math.round(r.right)}, ${Math.round(r.bottom)}] in ${vw}x${vh}`
         if (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5)
           problems.push(`${name} leaves the window ${box}`)
-        // The shared positioner keeps an 8 px gutter to every edge (core/popup-position).
+        // The shared positioner keeps an 8 px gutter to every edge (core/popup-place).
         else if (
           r.left < gutter - 0.5 ||
           r.right > vw - gutter + 0.5 ||
@@ -186,6 +190,17 @@ layout('every popup fits the window', () => {
           expect(failures).toEqual([])
         }, 60_000)
       }
+
+      // the panel is a child of the field's control box, which stretches its children
+      test('a DatePicker in a FormField keeps the width of its calendar', async () => {
+        const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+        await openPopup(page, { name: 'form-date-picker', open: 'click' }, 'left')
+        const width = await page.raw.evaluate(
+          () =>
+            document.querySelector('[data-slot="popover-content"]')!.getBoundingClientRect().width,
+        )
+        expect(width).toBeLessThan(300)
+      })
 
       test('the check reports a seeded offender', async () => {
         const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')

@@ -10,8 +10,8 @@ slots: [popover-trigger, popover-content]
 
 # Popover
 
-A floating panel anchored to its trigger on Base UI: click or Enter opens it, Escape and an
-outside click close it, focus moves in and returns, and it is always portalled above the page.
+A floating panel anchored to its trigger on UI SDK: click or Enter opens it, Escape and an
+outside click close it, focus moves in and returns, and it opens in the top layer above the page.
 Open state stays with the caller (`open`/`onOpenChange`) or the trigger. Works with no provider.
 
 ## Props
@@ -30,22 +30,24 @@ The element that opens a `Popover`. It carries no look of its own: pass `render=
 `openOnHover` (with `delay` and `closeDelay`) opens the panel on hover as well as on press.
 
 ```ts
-PopoverTrigger({ className, ...props }: PopoverTriggerProps): ReactElement
+PopoverTrigger({ openOnHover, delay, closeDelay, className, ...props }: PopoverTriggerProps): ReactElement
   className?: string  // Layout only (`w-96`, `mt-2`)
 ```
 
 ### `PopoverContent`
 
-The panel, portalled and positioned by Base UI. It must be named: pass `aria-label` or
+The panel, drawn in the top layer and positioned by UI SDK. It must be named: pass `aria-label` or
 `aria-labelledby`, or a missing name fails to type-check. `finalFocus` and `initialFocus` name
 where focus goes when it closes and opens.
 
 ```ts
-PopoverContent({ anchor, side, align, sideOffset, alignOffset, collisionAvoidance, container, className, children, ...props }: PopoverContentProps): ReactElement
+PopoverContent({ anchor, side, align, sideOffset, alignOffset, initialFocus, finalFocus, onKeyDown, className, children, ...props }: PopoverContentProps): ReactElement
   // either aria-label or aria-labelledby
   aria-label: string
   className?: string  // Layout only (`w-96`, `mt-2`)
-  container?: HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null> | null  // Where the panel renders
+  anchor?: RefObject<Element | null> | SdkAnchor | null  // An element, a selector, a point, a virtual rect, or a ref to an element
+  initialFocus?: boolean | RefObject<HTMLElement | null> | SdkInitialFocus  // Where focus goes when it opens: a ref, an element, a selector, a function, or `false`
+  finalFocus?: boolean | RefObject<HTMLElement | null> | SdkFinalFocus  // Where focus goes when it closes
   aria-labelledby: string
 ```
 
@@ -57,5 +59,5 @@ No variant axes.
 
 ## Slots
 
-- `popover-trigger`
-- `popover-content`
+- `popover-trigger`, `data-name="popover-trigger"`
+- `popover-content`, `data-name="popover-content"`

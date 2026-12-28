@@ -8,8 +8,7 @@ import type { Format } from '../format'
  * `base.number.decrease` and `base.number.increase` a `NumberField`'s step buttons,
  * `base.matrix.all`, `base.matrix.allForRow` and
  * `base.matrix.allForColumn` the toggles of a `CheckboxMatrix`,
- * `base.popup.menu`, `base.popup.tooltip` and `base.popup.list` the landmark around an open menu,
- * tooltip or option list, and `base.popup.list` also names the dialog a searchable `Select` or a
+ * `base.popup.list` the landmark around an open option list, which also names the dialog a searchable `Select` or a
  * `ModelPicker` opens. A `CopyButton`, a chip's remove
  * button and the `SwatchPicker` panel read `common.*` (`common.copyNamed` orders a `CopyButton`'s name).
  */
@@ -20,8 +19,6 @@ export type BaseMessages = Record<
   | 'base.number.decrease'
   | 'base.number.increase'
   | 'base.matrix.all'
-  | 'base.popup.menu'
-  | 'base.popup.tooltip'
   | 'base.popup.list',
   string
 > &
@@ -37,8 +34,6 @@ export const base = {
   'base.number.decrease': 'Decrease',
   'base.number.increase': 'Increase',
   'base.matrix.all': 'All',
-  'base.popup.menu': 'Menu popup',
-  'base.popup.tooltip': 'Tooltip',
   'base.popup.list': 'List popup',
   'base.matrix.allForRow': (_f, row) => `All for ${row}`,
   'base.matrix.allForColumn': (_f, column) => `${column} for every row`,

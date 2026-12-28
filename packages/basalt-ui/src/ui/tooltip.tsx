@@ -1,11 +1,18 @@
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip'
+import {
+  Tooltip as SdkTooltip,
+  TooltipContent as SdkTooltipContent,
+  TooltipTrigger as SdkTooltipTrigger,
+} from '@ui-sdk/react/tooltip'
 import { cva } from 'class-variance-authority'
 import { useContext, useEffect, useRef, useState } from 'react'
-import type { MouseEvent, PointerEvent, ReactElement } from 'react'
+import type { ComponentProps, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { usePopupLandmark } from '../core/popup-landmark'
-import { POPUP_POSITIONER, POPUP_POSITIONER_CLASS } from '../core/popup-position'
+import { POPUP_GUTTER, TOP_LAYER, useShownWhile } from '../core/popup-place'
 import { TipClockContext } from '../core/rich-tooltip'
+import { inheritPopupSizes } from './popup-size-vars'
+
+// Before the first UI SDK popup of the page registers them.
+inheritPopupSizes()
 
 /**
  * The `Tooltip` cva table: a one-line label on the popup surface, never wider than 20 rem. It is
@@ -21,8 +28,14 @@ export const tooltipVariants = cva(
 export { RichTooltip, preloadRichTooltip } from '../core/rich-tooltip'
 export type { RichTooltipProps } from '../core/rich-tooltip'
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const tooltipParts = ['tooltip', 'rich-tooltip'] as const
+/**
+ * Each part's `data-name` to the `data-slot` of its element. Read by the generator for `SLOTS` and
+ * `UI_SDK_PARTS`.
+ */
+export const tooltipParts = {
+  tooltip: 'tooltip-content',
+  'rich-tooltip': 'rich-tooltip',
+} as const
 
 /** How long a touch holds before the label of an icon-only control shows, in ms. */
 const LONG_PRESS_MS = 500
@@ -31,11 +44,13 @@ const TOUCH_SHOW_MS = 2500
 /** A touch that travels further than this is a scroll, not a press. */
 const LONG_PRESS_SLOP = 10
 
-export type TooltipProps = Pick<
-  BaseTooltip.Root.Props,
-  'open' | 'defaultOpen' | 'onOpenChange' | 'disabled'
-> &
-  Pick<BaseTooltip.Positioner.Props, 'side' | 'align' | 'sideOffset'> & {
+type SdkRootProps = ComponentProps<typeof SdkTooltip>
+type SdkContentProps = ComponentProps<typeof SdkTooltipContent>
+
+export type TooltipProps = Pick<SdkRootProps, 'defaultOpen' | 'onOpenChange' | 'disabled'> &
+  Pick<SdkContentProps, 'side' | 'align' | 'sideOffset'> & {
+    /** Holds it open or closed; `undefined` leaves it to hover, focus and touch. */
+    open?: boolean | undefined
     /** The text. A string, so it can never hold anything a touch or screen-reader user cannot reach. */
     label: string
     /** The element the label names; it receives the hover and focus handlers. Give it a visible focus. */
@@ -49,10 +64,11 @@ export type TooltipProps = Pick<
   }
 
 /**
- * A short label on a trigger, on Base UI: it opens on hover after `delay` and on keyboard focus at
- * once, closes on Escape, blur or leave, and is always portalled above the page. The label is a
- * string and a visual aid only: it is not the trigger's accessible name, so an icon-only button
- * keeps its own `aria-label`. Works with no provider.
+ * A short label on a trigger, on UI SDK: it opens on hover after `delay` and on keyboard focus at
+ * once, closes on Escape, blur, press or leave, and opens in the top layer above the page. While
+ * another tooltip is open, or was a moment ago, the next opens at once. The label is a string and a
+ * visual aid: an icon-only button keeps its own `aria-label` as its name, and the open label
+ * describes a trigger named otherwise. Works with no provider.
  *
  * On touch there is no hover. A trigger that draws its own text (a button with a visible label)
  * does nothing; one that carries the only name of an icon shows the label on a long press (half a
@@ -87,48 +103,45 @@ export function Tooltip({
   const [pressed, setPressed] = useState(false)
   // A tip inside a TooltipGroup opens at once and records its close for the group's rich tips.
   const clock = useContext(TipClockContext)
-  const landmark = usePopupLandmark('base.popup.tooltip')
   const press = useLongPress(() => setPressed(true))
   useEffect(() => {
     if (!pressed) return undefined
     const timer = setTimeout(() => setPressed(false), TOUCH_SHOW_MS)
     return () => clearTimeout(timer)
   }, [pressed])
+  const open = controlled ?? (hovered || pressed)
+  const [shown, closed] = useShownWhile(open)
+  // The same words as the trigger's own name would be read twice as its description.
+  const sameName = (children.props as { 'aria-label'?: string })['aria-label'] === label
   return (
-    <BaseTooltip.Root
+    <SdkTooltip
       {...root}
-      open={controlled ?? (hovered || pressed)}
+      {...(sameName && { type: 'label' as const })}
+      open={open}
+      delay={clock ? 0 : delay}
+      {...(closeDelay !== undefined && { closeDelay })}
       onOpenChange={(next, details) => {
         setHovered(next)
         if (!next) clock?.closed()
         if (!next) setPressed(false)
         onOpenChange?.(next, details)
       }}
+      onOpenChangeComplete={closed}
     >
-      <BaseTooltip.Trigger
-        render={children}
-        delay={clock ? 0 : delay}
-        {...(closeDelay !== undefined && { closeDelay })}
-        {...press}
-      />
-      <BaseTooltip.Portal {...landmark}>
-        <BaseTooltip.Positioner
+      <SdkTooltipTrigger render={children} {...press} />
+      {shown && (
+        <SdkTooltipContent
           {...(side !== undefined && { side })}
           {...(align !== undefined && { align })}
-          {...POPUP_POSITIONER}
           sideOffset={sideOffset}
-          className={POPUP_POSITIONER_CLASS}
+          collisionPadding={POPUP_GUTTER}
+          data-name="tooltip"
+          className={cn(TOP_LAYER, tooltipVariants(), className)}
         >
-          <BaseTooltip.Popup
-            data-slot="tooltip"
-            role="tooltip"
-            className={cn(tooltipVariants(), className)}
-          >
-            {label}
-          </BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
-    </BaseTooltip.Root>
+          {label}
+        </SdkTooltipContent>
+      )}
+    </SdkTooltip>
   )
 }
 

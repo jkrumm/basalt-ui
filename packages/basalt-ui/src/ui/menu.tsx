@@ -22,6 +22,8 @@ import { cn } from '../core/cn'
 import { MenuCloseContext } from '../core/menu-close'
 import { ControlScopeProvider } from '../core/control-scope'
 import { inFlow } from '../core/in-flow'
+import { POPUP_GUTTER, stopEscape, TOP_LAYER } from '../core/popup-place'
+import { anchorFrom, focusFrom } from './popup-anchor'
 import { ListSheet } from './list-sheet'
 import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
@@ -189,13 +191,6 @@ const RadioDisabledContext = createContext(false)
 const ROOM_BESIDE = 240
 
 /**
- * A menu draws where its trigger stands (a table head, a cell), in the browser's top layer: the
- * text styles of that place stop at its edge, and the browser's popover box comes off it.
- */
-const TOP_LAYER =
-  'z-overlay m-0 text-start font-normal tracking-normal whitespace-normal normal-case text-foreground'
-
-/**
  * A menu with an `anchor` has no trigger to hand focus to its list, and UI SDK focuses the popup
  * itself for a pointer open. Move focus onto the first enabled row once the popup is on screen, the
  * way a keyboard open does.
@@ -205,29 +200,6 @@ function focusFirstItem(popup: HTMLElement | null): void {
   requestAnimationFrame(() => {
     popup.querySelector<HTMLElement>('[role^="menuitem"]:not([data-disabled])')?.focus()
   })
-}
-
-/** A ref as an anchor is a rect read on every check; anything else UI SDK takes as it is. */
-function anchorFrom(anchor: NonNullable<MenuPlacement['anchor']>): SdkAnchor {
-  if (typeof anchor !== 'object' || !('current' in anchor)) return anchor
-  return { getBoundingClientRect: () => anchor.current?.getBoundingClientRect() ?? new DOMRect() }
-}
-
-function finalFocusFrom(
-  finalFocus: NonNullable<MenuContentProps['finalFocus']>,
-): SdkFinalFocus | undefined {
-  if (finalFocus === false) return 'none'
-  if (finalFocus === true) return undefined
-  if (typeof finalFocus !== 'object' || !('current' in finalFocus)) return finalFocus
-  return () => finalFocus.current
-}
-
-/**
- * UI SDK closes a menu from its own content, and a dialog or sheet around it listens on the
- * document for the same key: Escape stops here.
- */
-function stopEscape(event: { key: string; stopPropagation(): void }): void {
-  if (event.key === 'Escape') event.stopPropagation()
 }
 
 function Glyph({ d, className }: { d: string; className?: string }): ReactElement {
@@ -335,7 +307,7 @@ export function MenuContent({
   // UI SDK names a menu by its trigger; the sheet around it then takes the same name
   const [labelledBy, setLabelledBy] = useState<string | null>(null)
   const sheetList = useRef<HTMLDivElement>(null)
-  const returns = finalFocus === undefined ? undefined : finalFocusFrom(finalFocus)
+  const returns = finalFocus === undefined ? undefined : focusFrom<SdkFinalFocus>(finalFocus)
   const focus = returns === undefined ? {} : { finalFocus: returns }
   const keys = (event: Parameters<NonNullable<SdkContentProps['onKeyDown']>>[0]): void => {
     onKeyDown?.(event)
@@ -387,12 +359,12 @@ export function MenuContent({
     <ControlScopeProvider value={null}>
       <SdkMenuContent
         data-name="menu-content"
-        collisionPadding={8}
+        collisionPadding={POPUP_GUTTER}
         align="center"
         {...props}
         {...focus}
         {...(anchor !== undefined &&
-          anchor !== null && { anchor: anchorFrom(anchor), ref: focusFirstItem })}
+          anchor !== null && { anchor: anchorFrom<SdkAnchor>(anchor), ref: focusFirstItem })}
         sideOffset={sideOffset}
         onKeyDown={keys}
         className={cn(TOP_LAYER, menuContentVariants(), className)}
@@ -612,7 +584,7 @@ export function MenuSub({
   ) : (
     <SdkMenuSubContent
       data-name="menu-content"
-      collisionPadding={8}
+      collisionPadding={POPUP_GUTTER}
       {...(below && { side: 'bottom' })}
       {...(sideOffset !== undefined && { sideOffset })}
       alignOffset={alignOffset}

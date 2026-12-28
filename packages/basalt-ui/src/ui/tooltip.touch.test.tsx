@@ -10,7 +10,7 @@ afterEach(() => {
 
 /** Moves the faked clock: the long press and the label's own time run on it. */
 const pass = (ms: number): void => act(() => void jest.advanceTimersByTime(ms))
-const popup = (): Element | null => document.querySelector('[data-slot="tooltip"]')
+const popup = (): Element | null => document.querySelector('[data-slot="tooltip-content"]')
 
 function touch(
   el: Element,

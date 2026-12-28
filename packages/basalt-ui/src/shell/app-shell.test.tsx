@@ -359,7 +359,7 @@ describe('AppShell in the client', () => {
     act(() => runs.focus())
     await settle({
       until: () =>
-        expect(document.querySelector('[data-slot="tooltip"]')?.textContent).toBe(
+        expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(
           'RunsEvery run of the pipeline',
         ),
     })
@@ -374,7 +374,7 @@ describe('AppShell in the client', () => {
     fireEvent.pointerOver(home, { pointerType: 'mouse' })
     fireEvent.focus(home)
     await settle()
-    expect(document.querySelector('[data-slot="tooltip"]')).toBeNull()
+    expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull()
     ;(window as unknown as Happy).happyDOM.setViewport({ width: 1024, height: 768 })
   })
 })

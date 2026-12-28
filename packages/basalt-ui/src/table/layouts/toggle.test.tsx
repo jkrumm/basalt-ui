@@ -71,7 +71,8 @@ describe('the layout toggle', () => {
       await hover(item)
       await settle({ until: () => expect(screen.getByRole('tooltip').textContent).toBe(name) })
       act(() => {
-        fireEvent.pointerLeave(item, { pointerType: 'mouse' })
+        // jsdom boxes are empty, so a leave at 0,0 reads as still on the way to the popup
+        fireEvent.pointerLeave(item, { pointerType: 'mouse', clientX: 500, clientY: 500 })
         fireEvent.mouseLeave(item)
       })
       await settle({
