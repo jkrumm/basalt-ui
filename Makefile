@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-dry retain-output sync-self regen merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -437,6 +437,11 @@ regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md,
 	@cd apps/playground && ./node_modules/.bin/basalt-ui tokens:css --accents violet,rose,orange,green,teal --out src/accents.css > /dev/null
 	@cd apps/expression && ./node_modules/.bin/basalt-ui tokens:css --accents violet,rose,orange,green,teal --out src/accents.css > /dev/null
 	@git status --short
+
+# `factory land` runs this after each rebase and commits what it changed among the `merge=generated` files of .gitattributes
+merge-regenerate:
+	@bun install --frozen-lockfile >/dev/null
+	@$(MAKE) --no-print-directory regen
 
 # A lead runs this right before it merges its pull request: PR CI green for the exact HEAD, generated files in sync, master not moved under it.
 merge-guard: ## Refuse unless PR CI is green for HEAD, generated files are in sync and master did not move under the branch (MERGE_GUARD_ARGS=--wait waits for the head's CI first)

@@ -15,6 +15,9 @@ pre-commit:
     isolated-basalt-ui:
       run: |
         STAGED=$(git diff --cached --name-only)
+        # a commit of generated files alone (factory land's "regenerate after rebase") may span both
+        WRITTEN=$(git diff --cached --name-only | git check-attr --stdin merge | grep -v -E ': merge: generated(-blocks)?$' | head -1)
+        [ -z "$WRITTEN" ] && exit 0
         HAS_BASALT=$(echo "$STAGED" | grep -q '^packages/basalt-ui/' && echo 1 || echo 0)
         HAS_OTHER=$(echo "$STAGED" | grep -v '^packages/basalt-ui/' | grep -v '^\.oxlintrc\.json$' | grep -v '^tests/' | grep -v '^bunfig\.toml$' | grep -v '^package\.json$' | grep -v '^bun\.lock$' | grep -v '^$' | head -1)
         if [ "$HAS_BASALT" = "1" ] && [ -n "$HAS_OTHER" ]; then
