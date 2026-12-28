@@ -143,7 +143,7 @@ layout('DataTable group', () => {
 })
 
 layout('DataTable group and fields cards', () => {
-  test('at 390 a closed group is one line with a currency, and the summary ends where the sums do', async () => {
+  test('at 390 a short group is one line, a long value stays whole, and every sum ends where the total does', async () => {
     const page = await open(PHONE)
     const m = await page.raw.evaluate(() => {
       const root = document.querySelector('[data-testid="tg-phone"]')!
@@ -155,7 +155,11 @@ layout('DataTable group and fields cards', () => {
           row.querySelector('[data-slot="table-group-reduce"]')!,
         ].map(box)
         const unit = row.querySelector('[data-figure-unit]')!
+        const label = row.querySelector<HTMLElement>('[data-slot="table-group-label"]')!
         return {
+          cut: label.scrollWidth - label.clientWidth,
+          // the value keeps the tick's line, whatever its length
+          besideTick: parts[1]!.top < parts[0]!.bottom,
           // one line: every part crosses one horizontal line, left to right without overlap
           oneLine:
             Math.max(...parts.map((r) => r.top)) < Math.min(...parts.map((r) => r.bottom)) &&
@@ -169,8 +173,11 @@ layout('DataTable group and fields cards', () => {
       return { groups, footerEnd: box(item).right, footerHeight: box(item.closest('tr')!).height }
     })
     expect(m.groups.length).toBe(2)
+    // Travel fits beside its sum; the long category takes the line and its five-digit sum the next.
+    expect(m.groups.map((group) => group.oneLine)).toEqual([true, false])
     for (const group of m.groups) {
-      expect(group.oneLine).toBe(true)
+      expect(group.cut).toBeLessThanOrEqual(0)
+      expect(group.besideTick).toBe(true)
       expect(group.inside).toBe(true)
       expect(group.currency).toContain('EUR')
       expect(Math.abs(group.end - m.footerEnd)).toBeLessThanOrEqual(1)
