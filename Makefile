@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-astro-bytes check-site-bytes check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-astro-bytes check-site-bytes slot-astro-bytes slot-site-bytes check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -192,6 +192,13 @@ check-gates-built:
 
 # The byte budgets of `check-fast` (scripts/byte-budgets.ts picks them and takes their slots): what CI's `astro-matrix` and
 # `site` jobs judge, without pictures. Each builds what it measures, so a step host needs the package's dist alone.
+# Each budget read in its host test slot: byte-budgets.ts calls these, so the slot's name is the declared step's.
+slot-astro-bytes:
+	@$(call slot,astro-bytes) $(MAKE) --no-print-directory check-astro-bytes ASTRO_PARTS=$(ASTRO_PARTS)
+
+slot-site-bytes:
+	@$(call slot,site-bytes) $(MAKE) --no-print-directory check-site-bytes
+
 check-astro-bytes: browser-shell
 	@out="$$(bun --filter @basalt-ui/playground-astro build 2>&1)" || { echo "$$out"; exit 1; }
 	@bun apps/playground-astro/scripts/measure.ts --bytes $(if $(filter-out all,$(ASTRO_PARTS)),--parts $(ASTRO_PARTS))
