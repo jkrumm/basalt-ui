@@ -1,5 +1,0 @@
-kind: Added
-body: 'A stacked `BarList` row takes a sentence per part (`partDetails`, by series key). It prints under the track when the part is pointed at, or stepped to with Left and Right. A screen reader reads it with the parts.'
-time: 2026-12-27T20:16:17.559289+01:00
-custom:
-    Issues: "12295"

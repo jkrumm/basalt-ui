@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A menu `SwatchPicker` inside a `Field` takes the disabled state and the name of its field: its trigger is disabled, and its hidden input submits under the field name.'
-time: 2026-12-28T03:34:46.000000+01:00
-custom:
-    Issues: "12438"

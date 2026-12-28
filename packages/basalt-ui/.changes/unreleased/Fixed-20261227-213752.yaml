@@ -1,5 +1,0 @@
-kind: Fixed
-body: On a narrow chart, a vertical reference line now breaks around the y labels inside the plot instead of striking through them.
-time: 2026-12-27T21:37:52.075734+01:00
-custom:
-    Issues: "12375"

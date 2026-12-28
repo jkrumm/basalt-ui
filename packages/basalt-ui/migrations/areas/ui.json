@@ -4,7 +4,7 @@
   "rows": [
     {
       "id": "ui-button-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/button#Button.nativeButton",
       "to": "none: render={<a />}, a router Link and render={<label />} keep their semantics by themselves",
@@ -14,7 +14,7 @@
     },
     {
       "id": "ui-toolbar-button-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/toolbar#ToolbarButton.nativeButton",
       "to": "none: a rendered link or element keeps its semantics by itself",
@@ -24,7 +24,7 @@
     },
     {
       "id": "ui-pressable-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/button#Pressable.nativeButton",
       "to": "none: a rendered link or element keeps its semantics by itself",
@@ -34,7 +34,7 @@
     },
     {
       "id": "ui-copy-button-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/copy-button#CopyButton.nativeButton",
       "to": "none: a rendered link or element keeps its semantics by itself",
@@ -44,7 +44,7 @@
     },
     {
       "id": "ui-segmented-item-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "removed-prop",
       "from": "basalt-ui/ui/segmented#SegmentedItem.nativeButton",
       "to": "none: a rendered link or element keeps its semantics by itself",
@@ -54,7 +54,7 @@
     },
     {
       "id": "ui-tabs-focus-props",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/tabs#TabsList",
       "to": "TabsList no longer takes activateOnFocus and loopFocus: set activation=\"automatic\" and loop on Tabs",
@@ -65,7 +65,7 @@
     },
     {
       "id": "ui-tabs-selected-state",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/tabs#TabsTrigger",
       "to": "a selected tab marks data-selected, no longer data-active",
@@ -76,7 +76,7 @@
     },
     {
       "id": "ui-document-tabs-selected-state",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/document-tabs#DocumentTabs",
       "to": "a selected document tab marks data-selected, no longer data-active",
@@ -87,7 +87,7 @@
     },
     {
       "id": "ui-tabs-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/tabs#TabsTrigger",
       "to": "TabsTrigger takes no nativeButton: a render element keeps its own semantics",
@@ -98,7 +98,7 @@
     },
     {
       "id": "ui-accordion-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/accordion#AccordionTrigger",
       "to": "AccordionTrigger takes no nativeButton: a render element keeps its own semantics",
@@ -109,7 +109,7 @@
     },
     {
       "id": "ui-collapsible-native-button",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/collapsible#CollapsibleTrigger",
       "to": "CollapsibleTrigger takes no nativeButton: a render element keeps its own semantics",
@@ -120,7 +120,7 @@
     },
     {
       "id": "ui-tabs-change-details",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/tabs#Tabs",
       "to": "the second argument of onValueChange and the state a render function reads are UI SDK's",
@@ -131,7 +131,7 @@
     },
     {
       "id": "ui-accordion-change-details",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/accordion#Accordion",
       "to": "the second argument of onValueChange and an item's onOpenChange is UI SDK's",
@@ -142,7 +142,7 @@
     },
     {
       "id": "ui-collapsible-change-details",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/collapsible#Collapsible",
       "to": "the second argument of onOpenChange is UI SDK's",
@@ -153,7 +153,7 @@
     },
     {
       "id": "ui-accordion-focus-props",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/accordion#Accordion",
       "to": "Accordion takes no loopFocus and orientation, which Base UI had stopped acting on for arrow keys",
@@ -175,7 +175,7 @@
     },
     {
       "id": "ui-toast-region",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/toast",
       "to": "ToastViewport takes a UI SDK toaster and renders each toast through its children function; Toast is used inside it",
@@ -1815,7 +1815,7 @@
     },
     {
       "id": "ui-meter-strip-name",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/meter",
       "to": "data-name=\"meter\" on a segments or parts meter; a scale meter keeps data-slot=\"meter\"",
@@ -1826,7 +1826,7 @@
     },
     {
       "id": "ui-tabs-initial-change",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/tabs#Tabs",
       "to": "onValueChange is no longer called for the first tab an uncontrolled Tabs shows on its own",
@@ -1837,7 +1837,7 @@
     },
     {
       "id": "ui-tabs-click-prevented",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/tabs#TabsTrigger",
       "to": "preventDefault in your onClick on TabsTrigger now cancels its own action",
@@ -1848,7 +1848,7 @@
     },
     {
       "id": "ui-accordion-click-prevented",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/accordion#AccordionTrigger",
       "to": "preventDefault in your onClick on AccordionTrigger now cancels its own action",
@@ -1859,7 +1859,7 @@
     },
     {
       "id": "ui-collapsible-click-prevented",
-      "since": "next",
+      "since": "3.68.0",
       "kind": "manual",
       "from": "basalt-ui/ui/collapsible#CollapsibleTrigger",
       "to": "preventDefault in your onClick on CollapsibleTrigger now cancels its own action",
@@ -1870,7 +1870,7 @@
     },
     {
       "id": "ui-select-actionsRef",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/select#Select.actionsRef",
@@ -1879,7 +1879,7 @@
     },
     {
       "id": "ui-select-inputRef",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/select#Select.inputRef",
@@ -1888,7 +1888,7 @@
     },
     {
       "id": "ui-select-highlightItemOnHover",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/select#Select.highlightItemOnHover",
@@ -1897,7 +1897,7 @@
     },
     {
       "id": "ui-select-onItemHighlighted",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/select#Select.onItemHighlighted",
@@ -1906,7 +1906,7 @@
     },
     {
       "id": "ui-select-details",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/select",
@@ -1917,7 +1917,7 @@
     },
     {
       "id": "ui-select-parts-props",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/select",
@@ -1928,7 +1928,7 @@
     },
     {
       "id": "ui-select-parts-export",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/select#selectParts",
@@ -1939,7 +1939,7 @@
     },
     {
       "id": "ui-select-test-shims",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/select",
@@ -1950,7 +1950,7 @@
     },
     {
       "id": "ui-choice-button",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/checkbox",
@@ -1961,7 +1961,7 @@
     },
     {
       "id": "ui-choice-details",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/slider",
@@ -1972,7 +1972,7 @@
     },
     {
       "id": "ui-choice-group-member",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/checkbox",
@@ -1983,7 +1983,7 @@
     },
     {
       "id": "ui-combobox-item-slot",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox",
@@ -1994,7 +1994,7 @@
     },
     {
       "id": "ui-combobox-list-slots",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox#ComboboxContent",
@@ -2005,7 +2005,7 @@
     },
     {
       "id": "ui-combobox-marks",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui",
@@ -2016,7 +2016,7 @@
     },
     {
       "id": "ui-combobox-box",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox#ComboboxInput",
@@ -2027,7 +2027,7 @@
     },
     {
       "id": "ui-combobox-state",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox#ComboboxTrigger",
@@ -2038,7 +2038,7 @@
     },
     {
       "id": "ui-combobox-inputRef",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.inputRef",
@@ -2047,7 +2047,7 @@
     },
     {
       "id": "ui-combobox-actionsRef",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.actionsRef",
@@ -2056,7 +2056,7 @@
     },
     {
       "id": "ui-combobox-highlightItemOnHover",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.highlightItemOnHover",
@@ -2065,7 +2065,7 @@
     },
     {
       "id": "ui-combobox-openOnInputClick",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.openOnInputClick",
@@ -2074,7 +2074,7 @@
     },
     {
       "id": "ui-combobox-virtualized",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.virtualized",
@@ -2083,7 +2083,7 @@
     },
     {
       "id": "ui-combobox-grid",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.grid",
@@ -2092,7 +2092,7 @@
     },
     {
       "id": "ui-combobox-filteredItems",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.filteredItems",
@@ -2101,7 +2101,7 @@
     },
     {
       "id": "ui-combobox-inline",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/combobox#Combobox.inline",
@@ -2110,7 +2110,7 @@
     },
     {
       "id": "ui-combobox-parts-props",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox",
@@ -2121,7 +2121,7 @@
     },
     {
       "id": "ui-combobox-details",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox#Combobox.onValueChange",
@@ -2132,7 +2132,7 @@
     },
     {
       "id": "ui-combobox-escape",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox#Combobox.keepOnEscape",
@@ -2143,7 +2143,7 @@
     },
     {
       "id": "ui-combobox-parts-export",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox#comboboxParts",
@@ -2154,7 +2154,7 @@
     },
     {
       "id": "ui-combobox-test-shims",
-      "since": "next",
+      "since": "3.68.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/combobox",
@@ -2197,68 +2197,68 @@
   "urls": [],
   "attrs": [
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "data-slot=\"copy-button\"",
       "to": "data-name=\"copy-button\""
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "data-slot=\"pressable\"",
       "to": "data-name=\"pressable\""
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "data-slot=\"segmented-item\"",
       "to": "data-name=\"segmented-item\""
     },
     {
       "from": "[data-slot=\"toast-viewport\"]",
-      "since": "next",
+      "since": "3.68.0",
       "to": "[data-slot=\"toast-region\"]"
     },
     {
       "from": "--toast-offset-y",
-      "since": "next",
+      "since": "3.68.0",
       "to": "--toast-offset"
     },
     {
       "from": "--toast-frontmost-height",
-      "since": "next",
+      "since": "3.68.0",
       "to": "--toast-front-height"
     },
     {
       "from": "--toast-swipe-movement-x",
-      "since": "next",
+      "since": "3.68.0",
       "to": "--toast-swipe-x"
     },
     {
       "from": "--toast-swipe-movement-y",
-      "since": "next",
+      "since": "3.68.0",
       "to": "--toast-swipe-y"
     },
     {
       "from": "[data-slot=\"tabs-trigger\"]",
-      "since": "next",
+      "since": "3.68.0",
       "to": "[data-slot=\"tabs-tab\"]"
     },
     {
       "from": "[data-slot=\"tabs-content\"]",
-      "since": "next",
+      "since": "3.68.0",
       "to": "[data-slot=\"tabs-panel\"]"
     },
     {
       "from": "[data-slot=\"accordion-content\"]",
-      "since": "next",
+      "since": "3.68.0",
       "to": "[data-slot=\"accordion-panel\"]"
     },
     {
       "from": "[data-slot=\"collapsible-content\"]",
-      "since": "next",
+      "since": "3.68.0",
       "to": "[data-slot=\"collapsible-panel\"]"
     },
     {
       "from": "data-panel-open",
-      "since": "next",
+      "since": "3.68.0",
       "to": "data-open"
     },
     {
@@ -2277,37 +2277,37 @@
       "to": "[data-variant] on the same elements"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "data-popup-open on [data-slot=\"select-trigger\"] of a Select with no search",
       "to": "data-open"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "[data-slot=\"option-row\"] in a Select with no search",
       "to": "[data-slot=\"select-item\"]"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "[data-slot=\"option-label\"] in a Select with no search",
       "to": "[data-slot=\"select-item-text\"]"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "[data-slot=\"option-group\"] in a Select with no search",
       "to": "[data-slot=\"select-group\"]"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "[data-slot=\"option-group-label\"] in a Select with no search",
       "to": "[data-slot=\"select-group-label\"]"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "[data-slot=\"quick-picks\"]",
       "to": "[data-name=\"quick-picks\"]"
     },
     {
-      "since": "next",
+      "since": "3.68.0",
       "from": "[data-slot=\"swatch-picker\"]",
       "to": "[data-name=\"swatch-picker\"]"
     }

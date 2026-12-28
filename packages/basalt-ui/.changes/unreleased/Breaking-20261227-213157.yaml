@@ -1,5 +1,0 @@
-kind: Breaking
-body: "Tabs, Accordion and Collapsible run on UI SDK: four part slots, `data-panel-open` and a tab's `data-active` are renamed, `nativeButton` and two `TabsList` focus props are gone. Run `basalt-ui migrate --from 3.67.1 --profile <profile>`."
-time: 2026-12-27T21:31:57.143332+01:00
-custom:
-    Issues: "12310"

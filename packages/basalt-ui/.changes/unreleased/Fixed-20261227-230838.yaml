@@ -1,5 +1,0 @@
-kind: Fixed
-body: The filter button of FilterSet is named Filter, the word it shows, so speech input can press it.
-time: 2026-12-27T23:08:38.126662+01:00
-custom:
-    Issues: "12385"

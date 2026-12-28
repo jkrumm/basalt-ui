@@ -1,5 +1,0 @@
-kind: Breaking
-body: '`Select` without a search field runs on UI SDK: `actionsRef`, `inputRef`, `highlightItemOnHover` and `onItemHighlighted` are gone, callbacks report UI SDK''s details, and tests that open one call `installDomShims()`. Run `basalt-ui migrate --from 3.67.1 --profile <profile>`.'
-time: 2026-12-27T21:16:28.234335+01:00
-custom:
-    Issues: "12309"

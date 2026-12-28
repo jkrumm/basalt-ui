@@ -1,3 +1,0 @@
-kind: Breaking
-body: 'Buttons, Segmented and Toolbar run on UI SDK: `nativeButton` is gone, and a copy button, a Pressable and a segmented item take UI SDK''s `data-slot` (select `data-name`): `basalt-ui migrate --from 3.67.1 --profile app`'
-time: 2026-12-27T21:22:26.37814+01:00
