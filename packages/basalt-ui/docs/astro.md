@@ -55,7 +55,7 @@ What a page ships:
 | header with menus, a theme switch, code blocks, tabs, an eager picture | the boot, their duties (5.9 kB, 2.3 kB gzip with the boot) | none |
 | an island | as above | React and Astro's runtime (71.5 kB gzip), then the island |
 
-The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records (a css row with `"scope": "page"` is left out: a sheet for one page, such as the accents of a campaign page, which that page imports itself, `import '../accents.css'` in its frontmatter, so its rules ship in that page's css only), then the
+The sheet is `basalt-ui/static.css`, then the token sheets `.basalt/manifest.json` records (a css row with `"scope": "page"` is left out: a sheet for one page, such as the accents of a campaign page, which that page imports itself, `import '../accents.css'` in its frontmatter, so its rules ship in that page's css only. In a monorepo, a row in another package is left out too: that sheet is that app's. A sheet in the site's own package, in no package below the manifest (a shared one) or in a workspace library the site depends on stays), then the
 `@source` lines of what the site's own imports reach (`basalt-ui/charts`, `basalt-ui/ui/dialog`, the MDX
 tags), so a dialog island brings the button it draws. A build lists the package files the named imports run, one
 line each, so an unused part of a subpath adds no CSS. The build also writes an `@source not` line for each part that `static.css` sources and no import runs, so an unused static part adds no CSS either. A static part imported from outside `src` and the workspace libraries gets no styling. The dev server lists the folders of the closure `basalt()`

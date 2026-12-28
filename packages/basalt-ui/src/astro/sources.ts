@@ -7,8 +7,8 @@
  * package, so a hoisted workspace install works the same. Written each run, only when the bytes change; `basaltAstro()`
  * injects it on every page.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, sep } from 'node:path'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { dirname, isAbsolute, join, relative, sep } from 'node:path'
 
 import {
   closureOf,
@@ -113,9 +113,41 @@ export function tokenRows(root: string): { dir: string; rows: TokenRow[] } {
   }
 }
 
-/** The css token sheets the manifest records for every page, absolute; a `scope: 'page'` row is the page's own import. */
-export function tokenSheets(root: string): string[] {
+const holds = (dir: string, path: string): boolean => {
+  const rel = relative(dir, path)
+  return rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel)
+}
+
+/** The nearest directory with a `package.json` at or above `from` and below `top`. */
+function packageBelow(top: string, from: string): string | undefined {
+  for (let dir = from; dir !== top && holds(top, dir); dir = dirname(dir))
+    if (existsSync(join(dir, 'package.json'))) return realpathSync(dir)
+  return undefined
+}
+
+/**
+ * The manifest's token rows that are the site's to read: all but those in another package of the
+ * monorepo. A sheet in the site's own package, in no package below the manifest (a shared one) or in a
+ * workspace library the site depends on stays; another app's sheet is that app's to import.
+ */
+export function siteTokenRows(root: string): { dir: string; rows: TokenRow[] } {
   const { dir, rows } = tokenRows(root)
+  if (rows.length === 0) return { dir, rows }
+  const site = realpathSync(root)
+  const libraries = new Set(workspaceLibraries(site))
+  return {
+    dir,
+    rows: rows.filter((row) => {
+      if (typeof row.out !== 'string') return true
+      const owner = packageBelow(dir, dirname(join(dir, row.out)))
+      return owner === undefined || libraries.has(owner) || holds(owner, site)
+    }),
+  }
+}
+
+/** The css token sheets the site puts on every page, absolute; a `scope: 'page'` row is the page's own import. */
+export function tokenSheets(root: string): string[] {
+  const { dir, rows } = siteTokenRows(root)
   return rows.flatMap((row) =>
     typeof row.out === 'string' && row.format === 'css' && row.scope !== 'page'
       ? [join(dir, row.out)]
