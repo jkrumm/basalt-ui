@@ -35,7 +35,7 @@ import {
 } from '../../../packages/basalt-ui/tests/support/test-browser'
 import { FAMILIES, MODES, PARTS } from '../src/parts/registry'
 import type { Mode } from '../src/parts/registry'
-import { breachedParts, budgetBreach, pageBreaches, zeroJsOf } from './matrix'
+import { breachedParts, budgetBreach, pageBreaches, pageFigures } from './matrix'
 import { readRaises, withRaises } from './raises'
 import type { MatrixRecord } from './matrix'
 import type { FamilyResult, ModeResult, PartResult, Picture, Results } from './results'
@@ -415,22 +415,15 @@ if (recorded) {
       const was = recorded.parts.find((p) => p.id === part.id)
       return was ? budgetBreach(was, modes) : []
     }),
-    ...pageBreaches(recorded, {
-      families: families.map((f) => ({
-        family: f.family,
-        parts: f.parts,
-        js: Object.fromEntries(MODES.map((m) => [m, f.modes[m].js])) as Record<Mode, number>,
-        css: f.modes.load.css,
-        cls: f.modes.load.cls,
-      })),
-      runtime: { js: baseline['load']!.js },
-      zeroJs: zeroJsOf([
-        ...partLoads.map((p) => p.modes.static),
-        ...families.map((f) => f.modes.static),
+    ...pageBreaches(
+      recorded,
+      pageFigures({
+        parts: partLoads,
+        families,
         index,
-        baseline['static']!,
-      ]),
-    }),
+        baseline: baseline as Results['baseline'],
+      }),
+    ),
   ]
   if (breaches.length) {
     for (const b of breaches) console.error(`astro-matrix: FAIL ${b}`)

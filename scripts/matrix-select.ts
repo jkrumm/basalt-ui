@@ -88,7 +88,7 @@ const ASTRO_RECORD = 'docs/v3/verdicts/astro-matrix.json'
 const ASTRO_RAISES = 'docs/v3/verdicts/astro-matrix-raises'
 
 /** The package files outside src that shape its dist (the `build` script of its package.json): the build config and the post-build rewrites. */
-const BUILD_SHAPE: readonly string[] = [
+export const BUILD_SHAPE: readonly string[] = [
   'packages/basalt-ui/package.json',
   'packages/basalt-ui/tsup.config.ts',
   'packages/basalt-ui/tsconfig.json',

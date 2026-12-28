@@ -4,18 +4,21 @@
  * part, family and island runtime) and basalt-ui.com's (apps/marketing/site-budgets.json). It measures what CI measures,
  * on the same code, without pictures, LCP or layout shift, and only when the branch can move a byte: the parts
  * `scripts/matrix-select.ts --astro` picks (every part for a source change of the package, whose sheets load on every page),
- * the site when it or the package's build inputs changed. Both run even when the first is red, so one run names every breach.
+ * the site when it, the package's source or build inputs, or the lockfile changed. Both run even when the first is red, so one run names every breach.
  *
  *   bun scripts/byte-budgets.ts [--base <ref>]   (default origin/master)
  */
 import { spawnSync } from 'node:child_process'
+import { BUILD_SHAPE } from './matrix-select'
 
 /** Paths whose change can move a byte of basalt-ui.com: the site, the package it is built on, the installed tree. */
-const SITE_INPUTS = /^(apps\/marketing\/|packages\/basalt-ui\/(src\/|package\.json$)|bun\.lock$)/
+const SITE_INPUTS = /^(apps\/marketing\/|packages\/basalt-ui\/src\/|bun\.lock$)/
 const NO_BYTES = /\.test\.tsx?$|\.md$/
 
 export function siteTouched(changed: readonly string[]): boolean {
-  return changed.some((file) => SITE_INPUTS.test(file) && !NO_BYTES.test(file))
+  return changed.some(
+    (file) => BUILD_SHAPE.includes(file) || (SITE_INPUTS.test(file) && !NO_BYTES.test(file)),
+  )
 }
 
 /** The make arguments of each budget read, from matrix-select's answer and the branch's changed files. */
