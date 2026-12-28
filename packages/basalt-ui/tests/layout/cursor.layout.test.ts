@@ -92,6 +92,12 @@ layout('the cursor law', () => {
       'the label of a Field around a read-only select',
       '[data-testid="field-select-readonly"] > label',
     ],
+    [
+      'the label of a Field around a read-only switch',
+      '[data-testid="field-switch-readonly"] > label',
+    ],
+    ['a read-only switch', '[data-testid="field-switch-readonly"] [role="switch"]'],
+    ['the label that wraps a read-only checkbox', '[data-testid="label-checkbox-readonly"]'],
   ]
   for (const [name, selector] of ARROW)
     test(`${name} shows the arrow`, async () => {

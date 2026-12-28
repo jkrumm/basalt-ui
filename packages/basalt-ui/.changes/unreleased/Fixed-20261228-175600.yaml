@@ -1,0 +1,5 @@
+kind: Fixed
+body: A read-only checkbox, radio or switch and its label show the arrow cursor, not the pointer.
+time: 2026-12-28T17:56:00.000000+01:00
+custom:
+    Issues: "12587"

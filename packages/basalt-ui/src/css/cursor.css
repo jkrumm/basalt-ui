@@ -6,7 +6,7 @@
  * arrow, so what acts on a click says so here: every enabled button, link, toggling summary, ARIA widget role,
  * the label of a checkbox, radio, switch or file input, a row or card that opens on click (`data-activatable`)
  * shows a pointer, and a draggable element a grab hand. Anything disabled shows `not-allowed`. What a click
- * would not change shows the arrow: the selected tab, the checked radio, the pressed item of a single-choice
+ * would not change shows the arrow: a read-only checkbox, radio or switch and its label, the selected tab, the checked radio, the pressed item of a single-choice
  * segmented control, the link to the current page, the label of a text field, a summary that does not toggle.
  * A text field keeps the UA's `text` and a resize edge its own resize cursor (set where the edge is drawn).
  * A `cursor-*` utility sits in a later layer and still wins, so a component states its cursor only where it
@@ -42,16 +42,17 @@
   [role='switch'],
   [data-activatable],
   label:has(
-    button,
-    input:is([type='checkbox'], [type='file']),
-    input[type='radio']:not(:checked),
-    [role='checkbox'],
-    [role='radio']:not([aria-checked='true']),
-    [role='switch']
-  ),
+      button,
+      input:is([type='checkbox'], [type='file']),
+      input[type='radio']:not(:checked),
+      [role='checkbox'],
+      [role='radio']:not([aria-checked='true']),
+      [role='switch']
+    ):not(:has(:is([role='checkbox'], [role='radio'], [role='switch'])[data-readonly])),
   [data-slot='field']:not(
       [data-disabled],
-      :has([role='radiogroup'], [role='group'], [data-slot='checkbox-matrix'])
+      :has([role='radiogroup'], [role='group'], [data-slot='checkbox-matrix']),
+      :has(:is([role='checkbox'], [role='radio'], [role='switch'])[data-readonly])
     ):has(
       input:is([type='checkbox'], [type='file']):enabled,
       [role='checkbox']:not([data-disabled]),
@@ -93,6 +94,9 @@
   [role='tab'][aria-selected='true'],
   [role='radio'][aria-checked='true'],
   input[type='radio']:checked,
+  [role='checkbox'][data-readonly],
+  [role='radio'][data-readonly],
+  [role='switch'][data-readonly],
   [aria-current='page'],
   [data-slot='segmented']:not([data-multiple]) [aria-pressed='true'],
   summary:not(details > summary:first-of-type)

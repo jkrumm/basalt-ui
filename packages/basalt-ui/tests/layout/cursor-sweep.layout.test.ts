@@ -156,6 +156,17 @@ describe('the cursor sweep fails what it must', () => {
     expect(await offend(labels)).toEqual([])
   })
 
+  test('a read-only switch and its label that show a pointer', async () => {
+    const field =
+      '<div data-slot="field"><label for="i">Sync</label><span role="switch" data-readonly>on</span><input id="i" type="checkbox" /></div>'
+    const found = await offend(field, "label,[role='switch']{cursor:pointer}")
+    expect(found.map((f) => f.detail).sort()).toEqual([
+      'a pointer on a read-only toggle',
+      'a pointer on the label of a read-only toggle',
+    ])
+    expect(await offend(field)).toEqual([])
+  })
+
   test('the pressed item of a single-choice segmented control, and of a multiple one', async () => {
     const group = (multiple: boolean): string =>
       `<div data-slot="segmented"${multiple ? ' data-multiple' : ''}><button aria-pressed="true">On</button><button aria-pressed="false">Off</button></div>`
