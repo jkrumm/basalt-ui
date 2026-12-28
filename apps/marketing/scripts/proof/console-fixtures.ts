@@ -1062,27 +1062,48 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
   ],
 };
 
-/** The answers, each parsed with the contract of the console checkout under `root`. */
-export async function consoleFixtures(
-  root: string,
-  answers: typeof ANSWERS = ANSWERS,
-): Promise<Map<string, unknown>> {
+/** A schema of the console's contract: parses a body, or throws on one it refuses. */
+export type Contract = Record<string, { parse: (data: unknown) => unknown } | undefined>;
+
+/** A fixture the contract does not parse: its path, the schema it names, and why. */
+export type Drift = { path: string; name: string; cause: unknown };
+
+/** The console's contract file in the checkout under `root`: another repo's, so only `loadContract` and the check read it. */
+export const contractFile = (root: string): string =>
+  join(root, "software-factory/packages/contract/src/index.ts");
+
+export async function loadContract(root: string): Promise<Contract> {
   // a computed path: the site's typecheck must not follow into another repo's source
-  const contract = (await import(
-    join(root, "software-factory/packages/contract/src/index.ts")
-  )) as Record<string, { parse: (data: unknown) => unknown } | undefined>;
-  return new Map(
-    Object.entries(answers).map(([path, [name, body]]) => {
-      const schema = contract[name];
-      if (schema === undefined) throw new Error(`proof: the contract has no ${name}`);
-      try {
-        schema.parse(body);
-      } catch (error) {
-        throw new Error(`proof: the fixture for ${path} is no ${name}`, { cause: error });
-      }
-      return [path, body];
-    }),
-  );
+  return (await import(contractFile(root))) as Contract;
+}
+
+/** Every answer the contract does not parse, or whose schema it lacks, in the order of `answers`. */
+export function drift(contract: Contract, answers: typeof ANSWERS = ANSWERS): Drift[] {
+  return Object.entries(answers).flatMap(([path, [name, body]]) => {
+    const schema = contract[name];
+    if (schema === undefined)
+      return [{ path, name, cause: new Error(`the contract has no ${name}`) }];
+    try {
+      schema.parse(body);
+      return [];
+    } catch (cause) {
+      return [{ path, name, cause }];
+    }
+  });
+}
+
+/** The answers, each parsed with the console's contract: one it refuses throws, named by its path and schema. */
+export function consoleFixtures(
+  contract: Contract,
+  answers: typeof ANSWERS = ANSWERS,
+): Map<string, unknown> {
+  const [first] = drift(contract, answers);
+  if (first !== undefined) {
+    throw new Error(`proof: the fixture for ${first.path} is no ${first.name}`, {
+      cause: first.cause,
+    });
+  }
+  return new Map(Object.entries(answers).map(([path, [, body]]) => [path, body]));
 }
 
 /** Answers every `/v1` call of the page; a path without a fixture gets a 404 and a line in `errors`. */

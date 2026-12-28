@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { type Facts, readFacts, writeFacts } from "./facts";
 import { ASSETS, mergePictures, problems, readProof } from "./proof";
 import { MAX_BYTES, SHOTS, expectedFiles } from "./proof/pictures";
-import { ANSWERS, consoleFixtures } from "./proof/console-fixtures";
+import { ANSWERS, type Contract, consoleFixtures, drift } from "./proof/console-fixtures";
 import { resolveSource, sourceRoot } from "./proof/sources";
 import { REPOS, stale, watchHash } from "./proof/stale";
 
@@ -74,14 +74,31 @@ test("a source build that fails leaves no worktree behind", async () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+// the contract is another repo's and drifts with it: `proof.ts --check` warns of that, so the unit suite reads this repo only
+const requiresHeadline: Contract = {
+  PulseModel: {
+    parse: (data) => {
+      if (typeof data !== "object" || data === null || !("headline" in data))
+        throw new Error("no headline");
+      return data;
+    },
+  },
+};
+const everything: Contract = new Proxy({}, { get: () => ({ parse: (data: unknown) => data }) });
+const pulse = { "/v1/pulse": ["PulseModel", { at: "2026-12-01T09:00:00.000Z" }] } as const;
 
-const contract = join(sourceRoot(), "software-factory/packages/contract/src/index.ts");
+test("a fixture the contract does not parse is drift, named by its path and schema", () => {
+  expect(drift(requiresHeadline, pulse).map(({ path, name }) => [path, name])).toEqual([
+    ["/v1/pulse", "PulseModel"],
+  ]);
+  expect(drift({}, pulse).map(({ name }) => name)).toEqual(["PulseModel"]);
+});
 
-// the contract is another repo's: without its checkout there is nothing to parse with
-test.skipIf(!existsSync(contract))("the Console fixtures parse with the contract", async () => {
-  expect([...(await consoleFixtures(sourceRoot())).keys()]).toEqual(Object.keys(ANSWERS));
-  const broken = { "/v1/pulse": ["PulseModel", { at: "2026-12-01T09:00:00.000Z" }] } as const;
-  await expect(consoleFixtures(sourceRoot(), broken)).rejects.toThrow("no PulseModel");
+test("the Console fixtures are served by name, and a refused one throws with its path and schema", () => {
+  expect([...consoleFixtures(everything).keys()]).toEqual(Object.keys(ANSWERS));
+  expect(() => consoleFixtures(requiresHeadline, pulse)).toThrow(
+    "the fixture for /v1/pulse is no PulseModel",
+  );
 });
 
 test("a picture that is gone, too big or unlisted is reported", () => {

@@ -34,8 +34,8 @@ The landing page shows only what two scripts wrote: `scripts/proof.ts` the pictu
 bun scripts/proof.ts            # build, then retake everything (needs the Playwright shell: make browser-shell)
 bun scripts/proof.ts --only <id>  # retake one picture; the other pictures and the rest of proof.json stay
 bun scripts/facts.ts            # write facts.json again (a running dev server picks it up): no build, no browser
-bun scripts/proof.ts --check    # the committed pictures and transcripts are whole, and a warning per stale picture
-bun scripts/proof.ts --check --strict  # a stale picture fails the run
+bun scripts/proof.ts --check    # the committed pictures and transcripts are whole, and a warning per stale picture and per console fixture the software-factory contract no longer parses
+bun scripts/proof.ts --check --strict  # a stale picture or a drifted console fixture fails the run
 bun scripts/proof.ts --stale    # retake only the pictures whose source changed
 ```
 
