@@ -14,6 +14,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
 import { RadioValues, useRadioGroupRoot } from './radio-values'
+import { useFieldBridgeRoot } from './field-bridge'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
 /**
@@ -216,6 +217,8 @@ export function SwatchPicker({
   className,
 }: SwatchPickerProps): ReactElement {
   const t = useMessages(baseMessages, common)
+  // A surrounding Field's name and disabled win, as on the inline grid and the other choice controls.
+  const field = useFieldBridgeRoot({ name, disabled })
   const [open, setOpen] = useState(false)
   const pick = () => {
     setOpen(false)
@@ -292,7 +295,7 @@ export function SwatchPicker({
     >
       <PopoverTrigger
         className={cn(buttonVariants({ variant: 'secondary' }), 'justify-start', className)}
-        disabled={disabled}
+        disabled={field.disabled}
         aria-invalid={invalid || undefined}
         aria-describedby={ariaDescribedBy}
         aria-labelledby={ariaLabelledBy}
@@ -309,8 +312,13 @@ export function SwatchPicker({
       >
         {grid}
       </PopoverContent>
-      {name !== undefined && (
-        <input type="hidden" name={name} value={picked?.value ?? ''} disabled={disabled} />
+      {field.name !== undefined && (
+        <input
+          type="hidden"
+          name={field.name}
+          value={picked?.value ?? ''}
+          disabled={field.disabled}
+        />
       )}
     </Popover>
   )
