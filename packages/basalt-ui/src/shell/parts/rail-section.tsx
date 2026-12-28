@@ -111,16 +111,18 @@ export function RailSectionView({
   const rowsId = useId()
   const labelId = useId()
   const rows = (
-    <div
+    <ul
       id={rowsId}
       data-slot="shell-rail-section-rows"
       data-folded={section.folded}
       className="flex flex-col gap-px data-[folded=true]:hidden @max-[120px]:data-[folded=true]:flex"
     >
       {section.rows.map((row) => (
-        <RailRowView key={row.id} row={row} />
+        <li key={row.id}>
+          <RailRowView row={row} />
+        </li>
       ))}
-    </div>
+    </ul>
   )
   const className = cn('flex flex-col', first ? 'mt-1.5' : 'mt-4')
   return (
