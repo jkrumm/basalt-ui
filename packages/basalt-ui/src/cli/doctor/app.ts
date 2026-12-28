@@ -29,6 +29,7 @@ import type { Manifest, Profile } from '../manifest'
 
 const SOURCE = /\.[cm]?[jt]sx?$/
 const HTML_HOSTS = /\.(?:html|[jt]sx)$/
+const HIDDEN_INPUT = /<input\b[^>]*\btype\s*=\s*\{?\s*['"]hidden['"]/
 const ROUTE_DEFAULTS = [
   'defaultErrorComponent',
   'defaultNotFoundComponent',
@@ -330,6 +331,20 @@ function trackedSources(ctx: Ctx, configs: readonly Source[]): string[] {
   })
 }
 
+/** The basalt controls that take `name` and submit their value in a native form themselves. */
+const NAMED_CONTROLS =
+  /from\s*['"]basalt-ui\/ui\/(?:checkbox|checkbox-matrix|radio-group|select|slider|swatch-picker|switch)['"]/
+
+/** A hidden input written beside a basalt control: the control takes `name` itself. A warning. */
+function hiddenFieldWarnings(sources: readonly Source[]): string[] {
+  return sources
+    .filter((s) => NAMED_CONTROLS.test(s.text) && HIDDEN_INPUT.test(tokenize(s.text).code))
+    .map(
+      (s) =>
+        `${s.file}: an <input type="hidden"> beside a basalt control; give the control \`name\` and it submits its value itself`,
+    )
+}
+
 const check12 = (name: string): Check => ({
   id: 12,
   name,
@@ -395,7 +410,7 @@ const check12 = (name: string): Check => ({
       )
       findings.push(...viteFindings(ctx, scoped, viteConfigs(ctx, viteRoots, notVite), appConfigs))
     }
-    const warnings: string[] = []
+    const warnings = hiddenFieldWarnings(allSources.filter((s) => HTML_HOSTS.test(s.file)))
     if (siteRoots.length > 0) {
       warnings.push(...(await utilityClashes(ctx, siteRoots, installedSheet(ctx))))
       findings.push(...siteFindings(ctx, siteRoots))

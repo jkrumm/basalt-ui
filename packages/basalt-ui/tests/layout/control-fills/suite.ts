@@ -159,7 +159,7 @@ export function controlFills(scheme: Scheme): void {
         await open('/ref/settings?section=appearance')
         await page.addStyleTag({
           content:
-            '[data-slot="field-control"]:has([data-slot="swatch-picker"]) { overflow: hidden }',
+            '[data-slot="field-control"]:has([data-name="swatch-picker"]) { overflow: hidden }',
         })
         const report: ControlReport = await page.evaluate(controlFindings)
         const outside = report.findings.filter((f) => f.kind === 'outside')

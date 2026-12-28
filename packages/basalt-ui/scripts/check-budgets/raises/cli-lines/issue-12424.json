@@ -1,0 +1,5 @@
+{
+  "by": 15,
+  "reason": "doctor check 12 warns about a hidden input written beside a basalt control, which now submits its own value.",
+  "repo": "basalt-ui"
+}

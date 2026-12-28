@@ -39,7 +39,10 @@ function Plans(props: { onChange?: (v: string) => void }): ReactElement {
 describe('radio-group module', () => {
   test('renders with no provider; every part carries data-slot and radioGroupParts lists them', () => {
     const { container } = render(<Plans />)
-    expect([...new Set(slots(container))].toSorted()).toEqual([...radioGroupParts].toSorted())
+    // The dot and the form inputs carry UI SDK's own slots.
+    expect([...new Set(slots(container))].toSorted()).toEqual(
+      [...Object.values(radioGroupParts), 'radio-indicator', 'radio-input'].toSorted(),
+    )
     expect(container.querySelector('[role="radiogroup"]')?.getAttribute('data-slot')).toBe(
       'radio-group',
     )
@@ -47,7 +50,7 @@ describe('radio-group module', () => {
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Plans />)
-    for (const part of radioGroupParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(radioGroupParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 
   test('the selected radio is the one tab stop (arrow keys are covered in the browser layout test)', () => {

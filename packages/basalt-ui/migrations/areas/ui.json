@@ -1947,6 +1947,39 @@
       "manual": true,
       "note": "only for tests that open a Select: its list is a popover, which jsdom hides without the shims",
       "verify": "run the tests"
+    },
+    {
+      "id": "ui-choice-button",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/checkbox",
+      "to": "a checkbox, radio and switch is a <button>, no longer a <span>",
+      "manual": true,
+      "note": "only for a test or a style that reads the tag or clicks by key: Space is the browser's click and Enter submits the form, as on a native checkbox, so a test fires a click on the control, never on its hidden input; a pointer test of a slider passes isPrimary",
+      "verify": "run the tests"
+    },
+    {
+      "id": "ui-choice-details",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/slider",
+      "to": "the change callbacks of checkbox, radio, switch and slider report UI SDK's details",
+      "manual": true,
+      "note": "only for a callback that reads its second argument: details.isCanceled is details.canceled and reason names are UI SDK's; the Base UI props nativeButton, inputRef, uncheckedValue and thumbCollisionBehavior are gone, and thumbAlignment takes center or edge",
+      "verify": "tsc"
+    },
+    {
+      "id": "ui-choice-group-member",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "from": "basalt-ui/ui/checkbox",
+      "to": "a box inside a CheckboxGroup takes its state from the group",
+      "manual": true,
+      "note": "only for a select-all inside a CheckboxGroup that sets checked or indeterminate: give it parent, and the group allValues",
+      "verify": "run the tests"
     }
   ],
   "tokens": {
@@ -2085,6 +2118,16 @@
       "since": "next",
       "from": "[data-slot=\"option-group-label\"] in a Select with no search",
       "to": "[data-slot=\"select-group-label\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"quick-picks\"]",
+      "to": "[data-name=\"quick-picks\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"swatch-picker\"]",
+      "to": "[data-name=\"swatch-picker\"]"
     }
   ],
   "rules": []

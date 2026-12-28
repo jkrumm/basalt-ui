@@ -16,12 +16,16 @@ const inputs = (root: ParentNode): HTMLInputElement[] => [
 describe('slider module', () => {
   test('renders with no provider; every part carries data-slot and sliderParts lists them', () => {
     const { container } = render(<Slider aria-label="Volume" defaultValue={30} />)
-    expect([...new Set(slots(container))].toSorted()).toEqual([...sliderParts].toSorted())
+    // The inner slots are UI SDK's own; `sliderParts` lists the public part.
+    const inner = ['control', 'indicator', 'input', 'thumb', 'thumb-input', 'track']
+    expect([...new Set(slots(container))].toSorted()).toEqual(
+      [...Object.values(sliderParts), ...inner.map((name) => `slider-${name}`)].toSorted(),
+    )
   })
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Slider aria-label="Volume" defaultValue={30} />)
-    for (const part of sliderParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(sliderParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 
   test('a number is one thumb, an array is two', () => {
@@ -93,6 +97,7 @@ describe('slider module', () => {
     const input = inputs(container)[0]!
     input.focus()
     fireEvent.keyDown(input, { key: 'ArrowRight' })
+    fireEvent.keyUp(input, { key: 'ArrowRight' })
     expect(changed.at(-1)).toBe(6)
     expect(committed.at(-1)).toBe(6)
   })

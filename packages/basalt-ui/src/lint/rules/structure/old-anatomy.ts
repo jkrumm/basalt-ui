@@ -156,6 +156,15 @@ const disclosure = oldNames({
   fixture: 'old-anatomy/disclosure.tsx',
 })
 
+/** The choice controls on UI SDK: the two groups that had a slot of their own take UI SDK's. */
+const choiceControls = oldNames({
+  id: 'choice-controls',
+  slots: ['quick-picks', 'swatch-picker'],
+  fix: 'Select data-name="quick-picks" or data-name="swatch-picker": both are a UI SDK radio group, so data-slot is "radio-group"',
+  next: 'Mark the element with an attribute of your own',
+  fixture: 'old-anatomy/choice-controls.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -165,6 +174,6 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip, toast, buttons, disclosure, selectOpen],
+    forms: [partSlot, meterStrip, toast, buttons, disclosure, selectOpen, choiceControls],
   },
 })

@@ -1,8 +1,8 @@
-import { Radio as BaseRadio } from '@base-ui/react/radio'
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
+import { Radio as UiRadio, RadioGroup as UiRadioGroup } from '@ui-sdk/react/radio'
 import { cva } from 'class-variance-authority'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFieldBridgeRoot } from './field-bridge'
 
 /**
  * The `QuickPicks` cva table: the pills in a wrapping row. A coarse pointer opens the rows up so the
@@ -23,7 +23,7 @@ const quickPickVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const quickPicksParts = ['quick-picks'] as const
+export const quickPicksParts = { 'quick-picks': 'radio-group' } as const
 
 export type QuickPick = {
   /** What the pick writes into the field it feeds. */
@@ -68,25 +68,27 @@ export function QuickPicks({
   className,
   ...names
 }: QuickPicksProps): ReactElement {
+  // Only the field's `disabled`: the pills are no control of the field, the input beside them is.
+  const root = useFieldBridgeRoot({ disabled })
   return (
-    <BaseRadioGroup
+    <UiRadioGroup
       {...names}
       value={value === undefined || !options.some((o) => o.value === value) ? null : value}
-      disabled={disabled ?? false}
-      onValueChange={(next) => onValueChange?.(String(next))}
-      data-slot="quick-picks"
+      disabled={root.disabled}
+      onValueChange={(next) => onValueChange?.(next ?? '')}
+      data-name="quick-picks"
       className={cn(quickPicksVariants(), className)}
     >
       {options.map((option) => (
-        <BaseRadio.Root
+        <UiRadio
           key={option.value}
           value={option.value}
           disabled={option.disabled ?? false}
           className={quickPickVariants()}
         >
           {option.label}
-        </BaseRadio.Root>
+        </UiRadio>
       ))}
-    </BaseRadioGroup>
+    </UiRadioGroup>
   )
 }

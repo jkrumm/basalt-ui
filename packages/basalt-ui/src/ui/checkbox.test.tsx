@@ -32,7 +32,11 @@ function Tags(): ReactElement {
 describe('checkbox module', () => {
   test('renders with no provider; every part carries data-slot and checkboxParts lists them', () => {
     const { container } = render(<Tags />)
-    expect([...new Set(slots(container))].toSorted()).toEqual([...checkboxParts].toSorted())
+    // The inner slots are UI SDK's own; `checkboxParts` lists the public parts.
+    const inner = ['checkbox-group-input', 'checkbox-indicator', 'checkbox-input']
+    expect([...new Set(slots(container))].toSorted()).toEqual(
+      [...Object.values(checkboxParts), ...inner].toSorted(),
+    )
     expect(container.querySelector('[role="group"]')?.getAttribute('data-slot')).toBe(
       'checkbox-group',
     )
@@ -40,13 +44,13 @@ describe('checkbox module', () => {
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Tags />)
-    for (const part of checkboxParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(checkboxParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 
-  test('the root is a span with role checkbox, named by its label', () => {
+  test('the root is a button with role checkbox, named by its label', () => {
     const { getByRole, queryAllByRole } = render(<Tags />)
     const box = getByRole('checkbox', { name: 'Tag dev' })
-    expect(box.tagName).toBe('SPAN')
+    expect(box.tagName).toBe('BUTTON')
     expect(queryAllByRole('checkbox')).toHaveLength(3)
   })
 

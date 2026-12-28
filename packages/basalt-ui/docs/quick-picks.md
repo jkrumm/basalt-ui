@@ -5,7 +5,7 @@ never when: 'the pills are the field''s only values (use Segmented or RadioGroup
 instead: [Segmented, RadioGroup]
 subpath: basalt-ui/ui/quick-picks
 peers: []
-slots: [quick-picks]
+slots: [radio-group]
 ---
 
 # QuickPicks
@@ -38,4 +38,4 @@ No variant axes.
 
 ## Slots
 
-- `quick-picks`
+- `radio-group`, `data-name="quick-picks"`

@@ -5,7 +5,7 @@ never when: 'any color is allowed (a free color picker is not part of basalt) or
 instead: [RadioGroup, Segmented]
 subpath: basalt-ui/ui/swatch-picker
 peers: []
-slots: [swatch-picker]
+slots: [radio-group]
 ---
 
 # SwatchPicker
@@ -46,4 +46,4 @@ No variant axes.
 
 ## Slots
 
-- `swatch-picker`
+- `radio-group`, `data-name="swatch-picker"`

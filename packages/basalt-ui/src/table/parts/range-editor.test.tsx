@@ -52,10 +52,21 @@ describe('the range editor slider', () => {
 /** Drags the Max thumb to the right end of a track laid out 100 px wide. */
 function dragMaxToTheEnd(): void {
   const control = document.querySelector('[data-slot="slider"]')!.firstElementChild as HTMLElement
-  control.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20)
+  // UI SDK measures the track, not the control around it.
+  control.querySelector<HTMLElement>('[data-slot="slider-track"]')!.getBoundingClientRect = () =>
+    new DOMRect(0, 0, 100, 20)
   act(() => {
-    fireEvent.pointerDown(control, { button: 0, buttons: 1, pointerId: 1, clientX: 100 })
-    fireEvent.pointerUp(document, { button: 0, pointerId: 1, clientX: 100 })
+    fireEvent.pointerDown(control, {
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      isPrimary: true,
+      clientX: 100,
+    })
+  })
+  // A controlled value renders between a press and its release, as in a browser.
+  act(() => {
+    fireEvent.pointerUp(control, { button: 0, pointerId: 1, isPrimary: true, clientX: 100 })
   })
 }
 

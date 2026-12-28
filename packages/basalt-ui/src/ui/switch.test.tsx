@@ -11,7 +11,8 @@ describe('switch module', () => {
     const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>
       el.getAttribute('data-slot'),
     )
-    expect(slots).toEqual([...switchParts])
+    // The thumb and the form input carry UI SDK's own slots.
+    expect(slots).toEqual([...Object.values(switchParts), 'switch-thumb', 'switch-input'])
     expect(container.querySelector('[role="switch"]')?.getAttribute('data-slot')).toBe('switch')
   })
 
@@ -19,16 +20,16 @@ describe('switch module', () => {
     expect(renderToString(<Switch aria-label="On" />)).toContain('data-slot="switch"')
   })
 
-  test('Space toggles it and reports the next value', () => {
+  test('a press toggles it and reports the next value', () => {
     const seen: boolean[] = []
     const { getByRole } = render(
       <Switch aria-label="On" onCheckedChange={(next) => seen.push(next)} />,
     )
     const el = getByRole('switch')
     expect(el.getAttribute('aria-checked')).toBe('false')
-    el.focus()
-    fireEvent.keyDown(el, { key: ' ' })
-    fireEvent.keyUp(el, { key: ' ' })
+    // A native button: the browser turns Space into this click.
+    expect(el.tagName).toBe('BUTTON')
+    fireEvent.click(el)
     expect(seen).toEqual([true])
     expect(el.getAttribute('aria-checked')).toBe('true')
   })

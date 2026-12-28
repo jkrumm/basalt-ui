@@ -58,6 +58,11 @@ export type { ListVirtual } from '../core/list/engine'
 export { NativeSelect, nativeSelectVariants } from './native-select'
 export type { NativeSelectProps } from './native-select'
 
+const selectFormInput = (trigger: HTMLElement): HTMLInputElement | null =>
+  trigger
+    .closest('[data-slot="select"]')
+    ?.querySelector<HTMLInputElement>('[data-slot="select-form-input"]') ?? null
+
 // Before the first UI SDK popup of the page registers them.
 inheritPopupSizes()
 
@@ -760,6 +765,7 @@ export function SelectTrigger({
     'aria-describedby'?: string
   }
   const bridge = useFieldBridge({
+    input: selectFormInput,
     id: given.id ?? state.id,
     value: state.value,
     serialized: state.serialize(state.value),

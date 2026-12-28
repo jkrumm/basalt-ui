@@ -31,7 +31,7 @@ describe('parts invariants', () => {
       selection: { bulk: [] },
       columns: [c.text('name'), c.actions([{ id: 'go', label: 'Go', run: () => undefined }])],
     })
-    fireEvent.click(container.querySelector('tbody input[type="checkbox"]') as HTMLElement)
+    fireEvent.click(container.querySelector('tbody [role="checkbox"]') as HTMLElement)
     fireEvent.click(
       container.querySelector('tbody [data-slot="table-actions"] button') as HTMLElement,
     )
