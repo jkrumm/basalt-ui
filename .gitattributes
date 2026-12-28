@@ -1,2 +1,44 @@
 docs/plan.yaml merge=plan
 apps/marketing/.basalt/manifest.json merge=basalt-json
+apps/playground/.basalt/manifest.json merge=basalt-json
+apps/expression/.basalt/manifest.json merge=basalt-json
+
+# Wholly generated: `make regen` rewrites every one. `factory land` takes the base's side of them on a rebase, runs
+# `make merge-regenerate` and keeps the review. A file a person also writes never gets this.
+packages/basalt-ui/MIGRATING.md merge=generated
+packages/basalt-ui/agent/skills/basalt-design/references/parts.md merge=generated
+packages/basalt-ui/src/core/cn-theme.ts merge=generated
+packages/basalt-ui/src/astro/parts.ts merge=generated
+packages/basalt-ui/src/common/basalt-families.ts merge=generated
+packages/basalt-ui/src/tokens/basalt-names.ts merge=generated
+packages/basalt-ui/src/css/archify.css merge=generated
+packages/basalt-ui/src/css/bridge.css merge=generated
+packages/basalt-ui/src/css/fonts.css merge=generated
+packages/basalt-ui/src/css/prose.css merge=generated
+packages/basalt-ui/src/css/static.css merge=generated
+packages/basalt-ui/src/css/tailwind.css merge=generated
+packages/basalt-ui/src/css/tokens.css merge=generated
+packages/basalt-ui/src/css/typography.css merge=generated
+packages/basalt-ui/src/lint/generated/site-classes.ts merge=generated
+packages/basalt-ui/src/lint/generated/zone-a.ts merge=generated
+packages/basalt-ui/src/ui/slots.ts merge=generated
+packages/basalt-ui/src/ui/no-restyle.generated.json merge=generated
+packages/basalt-ui/tests/types/rule-tags.type-test.ts merge=generated
+packages/basalt-ui/configs/oxlint-app.json merge=generated
+packages/basalt-ui/configs/oxlint-bridge.json merge=generated
+packages/basalt-ui/configs/oxlint-parts.json merge=generated
+packages/basalt-ui/configs/oxlint-site.json merge=generated
+packages/basalt-ui/configs/oxfmt-tailwind.json merge=generated
+docs/v3/verdicts/astro-matrix.md merge=generated
+apps/playground/src/accents.css merge=generated
+apps/expression/src/accents.css merge=generated
+apps/expression/src/basalt.tokens.css merge=generated
+apps/expression/src/tokens.css merge=generated
+apps/marketing/src/lib/tokens.json merge=generated
+apps/playground/src/basalt.tokens.css merge=generated
+apps/playground/src/tokens.css merge=generated
+
+# A person writes these around a managed block, which `basalt-ui sync` rewrites
+apps/playground/AGENTS.md merge=generated-blocks
+apps/expression/AGENTS.md merge=generated-blocks
+apps/marketing/AGENTS.md merge=generated-blocks
