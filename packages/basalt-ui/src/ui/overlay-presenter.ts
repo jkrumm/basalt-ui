@@ -141,6 +141,8 @@ export const SHEET_POSITIONER_CLASS = 'flex min-h-0 flex-1 flex-col outline-none
 
 /**
  * The classes on a list popup inside a sheet: a bare scrolling column on the sheet's surface, with
- * the rows at the 44 px floor (the popup's own rows already carry `pointer-coarse`).
+ * the rows at the 44 px floor (the popup's own rows already carry `pointer-coarse`). The element
+ * stays a `popover`, so the width, background and ink of the browser's popover box come off it.
  */
-export const SHEET_LIST_CLASS = 'flex min-h-0 flex-1 flex-col overflow-y-auto p-2 outline-none'
+export const SHEET_LIST_CLASS =
+  'flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-transparent p-2 text-foreground outline-none'

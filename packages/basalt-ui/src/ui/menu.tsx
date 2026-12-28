@@ -348,7 +348,7 @@ export function MenuContent({
           onKeyDown={keys}
           render={inFlow}
           // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
-          className={cn(SHEET_LIST_CLASS, 'static! m-0 text-foreground')}
+          className={cn(SHEET_LIST_CLASS, 'static! m-0')}
         >
           {children}
         </SdkMenuContent>
@@ -576,7 +576,7 @@ export function MenuSub({
         onKeyDown={stopEscape}
         render={inFlow}
         // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
-        className={cn(SHEET_LIST_CLASS, 'static! m-0 text-foreground')}
+        className={cn(SHEET_LIST_CLASS, 'static! m-0')}
       >
         {children}
       </SdkMenuSubContent>
