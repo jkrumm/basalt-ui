@@ -1,0 +1,24 @@
+{
+  "reason": "Menus moved to UI SDK (issue 12456): the ui family carries the UI SDK popup runtime",
+  "by": {
+    "progress.js": 3476,
+    "progress.further": 3476,
+    "page.js": 10724,
+    "page.further": 10724,
+    "page-aside.js": 28710,
+    "page-aside.further": 28710,
+    "dock.js": 28708,
+    "dock.further": 28708,
+    "peek.js": 28838,
+    "peek.further": 28838,
+    "combobox.js": 3469,
+    "combobox.further": 3469,
+    "autocomplete.js": 3469,
+    "autocomplete.further": 3469,
+    "family:ui.idle": 6623,
+    "family:ui.load": 6623,
+    "family:ui.only": 6623,
+    "family:page.idle": 3771,
+    "family:page.load": 3769
+  }
+}
