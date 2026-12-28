@@ -2162,6 +2162,203 @@
       "manual": true,
       "note": "only for tests that open a Combobox, a searchable Select, a ModelPicker or the palette: the list is a popover, which jsdom hides without the shims",
       "verify": "run the tests"
+    },
+    {
+      "id": "ui-field-validate",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Field.validate",
+      "to": "none: pass the message as `error`, or render a FieldError with `match`",
+      "profiles": ["parts", "app"],
+      "note": "check in your own code and pass the message as `error`; native `required`, `pattern` and `type` still validate",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-validationMode",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Field.validationMode",
+      "to": "none: pass the message as `error`, or render a FieldError with `match`",
+      "profiles": ["parts", "app"],
+      "note": "check in your own code and pass the message as `error`; native `required`, `pattern` and `type` still validate",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-validationDebounceTime",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Field.validationDebounceTime",
+      "to": "none: pass the message as `error`, or render a FieldError with `match`",
+      "profiles": ["parts", "app"],
+      "note": "check in your own code and pass the message as `error`; native `required`, `pattern` and `type` still validate",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-actionsRef",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Field.actionsRef",
+      "to": "none",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-dirty",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Field.dirty",
+      "to": "none",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-touched",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Field.touched",
+      "to": "none",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-form-actionsRef",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Form.actionsRef",
+      "to": "none",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-form-validationMode",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Form.validationMode",
+      "to": "none: a Form validates on submit",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-form-render",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#Form.render",
+      "to": "none: Form is a native <form>",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-label-nativeLabel",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/field#FieldLabel.nativeLabel",
+      "to": "none",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-textarea-render",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/textarea#Textarea.render",
+      "to": "none: Textarea is a native <textarea>",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-number-field-allowOutOfRange",
+      "since": "next",
+      "kind": "removed-prop",
+      "from": "basalt-ui/ui/number-field#NumberField.allowOutOfRange",
+      "to": "none: a typed value outside min and max is clamped on commit",
+      "profiles": ["parts", "app"],
+      "note": "delete the prop",
+      "verify": "tsc: the prop does not type-check"
+    },
+    {
+      "id": "ui-field-state-attrs",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/field",
+      "to": "data-disabled, data-required, data-focused, data-invalid, data-valid",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "Field parts and their controls no longer write data-dirty, data-touched or data-filled. A selector or a test that reads one needs state of your own. FormField still writes its own data-dirty.",
+      "verify": "search for data-touched, data-filled and data-dirty, then run the tests"
+    },
+    {
+      "id": "ui-field-label-name",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/field#Field",
+      "to": "a control's own aria-label names it, over the Field label",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "A Select or another control with both an `aria-label` and a Field label is now named by the `aria-label`. Make the two say the same, or drop the `aria-label` where the type allows it.",
+      "verify": "run the tests that find a control by its name"
+    },
+    {
+      "id": "ui-field-events",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/input#Input",
+      "to": "fireEvent.input in a test",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "Input, Textarea, PasswordInput and TagInput report `onValueChange` from the native `input` event, and its second argument is UI SDK change details (`reason`, `event`, `cancel()`). A test that types with `fireEvent.change` no longer reaches the callback; use `fireEvent.input`. `onChange` is unchanged.",
+      "verify": "run the tests"
+    },
+    {
+      "id": "ui-number-field-details",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/number-field#NumberField",
+      "to": "UI SDK change and commit details",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "The `reason` values of `onValueChange` and `onValueCommitted` are UI SDK's: input-change, input-commit, step-key, increment-press, decrement-press, wheel, scrub, reset, restore, imperative. Typed values still stay as typed, and `snapOnStep` still rounds them to the step. A step button or arrow key on a value between two steps goes to the next step, as native `stepUp()` does: 9.99 with `step={1}` steps up to 10, not 10.99. Name the `step` the values are on.",
+      "verify": "tsc, then step and type a value"
+    },
+    {
+      "id": "ui-one-time-code-input",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/ui/one-time-code#OneTimeCode",
+      "to": "one input, named by the code's label",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "OneTimeCode is one native input over the drawn boxes, not one input per box. The boxes are data-slot=\"otp-input-slot\" and hold the character as text. A test sets the whole code on the one input with `fireEvent.input`; the names \"Character n of N\" are gone.",
+      "verify": "run the tests, then paste a code in a browser"
+    },
+    {
+      "id": "ui-password-input-slots",
+      "since": "next",
+      "kind": "manual",
+      "from": "data-slot=\"password-input\"",
+      "to": "data-slot=\"password-input-control\"",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "data-slot=\"password-input\" is now the wrapper, not the input. The input is password-input-control and the reveal button password-input-toggle. A revealed password hides again when its form is submitted.",
+      "verify": "run the tests that select the input"
+    },
+    {
+      "id": "ui-field-messages",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui#BasaltProvider.messages",
+      "to": "base.number.decrease and base.number.increase",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "The message key base.otp.character is gone; base.number.decrease and base.number.increase name the stepper buttons. Only for an app that writes messages of its own.",
+      "verify": "tsc"
     }
   ],
   "tokens": {
@@ -2310,6 +2507,56 @@
       "since": "3.68.0",
       "from": "[data-slot=\"swatch-picker\"]",
       "to": "[data-name=\"swatch-picker\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"fieldset\"]",
+      "to": "[data-slot=\"field-set\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"fieldset-legend\"]",
+      "to": "[data-slot=\"field-legend\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"number-field\"]",
+      "to": "[data-slot=\"number-input\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"number-field-control\"]",
+      "to": "[data-slot=\"number-input-control\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"number-field-decrement\"]",
+      "to": "[data-slot=\"number-input-decrement\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"number-field-increment\"]",
+      "to": "[data-slot=\"number-input-increment\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"one-time-code\"]",
+      "to": "[data-slot=\"otp-input\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"one-time-code-input\"]",
+      "to": "[data-slot=\"otp-input-control\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"one-time-code-group\"]",
+      "to": "[data-slot=\"otp-input-group\"]"
+    },
+    {
+      "since": "next",
+      "from": "[data-slot=\"one-time-code-slot\"]",
+      "to": "[data-slot=\"otp-input-slot\"]"
     }
   ],
   "rules": []

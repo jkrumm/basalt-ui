@@ -1,5 +1,4 @@
-import { Input as BaseInput } from '@base-ui/react/input'
-import { useFieldRootContext } from '@base-ui/react/internals/field-root-context'
+import { useFieldControl } from '@ui-sdk/react/field'
 import { cva } from 'class-variance-authority'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent, ReactElement, ReactNode } from 'react'
@@ -16,6 +15,7 @@ import { useFormat } from '../core/format'
 import { useMessages } from '../core/messages/use-messages'
 import { upload } from '../core/messages/upload'
 import { common } from '../core/messages/common'
+import { useFieldRoot } from './form-values'
 
 /**
  * The `FileUpload` drop-zone cva table: a dashed, bordered box that centres its icon, text and
@@ -64,7 +64,7 @@ export type FileUploadProps = {
   disabled?: boolean
   /** The limits line under the zone text. Derived from `accept`, `maxSize` and `maxFiles` when omitted; `null` hides it. */
   hint?: ReactNode
-  /** Names the group; a Base UI `Field.Label` names the hidden input. */
+  /** Names the group; a `FieldLabel` names the hidden input. */
   'aria-label'?: string
   'aria-labelledby'?: string
   /** Joins the zone's description beside the hint and the rejection messages. */
@@ -140,8 +140,8 @@ function CloseIcon(): ReactElement {
 }
 
 /**
- * A file picker with a drop zone on Base UI's `Input` (the hidden `<input type="file">`, so it joins a
- * Base UI `Field`: the label, `name` and `disabled` reach the input). The zone is one button: Enter or
+ * A file picker with a drop zone on the hidden `<input type="file">` (so it joins a
+ * `Field`: the label, `name` and `disabled` reach the input). The zone is one button: Enter or
  * Space, or a click, opens the picker; dropping files on it adds them. Files are checked against
  * `accept`, `maxSize` and `maxFiles`: accepted ones go to `onValueChange`, refused ones to `onReject`
  * and, as a sentence naming the file and the limit, to a live region under the zone. Single mode
@@ -180,8 +180,9 @@ export function FileUpload({
   className,
 }: FileUploadProps): ReactElement {
   const t = useMessages(upload, common)
-  // the input takes a Field's `disabled` from Base UI on its own; the zone and the list need it too
-  const disabled = useFieldRootContext().disabled === true || ownDisabled
+  // the input joins the Field around it; the zone and the list need the Field's or Fieldset's `disabled`
+  const field = useFieldControl()
+  const { disabled } = useFieldRoot({ disabled: ownDisabled })
   const [inner, setInner] = useState<readonly File[]>(defaultValue ?? [])
   const [rejections, setRejections] = useState<readonly FileRejection[]>([])
   const [dragging, setDragging] = useState(false)
@@ -292,6 +293,18 @@ export function FileUpload({
     [ariaDescribedby, shownHint ? hintId : undefined, errorsId].filter(Boolean).join(' ') ||
     undefined
   const named = ariaLabel !== undefined || ariaLabelledby !== undefined
+  const inputProps = {
+    ref: inputRef,
+    type: 'file',
+    className: 'hidden',
+    tabIndex: -1,
+    name: name ?? field?.name,
+    accept,
+    multiple,
+    disabled,
+    'aria-invalid': invalid || undefined,
+    onChange: onInputChange,
+  } as const
 
   return (
     <div
@@ -301,18 +314,8 @@ export function FileUpload({
       aria-labelledby={ariaLabelledby}
       className={cn('flex w-full flex-col gap-2', className)}
     >
-      <BaseInput
-        ref={inputRef}
-        type="file"
-        className="hidden"
-        tabIndex={-1}
-        name={name}
-        accept={accept}
-        multiple={multiple}
-        disabled={disabled}
-        aria-invalid={invalid || undefined}
-        onChange={onInputChange}
-      />
+      <input {...(field ? field.props(inputProps) : inputProps)} />
+
       <button
         type="button"
         data-file-upload="zone"

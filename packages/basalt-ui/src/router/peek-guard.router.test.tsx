@@ -130,7 +130,7 @@ const click = async (text: string): Promise<void> => {
   await settled()
 }
 const type = async (value: string): Promise<void> => {
-  fireEvent.change(input(), { target: { value } })
+  fireEvent.input(input(), { target: { value } })
   await settled()
 }
 const escape = async (target: Element = document.body): Promise<void> => {

@@ -14,8 +14,7 @@
  * can be judged by the same code as a shipped module.
  */
 import { act, cleanup, render } from '@testing-library/react'
-import { Field as BaseField } from '@base-ui/react/field'
-import { Fieldset as BaseFieldset } from '@base-ui/react/fieldset'
+import { Field as SdkField, FieldSet as SdkFieldSet } from '@ui-sdk/react/field'
 import {
   Accordion as SdkAccordion,
   AccordionItem as SdkAccordionItem,
@@ -67,10 +66,10 @@ export const kebab = (exportName: string): string =>
  * no `data-slot` of its own. Keyed by slot; an unlisted part renders bare.
  */
 const PARENTS: Record<string, ComponentType<{ children?: ReactNode }>> = {
-  'field-label': (p) => createElement(BaseField.Root, p),
-  'field-description': (p) => createElement(BaseField.Root, p),
-  'field-error': (p) => createElement(BaseField.Root, p),
-  'fieldset-legend': (p) => createElement(BaseFieldset.Root, p),
+  'field-label': (p) => createElement(SdkField, p),
+  'field-description': (p) => createElement(SdkField, p),
+  'field-error': (p) => createElement(SdkField, p),
+  'fieldset-legend': (p) => createElement(SdkFieldSet, p),
   ...disclosureAncestry(),
   ...overlayAncestry(true),
   ...pickerAncestry(),

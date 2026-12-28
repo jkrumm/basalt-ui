@@ -2,7 +2,8 @@ import { Radio as UiRadio, RadioGroup as UiRadioGroup } from '@ui-sdk/react/radi
 import { cva } from 'class-variance-authority'
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
-import { useFieldBridgeRoot } from './field-bridge'
+import { useFieldRoot } from './form-values'
+import { OutsideField } from './outside-field'
 
 /**
  * The `QuickPicks` cva table: the pills in a wrapping row. A coarse pointer opens the rows up so the
@@ -69,26 +70,28 @@ export function QuickPicks({
   ...names
 }: QuickPicksProps): ReactElement {
   // Only the field's `disabled`: the pills are no control of the field, the input beside them is.
-  const root = useFieldBridgeRoot({ disabled })
+  const { disabled: off } = useFieldRoot({ disabled })
   return (
-    <UiRadioGroup
-      {...names}
-      value={value === undefined || !options.some((o) => o.value === value) ? null : value}
-      disabled={root.disabled}
-      onValueChange={(next) => onValueChange?.(next ?? '')}
-      data-name="quick-picks"
-      className={cn(quickPicksVariants(), className)}
-    >
-      {options.map((option) => (
-        <UiRadio
-          key={option.value}
-          value={option.value}
-          disabled={option.disabled ?? false}
-          className={quickPickVariants()}
-        >
-          {option.label}
-        </UiRadio>
-      ))}
-    </UiRadioGroup>
+    <OutsideField>
+      <UiRadioGroup
+        {...names}
+        value={value === undefined || !options.some((o) => o.value === value) ? null : value}
+        disabled={off}
+        onValueChange={(next) => onValueChange?.(next ?? '')}
+        data-name="quick-picks"
+        className={cn(quickPicksVariants(), className)}
+      >
+        {options.map((option) => (
+          <UiRadio
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled ?? false}
+            className={quickPickVariants()}
+          >
+            {option.label}
+          </UiRadio>
+        ))}
+      </UiRadioGroup>
+    </OutsideField>
   )
 }

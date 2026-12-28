@@ -1,0 +1,5 @@
+{
+  "by": 10417,
+  "reason": "Field, Fieldset and Form run on UI SDK: its field core replaces Base UI's (Issue 12455)",
+  "repo": "basalt-ui"
+}

@@ -13,8 +13,8 @@ slots: [radio-group]
 A small set of named color tokens as swatches, picked by a ring and a check. The value is the
 token's name (`brand`, `chart-3`), never a color value, so a picked color follows the theme in
 both schemes. `display="menu"` folds the grid into a popover behind a trigger that shows the
-picked color, for a field with little room. Arrow keys move through the swatches; it joins a Base
-UI `Field` when wrapped in one.
+picked color, for a field with little room. Arrow keys move through the swatches; it joins a
+ `Field` when wrapped in one.
 
 ## Props
 

@@ -45,4 +45,4 @@ No variant axes.
 
 ## Slots
 
-- `smart-input`
+- `smart-input`, `data-name="smart-input"`

@@ -9,12 +9,12 @@ import type { CSSProperties, FocusEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ACCENT_FILLS } from '../core/appearance'
 import type { AccentName } from '../core/appearance'
+import { useFieldRoot, useFormValue } from './form-values'
 import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
 import { RadioValues, useRadioGroupRoot } from './radio-values'
-import { useFieldBridgeRoot } from './field-bridge'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
 /**
@@ -164,7 +164,6 @@ function SwatchGrid({
   children: ReactNode
 }): ReactElement {
   const group = useRadioGroupRoot<SwatchToken>({
-    props,
     value,
     defaultValue: undefined,
     onValueChange,
@@ -190,8 +189,8 @@ function SwatchGrid({
  * A small set of named color tokens as swatches, picked by a ring and a check. The value is the
  * token's name (`brand`, `chart-3`), never a color value, so a picked color follows the theme in
  * both schemes. `display="menu"` folds the grid into a popover behind a trigger that shows the
- * picked color, for a field with little room. Arrow keys move through the swatches; it joins a Base
- * UI `Field` when wrapped in one.
+ * picked color, for a field with little room. Arrow keys move through the swatches; it joins a
+ *  `Field` when wrapped in one.
  *
  * @useWhen the user tags a record with one color of the palette: a stage, a label, a calendar
  * @neverWhen any color is allowed (a free color picker is not part of basalt) or the choice is not a color
@@ -218,7 +217,8 @@ export function SwatchPicker({
 }: SwatchPickerProps): ReactElement {
   const t = useMessages(baseMessages, common)
   // A surrounding Field's name and disabled win, as on the inline grid and the other choice controls.
-  const field = useFieldBridgeRoot({ name, disabled })
+  const { name: submitted, disabled: off } = useFieldRoot({ name, disabled })
+  useFormValue(submitted, value ?? null, off)
   const [open, setOpen] = useState(false)
   const pick = () => {
     setOpen(false)
@@ -295,7 +295,7 @@ export function SwatchPicker({
     >
       <PopoverTrigger
         className={cn(buttonVariants({ variant: 'secondary' }), 'justify-start', className)}
-        disabled={field.disabled}
+        disabled={off}
         aria-invalid={invalid || undefined}
         aria-describedby={ariaDescribedBy}
         aria-labelledby={ariaLabelledBy}
@@ -312,13 +312,8 @@ export function SwatchPicker({
       >
         {grid}
       </PopoverContent>
-      {field.name !== undefined && (
-        <input
-          type="hidden"
-          name={field.name}
-          value={picked?.value ?? ''}
-          disabled={field.disabled}
-        />
+      {submitted !== undefined && (
+        <input type="hidden" name={submitted} value={picked?.value ?? ''} disabled={off} />
       )}
     </Popover>
   )

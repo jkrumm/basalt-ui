@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority'
 import { useState } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { useFieldBridgeRoot, useToggleBridge } from './field-bridge'
+import { useFieldRoot, useFormValue } from './form-values'
 
 /**
  * The `Switch` cva table: a 36 x 20 px track with a thumb. It keeps that size on every pointer and
@@ -59,15 +59,14 @@ export function Switch({
 }: SwitchProps): ReactElement {
   const [inner, setInner] = useState(defaultChecked ?? false)
   const on = checked ?? inner
-  const root = useFieldBridgeRoot({ name, disabled })
-  const bridged = useToggleBridge(props, on, root)
+  const { name: submitted, disabled: off } = useFieldRoot({ name, disabled })
+  useFormValue(submitted, on, off)
   return (
     <UiSwitch
       {...props}
-      {...bridged}
       data-name="switch"
-      {...(root.name !== undefined && { name: root.name })}
-      disabled={root.disabled}
+      {...(submitted !== undefined && { name: submitted })}
+      disabled={off}
       checked={on}
       {...((defaultChecked !== undefined || checked === undefined) && {
         defaultChecked: defaultChecked ?? false,

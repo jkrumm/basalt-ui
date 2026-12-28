@@ -7,8 +7,8 @@ import { cva } from 'class-variance-authority'
 import { useId } from 'react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
+import { useFieldMember } from './form-values'
 import { ChoiceCard } from './choice-card'
-import { useFieldMember } from './field-bridge'
 import { holdsNullRadio, RadioValues, useRadioGroupRoot, useRadioKey } from './radio-values'
 import type { RadioGroupChangeDetails } from './radio-values'
 
@@ -145,7 +145,6 @@ export function RadioGroup<Value = string>({
   ...props
 }: RadioGroupProps<Value>): ReactElement {
   const radios = useRadioGroupRoot<Value>({
-    props,
     value,
     defaultValue,
     onValueChange,
@@ -193,7 +192,7 @@ export function Radio<Value = string>({
   ...props
 }: RadioProps<Value>): ReactElement {
   const key = useRadioKey(value)
-  const member = useFieldMember(disabled === true, describedBy)
+  const member = useFieldMember(describedBy)
   return (
     <UiRadio
       {...props}

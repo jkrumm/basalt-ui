@@ -13,10 +13,9 @@ const textOf = (root: ParentNode): string =>
 describe('number-field module', () => {
   test('renders with no provider; the root carries data-slot and numberFieldParts lists it', () => {
     const { container } = render(<NumberField aria-label="Qty" />)
-    const slots = [...container.querySelectorAll('[data-slot]')].map((el) =>
-      el.getAttribute('data-slot'),
-    )
-    expect(slots).toEqual([...numberFieldParts])
+    for (const slot of Object.values(numberFieldParts)) {
+      expect(container.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
+    }
   })
 
   test('the label names the text input, not the root', () => {
@@ -50,13 +49,13 @@ describe('number-field module', () => {
 
   test('size drives the height', () => {
     const { container } = render(<NumberField aria-label="Qty" size="sm" />)
-    expect(container.querySelector('[data-slot="number-field"]')?.className).toContain('h-6')
+    expect(container.querySelector('[data-slot="number-input"]')?.className).toContain('h-6')
   })
 
   test('the text input spans the row border to border (24 px at sm, the same on a phone), steppers too', () => {
     const { getByLabelText, container } = render(<NumberField aria-label="Qty" />)
     expect(getByLabelText('Qty').className).toMatch(/(^| )-my-px( |$)/)
-    expect(container.querySelector('[data-slot="number-field"]')?.className).toContain('h-ctl')
+    expect(container.querySelector('[data-slot="number-input"]')?.className).toContain('h-ctl')
     expect(numberFieldVariants({ size: 'sm' })).not.toContain('pointer-coarse')
     expect(inputAddonVariants({ size: 'sm' })).not.toContain('pointer-coarse')
     // Its one coarse class sets how far the hit target reaches, never a height.
@@ -82,5 +81,55 @@ describe('number-field module', () => {
     )
     fireEvent.click(getByLabelText('Increase'))
     expect(seen.at(-1)).toBe(3)
+  })
+  test('a typed decimal stays as typed, and snapOnStep rounds it to the grid', () => {
+    const seen: (number | null)[] = []
+    const { getByLabelText } = render(
+      <>
+        <NumberField aria-label="Free" onValueChange={(next) => seen.push(next)} />
+        <NumberField aria-label="Snapped" snapOnStep step={5} />
+      </>,
+    )
+    const free = getByLabelText('Free') as HTMLInputElement
+    fireEvent.change(free, { target: { value: '1.5' } })
+    fireEvent.focusOut(free)
+    expect([free.value, seen.at(-1)]).toEqual(['1.5', 1.5])
+    const snapped = getByLabelText('Snapped') as HTMLInputElement
+    fireEvent.change(snapped, { target: { value: '7' } })
+    fireEvent.focusOut(snapped)
+    expect(snapped.value).toBe('5')
+  })
+
+  test('a value just inside the bound does not hold back the clamp of the next typed one', () => {
+    const seen: (number | null)[] = []
+    const { getByLabelText } = render(
+      <NumberField
+        aria-label="Near"
+        max={10}
+        defaultValue={9.9}
+        onValueChange={(next) => seen.push(next)}
+      />,
+    )
+    const near = getByLabelText('Near') as HTMLInputElement
+    fireEvent.input(near, { target: { value: '120' } })
+    fireEvent.focusOut(near)
+    expect([near.value, seen.at(-1)]).toEqual(['10', 10])
+  })
+
+  test('a typed value out of range is clamped, however close the bound is', () => {
+    const seen: (number | null)[] = []
+    const { getByLabelText } = render(
+      <NumberField
+        aria-label="Share"
+        format={{ style: 'percent' }}
+        min={0}
+        max={1}
+        onValueChange={(next) => seen.push(next)}
+      />,
+    )
+    const share = getByLabelText('Share') as HTMLInputElement
+    for (const value of ['1', '15', '150']) fireEvent.input(share, { target: { value } })
+    fireEvent.focusOut(share)
+    expect([share.value, seen.at(-1)]).toEqual(['100%', 1])
   })
 })

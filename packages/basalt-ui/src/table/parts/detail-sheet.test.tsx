@@ -138,7 +138,7 @@ describe('an editable record', () => {
     render(<Subject options={{ detailDefaultPresent: 'drawer', detail } as never} />)
     fireEvent.click(row(0))
     await settled()
-    fireEvent.change(input(), { target: { value: 'Alpha 2' } })
+    fireEvent.input(input(), { target: { value: 'Alpha 2' } })
     await settled()
     fireEvent.click(row(1))
     await settled()

@@ -81,7 +81,8 @@ describe('FormSection', () => {
         </FormField>
       </FormSection>,
     )
-    expect(getByRole('textbox', { name: 'Name' }).hasAttribute('disabled')).toBe(true)
+    // The browser disables it: the fieldset adds no attribute, and UI SDK marks what it reads.
+    expect(getByRole('textbox', { name: 'Name' }).hasAttribute('data-disabled')).toBe(true)
     const toggle = getByRole('switch', { name: 'On' })
     expect(
       toggle.hasAttribute('data-disabled') || toggle.getAttribute('aria-disabled') === 'true',

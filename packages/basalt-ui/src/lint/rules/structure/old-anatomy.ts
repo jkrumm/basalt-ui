@@ -183,6 +183,26 @@ const combobox = oldNames({
   fixture: 'old-anatomy/combobox.tsx',
 })
 
+/** Field, Fieldset, NumberField and OneTimeCode on UI SDK: the slots that are UI SDK's now. */
+const fields = oldNames({
+  id: 'fields',
+  slots: [
+    'fieldset',
+    'fieldset-legend',
+    'number-field',
+    'number-field-control',
+    'number-field-decrement',
+    'number-field-increment',
+    'one-time-code',
+    'one-time-code-input',
+    'one-time-code-group',
+    'one-time-code-slot',
+  ],
+  fix: 'UI SDK names them: field-set, field-legend, number-input(-control|-decrement|-increment), otp-input(-control|-group|-slot)',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/fields.tsx',
+})
+
 export const oldAnatomyRules = defineRules({
   'old-anatomy': {
     family: 'structure',
@@ -192,6 +212,16 @@ export const oldAnatomyRules = defineRules({
     grace: true,
     defect:
       'UI SDK spike (docs/research/ui-sdk-map.md): a data-slot passed to a moved part was dropped without a word, and the app tests and classes that read the old names matched nothing',
-    forms: [partSlot, meterStrip, toast, buttons, disclosure, selectOpen, choiceControls, combobox],
+    forms: [
+      partSlot,
+      meterStrip,
+      toast,
+      buttons,
+      disclosure,
+      selectOpen,
+      choiceControls,
+      combobox,
+      fields,
+    ],
   },
 })

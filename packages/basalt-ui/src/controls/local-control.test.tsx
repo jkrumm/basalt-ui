@@ -26,20 +26,20 @@ describe('useLocalControl', () => {
     const { getByLabelText } = render(<Dialog />)
     const input = getByLabelText('Name') as HTMLInputElement
     expect(input.value).toBe('a')
-    fireEvent.change(input, { target: { value: 'ab' } })
+    fireEvent.input(input, { target: { value: 'ab' } })
     expect((getByLabelText('Name') as HTMLInputElement).value).toBe('ab')
   })
 
   test('the dirty dot shows while the value differs from its start', () => {
     const { getByLabelText, container } = render(<Dialog />)
     expect(container.querySelector('[data-slot="field-dirty"]')).toBeNull()
-    fireEvent.change(getByLabelText('Name'), { target: { value: 'b' } })
+    fireEvent.input(getByLabelText('Name'), { target: { value: 'b' } })
     expect(container.querySelector('[data-slot="field-dirty"]')).not.toBeNull()
   })
 
   test('the value starts over when the component mounts again', () => {
     const first = render(<Dialog />)
-    fireEvent.change(first.getByLabelText('Name'), { target: { value: 'zz' } })
+    fireEvent.input(first.getByLabelText('Name'), { target: { value: 'zz' } })
     first.unmount()
     const second = render(<Dialog />)
     expect((second.getByLabelText('Name') as HTMLInputElement).value).toBe('a')

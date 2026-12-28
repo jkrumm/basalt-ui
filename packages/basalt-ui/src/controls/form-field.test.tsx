@@ -98,7 +98,7 @@ describe('label, description, accessible name', () => {
     )
     const input = getByLabelText('Name') as HTMLInputElement
     expect(input.value).toBe('x')
-    fireEvent.change(input, { target: { value: 'xy' } })
+    fireEvent.input(input, { target: { value: 'xy' } })
     expect(f.state.value).toBe('xy')
     fireEvent.blur(input)
     expect(f.blurs).toBe(1)
@@ -113,7 +113,7 @@ describe('label, description, accessible name', () => {
     )
     const input = getByLabelText('Search') as HTMLInputElement
     expect(input.value).toBe('a')
-    fireEvent.change(input, { target: { value: 'ab' } })
+    fireEvent.input(input, { target: { value: 'ab' } })
     expect(handle.writes).toEqual(['ab'])
   })
 
@@ -286,7 +286,7 @@ describe('the dirty dot', () => {
       </FormField>,
     )
     expect(dot(container)).toBeNull()
-    fireEvent.change(getByLabelText('Name'), { target: { value: 'b' } })
+    fireEvent.input(getByLabelText('Name'), { target: { value: 'b' } })
     expect(dot(container)).not.toBeNull()
     act(() => {
       handle.clear()
@@ -301,7 +301,7 @@ describe('the dirty dot', () => {
         {(bind) => <Input {...bind} />}
       </FormField>,
     )
-    fireEvent.change(getByLabelText('Name'), { target: { value: 'b' } })
+    fireEvent.input(getByLabelText('Name'), { target: { value: 'b' } })
     expect(dot(container)).toBeNull()
   })
 })

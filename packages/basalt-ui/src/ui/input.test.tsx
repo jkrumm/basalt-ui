@@ -80,7 +80,7 @@ describe('input module', () => {
     const { getByLabelText } = render(
       <Input aria-label="Q" onValueChange={(next) => (value = next)} />,
     )
-    fireEvent.change(getByLabelText('Q'), { target: { value: 'abc' } })
+    fireEvent.input(getByLabelText('Q'), { target: { value: 'abc' } })
     expect(value).toBe('abc')
   })
 

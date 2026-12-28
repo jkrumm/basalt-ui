@@ -74,7 +74,7 @@ describe('the guard in a PageAside', () => {
     await settled()
     fireEvent.click(row(0))
     await settled()
-    fireEvent.change(input(), { target: { value: 'Alpha 2' } })
+    fireEvent.input(input(), { target: { value: 'Alpha 2' } })
     await settled()
 
     fireEvent.click(row(1))

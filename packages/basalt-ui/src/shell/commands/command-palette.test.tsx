@@ -348,7 +348,7 @@ describe('palette', () => {
     await mountShell({ commands: COMMANDS })
     press('k', { mod: true })
     const input = await screen.findByRole('combobox', { name: 'Search commands' })
-    fireEvent.change(input, { target: { value: 'dep' } })
+    fireEvent.input(input, { target: { value: 'dep' } })
     await waitFor(() => expect(labels()[0]).toBe('Deploy now'))
   })
 
@@ -482,7 +482,7 @@ describe('palette', () => {
     await router.load()
     render(<RouterProvider router={router} />)
     const input = await screen.findByRole('combobox', { name: 'Search commands' })
-    fireEvent.change(input, { target: { value: 'dep' } })
+    fireEvent.input(input, { target: { value: 'dep' } })
     await waitFor(() => expect(labels()).toEqual(['Deploy now']))
     act(() => {
       fireEvent.click(screen.getByText('hide'))

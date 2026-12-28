@@ -10,8 +10,8 @@ slots: [file-upload]
 
 # FileUpload
 
-A file picker with a drop zone on Base UI's `Input` (the hidden `<input type="file">`, so it joins a
-Base UI `Field`: the label, `name` and `disabled` reach the input). The zone is one button: Enter or
+A file picker with a drop zone on the hidden `<input type="file">` (so it joins a
+`Field`: the label, `name` and `disabled` reach the input). The zone is one button: Enter or
 Space, or a click, opens the picker; dropping files on it adds them. Files are checked against
 `accept`, `maxSize` and `maxFiles`: accepted ones go to `onValueChange`, refused ones to `onReject`
 and, as a sentence naming the file and the limit, to a live region under the zone. Single mode

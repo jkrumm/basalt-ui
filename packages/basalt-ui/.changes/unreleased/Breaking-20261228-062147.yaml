@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'Form fields and text inputs now run on UI SDK. Some data-slot names change, some Field, Form and NumberField props are gone, and OneTimeCode is one input. In tests, type with `fireEvent.input`. Check what the migration lists. Run `basalt-ui migrate --from 3.68.0 --profile <profile>`.'
+time: 2026-12-28T06:21:47.729208+01:00
+custom:
+    Issues: "12455"

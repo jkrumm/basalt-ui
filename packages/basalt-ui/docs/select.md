@@ -60,7 +60,7 @@ The closed control of a parts-form `Select`. It must be named: pass `aria-label`
 `aria-labelledby`, or a missing name fails to type-check.
 
 ```ts
-SelectTrigger({ size, className, children, ref, onFocus, onBlur, ...props }: SelectTriggerProps): ReactElement
+SelectTrigger({ size, className, children, ref, ...props }: SelectTriggerProps): ReactElement
   // either aria-label or aria-labelledby
   aria-label: string
   className?: string  // Layout only (`w-full`, `w-40`, `flex-1`)

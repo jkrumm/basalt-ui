@@ -1,10 +1,8 @@
-import { OTPField as BaseOTPField } from '@base-ui/react/otp-field'
+import { OTPInput, OTPInputGroup, OTPInputSlot } from '@ui-sdk/react/otp-input'
 import { cva } from 'class-variance-authority'
-import { useId } from 'react'
+import { useCallback } from 'react'
 import type { FocusEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { base as baseMessages } from '../core/messages/base'
-import { useMessages } from '../core/messages/use-messages'
 
 /**
  * The `OneTimeCode` cva table: the row of boxes, one gap apart. No axes; display belongs to the
@@ -16,15 +14,28 @@ import { useMessages } from '../core/messages/use-messages'
 export const oneTimeCodeVariants = cva('flex items-center gap-2')
 
 /**
- * The box table: 40 by 44 px, one character centred at 16 px (below that iOS Safari zooms the page
- * on focus). Focus outlines the box; an invalid code turns every box red; a disabled one fades.
+ * The box table: 40 by 44 px, one character centred at 16 px. The one input lies over the row, so the
+ * boxes only draw it: the box typing goes to is outlined, an invalid code turns every box red and a
+ * disabled one fades.
  */
-const oneTimeCodeInputVariants = cva(
-  'h-11 w-10 min-w-0 pointer-coarse:w-11 rounded-ctrl border border-input bg-field p-0 text-center text-base text-foreground tabular-nums focus-ring transition-colors aria-invalid:border-bad data-invalid:border-bad data-disabled:cursor-not-allowed data-disabled:opacity-50 read-only:border-border read-only:bg-transparent',
+const oneTimeCodeSlotVariants = cva(
+  'flex h-11 w-10 pointer-coarse:w-11 items-center justify-center rounded-ctrl border border-input bg-field text-base text-foreground tabular-nums transition-colors data-active:outline-2 data-active:outline-offset-2 data-active:outline-brand group-has-aria-invalid/code:border-bad data-disabled:opacity-50 group-has-[input[readonly]]/code:border-border group-has-[input[readonly]]/code:bg-transparent',
 )
 
-/** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const oneTimeCodeParts = ['one-time-code'] as const
+/** The blink a box draws while typing goes to it and it is empty. */
+const CARET =
+  'data-fake-caret:after:h-5 data-fake-caret:after:w-px data-fake-caret:after:animate-pulse data-fake-caret:after:bg-foreground'
+
+/** Every `data-slot` this module renders, from the part's name to UI SDK's slot. */
+export const oneTimeCodeParts = { 'one-time-code': 'otp-input' } as const
+
+/** What each `validationType` accepts, in UI SDK's words. */
+const PATTERN = {
+  numeric: 'digits',
+  alpha: 'letters',
+  alphanumeric: 'alphanumeric',
+  none: /./,
+} as const
 
 export type OneTimeCodeProps = {
   /** The number of boxes. Default 6. */
@@ -42,11 +53,11 @@ export type OneTimeCodeProps = {
   required?: boolean
   disabled?: boolean
   readOnly?: boolean
-  /** Focuses the first box on mount. */
+  /** Focuses the input on mount. */
   autoFocus?: boolean
   /** The error state of the whole code: every box turns red and `aria-invalid`. */
   'aria-invalid'?: boolean
-  /** Names the group and the first box; every later box is named "Character n of N". */
+  /** Names the input; a surrounding `Field`'s label does too. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
@@ -57,11 +68,12 @@ export type OneTimeCodeProps = {
 }
 
 /**
- * A verification code in one box per character, on Base UI's OTP field. The first box carries
- * `autocomplete="one-time-code"`, so the platform suggestion (an SMS code, a password manager)
- * fills every box at once; a pasted code does the same; the digit keypad opens on touch. Typing
- * moves on, Backspace moves back, the arrows move between boxes. `aria-invalid` is the error state
- * of the whole code. Works with no provider and joins a Base UI `Field` when wrapped in one.
+ * A verification code in one box per character, on UI SDK's OTP input: one native input lies over
+ * the boxes, with `autocomplete="one-time-code"`, so the platform suggestion (an SMS code, a
+ * password manager) and a paste fill them all at once, and the digit keypad opens on touch. Screen
+ * readers hear one input. Typing moves on, Backspace moves back, the arrows move between boxes.
+ * `aria-invalid` is the error state of the whole code. Works with no provider and joins a `Field`
+ * when wrapped in one.
  *
  * @useWhen a short code the user receives and types: a sign-in or verification code, a PIN
  * @neverWhen the secret is long or free-form (use PasswordInput) or the digits are a quantity (use NumberField)
@@ -72,55 +84,63 @@ export type OneTimeCodeProps = {
  */
 export function OneTimeCode({
   length = 6,
+  value,
+  defaultValue,
   onValueChange,
   onComplete,
+  validationType = 'numeric',
+  mask = false,
   'aria-invalid': invalid = false,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledBy,
-  'aria-describedby': ariaDescribedBy,
   onBlur,
   className,
-  autoFocus,
   ...props
 }: OneTimeCodeProps): ReactElement {
-  const t = useMessages(baseMessages)
-  const id = useId()
   const onFocusOut = (event: FocusEvent<HTMLDivElement>): void => {
     if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))
       return
     onBlur?.()
   }
+  // UI SDK has no masked input, and dots in the boxes leave the one input read aloud in the clear.
+  // React writes `type="text"` back on every update of the input, so the mask watches it.
+  const masked = useCallback(
+    (el: HTMLDivElement | null) => {
+      const input = el?.querySelector<HTMLInputElement>('input:not([type="hidden"])')
+      if (!input || !mask) return
+      const hide = (): void => {
+        if (input.type !== 'password') input.type = 'password'
+      }
+      hide()
+      const observer = new MutationObserver(hide)
+      observer.observe(input, { attributeFilter: ['type'] })
+      return () => {
+        observer.disconnect()
+        input.type = 'text'
+      }
+    },
+    [mask],
+  )
   return (
-    <BaseOTPField.Root
+    <OTPInput
       {...props}
-      length={length}
-      id={id}
-      {...(ariaLabelledBy !== undefined && { 'aria-labelledby': ariaLabelledBy })}
-      aria-describedby={ariaDescribedBy}
-      data-slot="one-time-code"
-      className={cn(oneTimeCodeVariants(), className)}
+      ref={masked}
+      data-name="one-time-code"
+      {...(value !== undefined && { value })}
+      {...(defaultValue !== undefined && { defaultValue })}
+      maxLength={length}
+      pattern={PATTERN[validationType]}
+      {...(invalid && { 'aria-invalid': true })}
+      className={cn('group/code', oneTimeCodeVariants(), className)}
       onValueChange={(next) => onValueChange?.(next)}
-      onValueComplete={(next) => onComplete?.(next)}
+      onValueCommit={(next) => onComplete?.(next)}
       onBlur={onFocusOut}
     >
-      {/* Base UI names the group and the first box from a label for the first box, so a bare `aria-label` becomes one. */}
-      {ariaLabelledBy === undefined && ariaLabel !== undefined && (
-        <label htmlFor={id} className="sr-only">
-          {ariaLabel}
-        </label>
-      )}
-      {Array.from({ length }, (_, index) => (
-        <BaseOTPField.Input
-          key={index}
-          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the caller opts in for a code entry screen
-          autoFocus={index === 0 && autoFocus}
-          {...(index > 0 && { 'aria-label': t('base.otp.character', index + 1, length) })}
-          {...(index === 0 &&
-            ariaLabelledBy !== undefined && { 'aria-labelledby': ariaLabelledBy })}
-          aria-invalid={invalid || undefined}
-          className={oneTimeCodeInputVariants()}
-        />
-      ))}
-    </BaseOTPField.Root>
+      <OTPInputGroup className={oneTimeCodeVariants()}>
+        {Array.from({ length }, (_, index) => (
+          <OTPInputSlot key={index} index={index} className={cn(oneTimeCodeSlotVariants(), CARET)}>
+            {(slot) => (mask && slot.char !== null ? '•' : slot.char)}
+          </OTPInputSlot>
+        ))}
+      </OTPInputGroup>
+    </OTPInput>
   )
 }

@@ -7,11 +7,11 @@ import {
   SliderValue as UiSliderValue,
 } from '@ui-sdk/react/slider'
 import { cva } from 'class-variance-authority'
-import { useState } from 'react'
+import { use, useState } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
-import { useBridged, useFieldBridge, useFieldBridgeRoot } from './field-bridge'
+import { FieldMemberContext, useFieldMember, useFieldRoot, useFormValue } from './form-values'
 
 /**
  * The `Slider` cva table: a 4 px track with a range filled in ink (the accent
@@ -81,18 +81,14 @@ export type SliderProps<Value extends SliderValue = number> = Omit<
   showValue?: boolean
 }
 
-const sameValue = (a: unknown, b: unknown): boolean =>
-  Array.isArray(a) && Array.isArray(b)
-    ? a.length === b.length && a.every((v, i) => v === b[i])
-    : a === b
-
-const thumbInput = (root: HTMLElement): HTMLElement | null =>
-  root.querySelector<HTMLInputElement>('input[type="range"]')
-
-const noInput = (): null => null
-
 /** A thumb is its place in the range. */
 const thumbKey = (place: number): string => `thumb-${place}`
+
+function setInvalid(input: HTMLInputElement | null | undefined, invalid: boolean): void {
+  if (!input) return
+  if (invalid) input.setAttribute('aria-invalid', 'true')
+  else input.removeAttribute('aria-invalid')
+}
 
 /**
  * A slider with one thumb (`value` is a number) or two (`value` is `[low, high]`). The
@@ -129,49 +125,27 @@ export function Slider<Value extends SliderValue = number>({
   const [inner, setInner] = useState(initial)
   const current = (value as number | number[] | undefined) ?? inner
   const range = Array.isArray(current)
-  const root = useFieldBridgeRoot({ name, disabled })
-  const bridge = useFieldBridge({
-    input: noInput,
-    id: props.id,
-    value: current,
-    formValue: current,
-    serialized: String(current),
-    name: root.name,
-    disabled: root.disabled,
-    isEqual: sameValue,
-    'aria-labelledby': ariaLabelledBy,
-    'aria-describedby': props['aria-describedby'],
-  })
-  const bridged = useBridged(bridge, props, thumbInput)
+  const { name: submitted, disabled: off } = useFieldRoot({ name, disabled })
+  useFormValue(submitted, current, off)
   // A thumb is named by its own label, else by the caller's list of ids or the field's label.
-  const labelledBy = bridged['aria-labelledby'] as string | undefined
   const count = Array.isArray(current) ? current.length : 1
+  // UI SDK joins a range's row to the `Field`, so each of its thumbs takes the field's words here.
+  const labelId = use(FieldMemberContext)?.labelId
+  const member = useFieldMember()
   const thumbName = (index: number) => {
     const own = thumbLabels?.[index] ?? ariaLabel
-    if (own !== undefined) return { 'aria-label': own }
-    return labelledBy === undefined ? {} : { 'aria-labelledby': labelledBy }
-  }
-  // The focused element is the thumb: it carries the field's description and invalid state.
-  // UI SDK forwards a thumb's description to its range input, its invalid state not: set it there.
-  const invalid = bridged['aria-invalid'] !== undefined
-  const thumbState = {
-    ...(bridged['aria-describedby'] !== undefined && {
-      'aria-describedby': bridged['aria-describedby'] as string,
-    }),
-    ref: (thumb: HTMLElement | null) => {
-      const input = thumb?.querySelector('input')
-      if (invalid) input?.setAttribute('aria-invalid', 'true')
-      else input?.removeAttribute('aria-invalid')
-    },
+    const words = range ? member : {}
+    if (own !== undefined) return { ...words, 'aria-label': own }
+    const by = ariaLabelledBy ?? (range ? labelId : undefined)
+    return by === undefined ? words : { ...words, 'aria-labelledby': by }
   }
   return (
     <UiSlider
       {...props}
-      {...bridged}
       data-name="slider"
       // One thumb submits under `name` itself. A range submits one entry per thumb, below.
-      {...(!range && root.name !== undefined && { name: root.name })}
-      disabled={root.disabled}
+      {...(!range && submitted !== undefined && { name: submitted })}
+      disabled={off}
       value={current}
       // A controlled slider with no default keeps its value on a form reset.
       {...((defaultValue !== undefined || value === undefined) && { defaultValue: initial })}
@@ -198,9 +172,13 @@ export function Slider<Value extends SliderValue = number>({
               key={index}
               index={index}
               data-thumb=""
+              // The thumb's input takes no `aria-invalid` from UI SDK.
+              {...(range && {
+                ref: (el: HTMLElement | null) =>
+                  setInvalid(el?.querySelector('input'), 'aria-invalid' in member),
+              })}
               className={THUMB}
               {...thumbName(index)}
-              {...thumbState}
             />
           ))}
         </UiSliderTrack>
@@ -213,15 +191,15 @@ export function Slider<Value extends SliderValue = number>({
         </UiSliderValue>
       )}
       {Array.isArray(current) &&
-        root.name !== undefined &&
+        submitted !== undefined &&
         current.map((next, index) => (
           <input
             key={thumbKey(index)}
             type="hidden"
-            name={root.name}
+            name={submitted}
             form={props.form}
             value={next}
-            disabled={root.disabled}
+            disabled={off}
           />
         ))}
     </UiSlider>

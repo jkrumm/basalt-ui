@@ -207,11 +207,7 @@ describe('form parts', () => {
 
       test('one-time code: six boxes on one row, 40 by 44, red when invalid', async () => {
         const page = await open(viewport)
-        const boxes = await rectsOf(
-          page,
-          'otp',
-          'input:not([type="hidden"]):not([aria-hidden="true"])',
-        )
+        const boxes = await rectsOf(page, 'otp', '[data-slot="otp-input-slot"]')
         expect(boxes).toHaveLength(6)
         for (const box of boxes) {
           near(box.width, 40, 'box width')
@@ -219,12 +215,12 @@ describe('form parts', () => {
           near(box.top, boxes[0]!.top, 'one row')
           expect(box.right).toBeLessThanOrEqual(viewport.width + 0.5)
         }
-        const input = 'input:not([type="hidden"]):not([aria-hidden="true"])'
-        expect(await styleOf(page, 'otp-invalid', input, 'border-top-color')).not.toBe(
-          await styleOf(page, 'otp', input, 'border-top-color'),
+        const box = '[data-slot="otp-input-slot"]'
+        expect(await styleOf(page, 'otp-invalid', box, 'border-top-color')).not.toBe(
+          await styleOf(page, 'otp', box, 'border-top-color'),
         )
         expect(
-          await styleOf(page, 'otp', input, 'font-size'),
+          await styleOf(page, 'otp', 'input', 'font-size'),
           'the box text is 16 px: iOS Safari zooms the page on focus below that',
         ).toBe('16px')
       })

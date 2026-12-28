@@ -204,7 +204,7 @@ layout('FormField and FormRow', () => {
           for (const input of document.querySelectorAll<HTMLElement>(selector)) {
             const el =
               input instanceof HTMLInputElement
-                ? (input.closest<HTMLElement>('[data-slot="number-field"]') ?? input)
+                ? (input.closest<HTMLElement>('[data-slot="number-input"]') ?? input)
                 : input
             // A checkbox's or a slider thumb's own input is Base UI's hidden form field; the role element is the tap target and is judged itself.
             if (

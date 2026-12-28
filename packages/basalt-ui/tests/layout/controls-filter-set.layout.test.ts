@@ -407,7 +407,7 @@ layout('FilterSet', () => {
             const box =
               (el instanceof HTMLInputElement
                 ? el.closest<HTMLElement>(
-                    '[data-slot="number-field"], [data-slot="combobox-chips"]',
+                    '[data-slot="number-input"], [data-slot="combobox-chips"]',
                   )
                 : null) ?? el
             const after = getComputedStyle(box, '::after')

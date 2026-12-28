@@ -61,9 +61,10 @@ describe('FormSection heading row', () => {
     expect(
       container.querySelector('[data-slot="form-section-locked"]')!.querySelector('svg'),
     ).not.toBeNull()
-    expect(getByRole('textbox', { name: 'Provider', hidden: true }).hasAttribute('disabled')).toBe(
-      true,
-    )
+    // The browser disables it: the fieldset adds no attribute, and UI SDK marks what it reads.
+    expect(
+      getByRole('textbox', { name: 'Provider', hidden: true }).hasAttribute('data-disabled'),
+    ).toBe(true)
     expect(getByRole('button', { name: 'See plans' }).hasAttribute('disabled')).toBe(false)
   })
 
@@ -125,7 +126,7 @@ describe('FormField row', () => {
         {(bind) => <Input {...bind} />}
       </FormField>,
     )
-    fireEvent.change(getByRole('textbox', { name: 'Language' }), { target: { value: 'de' } })
+    fireEvent.input(getByRole('textbox', { name: 'Language' }), { target: { value: 'de' } })
     expect(value).toBe('de')
   })
 
@@ -181,9 +182,9 @@ describe('FormConfirmRow', () => {
     const button = getByRole('button', { name: 'Delete workspace now' })
     const off = () => button.hasAttribute('disabled') || button.hasAttribute('data-disabled')
     expect(off()).toBe(true)
-    fireEvent.change(input, { target: { value: 'Acme' } })
+    fireEvent.input(input, { target: { value: 'Acme' } })
     expect(off()).toBe(true)
-    fireEvent.change(input, { target: { value: 'acme' } })
+    fireEvent.input(input, { target: { value: 'acme' } })
     expect(off()).toBe(false)
     await act(async () => {
       fireEvent.click(button)
@@ -207,7 +208,7 @@ describe('FormConfirmRow', () => {
     globalThis.reportError = (error: unknown) => void reported.push(error)
     expect(container.querySelector('[data-slot="form-confirm-row"]')).not.toBeNull()
     const input = getByRole('textbox', { name: 'Type x to confirm' }) as HTMLInputElement
-    fireEvent.change(input, { target: { value: 'x' } })
+    fireEvent.input(input, { target: { value: 'x' } })
     await act(async () => {
       fireEvent.click(getByRole('button', { name: 'Go' }))
     })
