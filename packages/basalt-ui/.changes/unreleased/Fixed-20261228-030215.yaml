@@ -1,0 +1,5 @@
+kind: Fixed
+body: "On macOS a screen reader now reads the shell's sidebar rows as lists with positions, and no longer meets a nameless pressable group around a chart or a pressable empty toast region"
+custom:
+    Issues: "12433"
+time: 2026-12-28T03:02:15.716497+01:00

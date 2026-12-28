@@ -197,6 +197,12 @@ export function ChartEngine({
   frame: stated,
 }: ChartEngineProps): ReactElement {
   const { box, scene } = useLineHover(lineHover, coarse)
+  // The engine listens for clicks on the div around its svg, so a browser reads that div as a
+  // pressable group with no name; presentational, it leaves the accessibility tree. No deps: the
+  // engine owns the element, and setting an attribute it already has costs nothing.
+  useEffect(() => {
+    box.current?.querySelector('.ts-chart-surface')?.setAttribute('role', 'presentation')
+  })
   useEffect(() => {
     if (!onPlot) return
     watchPlotReads(definition, () => {

@@ -133,15 +133,17 @@ function ExpandedRows({ api, here }: { api: FavoritesApi; here: string }): React
 
 function CollapsedRows({ api, here }: { api: FavoritesApi; here: string }): ReactElement {
   return (
-    <div className="flex flex-col gap-px">
+    <ul className="flex flex-col gap-px">
       {api.entries.map((entry) => (
-        <FavoriteMenu key={entry.id} api={api} entry={entry}>
-          <Tooltip label={entry.label} side="right">
-            <FavoriteLink entry={entry} current={entry.href === here} />
-          </Tooltip>
-        </FavoriteMenu>
+        <li key={entry.id}>
+          <FavoriteMenu api={api} entry={entry}>
+            <Tooltip label={entry.label} side="right">
+              <FavoriteLink entry={entry} current={entry.href === here} />
+            </Tooltip>
+          </FavoriteMenu>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 

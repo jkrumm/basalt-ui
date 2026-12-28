@@ -46,6 +46,9 @@ describe('ToastHost', () => {
     expect(region?.getAttribute('role')).toBe('region')
     expect(region?.getAttribute('aria-label')).toBe('Notifications')
     expect(region?.className).toContain('print:hidden')
+    // A click or mouse-down handler on the region makes WebKit expose it as a pressable group
+    // (React sets a no-op `onclick` for an `onClick` prop).
+    expect((region as HTMLElement).onclick).toBeNull()
     // UI SDK announces through a live region of its own, a moment after the toast renders.
     await settle({
       until: () => expect(document.querySelector('[role="alert"]')?.textContent).toContain('Boom'),

@@ -119,6 +119,7 @@ describe('the section column', () => {
     const column = q(container, '[data-slot=shell-column]') as HTMLElement
     expect(column.getAttribute('data-column')).toBe('files')
     expect(q(column, '[data-slot=shell-column-title]')?.textContent).toBe('Files')
+    expect(q(column, 'ul > li [data-slot=shell-rail-row]')).not.toBeNull()
     const current = q(column, '[aria-current=page]')
     expect(current?.textContent).toContain('Shared')
     const railFiles = [
