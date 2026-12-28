@@ -358,7 +358,7 @@ describe('the reference pages', () => {
     expect(outside).toHaveLength(0)
     fireEvent.click(lead)
     const input = screen.getByRole('textbox', { name: 'Quoted lead time' })
-    fireEvent.change(input, { target: { value: '21' } })
+    fireEvent.input(input, { target: { value: '21' } })
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(screen.getByRole('button', { name: 'Edit Quoted lead time' }).textContent).toBe(
       '21 days',
@@ -410,7 +410,7 @@ describe('the reference pages', () => {
     fireEvent.pointerDown(option)
     fireEvent.click(option)
     const quantity = screen.getByRole('textbox', { name: /^Quantity/ })
-    fireEvent.change(quantity, { target: { value: '3' } })
+    fireEvent.input(quantity, { target: { value: '3' } })
     fireEvent.blur(quantity)
     await waitFor(() => expect(primary().hasAttribute('data-disabled')).toBe(false))
     fireEvent.click(primary())
@@ -513,7 +513,7 @@ describe('the mailbox composer', () => {
   test('a draft survives closing the composer and comes back when it opens again', async () => {
     mount('/ref/mail?compose=new')
     const dialog = await screen.findByRole('dialog', { name: 'New email' })
-    fireEvent.change(within(dialog).getByRole('textbox', { name: /^To/ }), {
+    fireEvent.input(within(dialog).getByRole('textbox', { name: /^To/ }), {
       target: { value: 'erik.holm@nordlager.example' },
     })
     fireEvent.input(within(dialog).getByRole('textbox', { name: 'Message' }), {

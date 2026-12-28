@@ -26,7 +26,7 @@ describe('field-array recipe', () => {
   test('a save reaches onSave with the typed lines', async () => {
     const saved: { item: string; qty: number }[][] = []
     render(<LinesForm onSave={(lines) => saved.push(lines)} />)
-    fireEvent.change(screen.getByLabelText('Item'), { target: { value: 'Lens' } })
+    fireEvent.input(screen.getByLabelText('Item'), { target: { value: 'Lens' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(saved).toHaveLength(1))
     expect(saved[0]).toMatchObject([{ item: 'Lens', qty: 1 }])
@@ -96,7 +96,7 @@ describe('chat-thread recipe', () => {
     }
     const view = render(<Thread transport={transport} />)
     const box = screen.getByRole('textbox')
-    fireEvent.change(box, { target: { value: 'Hello' } })
+    fireEvent.input(box, { target: { value: 'Hello' } })
     fireEvent.keyDown(box, { key: 'Enter' })
     await waitFor(() => expect(view.container.textContent).toContain('Half an answer'))
     await act(async () => fail())
