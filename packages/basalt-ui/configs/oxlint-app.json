@@ -409,7 +409,7 @@
           },
           {
             "pattern": "^Pressable$",
-            "allow": ["layout", "rounded-ctrl", "rounded-chip"],
+            "allow": ["layout", "rounded-ctr*", "rounded-chi*"],
             "deny": ["h-*", "min-h-*", "size-*", "display"],
             "message": "Pressable owns its height and display: use size (none, row, chip, fill), or eject it (basalt-ui eject button)."
           },
