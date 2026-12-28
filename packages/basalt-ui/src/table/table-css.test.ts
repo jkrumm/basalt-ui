@@ -156,7 +156,8 @@ describe('table.css', () => {
   // 13,115 with a plain second meta value keeping room beside a long first one, one rule in each of the four card tiers (Issue 12378).
   // 13,158 with a phone card's row menu keeping its own width beside long values, one rule for every tier (Issue 12453).
   // 13,778 with a long meter readout giving way inside the value column, two rules in each of the four card tiers (Issue 12486).
-  test('stays small: under 13,800 bytes gzipped', () => {
-    expect(gzipSync(SHEET).length).toBeLessThan(13_800)
+  // 13,983 with a phone group row sending its reduces to a second line beside a long value, one block in each card tier (Issue 12539).
+  test('stays small: under 14,100 bytes gzipped', () => {
+    expect(gzipSync(SHEET).length).toBeLessThan(14_100)
   })
 })

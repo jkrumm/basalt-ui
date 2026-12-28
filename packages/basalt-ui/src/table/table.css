@@ -478,19 +478,42 @@
       position: static;
     }
 
-    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end. A value too long
+       for that keeps the line and sends the reduces to the next, and wraps when it is longer than the line */
     [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-group] {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-    }
-    [data-slot='table-root'][data-below='480']:is([data-phone='cards'], [data-phone='fields'])
-      [data-slot='table-row'][data-group]
-      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
-      flex: 1 1 0;
-      min-width: calc(var(--basalt-space) * 32);
+      & > :empty {
+        display: none;
+      }
+      & > [data-kind='tick'] {
+        flex: none;
+        width: calc(var(--basalt-space) * 4);
+      }
+      & > :has(> [data-slot='table-group']) {
+        flex: 1 1 auto;
+      }
+      /* short of the whole line, so it never drops under the tick */
+      & > [data-kind='tick'] ~ :has(> [data-slot='table-group']) {
+        max-width: calc(100% - var(--basalt-space) * 7);
+      }
+      /* a summary takes what is left and never pushes the reduces down on its own */
+      & [data-slot='table-group-summary'] {
+        contain: inline-size;
+        min-width: calc(var(--basalt-space) * 16);
+      }
+      /* a virtual window keeps one row size */
+      &
+        :is([data-slot='table-group-label'], [data-slot='table-group-label'] *):not(
+          [data-virtual] *
+        ) {
+        white-space: normal !important;
+        text-align: start;
+      }
     }
     /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
        an empty pick is a hover door, which a phone has no way to show */
@@ -1170,19 +1193,42 @@
       position: static;
     }
 
-    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end. A value too long
+       for that keeps the line and sends the reduces to the next, and wraps when it is longer than the line */
     [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-group] {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-    }
-    [data-slot='table-root'][data-below='800']:is([data-phone='cards'], [data-phone='fields'])
-      [data-slot='table-row'][data-group]
-      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
-      flex: 1 1 0;
-      min-width: calc(var(--basalt-space) * 32);
+      & > :empty {
+        display: none;
+      }
+      & > [data-kind='tick'] {
+        flex: none;
+        width: calc(var(--basalt-space) * 4);
+      }
+      & > :has(> [data-slot='table-group']) {
+        flex: 1 1 auto;
+      }
+      /* short of the whole line, so it never drops under the tick */
+      & > [data-kind='tick'] ~ :has(> [data-slot='table-group']) {
+        max-width: calc(100% - var(--basalt-space) * 7);
+      }
+      /* a summary takes what is left and never pushes the reduces down on its own */
+      & [data-slot='table-group-summary'] {
+        contain: inline-size;
+        min-width: calc(var(--basalt-space) * 16);
+      }
+      /* a virtual window keeps one row size */
+      &
+        :is([data-slot='table-group-label'], [data-slot='table-group-label'] *):not(
+          [data-virtual] *
+        ) {
+        white-space: normal !important;
+        text-align: start;
+      }
     }
     /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
        an empty pick is a hover door, which a phone has no way to show */
@@ -1863,19 +1909,42 @@
       position: static;
     }
 
-    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end. A value too long
+       for that keeps the line and sends the reduces to the next, and wraps when it is longer than the line */
     [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-group] {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-    }
-    [data-slot='table-root'][data-below='700']:is([data-phone='cards'], [data-phone='fields'])
-      [data-slot='table-row'][data-group]
-      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
-      flex: 1 1 0;
-      min-width: calc(var(--basalt-space) * 32);
+      & > :empty {
+        display: none;
+      }
+      & > [data-kind='tick'] {
+        flex: none;
+        width: calc(var(--basalt-space) * 4);
+      }
+      & > :has(> [data-slot='table-group']) {
+        flex: 1 1 auto;
+      }
+      /* short of the whole line, so it never drops under the tick */
+      & > [data-kind='tick'] ~ :has(> [data-slot='table-group']) {
+        max-width: calc(100% - var(--basalt-space) * 7);
+      }
+      /* a summary takes what is left and never pushes the reduces down on its own */
+      & [data-slot='table-group-summary'] {
+        contain: inline-size;
+        min-width: calc(var(--basalt-space) * 16);
+      }
+      /* a virtual window keeps one row size */
+      &
+        :is([data-slot='table-group-label'], [data-slot='table-group-label'] *):not(
+          [data-virtual] *
+        ) {
+        white-space: normal !important;
+        text-align: start;
+      }
     }
     /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
        an empty pick is a hover door, which a phone has no way to show */
@@ -2555,19 +2624,42 @@
       position: static;
     }
 
-    /* a group row is one line: tick, disclosure with value and count, the reduces at the end */
+    /* a group row is one line: tick, disclosure with value and count, the reduces at the end. A value too long
+       for that keeps the line and sends the reduces to the next, and wraps when it is longer than the line */
     [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
       [data-slot='table-row'][data-group] {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: var(--basalt-space) calc(var(--basalt-space) * 3);
-    }
-    [data-slot='table-root'][data-below='always']:is([data-phone='cards'], [data-phone='fields'])
-      [data-slot='table-row'][data-group]
-      > [data-slot='table-cell']:has(> [data-slot='table-group']) {
-      flex: 1 1 0;
-      min-width: calc(var(--basalt-space) * 32);
+      & > :empty {
+        display: none;
+      }
+      & > [data-kind='tick'] {
+        flex: none;
+        width: calc(var(--basalt-space) * 4);
+      }
+      & > :has(> [data-slot='table-group']) {
+        flex: 1 1 auto;
+      }
+      /* short of the whole line, so it never drops under the tick */
+      & > [data-kind='tick'] ~ :has(> [data-slot='table-group']) {
+        max-width: calc(100% - var(--basalt-space) * 7);
+      }
+      /* a summary takes what is left and never pushes the reduces down on its own */
+      & [data-slot='table-group-summary'] {
+        contain: inline-size;
+        min-width: calc(var(--basalt-space) * 16);
+      }
+      /* a virtual window keeps one row size */
+      &
+        :is([data-slot='table-group-label'], [data-slot='table-group-label'] *):not(
+          [data-virtual] *
+        ) {
+        white-space: normal !important;
+        text-align: start;
+      }
     }
     /* the summary row is one line too: its name at the start, the reduces where the group rows end theirs;
        an empty pick is a hover door, which a phone has no way to show */

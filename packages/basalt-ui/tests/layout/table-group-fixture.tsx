@@ -35,7 +35,7 @@ const BILLS: Bill[] = [
   {
     id: 'b3',
     name: 'Laptop',
-    amount: 2199,
+    amount: 42199,
     category: 'Work equipment and other long deductible things',
   },
   { id: 'b4', name: 'Donation', amount: null, category: null },

@@ -6,7 +6,7 @@
  * `footer` holds the same reduce over the group's rows. In the reading look a cell with a summary
  * spans the empty columns after it, and text too long for that wraps. In a virtual window the row
  * stays one line at the table's row height, so the window keeps one row size; in the card tier the row is the section header above its
- * cards. The collapsed set lives in `display.collapsed`, so it survives a reload and a saved view.
+ * cards, and a value too long to share its line with the reduces wraps and sends them to the next. The collapsed set lives in `display.collapsed`, so it survives a reload and a saved view.
  */
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import type { ReactElement } from 'react'
@@ -163,7 +163,9 @@ export function GroupRow<T>({
                   onClick={() => model.toggleGroup(item.value)}
                 >
                   <Chevron open={!item.collapsed} />
-                  <span className="min-w-0 truncate">{drawn}</span>
+                  <span data-slot="table-group-label" className="min-w-0 truncate">
+                    {drawn}
+                  </span>
                   <span
                     data-slot="table-group-count"
                     className="shrink-0 font-normal text-muted-foreground"
