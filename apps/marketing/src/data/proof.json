@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "1c052d3a5ec6",
+      "watch": "4dd14977d482",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "25a40dbdfb78",
+      "watch": "5eb36e0564eb",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -324,7 +324,7 @@
     },
     {
       "id": "table",
-      "watch": "72e42168b335",
+      "watch": "7674b6dfdc30",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "72e42168b335",
+      "watch": "7674b6dfdc30",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -417,7 +417,7 @@
           "file": "board-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 134500
+          "bytes": 140218
         },
         {
           "viewport": "desktop",
@@ -426,7 +426,7 @@
           "file": "board-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 123450
+          "bytes": 123760
         },
         {
           "viewport": "desktop",
@@ -435,7 +435,7 @@
           "file": "board-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 126671
+          "bytes": 132673
         },
         {
           "viewport": "desktop",
@@ -444,7 +444,7 @@
           "file": "board-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 118848
+          "bytes": 119216
         },
         {
           "viewport": "phone",
@@ -453,7 +453,7 @@
           "file": "board-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 40028
+          "bytes": 40229
         },
         {
           "viewport": "phone",
@@ -462,7 +462,7 @@
           "file": "board-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 37076
+          "bytes": 37548
         },
         {
           "viewport": "phone",
@@ -471,7 +471,7 @@
           "file": "board-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37551
+          "bytes": 37687
         },
         {
           "viewport": "phone",
@@ -480,13 +480,13 @@
           "file": "board-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 34934
+          "bytes": 34986
         }
       ]
     },
     {
       "id": "charts",
-      "watch": "0bde69432c11",
+      "watch": "2afe85eae30c",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "816ce7023dd0",
+      "watch": "07c10dce099a",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "af16b5b8500c",
+      "watch": "bd4570e85bc1",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "978f7d42d",
+      "source": "c13b7c1d6",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 118003
+          "bytes": 120152
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 107518
+          "bytes": 107378
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 110163
+          "bytes": 112198
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 99094
+          "bytes": 98864
         },
         {
           "viewport": "phone",
@@ -858,7 +858,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 56687
+          "bytes": 53575
         },
         {
           "viewport": "phone",
@@ -867,7 +867,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 43188
+          "bytes": 40954
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 53199
+          "bytes": 50039
         },
         {
           "viewport": "phone",
@@ -885,13 +885,13 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 39820
+          "bytes": 37836
         }
       ]
     },
     {
       "id": "obsidian",
-      "source": "e824af3",
+      "source": "75361ec",
       "route": "/Garden/Planting%20plan",
       "alt": "The Basalt Obsidian reader with its file tree beside an open note",
       "accent": "blue",
