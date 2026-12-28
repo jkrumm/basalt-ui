@@ -36,11 +36,13 @@ function Group({ group }: { group: ColumnGroup }): ReactElement {
           {group.label}
         </h2>
       )}
-      <div className="flex flex-col gap-px">
+      <ul className="flex flex-col gap-px">
         {group.rows.map((row) => (
-          <RailRowView key={row.id} row={row} />
+          <li key={row.id}>
+            <RailRowView row={row} />
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   )
 }

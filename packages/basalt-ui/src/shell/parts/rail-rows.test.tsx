@@ -350,7 +350,9 @@ describe('child rows are named by their visible label', () => {
     await renderRows(parent())
     const enabled = screen.getByRole('link', { name: 'enabled kid' })
     expect(enabled.getAttribute('data-depth')).toBe('1')
-    expect(enabled.closest('[data-slot="shell-rail-children"]')).not.toBeNull()
+    expect(enabled.closest('li')?.parentElement?.getAttribute('data-slot')).toBe(
+      'shell-rail-children',
+    )
     expect(enabled.querySelector('[data-nav-glyph]')?.getAttribute('data-nav-glyph')).toBe('EN')
 
     const disabled = screen.getByText('disabled kid').closest('[data-slot="shell-rail-row"]')!

@@ -173,9 +173,15 @@ export function Rail({
               {model.blocks.bottom.map((row) => (
                 <RailBlockView key={row.id} row={row} />
               ))}
-              {model.pinned.map((row) => (
-                <RailRowView key={row.id} row={row} />
-              ))}
+              {model.pinned.length > 0 && (
+                <ul className="flex flex-col gap-px">
+                  {model.pinned.map((row) => (
+                    <li key={row.id}>
+                      <RailRowView row={row} />
+                    </li>
+                  ))}
+                </ul>
+              )}
               <RailSettings settings={settings} ring={ring} />
               <RailAccount account={account} />
               {workspace !== undefined && <RailExpand />}

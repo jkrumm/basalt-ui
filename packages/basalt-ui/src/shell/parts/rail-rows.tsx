@@ -187,11 +187,13 @@ function RowTip({ row, children }: RowProps & { children: ReactElement }): React
 /** A parent's children as rows, in the popover. Plain geometry: the popover sits outside the container. */
 function ChildRows({ rows }: { rows: readonly RailRow[] }): ReactElement {
   return (
-    <div className="flex flex-col gap-px">
+    <ul className="flex flex-col gap-px">
       {rows.map((child) => (
-        <RailRowView key={child.id} row={child} />
+        <li key={child.id}>
+          <RailRowView row={child} />
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
@@ -321,16 +323,18 @@ function ParentRow({ row }: RowProps): ReactElement {
           </span>
         )}
       </div>
-      <div
+      <ul
         id={listId}
         data-slot="shell-rail-children"
         data-folded={!fold.open}
         className="flex flex-col gap-px ps-3 data-[folded=true]:hidden @max-[120px]:hidden"
       >
         {row.children.map((child) => (
-          <RailRowView key={child.id} row={child} />
+          <li key={child.id}>
+            <RailRowView row={child} />
+          </li>
         ))}
-      </div>
+      </ul>
       <Popover open={collapsed && popover} onOpenChange={setPopover}>
         <PopoverContent
           anchor={group}
