@@ -57,18 +57,22 @@ const read = (page: Page) =>
     return { top: popup.getBoundingClientRect().top, scrolled }
   })
 
-/** Two reads of the sheet's top edge 100 ms apart agree: it has come to rest. */
+/**
+ * The sheet is on screen and two reads of its top edge 100 ms apart agree: it has come to rest. Before
+ * it enters it holds still too, one viewport down, so stillness alone reads that as rest.
+ */
 const rested = async (page: Page): Promise<void> => {
   await page.waitForSelector('#row-30', { state: 'attached' })
-  await page.waitForFunction(
-    () =>
-      new Promise<boolean>((done) => {
-        const top = () =>
-          document.querySelector('[data-slot="sheet-content"]')!.getBoundingClientRect().top
-        const before = top()
-        setTimeout(() => done(Math.abs(top() - before) < 0.5), 100)
-      }),
-  )
+  // The loop is in the page: `waitForFunction` takes a returned promise as met and never polls again.
+  await page.evaluate(async () => {
+    const top = () =>
+      document.querySelector('[data-slot="sheet-content"]')!.getBoundingClientRect().top
+    for (;;) {
+      const before = top()
+      await new Promise((done) => setTimeout(done, 100))
+      if (before < window.innerHeight && Math.abs(top() - before) < 0.5) return
+    }
+  })
 }
 
 const REACH = {
