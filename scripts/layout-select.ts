@@ -14,6 +14,8 @@
  *   - a changed `src/` file runs the tests whose name carries the file's name or its folder's
  *     (`src/charts/Meter.tsx` -> `meter-*`, `charts-*`), and the tests that read it by path (the tier sheet
  *     `src/table/table.css` is read off disk, not imported, so the import walk cannot see it), or import a shared helper that does;
+ *   - a changed helper of the Vitest tier (`tests/browser/axe.ts`) runs the layout files that import it, directly or
+ *     through another helper, beside the SMOKE set;
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
  *     the SMOKE set, a few small files that fail on a broken page, a broken token layer or a broken harness;
  *   - a changed playground route, demo or auth file runs the sweeps that open every page (`PAGE_SWEEPS`);
@@ -21,8 +23,9 @@
  *     fixture or sheet names it by path or `@recipe/<name>`;
  *   - a change no page can see (docs, scripts, unit tests, the CLI, the linter) runs nothing.
  *
- * The files of the Vitest tier (`tests/browser`) are matched the same way but never listed: that tier runs whole in the `browser`
- * jobs beside the layout jobs (scripts/ci-plan.ts), so a change that reaches only its files (or the tier's own) lists the SMOKE set.
+ * The test files of the Vitest tier (`tests/browser`) are matched the same way but never listed: that tier runs whole in the
+ * `browser` jobs beside the layout jobs (scripts/ci-plan.ts), so a change that reaches only them lists the SMOKE set, and so
+ * does any change under `tests/browser`.
  *
  * The match is by NAME (or by the path a test reads), and a name is a heuristic: it can miss a test that guards a component indirectly. That
  * is the price of the speed, and the reason the nightly keeps the full suite: a test the pick missed fails there.
@@ -153,6 +156,19 @@ export function importsFile(text: string, file: string): boolean {
   return new RegExp(`from\\s+['"](?:\\.\\.?/)+(?:[\\w.-]+/)*${escapeRegExp(stem)}['"]`).test(text)
 }
 
+/**
+ * Whether the source of `source` imports the module `file` (both repo-relative): its relative specifiers are resolved, so
+ * two helpers of one base name (`browser/shared`, `layout/shared`) stay apart.
+ */
+function importsModule(source: string, text: string, file: string): boolean {
+  const dir = source.split('/').slice(0, -1).join('/')
+  const bare = file.replace(/\.[tj]sx?$/, '')
+  return [...text.matchAll(/(?:\bfrom\s+|\bimport\s*\(?\s*)['"](\.[^'"?]*)/g)].some((m) => {
+    const target = resolve('/', dir, m[1] as string).slice(1)
+    return target === file || target === bare
+  })
+}
+
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
@@ -269,8 +285,23 @@ export function selectLayout({
     }
   }
 
+  // the layout files that import `helper`, directly or through the helpers between them
+  const pickImporting = (helper: string) => {
+    const queue = [helper]
+    const seen = new Set(queue)
+    for (const target of queue) {
+      for (const [source, text] of testSources ?? []) {
+        if (seen.has(source) || !importsModule(source, text, target)) continue
+        seen.add(source)
+        if (layoutTests.includes(source)) pick(source, `${helper} is imported by it`)
+        else queue.push(source)
+      }
+    }
+  }
+
   for (const file of changed) {
     if (file.startsWith(`${BROWSER}/`)) {
+      pickImporting(file)
       smoke ||= `browser tier changed: ${file}`
       continue
     }

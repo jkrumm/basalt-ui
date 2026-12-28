@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { SMOKE, carries, fixtureImports, selectLayout, words } from './layout-select'
 
@@ -292,6 +292,34 @@ describe('browser tier', () => {
     const both = [...browserTests, `${B}/ui-choice.browser.test.ts`]
     const changed = [`${L}/fixture/ui-choice-fixture.tsx`]
     expect(names(selectLayout({ changed, tests, browserTests: both }).files)).toEqual(['ui-choice'])
+  })
+
+  test('a changed helper runs the layout files that import it, directly or through another helper', () => {
+    const [direct, through, other] = ['charts', 'meter-marks', 'event-list'].map(
+      (n) => `${L}/${n}.layout.test.ts`,
+    ) as [string, string, string]
+    const testSources = new Map([
+      [direct, "import { axeViolations } from '../browser/axe'"],
+      [`${L}/harness/a11y.ts`, "export { axeViolations } from '../../browser/axe'"],
+      [through, "import { audit } from './harness/a11y'"],
+      // a same-named helper of the layout tier is another module
+      [other, "import { x } from './axe'"],
+    ])
+    const changed = [`${B}/axe.ts`]
+    expect(names(selectLayout({ changed, tests, browserTests, testSources }).files)).toEqual(
+      [...SMOKE, 'charts', 'meter-marks'].toSorted(),
+    )
+  })
+
+  test('the real tree: a change to browser/axe.ts selects content.layout.test.ts', () => {
+    const run = (name: string) => `${L}/${name}.layout.test.ts`
+    const testSources = new Map([[run('content'), readFileSync(run('content'), 'utf8')]])
+    const files = selectLayout({
+      changed: [`${B}/axe.ts`],
+      tests: [run('content')],
+      testSources,
+    }).files
+    expect(files).toEqual([run('content')])
   })
 
   test('a change no page can see runs nothing', () => {
