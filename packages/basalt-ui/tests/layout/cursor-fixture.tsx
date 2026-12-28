@@ -6,6 +6,7 @@
  * - `tabs`: a Tabs list; `select`: a Select trigger; `input`: a text input;
  * - `radios`: a RadioGroup with one option checked; `segmented`: a single-choice Segmented with one option pressed;
  * - `labels`: the label of a text field, the label of a checkbox and the label of a Field around a switch;
+ * - `pickers`: the labels of a Field around a select, a read-only select and a file field, and a password field;
  * - `table`: a DataTable whose rows open on click;
  * - `stat`: a StatCard that takes a click;
  * - `board`: a Board on the shipped drag engine, so each card is a draggable item;
@@ -22,7 +23,9 @@ import { useDataTable } from '../../src/table/use-data-table'
 import { Button } from '../../src/ui/button'
 import { Checkbox } from '../../src/ui/checkbox'
 import { Field } from '../../src/ui/field'
+import { FileUpload } from '../../src/ui/file-upload'
 import { Input } from '../../src/ui/input'
+import { PasswordInput } from '../../src/ui/password-input'
 import { RadioGroup } from '../../src/ui/radio-group'
 import { Segmented } from '../../src/ui/segmented'
 import { Switch } from '../../src/ui/switch'
@@ -135,6 +138,18 @@ function Fixture(): ReactElement {
           <Checkbox value="x" />
           Tick
         </label>
+      </div>
+      <div data-testid="pickers" className="flex flex-col gap-2">
+        <Field label="Owner" data-testid="field-select">
+          <Select aria-label="Owner" options={STAGES} placeholder="Owner" />
+        </Field>
+        <Field label="Region" data-testid="field-select-readonly">
+          <Select aria-label="Region" options={STAGES} defaultValue="new" readOnly />
+        </Field>
+        <Field label="Invoice" data-testid="field-file">
+          <FileUpload />
+        </Field>
+        <PasswordInput aria-label="Password" />
       </div>
       <div data-testid="table">
         <Table />

@@ -1,0 +1,5 @@
+kind: Fixed
+body: The assistant composer's @ button opens the mention list again.
+time: 2026-12-28T17:17:34.877478+01:00
+custom:
+    Issues: "12585"

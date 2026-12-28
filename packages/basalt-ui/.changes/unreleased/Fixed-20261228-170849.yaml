@@ -1,0 +1,5 @@
+kind: Fixed
+body: The label of a field around a select, combobox or file field shows the pointer, and the space around a password field the text cursor.
+time: 2026-12-28T17:08:49.939153+01:00
+custom:
+    Issues: "12585"

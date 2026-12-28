@@ -67,7 +67,12 @@ export function PasswordInput({
       data-name="password-input"
       visible={shown}
       onVisibleChange={(next) => setShown(next)}
-      className={cn('relative w-full min-w-0', scopeClass(scope), className)}
+      className={cn(
+        // a press around the field focuses it
+        'relative w-full min-w-0 cursor-text data-disabled:cursor-not-allowed',
+        scopeClass(scope),
+        className,
+      )}
       {...(value !== undefined && { value: String(value) })}
       {...(defaultValue !== undefined && { defaultValue: String(defaultValue) })}
       {...(onValueChange !== undefined && { onValueChange })}
