@@ -127,6 +127,9 @@ function Fixture(): ReactElement {
         <Field label="Compact rows">
           <Switch aria-label="Compact rows" />
         </Field>
+        <Field label="Synced rows" data-testid="field-switch-readonly">
+          <Switch aria-label="Synced rows" readOnly />
+        </Field>
         <Field label="Token" data-testid="field-held">
           <Input aria-label="Token" end={<Button disabled aria-label="Copy" />} />
         </Field>
@@ -137,6 +140,11 @@ function Fixture(): ReactElement {
         <label className="flex items-center gap-2">
           <Checkbox value="x" />
           Tick
+        </label>
+        {/* oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the wrapped control is a custom component the rule cannot see */}
+        <label className="flex items-center gap-2" data-testid="label-checkbox-readonly">
+          <Checkbox readOnly />
+          Signed
         </label>
       </div>
       <div data-testid="pickers" className="flex flex-col gap-2">

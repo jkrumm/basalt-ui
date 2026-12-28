@@ -66,8 +66,11 @@ export function cursorFindings(): CursorFinding[] {
     return null
   }
 
+  const READONLY_TOGGLE = ':is([role="checkbox"], [role="radio"], [role="switch"])[data-readonly]'
+
   /** Why a click on `target` would change nothing, or null when it acts. */
   const idleReason = (target: Element): string | null => {
+    if (target.matches(READONLY_TOGGLE)) return 'a read-only toggle'
     if (target.matches("[role='tab'][aria-selected='true']")) return 'the selected tab'
     if (target.matches("[role='radio'][aria-checked='true'], input[type='radio']:checked"))
       return 'the checked radio'
@@ -83,6 +86,10 @@ export function cursorFindings(): CursorFinding[] {
       const control = target.control
       if (control?.matches('button[data-readonly][data-name$="-trigger"]'))
         return 'the label of a read-only list trigger'
+      // The toggle sits inside the label, or beside the hidden input the label names in a `Field`.
+      const scope = control === null ? target : target.closest("[data-slot='field']")
+      if (control?.matches(READONLY_TOGGLE) || scope?.querySelector(READONLY_TOGGLE))
+        return 'the label of a read-only toggle'
       if (control instanceof HTMLInputElement) {
         if (control.type === 'checkbox' || control.type === 'file') return null
         if (control.type === 'radio') return control.checked ? 'the label of a checked radio' : null
