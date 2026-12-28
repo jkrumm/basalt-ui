@@ -73,6 +73,24 @@ layout('phone card meta at 390', () => {
     })
   }
 
+  test('a plain card meter fills its value cell and a meter in parts draws at the compact width', async () => {
+    const page = await open()
+    const m = await page.raw.evaluate(() => {
+      const width = (table: string, sel = '') =>
+        document
+          .querySelector(`[data-testid="${table}"] tbody tr [data-phone-value] ${sel}`)!
+          .getBoundingClientRect().width
+      return {
+        cell: width('pmw'),
+        plain: width('pmw', "[data-name='meter']"),
+        stack: width('pmw-parts', "[data-slot='table-meter-stack']"),
+      }
+    })
+    expect(m.plain, JSON.stringify(m)).toBeCloseTo(m.cell, 0)
+    // 28 steps of --basalt-space
+    expect(m.stack, JSON.stringify(m)).toBeCloseTo(112, 0)
+  })
+
   test('a long meter readout stays in the value column and keeps the actions on the row', async () => {
     const page = await open()
     const m = await page.raw.evaluate(() => {

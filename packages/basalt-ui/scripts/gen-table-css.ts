@@ -613,10 +613,10 @@ ${secondFloor(below, `:has([data-phone-value]:is([data-kind='meter'], [data-kind
       [data-slot='table-spark-held'] {
       display: contents;
     }
-    /* a meter draws at a compact width, a lamp keeps its dot and says its word */
+    /* a meter in parts draws at a compact width (a plain meter is w-full), a lamp keeps its dot and says its word */
     [data-slot='table-root'][data-below='${below}'][data-phone='cards']
       [data-phone-value]
-      :is([data-slot='meter'], [data-name='meter'], [data-slot='table-meter-stack']) {
+      [data-slot='table-meter-stack'] {
       width: calc(var(--basalt-space) * 28);
     }
     /* a long readout gives way: the value cell stops at its column's cap less its margin, the readout keeps what the
