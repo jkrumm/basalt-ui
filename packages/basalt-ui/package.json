@@ -173,6 +173,11 @@
       "import": "./dist/core/info-hint.js",
       "default": "./dist/core/info-hint.js"
     },
+    "./core/in-flow": {
+      "types": "./dist/core/in-flow.d.ts",
+      "import": "./dist/core/in-flow.js",
+      "default": "./dist/core/in-flow.js"
+    },
     "./core/leave-guard": {
       "types": "./dist/core/leave-guard.d.ts",
       "import": "./dist/core/leave-guard.js",
@@ -303,6 +308,11 @@
       "import": "./dist/core/messages/use-text.js",
       "default": "./dist/core/messages/use-text.js"
     },
+    "./core/menu-close": {
+      "types": "./dist/core/menu-close.d.ts",
+      "import": "./dist/core/menu-close.js",
+      "default": "./dist/core/menu-close.js"
+    },
     "./core/object-menu": {
       "types": "./dist/core/object-menu.d.ts",
       "import": "./dist/core/object-menu.js",
@@ -327,6 +337,11 @@
       "types": "./dist/core/phase-boundary.d.ts",
       "import": "./dist/core/phase-boundary.js",
       "default": "./dist/core/phase-boundary.js"
+    },
+    "./core/popup-events": {
+      "types": "./dist/core/popup-events.d.ts",
+      "import": "./dist/core/popup-events.js",
+      "default": "./dist/core/popup-events.js"
     },
     "./core/popup-landmark": {
       "types": "./dist/core/popup-landmark.d.ts",
@@ -477,7 +492,6 @@
     "./ui/base-autocomplete": null,
     "./ui/base-combobox": null,
     "./ui/base-drawer": null,
-    "./ui/base-menu": null,
     "./ui/base-popover": null,
     "./ui/base-toast": null,
     "./ui/base-tooltip": null,

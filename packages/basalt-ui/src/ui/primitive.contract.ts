@@ -23,7 +23,6 @@ import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
 import { Collapsible as SdkCollapsible } from '@ui-sdk/react/collapsible'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
-import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
@@ -36,7 +35,7 @@ import { renderToString } from 'react-dom/server'
 import { ComboboxChips } from './base-combobox'
 import { Autocomplete, AutocompleteContent, Combobox, ComboboxContent } from './combobox'
 import { ContextMenu } from './context-menu'
-import { MenuContent, MenuRadioGroup } from './menu'
+import { Menu, MenuContent, MenuRadioGroup } from './menu'
 import { RadioGroup } from './radio-group'
 import { ResizablePanelGroup } from './resizable'
 import { Select, SelectContent } from './select'
@@ -166,7 +165,7 @@ export function popupAncestry(
 ): Record<string, ComponentType<{ children?: ReactNode }>> {
   type Wrap = ComponentType<{ children?: ReactNode }>
   const popover: Wrap = (p) => createElement(BasePopover.Root, { defaultOpen: open }, p.children)
-  const menu: Wrap = (p) => createElement(BaseMenu.Root, { defaultOpen: open }, p.children)
+  const menu: Wrap = (p) => createElement(Menu, { defaultOpen: open, present: 'popup' }, p.children)
   const inMenu: Wrap = (p) => menu({ children: createElement(MenuContent, null, p.children) })
   return {
     'popover-trigger': popover,

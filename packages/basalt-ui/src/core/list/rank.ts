@@ -31,6 +31,11 @@ function tier(text: string, query: string): number {
   return 1
 }
 
+/** The form text is matched in: no case, no accents. */
+export function foldText(text: string, locale: string | undefined): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(locale)
+}
+
 /** The text a label ranks by: a string or a number; any other node ranks by its keywords alone. */
 export function labelText(label: ReactNode): string {
   return typeof label === 'string' || typeof label === 'number' ? String(label) : ''

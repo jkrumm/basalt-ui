@@ -27,8 +27,8 @@ describe('contextHandlers', () => {
     expect(opened).toBe(1)
   })
 
-  test.each(['select-content', 'combobox-content', 'autocomplete-content'])(
-    "a right click in a list popup is not the host's, though %s sits in it",
+  test.each(['select-content', 'combobox-content', 'autocomplete-content', 'menu-content'])(
+    "a right click in a popup is not the host's, though %s sits in it",
     (slot) => {
       let opened = 0
       const handlers = contextHandlers(() => ({

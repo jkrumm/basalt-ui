@@ -38,8 +38,9 @@ options it is the mount tick alone.
 - **Geometry is a browser-lane assertion.** Neither jsdom nor happy-dom lays anything out: every
   rect is zero and a floating popup has no position. Overflow, placement, focus-not-obscured and
   print belong to the real-browser lane; a DOM test asserts structure, roles and state.
-- **Press with the whole event sequence.** Base UI opens a Menu on pointer down and a Dialog on
+- **Press with the whole event sequence.** A trigger may open on pointer down and a Dialog opens on
   click. Fire `pointerDown`, `mouseDown`, `pointerUp`, `mouseUp` and `click` on the trigger.
+- **A menu is a popover.** jsdom hides it until `installDomShims()` runs in the test preload.
 - ScrollArea, Slider and virtual lists are not meaningfully testable in a DOM runner; test the
   state they feed, and check the rest in the browser.
 

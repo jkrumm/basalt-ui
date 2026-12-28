@@ -21,7 +21,7 @@ use it directly when a card needs its own children.
 
 ```ts
 ChoiceCard({ control, label, description, trailing, preview, className, }: ChoiceCardProps): ReactElement
-  control: ReactElement<unknown, string | React.JSXElementConstructor<any>>  // The `Radio` or `Checkbox` the card selects with
+  control: ReactElement<unknown, string | JSXElementConstructor<any>>  // The `Radio` or `Checkbox` the card selects with
   label: ReactNode  // The card's title: the name of the choice
   description?: ReactNode  // One line under the title
   trailing?: ReactNode  // A value at the end of the title row (a price with its unit line); described to assistive tech

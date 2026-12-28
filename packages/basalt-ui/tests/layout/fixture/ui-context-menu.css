@@ -8,4 +8,6 @@
 @source '../../../src/ui/menu.tsx';
 @source '../../../src/ui/button.tsx';
 @source '../../../src/ui/input.tsx';
+@source '../../../src/ui/card.tsx';
+@source '../../../src/ui/control-group.tsx';
 @source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';

@@ -3,8 +3,8 @@ import { cn } from '../core/cn'
 
 const PADDING = {
   none: '',
-  compact: '*:py-1.5',
-  default: '*:py-3',
+  compact: '[&>*:not([popover])]:py-1.5',
+  default: '[&>*:not([popover])]:py-3',
 } as const
 
 export type DividedListProps = {
@@ -54,7 +54,7 @@ export function DividedList({
       data-slot="divided-list"
       aria-label={label}
       className={cn(
-        'm-0 flex min-w-0 list-none flex-col divide-y divide-border p-0 text-sm [&>*:first-child]:pt-0 [&>*:last-child]:pb-0',
+        'm-0 flex min-w-0 list-none flex-col divide-y divide-border p-0 text-sm [&>:nth-child(1_of_:not([popover]))]:pt-0 [&>:nth-last-child(1_of_:not([popover]))]:pb-0',
         PADDING[padding],
       )}
     >

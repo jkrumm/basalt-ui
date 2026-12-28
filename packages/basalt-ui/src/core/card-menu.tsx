@@ -64,7 +64,7 @@ function usePopoverContext(
     if (host === null || popover === null) return
     const onToggle = (event: Event): void => {
       if ((event as ToggleEvent).newState !== 'closed') return
-      host.removeAttribute('data-popup-open')
+      host.removeAttribute('data-open')
       setRequest(null)
       for (const name of PLACEMENT) popover.style.removeProperty(name)
     }
@@ -82,7 +82,7 @@ function usePopoverContext(
     return () => {
       unbind()
       popover.removeEventListener('toggle', onToggle)
-      host.removeAttribute('data-popup-open')
+      host.removeAttribute('data-open')
     }
   }, [id])
   // Placed once the items are drawn, so the popover is measured at its full height.
@@ -90,7 +90,7 @@ function usePopoverContext(
     const popover = document.getElementById(id)
     if (request === null || popover === null) return
     placeAt(popover, request.at)
-    latest.current.hostOf(popover)?.setAttribute('data-popup-open', '')
+    latest.current.hostOf(popover)?.setAttribute('data-open', '')
     popover.querySelector<HTMLElement>('button:not(:disabled), a')?.focus()
   }, [id, request])
   return request?.extra ?? NO_ACTIONS
@@ -199,7 +199,7 @@ export function TargetMenu({
  * button that opens a native popover of actions. No overlay library, so a chartless card keeps its
  * size; the browser owns Escape, light dismiss and focus return. A right click, a long press or
  * Shift+F10 on the card opens the same popover at the pointer; `contextMenu={false}` leaves the
- * browser's menu. While it is open the card carries `data-popup-open`.
+ * browser's menu. While it is open the card carries `data-open`.
  */
 export function CardMenu({
   menu,

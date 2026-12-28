@@ -1,4 +1,5 @@
-import { useRender } from '@base-ui/react/use-render'
+import { renderElement } from '@ui-sdk/react/primitive'
+import type { RenderProp } from '@ui-sdk/react/primitive'
 import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { isValidElement, useContext } from 'react'
@@ -34,7 +35,7 @@ import type { Box, BoxSlot, LinkHref } from '../core/ports'
  * cardVariants({ flush: true }) // class string for a non-`Card` element
  */
 export const cardVariants = cva(
-  'flex flex-col overflow-clip bg-card-face text-foreground data-popup-open:bg-accent [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
+  'flex flex-col overflow-clip bg-card-face text-foreground data-open:bg-accent [--basalt-card-gutter:calc(var(--radius-card)_-_var(--radius-inset))] [--basalt-card-inset-x:calc(var(--basalt-card-edge)_-_var(--basalt-card-gutter))] [--basalt-card-region-x:var(--basalt-card-inset-x)]',
   {
     variants: {
       flush: {
@@ -69,12 +70,13 @@ export const cardParts = [
  * on its row's line. `min-h-fit` keeps it never shorter than its content, so a sized parent cannot
  * clip it; a card with siblings keeps its own height, and two stacked in one cell never claim it twice.
  */
-const FILL_CELL = '[:where(&:only-child)]:h-full [:where(&:only-child)]:min-h-fit'
+const FILL_CELL =
+  '[:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:min-h-fit'
 
 /** A height in `className` (an ejected or unlinted card) is the card's own: the fill stays off it (`min-h-fit` would beat a max). */
 const OWN_HEIGHT = /(?:^|[\s:])(?:h|min-h|max-h|size)-/
 
-export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
+export type CardProps = Omit<ComponentProps<'div'>, 'className'> &
   VariantProps<typeof cardVariants> & {
     /** Layout only (`w-full`, `col-span-2`, `mt-4`). Display and padding belong to `flush` and `edge`. */
     className?: string
@@ -83,6 +85,8 @@ export type CardProps = Omit<useRender.ComponentProps<'div'>, 'className'> &
      * keeps the content height, for a card its parent centres.
      */
     fill?: boolean | undefined
+    /** The element to draw in place of the `div`, or a function of the card's props. */
+    render?: RenderProp | undefined
   }
 
 /**
@@ -124,12 +128,11 @@ export function Card({
   ref,
   ...props
 }: CardProps): ReactElement {
-  return useRender({
-    render,
-    ref,
-    defaultTagName: 'div',
-    props: {
+  return renderElement(
+    'div',
+    {
       ...props,
+      ref,
       'data-slot': 'card',
       'data-surface': 'card',
       // A `CardLink` positions the card and gives it a hover fill, at any depth: a link wrapped in a
@@ -142,7 +145,8 @@ export function Card({
         className,
       ),
     },
-  })
+    render,
+  )
 }
 
 // ── Card parts ───────────────────────────────────────────────────────────────────────────────────

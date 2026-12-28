@@ -436,7 +436,7 @@ export function BarList<I = unknown>(props: BarListProps<I>): ReactElement {
                             })}
                             className={cn(
                               'rounded-chip focus-ring focus-visible:-outline-offset-2',
-                              'flex flex-1 flex-col data-popup-open:[&>*]:bg-accent',
+                              'flex flex-1 flex-col data-open:[&>*]:bg-accent',
                               link !== undefined && '[&[data-focused]>*]:bg-accent',
                             )}
                           >

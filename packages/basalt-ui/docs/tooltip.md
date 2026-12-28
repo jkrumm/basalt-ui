@@ -22,7 +22,7 @@ keeps its own `aria-label`. Works with no provider.
 ```ts
 Tooltip({ label, children, delay, closeDelay, side, align, sideOffset, className, open: controlled, onOpenChange, ...root }: TooltipProps): ReactElement
   label: string  // The text
-  children: ReactElement<unknown, string | React.JSXElementConstructor<any>>  // The element the label names; it receives the hover and focus handlers
+  children: ReactElement<unknown, string | JSXElementConstructor<any>>  // The element the label names; it receives the hover and focus handlers
   delay?: number  // Milliseconds of hover before it opens
   closeDelay?: number  // Milliseconds before it closes once the pointer leaves
   className?: string  // Layout only (`max-w-sm`)
@@ -52,7 +52,7 @@ RichTooltip({ title, description, body, shortcut, children, delay, disabled, sid
   description?: string  // One line on what it does
   body?: ReactNode  // Rows of facts under the title and line
   shortcut?: string  // The shortcut as a chord, drawn in the platform's order and glyphs: `I`, `Mod+Shift+P`, `g i`
-  children: ReactElement<unknown, string | React.JSXElementConstructor<any>>  // The control, or anything that renders it: another overlay's root with its trigger is fine
+  children: ReactElement<unknown, string | JSXElementConstructor<any>>  // The control, or anything that renders it: another overlay's root with its trigger is fine
   delay?: number  // Milliseconds of hover before it opens
   disabled?: boolean  // Never opens while set
   className?: string  // Layout only (`max-w-sm`), on the popup

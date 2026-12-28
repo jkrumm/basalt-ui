@@ -24,30 +24,6 @@ import { POPUP_POSITIONER } from '../popup-position'
 /** UI SDK leaves the browser's popover box on the content: margin and ink come off it. */
 const TOP_LAYER = 'z-overlay m-0 text-foreground'
 
-/**
- * A list kept in the flow of the layer around it (a sheet, the palette's dialog) stays out of the
- * top layer by never being shown as a popover; the caller's `static!` drops the position UI SDK
- * writes. The author `flex` outranks the closed-popover rule that would hide it.
- */
-function staysInFlow(element: HTMLElement | null): void {
-  if (element !== null) element.showPopover = () => {}
-}
-
-/** `render` of a content drawn in flow: the same element, marked before UI SDK binds to it. */
-export function inFlow({ ref, ...props }: ComponentProps<'div'>): ReactElement {
-  return (
-    <div
-      {...props}
-      ref={(element) => {
-        staysInFlow(element)
-        if (typeof ref === 'function') return ref(element)
-        if (ref) ref.current = element
-        return undefined
-      }}
-    />
-  )
-}
-
 // Both contexts are annotated: an inferred type spells out UI SDK's core in the published declarations.
 type ListControl = Pick<ReturnType<typeof createComboboxController>, 'setOpen'>
 type SuggestControl = ReturnType<typeof createAutocompleteController>

@@ -54,14 +54,67 @@ describe('menu module', () => {
       </Menu>,
     )
     const found = new Set(slots())
-    for (const slot of menuParts) expect(found.has(slot)).toBe(true)
-    for (const slot of found) expect(menuParts as readonly string[]).toContain(slot)
-    expect(
-      document.querySelector('[data-slot="menu-content"]')?.parentElement?.className,
-    ).toContain('z-overlay')
+    for (const slot of Object.values(menuParts)) expect(found.has(slot)).toBe(true)
+    // the group label and the tick are UI SDK's own parts, not ones basalt exports
+    const internal = ['menu-group-label', 'menu-item-indicator']
+    for (const slot of found)
+      expect([...Object.values(menuParts), ...internal] as string[]).toContain(slot)
+    expect(document.querySelector('[data-slot="menu-content"]')?.className).toContain('z-overlay')
   })
 
-  test('the portal is a named landmark, and a submenu portals inside it', async () => {
+  test('a sheet keeps its list: where a popup would be drawn does not apply to it', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    render(
+      <Menu defaultOpen present="sheet">
+        <MenuContent aria-label="Actions" container={host}>
+          <MenuItem>Rename</MenuItem>
+        </MenuContent>
+      </Menu>,
+    )
+    await waitFor(() => expect(document.querySelector('[role="menuitem"]')).not.toBeNull())
+    expect(host.querySelector('[role="menuitem"]')).toBeNull()
+    host.remove()
+  })
+
+  test('a disabled radio group disables its rows', () => {
+    render(
+      <Menu open>
+        <MenuContent aria-label="Actions">
+          <MenuRadioGroup value="a" disabled>
+            <MenuRadioItem value="a">Name</MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>,
+    )
+    const row = document.querySelector('[role="menuitemradio"]')
+    expect(row?.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  test('a disabled checkbox or radio row runs no handler of the app', () => {
+    let clicks = 0
+    const click = (): void => {
+      clicks += 1
+    }
+    render(
+      <Menu open>
+        <MenuContent aria-label="Actions">
+          <MenuCheckboxItem disabled onClick={click}>
+            Grid
+          </MenuCheckboxItem>
+          <MenuRadioGroup value="a">
+            <MenuRadioItem value="b" disabled onClick={click}>
+              Name
+            </MenuRadioItem>
+          </MenuRadioGroup>
+        </MenuContent>
+      </Menu>,
+    )
+    for (const row of document.querySelectorAll('[role^="menuitem"]')) fireEvent.click(row)
+    expect(clicks).toBe(0)
+  })
+
+  test('a submenu opens in the top layer inside its parent popup', async () => {
     render(
       <Menu defaultOpen>
         <MenuTrigger>Actions</MenuTrigger>
@@ -72,12 +125,10 @@ describe('menu module', () => {
         </MenuContent>
       </Menu>,
     )
-    const region = document.querySelector('[role="region"][aria-label="Menu popup"]')
-    expect(region?.querySelector('[data-slot="menu-content"]')).not.toBeNull()
-    fireEvent.click(document.querySelector('[data-slot="menu-sub"]') as Element)
+    fireEvent.click(document.querySelector('[data-name="menu-sub"]') as Element)
     await waitFor(() => expect(document.querySelectorAll('[role="menu"]')).toHaveLength(2))
-    for (const menu of document.querySelectorAll('[role="menu"]'))
-      expect(region?.contains(menu)).toBe(true)
+    const [outer, inner] = [...document.querySelectorAll('[role="menu"]')]
+    expect(outer?.contains(inner ?? null)).toBe(true)
   })
 
   test('a checkbox item keeps the menu open by default and the check follows its state', () => {

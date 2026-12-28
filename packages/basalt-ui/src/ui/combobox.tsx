@@ -24,6 +24,7 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import { Fragment, createContext, useContext, useRef, useState, use } from 'react'
 import type { ComponentProps, ContextType, ReactElement, ReactNode, RefObject } from 'react'
+import { inFlow } from '../core/in-flow'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { scopeClass, useControlScope } from '../core/control-scope'
@@ -35,7 +36,6 @@ import { OptionListBody, useListRoot } from '../core/list/engine'
 import { itemKey } from '../core/list/item-key'
 import {
   PopupFrame,
-  inFlow,
   ListCombobox,
   ListController,
   useCloseOnEscape,
@@ -52,7 +52,7 @@ import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from '.
 import type { OverlayPresent } from './overlay-presenter'
 import type { ListVirtual } from '../core/list/engine'
 import type { ListOption, ListSource } from '../core/list/options'
-import { defaultRank } from '../core/list/rank'
+import { defaultRank, foldText } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 
 export type { ListVirtual } from '../core/list/engine'
@@ -487,11 +487,6 @@ function labelOf(item: unknown, toLabel: ((item: never) => string) | undefined):
   return String(item)
 }
 
-/** The form text is matched in: no case, no accents. */
-function folded(text: string, locale: string | undefined): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(locale)
-}
-
 /**
  * A searchable select on UI SDK. Which job, which part: fewer than 10 known values, `Select`;
  * search, async, multi or 50+ options, `Combobox`; free text with suggestions, `Autocomplete`.
@@ -672,7 +667,7 @@ function PartsRoot(props: PartsRootProps): ReactElement {
     flat && (known ?? []).some((item) => label(item).toLowerCase() === text.toLowerCase())
   const createText = onCreate !== undefined && flat && text !== '' && !taken ? text : undefined
   // a single combobox lists everything while its input holds the selected label
-  const needle = folded(single && typed === label(current) ? '' : text, locale)
+  const needle = foldText(single && typed === label(current) ? '' : text, locale)
   const shown =
     known === undefined
       ? undefined
@@ -681,7 +676,7 @@ function PartsRoot(props: PartsRootProps): ReactElement {
           (item) =>
             filter === null ||
             (filter === undefined
-              ? folded(label(item), locale).includes(needle)
+              ? foldText(label(item), locale).includes(needle)
               : needle === '' || filter(item as never, typed)),
           limit,
         )
@@ -1459,14 +1454,14 @@ export function Autocomplete<Item = string>({
   const text = value ?? own
   useFormValue(field.name, text, field.disabled)
   const toText = (item: Item): string => itemToStringValue?.(item) ?? labelOf(item, undefined)
-  const needle = folded(text.trim(), locale)
+  const needle = foldText(text.trim(), locale)
   const narrows = filter !== null && mode !== 'none' && mode !== 'inline'
   const matching = narrow<Item>(
     items ?? [],
     (item) =>
       !narrows ||
       needle === '' ||
-      (filter === undefined ? folded(toText(item), locale).includes(needle) : filter(item, text)),
+      (filter === undefined ? foldText(toText(item), locale).includes(needle) : filter(item, text)),
     limit,
   )
   // UI SDK knows a suggestion by its key; an app gets back the item it gave

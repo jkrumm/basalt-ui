@@ -344,7 +344,7 @@ function MailRow({
           : { transform: `translateX(${drag * (gesture.current?.dir ?? 1)}px)` }
       }
       className={cn(
-        'group/row relative flex gap-3 border-b border-border px-4 transition-colors duration-fast data-popup-open:bg-accent motion-reduce:transition-none',
+        'group/row relative flex gap-3 border-b border-border px-4 transition-colors duration-fast data-open:bg-accent motion-reduce:transition-none',
         'hover:bg-accent/60 data-checked:bg-accent/60 data-current:bg-accent',
         swiping && 'touch-pan-y',
         swiping && drag !== 0 && 'bg-surface transition-none',

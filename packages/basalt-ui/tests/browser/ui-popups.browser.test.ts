@@ -286,22 +286,19 @@ describe('Popover, Tooltip and Menu', () => {
         })
       }
 
-      test('the popup layers sit above the page (z-50 positioner, page answers once closed)', async () => {
+      test('a menu is drawn in the top layer, above the page', async () => {
         const page = await open(viewport)
         await show(page, POPUPS[1]!)
-        const z = await page.raw.evaluate(() =>
-          Number(
-            getComputedStyle(document.querySelector('[data-slot="menu-content"]')!.parentElement!)
-              .zIndex,
-          ),
+        const top = await page.raw.evaluate(() =>
+          document.querySelector('[data-slot="menu-content"]')!.matches(':popover-open'),
         )
-        expect(z).toBe(50)
+        expect(top).toBe(true)
       })
 
       test('a submenu opens beside its row and Escape closes it before the menu', async () => {
         const page = await open(viewport)
         await show(page, POPUPS[1]!)
-        await page.raw.click('[data-slot="menu-sub"]')
+        await page.raw.click('[data-name="menu-sub"]')
         await page.raw.waitForFunction(
           () => document.querySelectorAll('[data-slot="menu-content"]').length === 2,
         )

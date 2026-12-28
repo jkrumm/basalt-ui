@@ -36,7 +36,7 @@ describe('CardMenu context menu', () => {
       'Export',
       'Share',
     ])
-    expect(card().hasAttribute('data-popup-open')).toBe(true)
+    expect(card().hasAttribute('data-open')).toBe(true)
   })
 
   test('Shift+F10 inside the card opens it; Shift+right click does not', () => {

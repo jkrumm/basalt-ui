@@ -91,7 +91,7 @@ const readServer = (): boolean => false
  * flow (focus guards) and a focus's live region are no block. A `Section` hands the height on to its body.
  */
 const FILL_LAST =
-  '[&>:nth-last-child(1_of_:not(span,input,template,[hidden],[data-chart-focus-live]))]:flex-[1_0_var(--page-fill-min,20rem)] [&>[data-slot=section]:nth-last-child(1_of_:not(span,input,template,[hidden],[data-chart-focus-live]))>:nth-last-child(1_of_:not([data-chart-focus-live]))]:flex-1'
+  '[&>:nth-last-child(1_of_:not(span,input,template,[hidden],[popover],[data-chart-focus-live]))]:flex-[1_0_var(--page-fill-min,20rem)] [&>[data-slot=section]:nth-last-child(1_of_:not(span,input,template,[hidden],[popover],[data-chart-focus-live]))>:nth-last-child(1_of_:not([popover],[data-chart-focus-live]))]:flex-1'
 
 type FillStyle = CSSProperties & { '--page-fill-min'?: string }
 

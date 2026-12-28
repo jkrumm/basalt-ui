@@ -53,25 +53,35 @@ const meterStrip: AstForm = oldNames({
 })
 
 /**
- * The `Select` and `Combobox` moves: their triggers mark an open list `data-open`, no longer
- * `data-popup-open`. Menus and popovers still write the old name, so only a string that names one of
- * those triggers, and a class on `SelectTrigger` or `ComboboxTrigger` itself, are read.
+ * The `Select`, `Combobox` and menu moves: their triggers mark an open list `data-open`, no longer
+ * `data-popup-open`. Popovers still write the old name, so only a string that names one of those
+ * triggers, and a class on `SelectTrigger`, `ComboboxTrigger`, `MenuTrigger`, `MenuSub` or
+ * `ContextMenuTrigger` itself, are read.
  */
 const selectOpen: AstForm = {
   id: 'select-open',
-  fix: 'Read data-open on the trigger of a Select or Combobox: it no longer writes data-popup-open',
-  next: 'Style the open state from the value the Select reports to onOpenChange',
+  fix: 'Read data-open on the trigger of a Select, Combobox, Menu or ContextMenu: it no longer writes data-popup-open',
+  next: 'Style the open state from the value the part reports to onOpenChange',
   fixture: 'old-anatomy/select-open.tsx',
   detect: ({ report }): Visitor => {
     const triggers = new Set<string>()
-    const both = /(?:select|combobox)-trigger[^,{]*data-(?:\[)?popup-open/
+    // a whole slot name: an app's own `dropdown-menu-trigger` did not move
+    const both =
+      /(?<![\w-])(?:select|combobox|context-menu|menu)-(?:trigger|sub)(?![\w-])[^,{]*data-(?:\[)?popup-open/
+    const named = new Set([
+      'SelectTrigger',
+      'ComboboxTrigger',
+      'MenuTrigger',
+      'MenuSub',
+      'ContextMenuTrigger',
+    ])
     const read = (node: Node, text: string): void => {
-      if (both.test(text)) report(node, 'data-popup-open on a select trigger')
+      if (both.test(text)) report(node, 'data-popup-open on a moved trigger')
     }
     return {
       ImportDeclaration(node) {
         for (const { name, local } of basaltImports(node)) {
-          if (name === 'SelectTrigger' || name === 'ComboboxTrigger') triggers.add(local)
+          if (named.has(name)) triggers.add(local)
         }
       },
       Literal: (node) => read(node, stringOf(node) ?? ''),
@@ -84,12 +94,21 @@ const selectOpen: AstForm = {
         if (tag === undefined || !triggers.has(tag)) return
         const value = child(node, 'value')
         if (value !== undefined && /data-(?:\[)?popup-open/.test(stringOf(value) ?? '')) {
-          report(node, 'data-popup-open on a select trigger')
+          report(node, 'data-popup-open on a moved trigger')
         }
       },
     }
   },
 }
+
+/** Menu and context menu on UI SDK. */
+const menus = oldNames({
+  id: 'menus',
+  slots: ['menu-sub', 'context-menu-content'],
+  fix: 'Select data-name="menu-sub" or data-name="context-menu-content": UI SDK gives them the slots "menu-trigger" and "menu-content"',
+  next: 'Mark the element with an attribute of your own and select that',
+  fixture: 'old-anatomy/menus.tsx',
+})
 
 /** The names one group's move retires. */
 export type OldNames = Pick<AstForm, 'id' | 'fix' | 'next' | 'fixture'> & {
@@ -222,6 +241,7 @@ export const oldAnatomyRules = defineRules({
       choiceControls,
       combobox,
       fields,
+      menus,
     ],
   },
 })

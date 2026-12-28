@@ -465,7 +465,10 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
   const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }, 'RowList').body
   return (
-    <div data-slot="row-list" className="@container min-w-0 [:where(&:only-child)]:h-full">
+    <div
+      data-slot="row-list"
+      className="@container min-w-0 [:where(&:nth-child(1_of_:not([popover])):nth-last-child(1_of_:not([popover])))]:h-full"
+    >
       <Card flush>
         <FrameHeadBand
           slot="card"
@@ -552,7 +555,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 // router's link.
                                 'has-[>[aria-current]]:bg-accent',
                                 // The hover wash is 60% of the table row's step: a row here sits on a card, not on a grid.
-                                interactive && 'hover:bg-accent/60 data-popup-open:bg-accent',
+                                interactive && 'hover:bg-accent/60 data-open:bg-accent',
                                 // A ghost button's hover is the accent surface, invisible on the row's.
                                 inline.length > 0 &&
                                   cn(

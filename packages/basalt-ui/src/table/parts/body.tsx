@@ -13,6 +13,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
 import { PhaseBoundary } from '../../core/phase-boundary'
+import { stopAtPopup } from '../../core/popup-events'
 import { toneColor } from '../../core/phase'
 import type { DetailHost } from '../../core/ports'
 import { Button } from '../../ui/button'
@@ -82,10 +83,10 @@ function RowActions<T>({
   const t = useMessages(common)
   const label = name ? t('common.actionsFor', name) : fallback
   return (
-    // The menu is portaled, but React still bubbles its clicks through this wrapper to the row, so
-    // a click on a menu item must stop here or it activates the row too (I2).
+    // React bubbles the menu's clicks through this wrapper to the row, so a click on a menu item
+    // must stop here or it activates the row too (I2); a followed router link still closes the menu.
     // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- stops propagation only; the controls inside carry the interaction
-    <span data-slot="table-actions" onClick={(event) => event.stopPropagation()}>
+    <span data-slot="table-actions" onClick={stopAtPopup}>
       <Menu>
         <MenuTrigger
           render={

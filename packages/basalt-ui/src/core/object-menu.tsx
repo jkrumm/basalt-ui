@@ -10,6 +10,7 @@ import type { ContextHit, ContextPoint, ContextTriggerProps } from './context-tr
 import type { Action, MenuEntry } from './action'
 import { ActionRunScope } from './action-run'
 import type { ObjectMenuPopupProps } from './object-menu-popup'
+import { popupHostFor } from './popup-events'
 
 /** The popup's loader. A test swaps `load` to delay the chunk. */
 export const objectMenuChunk: {
@@ -88,7 +89,7 @@ export type ObjectMenuOptions = {
 
 export type ObjectMenuTrigger = ContextTriggerProps & {
   /** While the menu is open: the part reads as selected. */
-  'data-popup-open'?: ''
+  'data-open'?: ''
 }
 
 /** The trigger props of one object and the popup they open. */
@@ -100,6 +101,7 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
   const [state, setState] = useState<{
     at: ContextPoint
     groups: ObjectMenuPopupProps['groups']
+    container: HTMLElement | null
   } | null>(null)
   const [open, setOpen] = useState(false)
   const props = useContextTrigger({
@@ -108,7 +110,7 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
       const next = groups(hit)
       if (next.every((group) => group.length === 0)) return
       load(() => setOpen(false))
-      setState({ at, groups: next })
+      setState({ at, groups: next, container: popupHostFor(hit.host) })
       setOpen(true)
     },
   })
@@ -120,7 +122,7 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
         if (enabled) load()
         props.onTouchStart(event)
       },
-      ...(open && { 'data-popup-open': '' as const }),
+      ...(open && { 'data-open': '' as const }),
     },
     popup:
       Popup !== null && state !== null && anchor !== null ? (
@@ -132,6 +134,7 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
             onOpenChange={setOpen}
             groups={state.groups}
             chords={chords}
+            {...(state.container !== null && { container: state.container })}
           />
         </ActionRunScope>
       ) : null,

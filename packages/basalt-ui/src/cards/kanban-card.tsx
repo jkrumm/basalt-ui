@@ -632,7 +632,7 @@ function KanbanCardRoot<C extends string>(props: KanbanCardProps<C>): ReactEleme
       data-slot="kanban-card"
       data-card-id={id}
       data-done={done ? '' : undefined}
-      data-popup-open={cardMenu.open && cardMenu.context !== null ? '' : undefined}
+      data-open={cardMenu.open && cardMenu.context !== null ? '' : undefined}
       data-dragging={move !== 'static' && move.dragging === true ? '' : undefined}
       onPointerEnter={measure}
       onFocus={measure}
@@ -641,7 +641,7 @@ function KanbanCardRoot<C extends string>(props: KanbanCardProps<C>): ReactEleme
       <RichTooltip title={title} side="bottom" disabled={!clipped || overActions || rename.editing}>
         <Card
           flush
-          className="relative h-full group-data-popup-open/kanban:bg-accent in-data-[slot=board-column]:rounded-inset"
+          className="relative h-full group-data-open/kanban:bg-accent in-data-[slot=board-column]:rounded-inset"
         >
           {href !== undefined && (
             <AppLink

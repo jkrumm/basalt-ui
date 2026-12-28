@@ -4,12 +4,15 @@
  * no provider. The harness is told to "mount" it by a no-op `window.basaltMountFixture`.
  *
  * Probes, each a `data-testid`: `cm-row` (the trigger, focusable), `cm-more` (its "..." button),
- * `cm-field` (a text field inside the row), `cm-corner` (a trigger at the viewport's bottom right).
+ * `cm-field` (a text field inside the row), `cm-corner` (a trigger at the viewport's bottom right),
+ * `cm-first`/`cm-last` (a button group ending in a menu), `cm-card` (an only card filling its cell).
  */
 import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { Button } from '../../../src/ui/button'
+import { Card } from '../../../src/ui/card'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '../../../src/ui/context-menu'
+import { ButtonGroup } from '../../../src/ui/control-group'
 import { Input } from '../../../src/ui/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '../../../src/ui/menu'
 
@@ -25,7 +28,7 @@ function Fixture(): ReactElement {
         <ContextMenuTrigger
           data-testid="cm-row"
           tabIndex={0}
-          className="flex h-10 items-center gap-2 rounded-ctrl border border-border px-3 data-popup-open:bg-accent"
+          className="flex h-10 items-center gap-2 rounded-ctrl border border-border px-3 data-open:bg-accent"
         >
           <span>Invoice 1042</span>
           <Input aria-label="Note" defaultValue="paid" data-testid="cm-field" className="w-32" />
@@ -36,6 +39,20 @@ function Fixture(): ReactElement {
         </ContextMenuTrigger>
         <ContextMenuContent>{items()}</ContextMenuContent>
       </ContextMenu>
+      {/* Parents that count their children: the open popup is one more of them. */}
+      <ButtonGroup aria-label="Invoice">
+        <Button data-testid="cm-first">Send</Button>
+        <Menu>
+          <MenuTrigger render={<Button data-testid="cm-last" />}>Options</MenuTrigger>
+          <MenuContent align="end">{items()}</MenuContent>
+        </Menu>
+      </ButtonGroup>
+      <div className="h-24">
+        <ContextMenu>
+          <ContextMenuTrigger render={<Card data-testid="cm-card" />}>Balance</ContextMenuTrigger>
+          <ContextMenuContent>{items()}</ContextMenuContent>
+        </ContextMenu>
+      </div>
       <ContextMenu>
         <ContextMenuTrigger
           data-testid="cm-corner"

@@ -62,9 +62,9 @@ const KINDS: Kind[] = [
   { name: 'appearance', open: 'click' },
   { name: 'appearance-w80', open: 'click' },
   // A submenu needs room beside its parent menu; a window narrower than both opens a sheet on a phone (its own Issue).
-  { name: 'appearance-sub', open: 'click', sub: '[data-slot="menu-sub"]', minWidth: 768 },
+  { name: 'appearance-sub', open: 'click', sub: '[data-name="menu-sub"]', minWidth: 768 },
   { name: 'menu', open: 'click' },
-  { name: 'menu-sub', open: 'click', sub: '[data-slot="menu-sub"]' },
+  { name: 'menu-sub', open: 'click', sub: '[data-name="menu-sub"]' },
   { name: 'context-menu', open: 'click' },
   // A Select popup is item-aligned over its trigger, which Base UI keeps 5 px from the edge.
   { name: 'select', open: 'click', gutter: 5 },
@@ -108,7 +108,7 @@ async function openPopup(page: LayoutPage, kind: Kind, pos: string): Promise<voi
   if (kind.sub !== undefined) {
     await page.raw.click(kind.sub)
     await page.raw.waitForFunction(
-      () => document.querySelectorAll('[data-side]').length > 2,
+      () => document.querySelectorAll('[data-side]').length > 1,
       null,
       {
         timeout: 4000,

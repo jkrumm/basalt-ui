@@ -11,8 +11,8 @@ import type { ReactElement, ReactNode, Ref } from 'react'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
-import { HOLD_BELOW, holdsBelow } from '../../core/popup-position'
 import { cn } from '../../core/cn'
+import { holdsBelow } from '../../core/popup-position'
 import { Pressable } from '../../ui/button'
 import {
   Menu,
@@ -64,6 +64,16 @@ function reset<T>(model: TableModel<T>, column: string): void {
 const SORTS = ['asc', 'desc', 'none'] as const
 
 /**
+ * The height that keeps a menu below its header, or `undefined` where almost no room is left and it
+ * may flip above: a popup capped to the room never overflows it. Measured as the menu opens.
+ */
+function heightBelow(trigger: Element | null): number | undefined {
+  if (trigger === null || !holdsBelow(trigger)) return undefined
+  // less the gap to the header (4) and to the window's edge (8)
+  return window.innerHeight - trigger.getBoundingClientRect().bottom - 12
+}
+
+/**
  * The column menu of one header: sort ascending, descending or none, filter, move, pin (grid), group
  * and summarise, reset the width, hide, reset. The trigger is `children` as one button
  * (`DataTableHead` passes the header's icon, label and state marks).
@@ -113,10 +123,10 @@ export function ColumnActionsMenu<T>({
   const offered = columnActionsOf(model, column)
   const spec = model.specs.find((s) => s.id === column)
   const trigger = useRef<HTMLButtonElement>(null)
-  const [holdBelow, setHoldBelow] = useState(true)
+  const [maxHeight, setMaxHeight] = useState<number>()
   // A head also opens the menu itself (a right click on its cell), and no `onOpenChange` says so.
   useLayoutEffect(() => {
-    if (open === true) setHoldBelow(holdsBelow(trigger.current))
+    if (open === true) setMaxHeight(heightBelow(trigger.current))
   }, [open])
   if (offered === null || spec === undefined) return null
   const direction = model.sortOf(column)
@@ -150,7 +160,7 @@ export function ColumnActionsMenu<T>({
     <Menu
       {...(open !== undefined && { open })}
       onOpenChange={(next: boolean) => {
-        if (next) setHoldBelow(holdsBelow(trigger.current))
+        if (next) setMaxHeight(heightBelow(trigger.current))
         onOpenChange?.(next)
       }}
     >
@@ -167,16 +177,17 @@ export function ColumnActionsMenu<T>({
       >
         {children}
       </MenuTrigger>
-      <MenuContent align="end" {...(holdBelow && { collisionAvoidance: HOLD_BELOW })}>
+      <MenuContent align="end" {...(maxHeight !== undefined && { style: { maxHeight } })}>
         {sortable && (
           <>
             <MenuRadioGroup
               value={direction}
-              onValueChange={(next: (typeof SORTS)[number]) =>
+              onValueChange={(value: string) => {
+                const next = value as (typeof SORTS)[number]
                 model.state.setRequest({
                   sort: next === 'none' ? [] : [{ id: column, desc: next === 'desc' }],
                 })
-              }
+              }}
             >
               {SORTS.map((sort) => (
                 <MenuRadioItem key={sort} value={sort} closeOnClick>

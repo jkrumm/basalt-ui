@@ -32,6 +32,7 @@ Card({ flush, pane, edge, fill, className, render, ref, ...props }: CardProps): 
   edge?: "default" | "compact" | null
   className?: string  // Layout only (`w-full`, `col-span-2`, `mt-4`)
   fill?: boolean  // Whether a card that is its parent's only child takes the parent's height
+  render?: RenderProp  // The element to draw in place of the `div`, or a function of the card's props
 ```
 
 ### `Inset`
@@ -107,7 +108,7 @@ CardPhase({ phase, empty, height, skeleton, children, arms, staleLine, className
   phase?: Phase | QueryStateLike
   empty?: Empty | null
   height?: number | "fill"  // The box height the body gets and every other phase holds; `fill` takes the card's remainder
-  skeleton?: ReactElement<unknown, string | React.JSXElementConstructor<any>> | { rows: number; } | { height: number; } | { bars: readonly { width?: number; height?: number; }[]; }  // The loading shape, at the final box
+  skeleton?: ReactElement<unknown, string | JSXElementConstructor<any>> | { rows: number; } | { height: number; } | { bars: readonly { width?: number; height?: number; }[]; }  // The loading shape, at the final box
   label?: string  // The noun the error arm names: "Could not load <label>" (a capitalised one quoted)
   children: ReactNode | BoxSlot  // The body
   arms?: Arms  // How the empty and error arms sit: `stack` (default) centres them in a box at least 96 px tall; `line` draws each as one row on the card's left edge, for a box as short as one figure row

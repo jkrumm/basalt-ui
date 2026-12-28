@@ -45,7 +45,7 @@ PopoverContent({ anchor, side, align, sideOffset, alignOffset, collisionAvoidanc
   // either aria-label or aria-labelledby
   aria-label: string
   className?: string  // Layout only (`w-96`, `mt-2`)
-  container?: HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null  // Where the panel renders
+  container?: HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null> | null  // Where the panel renders
   aria-labelledby: string
 ```
 

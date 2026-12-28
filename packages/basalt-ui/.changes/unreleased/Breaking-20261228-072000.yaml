@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'Every menu and context menu runs on UI SDK, smaller on first load: a submenu row is `data-slot="menu-trigger"`, an open menu marks `data-open` and some Base UI menu props are gone. Run `basalt-ui migrate --from 3.68.0 --profile <profile>`.'
+time: 2026-12-28T07:20:00+01:00
+custom:
+    Issues: "12456"
