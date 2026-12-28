@@ -1,5 +1,0 @@
-kind: Changed
-body: '`Checkbox`, `CheckboxGroup`, `CheckboxMatrix`, `RadioGroup`, `QuickPicks`, `SwatchPicker`, `Switch` and `Slider` run on UI SDK: they render a `<button>`, callbacks report UI SDK''s details, and the two pickers are marked `data-name`. Tests click them; see MIGRATING.'
-time: 2026-12-28T01:45:49.85914+01:00
-custom:
-    Issues: "12424"

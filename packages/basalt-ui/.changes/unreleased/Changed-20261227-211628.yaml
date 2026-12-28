@@ -1,5 +1,0 @@
-kind: Changed
-body: '`Select` without a search field runs on UI SDK: its popup sits in the top layer, its trigger marks an open list `data-open`, and its change callbacks report UI SDK''s details. A jsdom test that opens one calls `installDomShims()`. MIGRATING lists the changed slots and props.'
-time: 2026-12-27T21:16:28.234335+01:00
-custom:
-    Issues: "12309"

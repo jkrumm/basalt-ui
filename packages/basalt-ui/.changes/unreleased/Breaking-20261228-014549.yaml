@@ -1,0 +1,5 @@
+kind: Breaking
+body: 'Checkboxes, radios, switches, sliders, `QuickPicks` and `SwatchPicker` run on UI SDK: a checkbox, radio and switch is a `<button>` tests click, callbacks report UI SDK''s details, and both pickers are marked `data-name`, not `data-slot`. Run `basalt-ui migrate --from 3.67.1 --profile <profile>`.'
+time: 2026-12-28T01:45:49.85914+01:00
+custom:
+    Issues: "12424"
