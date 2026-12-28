@@ -30,7 +30,7 @@ Menu({ present, open, defaultOpen, onOpenChange, loopFocus, controller, ...props
 The element that opens a `Menu`. It carries no look of its own: pass `render={<Button />}`.
 
 ```ts
-MenuTrigger({ className, ...props }: MenuTriggerProps): ReactElement
+MenuTrigger({ className, onKeyDown, ...props }: MenuTriggerProps): ReactElement
   className?: string  // Layout only (`w-full`, `mt-2`)
 ```
 
