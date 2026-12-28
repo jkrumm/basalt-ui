@@ -49,9 +49,12 @@ export const Route = createFileRoute('/invoices')({
 
 ## Revisa los marcos
 
-| Ancho   | Qué mirar                                               |
-| ------- | ------------------------------------------------------- |
-| 1800 px | el raíl, la barra de página, el panel lateral           |
-| 390 px  | la barra de sección, Más, tarjetas en lugar de columnas |
+<StaticTable
+  head={['Ancho', 'Qué mirar']}
+  rows={[
+    ['1800 px', 'el raíl, la barra de página, el panel lateral'],
+    ['390 px', 'la barra de sección, Más, tarjetas en lugar de columnas'],
+  ]}
+/>
 
 Pulsa <Kbd>Mod</Kbd> <Kbd>K</Kbd> para abrir cualquier página desde la paleta.
