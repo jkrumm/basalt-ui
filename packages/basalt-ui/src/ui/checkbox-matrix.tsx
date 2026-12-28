@@ -1,4 +1,3 @@
-import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { cva } from 'class-variance-authority'
 import { useId, useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
@@ -6,6 +5,8 @@ import { cn } from '../core/cn'
 import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
 import { checkboxVariants } from './checkbox'
+import { drawCheckbox } from './checkbox-box'
+import { useFieldBridgeRoot, useFieldMember } from './field-bridge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table'
 
 /**
@@ -81,34 +82,6 @@ export type CheckboxMatrixProps = {
 
 const text = (node: ReactNode): string => (typeof node === 'string' ? node : '')
 
-type CellBoxProps = Omit<BaseCheckbox.Root.Props, 'className' | 'children'> & { className?: string }
-
-/**
- * One cell's box: `Checkbox`'s own table and check on the Base UI root. It is not the `Checkbox`
- * part because the matrix is the control and the cells have no home of their own.
- */
-function CellBox({ className, ...props }: CellBoxProps): ReactElement {
-  return (
-    <BaseCheckbox.Root {...props} className={cn(checkboxVariants(), className)}>
-      <BaseCheckbox.Indicator className="flex">
-        <svg
-          viewBox="0 0 12 12"
-          className="size-3"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M2.5 6.5l2.5 2.5 4.5-5.5" className="group-data-indeterminate:hidden" />
-          <path d="M2.5 6h7" className="hidden group-data-indeterminate:block" />
-        </svg>
-      </BaseCheckbox.Indicator>
-    </BaseCheckbox.Root>
-  )
-}
-
 const ARROW: Record<string, readonly [number, number]> = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],
@@ -133,6 +106,11 @@ function moveFocus(root: HTMLElement, from: HTMLElement, key: string): boolean {
     next.focus()
     return true
   }
+}
+
+/** A cell's box: the shared drawn checkbox as a component, so a cell stays plain JSX. */
+function Box(props: Parameters<typeof drawCheckbox>[0]): ReactElement {
+  return drawCheckbox(props)
 }
 
 /**
@@ -224,6 +202,11 @@ export function CheckboxMatrix({
     }
   }
 
+  // A surrounding `Field` disables every box; each cell keeps its own `name`.
+  const field = useFieldBridgeRoot({})
+  // Every box carries the field's description, invalid state and flags, as a field's own control does.
+  const member = useFieldMember(field.disabled)
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const target = event.target as HTMLElement
     if (frame.current === null || target.dataset['matrixRow'] === undefined) return
@@ -265,15 +248,16 @@ export function CheckboxMatrix({
                   <span className="inline-flex flex-col items-center gap-1 py-1">
                     <span id={colHeadId(column)}>{column.label}</span>
                     {columnToggles && (
-                      <CellBox
+                      <Box
+                        {...member}
                         aria-label={t(
                           'base.matrix.allForColumn',
                           column.name ?? text(column.label),
                         )}
-                        checked={toggle.checked}
-                        indeterminate={toggle.indeterminate}
-                        disabled={toggle.cells.length === 0}
+                        checked={toggle.indeterminate ? 'indeterminate' : toggle.checked}
+                        disabled={field.disabled || toggle.cells.length === 0}
                         onCheckedChange={() => commit(toggle.cells, !toggle.allOpenOn)}
+                        className={checkboxVariants()}
                       />
                     )}
                   </span>
@@ -309,34 +293,36 @@ export function CheckboxMatrix({
                   const state = stateOf(row, column)
                   return (
                     <TableCell key={column.id} className="px-1.5 text-center">
-                      <CellBox
+                      <Box
+                        {...member}
                         data-matrix-row={r}
                         data-matrix-col={c}
                         aria-labelledby={`${rowHeadId(row)} ${colHeadId(column)}`}
-                        aria-invalid={invalid || undefined}
+                        {...(invalid && { 'aria-invalid': true })}
                         checked={isChecked(row, column)}
-                        disabled={state === 'disabled'}
+                        disabled={field.disabled || state === 'disabled'}
                         readOnly={state === 'locked'}
                         {...(name !== undefined && {
                           name: `${name}[${row.id}]`,
                           value: column.id,
                         })}
-                        className="aria-invalid:border-bad"
-                        onCheckedChange={(on) => commit([[row, column]], on)}
+                        className={cn(checkboxVariants(), 'aria-invalid:border-bad')}
+                        onCheckedChange={(on) => commit([[row, column]], on === true)}
                       />
                     </TableCell>
                   )
                 })}
                 {rowToggles && (
                   <TableCell className="px-1.5 text-center">
-                    <CellBox
+                    <Box
+                      {...member}
                       data-matrix-row={r}
                       data-matrix-col={columns.length}
                       aria-label={t('base.matrix.allForRow', row.name ?? text(row.label))}
-                      checked={toggle.checked}
-                      indeterminate={toggle.indeterminate}
-                      disabled={toggle.cells.length === 0}
+                      checked={toggle.indeterminate ? 'indeterminate' : toggle.checked}
+                      disabled={field.disabled || toggle.cells.length === 0}
                       onCheckedChange={() => commit(toggle.cells, !toggle.allOpenOn)}
+                      className={checkboxVariants()}
                     />
                   </TableCell>
                 )}

@@ -77,7 +77,7 @@ export const SLOTS = {
   photo: ['photo'],
   popover: ['popover-trigger', 'popover-content'],
   progress: ['progress', 'ring'],
-  'quick-picks': ['quick-picks'],
+  'quick-picks': ['radio-group'],
   'radio-group': ['radio-group', 'radio'],
   'remote-pad': ['remote-pad'],
   resizable: ['resizable-panel-group', 'resizable-panel', 'resizable-handle'],
@@ -99,7 +99,7 @@ export const SLOTS = {
   'smart-input': ['smart-input'],
   'sortable-list': ['sortable-list'],
   status: ['status', 'swatch', 'swatch-button'],
-  'swatch-picker': ['swatch-picker'],
+  'swatch-picker': ['radio-group'],
   switch: ['switch'],
   table: [
     'table',
@@ -136,6 +136,10 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
     button: 'button',
     pressable: 'button',
   },
+  checkbox: {
+    'checkbox-group': 'checkbox-group',
+    checkbox: 'checkbox',
+  },
   collapsible: {
     collapsible: 'collapsible',
     'collapsible-trigger': 'collapsible-trigger',
@@ -150,6 +154,13 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   progress: {
     progress: 'progress',
     ring: 'ring',
+  },
+  'quick-picks': {
+    'quick-picks': 'radio-group',
+  },
+  'radio-group': {
+    'radio-group': 'radio-group',
+    radio: 'radio',
   },
   segmented: {
     segmented: 'segmented',
@@ -166,6 +177,15 @@ export const UI_SDK_PARTS: Readonly<Record<string, Readonly<Record<string, strin
   },
   separator: {
     separator: 'separator',
+  },
+  slider: {
+    slider: 'slider',
+  },
+  'swatch-picker': {
+    'swatch-picker': 'radio-group',
+  },
+  switch: {
+    switch: 'switch',
   },
   tabs: {
     tabs: 'tabs',

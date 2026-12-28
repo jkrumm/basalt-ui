@@ -1,8 +1,11 @@
-import { Radio as BaseRadio } from '@base-ui/react/radio'
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
+import {
+  Radio as UiRadio,
+  RadioGroup as UiRadioGroup,
+  RadioIndicator as UiRadioIndicator,
+} from '@ui-sdk/react/radio'
 import { cva } from 'class-variance-authority'
-import { useRef, useState } from 'react'
-import type { CSSProperties, FocusEvent, ReactElement } from 'react'
+import { useState } from 'react'
+import type { CSSProperties, FocusEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ACCENT_FILLS } from '../core/appearance'
 import type { AccentName } from '../core/appearance'
@@ -10,6 +13,7 @@ import { base as baseMessages } from '../core/messages/base'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
 import { buttonVariants } from './button'
+import { RadioValues, useRadioGroupRoot } from './radio-values'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
 /**
@@ -92,7 +96,7 @@ const SWATCH_SIZE = {
 } as const
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const swatchPickerParts = ['swatch-picker'] as const
+export const swatchPickerParts = { 'swatch-picker': 'radio-group' } as const
 
 export type SwatchOption = {
   value: SwatchToken
@@ -133,6 +137,54 @@ function Dot({ token }: { token: SwatchToken }): ReactElement {
   )
 }
 
+/** The radio group of the swatches, bridged to the `Field` around it. */
+function SwatchGrid({
+  value,
+  onValueChange,
+  name,
+  disabled,
+  required,
+  'aria-invalid': invalid,
+  children,
+  ...props
+}: {
+  value: SwatchToken | null
+  onValueChange: ((value: SwatchToken) => void) | undefined
+  name: string | undefined
+  disabled: boolean
+  required: boolean | undefined
+  'aria-label': string | undefined
+  'aria-labelledby': string | undefined
+  'aria-describedby': string | undefined
+  'aria-invalid': boolean
+  className: string
+  onBlur: (event: FocusEvent<HTMLDivElement>) => void
+  onKeyDown: (event: { key: string }) => void
+  children: ReactNode
+}): ReactElement {
+  const group = useRadioGroupRoot<SwatchToken>({
+    props,
+    value,
+    defaultValue: undefined,
+    onValueChange,
+    name,
+    disabled,
+  })
+  return (
+    <RadioValues value={group.values}>
+      <UiRadioGroup
+        {...props}
+        {...group.ui}
+        {...(required !== undefined && { required })}
+        {...(invalid && { 'aria-invalid': true })}
+        data-name="swatch-picker"
+      >
+        {children}
+      </UiRadioGroup>
+    </RadioValues>
+  )
+}
+
 /**
  * A small set of named color tokens as swatches, picked by a ring and a check. The value is the
  * token's name (`brand`, `chart-3`), never a color value, so a picked color follows the theme in
@@ -165,8 +217,6 @@ export function SwatchPicker({
 }: SwatchPickerProps): ReactElement {
   const t = useMessages(baseMessages, common)
   const [open, setOpen] = useState(false)
-  // A Space press selects through the radio's own click, which comes after the key: the menu closes on that click.
-  const spaceDown = useRef(false)
   const pick = () => {
     setOpen(false)
     onBlur?.()
@@ -183,42 +233,36 @@ export function SwatchPicker({
   }
 
   const grid = (
-    <BaseRadioGroup
+    <SwatchGrid
       value={picked === undefined ? null : picked.value}
+      onValueChange={onValueChange}
+      name={display === 'inline' ? name : undefined}
       disabled={disabled}
-      {...(required !== undefined && { required })}
-      {...(name !== undefined && display === 'inline' && { name })}
+      required={required}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
-      aria-invalid={invalid || undefined}
-      data-slot="swatch-picker"
+      aria-invalid={invalid}
       className={cn(swatchPickerVariants(), display === 'inline' && className)}
       onBlur={onFocusOut}
-      onValueChange={(next) => onValueChange?.(next as SwatchToken)}
       onKeyDown={(event) => {
-        if (display !== 'menu') return
-        if (event.key === ' ') spaceDown.current = true
-        if (event.key === 'Enter' && picked !== undefined) pick()
+        if (display === 'menu' && event.key === 'Enter' && picked !== undefined) pick()
       }}
     >
       {options.map((option) => (
-        <BaseRadio.Root
+        <UiRadio
           key={option.value}
           value={option.value}
           disabled={option.disabled ?? false}
           aria-label={option.label}
-          // An arrow key selects a radio by clicking it with no pointer (detail 0): browsing must not close the menu.
-          onClick={(event) => {
-            if (display !== 'menu') return
-            const fromSpace = spaceDown.current
-            spaceDown.current = false
-            if (event.detail > 0 || fromSpace) pick()
+          // A click or Space picks and closes the menu; an arrow key selects without one.
+          onClick={() => {
+            if (display === 'menu') pick()
           }}
-          style={fillStyle(option.value)}
+          {...(option.value.startsWith('accent-') && { style: fillStyle(option.value) ?? {} })}
           className={cn(SWATCH_BASE, SWATCH_SIZE[size], FILL[option.value])}
         >
-          <BaseRadio.Indicator>
+          <UiRadioIndicator className="flex">
             <svg
               viewBox="0 0 12 12"
               className="size-3"
@@ -231,10 +275,10 @@ export function SwatchPicker({
             >
               <path d="M2.5 6.5l2.5 2.5 4.5-5.5" />
             </svg>
-          </BaseRadio.Indicator>
-        </BaseRadio.Root>
+          </UiRadioIndicator>
+        </UiRadio>
       ))}
-    </BaseRadioGroup>
+    </SwatchGrid>
   )
   if (display === 'inline') return grid
 

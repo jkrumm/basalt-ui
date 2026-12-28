@@ -39,6 +39,7 @@ import { renderToString } from 'react-dom/server'
 import { AutocompleteContent, ComboboxContent } from './combobox'
 import { ContextMenu } from './context-menu'
 import { MenuContent, MenuRadioGroup } from './menu'
+import { RadioGroup } from './radio-group'
 import { ResizablePanelGroup } from './resizable'
 import { Select, SelectContent } from './select'
 
@@ -75,6 +76,7 @@ const PARENTS: Record<string, ComponentType<{ children?: ReactNode }>> = {
   ...overlayAncestry(true),
   ...pickerAncestry(),
   ...toolbarAncestry(),
+  ...choiceAncestry(),
   ...resizableAncestry(),
   ...tableAncestry({
     'table-header': ['table'],
@@ -196,6 +198,11 @@ export function toolbarAncestry(): Record<string, ComponentType<{ children?: Rea
   return { 'toolbar-group': root, 'toolbar-button': root, 'toolbar-separator': root }
 }
 
+/** UI SDK throws on a radio outside its group. */
+export function choiceAncestry(): Record<string, ComponentType<{ children?: ReactNode }>> {
+  return { radio: (p) => createElement(RadioGroup, null, p.children) }
+}
+
 /** The library throws on a panel or a divider outside a group, so both render inside one. */
 export function resizableAncestry(): Record<string, ComponentType<{ children?: ReactNode }>> {
   const group = (p: { children?: ReactNode }): ReactElement => createElement(ResizablePanelGroup, p)
@@ -290,6 +297,8 @@ function tableAncestry(
  * A module built on another module's parts writes their `data-slot`s too (the matrix is a
  * `Table`), so only the rest of what its parts write has to match its `SLOTS` entry.
  */
+const CHECKBOX_INNER = ['checkbox-indicator', 'checkbox-input']
+
 const COMPOSED: Record<string, readonly string[]> = {
   tree: ['button'],
   'remote-pad': ['button'],
@@ -297,6 +306,8 @@ const COMPOSED: Record<string, readonly string[]> = {
   'document-list': ['button'],
   'document-tabs': ['tabs', 'tabs-list', 'tabs-trigger', 'button', 'menu-trigger'],
   'checkbox-matrix': [
+    'checkbox',
+    ...CHECKBOX_INNER,
     'table',
     'table-header',
     'table-body',

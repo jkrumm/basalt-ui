@@ -85,8 +85,9 @@ describe('tri-state header', () => {
     const box = header()
     box.focus()
     expect(document.activeElement).toBe(box)
-    fireEvent.keyDown(box, { key: ' ' })
-    fireEvent.keyUp(box, { key: ' ' })
+    // A native button: the browser turns Space into this click.
+    expect(box.tagName).toBe('BUTTON')
+    fireEvent.click(box)
     expect(state(header())).toBe('all')
   })
 })

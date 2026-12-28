@@ -1,0 +1,5 @@
+{
+  "by": 14810,
+  "reason": "RadioGroup runs on UI SDK, beside Base UI's foundation until sdk-base-out; it also keys values that are no strings. The group costs +17208 B first load by ui-sdk-bytes.",
+  "repo": "basalt-ui"
+}

@@ -31,10 +31,12 @@ function reached(entry: string): { files: string[]; packages: string[] } {
 
 test('toggleSlot reaches the segmented and switch primitives and no other primitive', () => {
   const { files, packages } = reached(join(import.meta.dir, 'toggle-slot.tsx'))
-  const primitives = packages.filter((p) => /^@(?:base-ui|ui-sdk)\/react/.test(p)).toSorted()
+  const primitives = packages
+    .filter((p) => /^@(?:base-ui|ui-sdk)\/react(?!\/internals)/.test(p))
+    .toSorted()
   expect(primitives).toEqual([
-    '@base-ui/react/switch',
     '@ui-sdk/react/button',
+    '@ui-sdk/react/switch',
     '@ui-sdk/react/toggle',
   ])
   expect(

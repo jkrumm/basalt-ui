@@ -95,7 +95,7 @@ layout('FormField and FormRow', () => {
         const width = await page.raw.evaluate(
           () =>
             document
-              .querySelector<HTMLElement>('[data-testid="ff-swatch"] [data-slot="swatch-picker"]')
+              .querySelector<HTMLElement>('[data-testid="ff-swatch"] [data-name="swatch-picker"]')
               ?.getBoundingClientRect().width ?? Infinity,
         )
         // Four 28 px discs and three 8 px gaps: 136 px. The 24 rem field is 384 px wide.

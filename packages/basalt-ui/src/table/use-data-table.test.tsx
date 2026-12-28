@@ -321,9 +321,7 @@ describe('client filter and paging', () => {
 })
 
 describe('selection', () => {
-  const ticks = () => [
-    ...document.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]'),
-  ]
+  const ticks = () => [...document.querySelectorAll<HTMLElement>('tbody [role="checkbox"]')]
 
   test('ticks follow the row id across a re-sort (I4)', () => {
     render(<Subject options={{ selection: { bulk: [] } }} />)

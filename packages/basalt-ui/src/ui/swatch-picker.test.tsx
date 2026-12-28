@@ -141,7 +141,8 @@ describe('swatch-picker', () => {
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Picker />)
-    for (const part of swatchPickerParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(swatchPickerParts))
+      expect(html).toContain(`data-slot="${part}"`)
   })
 })
 

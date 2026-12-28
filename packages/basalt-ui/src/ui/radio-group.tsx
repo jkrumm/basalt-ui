@@ -1,10 +1,16 @@
-import { Radio as BaseRadio } from '@base-ui/react/radio'
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
+import {
+  Radio as UiRadio,
+  RadioGroup as UiRadioGroup,
+  RadioIndicator as UiRadioIndicator,
+} from '@ui-sdk/react/radio'
 import { cva } from 'class-variance-authority'
 import { useId } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { cn } from '../core/cn'
 import { ChoiceCard } from './choice-card'
+import { useFieldMember } from './field-bridge'
+import { holdsNullRadio, RadioValues, useRadioGroupRoot, useRadioKey } from './radio-values'
+import type { RadioGroupChangeDetails } from './radio-values'
 
 /**
  * The `RadioGroup` cva table. `list` stacks the options with one gap, wide enough on a coarse pointer
@@ -56,9 +62,9 @@ export const radioVariants = cva(
 )
 
 /** Every `data-slot` this module renders, in export order. Read by the generator for `SLOTS`. */
-export const radioGroupParts = ['radio-group', 'radio'] as const
+export const radioGroupParts = { 'radio-group': 'radio-group', radio: 'radio' } as const
 
-type Layout<P> = Omit<P, 'className'> & {
+type Layout = {
   /** Layout only (`w-full`, `max-w-sm`, `mt-2`). Display belongs to the part. */
   className?: string
 }
@@ -81,19 +87,33 @@ export type ChoiceVariant = 'list' | 'card' | 'tile'
 /** Which way cards and tiles run: down the box (default) or across it. */
 export type ChoiceOrientation = 'vertical' | 'horizontal'
 
-export type RadioGroupProps<Value = string> = Layout<BaseRadioGroup.Props<Value>> & {
-  /** The choices, each a row with its label and description. When given, it replaces `children`. */
-  options?: readonly ChoiceOption<Value>[]
-  /** `list` (default) is plain rows; `card` and `tile` draw each option as a `ChoiceCard`. Needs `options`. */
-  variant?: ChoiceVariant
-  /** `horizontal` lays cards and tiles in one row of equal columns, two or three below `@wide`. No effect on `list`. */
-  orientation?: ChoiceOrientation
-}
-export type RadioProps<Value = string> = Layout<Omit<BaseRadio.Root.Props<Value>, 'children'>>
+export type { RadioGroupChangeDetails } from './radio-values'
+
+export type RadioGroupProps<Value = string> = Omit<
+  ComponentProps<typeof UiRadioGroup>,
+  'className' | 'value' | 'defaultValue' | 'onValueChange' | 'controller'
+> &
+  Layout & {
+    /** The picked radio's `value`; `null` picks none. */
+    value?: Value | null | undefined
+    defaultValue?: Value | null | undefined
+    onValueChange?: ((value: Value, details: RadioGroupChangeDetails) => void) | undefined
+    /** The choices, each a row with its label and description. When given, it replaces `children`. */
+    options?: readonly ChoiceOption<Value>[]
+    /** `list` (default) is plain rows; `card` and `tile` draw each option as a `ChoiceCard`. Needs `options`. */
+    variant?: ChoiceVariant
+    /** `horizontal` lays cards and tiles in one row of equal columns, two or three below `@wide`. No effect on `list`. */
+    orientation?: ChoiceOrientation
+  }
+export type RadioProps<Value = string> = Omit<
+  ComponentProps<typeof UiRadio>,
+  'className' | 'children' | 'value'
+> &
+  Layout & { value: Value }
 
 /**
- * A group of radios on Base UI: one selected value, arrow keys move it in DOM order. Works with no
- * provider and joins a Base UI `Field` when wrapped in one. Name each radio with a wrapping
+ * A group of radios: one selected value, arrow keys move it in DOM order. Works with no provider
+ * and joins a `Field` when wrapped in one. Name each radio with a wrapping
  * `<label>`, or give `options` and each row is labelled and described for you. `variant="card"` or
  * `"tile"` draws the options as selectable cards with a trailing value and a preview, and
  * `orientation="horizontal"` puts them side by side.
@@ -117,24 +137,44 @@ export function RadioGroup<Value = string>({
   orientation = 'vertical',
   options,
   children,
+  value,
+  defaultValue,
+  onValueChange,
+  name,
+  disabled,
   ...props
 }: RadioGroupProps<Value>): ReactElement {
+  const radios = useRadioGroupRoot<Value>({
+    props,
+    value,
+    defaultValue,
+    onValueChange,
+    name,
+    disabled,
+    hasNull:
+      options === undefined
+        ? holdsNullRadio(children)
+        : options.some((option) => option.value === null),
+  })
   // A tile grid and a horizontal row key their columns on the width their box is given, so they
   // sit in a size container. That box takes `className`, so a caller's width is the one measured.
   const contained = variant === 'tile' || (variant === 'card' && orientation === 'horizontal')
   const group = (
-    <BaseRadioGroup
-      {...props}
-      data-slot="radio-group"
-      data-variant={variant}
-      className={cn(radioGroupVariants({ variant, orientation }), !contained && className)}
-    >
-      {options === undefined
-        ? children
-        : options.map((option) => (
-            <RadioOption key={String(option.value)} option={option} variant={variant} />
-          ))}
-    </BaseRadioGroup>
+    <RadioValues value={radios.values}>
+      <UiRadioGroup
+        {...props}
+        {...radios.ui}
+        data-name="radio-group"
+        data-variant={variant}
+        className={cn(radioGroupVariants({ variant, orientation }), !contained && className)}
+      >
+        {options === undefined
+          ? (children as ReactNode)
+          : options.map((option) => (
+              <RadioOption key={String(option.value)} option={option} variant={variant} />
+            ))}
+      </UiRadioGroup>
+    </RadioValues>
   )
   return contained ? <div className={cn('@container min-w-0', className)}>{group}</div> : group
 }
@@ -145,11 +185,26 @@ export function RadioGroup<Value = string>({
  * @example
  * <Radio value="pro" />
  */
-export function Radio<Value = string>({ className, ...props }: RadioProps<Value>): ReactElement {
+export function Radio<Value = string>({
+  className,
+  value,
+  disabled,
+  'aria-describedby': describedBy,
+  ...props
+}: RadioProps<Value>): ReactElement {
+  const key = useRadioKey(value)
+  const member = useFieldMember(disabled === true, describedBy)
   return (
-    <BaseRadio.Root {...props} data-slot="radio" className={cn(radioVariants(), className)}>
-      <BaseRadio.Indicator className="size-1.5 rounded-full bg-field" />
-    </BaseRadio.Root>
+    <UiRadio
+      {...props}
+      {...member}
+      data-name="radio"
+      value={key}
+      {...(disabled !== undefined && { disabled })}
+      className={cn(radioVariants(), className)}
+    >
+      <UiRadioIndicator className="size-1.5 rounded-full bg-field" />
+    </UiRadio>
   )
 }
 

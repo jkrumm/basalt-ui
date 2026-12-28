@@ -416,6 +416,28 @@ export const NAV = defineNav({ sections: [{ id: 'm', label: 'M', items: [${to
 const layout = (body: string): string =>
   `<!doctype html>\n<html lang="en">\n<body${body}><slot /></body>\n</html>\n`
 
+describe('check 12: a hidden input beside a basalt control', () => {
+  const form = (from: string) => `import { Switch } from '${from}'
+export const F = () => (
+  <form>
+    <Switch />
+    <input type="hidden" name="on" />
+  </form>
+)
+`
+
+  it('warns, and stays quiet beside a part of another library', async () => {
+    const warned = await runCheck(
+      makeTree('app', { 'src/form.tsx': form('basalt-ui/ui/switch') }),
+      12,
+    )
+    expect(warned.status).toBe('pass')
+    expect(warned.warnings?.join('\n')).toContain('src/form.tsx: an <input type="hidden">')
+    const other = await runCheck(makeTree('app', { 'src/form.tsx': form('./my-switch') }), 12)
+    expect(other.warnings ?? []).toEqual([])
+  })
+})
+
 describe('check 12: site root paint', () => {
   const SHEET = 'node_modules/basalt-ui/dist/css/static.css'
   const UNPAINTED = '.page { color: red; }\n'

@@ -524,17 +524,30 @@ describe('a control writes when the user is done', () => {
     return { handle, ...view, input: view.getByRole('slider') as HTMLInputElement }
   }
 
-  test('a drag of ten steps shows the draft and writes once on release', () => {
+  test('a drag of ten steps shows the draft and writes once on release', async () => {
     const { handle, container, input } = slider()
     const control = container.querySelector<HTMLElement>('[data-slot="slider"] > div')!
-    control.getBoundingClientRect = () => new DOMRect(0, 0, 100, 10)
-    const at = (clientX: number) => ({ button: 0, buttons: 1, pointerId: 1, clientX, clientY: 5 })
+    // UI SDK measures the track, not the control around it.
+    control.querySelector<HTMLElement>('[data-slot="slider-track"]')!.getBoundingClientRect = () =>
+      new DOMRect(0, 0, 100, 10)
+    const at = (clientX: number) => ({
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+      isPrimary: true,
+      clientX,
+      clientY: 5,
+    })
     fireEvent.pointerDown(control, at(0))
-    for (let step = 1; step <= 10; step++) fireEvent.pointerMove(document, at(step * 10))
-    expect(input.getAttribute('aria-valuenow')).toBe('10')
+    for (let step = 1; step <= 10; step++) fireEvent.pointerMove(control, at(step * 10))
+    // UI SDK draws the moves once per frame.
+    await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))))
+    expect(input.value).toBe('10')
     expect(container.querySelector('output')?.textContent).toBe('10')
     expect(handle.writes).toEqual([])
     fireEvent.pointerUp(document, at(100))
+    // The click a browser sends after a drag: UI SDK swallows the next one.
+    fireEvent.click(control)
     expect(handle.writes).toEqual([10])
   })
 
@@ -542,6 +555,7 @@ describe('a control writes when the user is done', () => {
     const { handle, input } = slider()
     act(() => input.focus())
     fireEvent.keyDown(input, { key: 'ArrowRight' })
+    fireEvent.keyUp(input, { key: 'ArrowRight' })
     expect(handle.writes).toEqual([1])
   })
 

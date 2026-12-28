@@ -10,17 +10,23 @@ slots: [slider]
 
 # Slider
 
-A slider on Base UI with one thumb (`value` is a number) or two (`value` is `[low, high]`). The
+A slider with one thumb (`value` is a number) or two (`value` is `[low, high]`). The
 value read out to assistive tech is formatted in the page locale (`useFormat`): `1,5` in `de-DE`.
 `onValueChange` fires on every step while dragging, `onValueCommitted` once on release; use it
 for a write that is expensive. Arrow keys step by `step`, Shift or Page keys by `largeStep`.
+In a native form it submits under `name`, a range one entry per thumb.
 
 ## Props
 
 ### `Slider`
 
 ```ts
-Slider<Value extends SliderValue = number>({ className, format: formatOptions, thumbLabels, showValue, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }: SliderProps<Value>): ReactElement
+Slider<Value extends SliderValue = number>({ className, value, defaultValue, onValueChange, onValueCommitted, minStepsBetweenValues, format: formatOptions, thumbLabels, showValue, name, disabled, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, ...props }: SliderProps<Value>): ReactElement
+  value?: Value
+  defaultValue?: Value
+  onValueChange?: ((value: Reported<Value>, details: SliderChangeDetails) => void)
+  onValueCommitted?: ((value: Reported<Value>, details: SliderCommitDetails) => void)
+  minStepsBetweenValues?: number  // The fewest steps two thumbs of a range stay apart
   className?: string  // Layout only (`max-w-xs`, `mt-2`)
   format?: Intl.NumberFormatOptions  // Intl options for the value read out to assistive tech (`{ style: 'percent' }`)
   aria-label?: string
@@ -37,4 +43,4 @@ No variant axes.
 
 ## Slots
 
-- `slider`
+- `slider`, `data-name="slider"`

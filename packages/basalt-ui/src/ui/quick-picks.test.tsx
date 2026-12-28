@@ -51,6 +51,6 @@ describe('quick-picks', () => {
 
   test('server render keeps the slots', () => {
     const html = renderToString(<Due />)
-    for (const part of quickPicksParts) expect(html).toContain(`data-slot="${part}"`)
+    for (const part of Object.values(quickPicksParts)) expect(html).toContain(`data-slot="${part}"`)
   })
 })

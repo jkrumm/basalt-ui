@@ -16,9 +16,9 @@ describe('toolbar invariants', () => {
     const bulk = [{ id: 'x', label: 'Act', run: mock(() => undefined) }]
     const { container } = renderTable({ selection: { bulk } })
     expect(container.querySelector('[data-slot="table-bulk"]')).toBeNull()
-    fireEvent.click(container.querySelector('tbody input[type="checkbox"]') as HTMLElement)
+    fireEvent.click(container.querySelector('tbody [role="checkbox"]') as HTMLElement)
     expect(container.querySelector('[data-slot="table-bulk"]')).not.toBeNull()
-    fireEvent.click(container.querySelector('tbody input[type="checkbox"]') as HTMLElement)
+    fireEvent.click(container.querySelector('tbody [role="checkbox"]') as HTMLElement)
     expect(container.querySelector('[data-slot="table-bulk"]')).toBeNull()
   })
 })

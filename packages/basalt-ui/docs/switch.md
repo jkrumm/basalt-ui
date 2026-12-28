@@ -10,16 +10,19 @@ slots: [switch]
 
 # Switch
 
-An on/off switch on Base UI; Space toggles it. Works with no provider and joins a Base UI `Field`
-when wrapped in one. Name it with a wrapping `<label>` or `aria-label`.
+An on/off switch; Space toggles it. Works with no provider and joins a `Field` when wrapped in
+one. Name it with a wrapping `<label>` or `aria-label`.
 
 ## Props
 
 ### `Switch`
 
 ```ts
-Switch({ className, ...props }: SwitchProps): ReactElement
+Switch({ className, checked, defaultChecked, onCheckedChange, name, disabled, ...props }: SwitchProps): ReactElement
   className?: string  // Layout only (`mt-1`, `shrink-0`)
+  checked?: boolean
+  defaultChecked?: boolean
+  onCheckedChange?: ((checked: boolean, details: SwitchChangeDetails) => void)
 ```
 
 ## `switchVariants`
@@ -30,4 +33,4 @@ No variant axes.
 
 ## Slots
 
-- `switch`
+- `switch`, `data-name="switch"`

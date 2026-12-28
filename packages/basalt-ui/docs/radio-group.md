@@ -10,8 +10,8 @@ slots: [radio-group, radio]
 
 # RadioGroup
 
-A group of radios on Base UI: one selected value, arrow keys move it in DOM order. Works with no
-provider and joins a Base UI `Field` when wrapped in one. Name each radio with a wrapping
+A group of radios: one selected value, arrow keys move it in DOM order. Works with no provider
+and joins a `Field` when wrapped in one. Name each radio with a wrapping
 `<label>`, or give `options` and each row is labelled and described for you. `variant="card"` or
 `"tile"` draws the options as selectable cards with a trailing value and a preview, and
 `orientation="horizontal"` puts them side by side.
@@ -21,8 +21,11 @@ provider and joins a Base UI `Field` when wrapped in one. Name each radio with a
 ### `RadioGroup`
 
 ```ts
-RadioGroup<Value = string>({ className, variant, orientation, options, children, ...props }: RadioGroupProps<Value>): ReactElement
+RadioGroup<Value = string>({ className, variant, orientation, options, children, value, defaultValue, onValueChange, name, disabled, ...props }: RadioGroupProps<Value>): ReactElement
   className?: string  // Layout only (`w-full`, `max-w-sm`, `mt-2`)
+  value?: Value | null  // The picked radio's `value`; `null` picks none
+  defaultValue?: Value | null
+  onValueChange?: ((value: Value, details: RadioGroupChangeDetails) => void)
   options?: readonly ChoiceOption<Value>[]  // The choices, each a row with its label and description
   variant?: ChoiceVariant  // `list` (default) is plain rows; `card` and `tile` draw each option as a `ChoiceCard`
   orientation?: ChoiceOrientation  // `horizontal` lays cards and tiles in one row of equal columns, two or three below `@wide`
@@ -33,8 +36,9 @@ RadioGroup<Value = string>({ className, variant, orientation, options, children,
 One option of a `RadioGroup`. Its selected dot is drawn by the part; children are not accepted.
 
 ```ts
-Radio<Value = string>({ className, ...props }: RadioProps<Value>): ReactElement
+Radio<Value = string>({ className, value, disabled, "aria-describedby": describedBy, ...props }: RadioProps<Value>): ReactElement
   className?: string  // Layout only (`w-full`, `max-w-sm`, `mt-2`)
+  value: Value
 ```
 
 ## `radioGroupVariants`
@@ -52,5 +56,5 @@ No variant axes.
 
 ## Slots
 
-- `radio-group`
-- `radio`
+- `radio-group`, `data-name="radio-group"`
+- `radio`, `data-name="radio"`

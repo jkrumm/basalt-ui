@@ -1,0 +1,5 @@
+{
+  "by": 16682,
+  "reason": "Checkbox and CheckboxGroup run on UI SDK, whose foundation a page carries beside Base UI's until the last popup group has moved (sdk-base-out lowers it). The group of choice controls costs +17208 B first load by ui-sdk-bytes.",
+  "repo": "basalt-ui"
+}

@@ -269,7 +269,7 @@ describe('DatePicker presets', () => {
         onValueChange={(v) => picked.push(v)}
       />,
     )
-    fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
+    fireEvent.click(document.querySelector('[data-name="quick-picks"] [role="radio"]') as Element)
     expect(picked).toEqual(['2026-11-13'])
     expect(trigger().textContent).toContain('Nov 13')
     await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
@@ -285,7 +285,7 @@ describe('DatePicker presets', () => {
         onValueChange={(v) => picked.push(v)}
       />,
     )
-    fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
+    fireEvent.click(document.querySelector('[data-name="quick-picks"] [role="radio"]') as Element)
     expect(picked).toEqual([null])
     expect(trigger().textContent).toContain('Pick a date')
     await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
@@ -310,7 +310,7 @@ describe('DatePicker presets', () => {
   })
   test('without presets there is no shortcut row', () => {
     render(<DatePicker aria-label="Due date" defaultOpen />)
-    expect(document.querySelector('[data-slot="quick-picks"]')).toBeNull()
+    expect(document.querySelector('[data-name="quick-picks"]')).toBeNull()
   })
 })
 
@@ -331,7 +331,7 @@ describe('DateTimePicker', () => {
         onValueChange={(v) => picked.push(v)}
       />,
     )
-    fireEvent.click(document.querySelector('[data-slot="quick-picks"] [role="radio"]') as Element)
+    fireEvent.click(document.querySelector('[data-name="quick-picks"] [role="radio"]') as Element)
     expect(picked).toEqual(['2026-11-13T09:30'])
     await waitFor(() => expect(document.querySelector('[role="dialog"]') === null).toBe(true))
   })
@@ -377,7 +377,7 @@ describe('DateTimePicker', () => {
         onValueChange={(v) => picked.push(v)}
       />,
     )
-    const pill = document.querySelector('[data-slot="quick-picks"] [role="radio"]') as HTMLElement
+    const pill = document.querySelector('[data-name="quick-picks"] [role="radio"]') as HTMLElement
     expect(pill.hasAttribute('data-disabled')).toBe(true)
     fireEvent.click(pill)
     expect(picked).toEqual([])
