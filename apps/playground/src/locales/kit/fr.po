@@ -47,6 +47,10 @@ msgstr "30 campagnes"
 msgid "Updated"
 msgstr "Mis à jour"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Section grid"
+msgstr "Grille de sections"
+
 #: src/routes/kit/top-layout.tsx
 msgid "Nav"
 msgstr "Nav"
@@ -62,6 +66,10 @@ msgstr "6 places de marché"
 #: src/routes/kit/frames.tsx
 msgid "Spend this cycle"
 msgstr "Dépenses de ce cycle"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Deploys"
+msgstr "Déploiements"
 
 #: src/routes/kit/tree.tsx
 msgid "{changed} changed files in the working tree"
@@ -218,6 +226,10 @@ msgstr "Chaque facture est envoyée au contact de facturation."
 #: src/routes/kit/-account-panes.tsx
 msgid "Calendars and weekly totals begin on Monday."
 msgstr "Les calendriers et les totaux hebdomadaires commencent le lundi."
+
+#: src/routes/kit/section-grid.tsx
+msgid "Failed"
+msgstr "Échoués"
 
 #: src/routes/kit/frames.tsx
 msgid "2 near limit"
@@ -489,6 +501,7 @@ msgid "SLOs"
 msgstr "SLO"
 
 #: src/routes/kit/frames.tsx
+#: src/routes/kit/section-grid.tsx
 msgid "Live"
 msgstr "En direct"
 
@@ -819,6 +832,10 @@ msgstr "{total, plural, one {# entreprise} other {# entreprises}}"
 msgid "Site visits per day"
 msgstr "Visites du site par jour"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Incidents"
+msgstr "Incidents"
+
 #: src/routes/kit/series-figures.tsx
 msgid "By channel, 12 weeks"
 msgstr "Par canal, 12 semaines"
@@ -1000,6 +1017,10 @@ msgstr "Commandes de la page"
 msgid "Package"
 msgstr "Paquet"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Services"
+msgstr "Services"
+
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "Ouverts récemment"
@@ -1163,6 +1184,10 @@ msgstr "Espace"
 #: src/routes/kit/frames.tsx
 msgid "-0.082 ETH past 90 days"
 msgstr "-0.082 ETH sur 90 jours"
+
+#: src/routes/kit/section-grid.tsx
+msgid "deploys today"
+msgstr "déploiements aujourd’hui"
 
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
@@ -1505,6 +1530,10 @@ msgstr "Depuis une ligne"
 #: src/routes/kit/projects.tsx
 msgid "Row height"
 msgstr "Hauteur des lignes"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Rolled back"
+msgstr "Annulés"
 
 #: src/routes/kit/overlays.tsx
 msgid "Select, searchable"

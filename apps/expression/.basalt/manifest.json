@@ -9,7 +9,7 @@
   "managed": {
     "repo:.claude/agents/basalt-v3-expression-design-reviewer.md": "0fe84910c195edbc8bd319a8b44d8825cfac6e072020af7bb1e8f4cb7aaf57e9",
     "repo:.claude/rules/basalt-v3-expression-charts.md": "847e4dffa52ffb45fbcd277f68dc5e4040a0838b35c41abdad2310ce3075fd69",
-    "repo:.claude/rules/basalt-v3-expression-page.md": "539b92b377b16a1590fdb63d04ad6b15d2f7ec199ebea1e51ec3950f854a85c8",
+    "repo:.claude/rules/basalt-v3-expression-page.md": "96d8896cf91e3f4a21e6d69a0616cc5884ddd2834e79199a7f10452e78f4d16a",
     "repo:.claude/rules/basalt-v3-expression-state.md": "ae433c6c796a6a78c825351c347a6e8215d3440efbb7a567882f005596191e2e",
     "repo:.claude/rules/basalt-v3-expression-tokens.md": "15593ca5c66937cf6ef6b83e55c48ca23e0b3e375db515bfc38bc0faec2534b5",
     "repo:.claude/rules/basalt-v3-expression-ui.md": "880d4e0c7f40065c19a987e7b618481746f5aca3798eaab75094f9fdfd288413",
@@ -42,7 +42,7 @@
     "repo:.claude/skills/basalt-v3-expression-design/references/gaps.md": "87df5899525c79ac62ace5beef8b7b6c60254dce2245fb3bbb5ca97a0283917f",
     "repo:.claude/skills/basalt-v3-expression-design/references/ladder.md": "7a8d97ec82cee067589bb9efd3acf6144bdbc376fe31cc0ca1e7f769933cfa55",
     "repo:.claude/skills/basalt-v3-expression-design/references/motion.md": "78e99f7c2f512d38df85b04ab19790125db6fdb614d78e312924f6c6312f17bf",
-    "repo:.claude/skills/basalt-v3-expression-design/references/parts.md": "f1a35f7278a908206355d7d3f971aff99278c21789ba004ba54d7fd123407b76",
+    "repo:.claude/skills/basalt-v3-expression-design/references/parts.md": "cf32a96461f75e6e9b37fae59edadf8b6ba546d9576f82725f8563d052764aa5",
     "repo:.claude/skills/basalt-v3-expression-design/references/phone.md": "3cd2a2dc403dbf20759217c6cbf987e55f341bc36087ec45a7b9f3144e487ed6",
     "repo:.claude/skills/basalt-v3-expression-design/references/state.md": "80dfdaa627667b209f81658556ecc44c42e7c0c3932b4520133e5d5a291fe778",
     "repo:.claude/skills/basalt-v3-expression-design/references/states.md": "d6a406366cf882820dcf711a73ad051affb808de4324567e6700a2dc15a9ee3a",

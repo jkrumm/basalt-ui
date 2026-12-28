@@ -47,6 +47,10 @@ msgstr "30个推广活动"
 msgid "Updated"
 msgstr "更新时间"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Section grid"
+msgstr "分区网格"
+
 #: src/routes/kit/top-layout.tsx
 msgid "Nav"
 msgstr "导航"
@@ -62,6 +66,10 @@ msgstr "6个市场"
 #: src/routes/kit/frames.tsx
 msgid "Spend this cycle"
 msgstr "本周期支出"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Deploys"
+msgstr "部署"
 
 #: src/routes/kit/tree.tsx
 msgid "{changed} changed files in the working tree"
@@ -218,6 +226,10 @@ msgstr "每份账单都发送给账单联系人。"
 #: src/routes/kit/-account-panes.tsx
 msgid "Calendars and weekly totals begin on Monday."
 msgstr "日历和每周合计从周一开始。"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Failed"
+msgstr "失败"
 
 #: src/routes/kit/frames.tsx
 msgid "2 near limit"
@@ -489,6 +501,7 @@ msgid "SLOs"
 msgstr "SLO"
 
 #: src/routes/kit/frames.tsx
+#: src/routes/kit/section-grid.tsx
 msgid "Live"
 msgstr "实时"
 
@@ -819,6 +832,10 @@ msgstr "{total, plural, other {# 家公司}}"
 msgid "Site visits per day"
 msgstr "每日站点访问"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Incidents"
+msgstr "故障"
+
 #: src/routes/kit/series-figures.tsx
 msgid "By channel, 12 weeks"
 msgstr "按渠道，12 周"
@@ -1000,6 +1017,10 @@ msgstr "页面控件"
 msgid "Package"
 msgstr "包"
 
+#: src/routes/kit/section-grid.tsx
+msgid "Services"
+msgstr "服务"
+
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "最近打开"
@@ -1163,6 +1184,10 @@ msgstr "空间"
 #: src/routes/kit/frames.tsx
 msgid "-0.082 ETH past 90 days"
 msgstr "近 90 天 -0.082 ETH"
+
+#: src/routes/kit/section-grid.tsx
+msgid "deploys today"
+msgstr "今日部署"
 
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
@@ -1505,6 +1530,10 @@ msgstr "从行打开"
 #: src/routes/kit/projects.tsx
 msgid "Row height"
 msgstr "行高"
+
+#: src/routes/kit/section-grid.tsx
+msgid "Rolled back"
+msgstr "已回滚"
 
 #: src/routes/kit/overlays.tsx
 msgid "Select, searchable"

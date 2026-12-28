@@ -86,6 +86,10 @@ msgstr "The previous version takes the traffic again; you can deploy this one la
 msgid "Button variants, sizes, states and groups."
 msgstr "Button variants, sizes, states and groups."
 
+#: src/demo/all-pages.ts
+msgid "Section grid"
+msgstr "Section grid"
+
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
 msgstr "Internal note"
@@ -509,6 +513,10 @@ msgstr "Parts short"
 #: src/demo/kit-marks.ts
 msgid "Skipped"
 msgstr "Skipped"
+
+#: src/demo/all-pages.ts
+msgid "Cards placed by width and sequence from a list."
+msgstr "Cards placed by width and sequence from a list."
 
 #: src/demo/palette-sources.ts
 msgid "Suppliers"

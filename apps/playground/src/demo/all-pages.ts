@@ -141,6 +141,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/panel-rail' })),
       },
       {
+        title: msg`Section grid`,
+        about: msg`Cards placed by width and sequence from a list.`,
+        href: navTarget(linkOptions({ to: '/kit/section-grid' })),
+      },
+      {
         title: msg`Top layout`,
         about: msg`The same navigation as a row in the header.`,
         href: navTarget(linkOptions({ to: '/kit/top-layout' })),

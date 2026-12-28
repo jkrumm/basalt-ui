@@ -86,6 +86,10 @@ msgstr "上一版本将重新接收流量；您可以稍后再部署此版本。
 msgid "Button variants, sizes, states and groups."
 msgstr "按钮的变体、尺寸、状态和分组。"
 
+#: src/demo/all-pages.ts
+msgid "Section grid"
+msgstr "分区网格"
+
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
 msgstr "内部备注"
@@ -509,6 +513,10 @@ msgstr "低库存零件"
 #: src/demo/kit-marks.ts
 msgid "Skipped"
 msgstr "已跳过"
+
+#: src/demo/all-pages.ts
+msgid "Cards placed by width and sequence from a list."
+msgstr "按列表中的宽度和顺序排列的卡片。"
 
 #: src/demo/palette-sources.ts
 msgid "Suppliers"

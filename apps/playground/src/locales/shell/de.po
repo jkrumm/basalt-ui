@@ -86,6 +86,10 @@ msgstr "Die vorherige Version übernimmt den Traffic wieder; dieses Deployment k
 msgid "Button variants, sizes, states and groups."
 msgstr "Button-Varianten, Größen, Zustände und Gruppen."
 
+#: src/demo/all-pages.ts
+msgid "Section grid"
+msgstr "Abschnittsraster"
+
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Internal note"
 msgstr "Interne Notiz"
@@ -509,6 +513,10 @@ msgstr "Teile knapp"
 #: src/demo/kit-marks.ts
 msgid "Skipped"
 msgstr "Übersprungen"
+
+#: src/demo/all-pages.ts
+msgid "Cards placed by width and sequence from a list."
+msgstr "Karten, nach Breite und Reihenfolge aus einer Liste angeordnet."
 
 #: src/demo/palette-sources.ts
 msgid "Suppliers"
