@@ -78,7 +78,7 @@ layout('Peek over the shell at 1440', () => {
           inert: document.querySelector('[inert]') !== null,
           // Drawn ones only: the section bar keeps its closed tray's backdrop in the DOM, `hidden`.
           scrim: [
-            ...document.querySelectorAll('[data-slot="sheet-content"], [role="presentation"]'),
+            ...document.querySelectorAll('[data-name="sheet-content"], [role="presentation"]'),
           ].some((el) => el.getClientRects().length > 0),
         }
       },
@@ -157,8 +157,8 @@ layout('Peek width handle at 1440', () => {
 layout('Peek over the shell at 390', () => {
   test('is a bottom sheet with the scrim and draws no width handle (panels.layout.test.ts covers each presentation)', async () => {
     const page = await openFixture(SPEC, PHONE)
-    await page.raw.waitForSelector('[data-slot="sheet-content"]')
-    const sheet = (await page.box('sheet', '[data-slot="sheet-content"]')).box
+    await page.raw.waitForSelector('[data-name="sheet-content"]')
+    const sheet = (await page.box('sheet', '[data-name="sheet-content"]')).box
     expect(Math.abs(sheet.bottom - PHONE.height)).toBeLessThanOrEqual(1)
     expect(await page.count('[data-slot="peek-handle"], [data-panel="handle"]')).toBe(0)
   })

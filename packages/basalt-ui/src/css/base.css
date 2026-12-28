@@ -6,6 +6,24 @@
  * scrollbars and the measurement figures.
  */
 
+/* UI SDK's scroll lock sets `overscroll-behavior: contain` on every descendant of a modal popup. An
+   element that clips (a truncated label) is a scroll container with no range, so a finger that starts
+   on it could not scroll the list around it. The popup itself keeps containing. */
+@layer basalt {
+  :where([data-scroll-guard] *) {
+    overscroll-behavior: auto;
+  }
+}
+
+/* A sheet or the phone tray standing on a bottom bar (`bottomInset`): UI SDK writes its viewport's
+   box inline, so only an important rule ends it above the bar. */
+@layer basalt {
+  [data-slot='drawer-viewport']:has(> [data-sheet-inset]) {
+    bottom: var(--sheet-inset) !important;
+    overflow: clip !important;
+  }
+}
+
 @layer basalt {
   /* Native/PWA chrome (C5 consolidation) — three of the five rules argo's own `styles/native.css`
      carried, moved here so every consumer gets them for free instead of hand-copying a stylesheet.

@@ -32,7 +32,8 @@ export async function recordFrames(
     const t0 = performance.now()
     const tick = (): void => {
       const el = document.querySelector<HTMLElement>(sel)
-      if (el !== null) {
+      // a popup that is still in the DOM but no longer drawn has no box to sample
+      if (el !== null && el.getClientRects().length > 0) {
         const r = el.getBoundingClientRect()
         frames.push({
           t: Math.round(performance.now() - t0),

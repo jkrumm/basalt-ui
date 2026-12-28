@@ -99,7 +99,7 @@ async function expectShortRest(p: LayoutPage, viewport: Viewport): Promise<void>
   expect(rows.filter((t) => t.bottom > bar.box.top + 0.5)).toEqual([])
 }
 
-const SHEET = slot('shell-phone-sheet')
+const SHEET = '[data-name="shell-phone-sheet"]'
 const GRABBER = slot('shell-phone-grabber')
 const SEARCH = slot('shell-phone-search')
 
@@ -281,6 +281,31 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const grabTall = await p.box('grabber', GRABBER)
       await touchDrag(p, x, grabTall.box.top + grabTall.box.height / 2, 300)
       expect(await top(p, SHEET)).toBeGreaterThan(tallTop + 100)
+    })
+
+    test('a flick down from the tall snap stops at the short one', async () => {
+      const p = await openFixture(spec(), viewport)
+      await open(p, 'Reference')
+      const shortTop = await top(p, SHEET)
+      const grab = await p.box('grabber', GRABBER)
+      const x = grab.box.left + grab.box.width / 2
+      await touchDrag(p, x, grab.box.top + grab.box.height / 2, -400)
+      const tall = await p.box('grabber', GRABBER)
+      const y = tall.box.top + tall.box.height / 2
+      const cdp = await p.raw.context().newCDPSession(p.raw)
+      const at = (py: number) => [{ x, y: py, id: 1 }]
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(y) })
+      for (let i = 1; i <= 3; i++) {
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: at(y + i * 90),
+        })
+        // apart in time, or the moves carry no velocity and the flick is a slow drag
+        await p.raw.waitForTimeout(4)
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await rested(p)
+      expect(Math.abs((await top(p, SHEET)) - shortTop)).toBeLessThan(2)
     })
 
     test('at the tall snap the list scrolls inside, its last row ends above the bar, and the top of the list hands the drag back', async () => {

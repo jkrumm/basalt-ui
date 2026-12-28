@@ -293,7 +293,7 @@ layout('AppShell frame — real layout', () => {
   })
 
   test('a bound aside on a phone: state true shows the sheet, Escape writes false, the header button opens it again', async () => {
-    const SHEET = '[data-slot="sheet-content"]'
+    const SHEET = '[data-name="sheet-content"]'
     const stateOf = (p: LayoutPage): Promise<string | undefined> =>
       p.raw.evaluate(() => document.documentElement.dataset['asideState'])
     const p = await openFixture(specOf({ aside: { state: true } }), PHONE)
@@ -302,14 +302,15 @@ layout('AppShell frame — real layout', () => {
     await p.raw.keyboard.press('Escape')
     await p.quiesce()
     expect(await stateOf(p), 'closing the sheet writes false').toBe('false')
-    expect(await p.count(SHEET)).toBe(0)
+    // the leave is a fade under reduced motion too, so the panel is gone when it ends
+    await p.raw.waitForSelector(SHEET, { state: 'detached' })
     await p.raw.locator(`${HEADER} button:has-text("Run details")`).click()
     await p.waitFor(SHEET)
     expect(await stateOf(p), 'the header button writes true').toBe('true')
   })
 
   test('a record aside on a phone has no header button while no record is open, and the sheet while one is', async () => {
-    const SHEET = '[data-slot="sheet-content"]'
+    const SHEET = '[data-name="sheet-content"]'
     const buttons = (p: LayoutPage): Promise<number> =>
       p.raw.evaluate(
         (sel) =>

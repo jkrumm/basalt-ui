@@ -75,7 +75,7 @@ export function focusMain(): void {
 }
 
 /** An overlay still on screen: the palette's dialog or the section tray, in or on its way out. */
-const OVERLAY = '[data-slot="dialog-content"], [data-slot="sheet-content"]'
+const OVERLAY = '[data-slot="dialog-content"], [data-slot="drawer-content"]'
 
 /** Whether an overlay is still on screen. */
 export function overlayOpen(): boolean {

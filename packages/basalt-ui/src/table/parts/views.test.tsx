@@ -534,7 +534,7 @@ describe('the manage-view panel', () => {
       render(<Subject />)
       await click(screen.getByRole('button', { name: 'Edit view' }))
       const sheet = screen.getByRole('dialog', { name: 'Edit view' })
-      expect(sheet.getAttribute('data-slot')).toBe('sheet-content')
+      expect(sheet.getAttribute('data-name')).toBe('sheet-content')
       expect(sheet.className).toBe(sheetContentVariants({ present: 'bottom' }))
       expect(screen.queryByRole('complementary', { name: 'Edit view' })).toBeNull()
     } finally {

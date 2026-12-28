@@ -271,7 +271,7 @@ describe('a field focused with no gesture', () => {
 })
 
 describe('the section bar', () => {
-  const list = 'shell-phone-sheet'
+  const list = 'shell-phone-list'
 
   test('the bar carries the summed count, and the name says it', async () => {
     await mount()

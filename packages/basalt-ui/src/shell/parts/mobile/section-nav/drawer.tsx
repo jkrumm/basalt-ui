@@ -9,11 +9,11 @@
  * view and in reach. Every move is on the kit's motion tokens and a transition, so a tap mid-motion
  * reverses it from where it is.
  */
-import { useContext, useEffect, useId, useState } from 'react'
+import { useCallback, useContext, useEffect, useId, useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
 import { ControlScopeProvider } from '../../../../core/control-scope'
-import { Drawer as BaseDrawer } from '../../../../ui/base-drawer'
+import { Drawer, DrawerContent, DrawerTitle } from '../../../../ui/base-drawer'
 import { FavoritesContext } from '../../../../page/favorites'
 import { MOTION_DURATION_MS } from '../../../../tokens/motion'
 import { devAssertOnce } from '../../../core/badges'
@@ -178,14 +178,28 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
     }
   }, [bar])
   const [areaRef, area] = useMeasuredHeight()
+  // The viewport around the tray is the room it may take; it ends on the section bar
+  // (`section-bar.tsx`), which stays in reach.
+  const trayRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      const room = el?.parentElement ?? null
+      room?.style.setProperty(
+        '--sheet-inset',
+        // spelled out: `--basalt-phone-safe-b` is set on the tray, and its parent cannot read it
+        'calc(51px + 1px + max(8px, max(env(safe-area-inset-bottom), var(--basalt-shell-safe-bottom, 0px)) - 12px))',
+      )
+      areaRef(room)
+    },
+    [areaRef],
+  )
   const [headRef, head] = useMeasuredHeight()
   const [rowsRef, rows] = useMeasuredHeight()
   const open = openId !== null
   const close = (): void => setOpenId(null)
   const shown = model.sections.find((section) => section.id === shownId)
   const sizes = drawerSizes({ natural: head + rows, area, bar })
-  const shortPoint = sizes === null ? null : `${sizes.short}px`
-  const tallPoint = sizes === null ? null : `${sizes.tall}px`
+  const shortPoint = sizes === null ? null : (`${sizes.short}px` as const)
+  const tallPoint = sizes === null ? null : (`${sizes.tall}px` as const)
   const atTall = sizes !== null && (!sizes.snaps || rest === 'tall')
   // The list scrolls only where the drawer stands as tall as it goes and still cannot show every row.
   const scrolls = sizes !== null && atTall && rows > sizes.tall - head + 1
@@ -218,20 +232,18 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
       />
       {/* Not modal: the bar under it stays live, so its section slots switch or close the drawer.
           The dimmed page behind is the backdrop's, which spares the bar (z-panel under its z-chrome). */}
-      <BaseDrawer.Root
+      <Drawer
         open={open}
         modal={false}
-        disablePointerDismissal
-        // One rest at a time: a flick down from the tall snap lands on the short one, a second closes it.
-        snapToSequentialPoints
-        snapPoints={
-          shortPoint === null || tallPoint === null
-            ? undefined
-            : sizes?.snaps
-              ? [shortPoint, tallPoint]
-              : [shortPoint]
-        }
-        snapPoint={shortPoint === null ? null : atTall && sizes?.snaps ? tallPoint : shortPoint}
+        closeOnOutsidePress={false}
+        driver="pointer"
+        // one rest at a time: a flick down from the tall snap lands on the short one, a second closes it
+        physics={{ skipSnapPoints: false }}
+        {...(shortPoint !== null &&
+          tallPoint !== null && {
+            snapPoints: sizes?.snaps ? [shortPoint, tallPoint] : [shortPoint],
+            snapPoint: atTall && sizes?.snaps ? tallPoint : shortPoint,
+          })}
         onSnapPointChange={(point) =>
           setRest(point === tallPoint && point !== null ? 'tall' : 'short')
         }
@@ -240,88 +252,71 @@ export function PhoneDrawer(props: PhoneNavProps): ReactElement {
         }}
       >
         <ControlScopeProvider value={null}>
-          {/* Outside the portal, so it sits in the shell's stacking context: under the bar (z-chrome), over the page. */}
-          <BaseDrawer.Backdrop
-            data-slot="shell-phone-list-scrim"
-            onPointerDown={(event) => {
-              event.preventDefault()
-              close()
-            }}
-            className={cn(
-              'fixed inset-0 z-panel bg-scrim',
-              '[transition:opacity_var(--basalt-dur-base)_var(--basalt-ease)] data-starting-style:opacity-0 data-ending-style:opacity-0',
-            )}
-          />
-          <BaseDrawer.Portal>
-            <BaseDrawer.Viewport
-              ref={areaRef}
+          {/* Its own element, not the drawer's backdrop, which would take the top layer: this one
+              sits in the shell's stacking context, under the bar (z-chrome) and over the page. */}
+          {open && (
+            <div
+              data-slot="shell-phone-list-scrim"
+              onPointerDown={(event) => {
+                event.preventDefault()
+                close()
+              }}
               className={cn(
-                SAFE,
-                // The bottom is the section bar's height (`section-bar.tsx`).
-                'pointer-events-none fixed inset-x-0 top-0 bottom-[calc(51px_+_1px_+_max(8px,var(--basalt-phone-safe-b)_-_12px))] z-panel flex flex-col justify-end overflow-hidden md:hidden',
+                'fixed inset-0 z-panel bg-scrim',
+                '[transition:opacity_var(--basalt-dur-base)_var(--basalt-ease)] starting:opacity-0',
+              )}
+            />
+          )}
+          <DrawerContent
+            id={listId}
+            data-name="shell-phone-sheet"
+            data-sheet-inset=""
+            ref={trayRef}
+            {...(sizes !== null && { style: { height: sizes.popup } })}
+            className={cn(
+              SAFE,
+              'flex w-full shrink-0 flex-col overflow-hidden rounded-t-card text-foreground shadow-overlay ring-1 ring-border outline-none md:hidden',
+              props.material === 'glass' ? GLASS_TRAY : 'bg-popover',
+            )}
+          >
+            <div ref={headRef} className="shrink-0">
+              <div aria-hidden="true" className="flex touch-none justify-center pt-2 pb-1">
+                <span data-slot="shell-phone-grabber" className="h-1 w-9 rounded-full bg-border" />
+              </div>
+              <div
+                className={cn('flex items-center ps-4 pe-1', search !== undefined && 'min-h-11')}
+              >
+                <DrawerTitle className="min-w-0 flex-1 truncate py-1 text-micro font-medium text-muted-foreground">
+                  {shown?.label}
+                </DrawerTitle>
+                {search !== undefined && (
+                  <button
+                    type="button"
+                    data-slot="shell-phone-search"
+                    aria-label={t('common.search')}
+                    className="inline-flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-ctrl text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
+                    onClick={() => {
+                      close()
+                      search.onOpen()
+                    }}
+                  >
+                    <SearchGlyph />
+                  </button>
+                )}
+              </div>
+            </div>
+            <div
+              data-slot="shell-phone-list"
+              className={cn(
+                'min-h-0 flex-1 overscroll-contain',
+                scrolls ? 'overflow-y-auto' : 'overflow-hidden',
               )}
             >
-              <BaseDrawer.Popup
-                id={listId}
-                data-slot="shell-phone-sheet"
-                style={sizes === null ? undefined : { height: sizes.popup }}
-                className={cn(
-                  'pointer-events-auto flex w-full shrink-0 flex-col overflow-hidden rounded-t-card text-foreground shadow-overlay ring-1 ring-border outline-none',
-                  props.material === 'glass' ? GLASS_TRAY : 'bg-popover',
-                  // The snap offset rests the popup at a short or tall height; a drag adds to it.
-                  'translate-y-[calc(var(--drawer-snap-point-offset,0px)+var(--drawer-swipe-movement-y,0px))]',
-                  '[transition:translate_var(--basalt-spring),opacity_var(--basalt-dur-base)_var(--basalt-ease)]',
-                  'data-starting-style:translate-y-full data-starting-style:opacity-0 data-ending-style:translate-y-full data-ending-style:opacity-0',
-                  // A drag follows the finger; reduced motion fades in place instead of sliding.
-                  'data-swiping:[transition:none] motion-reduce:[transition:opacity_var(--basalt-dur-base)_var(--basalt-ease)]',
-                )}
-              >
-                <div ref={headRef} className="shrink-0">
-                  <div aria-hidden="true" className="flex touch-none justify-center pt-2 pb-1">
-                    <span
-                      data-slot="shell-phone-grabber"
-                      className="h-1 w-9 rounded-full bg-border"
-                    />
-                  </div>
-                  <div
-                    className={cn(
-                      'flex items-center ps-4 pe-1',
-                      search !== undefined && 'min-h-11',
-                    )}
-                  >
-                    <BaseDrawer.Title className="min-w-0 flex-1 truncate py-1 text-micro font-medium text-muted-foreground">
-                      {shown?.label}
-                    </BaseDrawer.Title>
-                    {search !== undefined && (
-                      <button
-                        type="button"
-                        data-slot="shell-phone-search"
-                        aria-label={t('common.search')}
-                        className="inline-flex size-11 shrink-0 touch-manipulation items-center justify-center rounded-ctrl text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
-                        onClick={() => {
-                          close()
-                          search.onOpen()
-                        }}
-                      >
-                        <SearchGlyph />
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <BaseDrawer.Content
-                  data-slot="shell-phone-list"
-                  className={cn(
-                    'min-h-0 flex-1 overscroll-contain',
-                    scrolls ? 'overflow-y-auto' : 'overflow-hidden',
-                  )}
-                >
-                  <SectionRows section={shown} close={close} rowsRef={rowsRef} />
-                </BaseDrawer.Content>
-              </BaseDrawer.Popup>
-            </BaseDrawer.Viewport>
-          </BaseDrawer.Portal>
+              <SectionRows section={shown} close={close} rowsRef={rowsRef} />
+            </div>
+          </DrawerContent>
         </ControlScopeProvider>
-      </BaseDrawer.Root>
+      </Drawer>
       {more && (
         <PhoneRail open={moreOpen} onOpenChange={setMoreOpen} anchor={anchor} props={props} />
       )}

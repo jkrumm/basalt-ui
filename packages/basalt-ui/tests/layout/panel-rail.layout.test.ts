@@ -224,7 +224,7 @@ layout('PanelRail on a phone', () => {
     const page = await openFixture(SPEC, PHONE)
     expect(await page.count(STRIP)).toBe(0)
     await page.tap('[data-testid="help"]')
-    const sheet = (await page.box('sheet', '[data-slot="sheet-content"]')).box
+    const sheet = (await page.box('sheet', '[data-name="sheet-content"]')).box
     near(sheet.width, PHONE.width)
     near(sheet.bottom, PHONE.height)
   })

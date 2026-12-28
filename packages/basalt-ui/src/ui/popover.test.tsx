@@ -48,7 +48,7 @@ describe('popover module', () => {
       expect(document.querySelector('[data-slot="popover-content"]')).not.toBeNull(),
     )
     const panel = document.querySelector('[data-slot="popover-content"]') as HTMLElement
-    expect(panel.closest('[data-slot="sheet-content"]')).not.toBeNull()
+    expect(panel.closest('[data-name="sheet-content"]')).not.toBeNull()
     expect(panel.hidden).toBe(false)
   })
 

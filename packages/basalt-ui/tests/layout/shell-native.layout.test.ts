@@ -162,7 +162,10 @@ layout('command palette', () => {
       await p.raw.waitForSelector(ITEMS)
       // A phone gets the palette as a bottom sheet, wider screens a dialog.
       const dialog = (
-        await p.box('dialog', slot(viewport.width < 840 ? 'sheet-content' : 'dialog-content'))
+        await p.box(
+          'dialog',
+          viewport.width < 840 ? '[data-name="sheet-content"]' : slot('dialog-content'),
+        )
       ).box
       expect(dialog.left).toBeGreaterThanOrEqual(0)
       expect(dialog.right).toBeLessThanOrEqual(viewport.width)
@@ -222,7 +225,7 @@ layout('command palette', () => {
       const p = await openFixture(spec, viewport, '/', 'reduce', 'coarse')
       await p.raw.keyboard.press('ControlOrMeta+k')
       await p.raw.waitForSelector(ITEMS)
-      const sheet = (await p.box('sheet', slot('sheet-content'))).box
+      const sheet = (await p.box('sheet', '[data-name="sheet-content"]')).box
       const list = (await p.box('list', slot('autocomplete-content'))).box
       expect(Math.round(sheet.bottom - list.bottom)).toBe(0)
       // The twelve rows fit this list, so none of them waits below a fold.
@@ -361,7 +364,7 @@ layout('material glass', () => {
 
   test('the phone section tray is translucent, and solid under reduced transparency', async () => {
     const p = await open(specOf({ chrome: 'web', material: 'glass', groups: true }), PHONE)
-    const SHEET = '[data-slot="shell-phone-sheet"]'
+    const SHEET = '[data-name="shell-phone-sheet"]'
     await p.raw.click('[data-slot="shell-phone-bar"] button[aria-expanded]')
     await p.raw.waitForSelector(SHEET)
     const tray = await paint(p, SHEET)

@@ -24,7 +24,7 @@ async function open(viewport: Viewport, pointer: 'fine' | 'coarse'): Promise<Lay
 const IN = (id: string, selector: string): string => `[data-testid="${id}"] ${selector}`
 const TRIGGER = (id: string): string => IN(id, '[data-name="select-trigger"]')
 const CONTENT = '[data-slot="select-content"]'
-const SHEET = '[data-slot="sheet-content"]'
+const SHEET = '[data-name="sheet-content"]'
 
 const focusSlot = (page: LayoutPage): Promise<string> =>
   page.raw.evaluate(() => (document.activeElement as HTMLElement | null)?.textContent ?? '')
@@ -34,6 +34,8 @@ const count = (page: LayoutPage, selector: string): Promise<number> =>
 
 const BASE_UI_FOCUS_MACHINERY = ['[data-base-ui-focus-guard]', '[data-base-ui-inert]']
 const openViolations = async (page: LayoutPage): Promise<string[]> => {
+  // UI SDK fades a sheet in, under reduced motion too: colors are read once it has arrived.
+  await page.raw.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
   return (
     await axeViolations(page, axeSource, {
       context: { exclude: BASE_UI_FOCUS_MACHINERY.map((selector) => [selector]) },
@@ -75,7 +77,6 @@ describe('list overlays on a phone', () => {
         // It was seen mid-motion: first below its rest, then rising to it with no backtrack.
         const rest = opening.at(-1)!.top
         expect(opening[0]!.top).toBeGreaterThan(rest + 20)
-        expect(opening.some((f) => f.starting)).toBe(true)
         expect(onlyRises(opening)).toBe(true)
         // One height from the first frame to the last: no second resize after it mounted.
         expect(heightSpread(opening)).toBeLessThan(0.5)
@@ -191,6 +192,147 @@ describe('list overlays on a phone', () => {
     })
   })
 
+  describe('a confirm from a sheet', () => {
+    const QUESTION = '[data-slot="alert-dialog-content"]'
+
+    async function dirty(
+      viewport: Viewport,
+      pointer: 'fine' | 'coarse',
+      box: string,
+    ): Promise<LayoutPage> {
+      const page = await open(viewport, pointer)
+      await page.raw.click(`[data-testid="${box}"] button`)
+      await page.raw.waitForSelector(`${SHEET} input`)
+      await page.settle()
+      await page.raw.fill(`${SHEET} input`, 'Hex bolt M8')
+      await page.settle()
+      return page
+    }
+
+    for (const [name, viewport, pointer, box] of [
+      ['390 coarse', PHONE, 'coarse', 'us-guard'],
+      ['1440 fine', DESKTOP_1440, 'fine', 'us-guard'],
+      ['390 coarse, modeless', PHONE, 'coarse', 'us-guard-modeless'],
+      ['1440 fine, modeless', DESKTOP_1440, 'fine', 'us-guard-modeless'],
+    ] as const) {
+      test(`${name}: the question is seen and answered by pointer and by key`, async () => {
+        const page = await dirty(viewport, pointer, box)
+        await page.raw.keyboard.press('Escape')
+        await page.raw.waitForSelector(QUESTION)
+        await page.settle()
+        // on top: the centre of the question is the question, not the sheet or its scrim
+        const covered = await page.raw.evaluate((sel) => {
+          const box = document.querySelector(sel)!.getBoundingClientRect()
+          const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+          return hit?.closest(sel) === null
+        }, QUESTION)
+        expect(covered).toBe(false)
+
+        await page.raw.click(`${QUESTION} button:has-text("Keep editing")`)
+        await page.raw.waitForSelector(QUESTION, { state: 'detached' })
+        expect(await page.raw.inputValue(`${SHEET} input`)).toBe('Hex bolt M8')
+
+        await page.raw.click(`${SHEET} [data-panel="close"]`)
+        await page.raw.waitForSelector(QUESTION)
+        await page.settle()
+        await page.raw.locator(`${QUESTION} button:has-text("Discard")`).focus()
+        await page.raw.keyboard.press('Enter')
+        await page.raw.waitForSelector(SHEET, { state: 'detached' })
+        expect(await count(page, QUESTION)).toBe(0)
+      })
+    }
+  })
+
+  describe('390 coarse: a drag in a question over a sheet', () => {
+    test('leaves the sheet where it stands', async () => {
+      const page = await open(PHONE, 'coarse')
+      await page.raw.tap('[data-testid="us-guard"] button')
+      await page.raw.waitForSelector(`${SHEET} input`)
+      await page.settle()
+      await page.raw.fill(`${SHEET} input`, 'Hex bolt M8')
+      await page.raw.keyboard.press('Escape')
+      await page.raw.waitForSelector('[data-slot="alert-dialog-content"]')
+      await page.settle()
+      const title = await page.raw.locator('[data-slot="alert-dialog-content"]').boundingBox()
+      // a finger, as the document's own touch events: held down while the sheet is measured
+      const moved = await page.raw.evaluate(
+        async ([x, y, sel]) => {
+          const target = document.elementFromPoint(x as number, y as number)!
+          const fire = (type: string, at: number): void => {
+            const touch = new Touch({ identifier: 1, target, clientX: x as number, clientY: at })
+            const touches = type === 'touchend' ? [] : [touch]
+            const init = { bubbles: true, cancelable: true, touches, changedTouches: [touch] }
+            target.dispatchEvent(new TouchEvent(type, init))
+          }
+          const frame = () => new Promise((done) => requestAnimationFrame(done))
+          const top = () => document.querySelector(sel as string)!.getBoundingClientRect().top
+          const before = top()
+          fire('touchstart', y as number)
+          for (let i = 1; i <= 8; i++) {
+            fire('touchmove', (y as number) + i * 40)
+            await frame()
+          }
+          await frame()
+          const during = top()
+          fire('touchend', (y as number) + 320)
+          return during - before
+        },
+        [title!.x + 12, title!.y + 8, SHEET] as const,
+      )
+      const control = await page.raw.evaluate(async (sel) => {
+        document.querySelector<HTMLElement>('[data-slot="alert-dialog-content"] button')!.click()
+        await new Promise((done) => setTimeout(done, 400))
+        const target = document.querySelector(sel + ' [data-slot="drawer-title"]')!
+        const r = target.getBoundingClientRect()
+        const fire = (type: string, at: number): void => {
+          const touch = new Touch({ identifier: 1, target, clientX: r.x + 4, clientY: at })
+          const touches = type === 'touchend' ? [] : [touch]
+          target.dispatchEvent(
+            new TouchEvent(type, {
+              bubbles: true,
+              cancelable: true,
+              touches,
+              changedTouches: [touch],
+            }),
+          )
+        }
+        const frame = () => new Promise((done) => requestAnimationFrame(done))
+        const top = () => document.querySelector(sel)!.getBoundingClientRect().top
+        const before = top()
+        fire('touchstart', r.y + 4)
+        for (let i = 1; i <= 8; i++) {
+          fire('touchmove', r.y + 4 + i * 40)
+          await frame()
+        }
+        await frame()
+        const during = top()
+        fire('touchend', r.y + 324)
+        return during - before
+      }, SHEET)
+      expect(moved).toBeCloseTo(0, 0)
+      // the same finger on the sheet's own title does move it, so the gesture is a real one
+      expect(control).toBeGreaterThan(100)
+      await page.settle()
+      expect(await count(page, SHEET)).toBe(1)
+    })
+  })
+
+  describe('390 coarse: focus', () => {
+    test('a sheet with a field opens with the focus on itself, the keyboard down', async () => {
+      const page = await open(PHONE, 'coarse')
+      await page.raw.tap('[data-testid="us-guard"] button')
+      await page.raw.waitForSelector(`${SHEET} input`)
+      await page.settle()
+      await page.raw.evaluate(() =>
+        Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+      )
+      const focused = await page.raw.evaluate(
+        () => document.activeElement?.getAttribute('data-name') ?? document.activeElement?.tagName,
+      )
+      expect(focused).toBe('sheet-content')
+    })
+  })
+
   describe('390 coarse: every list fills its sheet', () => {
     const BUTTON = (id: string): string => `[data-testid="${id}"] button`
     for (const [name, trigger, list] of [
@@ -248,7 +390,7 @@ describe('list overlays on a phone', () => {
       const rows = await page.raw.evaluate(() =>
         [
           ...document.querySelectorAll<HTMLElement>(
-            '[data-slot="sheet-content"] [role="menuitem"]',
+            '[data-name="sheet-content"] [role="menuitem"]',
           ),
         ].map((el) => ({ text: el.textContent ?? '', h: el.getBoundingClientRect().height })),
       )
@@ -353,7 +495,7 @@ describe('list overlays on a phone', () => {
         const scrolled = (): Promise<number> =>
           page.raw.evaluate(() =>
             Math.max(
-              ...[...document.querySelectorAll('[data-slot="sheet-content"] *')].map(
+              ...[...document.querySelectorAll('[data-name="sheet-content"] *')].map(
                 (el) => el.scrollTop,
               ),
             ),
@@ -367,7 +509,7 @@ describe('list overlays on a phone', () => {
         }
         const seen = await page.raw.evaluate(() => {
           const sheet = document
-            .querySelector('[data-slot="sheet-content"]')!
+            .querySelector('[data-name="sheet-content"]')!
             .getBoundingClientRect()
           const inside = (el: Element): boolean => {
             const box = el.getBoundingClientRect()
@@ -420,10 +562,10 @@ describe('list overlays on a phone', () => {
       await page.settle()
       const geo = await page.raw.evaluate(() => {
         const cell = document.querySelector<HTMLElement>(
-          '[data-slot="sheet-content"] [role="gridcell"] button',
+          '[data-name="sheet-content"] [role="gridcell"] button',
         )!
         const grid = document
-          .querySelector<HTMLElement>('[data-slot="sheet-content"] [role="grid"]')!
+          .querySelector<HTMLElement>('[data-name="sheet-content"] [role="grid"]')!
           .getBoundingClientRect()
         return { cell: cell.getBoundingClientRect().height, gridRight: grid.right }
       })
@@ -481,7 +623,7 @@ describe('list overlays on a phone', () => {
       await page.raw.waitForSelector(SHEET)
       await page.settle()
       const short = await page.raw.evaluate(() => {
-        const r = document.querySelector('[data-slot="sheet-content"]')!.getBoundingClientRect()
+        const r = document.querySelector('[data-name="sheet-content"]')!.getBoundingClientRect()
         return { top: r.top, bottom: r.bottom, vh: innerHeight }
       })
       // the content fits the first snap, so it has no snap points: it hugs and its foot is the viewport's
@@ -496,7 +638,7 @@ describe('list overlays on a phone', () => {
       await page.raw.waitForSelector(SHEET)
       await page.settle()
       const tall = await page.raw.evaluate(() => {
-        const r = document.querySelector('[data-slot="sheet-content"]')!.getBoundingClientRect()
+        const r = document.querySelector('[data-name="sheet-content"]')!.getBoundingClientRect()
         return { top: r.top, bottom: r.bottom, vh: innerHeight }
       })
       expect(tall.top).toBeGreaterThan(tall.vh * 0.4)

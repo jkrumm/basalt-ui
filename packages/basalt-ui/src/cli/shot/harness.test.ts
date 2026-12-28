@@ -702,7 +702,7 @@ describe.concurrent('real Chrome', () => {
           <div style="position:fixed;inset:0 0 100px 0;z-index:5">
             <div data-slot="dialog-content" style="height:100px">
               <div data-slot="card">inside</div>
-              <div data-slot="sheet-content">nested overlay</div>
+              <div data-slot="drawer-content">nested overlay</div>
             </div>
           </div>`,
           { waitUntil: 'load' },
@@ -710,7 +710,7 @@ describe.concurrent('real Chrome', () => {
         const facts = await page.evaluate(readFactsInPage, [
           'card',
           'dialog-content',
-          'sheet-content',
+          'drawer-content',
         ])
         expect(facts.anchors).toEqual(['card-1', 'card-2', 'dialog-content-1', 'card-3'])
         const coverOf = (name: string): Promise<string> =>

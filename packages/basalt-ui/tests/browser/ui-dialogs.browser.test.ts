@@ -53,7 +53,7 @@ const OVERLAYS: Overlay[] = [
   {
     name: 'sheet',
     trigger: 'ud-open-sheet',
-    popup: '[data-slot="sheet-content"]',
+    popup: '[data-name="sheet-content"]',
     close: 'ud-close-sheet',
   },
 ]
@@ -167,7 +167,7 @@ describe('Dialog, AlertDialog, Sheet and Toast', () => {
           page,
           OVERLAYS.find((o) => o.name === 'sheet')!,
         )
-        const rect = await rectOf(page, '[data-slot="sheet-content"]')
+        const rect = await rectOf(page, '[data-name="sheet-content"]')
         const { innerHeight } = await page.raw.evaluate(() => ({
           innerHeight: window.innerHeight,
         }))

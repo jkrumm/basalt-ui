@@ -309,7 +309,7 @@ describe('detectFindings', () => {
     const onSheet = [{ path: 'div.card', radius: 12, padding: SIDES, parent: null }]
     expect(
       rules(
-        metrics({ anchors: [anchor({ name: 'sheet-content-1', radius: 12, nested: onSheet })] }),
+        metrics({ anchors: [anchor({ name: 'drawer-content-1', radius: 12, nested: onSheet })] }),
       ),
     ).toEqual([])
     expect(
@@ -320,7 +320,9 @@ describe('detectFindings', () => {
       { path: 'div.card > div.tile', radius: 12, padding: SIDES, parent: 0 },
     ]
     expect(
-      rules(metrics({ anchors: [anchor({ name: 'sheet-content-1', radius: 12, nested: inner })] })),
+      rules(
+        metrics({ anchors: [anchor({ name: 'drawer-content-1', radius: 12, nested: inner })] }),
+      ),
     ).toEqual(['craft-1/nested-radius-step'])
   })
 

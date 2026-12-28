@@ -1,10 +1,13 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { useState } from 'react'
+import type { ReactElement } from 'react'
 import { memoryHandle } from '../controls/control-view.handles'
 import { IntlScope } from '../core/provider-props'
 import { SIZE_CLASSES } from '../tokens/size-classes'
+import { Dialog, DialogContent } from './dialog'
 import { Sheet, SheetClose, SheetContent, SheetTrigger, sheetParts } from './sheet'
 
 afterEach(cleanup)
@@ -17,8 +20,8 @@ describe('sheet module', () => {
         <SheetContent title="Edit record">Form</SheetContent>
       </Sheet>,
     )
-    expect(document.querySelector('[data-slot="sheet-trigger"]')).not.toBeNull()
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+    expect(document.querySelector('[data-name="sheet-trigger"]')).not.toBeNull()
+    expect(document.querySelector('[data-name="sheet-content"]')).toBeNull()
   })
 
   test('open, the panel is named by its title and every slot is listed', () => {
@@ -27,14 +30,18 @@ describe('sheet module', () => {
         <SheetContent title="Edit record">Form</SheetContent>
       </Sheet>,
     )
-    const panel = document.querySelector('[data-slot="sheet-content"]')
+    const panel = document.querySelector('[data-name="sheet-content"]')
     expect(panel).not.toBeNull()
     expect(panel?.getAttribute('aria-labelledby')).toBe(
-      document.querySelector('[data-slot="sheet-title"]')?.id ?? 'missing',
+      document.querySelector('[data-name="sheet-title"]')?.id ?? 'missing',
     )
     expect(panel?.className).toContain('w-90')
     for (const el of document.querySelectorAll('[data-slot]')) {
-      expect(sheetParts as readonly string[]).toContain(el.getAttribute('data-slot') ?? '')
+      expect([
+        ...Object.values(sheetParts),
+        'drawer-viewport',
+        'drawer-backdrop',
+      ] as string[]).toContain(el.getAttribute('data-slot') ?? '')
     }
     expect(panel?.querySelector('[data-panel="body"]')?.className).toContain('overflow-y-auto')
     expect(screen.getByRole('separator', { name: 'Resize panel' })).toBeTruthy()
@@ -46,7 +53,7 @@ describe('sheet module', () => {
         <SheetContent title="Edit">Form</SheetContent>
       </Sheet>,
     )
-    expect(document.querySelector('[data-slot="sheet-content"]')?.className).toContain(
+    expect(document.querySelector('[data-name="sheet-content"]')?.className).toContain(
       'max-h-[90dvh]',
     )
     const original = window.matchMedia
@@ -63,7 +70,7 @@ describe('sheet module', () => {
           <SheetContent title="Edit">Form</SheetContent>
         </Sheet>,
       )
-      return document.querySelector('[data-slot="sheet-content"]')?.className ?? ''
+      return document.querySelector('[data-name="sheet-content"]')?.className ?? ''
     }
     try {
       const narrow = classesAt(false)
@@ -86,7 +93,7 @@ describe('sheet module', () => {
         </Sheet>
       </IntlScope>,
     )
-    const closes = [...document.querySelectorAll('[data-slot="sheet-close"]')]
+    const closes = [...document.querySelectorAll('[data-name="sheet-close"]')]
     expect(closes.map((c) => c.getAttribute('aria-label'))).toEqual(['Schließen', null])
   })
 
@@ -95,7 +102,7 @@ describe('sheet module', () => {
     expect(source).toContain(`(min-width: ${SIZE_CLASSES.medium}px)`)
   })
 
-  test('the swipe axis follows placement and, for auto, the width', () => {
+  test('the edge follows placement and, for auto, the width', () => {
     const original = window.matchMedia
     const wide = (matches: boolean): void => {
       window.matchMedia = ((query: string) => ({
@@ -113,17 +120,15 @@ describe('sheet module', () => {
         </Sheet>,
       )
       return (
-        document
-          .querySelector('[data-slot="sheet-content"]')
-          ?.getAttribute('data-swipe-direction') ?? null
+        document.querySelector('[data-name="sheet-content"]')?.getAttribute('data-side') ?? null
       )
     }
     try {
       wide(true)
       expect(swipeOf('auto')).toBe('right')
-      expect(swipeOf('bottom')).toBe('down')
+      expect(swipeOf('bottom')).toBe('bottom')
       wide(false)
-      expect(swipeOf('auto')).toBe('down')
+      expect(swipeOf('auto')).toBe('bottom')
       expect(swipeOf('right')).toBe('right')
     } finally {
       window.matchMedia = original
@@ -132,7 +137,7 @@ describe('sheet module', () => {
 })
 
 describe('Sheet rests', () => {
-  const popup = (): HTMLElement => document.querySelector('[data-slot="sheet-content"]')!
+  const popup = (): HTMLElement => document.querySelector('[data-name="sheet-content"]')!
 
   test('fill is as tall as the highest rest before any content is measured', () => {
     render(
@@ -149,14 +154,15 @@ describe('Sheet rests', () => {
         <SheetContent title="People">Short</SheetContent>
       </Sheet>,
     )
-    expect(popup().parentElement!.style.bottom).toBe('56px')
+    expect(popup().parentElement!.style.getPropertyValue('--sheet-inset')).toBe('56px')
+    expect(popup().hasAttribute('data-sheet-inset')).toBe(true)
     expect(popup().className.split(' ')).toContain('max-h-[90%]')
     rerender(
       <Sheet defaultOpen present="right" bottomInset={56}>
         <SheetContent title="People">Short</SheetContent>
       </Sheet>,
     )
-    expect(popup().parentElement!.style.bottom).toBe('')
+    expect(popup().hasAttribute('data-sheet-inset')).toBe(false)
   })
 
   test('a close is not reported as a rest', () => {
@@ -195,8 +201,44 @@ describe('Sheet placement flip', () => {
   })
 })
 
+describe('a dialog over a sheet', () => {
+  function Swap(): ReactElement {
+    const [sheet, setSheet] = useState(true)
+    const [dialog, setDialog] = useState(false)
+    return (
+      <>
+        <Sheet open={sheet} onOpenChange={setSheet}>
+          <SheetContent title="Edit part">
+            <button
+              type="button"
+              onClick={() => {
+                setSheet(false)
+                setDialog(true)
+              }}
+            >
+              Swap
+            </button>
+          </SheetContent>
+        </Sheet>
+        <Dialog open={dialog} onOpenChange={setDialog}>
+          <DialogContent title="Next step">Body</DialogContent>
+        </Dialog>
+      </>
+    )
+  }
+
+  test('opened as the sheet closes, it does not leave with the sheet', async () => {
+    render(<Swap />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Swap' }))
+    await waitFor(() => {
+      const dialog = screen.getByRole('dialog', { name: 'Next step' })
+      expect(dialog.closest('[data-name="sheet-content"]')).toBeNull()
+    })
+  })
+})
+
 describe('Sheet state', () => {
-  const panel = () => document.querySelector('[data-slot="sheet-content"]')
+  const panel = () => document.querySelector('[data-name="sheet-content"]')
   const sheetOf = (state: Parameters<typeof Sheet>[0]['state']) => (
     <Sheet state={state} present="right">
       <SheetContent title="Edit order">Form</SheetContent>
@@ -212,7 +254,7 @@ describe('Sheet state', () => {
     expect(panel()).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /close/i }))
     expect(edit.clears.count).toBe(1)
-    expect(panel()?.hasAttribute('data-open')).toBe(false)
+    expect(panel()?.hasAttribute('data-open') ?? false).toBe(false)
   })
 
   test('a boolean handle is open while true, and Close clears it', () => {
@@ -222,7 +264,7 @@ describe('Sheet state', () => {
     expect(panel()).not.toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /close/i }))
     expect(open.clears.count).toBe(1)
-    expect(panel()?.hasAttribute('data-open')).toBe(false)
+    expect(panel()?.hasAttribute('data-open') ?? false).toBe(false)
   })
 
   test('a trigger opens a boolean handle by writing true', () => {

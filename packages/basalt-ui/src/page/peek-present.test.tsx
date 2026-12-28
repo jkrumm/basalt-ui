@@ -368,7 +368,7 @@ describe('Peek on a phone', () => {
       presentationStore('issue').set(present)
       const { region } = shell()
       render(<Shelled region={region} onClose={() => {}} />)
-      const sheet = document.querySelector('[data-slot="sheet-content"]') as HTMLElement | null
+      const sheet = document.querySelector('[data-name="sheet-content"]') as HTMLElement | null
       expect(sheet).not.toBeNull()
       expect(sheet?.dataset['present']).toBe('sheet')
       expect(sheet?.className).toContain('rounded-t-card')
@@ -383,7 +383,7 @@ describe('Peek on a phone', () => {
     presentationStore('issue').set('drawer')
     const { region } = shell()
     render(<Shelled region={region} onClose={() => {}} />)
-    const sheet = document.querySelector('[data-slot="sheet-content"]') as HTMLElement | null
+    const sheet = document.querySelector('[data-name="sheet-content"]') as HTMLElement | null
     expect(sheet?.dataset['present']).toBe('drawer')
     expect(document.querySelector('.bg-scrim')).toBeNull()
     expect(document.querySelector('[inert]')).toBeNull()

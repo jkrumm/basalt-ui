@@ -31,7 +31,7 @@ describe('Peek: standalone', () => {
     expect(el?.hasAttribute('open')).toBe(true)
     expect(el?.getAttribute('aria-label')).toBe('Issue 12')
     expect(screen.getByText('the page').closest('[inert],[aria-hidden="true"]')).toBeNull()
-    expect(document.querySelector('[data-slot="sheet-content"], [role="presentation"]')).toBeNull()
+    expect(document.querySelector('[data-name="sheet-content"], [role="presentation"]')).toBeNull()
   })
 
   test('draws its title, tag and body; the title is the heading', () => {

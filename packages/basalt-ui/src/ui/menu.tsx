@@ -311,7 +311,7 @@ export function MenuContent({
   const focus = returns === undefined ? {} : { finalFocus: returns }
   const keys = (event: Parameters<NonNullable<SdkContentProps['onKeyDown']>>[0]): void => {
     onKeyDown?.(event)
-    stopEscape(event)
+    if (overlay?.sheet !== true) stopEscape(event)
   }
   if (overlay?.sheet === true) {
     // Where the popup sits is a popup's alone: a `container` would take the list out of its sheet
@@ -567,13 +567,12 @@ export function MenuSub({
       initialFocus={() => {
         const list = sheetList.current
         if (list === null || list.querySelector('input') === null) return list
-        return list.closest<HTMLElement>('[data-slot="sheet-content"]')
+        return list.closest<HTMLElement>('[data-name="sheet-content"]')
       }}
     >
       <SdkMenuSubContent
         ref={sheetList}
         data-name="menu-content"
-        onKeyDown={stopEscape}
         render={inFlow}
         // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
         className={cn(SHEET_LIST_CLASS, 'static! m-0')}

@@ -258,7 +258,7 @@ export function PopoverContent({
     ...(last !== undefined && { finalFocus: last as SdkFinalFocus }),
     onKeyDown: (event: Parameters<NonNullable<SdkContentProps['onKeyDown']>>[0]): void => {
       onKeyDown?.(event)
-      stopEscape(event)
+      if (overlay?.sheet !== true) stopEscape(event)
     },
   }
   if (overlay?.sheet === true) {

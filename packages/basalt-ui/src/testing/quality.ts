@@ -212,7 +212,7 @@ async function scan(page: PageLike, label: string, options: AxeOptions): Promise
 
 const OPENERS: Record<OverlayKind, string> = {
   dialog: '[data-quality-open~="dialog"], [data-slot="dialog-trigger"]',
-  sheet: '[data-quality-open~="sheet"], [data-slot="sheet-trigger"]',
+  sheet: '[data-quality-open~="sheet"], [data-name="sheet-trigger"]',
   popover: '[data-quality-open~="popover"], [data-slot="popover-trigger"]',
   select: '[data-quality-open~="select"], [data-name="select-trigger"]',
   menu: '[data-quality-open~="menu"], [data-slot="menu-trigger"]',

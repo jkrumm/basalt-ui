@@ -135,7 +135,7 @@ const SUBJECTS: Subject[] = [
     ),
     open: press('Open'),
     routes: { Escape: escape, 'the close button': press('Close') },
-    closed: () => document.querySelector('[data-slot="sheet-content"]') === null,
+    closed: () => document.querySelector('[data-name="sheet-content"]') === null,
   },
   {
     name: 'Dialog (controlled)',
@@ -210,7 +210,7 @@ const SUBJECTS: Subject[] = [
       'the close button': press('Close'),
       'api.close()': press('Done'),
     },
-    closed: () => document.querySelector('[data-slot="sheet-content"]') === null,
+    closed: () => document.querySelector('[data-name="sheet-content"]') === null,
   },
 ]
 

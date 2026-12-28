@@ -44,8 +44,11 @@ describe('base.css touch scrollbars', () => {
 })
 
 describe('base.css !important budget', () => {
-  it('uses !important nowhere: base.css and css/touch.css carry none', () => {
-    expect([...declarations.matchAll(/!important/g)]).toHaveLength(0)
+  it('uses !important only over an inline style: UI SDK writes its drawer viewport box', () => {
+    // no stylesheet rule wins against an inline declaration without it
+    const viewport = /\[data-slot='drawer-viewport'\]:has\(> \[data-sheet-inset\]\) \{[^}]*\}/
+    expect(declarations).toMatch(viewport)
+    expect([...declarations.replace(viewport, '').matchAll(/!important/g)]).toHaveLength(0)
     const touch = readFileSync(
       join(import.meta.dir, '..', 'src', 'css', 'touch.css'),
       'utf8',

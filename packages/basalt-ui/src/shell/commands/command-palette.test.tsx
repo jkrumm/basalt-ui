@@ -333,13 +333,13 @@ describe('palette', () => {
     expect(
       document.querySelector('[data-slot="dialog-content"] [data-slot="command-palette"]'),
     ).not.toBeNull()
-    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull()
+    expect(document.querySelector('[data-name="sheet-content"]')).toBeNull()
     cleanup()
     await mountShell({ commands: COMMANDS, present: 'sheet' })
     press('k', { mod: true })
     await waitFor(() => expect(labels().length).toBeGreaterThan(0))
     expect(
-      document.querySelector('[data-slot="sheet-content"] [data-slot="command-palette"]'),
+      document.querySelector('[data-name="sheet-content"] [data-slot="command-palette"]'),
     ).not.toBeNull()
     expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull()
   })

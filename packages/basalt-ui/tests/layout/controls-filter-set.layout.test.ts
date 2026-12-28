@@ -233,9 +233,9 @@ layout('FilterSet', () => {
         const sheet = await showsSheet(page, 'fs-8')
         if (sheet) {
           await page.raw.click(`${frame} [data-slot="filter-count"]`)
-          await page.raw.waitForSelector('[data-slot="sheet-content"] [data-slot="control-view"]')
+          await page.raw.waitForSelector('[data-name="sheet-content"] [data-slot="control-view"]')
           const inside = await page.raw.evaluate(() => {
-            const popup = document.querySelector('[data-slot="sheet-content"]')!
+            const popup = document.querySelector('[data-name="sheet-content"]')!
             return {
               pills: popup.querySelectorAll(
                 '[data-presentation="pill"], [data-slot="filter-set-pill"]',
@@ -265,7 +265,7 @@ layout('FilterSet', () => {
           expect(inside).toEqual({ pills: 0, hasTier: true })
         }
         await page.raw.click(
-          '[data-slot="sheet-content"] [data-slot="select-trigger"][aria-label="Subscription tier"], [data-slot="popover-content"] [data-slot="select-trigger"][aria-label="Subscription tier"]',
+          '[data-name="sheet-content"] [data-slot="select-trigger"][aria-label="Subscription tier"], [data-slot="popover-content"] [data-slot="select-trigger"][aria-label="Subscription tier"]',
         )
         await page.raw.waitForSelector(
           '[data-slot="select-content"][data-open] [data-name="option-row"]',
@@ -292,8 +292,8 @@ layout('FilterSet', () => {
         const frame = '[data-testid="fs-w560"]'
         if (await showsSheet(page, 'fs-w560')) {
           await page.raw.click(`${frame} [data-slot="filter-count"]`)
-          await page.raw.waitForSelector('[data-slot="sheet-content"] [data-slot="filter-reset"]')
-          await page.raw.click('[data-slot="sheet-content"] [data-slot="filter-reset"]')
+          await page.raw.waitForSelector('[data-name="sheet-content"] [data-slot="filter-reset"]')
+          await page.raw.click('[data-name="sheet-content"] [data-slot="filter-reset"]')
         } else {
           expect(await page.count(`${frame} [data-fold-trigger]`)).toBe(1)
           await page.raw.click(`${frame} [data-fold-trigger]`)
@@ -434,7 +434,7 @@ layout('FilterSet', () => {
           const frame = '[data-testid="fs-8"]'
           if (await showsSheet(page, 'fs-8')) {
             await page.raw.click(`${frame} [data-slot="filter-count"]`)
-            await page.raw.waitForSelector('[data-slot="sheet-content"] [data-slot="control-view"]')
+            await page.raw.waitForSelector('[data-name="sheet-content"] [data-slot="control-view"]')
           } else {
             await page.raw.click(`${frame} [data-slot="filter-set-pill"] button >> nth=0`)
             await page.raw.waitForSelector(

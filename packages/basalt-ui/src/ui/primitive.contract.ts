@@ -22,7 +22,7 @@ import {
 import { AlertDialog as BaseAlertDialog } from '@base-ui/react/alert-dialog'
 import { Collapsible as SdkCollapsible } from '@ui-sdk/react/collapsible'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
-import { Drawer as BaseDrawer } from '@base-ui/react/drawer'
+import { Drawer as SdkDrawer } from '@ui-sdk/react/drawer'
 import { Popover as SdkPopover } from '@ui-sdk/react/popover'
 import { Tabs as SdkTabs, TabsList as SdkTabsList } from '@ui-sdk/react/tabs'
 import { createToaster, Toast as SdkToast, ToastRegion } from '@ui-sdk/react/toast'
@@ -125,7 +125,7 @@ export function overlayAncestry(
   const alert = (p: { children?: ReactNode }): ReactElement =>
     createElement(BaseAlertDialog.Root, { defaultOpen: open }, p.children)
   const drawer = (p: { children?: ReactNode }): ReactElement =>
-    createElement(BaseDrawer.Root, { defaultOpen: open }, p.children)
+    createElement(SdkDrawer, { defaultOpen: open }, p.children)
   // A toast part renders inside a region that holds one toast, which stays until dismissed.
   const toaster = createToaster({ duration: Number.POSITIVE_INFINITY })
   toaster({ id: 'a', title: 't' })

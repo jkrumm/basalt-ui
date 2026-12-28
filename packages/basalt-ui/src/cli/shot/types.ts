@@ -17,7 +17,7 @@ export const URL_STATES = ['empty', 'loading', 'error'] as const
  * card inside one stays an anchor too. `readFactsInPage` tells them from the rest by the shape of the name (`peek`, or
  * `*-content`), because it runs in the page and cannot read this list.
  */
-export const OVERLAY_SLOTS = ['dialog-content', 'alert-dialog-content', 'sheet-content', 'peek']
+export const OVERLAY_SLOTS = ['dialog-content', 'alert-dialog-content', 'drawer-content', 'peek']
 
 /** The public `data-slot`s that are anchors on their own: no consumer attribute needed. */
 export const ANCHOR_SLOTS = [
