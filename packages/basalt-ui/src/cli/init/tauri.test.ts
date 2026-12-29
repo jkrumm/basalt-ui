@@ -97,6 +97,8 @@ describe('init --tauri', () => {
       'capabilities/default.json',
       'icons/icon.png',
       '.gitignore',
+      'AGENTS.md',
+      'memory-visits.sh',
     ]) {
       expect(existsSync(join(dir, 'src-tauri', path))).toBe(true)
     }
@@ -122,6 +124,27 @@ describe('init --tauri', () => {
     expect(scripts['tauri:build:cef']).toContain('--features cef')
     expect(scripts['tauri:build:cef']).toEndWith('-- --no-default-features')
     expect(commands.flat()).toContain(`${TAURI_CLI.name}@${TAURI_CLI.version}`)
+  })
+
+  it('seeds the rules, the desktop spec and the memory script, and keeps a spec the app has', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const rules = read(dir, 'src-tauri/AGENTS.md')
+    expect(rules).toContain('Element.animate')
+    expect(rules).toContain('onUpdate')
+    const spec = read(dir, 'e2e/tauri.spec.ts')
+    for (const check of ['focusReturns', 'reachableAt', 'visitsDoNotGrow', 'Element.animate']) {
+      expect(spec).toContain(check)
+    }
+    expect(read(dir, 'src-tauri/memory-visits.sh')).toContain('APP_TOUR=30')
+    expect(read(dir, 'src-tauri/src/main.rs')).toContain('APP_TOUR')
+    // A walk that stayed on one route reads as no growth, so the script fails on it.
+    expect(read(dir, 'src-tauri/src/main.rs')).toContain('changed no route')
+    expect(read(dir, 'src-tauri/memory-visits.sh')).toContain('changed no route')
+
+    const own = app({ 'e2e/tauri.spec.ts': '// mine\n' })
+    await runInit(ARGS, own)
+    expect(read(own, 'e2e/tauri.spec.ts')).toBe('// mine\n')
   })
 
   it('returns the one error type from every command and keeps the updater a placeholder', async () => {

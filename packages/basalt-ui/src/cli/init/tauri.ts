@@ -38,9 +38,14 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['gitignore.tpl', '.gitignore'],
   ['README.md.tpl', 'README.md'],
   ['icon.png', 'icons/icon.png'],
+  ['AGENTS.md', 'AGENTS.md'],
+  ['memory-visits.sh', 'memory-visits.sh'],
   ['tauri.conf.json.tpl', 'tauri.conf.json'],
   ['Cargo.toml.tpl', 'Cargo.toml'],
 ]
+
+/** The desktop checks of the Playwright lane, beside the app's own specs. */
+const SPEC = 'e2e/tauri.spec.ts'
 
 const CEF = '--features cef --config src-tauri/tauri.cef.conf.json -- --no-default-features'
 
@@ -100,6 +105,13 @@ export function placeTauri(ctx: Ctx): void {
   }
   for (const [name, command] of Object.entries(SCRIPTS)) {
     addScript(ctx, join(app.rel, 'package.json'), name, command)
+  }
+  // Before the rename, like the scripts: a run that stops here is redone whole.
+  const spec = resolve(app.dir, SPEC)
+  if (!existsSync(spec)) {
+    mkdirSync(resolve(spec, '..'), { recursive: true })
+    copyFileSync(resolve(ctx.pkgRoot, TEMPLATES, 'e2e-tauri.spec.ts.tpl'), spec)
+    say(`wrote ${join(app.rel, SPEC)}: the desktop checks, run with the Playwright tests`)
   }
   renameSync(staging, dir)
   say(`${rel}: the Tauri 3 desktop shell (wry; CEF with the :cef scripts)`)

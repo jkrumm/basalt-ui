@@ -9,6 +9,11 @@ The frontend is the app beside this directory: the Vite dev server on port 5173 
 
 Needs Rust (rustup); CEF also needs `cmake` and `ninja`, and downloads Chromium on its first build.
 
+## Checks
+
+`AGENTS.md` holds the rules a browser test cannot see. `e2e/tauri.spec.ts` runs with the app's Playwright
+tests; `bash src-tauri/memory-visits.sh` measures the real app's memory over route visits.
+
 ## Commands
 
 For the app's own UI to call with `invoke`; every one rejects with `{ code, message }`, also when it panics
