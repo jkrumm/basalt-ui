@@ -4,6 +4,7 @@
  * unknown rather than an inherited `Object` member.
  */
 import type { ReactElement } from 'react'
+import { FlatRowsScenario } from './flat-rows/FlatRowsScenario'
 import { MdxScenario } from './mdx-scenario'
 import { LinkedWindowsScenario } from './linked-windows/LinkedWindows'
 import { RowListScenario } from './row-list/RowListScenario'
@@ -13,6 +14,7 @@ const RENDERERS = {
   mdx: () => <MdxScenario />,
   'linked-windows': (p) => <LinkedWindowsScenario {...p} />,
   'row-list': (p) => <RowListScenario {...p} />,
+  'flat-rows': (p) => <FlatRowsScenario {...p} />,
 } satisfies Record<string, (props: ScenarioProps) => ReactElement>
 
 /** Every registered id; `scenario-info.ts` types its entries against this. */

@@ -30,4 +30,9 @@ export const SCENARIO_INFO: readonly ScenarioInfo[] = [
     title: msg`Row list: quiet rows beside a chart`,
     blurb: msg`Four row shapes, quiet by default: spacing and a surface, a hairline only on request.`,
   },
+  {
+    id: 'flat-rows',
+    title: msg`Flat rows: one row in three heights`,
+    blurb: msg`Lists without a card, with group heads, a fault, an empty line and loading rows.`,
+  },
 ]
