@@ -3,7 +3,8 @@
  * cell running the same assertions consumers import as `quality.*`, plus one 390 dark pseudo-locale
  * cell per route, and the hover guard over every page.
  *
- *   BASALT_MATRIX=sampled  the core cells (core.ts), and every cell of the routes named   (a pull request, master, make check)
+ *   BASALT_MATRIX=sampled  the core cells (core.ts), and the cells of the routes named (a tour stop's de and zh-Hans
+ *                          cells with them, no other language cell)                      (a pull request, master, make check)
  *   BASALT_MATRIX=whole    routes x {1800x1200 light en, 390x844 dark pseudo} + hover     (the nightly run)
  *                          + the playground's routes x 390 in each shipped language (layout checks)
  *   BASALT_MATRIX=full     routes x {1800x1200, 390x844} x {light, dark} + pseudo         (make evidence)
@@ -17,7 +18,7 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import { runCell, runLanguageCell } from './assertions'
 import { CORE, MATRIX_LANGUAGES, keepsCell } from './core'
-import { TOUR_STOPS, englishOnPage } from './english'
+import { TOUR_STOPS, englishOnPage, readsEnglish } from './english'
 import type { CellView, MatrixLanguage, MatrixRun } from './core'
 import type { BasaltMessages } from '../../../src/core/messages'
 import { de } from '../../../src/messages/de'
@@ -101,10 +102,10 @@ afterAll(async () => {
     process.stdout.write(`${waiverLine(used, usedChips)}\n`)
   if (harness !== null && only !== null)
     process.stdout.write(`matrix-routes ${[...only].join(',')}\n`)
-  // A green run of named routes must not read as a pass of their language cells.
+  // A green run of named routes must not read as a pass of all their language cells.
   if (harness !== null && only !== null && mode === 'sampled')
     process.stdout.write(
-      "matrix-routes ran no language cell beyond the core's: QUALITY_MATRIX=whole runs them\n",
+      "matrix-routes ran no language cell beyond the core's and a tour stop's de and zh-Hans: QUALITY_MATRIX=whole runs them\n",
     )
 }, 30_000)
 
@@ -183,11 +184,7 @@ describe.skipIf(harness === null)('language cells: no cut or overlapping built-i
           await page.waitForSelector('[data-slot], main', { timeout: 15_000 })
           const core = CORE.some((cell) => cell.kind === language && cell.route === route)
           const found = await runLanguageCell(page, builtinsOf(language), core)
-          if (
-            !stalled(found) &&
-            stop !== undefined &&
-            (language === 'de' || language === 'zh-Hans')
-          ) {
+          if (!stalled(found) && stop !== undefined && readsEnglish(language)) {
             // A tour stop also reads no English, with the rail and every column drawn.
             const english = new Set(await englishOnPage(page, language))
             await page.setViewportSize(DESKTOP)

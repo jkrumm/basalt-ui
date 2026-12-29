@@ -9,6 +9,8 @@
  * guards; the list holds at most CORE_CAP cells.
  */
 
+import { TOUR_STOPS, readsEnglish } from './english'
+
 /** The shipped packs, each a kind of cell: the layout checks at 390 wide in that language (`labelCut`, `labelOverlap`). */
 export const MATRIX_LANGUAGES = ['de', 'es', 'fr', 'zh-Hans'] as const
 export type MatrixLanguage = (typeof MATRIX_LANGUAGES)[number]
@@ -27,7 +29,11 @@ export interface CoreCell {
   guards: string
 }
 
-/** The most cells a pull request's CI run runs, in one job under five minutes. */
+/** A language cell that also reads a tour stop for English words: a named route runs it (`keepsCell`). */
+export const isTourLanguageCell = (kind: CellKind, route: string): boolean =>
+  TOUR_STOPS[route] !== undefined && readsEnglish(kind)
+
+/** The cap on the cells of a pull request's CI run (one job); only a changed tour stop or a new route goes past it. */
 export const CORE_CAP = 60
 
 const quality = (view: CellView, route: string, guards: string): CoreCell => ({
@@ -130,8 +136,8 @@ export const cellId = (kind: CellKind, route: string, view: CellView): string =>
 const CORE_IDS: ReadonlySet<string> = new Set(CORE.map((c) => cellId(c.kind, c.route, c.view)))
 
 /**
- * `sampled`: the core, and every quality and hover cell of the routes named (a language cell is the
- * core's or the night's). `whole` and `full`: every cell, narrowed to the routes named.
+ * `sampled`: the core, and of the routes named every quality and hover cell plus a tour stop's de and zh-Hans cells
+ * (any other language cell is the core's or the night's). `whole` and `full`: every cell, narrowed to the routes named.
  */
 export type MatrixRun = 'sampled' | 'whole' | 'full'
 
@@ -151,6 +157,6 @@ export function keepsCell(
 ): boolean {
   const { run, routes, core } = filter
   if (run !== 'sampled') return routes === null || routes.has(route)
-  if (routes?.has(route) && !isLanguage(kind)) return true
+  if (routes?.has(route) && (!isLanguage(kind) || isTourLanguageCell(kind, route))) return true
   return (routes === null || core) && CORE_IDS.has(cellId(kind, route, view))
 }
