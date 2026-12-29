@@ -21,7 +21,6 @@ import type { ChartBuildContext, ChartPoint, StoredChartSpec } from '@tanstack/c
 import { useId, useMemo, useRef } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { BasaltProps } from '../../common/props'
-import { useCoarsePointer } from '../../common/use-media-query'
 import type { Empty } from '../../core/phase'
 import { useIntl } from '../../core/provider-props'
 import { EXACT_DIGITS, numberFormat } from '../../format/shared'
@@ -31,7 +30,6 @@ import type { GroupRef } from '../../tokens/core'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
 import { exactClock, headerDay } from '../chart-dates'
-import { chartLabels } from '../chart-labels'
 import type { ChartName, ChartSelection, SeriesColor } from '../contract'
 import type { FocusSource } from '../../core/focus-store'
 import { engineRow, xGuide } from '../core/compile'
@@ -40,11 +38,11 @@ import { engineTooltip } from '../core/cursor'
 import { cardPortal } from '../core/portal'
 import { xScaleFor } from '../core/scales'
 import { CHART_THEME, CV, CV_STATUS, GRID_LINE } from '../core/theme'
-import { engineFocusHandler, hostFocusProps, useFocusHandle } from '../focus'
-import { ChartEngine, idPrefixOf } from '../host'
+import { useFocusHandle } from '../focus'
+import { idPrefixOf } from '../host'
 import { dateTickFormat } from '../date-tick-format'
 import { ChartLegend } from '../legend'
-import { ChartPlaceholder, resolveChartState } from '../state'
+import { resolveChartState } from '../state'
 import type { ChartSeries, ChartTooltipRow, ResponsiveChartHeight } from '../types'
 import { cssColor, toChartState } from './cartesian-adapt'
 import { chartSelection, indexMap, withSelection } from './cartesian-selection'
@@ -53,8 +51,9 @@ import type { Hatch } from './hatch'
 import { assignLanes } from '../../core/lanes'
 import { mark } from '../../core/messages/mark'
 import { useMessages } from '../../core/messages/use-messages'
-import { LABEL_SLACK, cutToFit, placeLaneLabels } from './interval-layout'
+import { fitLabel, placeLaneLabels, slackWidth } from './interval-layout'
 import type { PlacedLaneLabel } from './interval-layout'
+import { RowPlot, RowRoot, rowAxis } from './row-plot'
 
 /** A value the x axis spans: a number (minutes, ms, a count) or a `Date`. */
 export type IntervalX = number | Date
@@ -336,7 +335,6 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
   const chartId = useId()
   const { locale } = useIntl()
   const t = useMessages(mark)
-  const coarse = useCoarsePointer()
   const focused = focus?.datum ?? null
   // A boolean, not the handle: the handle is a new object every render and would rebuild the chart.
   const ownsKeys = focus !== undefined
@@ -500,13 +498,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         const tickText = (v: number): string => (dateTick ? dateTick(new Date(v)) : instantText(v))
         // Row labels: as wide as the widest needs, at most a share of the chart, cut to fit; measured
         // with the lane pass's slack, so a wider face than the width table still fits its gutter.
-        const measure = (t: string): number =>
-          chartLabels.width(t, { size: LABEL_SIZE }) * LABEL_SLACK
+        const measure = (t: string): number => slackWidth(t, LABEL_SIZE)
         const room = Math.max(24, width * ROW_LABEL_SHARE)
-        const rowText = rows.map((r) => {
-          const full = formatRow(r)
-          return measure(full) <= room ? full : (cutToFit(full, room, LABEL_SIZE) ?? '')
-        })
+        const rowText = rows.map((r) => fitLabel(formatRow(r), room, LABEL_SIZE))
         const widest = Math.max(0, ...rowText.map(measure))
         const left = Math.ceil(widest) + ROW_LABEL_AIR
         const endText = rowEnd === undefined ? [] : rows.map(rowEnd)
@@ -782,19 +776,7 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
           margin: { left, right, top: MARGIN_TOP, bottom },
           scales: {
             x: { scale: xModel.scale, ...guide },
-            y: {
-              scale: scaleLinear().domain([total, 0]),
-              axis: {
-                line: false,
-                ticks: {
-                  values: centres,
-                  format: (v) => rowText[centres.indexOf(Number(v))] ?? '',
-                  line: false,
-                  size: 0,
-                },
-                tickLabels: { fontSize: LABEL_SIZE, opacity: 1 },
-              },
-            },
+            y: rowAxis(total, centres, rowText, LABEL_SIZE),
           },
           theme: CHART_THEME,
         } as StoredChartSpec
@@ -868,55 +850,36 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
       })),
     [series],
   )
-  const resolved = resolveChartState(state)
   const engineHeight = fill ? 'fill' : boxHeight
-  const engine =
-    resolved === null ? (
-      <ChartEngine
-        definition={definition}
-        ariaLabel={ariaLabel}
-        height={engineHeight}
-        idPrefix={idPrefixOf(chartId)}
-        coarse={coarse}
-        onFocusDatum={engineFocusHandler(focus)}
-      />
-    ) : (
-      <ChartPlaceholder state={state} height={engineHeight} ghost="grid" />
-    )
   return (
-    <div
-      data-basalt-chart=""
-      data-chart-kind="interval-track"
+    <RowRoot
+      kind="interval-track"
+      fill={fill}
       {...(className !== undefined && { className })}
-      style={fill ? { ...FILL_STYLE, ...style } : style}
+      {...(style !== undefined && { style })}
     >
-      {focus !== undefined && resolved === null ? (
-        <div
-          {...hostFocusProps(
-            focus,
-            { label: ariaLabel, role: t('mark.chartRole') },
-            (key, index) => {
-              // The wrapper owns the keys, so Enter proposes the focused span here.
-              if (key === 'Enter' && pick !== undefined && index !== null) {
-                pick(focus.items[index] ?? null)
-                return index
-              }
-              const at = index === null ? undefined : focus.items[index]
-              return stepTrack(model.items, key, at, (d) => focus.items.indexOf(d))
-            },
-          )}
-          {...(fill && { style: FILL_WRAP })}
-        >
-          {engine}
-          {focus.live}
-          {/* The app words the focus readout; the ring's tone is the track's to say. */}
-          <span aria-live="polite" data-mark-live="" style={SR_ONLY}>
-            {focused === null ? '' : markWord(focused)}
-          </span>
-        </div>
-      ) : (
-        engine
-      )}
+      <RowPlot
+        definition={definition}
+        label={ariaLabel}
+        state={state}
+        height={engineHeight}
+        chartId={chartId}
+        focus={focus}
+        onKey={(key, index) => {
+          // The wrapper owns the keys, so Enter proposes the focused span here.
+          if (key === 'Enter' && pick !== undefined && index !== null) {
+            pick(focus?.items[index] ?? null)
+            return index
+          }
+          const at = index === null ? undefined : focus?.items[index]
+          return stepTrack(model.items, key, at, (d) => (focus?.items ?? []).indexOf(d))
+        }}
+      >
+        {/* The app words the focus readout; the ring's tone is the track's to say. */}
+        <span aria-live="polite" data-mark-live="" style={SR_ONLY}>
+          {focused === null ? '' : markWord(focused)}
+        </span>
+      </RowPlot>
       {legend !== false && legendSeries.some((s) => s.legend !== false) && (
         <ChartLegend
           series={legendSeries}
@@ -926,11 +889,11 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
           toggle={false}
           onToggle={noop}
           onHighlight={noop}
-          concealed={resolved !== null}
+          concealed={resolveChartState(state) !== null}
         />
       )}
       <HatchDefs hatches={[...hatches.values()]} />
-    </div>
+    </RowRoot>
   )
 }
 
@@ -958,21 +921,6 @@ const seriesPaint = (s: IntervalSeries, single: boolean): string =>
 const NONE_HIDDEN: ReadonlySet<string> = new Set()
 const noop = (): void => {}
 // A column: the box takes the height the legend row leaves, so the legend sits inside the parent.
-/** The focus wrapper in a filled column: the height the legend row leaves, never more. */
-const FILL_WRAP: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  flex: '1 1 0',
-  minHeight: 0,
-}
-const FILL_STYLE: CSSProperties = {
-  position: 'relative',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 6,
-  height: '100%',
-  minHeight: HEIGHT_MIN,
-}
 
 /**
  * The arrow keys over a track: Left and Right step along the row in start order, Up and Down move to

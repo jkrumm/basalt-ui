@@ -69,6 +69,7 @@ import {
 import { chartSelection, indexMap, withSelection } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
+import { asGiven, mirrorUnder } from './bars-under'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
 import { chartCurve } from '../core/curves'
 import { CV } from '../core/theme'
@@ -224,8 +225,9 @@ export function autoSummary<D>(
   locale?: string,
   text: Translate<typeof charts> = plainMessages(charts),
 ): string {
-  const first = props.series.find((s) => s.failed !== true)
-  if (first === undefined) return ''
+  const drawn = props.series.find((s) => s.failed !== true)
+  if (drawn === undefined) return ''
+  const first = asGiven(drawn)
   // A loop, not `Math.min(...values)`: a spread of a large series overflows the argument limit.
   let min = Number.POSITIVE_INFINITY
   let max = Number.NEGATIVE_INFINITY
@@ -362,7 +364,24 @@ function itemEnd(last: ChartX, xs: readonly ChartX[]): ChartX {
 }
 
 /** The rung `Lines` and `Bars` render through: the public props plus the kind-only options. */
-export function CartesianPlot<D>(props: CartesianChartProps<D> & PlotOptions<D>): ReactElement {
+/** The props as drawn: bar series with `under` hang below zero (`./bars-under`). */
+function useUnder<D>(
+  given: CartesianChartProps<D> & PlotOptions<D>,
+): CartesianChartProps<D> & PlotOptions<D> {
+  const { locale } = useIntl()
+  const { series, y, y2 } = given
+  const drawn = useMemo(
+    () => mirrorUnder(series, y, y2, (v) => defaultNumberFormat(v, locale)),
+    [series, y, y2, locale],
+  )
+  if (drawn.series === series) return given
+  // Under `exactOptionalPropertyTypes` an absent axis stays absent.
+  const axes = { ...(drawn.y && { y: drawn.y }), ...(drawn.y2 && { y2: drawn.y2 }) }
+  return { ...given, series: drawn.series, ...axes }
+}
+
+export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>): ReactElement {
+  const props = useUnder(given)
   const { summary, table, phase, layout = 'stacked', naming = 'auto', floating, controls } = props
   const ariaLabel = props.label
   const chartId = useId()

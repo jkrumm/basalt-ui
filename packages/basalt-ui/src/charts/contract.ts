@@ -213,6 +213,19 @@ export type Series<D> = SeriesBase<D> &
          */
         valuesAt?: 'end' | 'segment'
         /**
+         * The series hangs under the zero line, and a line is drawn there: the parts of a stack over it
+         * and under it share one scale. Give its values as they are (counts, positive): the axis, the
+         * tooltip, the table and the labels read them so. `values` on a series over the line writes the
+         * sum of the parts over it; the sum under it is written only where an `under` series sets
+         * `values` too. Not for `layout: 'normalized'`; a `y.domain` you set is in drawn values, so
+         * its lower bound is negative.
+         *
+         * @example
+         * { key: 'seen', label: 'Seen', color: SERIES.seen, mark: 'bar', y: (d) => d.seen, values: true },
+         * { key: 'agents', label: 'Agents', color: SERIES.agents, mark: 'bar', y: (d) => d.agents, under: true }
+         */
+        under?: boolean
+        /**
          * The bars that answer the chart's question: drawn in the brand accent instead of the series
          * color, in the plot and the tooltip, and their value labels drop last. One series stays one
          * legend entry.

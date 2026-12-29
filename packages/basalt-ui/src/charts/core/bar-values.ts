@@ -263,7 +263,9 @@ function candidates<T, X extends ChartX>(input: BarValuesInput<T, X>): Candidate
     down: number
     seen: boolean
     data: T[]
+    /** The series that names the sum: over the line, and under it (`under` series). */
     first?: { s: ChartSeries<T>; d: T }
+    firstUnder?: { s: ChartSeries<T>; d: T }
   }
   const totals = new Map<string, Total>()
   for (const s of bars) {
@@ -287,13 +289,17 @@ function candidates<T, X extends ChartX>(input: BarValuesInput<T, X>): Candidate
       at.seen = true
       at.data.push(d)
       // A series that labels its own segment names no total.
-      if (at.first === undefined && labelled(s) && s.valuesAt !== 'segment') at.first = { s, d }
+      if (labelled(s) && s.valuesAt !== 'segment') {
+        if (s.under === true) at.firstUnder ??= { s, d }
+        else at.first ??= { s, d }
+      }
       totals.set(`${side}:${fx}`, at)
     }
   }
   for (const t of totals.values()) {
-    if (t.first === undefined) continue
-    const { s, d } = t.first
+    const named = t.first ?? t.firstUnder
+    if (named === undefined) continue
+    const { s, d } = named
     const stackSeries = bars.filter((b) => input.sideOf(b) === t.side)
     const base = {
       x: t.x,
@@ -307,14 +313,22 @@ function candidates<T, X extends ChartX>(input: BarValuesInput<T, X>): Candidate
     // like a grouped value does, where the end has no room outside (a negative bar at the domain's floor, the
     // tallest bar of a fixed domain).
     const idOf = stackSeries.length === 1 ? { id: `${s.key}:${t.fx}` } : {}
-    const parts = [t.up > 0 ? t.up : null, t.down < 0 ? t.down : null]
-    if (parts.every((p) => p === null))
+    // With `under` series on the stack, each side of the line is summed for its own series only.
+    const split = stackSeries.some((b) => b.under === true)
+    const over = split ? t.first : named
+    const under = split ? t.firstUnder : named
+    const parts = [
+      t.up > 0 && over !== undefined ? { value: t.up, by: over } : null,
+      t.down < 0 && under !== undefined ? { value: t.down, by: under } : null,
+    ]
+    if (t.up <= 0 && t.down >= 0)
       out.push(make({ ...base, text: textOf(s, 0, d, input.formatOf(t.side)), value: 0, ...idOf }))
-    for (const value of parts)
-      if (value !== null)
-        out.push(
-          make({ ...base, text: textOf(s, value, d, input.formatOf(t.side)), value, ...idOf }),
-        )
+    for (const part of parts)
+      if (part !== null) {
+        const { value, by } = part
+        const text = textOf(by.s, value, by.d, input.formatOf(t.side))
+        out.push(make({ ...base, text, value, ...idOf }))
+      }
   }
   return out
 }

@@ -10,6 +10,7 @@ import { useFormat } from '../../core/format'
 import { charts } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
 import { rangeStats, zoomDays } from '../range-stats'
+import { asGiven } from './bars-under'
 import { bucketsOf, describeSpan, spanOfValue } from '../range-model'
 import type { ChartZoomTarget, Series, YConfig } from '../contract'
 import type { ChartX } from '../types'
@@ -84,7 +85,7 @@ export function RangeCompare<D>(props: RangeCompareProps<D>): ReactElement {
       ? []
       : read.flatMap(({ s, color }) => {
           // A band is filtered out above, so every series left reads its `y`.
-          const value = (s as Extract<Series<D>, { y: unknown }>).y
+          const value = (asGiven(s) as Extract<Series<D>, { y: unknown }>).y
           const stats = rangeStats(data, at, value, from, to)
           if (stats === null || stats.change === null || stats.mean === null) return []
           const last = data.find((d) => at(d).getTime() === stats.to.getTime()) as D

@@ -22,8 +22,8 @@ const NO_RAISES = {
 }
 
 describe('charts-api', () => {
-  test('the frozen set is 27 names (Issue 3753 adds the six mark constructors, v3-bu-treemap `Treemap`, cl-bu-sankey `Sankey`, loop-lib-waffle `Waffle`, loop-lib-gauge `Gauge`, sites-lib-dots `Scatter`)', () => {
-    expect(new Set(ALLOWED).size).toBe(27)
+  test('the frozen set is 28 names (Issue 3753 adds the six mark constructors, v3-bu-treemap `Treemap`, cl-bu-sankey `Sankey`, loop-lib-waffle `Waffle`, loop-lib-gauge `Gauge`, sites-lib-dots `Scatter`, cl-ui-dots `Strips`)', () => {
+    expect(new Set(ALLOWED).size).toBe(28)
   })
 
   test('useChartFocus and chartLabels are green', () => {
@@ -43,7 +43,7 @@ const CAPS: Readonly<Record<string, number>> = {
 describe('charts-g4', () => {
   test('both marginals hold their cap: BandStrip 4700 B, Heatmap 7660 B since the fixture no longer brings d3-scale for it (Issue 11871)', () => {
     const frozen = raisedRows(g4.rows).filter(
-      (r) => !/interval-track|treemap|sankey|waffle|gauge|scatter/.test(r.id),
+      (r) => !/interval-track|treemap|sankey|waffle|gauge|scatter|strips/.test(r.id),
     )
     expect(Object.fromEntries(frozen.map((r) => [r.id, r.ceiling <= (CAPS[r.id] ?? 0)]))).toEqual({
       'charts-heatmap-marginal': true,
@@ -58,6 +58,7 @@ describe('charts-g4', () => {
       'charts-waffle-marginal',
       'charts-gauge-marginal',
       'charts-scatter-marginal',
+      'charts-strips-marginal',
     ])
   })
 

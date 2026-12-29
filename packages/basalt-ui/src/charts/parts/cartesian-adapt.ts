@@ -160,6 +160,7 @@ export function toEngineSeries<D>(
       ...(s.unit !== undefined && { unit: s.unit }),
       ...(s.unitMax !== undefined && { unitMax: s.unitMax }),
       ...(s.valuesAt !== undefined && { valuesAt: s.valuesAt }),
+      ...(s.under === true && { under: true }),
       ...(s.highlight !== undefined && { highlight: s.highlight }),
       ...(colorOf !== undefined && { colorOf }),
       ...((paint !== undefined || colorOf !== undefined) && {

@@ -45,6 +45,7 @@ const CHART_VALUES = [
   'Sankey',
   'Scatter',
   'Sparkline',
+  'Strips',
   'Treemap',
   'Waffle',
   'Waterfall',
