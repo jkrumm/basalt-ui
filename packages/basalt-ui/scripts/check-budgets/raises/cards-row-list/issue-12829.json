@@ -1,5 +1,0 @@
-{
-  "by": 295,
-  "reason": "The flat row wraps a name, sizes its value track from the longest value, names each act with its row and draws valueTooltip.",
-  "repo": "basalt-ui"
-}
