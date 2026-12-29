@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -48,13 +49,36 @@ import { PageContext, PageHostContext } from './page'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
 import { useSearchHint } from './search-hint'
-import { BarTrail, PageCrumb, parentList } from './page-crumb'
+import { PageCrumb, parentList } from './page-crumb'
 import { TabsScroller } from './tabs-scroller'
 import { UNDER_HEAD } from './under-head'
 
 /** `Page`'s element, where `--basalt-page-bar-h` is written; the document without one. */
 function publishTarget(node: HTMLElement): HTMLElement {
   return node.closest<HTMLElement>('[data-slot="page"]') ?? document.documentElement
+}
+
+/** The way up of a bar without a shell: a link and its slash for each parent. */
+function BarTrail({ parent }: { parent: PageBarProps['parent'] }): ReactElement {
+  return (
+    <>
+      {parentList(parent).map((up, i) => (
+        <Fragment key={i}>
+          <AppLink
+            href={up.href}
+            data-slot="page-breadcrumb-parent"
+            data-basalt-hit=""
+            className="text-sm text-muted-foreground hover:text-foreground focus-ring"
+          >
+            {up.label}
+          </AppLink>
+          <span aria-hidden="true" className="text-faint">
+            /
+          </span>
+        </Fragment>
+      ))}
+    </>
+  )
 }
 
 type Placement = 'bar' | 'more' | 'hidden'

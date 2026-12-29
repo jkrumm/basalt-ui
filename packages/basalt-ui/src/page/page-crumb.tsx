@@ -1,7 +1,6 @@
 /**
- * A bar's breadcrumb: the claim a shell reads, and the trail a bar draws without a shell.
+ * A bar's breadcrumb claim, as a shell reads it.
  */
-import { Fragment } from 'react'
 import type { MouseEvent, ReactElement } from 'react'
 import { requestMainFocus } from '../common/focus'
 import { isPlainClick } from '../common/plain-click'
@@ -51,29 +50,6 @@ export function PageCrumb({
         </AppLink>
       ))}
       <span data-slot="page-breadcrumb-leaf">{title}</span>
-    </>
-  )
-}
-
-/** The way up of a bar without a shell: a link and its slash for each parent. */
-export function BarTrail({ parent }: { parent: PageBarProps['parent'] }): ReactElement {
-  return (
-    <>
-      {parentList(parent).map((up, i) => (
-        <Fragment key={i}>
-          <AppLink
-            href={up.href}
-            data-slot="page-breadcrumb-parent"
-            data-basalt-hit=""
-            className="text-sm text-muted-foreground hover:text-foreground focus-ring"
-          >
-            {up.label}
-          </AppLink>
-          <span aria-hidden="true" className="text-faint">
-            /
-          </span>
-        </Fragment>
-      ))}
     </>
   )
 }
