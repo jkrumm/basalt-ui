@@ -1,0 +1,5 @@
+kind: Fixed
+body: A phone bottom sheet stays inside the screen under a width class, a right sheet opens with focus off its resize handle, and shot skips hover and focus behind an open sheet
+time: 2026-12-29T10:45:49.644845+01:00
+custom:
+    Issues: "12789"

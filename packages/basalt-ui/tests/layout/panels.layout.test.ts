@@ -7,6 +7,7 @@
  *
  * v3 only.
  */
+import { coveredInPage, hideChrome } from '../../src/cli/shot/capture'
 import { acquireShellTarget } from './shell-target'
 import { afterAll, describe, expect, test } from 'bun:test'
 import type { ShellFrameSpec } from './fixture/v3/scenarios/shell-frame'
@@ -433,4 +434,40 @@ layout('a row opens in every presentation at 390', () => {
       if (drawer) expect(await scrollMain(page)).toBeGreaterThan(0)
     })
   }
+})
+
+layout('a sheet open from the start', () => {
+  test('a width class never makes a bottom sheet wider than a phone', async () => {
+    const page = await openFixture(specOf({ sheet: { className: 'w-160' } }), PHONE)
+    await page.raw.waitForSelector(SHEET)
+    const width = await page.raw.evaluate(
+      (sel) => document.querySelector(sel)!.getBoundingClientRect().width,
+      SHEET,
+    )
+    expect(Math.abs(width - PHONE.width)).toBeLessThanOrEqual(TOLERANCE)
+  })
+
+  test('a right sheet puts the focus on its close button, not on the resize handle', async () => {
+    const page = await openFixture(specOf({ sheet: true }), WIDE, '/', 'reduce', 'fine')
+    await page.raw.waitForSelector(`${SHEET} [data-panel="handle"]`)
+    await page.raw.waitForFunction(
+      (sel) => document.querySelector(sel)?.contains(document.activeElement) === true,
+      SHEET,
+    )
+    const focused = await page.raw.evaluate(() =>
+      document.activeElement?.getAttribute('data-panel'),
+    )
+    expect(focused).toBe('close')
+  })
+
+  test('shot reads an anchor behind the sheet as covered, also with the chrome hidden', async () => {
+    const page = await openFixture(specOf({ sheet: true }), WIDE, '/', 'reduce', 'fine')
+    await page.raw.waitForSelector(`${SHEET} [data-panel="header"]`)
+    await page.raw.evaluate((sel) => {
+      document.querySelector(sel)!.setAttribute('data-shot-anchor', 'behind')
+    }, MAIN)
+    await page.raw.evaluate(hideChrome, 'behind')
+    const verdict = await page.raw.locator(MAIN).evaluate(coveredInPage)
+    expect(verdict).toBe('covered by an open overlay (drawer-content)')
+  })
 })

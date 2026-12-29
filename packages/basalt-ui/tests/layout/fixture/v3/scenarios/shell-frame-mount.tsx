@@ -259,6 +259,7 @@ function DockHarness({ mode }: { mode: true | 'toggle' }): ReactElement {
 /** An open `Sheet`; with `form` it holds a field, a body longer than the sheet and a footer button. */
 function SheetHarness({ options }: { options: SheetOptions }): ReactElement {
   const { form = false, snapPoints, defaultSnapPoint, fill = false, aboveBar = false } = options
+  const { className } = options
   const [rest, setRest] = useState('')
   return (
     <Sheet
@@ -273,6 +274,7 @@ function SheetHarness({ options }: { options: SheetOptions }): ReactElement {
       <SheetContent
         title="Edit run"
         tag="#12"
+        {...(className !== undefined && { className })}
         {...(form && {
           footer: (
             <Button variant="primary" data-testid="sheet-save">

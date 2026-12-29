@@ -44,6 +44,8 @@ export type ShellFrameSpec = FixtureSpec & {
           defaultSnapPoint?: 'peek' | 'third' | 'half' | 'full'
           /** The sheet's `fill`. */
           fill?: boolean
+          /** A width class on the `SheetContent` (`w-160`). */
+          className?: string
           /** The sheet is `modeless` and stands on the shell's phone section bar (`bottomInset`). */
           aboveBar?: boolean
         }
