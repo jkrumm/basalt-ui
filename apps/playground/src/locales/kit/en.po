@@ -686,6 +686,10 @@ msgstr "Edit in a sheet"
 msgid "Unassigned"
 msgstr "Unassigned"
 
+#: src/routes/kit/question.tsx
+msgid "A draft the app keeps"
+msgstr "A draft the app keeps"
+
 #: src/routes/kit/belt.tsx
 msgid "Belt"
 msgstr "Belt"
@@ -992,6 +996,10 @@ msgstr "Build"
 #: src/routes/kit/frames.tsx
 msgid "Headroom"
 msgstr "Headroom"
+
+#: src/routes/kit/question.tsx
+msgid "Show the question"
+msgstr "Show the question"
 
 #: src/routes/kit/avatars.tsx
 msgid "A face, a title, a muted line and trailing tags; inline text or a heading, optionally a link."
@@ -1418,6 +1426,10 @@ msgstr "Sep 6 to Oct 5"
 msgid "Project name"
 msgstr "Project name"
 
+#: src/routes/kit/question.tsx
+msgid "Typed words are still there after the card is folded away and shown again."
+msgstr "Typed words are still there after the card is folded away and shown again."
+
 #: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 msgid "Building"
@@ -1581,6 +1593,10 @@ msgstr "Billing"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "Quiet"
+
+#: src/routes/kit/question.tsx
+msgid "Fold the question away"
+msgstr "Fold the question away"
 
 #: src/routes/kit/question.tsx
 msgid "Sending opens for 12 hours after one unlock. Every time is safer and slower."

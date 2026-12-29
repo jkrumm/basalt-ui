@@ -686,6 +686,10 @@ msgstr "在面板中编辑"
 msgid "Unassigned"
 msgstr "未分配"
 
+#: src/routes/kit/question.tsx
+msgid "A draft the app keeps"
+msgstr "应用保留的草稿"
+
 #: src/routes/kit/belt.tsx
 msgid "Belt"
 msgstr "传送带"
@@ -992,6 +996,10 @@ msgstr "构建"
 #: src/routes/kit/frames.tsx
 msgid "Headroom"
 msgstr "余量"
+
+#: src/routes/kit/question.tsx
+msgid "Show the question"
+msgstr "显示问题"
 
 #: src/routes/kit/avatars.tsx
 msgid "A face, a title, a muted line and trailing tags; inline text or a heading, optionally a link."
@@ -1418,6 +1426,10 @@ msgstr "9 月 6 日至 10 月 5 日"
 msgid "Project name"
 msgstr "项目名称"
 
+#: src/routes/kit/question.tsx
+msgid "Typed words are still there after the card is folded away and shown again."
+msgstr "收起卡片后再次显示，输入的文字仍然保留。"
+
 #: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 msgid "Building"
@@ -1581,6 +1593,10 @@ msgstr "账单"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "安静"
+
+#: src/routes/kit/question.tsx
+msgid "Fold the question away"
+msgstr "收起问题"
 
 #: src/routes/kit/question.tsx
 msgid "Sending opens for 12 hours after one unlock. Every time is safer and slower."

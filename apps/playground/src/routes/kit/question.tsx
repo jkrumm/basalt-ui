@@ -4,6 +4,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Composer, QuestionCard } from 'basalt-ui/ai'
 import type { QuestionAnswer } from 'basalt-ui/ai'
 import { Page, Section } from 'basalt-ui/page'
+import { Button } from 'basalt-ui/ui/button'
+import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { label } from '../../demo/i18n'
@@ -127,6 +129,29 @@ function One({ matter, fails = false }: { matter: Matter; fails?: boolean }): Re
   )
 }
 
+/** A card the app unmounts: the route keeps the typed words per matter and gives them back. */
+function Folded({ matter }: { matter: Matter }): ReactElement {
+  const { t } = useLingui()
+  const [folded, setFolded] = useState(false)
+  const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({})
+  return (
+    <div className="flex max-w-3xl flex-col items-start gap-2">
+      <Button variant="ghost" onClick={() => setFolded((before) => !before)}>
+        {folded ? <Eye /> : <EyeOff />}
+        {folded ? t`Show the question` : t`Fold the question away`}
+      </Button>
+      {!folded && (
+        <QuestionCard
+          {...matter}
+          defaultOwnText={drafts[matter.matterId]}
+          onDraftChange={(text) => setDrafts((before) => ({ ...before, [matter.matterId]: text }))}
+          onAnswer={unwired}
+        />
+      )}
+    </div>
+  )
+}
+
 function QuestionRoute(): ReactElement {
   const { t } = useLingui()
   const { pair, long } = useMatters()
@@ -140,6 +165,12 @@ function QuestionRoute(): ReactElement {
       </Section>
       <Section title={t`Four long answers`} summary={t`Long texts wrap and no answer is cut.`}>
         <One matter={long} />
+      </Section>
+      <Section
+        title={t`A draft the app keeps`}
+        summary={t`Typed words are still there after the card is folded away and shown again.`}
+      >
+        <Folded matter={pair[0]} />
       </Section>
       <Section
         title={t`An answer that does not arrive`}
