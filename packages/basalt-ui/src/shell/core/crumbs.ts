@@ -1,14 +1,14 @@
 /**
  * The breadcrumb trail as data: pure, no router, no React. The shell feeds it the flattened nav, the
  * active item, the pathname, the matched routes that carry a `staticData.title` and the page's own
- * claim (its `PageBar` `title` and `parent`); the header part draws the result.
+ * claim (its `PageBar` `title` and `parent`, one or a list); the header part draws the result.
  *
  * Order: the nav section (text: a section is no route), the active item's ancestors in the nav's
  * children tree, then every strict path prefix of the pathname that a nav item or a matched route
- * names, shallowest first, then the page's `parent`, then the leaf. An ancestor is a link; the leaf
- * is the page on screen and is not. A label already in the trail is not repeated, and a `parent`
- * whose path an ancestor already links to takes that ancestor's place: the page names its own way
- * up. The leaf is the page's `title` when it
+ * names, shallowest first, then the page's parents in their order, then the leaf. An ancestor is a
+ * link; the leaf is the page on screen and is not. A label already in the trail is not repeated, and
+ * a parent whose path an ancestor already links to takes that ancestor's place: the page names its
+ * own way up. The parents stay together, where the first ancestor they stand for was. The leaf is the page's `title` when it
  * claimed one (a record route ends on its record's name), else the nav label. A compact screen keeps
  * the nearest ancestor and the leaf: the rest is a tab away there.
  */
@@ -30,10 +30,13 @@ export type CrumbNavEntry = {
 /** A matched route that names itself: its concrete pathname and its `staticData.title`. */
 export type CrumbRoute = { readonly pathname: string; readonly title: string }
 
+type CrumbParent = { readonly label: string; readonly href: string | NavTarget }
+
 /** What the page claimed through its `PageBar`. */
 export type CrumbClaim = {
   readonly title: string
-  readonly parent?: { readonly label: string; readonly href: string | NavTarget } | undefined
+  /** Nearest last. */
+  readonly parent?: CrumbParent | readonly CrumbParent[] | undefined
 }
 
 export type CrumbAncestor =
@@ -118,16 +121,38 @@ export function buildCrumbs(input: CrumbInput): CrumbTrail {
     if (route !== undefined) push({ kind: 'href', label: route.title, href })
   }
 
-  const parent = input.claim?.parent
-  if (parent !== undefined) {
+  // The page's parents are drawn in their order, together. An ancestor already in the trail at a
+  // parent's path gives way to it; one with its label stands in for it.
+  const parents = [input.claim?.parent ?? []].flat()
+  const run: CrumbAncestor[] = []
+  const taken = new Set<number>()
+  parents.forEach((parent, i) => {
     const crumb: CrumbAncestor = { kind: 'href', label: parent.label, href: parent.href }
     const path = pathOf(crumb)
-    const same = path === undefined ? -1 : paths.indexOf(path)
-    if (same !== -1) ancestors[same] = crumb
-    else push(crumb)
-  }
+    const at = paths.findIndex((p, n) => !taken.has(n) && p !== undefined && p === path)
+    if (at !== -1) {
+      taken.add(at)
+      run.push(crumb)
+      return
+    }
+    const named = ancestors.findIndex((a, n) => !taken.has(n) && a.label === crumb.label)
+    if (named !== -1) {
+      taken.add(named)
+      run.push(ancestors[named]!)
+      return
+    }
+    // The nearest parent named as the page is the page itself.
+    if (i === parents.length - 1 && crumb.label === leaf) return
+    run.push(crumb)
+  })
+  const start = taken.size === 0 ? ancestors.length : Math.min(...taken)
+  const trail = [
+    ...ancestors.slice(0, start),
+    ...run,
+    ...ancestors.filter((_, n) => n > start && !taken.has(n)),
+  ]
 
-  if (input.compact) return { section: undefined, ancestors: ancestors.slice(-1), leaf }
+  if (input.compact) return { section: undefined, ancestors: trail.slice(-1), leaf }
   // A section with no label (a nav of one unnamed section) is no part of the trail.
-  return { section: active?.section || undefined, ancestors, leaf }
+  return { section: active?.section || undefined, ancestors: trail, leaf }
 }

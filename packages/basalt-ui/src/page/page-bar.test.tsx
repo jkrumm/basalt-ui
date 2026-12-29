@@ -14,7 +14,8 @@ import { filter } from '../controls/spec'
 import type { PageAction } from './contract'
 import { Page, PageHostContext } from './page'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
-import { PageBar, PageCrumb } from './page-bar'
+import { PageBar } from './page-bar'
+import { PageCrumb } from './page-crumb'
 import { fakeHost, installLayoutDoubles, restoreLayoutDoubles, slotOf } from './page.test-support'
 
 const HEIGHT = 56
@@ -1016,6 +1017,22 @@ describe('PageBar in a shell (PageHost)', () => {
 })
 
 describe('PageCrumb', () => {
+  test('a list of parents draws a link each, the nearest last', () => {
+    render(
+      <PageCrumb
+        title="Run 7"
+        parent={[
+          { label: 'Products', href: 'https://example.com/products' },
+          { label: 'Runs', href: 'https://example.com/runs' },
+        ]}
+      />,
+    )
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Products',
+      'Runs',
+    ])
+  })
+
   test('rendered as is it is a plain trail of parent and leaf', () => {
     const { container } = render(
       <PageCrumb title="Run 7" parent={{ label: 'Runs', href: 'https://example.com/runs' }} />,

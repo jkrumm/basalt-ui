@@ -19,7 +19,7 @@ import { defineControls, resetControlsOwnersForTests } from '../router/controls/
 import { field } from '../router/controls/field'
 import { routerDefaults } from '../router/defaults'
 import { navTarget } from '../../tests/support/router-nav'
-import { PageCrumb } from './page-bar'
+import { PageCrumb } from './page-crumb'
 
 beforeEach(resetControlsOwnersForTests)
 afterEach(cleanup)

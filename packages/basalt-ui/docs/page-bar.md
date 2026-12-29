@@ -5,7 +5,7 @@ never when: 'the screen has none of those (leave the bar out) or the title belon
 instead: [Section, Toolbar]
 subpath: basalt-ui/page
 peers: []
-slots: [page-actions, page-bar, page-bar-controls, page-bar-end, page-bar-layout, page-bar-row, page-bar-search, page-bar-search-line, page-bar-tabs, page-bar-tabs-row, page-breadcrumb-parent, page-records, page-records-close]
+slots: [page-actions, page-bar, page-bar-controls, page-bar-end, page-bar-layout, page-bar-row, page-bar-search, page-bar-search-line, page-bar-tabs, page-bar-tabs-row, page-records, page-records-close]
 ---
 
 # PageBar
@@ -25,7 +25,7 @@ the search line under the band, or sits in the band when there is no `search`.
 PageBar<K extends string = string, L extends string = string>({ title, identity, parent, controls, tabs, search, connection, refresh, layout, settings, favorite, records, actions, underHead, }: PageBarProps<K, L>): ReactElement | null
   title?: string  // Breadcrumb leaf and `h1` in a shell; the visible `h1` without one
   identity?: PageIdentity  // A record page's identity: the band draws the title as a heading with its face, subtitle and tags (the title is then the visible `h1` in a shell too, and the breadcrumb leaf is kept)
-  parent?: { label: string; href: LinkHref; }
+  parent?: { label: string; href: LinkHref; } | readonly { label: string; href: LinkHref; }[]  // The way up, drawn before the title: one parent, or a list with the nearest last
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
   tabs?: PageLinkTabs | PageTabs<K>  // A view switch (`PageTabs`), or one link per route (`PageLinkTabs`)
   underHead?: boolean  // Gives the band its place under a page head where no `PageSummary size="page"` stands before it: the app draws its own head there, or nothing while a read loads or after it failed
