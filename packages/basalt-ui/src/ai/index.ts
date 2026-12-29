@@ -39,6 +39,11 @@ export type { QuestionAnswer, QuestionCardProps } from './question-card'
 export { ReasoningTrace } from './reasoning-trace'
 export type { TraceStep } from './reasoning-trace'
 export { Conversation } from './conversation'
-export type { ConversationItem, ConversationPlace, ConversationProps } from './conversation'
+export type {
+  ConversationItem,
+  ConversationPlace,
+  ConversationProps,
+  ConversationTick,
+} from './conversation'
 export { Message, MessageActions } from './message'
 export type { MessageAction } from './message'
