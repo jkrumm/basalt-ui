@@ -486,7 +486,7 @@
     },
     {
       "id": "charts",
-      "watch": "4048377e5465",
+      "watch": "73fbcb9801d7",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -729,7 +729,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "ff9c3894f",
+      "source": "16f3876d7",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "e705608dfb",
+      "source": "d82e4936c5",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 127115
+          "bytes": 123465
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 116256
+          "bytes": 110688
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 117173
+          "bytes": 111590
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 104874
+          "bytes": 100126
         },
         {
           "viewport": "phone",
@@ -858,7 +858,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 58917
+          "bytes": 56085
         },
         {
           "viewport": "phone",
@@ -867,7 +867,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 44932
+          "bytes": 43448
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 54365
+          "bytes": 51813
         },
         {
           "viewport": "phone",
@@ -885,7 +885,7 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 40660
+          "bytes": 39402
         }
       ]
     },
