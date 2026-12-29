@@ -1,0 +1,1 @@
+An app can now put a question to a person as a card with a proposed answer, answer it from the keyboard and keep one line in the chat once it is answered. A result action that needs a confirmation now asks before it runs, from its button and from Mod+Enter.
