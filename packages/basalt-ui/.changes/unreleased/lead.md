@@ -1,1 +1,0 @@
-A page can now show how many changes stand at each step of their way, and which ones, with one square per change. Hovering a change lights it everywhere else on the page, and a named meter draws its scale on one line.

@@ -2,6 +2,13 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.74.0](https://github.com/jkrumm/basalt-ui/compare/v3.73.0...v3.74.0) (2026-12-29)
+A page can now show how many changes stand at each step of their way, and which ones, with one square per change. Hovering a change lights it everywhere else on the page, and a named meter draws its scale on one line.
+
+
+### Added
+
+* Belt in basalt-ui/ui/belt shows a way of stations with their counts and one square per change. ChangeMark in basalt-ui/ui/change-mark is that square, and hovering it lights the same change everywhere on the page. Meter takes a name and then draws a scale on one 32 px line, with its limit as a tick. <!-- upstream: 12646 -->
 ## [3.73.0](https://github.com/jkrumm/basalt-ui/compare/v3.72.0...v3.73.0) (2026-12-29)
 Charts can now show every single value behind a median, one row per group, and bars can grow both ways from one line. A page can show its spread and what a total leaves out without drawing its own chart.
 

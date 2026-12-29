@@ -1,5 +1,0 @@
-kind: Added
-body: Belt in basalt-ui/ui/belt shows a way of stations with their counts and one square per change. ChangeMark in basalt-ui/ui/change-mark is that square, and hovering it lights the same change everywhere on the page. Meter takes a name and then draws a scale on one 32 px line, with its limit as a tick.
-time: 2026-12-29T01:35:47.996714+01:00
-custom:
-    Issues: "12646"
