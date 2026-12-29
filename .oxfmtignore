@@ -38,6 +38,9 @@ packages/basalt-ui/configs/stylelint.basalt.json
 # `slots:` lines and the `@example` code of its JSDoc are all text oxfmt would rewrite, which `--check` then
 # reads as drift. The hand-written guides stay formatted.
 packages/basalt-ui/docs/*.md
+
+# `gen-platforms` output byte for byte: oxfmt would pad its tables, which `--check` reads as drift.
+docs/platforms.md
 !packages/basalt-ui/docs/cartesian-chart-guide.md
 !packages/basalt-ui/docs/motion.md
 !packages/basalt-ui/docs/eject.md

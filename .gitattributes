@@ -29,6 +29,7 @@ packages/basalt-ui/configs/oxlint-bridge.json merge=generated
 packages/basalt-ui/configs/oxlint-parts.json merge=generated
 packages/basalt-ui/configs/oxlint-site.json merge=generated
 packages/basalt-ui/configs/oxfmt-tailwind.json merge=generated
+docs/platforms.md merge=generated
 docs/v3/verdicts/astro-matrix.md merge=generated
 apps/playground/src/accents.css merge=generated
 apps/expression/src/accents.css merge=generated
