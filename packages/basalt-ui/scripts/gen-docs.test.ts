@@ -14,6 +14,7 @@ import { join } from 'node:path'
 import {
   checkDocs,
   fixtureRoots,
+  firstParagraph,
   generate,
   kebab,
   readBaseline,
@@ -121,6 +122,18 @@ describe('a documented export', () => {
 
   test('does not document a type, only value exports', () => {
     expect(docs.has('unrelated.md')).toBe(false)
+  })
+})
+
+describe('the summary of a documented export', () => {
+  test('cuts at the first blank line outside a fence, and keeps a fenced example whole', () => {
+    expect(firstParagraph('Shows one number.\n\nA second paragraph.')).toBe('Shows one number.')
+    expect(firstParagraph('```tsx\nconst a = 1\n\nconst b = 2\n```\n\nAfter the fence.')).toBe(
+      '```tsx\nconst a = 1\n\nconst b = 2\n```',
+    )
+    expect(firstParagraph('Renders an example:\n```tsx\nconst a = 1\n\nconst b = 2\n```')).toBe(
+      'Renders an example:\n```tsx\nconst a = 1\n\nconst b = 2\n```',
+    )
   })
 })
 
