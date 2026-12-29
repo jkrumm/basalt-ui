@@ -4,7 +4,7 @@ import {
   PopoverTrigger as SdkPopoverTrigger,
 } from '@ui-sdk/react/popover'
 import { cva } from 'class-variance-authority'
-import { createContext, use, useLayoutEffect, useState } from 'react'
+import { createContext, use, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentProps, ReactElement, RefObject } from 'react'
 import { cn } from '../core/cn'
 import { EscapeThroughContext } from '../core/layer-context'
@@ -15,6 +15,7 @@ import { ListSheet } from './list-sheet'
 import {
   OverlayProvider,
   SHEET_LIST_CLASS,
+  useHeldForAFrame,
   useOverlay,
   useOverlayRoot,
   useSheetPresent,
@@ -112,6 +113,46 @@ export type PopoverContentProps = Layout<
 
 const HoverContext = createContext<((hover: Hover) => void) | null>(null)
 
+/** True until a panel that was open from the first render has had its focus, or closes. */
+const MountedOpenContext = createContext<RefObject<boolean> | null>(null)
+
+/**
+ * UI SDK moves no focus into a popup that is open as it mounts, so a named `initialFocus` is
+ * focused here, a frame on: after the panel is shown and after a dialog around it took its own.
+ */
+function useFocusOnMount(target: unknown, panel: RefObject<HTMLElement | null>): void {
+  const mountedOpen = use(MountedOpenContext)
+  useEffect(() => {
+    if (mountedOpen?.current !== true || target === undefined || target === 'none') return undefined
+    const frame = requestAnimationFrame(() => {
+      // once, whether or not the panel is there: a later render never takes the focus back
+      mountedOpen.current = false
+      const el = panel.current
+      if (el === null) return
+      let found: unknown = target
+      if (typeof target === 'function') found = (target as () => unknown)()
+      else if (typeof target === 'string') {
+        found = target === 'content' ? el : el.querySelector(target)
+      }
+      if (found instanceof HTMLElement) found.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [mountedOpen, target, panel])
+}
+
+/**
+ * The page focused one of its own fields out of nowhere, as after it rebuilt the one that had the
+ * focus: the reader has not left the panel.
+ */
+function focusedFromNowhere(details: { reason: string; event?: Event | undefined }): boolean {
+  const { reason, event } = details
+  return (
+    reason === 'focus-out' &&
+    event?.type === 'focusin' &&
+    (event as FocusEvent).relatedTarget === null
+  )
+}
+
 /**
  * A floating panel anchored to its trigger on UI SDK: click or Enter opens it, Escape and an
  * outside click close it, focus moves in and returns, and it opens in the top layer above the page.
@@ -151,31 +192,45 @@ export function Popover({
     onOpenChange,
   })
   const isOpen = presenter.overlay.open
+  const inLayer = use(EscapeThroughContext) !== null
+  const held = useHeldForAFrame(inLayer && isOpen)
+  const mountedOpen = useRef(isOpen)
+  useEffect(() => {
+    if (!isOpen) mountedOpen.current = false
+  }, [isOpen])
   if (!isOpen && grown) setGrown(false)
+  const root = held ? { ...presenter.root, open: false } : presenter.root
   const overlay = {
     ...presenter.overlay,
+    ...(held && { open: false }),
     ...(present === 'auto' && phone && !grown && { escalate: () => setGrown(true) }),
   }
   return (
     <OverlayProvider value={overlay}>
-      <HoverContext value={setHover}>
-        <EscapeThroughContext
-          value={(details) => presenter.root.onOpenChange(false, details as never)}
-        >
-          <SdkPopover
-            {...props}
-            {...hover}
-            {...presenter.root}
-            onOpenChange={(next, details) => {
-              // In a sheet the sheet dismisses: it takes the focus and draws the backdrop, both of
-              // which the popover inside it reads as the reader having left.
-              const left = details.reason === 'focus-out' || details.reason === 'outside-press'
-              if (!next && left && presenter.overlay.sheet) return details.cancel()
-              presenter.root.onOpenChange(next, details)
-            }}
-          />
-        </EscapeThroughContext>
-      </HoverContext>
+      <MountedOpenContext value={mountedOpen}>
+        <HoverContext value={setHover}>
+          <EscapeThroughContext
+            value={(details) => presenter.root.onOpenChange(false, details as never)}
+          >
+            <SdkPopover
+              {...props}
+              {...hover}
+              {...root}
+              onOpenChange={(next, details) => {
+                // In a sheet the sheet dismisses: it takes the focus and draws the backdrop, both of
+                // which the popover inside it reads as the reader having left.
+                const left = details.reason === 'focus-out' || details.reason === 'outside-press'
+                if (!next && left && presenter.overlay.sheet) return details.cancel()
+                // A controlled popover stays; one the caller does not steer closes as before.
+                if (!next && open !== undefined && focusedFromNowhere(details)) {
+                  return details.cancel()
+                }
+                presenter.root.onOpenChange(next, details)
+              }}
+            />
+          </EscapeThroughContext>
+        </HoverContext>
+      </MountedOpenContext>
     </OverlayProvider>
   )
 }
@@ -258,7 +313,13 @@ export function PopoverContent({
   const overlay = useOverlay()
   const first = initialFocus === undefined ? undefined : focusFrom<SdkInitialFocus>(initialFocus)
   const last = finalFocus === undefined ? undefined : focusFrom<SdkFinalFocus>(finalFocus)
+  const panel = useRef<HTMLElement | null>(null)
+  useFocusOnMount(first, panel)
   const shared = {
+    ref: (el: HTMLElement | null) => {
+      panel.current = el
+      if (overlay?.sheet !== true) escalateWhenClipped(overlay?.escalate)(el)
+    },
     ...(first !== undefined && { initialFocus: first as SdkInitialFocus }),
     ...(last !== undefined && { finalFocus: last as SdkFinalFocus }),
     onKeyDown: (event: Parameters<NonNullable<SdkContentProps['onKeyDown']>>[0]): void => {
@@ -296,7 +357,6 @@ export function PopoverContent({
         {...(alignOffset !== undefined && { alignOffset })}
         sideOffset={sideOffset}
         collisionPadding={POPUP_GUTTER}
-        ref={escalateWhenClipped(overlay?.escalate)}
         data-name="popover-content"
         className={cn(TOP_LAYER, popoverContentVariants(), className)}
       >

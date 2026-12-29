@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import { SIZE_CLASSES, toEm } from '../tokens/size-classes'
 
@@ -120,6 +120,20 @@ export function useOverlayRoot<D>({
 }
 
 export const OverlayProvider = OverlayContext.Provider
+
+/**
+ * A popup open from the first render may have to open a frame on. UI SDK counts one that is open as
+ * it mounts as placed there: a dialog around it then takes the focus, which closes the popup.
+ */
+export function useHeldForAFrame(hold: boolean): boolean {
+  const [held, setHeld] = useState(hold)
+  useEffect(() => {
+    if (!held) return undefined
+    const frame = requestAnimationFrame(() => setHeld(false))
+    return () => cancelAnimationFrame(frame)
+  }, [held])
+  return held
+}
 
 /**
  * The positioner a sheet draws in place of the anchored one: in flow inside the sheet, with none

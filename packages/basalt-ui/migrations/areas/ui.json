@@ -278,6 +278,28 @@
       "verify": "tsc: AlertDialog with actionsRef does not compile"
     },
     {
+      "id": "ui-combobox-home-end",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "manual": true,
+      "from": "basalt-ui/ui/combobox",
+      "to": "Home and End in an open Combobox move the caret in the text field, not the highlight to the first or last option",
+      "note": "only for an app or a test that presses Home or End to reach an option: press the arrow keys, which wrap",
+      "verify": "open a Combobox, press ArrowDown twice, then Home: the highlighted option stays"
+    },
+    {
+      "id": "ui-popover-focus-from-nowhere",
+      "since": "next",
+      "profiles": ["parts", "app"],
+      "kind": "manual",
+      "manual": true,
+      "from": "basalt-ui/ui/popover",
+      "to": "a controlled Popover, opened by a press too, stays open when a focus move with no source element lands outside it",
+      "note": "only for an app that relied on a programmatic focus to close it: set open to false there",
+      "verify": "open a controlled Popover, blur the focused element, then focus a field outside: the panel stays"
+    },
+    {
       "id": "ui-dialog-composite-keys",
       "since": "3.61.0",
       "kind": "manual",
