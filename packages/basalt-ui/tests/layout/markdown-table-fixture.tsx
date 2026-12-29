@@ -55,7 +55,7 @@ createRoot(document.getElementById('root')!).render(
           <Markdown contentTrust="untrusted">{BOOKS}</Markdown>
         </div>
       </div>
-      <div data-testid="wide" className="w-[30rem] wrap-anywhere">
+      <div data-testid="wide" className="w-[30rem] max-w-full wrap-anywhere">
         <Markdown contentTrust="untrusted">{WIDE}</Markdown>
       </div>
       <div data-testid="squeezed" className="w-24 wrap-anywhere">
