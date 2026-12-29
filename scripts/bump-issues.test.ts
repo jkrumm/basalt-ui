@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 import { migrate } from '../packages/basalt-ui/src/cli/migrate/index'
-import { Forbidden, TITLE, judge, pinned3, run, signalTitle } from './bump-issues'
+import { Forbidden, SIGNAL_LIMIT, TITLE, judge, pinned3, run, signalTitle } from './bump-issues'
 import type { Facts, Factory, IssueOrigin, SignalAnswer, Verdict } from './bump-issues'
 
 const made: string[] = []
@@ -441,6 +441,44 @@ describe('filing', () => {
       ['signal', 'shop'],
       ['signal', 'web'],
     ])
+  })
+
+  it.each([
+    [150, 'migration row peer-dependency-000;'],
+    [800, '800 items match this app'],
+  ])('files a signal within the limit for %i matched migration rows', (count, said) => {
+    const names = Array.from(
+      { length: count },
+      (_, i) => `dependency-${String(i).padStart(3, '0')}`,
+    )
+    const rows = names.map((name) => ({
+      id: `peer-${name}`,
+      since: '3.1.0',
+      kind: 'replace',
+      from: `peer:${name}`,
+    }))
+    const change = {
+      ...fixed('3.1.0', 42),
+      [`${PKG}/migrations/areas/lint.json`]: JSON.stringify({ schema: 1, area: 'lint', rows }),
+    }
+    const devDependencies = Object.fromEntries(names.map((name) => [name, '1.0.0']))
+    const extra = { 'package.json': JSON.stringify({ devDependencies }, null, 2) }
+    const ask = { ...NOBODY, title: 'Add a part', plan: 'web/p' }
+    const { factory, calls } = fakeFactory([], true)
+    const options = world(change, { web: { extra } })
+    expect(run({ ...options, dryRun: false }, { ...factory, ...knows({ 42: ask }) }, silent)).toBe(
+      true,
+    )
+    const facts = verdictsOf(options, { 42: ask }).get('web')?.facts
+    expect(Object.values(facts ?? {}).join('\n').length).toBeGreaterThan(SIGNAL_LIMIT)
+    const text = calls.find((call) => call.verb === 'signal')?.text ?? ''
+    expect(text.length).toBeLessThanOrEqual(SIGNAL_LIMIT)
+    expect(text).toContain(said)
+    expect(text).toContain('use each, or give a one-line reason: issue_42 Add a part.')
+    const commands = facts?.acceptance.match(/`[^`]*basalt-ui migrate[^`]*`/g) ?? []
+    expect(commands).not.toEqual([])
+    for (const command of commands) expect(text).toContain(command)
+    expect(text).toContain('node_modules/.bin/basalt-ui migrate --from 3.0.0 --profile app`')
   })
 
   it('asks for sync and doctor only when a tracked install manifest exists', () => {

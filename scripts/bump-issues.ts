@@ -59,6 +59,8 @@ const WAIVER_SOURCE = /\.(?:[cm]?[jt]sx?|css|scss|astro|mdx|html|vue|svelte)$|(?
 const QUOTED = /['"](basalt-ui(?:\/[\w@.*/-]+)?)['"]/g
 const TEST_FILE = /\.(?:test|spec|cases|type-test|type-guard)\.[cm]?[jt]sx?$/
 const SHOWN = 8
+/** `factory signal file` takes at most this many characters. */
+export const SIGNAL_LIMIT = 20_000
 
 /** A dynamic, side-effect or `export *` use: it takes the whole module, whatever else is imported by name. */
 const WHOLE_USE =
@@ -106,7 +108,15 @@ export type Verdict = {
   /** The line's reason when nothing matched. */
   reason: string
   facts?: Facts
+  /** The same facts as one signal text within `SIGNAL_LIMIT`. */
+  signal?: string
 }
+
+/** One matched thing, as written out and as it stands when the signal text has no room. */
+type Item = { full: string; brief: string }
+
+/** How much a text says: all of it, migration items without their files, or counts for them and the waivers. */
+type Detail = 'full' | 'ids' | 'counts'
 
 function git(cwd: string, ...args: string[]): string {
   const run = spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -408,7 +418,7 @@ function list(items: readonly string[]): string {
 }
 
 /** The imports whose module graph holds a changed file, then those files: one item, or none. */
-function changedImports(app: App, shipped: Shipped, release: Release): string[] {
+function changedImports(app: App, shipped: Shipped, release: Release): Item[] {
   const hits = new Map<string, { names: Set<string>; files: Set<string> }>()
   for (const [module, imported] of app.imports) {
     // A preset is a leaf file, matched by its path: a deleted one counts, a mistyped one matches nothing.
@@ -440,31 +450,37 @@ function changedImports(app: App, shipped: Shipped, release: Release): string[] 
   })
   const files = [...new Set([...hits.values()].flatMap((hit) => [...hit.files]))].toSorted()
   return [
-    `changed exports it imports: ${modules.join(', ')}; changed files behind them: ${list(files)}`,
+    {
+      full: `changed exports it imports: ${modules.join(', ')}; changed files behind them: ${list(files)}`,
+      brief: `changed exports it imports in ${modules.length} modules, with ${files.length} changed files behind them`,
+    },
   ]
 }
 
 /** The migration entries newer than the range's start that this app matches, as `basalt-ui migrate` reads them. */
-function migrationItems(app: App, shipped: Shipped, release: Release): string[] {
+function migrationItems(app: App, shipped: Shipped, release: Release): Item[] {
   if (app.census.files.length === 0) return []
-  const found = new Set<string>()
+  const found = new Map<string, Item>()
+  const add = (brief: string, where: string): void => {
+    found.set(`${brief}${where}`, { full: `${brief}${where}`, brief })
+  }
   const fresh = (since: string | undefined): boolean =>
     since !== undefined && newerThan(since, release.from)
   for (const profile of new Set(app.installs.map((i) => i.profile))) {
     const report = buildReport({ from: release.from, profile }, app.dir, shipped.pkgRoot)
     for (const row of report.rows) {
-      if (fresh(row.since)) found.add(`migration row ${row.id}: ${row.from} at ${row.at[0]}`)
+      if (fresh(row.since)) add(`migration row ${row.id}`, `: ${row.from} at ${row.at[0]}`)
     }
     for (const t of report.tokens.renamed)
-      found.add(`migration token ${t.from} -> ${t.to} at ${t.at[0]}`)
+      add(`migration token ${t.from} -> ${t.to}`, ` at ${t.at[0]}`)
     for (const t of report.tokens.valueShifts)
-      found.add(`migration token value ${t.token} at ${t.at[0]}`)
-    for (const s of report.storage) found.add(`migration storage key ${s.key} at ${s.at[0]}`)
+      add(`migration token value ${t.token}`, ` at ${t.at[0]}`)
+    for (const s of report.storage) add(`migration storage key ${s.key}`, ` at ${s.at[0]}`)
     for (const a of report.attrs) {
-      if (fresh(a.since)) found.add(`migration selector ${a.from}] at ${a.at[0]}`)
+      if (fresh(a.since)) add(`migration selector ${a.from}]`, ` at ${a.at[0]}`)
     }
   }
-  return [...found]
+  return [...found.values()]
 }
 
 type Ask = { id: number; title: string }
@@ -514,7 +530,17 @@ function match(app: App, shipped: Shipped, release: Release, asks: readonly Ask[
   const askedNow = asks.some(({ id }) => newerThan(release.fixes.get(id) as string, release.from))
   return {
     atOnce: askedNow || migrations.length > 0 || waivers.length > 0,
-    all: [...imports, ...agent, ...migrations, ...waivers, ...fixed],
+    all: [
+      ...imports.map((i) => i.full),
+      ...agent,
+      ...migrations.map((i) => i.full),
+      ...waivers,
+      ...fixed,
+    ],
+    imports,
+    agent,
+    fixed,
+    inRange: waivers,
     asks,
     migrations,
     waivers: [...past, ...current],
@@ -526,9 +552,37 @@ function factsFor(
   since: string,
   version: string,
   found: ReturnType<typeof match>,
+  detail: Detail,
 ): Facts {
-  const rows = found.migrations.length > 0 ? found.migrations.join('; ') : 'none matched this app'
-  const waivers = found.waivers.length > 0 ? found.waivers.join('; ') : 'none cited'
+  const rows =
+    found.migrations.length === 0
+      ? 'none matched this app'
+      : detail === 'full'
+        ? found.migrations.map((i) => i.full).join('; ')
+        : detail === 'ids'
+          ? `${[...new Set(found.migrations.map((i) => i.brief))].join('; ')} (the command lists each with its file)`
+          : `${found.migrations.length} items match this app; the command lists every one with its file`
+  const cited = [...new Set(found.waivers.map((line) => /upstream:\d+/.exec(line)?.[0]))]
+  const waivers =
+    found.waivers.length === 0
+      ? 'none cited'
+      : detail === 'counts'
+        ? `${found.waivers.length} places citing ${cited.join(', ')}`
+        : found.waivers.join('; ')
+  const reasons =
+    detail === 'full'
+      ? found.all
+      : [
+          ...found.imports.map((i) => i.brief),
+          ...found.agent,
+          ...(found.migrations.length > 0
+            ? [`${found.migrations.length} migration items (see change)`]
+            : []),
+          ...(found.inRange.length > 0
+            ? [`${found.inRange.length} waivers this release fixes (see change)`]
+            : []),
+          ...found.fixed,
+        ]
   const ids = found.asks.map(({ id }) => `issue_${id}`).join(', ')
   const asked = found.asks.map(({ id, title }) => `issue_${id} ${title}`).join('; ')
   // From the repo root, as written: `--from` and `--profile` are required.
@@ -552,7 +606,7 @@ function factsFor(
     'make check, then deploy.',
   ]
   return {
-    why: `basalt-ui ${version} is on npm and is relevant to this app (it pins ${app.pin}): ${found.all.join('; ')}.`,
+    why: `basalt-ui ${version} is on npm and is relevant to this app (it pins ${app.pin}): ${reasons.join('; ')}.`,
     what: app.manifests.join(', '),
     change: steps.map((step, index) => `${index + 1}. ${step}`).join('\n'),
     acceptance: `node_modules/basalt-ui/package.json reads ${version} in every install; ${app.hasInstallManifest ? 'basalt-ui doctor passes; ' : ''}each of these exits 0 from the repo root: ${migrate(' --check')}; make check passes; ${found.asks.length > 0 ? `each of ${ids} is used in the app or has a one-line reason; ` : ''}the app is deployed and verified.`,
@@ -569,6 +623,18 @@ export type Options = {
   from: string
   to: string
   version?: string
+}
+
+const factsText = (facts: Facts): string =>
+  Object.entries(facts)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join('\n')
+
+/** The facts as one signal text, said as fully as `SIGNAL_LIMIT` allows; own asks and migrate commands stay whole. */
+function signalText(facts: (detail: Detail) => Facts): string {
+  const text = (detail: Detail): string => factsText(facts(detail))
+  const fits = (['full', 'ids'] as const).map(text).find((t) => t.length <= SIGNAL_LIMIT)
+  return fits ?? text('counts')
 }
 
 /** The verdict of every 3.x app under `root` for the release `from..to`. */
@@ -634,7 +700,10 @@ export function judge(
               .status === 0
           const found = behind ? match(app, shipped, release(app.pin, tag), asks) : now
           if (!now.atOnce) verdict.weekly = true
-          verdict.facts = factsFor(app, behind ? app.pin : from, version, found)
+          const facts = (detail: Detail): Facts =>
+            factsFor(app, behind ? app.pin : from, version, found, detail)
+          verdict.facts = facts('full')
+          verdict.signal = signalText(facts)
         }
         verdicts.push(verdict)
       } catch (error) {
@@ -651,8 +720,13 @@ export function judge(
  * One open bump Issue per repo: amend it, else file. A factory lead's token (`FACTORY_SESSION`, read as the factory CLI
  * reads it) may file no Issue, so it files one signal per app. Returns what happened.
  */
-export function fileBump(factory: Factory, repo: string, version: string, facts: Facts): string {
-  if (process.env.FACTORY_SESSION) return signalled(factory, repo, version, facts)
+export function fileBump(
+  factory: Factory,
+  repo: string,
+  version: string,
+  { facts, signal }: { facts: Facts; signal: string },
+): string {
+  if (process.env.FACTORY_SESSION) return signalled(factory, repo, version, signal)
   try {
     const open = factory.openIssues(repo).find((i) => i.title === TITLE)
     if (open !== undefined) {
@@ -662,15 +736,12 @@ export function fileBump(factory: Factory, repo: string, version: string, facts:
     return `filed ${factory.file(repo, TITLE, `basalt-bump-${repo}-${version}`, facts)}`
   } catch (error) {
     if (!(error instanceof Forbidden)) throw error
-    return signalled(factory, repo, version, facts)
+    return signalled(factory, repo, version, signal)
   }
 }
 
 /** Intake files the signal, or merges it into an open Issue, and the answer says which. */
-function signalled(factory: Factory, repo: string, version: string, facts: Facts): string {
-  const text = Object.entries(facts)
-    .map(([key, value]) => `${key}: ${value}`)
-    .join('\n')
+function signalled(factory: Factory, repo: string, version: string, text: string): string {
   return answered(factory.signal(repo, signalTitle(version), text))
 }
 
@@ -737,7 +808,7 @@ export function run(
     `bump Issues for basalt-ui ${version} (${options.from}..${options.to})${options.dryRun ? ', dry run: nothing is filed' : ''}`,
   )
   for (const v of verdicts) {
-    if (v.facts === undefined) {
+    if (v.facts === undefined || v.signal === undefined) {
       print(`${v.repo} (pins ${v.pin}): not relevant: ${v.reason}`)
       continue
     }
@@ -748,10 +819,12 @@ export function run(
     print(`${v.repo} (pins ${v.pin}): relevant: ${v.matched.join('; ')}`)
     if (options.dryRun) {
       print(JSON.stringify(v.facts, null, 2))
+      print(`signal text: ${v.signal.length} of ${SIGNAL_LIMIT} characters`)
+      if (v.signal !== factsText(v.facts)) print(v.signal)
       continue
     }
     try {
-      print(`  ${fileBump(factory, v.repo, version, v.facts)}`)
+      print(`  ${fileBump(factory, v.repo, version, { facts: v.facts, signal: v.signal })}`)
     } catch (error) {
       const rerun =
         error instanceof Dropped
