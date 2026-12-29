@@ -23,6 +23,10 @@ msgstr "树"
 msgid "Person, image"
 msgstr "人物，图片"
 
+#: src/routes/kit/-belt-data.ts
+msgid "can start"
+msgstr "可开始"
+
 #: src/routes/kit/overlays.tsx
 msgid "Release notes"
 msgstr "发布说明"
@@ -76,6 +80,10 @@ msgstr "6个市场"
 msgid "Spend this cycle"
 msgstr "本周期支出"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Nothing at work"
+msgstr "没有进行中的更改"
+
 #: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Deploys"
@@ -88,6 +96,10 @@ msgstr "工作区中有 {changed} 个文件已修改"
 #: src/routes/kit/prospects.tsx
 msgid "Site visits"
 msgstr "站点访问"
+
+#: src/routes/kit/-belt-data.ts
+msgid "{name}: {used} % of what it has, no new work above {limit} %"
+msgstr "{name}：已用容量 {used} %，超过 {limit} % 时不再接新工作"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
@@ -114,6 +126,10 @@ msgstr "以下有变更"
 #: src/routes/kit/aside.tsx
 msgid "Reject"
 msgstr "拒绝"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Open"
+msgstr "未结"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "People"
@@ -154,6 +170,10 @@ msgstr "最近打开的账户"
 #: src/routes/kit/panel-rail.tsx
 msgid "Insights"
 msgstr "洞察"
+
+#: src/routes/kit/-belt-data.ts
+msgid "The five kinds"
+msgstr "五种类型"
 
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
@@ -214,6 +234,10 @@ msgstr "您会收到哪些事件通知，以及通知频率。"
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "根据名称着色"
+
+#: src/routes/kit/-belt-data.ts
+msgid "a date"
+msgstr "某个日期"
 
 #: src/routes/kit/frames.tsx
 msgid "Trend, 14 days"
@@ -485,6 +509,10 @@ msgstr "帮助"
 msgid "Plan changed to {0}"
 msgstr "套餐已更改为{0}"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Changes on their way"
+msgstr "进行中的更改"
+
 #: src/routes/kit/avatars.tsx
 msgid "Teams"
 msgstr "团队"
@@ -492,6 +520,10 @@ msgstr "团队"
 #: src/routes/kit/controls.tsx
 msgid "Cards"
 msgstr "卡片"
+
+#: src/routes/kit/-belt-data.ts
+msgid "The same changes in a list"
+msgstr "列表中的同一批更改"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Changes apply from the next billing period."
@@ -610,6 +642,10 @@ msgstr "在面板中编辑"
 msgid "Unassigned"
 msgstr "未分配"
 
+#: src/routes/kit/belt.tsx
+msgid "Belt"
+msgstr "传送带"
+
 #: src/routes/kit/looks.tsx
 msgid "Today"
 msgstr "今天"
@@ -693,6 +729,10 @@ msgstr "选择一个部分以查看其设置。"
 #: src/routes/kit/looks.tsx
 msgid "Received"
 msgstr "已到货"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Reviewing"
+msgstr "审查中"
 
 #: src/routes/kit/frames.tsx
 msgid "Quotas"
@@ -796,6 +836,10 @@ msgstr "供应商准时率"
 msgid "Limited"
 msgstr "有限"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Example change"
+msgstr "示例更改"
+
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/rail-list.tsx
 msgid "Rows"
@@ -858,6 +902,10 @@ msgstr "人物，首字母"
 msgid "Lead"
 msgstr "负责人"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Checking"
+msgstr "检查中"
+
 #: src/routes/kit/projects.tsx
 msgid "Queue wait"
 msgstr "排队等待"
@@ -893,6 +941,14 @@ msgstr "底价"
 #: src/routes/kit/overlays.tsx
 msgid "Select inside a Sheet"
 msgstr "面板内的选择"
+
+#: src/routes/kit/-belt-data.ts
+msgid "another change"
+msgstr "另一项更改"
+
+#: src/routes/kit/-belt-data.ts
+msgid "not seen live"
+msgstr "未在线上查看"
 
 #: src/routes/kit/tree.tsx
 msgid "File"
@@ -975,6 +1031,10 @@ msgstr "颜色"
 msgid "Taller than the viewport leaves it: lifts into a sheet."
 msgstr "高度超出视口时会转为面板。"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Sixty at work"
+msgstr "六十项进行中"
+
 #: src/routes/kit/frames.tsx
 msgid "Floor price and top bid, 90 days"
 msgstr "底价与最高出价，近 90 天"
@@ -1011,6 +1071,10 @@ msgstr "文件夹"
 #: src/routes/kit/frames.tsx
 msgid "Conversions"
 msgstr "转化"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Fourteen at work, one stuck"
+msgstr "十四项进行中，一项卡住"
 
 #: src/routes/kit/tree.tsx
 msgid "Kind"
@@ -1266,6 +1330,7 @@ msgstr "9 月 6 日至 10 月 5 日"
 msgid "Project name"
 msgstr "项目名称"
 
+#: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 msgid "Building"
 msgstr "构建中"
@@ -1342,6 +1407,14 @@ msgstr "{name}：过去 7 天每 6 小时发布数"
 msgid "Section column"
 msgstr "分区列"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Machines"
+msgstr "机器"
+
+#: src/routes/kit/-belt-data.ts
+msgid "queued"
+msgstr "排队中"
+
 #: src/routes/kit/frames.tsx
 msgid "Showing {shown} of {total} SLOs"
 msgstr "显示 {total} 个 SLO 中的 {shown} 个"
@@ -1379,9 +1452,17 @@ msgstr "{0}的已保存版本"
 msgid "Quota alerts"
 msgstr "配额预警"
 
+#: src/routes/kit/-belt-data.ts
+msgid "seen by someone"
+msgstr "已有人查看"
+
 #: src/routes/kit/looks.tsx
 msgid "Company figures"
 msgstr "公司数据"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Going live"
+msgstr "上线中"
 
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
@@ -1475,6 +1556,10 @@ msgstr "相机"
 msgid "Mobile app"
 msgstr "移动应用"
 
+#: src/routes/kit/-belt-data.ts
+msgid "shipped in 24 hours"
+msgstr "24 小时内交付"
+
 #: src/routes/kit/prospects.tsx
 msgid "Fintech"
 msgstr "金融科技"
@@ -1510,6 +1595,10 @@ msgstr "错误"
 #: src/routes/kit/controls.tsx
 msgid "Photos view"
 msgstr "照片视图"
+
+#: src/routes/kit/-belt-data.ts
+msgid "One at work"
+msgstr "一项进行中"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Panel rail"
@@ -1569,6 +1658,10 @@ msgstr "事件"
 #: src/routes/kit/frames.tsx
 msgid "High 2.650 ETH on Aug 8"
 msgstr "8 月 8 日最高 2.650 ETH"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Proving"
+msgstr "验证中"
 
 #: src/routes/kit/chat-foot.tsx
 msgid "Centred, above the writing box."
@@ -1848,6 +1941,10 @@ msgstr "介于之间"
 msgid "Three filters fit here."
 msgstr "这里可放下三个筛选器。"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Landing"
+msgstr "合入中"
+
 #. placeholder {0}: account.seats
 #: src/routes/kit/tree-record.tsx
 msgid "Seats set to {0}"
@@ -1885,6 +1982,7 @@ msgstr "可靠性指数"
 msgid "Any intent"
 msgstr "任意意向"
 
+#: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 msgid "Stop"
 msgstr "停止"
@@ -1959,6 +2057,10 @@ msgstr "预警"
 #: src/routes/kit/frames.tsx
 msgid "SLO status"
 msgstr "SLO 状态"
+
+#: src/routes/kit/-belt-data.ts
+msgid "paused by you"
+msgstr "被你暂停"
 
 #: src/routes/kit/projects.tsx
 msgid "Groups"

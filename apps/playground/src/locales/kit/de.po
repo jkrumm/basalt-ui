@@ -23,6 +23,10 @@ msgstr "Baum"
 msgid "Person, image"
 msgstr "Person, Bild"
 
+#: src/routes/kit/-belt-data.ts
+msgid "can start"
+msgstr "startklar"
+
 #: src/routes/kit/overlays.tsx
 msgid "Release notes"
 msgstr "Versionshinweise"
@@ -76,6 +80,10 @@ msgstr "6 Marktplätze"
 msgid "Spend this cycle"
 msgstr "Ausgaben in diesem Zyklus"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Nothing at work"
+msgstr "Nichts in Arbeit"
+
 #: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Deploys"
@@ -88,6 +96,10 @@ msgstr "{changed} geänderte Dateien im Arbeitsverzeichnis"
 #: src/routes/kit/prospects.tsx
 msgid "Site visits"
 msgstr "Seitenbesuche"
+
+#: src/routes/kit/-belt-data.ts
+msgid "{name}: {used} % of what it has, no new work above {limit} %"
+msgstr "{name}: {used} % der Kapazität belegt, ab {limit} % keine neue Arbeit"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
@@ -114,6 +126,10 @@ msgstr "Darunter geändert"
 #: src/routes/kit/aside.tsx
 msgid "Reject"
 msgstr "Ablehnen"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Open"
+msgstr "Offen"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "People"
@@ -154,6 +170,10 @@ msgstr "Zuletzt geöffnete Konten"
 #: src/routes/kit/panel-rail.tsx
 msgid "Insights"
 msgstr "Einblicke"
+
+#: src/routes/kit/-belt-data.ts
+msgid "The five kinds"
+msgstr "Die fünf Arten"
 
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
@@ -214,6 +234,10 @@ msgstr "Welche Ereignisse Sie erreichen und wie oft."
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "Farbtöne aus dem Namen"
+
+#: src/routes/kit/-belt-data.ts
+msgid "a date"
+msgstr "ein Datum"
 
 #: src/routes/kit/frames.tsx
 msgid "Trend, 14 days"
@@ -485,6 +509,10 @@ msgstr "Hilfe"
 msgid "Plan changed to {0}"
 msgstr "Tarif auf {0} geändert"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Changes on their way"
+msgstr "Änderungen unterwegs"
+
 #: src/routes/kit/avatars.tsx
 msgid "Teams"
 msgstr "Teams"
@@ -492,6 +520,10 @@ msgstr "Teams"
 #: src/routes/kit/controls.tsx
 msgid "Cards"
 msgstr "Karten"
+
+#: src/routes/kit/-belt-data.ts
+msgid "The same changes in a list"
+msgstr "Dieselben Änderungen als Liste"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Changes apply from the next billing period."
@@ -610,6 +642,10 @@ msgstr "Im Sheet bearbeiten"
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
+#: src/routes/kit/belt.tsx
+msgid "Belt"
+msgstr "Band"
+
 #: src/routes/kit/looks.tsx
 msgid "Today"
 msgstr "Heute"
@@ -693,6 +729,10 @@ msgstr "Wählen Sie einen Abschnitt, um dessen Einstellungen zu sehen."
 #: src/routes/kit/looks.tsx
 msgid "Received"
 msgstr "Erhalten"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Reviewing"
+msgstr "Im Review"
 
 #: src/routes/kit/frames.tsx
 msgid "Quotas"
@@ -796,6 +836,10 @@ msgstr "Liefertreue"
 msgid "Limited"
 msgstr "Begrenzt"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Example change"
+msgstr "Beispieländerung"
+
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/rail-list.tsx
 msgid "Rows"
@@ -858,6 +902,10 @@ msgstr "Person, Initialen"
 msgid "Lead"
 msgstr "Lead"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Checking"
+msgstr "Wird geprüft"
+
 #: src/routes/kit/projects.tsx
 msgid "Queue wait"
 msgstr "Wartezeit in der Warteschlange"
@@ -893,6 +941,14 @@ msgstr "Mindestpreis"
 #: src/routes/kit/overlays.tsx
 msgid "Select inside a Sheet"
 msgstr "Auswahl in einem Sheet"
+
+#: src/routes/kit/-belt-data.ts
+msgid "another change"
+msgstr "eine andere Änderung"
+
+#: src/routes/kit/-belt-data.ts
+msgid "not seen live"
+msgstr "nicht live gesehen"
 
 #: src/routes/kit/tree.tsx
 msgid "File"
@@ -975,6 +1031,10 @@ msgstr "Farbe"
 msgid "Taller than the viewport leaves it: lifts into a sheet."
 msgstr "Höher als der Ansichtsbereich: wird zu einem Sheet angehoben."
 
+#: src/routes/kit/-belt-data.ts
+msgid "Sixty at work"
+msgstr "Sechzig in Arbeit"
+
 #: src/routes/kit/frames.tsx
 msgid "Floor price and top bid, 90 days"
 msgstr "Mindestpreis und Höchstgebot, 90 Tage"
@@ -1011,6 +1071,10 @@ msgstr "Ordner"
 #: src/routes/kit/frames.tsx
 msgid "Conversions"
 msgstr "Conversions"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Fourteen at work, one stuck"
+msgstr "Vierzehn in Arbeit, eine hängt"
 
 #: src/routes/kit/tree.tsx
 msgid "Kind"
@@ -1266,6 +1330,7 @@ msgstr "6. Sep. bis 5. Okt."
 msgid "Project name"
 msgstr "Projektname"
 
+#: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 msgid "Building"
 msgstr "Wird gebaut"
@@ -1342,6 +1407,14 @@ msgstr "{name}: ausgeliefert pro 6 Stunden, letzte 7 Tage"
 msgid "Section column"
 msgstr "Abschnittsspalte"
 
+#: src/routes/kit/-belt-data.ts
+msgid "Machines"
+msgstr "Rechner"
+
+#: src/routes/kit/-belt-data.ts
+msgid "queued"
+msgstr "in Warteschlange"
+
 #: src/routes/kit/frames.tsx
 msgid "Showing {shown} of {total} SLOs"
 msgstr "{shown} von {total} SLOs angezeigt"
@@ -1379,9 +1452,17 @@ msgstr "Gespeicherte Versionen von {0}"
 msgid "Quota alerts"
 msgstr "Kontingentalarme"
 
+#: src/routes/kit/-belt-data.ts
+msgid "seen by someone"
+msgstr "von jemandem gesehen"
+
 #: src/routes/kit/looks.tsx
 msgid "Company figures"
 msgstr "Firmenkennzahlen"
+
+#: src/routes/kit/-belt-data.ts
+msgid "Going live"
+msgstr "Geht live"
 
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
@@ -1475,6 +1556,10 @@ msgstr "Kamera"
 msgid "Mobile app"
 msgstr "Mobile App"
 
+#: src/routes/kit/-belt-data.ts
+msgid "shipped in 24 hours"
+msgstr "in 24 Stunden ausgeliefert"
+
 #: src/routes/kit/prospects.tsx
 msgid "Fintech"
 msgstr "Fintech"
@@ -1510,6 +1595,10 @@ msgstr "Fehler"
 #: src/routes/kit/controls.tsx
 msgid "Photos view"
 msgstr "Fotoansicht"
+
+#: src/routes/kit/-belt-data.ts
+msgid "One at work"
+msgstr "Eine in Arbeit"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Panel rail"
@@ -1569,6 +1658,10 @@ msgstr "Ereignisse"
 #: src/routes/kit/frames.tsx
 msgid "High 2.650 ETH on Aug 8"
 msgstr "Hoch 2,650 ETH am 8. Aug."
+
+#: src/routes/kit/-belt-data.ts
+msgid "Proving"
+msgstr "Im Nachweis"
 
 #: src/routes/kit/chat-foot.tsx
 msgid "Centred, above the writing box."
@@ -1848,6 +1941,10 @@ msgstr "Zwischen"
 msgid "Three filters fit here."
 msgstr "Drei Filter passen hier hinein."
 
+#: src/routes/kit/-belt-data.ts
+msgid "Landing"
+msgstr "Im Landen"
+
 #. placeholder {0}: account.seats
 #: src/routes/kit/tree-record.tsx
 msgid "Seats set to {0}"
@@ -1885,6 +1982,7 @@ msgstr "Zuverlässigkeitsindex"
 msgid "Any intent"
 msgstr "Jede Absicht"
 
+#: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 msgid "Stop"
 msgstr "Stoppen"
@@ -1959,6 +2057,10 @@ msgstr "Alarm"
 #: src/routes/kit/frames.tsx
 msgid "SLO status"
 msgstr "SLO-Status"
+
+#: src/routes/kit/-belt-data.ts
+msgid "paused by you"
+msgstr "von dir pausiert"
 
 #: src/routes/kit/projects.tsx
 msgid "Groups"

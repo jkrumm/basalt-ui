@@ -26,6 +26,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/ref/schedule' })),
       },
       {
+        title: msg`Belt`,
+        about: msg`Stations with one square per change, and meters on one line.`,
+        href: navTarget(linkOptions({ to: '/kit/belt' })),
+      },
+      {
         title: msg`Dependency chain`,
         about: msg`One set of tasks as a chain, a nested table and a flat table.`,
         href: navTarget(linkOptions({ to: '/kit/chain' })),

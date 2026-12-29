@@ -954,6 +954,10 @@ msgstr "Send reset link"
 msgid "Reorder workflow"
 msgstr "Reorder workflow"
 
+#: src/demo/all-pages.ts
+msgid "Belt"
+msgstr "Belt"
+
 #: src/demo/kit-photo-detail.tsx
 #: src/routes/cards.tsx
 msgid "Today"
@@ -1849,6 +1853,10 @@ msgstr "Email"
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "Customer or invoice id"
 msgstr "Customer or invoice id"
+
+#: src/demo/all-pages.ts
+msgid "Stations with one square per change, and meters on one line."
+msgstr "Stations with one square per change, and meters on one line."
 
 #: src/demo/start/company.tsx
 msgid "value by week placed"
