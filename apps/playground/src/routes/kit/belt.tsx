@@ -2,7 +2,9 @@ import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react'
 import { createFileRoute } from '@tanstack/react-router'
 import { notify } from 'basalt-ui'
+import { RowList } from 'basalt-ui/cards'
 import { Page, Section } from 'basalt-ui/page'
+import { col, DataTable, useDataTable } from 'basalt-ui/table'
 import { Belt } from 'basalt-ui/ui/belt'
 import { ChangeMark } from 'basalt-ui/ui/change-mark'
 import { MenuItem } from 'basalt-ui/ui/menu'
@@ -10,7 +12,10 @@ import { Meter } from 'basalt-ui/ui/meter'
 import type { ReactElement } from 'react'
 import { belts, BELT_WORDS, KINDS, LISTED, MACHINES, machineSentence, percent } from './-belt-data'
 import type { Say } from './-belt-data'
+import type { BeltItem } from 'basalt-ui/ui/belt'
 import { label } from '../../demo/i18n'
+
+const c = col<BeltItem>()
 
 const say = (word: string, id: string): void => {
   notify('success', { message: `${word} ${id}` })
@@ -21,6 +26,15 @@ function BeltRoute(): ReactElement {
   const t: Say = (message) => i18n._(message)
   const open = t(BELT_WORDS.open)
   const stop = t(BELT_WORDS.stop)
+  const table = useDataTable({
+    id: 'belt-changes',
+    label: t(BELT_WORDS.table),
+    columns: [c.text('label', { header: t(BELT_WORDS.change) })],
+    data: LISTED,
+    getRowId: (item) => item.id,
+    getChangeId: (item) => item.id,
+    mode: { kind: 'client' },
+  })
   return (
     <Page area="kit-belt">
       {belts(t).map((belt) => (
@@ -40,14 +54,12 @@ function BeltRoute(): ReactElement {
         </Section>
       ))}
       <Section title={t(BELT_WORDS.list)}>
-        <ul className="flex flex-col gap-2 text-sm pointer-coarse:gap-6">
-          {LISTED.map((item) => (
-            <li key={item.id} className="flex items-center gap-2">
-              <ChangeMark change={item.id} label={item.label} />
-              <span>{item.label}</span>
-            </li>
-          ))}
-        </ul>
+        <RowList
+          size={32}
+          label={t(BELT_WORDS.list)}
+          items={LISTED.map((item) => ({ key: item.id, label: item.label, change: item.id }))}
+        />
+        <DataTable table={table} />
       </Section>
       <Section title={t(BELT_WORDS.kinds)}>
         <div className="flex gap-4 pointer-coarse:gap-8">

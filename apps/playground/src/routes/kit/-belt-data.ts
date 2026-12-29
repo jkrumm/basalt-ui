@@ -129,6 +129,8 @@ export const BELT_WORDS = {
   way: msg`Changes on their way`,
   machines: msg`Machines`,
   list: msg`The same changes in a list`,
+  table: msg`The same changes in a table`,
+  change: msg`Change`,
   open: msg`Open`,
   stop: msg`Stop`,
 }
