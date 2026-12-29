@@ -6,7 +6,6 @@ import type { Action, CheckedAction, MenuEntry } from '../core/action'
 import { cardMenuChunk } from '../core/card-menu-chunk'
 import { ObjectMenu } from '../core/object-menu'
 import { useStandardActions } from '../core/use-standard-actions'
-import { chunk, useChunk } from '../core/use-chunk'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { itemsEmpty, resolveFrame } from '../core/phase'
@@ -42,6 +41,7 @@ import type { FrameHead } from './contract'
 import { linkedList, linkedRow, useRowsLink } from './list-focus'
 import { FlatRowList } from './row-list-flat'
 import type { FlatRowListProps } from './row-list-flat'
+import { RowValue } from './row-value'
 
 /** An act of a flat row: a link or a handler, and `disabled` while the handler's work is running. */
 export type RowAct = CardAction & { disabled?: boolean | undefined }
@@ -62,7 +62,10 @@ type RowTarget =
 export type RowListItem = RowTarget & {
   /** Identity across renders; defaults to the label. */
   key?: string
-  /** The name, one line that truncates unless `labelLines` lets it wrap. */
+  /**
+   * The name, one line that truncates unless `labelLines` lets it wrap. On a flat list (`size`) only
+   * a 72 px row wraps, onto two lines whatever the count.
+   */
   label: string
   /** Let the label wrap onto 2 to 6 lines, or onto as many as it needs (`'all'`). */
   labelLines?: DetailLines
@@ -365,26 +368,6 @@ function RowButtons({
       })}
     </span>
   )
-}
-
-/** The tooltip is a chunk of its own: a list with no `valueTooltip` never loads Base UI's. */
-const TOOLTIP = chunk(() => import('./row-tooltip'))
-
-/**
- * The figure at the row's end. With a `valueTooltip` it carries the tooltip and the same words for a
- * screen reader, since the tooltip is only visual; `relative` holds the `sr-only` box in the row.
- */
-function RowValue({ value, full }: { value: string; full: string | undefined }): ReactElement {
-  const loaded = useChunk(TOOLTIP, full !== undefined)
-  if (full === undefined) return <span data-slot="row-list-value">{value}</span>
-  const trigger = (
-    <span data-slot="row-list-value" data-shot-tooltip="" className="relative">
-      {value}
-      <span className="sr-only">{`, ${full}`}</span>
-    </span>
-  )
-  if (loaded === undefined) return trigger
-  return <loaded.Tooltip label={full}>{trigger}</loaded.Tooltip>
 }
 
 type RowProps = {

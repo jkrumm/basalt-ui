@@ -29,6 +29,19 @@ const ITEMS: readonly RowListItem[] = [
   onClick: () => {},
 }))
 
+const LONG =
+  'Unlock the mini console and stay connected until every waiting job has run through to its end'
+
+const ACTS: readonly RowListItem[] = [
+  {
+    label: LONG,
+    labelLines: 2,
+    detail: 'Native Lab. The app stays off your iPhone until then.',
+    value: 'takes 10 min',
+    href: '#x',
+  },
+]
+
 const ACTIONS = [{ id: 'stop', label: 'Stop', run: () => {} }]
 
 function Box({ width, size }: { width: number; size: RowSize }): ReactElement {
@@ -67,6 +80,10 @@ const SHOWN: readonly RowListItem[] = ITEMS.map((item, i) => ({
 
 createRoot(container).render(
   <div className="bg-background p-4 text-foreground">
+    {/* The full width at 390, and the Console's column of 640 px on a wide screen. */}
+    <div data-testid="acts" style={{ maxWidth: 640 }}>
+      <RowList size={72} label="Yours" items={ACTS} />
+    </div>
     <div data-testid="mixed" style={{ width: 900 }}>
       <RowList
         size={32}
