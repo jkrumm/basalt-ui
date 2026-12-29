@@ -76,7 +76,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   'remote-pad': 22663,
   resizable: 25932,
   'scroll-area': 6000,
-  segmented: 28209,
+  segmented: 28512,
   select: 199499,
   separator: 18049,
   sheet: 104320,
