@@ -35,6 +35,7 @@ import { FenceTrust } from './fence-trust'
 import { FenceSettled, createFencePre } from './fences'
 import { HeadingSlugs, createHeadingComponents } from './headings'
 import { isAllowedImageUrl } from './image-policy'
+import { MarkdownCell, MarkdownHeadCell, MarkdownTable } from './markdown-table'
 import { createSanitizeSchema } from './sanitize'
 import type { SanitizeAdditions } from './sanitize'
 
@@ -170,6 +171,9 @@ function usePipeline(props: MarkdownProps): Pipeline {
         a: LinkRenderer,
         img: trusted || hostsKey !== null ? ImageRenderer : AltText,
         ...HEADINGS,
+        table: MarkdownTable,
+        td: MarkdownCell,
+        th: MarkdownHeadCell,
         pre: createFencePre(fenceRenderers),
         ...components,
       },

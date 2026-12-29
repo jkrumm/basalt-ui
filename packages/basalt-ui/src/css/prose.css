@@ -46,6 +46,13 @@
   :where(.basalt-prose :is(h2, h3, h4, h5, h6) + :is(p, ul, ol, blockquote, pre, figure, table)) {
     margin-block-start: var(--basalt-rhythm-1);
   }
+  /* A Markdown table stands in its scroll box, which takes the margins a table would. */
+  :where(.basalt-prose [data-slot='markdown-table']) {
+    margin-block: var(--basalt-rhythm-2) 0;
+  }
+  :where(.basalt-prose :is(h2, h3, h4, h5, h6) + [data-slot='markdown-table']) {
+    margin-block-start: var(--basalt-rhythm-1);
+  }
   :where(.basalt-prose a) {
     color: var(--basalt-brand);
     text-decoration-line: underline;
@@ -97,6 +104,9 @@
     border: 0;
     border-block-start: 1px solid var(--basalt-hairline);
     margin-block: var(--basalt-rhythm-3);
+  }
+  :where(.basalt-prose [data-slot='markdown-table'] > table) {
+    margin-block: 0;
   }
   :where(.basalt-prose table) {
     inline-size: 100%;
