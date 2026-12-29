@@ -6,6 +6,7 @@ import {
   DrawerTitle as SdkDrawerTitle,
   DrawerTrigger as SdkDrawerTrigger,
 } from '@ui-sdk/react/drawer'
+import { isFocusFromKeyboard } from '@ui-sdk/core'
 import { cva } from 'class-variance-authority'
 import {
   createContext,
@@ -272,7 +273,10 @@ export type SheetContentProps = Layout<
    * phone.
    */
   plain?: boolean
-  /** Where focus goes when it opens: a ref, an element, a selector, a function, or `false`. */
+  /**
+   * Where focus goes when it opens: a ref, an element, a selector, a function, or `false`. Left
+   * out, a keyboard gets the first control, and a pointer or a finger the sheet itself.
+   */
   initialFocus?: SdkInitialFocus | RefObject<HTMLElement | null> | boolean | undefined
   /** Where focus goes when it closes. The default is what had it before. */
   finalFocus?: SdkFinalFocus | RefObject<HTMLElement | null> | boolean | undefined
@@ -525,8 +529,31 @@ export function SheetTrigger({ className, ...props }: SheetTriggerProps): ReactE
   )
 }
 
-const touches = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true
+// The first call starts UI SDK's key and press tracking: made as this module loads, so the key that
+// opens a sheet mounted on demand is already counted.
+isFocusFromKeyboard()
+
+const TABBABLE =
+  'a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])'
+
+/**
+ * Where an opening sheet puts focus: what took it already (an autofocused field), the first control
+ * for a keyboard, else the sheet itself (`null`), so a pointer draws no ring and raises no
+ * on-screen keyboard.
+ */
+function openingFocus(popup: HTMLElement | null): HTMLElement | null {
+  if (popup === null) return null
+  const active = popup.ownerDocument.activeElement
+  if (active instanceof HTMLElement && active !== popup && popup.contains(active)) return active
+  if (!isFocusFromKeyboard()) return null
+  const controls = [...popup.querySelectorAll<HTMLElement>(TABBABLE)]
+  const tabbable = (el: HTMLElement): boolean =>
+    el.tabIndex >= 0 &&
+    !el.matches(':disabled, [type="hidden"]') &&
+    el.closest('[inert], [hidden]') === null &&
+    el.checkVisibility?.({ visibilityProperty: true }) !== false
+  return controls.find(tabbable) ?? null
+}
 
 /** A mouse drag on the body selects text; touch and pen still drag the sheet from it. */
 const keepSelection = (event: { pointerType: string; currentTarget: Element }): void => {
@@ -616,12 +643,9 @@ export function SheetContent({
   const sized: CSSProperties | undefined = right
     ? { maxWidth: SHEET_MAX, ...(width.width !== null && { width: `${width.width}px` }) }
     : undefined
-  // a finger gets the sheet itself by default: a field focused unasked raises the on-screen keyboard
   const opening =
-    initialFocus === undefined
-      ? touches()
-        ? 'content'
-        : undefined
+    initialFocus === undefined || initialFocus === true
+      ? () => openingFocus(popup.current)
       : focusFrom<SdkInitialFocus>(initialFocus)
   const closing = finalFocus === undefined ? undefined : focusFrom<SdkFinalFocus>(finalFocus)
   return (

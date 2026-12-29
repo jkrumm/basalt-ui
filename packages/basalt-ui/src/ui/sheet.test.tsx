@@ -184,6 +184,48 @@ describe('Sheet rests', () => {
   })
 })
 
+describe('Sheet opening focus', () => {
+  const tree = (
+    <Sheet present="bottom">
+      <SheetTrigger>Edit</SheetTrigger>
+      <SheetContent title="Edit record">
+        <button type="button">Save</button>
+      </SheetContent>
+    </Sheet>
+  )
+  const panel = () => document.querySelector('[data-name="sheet-content"]')
+
+  test('opened by a pointer, the sheet itself takes focus, so no control rings', async () => {
+    render(tree)
+    const trigger = screen.getByRole('button', { name: 'Edit' })
+    fireEvent.pointerDown(trigger, { pointerType: 'mouse' })
+    fireEvent.click(trigger, { detail: 1 })
+    await waitFor(() => expect(document.activeElement).toBe(panel()))
+  })
+
+  test('opened by a key, the first control takes focus', async () => {
+    render(tree)
+    const trigger = screen.getByRole('button', { name: 'Edit' })
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+    fireEvent.click(trigger)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' })),
+    )
+  })
+
+  test('a field that focused itself keeps the focus', async () => {
+    render(
+      <Sheet defaultOpen present="bottom">
+        <SheetContent title="Edit record">
+          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the case under test */}
+          <input aria-label="Name" autoFocus />
+        </SheetContent>
+      </Sheet>,
+    )
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')))
+  })
+})
+
 describe('Sheet placement flip', () => {
   test('crossing the width breakpoint keeps the form mounted: no remount, so typed text and focus survive', () => {
     const tree = (present: 'bottom' | 'right') => (
