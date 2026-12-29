@@ -1,5 +1,11 @@
 import { useState } from 'react'
 
+/**
+ * The event a context trigger sends from what was hit as its menu opens (right click, menu key or
+ * long press), bubbling, so a tooltip on the way closes and leaves Escape to the menu.
+ */
+export const CONTEXT_OPEN = 'basalt:context-open'
+
 /** The room in px every popup keeps to the window's edges: the phone page gutter. */
 export const POPUP_GUTTER = 8
 

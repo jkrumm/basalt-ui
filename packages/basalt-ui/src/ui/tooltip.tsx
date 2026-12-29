@@ -7,7 +7,7 @@ import { cva } from 'class-variance-authority'
 import { useContext, useEffect, useRef, useState } from 'react'
 import type { ComponentProps, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { POPUP_GUTTER, TOP_LAYER, useShownWhile } from '../core/popup-place'
+import { CONTEXT_OPEN, POPUP_GUTTER, TOP_LAYER, useShownWhile } from '../core/popup-place'
 import { TipClockContext } from '../core/rich-tooltip'
 import { inheritPopupSizes } from './popup-size-vars'
 
@@ -65,7 +65,8 @@ export type TooltipProps = Pick<SdkRootProps, 'defaultOpen' | 'onOpenChange' | '
 
 /**
  * A short label on a trigger, on UI SDK: it opens on hover after `delay` and on keyboard focus at
- * once, closes on Escape, blur, press or leave, and opens in the top layer above the page. While
+ * once, closes on Escape, blur, press or leave, and opens in the top layer above the page. A context
+ * menu opened on the trigger closes it until the pointer leaves or focus returns. While
  * another tooltip is open, or was a moment ago, the next opens at once. The label is a string and a
  * visual aid: an icon-only button keeps its own `aria-label` as its name, and the open label
  * describes a trigger named otherwise. Works with no provider.
@@ -109,6 +110,21 @@ export function Tooltip({
     const timer = setTimeout(() => setPressed(false), TOUCH_SHOW_MS)
     return () => clearTimeout(timer)
   }, [pressed])
+  const [trigger, setTrigger] = useState<Element | null>(null)
+  // A context menu opened on the trigger: a hover delay still running must not open over it.
+  const held = useRef(false)
+  useEffect(() => {
+    const hold = (): void => {
+      held.current = true
+      setHovered(false)
+      setPressed(false)
+    }
+    trigger?.addEventListener(CONTEXT_OPEN, hold)
+    return () => trigger?.removeEventListener(CONTEXT_OPEN, hold)
+  }, [trigger])
+  const release = (): void => {
+    held.current = false
+  }
   const open = controlled ?? (hovered || pressed)
   const [shown, closed] = useShownWhile(open)
   // The same words as the trigger's own name would be read twice as its description.
@@ -121,6 +137,7 @@ export function Tooltip({
       delay={clock ? 0 : delay}
       {...(closeDelay !== undefined && { closeDelay })}
       onOpenChange={(next, details) => {
+        if (next && held.current) return
         setHovered(next)
         if (!next) clock?.closed()
         if (!next) setPressed(false)
@@ -128,7 +145,13 @@ export function Tooltip({
       }}
       onOpenChangeComplete={closed}
     >
-      <SdkTooltipTrigger render={children} {...press} />
+      <SdkTooltipTrigger
+        ref={setTrigger}
+        render={children}
+        {...press}
+        onPointerLeave={release}
+        onFocus={release}
+      />
       {shown && (
         <SdkTooltipContent
           {...(side !== undefined && { side })}
