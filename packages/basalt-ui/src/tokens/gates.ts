@@ -15,7 +15,7 @@ import {
   STATUS_BACKGROUND_LABELS,
   statusBackgrounds,
 } from './derive'
-import type { ColorNameV3, ContrastV3, DerivedV3 } from './derive'
+import type { ColorNameV3, ContrastV3, DerivedV3, SurfacesV3 } from './derive'
 import { contrastRatio, hexToHct } from './hct'
 import { hexToOklab } from './oklab'
 
@@ -98,7 +98,7 @@ function line(role: 'hairline' | 'input', bg: Surface, min: number): PairRow {
 }
 
 /** Every gate of a contrast level, once, the Viz rows from `chart-vars.ts` last. A row applies to both schemes. */
-export function buildPairs(level: ContrastV3): PairRow[] {
+export function buildPairs(level: ContrastV3, surfaceSet: SurfacesV3 = 'default'): PairRow[] {
   const floors = contrastFloors(level)
   const rows: PairRow[] = []
   const text: readonly Surface[] = ['canvas', 'inset', 'field', 'card', 'card-face']
@@ -203,7 +203,9 @@ export function buildPairs(level: ContrastV3): PairRow[] {
     ['card-step', 'card-face', 'inset', 'dark', 0.028],
     // The light floor covers the inset held at the canvas (`deriveV3`, the lowest vibrancies).
     ['card-step', 'card-face', 'inset', 'light', 0.0105],
-  ] as const)
+  ] as const) {
+    // A bright card is the page's own color, so it has no face step to hold.
+    if (surfaceSet === 'bright' && gate === 'face-step') continue
     rows.push({
       gate: `${gate}-${scheme}`,
       surface: under,
@@ -213,6 +215,13 @@ export function buildPairs(level: ContrastV3): PairRow[] {
       only: scheme,
       measure: (d, s) => hexToOklab(hex(d, over, s)).L - hexToOklab(hex(d, under, s)).L,
     })
+  }
+
+  // Bright surfaces promise three planes a reader sees apart: frame, page and well.
+  if (surfaceSet === 'bright') {
+    rows.push({ ...contrast('card', 'canvas', 1.12, FIX_NEUTRAL), gate: 'page-on-frame' })
+    rows.push({ ...contrast('inset', 'card', 1.1, FIX_NEUTRAL), gate: 'well-on-page' })
+  }
 
   // The shell's two planes: the frame (canvas, under the rail) and the work surface (card) read as
   // two planes by lightness alone, before any hairline. Measured .023 light and .040 dark across the
@@ -270,7 +279,10 @@ function polarityFailures(derived: DerivedV3): GateFailure[] {
 /** Measure every gate of the palette's own contrast level; the list is empty when the config is shippable. */
 export function checkGates(derived: DerivedV3): GateFailure[] {
   const failures: GateFailure[] = []
-  const pairs = derived.contrast === 'more' ? buildPairs('more') : PAIRS
+  const pairs =
+    derived.contrast === 'more' || derived.surfaces === 'bright'
+      ? buildPairs(derived.contrast, derived.surfaces)
+      : PAIRS
   for (const row of pairs)
     for (const scheme of row.only ? [row.only] : SCHEMES) {
       const value = row.measure(derived, scheme)

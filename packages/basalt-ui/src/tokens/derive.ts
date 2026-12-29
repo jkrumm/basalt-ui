@@ -372,6 +372,9 @@ export type NeutralV3 = DeriveConfig['neutral']
 /** How much contrast a palette is solved for: the default, or the reader's increased-contrast setting. */
 export type ContrastV3 = 'standard' | 'more'
 
+/** Which surface set: `bright` lightens the work surface for an app whose frame, page and well must stand apart. */
+export type SurfacesV3 = 'default' | 'bright'
+
 export type DeriveV3Config = {
   /** Seed hex. Contributes the hue and nothing else. */
   accent: string
@@ -380,6 +383,8 @@ export type DeriveV3Config = {
   vibrancy: number
   /** The floors the palette is solved to ({@link contrastFloors}); absent is `standard`. */
   contrast?: ContrastV3
+  /** Absent is `default`. */
+  surfaces?: SurfacesV3
 }
 
 /** The contrast floors of one level: what `deriveV3` solves to and `gates.ts` measures. */
@@ -463,6 +468,17 @@ const FIELD_TONE_V3: Record<Side, number> = { light: 99, dark: 22.7 }
  */
 const SEGMENT_STEP_DARK = 2.73
 
+/**
+ * The tones `bright` puts in place of the default's: the page (`card`, the shell's work surface) near
+ * white, the well (`inset`) a clear step under it, raised and fields white. The light frame
+ * (`canvas`) steps 0.3 down, or page on frame lands at 1.1199, under the 1.12 gate. The dark well starts
+ * at the tone of #28282b in zinc; dark is else the default's.
+ */
+const BRIGHT_TONE = {
+  light: { canvas: 94.2, card: 99.2, inset: 95.2, raised: 100, field: 100 },
+  dark: { inset: 16.4 },
+} as const
+
 /** The v3 color roles the table lists with a `{ light, dark }` pair. */
 export const COLOR_NAMES_V3 = [
   'canvas',
@@ -502,6 +518,8 @@ export type DerivedV3 = {
   accent: string
   /** The level the palette was solved for: the gates read their floors from it. */
   contrast: ContrastV3
+  /** The surface set: the gates read their surface rows from it. */
+  surfaces: SurfacesV3
   colors: Record<ColorNameV3, ColorPair>
   /** Ink share of every pre-mixed alpha role: {@link INK_MIX_PCT}, its lines solved in `more`. */
   mix: Record<InkMixKey, Record<Side, number>>
@@ -648,6 +666,33 @@ function solveBrandFill(args: {
   throw new Error(
     `brand fill: no ${side} tone reaches ${floors.mark}:1 with a ${floors.text}:1 label`,
   )
+}
+
+/**
+ * The `bright` surfaces over a derived palette, in place. A card takes the page color and is drawn by
+ * its ring: a face mixed toward the frame would leave a well inside a card unreadable in dark. The
+ * dark well steps down from its tone until every series color (`chart-1` is the brand fill) clears the
+ * mark floor on it.
+ */
+function brighten(
+  colors: Record<ColorNameV3, ColorPair>,
+  neutral: { hue: number; chroma: number },
+  markMin: number,
+): void {
+  const at = (tone: number): string => hctToHex({ ...neutral, tone })
+  const { light, dark } = BRIGHT_TONE
+  const marks = (['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'] as const).map(
+    (name) => colors[name].dark,
+  )
+  let well: number = dark.inset
+  while (well > 0 && marks.some((mark) => contrastRatio(mark, at(well)) < markMin)) well -= 0.2
+  colors.canvas = { light: at(light.canvas), dark: colors.canvas.dark }
+  colors.card = { light: at(light.card), dark: colors.card.dark }
+  colors['card-face'] = colors.card
+  colors.inset = { light: at(light.inset), dark: at(well) }
+  colors.field = { light: at(light.field), dark: colors.field.dark }
+  colors.raised = { light: at(light.raised), dark: colors.raised.dark }
+  colors.segment = { light: colors.raised.light, dark: colors.segment.dark }
 }
 
 /**
@@ -835,6 +880,9 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     marks = viz(colors.inset.light)
   }
   Object.assign(colors, marks)
+  // Last, so every accent, series and text color above is the default's and only surfaces move.
+  if ((config.surfaces ?? 'default') === 'bright')
+    brighten(colors, NEUTRAL_PRESETS[config.neutral], floors.mark)
 
   const mix: DerivedV3['mix'] = { ...INK_MIX_PCT }
   if (floors.input !== null) {
@@ -860,5 +908,12 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     ])
   }
 
-  return { accent: config.accent.toLowerCase(), contrast, colors, mix, tint }
+  return {
+    accent: config.accent.toLowerCase(),
+    contrast,
+    surfaces: config.surfaces ?? 'default',
+    colors,
+    mix,
+    tint,
+  }
 }

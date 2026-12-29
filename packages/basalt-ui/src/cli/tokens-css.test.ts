@@ -96,6 +96,15 @@ describe('tokens:css', () => {
     )
   })
 
+  it('--surfaces bright retunes the surfaces, and default emits the stock sheet', () => {
+    expect(body(['--surfaces', 'bright'])).toBe(
+      expected({ version: VERSION, config: { surfaces: 'bright' } }),
+    )
+    expect(body(['--surfaces', 'bright'])).toContain('--basalt-inset: #f1f1f5;')
+    const stock = body(['--surfaces', 'default']).split('\n').slice(2)
+    expect(stock).toEqual(body([]).split('\n').slice(2))
+  })
+
   it('--vibrancy takes a negative level in the = form', () => {
     expect(body(['--vibrancy=-2'])).toBe(expected({ version: VERSION, config: { vibrancy: -2 } }))
   })
@@ -126,6 +135,7 @@ describe('tokens:css', () => {
     [['--neutral', 'warm'], '--neutral'],
     [['--vibrancy', '9'], '--vibrancy'],
     [['--vibrancy', '1.5'], '--vibrancy'],
+    [['--surfaces', 'white'], '--surfaces'],
     [['--format', 'yaml'], '--format'],
     [['--accent'], '--accent needs a value'],
   ])('rejects %j, naming %s', (flags, named) => {

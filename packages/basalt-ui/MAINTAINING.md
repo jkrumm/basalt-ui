@@ -204,8 +204,10 @@ Three tiers: **palette data** (pure data, zero React/DOM) → **`--basalt-*` CSS
   palette hex** — retune the config or the calibrated constants. `derive.ts`/`hct.ts` are themselves
   exempt from the `raw-hex` guard because they ARE the source. Structural, non-derived tokens
   (shadows, the overlay surface, dividers, the raw hue ramps) stay hand-authored.
-- **An app's derive config is one accent seed, a neutral preset and vibrancy** (`DeriveV3Config`:
-  `--accent`, `--neutral`, `--vibrancy`), and never a second config surface. Font stacks go through
+- **An app's derive config is one accent seed, a neutral preset, vibrancy and a surface set**
+  (`DeriveV3Config`: `--accent`, `--neutral`, `--vibrancy`, `--surfaces default|bright`), and never a
+  second config surface. `bright` moves surface roles only, never an accent, series or text color
+  (`bright-surfaces.test.ts`). Font stacks go through
   `fonts:css`. Radius has no knob and density is the `data-density` attribute.
 - **Keep the `--basalt-` prefix.** Renaming it costs every consumer and buys nothing.
 - **Series color is consumer data.** `BASALT.series` is not in the framework: an app declares its own in
