@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`FieldsetLegend` keeps the fieldset''s gap to the first field again.'
-time: 2026-12-29T09:47:01.235587+01:00
-custom:
-    Issues: "12783"

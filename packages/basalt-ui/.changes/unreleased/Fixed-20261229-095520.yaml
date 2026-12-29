@@ -1,5 +1,0 @@
-kind: Fixed
-body: An open Sheet, Dialog, Lightbox, WizardDialog or Peek no longer adds a second banner landmark beside the page's header (axe landmark-no-duplicate-banner and landmark-unique).
-time: 2026-12-29T09:55:20.651898+01:00
-custom:
-    Issues: "12787"

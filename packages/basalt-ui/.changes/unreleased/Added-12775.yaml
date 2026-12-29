@@ -1,5 +1,0 @@
-kind: Added
-body: "A flat `RowList` row now takes an area `below` it, a `lead` text, a `secondAct` button, `actNote` words before the buttons, `disabled` on an act, `data` attributes and, alongside `href`, an `onClick` that gets the click event. A failed picture offers a retry, and `label` names an untitled list."
-time: 2026-12-29T08:14:32.919Z
-custom:
-    Issues: "12775"
