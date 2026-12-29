@@ -8,6 +8,7 @@
  * - `ff-kinds`: one `FormField` of every control kind, a long label, description and error each;
  * - `ff-clean`: a field with no error yet, the empty live region;
  * - `ff-hidden`: a field with a `labelHidden` label, as tall as its control;
+ * - `ff-fieldset`: a `Fieldset` with a legend over two row fields;
  * - `ff-swatch`: a `SwatchPicker` in a field: packed to its own four columns, not the field's width.
  */
 import { createRoot } from 'react-dom/client'
@@ -17,6 +18,7 @@ import { memoryHandle } from '../../../src/controls/control-view.handles'
 import { FormField } from '../../../src/controls/form-field'
 import { FormRow } from '../../../src/controls/form-row'
 import { Checkbox } from '../../../src/ui/checkbox'
+import { Fieldset, FieldsetLegend } from '../../../src/ui/field'
 import { Input } from '../../../src/ui/input'
 import { NumberField } from '../../../src/ui/number-field'
 import { Select } from '../../../src/ui/select'
@@ -98,6 +100,17 @@ function Fixture(): ReactElement {
         <FormField label="Email" description={LONG_HELP} field={fieldLike('')}>
           {(bind) => <Input {...bind} />}
         </FormField>
+      </Frame>
+      <Frame testid="ff-fieldset" width="w-[24rem]">
+        <Fieldset>
+          <FieldsetLegend>Light on the start screen</FieldsetLegend>
+          <FormField label="Kitchen" layout="row" field={fieldLike(false)}>
+            {(bind) => <Switch {...bind} />}
+          </FormField>
+          <FormField label="Hall" layout="row" field={fieldLike(true)}>
+            {(bind) => <Switch {...bind} />}
+          </FormField>
+        </Fieldset>
       </Frame>
       <Frame testid="ff-hidden" width="w-[9rem]">
         <FormField label="Language" labelHidden control={pref}>

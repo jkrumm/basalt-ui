@@ -149,6 +149,31 @@ layout('FormField and FormRow', () => {
         expect(result.clipped).toBe(0)
       })
 
+      test('a legend keeps the fieldset gap to the first child, and still names the group', async () => {
+        const page = await open(viewport)
+        const spaces = await page.raw.evaluate(() =>
+          [
+            '[data-testid="ff-fieldset"] [data-slot="field-set"]',
+            '[data-testid="ff-wide"] [data-slot="field-set"]',
+          ].map((selector) => {
+            const set = document.querySelector<HTMLElement>(selector)!
+            const [legend, ...rest] = [...set.children].map((el) => el.getBoundingClientRect())
+            return {
+              gap: parseFloat(getComputedStyle(set).rowGap),
+              toFirst: rest[0]!.top - legend!.bottom,
+              between: rest[1] === undefined ? null : rest[1].top - rest[0]!.bottom,
+            }
+          }),
+        )
+        for (const space of spaces) {
+          expect(space.gap).toBeGreaterThan(0)
+          expect(space.toFirst).toBeCloseTo(space.gap, 0)
+          if (space.between !== null) expect(space.toFirst).toBeCloseTo(space.between, 0)
+        }
+        const named = page.raw.getByRole('group', { name: 'Light on the start screen' })
+        expect(await named.count()).toBe(1)
+      })
+
       test('a hidden label takes no room: the field is as tall as its control', async () => {
         const page = await open(viewport)
         const heights = await page.raw.evaluate(() => {
