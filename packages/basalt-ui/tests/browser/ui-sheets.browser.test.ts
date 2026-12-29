@@ -43,6 +43,30 @@ const openViolations = async (page: LayoutPage): Promise<string[]> => {
   ).map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.html).join(' | ')}`)
 }
 
+/** The sheet's box once its top has stopped moving: a snapped sheet springs to half after the open, and `settle` (two frames) reads it mid-spring. */
+const restedSheet = (page: LayoutPage) =>
+  page.raw.evaluate(
+    (sel) =>
+      new Promise<{ top: number; bottom: number; vh: number }>((resolve) => {
+        let last = -1
+        let still = 0
+        let frames = 0
+        const tick = () => {
+          const r = document.querySelector(sel)!.getBoundingClientRect()
+          still = r.top === last ? still + 1 : 0
+          last = r.top
+          frames++
+          // at rest: the top holds ten frames inside the half band the test asserts; the frame cap ends a sheet that never gets there, and the assertions then fail
+          const atHalf = r.top > innerHeight * 0.4 && r.top < innerHeight * 0.6
+          if ((still >= 10 && atHalf) || frames > 600)
+            resolve({ top: r.top, bottom: r.bottom, vh: innerHeight })
+          else requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      }),
+    '[data-name="sheet-content"]',
+  )
+
 describe('list overlays on a phone', () => {
   describe('390 coarse: one motion, one height', () => {
     const MENU_TRIGGER = '[data-testid="us-menu"] button'
@@ -636,11 +660,7 @@ describe('list overlays on a phone', () => {
 
       await page.raw.tap('[data-testid="us-dock-tall"] button')
       await page.raw.waitForSelector(SHEET)
-      await page.settle()
-      const tall = await page.raw.evaluate(() => {
-        const r = document.querySelector('[data-name="sheet-content"]')!.getBoundingClientRect()
-        return { top: r.top, bottom: r.bottom, vh: innerHeight }
-      })
+      const tall = await restedSheet(page)
       expect(tall.top).toBeGreaterThan(tall.vh * 0.4)
       expect(tall.top).toBeLessThan(tall.vh * 0.6)
       // a snapped sheet is 90dvh tall and rests with its top at half, so its foot is past the viewport
