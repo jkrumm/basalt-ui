@@ -157,9 +157,17 @@ msgstr "Open order value"
 msgid "Proposed"
 msgstr "Proposed"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Filter chips"
+msgstr "Filter chips"
+
 #: src/routes/kit/frames.tsx
 msgid "Budget $2,000"
 msgstr "Budget $2,000"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Read again"
+msgstr "Read again"
 
 #: src/routes/kit/controls.tsx
 msgid "Table"
@@ -318,6 +326,10 @@ msgstr "Medium"
 #: src/routes/kit/-account-panes.tsx
 msgid "Low stock"
 msgstr "Low stock"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Toast"
+msgstr "Toast"
 
 #: src/routes/kit/looks.tsx
 msgid "Replenishment"
@@ -505,6 +517,10 @@ msgstr "SLOs"
 msgid "Live"
 msgstr "Live"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Done"
+msgstr "Done"
+
 #: src/routes/kit/prospects.tsx
 msgid "Intent"
 msgstr "Intent"
@@ -566,6 +582,10 @@ msgstr "None"
 msgid "Weeks start on Monday"
 msgstr "Weeks start on Monday"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Waits"
+msgstr "Waits"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "The queue of the session"
 msgstr "The queue of the session"
@@ -581,6 +601,14 @@ msgstr "A row opens its record; previous and next step through the rows"
 #: src/routes/kit/overlays.tsx
 msgid "Duplicate"
 msgstr "Duplicate"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Write a message"
+msgstr "Write a message"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Connection"
+msgstr "Connection"
 
 #: src/routes/kit/projects.tsx
 msgid "Flat"
@@ -605,6 +633,10 @@ msgstr "oldest finding raised"
 #: src/routes/kit/overlays.tsx
 msgid "Note {n}"
 msgstr "Note {n}"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Show a toast"
+msgstr "Show a toast"
 
 #: src/routes/kit/frames.tsx
 msgid "New campaign"
@@ -694,6 +726,10 @@ msgstr "The edits are lost."
 msgctxt "purchase order"
 msgid "Open"
 msgstr "Open"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Sent"
+msgstr "Sent"
 
 #: src/routes/kit/prospects.tsx
 msgid "Day"
@@ -973,6 +1009,10 @@ msgstr "Accounts due for renewal or at risk, with who owns the call"
 msgid "Partner stores"
 msgstr "Partner stores"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Asks you"
+msgstr "Asks you"
+
 #: src/routes/kit/cells.tsx
 msgid "Own cells"
 msgstr "Own cells"
@@ -1012,6 +1052,10 @@ msgstr "Move to"
 #: src/routes/kit/controls.tsx
 msgid "Page controls"
 msgstr "Page controls"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "At work"
+msgstr "At work"
 
 #: src/routes/kit/tree.tsx
 msgid "Package"
@@ -1241,6 +1285,10 @@ msgstr "Cycle"
 msgid "Alert line"
 msgstr "Alert line"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "The sign offers what can be done about it."
+msgstr "The sign offers what can be done about it."
+
 #: src/routes/kit/projects.tsx
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "Leads running in the project, of the seats the host admits now."
@@ -1329,6 +1377,7 @@ msgstr "Budget left"
 msgid "Orders per week"
 msgstr "Orders per week"
 
+#: src/routes/kit/chat-foot.tsx
 #: src/routes/kit/looks.tsx
 msgid "State"
 msgstr "State"
@@ -1413,6 +1462,10 @@ msgstr "Archived"
 msgid "Modified"
 msgstr "Modified"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Load the page again"
+msgstr "Load the page again"
+
 #: src/routes/kit/frames.tsx
 msgid "Floor to top bid"
 msgstr "Floor to top bid"
@@ -1433,6 +1486,10 @@ msgstr "Events"
 #: src/routes/kit/frames.tsx
 msgid "High 2.650 ETH on Aug 8"
 msgstr "High 2.650 ETH on Aug 8"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Centred, above the writing box."
+msgstr "Centred, above the writing box."
 
 #: src/routes/kit/avatars.tsx
 msgid "Image fails"
@@ -1643,6 +1700,10 @@ msgstr "No company matches these filters."
 msgid "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
 msgstr "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Message"
+msgstr "Message"
+
 #: src/routes/kit/controls.tsx
 msgid "Last 90 days"
 msgstr "Last 90 days"
@@ -1831,3 +1892,7 @@ msgstr "A change in configuration"
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
 msgstr "Menu"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Loose toggles with a count each; one or several chosen, and they wrap."
+msgstr "Loose toggles with a count each; one or several chosen, and they wrap."

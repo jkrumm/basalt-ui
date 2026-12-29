@@ -157,9 +157,17 @@ msgstr "Offener Bestellwert"
 msgid "Proposed"
 msgstr "Vorschlag"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Filter chips"
+msgstr "Filterchips"
+
 #: src/routes/kit/frames.tsx
 msgid "Budget $2,000"
 msgstr "Budget $2,000"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Read again"
+msgstr "Erneut lesen"
 
 #: src/routes/kit/controls.tsx
 msgid "Table"
@@ -318,6 +326,10 @@ msgstr "Mittel"
 #: src/routes/kit/-account-panes.tsx
 msgid "Low stock"
 msgstr "Niedriger Bestand"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Toast"
+msgstr "Toast"
 
 #: src/routes/kit/looks.tsx
 msgid "Replenishment"
@@ -505,6 +517,10 @@ msgstr "SLOs"
 msgid "Live"
 msgstr "Live"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Done"
+msgstr "Fertig"
+
 #: src/routes/kit/prospects.tsx
 msgid "Intent"
 msgstr "Absicht"
@@ -566,6 +582,10 @@ msgstr "Keine"
 msgid "Weeks start on Monday"
 msgstr "Wochen beginnen am Montag"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Waits"
+msgstr "Wartet"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "The queue of the session"
 msgstr "Die Warteschlange der Sitzung"
@@ -581,6 +601,14 @@ msgstr "Eine Zeile öffnet ihren Datensatz; zurück und weiter blättern durch d
 #: src/routes/kit/overlays.tsx
 msgid "Duplicate"
 msgstr "Duplizieren"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Write a message"
+msgstr "Nachricht schreiben"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Connection"
+msgstr "Verbindung"
 
 #: src/routes/kit/projects.tsx
 msgid "Flat"
@@ -605,6 +633,10 @@ msgstr "ältester gemeldeter Befund"
 #: src/routes/kit/overlays.tsx
 msgid "Note {n}"
 msgstr "Notiz {n}"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Show a toast"
+msgstr "Toast anzeigen"
 
 #: src/routes/kit/frames.tsx
 msgid "New campaign"
@@ -694,6 +726,10 @@ msgstr "Die Änderungen gehen verloren."
 msgctxt "purchase order"
 msgid "Open"
 msgstr "Offen"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Sent"
+msgstr "Gesendet"
 
 #: src/routes/kit/prospects.tsx
 msgid "Day"
@@ -973,6 +1009,10 @@ msgstr "Konten, die zur Verlängerung anstehen oder gefährdet sind, samt Verant
 msgid "Partner stores"
 msgstr "Partnergeschäfte"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Asks you"
+msgstr "Fragt Sie"
+
 #: src/routes/kit/cells.tsx
 msgid "Own cells"
 msgstr "Eigene Zellen"
@@ -1012,6 +1052,10 @@ msgstr "Verschieben nach"
 #: src/routes/kit/controls.tsx
 msgid "Page controls"
 msgstr "Seitensteuerung"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "At work"
+msgstr "In Arbeit"
 
 #: src/routes/kit/tree.tsx
 msgid "Package"
@@ -1241,6 +1285,10 @@ msgstr "Zyklus"
 msgid "Alert line"
 msgstr "Alarmlinie"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "The sign offers what can be done about it."
+msgstr "Die Anzeige bietet an, was sich dagegen tun lässt."
+
 #: src/routes/kit/projects.tsx
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "Leads, die im Projekt laufen, von den Plätzen, die der Host derzeit zulässt."
@@ -1329,6 +1377,7 @@ msgstr "Budget übrig"
 msgid "Orders per week"
 msgstr "Bestellungen pro Woche"
 
+#: src/routes/kit/chat-foot.tsx
 #: src/routes/kit/looks.tsx
 msgid "State"
 msgstr "Status"
@@ -1413,6 +1462,10 @@ msgstr "Archiviert"
 msgid "Modified"
 msgstr "Geändert"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Load the page again"
+msgstr "Seite neu laden"
+
 #: src/routes/kit/frames.tsx
 msgid "Floor to top bid"
 msgstr "Mindestpreis bis Höchstgebot"
@@ -1433,6 +1486,10 @@ msgstr "Ereignisse"
 #: src/routes/kit/frames.tsx
 msgid "High 2.650 ETH on Aug 8"
 msgstr "Hoch 2,650 ETH am 8. Aug."
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Centred, above the writing box."
+msgstr "Zentriert, über dem Schreibfeld."
 
 #: src/routes/kit/avatars.tsx
 msgid "Image fails"
@@ -1643,6 +1700,10 @@ msgstr "Kein Unternehmen passt zu diesen Filtern."
 msgid "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
 msgstr "Überlappende Gesichter, mit einem Ring in dem Untergrund, auf dem sie liegen, und einem +N für die übrigen."
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Message"
+msgstr "Nachricht"
+
 #: src/routes/kit/controls.tsx
 msgid "Last 90 days"
 msgstr "Letzte 90 Tage"
@@ -1831,3 +1892,7 @@ msgstr "Eine Änderung in der Konfiguration"
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
 msgstr "Menü"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Loose toggles with a count each; one or several chosen, and they wrap."
+msgstr "Lose Umschalter mit je einer Anzahl; einer oder mehrere sind gewählt, und sie brechen um."

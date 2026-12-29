@@ -307,6 +307,10 @@ msgstr "Iniciar sesión"
 msgid "Receivables"
 msgstr "Cuentas por cobrar"
 
+#: src/demo/all-pages.ts
+msgid "Chat foot"
+msgstr "Pie del chat"
+
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/routes/overview.tsx
 msgid "Overview"
@@ -1649,6 +1653,10 @@ msgstr "Cuentas como árbol en una página de registro."
 #: src/demo/cbbi.ts
 msgid "near a bottom"
 msgstr "cerca de un mínimo"
+
+#: src/demo/all-pages.ts
+msgid "Filter chips, a connection sign with acts and a toast above the writing box."
+msgstr "Chips de filtro, un indicador de conexión con acciones y un toast encima del cuadro de escritura."
 
 #: src/cycle/shell-6/overview-page.tsx
 msgid "The next call will fail. Refresh to see it."

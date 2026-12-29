@@ -307,6 +307,10 @@ msgstr "登录"
 msgid "Receivables"
 msgstr "应收账款"
 
+#: src/demo/all-pages.ts
+msgid "Chat foot"
+msgstr "聊天底部"
+
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/routes/overview.tsx
 msgid "Overview"
@@ -1649,6 +1653,10 @@ msgstr "记录页面中以树形展示的账户。"
 #: src/demo/cbbi.ts
 msgid "near a bottom"
 msgstr "接近底部"
+
+#: src/demo/all-pages.ts
+msgid "Filter chips, a connection sign with acts and a toast above the writing box."
+msgstr "筛选标签、带操作的连接指示器，以及输入框上方的轻提示。"
 
 #: src/cycle/shell-6/overview-page.tsx
 msgid "The next call will fail. Refresh to see it."

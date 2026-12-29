@@ -307,6 +307,10 @@ msgstr "Sign in"
 msgid "Receivables"
 msgstr "Receivables"
 
+#: src/demo/all-pages.ts
+msgid "Chat foot"
+msgstr "Chat foot"
+
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/routes/overview.tsx
 msgid "Overview"
@@ -1649,6 +1653,10 @@ msgstr "Accounts as a tree on a record page."
 #: src/demo/cbbi.ts
 msgid "near a bottom"
 msgstr "near a bottom"
+
+#: src/demo/all-pages.ts
+msgid "Filter chips, a connection sign with acts and a toast above the writing box."
+msgstr "Filter chips, a connection sign with acts and a toast above the writing box."
 
 #: src/cycle/shell-6/overview-page.tsx
 msgid "The next call will fail. Refresh to see it."

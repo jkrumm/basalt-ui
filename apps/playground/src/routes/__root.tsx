@@ -58,6 +58,9 @@ const OWN_FRAME_PATHS = ['/kit/panel-rail']
 /** The fixture page that draws the shell's top layout (`routes/kit/top-layout.tsx`), reached by URL. */
 const TOP_LAYOUT_PATH = '/kit/top-layout'
 
+/** The page with a writing box at its foot: its toasts stand centred above the box. */
+const CHAT_FOOT_PATH = '/kit/chat-foot'
+
 /** The app's data connection, read where it renders so the strip re-renders alone. */
 function ConnectionStatus(): ReactElement {
   return <ConnectionIndicator connection={useConnection()} />
@@ -114,6 +117,7 @@ function RootLayout() {
   })
   // The top-layout fixture: the same nav drawn in the header, for as long as its page is open.
   const top = useRouterState({ select: (s) => s.location.pathname === TOP_LAYOUT_PATH })
+  const chatFoot = useRouterState({ select: (s) => s.location.pathname === CHAT_FOOT_PATH })
   const [paletteOpen, setPaletteOpen] = useState(false)
   // a page that shows how the palette presents itself asks the one palette to open
   useEffect(() => onPaletteRequest(() => setPaletteOpen(true)), [])
@@ -176,7 +180,7 @@ function RootLayout() {
       <Outlet />
       <PeekLayer />
       <OverlayHost overlays={OVERLAYS} />
-      <ToastHost />
+      <ToastHost position={chatFoot ? 'bottom-center' : 'bottom-right'} />
       <CommandPalette
         commands={COMMANDS}
         sources={PALETTE_SOURCES}
