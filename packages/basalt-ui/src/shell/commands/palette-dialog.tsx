@@ -22,6 +22,7 @@ import { inFlow } from '../../core/in-flow'
 import { PopupFrame, SuggestController } from '../../core/list/popup'
 import { actionEnabled, actionReason } from '../../core/action'
 import type { Action } from '../../core/action'
+import type { ActionRun } from '../../core/action-run-context'
 import { REASON_BUTTON, ReasonTip } from '../../core/reason-tip'
 import { readLabel } from '../../core/label'
 import { useLocale } from '../../core/use-locale'
@@ -71,6 +72,8 @@ type CommandPaletteViewProps = Pick<
   /** The `Page area` focus was in when the palette opened. */
   area: string | undefined
   railDrawn: boolean
+  /** The scope's `run`: an act with `confirm` asks first, on a row's button and on Mod+Enter alike. */
+  run: ActionRun
 }
 
 export function CommandPaletteView({
@@ -79,6 +82,7 @@ export function CommandPaletteView({
   runnable,
   area,
   railDrawn,
+  run,
   rank = defaultRank,
   placeholder,
   present,
@@ -151,7 +155,7 @@ export function CommandPaletteView({
     setOpen(false)
     queueMicrotask(() => {
       if (action.href !== undefined) openResult(router, action.href)
-      else void action.run()
+      else run(action, undefined)
     })
   }
 

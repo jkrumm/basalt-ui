@@ -1,0 +1,5 @@
+kind: Fixed
+body: A result's trailing action with `confirm` now asks first, from its button and from Mod+Enter, as it does on every other door.
+time: 2026-12-29T07:13:19.249199+01:00
+custom:
+    Issues: "12720"
