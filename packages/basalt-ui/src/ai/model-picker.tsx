@@ -13,7 +13,7 @@ import { cn } from '../core/cn'
 import { Combobox, ComboboxInput, ComboboxTrigger } from '../core/list/combobox'
 import { OptionListBody, useListRoot } from '../core/list/engine'
 import { flatOptions, isGroup } from '../core/list/options'
-import type { ListItems, ListOption, ListSource } from '../core/list/options'
+import type { ListItems, ListOption, ListSource, ProposedOption } from '../core/list/options'
 import { defaultRank } from '../core/list/rank'
 import type { RankFn } from '../core/list/rank'
 import { ai } from '../core/messages/ai'
@@ -156,7 +156,7 @@ function Note({ children }: { children: string }): ReactElement {
 }
 
 function markItems(items: ListItems<string>, proposed: ModelProposal): ListItems<string> {
-  const mark = (option: ListOption<string>): ListOption<string> =>
+  const mark = (option: ListOption<string>): ListOption<string> & ProposedOption =>
     option.value === proposed.value ? { ...option, proposal: proposed.label } : option
   return items.map((item) =>
     isGroup(item) ? { ...item, options: item.options.map(mark) } : mark(item),
