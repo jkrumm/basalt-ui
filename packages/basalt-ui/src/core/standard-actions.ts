@@ -3,8 +3,8 @@
  * them by hand: Open, Open in new tab, Copy link, Copy value, Pin or Unpin, Hide, Close others. A
  * field that is absent draws no item.
  */
-import { actionEnabled } from './action'
-import type { Action } from './action'
+import { confirmText } from './action'
+import type { Action, ConfirmText } from './action'
 import { writeClipboard } from './clipboard'
 import type { menu } from './messages/menu'
 import type { common } from './messages/common'
@@ -84,7 +84,17 @@ export function elementTarget(
   return { open: () => element.click(), ...(url !== undefined && { url }) }
 }
 
-/** A record's actions as actions on no record, so one menu draws them beside the standard items. */
+/**
+ * A record's actions as actions on no record, its `enabled` reason and `confirm` kept, so one menu
+ * draws them beside the standard items and the palette takes them as its acts.
+ *
+ * @useWhen a place takes actions on no record (`CommandPalette actions`) and you hold a record's list
+ * @neverWhen the place takes the record itself (a table's row actions, `ActionFoot`)
+ * @instead ActionFoot
+ *
+ * @example
+ * <CommandPalette actions={{ label: 'This change', actions: bindActions(acts, change) }} />
+ */
 export function bindActions<R>(actions: readonly Action<R>[], record: R): Action[] {
   return actions.map((action): Action => {
     const { id, label, icon, chord, destructive } = action
@@ -94,10 +104,28 @@ export function bindActions<R>(actions: readonly Action<R>[], record: R): Action
       icon,
       chord,
       destructive,
-      enabled: () => actionEnabled(action, record),
+      toChat: action.toChat,
+      note: () => action.note?.(record),
+      // Its own answer, so a reason survives the binding; `loading` stays its own field.
+      enabled: () => action.enabled?.(record) ?? true,
       loading: () => action.loading?.(record) === true,
     }
-    const { href, run } = action
-    return href === undefined ? { ...base, run: () => run(record) } : { ...base, href }
+    if (action.href !== undefined) return { ...base, href: action.href }
+    const { run, confirm } = action
+    return {
+      ...base,
+      run: () => run(record),
+      ...(confirm !== undefined && {
+        confirm: {
+          title: () => confirmText(confirm.title, record),
+          ...(confirm.description !== undefined && {
+            description: () => confirmText(confirm.description as ConfirmText<R>, record),
+          }),
+          ...(confirm.label !== undefined && {
+            label: () => confirmText(confirm.label as ConfirmText<R>, record),
+          }),
+        },
+      }),
+    }
   })
 }

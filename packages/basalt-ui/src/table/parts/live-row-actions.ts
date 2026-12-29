@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef } from 'react'
 import type { RefObject } from 'react'
-import { actionEnabled } from '../../core/action'
+import { actionEnabled, actionReason } from '../../core/action'
 import type { ActionRun } from '../../core/action-run'
 import type { Action } from '../../core/action'
 import { bindLiveActions, lastPageTarget, registerLiveActions } from '../../core/live-actions'
@@ -75,9 +75,12 @@ export function useLiveRowActions<T>(model: TableModel<T>, run: ActionRun): void
       icon: action.icon,
       chord: action.chord,
       destructive: action.destructive,
+      toChat: action.toChat,
+      note: (row) => now(action.id)?.note?.(row),
       enabled: (row) => {
         const current = now(action.id)
-        return current !== undefined && actionEnabled(current, row)
+        if (current === undefined) return false
+        return actionReason(current, row) ?? actionEnabled(current, row)
       },
       ...(action.href !== undefined
         ? { href: action.href }

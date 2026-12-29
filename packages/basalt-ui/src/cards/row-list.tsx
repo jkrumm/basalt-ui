@@ -19,7 +19,8 @@ import type { EnterDelay } from '../core/enter'
 import { useMessages } from '../core/messages/use-messages'
 import { lists } from '../core/messages/lists'
 import { FrameHeadBand } from '../core/frame-head'
-import { actionEnabled } from '../core/action'
+import { actionEnabled, actionReason } from '../core/action'
+import { REASON_BUTTON, ReasonTip } from '../core/reason-tip'
 import { useActionRunScope } from '../core/action-run'
 import { readLabel } from '../core/label'
 import { useLocale } from '../core/use-locale'
@@ -287,33 +288,40 @@ function RowButtons({
     <span data-slot="row-list-actions" className="flex shrink-0 items-center">
       {dialog}
       {actions.map((action) => {
-        const { id, label, icon: Icon, href, run, destructive, loading, enabled } = action
+        const { id, label, icon: Icon, href, destructive, loading } = action
         const name = readLabel(label, locale)
-        const live = actionEnabled(
-          { id, label, run, enabled, loading } as Action<RowListItem>,
-          item,
-        )
-        const link = href === undefined ? {} : { render: <AppLink href={href} /> }
+        const reason = actionReason(action, item)
+        const live = actionEnabled(action, item)
+        const link =
+          href === undefined || reason !== undefined ? {} : { render: <AppLink href={href} /> }
         return (
-          <Button
-            key={id}
-            variant="ghost"
-            size="sm"
-            shape="icon"
-            aria-label={name}
-            title={name}
-            disabled={!live}
-            loading={loading?.(item) === true}
-            onClick={(event) => {
-              // The row's own click is the focus pin: a button is not a click on the row.
-              event.stopPropagation()
-              ask(action, item)
-            }}
-            {...(destructive === true && { className: 'text-bad' })}
-            {...link}
-          >
-            {Icon !== undefined && <Icon />}
-          </Button>
+          <ReasonTip key={id} title={name} reason={reason}>
+            {(describe) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                shape="icon"
+                aria-label={name}
+                {...(reason === undefined
+                  ? {
+                      title: name,
+                      disabled: !live,
+                      ...(destructive === true && { className: 'text-bad' }),
+                    }
+                  : REASON_BUTTON)}
+                {...describe}
+                loading={loading?.(item) === true}
+                onClick={(event) => {
+                  // The row's own click is the focus pin: a button is not a click on the row.
+                  event.stopPropagation()
+                  if (reason === undefined) ask(action, item)
+                }}
+                {...link}
+              >
+                {Icon !== undefined && <Icon />}
+              </Button>
+            )}
+          </ReasonTip>
         )
       })}
     </span>

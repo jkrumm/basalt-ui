@@ -70,9 +70,19 @@ type Mount = {
   area?: string
   onOpenChange?: CommandPaletteProps['onOpenChange']
   present?: CommandPaletteProps['present']
+  actions?: CommandPaletteProps['actions']
 }
 
-async function mountShell({ commands, layout, rank, body, area, onOpenChange, present }: Mount) {
+async function mountShell({
+  commands,
+  layout,
+  rank,
+  body,
+  area,
+  onOpenChange,
+  present,
+  actions,
+}: Mount) {
   const root = createRootRoute({
     component: () => (
       <AppShell nav={NAV} brand={{ name: 'Basalt' }} {...(layout !== undefined && { layout })}>
@@ -82,6 +92,7 @@ async function mountShell({ commands, layout, rank, body, area, onOpenChange, pr
           {...(rank !== undefined && { rank })}
           {...(onOpenChange !== undefined && { onOpenChange })}
           {...(present !== undefined && { present })}
+          {...(actions !== undefined && { actions })}
         />
       </AppShell>
     ),
@@ -276,6 +287,22 @@ describe('palette', () => {
     deploy: { label: 'Deploy now', chord: 'Mod+J', group: 'Ops', run: () => {} },
     secret: { label: 'Secret', listed: false, run: () => {} },
     off: { label: 'Off', enabled: () => false, run: () => {} },
+  })
+
+  test("the ? list shows the chords of the app's own acts", async () => {
+    await mountShell({
+      commands: defineCommands({}),
+      actions: {
+        label: 'This change',
+        actions: [{ id: 'build', label: 'Build it next', chord: 'Mod+E', run: () => {} }],
+      },
+    })
+    press('?')
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="shortcut-overlay"]')?.textContent).toContain(
+        'Build it next',
+      ),
+    )
   })
 
   test('singleKeys: false leaves ? unbound and Mod+K still opens the palette', async () => {
@@ -716,5 +743,52 @@ describe('live actions and the palette scope', () => {
     )
     press('u', { mod: true })
     expect(onKey).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('one list of acts in the palette', () => {
+  test('is the first group; an act with a reason stays, grey, and Enter leaves it alone', async () => {
+    const build = mock(() => undefined)
+    const stop = mock(() => undefined)
+    await mountShell({
+      commands: defineCommands({}),
+      actions: {
+        label: 'This change',
+        actions: [
+          {
+            id: 'build',
+            label: 'Build it next',
+            enabled: () => 'It is already being built',
+            run: build,
+          },
+          { id: 'stop', label: 'Stop the change', chord: 'Mod+E', run: stop },
+        ],
+      },
+    })
+    press('k', { mod: true })
+    const input = await waitFor(() => screen.getByRole('combobox', { name: 'Search commands' }))
+    const row = await waitFor(() => screen.getByRole('option', { name: /Build it next/ }))
+    expect(row.getAttribute('aria-disabled')).toBe('true')
+    expect(row.textContent).toContain('It is already being built')
+    await waitFor(() => expect(row.hasAttribute('data-highlighted')).toBe(true))
+    press('Enter', { target: input })
+    expect(build).not.toHaveBeenCalled()
+    expect(screen.queryByRole('combobox', { name: 'Search commands' })).not.toBeNull()
+    press('ArrowDown', { target: input })
+    press('Enter', { target: input })
+    await waitFor(() => expect(stop).toHaveBeenCalledTimes(1))
+  })
+
+  test("binds each act's chord", async () => {
+    const stop = mock(() => undefined)
+    await mountShell({
+      commands: defineCommands({}),
+      actions: {
+        label: 'This change',
+        actions: [{ id: 'stop', label: 'Stop', chord: 'Mod+E', run: stop }],
+      },
+    })
+    press('e', { mod: true })
+    expect(stop).toHaveBeenCalledTimes(1)
   })
 })

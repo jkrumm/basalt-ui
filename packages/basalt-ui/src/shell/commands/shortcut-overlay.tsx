@@ -7,6 +7,8 @@ import { appShortcuts } from './bindings'
 import type { AppShortcut } from './bindings'
 import { ChordKeys } from '../../core/chord-keys'
 import type { CommandSet } from './define-commands'
+import type { ActionRun } from '../../core/action-run-context'
+import type { PaletteActions } from './palette-types'
 import { useRunnable } from './runnable'
 import { shortcutGroups } from './shortcut-rows'
 import { commandLabel, groupName, shortcutsName } from './define-commands'
@@ -23,7 +25,14 @@ import { shell } from '../../core/messages/shell'
  * (`?`, never in a text field) toggles it. Internal: it is not a public export, so an app cannot
  * mount the palette and forget the list.
  */
-export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactElement {
+export function ShortcutOverlay({
+  commands,
+  actions,
+}: {
+  commands: CommandSet
+  /** `CommandPalette actions`: their chords are bound, so they are listed. */
+  actions?: (PaletteActions & { run: ActionRun }) | undefined
+}): ReactElement {
   const t = useMessages(shell, common)
   const [open, setOpen] = useState(false)
   const [area, setArea] = useState<string | undefined>(undefined)
@@ -39,7 +48,7 @@ export function ShortcutOverlay({ commands }: { commands: CommandSet }): ReactEl
 
   useEffect(() => commands.bind({ toggleShortcuts: () => setOpen((was) => !was) }), [commands])
 
-  const runnable = useRunnable(commands)
+  const runnable = useRunnable(commands, actions)
   const groups = open ? shortcutGroups([...runnable, ...keys], area) : []
 
   return (

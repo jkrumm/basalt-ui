@@ -1,4 +1,4 @@
-import { use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { use, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ComponentType, KeyboardEvent, ReactElement, RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import { CardEditing } from '../core/card-editing'
@@ -22,7 +22,8 @@ import { Card } from '../ui/card'
 import { RichTooltip } from '../core/rich-tooltip'
 import type { CardChip, KanbanCardProps } from './contract'
 import { kanbanActions, withoutReplaced } from './kanban-actions'
-import { actionEnabled, isSubmenu } from '../core/action'
+import { actionEnabled, actionReason, isSubmenu } from '../core/action'
+import { ReasonTip } from '../core/reason-tip'
 import { ActionRunScope, useActionRun } from '../core/action-run'
 import type { Action, MenuEntry } from '../core/action'
 import { StatusMark } from './stat-card-parts'
@@ -59,7 +60,7 @@ function assertAppMenu(empty: boolean): void {
 }
 
 const BUTTON =
-  'relative inline-flex size-7 shrink-0 items-center justify-center rounded-chip border-0 bg-secondary p-0 text-muted-foreground no-underline shadow-raised hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:size-11 forced-colors:border forced-colors:border-current disabled:opacity-50'
+  'relative inline-flex size-7 shrink-0 items-center justify-center rounded-chip border-0 bg-secondary p-0 text-muted-foreground no-underline shadow-raised hover:text-foreground focus-ring after:absolute after:inset-0 pointer-coarse:size-11 forced-colors:border forced-colors:border-current disabled:opacity-50 aria-disabled:opacity-50'
 
 /** A loading action reads busy to assistive tech, as the card head's buttons do. */
 const busy = (action: Action): true | undefined =>
@@ -135,6 +136,7 @@ function CardMenu({
   if (only !== undefined) {
     const name = t('kanban.actionFor', readLabel(only.label, locale), title)
     const live = actionEnabled(only, undefined)
+    const reason = actionReason(only, undefined)
     // A link that is not live is the disabled button: an anchor would still follow.
     if ('href' in only && live) {
       return (
@@ -149,17 +151,24 @@ function CardMenu({
       )
     }
     return (
-      <button
-        type="button"
-        data-slot="kanban-menu"
-        aria-label={name}
-        aria-busy={busy(only)}
-        disabled={!live}
-        onClick={() => run(only, undefined)}
-        className={cn(BUTTON, 'z-1')}
-      >
-        <Glyph kind="arrow" />
-      </button>
+      <ReasonTip title={name} reason={reason}>
+        {(describe) => (
+          <button
+            type="button"
+            data-slot="kanban-menu"
+            aria-label={name}
+            aria-busy={busy(only)}
+            {...(reason === undefined ? { disabled: !live } : { 'aria-disabled': true })}
+            {...describe}
+            onClick={() => {
+              if (live) run(only, undefined)
+            }}
+            className={cn(BUTTON, 'z-1')}
+          >
+            <Glyph kind="arrow" />
+          </button>
+        )}
+      </ReasonTip>
     )
   }
 
@@ -212,6 +221,8 @@ function PrimaryAction({
   )
   const name = t('kanban.actionFor', label, title)
   const live = actionEnabled(action, undefined)
+  const reason = actionReason(action, undefined)
+  const whyId = useId()
   const control =
     'href' in action && live ? (
       <AppLink
@@ -231,8 +242,12 @@ function PrimaryAction({
         aria-label={name}
         aria-pressed={done ? true : undefined}
         aria-busy={busy(action)}
-        disabled={!live}
-        onClick={() => run(action, undefined)}
+        {...(reason === undefined
+          ? { disabled: !live }
+          : { 'aria-disabled': true, 'aria-describedby': whyId })}
+        onClick={() => {
+          if (live) run(action, undefined)
+        }}
         className={className}
       >
         {glyph}
@@ -240,7 +255,14 @@ function PrimaryAction({
     )
   return (
     <div className="shrink-0">
-      <RichTooltip title={label}>{control}</RichTooltip>
+      <RichTooltip title={label} {...(reason !== undefined && { description: reason })}>
+        {control}
+      </RichTooltip>
+      {reason !== undefined && (
+        <span id={whyId} hidden>
+          {reason}
+        </span>
+      )}
     </div>
   )
 }

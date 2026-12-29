@@ -10,7 +10,13 @@ import { isInAppPath, safeUrl } from '../../core/url'
 import { targetHref } from '../../router/nav-target'
 import type { PaletteResult, PaletteSource } from './palette-types'
 
-export type { PaletteGroup, PaletteResult, PaletteRow, PaletteSource } from './palette-types'
+export type {
+  PaletteActions,
+  PaletteGroup,
+  PaletteResult,
+  PaletteRow,
+  PaletteSource,
+} from './palette-types'
 
 /**
  * A row as the palette draws it: a source's result, or a remembered one, whose `to` is the path the

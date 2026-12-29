@@ -651,6 +651,7 @@ export const zhHans: BasaltMessages = {
   'common.open': '打开',
   'common.onThisPage': '本页内容',
   'common.moreActions': '更多操作',
+  'common.sentToChat': '发送到聊天',
   'common.closePanel': '关闭面板',
   'common.offline': '你已离线。网络恢复后将继续加载。',
   'common.refreshFailed': '刷新失败，当前显示之前的数据。',

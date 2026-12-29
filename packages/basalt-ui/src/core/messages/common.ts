@@ -74,6 +74,7 @@ export type CommonMessages = Record<
   | 'common.open'
   | 'common.onThisPage'
   | 'common.moreActions'
+  | 'common.sentToChat'
   | 'common.closePanel'
   | 'common.offline'
   | 'common.refreshFailed'
@@ -163,6 +164,7 @@ export const common = {
   'common.open': 'Open',
   'common.onThisPage': 'On this page',
   'common.moreActions': 'More actions',
+  'common.sentToChat': 'Sent to a chat',
   'common.closePanel': 'Close panel',
   'common.offline': 'You are offline. This loads when the connection is back.',
   'common.refreshFailed': 'Could not refresh. Showing earlier data.',

@@ -4,6 +4,7 @@
  * chord into the webview as a key event; `CommandPalette` then runs the command exactly as a typed
  * key would. The `accelerator` only displays, so the menu never owns a second key map.
  */
+import { actionEnabled } from '../core/action'
 import { readLabel } from '../core/label'
 import { RECORD_NEXT, RECORD_PREVIOUS, commandLabel } from './commands/define-commands'
 import type { BasaltMessages } from '../core/messages/index'
@@ -131,7 +132,7 @@ export function toMenuTemplate<T extends CommandMap>(
       }),
       chord: entry.chord,
       accelerator: accelerator(entry.chord),
-      enabled: entry.enabled?.() !== false,
+      enabled: actionEnabled(entry, undefined),
     })
   }
   return items

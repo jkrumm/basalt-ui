@@ -3,13 +3,15 @@
  * action that carries a tick. It is imported by the lazily loaded popup alone, so a table, a tree or a
  * nav that draws `actionMenuItems` pays nothing for the submenu or the checkbox row.
  */
+import { cn } from './cn'
 import { confirmsComposition } from './commit-key'
 import { foldText } from './list/rank'
 import { Fragment, use, useId, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
-import { actionEnabled, isSubmenu } from './action'
+import { actionEnabled, actionNote, actionReason, isSubmenu } from './action'
 import type { CheckedAction, MenuEntry, SubmenuAction } from './action'
-import { actionMenuItems } from './action-menu-items'
+import { actionMenuItems, underMore } from './action-menu-items'
+import { useActionLine } from './action-reason'
 import { useActionRun } from './action-run-context'
 import { AppLink } from './link'
 import type { LinkHref } from './ports'
@@ -37,32 +39,53 @@ function ticked(entry: MenuEntry): entry is CheckedAction & { checked: boolean }
  * list, filterable where the entry asks for it.
  */
 export function entryMenuItems(entries: readonly MenuEntry[], options: Options): ReactNode {
+  return underMore(entryRows(entries, options))
+}
+
+/** The rows with no fold: a submenu's choices are one list to pick from, all of them in it. */
+function entryRows(entries: readonly MenuEntry[], options: Options): ReactElement[] {
   return entries.map((entry): ReactElement => {
     if (isSubmenu(entry)) return <EntrySubmenu key={entry.id} entry={entry} options={options} />
-    if (ticked(entry)) {
-      const Icon = entry.icon
-      return (
-        <MenuCheckboxItem
-          key={entry.id}
-          disabled={!actionEnabled(entry, undefined)}
-          aria-busy={entry.loading?.(undefined) === true || undefined}
-          checked={entry.checked === true}
-          closeOnClick
-          {...(entry.href !== undefined && { render: <AppLink href={entry.href} /> })}
-          onCheckedChange={() => {
-            options.after?.()
-            void entry.run?.()
-          }}
-        >
-          <span className="min-w-0 flex-1 truncate">
-            <LabelText label={entry.label} />
-          </span>
-          {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-        </MenuCheckboxItem>
-      )
-    }
+    if (ticked(entry)) return <TickedItem key={entry.id} entry={entry} options={options} />
     return <Fragment key={entry.id}>{actionMenuItems([entry], undefined, options)}</Fragment>
   })
+}
+
+function TickedItem({ entry, options }: { entry: CheckedAction; options: Options }): ReactElement {
+  const Icon = entry.icon
+  const reason = actionReason(entry, undefined)
+  const line = actionNote(entry, undefined)
+  const { names, lines, sign } = useActionLine({
+    line,
+    reason: reason !== undefined,
+    toChat: entry.toChat,
+  })
+  const label = <LabelText label={entry.label} />
+  return (
+    <MenuCheckboxItem
+      {...names}
+      {...(reason === undefined
+        ? { disabled: !actionEnabled(entry, undefined), closeOnClick: true }
+        : {
+            'aria-disabled': true,
+            closeOnClick: false,
+            className: 'text-muted-foreground',
+          })}
+      aria-busy={entry.loading?.(undefined) === true || undefined}
+      checked={entry.checked === true}
+      {...(entry.href !== undefined &&
+        reason === undefined && { render: <AppLink href={entry.href} /> })}
+      onCheckedChange={() => {
+        if (reason !== undefined) return
+        options.after?.()
+        void entry.run?.()
+      }}
+    >
+      {line === undefined ? <span className="min-w-0 flex-1 truncate">{label}</span> : lines(label)}
+      {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
+      {sign}
+    </MenuCheckboxItem>
+  )
 }
 
 function EntrySubmenu({
@@ -80,7 +103,36 @@ function EntrySubmenu({
   }
   if (entry.search === true || entry.onCreate !== undefined)
     return <SearchSubmenu {...row} entry={entry} options={options} />
-  return <MenuSub {...row}>{entryMenuItems(entry.items, options)}</MenuSub>
+  return <MenuSub {...row}>{entryRows(entry.items, options)}</MenuSub>
+}
+
+/** One entry's row in a filtered submenu. */
+function SearchEntry({ item, row }: { item: CheckedAction; row: SearchRow }): ReactElement {
+  const Icon = item.icon
+  const reason = actionReason(item, undefined)
+  const line = actionNote(item, undefined)
+  const { names, lines, sign } = useActionLine({
+    line,
+    reason: reason !== undefined,
+    toChat: item.toChat,
+  })
+  const label = <LabelText label={item.label} />
+  return (
+    <SearchItem
+      names={names}
+      checked={item.checked}
+      destructive={reason === undefined ? item.destructive : undefined}
+      busy={item.loading?.(undefined)}
+      href={reason === undefined ? item.href : undefined}
+      row={row}
+      muted={reason !== undefined}
+    >
+      {line === undefined ? <span className="min-w-0 flex-1 truncate">{label}</span> : lines(label)}
+      {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
+      {sign}
+      {ticked(item) && item.checked === true && <CheckMark />}
+    </SearchItem>
+  )
 }
 
 /** One row of the filtered list; the field keeps the focus, so it is highlighted and never focused. */
@@ -98,8 +150,13 @@ function SearchItem({
   busy,
   href,
   row,
+  names,
+  muted,
   children,
 }: {
+  /** The ids that name a row with a reason, and describe it. */
+  names?: { 'aria-labelledby'?: string; 'aria-describedby'?: string } | undefined
+  muted?: boolean | undefined
   /** Set for a row that shows a tick. */
   checked?: boolean | undefined
   destructive?: boolean | undefined
@@ -112,11 +169,13 @@ function SearchItem({
     id: row.id,
     role: checked === undefined ? 'menuitem' : 'menuitemcheckbox',
     ...(checked !== undefined && { 'aria-checked': checked }),
-    ...(row.disabled && { 'aria-disabled': true, 'data-disabled': '' }),
+    ...names,
+    // A row with a reason keeps its full ink for the reason: grey, not faded.
+    ...(row.disabled && { 'aria-disabled': true, ...(muted !== true && { 'data-disabled': '' }) }),
     ...(busy === true && { 'aria-busy': true }),
     ...(row.highlighted && { 'data-highlighted': '' }),
     'data-name': 'menu-search-item',
-    className: menuItemVariants({ destructive }),
+    className: cn(menuItemVariants({ destructive }), muted === true && 'text-muted-foreground'),
     // the field keeps the focus: a press on a row must not take it
     onMouseDown: (event: MouseEvent) => event.preventDefault(),
     onPointerMove: row.onPoint,
@@ -253,31 +312,18 @@ function SearchList({
         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- rows of a menu are grouped by role; a fieldset is for form fields
         role="group"
         aria-label={label}
-        className="mt-1 max-h-64 w-56 overflow-y-auto in-data-[present=sheet]:h-80 in-data-[present=sheet]:max-h-[50dvh] in-data-[present=sheet]:w-full"
+        className="mt-1 max-h-64 w-full overflow-y-auto in-data-[present=sheet]:h-80 in-data-[present=sheet]:max-h-[50dvh]"
       >
-        {found.map((item, index) => {
-          const Icon = item.icon
-          const disabled = !actionEnabled(item, undefined)
-          return (
-            <SearchItem
-              key={item.id}
-              checked={item.checked}
-              destructive={item.destructive}
-              busy={item.loading?.(undefined)}
-              href={item.href}
-              row={row(index, disabled, () => {
-                if (ticked(item)) void item.run?.()
-                else run(item, undefined)
-              })}
-            >
-              <span className="min-w-0 flex-1 truncate">
-                <LabelText label={item.label} />
-              </span>
-              {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-              {ticked(item) && item.checked === true && <CheckMark />}
-            </SearchItem>
-          )
-        })}
+        {found.map((item, index) => (
+          <SearchEntry
+            key={item.id}
+            item={item}
+            row={row(index, !actionEnabled(item, undefined), () => {
+              if (ticked(item)) void item.run?.()
+              else run(item, undefined)
+            })}
+          />
+        ))}
         {creatable && (
           <SearchItem row={row(found.length, false, () => void onCreate(text, undefined))}>
             <span className="min-w-0 flex-1 truncate">{t('combobox.create', text)}</span>

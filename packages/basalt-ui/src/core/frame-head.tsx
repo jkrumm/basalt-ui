@@ -15,7 +15,7 @@ import { useEffect, useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Badge } from '../ui/badge'
 import type { Action } from './action'
-import { actionEnabled } from './action'
+import { actionEnabled, actionReason } from './action'
 import { useActionRun } from './action-run-context'
 import { readLabel } from './label'
 import { useLocale } from './use-locale'
@@ -101,6 +101,8 @@ export function BadgeChip({ badge }: { badge: FrameBadge }): ReactElement {
 
 const TOOL =
   'relative inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-ctrl border-0 text-xs font-medium whitespace-nowrap no-underline focus-ring forced-colors:border forced-colors:border-current after:absolute after:inset-0 pointer-coarse:after:-inset-2 disabled:pointer-events-none disabled:opacity-50'
+const WHY =
+  'pointer-events-none invisible absolute end-0 top-full z-3 mt-1 w-max max-w-56 rounded-ctrl border border-border bg-popover px-2 py-1 text-xs font-normal whitespace-normal text-foreground shadow-raised peer-hover:visible peer-focus-visible:visible'
 const SECONDARY = 'bg-secondary text-foreground shadow-raised hover:bg-accent'
 const PRIMARY = 'bg-primary text-primary-foreground hover:bg-primary/90'
 const PRESSED = 'aria-pressed:bg-selected aria-pressed:text-foreground aria-pressed:shadow-none'
@@ -141,6 +143,8 @@ function ButtonTool({ action }: { action: HeadButton }): ReactElement {
   const text = readLabel(action.label, useLocale())
   const content = <ToolContent icon={action.icon} label={text} iconOnly={iconOnly} />
   const label = iconOnly ? text : undefined
+  const reason = actionReason(action as Action, undefined)
+  const whyId = useId()
   // A link that is not live is the disabled button: an anchor would still follow.
   if (action.href !== undefined && live)
     return (
@@ -153,19 +157,34 @@ function ButtonTool({ action }: { action: HeadButton }): ReactElement {
         {content}
       </AppLink>
     )
-  return (
+  const button = (
     <button
       type="button"
       data-slot="card-action"
       aria-label={label}
-      title={label}
+      title={reason === undefined ? label : undefined}
       aria-busy={action.loading?.() === true || undefined}
-      disabled={!live}
-      className={className}
-      onClick={() => run(action as Action, undefined)}
+      {...(reason === undefined
+        ? { disabled: !live }
+        : { 'aria-disabled': true, 'aria-describedby': whyId })}
+      className={cn(className, reason !== undefined && 'peer aria-disabled:opacity-50')}
+      onClick={() => {
+        if (reason === undefined) run(action as Action, undefined)
+      }}
     >
       {content}
     </button>
+  )
+  if (reason === undefined) return button
+  // A reason keeps the button in the tab order, its tip shown on hover and on focus. Drawn by style
+  // alone: a card head carries no tooltip code.
+  return (
+    <span className="relative inline-flex">
+      {button}
+      <span id={whyId} role="tooltip" className={WHY}>
+        {reason}
+      </span>
+    </span>
   )
 }
 

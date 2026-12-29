@@ -5,7 +5,8 @@
  */
 import { useEffect, useId, useRef, useState } from 'react'
 import { useCoarsePointer } from '../common/use-media-query'
-import { actionEnabled } from '../core/action'
+import { actionEnabled, actionReason } from '../core/action'
+import { REASON_BUTTON, ReasonTip } from '../core/reason-tip'
 import { useActionRunScope } from '../core/action-run'
 import type { Action } from '../core/action'
 import type {
@@ -309,6 +310,7 @@ function MailRow({
       }
     : {}
   const pulled = sideOf(drag)
+  const pulledReason = pulled === undefined ? undefined : actionReason(pulled.action, item)
   const t = useMessages(lists, common)
   const numbers = useFormat()
   const { locale } = useIntl()
@@ -506,18 +508,28 @@ function MailRow({
         >
           {actions.slice(0, 3).map((action) => {
             const Icon = action.icon
+            const name = readLabel(action.label, locale)
+            const reason = actionReason(action, item)
             return (
-              <Button
-                key={action.id}
-                variant="ghost"
-                size="sm"
-                shape="icon"
-                aria-label={readLabel(action.label, locale)}
-                disabled={!actionEnabled(action, item)}
-                onClick={() => run(action, item)}
-              >
-                <Icon aria-hidden="true" className="size-icon" />
-              </Button>
+              <ReasonTip key={action.id} title={name} reason={reason}>
+                {(describe) => (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    shape="icon"
+                    aria-label={name}
+                    {...(reason === undefined
+                      ? {
+                          disabled: !actionEnabled(action, item),
+                          onClick: () => run(action, item),
+                        }
+                      : REASON_BUTTON)}
+                    {...describe}
+                  >
+                    <Icon aria-hidden="true" className="size-icon" />
+                  </Button>
+                )}
+              </ReasonTip>
             )
           })}
         </span>
@@ -545,14 +557,23 @@ function MailRow({
           }
           className={cn(
             'absolute inset-0 flex items-center gap-2 px-4 text-sm text-foreground',
-            pulled.tone === undefined
-              ? 'bg-accent data-armed:bg-brand/15'
-              : UNDERLAY_TONE[pulled.tone],
+            pulledReason !== undefined
+              ? 'bg-accent text-muted-foreground'
+              : pulled.tone === undefined
+                ? 'bg-accent data-armed:bg-brand/15'
+                : UNDERLAY_TONE[pulled.tone],
             drag > 0 ? 'justify-start' : 'justify-end',
           )}
         >
           <pulled.action.icon className="size-icon" />
-          {readLabel(pulled.action.label, locale)}
+          {pulledReason === undefined ? (
+            readLabel(pulled.action.label, locale)
+          ) : (
+            <span className="flex min-w-0 flex-col">
+              {readLabel(pulled.action.label, locale)}
+              <span className="text-xs">{pulledReason}</span>
+            </span>
+          )}
         </div>
       )}
       {row}

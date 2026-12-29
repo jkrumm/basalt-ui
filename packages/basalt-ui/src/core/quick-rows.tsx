@@ -4,9 +4,9 @@
  * tooltip), and the arrow keys move inside a row. It is drawn by the popup that loads lazily, so a card
  * with no open pays nothing for it.
  */
-import { Fragment } from 'react'
+import { Fragment, useId } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
-import { actionEnabled } from './action'
+import { actionEnabled, actionReason } from './action'
 import type { Action } from './action'
 import { useActionRun } from './action-run-context'
 import { cn } from './cn'
@@ -65,11 +65,16 @@ function QuickButton({ action, after }: { action: Action; after: () => void }): 
   const run = useActionRun()
   const label = readLabel(action.label, locale)
   const Icon = action.icon
+  const reason = actionReason(action, undefined)
+  const describedBy = useId()
   const common = {
     'aria-label': label,
-    destructive: action.destructive,
-    disabled: !actionEnabled(action, undefined),
-    className: 'size-8 shrink-0 justify-center p-0 pointer-coarse:size-11',
+    destructive: reason === undefined ? action.destructive : undefined,
+    ...(reason === undefined && { disabled: !actionEnabled(action, undefined) }),
+    className: cn(
+      'size-8 shrink-0 justify-center p-0 pointer-coarse:size-11',
+      reason !== undefined && 'text-muted-foreground',
+    ),
   }
   const content =
     Icon === undefined ? (
@@ -78,8 +83,21 @@ function QuickButton({ action, after }: { action: Action; after: () => void }): 
       <Icon aria-hidden="true" size={16} />
     )
   return (
-    <RichTooltip title={label}>
-      {action.href !== undefined ? (
+    <RichTooltip title={label} {...(reason !== undefined && { description: reason })}>
+      {reason !== undefined ? (
+        <MenuItem
+          {...common}
+          aria-disabled="true"
+          aria-describedby={describedBy}
+          closeOnClick={false}
+          onClick={(event) => event.preventDefault()}
+        >
+          {content}
+          <span id={describedBy} hidden>
+            {reason}
+          </span>
+        </MenuItem>
+      ) : action.href !== undefined ? (
         <MenuItem {...common} render={<AppLink href={action.href} />}>
           {content}
         </MenuItem>
@@ -115,7 +133,7 @@ export function QuickRows({
             <div
               role="presentation"
               data-slot="quick-row"
-              className={cn('flex items-center gap-1 px-1 pb-1')}
+              className={cn('flex flex-wrap items-center gap-1 px-1 pb-1')}
               onKeyDown={rowKeys}
             >
               {row.actions.map((action) => (

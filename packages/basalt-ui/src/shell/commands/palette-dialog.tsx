@@ -17,12 +17,17 @@ import { Dialog, DialogContent } from '../../ui/dialog'
 import { useSheetPresent } from '../../ui/overlay-presenter'
 import { OptionListBody, useListHighlight, useOptionList } from '../../core/list/engine'
 import { flatOptions, isGroup } from '../../core/list/options'
-import type { ListGroup, ListItems, ListOption } from '../../core/list/options'
+import type { ListGroup, ListItems, ListOption, UnavailableOption } from '../../core/list/options'
 import { inFlow } from '../../core/in-flow'
 import { PopupFrame, SuggestController } from '../../core/list/popup'
+import { actionEnabled, actionReason } from '../../core/action'
 import type { Action } from '../../core/action'
+import { REASON_BUTTON, ReasonTip } from '../../core/reason-tip'
+import { readLabel } from '../../core/label'
+import { useLocale } from '../../core/use-locale'
 import { isApplePlatform } from '../../core/chord'
 import { ChordKeys } from '../../core/chord-keys'
+import { ChatSign } from '../../core/chat-sign'
 import { LabelText } from '../../core/label-text'
 import { Marked } from '../../core/marked'
 import type { CommandPaletteProps } from './command-palette'
@@ -100,7 +105,7 @@ export function CommandPaletteView({
     const listed = runnable.filter(
       (item) =>
         item.listed !== false &&
-        item.enabled?.() !== false &&
+        (item.enabled?.() !== false || item.reason?.() !== undefined) &&
         (item.area === undefined || item.area === area) &&
         (item.id !== SHELL_TOGGLE_RAIL || railDrawn),
     )
@@ -115,6 +120,8 @@ export function CommandPaletteView({
   }, [open, runnable, area, railDrawn, rank, query, t])
 
   const choose = (item: PaletteItem): void => {
+    // A row with a reason stays where it is: nothing runs and the palette stays open.
+    if (item.reason?.() !== undefined) return
     setOpen(false)
     queueMicrotask(() => void item.run())
   }
@@ -140,7 +147,7 @@ export function CommandPaletteView({
   }
 
   const runAction = (action: Action): void => {
-    if (action.enabled?.() === false) return
+    if (!actionEnabled(action, undefined)) return
     setOpen(false)
     queueMicrotask(() => {
       if (action.href !== undefined) openResult(router, action.href)
@@ -291,13 +298,22 @@ export function CommandPaletteView({
                   trailing={(option) => {
                     const record = records.get(option.value)
                     const command = record === undefined ? byId.get(option.value) : undefined
-                    const steps = command?.steps ?? []
+                    // A chord that does nothing now is not printed.
+                    const steps = command?.reason?.() === undefined ? (command?.steps ?? []) : []
+                    const chord = steps.length > 0 ? <ChordKeys steps={steps} /> : undefined
                     return (
                       <RowTrailing
                         actions={record?.row.actions}
                         reference={
                           record?.row.reference ??
-                          (steps.length > 0 ? <ChordKeys steps={steps} /> : undefined)
+                          (command?.toChat === true ? (
+                            <>
+                              <ChatSign />
+                              {chord}
+                            </>
+                          ) : (
+                            chord
+                          ))
                         }
                         kind={record === undefined ? command?.kind : record.row.kind}
                         referenceColumn={referenceColumn}
@@ -400,18 +416,7 @@ function RowTrailing({
   return (
     <>
       {actions?.map((action) => (
-        <Button
-          key={action.id}
-          variant="ghost"
-          size="sm"
-          tabIndex={-1}
-          onClick={(event) => {
-            event.stopPropagation()
-            onAction(action)
-          }}
-        >
-          <LabelText label={action.label} />
-        </Button>
+        <RowAction key={action.id} action={action} onAction={onAction} />
       ))}
       {referenceColumn ? (
         <span
@@ -443,6 +448,37 @@ function RowTrailing({
   )
 }
 
+/** One of a result's trailing buttons; with a reason it is grey, its reason in its tip. */
+function RowAction({
+  action,
+  onAction,
+}: {
+  action: Action
+  onAction: (action: Action) => void
+}): ReactElement {
+  const locale = useLocale()
+  const reason = actionReason(action, undefined)
+  return (
+    <ReasonTip title={readLabel(action.label, locale)} reason={reason}>
+      {(describe) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          tabIndex={-1}
+          {...(reason !== undefined && REASON_BUTTON)}
+          {...describe}
+          onClick={(event) => {
+            event.stopPropagation()
+            onAction(action)
+          }}
+        >
+          <LabelText label={action.label} />
+        </Button>
+      )}
+    </ReasonTip>
+  )
+}
+
 /**
  * The palette's ranked rows as list items: one group per `group`, placed where the rank first
  * reaches it, so the best match's group leads; rows with no group form one loose run the same way.
@@ -450,9 +486,13 @@ function RowTrailing({
 function toListItems(rows: readonly PaletteItem[]): ListItems<string> {
   const runs = new Map<string | undefined, ListOption<string>[]>()
   for (const item of rows) {
-    const option: ListOption<string> = {
+    const reason = item.reason?.()
+    const line = reason ?? item.note?.()
+    const option: ListOption<string> & UnavailableOption = {
       value: item.id,
       label: item.label,
+      ...(line !== undefined && { description: line }),
+      ...(reason !== undefined && { unavailable: true }),
       ...(item.icon !== undefined && { icon: item.icon }),
       ...(item.keywords !== undefined && { keywords: item.keywords }),
     }

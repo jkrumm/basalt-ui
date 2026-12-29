@@ -6,7 +6,7 @@
  * and the shell meet here without importing each other, and a table with no shell registers into
  * a set nobody reads.
  */
-import { actionEnabled } from './action'
+import { actionEnabled, actionReason } from './action'
 import type { Action } from './action'
 import type { LazyLabel } from './label'
 import type { IconComponent, NavTarget } from './ports'
@@ -24,6 +24,12 @@ export type LiveAction = {
   readonly destructive?: boolean | undefined
   /** True while the part has a record and the action is enabled for it. Read at the key press. */
   readonly live: () => boolean
+  /** Why it cannot be done on the record now, where its `enabled` says why. */
+  readonly reason: () => string | undefined
+  /** The action's second line on the record (`Action.note`). */
+  readonly note?: (() => string | undefined) | undefined
+  /** `Action.toChat`: the row carries the sign. */
+  readonly toChat?: boolean | undefined
   /** Runs the action on the record, or hands back the link it opens. */
   readonly perform: () => { href: string | NavTarget } | undefined
 }
@@ -121,9 +127,18 @@ export function bindLiveActions<R>(options: {
     icon: action.icon,
     chord: action.chord,
     destructive: action.destructive,
+    toChat: action.toChat,
+    note: () => {
+      const record = subject()
+      return record === undefined ? undefined : action.note?.(record)
+    },
     live: () => {
       const record = subject()
       return record !== undefined && actionEnabled(action, record)
+    },
+    reason: () => {
+      const record = subject()
+      return record === undefined ? undefined : actionReason(action, record)
     },
     perform: () => {
       const record = subject()

@@ -36,6 +36,16 @@ export type PaletteGroup = {
   rows: readonly PaletteRow[]
 }
 
+/**
+ * The acts of the thing in view, the same list its row menu and panel foot take: the palette's
+ * first group. A record's actions come bound to it with `bindActions(actions, record)`.
+ */
+export type PaletteActions = {
+  /** The group heading. */
+  label: string
+  actions: readonly Action[]
+}
+
 /** A place the palette searches records in. */
 export type PaletteSource = {
   /** Stable: keys the recents in storage. */

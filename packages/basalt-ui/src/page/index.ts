@@ -61,6 +61,8 @@ export type { FavoriteEntry, FavoriteInput, FavoritesStore } from './contract'
 export { asideDockQuery, resolveAsideDocking } from './core/docking'
 export type { AsideDock, AsideDocking, AsideDockingInput } from './core/docking'
 export { widthStore } from './core/panel-store'
+export { ActionFoot } from './action-foot'
+export type { ActionFootProps } from './action-foot'
 export { Peek } from './peek'
 export type { PeekProps } from './peek'
 export type {

@@ -667,6 +667,7 @@ export const de: BasaltMessages = {
   'common.open': 'Öffnen',
   'common.onThisPage': 'Auf dieser Seite',
   'common.moreActions': 'Weitere Aktionen',
+  'common.sentToChat': 'Wird an einen Chat gesendet',
   'common.closePanel': 'Bereich schließen',
   'common.offline': 'Du bist offline. Sobald die Verbindung zurück ist, wird geladen.',
   'common.refreshFailed': 'Nicht aktualisiert. Ältere Daten werden angezeigt.',
