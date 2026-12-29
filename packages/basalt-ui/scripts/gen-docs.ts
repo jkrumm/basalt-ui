@@ -26,6 +26,7 @@ import { SURFACES } from '../src/surfaces'
 import { checkExport, formatExportDoc } from './docs-format'
 import type { ExportInfo, ExportJsdoc } from './docs-format'
 import { isEjectPath } from './export-keys'
+import { firstParagraph } from './first-paragraph'
 import { createProgram } from './source-program'
 import { PLAYGROUND_WAIVER } from './recipe-waiver'
 import { BUILTIN_NAMES, namesIn } from '../src/cli/docs/signature-names'
@@ -227,21 +228,6 @@ function slotsIn(checker: ts.TypeChecker, node: ts.Node, part: string): string[]
   }
   visit(node)
   return [...slots].toSorted()
-}
-
-/**
- * The first paragraph of a summary: the text up to the first blank line outside a code fence, so a
- * fenced example that holds a blank line stays whole.
- */
-export const firstParagraph = (text: string): string => {
-  const kept: string[] = []
-  let fenced = false
-  for (const line of text.trim().split('\n')) {
-    if (/^\s*(?:```|~~~)/.test(line)) fenced = !fenced
-    if (!fenced && line.trim() === '') break
-    kept.push(line)
-  }
-  return kept.join('\n').trim()
 }
 
 /** The JSDoc an export carries, or null when it has none of the three parts. */

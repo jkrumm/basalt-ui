@@ -1,0 +1,5 @@
+kind: Fixed
+body: A generated primitive doc keeps a summary's fenced example whole, blank line and all, instead of cutting it short.
+time: 2026-12-29T15:38:10.884005+01:00
+custom:
+    Issues: "12867"

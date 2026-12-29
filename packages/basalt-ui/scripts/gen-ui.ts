@@ -25,6 +25,7 @@ import { SURFACES } from '../src/surfaces'
 import { checkExport, formatExportDoc } from './docs-format'
 import type { ExportJsdoc } from './docs-format'
 import { compilerOptions, kebab, signatureOf } from './gen-docs'
+import { firstParagraph } from './first-paragraph'
 import { createProgram } from './source-program'
 import { SUBPATH_REQUIRED_PEERS } from './surface-gates'
 
@@ -256,12 +257,6 @@ function readParts(r: Reader, node: ts.Expression): Pick<UiModule, 'parts' | 'ui
 
 /** Every `data-slot` a module's parts carry, once each: two parts may share one of UI SDK's. */
 const slotsOf = (m: UiModule): string[] => [...new Set(m.parts.map((p) => p.slot))]
-
-const firstParagraph = (text: string): string =>
-  text
-    .trim()
-    .split(/\n\s*\n/)[0]!
-    .trim()
 
 /** The summary and routing tags of the module's primary export, or null without a JSDoc. */
 function jsdocOf(node: ts.Node): ExportJsdoc | null {

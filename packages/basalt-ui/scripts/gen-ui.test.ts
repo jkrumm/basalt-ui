@@ -177,6 +177,16 @@ describe('a fixture package', () => {
     expect(failures).toContain('src/ui/widget.tsx: Widget: JSDoc lacks @neverWhen')
   })
 
+  test('a fenced example in a summary with a blank line stays whole in the doc', () => {
+    const fenced = WIDGET.replace(
+      ' * A widget.\n',
+      ' * A widget:\n * ```tsx\n * const a = 1\n *\n * const b = 2\n * ```\n *\n * A second paragraph.\n',
+    )
+    const doc = generate(fixtureRoots(fixture({ widget: fenced }))).get('docs/widget.md')!
+    expect(doc).toContain('```tsx\nconst a = 1\n\nconst b = 2\n```')
+    expect(doc).not.toContain('A second paragraph.')
+  })
+
   test('drift in a cva table fails --check until it is regenerated', () => {
     const dir = fixture({ widget: WIDGET })
     expect(runCli(dir).exitCode).toBe(0)

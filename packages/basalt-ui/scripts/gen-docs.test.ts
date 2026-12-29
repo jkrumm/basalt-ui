@@ -14,7 +14,6 @@ import { join } from 'node:path'
 import {
   checkDocs,
   fixtureRoots,
-  firstParagraph,
   generate,
   kebab,
   readBaseline,
@@ -22,6 +21,7 @@ import {
   REAL_ROOTS,
   writeDocs,
 } from './gen-docs'
+import { firstParagraph } from './first-paragraph'
 
 // Every check here compiles subpaths through the TypeScript API; the whole tree takes about 5.5 s on an
 // idle host, which is over bun's 5 s default.
