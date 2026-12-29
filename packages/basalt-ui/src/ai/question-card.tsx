@@ -32,6 +32,16 @@ export type QuestionCardProps = {
   proposed: string
   /** A last row for the person's own words. Default true. */
   ownWords?: boolean | undefined
+  /**
+   * The own words the matter starts with, read when the card mounts or the matter changes. Words
+   * here choose the own row, so Enter sends them and not the proposal.
+   */
+  defaultOwnText?: string | undefined
+  /**
+   * The own words after every keystroke, so an app keeps the draft per `matterId` and gives it back
+   * as `defaultOwnText`; drop it once the answer has arrived.
+   */
+  onDraftChange?: ((text: string) => void) | undefined
   /** What happens without an answer (`No answer: after 12 hours`). */
   unanswered?: string | undefined
   /** Several matters at once: this is number `current` of `total`, and the arrows ask for another. */
@@ -72,7 +82,8 @@ type Draft = {
  * their own words, and what happens without an answer. It takes the full width it is given, so it
  * can stand docked over a composer. While it is open, keys 1 to 4 pick an answer and Enter sends
  * it, from inside the card, or with nothing focused while it is the only open card. Several matters are stepped through; the
- * pick and the typed words reset when the matter changes.
+ * pick and the typed words reset when the matter changes. The card keeps the words only while it is
+ * mounted: an app that unmounts it keeps them with `onDraftChange` and `defaultOwnText`.
  *
  * @useWhen a model or an agent asks the person to choose, and can propose one answer
  * @neverWhen a tool call waits for a yes or a no (use ApprovalCard), or the person confirms an action of their own (use a Dialog)
@@ -91,6 +102,8 @@ export function QuestionCard({
   answers,
   proposed,
   ownWords = true,
+  defaultOwnText = '',
+  onDraftChange,
   unanswered,
   step,
   answered,
@@ -108,8 +121,8 @@ export function QuestionCard({
   const matter = matterId ?? JSON.stringify([who, question, why, unanswered, answers])
   const fresh: Draft = {
     matter,
-    pick: undefined,
-    text: '',
+    pick: ownWords && defaultOwnText !== '' ? OWN : undefined,
+    text: defaultOwnText,
     sent: false,
     failed: false,
   }
@@ -305,7 +318,10 @@ export function QuestionCard({
                   placeholder={ownLabel}
                   value={text}
                   disabled={sent}
-                  onValueChange={(value) => patch({ pick: OWN, text: value, failed: false })}
+                  onValueChange={(value) => {
+                    patch({ pick: OWN, text: value, failed: false })
+                    onDraftChange?.(value)
+                  }}
                   // A click or typing chooses it; a Tab passing through leaves the choice alone.
                   onClick={() => patch({ pick: OWN })}
                 />
