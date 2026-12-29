@@ -159,7 +159,8 @@
         "MeterTrack": "div",
         "ProgressIndicator": "div",
         "Belt": "div",
-        "ChangeMark": "button"
+        "ChangeMark": "button",
+        "SuggestInput": "div"
       }
     }
   }
