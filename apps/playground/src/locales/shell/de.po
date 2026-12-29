@@ -542,6 +542,10 @@ msgstr "Störung offen"
 msgid "Search"
 msgstr "Suche"
 
+#: src/demo/all-pages.ts
+msgid "Question card"
+msgstr "Fragekarte"
+
 #: src/demo/nav-model.tsx
 #: src/demo/start/company.tsx
 msgid "Charts"
@@ -2723,6 +2727,10 @@ msgstr "Eintrag nicht gefunden."
 #: src/routes/settings.tsx
 msgid "Deploy failed"
 msgstr "Deployment fehlgeschlagen"
+
+#: src/demo/all-pages.ts
+msgid "One matter asked of a person, with a proposed answer."
+msgstr "Ein Anliegen an eine Person, mit einer vorgeschlagenen Antwort."
 
 #: src/routes/settings.tsx
 msgid "Row height in lists and tables."

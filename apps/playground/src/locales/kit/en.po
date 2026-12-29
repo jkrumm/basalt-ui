@@ -11,6 +11,10 @@ msgstr ""
 msgid "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
 msgstr "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
 
+#: src/routes/kit/question.tsx
+msgid "Never by itself"
+msgstr "Never by itself"
+
 #: src/routes/kit/frames.tsx
 msgid "Volume"
 msgstr "Volume"
@@ -34,6 +38,10 @@ msgstr "Release notes"
 #: src/routes/kit/order.tsx
 msgid "A plan of {count} steps"
 msgstr "A plan of {count} steps"
+
+#: src/routes/kit/question.tsx
+msgid "Ask for the passkey each time?"
+msgstr "Ask for the passkey each time?"
 
 #: src/routes/kit/frames.tsx
 msgid "1 paging"
@@ -76,6 +84,10 @@ msgstr "History"
 msgid "6 marketplaces"
 msgstr "6 marketplaces"
 
+#: src/routes/kit/question.tsx
+msgid "Always"
+msgstr "Always"
+
 #: src/routes/kit/frames.tsx
 msgid "Spend this cycle"
 msgstr "Spend this cycle"
@@ -88,6 +100,10 @@ msgstr "Nothing at work"
 #: src/routes/kit/section-grid.tsx
 msgid "Deploys"
 msgstr "Deploys"
+
+#: src/routes/kit/question.tsx
+msgid "Nobody can send without it."
+msgstr "Nobody can send without it."
 
 #: src/routes/kit/tree.tsx
 msgid "{changed} changed files in the working tree"
@@ -175,6 +191,14 @@ msgstr "Insights"
 msgid "The five kinds"
 msgstr "The five kinds"
 
+#: src/routes/kit/question.tsx
+msgid "When the 12 hours are over"
+msgstr "When the 12 hours are over"
+
+#: src/routes/kit/question.tsx
+msgid "The pick stays and can be sent again."
+msgstr "The pick stays and can be sent again."
+
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
 msgstr "Stage"
@@ -230,6 +254,10 @@ msgstr "Any industry"
 #: src/routes/kit/-account-panes.tsx
 msgid "Which events reach you, and how often."
 msgstr "Which events reach you, and how often."
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
+msgstr "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
 
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
@@ -344,6 +372,10 @@ msgstr "own objective"
 msgid "Search"
 msgstr "Search"
 
+#: src/routes/kit/question.tsx
+msgid "Question card"
+msgstr "Question card"
+
 #: src/routes/kit/frames.tsx
 msgid "Edit thresholds"
 msgstr "Edit thresholds"
@@ -414,6 +446,10 @@ msgstr "SLO"
 msgid "Avg spread"
 msgstr "Avg spread"
 
+#: src/routes/kit/question.tsx
+msgid "Which of these four ways should the rebuilt chain take when two steps wait for each other and neither can start?"
+msgstr "Which of these four ways should the rebuilt chain take when two steps wait for each other and neither can start?"
+
 #: src/routes/kit/overlays.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Archive"
@@ -430,6 +466,10 @@ msgstr "Avg 2.677 ETH"
 #: src/routes/kit/overlays.tsx
 msgid "DatePicker"
 msgstr "DatePicker"
+
+#: src/routes/kit/question.tsx
+msgid "No answer by 18:00: never by itself."
+msgstr "No answer by 18:00: never by itself."
 
 #: src/routes/kit/prospects.tsx
 msgid "7D"
@@ -578,6 +618,10 @@ msgstr "Blended CPA"
 #: src/routes/kit/frames.tsx
 msgid "SLOs"
 msgstr "SLOs"
+
+#: src/routes/kit/question.tsx
+msgid "Two matters are stepped through. Inside a card, keys 1 to 4 pick an answer and Enter sends it; each answered one leaves a thin line in the talk."
+msgstr "Two matters are stepped through. Inside a card, keys 1 to 4 pick an answer and Enter sends it; each answered one leaves a thin line in the talk."
 
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/roomy.tsx
@@ -795,6 +839,10 @@ msgstr "Hygiene"
 msgid "vs last week"
 msgstr "vs last week"
 
+#: src/routes/kit/question.tsx
+msgid "Once you have answered the sender"
+msgstr "Once you have answered the sender"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "Who is at the table"
 msgstr "Who is at the table"
@@ -832,6 +880,10 @@ msgstr "Channel"
 msgid "Supplier punctuality"
 msgstr "Supplier punctuality"
 
+#: src/routes/kit/question.tsx
+msgid "Ask the two agents to agree between themselves and report which one goes first"
+msgstr "Ask the two agents to agree between themselves and report which one goes first"
+
 #: src/routes/kit/frames.tsx
 msgid "Limited"
 msgstr "Limited"
@@ -839,6 +891,10 @@ msgstr "Limited"
 #: src/routes/kit/-belt-data.ts
 msgid "Example change"
 msgstr "Example change"
+
+#: src/routes/kit/question.tsx
+msgid "Join both into one change with one review and one deploy"
+msgstr "Join both into one change with one review and one deploy"
 
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/rail-list.tsx
@@ -848,6 +904,10 @@ msgstr "Rows"
 #: src/routes/kit/overlays.tsx
 msgid "Dialog, form"
 msgstr "Dialog, form"
+
+#: src/routes/kit/question.tsx
+msgid "A picture tells the sender that you opened the mail."
+msgstr "A picture tells the sender that you opened the mail."
 
 #: src/routes/kit/cells.tsx
 msgid "Expansion"
@@ -876,6 +936,10 @@ msgstr "on the last day"
 #: src/routes/kit/tree-record.tsx
 msgid "Auto-saved"
 msgstr "Auto-saved"
+
+#: src/routes/kit/question.tsx
+msgid "Every time"
+msgstr "Every time"
 
 #: src/routes/kit/aside.tsx
 msgid "480 px"
@@ -909,6 +973,10 @@ msgstr "Checking"
 #: src/routes/kit/projects.tsx
 msgid "Queue wait"
 msgstr "Queue wait"
+
+#: src/routes/kit/question.tsx
+msgid "An answer that does not arrive"
+msgstr "An answer that does not arrive"
 
 #: src/routes/kit/frames.tsx
 msgid "Evaluated"
@@ -1104,6 +1172,10 @@ msgstr "Views in the last 14 days of the twelve most viewed photos"
 msgid "Search people"
 msgstr "Search people"
 
+#: src/routes/kit/question.tsx
+msgid "Mail in daily use asks"
+msgstr "Mail in daily use asks"
+
 #: src/routes/kit/tree-record.tsx
 msgid "Account created"
 msgstr "Account created"
@@ -1164,6 +1236,10 @@ msgstr "Four options, the check on the chosen one."
 msgid "Build it next"
 msgstr "Build it next"
 
+#: src/routes/kit/question.tsx
+msgid "May a mail load its pictures by itself?"
+msgstr "May a mail load its pictures by itself?"
+
 #: src/routes/kit/roomy.tsx
 msgid "Hover a row to read it"
 msgstr "Hover a row to read it"
@@ -1188,6 +1264,10 @@ msgstr "Package"
 #: src/routes/kit/section-grid.tsx
 msgid "Services"
 msgstr "Services"
+
+#: src/routes/kit/question.tsx
+msgid "Long texts wrap and no answer is cut."
+msgstr "Long texts wrap and no answer is cut."
 
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
@@ -1288,6 +1368,10 @@ msgstr "All collections"
 msgid "Email"
 msgstr "Email"
 
+#: src/routes/kit/question.tsx
+msgid "Start the older of the two and let the newer one wait until the older one is live"
+msgstr "Start the older of the two and let the newer one wait until the older one is live"
+
 #: src/routes/kit/looks.tsx
 msgid "value by week placed"
 msgstr "value by week placed"
@@ -1312,6 +1396,10 @@ msgstr "{0, plural, one {# vote so far} other {# votes so far}}"
 #: src/routes/kit/frames.tsx
 msgid "Edit alert"
 msgstr "Edit alert"
+
+#: src/routes/kit/question.tsx
+msgid "Docked over a composer"
+msgstr "Docked over a composer"
 
 #: src/routes/kit/cells.tsx
 #: src/routes/kit/frames.tsx
@@ -1343,6 +1431,10 @@ msgstr "Start edge"
 msgid "Size {size}"
 msgstr "Size {size}"
 
+#: src/routes/kit/question.tsx
+msgid "Stop both and file them again once the plan says which one leads"
+msgstr "Stop both and file them again once the plan says which one leads"
+
 #: src/routes/kit/top-layout.tsx
 msgid "The frame"
 msgstr "The frame"
@@ -1358,6 +1450,10 @@ msgstr "Space"
 #: src/routes/kit/frames.tsx
 msgid "-0.082 ETH past 90 days"
 msgstr "-0.082 ETH past 90 days"
+
+#: src/routes/kit/question.tsx
+msgid "No answer: after 12 hours the older one starts and the newer one waits."
+msgstr "No answer: after 12 hours the older one starts and the newer one waits."
 
 #: src/routes/kit/section-grid.tsx
 msgid "deploys today"
@@ -1398,6 +1494,10 @@ msgstr "Photo"
 #: src/routes/kit/-account-panes.tsx
 msgid "The plan the workspace is on and where invoices go."
 msgstr "The plan the workspace is on and where invoices go."
+
+#: src/routes/kit/question.tsx
+msgid "The factory asks, on behalf of the agent that rebuilds the dependency chain of every repository"
+msgstr "The factory asks, on behalf of the agent that rebuilds the dependency chain of every repository"
 
 #: src/routes/kit/projects.tsx
 msgid "{name}: shipped per 6 hours, last 7 days"
@@ -1464,6 +1564,10 @@ msgstr "Company figures"
 msgid "Going live"
 msgstr "Going live"
 
+#: src/routes/kit/question.tsx
+msgid "Four long answers"
+msgstr "Four long answers"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
 msgstr "Pickers"
@@ -1477,6 +1581,10 @@ msgstr "Billing"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "Quiet"
+
+#: src/routes/kit/question.tsx
+msgid "Sending opens for 12 hours after one unlock. Every time is safer and slower."
+msgstr "Sending opens for 12 hours after one unlock. Every time is safer and slower."
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Business, 50 seats"
@@ -1889,6 +1997,7 @@ msgid "Overlapping faces ringed in the ground they sit on, with a +N for the res
 msgstr "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
 
 #: src/routes/kit/chat-foot.tsx
+#: src/routes/kit/question.tsx
 msgid "Message"
 msgstr "Message"
 
@@ -2101,6 +2210,10 @@ msgstr "A change in configuration"
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
 msgstr "Menu"
+
+#: src/routes/kit/question.tsx
+msgid "Menus for senders and files asks"
+msgstr "Menus for senders and files asks"
 
 #: src/routes/kit/chat-foot.tsx
 msgid "Loose toggles with a count each; one or several chosen, and they wrap."

@@ -542,6 +542,10 @@ msgstr "Incident open"
 msgid "Search"
 msgstr "Search"
 
+#: src/demo/all-pages.ts
+msgid "Question card"
+msgstr "Question card"
+
 #: src/demo/nav-model.tsx
 #: src/demo/start/company.tsx
 msgid "Charts"
@@ -2723,6 +2727,10 @@ msgstr "No such entry."
 #: src/routes/settings.tsx
 msgid "Deploy failed"
 msgstr "Deploy failed"
+
+#: src/demo/all-pages.ts
+msgid "One matter asked of a person, with a proposed answer."
+msgstr "One matter asked of a person, with a proposed answer."
 
 #: src/routes/settings.tsx
 msgid "Row height in lists and tables."

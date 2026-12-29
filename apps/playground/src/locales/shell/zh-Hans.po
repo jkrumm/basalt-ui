@@ -542,6 +542,10 @@ msgstr "事件处理中"
 msgid "Search"
 msgstr "搜索"
 
+#: src/demo/all-pages.ts
+msgid "Question card"
+msgstr "提问卡片"
+
 #: src/demo/nav-model.tsx
 #: src/demo/start/company.tsx
 msgid "Charts"
@@ -2723,6 +2727,10 @@ msgstr "无此条目。"
 #: src/routes/settings.tsx
 msgid "Deploy failed"
 msgstr "部署失败"
+
+#: src/demo/all-pages.ts
+msgid "One matter asked of a person, with a proposed answer."
+msgstr "向一个人提出的一个事项，附带建议答案。"
 
 #: src/routes/settings.tsx
 msgid "Row height in lists and tables."
