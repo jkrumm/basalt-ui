@@ -27,32 +27,59 @@ const FIXTURE_DIR = join(import.meta.dirname, 'fixture')
 type Frame = Record<string, { x: number; y: number; shown: number }[]>
 type Recording = { frames: Frame[]; dropAt: number }
 
-/** Records every card's place once per frame, and the frame the drop fell in. */
+/** The id `CardSlides` gives its animations. */
+const SLIDE = 'basalt-board-slide'
+/** How far a slide moves on from one sampled frame to the next, ms. */
+const FRAME_MS = 16
+
+/**
+ * Records every card's place once per frame, and the frame the drop fell in. A slide runs on the
+ * recording's clock, one `FRAME_MS` a frame: on the wall clock a stalled frame of a loaded runner
+ * covers most of the way at once, which reads as a jump.
+ */
 const record = (page: Page): Promise<void> =>
-  page.evaluate(() => {
-    const recording: Recording = { frames: [], dropAt: -1 }
-    Object.assign(window, { recording })
-    addEventListener('drop', () => (recording.dropAt = recording.frames.length), true)
-    const sample = (): void => {
-      const frame: Frame = {}
-      for (const card of document.querySelectorAll('[data-slot="board"] [data-card-id]')) {
-        const box = card.getBoundingClientRect()
-        if (box.height === 0) continue
-        let shown = 1
-        for (let node: Element | null = card; node !== null; node = node.parentElement) {
-          shown *= Number(getComputedStyle(node).opacity)
+  page.evaluate(
+    ([slide, step]) => {
+      const played = new Map<Animation, number>()
+      const recording: Recording = { frames: [], dropAt: -1 }
+      Object.assign(window, { recording })
+      addEventListener('drop', () => (recording.dropAt = recording.frames.length), true)
+      const sample = (): void => {
+        for (const animation of document.getAnimations()) {
+          if (animation.id !== slide) continue
+          const before = played.get(animation)
+          const at = before === undefined ? 0 : before + step
+          played.set(animation, at)
+          animation.pause()
+          if (at < Number(animation.effect!.getTiming().duration)) animation.currentTime = at
+          else animation.finish()
         }
-        ;(frame[card.getAttribute('data-card-id')!] ??= []).push({ x: box.x, y: box.y, shown })
+        const frame: Frame = {}
+        for (const card of document.querySelectorAll('[data-slot="board"] [data-card-id]')) {
+          const box = card.getBoundingClientRect()
+          if (box.height === 0) continue
+          let shown = 1
+          for (let node: Element | null = card; node !== null; node = node.parentElement) {
+            shown *= Number(getComputedStyle(node).opacity)
+          }
+          ;(frame[card.getAttribute('data-card-id')!] ??= []).push({ x: box.x, y: box.y, shown })
+        }
+        recording.frames.push(frame)
+        if ((window as unknown as { recording: Recording }).recording === recording)
+          requestAnimationFrame(sample)
       }
-      recording.frames.push(frame)
-      if ((window as unknown as { recording: Recording }).recording === recording)
-        requestAnimationFrame(sample)
-    }
-    sample()
-  })
+      sample()
+    },
+    [SLIDE, FRAME_MS] as const,
+  )
 
 const read = async (page: Page): Promise<Recording> => {
   await page.waitForTimeout(800)
+  // A slow runner samples few frames in that time: every slide is played to its end.
+  await page.waitForFunction(
+    (slide) => document.getAnimations().every((animation) => animation.id !== slide),
+    SLIDE,
+  )
   return page.evaluate(() => (window as unknown as { recording: Recording }).recording)
 }
 
