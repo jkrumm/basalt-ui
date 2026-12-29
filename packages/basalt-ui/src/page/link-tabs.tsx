@@ -31,7 +31,7 @@ export function LinkTabs({ links, label }: PageLinkTabs): ReactElement {
           // Left to the router when unset: its link marks the page it is on.
           {...(current === true && { 'aria-current': 'page' as const })}
           className={cn(
-            'relative inline-flex h-(--tabs-h) shrink-0 items-center justify-center gap-1.5 rounded-ctrl border border-transparent px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground select-none focus-ring focus-visible:-outline-offset-2 transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 hover:bg-accent hover:text-foreground motion-reduce:transition-none pointer-coarse:min-w-11 pointer-coarse:after:min-h-11',
+            'relative inline-flex h-(--tabs-h) shrink-0 items-center justify-center gap-1.5 rounded-ctrl border border-transparent px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground select-none focus-ring focus-visible:-outline-offset-2 transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-full after:-translate-y-1/2 hover:bg-accent hover:text-foreground motion-reduce:transition-none pointer-coarse:min-w-11 pointer-coarse:justify-center pointer-coarse:after:min-h-11',
             'aria-[current=page]:border-border aria-[current=page]:bg-accent aria-[current=page]:text-foreground forced-colors:aria-[current=page]:border-current',
           )}
         >
