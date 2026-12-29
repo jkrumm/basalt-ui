@@ -477,26 +477,31 @@ function FlatRow(props: FlatRowProps): ReactElement {
           {item.seat}
         </span>
       )}
-      {tracks.chart && (
-        <span
-          data-slot="row-list-chart"
-          className="flex h-5 w-18 shrink-0 items-center overflow-clip *:w-full @max-lg:hidden"
-        >
-          {item.chart !== undefined && <RowChart chart={item.chart} stale={stale} />}
-        </span>
-      )}
-      {tracks.value && (
-        // A figure wider than 56 px widens the track of every row and takes the room from the names.
-        <span
-          data-slot="row-list-value"
-          className="flex shrink-0 justify-end text-xs whitespace-nowrap text-faint tabular-nums"
-          // Inline, so a length computed per list costs no rule in the stylesheet.
-          style={{ minWidth: `max(3.5rem, ${tracks.valueChars}ch)` }}
-        >
-          {item.value !== undefined && item.valueTooltip !== undefined ? (
-            <TipValue item={item} value={item.value} />
-          ) : (
-            item.value
+      {(tracks.chart || tracks.value) && (
+        // In a narrow box the chart stands under its figure, so it takes no width from the name.
+        <span className="flex shrink-0 items-center gap-3 @max-lg:flex-col-reverse @max-lg:items-end @max-lg:gap-0">
+          {tracks.chart && (
+            <span
+              data-slot="row-list-chart"
+              className="flex h-5 w-18 shrink-0 items-center overflow-clip *:w-full @max-lg:w-14"
+            >
+              {item.chart !== undefined && <RowChart chart={item.chart} stale={stale} />}
+            </span>
+          )}
+          {tracks.value && (
+            // A figure wider than 56 px widens the track of every row and takes the room from the names.
+            <span
+              data-slot="row-list-value"
+              className="flex shrink-0 justify-end text-xs whitespace-nowrap text-faint tabular-nums"
+              // Inline, so a length computed per list costs no rule in the stylesheet.
+              style={{ minWidth: `max(3.5rem, ${tracks.valueChars}ch)` }}
+            >
+              {item.value !== undefined && item.valueTooltip !== undefined ? (
+                <TipValue item={item} value={item.value} />
+              ) : (
+                item.value
+              )}
+            </span>
           )}
         </span>
       )}
