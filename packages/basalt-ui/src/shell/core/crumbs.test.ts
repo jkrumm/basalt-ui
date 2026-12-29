@@ -111,6 +111,50 @@ describe('buildCrumbs', () => {
     expect(labels(t)).toEqual(['Tour', 'Fleet', 'All services', 'checkout'])
   })
 
+  test('parents draw in their order, the nearest last, and a phone keeps it', () => {
+    const claim = {
+      title: 'Mail settings',
+      parent: [
+        { label: 'Products', href: '/products' },
+        { label: 'Argo', href: '/products/argo' },
+      ],
+    }
+    const t = trail('/ref/suppliers/sup-1', 'supplier', { claim })
+    expect(labels(t)).toEqual(['Tour', 'Products', 'Argo', 'Mail settings'])
+    expect(t.ancestors.map((a) => (a.kind === 'href' ? a.href : a.kind))).toEqual([
+      '/products',
+      '/products/argo',
+    ])
+    const phone = trail('/ref/suppliers/sup-1', 'supplier', { claim, compact: true })
+    expect(labels(phone)).toEqual([undefined, 'Argo', 'Mail settings'])
+  })
+
+  test('two parents of one name both draw', () => {
+    const t = trail('/ref/suppliers/sup-1', 'supplier', {
+      claim: {
+        title: 'A change',
+        parent: [
+          { label: 'Factory', href: '/products/factory' },
+          { label: 'Factory', href: '/plans/factory' },
+        ],
+      },
+    })
+    expect(labels(t)).toEqual(['Tour', 'Factory', 'Factory', 'A change'])
+  })
+
+  test('a parent that is already an ancestor keeps the parents in order', () => {
+    const t = trail('/fleet/services/checkout', 'services', {
+      claim: {
+        title: 'checkout',
+        parent: [
+          { label: 'Products', href: '/products' },
+          { label: 'All services', href: '/fleet/services' },
+        ],
+      },
+    })
+    expect(labels(t)).toEqual(['Tour', 'Fleet', 'Products', 'All services', 'checkout'])
+  })
+
   test('a nav item on a param route is concrete against the pathname', () => {
     const t = trail('/runs/7/logs', 'run', { claim: { title: 'Logs' } })
     expect(labels(t)).toEqual(['Runs', 'Run', 'Logs'])

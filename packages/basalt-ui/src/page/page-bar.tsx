@@ -7,11 +7,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import type { ChangeEvent, MouseEvent, ReactElement, ReactNode } from 'react'
+import type { ChangeEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { isPlainClick } from '../common/plain-click'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
-import { requestMainFocus } from '../common/focus'
 import { cn } from '../core/cn'
 import { commitsDraft } from '../core/commit-key'
 import { useDebouncedCallback } from '../core/debounce'
@@ -50,52 +48,13 @@ import { PageContext, PageHostContext } from './page'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
 import { useSearchHint } from './search-hint'
+import { BarTrail, PageCrumb, parentList } from './page-crumb'
 import { TabsScroller } from './tabs-scroller'
 import { UNDER_HEAD } from './under-head'
-
-type Parent = NonNullable<PageBarProps['parent']>
-
-/** A click the browser would follow in this document: main takes focus once the page it opens is in. */
-function handOffOnPlainClick(event: MouseEvent<HTMLAnchorElement>): void {
-  if (isPlainClick(event)) requestMainFocus()
-}
 
 /** `Page`'s element, where `--basalt-page-bar-h` is written; the document without one. */
 function publishTarget(node: HTMLElement): HTMLElement {
   return node.closest<HTMLElement>('[data-slot="page"]') ?? document.documentElement
-}
-
-/**
- * The breadcrumb a bar claims for a shell's header: the optional parent, then the leaf. Internal:
- * the shell draws this element as is, and the parent is a link through the provider's `link` for a
- * path string and a `NavTarget` alike, so a click navigates in the router and keeps the document.
- * The parent is the way up, never the current page (the adapter marks a link current only on an
- * exact match), and the leaf it replaces takes focus with it, so a click asks the shell to hand
- * focus to main.
- */
-export function PageCrumb({
-  title,
-  parent,
-}: {
-  title: string
-  parent?: Parent | undefined
-}): ReactElement {
-  return (
-    <>
-      {parent !== undefined && (
-        <AppLink
-          href={parent.href}
-          data-slot="page-breadcrumb-parent"
-          data-basalt-hit=""
-          className="focus-ring hover:text-foreground"
-          onClick={handOffOnPlainClick}
-        >
-          {parent.label}
-        </AppLink>
-      )}
-      <span data-slot="page-breadcrumb-leaf">{title}</span>
-    </>
-  )
 }
 
 type Placement = 'bar' | 'more' | 'hidden'
@@ -499,8 +458,8 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * `@regular` the layout toggle folds into one button.
  *
  * Where it renders follows the context, never a prop. Under an `AppShell` `title` claims the
- * breadcrumb strip's leaf (`parent` the last ancestor before it, a link through the provider's `link` for a
- * path string and a `NavTarget` alike, so a click keeps the document), names the in-flow screen-reader `h1` and
+ * breadcrumb strip's leaf (`parent`, one or a list with the nearest last, the last ancestors before it, each a
+ * link through the provider's `link` for a path string and a `NavTarget` alike, so a click keeps the document), names the in-flow screen-reader `h1` and
  * the page in the `document.title` the shell writes (its `documentTitle` changes that); the band is the work surface's first line, the controls line under the strip,
  * and `actions` end it. Without a shell `title` is the visible `h1`. A band that holds a control
  * or an action is sticky at the nearest scrollport; a band of a title alone scrolls away. It publishes its measured height as `--basalt-page-bar-h`; an empty band renders nothing. `tabs`
@@ -607,7 +566,7 @@ export function PageBar<K extends string = string, L extends string = string>({
     settings !== undefined
   const recordNav =
     records === undefined ? null : (
-      <RecordNav records={records} close={records.close ?? parent?.href} />
+      <RecordNav records={records} close={records.close ?? parentList(parent).at(-1)?.href} />
     )
 
   // The keys reach the sequence of the bar that owns the page, read at each press.
@@ -706,22 +665,7 @@ export function PageBar<K extends string = string, L extends string = string>({
 
   // A band of title and actions alone scrolls away with the page; a band that holds a control stays.
   const sticky = hasControls
-  const trail =
-    inShell || parent === undefined ? null : (
-      <>
-        <AppLink
-          href={parent.href}
-          data-slot="page-breadcrumb-parent"
-          data-basalt-hit=""
-          className="text-sm text-muted-foreground hover:text-foreground focus-ring"
-        >
-          {parent.label}
-        </AppLink>
-        <span aria-hidden="true" className="text-faint">
-          /
-        </span>
-      </>
-    )
+  const trail = inShell ? null : <BarTrail parent={parent} />
 
   const strip = tabs && 'links' in tabs ? <LinkTabs {...tabs} /> : renderTabs(tabs, 'pill')
   const tabsNode = tabs !== undefined && !isEmptyTabs(tabs) && (

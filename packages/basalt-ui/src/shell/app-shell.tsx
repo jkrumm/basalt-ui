@@ -146,10 +146,12 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * paints neither. It owns the markup (a CSS grid in
  * `@layer basalt`), so there is nothing to override and nothing to fight. The crumb trail is the nav
  * section, the active item's nav ancestors, every path prefix a nav item or a matched route's
- * `staticData.title` names, the page's `PageBar` `parent`, then its `title` (`core/crumbs.ts`);
+ * `staticData.title` names, the page's `PageBar` `parent` (one, or a list), then its `title` (`core/crumbs.ts`);
  * every ancestor is a link, joined by `/`. A selection such as
  * `/services?service=checkout` is `Fleet / Services / checkout` from
  * `<PageBar title={service.name} parent={{ label: 'Services', href: navTarget({ to: '/services', ...services.field.service.link('') }) }} />`.
+ * A path of several steps is a list, nearest last:
+ * `parent={[{ label: 'Products', href: products }, { label: product.name, href: productPage }]}`.
  * The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
  * page's store `retain`s (`services` is that store). A phone keeps the nearest ancestor and the
  * title, so the way up stays one tap away. The parent is the way up, never the

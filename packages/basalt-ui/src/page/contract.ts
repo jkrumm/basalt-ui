@@ -166,7 +166,7 @@ export type PageIdentity = {
 /**
  * The records a routed record page steps through: the opener's order, the shown id and the step
  * (`RecordSequence`), with `close`, the list the record was opened from. Absent, close goes to
- * `parent`; with neither there is no close.
+ * `parent` (the nearest, in a list); with neither there is no close.
  */
 export type PageRecords = RecordSequence & { close?: LinkHref }
 
@@ -179,7 +179,11 @@ export type PageBarProps<K extends string = string, L extends string = string> =
    * Needs `title`; the page's own body then never repeats the record's name.
    */
   identity?: PageIdentity
-  parent?: { label: string; href: LinkHref }
+  /**
+   * The way up, drawn before the title: one parent, or a list with the nearest last. A shell draws
+   * each as a link, after the ancestors its nav and routes name; a phone keeps the last.
+   */
+  parent?: { label: string; href: LinkHref } | readonly { label: string; href: LinkHref }[]
   controls?: ControlsSlot
   /** A view switch (`PageTabs`), or one link per route (`PageLinkTabs`). */
   tabs?: PageTabs<K> | PageLinkTabs
