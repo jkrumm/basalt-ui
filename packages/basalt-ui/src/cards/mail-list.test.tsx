@@ -117,6 +117,27 @@ describe('MailList', () => {
     expect(screen.getByRole('button', { name: 'Karim Haddad, Revised lead time' })).toBeTruthy()
   })
 
+  test('a sender label is printed and named, the face stays the name', () => {
+    const at = NOW - HOUR
+    const items: MailItem[] = [
+      { id: 'a', from: { name: 'Vera Lind' }, subject: 'Ladders', snippet: 'Hi', at },
+      {
+        id: 'b',
+        from: { name: 'Vera Lind', label: 'To Vera Lind' },
+        subject: 'Sent',
+        snippet: 'Hi',
+        at,
+      },
+    ]
+    const { container } = render(<Harness items={items} />)
+    const [plain, labelled] = [...container.querySelectorAll('[data-slot="mail-row"]')]
+    const face = (row: Element | undefined) => row?.querySelector('[data-slot="avatar"]')
+    expect(screen.getByRole('button', { name: 'To Vera Lind, Sent' })).toBeTruthy()
+    expect(labelled?.querySelector('[data-slot="mail-sender"]')?.textContent).toBe('To Vera Lind')
+    expect(face(labelled)?.textContent).toBe('VL')
+    expect(face(labelled)?.outerHTML).toBe(face(plain)?.outerHTML as string)
+  })
+
   test('strong sets the heavier weight with no dot and no unread name', () => {
     const items = ITEMS.map((i) => (i.id === 'm2' ? { ...i, strong: true } : i))
     render(<Harness items={items} />)
