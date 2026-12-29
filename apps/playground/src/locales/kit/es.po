@@ -722,10 +722,6 @@ msgstr "Una fila abre su registro; anterior y siguiente recorren las filas"
 msgid "Duplicate"
 msgstr "Duplicar"
 
-#: src/routes/kit/order.tsx
-msgid "98 steps"
-msgstr "98 pasos"
-
 #: src/routes/kit/chat-foot.tsx
 msgid "Write a message"
 msgstr "Escribe un mensaje"
@@ -801,7 +797,6 @@ msgid "Panels"
 msgstr "Paneles"
 
 #: src/routes/kit/-account-panes.tsx
-#: src/routes/kit/order.tsx
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Plan"
@@ -2150,10 +2145,6 @@ msgstr "Un registro como píldora, enlazado, con un botón para quitarlo que apa
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "Equipo, 10 puestos"
-
-#: src/routes/kit/order.tsx
-msgid "5 and 17 steps"
-msgstr "5 y 17 pasos"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"

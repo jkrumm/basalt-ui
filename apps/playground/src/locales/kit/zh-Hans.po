@@ -722,10 +722,6 @@ msgstr "点击行可打开其记录；上一条和下一条可逐行切换"
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/routes/kit/order.tsx
-msgid "98 steps"
-msgstr "98 步"
-
 #: src/routes/kit/chat-foot.tsx
 msgid "Write a message"
 msgstr "输入消息"
@@ -801,7 +797,6 @@ msgid "Panels"
 msgstr "面板"
 
 #: src/routes/kit/-account-panes.tsx
-#: src/routes/kit/order.tsx
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Plan"
@@ -2150,10 +2145,6 @@ msgstr "记录以胶囊形式显示并带链接，悬停或聚焦时出现移除
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "团队，10 个席位"
-
-#: src/routes/kit/order.tsx
-msgid "5 and 17 steps"
-msgstr "5 步和 17 步"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"

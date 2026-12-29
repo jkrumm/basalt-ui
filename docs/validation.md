@@ -172,7 +172,7 @@ message for a dialog with an input): compare an element with `toBe` or `toBeNull
 ## The two quality matrices
 
 The **whole** quality matrix is every route at two cells (1800 light English, 390 dark pseudo-locale), every page at two
-hover cells (each runs the hover guard and the steady guard: `steady.ts`, nothing jumps, flickers or opens a menu upward on hover or open; a known finding sits in its `KNOWN_STEADY` with its signal; 502 on 2026-12-01), and every playground route at 390 in each shipped language: the layout checks alone
+hover cells (each runs the hover guard and the steady guard: `steady.ts`, nothing jumps, flickers or opens a menu upward on hover or open (a disclosure that opens in place may move what follows it); a known finding sits in its `KNOWN_STEADY` with its signal; 502 on 2026-12-01), and every playground route at 390 in each shipped language: the layout checks alone
 (`fit`, `labelCut`, `labelOverlap`, the overflow sweep), the language set through the playground's own switch. It runs once a night on master. A pull request, a push to master, `make check` and a
 lead run at most 60 cells in one job, past which only a tour stop whose playground module changed or a new route goes. The **core** (`tests/quality/matrix/core.ts`, 47 cells, each with what it guards) is
 one cell per guarded thing: a component family or shell layout at the view where it breaks, and one page per hover
