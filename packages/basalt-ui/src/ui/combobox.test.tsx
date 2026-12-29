@@ -849,3 +849,52 @@ test('a button combobox open from the first render in a dialog stays open', asyn
   expect(changes).toEqual([])
   expect(document.activeElement?.getAttribute('data-name')).toBe('select-search')
 })
+
+describe('row marks of a multiple and a single combobox', () => {
+  const PICKS = [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B' },
+    { value: 'c', label: 'C' },
+  ]
+
+  test('an options multiple list ticks a box on every row; one box holds the check', async () => {
+    await open(<Combobox multiple open aria-label="For" options={PICKS} defaultValue={['a']} />)
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-name="option-row"]')).toHaveLength(3),
+    )
+    const boxes = [...document.querySelectorAll('[data-slot="option-tick"]')]
+    expect(boxes).toHaveLength(PICKS.length)
+    expect(boxes.filter((box) => box.querySelector('svg') !== null)).toHaveLength(1)
+  })
+
+  test('a parts multiple list ticks a box on every item; one box holds the check', async () => {
+    await open(
+      <Combobox multiple open items={ITEMS} defaultValue={['Berlin']}>
+        <ComboboxChips aria-label="Cities" />
+        <ComboboxContent>
+          {(item: string) => (
+            <ComboboxItem key={item} value={item}>
+              {item}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>,
+    )
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-slot="combobox-item"]')).toHaveLength(ITEMS.length),
+    )
+    const boxes = [...document.querySelectorAll('[data-slot="option-tick"]')]
+    expect(boxes).toHaveLength(ITEMS.length)
+    expect(boxes.filter((box) => box.querySelector('svg') !== null)).toHaveLength(1)
+  })
+
+  test('a single options list keeps its check and draws no tick box', async () => {
+    await open(<Combobox open aria-label="For" options={PICKS} defaultValue="a" />)
+    await waitFor(() =>
+      expect(document.querySelectorAll('[data-name="option-row"]')).toHaveLength(3),
+    )
+    expect(document.querySelectorAll('[data-slot="option-tick"]')).toHaveLength(0)
+    const checks = [...document.querySelectorAll('[data-slot="option-check"]')]
+    expect(checks.filter((check) => check.querySelector('svg') !== null)).toHaveLength(1)
+  })
+})

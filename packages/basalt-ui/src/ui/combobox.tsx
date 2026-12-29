@@ -34,7 +34,7 @@ import { select } from '../core/messages/select'
 import { useLocale } from '../core/use-locale'
 import { useMessages } from '../core/messages/use-messages'
 import { common } from '../core/messages/common'
-import { OptionListBody, useListRoot } from '../core/list/engine'
+import { OptionListBody, TickBox, useListRoot } from '../core/list/engine'
 import { itemKey } from '../core/list/item-key'
 import {
   PopupFrame,
@@ -417,6 +417,8 @@ const AnchorContext = createContext<RefObject<HTMLDivElement | null> | undefined
  * match the typed text and the create row's text. basalt filters here; UI SDK draws what it is given.
  */
 type ComboState = {
+  /** A `multiple` combobox: its rows carry a tick box instead of the single check. */
+  multiple: boolean
   value: unknown
   label: (value: unknown) => string
   serialize: (value: unknown) => string
@@ -721,6 +723,7 @@ function PartsRoot(props: PartsRootProps): ReactElement {
       : itemKey(item)
   useFormValue(field.name, formText(current, serialize), field.disabled)
   const state: ComboState = {
+    multiple: multiple === true,
     value: current,
     label,
     serialize,
@@ -831,6 +834,7 @@ function OptionsCombobox(props: OptionsComboboxProps): ReactElement {
       virtual={virtual}
       empty={empty}
       selectedIndex={selectedIndex}
+      multiple={multiple === true}
       {...(trailing !== undefined && { trailing })}
     />
   )
@@ -852,6 +856,7 @@ function OptionsCombobox(props: OptionsComboboxProps): ReactElement {
     rows
   )
   const state: ComboState = {
+    multiple: multiple === true,
     value: root.value,
     label: list.textOf,
     serialize: itemKey,
@@ -1250,9 +1255,13 @@ export function ComboboxItem({
       className={cn(comboboxItemVariants({ size }), className)}
     >
       <span className="min-w-0 flex-1 truncate">{children}</span>
-      <ComboboxItemIndicator className="flex">
-        <CheckMark />
-      </ComboboxItemIndicator>
+      {combo.multiple ? (
+        <TickBox />
+      ) : (
+        <ComboboxItemIndicator className="flex">
+          <CheckMark />
+        </ComboboxItemIndicator>
+      )}
     </SdkComboboxItem>
   )
 }

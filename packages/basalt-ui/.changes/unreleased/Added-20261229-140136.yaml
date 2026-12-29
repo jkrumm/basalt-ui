@@ -1,0 +1,5 @@
+kind: Added
+body: A `multiple` Combobox draws a tick box on every row, ticked while its value is chosen; a single Combobox keeps its check.
+time: 2026-12-29T14:01:36.994105+01:00
+custom:
+    Issues: "12833"
