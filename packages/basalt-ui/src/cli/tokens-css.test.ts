@@ -105,6 +105,15 @@ describe('tokens:css', () => {
     expect(stock).toEqual(body([]).split('\n').slice(2))
   })
 
+  it('the command line takes --surfaces and records it in the header', () => {
+    const { value } = capture(() =>
+      run(['tokens:css', '--surfaces', 'bright', '--out', 'bright.css'], dir),
+    )
+    expect(value).toBe(0)
+    expect(read('bright.css')).toContain('tokens:css --surfaces bright')
+    expect(read('bright.css')).toContain('--basalt-inset: #f1f1f5;')
+  })
+
   it('--vibrancy takes a negative level in the = form', () => {
     expect(body(['--vibrancy=-2'])).toBe(expected({ version: VERSION, config: { vibrancy: -2 } }))
   })
