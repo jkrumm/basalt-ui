@@ -121,9 +121,9 @@ inputs: one accent seed, a neutral preset, vibrancy and a surface set (`--accent
 minor and never renamed or removed without a migration row.
 
 <!-- generated:tokens -->
-392 names in 73 families, each `--basalt-<family>-…` (name count):
+393 names in 74 families, each `--basalt-<family>-…` (name count):
 
-accent 4, area 2, axis 2, bad 3, beam 1, board 3, brand 2, canvas 1, card 11, chart 18, chrome 1, contract 1, crosshair 1, ctl 1, dim 1, divider 1, dot 1, dur 3, ease 4, faint 1, field 1, fill 24, font 6, ghost 1, good 4, grid 1, hairline 1, hit 4, hover 1, icon 1, info 1, ink 5, input 1, inset 1, legend 1, light 2, lightbox 1, line 2, measure 1, muted 1, neutral 1, on 2, page 5, phone 6, prose 1, radius 8, rail 4, raised 1, rhythm 3, route 1, row 1, scrim 2, scrollbar 2, segment 1, selected 1, seq 5, shadow 4, shell 15, space 122, spark 1, spring 2, stagger 1, status 5, surface 12, table 19, text 23, tint 1, toast 1, tooltip 6, tracking 2, warn 3, weight 3, z 6
+accent 4, area 2, axis 2, bad 3, beam 1, board 3, brand 2, canvas 1, card 11, chart 18, chrome 1, contract 1, crosshair 1, ctl 1, dim 1, divider 1, dot 1, dur 3, ease 4, faint 1, field 1, fill 24, font 6, ghost 1, good 4, grid 1, hairline 1, hit 4, hover 1, icon 1, info 1, ink 5, input 1, inset 1, legend 1, light 2, lightbox 1, line 2, measure 1, message 1, muted 1, neutral 1, on 2, page 5, phone 6, prose 1, radius 8, rail 4, raised 1, rhythm 3, route 1, row 1, scrim 2, scrollbar 2, segment 1, selected 1, seq 5, shadow 4, shell 15, space 122, spark 1, spring 2, stagger 1, status 5, surface 12, table 19, text 23, tint 1, toast 1, tooltip 6, tracking 2, warn 3, weight 3, z 6
 <!-- /generated -->
 
 ## 4. Rule ids
