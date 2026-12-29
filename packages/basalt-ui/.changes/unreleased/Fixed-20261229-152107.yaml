@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`quality.ringWalk` sees the focus ring a stretched link or row target draws on its own `::after`, so a flat `RowList` no longer fails it with "no focus outline".'
+time: 2026-12-29T15:21:07.371056+01:00
+custom:
+    Issues: "12863"

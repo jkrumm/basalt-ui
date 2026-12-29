@@ -470,17 +470,53 @@ async function tabWalk(
 /** The in-page body of {@link ringWalk}; serialised, so it closes over nothing. */
 function inspectRing(focused: Element): string[] {
   const problems: string[] = []
-  const draws = (e: Element): boolean => {
-    const o = getComputedStyle(e)
+  const draws = (e: Element, pseudo?: string): boolean => {
+    const o = getComputedStyle(e, pseudo)
     return (
       o.outlineStyle !== 'none' && o.outlineStyle !== 'hidden' && parseFloat(o.outlineWidth) > 0
     )
+  }
+  // A stretched link or row target draws its ring on its own `::after` or `::before`, laid over the
+  // whole row. It counts only where that box is visible, absolute and covers the focused element; the
+  // conditions below then read the pseudo-element's outline and box.
+  const stretched = (): { style: CSSStyleDeclaration; rect: DOMRect; host: Element } | null => {
+    let host: Element = focused
+    while (getComputedStyle(host).position === 'static' && host.parentElement !== null)
+      host = host.parentElement
+    const box = host.getBoundingClientRect()
+    // The root's box already moves with the page scroll; any other host scrolls its content itself.
+    const root = host === document.documentElement
+    const scrollLeft = root ? 0 : host.scrollLeft
+    const scrollTop = root ? 0 : host.scrollTop
+    const own = focused.getBoundingClientRect()
+    for (const pseudo of ['::after', '::before']) {
+      const style = getComputedStyle(focused, pseudo)
+      if (style.content === 'none' || style.content === 'normal') continue
+      if (style.display === 'none' || style.position !== 'absolute') continue
+      if (style.visibility !== 'visible') continue
+      if (style.opacity === '0' || !draws(focused, pseudo)) continue
+      const rect = new DOMRect(
+        box.left + host.clientLeft - scrollLeft + parseFloat(style.left),
+        box.top + host.clientTop - scrollTop + parseFloat(style.top),
+        parseFloat(style.width),
+        parseFloat(style.height),
+      )
+      const covers =
+        rect.left <= own.left + 0.5 &&
+        rect.right >= own.right - 0.5 &&
+        rect.top <= own.top + 0.5 &&
+        rect.bottom >= own.bottom - 0.5
+      if (covers) return { style, rect, host }
+    }
+    return null
   }
   // A grouped control (combobox, number field, chips box) draws one ring around its whole box, which
   // holds the focused input. The nearest ancestor within three levels that holds the focus and draws
   // an outline is that ring; every condition below then reads that box, not the bare input.
   let el: Element = focused
-  if (!draws(focused)) {
+  const over = draws(focused) ? null : stretched()
+  if (over !== null) el = over.host
+  else if (!draws(focused)) {
     let up = focused.parentElement
     for (let i = 0; i < 3 && up !== null; i++, up = up.parentElement) {
       if (!up.matches(':has(:focus-visible)') || !draws(up)) continue
@@ -488,7 +524,7 @@ function inspectRing(focused: Element): string[] {
       break
     }
   }
-  const s = getComputedStyle(el)
+  const s = over?.style ?? getComputedStyle(el)
   const width = parseFloat(s.outlineWidth)
   if (s.outlineStyle === 'none' || s.outlineStyle === 'hidden' || !(width > 0)) {
     return ['no focus outline']
@@ -559,9 +595,10 @@ function inspectRing(focused: Element): string[] {
   // clips where scrolling cannot reveal the ring: at its content edges, not at the edge of the window it shows now,
   // which depends on where focus last scrolled it (an element taller than the window always overhangs it).
   const reach = width + (parseFloat(s.outlineOffset) || 0)
-  const rect = el.getBoundingClientRect()
+  const rect = over?.rect ?? el.getBoundingClientRect()
   const scrolls = (o: string): boolean => o === 'auto' || o === 'scroll'
-  for (let p = el.parentElement; p !== null; p = p.parentElement) {
+  // A stretched ring is a child of its host, so the host can clip it too.
+  for (let p = over === null ? el.parentElement : el; p !== null; p = p.parentElement) {
     const ps = getComputedStyle(p)
     if (ps.overflowX === 'visible' && ps.overflowY === 'visible') continue
     const pr = p.getBoundingClientRect()
@@ -588,7 +625,9 @@ function inspectRing(focused: Element): string[] {
  * Tabs through every stop: the computed outline is solid (or the browser's own `auto` ring), at least 2px, opaque, at least 3:1 against
  * the element's own fill and the surface under it, and no clipping ancestor cuts it off (a scroller is judged at its scrollable content edges, a hidden or clipped box at its own). A control
  * that draws one ring around its whole box (a combobox, a number field) passes when the nearest
- * ancestor within three levels that holds the focus carries that ring; the same conditions then apply to it.
+ * ancestor within three levels that holds the focus carries that ring, and a stretched link or row
+ * target when its own absolute `::after` or `::before` carries it over the whole element (a flat
+ * `RowList`); the same conditions then apply to it.
  */
 async function ringWalk(page: PageLike, options: WalkOptions = {}): Promise<{ stops: number }> {
   await expectScheme(page)

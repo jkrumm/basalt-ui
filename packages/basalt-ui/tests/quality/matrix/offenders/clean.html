@@ -66,6 +66,28 @@
         outline: 2px solid #1d4ed8;
         outline-offset: 2px;
       }
+      /* A stretched target: the ring is drawn on the button's own ::after, over the whole row. */
+      .row {
+        position: relative;
+        width: 240px;
+        min-height: 48px;
+        margin: 8px;
+      }
+      .row button {
+        margin: 0;
+        border: 0;
+        background: none;
+        outline: none;
+      }
+      .row button::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      .row button:focus-visible::after {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+      }
       .fit {
         width: 240px;
         overflow: hidden;
@@ -83,6 +105,7 @@
       <button type="button">One</button>
       <button type="button">Two</button>
       <a href="#top">A link</a>
+      <div class="row"><button type="button">Stretched row</button></div>
       <div class="scroller" aria-label="Tall">
         <div class="tall" tabindex="0">A focusable block taller than its scroller</div>
       </div>
