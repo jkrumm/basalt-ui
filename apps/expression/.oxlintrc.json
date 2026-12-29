@@ -157,7 +157,9 @@
         "SwatchButton": "button",
         "MeterIndicator": "div",
         "MeterTrack": "div",
-        "ProgressIndicator": "div"
+        "ProgressIndicator": "div",
+        "Belt": "div",
+        "ChangeMark": "button"
       }
     }
   }
