@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, jest, test } from 'bun:test'
+import { afterEach, describe, expect, jest, spyOn, test } from 'bun:test'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { common } from '../core/messages/common'
@@ -225,11 +225,14 @@ describe('Schedule day and month', () => {
   })
 
   test('a month that loads first measures its rows once its events arrive', () => {
-    const own = HTMLElement.prototype.getBoundingClientRect
-    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    // spyOn, not an assignment: `mockRestore` leaves no own property on HTMLElement.prototype, which
+    // would hide a later file's stub of `Element.prototype`.
+    const rect = spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
       const row = this.matches('[data-slot="schedule-event"], [data-slot="schedule-more"]')
       return new DOMRect(0, 0, 100, row ? 40 : 100)
-    }
+    })
     try {
       const busy = [1, 2, 3].map((n) => ({
         id: `m${n}`,
@@ -246,19 +249,20 @@ describe('Schedule day and month', () => {
       expect(cell.querySelectorAll('[data-slot="schedule-event"]')).toHaveLength(1)
       expect(cell.querySelector('[data-slot="schedule-more"]')?.textContent).toBe('+2 more')
     } finally {
-      HTMLElement.prototype.getBoundingClientRect = own
+      rect.mockRestore()
     }
   })
 
   test('month rows are measured on the event, not on its box-less wrapper', () => {
-    const own = HTMLElement.prototype.getBoundingClientRect
     // A day's list is 100 px tall and a row 40 px (a large root font): two rows fit, one and "+2 more".
     // The 24 px fallback would fit all three.
-    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    const rect = spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
       const row = this.matches('[data-slot="schedule-event"], [data-slot="schedule-more"]')
       const height = row ? 40 : this.className === 'contents' ? 0 : 100
       return new DOMRect(0, 0, 100, height)
-    }
+    })
     try {
       const busy = [1, 2, 3].map((n) => ({
         id: `m${n}`,
@@ -274,7 +278,7 @@ describe('Schedule day and month', () => {
       expect(cell.querySelectorAll('[data-slot="schedule-event"]')).toHaveLength(1)
       expect(cell.querySelector('[data-slot="schedule-more"]')?.textContent).toBe('+2 more')
     } finally {
-      HTMLElement.prototype.getBoundingClientRect = own
+      rect.mockRestore()
     }
   })
 })
