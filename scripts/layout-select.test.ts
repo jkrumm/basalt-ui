@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { SMOKE, carries, fixtureImports, selectLayout, words } from './layout-select'
 
@@ -268,6 +268,38 @@ describe('selectLayout', () => {
   test('a placed change does not also run the smoke set', () => {
     const { files } = selectLayout({ changed: [`${SRC}/charts/Meter.tsx`], tests })
     expect(files.some((f) => f.includes('hit-floor'))).toBe(false)
+  })
+})
+
+describe('a rendered component', () => {
+  test('runs the tests that import its fixture or scenario, and stops at the registry', () => {
+    const scenarios = `${L}/fixture/v3/scenarios`
+    const all = ['panels', 'shell-native'].map((n) => `${L}/${n}.layout.test.ts`)
+    const testSources = new Map([
+      [`${scenarios}/frame-mount.tsx`, "import { Sheet } from '../../../../../src/ui/sheet'"],
+      [`${scenarios}/frame.ts`, "const m = () => import('./frame-mount')"],
+      [`${L}/fixture/v3/registry.ts`, "import { frame } from './scenarios/frame'"],
+      [all[0] as string, "import type { Spec } from './fixture/v3/scenarios/frame'"],
+      [all[1] as string, "import { providedSlots } from './fixture/v3/registry'"],
+    ])
+    const picked = selectLayout({
+      changed: [`${SRC}/ui/sheet.tsx`],
+      tests: [...tests, ...all],
+      testSources,
+    })
+    expect(names(picked.files)).toEqual(['panels'])
+  })
+
+  test('the real tree: a change to ui/sheet.tsx selects panels.layout.test.ts', () => {
+    const files = readdirSync(L, { recursive: true, encoding: 'utf8' })
+      .filter((f) => /\.tsx?$/.test(f) && !f.includes('node_modules'))
+      .map((f) => `${L}/${f}`)
+    const picked = selectLayout({
+      changed: [`${SRC}/ui/sheet.tsx`],
+      tests: files.filter((f) => f.endsWith('.layout.test.ts')),
+      testSources: new Map(files.map((f) => [f, readFileSync(f, 'utf8')])),
+    })
+    expect(picked.files).toContain(`${L}/panels.layout.test.ts`)
   })
 })
 

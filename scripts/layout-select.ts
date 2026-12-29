@@ -14,6 +14,10 @@
  *   - a changed `src/` file runs the tests whose name carries the file's name or its folder's
  *     (`src/charts/Meter.tsx` -> `meter-*`, `charts-*`), and the tests that read it by path (the tier sheet
  *     `src/table/table.css` is read off disk, not imported, so the import walk cannot see it), or import a shared helper that does;
+ *   - a changed `src/` component (not a shared folder) also runs the tests that import a fixture which imports it, or
+ *     a scenario that mounts that fixture (`ui/sheet.tsx` -> `shell-frame-mount.tsx` -> `shell-frame.ts` -> `panels`),
+ *     whatever their names. The walk stops at the v3 scenario registry, which imports every scenario. A component
+ *     that only another `src/` module renders is not followed;
  *   - a changed helper of the Vitest tier (`tests/browser/axe.ts`) runs the layout files that import it, directly or
  *     through another helper, beside the SMOKE set;
  *   - a change the name cannot place (the theme, the tokens, the provider, the harness, a dependency bump) runs
@@ -44,6 +48,9 @@ const LAYOUT = `${PKG}/tests/layout`
 /** The Vitest tier: ported layout files. Its run is whole, after the shards, so a change that reaches it needs any shard. */
 const BROWSER = `${PKG}/tests/browser`
 const SRC = `${PKG}/src`
+
+/** Imports every v3 scenario, so an import walk through it would reach every shell test. */
+const REGISTRY = `${LAYOUT}/fixture/v3/registry.ts`
 
 /** Small, fast files that fail on a broken page, token layer or harness; run when a change cannot be placed. */
 export const SMOKE: readonly string[] = [
@@ -286,17 +293,31 @@ export function selectLayout({
   }
 
   // the layout files that import `helper`, directly or through the helpers between them
-  const pickImporting = (helper: string) => {
+  const pickImporting = (helper: string, why = `${helper} is imported by it`): number => {
+    let n = 0
     const queue = [helper]
     const seen = new Set(queue)
     for (const target of queue) {
       for (const [source, text] of testSources ?? []) {
         if (seen.has(source) || !importsModule(source, text, target)) continue
         seen.add(source)
-        if (layoutTests.includes(source)) pick(source, `${helper} is imported by it`)
-        else queue.push(source)
+        if (layoutTests.includes(source)) {
+          pick(source, why)
+          n++
+        } else if (source !== REGISTRY) queue.push(source)
       }
     }
+    return n
+  }
+
+  // the tests behind each fixture or scenario that imports the component `file`, under whatever name
+  const pickRendering = (file: string): number => {
+    let n = 0
+    for (const [source, text] of testSources ?? []) {
+      if (layoutTests.includes(source) || !importsModule(source, text, file)) continue
+      n += pickImporting(source, `${file} is rendered by ${source}`)
+    }
+    return n
   }
 
   for (const file of changed) {
@@ -362,6 +383,7 @@ export function selectLayout({
     }
     // a shared file reaches every page: a reader places its tests, but the smoke set still runs
     if (!SHARED.has(top)) n += reads
+    if (!SHARED.has(top)) n += pickRendering(file)
     // the file's own name, then its folders below `src/` (`ui` and the shared folders are too broad to name a test)
     n += byWords(words(stem), `${file} by name`)
     for (const dir of rest.slice(0, -1)) {
