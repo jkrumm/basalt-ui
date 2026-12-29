@@ -597,7 +597,8 @@ export type UseDataTable<
    * no cap share that width, and with none of those the name column takes it. A column sized to its
    * content first grows to its longest loaded value. A width the reader dragged wins over it, and a
    * column the reader hid leaves the default in charge. The named column counts as priority 2 at
-   * least, so no tier drops it first.
+   * least, so no tier drops it first; its width then counts in the card
+   * threshold, as with `priority: 2` on the column.
    *
    * @example
    * useDataTable({ columns, data, mode: { kind: 'client' }, restColumn: 'note' })
