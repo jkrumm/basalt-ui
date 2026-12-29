@@ -16,7 +16,7 @@ import {
 import { charts as chartsMessages } from '../../core/messages/charts'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
-import { resolveFrame } from '../../core/phase'
+import { keptOf, resolveFrame } from '../../core/phase'
 import type { Fact, FootFacts, FrameFooter, ResolvedPhase } from '../../core/phase'
 import type { Box, BoxSlot } from '../../core/ports'
 import { CardHiddenContext, ChartCardContext } from '../card-context'
@@ -468,6 +468,7 @@ export function ChartCard(props: ChartCardProps): ReactElement {
               controls={controls}
               menu={menuWith}
               contextMenu={contextMenu}
+              kept={keptOf(effective)}
               tools={
                 expand ? (
                   <ChartExpand

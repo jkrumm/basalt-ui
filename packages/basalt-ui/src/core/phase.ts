@@ -349,10 +349,19 @@ export type PhaseTag = 'ready' | 'loading' | 'offline' | 'stale' | 'error' | 'em
 
 export type ErrorKind = 'forbidden' | 'not-found'
 
+/** What a stale frame knows about its kept data: when it was read (epoch ms) and why no newer one came. */
+export type Kept = { refreshFailed: boolean; dataAt?: number; message?: string }
+
+/** The stale data a frame's head speaks for, when it has an age or a cause to say; else undefined. */
+export function keptOf(resolved: ResolvedPhase): Kept | undefined {
+  if (resolved.tag !== 'stale') return undefined
+  return resolved.dataAt === undefined && resolved.message === undefined ? undefined : resolved
+}
+
 /** What a frame renders. `body` is true exactly when the box slot may be called. */
 export type ResolvedPhase =
   | { tag: 'ready'; body: true }
-  | { tag: 'stale'; body: true; refreshFailed: boolean }
+  | ({ tag: 'stale'; body: true } & Kept)
   | { tag: 'loading'; body: false }
   | { tag: 'offline'; body: false }
   | { tag: 'empty'; body: false; empty: Empty }
@@ -375,7 +384,14 @@ export type ResolvedPhase =
 type QueryResultLike = QueryStateLike & {
   fetchStatus?: 'fetching' | 'paused' | 'idle'
   errorUpdatedAt?: number
+  dataUpdatedAt?: number
 }
+
+/** The age and cause of kept data, each only where known. */
+const keptFields = (at: number | Date | undefined, message: string | undefined) => ({
+  ...(at !== undefined && Number(at) > 0 && { dataAt: Number(at) }),
+  ...(message !== undefined && message !== '' && { message }),
+})
 
 /**
  * The last failure of each query observer, by its stable `refetch`: the retry drops the error from
@@ -517,8 +533,11 @@ export function combineQueries(
   const data = { each: results.map((result) => (result as { data?: unknown }).data) }
   const refetch = refetchOf(failed)
   if (failed.length > 0) {
+    // The combined data is as old as its oldest failed part.
+    const ages = failed.map((r) => r.dataUpdatedAt ?? 0).filter((at) => at > 0)
     return {
       ...settled,
+      ...(ages.length > 0 && { dataUpdatedAt: Math.min(...ages) }),
       isError: true,
       isRefetchError: true,
       error: causeOf(failed),
@@ -551,6 +570,10 @@ function resolveInput(phase: Phase | QueryStateLike | undefined): Base {
   if (phase === 'loading') return { tag: 'loading', body: false }
   if (phase === 'stale') return { tag: 'stale', body: true, refreshFailed: false }
   if (!isQueryState(phase)) {
+    if (phase.tag === 'stale') {
+      const kept = keptFields(phase.dataAt, phase.message)
+      return { tag: 'stale', body: true, refreshFailed: kept.message !== undefined, ...kept }
+    }
     return { tag: 'error', body: false, ...errorFields(phase) }
   }
   return resolveQuery(held(phase as QueryResultLike))
@@ -564,7 +587,13 @@ function resolveQuery(phase: QueryResultLike): Base {
   }
   if (phase.isError && phase.isRefetchError === true) {
     // The data survives a failed refetch, so the card keeps drawing it and says it is old.
-    return { tag: 'stale', body: true, refreshFailed: true }
+    const message = phase.error instanceof Error ? phase.error.message : undefined
+    return {
+      tag: 'stale',
+      body: true,
+      refreshFailed: true,
+      ...keptFields(phase.dataUpdatedAt, message),
+    }
   }
   if (phase.isError) {
     const { refetch } = phase
@@ -611,7 +640,9 @@ export function settledEmpty(
 ): Empty | null | undefined {
   if (empty === undefined || empty === null) return empty
   if (phase === undefined || !isQueryState(phase))
-    return phase !== 'loading' && typeof phase !== 'object' && empty.when?.(undefined) === false
+    return phase !== 'loading' &&
+      (typeof phase !== 'object' || phase.tag === 'stale') &&
+      empty.when?.(undefined) === false
       ? null
       : empty
   const data = dataOf(phase)

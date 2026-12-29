@@ -22,6 +22,7 @@ import { useLocale } from './use-locale'
 import { CardMenu } from './card-menu'
 import { cn } from './cn'
 import { InfoGlyph, InfoText } from './info-hint'
+import { KeptNote } from './kept-note'
 import { AppLink } from './link'
 import type {
   FrameBadge,
@@ -31,6 +32,7 @@ import type {
   HeadButton,
   HeadChecks,
   HeadToggle,
+  Kept,
 } from './phase'
 import type { ControlsSlot, IconComponent } from './ports'
 import { useMessages } from '../core/messages/use-messages'
@@ -351,6 +353,8 @@ export type FrameHeadBandProps = Omit<FrameHead, 'title'> & {
   slot: string
   /** The frame's own tools after the actions (a chart card's expand). */
   tools?: ReactNode
+  /** Stale data's age and cause, at the end of the title row. */
+  kept?: Kept | undefined
   /** Raises the head's controls over a stretched target (`StatCard` with `href`). */
   raised?: boolean
 }
@@ -375,6 +379,7 @@ export function FrameHeadBand({
   standard,
   slot,
   tools,
+  kept,
   raised = false,
   wrap = false,
 }: FrameHeadBandProps): ReactElement {
@@ -411,6 +416,7 @@ export function FrameHeadBand({
           )}
           {/* An empty label is the slot a frame keeps while it has no word: it draws no pill. */}
           {badge !== undefined && badge.label !== '' && <BadgeChip badge={badge} />}
+          {kept !== undefined && <KeptNote kept={kept} className={z} />}
         </div>
         {subtitle !== undefined && (
           <p data-slot="card-subtitle" className="m-0 flex min-w-0 text-xs text-muted-foreground">

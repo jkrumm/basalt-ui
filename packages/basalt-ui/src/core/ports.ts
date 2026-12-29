@@ -15,6 +15,8 @@ export type Phase =
   | 'ready'
   | 'loading'
   | 'stale'
+  /** Kept data after a failed refresh: the body draws, the head says how old it is (`dataAt`) and why (`message`). */
+  | { tag: 'stale'; dataAt?: number | Date; message?: string }
   | { tag: 'error'; kind?: 'forbidden' | 'not-found'; retry?: () => void; message?: string }
 
 /** Structural TanStack Query result; no Query import. A `status` of 403/404 on `error` sets `kind`. */

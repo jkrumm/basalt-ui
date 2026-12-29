@@ -125,7 +125,13 @@ describe('Block', () => {
 
   test('the phase reaches the composite: loading draws its skeleton, error its error arm', () => {
     const spec = { block: 'stat', label: 'Shipped', value: 388 }
-    const phases: Phase[] = ['ready', 'stale', 'loading', { tag: 'error', message: 'down' }]
+    const phases: Phase[] = [
+      'ready',
+      'stale',
+      { tag: 'stale', message: 'down' },
+      'loading',
+      { tag: 'error', message: 'down' },
+    ]
     for (const phase of phases) {
       const { container } = render(<Block spec={spec} phase={phase} />)
       const tag = typeof phase === 'string' ? phase : phase.tag
@@ -133,9 +139,16 @@ describe('Block', () => {
         tag,
       )
       expect(container.querySelector('[data-slot="stat-card"]')).not.toBeNull()
-      expect(container.textContent?.includes('388')).toBe(phase === 'ready' || phase === 'stale')
+      expect(container.textContent?.includes('388')).toBe(tag === 'ready' || tag === 'stale')
       cleanup()
     }
+  })
+
+  test('kept data counts as settled: an invalid spec reads unavailable, never the sample', () => {
+    const { getByText } = render(
+      <Block spec={{ block: 'chart' }} phase={{ tag: 'stale', message: 'down' }} />,
+    )
+    expect(getByText(UNAVAILABLE)).toBeTruthy()
   })
 
   test('an unknown or half-streamed block is a placeholder while loading, unavailable once ready', () => {
