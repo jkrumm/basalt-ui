@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A long chat no longer jumps while you scroll up: Conversation keeps each message at its real height instead of guessing one for a message never seen.'
-time: 2026-12-29T19:12:54.051542+01:00
-custom:
-    Issues: "12909"

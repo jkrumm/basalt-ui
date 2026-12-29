@@ -1,5 +1,0 @@
-kind: Added
-body: A PageBar link tab takes a `hint` shown on hover and keyboard focus, and the band keeps its under-head look below a wrapped `PageSummary` or, with `underHead`, below a head the app draws itself.
-time: 2026-12-29T18:12:23.28878+01:00
-custom:
-    Issues: issue_12895

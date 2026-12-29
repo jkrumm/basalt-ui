@@ -1,5 +1,0 @@
-kind: Added
-body: 'PageBar parent takes a list of parents, nearest last: the breadcrumb draws each as a link and a phone keeps the nearest one.'
-time: 2026-12-29T18:59:55.526231+01:00
-custom:
-    Issues: "12908"

@@ -2,6 +2,28 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.79.0](https://github.com/jkrumm/basalt-ui/compare/v3.78.0...v3.79.0) (2026-12-29)
+Time charts and the strips stacked under them now share one time axis and one pointer line. Events on a chart can carry a tone and a count, and you can press them.
+
+
+### Added
+
+* `IntervalTrack` and `MiniBars` (new `x` prop) line up under a chart and share its pointer line. New: `y.gutterEnd`, `crosshair`, and `tone`, `count`, `onPress` on `ChartEvent`; events nearer than 20 px join into one numbered mark. A lane's current value is a 3 by 10 px mark. <!-- upstream: 12884 -->
+* init --profile app --tauri writes a Tauri 3 desktop shell to src-tauri, wry by default and CEF through the tauri:dev:cef and tauri:build:cef scripts. <!-- upstream: 12888 -->
+* A PageBar link tab takes a `hint` shown on hover and keyboard focus, and the band keeps its under-head look below a wrapped `PageSummary` or, with `underHead`, below a head the app draws itself. <!-- upstream: issue_12895 -->
+* PageBar parent takes a list of parents, nearest last: the breadcrumb draws each as a link and a phone keeps the nearest one. <!-- upstream: 12908 -->
+* createChannel and fetchTransport take `credentials`, so a page on another origin than its server can send the cookie with its event stream. <!-- upstream: 12911 -->
+* The Tauri shell from init --tauri ships share sheet, keychain and Quick Look commands, one { code, message } error that a panicking command also returns, a single instance, and an updater that a release config overlay switches on. <!-- upstream: 12915 -->
+
+### Changed
+
+* The command palette's list now spans the dialog, the highlighted row carries a bar you can see at a glance, and a fade shows that more rows follow. <!-- upstream: 12891 -->
+* On a phone, a Markdown table of three or more columns now shows every cell without sideways scrolling: each row stacks as header and value pairs under its first cell. Tables that still scroll show a faded edge and keep their first column in place. Wider screens still show a table. <!-- upstream: 12907 -->
+
+### Fixed
+
+* A `Board` card you drop stays where you let go while the app answers, instead of jumping back to its old place first. Undo and server changes now slide cards and their neighbours to their new places. <!-- upstream: 12890 -->
+* A long chat no longer jumps while you scroll up: Conversation keeps each message at its real height instead of guessing one for a message never seen. <!-- upstream: 12909 -->
 ## [3.78.0](https://github.com/jkrumm/basalt-ui/compare/v3.77.0...v3.78.0) (2026-12-29)
 A chart over time can now draw bars as wide as the time they cover and write each value on its own mark at the pointer. A card whose refresh failed keeps what it showed and says how old it is, and a page bar's tabs can be links.
 

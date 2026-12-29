@@ -1,5 +1,0 @@
-kind: Added
-body: '`IntervalTrack` and `MiniBars` (new `x` prop) line up under a chart and share its pointer line. New: `y.gutterEnd`, `crosshair`, and `tone`, `count`, `onPress` on `ChartEvent`; events nearer than 20 px join into one numbered mark. A lane''s current value is a 3 by 10 px mark.'
-time: 2026-12-29T17:15:24.657835+01:00
-custom:
-  Issues: '12884'
