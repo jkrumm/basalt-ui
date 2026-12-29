@@ -5,12 +5,14 @@ never when: 'the text is a field of a form that saves with the form (use Textare
 instead: [Textarea, Input]
 subpath: basalt-ui/ai
 peers: []
-slots: [composer, composer-about, composer-files, composer-footer, composer-input, composer-mentions, composer-refused]
+slots: [composer, composer-about, composer-files, composer-footer, composer-frame, composer-input, composer-mentions, composer-refused, composer-waiting]
 ---
 
 # Composer
 
-A message box: a growing textarea over a footer of add, mention, model and send. Text, mentions
+A message box: a growing textarea over a footer of add, mention, model and send. With `collapse`
+it rests on one line until it is focused or holds something; `pickers` adds other choices beside
+the model and `waiting` a line over the box. Text, mentions
 and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
 takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
 An entry's `preview` URL is drawn as a thumbnail; `onPreviewError` names one that did not load.
@@ -18,7 +20,7 @@ An entry's `preview` URL is drawn as a thumbnail; `onPreviewError` names one tha
 ## Signature
 
 ```ts
-Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeholder, defaultValue, onDraftChange, about, tall, mentions, add, files: fileRules, model, disabled, className, }: ComposerProps<Value>): ReactElement
+Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeholder, defaultValue, onDraftChange, about, tall, collapse, pickers, waiting, mentions, add, files: fileRules, model, disabled, className, }: ComposerProps<Value>): ReactElement
   aria-label: string
   onSend: (message: ComposerMessage<Value>) => unknown  // Sends the message
   status?: ComposerStatus  // `useChat`'s status; `submitted` and `streaming` turn send into stop
@@ -28,6 +30,9 @@ Composer<Value = unknown>({ "aria-label": label, onSend, status, onStop, placeho
   onDraftChange?: (text: string) => void  // The draft after every change, so a box that remounts reads the latest; throttle a slow write in the app
   about?: readonly ComposerAbout[]  // What the message is about, as chips above the text; they come back in `onSend`
   tall?: boolean  // Starts the box three lines high instead of two, for a message that invites long text
+  collapse?: boolean  // Rests on one line of 48 px and opens on focus or with anything in it (text, a file, a chip), for a box docked under a page
+  pickers?: readonly ComposerPicker[]  // Choices at the foot before the model, as "For Argo"
+  waiting?: ComposerWaiting  // A line over the box: what the chat waits for, with one act
   mentions?: ComposerMentions<Value>  // Turns on `@` mentions over these options
   add?: readonly ComposerAddItem[]  // The add menu's entries
   files?: ComposerFiles  // Turns on attachments (add menu, paste, drop); with `value`, `onRemove` and `onRetry` the app keeps the list

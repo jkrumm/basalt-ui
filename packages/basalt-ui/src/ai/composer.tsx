@@ -53,6 +53,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 import { caretRect } from './caret'
 import {
   AtGlyph,
+  ClockGlyph,
   CloseGlyph,
   FileGlyph,
   PlusGlyph,
@@ -62,7 +63,7 @@ import {
 } from './glyphs'
 import { insertMention, mentionQuery, rebaseMentions } from './mention-text'
 import type { Mention, MentionQuery } from './mention-text'
-import { ModelPicker } from './model-picker'
+import { ChoiceCombobox, ModelPicker } from './model-picker'
 import type { ModelPickerProps } from './model-picker'
 
 export type { Mention } from './mention-text'
@@ -93,6 +94,29 @@ export type ComposerAddItem = {
   label: string
   icon?: IconComponent | undefined
   onSelect: () => void
+}
+
+/** A choice made at the foot beside the model: what the message is for. */
+export type ComposerPicker = {
+  /** Names the trigger: "Product". */
+  'aria-label': string
+  /** A quiet word before the choice ("For"). */
+  prefix?: string | undefined
+  /** Options, groups or a loader. */
+  options: ListSource<string>
+  value?: string | null
+  defaultValue?: string | null
+  onValueChange?: (value: string | null) => void
+  /** Shown while nothing is chosen. */
+  placeholder?: string | undefined
+}
+
+/** What the chat waits for, said in one line over the box. */
+export type ComposerWaiting = {
+  /** "Waits for 2 builds, 14 min". */
+  label: string
+  /** The one thing a person can do about it. */
+  action?: { label: string; onSelect: () => void } | undefined
 }
 
 /** What `@` lists: options and groups (`{ label, options }`) or a loader `(query, { signal })`. */
@@ -158,6 +182,15 @@ export type ComposerProps<Value = unknown> = {
   about?: readonly ComposerAbout[]
   /** Starts the box three lines high instead of two, for a message that invites long text. */
   tall?: boolean
+  /**
+   * Rests on one line of 48 px and opens on focus or with anything in it (text, a file, a chip), for
+   * a box docked under a page. It folds again on a press or a focus elsewhere.
+   */
+  collapse?: boolean
+  /** Choices at the foot before the model, as "For Argo". */
+  pickers?: readonly ComposerPicker[]
+  /** A line over the box: what the chat waits for, with one act. */
+  waiting?: ComposerWaiting | undefined
   /** Turns on `@` mentions over these options. */
   mentions?: ComposerMentions<Value>
   /** The add menu's entries. */
@@ -189,7 +222,9 @@ function pickable<Value>(rows: readonly ListRow<Value>[]): ListOption<Value>[] {
 }
 
 /**
- * A message box: a growing textarea over a footer of add, mention, model and send. Text, mentions
+ * A message box: a growing textarea over a footer of add, mention, model and send. With `collapse`
+ * it rests on one line until it is focused or holds something; `pickers` adds other choices beside
+ * the model and `waiting` a line over the box. Text, mentions
  * and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
  * takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
  * An entry's `preview` URL is drawn as a thumbnail; `onPreviewError` names one that did not load.
@@ -226,6 +261,9 @@ export function Composer<Value = unknown>({
   onDraftChange,
   about = [],
   tall = false,
+  collapse = false,
+  pickers,
+  waiting,
   mentions,
   add,
   files: fileRules,
@@ -257,6 +295,7 @@ export function Composer<Value = unknown>({
   const [active, setActive] = useState(0)
   const nextCaret = useRef<number | null>(null)
   const busy = status === 'submitted' || status === 'streaming'
+  const { engaged, engage, mark } = useEngaged(collapse)
   const limits: Limits = {
     tokens: acceptTokens(fileRules?.accept),
     multiple: true,
@@ -281,6 +320,17 @@ export function Composer<Value = unknown>({
       ...failures,
     ]),
   ]
+
+  const folded =
+    collapse &&
+    !engaged &&
+    !dragging &&
+    draft.text === '' &&
+    count === 0 &&
+    about.length === 0 &&
+    notices.length === 0
+  // The choices stand by the send button where the box follows the drawing with other pickers.
+  const trailing = collapse || pickers !== undefined
 
   const found = mentions === undefined ? undefined : mentionQuery(draft.text, caret, draft.tokens)
   const query: MentionQuery | undefined = found?.start === dismissed ? undefined : found
@@ -484,11 +534,15 @@ export function Composer<Value = unknown>({
   const hasFiles = fileRules !== undefined
   const hasAdd = (add !== undefined && add.length > 0) || hasFiles
 
-  return (
+  const box = (
     <div
       data-slot="composer"
       data-status={status}
+      data-folded={folded ? '' : undefined}
       data-dragging={dragging ? '' : undefined}
+      // Seen here first, popups included: the document listeners then know the event was the box's.
+      onClickCapture={mark}
+      onFocusCapture={mark}
       onPaste={onPaste}
       onDragEnter={onDragOver}
       onDragOver={onDragOver}
@@ -498,9 +552,12 @@ export function Composer<Value = unknown>({
       onDrop={onDrop}
       className={cn(
         // The box draws the one ring of its text box, as a combobox draws the ring of its input.
-        'flex flex-col gap-2 rounded-card border border-border bg-field p-2.5 has-[>textarea:focus-visible]:outline-2 has-[>textarea:focus-visible]:outline-offset-2 has-[>textarea:focus-visible]:outline-brand has-[>textarea:focus-visible]:outline-solid data-dragging:border-brand data-dragging:bg-accent',
+        'rounded-card border border-border bg-field has-[>textarea:focus-visible]:outline-2 has-[>textarea:focus-visible]:outline-offset-2 has-[>textarea:focus-visible]:outline-brand has-[>textarea:focus-visible]:outline-solid data-dragging:border-brand data-dragging:bg-accent',
+        folded ? 'flex min-h-12 items-center gap-1 px-2.5 py-1.5' : 'flex flex-col gap-2 p-2.5',
+        // The narrow box drops the pickers at rest and their prefixes.
+        collapse && '@container',
         disabled && 'opacity-50',
-        className,
+        waiting === undefined && className,
       )}
     >
       {about.length > 0 && (
@@ -614,58 +671,88 @@ export function Composer<Value = unknown>({
         disabled={disabled}
         onChange={({ currentTarget: el }) => edit(el.value, el.selectionStart, el.selectionEnd)}
         onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+        onFocus={engage}
         onKeyDown={onKeyDown}
         className={cn(
-          'block field-sizing-content max-h-50 w-full resize-none overflow-y-auto bg-transparent px-1 text-sm leading-6 text-foreground outline-none placeholder:text-faint',
-          tall ? 'min-h-18' : 'min-h-12',
+          'block max-h-50 resize-none bg-transparent px-1 text-sm leading-6 text-foreground outline-none placeholder:text-faint',
+          folded
+            ? 'h-6 min-w-0 flex-1 overflow-hidden whitespace-nowrap'
+            : cn('field-sizing-content w-full overflow-y-auto', tall ? 'min-h-18' : 'min-h-12'),
         )}
       />
-      <div data-slot="composer-footer" className="flex min-h-8 items-center gap-1">
-        {hasAdd && (
-          <AddMenu
-            items={add ?? []}
-            files={fileRules}
-            attached={files}
-            onFiles={(next) => {
-              if (attached !== undefined) return take(next)
-              setRefused([])
-              setFiles(next)
-            }}
-          />
-        )}
-        {mentions !== undefined && (
-          <Button
-            variant="ghost"
-            shape="icon"
-            aria-label={t('ai.composerMention')}
-            disabled={disabled}
-            onClick={openMention}
-          >
-            <AtGlyph />
-          </Button>
-        )}
-        {model !== undefined && <ModelPicker {...model} />}
-        <span className="ml-auto" />
-        {busy ? (
-          <Button
-            variant="secondary"
-            shape="icon"
-            aria-label={t('ai.composerStop')}
-            onClick={() => onStop?.()}
-          >
-            <StopGlyph />
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            shape="icon"
-            aria-label={t('ai.composerSend')}
-            disabled={!sendable}
-            onClick={send}
-          >
-            <SendGlyph />
-          </Button>
-        )}
+      <div
+        data-slot="composer-footer"
+        className={folded ? 'contents' : 'flex min-h-8 items-center gap-1'}
+      >
+        <span
+          className={
+            folded && (hasAdd || mentions !== undefined) ? 'order-first flex gap-1' : 'contents'
+          }
+        >
+          {hasAdd && (
+            <AddMenu
+              items={add ?? []}
+              files={fileRules}
+              attached={files}
+              onFiles={(next) => {
+                if (attached !== undefined) return take(next)
+                setRefused([])
+                setFiles(next)
+              }}
+            />
+          )}
+          {mentions !== undefined && (
+            <Button
+              variant="ghost"
+              shape="icon"
+              aria-label={t('ai.composerMention')}
+              disabled={disabled}
+              onClick={openMention}
+            >
+              <AtGlyph />
+            </Button>
+          )}
+        </span>
+        {!trailing && model !== undefined && <ModelPicker {...model} />}
+        <span className={folded ? 'contents' : 'ml-auto'} />
+        <span className={folded ? 'flex min-w-0 items-center gap-1' : 'contents'}>
+          {pickers !== undefined && (
+            <span className={folded ? 'hidden @regular:contents' : 'contents'}>
+              {pickers.map((picker) => (
+                <ChoiceCombobox
+                  key={picker['aria-label']}
+                  {...picker}
+                  disabled={disabled}
+                  className="min-w-0 shrink"
+                  searchLabel={fileText('common.search')}
+                />
+              ))}
+            </span>
+          )}
+          {trailing && model !== undefined && (
+            <ModelPicker {...model} className={cn('min-w-0 shrink', model.className)} />
+          )}
+          {busy ? (
+            <Button
+              variant="secondary"
+              shape="icon"
+              aria-label={t('ai.composerStop')}
+              onClick={() => onStop?.()}
+            >
+              <StopGlyph />
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              shape="icon"
+              aria-label={t('ai.composerSend')}
+              disabled={!sendable}
+              onClick={send}
+            >
+              <SendGlyph />
+            </Button>
+          )}
+        </span>
       </div>
       {mentions !== undefined && (
         <Popover
@@ -698,6 +785,76 @@ export function Composer<Value = unknown>({
       )}
     </div>
   )
+
+  // The wrapper is always there, so a line that comes or goes never remounts the box under the caret.
+  return (
+    <div
+      data-slot="composer-frame"
+      className={waiting === undefined ? 'contents' : cn('flex flex-col gap-1', className)}
+    >
+      {waiting !== undefined && (
+        <div
+          data-slot="composer-waiting"
+          className="flex min-h-8 items-center gap-2 px-2.5 text-xs text-muted-foreground"
+        >
+          <ClockGlyph />
+          <span className="min-w-0 truncate">{waiting.label}</span>
+          {waiting.action !== undefined && (
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={waiting.action.onSelect}>
+              {waiting.action.label}
+            </Button>
+          )}
+        </div>
+      )}
+      {box}
+    </div>
+  )
+}
+
+/**
+ * Whether a collapsing box is in use: from the focus of its text box until a press or a focus
+ * elsewhere. Not `:focus-within`: a press on a picker would fold the box under the pointer, a popup
+ * holds the focus outside the box, and Safari focuses no button. A focus that a press brings waits
+ * for the click, so the page under the pointer never moves between press and release.
+ */
+function useEngaged(collapse: boolean) {
+  const [engaged, setEngaged] = useState(false)
+  const own = useRef<Event | null>(null)
+  useEffect(() => {
+    if (!collapse || !engaged) return
+    let pressed = false
+    const down = (): void => {
+      pressed = true
+    }
+    const up = (): void => {
+      pressed = false
+    }
+    const focus = (event: Event): void => {
+      if (!pressed && event !== own.current) setEngaged(false)
+    }
+    const click = (event: Event): void => {
+      if (event !== own.current) setEngaged(false)
+    }
+    document.addEventListener('pointerdown', down, true)
+    document.addEventListener('pointerup', up, true)
+    document.addEventListener('pointercancel', up, true)
+    document.addEventListener('focusin', focus)
+    document.addEventListener('click', click)
+    return () => {
+      document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('pointerup', up, true)
+      document.removeEventListener('pointercancel', up, true)
+      document.removeEventListener('focusin', focus)
+      document.removeEventListener('click', click)
+    }
+  }, [collapse, engaged])
+  return {
+    engaged,
+    engage: (): void => setEngaged(true),
+    mark: (event: { nativeEvent: Event }): void => {
+      own.current = event.nativeEvent
+    },
+  }
 }
 
 function MentionRows<Value>({

@@ -1,0 +1,5 @@
+kind: Added
+body: Composer takes collapse (one line of 48 px until focused or filled), pickers beside the model and a waiting line over the box; ModelPicker takes proposed, note and effort.
+time: 2026-12-29T01:35:49.993511+01:00
+custom:
+    Issues: "12647"
