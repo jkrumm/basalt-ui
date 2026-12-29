@@ -519,7 +519,7 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'non-js-asset',
     description:
-      'v3 opt-in bridge for an app with its own components — the Tailwind scale names tailwind.css clears and the shadcn color names, on the --basalt-* tokens; import it after tailwind.css',
+      'v3 opt-in bridge for an app with its own components — the Tailwind scale names tailwind.css clears and the shadcn color names, on the --basalt-* tokens; import it after tailwind.css and after shadcn/tailwind.css, if the app has it',
     optionalPeers: ['tailwindcss'],
     forbiddenImports: [],
   },

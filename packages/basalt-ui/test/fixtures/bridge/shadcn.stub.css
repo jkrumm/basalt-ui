@@ -1,0 +1,2 @@
+/* The line of shadcn/tailwind.css the bridge has to follow: its data-selected variant. */
+@custom-variant data-selected (&:where([data-selected="true"]));
