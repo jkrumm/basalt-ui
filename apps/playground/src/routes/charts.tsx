@@ -42,6 +42,7 @@ import { CURRENCY_USD, QUARTER_Q2, SPAN_10Y, SPAN_1Y, SPAN_4Y, SPAN_6M } from '.
 import { BarsBySeries } from '../demo/charts/bars-by-series'
 import { DenseRequests } from '../demo/charts/dense'
 import { FocusScopeSection } from '../demo/charts/focus-scope'
+import { SlotClock } from '../demo/charts/slot-clock'
 import { IntervalTrackSection } from '../demo/charts/interval-track'
 import { ModelScatter } from '../demo/charts/scatter'
 import { SmallMarks } from '../demo/charts/small-marks'
@@ -521,6 +522,7 @@ function ChartsRoute(): ReactElement {
       <IntervalTrackSection />
       <StripsSection />
       <FocusScopeSection />
+      <SlotClock />
       <SmallMarks />
       <DenseRequests />
     </Page>

@@ -93,6 +93,10 @@ msgstr "否"
 msgid "When"
 msgstr "时间"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Usual"
+msgstr "通常"
+
 #: src/demo/charts/strips.tsx
 msgid "A dot per change"
 msgstr "每个点代表一项变更"
@@ -169,6 +173,10 @@ msgstr "Q2 至 Q3 营业利润桥"
 #: src/demo/charts/small-marks.tsx
 msgid "Hosts"
 msgstr "主机"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Jobs by hour"
+msgstr "每小时任务"
 
 #: src/routes/kit/dashboard.tsx
 msgid "Diminishing returns"
@@ -291,9 +299,17 @@ msgstr "中等"
 msgid "Changes per day"
 msgstr "每天的变更"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Last 24 hours"
+msgstr "最近24小时"
+
 #: src/demo/charts/small-marks.tsx
 msgid "Success, 24 h"
 msgstr "成功，24 小时"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Shipped"
+msgstr "已交付"
 
 #: src/routes/charts.tsx
 msgid "Load"
@@ -346,6 +362,10 @@ msgstr "退货"
 #: src/routes/charts.tsx
 msgid "Cut"
 msgstr "切分"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Reviews"
+msgstr "评审"
 
 #: src/routes/table.tsx
 msgid "Bookings"
@@ -712,6 +732,10 @@ msgstr "阶段"
 msgid "0 is a bottom, 100 a top"
 msgstr "0 为底部，100 为顶部"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Usual range"
+msgstr "通常范围"
+
 #: src/demo/charts/strips.tsx
 msgid "Who sees it"
 msgstr "谁能看到"
@@ -807,6 +831,10 @@ msgstr "定时任务"
 msgid "Metric charts"
 msgstr "指标图表"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "At work"
+msgstr "进行中"
+
 #: src/routes/table.tsx
 msgid "Title"
 msgstr "标题"
@@ -818,6 +846,10 @@ msgstr "已解决任务与单任务成本"
 #: src/routes/kit/states.tsx
 msgid "No incident in 30 days: one opens when a probe fails twice."
 msgstr "30 天内没有故障：探测连续失败两次时会新开一条。"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Jobs per hour"
+msgstr "每小时任务数"
 
 #: src/demo/charts/band-strip.tsx
 msgid "Up"
@@ -1045,6 +1077,10 @@ msgstr "服务"
 msgid "Payee"
 msgstr "收款方"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "the last 24 hours"
+msgstr "最近24小时"
+
 #: src/routes/table.tsx
 msgid "November"
 msgstr "11 月"
@@ -1110,6 +1146,10 @@ msgstr "近 30 天"
 msgid "{0}: {verdict}, {done} of {total} goals met"
 msgstr "{0}：{verdict}，已达成 {done}/{total} 个目标"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Jobs shipped per hour, jobs at work and the usual number. The dot counts those at work now. Press an hour or drag."
+msgstr "每小时交付的任务、进行中的任务和常见数量。圆点表示当前进行中的数量。点击某一小时或拖动选择。"
+
 #: src/demo/charts/small-marks.tsx
 msgid "vs the week before"
 msgstr "对比前一周"
@@ -1127,6 +1167,10 @@ msgstr "{0} ms，错误率 {1}%"
 #: src/routes/charts.tsx
 msgid "Strained"
 msgstr "紧张"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Memory"
+msgstr "内存"
 
 #: src/routes/table.tsx
 msgid "Author"
@@ -1247,6 +1291,10 @@ msgstr "有风险：3 个目标中达成 2 个，营收落后于计划"
 #: src/demo/charts/small-marks.tsx
 msgid "Each mark in a stat tile, then the same marks in table cells."
 msgstr "每个标记先显示在统计卡片中，再以同样的标记显示在表格单元格中。"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "jobs shipped"
+msgstr "个任务已交付"
 
 #: src/demo/charts/small-marks.tsx
 msgid "Failed runs"
