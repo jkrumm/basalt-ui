@@ -42,6 +42,7 @@ export const siteClasses = [
   'rounded-chip',
   'rounded-ctrl',
   'rounded-inset',
+  'scroll-more',
   'scroll-stagger',
   'shadow-card',
   'site-band',

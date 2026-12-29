@@ -230,6 +230,22 @@
       linear-gradient(black 0 0);
   }
 }
+@keyframes basalt-scroll-more {
+  from {
+    mask-size: 100% 100%;
+  }
+}
+@utility scroll-more {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(black calc(100% - 2.5rem), transparent);
+    mask-repeat: no-repeat;
+    mask-size: 100% calc(100% + 2.5rem);
+    animation: basalt-scroll-more linear both;
+    animation-timeline: scroll(self);
+    animation-range: calc(100% - 2.5rem) 100%;
+    scroll-padding-bottom: 2.5rem;
+  }
+}
 @utility site-toc {
   display: flex;
   flex-direction: column;

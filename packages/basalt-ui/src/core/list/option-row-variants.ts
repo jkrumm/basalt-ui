@@ -15,7 +15,8 @@ export const optionRowVariants = cva(
       size: {
         sm: 'min-h-6 gap-1.5 px-1.5 py-0.5 text-xs',
         md: 'min-h-ctl gap-2 px-2 py-1 text-sm',
-        lg: 'min-h-row gap-3 px-3 py-1.5 text-sm',
+        // The palette's row: the tint alone is under 3:1, so an ink bar marks the highlighted one.
+        lg: 'min-h-row gap-3 px-3 py-1.5 text-sm data-highlighted:before:absolute data-highlighted:before:inset-y-1.5 data-highlighted:before:start-0 data-highlighted:before:w-0.75 data-highlighted:before:rounded-full data-highlighted:before:bg-primary data-highlighted:before:content-[""]',
       },
     },
     defaultVariants: { size: 'md' },
