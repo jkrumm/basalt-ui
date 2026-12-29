@@ -260,7 +260,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
   // The bottom edge of a scroll list fades while more follows and is whole at the end; CSS alone, so
   // a list that does not scroll (an inactive timeline) and a browser without scroll timelines show no fade.
   const scrollMore =
-    '@keyframes basalt-scroll-more {\n  from {\n    mask-size: 100% 100%;\n  }\n}\n@utility scroll-more {\n  @supports (animation-timeline: scroll()) {\n    mask-image: linear-gradient(black calc(100% - 2.5rem), transparent);\n    mask-repeat: no-repeat;\n    mask-size: 100% calc(100% + 2.5rem);\n    animation: basalt-scroll-more linear both;\n    animation-timeline: scroll(self);\n    animation-range: calc(100% - 2.5rem) 100%;\n    scroll-padding-bottom: 2.5rem;\n  }\n}\n'
+    '@keyframes basalt-scroll-more {\n  from {\n    mask-size: 100% 100%;\n  }\n}\n@utility scroll-more {\n  @supports (animation-timeline: scroll()) {\n    mask-image: linear-gradient(black calc(100% - 2.5rem), transparent);\n    mask-repeat: no-repeat;\n    mask-size: 100% calc(100% + 2.5rem);\n    /* Longhands: a minifier folds the shorthand and the timeline into a value no browser accepts. */\n    animation-name: basalt-scroll-more;\n    animation-duration: auto;\n    animation-timing-function: linear;\n    animation-fill-mode: both;\n    animation-timeline: scroll(self);\n    animation-range: calc(100% - 2.5rem) 100%;\n    scroll-padding-bottom: 2.5rem;\n  }\n}\n'
 
   const surfaceRules = SURFACES.map(
     ([name, token]) =>

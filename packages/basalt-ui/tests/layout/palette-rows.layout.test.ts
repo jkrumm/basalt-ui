@@ -124,6 +124,8 @@ layout('command palette rows', () => {
     const page = await openDown('light', DESKTOP)
     for (let i = 0; i < 12; i += 1) await page.raw.keyboard.press('ArrowDown')
     await page.settle()
+    // The fade holds here, with more rows below.
+    expect(await page.computed('[data-name="option-list"]', 'mask-size')).toBe('100% 100%')
     const row = await page.box('row', '[data-name="option-row"][data-highlighted]')
     const list = await page.box('list', '[data-name="option-list"]')
     // 40 px of fade at the list's bottom edge.
