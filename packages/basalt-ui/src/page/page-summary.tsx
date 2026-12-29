@@ -149,7 +149,7 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
     const { kind, message, retry } = resolved
     const says = kind !== undefined || message !== undefined || retry !== undefined
     return (
-      <div data-slot="page-summary" className="flex min-w-0 flex-col gap-1">
+      <div data-slot="page-summary" data-size={props.size} className="flex min-w-0 flex-col gap-1">
         {says ? (
           <div
             role="alert"
@@ -175,7 +175,7 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
   }
   if (tag === 'offline') {
     return (
-      <div data-slot="page-summary" className="flex min-w-0 flex-col gap-1">
+      <div data-slot="page-summary" data-size={props.size} className="flex min-w-0 flex-col gap-1">
         <output className={cn('flex min-h-lh min-w-0 items-center', headText)}>
           <OfflineLine />
         </output>
@@ -187,6 +187,7 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
     return (
       <div
         data-slot="page-summary"
+        data-size={props.size}
         aria-busy="true"
         className="@container flex min-w-0 flex-col gap-1"
       >
@@ -251,10 +252,18 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
     </div>
   )
   if (actions === undefined) {
-    return <div data-slot="page-summary">{head}</div>
+    return (
+      <div data-slot="page-summary" data-size={props.size}>
+        {head}
+      </div>
+    )
   }
   return (
-    <div data-slot="page-summary" className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
+    <div
+      data-slot="page-summary"
+      data-size={props.size}
+      className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2"
+    >
       <div className="min-w-0 flex-1 basis-64">{head}</div>
       {/* One headline line tall, so the acts sit at the same height under every head. */}
       <div

@@ -84,6 +84,8 @@ export type {
   PageProps,
   PageSearch,
   PageSettings,
+  PageLinkTab,
+  PageLinkTabs,
   PageTabBadge,
   PageTabs,
   PageTextAction,

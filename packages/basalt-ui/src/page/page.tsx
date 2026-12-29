@@ -25,6 +25,8 @@ export type PageContextValue = {
   readonly wide: boolean
   /** The shell-less aside column; `null` until it mounts. */
   readonly asideSlot: HTMLElement | null
+  /** The page's first node in a shell, where the bar's off-screen `h1` portals; `null` until it mounts. */
+  readonly headingSlot: HTMLElement | null
   /** The entry a `DetailHost` consumer showed, drawn by the page's `PageAside`. */
   readonly detail: DetailEntry | null
   readonly hideDetail: () => void
@@ -147,6 +149,7 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
   const [asides] = useState(createAsideClaims)
   const [el, setEl] = useState<HTMLElement | null>(null)
   const [asideSlot, setAsideSlot] = useState<HTMLElement | null>(null)
+  const [headingSlot, setHeadingSlot] = useState<HTMLElement | null>(null)
   const [detail, setDetail] = useState<DetailEntry | null>(null)
   const hosted = useSyncExternalStore(
     asides.subscribe,
@@ -172,7 +175,15 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
     min === undefined ? undefined : { '--page-fill-min': `${min}px` }
   return (
     <PageContext
-      value={{ bars, asides, wide, asideSlot, detail, hideDetail: () => setDetail(null) }}
+      value={{
+        bars,
+        asides,
+        wide,
+        asideSlot,
+        headingSlot,
+        detail,
+        hideDetail: () => setDetail(null),
+      }}
     >
       <DetailHostContext value={detailHost}>
         <Root
@@ -206,6 +217,9 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
               last && FILL_LAST,
             )}
           >
+            {host !== null && (
+              <div ref={setHeadingSlot} data-page-heading="" className="contents" />
+            )}
             {children}
           </div>
           {host === null && (

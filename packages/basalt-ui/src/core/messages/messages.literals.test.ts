@@ -122,7 +122,6 @@ const EXEMPT: Exemption[] = [
   { file: 'ui/tree.tsx', text: 'count', reason: 'a discriminant of a badge union' },
   { file: 'ui/card.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'page/page-bar.tsx', text: 'title', reason: 'a prop name' },
-  { file: 'page/page-bar.tsx', text: 'pill', reason: 'an element type' },
   { file: 'page/empty-state.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'page/section.tsx', text: 'segment', reason: 'a state name' },
   { file: 'page/parts/split-page.tsx', text: 'h1, h2, h3', reason: 'a CSS selector' },

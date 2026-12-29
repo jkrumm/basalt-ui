@@ -53,8 +53,9 @@ function markCounts(list: HTMLElement, cut: Cut): void {
   }
 }
 
+/** The open tab, or the open link of a `LinkTabs` strip. */
 const selectedOf = (home: HTMLElement): HTMLElement | null =>
-  home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+  home.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], a[aria-current="page"]')
 
 function Arrow({
   side,
@@ -137,7 +138,13 @@ export function TabsScroller({
     settle()
     // The tabs and their counts arrive after the first paint, and scroll does not bubble.
     const mutations = new MutationObserver(settle)
-    mutations.observe(home, { childList: true, subtree: true, characterData: true })
+    mutations.observe(home, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      // A link strip changes its open tab by this attribute alone, on a route change.
+      attributeFilter: ['aria-current'],
+    })
     const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(settle)
     sizes?.observe(home)
     home.addEventListener('scroll', read, { capture: true, passive: true })

@@ -27,7 +27,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
   identity?: PageIdentity  // A record page's identity: the band draws the title as a heading with its face, subtitle and tags (the title is then the visible `h1` in a shell too, and the breadcrumb leaf is kept)
   parent?: { label: string; href: LinkHref; }
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
-  tabs?: PageTabs<K>
+  tabs?: PageLinkTabs | PageTabs<K>  // A view switch (`PageTabs`), or one link per route (`PageLinkTabs`)
   search?: PageSearch  // Before `controls`; below `@wide` it takes a line of its own
   layout?: PageLayout<L>  // After `refresh`, before `settings`; `undefined` draws none (`useTableViews().layout` with one layout)
   settings?: PageSettings  // After `layout`, before `actions`
@@ -40,7 +40,7 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
 
 `ConnectionView` import from `basalt-ui/data`: `import type { ConnectionView } from 'basalt-ui/data'`.
 
-`FavoriteInput`, `PageAction`, `PageBarProps`, `PageIdentity`, `PageLayout`, `PageRecords`, `PageSearch`, `PageSettings`, `PageTabs` import from `basalt-ui/page`: `import type { FavoriteInput, PageAction, PageBarProps, PageIdentity, PageLayout, PageRecords, PageSearch, PageSettings, PageTabs } from 'basalt-ui/page'`.
+`FavoriteInput`, `PageAction`, `PageBarProps`, `PageIdentity`, `PageLayout`, `PageLinkTabs`, `PageRecords`, `PageSearch`, `PageSettings`, `PageTabs` import from `basalt-ui/page`: `import type { FavoriteInput, PageAction, PageBarProps, PageIdentity, PageLayout, PageLinkTabs, PageRecords, PageSearch, PageSettings, PageTabs } from 'basalt-ui/page'`.
 
 `LinkHref` import from `basalt-ui`: `import type { LinkHref } from 'basalt-ui'`.
 

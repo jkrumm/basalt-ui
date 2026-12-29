@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ChangeEvent, MouseEvent, ReactElement, ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { isPlainClick } from '../common/plain-click'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import { requestMainFocus } from '../common/focus'
@@ -30,6 +31,7 @@ import { BAR_TITLE } from './bar-title'
 import { ConnectionIndicator } from './connection-indicator'
 import { FavoriteToggle } from './favorites'
 import { LayoutMenu, LayoutToggle } from './layout-toggle'
+import { LinkTabs } from './link-tabs'
 import { CLOSE, Glyph, PanelSteps } from './panel-steps'
 import { registerRecordSteps } from '../core/record-steps'
 import { devAssertOnce, createBarClaims } from './core/claims'
@@ -479,6 +481,20 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
 }
 
 /**
+ * The band under a page head (`PageSummary size="page"`) on a padded page: it is no longer the
+ * work surface's first line, so it keeps to the content's width, its tabs are underlined on the rule,
+ * and the room under it does not follow the gutter: the page's own gap, or 16 px inside an app's
+ * wrapper, where no gap applies.
+ */
+const UNDER_HEAD = [
+  '[[data-slot=page]:not([data-fill])_[data-size=page]~&]:mx-0 [[data-slot=page]:not([data-fill])_[data-size=page]~&]:mt-0 [[data-slot=page]:not([data-fill])_[data-size=page]~&]:mb-4 [[data-slot=page]:not([data-fill])_[data-size=page]~&]:px-0',
+  '[[data-slot=page]:not([data-fill])>[data-slot=page-main]>[data-size=page]~&]:mb-0',
+  '[[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-slot=page-bar-tabs]]:-my-2',
+  '[[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:h-[calc(var(--tabs-h)+1rem)] [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:rounded-none [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:border-0 [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:border-b-2 [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:border-transparent [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:bg-transparent',
+  '[[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger][aria-selected=true]]:border-foreground [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger][aria-current=page]]:border-foreground',
+]
+
+/**
  * The page's band: the title and breadcrumb, then the view row of a list page. On its start the
  * page tabs, each a named view with an optional count and tone dot; on its end, in this order, the
  * search, the controls (the filters), the connection indicator, the refresh button, the layout
@@ -501,6 +517,10 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * the page in the `document.title` the shell writes (its `documentTitle` changes that); the band is the work surface's first line, the controls line under the strip,
  * and `actions` end it. Without a shell `title` is the visible `h1`. A band that holds a control
  * or an action is sticky at the nearest scrollport; a band of a title alone scrolls away. It publishes its measured height as `--basalt-page-bar-h`; an empty band renders nothing. `tabs`
+ * may be `{ links, label }`, one link per route (`PageLinkTab`), in a `nav` that scrolls, fades and
+ * reveals the open one as the tab strip does. Under a `PageSummary size="page"` on a padded `Page`
+ * the band keeps to the content's width, underlines its tabs and leaves the same room below at every
+ * gutter; in a shell its off-screen `h1` still comes before the head's `h2`. Else `tabs`
  * is `{ state, label, badges }` of an enum field (a tab strip bound to it; `badges` keyed by value
  * give a tab its count, `attention` and tone) or a `ControlsSlot` for custom content.
  * `actions` holds at most five entries and at most one `primary`. An `identity` (avatar, subtitle,
@@ -679,7 +699,12 @@ export function PageBar<K extends string = string, L extends string = string>({
       <h1 className={inShell ? 'sr-only' : BAR_TITLE}>{title}</h1>
     )
 
-  if (!bandHasContent) return <>{heading}</>
+  // In a shell the `h1` is off screen and leads the page, so a head placed over the bar keeps its
+  // `h2` after it. The server renders it here; it moves on mount.
+  const slot = context?.headingSlot ?? null
+  const hidden = inShell && !named && slot !== null ? createPortal(heading, slot) : heading
+
+  if (!bandHasContent) return <>{inShell && !named ? hidden : heading}</>
 
   // A band of title and actions alone scrolls away with the page; a band that holds a control stays.
   const sticky = hasControls
@@ -700,13 +725,14 @@ export function PageBar<K extends string = string, L extends string = string>({
       </>
     )
 
-  const tabsNode = !isEmptyTabs(tabs) && (
-    <TabsScroller data-slot="page-bar-tabs">{renderTabs(tabs, 'pill')}</TabsScroller>
+  const strip = tabs && 'links' in tabs ? <LinkTabs {...tabs} /> : renderTabs(tabs, 'pill')
+  const tabsNode = tabs !== undefined && !isEmptyTabs(tabs) && (
+    <TabsScroller data-slot="page-bar-tabs">{strip}</TabsScroller>
   )
 
   return (
     <>
-      {inShell && !named && heading}
+      {inShell && !named && hidden}
       <div
         ref={attach}
         data-slot="page-bar"
@@ -719,6 +745,7 @@ export function PageBar<K extends string = string, L extends string = string>({
           // `Page` is an isolated stacking context, so z-bar clears the page body's z-sticky and local layers
           // (table head, event-list day rows, card menus) without reaching the shell's aside overlay.
           sticky && 'sticky top-0 z-bar',
+          UNDER_HEAD,
         )}
       >
         {/* One line at every tier: what does not fit scrolls (the tabs) or folds (filters, actions). */}
