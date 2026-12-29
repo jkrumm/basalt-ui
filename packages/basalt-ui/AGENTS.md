@@ -15,9 +15,11 @@ Everything else is internal: `./guard`, `./data/virtual`, `./llms.txt` and `./pa
 
 ## Hard rules
 
+**Charts**: every cartesian chart composes `CartesianChart` (the kinds are `CartesianChart` with fixed
+marks) on the `@tanstack/charts` engine behind one host; ground truth is `docs/v3/CONTRACT.md` (repo root).
 **Framework-free boundary**: the layer is `basalt-ui/charts` and `basalt-ui/tokens`; each imports no UI
-framework. `@visx/*` is banned everywhere, in consumers by `basalt/import-boundary` and in this repo's
-own source by a `no-restricted-imports` override; `@tanstack/charts/react` is imported by
+framework (`scripts/check-dist-layering.mjs`). `@visx/*` is banned everywhere, in consumers by `basalt/import-boundary` and in this repo's
+own source by a `no-restricted-imports` override (`scripts/gen-oxlint.ts`); `@tanstack/charts/react` is imported by
 `src/charts/host.tsx` alone (the same override, lifted for that one file). Why it exists: `packages/basalt-ui/MAINTAINING.md` § Layering.
 
 **Agent and model output** goes through `basalt-ui/content` with `contentTrust="untrusted"`: no `<img>`
