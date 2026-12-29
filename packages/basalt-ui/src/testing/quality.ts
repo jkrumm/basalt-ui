@@ -299,6 +299,35 @@ async function axe(page: PageLike, options: AxeOptions = {}): Promise<AxeReport>
 
 // ── overflow ──────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * The in-page reading of a document that scrolls sideways: its width and up to four elements crossing the
+ * edge, else `null`. Serialised into the page, so it closes over nothing; `ux.reachableAt` reads it too.
+ */
+export function documentOverflow(): { scrollWidth: number; names: string[] } | null {
+  const root = document.scrollingElement ?? document.documentElement
+  if (root.scrollWidth <= document.documentElement.clientWidth + 1) return null
+  const names: string[] = []
+  for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+    const r = el.getBoundingClientRect()
+    if (r.width === 0 || r.right <= document.documentElement.clientWidth + 1) continue
+    let clipped = false
+    for (let p = el.parentElement; p !== null && p !== document.body; p = p.parentElement) {
+      const o = getComputedStyle(p).overflowX
+      if (o !== 'visible') {
+        clipped = true
+        break
+      }
+    }
+    if (!clipped) {
+      names.push(
+        `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''} right=${Math.round(r.right)}`,
+      )
+    }
+    if (names.length === 4) break
+  }
+  return { scrollWidth: root.scrollWidth, names }
+}
+
 export interface OverflowOptions {
   /** Viewport widths to sweep. Default 320, 390, 768, 1440, 1800. */
   widths?: readonly number[]
@@ -350,30 +379,7 @@ async function overflow(page: PageLike, options: OverflowOptions = {}): Promise<
           `quality.overflow: the page stopped drawing frames after the resize to ${width}px (a headless Chromium stall: run it again on a new page)`,
         )
       }
-      const found = await run(page, () => {
-        const root = document.scrollingElement ?? document.documentElement
-        if (root.scrollWidth <= document.documentElement.clientWidth + 1) return null
-        const names: string[] = []
-        for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
-          const r = el.getBoundingClientRect()
-          if (r.width === 0 || r.right <= document.documentElement.clientWidth + 1) continue
-          let clipped = false
-          for (let p = el.parentElement; p !== null && p !== document.body; p = p.parentElement) {
-            const o = getComputedStyle(p).overflowX
-            if (o !== 'visible') {
-              clipped = true
-              break
-            }
-          }
-          if (!clipped) {
-            names.push(
-              `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${typeof el.className === 'string' && el.className ? '.' + el.className.split(' ')[0] : ''} right=${Math.round(r.right)}`,
-            )
-          }
-          if (names.length === 4) break
-        }
-        return { scrollWidth: root.scrollWidth, names }
-      })
+      const found = await run(page, documentOverflow)
       if (found !== null) {
         failures.push(
           `${width}px: document scrollWidth ${found.scrollWidth} > ${width} (${found.names.join('; ')})`,

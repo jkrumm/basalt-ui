@@ -15,7 +15,7 @@ import { installDomShims, settled, SLOTS } from 'basalt-ui/testing'
 | `settled(options?)` | Resolves when the Base UI mount tick has passed and the router and query client you pass are idle.                                                                                                                                                                                                                                                                                                                                                                   |
 | `SLOTS`             | Every `data-slot` each `ui/*` module renders. Select parts with it, never by class.                                                                                                                                                                                                                                                                                                                                                                                  |
 
-The browser lane takes `quality` ([quality](quality.md)), `expectShellInvariants`, and the pseudo-locale
+The browser lane takes `quality` ([quality](quality.md)), `ux` ([ux](ux.md): focus return, quick edits, a failed write, 320 px, repeated visits), `expectShellInvariants`, and the pseudo-locale
 below.
 
 Call `installDomShims()` once, from the test preload, before the first render. Pass the router and
