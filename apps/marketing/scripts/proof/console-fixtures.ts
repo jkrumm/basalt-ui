@@ -1056,6 +1056,36 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       omitted: 0,
     },
   ],
+  "/v1/threads/tiers": [
+    "ThreadTiersView",
+    {
+      tiers: [
+        {
+          tier: "haiku",
+          name: "Haiku",
+          line: "Quick answers and small edits.",
+          default: false,
+          unavailable: null,
+        },
+        {
+          tier: "sonnet",
+          name: "Sonnet",
+          line: "The usual choice for a chat.",
+          default: true,
+          unavailable: null,
+        },
+        {
+          tier: "opus",
+          name: "Opus",
+          line: "Hard design and tricky bugs.",
+          default: false,
+          unavailable: null,
+        },
+      ],
+      efforts: ["low", "medium", "high"],
+      default: { tier: "sonnet", effort: "medium", name: "Sonnet, medium", default: true },
+    },
+  ],
   "/v1/limit": [
     "LimitNowReply",
     {
