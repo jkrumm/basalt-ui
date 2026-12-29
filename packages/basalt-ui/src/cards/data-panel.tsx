@@ -3,7 +3,7 @@ import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
 import { HostTitleContext } from '../core/could-not-load'
 import { FrameArmContext } from '../core/frame-arm'
 import { PhaseBoundary } from '../core/phase-boundary'
-import { resolveFrame } from '../core/phase'
+import { keptOf, resolveFrame } from '../core/phase'
 import { cn } from '../core/cn'
 import { enterOf } from '../core/enter'
 import { Facts, FrameHeadBand, HeadTool } from '../core/frame-head'
@@ -94,6 +94,7 @@ function Pane({
           <CardPhase
             phase={state.phase}
             empty={state.empty}
+            staleLine={keptOf(resolved) === undefined ? 'corner' : 'body'}
             height="fill"
             className="@max-wide:h-60 @max-wide:flex-none"
           >
@@ -566,6 +567,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
           controls={controls}
           menu={props.menu}
           contextMenu={props.contextMenu}
+          kept={keptOf(resolved)}
         />
         {legendAt === 'head' && legendRow}
         <Inset ref={insetRef} className="flex grow flex-col">
@@ -620,6 +622,7 @@ export function DataPanel(props: DataPanelProps): ReactElement {
                     <CardPhase
                       phase={phase}
                       empty={empty}
+                      staleLine={keptOf(resolved) === undefined ? 'corner' : 'body'}
                       height={boxHeight}
                       style={
                         fit === undefined && 'rows' in bodySize

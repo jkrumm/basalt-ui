@@ -30,9 +30,13 @@ page agree.
 | --------- | --------------------------------------------------------------------------------------------------------------- |
 | `ready`   | the chart                                                                                                       |
 | `loading` | a plot skeleton; the figure row shows bars                                                                      |
-| `stale`   | the chart and an `Updating` line; `Could not refresh` after a failed refetch                                    |
+| `stale`   | the chart and an `Updating` line, `Could not refresh` after a failed refetch; with an age or a cause, the head  |
 | `error`   | the error arm with Retry (none for a 403, drawn once for frames on one `retry`); a throwing slot lands here too |
 | `empty`   | the cause and its action; `filtered` offers Clear filters                                                       |
+
+A stale phase with a `dataAt` or a `message` (`{ tag: 'stale', dataAt, message }`, or a failed refetch of a
+query) says both at the end of the title row instead of over the box; a press shows the whole cause. The card
+keeps its height.
 
 `empty` wins over `ready` and `stale` once the query settled; `loading` wins over everything. The phase
 prints on the card and on the box as `data-phase`.

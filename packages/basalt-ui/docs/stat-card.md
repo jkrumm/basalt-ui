@@ -17,7 +17,8 @@ figure on one baseline from `@regular`, follows the delta pill on a second line 
 under `@narrow`; `subLines` above 1 draws it as a block under the figure. The inset is at least as tall as the rows
 the card declares, the same at every phase unless the figure row wraps, and its loading skeleton draws those rows; `chart`
 is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
-figure row.
+figure row; with an age or a cause (`{ tag: 'stale', dataAt, message }`, or a failed refetch of a query) the
+head says it at the end of the title row instead.
 Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
 then Open for a card with `href` or `onClick`, Open in new tab and Copy link for one with `href`,
 and Copy value for the figure it shows.

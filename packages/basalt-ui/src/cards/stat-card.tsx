@@ -8,7 +8,7 @@ import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
-import { resolveFrame } from '../core/phase'
+import { keptOf, resolveFrame } from '../core/phase'
 import type { Box, LinkHref } from '../core/ports'
 import { seriesInk } from '../core/series-ink'
 import { markStatCard } from '../core/stat-row'
@@ -93,7 +93,8 @@ const LINE_BREAK = 'order-1 hidden basis-full @narrow:@max-regular:block'
  * under `@narrow`; `subLines` above 1 draws it as a block under the figure. The inset is at least as tall as the rows
  * the card declares, the same at every phase unless the figure row wraps, and its loading skeleton draws those rows; `chart`
  * is called only in `ready` and `stale`, in a fixed box. A stale card says so at the end of the
- * figure row.
+ * figure row; with an age or a cause (`{ tag: 'stale', dataAt, message }`, or a failed refetch of a query) the
+ * head says it at the end of the title row instead.
  * Context menu: a right click or a long press on a card with a `menu` or a target lists the `menu`,
  * then Open for a card with `href` or `onClick`, Open in new tab and Copy link for one with `href`,
  * and Copy value for the figure it shows.
@@ -187,7 +188,9 @@ export function StatCard(props: StatCardProps): ReactElement {
       </p>
     )
   const regionPhase = regionPhaseOf(resolved)
-  const stale = resolved.tag === 'stale' ? resolved : null
+  const kept = keptOf(resolved)
+  // With an age or a cause the head says it; the figure row keeps the bare line.
+  const stale = resolved.tag === 'stale' && kept === undefined ? resolved : null
   const staleText = useStaleText(stale?.refreshFailed === true)
   // With a `menu` the card's "..." menu answers a right click; without one a linked card does.
   const targetOnly = menu === undefined && linked && contextMenu !== false
@@ -224,6 +227,7 @@ export function StatCard(props: StatCardProps): ReactElement {
             menu={menu}
             contextMenu={contextMenu}
             standard={standard}
+            kept={kept}
           />
         </ActionRunScope>
         <Inset

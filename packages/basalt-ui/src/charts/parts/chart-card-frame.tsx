@@ -12,6 +12,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { cn } from '../../core/cn'
 import { AppLink } from '../../core/link'
 import { OfflineLine } from '../../core/offline-line'
+import { keptOf } from '../../core/phase'
 import type { Empty, ResolvedPhase } from '../../core/phase'
 import { PhaseBoundary } from '../../core/phase-boundary'
 import { useRetryLabel } from '../../core/retry-label'
@@ -196,7 +197,7 @@ export function PhaseBox({
               <Slot chart={chart} phase={phase} />
             </div>
           </SlotBoundary>
-          {resolved.tag === 'stale' && (
+          {resolved.tag === 'stale' && keptOf(resolved) === undefined && (
             <output className="absolute top-0 right-0 rounded-chip bg-card-face px-1.5 text-micro text-muted-foreground">
               {resolved.refreshFailed ? t('common.refreshFailed') : t('common.updating')}
             </output>

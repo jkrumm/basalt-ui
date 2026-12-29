@@ -61,9 +61,10 @@ function Placeholder({ height }: { height?: number }): ReactElement {
 }
 
 function Rendered({ def, props, phase }: { def: Block; props: unknown; phase: Phase }): ReactNode {
-  const ready = phase === 'ready' || phase === 'stale'
+  const stale = tagOf(phase) === 'stale'
+  const ready = phase === 'ready' || stale
   if (!ready && def.reserve !== undefined) return <Placeholder height={def.reserve} />
-  const box: Box = { height: def.reserve ?? 'fill', phase: phase === 'stale' ? 'stale' : 'ready' }
+  const box: Box = { height: def.reserve ?? 'fill', phase: stale ? 'stale' : 'ready' }
   const node = def.render(props, box)
   const phased = withPhase(node, phase)
   if (phased !== null) return phased
@@ -76,7 +77,7 @@ export function createBlockView(
 ): FC<BlockComponentProps> {
   function CatalogBlock({ spec, phase, onEvent }: BlockComponentProps): ReactElement {
     const checked = check(spec, byName, discriminator)
-    const pending = phase !== 'ready' && phase !== 'stale'
+    const pending = tagOf(phase) !== 'ready' && tagOf(phase) !== 'stale'
     // the validated props, or while pending the block's first sample as the shape
     const { def } = checked
     const drawn = checked.ok

@@ -1,0 +1,9 @@
+/*
+ * The `frame-kept` fixture's Tailwind v4 entry, compiled by `frame-kept.layout.test.ts`.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './frame-kept-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/cards';
+@source '../../../src/charts/parts';
+@source '../../../src/core';
