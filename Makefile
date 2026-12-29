@@ -336,7 +336,7 @@ evidence: ## Measure bundle/screens/...: make evidence LABEL=<label> [DIST=<dir>
 
 # The quality matrix (quality-contract section 4; packages/basalt-ui/tests/quality/matrix): playground routes in real
 # Chrome against the seeded offenders. QUALITY_MATRIX picks the cells:
-#   reached  the default: what the branch's changes reach (scripts/matrix-select.ts), at most 60 cells; nothing reached
+#   reached  the default: what the branch's changes reach (scripts/matrix-select.ts), at most 60 cells (a changed tour stop or new route past it); nothing reached
 #            runs nothing. A lead's run, and what a pull request's CI run runs.
 #   sampled  the core cells (core.ts) when BASALT_MATRIX_ROUTES is empty (a push to master, `make check`); with routes,
 #            their cells, and the core beside them under BASALT_MATRIX_CORE=1 (how CI hands on its selection). Naming

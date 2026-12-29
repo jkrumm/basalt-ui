@@ -557,7 +557,7 @@ jobs:
       # ---- quality-matrix ----
       # The quality matrix (playground routes in real browser geometry). A pull request runs the cells its changes reach
       # (`BASALT_MATRIX_ROUTES`, `BASALT_MATRIX_CORE`, scripts/matrix-select.ts) and a push to master the core cells
-      # (tests/quality/matrix/core.ts), one job for up to 60 cells. The whole matrix (the nightly, a dispatch) is split across
+      # (tests/quality/matrix/core.ts), one job for up to 60 cells (a changed tour stop or new route past it). The whole matrix (the nightly, a dispatch) is split across
       # four jobs: it is one file of `test.each` cells, so `BASALT_MATRIX_SHARD=<i>/<n>` (tests/quality/matrix/shard.ts) keeps every
       # n-th cell, not a file. Each job prints "matrix-shard <i>/<n> ran=K total=T"; the `ci` job asserts the shards ran every cell they were given
       # (a selection: the cells the selector counted). It reads dist and the playground build, as `make check` does, and
