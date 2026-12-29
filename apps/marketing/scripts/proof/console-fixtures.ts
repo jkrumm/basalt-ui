@@ -505,6 +505,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       paused: [],
       states: {
         running: { count: 6, issues: issues(410, 6), reasons: {} },
+        proving: { count: 1, issues: issues(440, 1), reasons: {} },
         waiting: { count: 3, issues: issues(420, 3), reasons: {} },
         ready: { count: 14, issues: issues(430, 14), reasons: {} },
         held: { count: 0, issues: [], reasons: {} },
@@ -639,7 +640,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         minutes: 6,
         unknown: 0,
         next: null,
-        sentence: "Two things, about 6 minutes.",
+        sentence: "Two things, about 6 minutes",
         here: { count: 1, sentence: "One thing you can do here, about 4 minutes." },
       },
       matters: [
@@ -747,6 +748,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         { kind: "chain", words: "waits for another change", count: 5 },
         { kind: "date", words: "waits for a date", count: 2 },
       ],
+      waits: [],
       buckets: WEEK_BUCKETS,
       products: [
         {
