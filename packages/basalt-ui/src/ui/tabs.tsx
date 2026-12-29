@@ -15,7 +15,7 @@ import { unlessDisabled } from '../core/disabled-click'
 import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
-import { useFormat } from '../core/format'
+import { TabCount } from '../core/tab-count'
 import { revealShift } from '../core/reveal-in-strip'
 import { createValueKeys, useValueKeys } from '../core/value-keys'
 import type { ValueKeys } from '../core/value-keys'
@@ -271,7 +271,6 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
   const { menuTitle, value, onClick, ...props } = rest
   const keys = use(KeysContext)
   const look = use(LookContext)
-  const numbers = useFormat()
   const tab = (
     <SdkTabsTab
       {...props}
@@ -298,25 +297,7 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
         />
       )}
       {children}
-      {count !== undefined && (
-        <span
-          data-badge="count"
-          data-attention={attention === true ? '' : undefined}
-          className={cn(
-            'text-xs font-normal tabular-nums',
-            attention === true ? 'text-bad' : 'text-muted-foreground',
-          )}
-        >
-          {max !== undefined && count > max ? (
-            <>
-              <span aria-hidden="true">{`${numbers.number(max)}+`}</span>
-              <span className="sr-only">{numbers.number(count)}</span>
-            </>
-          ) : (
-            numbers.number(count)
-          )}
-        </span>
-      )}
+      {count !== undefined && <TabCount count={count} max={max} attention={attention} />}
     </SdkTabsTab>
   )
   // The wrapper follows the props named, not their values: `onCloseOthers={many ? close : undefined}`

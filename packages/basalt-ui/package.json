@@ -118,6 +118,11 @@
       "import": "./dist/core/in-body.js",
       "default": "./dist/core/in-body.js"
     },
+    "./core/tab-count": {
+      "types": "./dist/core/tab-count.d.ts",
+      "import": "./dist/core/tab-count.js",
+      "default": "./dist/core/tab-count.js"
+    },
     "./core/value-keys": {
       "types": "./dist/core/value-keys.d.ts",
       "import": "./dist/core/value-keys.js",

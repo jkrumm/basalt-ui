@@ -3,11 +3,15 @@ import { handleOptions } from '../core/label'
 import type { ControlHandle } from '../core/ports'
 import { useLocale } from '../core/use-locale'
 import { Tabs, TabsList, TabsTrigger } from '../ui/tabs'
-import type { PageTabBadge, PageTabs } from './contract'
+import type { PageLinkTabs, PageTabBadge, PageTabs } from './contract'
 
 /** True when `tabs` draws nothing: unset, or a slot with no controls. A handle always draws. */
-export function isEmptyTabs<K extends string>(tabs: PageTabs<K> | undefined): boolean {
-  return tabs === undefined || ('kind' in tabs && tabs.count === 0)
+export function isEmptyTabs<K extends string>(
+  tabs: PageTabs<K> | PageLinkTabs | undefined,
+): boolean {
+  if (tabs === undefined) return true
+  if ('links' in tabs) return tabs.links.length === 0
+  return 'kind' in tabs && tabs.count === 0
 }
 
 /** Which look a home gives its handle tabs: the page bar's view row, or a section's segment. */

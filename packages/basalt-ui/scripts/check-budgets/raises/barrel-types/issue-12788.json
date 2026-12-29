@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "reason": "PageLinkTab and PageLinkTabs: the types of PageBar's link tabs, which the software-factory Console needs for one tab per room.",
+  "repo": "software-factory"
+}

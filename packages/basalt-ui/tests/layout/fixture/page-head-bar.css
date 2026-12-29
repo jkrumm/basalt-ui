@@ -1,0 +1,4 @@
+/* The `page-head-bar` fixture's Tailwind v4 entry, compiled by `page-head-bar.layout.test.ts`. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './page-head-bar-fixture.tsx';
+@source '../../../src/{shell,page,ui,core,common,controls}';

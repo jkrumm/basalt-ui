@@ -101,6 +101,18 @@ export type PageTabs<K extends string = string> =
       labels?: Partial<Record<K, string>>
     }
 
+/** One tab that is an address: a route or a URL, with the badge of a `PageTabBadge`. */
+export type PageLinkTab = PageTabBadge & {
+  /** The tab's text, unique in its strip. */
+  label: string
+  href: LinkHref
+  /** Draws it as the open tab and sets `aria-current="page"`; unset, the router marks the link of the page it is on. */
+  current?: boolean
+}
+
+/** Tabs that lead to other routes, one per page: a `nav` of links named by `label`. */
+export type PageLinkTabs = { links: readonly PageLinkTab[]; label: string }
+
 /**
  * The view row's search: a string field, written as the reader types. `label` names the box. `hint`
  * is one printable key that focuses the box from anywhere on the page, drawn at the box's end.
@@ -164,7 +176,8 @@ export type PageBarProps<K extends string = string, L extends string = string> =
   identity?: PageIdentity
   parent?: { label: string; href: LinkHref }
   controls?: ControlsSlot
-  tabs?: PageTabs<K>
+  /** A view switch (`PageTabs`), or one link per route (`PageLinkTabs`). */
+  tabs?: PageTabs<K> | PageLinkTabs
   /** Before `controls`; below `@wide` it takes a line of its own. */
   search?: PageSearch
   /** After `refresh`, before `settings`; `undefined` draws none (`useTableViews().layout` with one layout). */
