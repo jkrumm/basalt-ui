@@ -47,6 +47,10 @@ msgstr "30 campañas"
 msgid "Updated"
 msgstr "Actualizado"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Mixed"
+msgstr "Mixto"
+
 #: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Section grid"
@@ -764,6 +768,7 @@ msgid "Limited"
 msgstr "Limitada"
 
 #: src/routes/kit/projects.tsx
+#: src/routes/kit/rail-list.tsx
 msgid "Rows"
 msgstr "Filas"
 
@@ -1303,6 +1308,10 @@ msgstr "Columna de sección"
 msgid "Showing {shown} of {total} SLOs"
 msgstr "Mostrando {shown} de {total} SLO"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Signs"
+msgstr "Señales"
+
 #: src/routes/kit/projects.tsx
 msgid "Cycle"
 msgstr "Ciclo"
@@ -1346,6 +1355,7 @@ msgid "Billing"
 msgstr "Facturación"
 
 #: src/routes/kit/frames.tsx
+#: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "En calma"
 
@@ -1388,6 +1398,10 @@ msgstr "360 px"
 #: src/routes/kit/prospects.tsx
 msgid "Retail"
 msgstr "Comercio minorista"
+
+#: src/routes/kit/rail-list.tsx
+msgid "Rail list"
+msgstr "Lista en la barra lateral"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx

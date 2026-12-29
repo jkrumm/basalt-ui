@@ -161,6 +161,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/top-layout' })),
       },
       {
+        title: msg`Rail list`,
+        about: msg`A list of products and chats in the rail, with signs and menus.`,
+        href: navTarget(linkOptions({ to: '/kit/rail-list' })),
+      },
+      {
         title: msg`States`,
         about: msg`What a page shows while loading, empty or failed.`,
         href: navTarget(linkOptions({ to: '/kit/states' })),

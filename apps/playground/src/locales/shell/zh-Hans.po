@@ -2157,6 +2157,10 @@ msgstr "运行中"
 msgid "7 days"
 msgstr "7天"
 
+#: src/demo/all-pages.ts
+msgid "Rail list"
+msgstr "侧栏列表"
+
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "GitHub"
 msgstr "GitHub"
@@ -2172,6 +2176,10 @@ msgstr "保留 {version}"
 #: src/demo/kit-photo-detail.tsx
 msgid "Taken"
 msgstr "已占用"
+
+#: src/demo/all-pages.ts
+msgid "A list of products and chats in the rail, with signs and menus."
+msgstr "侧栏中的产品和对话列表，带有标记和菜单。"
 
 #: src/demo/start/company.tsx
 msgid "last 5 weeks"

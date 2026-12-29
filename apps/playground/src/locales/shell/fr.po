@@ -2157,6 +2157,10 @@ msgstr "En cours"
 msgid "7 days"
 msgstr "7 jours"
 
+#: src/demo/all-pages.ts
+msgid "Rail list"
+msgstr "Liste dans la barre latérale"
+
 #: src/cycle/dogfood-5/flow-fixtures.ts
 msgid "GitHub"
 msgstr "GitHub"
@@ -2172,6 +2176,10 @@ msgstr "Garder {version}"
 #: src/demo/kit-photo-detail.tsx
 msgid "Taken"
 msgstr "Pris"
+
+#: src/demo/all-pages.ts
+msgid "A list of products and chats in the rail, with signs and menus."
+msgstr "Une liste de produits et de discussions dans la barre latérale, avec signaux et menus."
 
 #: src/demo/start/company.tsx
 msgid "last 5 weeks"
