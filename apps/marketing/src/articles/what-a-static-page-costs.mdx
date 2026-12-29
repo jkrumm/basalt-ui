@@ -2,7 +2,7 @@
 title: What a static page costs in JavaScript
 description: A page with no island ships 0 bytes of module JavaScript. The first island costs 72.3 kB, a sortable table 385.2 kB more.
 date: 2026-12-11
-updated: 2026-12-28
+updated: 2026-12-29
 cover: charts
 tags: [performance, astro]
 ---
@@ -39,15 +39,15 @@ That is 72.3 kB. A second island on the same page does not pay it again.
 
 ```bash
 jq '.parts[] | select(.id == "dialog") | .budget.further' docs/v3/verdicts/astro-matrix.json
-# 69254
+# 83733
 ```
 
-A dialog adds 67.6 kB. The chart below shows eight of them across the range.
+A dialog adds 81.8 kB. The chart below shows eight of them across the range.
 
 ## What each part adds
 
 <Figure
-  caption="Further island cost in kB of gzip JavaScript, per part: scroll area 6.3, sparkline 18.4, accordion 33.2, tabs 55.6, dialog 67.6, menu 90.7, lines 141.8, data table 385.2. The same numbers sit in the table below."
+  caption="Further island cost in kB of gzip JavaScript, per part: scroll area 6.3, sparkline 18.4, accordion 33.2, tabs 55.6, dialog 81.8, menu 90.7, lines 141.8, data table 385.2. The same numbers sit in the table below."
 >
   <Chart
     kind="bars"
