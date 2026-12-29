@@ -13,11 +13,11 @@
 import { useId } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../../core/cn'
-import { CountBadge } from '../../ui/badge'
 import { isLit } from '../core/badges'
 import type { RailSection } from '../core/projector'
 import { ActiveCueDot, FoldChevron } from './fold-chevron'
 import { RailRowView } from './rail-rows'
+import { NavBadgeMark } from './nav-badge'
 import { dotFill } from './rail-text'
 import { setSectionFold } from './rail-folds'
 import { useMessages } from '../../core/messages/use-messages'
@@ -48,7 +48,9 @@ function Rollup({ section }: { section: RailSection }): ReactElement | null {
   }
   return (
     <span data-slot="shell-rail-section-rollup" aria-hidden="true" className="ms-auto flex">
-      <CountBadge count={rollup.count} attention={rollup.attention === true} />
+      <NavBadgeMark
+        badge={{ ...rollup, ...(section.tone !== 'neutral' && { tone: section.tone }) }}
+      />
     </span>
   )
 }

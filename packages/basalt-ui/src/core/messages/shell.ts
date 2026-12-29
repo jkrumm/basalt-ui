@@ -8,6 +8,7 @@ import type { BasaltMessages } from './index'
  * `common.*`.
  *
  * - `shell.badgeNew`, `shell.badgeCount`: the name of a section-bar slot with a lit badge;
+ * - `shell.signBroken`, `shell.signNew`, `shell.signWork`: a rail list's sign as words;
  * - `shell.switchWorkspaceOf(name)`: a workspace switcher's accessible name, `Switch workspace: <name>`;
  * - `shell.removeFavorite(label)`: a favorite's remove button;
  * - `shell.goTo(name)`, `shell.goToIn(name, section)`: a navigation command, two destinations of one
@@ -37,7 +38,10 @@ export type ShellMessages = Record<
   | 'shell.groupShell'
   | 'shell.groupRecord'
   | 'shell.groupNavigate'
-  | 'shell.groupGeneral',
+  | 'shell.groupGeneral'
+  | 'shell.signBroken'
+  | 'shell.signNew'
+  | 'shell.signWork',
   string
 > &
   Record<
@@ -73,6 +77,9 @@ export const shell = {
   'shell.groupRecord': 'Record',
   'shell.groupNavigate': 'Navigate',
   'shell.groupGeneral': 'General',
+  'shell.signBroken': 'broken',
+  'shell.signNew': 'new',
+  'shell.signWork': 'at work',
   'shell.goTo': (_f, name) => `Go to ${name}`,
   'shell.goToIn': (_f, name, section) => `Go to ${name} · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}, new`,

@@ -4,6 +4,7 @@
  * 3.1, 3.5 and 8.
  */
 import type { ReactNode } from 'react'
+import type { MenuEntry } from '../core/action'
 import type { ControlsSlot, IconComponent, LinkHref } from '../core/ports'
 import type { FavoritesStore } from '../page/contract'
 import type { DefinedNav, NavBadges, NavColumnId, NavItemId } from '../router/nav/types'
@@ -44,8 +45,65 @@ export type GlobalAction =
   /** Counted escape; re-renders alone. */
   | (GlobalActionBase & { kind: 'custom'; render: (box: ShellBox) => ReactNode })
 
+/** A head's own lamp: red (broken) or blue (new). What is at work is its `work` number. */
+export type RailListSign = 'broken' | 'new'
+
+/** One row under a group: a title, an optional second line, and a time or word at the title's end. */
+export type RailListRow = {
+  id: string
+  title: string
+  /** The second line, drawn small. A row without it is one line. */
+  say?: string
+  /** A time or a short word (`12:58`, `Asks you`). */
+  end?: string
+  /** `end` waits for the reader: it is drawn in the accent ink. */
+  asks?: boolean
+  /** Something new: the title is bold. */
+  fresh?: boolean
+  href: LinkHref
+  /** The row names the page on screen. */
+  current?: boolean
+  /** The row's own acts, on right click, long press, Shift+F10 and "..."; Open and Copy link follow them. */
+  actions?: readonly MenuEntry[]
+}
+
+export type RailListHead = {
+  name: string
+  href: LinkHref
+  current?: boolean
+  sign?: RailListSign
+  /** Agents at work: a green lamp and this number, beside `sign`. `0` draws nothing. */
+  work?: number
+  /** As `RailListRow.actions`. */
+  actions?: readonly MenuEntry[]
+}
+
+/** A group of rows, under a head row when it has one (without it the rows stand alone). */
+export type RailListGroup = {
+  id: string
+  head?: RailListHead
+  rows?: readonly RailListRow[]
+}
+
 export type RailBlock =
   | { kind: 'progress'; id: string; label: string; value: number }
+  | {
+      /**
+       * Named things in the rail: groups with a head row (name, sign, number) over rows of one or
+       * two lines. It is one Tab stop: the arrows move over its rows, Right reaches a row's "...".
+       * The collapsed rail draws `icon` with the worst sign of the groups and opens the list there.
+       */
+      kind: 'list'
+      id: string
+      /** The heading over the list, and the name of its collapsed icon. */
+      label: string
+      icon: IconComponent
+      /** A link beside the heading (`All 18`). */
+      more?: { label: string; href: LinkHref }
+      groups: readonly RailListGroup[]
+      /** As a custom block's. @default 'nav' */
+      placement?: 'top' | 'nav' | 'bottom'
+    }
   | {
       kind: 'custom'
       id: string

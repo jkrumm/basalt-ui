@@ -78,7 +78,7 @@ export function IconBadge({
 }): ReactElement | null {
   if (!isLit(badge)) return null
   const attention = badge.attention === true
-  if ('dot' in badge) {
+  if (!('count' in badge)) {
     return (
       <span
         aria-hidden="true"
@@ -119,8 +119,10 @@ export function badgedLabel(
   format: Format,
 ): string {
   if (!isLit(badge)) return label
-  if (!('dot' in badge)) return text('shell.badgeCount', label, badge.count)
-  return dotWords(badge, format.locale) === undefined
+  if ('count' in badge && badge.text === undefined) {
+    return text('shell.badgeCount', label, badge.count)
+  }
+  return 'dot' in badge && dotWords(badge, format.locale) === undefined
     ? text('shell.badgeNew', label)
     : rowName(label, badge, format)
 }

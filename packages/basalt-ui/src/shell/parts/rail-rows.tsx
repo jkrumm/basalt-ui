@@ -19,13 +19,13 @@ import { createContext, createElement, useContext, useId, useRef, useState } fro
 import type { ReactElement } from 'react'
 import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
-import { CountBadge } from '../../ui/badge'
 import { Popover, PopoverContent } from '../../ui/popover'
 import { RichTooltip, Tooltip } from '../../ui/tooltip'
 import { badgeTone, isLit } from '../core/badges'
 import { activeRowId } from '../core/projector'
 import type { RailRow } from '../core/projector'
 import { navAnchor } from '../../router/nav/anchor'
+import { NavBadgeMark } from './nav-badge'
 import { NavRowMenu } from './nav-row-menu'
 import { FoldChevron } from './fold-chevron'
 import { railTipDelay, useRailControl } from './grid'
@@ -83,7 +83,6 @@ function Icon({ row }: { row: RailRow }): ReactElement {
 function EndBadge({ row }: { row: RailRow }): ReactElement | null {
   const { badge } = row
   if (!isLit(badge)) return null
-  const attention = badge.attention === true
   if ('dot' in badge) {
     return (
       <span
@@ -100,9 +99,9 @@ function EndBadge({ row }: { row: RailRow }): ReactElement | null {
     <span
       data-slot="shell-rail-row-badge"
       aria-hidden="true"
-      className="ms-auto flex @max-[120px]:hidden"
+      className="ms-auto flex shrink-0 @max-[120px]:hidden"
     >
-      <CountBadge count={badge.count} attention={attention} />
+      <NavBadgeMark badge={badge} />
     </span>
   )
 }

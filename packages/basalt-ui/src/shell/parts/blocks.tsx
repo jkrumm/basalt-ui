@@ -6,6 +6,7 @@
  *
  * - `progress`: label, percent, a track. Collapsed it paints nothing itself: its ring rides the
  *   settings row (`RailSettings ring`).
+ * - `list`: named groups and rows (`rail-list.tsx`); collapsed, an icon with its sign that opens them.
  * - `custom`: `render(box)` mounted verbatim. Named by `collapsed`, the collapsed rail shows its icon
  *   (with its status dot) opening the same node in a popover. With `href` the whole node is one link.
  */
@@ -18,7 +19,11 @@ import { useSizeClass } from '../../page/use-size-class'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
 import { Progress } from '../../ui/progress'
 import { Tooltip } from '../../ui/tooltip'
+import { useMessages } from '../../core/messages/use-messages'
+import { shell } from '../../core/messages/shell'
 import { devAssertOnce } from '../core/badges'
+import { listSign, RailList, SIGN_FILL, signWord } from './rail-list'
+import type { ListBlock } from './rail-list'
 import type { RailBlock, ShellBox } from '../contract'
 import type { RailBlockRow } from '../core/projector'
 
@@ -195,9 +200,59 @@ function CustomBlockView({
   )
 }
 
+/**
+ * A list: inline in the open rail, and in the collapsed one an icon, wearing the worst sign of its
+ * groups, that opens the same list in a popover.
+ */
+function ListBlockView({ row, block }: { row: RailBlockRow; block: ListBlock }): ReactElement {
+  const [open, setOpen] = useState(false)
+  const t = useMessages(shell)
+  const sign = listSign(block.groups)
+  const label = sign === undefined ? block.label : `${block.label}, ${signWord(sign, t)}`
+  const Icon = block.icon
+  return (
+    <div
+      data-slot="shell-rail-block"
+      data-kind="list"
+      data-block={row.id}
+      data-rail={row.rail}
+      className="flex flex-col"
+    >
+      {/* Under the sections it opens as one does, with their gap. */}
+      <div className={cn('@max-[120px]:hidden', row.placement === 'nav' && 'mt-4')}>
+        <RailList block={block} />
+      </div>
+      <Popover open={open} onOpenChange={setOpen}>
+        <Tooltip label={label} side="right">
+          <PopoverTrigger aria-label={label} className={RAIL_TRIGGER}>
+            <Icon className="size-icon" aria-hidden />
+            {sign !== undefined && (
+              <span
+                aria-hidden="true"
+                data-slot="shell-rail-block-dot"
+                data-tone={sign}
+                className={cn('absolute end-1 top-1 size-2 rounded-full', SIGN_FILL[sign])}
+              />
+            )}
+          </PopoverTrigger>
+        </Tooltip>
+        <PopoverContent
+          aria-label={block.label}
+          side="right"
+          align="start"
+          className="max-h-[70dvh] w-64 overflow-y-auto p-1.5"
+        >
+          <RailList block={block} onFollow={() => setOpen(false)} />
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}
+
 /** One block, whichever kind it is. The rail places it; this decides only the paint. */
 export function RailBlockView({ row }: { row: RailBlockRow }): ReactElement | null {
   const { block } = row
   if (block.kind === 'progress') return <ProgressBlock row={row} block={block} />
+  if (block.kind === 'list') return <ListBlockView row={row} block={block} />
   return <CustomBlockView row={row} block={block} />
 }
