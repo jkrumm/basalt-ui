@@ -1,5 +1,0 @@
-{
-  "by": 615,
-  "reason": "A dialog opened over a sheet portals into the drawer (src/core/drawer-host.ts), until row sdk-dialog ports it",
-  "repo": "basalt-ui"
-}

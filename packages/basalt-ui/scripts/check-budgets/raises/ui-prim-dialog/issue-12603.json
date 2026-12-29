@@ -1,5 +1,0 @@
-{
-  "by": 22826,
-  "reason": "Dialog and AlertDialog on UI SDK: both foundations are in the package until row sdk-base-out lowers the ceilings",
-  "repo": "basalt-ui"
-}

@@ -57,14 +57,14 @@ export const rows: readonly RowDef[] = [
     id: 'non-chart-symbols',
     order: 10,
     label: 'public value symbols, non-chart (export-surface shards)',
-    ceiling: 256,
+    ceiling: 258,
     measure: () => nonChartSymbols(readGatedSurface()),
   },
   {
     id: 'barrel-types',
     order: 30,
     label: 'barrel type exports, non-chart (src entries)',
-    ceiling: 414,
+    ceiling: 416,
     measure: () => barrelTypeExports(readManifest()),
   },
   {

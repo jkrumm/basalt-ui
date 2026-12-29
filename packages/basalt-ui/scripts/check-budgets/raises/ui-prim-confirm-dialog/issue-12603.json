@@ -1,5 +1,0 @@
-{
-  "by": 25929,
-  "reason": "ConfirmDialog draws the UI SDK alert dialog; both foundations are in the package until row sdk-base-out",
-  "repo": "basalt-ui"
-}
