@@ -11,6 +11,10 @@ msgstr ""
 msgid "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
 msgstr "所有项目的未关闭工单统一使用同一刻度：运行中为蓝色，已暂停为琥珀色，就绪为灰色。"
 
+#: src/routes/kit/question.tsx
+msgid "Never by itself"
+msgstr "从不自动加载"
+
 #: src/routes/kit/frames.tsx
 msgid "Volume"
 msgstr "用量"
@@ -34,6 +38,10 @@ msgstr "发布说明"
 #: src/routes/kit/order.tsx
 msgid "A plan of {count} steps"
 msgstr "包含 {count} 个步骤的计划"
+
+#: src/routes/kit/question.tsx
+msgid "Ask for the passkey each time?"
+msgstr "每次都要求通行密钥吗？"
 
 #: src/routes/kit/frames.tsx
 msgid "1 paging"
@@ -76,6 +84,10 @@ msgstr "历史记录"
 msgid "6 marketplaces"
 msgstr "6个市场"
 
+#: src/routes/kit/question.tsx
+msgid "Always"
+msgstr "始终"
+
 #: src/routes/kit/frames.tsx
 msgid "Spend this cycle"
 msgstr "本周期支出"
@@ -88,6 +100,10 @@ msgstr "没有进行中的更改"
 #: src/routes/kit/section-grid.tsx
 msgid "Deploys"
 msgstr "部署"
+
+#: src/routes/kit/question.tsx
+msgid "Nobody can send without it."
+msgstr "没有它任何人都无法发送。"
 
 #: src/routes/kit/tree.tsx
 msgid "{changed} changed files in the working tree"
@@ -175,6 +191,14 @@ msgstr "洞察"
 msgid "The five kinds"
 msgstr "五种类型"
 
+#: src/routes/kit/question.tsx
+msgid "When the 12 hours are over"
+msgstr "12 小时到期后"
+
+#: src/routes/kit/question.tsx
+msgid "The pick stays and can be sent again."
+msgstr "所选项会保留，可以重新发送。"
+
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
 msgstr "阶段"
@@ -230,6 +254,10 @@ msgstr "任意行业"
 #: src/routes/kit/-account-panes.tsx
 msgid "Which events reach you, and how often."
 msgstr "您会收到哪些事件通知，以及通知频率。"
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
+msgstr "这两个步骤由不同的代理在同一天提交，彼此都把对方列为等待对象，12:41 之后毫无进展；其他九个步骤仍在继续。"
 
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
@@ -344,6 +372,10 @@ msgstr "自有目标"
 msgid "Search"
 msgstr "搜索"
 
+#: src/routes/kit/question.tsx
+msgid "Question card"
+msgstr "提问卡片"
+
 #: src/routes/kit/frames.tsx
 msgid "Edit thresholds"
 msgstr "编辑阈值"
@@ -414,6 +446,10 @@ msgstr "SLO"
 msgid "Avg spread"
 msgstr "平均价差"
 
+#: src/routes/kit/question.tsx
+msgid "Which of these four ways should the rebuilt chain take when two steps wait for each other and neither can start?"
+msgstr "当两个步骤互相等待、谁都无法开始时，重建后的链应采用以下四种方式中的哪一种？"
+
 #: src/routes/kit/overlays.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Archive"
@@ -430,6 +466,10 @@ msgstr "平均 2.677 ETH"
 #: src/routes/kit/overlays.tsx
 msgid "DatePicker"
 msgstr "DatePicker"
+
+#: src/routes/kit/question.tsx
+msgid "No answer by 18:00: never by itself."
+msgstr "18:00 前无答复：从不自动加载。"
 
 #: src/routes/kit/prospects.tsx
 msgid "7D"
@@ -578,6 +618,10 @@ msgstr "综合 CPA"
 #: src/routes/kit/frames.tsx
 msgid "SLOs"
 msgstr "SLO"
+
+#: src/routes/kit/question.tsx
+msgid "Two matters are stepped through. Inside a card, keys 1 to 4 pick an answer and Enter sends it; each answered one leaves a thin line in the talk."
+msgstr "两个事项逐一处理。在卡片内，按键 1 到 4 选择答案，回车发送；每个已回答的事项在对话中留下一行细文。"
 
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/roomy.tsx
@@ -795,6 +839,10 @@ msgstr "健康度"
 msgid "vs last week"
 msgstr "较上周"
 
+#: src/routes/kit/question.tsx
+msgid "Once you have answered the sender"
+msgstr "在您回复发件人之后"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "Who is at the table"
 msgstr "在场成员"
@@ -832,6 +880,10 @@ msgstr "渠道"
 msgid "Supplier punctuality"
 msgstr "供应商准时率"
 
+#: src/routes/kit/question.tsx
+msgid "Ask the two agents to agree between themselves and report which one goes first"
+msgstr "让两个代理自行协商并报告哪一个先做"
+
 #: src/routes/kit/frames.tsx
 msgid "Limited"
 msgstr "有限"
@@ -839,6 +891,10 @@ msgstr "有限"
 #: src/routes/kit/-belt-data.ts
 msgid "Example change"
 msgstr "示例更改"
+
+#: src/routes/kit/question.tsx
+msgid "Join both into one change with one review and one deploy"
+msgstr "将两者合并为一个变更，只做一次评审和一次部署"
 
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/rail-list.tsx
@@ -848,6 +904,10 @@ msgstr "行数"
 #: src/routes/kit/overlays.tsx
 msgid "Dialog, form"
 msgstr "对话框，表单"
+
+#: src/routes/kit/question.tsx
+msgid "A picture tells the sender that you opened the mail."
+msgstr "图片会让发件人知道您打开了这封邮件。"
 
 #: src/routes/kit/cells.tsx
 msgid "Expansion"
@@ -876,6 +936,10 @@ msgstr "在最后一天"
 #: src/routes/kit/tree-record.tsx
 msgid "Auto-saved"
 msgstr "自动保存"
+
+#: src/routes/kit/question.tsx
+msgid "Every time"
+msgstr "每次"
 
 #: src/routes/kit/aside.tsx
 msgid "480 px"
@@ -909,6 +973,10 @@ msgstr "检查中"
 #: src/routes/kit/projects.tsx
 msgid "Queue wait"
 msgstr "排队等待"
+
+#: src/routes/kit/question.tsx
+msgid "An answer that does not arrive"
+msgstr "未送达的回答"
 
 #: src/routes/kit/frames.tsx
 msgid "Evaluated"
@@ -1104,6 +1172,10 @@ msgstr "十二张浏览量最高的照片近 14 天的浏览量"
 msgid "Search people"
 msgstr "搜索人员"
 
+#: src/routes/kit/question.tsx
+msgid "Mail in daily use asks"
+msgstr "日常邮件询问"
+
 #: src/routes/kit/tree-record.tsx
 msgid "Account created"
 msgstr "账户已创建"
@@ -1164,6 +1236,10 @@ msgstr "四个选项，所选项显示对勾。"
 msgid "Build it next"
 msgstr "下一个构建"
 
+#: src/routes/kit/question.tsx
+msgid "May a mail load its pictures by itself?"
+msgstr "邮件可以自动加载图片吗？"
+
 #: src/routes/kit/roomy.tsx
 msgid "Hover a row to read it"
 msgstr "将鼠标悬停在某一行上以阅读"
@@ -1188,6 +1264,10 @@ msgstr "包"
 #: src/routes/kit/section-grid.tsx
 msgid "Services"
 msgstr "服务"
+
+#: src/routes/kit/question.tsx
+msgid "Long texts wrap and no answer is cut."
+msgstr "长文本会换行，任何答案都不会被截断。"
 
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
@@ -1288,6 +1368,10 @@ msgstr "所有合集"
 msgid "Email"
 msgstr "邮箱"
 
+#: src/routes/kit/question.tsx
+msgid "Start the older of the two and let the newer one wait until the older one is live"
+msgstr "先开始两者中较早的一个，让较新的等到较早的上线"
+
 #: src/routes/kit/looks.tsx
 msgid "value by week placed"
 msgstr "按周下单额"
@@ -1312,6 +1396,10 @@ msgstr "{0, plural, other {目前 # 票}}"
 #: src/routes/kit/frames.tsx
 msgid "Edit alert"
 msgstr "编辑预警"
+
+#: src/routes/kit/question.tsx
+msgid "Docked over a composer"
+msgstr "停靠在输入框上方"
 
 #: src/routes/kit/cells.tsx
 #: src/routes/kit/frames.tsx
@@ -1343,6 +1431,10 @@ msgstr "起始边"
 msgid "Size {size}"
 msgstr "尺寸 {size}"
 
+#: src/routes/kit/question.tsx
+msgid "Stop both and file them again once the plan says which one leads"
+msgstr "两个都停止，待计划明确先后后重新提交"
+
 #: src/routes/kit/top-layout.tsx
 msgid "The frame"
 msgstr "框架"
@@ -1358,6 +1450,10 @@ msgstr "空间"
 #: src/routes/kit/frames.tsx
 msgid "-0.082 ETH past 90 days"
 msgstr "近 90 天 -0.082 ETH"
+
+#: src/routes/kit/question.tsx
+msgid "No answer: after 12 hours the older one starts and the newer one waits."
+msgstr "无答复：12 小时后较早的开始，较新的等待。"
 
 #: src/routes/kit/section-grid.tsx
 msgid "deploys today"
@@ -1398,6 +1494,10 @@ msgstr "照片"
 #: src/routes/kit/-account-panes.tsx
 msgid "The plan the workspace is on and where invoices go."
 msgstr "工作区所用的套餐以及账单发送位置。"
+
+#: src/routes/kit/question.tsx
+msgid "The factory asks, on behalf of the agent that rebuilds the dependency chain of every repository"
+msgstr "工厂代表重建所有仓库依赖链的代理发问"
 
 #: src/routes/kit/projects.tsx
 msgid "{name}: shipped per 6 hours, last 7 days"
@@ -1464,6 +1564,10 @@ msgstr "公司数据"
 msgid "Going live"
 msgstr "上线中"
 
+#: src/routes/kit/question.tsx
+msgid "Four long answers"
+msgstr "四个长答案"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
 msgstr "选择器"
@@ -1477,6 +1581,10 @@ msgstr "账单"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "安静"
+
+#: src/routes/kit/question.tsx
+msgid "Sending opens for 12 hours after one unlock. Every time is safer and slower."
+msgstr "解锁一次后可连续发送 12 小时。每次验证更安全，但更慢。"
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Business, 50 seats"
@@ -1889,6 +1997,7 @@ msgid "Overlapping faces ringed in the ground they sit on, with a +N for the res
 msgstr "重叠的头像在其所在的底色上加环，其余以 +N 表示。"
 
 #: src/routes/kit/chat-foot.tsx
+#: src/routes/kit/question.tsx
 msgid "Message"
 msgstr "消息"
 
@@ -2101,6 +2210,10 @@ msgstr "配置改动"
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
 msgstr "菜单"
+
+#: src/routes/kit/question.tsx
+msgid "Menus for senders and files asks"
+msgstr "发件人和文件菜单询问"
 
 #: src/routes/kit/chat-foot.tsx
 msgid "Loose toggles with a count each; one or several chosen, and they wrap."

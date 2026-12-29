@@ -542,6 +542,10 @@ msgstr "Incident ouvert"
 msgid "Search"
 msgstr "Rechercher"
 
+#: src/demo/all-pages.ts
+msgid "Question card"
+msgstr "Carte de question"
+
 #: src/demo/nav-model.tsx
 #: src/demo/start/company.tsx
 msgid "Charts"
@@ -2723,6 +2727,10 @@ msgstr "Entrée introuvable."
 #: src/routes/settings.tsx
 msgid "Deploy failed"
 msgstr "Échec du déploiement"
+
+#: src/demo/all-pages.ts
+msgid "One matter asked of a person, with a proposed answer."
+msgstr "Un sujet posé à une personne, avec une réponse proposée."
 
 #: src/routes/settings.tsx
 msgid "Row height in lists and tables."

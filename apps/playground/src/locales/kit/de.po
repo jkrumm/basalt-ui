@@ -11,6 +11,10 @@ msgstr ""
 msgid "Open Issues now, on one scale for every project: running in blue, paused in amber, ready in grey."
 msgstr "Offene Vorgänge jetzt, auf einer Skala für alle Projekte: laufend in Blau, pausiert in Bernstein, bereit in Grau."
 
+#: src/routes/kit/question.tsx
+msgid "Never by itself"
+msgstr "Nie von selbst"
+
 #: src/routes/kit/frames.tsx
 msgid "Volume"
 msgstr "Volumen"
@@ -34,6 +38,10 @@ msgstr "Versionshinweise"
 #: src/routes/kit/order.tsx
 msgid "A plan of {count} steps"
 msgstr "Ein Plan mit {count} Schritten"
+
+#: src/routes/kit/question.tsx
+msgid "Ask for the passkey each time?"
+msgstr "Jedes Mal nach dem Passkey fragen?"
 
 #: src/routes/kit/frames.tsx
 msgid "1 paging"
@@ -76,6 +84,10 @@ msgstr "Verlauf"
 msgid "6 marketplaces"
 msgstr "6 Marktplätze"
 
+#: src/routes/kit/question.tsx
+msgid "Always"
+msgstr "Immer"
+
 #: src/routes/kit/frames.tsx
 msgid "Spend this cycle"
 msgstr "Ausgaben in diesem Zyklus"
@@ -88,6 +100,10 @@ msgstr "Nichts in Arbeit"
 #: src/routes/kit/section-grid.tsx
 msgid "Deploys"
 msgstr "Deployments"
+
+#: src/routes/kit/question.tsx
+msgid "Nobody can send without it."
+msgstr "Ohne sie kann niemand senden."
 
 #: src/routes/kit/tree.tsx
 msgid "{changed} changed files in the working tree"
@@ -175,6 +191,14 @@ msgstr "Einblicke"
 msgid "The five kinds"
 msgstr "Die fünf Arten"
 
+#: src/routes/kit/question.tsx
+msgid "When the 12 hours are over"
+msgstr "Nach Ablauf der 12 Stunden"
+
+#: src/routes/kit/question.tsx
+msgid "The pick stays and can be sent again."
+msgstr "Die Auswahl bleibt und kann erneut gesendet werden."
+
 #: src/routes/kit/overlays.tsx
 msgid "Stage"
 msgstr "Phase"
@@ -230,6 +254,10 @@ msgstr "Jede Branche"
 #: src/routes/kit/-account-panes.tsx
 msgid "Which events reach you, and how often."
 msgstr "Welche Ereignisse Sie erreichen und wie oft."
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
+msgstr "Beide Schritte wurden am selben Tag von verschiedenen Agenten angelegt, jeder nennt den anderen als das, worauf er wartet, und seit 12:41 hat sich nichts bewegt; die anderen neun Schritte laufen weiter."
 
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
@@ -344,6 +372,10 @@ msgstr "eigenes Ziel"
 msgid "Search"
 msgstr "Suchen"
 
+#: src/routes/kit/question.tsx
+msgid "Question card"
+msgstr "Fragekarte"
+
 #: src/routes/kit/frames.tsx
 msgid "Edit thresholds"
 msgstr "Schwellen bearbeiten"
@@ -414,6 +446,10 @@ msgstr "SLO"
 msgid "Avg spread"
 msgstr "Ø Spanne"
 
+#: src/routes/kit/question.tsx
+msgid "Which of these four ways should the rebuilt chain take when two steps wait for each other and neither can start?"
+msgstr "Welchen dieser vier Wege soll die neu aufgebaute Kette nehmen, wenn zwei Schritte aufeinander warten und keiner starten kann?"
+
 #: src/routes/kit/overlays.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Archive"
@@ -430,6 +466,10 @@ msgstr "Ø 2,677 ETH"
 #: src/routes/kit/overlays.tsx
 msgid "DatePicker"
 msgstr "DatePicker"
+
+#: src/routes/kit/question.tsx
+msgid "No answer by 18:00: never by itself."
+msgstr "Keine Antwort bis 18:00: nie von selbst."
 
 #: src/routes/kit/prospects.tsx
 msgid "7D"
@@ -578,6 +618,10 @@ msgstr "Gesamt-CPA"
 #: src/routes/kit/frames.tsx
 msgid "SLOs"
 msgstr "SLOs"
+
+#: src/routes/kit/question.tsx
+msgid "Two matters are stepped through. Inside a card, keys 1 to 4 pick an answer and Enter sends it; each answered one leaves a thin line in the talk."
+msgstr "Zwei Anliegen werden nacheinander durchgegangen. In einer Karte wählen die Tasten 1 bis 4 eine Antwort und die Eingabetaste sendet sie; jede beantwortete Frage hinterlässt eine dünne Zeile im Gespräch."
 
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/roomy.tsx
@@ -795,6 +839,10 @@ msgstr "Hygiene"
 msgid "vs last week"
 msgstr "gegenüber letzter Woche"
 
+#: src/routes/kit/question.tsx
+msgid "Once you have answered the sender"
+msgstr "Sobald Sie dem Absender geantwortet haben"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "Who is at the table"
 msgstr "Wer am Tisch sitzt"
@@ -832,6 +880,10 @@ msgstr "Kanal"
 msgid "Supplier punctuality"
 msgstr "Liefertreue"
 
+#: src/routes/kit/question.tsx
+msgid "Ask the two agents to agree between themselves and report which one goes first"
+msgstr "Die beiden Agenten bitten, sich untereinander zu einigen und zu melden, welcher zuerst an die Reihe kommt"
+
 #: src/routes/kit/frames.tsx
 msgid "Limited"
 msgstr "Begrenzt"
@@ -839,6 +891,10 @@ msgstr "Begrenzt"
 #: src/routes/kit/-belt-data.ts
 msgid "Example change"
 msgstr "Beispieländerung"
+
+#: src/routes/kit/question.tsx
+msgid "Join both into one change with one review and one deploy"
+msgstr "Beide zu einer Änderung mit einem Review und einem Deployment zusammenlegen"
 
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/rail-list.tsx
@@ -848,6 +904,10 @@ msgstr "Zeilen"
 #: src/routes/kit/overlays.tsx
 msgid "Dialog, form"
 msgstr "Dialog, Formular"
+
+#: src/routes/kit/question.tsx
+msgid "A picture tells the sender that you opened the mail."
+msgstr "Ein Bild verrät dem Absender, dass Sie die E-Mail geöffnet haben."
 
 #: src/routes/kit/cells.tsx
 msgid "Expansion"
@@ -876,6 +936,10 @@ msgstr "am letzten Tag"
 #: src/routes/kit/tree-record.tsx
 msgid "Auto-saved"
 msgstr "Automatisch gespeichert"
+
+#: src/routes/kit/question.tsx
+msgid "Every time"
+msgstr "Jedes Mal"
 
 #: src/routes/kit/aside.tsx
 msgid "480 px"
@@ -909,6 +973,10 @@ msgstr "Wird geprüft"
 #: src/routes/kit/projects.tsx
 msgid "Queue wait"
 msgstr "Wartezeit in der Warteschlange"
+
+#: src/routes/kit/question.tsx
+msgid "An answer that does not arrive"
+msgstr "Eine Antwort, die nicht ankommt"
 
 #: src/routes/kit/frames.tsx
 msgid "Evaluated"
@@ -1104,6 +1172,10 @@ msgstr "Aufrufe in den letzten 14 Tagen der zwölf meistgesehenen Fotos"
 msgid "Search people"
 msgstr "Personen suchen"
 
+#: src/routes/kit/question.tsx
+msgid "Mail in daily use asks"
+msgstr "Mail im Alltag fragt"
+
 #: src/routes/kit/tree-record.tsx
 msgid "Account created"
 msgstr "Konto angelegt"
@@ -1164,6 +1236,10 @@ msgstr "Vier Optionen, das Häkchen bei der gewählten."
 msgid "Build it next"
 msgstr "Als Nächstes bauen"
 
+#: src/routes/kit/question.tsx
+msgid "May a mail load its pictures by itself?"
+msgstr "Darf eine E-Mail ihre Bilder von selbst laden?"
+
 #: src/routes/kit/roomy.tsx
 msgid "Hover a row to read it"
 msgstr "Zeige auf eine Zeile, um sie zu lesen"
@@ -1188,6 +1264,10 @@ msgstr "Paket"
 #: src/routes/kit/section-grid.tsx
 msgid "Services"
 msgstr "Dienste"
+
+#: src/routes/kit/question.tsx
+msgid "Long texts wrap and no answer is cut."
+msgstr "Lange Texte werden umbrochen und keine Antwort wird abgeschnitten."
 
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
@@ -1288,6 +1368,10 @@ msgstr "Alle Sammlungen"
 msgid "Email"
 msgstr "E-Mail"
 
+#: src/routes/kit/question.tsx
+msgid "Start the older of the two and let the newer one wait until the older one is live"
+msgstr "Den älteren der beiden starten und den neueren warten lassen, bis der ältere live ist"
+
 #: src/routes/kit/looks.tsx
 msgid "value by week placed"
 msgstr "Wert pro Woche bestellt"
@@ -1312,6 +1396,10 @@ msgstr "{0, plural, one {Bisher # Stimme} other {Bisher # Stimmen}}"
 #: src/routes/kit/frames.tsx
 msgid "Edit alert"
 msgstr "Alarm bearbeiten"
+
+#: src/routes/kit/question.tsx
+msgid "Docked over a composer"
+msgstr "Über dem Eingabefeld angedockt"
 
 #: src/routes/kit/cells.tsx
 #: src/routes/kit/frames.tsx
@@ -1343,6 +1431,10 @@ msgstr "Startkante"
 msgid "Size {size}"
 msgstr "Größe {size}"
 
+#: src/routes/kit/question.tsx
+msgid "Stop both and file them again once the plan says which one leads"
+msgstr "Beide stoppen und neu anlegen, sobald der Plan sagt, welcher vorgeht"
+
 #: src/routes/kit/top-layout.tsx
 msgid "The frame"
 msgstr "Der Rahmen"
@@ -1358,6 +1450,10 @@ msgstr "Bereich"
 #: src/routes/kit/frames.tsx
 msgid "-0.082 ETH past 90 days"
 msgstr "-0,082 ETH in den letzten 90 Tagen"
+
+#: src/routes/kit/question.tsx
+msgid "No answer: after 12 hours the older one starts and the newer one waits."
+msgstr "Keine Antwort: Nach 12 Stunden startet der ältere und der neuere wartet."
 
 #: src/routes/kit/section-grid.tsx
 msgid "deploys today"
@@ -1398,6 +1494,10 @@ msgstr "Foto"
 #: src/routes/kit/-account-panes.tsx
 msgid "The plan the workspace is on and where invoices go."
 msgstr "Der Tarif des Arbeitsbereichs und wohin Rechnungen gehen."
+
+#: src/routes/kit/question.tsx
+msgid "The factory asks, on behalf of the agent that rebuilds the dependency chain of every repository"
+msgstr "Die Factory fragt im Auftrag des Agenten, der die Abhängigkeitskette aller Repositorys neu aufbaut"
 
 #: src/routes/kit/projects.tsx
 msgid "{name}: shipped per 6 hours, last 7 days"
@@ -1464,6 +1564,10 @@ msgstr "Firmenkennzahlen"
 msgid "Going live"
 msgstr "Geht live"
 
+#: src/routes/kit/question.tsx
+msgid "Four long answers"
+msgstr "Vier lange Antworten"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pickers"
 msgstr "Auswahlfelder"
@@ -1477,6 +1581,10 @@ msgstr "Abrechnung"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "Ruhig"
+
+#: src/routes/kit/question.tsx
+msgid "Sending opens for 12 hours after one unlock. Every time is safer and slower."
+msgstr "Nach einmaligem Entsperren ist das Senden 12 Stunden lang offen. Jedes Mal ist sicherer und langsamer."
 
 #: src/routes/kit/-account-panes.tsx
 msgid "Business, 50 seats"
@@ -1889,6 +1997,7 @@ msgid "Overlapping faces ringed in the ground they sit on, with a +N for the res
 msgstr "Überlappende Gesichter, mit einem Ring in dem Untergrund, auf dem sie liegen, und einem +N für die übrigen."
 
 #: src/routes/kit/chat-foot.tsx
+#: src/routes/kit/question.tsx
 msgid "Message"
 msgstr "Nachricht"
 
@@ -2101,6 +2210,10 @@ msgstr "Eine Änderung in der Konfiguration"
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
 msgstr "Menü"
+
+#: src/routes/kit/question.tsx
+msgid "Menus for senders and files asks"
+msgstr "Menüs für Absender und Dateien fragt"
 
 #: src/routes/kit/chat-foot.tsx
 msgid "Loose toggles with a count each; one or several chosen, and they wrap."

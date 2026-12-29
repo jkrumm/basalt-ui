@@ -141,6 +141,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/acts' })),
       },
       {
+        title: msg`Question card`,
+        about: msg`One matter asked of a person, with a proposed answer.`,
+        href: navTarget(linkOptions({ to: '/kit/question' })),
+      },
+      {
         title: msg`Peek`,
         about: msg`A record opened over the list it came from.`,
         href: navTarget(linkOptions({ to: '/kit/peek' })),
