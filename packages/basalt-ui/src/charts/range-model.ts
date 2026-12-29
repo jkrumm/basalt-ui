@@ -87,15 +87,17 @@ export type Column = { left: number; right: number }
 
 /**
  * Each bucket's column: from halfway to its neighbour on one side to halfway on the other, the
- * first and last to the plot's edges. `at` gives an x value's px, or `null` off the axis.
+ * first and last to the plot's edges. `at` gives an x value's px, or `null` off the axis. With
+ * `slots` (a slot axis) a bucket's column is its own two ends.
  */
 export function columnsOf(
   buckets: readonly Bucket[],
   at: (x: ChartX) => number | null,
   plot: Column,
+  slots = false,
 ): Column[] {
   const spans = buckets.map((b) => {
-    const px = b.xs.flatMap((x) => at(x) ?? [])
+    const px = (slots ? [b.from, b.to] : b.xs).flatMap((x) => at(x) ?? [])
     return px.length === 0 ? null : { lo: Math.min(...px), hi: Math.max(...px) }
   })
   const clamp = (v: number): number => Math.min(plot.right, Math.max(plot.left, v))
@@ -105,6 +107,7 @@ export function columnsOf(
       return { left: plot.left, right: plot.left }
     const prev = spans[i - 1]
     const next = spans[i + 1]
+    if (slots) return { left: clamp(span.lo), right: clamp(span.hi) }
     return {
       left: !prev ? plot.left : clamp((prev.hi + span.lo) / 2),
       right: !next ? plot.right : clamp((span.hi + next.lo) / 2),

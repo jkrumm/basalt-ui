@@ -372,7 +372,7 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
   /** Where each caret's true value is written; a series that labels its own values is left to it. */
   labels: CapLabelsOptions
   /** A bar series' room inside its bar, where a value past the cap is written; none for any other. */
-  slotOf?: (s: ChartSeries<T>) => CapSlot | undefined
+  slotOf?: (s: ChartSeries<T>, d: T) => CapSlot | undefined
   /** Bars whose own `values` label was placed, `<series key>:<x fraction>`: their value is not written twice. */
   written?: ReadonlySet<string>
   /** Bars and lines share the plot: a value written for a line names its series, so it is not read as a bar's. */
@@ -388,7 +388,6 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
   const scanned = opts.series.flatMap((s) => {
     const domain = opts.domainOf(s)
     if (domain === null) return []
-    const slot = opts.slotOf?.(s)
     // A series that labels its own values is left to its labels, where they landed.
     const own = s.values !== undefined && s.values !== false
     const found = { top: [] as number[], bottom: [] as number[] }
@@ -420,6 +419,7 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
       found[side].push(f)
       if (own && (opts.written === undefined || opts.written.has(`${s.key}:${f}`))) continue
       if (run !== undefined && run.side !== side) close()
+      const slot = opts.slotOf?.(s, d)
       const at: CapMark = {
         f,
         text:
@@ -455,7 +455,10 @@ export function offScaleMarks<T, X extends ChartX>(opts: {
                 yScale: opts.yScaleOf(s),
                 text: () => CARETS[side],
                 // On a bar the caret sits inside the body that fills the edge: in the series color it is the bar's own, so it is cut in the card's color.
-                fill: opts.slotOf?.(s) === undefined ? s.color : CV.surface,
+                fill:
+                  opts.data[0] === undefined || opts.slotOf?.(s, opts.data[0]) === undefined
+                    ? s.color
+                    : CV.surface,
                 fontSize: CARET_SIZE,
                 anchor: 'middle',
                 dy: side === 'top' ? CARET_SIZE : -1,

@@ -107,6 +107,18 @@ export function yChipOfColumn(stacked: boolean, mark: Mark): Mark {
   })
 }
 
+/** `mark` with no y chip and no y rule where only an unpainted anchor holds the focus: it has no value. */
+export function yChipOfDrawn(mark: Mark): Mark {
+  return wrapResolve(mark, (resolve) => (context) => {
+    if (context.focus?.primary?.markId !== SLOT_ANCHOR) return resolve(context)
+    const { y: _y, ...guide } = context.guide
+    return resolve({ ...context, guide })
+  })
+}
+
+/** The mark id of a slot axis' anchor points (`slotFocus`). */
+export const SLOT_ANCHOR = 'basalt-slot-anchor'
+
 /** `mark` with its y chip reading the value at the height it stands at. */
 export function yChipAtPoint(mark: Mark): Mark {
   return wrapResolve(mark, (resolve) => (context) => resolve(atOwnEnd(context)))

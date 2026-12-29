@@ -8,7 +8,7 @@
 import { headerDay, readoutClock } from '../chart-dates'
 import { dateTickFormat, utcAxisDate } from '../date-tick-format'
 import { crosshair } from '@tanstack/charts/crosshair'
-import { yChipAtPoint, yChipOfColumn, yPinOn } from './right-pin'
+import { SLOT_ANCHOR, yChipAtPoint, yChipOfColumn, yChipOfDrawn, yPinOn } from './right-pin'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { dot } from '@tanstack/charts/dot'
 import { rect } from '@tanstack/charts/rect'
@@ -58,7 +58,7 @@ import {
   strideKeepEnds,
 } from './axis-ext'
 import { barValueLabels } from './bar-values'
-import { groupSlot } from '../parts/bars-marks'
+import { groupSlot, SLOT_GAP } from '../parts/bars-marks'
 import { drawnXAxis, MAIN_PANE, measuredPlots, plotAccess, plotContext } from './plot-context'
 import { spreadPoints } from './spread'
 import type { SpreadPlace } from './spread'
@@ -116,6 +116,7 @@ import {
   AREA_BOTTOM,
   AREA_TOP,
   AXIS_LINE,
+  BAR_BODY,
   CHART_THEME,
   CROSSHAIR,
   CV,
@@ -166,6 +167,10 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   | 'cursorResolution'
   | 'tooltip'
 > & {
+  /** A slot axis (`x.end`): the x a readout names for a point's x. */
+  xStart?: (x: ChartX) => ChartX
+  /** A slot axis: a datum's two ends, as numbers. */
+  slot?: (d: T) => readonly [number, number]
   /** Unique per mounted chart (React `useId`): owns what this chart publishes to the cursor. */
   chartId: string
   /** The locale of every default chart text: ticks, tooltip header, y numbers (the provider's). */
@@ -1375,6 +1380,8 @@ function overlayBounds<T, X extends ChartX>(
     side === 'right' && input.y2 !== undefined ? 'right' : 'left'
   for (const z of input.zones ?? []) bounds[sideOf(z.axisSide)].push(z.from, z.to)
   for (const l of input.refLines ?? []) bounds[sideOf(l.axis)].push(l.value)
+  for (const s of input.series)
+    if (s.now !== undefined && !input.hidden?.has(s.key)) bounds[sideOf(s.axis)].push(s.now)
   return bounds
 }
 
@@ -1609,8 +1616,6 @@ function underlayMarks<T, X extends ChartX>(
   return [...zones, ...xZones]
 }
 
-/** A band's bar spans this share of its half step (`paddingInner` 0.2 leaves 0.8 of the step). */
-const BAR_BODY = 0.8
 const REF_LABEL_DX = 6
 /** The hairline that ties a caption stepped off its rule back to it: its width at the plot's edge and its reach into the caption's box, px. */
 const REF_LABEL_LEADER_INSET = 1
@@ -2134,8 +2139,8 @@ function tooltipHeader<T, X extends ChartX>(
 ): string {
   if (input.tooltip && input.tooltip.formatHeader) return input.tooltip.formatHeader(v as X, d)
   if (v instanceof Date && (!input.formatX || dayOnly))
-    return utcHeaderDate(v, dayOnly, input.locale)
-  return formatX(v)
+    return utcHeaderDate((input.xStart?.(v) ?? v) as Date, dayOnly, input.locale)
+  return formatX(input.xStart?.(v as ChartX) ?? v)
 }
 
 /**
@@ -2497,7 +2502,7 @@ function tooltipSpec<T, X extends ChartX>(opts: {
       const [x, d] =
         held !== null && heldPoint === undefined
           ? [input.x(held), held]
-          : row && keys.has(row.series)
+          : row && (keys.has(row.series) || input.slot !== undefined)
             ? // The datum's own x: a `spread` dot draws off it, and the header names the true value.
               [input.x(row.datum), row.datum]
             : [primary.xValue, primary.datum as T]
@@ -2720,6 +2725,8 @@ export function compileCartesian<T, X extends ChartX>(
   const rows = rowsOf(input, visibleKeys, shared)
   const formatX = (v: ChartValue): string =>
     input.formatX ? input.formatX(v as X) : defaultFormatX(v, input.locale)
+  // On a slot axis a point stands in the middle of its slot, and a readout names the slot's start.
+  const readX = (v: ChartValue): string => formatX(input.xStart?.(v as ChartX) ?? v)
   const gradients = [
     ...input.series.flatMap((s, i) => (s.area ? [seriesAreaGradient(s, i, input, shared)] : [])),
     ...input.series.flatMap((s, i) => {
@@ -2731,6 +2738,19 @@ export function compileCartesian<T, X extends ChartX>(
   // What an unpinned reference caption avoids: each visible series as (x share, y) points. A bar is
   // a filled column from zero, so it walks round its body instead of through its top centre.
   const barHalf = model.halfStep * BAR_BODY
+  // Half the width of the body a bar of this row fills, as a share of x: its band's, or on a slot axis
+  // its own slot's. `null` where bars are no filled bodies.
+  const halfOf = (r: { x: ChartX; datum: T }): number | null => {
+    if (model.band) return barHalf
+    if (input.slot === undefined) return null
+    const [from, to] = input
+      .slot(r.datum)
+      .map((at) => model.fraction((r.x instanceof Date ? new Date(at) : at) as X) ?? 0) as [
+      number,
+      number,
+    ]
+    return ((to - from) * (1 - 2 * SLOT_GAP)) / 2
+  }
   const warpOn = (side: 'left' | 'right' | undefined) =>
     warpFor(
       shared.axisOf(side === 'right' ? 'right' : 'left').log,
@@ -2743,12 +2763,13 @@ export function compileCartesian<T, X extends ChartX>(
         rows(s.key).flatMap((r) => {
           const fx = model.fraction(r.x)
           if (fx === null || r.y === null) return []
-          if (!(model.band && s.mark === 'bar')) return [{ fx, y: warpOn(side).to(r.y) }]
+          const half = s.mark === 'bar' ? halfOf(r) : null
+          if (half === null) return [{ fx, y: warpOn(side).to(r.y) }]
           return [
-            { fx: fx - barHalf, y: 0 },
-            { fx: fx - barHalf, y: r.y },
-            { fx: fx + barHalf, y: r.y },
-            { fx: fx + barHalf, y: 0 },
+            { fx: fx - half, y: 0 },
+            { fx: fx - half, y: r.y },
+            { fx: fx + half, y: r.y },
+            { fx: fx + half, y: 0 },
           ]
         }),
       )
@@ -2948,7 +2969,7 @@ export function compileCartesian<T, X extends ChartX>(
     const onSide = visible.filter(
       (s) => shared.onRight(s) === (side === 'right' && shared.right !== null),
     )
-    const bodies = new Map<number, { fx: number; up: number; down: number }>()
+    const bodies = new Map<number, { fx: number; half: number; up: number; down: number }>()
     const dotMarks: DotMark[] = []
     for (const s of onSide) {
       for (const r of s.mark === 'dot' ? dotRows(s.key) : rows(s.key)) {
@@ -2960,8 +2981,9 @@ export function compileCartesian<T, X extends ChartX>(
             y: warpOn(side).to(r.y),
             r: input.dotRadius?.get(s.key) ?? BASALT.dotR,
           })
-        if (!(model.band && s.mark === 'bar')) continue
-        const at = bodies.get(fx) ?? { fx, up: 0, down: 0 }
+        const half = s.mark === 'bar' ? halfOf(r) : null
+        if (half === null) continue
+        const at = bodies.get(fx) ?? { fx, half, up: 0, down: 0 }
         const stacked = input.stack !== undefined
         at.up = stacked ? at.up + Math.max(r.y, 0) : Math.max(at.up, r.y)
         at.down = stacked ? at.down + Math.min(r.y, 0) : Math.min(at.down, r.y)
@@ -2972,8 +2994,8 @@ export function compileCartesian<T, X extends ChartX>(
     return {
       dots: dotMarks,
       bars: [...bodies.values()].map((b) => ({
-        fx0: b.fx - barHalf,
-        fx1: b.fx + barHalf,
+        fx0: b.fx - b.half,
+        fx1: b.fx + b.half,
         y0: normalized ? 0 : b.down,
         y1: normalized ? 1 : b.up,
       })),
@@ -3274,9 +3296,9 @@ export function compileCartesian<T, X extends ChartX>(
           })
         })
       }
-      /** The bodies of the bars of a band axis, as boxes in plot px: a group splits its band, a stack is one body. */
+      /** The bodies of the bars, as boxes in plot px: a group splits its band or slot, a stack is one body. */
       const barBoxes = (frame: PlotPx): PxBox[] => {
-        if (!model.band) return []
+        if (!model.band && input.slot === undefined) return []
         const bars = visible.filter(isBar)
         const out: PxBox[] = []
         for (const side of axes.right === null
@@ -3286,15 +3308,16 @@ export function compileCartesian<T, X extends ChartX>(
           const onSide = bars.filter(
             (s) => axes.onRight(s) === (side === 'right' && axes.right !== null),
           )
-          const bodies = new Map<number, { fx: number; up: number; down: number }>()
+          const bodies = new Map<number, { fx: number; half: number; up: number; down: number }>()
           for (const s of onSide) {
             for (const r of rows(s.key)) {
               const fx = model.fraction(r.x)
-              if (fx === null || r.y === null || !Number.isFinite(r.y)) continue
+              const half = halfOf(r)
+              if (fx === null || half === null || r.y === null || !Number.isFinite(r.y)) continue
               if (input.stack === undefined) {
                 // Grouped: the body splits into one slot per bar series.
-                const { step, width } = groupSlot(barHalf, bars.length)
-                const at = fx - barHalf + bars.indexOf(s) * step
+                const { step, width } = groupSlot(half, bars.length)
+                const at = fx - half + bars.indexOf(s) * step
                 out.push(
                   pxBox(
                     {
@@ -3309,7 +3332,7 @@ export function compileCartesian<T, X extends ChartX>(
                 )
                 continue
               }
-              const body = bodies.get(fx) ?? { fx, up: 0, down: 0 }
+              const body = bodies.get(fx) ?? { fx, half, up: 0, down: 0 }
               body.up += Math.max(r.y, 0)
               body.down += Math.min(r.y, 0)
               bodies.set(fx, body)
@@ -3320,8 +3343,8 @@ export function compileCartesian<T, X extends ChartX>(
             out.push(
               pxBox(
                 {
-                  fx0: b.fx - barHalf,
-                  fx1: b.fx + barHalf,
+                  fx0: b.fx - b.half,
+                  fx1: b.fx + b.half,
                   y0: normalized ? 0 : b.down,
                   y1: normalized ? 1 : b.up,
                 },
@@ -3503,7 +3526,7 @@ export function compileCartesian<T, X extends ChartX>(
       const guide = crosshairGuide({
         input,
         pinned: cls !== 'micro' && input.bare !== true,
-        formatX,
+        formatX: readX,
         formatY: axes.right === null ? axes.axisOf('left').format : null,
         clashOf: (v, text) => {
           const share = (value: ChartValue) => model.fraction(value as X)
@@ -3563,11 +3586,13 @@ export function compileCartesian<T, X extends ChartX>(
         // A grouped bar's room: its slot of the group (as `barBoxes` and the value labels cut it).
         written: valueLabels.written,
         nameLines: visible.some(isBar) && visible.some((s) => !isBar(s)),
-        slotOf: (s) => {
-          if (!model.band || input.stack !== undefined || !isBar(s)) return undefined
+        slotOf: (s, d) => {
+          if (input.stack !== undefined || !isBar(s)) return undefined
+          const half = halfOf({ x: input.x(d), datum: d })
+          if (half === null) return undefined
           const bars = visible.filter(isBar)
-          const { step, width } = groupSlot(barHalf, bars.length)
-          return { shift: -barHalf + bars.indexOf(s) * step + width / 2, width }
+          const { step, width } = groupSlot(half, bars.length)
+          return { shift: -half + bars.indexOf(s) * step + width / 2, width }
         },
         yScaleOf: (s) => axes.scaleId(axes.onRight(s) ? 'right' : 'left'),
       })
@@ -3578,6 +3603,14 @@ export function compileCartesian<T, X extends ChartX>(
           : undefined
       return {
         marks: [
+          ...(input.slot === undefined
+            ? []
+            : slotAnchors(
+                input.data,
+                input.x,
+                Math.min(...axes.left.domain),
+                axes.scaleId('left'),
+              )),
           ...under,
           ...kindMarks,
           ...dots,
@@ -3608,7 +3641,9 @@ export function compileCartesian<T, X extends ChartX>(
             : [
                 yPinOn(
                   rightAlone(input, axes),
-                  yChipOfColumn(stacksBars(input, visible), yChipAtPoint(crosshair(guide))),
+                  yChipOfDrawn(
+                    yChipOfColumn(stacksBars(input, visible), yChipAtPoint(crosshair(guide))),
+                  ),
                 ),
               ]),
         ],
@@ -3639,7 +3674,12 @@ export function compileCartesian<T, X extends ChartX>(
     },
     // Followers resolve the leader's group, so they draw its dots; `quietWhileFollowing` mutes the
     // tooltip unless the chart opts into following tooltips.
-    focus: input.nearest === true ? nearestFocus(input.data) : 'group-x',
+    focus:
+      input.nearest === true
+        ? nearestFocus(input.data)
+        : input.slot !== undefined
+          ? slotFocus(input.data, input.slot)
+          : 'group-x',
     ...(input.focusRing === false && { focusRing: false as const }),
     ...(input.keyboard === false && { keyboard: false as const }),
     maxFocusDistance:
@@ -3692,6 +3732,74 @@ export function nearestFocus<T>(data: readonly T[]): ChartFocusStrategy {
     group: (_points, { point }) => [point],
     navigation: (points) => own(points).toSorted((a, b) => a.x - b.x || a.y - b.y),
   }
+}
+
+/**
+ * The focus of a slot axis: the slot holding the pointer, not the nearest middle, read off one anchor
+ * point per datum (`slotAnchors`), so a slot with nothing drawn is held as well. Each anchor's distance
+ * is taken in halves of its own slot, so between two neighbours the line falls on their shared edge. A
+ * slot is its datum's x, never a painted position: grouped bars paint off their slot's middle.
+ */
+export function slotFocus<T>(
+  data: readonly T[],
+  slot: (d: T) => readonly [number, number],
+): ChartFocusStrategy {
+  const rows = new Set<unknown>(data)
+  const datumOf = (p: ChartPoint): unknown => (p.datum as { datum?: unknown } | null)?.datum
+  const own = (points: readonly ChartPoint[]): ChartPoint[] =>
+    points.filter((p) => rows.has(datumOf(p)))
+  const anchors = (points: readonly ChartPoint[]): ChartPoint[] =>
+    own(points).filter((p) => p.markId === SLOT_ANCHOR)
+  const key = (p: ChartPoint): number => Number(p.xValue)
+  // The anchor last: what is drawn speaks for the slot wherever something is.
+  const at = (points: readonly ChartPoint[], x: number): ChartPoint[] =>
+    own(points)
+      .filter((p) => key(p) === x)
+      .toSorted((a, b) => Number(a.markId === SLOT_ANCHOR) - Number(b.markId === SLOT_ANCHOR))
+  return {
+    resolve: (points, { x }) => {
+      let best: ChartPoint | undefined
+      let distance = Infinity
+      for (const p of anchors(points)) {
+        const [from, to] = slot(datumOf(p) as T)
+        const next = Math.abs(p.x - x) / (to - from || 1)
+        if (next >= distance) continue
+        best = p
+        distance = next
+      }
+      return best ? at(points, key(best)) : []
+    },
+    group: (points, { point }) => at(points, key(point)),
+    // Each slot's primary, as `group` hands it out: the engine finds its place in this list.
+    navigation: (points) =>
+      anchors(points)
+        .toSorted((a, b) => key(a) - key(b))
+        .map((p) => at(points, key(p))[0] as ChartPoint),
+  }
+}
+
+/** An unpainted point at each datum's slot middle, on the baseline: what {@link slotFocus} resolves. */
+function slotAnchors<T, X extends ChartX>(
+  data: readonly T[],
+  x: (d: T) => X,
+  baseline: number,
+  yScale: string,
+): ChartMarks {
+  return [
+    dot(
+      // Shaped as a plot row, so every reader of a focused point takes its datum.
+      data.map((datum) => ({ datum, series: SLOT_ANCHOR })),
+      {
+        id: SLOT_ANCHOR,
+        x: (row: { datum: T }) => x(row.datum),
+        y: () => baseline,
+        yScale,
+        r: 0,
+        fill: 'none',
+        stroke: 'none',
+      },
+    ),
+  ] as unknown as ChartMarks
 }
 
 /**
@@ -3795,7 +3903,7 @@ const timeOf = (v: ChartX): number | string => (v instanceof Date ? v.getTime() 
  * when it names the event. An event past the data's ends names none.
  */
 export function eventsByDatum<T, X extends ChartX>(
-  input: Pick<CartesianInput<T, X>, 'data' | 'x' | 'events'>,
+  input: Pick<CartesianInput<T, X>, 'data' | 'x' | 'events' | 'slot'>,
 ): Map<T, { label: string; note?: string | undefined; at: X }[]> {
   const out = new Map<T, { label: string; note?: string | undefined; at: X }[]>()
   const xs = input.data.map((d) => timeOf(input.x(d)))
@@ -3803,7 +3911,12 @@ export function eventsByDatum<T, X extends ChartX>(
     const at = timeOf(e.at)
     let best = -1
     if (typeof at === 'string') best = xs.indexOf(at)
-    else {
+    else if (input.slot !== undefined) {
+      // On a slot axis an event belongs to the slot that holds it, the last one's end included.
+      const slots = input.data.map(input.slot)
+      best = slots.findIndex(([from, to]) => from <= at && at < to)
+      if (best < 0) best = slots.findIndex(([, to]) => to === at)
+    } else {
       const nums = xs.filter((v): v is number => typeof v === 'number')
       if (nums.length === 0 || at < Math.min(...nums) || at > Math.max(...nums)) continue
       let gap = Infinity

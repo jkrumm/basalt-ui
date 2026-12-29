@@ -64,6 +64,12 @@ export type SeriesBase<D> = {
   failed?: boolean
   axis?: 'left' | 'right'
   note?: string
+  /**
+   * On a slot axis (`x.end`): the value as of now, a dot at the right end of the axis at its own
+   * height, beside marks that hold each slot's mean. The y domain holds it. Say the unit under the
+   * chart (`x.title`).
+   */
+  now?: number | undefined
   role?: 'series' | 'overlay' | 'reference'
   legend?: false
   tooltip?: false
@@ -181,6 +187,11 @@ export type Series<D> = SeriesBase<D> &
         dash?: boolean
         /** `'fade'`: a soft gradient under the line in its color; `'zones'`: the gradient takes each y zone's fill where the line runs through it. */
         area?: 'fade' | 'zones'
+        /**
+         * Draws the line under the bars: the usual value behind what this run counted. A chart with one
+         * names its lines in the legend, never at their ends.
+         */
+        behind?: boolean
         weight?: 'quiet' | 'strong'
         gaps?: 'connect'
         parent?: string
@@ -192,6 +203,12 @@ export type Series<D> = SeriesBase<D> &
         mark: 'bar'
         stack?: string
         opacity?: (d: D) => number
+        /**
+         * On a slot axis (`x.end`): the datum draws as a 6 px foot on the baseline, whatever `y`
+         * reads. A presence lane is one bar series with `y` 1 on a `[0, 1]` domain: full height where
+         * the thing was the limit, a foot where it pressed.
+         */
+        foot?: (d: D) => boolean
         /**
          * A value label per bar, placed by the kit at the bar's end (a stack: one total above it)
          * clear of the other labels, the rules and the bars, and dropped by priority where room runs
@@ -424,6 +441,22 @@ export type ChartFocus<D> = {
 // minimal; concept elides it
 export type XConfig<D, X extends number | Date | string = number | Date | string> = {
   value: (d: D) => X
+  /**
+   * Time or number x: each datum is a slot from `value` to `end`, on a continuous axis. A bar fills
+   * its slot (a part hour is as wide as it is long), so lines, areas and bands of the same data stand
+   * under each other; their points sit in the middle of the slot, and the readout names its start. A
+   * marked `range` is made of whole slots (a `snap` of its own wins). A line or a band is drawn as
+   * steps, one level per slot, never a soft curve (only `curve: 'linear'` joins the middles). A
+   * stepped line takes its stroke, `dash`, `weight`, `gaps` and a plain `area`; `colorBy`,
+   * `getMarker`, `extremes` and `area: 'zones'` need `curve: 'linear'`. A slot axis names its lines
+   * in the legend, never at their ends. A bar
+   * series draws solid (no `unit` blocks) and writes no `values` labels on such an axis. `end` is
+   * not before `value`.
+   *
+   * @example
+   * x={{ value: (d) => d.from, end: (d) => d.to }}
+   */
+  end?: ((d: D) => X) | undefined
   /** Writes the hover readout, the tooltip title and the x tick labels (unless `tickFormat` is set). */
   format?: (x: X) => string
   /**
@@ -494,6 +527,13 @@ export type ChartTooltipConfig<D> = {
    * pointer. Default `false`.
    */
   follow?: boolean
+  /**
+   * `'marks'`: no box beside the plot. At the pointer's x (or the key's, or a shared cursor's) each
+   * series writes its value on its own mark, the labels of one x never overlapping; `rows`, `change`
+   * and `follow` belong to the box and are not read. A series with `tooltip: false` writes none, and
+   * a bar series with `values` already has its own. Default `'box'`.
+   */
+  at?: 'box' | 'marks'
 }
 
 // minimal; concept elides it

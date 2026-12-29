@@ -6,11 +6,12 @@
 import { barY } from '@tanstack/charts/bar'
 import { dot } from '@tanstack/charts/dot'
 import { group } from '@tanstack/charts/group'
+import { rect } from '@tanstack/charts/rect'
 import { ruleY } from '@tanstack/charts/rule'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { stack } from '@tanstack/charts/stack'
 import { CV } from '../core/theme'
-import { arriving } from './bar-arrival'
+import { arriving, pointedAtEnd } from './bar-arrival'
 import { blockRows } from './bars-units'
 import type { BlockRow } from './bars-units'
 import { INK_STEP_DIM, dimmedPaint, emphasis, focusedPaint, isInkStep } from '../marks'
@@ -254,6 +255,10 @@ export type BarMarksInput<D> = {
   enterDelayOf?: DelayOf<D>
   /** In a visual slot, with the baseline on the plot: empty bins get a hover tick. */
   emptyTicks: boolean
+  /** A slot axis (`x.end`): a datum's two ends as numbers. Each bar fills its slot on a continuous x. */
+  slot?: ((d: D) => readonly [number, number]) | undefined
+  /** A slot axis' bars that draw as a foot (`Series.foot`). */
+  footOf?: ((d: D, key: string) => boolean) | undefined
   /** Moves the bar bodies to another paint path (the canvas, `../canvas`); ticks stay where they are. */
   bodies?: (mark: ChartMarks[number]) => ChartMarks[number]
 }
@@ -296,6 +301,27 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
     return dimmedPaint(color, strength)
   }
   const order = visibleBars.map((s) => s.key)
+  // The line the parts over and under it are read from.
+  const underLine = visibleBars.some((s) => s.under === true)
+    ? [decorative(ruleY([0], { id: 'under-line', stroke: CV.inkMuted, strokeWidth: 1 }))]
+    : []
+  if (input.slot !== undefined)
+    return [
+      ...slotBars(
+        plot,
+        rows,
+        input.slot,
+        { fill, solid },
+        layout,
+        order,
+        delayOf,
+        sharedColor,
+        input.footOf,
+        new Set(visibleBars.flatMap((s) => (s.under === true ? [s.key] : []))),
+      ).map(bodies),
+      ...underLine,
+      ...(emptyTicks ? emptyBinTicks(rows, plot.focused) : []),
+    ]
   // A floating bar (a waterfall step) spans its base to its value: no stack.
   const base = visibleBars.find((s) => s.base !== undefined)?.base
   if (base !== undefined)
@@ -348,13 +374,104 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
             : stack({ order, ...(layout === 'normalized' && { offset: 'normalize' }) }),
       }),
     ),
-    // The line the parts over and under it are read from.
-    ...(visibleBars.some((s) => s.under === true)
-      ? [decorative(ruleY([0], { id: 'under-line', stroke: CV.inkMuted, strokeWidth: 1 }))]
-      : []),
+    ...underLine,
     ...(emptyTicks ? emptyBinTicks(rows, plot.focused) : []),
     ...minBars(plot, rows, { fill, solid }, layout, order, delayOf),
   ]
+}
+
+/** The height of a `foot` bar, px. */
+const FOOT_PX = 6
+/** The share of a slot's own length left free at each side of its bar. */
+export const SLOT_GAP = 0.1
+
+/**
+ * The bars of a slot axis: each stands from its slot's start to its end, a tenth free at either side,
+ * so a part hour is as wide as it is long. Stacked, grouped (side by side inside the slot) or
+ * normalized as on a band.
+ */
+function slotBars<D>(
+  plot: PlotContext<D, ChartX>,
+  rows: readonly PlotRow<D, ChartX>[],
+  slot: (d: D) => readonly [number, number],
+  paint: BarPaint<D>,
+  layout: BarLayout,
+  order: readonly string[],
+  delayOf: DelayOf<D> | undefined,
+  sharedColor: boolean,
+  footOf: ((d: D, key: string) => boolean) | undefined,
+  hanging: ReadonlySet<string>,
+): ChartMarks {
+  const [lo, hi] = [Math.min(...plot.yDomain), Math.max(...plot.yDomain)]
+  const unit = plot.plotHeight > 0 ? (hi - lo) / plot.plotHeight : 0
+  const drawn =
+    layout === 'stacked' ? clampStacks(rows, order, plot.yDomain, plot.plotHeight) : rows
+  const boxes = stacksOf(drawn).flatMap((stack) => {
+    const live = stack
+      .filter((r) => r.y !== null && Number.isFinite(r.y))
+      .toSorted((a, b) => order.indexOf(a.series) - order.indexOf(b.series))
+    const sum = live.reduce((acc, r) => acc + Math.abs(r.y ?? 0), 0)
+    const tops = { up: 0, down: 0 }
+    return live.map((row) => {
+      const [start, end] = slot(row.datum)
+      const inner = [start + SLOT_GAP * (end - start), end - SLOT_GAP * (end - start)] as const
+      const value = layout === 'normalized' ? (sum === 0 ? 0 : (row.y ?? 0) / sum) : (row.y ?? 0)
+      const side = value < 0 ? 'down' : 'up'
+      const from = layout === 'grouped' ? 0 : tops[side]
+      tops[side] += value
+      // A non-zero value is never drawn as nothing.
+      const least = (live.length === 1 || layout === 'grouped' ? MIN_BAR_PX : MIN_SEGMENT_PX) * unit
+      const foot = footOf?.(row.datum, row.series) === true
+      const size = foot
+        ? (hanging.has(row.series) || value < 0 ? -FOOT_PX : FOOT_PX) * unit
+        : value === 0 || layout === 'normalized'
+          ? value
+          : Math.sign(value) * Math.max(Math.abs(value), least)
+      let [x1, x2] = [inner[0], inner[1]]
+      if (layout === 'grouped' && order.length > 1) {
+        const { step, width } = groupSlot((inner[1] - inner[0]) / 2, order.length)
+        x1 = inner[0] + order.indexOf(row.series) * step
+        x2 = x1 + width
+      }
+      const date = row.x instanceof Date
+      return {
+        ...row,
+        x1: date ? new Date(x1) : x1,
+        x2: date ? new Date(x2) : x2,
+        from: foot ? 0 : from,
+        to: foot ? size : from + size,
+      }
+    })
+  })
+  type Box = (typeof boxes)[number]
+  // A rect takes one paint, so the boxes that draw alike are one mark.
+  const byPaint = new Map<string, Box[]>()
+  for (const box of boxes) {
+    const key = JSON.stringify([paint.fill(box), paint.solid({ datum: box })])
+    byPaint.set(key, [...(byPaint.get(key) ?? []), box])
+  }
+  return [...byPaint].map(([key, alike], i) => {
+    const [fill, solid] = JSON.parse(key) as [string, string]
+    const boxed = pointedAtEnd(
+      rect(alike, {
+        id: `bars:${i}`,
+        x: rowX,
+        x1: 'x1',
+        x2: 'x2',
+        y: 'to',
+        y1: 'from',
+        y2: 'to',
+        z: 'series',
+        key: (box: Box) =>
+          `${box.series}:${String(box.x instanceof Date ? box.x.getTime() : box.x)}`,
+        inset: 0,
+        fill,
+        ...(sharedColor && layout !== 'grouped' && { stroke: CV.surface, strokeWidth: 1 }),
+        states: [{ when: { focus: 'x' }, style: { fill: solid } }],
+      }),
+    ) as unknown as ChartMarks[number]
+    return timedBars(boxed, delayOf)
+  })
 }
 
 /** The blocks of a unit chart as one decorative mark, each its own rect with its own arrival. */
