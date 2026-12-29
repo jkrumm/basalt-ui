@@ -1,5 +1,0 @@
-{
-  "by": 2,
-  "reason": "SectionGrid and SectionGridItem in basalt-ui/page: a twelve-column grid laid out by span and order from plain data (plan row sp-lib-grid, first app basalt-ui-startpage). CardGrid picks its own columns and cannot express it.",
-  "repo": "basalt-ui"
-}
