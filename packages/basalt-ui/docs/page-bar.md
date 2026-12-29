@@ -22,10 +22,11 @@ the search line under the band, or sits in the band when there is no `search`.
 ## Signature
 
 ```ts
-PageBar<K extends string = string, L extends string = string>({ title, identity, parent, controls, tabs, search, connection, refresh, layout, settings, favorite, records, actions, underHead, }: PageBarProps<K, L>): ReactElement | null
+PageBar<K extends string = string, L extends string = string>({ title, identity, parent, parentOnly, controls, tabs, search, connection, refresh, layout, settings, favorite, records, actions, underHead, }: PageBarProps<K, L>): ReactElement | null
   title?: string  // Breadcrumb leaf and `h1` in a shell; the visible `h1` without one
   identity?: PageIdentity  // A record page's identity: the band draws the title as a heading with its face, subtitle and tags (the title is then the visible `h1` in a shell too, and the breadcrumb leaf is kept)
   parent?: { label: string; href: LinkHref; } | readonly { label: string; href: LinkHref; }[]  // The way up, drawn before the title: one parent, or a list with the nearest last
+  parentOnly?: boolean  // `parent` is the whole way up: a shell draws no section, nav ancestor or path prefix before it
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
   tabs?: PageLinkTabs | PageTabs<K>  // A view switch (`PageTabs`), or one link per route (`PageLinkTabs`)
   underHead?: boolean  // Gives the band its place under a page head where no `PageSummary size="page"` stands before it: the app draws its own head there, or nothing while a read loads or after it failed
@@ -67,6 +68,13 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
   controls={filters([rangeSpec, envSpec])}
   refresh={{ scope: 'page', ...freshness.button }}
 />
+```
+
+## Example
+
+```tsx
+// A page whose way up is not its address: `/chats/$id` under a product reads Products / argo / title.
+<PageBar title={chat.title} parent={[{ label: 'Products', href: products }, { label: 'argo', href: product }]} parentOnly />
 ```
 
 ## Example

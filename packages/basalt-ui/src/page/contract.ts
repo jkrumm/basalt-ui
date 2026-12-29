@@ -184,6 +184,11 @@ export type PageBarProps<K extends string = string, L extends string = string> =
    * each as a link, after the ancestors its nav and routes name; a phone keeps the last.
    */
   parent?: { label: string; href: LinkHref } | readonly { label: string; href: LinkHref }[]
+  /**
+   * `parent` is the whole way up: a shell draws no section, nav ancestor or path prefix before it.
+   * For a page whose way up is not its address, such as `/chats/$id` opened under a product.
+   */
+  parentOnly?: boolean | undefined
   controls?: ControlsSlot
   /** A view switch (`PageTabs`), or one link per route (`PageLinkTabs`). */
   tabs?: PageTabs<K> | PageLinkTabs

@@ -11,6 +11,9 @@
  * own way up. The parents stay together, where the first ancestor they stand for was. The leaf is the page's `title` when it
  * claimed one (a record route ends on its record's name), else the nav label. A compact screen keeps
  * the nearest ancestor and the leaf: the rest is a tab away there.
+ *
+ * A claim with `parentOnly` says the page's parents are the whole way up: no section, no nav ancestor
+ * and no path prefix is drawn before them (a record reached from somewhere its address does not show).
  */
 import type { NavTarget } from '../../core/ports'
 
@@ -37,6 +40,8 @@ export type CrumbClaim = {
   readonly title: string
   /** Nearest last. */
   readonly parent?: CrumbParent | readonly CrumbParent[] | undefined
+  /** `parent` is the whole way up: the nav and the address add nothing before it. */
+  readonly parentOnly?: boolean | undefined
 }
 
 export type CrumbAncestor =
@@ -104,9 +109,12 @@ export function buildCrumbs(input: CrumbInput): CrumbTrail {
     paths.push(pathOf(crumb))
   }
 
-  for (const item of active?.ancestors ?? []) push({ kind: 'nav', label: item.label, item })
+  const own = input.claim?.parentOnly === true
+  for (const item of own ? [] : (active?.ancestors ?? [])) {
+    push({ kind: 'nav', label: item.label, item })
+  }
 
-  const path = segmentsOf(input.pathname)
+  const path = own ? [] : segmentsOf(input.pathname)
   for (let depth = 1; depth < path.length; depth += 1) {
     const prefix = `/${path.slice(0, depth).join('/')}`
     const navHit = input.entries.find((entry) => input.pathOf(entry.item) === prefix)
@@ -154,5 +162,5 @@ export function buildCrumbs(input: CrumbInput): CrumbTrail {
 
   if (input.compact) return { section: undefined, ancestors: trail.slice(-1), leaf }
   // A section with no label (a nav of one unnamed section) is no part of the trail.
-  return { section: active?.section || undefined, ancestors: trail, leaf }
+  return { section: own ? undefined : active?.section || undefined, ancestors: trail, leaf }
 }
