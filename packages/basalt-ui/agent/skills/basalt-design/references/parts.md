@@ -82,6 +82,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `KanbanCard` (`basalt-ui/cards`): a board column lists work items that move between states
 - `MailList` (`basalt-ui/cards`): a list of conversations or notifications read newest first, opened into a reader beside it (a mailbox, an inbox, a support queue)
 - `MailThread` (`basalt-ui/cards`): a reader shows one mail conversation, or any thread of long messages where one is read at a time
+- `OrderGraph` (`basalt-ui/cards`): a plan or a chain of 5 to 100 steps, read for what can start and what decides the end
 - `RelationshipCard` (`basalt-ui/cards`): a record page lists the records it is linked to (suppliers, signers, people who know this one) and each needs a face, how it relates and a few figures
 - `RowList` (`basalt-ui/cards`): the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
 - `Schedule` (`basalt-ui/cards`): dated events with a start and an end are read by the day and the hour: deliveries, calls, shifts, bookings

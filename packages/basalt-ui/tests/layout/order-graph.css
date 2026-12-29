@@ -1,0 +1,9 @@
+/*
+ * The `order-graph` fixture's Tailwind v4 entry, compiled WITH preflight.
+ * `order-graph.layout.test.ts` compiles it into a temp directory.
+ */
+@import '../../src/css/tailwind.css' source(none);
+@source './order-graph-fixture.tsx';
+@source '../../src/ui';
+@source '../../src/core';
+@source '../../src/cards';

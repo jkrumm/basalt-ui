@@ -169,6 +169,18 @@ export const fr: BasaltMessages = {
   'chain.focusNoneTouch': 'Touchez un nœud pour le mettre en évidence',
   'chain.controls': 'Affichage de la chaîne',
 
+  // order
+  'order.alone': "N'attendent rien et ne bloquent rien",
+  'order.decides': 'Décide de la fin',
+  'order.waitsOn': (_f, names) => `Attend ${names}`,
+  'order.after': (_f, names) => `après ${names}`,
+  'order.steps': (f, count) =>
+    `${f.number(count)} ${f.plural(count) === 'one' ? 'étape' : 'étapes'}`,
+  'order.hangs': (f, name, more) =>
+    more > 0
+      ? `La fin dépend de ${name} et de ${f.number(more)} ensuite`
+      : `La fin dépend de ${name}`,
+
   // flow
   'flow.tools': 'Outils du canevas',
   'flow.pointer': 'Pointeur',

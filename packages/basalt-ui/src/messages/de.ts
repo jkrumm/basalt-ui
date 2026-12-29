@@ -165,6 +165,17 @@ export const de: BasaltMessages = {
   'chain.focusNoneTouch': 'Auf einen Knoten tippen, um ihn zu fokussieren',
   'chain.controls': 'Kettenansicht',
 
+  // order
+  'order.alone': 'Warten auf nichts und halten nichts auf',
+  'order.decides': 'Entscheidet das Ende',
+  'order.waitsOn': (_f, names) => `Wartet auf ${names}`,
+  'order.after': (_f, names) => `nach ${names}`,
+  'order.steps': (f, count) => (count === 1 ? '1 Schritt' : `${f.number(count)} Schritte`),
+  'order.hangs': (f, name, more) =>
+    more > 0
+      ? `Das Ende hängt an ${name} und ${f.number(more)} danach`
+      : `Das Ende hängt an ${name}`,
+
   // flow
   'flow.tools': 'Canvas-Werkzeuge',
   'flow.pointer': 'Zeiger',

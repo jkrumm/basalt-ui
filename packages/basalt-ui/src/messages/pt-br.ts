@@ -164,6 +164,17 @@ export const ptBR: BasaltMessages = {
   'chain.focusNoneTouch': 'Toque em um nó para focar nele',
   'chain.controls': 'Visualização da cadeia',
 
+  // order
+  'order.alone': 'Não esperam nada e não seguram nada',
+  'order.decides': 'Decide o fim',
+  'order.waitsOn': (_f, names) => `Aguarda ${names}`,
+  'order.after': (_f, names) => `depois de ${names}`,
+  'order.steps': (f, count) => (count === 1 ? '1 etapa' : `${f.number(count)} etapas`),
+  'order.hangs': (f, name, more) =>
+    more > 0
+      ? `O fim depende de ${name} e de ${f.number(more)} depois`
+      : `O fim depende de ${name}`,
+
   // flow
   'flow.tools': 'Ferramentas da tela',
   'flow.pointer': 'Ponteiro',

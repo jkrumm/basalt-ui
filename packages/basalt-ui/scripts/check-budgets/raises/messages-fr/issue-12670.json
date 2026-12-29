@@ -1,0 +1,5 @@
+{
+  "by": 260,
+  "reason": "OrderGraph's six order.* strings in the French pack (issue_12670)",
+  "repo": "basalt-ui"
+}

@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "reason": "OrderGraph's props and face types (OrderGraphProps, OrderStepFace): an app types its step() and its own wrapper with them Plus OrderWait, a wait with words.",
+  "repo": "basalt-ui"
+}

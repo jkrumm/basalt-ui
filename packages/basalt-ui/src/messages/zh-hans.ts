@@ -161,6 +161,15 @@ export const zhHans: BasaltMessages = {
   'chain.focusNoneTouch': '点按某个节点即可聚焦',
   'chain.controls': '链路视图',
 
+  // order
+  'order.alone': '不等待任何步骤，也不阻塞任何步骤',
+  'order.decides': '决定结束时间',
+  'order.waitsOn': (_f, names) => `等待 ${names}`,
+  'order.after': (_f, names) => `在 ${names} 之后`,
+  'order.steps': (f, count) => (count === 1 ? '1 个步骤' : `${f.number(count)} 个步骤`),
+  'order.hangs': (f, name, more) =>
+    more > 0 ? `结束时间取决于 ${name} 及其后的 ${f.number(more)} 步` : `结束时间取决于 ${name}`,
+
   // flow
   'flow.tools': '画布工具',
   'flow.pointer': '指针',

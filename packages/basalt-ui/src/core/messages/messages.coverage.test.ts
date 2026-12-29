@@ -39,6 +39,7 @@ const AREAS = [
   'upload',
   'mark',
   'runs',
+  'order',
 ]
 
 /**
