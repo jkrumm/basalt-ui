@@ -1,1 +1,1 @@
-A mail row can now print more than the sender's name, such as "To Vera Lind" on a sent mail, while its face keeps the initials of the name. A narrow flat list keeps its row charts, and custom tabs show their whole focus ring on a phone.
+The command palette can draw tiles and offers a row's actions as a menu, and the dots of a Strips chart can be opened. A mail row can print more than the sender's name, such as "To Vera Lind", while its face keeps that name's initials. A new Tauri app ships with desktop rules and checks.
