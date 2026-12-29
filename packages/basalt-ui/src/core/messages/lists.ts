@@ -36,7 +36,7 @@ export type ListsMessages = Record<
     (f: Format, n: number) => string
   > &
   Record<'lists.rowsShown', (f: Format, shown: number, total: number) => string> &
-  Record<'lists.mailDownload' | 'lists.pictureRetry', (f: Format, name: string) => string>
+  Record<'lists.mailDownload', (f: Format, name: string) => string>
 
 /** A step's working time, not the clock form of `Format.duration`: sub-second steps read in ms. */
 function stepDuration(f: Format, ms: number): string {
@@ -78,7 +78,6 @@ export const lists = {
   'lists.mailAttachment': 'Has attachments',
   'lists.mailDownload': (_f, name) => `Download ${name}`,
   'lists.pictureFailed': 'Not loaded',
-  'lists.pictureRetry': (_f, name) => `Retry the picture of ${name}`,
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Bars are scaled to the longest step, ${stepDuration(f, longest)}`,

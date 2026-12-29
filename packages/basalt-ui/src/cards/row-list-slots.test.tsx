@@ -63,8 +63,8 @@ describe('the flat RowList slots', () => {
     )
     fireEvent.error(container.querySelector('img') as Element)
     expect(container.querySelector('img')).toBeNull()
-    expect(container.textContent).toContain('Not loaded')
-    fireEvent.click(getByRole('button', { name: 'Retry the picture of Mail' }))
+    expect(container.textContent).toContain('Mail: Not loaded')
+    fireEvent.click(getByRole('button', { name: 'Retry' }))
     expect(container.querySelector('img')?.getAttribute('src')).toBe(PIXEL)
   })
 
