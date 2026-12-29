@@ -66,6 +66,7 @@ export const COMMAND_OPTIONS: Record<
     accent: { type: 'string' },
     neutral: { type: 'string' },
     vibrancy: { type: 'string' },
+    surfaces: { type: 'string' },
     selector: { type: 'string' },
     accents: { type: 'string' },
     pick: { type: 'string' },
