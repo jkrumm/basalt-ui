@@ -447,13 +447,15 @@ layout('a sheet open from the start', () => {
     expect(Math.abs(width - PHONE.width)).toBeLessThanOrEqual(TOLERANCE)
   })
 
-  test('a right sheet puts the focus on its close button, not on the resize handle', async () => {
+  test('a right sheet takes the focus itself, then Tab reaches close, not the resize handle', async () => {
     const page = await openFixture(specOf({ sheet: true }), WIDE, '/', 'reduce', 'fine')
     await page.raw.waitForSelector(`${SHEET} [data-panel="handle"]`)
+    // no key or press opened it, so no control draws a ring: the sheet holds the focus
     await page.raw.waitForFunction(
-      (sel) => document.querySelector(sel)?.contains(document.activeElement) === true,
+      (sel) => document.querySelector(sel) === document.activeElement,
       SHEET,
     )
+    await page.raw.keyboard.press('Tab')
     const focused = await page.raw.evaluate(() =>
       document.activeElement?.getAttribute('data-panel'),
     )

@@ -103,6 +103,14 @@ layout('a control far down a sheet at its lowest rest', () => {
             const at = new URL(url)
             at.searchParams.set('case', name)
             await page.goto(at.href)
+            // Stillness alone can read a stalled entrance as rest: wait for the third it opens at.
+            await page.waitForFunction(
+              (rest) => {
+                const popup = document.querySelector('[data-name="sheet-content"]')
+                return popup !== null && Math.abs(popup.getBoundingClientRect().top - rest) < 1
+              },
+              (VIEWPORT.height * 2) / 3,
+            )
             await rested(page)
             const before = await read(page)
             expect(before.scrolled).toEqual([])
