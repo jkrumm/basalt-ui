@@ -141,7 +141,7 @@ export const USAGE =
   '  Emit the --basalt-* stylesheet (stdout unless --out). Defaults emit the stock identity; commit the output as your tokens file.\n' +
   '  --format json emits the resolved #hex per opaque role and scheme, for manifests, theme-color metas and email.\n' +
   '  --format dtcg --out <dir> writes DTCG 2025.10 light, dark, increased-contrast and scalars files and a resolver, for Swift, React\n' +
-  '    Native and Rust; no --selector, --accents or --pick.\n' +
+  '    Native and Rust, alpha mixes as colors with alpha; no --selector, --accents or --pick.\n' +
   '  --surfaces bright sets a near-white work surface, darker wells and white raised planes, so frame, page\n' +
   '    and well stand apart; a card takes the page color and is drawn by its ring. The default is unchanged.\n' +
   '  --selector scopes a tenant sheet (only the roles that differ from the default) to a `:root[…]` selector.\n' +

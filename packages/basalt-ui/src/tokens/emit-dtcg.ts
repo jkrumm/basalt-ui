@@ -4,14 +4,17 @@
  * Rust). DTCG has no modes, so light and dark are two token files that the Resolver Module joins as the
  * contexts of one `theme` modifier. Increased contrast is two more files that hold only the roles whose
  * value differs from their scheme's, layered over it in the contexts `light-contrast` and
- * `dark-contrast`; the scalars (radius, size, space, type, motion) are one set that
+ * `dark-contrast`; the scalars (radius, size, space, type, motion, weights, tracking) are one set that
  * does not change with the scheme.
  *
- * Colors are the opaque `#rrggbb` pairs of `emitJson` (the alpha mixes stay out, for the reason given
- * there), each as `{ colorSpace: 'srgb', components, hex }`. The five accents besides the default blue
+ * Colors are `{ colorSpace: 'srgb', components, hex }`: the opaque `#rrggbb` pairs of `emitJson`, and
+ * the alpha mixes (`hairline`, `input`, `hover`, `selected`, `scrim`, `scrim-wash`, `grid`,
+ * `crosshair`, `<status>-tint`), which carry their share as `alpha` over the unflattened color, so a
+ * native consumer composites them on whatever they sit on. The five accents besides the default blue
  * are a group `accent.<name>` in each scheme file holding the roles whose value differs from the base,
- * derived and gated as `emitAccentsCss` does. Spring `linear()` curves, font stacks, weights, tracking,
- * the prose measure and the z layers have no DTCG type and are left out.
+ * derived and gated as `emitAccentsCss` does. Tracking is a `number` holding the em factor, since a
+ * DTCG dimension has no em. Spring `linear()` curves, font stacks, the prose measure and the z layers
+ * have no DTCG type and are left out.
  *
  * Pure and deterministic, gated like the CSS emit: a config that fails a gate throws and yields nothing.
  */
@@ -22,7 +25,7 @@ import type { EmitOptions } from './emit'
 import { GENERATED, opaqueRoles } from './emit-json'
 import type { OpaqueRole } from './emit-json'
 import { assertGates } from './gates'
-import { resolveTokens } from './table'
+import { isPair, resolveTokens } from './table'
 
 /** The files, in the order they are written. */
 export const DTCG_FILES = [
@@ -43,16 +46,81 @@ export type DtcgFile = { name: DtcgFileName; content: string }
 
 type Scheme = 'light' | 'dark'
 
-/** The opaque roles of one config at both contrast levels, in table order. */
-type Levels = { base: readonly OpaqueRole[]; more: readonly OpaqueRole[] }
+/** A color of one scheme: `alpha` is absent on an opaque one. */
+type Paint = { hex: string; alpha?: number }
+type Role = { family: string; name: string } & Record<Scheme, Paint>
+
+/** The color roles of one config at both contrast levels: the opaque ones, then the alpha mixes. */
+type Levels = { base: readonly Role[]; more: readonly Role[] }
 type NamedLevels = Levels & { name: string }
 
-/** `#rrggbb` as a DTCG color: sRGB components in 0..1 to four places, which recovers every 8-bit step. */
-function color(hex: string): DtcgNode {
+/** The CSS of an alpha mix: a role color or a hex at a share, over `transparent`. */
+const MIX =
+  /^color-mix\(in srgb, (?:var\(--basalt-([\w-]+)\)|(#[0-9a-f]{6})) (\d+(?:\.\d+)?)%, transparent\)$/i
+
+const alphaOf = (percent: number): number => Number((percent / 100).toFixed(4))
+
+/**
+ * The alpha mixes of a derive: every table pair that is a `color-mix` over `transparent` in both
+ * schemes, so a role is exported by what it is, then the status tints, which the table holds as one
+ * share (`tint-pct`) over the status colors.
+ */
+function mixRoles(derived: DerivedV3, opaque: readonly OpaqueRole[]): Role[] {
+  const byName = new Map(opaque.map((role) => [role.name, role]))
+  const paint = (scheme: Scheme, css: string): Paint | null => {
+    const match = MIX.exec(css)
+    if (match === null) return null
+    const [, role, literal, percent] = match
+    const hex = literal ?? byName.get(role ?? '')?.[scheme]
+    if (hex === undefined) throw new Error(`dtcg: '${css}' mixes no opaque role`)
+    return { hex, alpha: alphaOf(Number(percent)) }
+  }
+  const mixes = resolveTokens(undefined, derived).flatMap(({ def, value }) => {
+    if (!isPair(value)) return []
+    const light = paint('light', value.light)
+    const dark = paint('dark', value.dark)
+    return light && dark ? [{ family: def.family, name: def.name, light, dark }] : []
+  })
+  const tints = opaque
+    .filter((role) => role.family === 'status')
+    .map(({ family, name, light, dark }) => ({
+      family,
+      name: `${name}-tint`,
+      light: { hex: light, alpha: alphaOf(derived.tint.light) },
+      dark: { hex: dark, alpha: alphaOf(derived.tint.dark) },
+    }))
+  return [...mixes, ...tints]
+}
+
+function colorRoles(derived: DerivedV3): Role[] {
+  const opaque = opaqueRoles(derived)
+  return [
+    ...opaque.map(({ family, name, light, dark }) => ({
+      family,
+      name,
+      light: { hex: light },
+      dark: { hex: dark },
+    })),
+    ...mixRoles(derived, opaque),
+  ]
+}
+
+const samePaint = (a: Paint, b: Paint): boolean => a.hex === b.hex && a.alpha === b.alpha
+
+/** A DTCG color: sRGB components in 0..1 to four places, which recovers every 8-bit step. */
+function color({ hex, alpha }: Paint): DtcgNode {
   const components = [1, 3, 5].map((i) =>
     Number((Number.parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(4)),
   )
-  return { $type: 'color', $value: { colorSpace: 'srgb', components, hex: hex.toLowerCase() } }
+  return {
+    $type: 'color',
+    $value: {
+      colorSpace: 'srgb',
+      components,
+      ...(alpha === undefined ? {} : { alpha }),
+      hex: hex.toLowerCase(),
+    },
+  }
 }
 
 /** The group at `path` under `root`, created on the way. */
@@ -69,7 +137,7 @@ function extensions(provenance: string): DtcgNode {
 
 function colorFile(
   scheme: Scheme,
-  base: readonly OpaqueRole[],
+  base: readonly Role[],
   accents: readonly NamedLevels[],
   provenance: string,
 ): DtcgNode {
@@ -80,7 +148,9 @@ function colorFile(
   for (const { name, base: roles } of accents) {
     const group = groupAt(accent, [name])
     for (const role of roles) {
-      if (role[scheme] !== baseByName.get(role.name)) group[role.name] = color(role[scheme])
+      const standard = baseByName.get(role.name)
+      if (standard === undefined || !samePaint(role[scheme], standard))
+        group[role.name] = color(role[scheme])
     }
   }
   return file
@@ -99,7 +169,7 @@ function contrastFile(
 ): DtcgNode {
   const file: DtcgNode = { $extensions: extensions(provenance) }
   own.more.forEach((role, i) => {
-    if (role[scheme] !== own.base[i]![scheme])
+    if (!samePaint(role[scheme], own.base[i]![scheme]))
       groupAt(file, [role.family])[role.name] = color(role[scheme])
   })
   const accent = groupAt(file, ['accent'])
@@ -107,8 +177,8 @@ function contrastFile(
     const group = groupAt(accent, [name])
     more.forEach((role, i) => {
       const standard = base[i]![scheme]
-      const merged = standard === own.base[i]![scheme] ? own.more[i]![scheme] : standard
-      if (role[scheme] !== merged) group[role.name] = color(role[scheme])
+      const merged = samePaint(standard, own.base[i]![scheme]) ? own.more[i]![scheme] : standard
+      if (!samePaint(role[scheme], merged)) group[role.name] = color(role[scheme])
     })
   }
   return file
@@ -118,6 +188,7 @@ const DIMENSION = /^(-?\d*\.?\d+)(px|rem)$/
 const DURATION = /^(\d*\.?\d+)ms$/
 const BEZIER = /^cubic-bezier\(([^)]+)\)$/
 const NUMBER = /^-?\d*\.?\d+$/
+const EM = /^(-?\d*\.?\d+)em$/
 
 function parseWith(re: RegExp, name: string, value: string): RegExpExecArray {
   const match = re.exec(value)
@@ -146,6 +217,18 @@ const plainNumber = (name: string, value: string): DtcgNode => {
   return { $type: 'number', $value: Number(value) }
 }
 
+const fontWeight = (name: string, value: string): DtcgNode => {
+  parseWith(NUMBER, name, value)
+  return { $type: 'fontWeight', $value: Number(value) }
+}
+
+/** A letter spacing as its em factor. */
+const emFactor = (name: string, value: string): DtcgNode => ({
+  $type: 'number',
+  $value: Number(parseWith(EM, name, value)[1]),
+  $description: 'em: multiply by the font size',
+})
+
 /**
  * Where a scalar row lands and what type it has, or null for a row with no DTCG type. Names follow the
  * CSS variable: `radius-card` is `radius.card`, `text-sm-lh` is `text.sm.line-height`, `ease` is
@@ -163,6 +246,10 @@ function scalarOf(
   if (family === 'rhythm' && name.startsWith('rhythm-')) {
     return { path: ['rhythm', name.slice('rhythm-'.length)], token: dimension(name, value) }
   }
+  if (family === 'weight')
+    return { path: ['weight', name.slice('weight-'.length)], token: fontWeight(name, value) }
+  if (family === 'tracking')
+    return { path: ['tracking', name.slice('tracking-'.length)], token: emFactor(name, value) }
   if (family === 'type') {
     const lh = /^text-(.+)-lh$/.exec(name)
     if (lh !== null) {
@@ -226,7 +313,7 @@ export type DtcgAccent = DtcgDerives & { name: string }
 function levelsOf({ derived, more }: DtcgDerives): Levels {
   assertGates(derived)
   assertGates(more)
-  return { base: opaqueRoles(derived), more: opaqueRoles(more) }
+  return { base: colorRoles(derived), more: colorRoles(more) }
 }
 
 /**
