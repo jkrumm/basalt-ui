@@ -2,6 +2,13 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.71.0](https://github.com/jkrumm/basalt-ui/compare/v3.70.0...v3.71.0) (2026-12-29)
+An app can now stand its toasts in the middle above a chat's writing box, filter with loose chips that carry counts, and offer acts from the connection sign.
+
+
+### Added
+
+* ToastHost takes position="bottom-center", which also stays above a Composer at the foot; Segmented takes variant="chips" (loose toggles that wrap) with a count per option; ConnectionIndicator takes acts, offered in its popover. <!-- upstream: 12651 -->
 ## [3.70.0](https://github.com/jkrumm/basalt-ui/compare/v3.69.0...v3.70.0) (2026-12-29)
 Sheet, the phone navigation tray, Dialog, AlertDialog and Lightbox now run on UI SDK, so an app that styles or queries their slots has to update them. SectionGrid is new: it lays out a page's sections from plain data.
 
