@@ -52,16 +52,6 @@ Before changing anything under `packages/basalt-ui/`, Read `packages/basalt-ui/A
 - **Published subpaths**: the list is `docs/v3/CONTRACT.md` § 2; what broke, and how to migrate it, is `packages/basalt-ui/MIGRATING.md`.
 - **Content pages**: a page that is content (docs, marketing, guide, README-like) is Astro on the `basalt-ui/static` parts and the `--basalt-*` tokens (MDX where it embeds a part, plain Markdown where not, same typography), so one token set serves app and site. A Spec that proposes another stack names why `basalt-ui/static` does not fit.
 
-## Charts
-
-Every cartesian chart composes **`CartesianChart`** (the kinds are `CartesianChart` with fixed marks).
-Engine `@tanstack/charts` behind one host; `no-restricted-imports` overrides (`gen-oxlint.ts`) ban `@visx/*` and
-the engine's react entry outside `src/charts/host.tsx`. Ground truth: `docs/v3/CONTRACT.md`.
-
-## Layer Boundary
-
-`src/charts/**` and `src/tokens/**` stay free of React UI code (`check-dist-layering.mjs`); only `src/charts/host.tsx` imports `@tanstack/charts/react`. Why: `packages/basalt-ui/MAINTAINING.md` § Layering.
-
 ## Commands
 
 **Root:**
