@@ -2,14 +2,15 @@
  * The exports map is an explicit list. `./core/*` publishes exactly the modules an ejected primitive
  * imports (the specifiers `ejectedSource` and `ejectedGuard` write), so every other core module stays
  * internal and can change without breaking an ejected file; a module an earlier seed imported, or one a
- * sibling consumer shares, stays published. `./ui/*` resolves a primitive and never a guard, a test helper
+ * sibling consumer shares, stays published. `scripts/gen-core-exports.ts` writes those entries, and this
+ * test holds the file to the same list. `./ui/*` resolves a primitive and never a guard, a test helper
  * or the generated slot table.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'bun:test'
 
-import { ejectedGuard, ejectedSource, readSeed, seedNames } from '../src/cli/merge/seed'
+import { ejectedCoreImports, wantedCoreExports } from '../scripts/gen-core-exports'
 
 const PKG_ROOT = join(import.meta.dir, '..')
 const manifest = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')) as {
@@ -17,36 +18,11 @@ const manifest = JSON.parse(readFileSync(join(PKG_ROOT, 'package.json'), 'utf8')
 }
 const keys = Object.keys(manifest.exports)
 
-/** Every `basalt-ui/core/<path>` an ejected seed or its guard imports. */
-function ejectedCoreImports(): string[] {
-  const out = new Set<string>()
-  for (const name of seedNames(PKG_ROOT)) {
-    const seed = readSeed(PKG_ROOT, name)
-    if (seed === null) continue
-    const texts = [ejectedSource(seed.seed)]
-    if (seed.guard !== null) texts.push(ejectedGuard(seed.guard, name))
-    for (const result of texts) {
-      if ('error' in result) throw new Error(`${name}: ${result.error}`)
-      for (const m of result.text.matchAll(/['"]basalt-ui\/core\/([\w/-]+)['"]/g))
-        out.add(`./core/${m[1]}`)
-    }
-  }
-  return [...out].toSorted()
-}
-
-/** Published for ejected copies already in apps, which still import them; no seed does any more. */
-const EARLIER_SEEDS_IMPORT = ['./core/chord-keys']
-
-/** Published for basalt-ui-obsidian, which copies the heading-id rule and must match the content surface's ids. */
-const CONSUMER_IMPORT = ['./core/slug']
-
 describe('exports map', () => {
   test('./core/* lists exactly the modules an ejected primitive imports', () => {
     const published = keys.filter((k) => k.startsWith('./core/')).toSorted()
     expect(published).not.toContain('./core/*')
-    expect(published).toEqual(
-      [...ejectedCoreImports(), ...EARLIER_SEEDS_IMPORT, ...CONSUMER_IMPORT].toSorted(),
-    )
+    expect(published).toEqual(wantedCoreExports(ejectedCoreImports(PKG_ROOT)))
   })
 
   test('every published core path points at its own built module', () => {
