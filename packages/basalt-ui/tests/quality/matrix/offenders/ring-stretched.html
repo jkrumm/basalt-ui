@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offender: ring-stretched</title>
+    <style>
+      body {
+        margin: 0;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+        background: #fff;
+      }
+      main {
+        padding: 16px;
+      }
+      button,
+      a {
+        font: inherit;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #1d4ed8;
+        outline-offset: 2px;
+      }
+      .row {
+        position: relative;
+        width: 240px;
+        min-height: 48px;
+        margin: 8px;
+      }
+      .row button {
+        border: 0;
+        background: none;
+      }
+      .row button:focus-visible {
+        outline: none;
+      }
+      .row button::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      .thin button:focus-visible::after {
+        outline: 1px solid #1d4ed8;
+        outline-offset: -1px;
+      }
+      /* a ring on a box that does not cover its button is no focus indicator */
+      .dot button::after {
+        inset: auto;
+        width: 4px;
+        height: 4px;
+      }
+      .dot button:focus-visible::after {
+        outline: 2px solid #1d4ed8;
+      }
+      /* a pseudo-element that is not rendered draws no ring, whatever its outline says */
+      .gone button::after {
+        display: none;
+        width: 240px;
+        height: 48px;
+      }
+      .gone button:focus-visible::after {
+        outline: 2px solid #1d4ed8;
+      }
+      /* the ring scrolls with its host's content: here it ends above the focused button */
+      .scrolled {
+        position: relative;
+        width: 240px;
+        height: 100px;
+        margin: 8px;
+        overflow: auto;
+      }
+      .scrolled div {
+        height: 300px;
+        padding-top: 120px;
+      }
+      .scrolled button {
+        height: 48px;
+        border: 0;
+        background: none;
+      }
+      .scrolled button:focus-visible {
+        outline: none;
+      }
+      .scrolled button::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+      }
+      .scrolled button:focus-visible::after {
+        outline: 2px solid #1d4ed8;
+        outline-offset: -2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>ring-stretched</h1>
+      <div class="row thin"><button type="button">Thin stretched</button></div>
+      <div class="row dot"><button type="button">Dot only</button></div>
+      <div class="row gone"><button type="button">Not rendered</button></div>
+      <div class="scrolled" aria-label="Scrolled">
+        <div><button type="button">Below the fold</button></div>
+      </div>
+    </main>
+  </body>
+</html>

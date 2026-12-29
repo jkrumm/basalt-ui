@@ -112,6 +112,13 @@ const CASES: Case[] = [
     fails: /outline 1px is thinner than 2px/,
   },
   {
+    assertion: 'ringWalk (stretched ring)',
+    offender: 'ring-stretched',
+    run: (p) => quality.ringWalk(like(p)),
+    fails:
+      /(?=[\s\S]*Thin stretched": outline 1px is thinner than 2px)(?=[\s\S]*Dot only": no focus outline)(?=[\s\S]*Not rendered": no focus outline)[\s\S]*Below the fold": no focus outline/,
+  },
+  {
     assertion: 'focusNotObscured',
     offender: 'focus-obscured',
     run: (p) => quality.focusNotObscured(like(p)),
