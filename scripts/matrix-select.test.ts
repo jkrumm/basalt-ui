@@ -17,7 +17,8 @@ import {
 } from './matrix-select'
 import type { PageModel, Selection } from './matrix-select'
 
-import { CORE, isLanguage } from '../packages/basalt-ui/tests/quality/matrix/core'
+import { CORE, isLanguage, keepsCell } from '../packages/basalt-ui/tests/quality/matrix/core'
+import { ENGLISH_LANGUAGES, TOUR_STOPS } from '../packages/basalt-ui/tests/quality/matrix/english'
 
 const ROOT = new URL('..', import.meta.url).pathname
 const quality = qualityModel(ROOT)
@@ -56,17 +57,20 @@ describe('the graph of the real tree', () => {
     )
   })
 
-  test('its cells are the whole matrix: two per route of routes.ts, two per page of the hover guard', () => {
+  test('its cells: two per route of routes.ts, two per page of the hover guard, the language cells of a tour stop', () => {
     const routes = new Set([...routePaths(), EXPRESSION_INDEX])
     const pages = new Set([...routes, ...scenarioPaths()])
     const cells = [...quality.pages.keys()].reduce((sum, page) => sum + quality.cost(page), 0)
-    expect(cells).toBe(2 * routes.size + 2 * pages.size)
+    const tour = Object.keys(TOUR_STOPS).length * ENGLISH_LANGUAGES.length
+    expect(cells).toBe(2 * routes.size + 2 * pages.size + tour)
   })
 
   test('a core cell of a named page is counted once', () => {
     const own = quality.cost('/table')
-    // A language cell is not among a named page's cells: it stays beside them.
-    const ofTable = CORE.filter((cell) => cell.route === '/table' && !isLanguage(cell.kind)).length
+    // The core's de cell of a tour stop is among a named page's cells.
+    const ofTable = CORE.filter(
+      (cell) => cell.route === '/table' && (!isLanguage(cell.kind) || cell.kind === 'de'),
+    ).length
     expect(qualityCells(true, new Set(['/table']), quality.cost)).toBe(CORE.length - ofTable + own)
     expect(qualityCells(false, new Set(['/table']), quality.cost)).toBe(own)
   })
@@ -254,6 +258,26 @@ describe('a new route', () => {
 
   test('an edited route in the same change stays under the core', () => {
     expect(pick(false)).toEqual([])
+  })
+})
+
+describe('the demo of a tour stop', () => {
+  const demo = 'apps/playground/src/demo/charts/strips.tsx'
+  /** a package module most pages reach, so the change alone would be the core */
+  const wide = 'packages/basalt-ui/src/table/use-data-table.ts'
+
+  test('names its page beside the core of a wide change', () => {
+    expect(pagesOf(run([wide, demo]))).toContain('/charts')
+  })
+
+  test('and the named page runs its de and zh-Hans cells, no other language', () => {
+    const filter = { run: 'sampled' as const, routes: new Set(['/charts', '/cards']), core: false }
+    const kept = (route: string): string[] =>
+      (['de', 'es', 'fr', 'zh-Hans'] as const).filter((kind) =>
+        keepsCell(filter, kind, route, 'phone'),
+      )
+    expect(kept('/charts')).toEqual(['de', 'zh-Hans'])
+    expect(kept('/cards')).toEqual([])
   })
 })
 

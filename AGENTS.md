@@ -66,7 +66,7 @@ make check-fast            # the lead's check, red-first, run bare (it takes its
 make test-fast             # just that unit step (BASE=<ref>, default origin/master): what changed since the last green run, else since BASE; scripts/unit-select.ts
 make layout-fast           # by hand: only the layout files the branch reaches (BASE=<ref>, default origin/master)
 make astro-matrix          # build apps/playground-astro, measure the parts the branch reaches (ASTRO_PARTS=all), check the budgets in docs/v3/verdicts/astro-matrix.json
-make quality-matrix        # the browser cells the branch reaches, at most 60 (docs/validation.md § The two quality matrices)
+make quality-matrix        # the browser cells the branch reaches, at most 60 plus a changed tour stop or new route (docs/validation.md § The two quality matrices)
 make regen                 # after a rebase: rewrite every generated file (dogfood links, marketing manifest, matrix .md); no slot
 make verify                # probe production (curl basalt-ui.com) — not the local gate
 ```

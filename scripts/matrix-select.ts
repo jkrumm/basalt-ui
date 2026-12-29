@@ -16,6 +16,8 @@
  *     the graph cannot read, or a module the app shell imports              -> the core cells
  *   - a source module the harness imports (its assertions and pre-paint script) -> the core and the pages that import it
  *   - a module some pages import, through any chain (scripts/import-graph.ts) -> those pages
+ *   - a playground module a tour stop (english.ts) renders                  -> that page, whatever the cap: a named tour
+ *     stop runs its de and zh-Hans cells, which read it for English words
  *   - a source no page imports (a test, a CLI module)                      -> nothing
  *
  * The pages a change reaches run all their cells when they fit CAP_CELLS; a change that reaches more than half the pages
@@ -37,7 +39,13 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { CORE, CORE_CAP, isLanguage } from '../packages/basalt-ui/tests/quality/matrix/core'
+import {
+  CORE,
+  CORE_CAP,
+  isLanguage,
+  isTourLanguageCell,
+} from '../packages/basalt-ui/tests/quality/matrix/core'
+import { ENGLISH_LANGUAGES, TOUR_STOPS } from '../packages/basalt-ui/tests/quality/matrix/english'
 import { createImportGraph } from './import-graph'
 import type { ImportGraph } from './import-graph'
 
@@ -109,7 +117,7 @@ export const SMOKE_PARTS: readonly string[] = [
   'stat-card',
 ]
 
-/** The most quality cells a pull request's run runs, in one job under five minutes; the whole matrix is the night's. */
+/** The cap on the quality cells of a pull request's run (one job); `always` pages go past it. The whole matrix is the night's. */
 export const CAP_CELLS = CORE_CAP
 /** The most Astro parts a reached set measures in a pull request's run: the whole matrix is the night's. */
 export const CAP_PARTS = 24
@@ -223,6 +231,8 @@ interface Rules {
   cap: number
   /** a rule for one changed file before the graph: the pages it names or the smoke set, or `null` to ask the graph */
   special?: (file: string, input: SelectInput) => Special | null
+  /** a page that rendering the changed file puts beside the smoke set and the sample, whatever the cap */
+  always?: (file: string, page: string) => boolean
 }
 
 /** The shared rule of both matrices: the walk over the changed files, then the cap and the smoke set. */
@@ -257,7 +267,10 @@ function select(input: SelectInput, rules: Rules): Selection {
     else if (model.shared.has(file)) smoke ||= `every page reaches ${file}`
     else {
       const pages = [...model.pages].filter(([, files]) => files.has(file)).map(([page]) => page)
-      for (const page of pages) reached.add(page)
+      for (const page of pages) {
+        reached.add(page)
+        if (rules.always?.(file, page)) always.add(page)
+      }
       reasons.push(
         `${file}: ${pages.length === 0 ? 'no page imports it' : `${pages.length} pages`}`,
       )
@@ -297,7 +310,11 @@ export function qualityCells(
   cost: (page: string) => number,
 ): number {
   const own = [...pages].reduce((sum, page) => sum + cost(page), 0)
-  const beside = CORE.filter((cell) => isLanguage(cell.kind) || !pages.has(cell.route))
+  const beside = CORE.filter(
+    (cell) =>
+      !pages.has(cell.route) ||
+      (isLanguage(cell.kind) && !isTourLanguageCell(cell.kind, cell.route)),
+  )
   return own + (core ? beside.length : 0)
 }
 
@@ -309,6 +326,8 @@ export function selectMatrix(input: SelectInput): Selection {
     smoke: [],
     total: qualityCells,
     cap: CAP_CELLS,
+    always: (file, page) =>
+      file.startsWith('apps/playground/src/') && TOUR_STOPS[page] !== undefined,
     special: (file, { added, diffOf, model }) => {
       if (isRoute(file) && added(file)) {
         const pages = [...model.pages].filter(([, files]) => files.has(file)).map(([page]) => page)
@@ -534,8 +553,12 @@ export function qualityModel(root: string): PageModel & { unresolved: string[]; 
     pages,
     shared,
     harness: new Set([...harness].filter((file) => file.startsWith('packages/basalt-ui/src/'))),
-    // the hover guard runs every page at two widths; routes.ts's routes add their two sampled cells each
-    cost: (page) => 2 + (sampled.get(page) ?? 0),
+    // the hover guard runs every page at two widths; routes.ts's routes add their two sampled cells each, a tour stop
+    // its language cells
+    cost: (page) =>
+      2 +
+      (sampled.get(page) ?? 0) +
+      (TOUR_STOPS[page] === undefined ? 0 : ENGLISH_LANGUAGES.length),
     unresolved: graph.unresolved().filter((entry) => !entry.endsWith('./routeTree.gen')),
     ids,
   }
