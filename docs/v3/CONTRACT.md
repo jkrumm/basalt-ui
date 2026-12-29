@@ -115,8 +115,9 @@ its body in).
 ## 3. Tokens
 
 Every token is `--basalt-<name>`; nothing else carries the prefix, and no name from the 2.x token layer survives. Spelling is
-American in every identifier, rule id, file name and shipped word. The palette is derived, never authored, from three
-inputs: one accent seed, a neutral preset and vibrancy (`--accent`, `--neutral`, `--vibrancy`). Names are added in a
+American in every identifier, rule id, file name and shipped word. The palette is derived, never authored, from four
+inputs: one accent seed, a neutral preset, vibrancy and a surface set (`--accent`, `--neutral`, `--vibrancy`,
+`--surfaces`). Names are added in a
 minor and never renamed or removed without a migration row.
 
 <!-- generated:tokens -->
@@ -201,7 +202,7 @@ verb, from `COMMAND_OPTIONS` and the two help texts:
 - `parts`: `--json`
 - `migrate`: `--from`, `--profile`, `--json`, `--check`
 - `lint`: `--file`, `--agent`, `--changed`, `--stats`, `--baseline`, `--rename`, `--hook`, `--no-oxlint`
-- `tokens:css`: `--out`, `--check`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--accents`, `--pick`, `--extra`, `--format`, `--only`, `--selector-attribute`, `--selector-class`, `--light-class`, `--dark-value`, `--light-value`, `--default-scheme`, `--media-fallback`
+- `tokens:css`: `--out`, `--check`, `--accent`, `--neutral`, `--vibrancy`, `--surfaces`, `--selector`, `--accents`, `--pick`, `--extra`, `--format`, `--only`, `--selector-attribute`, `--selector-class`, `--light-class`, `--dark-value`, `--light-value`, `--default-scheme`, `--media-fallback`
 - `fonts:css`: `--out`, `--check`
 - `diagram`: `--out`, `--check`
 - `shot`: `--base`, `--dist`, `--out`, `--states`, `--local-storage`, `--api`, `--header`, `--cookie`, `--expect-status`, `--wait`, `--auto-anchors`, `--landing`, `--film`, `--profile`, `--own-states`, `--api-allow-writes`, `--lint`, `--facts`, `--verdict`
