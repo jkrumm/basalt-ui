@@ -26,6 +26,12 @@ pre-commit:
           exit 1
         fi
 
+    # A commit that writes the next release's lead claims that release, and is refused while another worktree
+    # holds it (docs/release.md § Release notes, step 4).
+    release-claim:
+      glob: 'packages/basalt-ui/.changes/unreleased/lead.md'
+      run: bash scripts/release-claim.sh --staged
+
     # The factory reads docs/plan.yaml from master and files no row while it fails this check
     # (2026-11-12: a 22-key `after` stalled the whole plan). Offline; skipped where the CLI is absent.
     plan-check:
