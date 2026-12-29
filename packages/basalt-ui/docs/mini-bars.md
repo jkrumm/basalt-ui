@@ -1,11 +1,11 @@
 ---
 name: MiniBars
-use when: 'a card, a table row or a strip shows a state or a count per item: runs, hosts, days'
+use when: 'a card, a table row or a strip shows a state or a count per item: runs, hosts, days; rows of counts under a chart''s hours'
 never when: 'the items need axes, a legend or more than two series (use a bar chart), or one share of a limit (use Meter)'
 instead: [Sparkline, Bars]
 subpath: basalt-ui/charts
 peers: []
-slots: [spark-bar, spark-caret, spark-stack]
+slots: [spark-bar, spark-caret, spark-stack, time-bars]
 ---
 
 # MiniBars
@@ -28,11 +28,14 @@ A `bad` capsule is broken near its top, a head over a gap, since its height is i
 With `axisLabels` the arrow keys and a pointer walk the items into the middle label; with a
 `focus` (`useChartFocus` over the same items) they walk the page's one focus, and the page reads
 `focus.readout`. A `StatCard` or a `StatCell` chart slot draws it as it is.
+With `x` each bar stands at its point's `at` on a time axis, `x.step` wide: give it the chart's
+`y.gutter`, `y.gutterEnd` and `cursor`, and rows of strips stand on the chart's hours with its
+line running through them.
 
 ## Signature
 
 ```ts
-MiniBars(props: MiniBarsProps): ReactElement
+MiniBars(props: MiniBarsProps & MiniBarsTimeProps): ReactElement
   format?: (v: number) => string
   summary?: string
   height: number | "fill"
@@ -48,11 +51,14 @@ MiniBars(props: MiniBarsProps): ReactElement
   max?: number  // The value at the top of the strip, in `bars` and `capsules`: several strips given one `max` share a scale
   highlight?: number | "last"  // The lit item, at full strength
   enterDelay?: ((point: MiniBarPoint, index: number) => number | undefined)  // When each item arrives, in ms after the strip mounts: an item fades in and rises 4 px at the delay you return for its point and its place in `points` (a bar that stands for a run of pooled items takes the delay of the item it shows)
+  x?: { domain: readonly [Date, Date]; step: number; }
+  y?: Pick<YConfig, "gutter" | "gutterEnd">  // The room left and right of the bars, px: the numbers the chart above takes in `y`
+  cursor?: string  // With `x`: the shared cursor group
 ```
 
 `Tone` import from `basalt-ui/cards`: `import type { Tone } from 'basalt-ui/cards'`.
 
-`MiniBarPoint`, `MiniBarsProps` import from `basalt-ui/charts`: `import type { MiniBarPoint, MiniBarsProps } from 'basalt-ui/charts'`.
+`MiniBarPoint`, `MiniBarsProps`, `MiniBarsTimeProps`, `YConfig` import from `basalt-ui/charts`: `import type { MiniBarPoint, MiniBarsProps, MiniBarsTimeProps, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 
@@ -64,6 +70,15 @@ MiniBars(props: MiniBarsProps): ReactElement
   height={20}
   width={48}
   sentence="12 shipped in 7 days: 9 planned, 3 upkeep"
+/>
+<MiniBars
+  points={hours.map((h) => ({ value: h.shipped, at: h.from }))}
+  x={{ domain: [from, now], step: 3_600_000 }}
+  y={{ gutter: 120, gutterEnd: 80 }}
+  cursor="clock"
+  max={busiestHour}
+  height={32}
+  sentence="Argo, shipped by hour"
 />
 <MiniBars
   form="capsules"

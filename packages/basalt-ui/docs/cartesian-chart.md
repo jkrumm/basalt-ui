@@ -21,9 +21,10 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
   data: readonly D[]
   x: XConfig<D, X>
   y?: YConfig
-  y2?: Omit<YConfig, "gutter" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
+  y2?: Omit<YConfig, "gutter" | "gutterEnd" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
   series: readonly Series<D>[]
+  crosshair?: boolean  // The vertical rule under the pointer or a shared cursor
   summary?: string
   table?: boolean
   height?: number | "fill"

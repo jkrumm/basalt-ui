@@ -143,6 +143,8 @@ export type XEvent<X extends ChartX = ChartX> = {
   at: X
   label: string
   note?: string | undefined
+  /** Drawn as a mark over the plot, so no rule and no dot. */
+  mark?: boolean | undefined
 }
 
 /** One y axis. */

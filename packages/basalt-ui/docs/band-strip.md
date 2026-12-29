@@ -27,9 +27,9 @@ BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactEleme
   selection?: ChartSelection<BandStretch<T>>  // A click and Enter propose the stretch under the pointer or focus as its first and last datum, a click on blank ground `null`
   absent?: "flat" | "hatched"  // How the `absentState` paints: its flat fill (default) or pale hatching in its color
   cursor?: string  // Charts with the same cursor name share one hover; a chart that must not share omits it
-  y?: Pick<YConfig, "gutter">  // `gutter`: the left margin in px; under a chart with its own `y.gutter` pass the same number, so both plots start on one column (unset, a strip in a card's `panes` takes only the gutter that panes with none of their own share)
+  y?: Pick<YConfig, "gutter" | "gutterEnd">  // `gutter`: the left margin in px; under a chart with its own `y.gutter` pass the same number, so both plots start on one column (unset, a strip in a card's `panes` takes only the gutter that panes with none of their own share)
   tooltip?: false | ChartTooltipConfig<T>  // `false` hides the tooltip; `rows` adds data rows beside the band's state
-  events?: readonly ChartEvent[]  // Dated events, drawn as dashed rules on the x axis with their label
+  events?: readonly ChartEvent[]  // Dated events: dashed rules on the x axis with their label, or marks over the strip (`ChartEvent`; a bare strip keeps rules)
   refLines?: readonly ({ color: SeriesColor; dashed?: boolean; label?: string; } & { value: number | Date | string; axis: "x"; at?: "start" | "centre" | "end"; })[]  // Vertical rules on the x axis (`axis: 'x'`), in the given color
   states: readonly (Omit<NamedChartState, "color"> & { format?: ((d: T) => string | null) | undefined; color: SeriesColor; short?: string | undefined; } & { key: K; })[]
   getBand: (d: T) => BandSpan  // Which state, fill and marker each datum has

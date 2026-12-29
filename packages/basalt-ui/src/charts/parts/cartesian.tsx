@@ -73,6 +73,7 @@ import { barMarks, floorIsZero, shadeBars } from './bars-marks'
 import type { LabelBox } from '../chart-labels'
 import { markValues } from './mark-values'
 import { nowDot, stepLine, stepRows } from './slot-marks'
+import { useEventMarks } from './event-marks'
 import { slotsOf } from '../core/slots'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
 import { asGiven, mirrorUnder } from './bars-under'
@@ -492,27 +493,33 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
   const xFraction = useRef<((v: ChartX) => number | null) | null>(null)
   const engineDatum = useRef<D | null>(null)
   const [frameAt, setFrameAt] = useState<RangeGeometry | null>(null)
-  const onFrame = useCallback((next: { x: number; y: number; width: number; height: number }) => {
-    const fraction = xFraction.current
-    if (fraction === null) return
-    const at: RangeGeometry = {
-      x: next.x,
-      y: next.y,
-      width: next.width,
-      height: next.height,
-      fraction,
-    }
-    setFrameAt((was) =>
-      was !== null &&
-      was.fraction === fraction &&
-      was.x === at.x &&
-      was.y === at.y &&
-      was.width === at.width &&
-      was.height === at.height
-        ? was
-        : at,
-    )
-  }, [])
+  const eventMarks = useEventMarks(events)
+  const placeEvents = eventMarks.onFrame
+  const onFrame = useCallback(
+    (next: { x: number; y: number; width: number; height: number }) => {
+      const fraction = xFraction.current
+      if (fraction === null) return
+      placeEvents(next, fraction)
+      const at: RangeGeometry = {
+        x: next.x,
+        y: next.y,
+        width: next.width,
+        height: next.height,
+        fraction,
+      }
+      setFrameAt((was) =>
+        was !== null &&
+        was.fraction === fraction &&
+        was.x === at.x &&
+        was.y === at.y &&
+        was.width === at.width &&
+        was.height === at.height
+          ? was
+          : at,
+      )
+    },
+    [placeEvents],
+  )
   // `tooltip.at: 'marks'` has no box, which was the live region: the focused point is said here.
   // Written to the node, never to state: a render between a press and its release loses the click.
   const saidRef = useRef<HTMLSpanElement>(null)
@@ -658,6 +665,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     naming,
     bare,
     axes,
+    crosshair: props.crosshair,
   })
 
   const hasBars = stable.series.some((s) => s.mark === 'bar')
@@ -678,9 +686,13 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     const series = stable.series.map((s) =>
       s.failed === true && s.note === undefined ? { ...s, note: unavailable } : s,
     )
-    const spec = toEngineSpec({ ...stable, label: ariaLabel } as CartesianChartProps<D>, series)
+    const spec = toEngineSpec(
+      { ...stable, label: ariaLabel } as CartesianChartProps<D>,
+      series,
+      eventMarks.marked,
+    )
     return applySeams(spec, stable)
-  }, [stable, ariaLabel, unavailable])
+  }, [stable, ariaLabel, unavailable, eventMarks.marked])
   // Bar shades are part of the series, so the legend swatch wears what the plot draws: the shade of
   // same-colored bars, else the per-datum `opacity` sampled on the first row, else the default.
   const opacityOf = useMemo(
@@ -1063,6 +1075,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
               ...nowDot(ctx, {
                 series: engine,
                 extent: slots.extent,
+                lane: footOf.has(engine.key),
                 paint: engine.color,
                 yScale: engine.axis === 'right' && ctx.y2 !== undefined ? ctx.y2 : undefined,
               }),
@@ -1219,6 +1232,9 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
         crosshair: false,
         focusRing: false,
       }),
+      // The page's word on the rule beats the kind's: bars take none unless it asks.
+      ...(stable.crosshair !== undefined && { crosshair: stable.crosshair }),
+      ...(eventMarks.room && { eventRoom: true }),
     } as Parameters<typeof compileCartesian<D, ChartX>>[0])
     // Selection is part of the definition, not of any mark; the server never runs its handlers.
     return withSelection(compiled, controller)
@@ -1237,6 +1253,8 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     plot,
     focused,
     effective,
+    eventMarks.room,
+    stable.crosshair,
     hideAtNarrow,
     ownsKeys,
     hasBars,
@@ -1324,7 +1342,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
   ) : null
 
   const text = summary ?? autoSummary(stable, locale, t)
-  const overlay = (): ReactNode => {
+  const rangeLayer = (): ReactNode => {
     if (range === undefined) return null
     const brush = {
       range,
@@ -1391,10 +1409,15 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
               lineHover={lineHover}
               {...(props.morph === true && { onSize: setDrawnSize })}
               {...(atMarks && focus === undefined && { onFocusDatum })}
-              {...(ranged && {
+              {...(ranged && focus === undefined && { onFocusDatum })}
+              {...((ranged || (stable.events?.length ?? 0) > 0) && {
                 onFrame,
-                ...(focus === undefined && { onFocusDatum }),
-                overlay: overlay(),
+                overlay: (
+                  <>
+                    {rangeLayer()}
+                    {eventMarks.layer}
+                  </>
+                ),
               })}
             />
           </FocusWrap>

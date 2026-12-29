@@ -6,6 +6,7 @@ import { areaY } from '@tanstack/charts/area'
 import { dot } from '@tanstack/charts/dot'
 import { lineY } from '@tanstack/charts/line'
 import { decorative } from '@tanstack/charts/mark/decorative'
+import { rect } from '@tanstack/charts/rect'
 import { CV, LINE_STROKE_WIDTH } from '../core/theme'
 import { drawnRows } from '../marks'
 import { rowX } from '../types'
@@ -18,6 +19,8 @@ const AREA_OPACITY = 0.12
 /** The now dot's radius, px; its center stands this far plus its ring inside the right end. */
 const NOW_R = 3.5
 const NOW_RING = 1.5
+/** A presence lane's mark for now, px: a short upright bar, told from the lane's blocks by shape. */
+const LANE_NOW = { width: 3, height: 10 } as const
 
 /**
  * A row at each end of its slot, in time order whatever the data's: joined by straight lines they are
@@ -104,7 +107,10 @@ export function stepLine<D>(
   ] as unknown as ChartMarks
 }
 
-/** The dot of `series.now` just inside the right end of the last slot. */
+/**
+ * The dot of `series.now` just inside the right end of the last slot. On a presence lane (a series
+ * with `foot`) a 3 by 10 px bar at the end, its middle at the value, held inside the plot.
+ */
 export function nowDot<D>(
   plot: PlotContext<D, ChartX>,
   input: {
@@ -112,15 +118,40 @@ export function nowDot<D>(
     extent: readonly [ChartX, ChartX]
     paint: string
     yScale: 'y2' | undefined
+    lane: boolean
   },
 ): ChartMarks {
-  const { series, extent, paint, yScale } = input
-  if (series.now === undefined || plot.plotWidth <= 0) return []
+  const { series, extent, paint, yScale, lane } = input
+  if (series.now === undefined || plot.plotWidth <= 0 || plot.plotHeight <= 0) return []
   const [first, last] = extent.map(Number) as [number, number]
+  const asX = (at: number): ChartX => (extent[1] instanceof Date ? new Date(at) : at)
+  if (lane) {
+    const domain = yScale === undefined ? plot.yDomain : (plot.y2Domain ?? plot.yDomain)
+    const [lo, hi] = [Math.min(...domain), Math.max(...domain)]
+    const half = (LANE_NOW.height / 2 / plot.plotHeight) * (hi - lo)
+    const middle = Math.max(lo + half, Math.min(series.now, hi - half))
+    const from = last - (LANE_NOW.width / plot.plotWidth) * (last - first)
+    return [
+      decorative(
+        rect([{ x1: asX(from), x2: asX(last), y1: middle - half, y2: middle + half }], {
+          id: `${series.key}-now`,
+          x1: 'x1',
+          x2: 'x2',
+          y1: 'y1',
+          y2: 'y2',
+          fill: CV.ink,
+          stroke: CV.surface,
+          strokeWidth: NOW_RING,
+          inset: 0,
+          ...(yScale !== undefined && { yScale }),
+        }),
+      ),
+    ] as unknown as ChartMarks
+  }
   const at = last - ((NOW_R + NOW_RING) / plot.plotWidth) * (last - first)
   return [
     decorative(
-      dot([{ x: extent[1] instanceof Date ? new Date(at) : at, y: series.now }], {
+      dot([{ x: asX(at), y: series.now }], {
         id: `${series.key}-now`,
         x: 'x',
         y: 'y',

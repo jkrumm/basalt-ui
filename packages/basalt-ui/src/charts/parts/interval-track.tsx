@@ -17,8 +17,13 @@ import { ruleX } from '@tanstack/charts/rule'
 import { text } from '@tanstack/charts/text'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { scaleUtc } from '@tanstack/charts/scales/time'
-import type { ChartBuildContext, ChartPoint, StoredChartSpec } from '@tanstack/charts/types/core'
-import { useId, useMemo, useRef } from 'react'
+import type {
+  ChartBounds,
+  ChartBuildContext,
+  ChartPoint,
+  StoredChartSpec,
+} from '@tanstack/charts/types/core'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import type { BasaltProps } from '../../common/props'
 import type { Empty } from '../../core/phase'
@@ -30,7 +35,7 @@ import type { GroupRef } from '../../tokens/core'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
 import { exactClock, headerDay } from '../chart-dates'
-import type { ChartName, ChartSelection, SeriesColor } from '../contract'
+import type { ChartName, ChartSelection, SeriesColor, YConfig } from '../contract'
 import type { FocusSource } from '../../core/focus-store'
 import { engineRow, xGuide } from '../core/compile'
 import type { CartesianDefinition } from '../core/compile'
@@ -54,6 +59,7 @@ import { useMessages } from '../../core/messages/use-messages'
 import { fitLabel, placeLaneLabels, slackWidth } from './interval-layout'
 import type { PlacedLaneLabel } from './interval-layout'
 import { RowPlot, RowRoot, rowAxis } from './row-plot'
+import { TimeRule, useTimeCursor } from './time-rule'
 
 /** A value the x axis spans: a number (minutes, ms, a count) or a `Date`. */
 export type IntervalX = number | Date
@@ -115,6 +121,22 @@ export type IntervalTrackProps<
     xTicks?: number | readonly X[] | undefined
     /** The x axis name with its unit. */
     xTitle?: string | undefined
+    /**
+     * The left and right margins in px, locked: the numbers a chart above takes in `y`, so both plots
+     * stand on one pixel column. Row labels are cut to the left one, and `rowEnd` stands in the right.
+     * Default: what the labels need.
+     */
+    y?: Pick<YConfig, 'gutter' | 'gutterEnd'> | undefined
+    /**
+     * The shared cursor group, with `xDomain`: the group's line runs through the track, and the
+     * pointer over the track writes it. A chart joins one with the same name in its `cursor`.
+     */
+    cursor?: string | undefined
+    /**
+     * With `cursor`: the width of one column of the axis (ms on a time axis). The line stands in the
+     * middle of the column the cursor is in, as on a chart of slots (`x.end`).
+     */
+    xStep?: number | undefined
     /** `false` hides the legend. */
     legend?: false | undefined
     /** A ring round a span in a status tone (a run that was for nothing): `warn`, `bad` or none. */
@@ -317,6 +339,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     formatX,
     xTicks,
     xTitle,
+    y,
+    cursor,
+    xStep,
     legend,
     tooltip,
     focus: focusSource,
@@ -329,6 +354,8 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     className,
     style,
   } = props
+  const gutter = y?.gutter
+  const gutterEnd = y?.gutterEnd
   // The host reads the focus itself, so the page that holds the scope never renders for a hover.
   const focus = useFocusHandle(focusSource)
   const state = toChartState(phase, empty)
@@ -499,14 +526,17 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         // Row labels: as wide as the widest needs, at most a share of the chart, cut to fit; measured
         // with the lane pass's slack, so a wider face than the width table still fits its gutter.
         const measure = (t: string): number => slackWidth(t, LABEL_SIZE)
-        const room = Math.max(24, width * ROW_LABEL_SHARE)
+        const room =
+          gutter === undefined
+            ? Math.max(24, width * ROW_LABEL_SHARE)
+            : Math.max(0, gutter - ROW_LABEL_AIR)
         const rowText = rows.map((r) => fitLabel(formatRow(r), room, LABEL_SIZE))
         const widest = Math.max(0, ...rowText.map(measure))
-        const left = Math.ceil(widest) + ROW_LABEL_AIR
+        const left = gutter ?? Math.ceil(widest) + ROW_LABEL_AIR
         const endText = rowEnd === undefined ? [] : rows.map(rowEnd)
         const endRoom =
           endText.length > 0 ? Math.ceil(Math.max(0, ...endText.map(measure))) + ROW_END_AIR : 0
-        const right = Math.max(Math.ceil(measure(tickText(hi)) / 2) + 2, endRoom)
+        const right = gutterEnd ?? Math.max(Math.ceil(measure(tickText(hi)) / 2) + 2, endRoom)
         const bottom = X_AXIS_PX + (xTitle ? X_TITLE_PX : 0)
         const plotW = Math.max(1, width - left - right)
         const plotH = Math.max(1, boxPx - MARGIN_TOP - bottom)
@@ -829,6 +859,8 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     ownsKeys,
     locale,
     t,
+    gutter,
+    gutterEnd,
   ])
 
   const legendSeries = useMemo<ChartSeries<T>[]>(
@@ -851,6 +883,31 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     [series],
   )
   const engineHeight = fill ? 'fill' : boxHeight
+  // The plot's place in the box, known after a layout: where the cursor's line and pointer live.
+  const [frame, setFrame] = useState<ChartBounds | null>(null)
+  const onFrame = useCallback((next: ChartBounds) => {
+    setFrame((was) =>
+      was !== null &&
+      was.x === next.x &&
+      was.y === next.y &&
+      was.width === next.width &&
+      was.height === next.height
+        ? was
+        : next,
+    )
+  }, [])
+  const [plotBox, setPlotBox] = useState<HTMLDivElement | null>(null)
+  const share = useTimeCursor(plotBox, {
+    group: frame === null ? undefined : cursor,
+    span: xDomain && {
+      from: toNum(xDomain[0]),
+      to: toNum(xDomain[1]),
+      step: xStep,
+      date: xDomain[0] instanceof Date,
+    },
+    plot: () => ({ left: frame?.x ?? 0, width: frame?.width ?? 0 }),
+    layer: true,
+  })
   return (
     <RowRoot
       kind="interval-track"
@@ -865,6 +922,20 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
         height={engineHeight}
         chartId={chartId}
         focus={focus}
+        {...(cursor !== undefined && {
+          onFrame,
+          overlay: (
+            <div ref={setPlotBox} style={CURSOR_LAYER}>
+              {share !== null && frame !== null && (
+                <TimeRule
+                  left={frame.x + share * frame.width}
+                  top={frame.y}
+                  height={frame.height}
+                />
+              )}
+            </div>
+          ),
+        })}
         onKey={(key, index) => {
           // The wrapper owns the keys, so Enter proposes the focused span here.
           if (key === 'Enter' && pick !== undefined && index !== null) {
@@ -896,6 +967,9 @@ export function IntervalTrack<T, X extends IntervalX = IntervalX, K extends stri
     </RowRoot>
   )
 }
+
+/** The box of the cursor's line: it takes no pointer, so the chart under it keeps every one. */
+const CURSOR_LAYER: CSSProperties = { position: 'absolute', inset: 0, pointerEvents: 'none' }
 
 const SR_ONLY: CSSProperties = {
   position: 'absolute',

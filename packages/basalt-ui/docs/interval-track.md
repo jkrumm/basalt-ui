@@ -34,6 +34,9 @@ IntervalTrack<T, X extends IntervalX = IntervalX, K extends string = string>(pro
   formatX?: ((x: X) => string)  // Tick and tooltip text for an x value
   xTicks?: number | readonly X[]  // A tick count, or the exact tick values
   xTitle?: string  // The x axis name with its unit
+  y?: Pick<YConfig, "gutter" | "gutterEnd">  // The left and right margins in px, locked: the numbers a chart above takes in `y`, so both plots stand on one pixel column
+  cursor?: string  // The shared cursor group, with `xDomain`: the group's line runs through the track, and the pointer over the track writes it
+  xStep?: number  // With `cursor`: the width of one column of the axis (ms on a time axis)
   legend?: false  // `false` hides the legend
   getMark?: ((d: T) => "warn" | "bad" | null)  // A ring round a span in a status tone (a run that was for nothing): `warn`, `bad` or none
   selection?: ChartSelection<T>  // A click and Enter propose the span under the pointer or focus, a click on blank ground `null`; the selected span takes a ring in the brand color
@@ -47,4 +50,4 @@ IntervalTrack<T, X extends IntervalX = IntervalX, K extends string = string>(pro
 
 `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartSelection`, `FocusSource`, `IntervalSeries`, `IntervalTrackProps`, `IntervalX` import from `basalt-ui/charts`: `import type { ChartSelection, FocusSource, IntervalSeries, IntervalTrackProps, IntervalX } from 'basalt-ui/charts'`.
+`ChartSelection`, `FocusSource`, `IntervalSeries`, `IntervalTrackProps`, `IntervalX`, `YConfig` import from `basalt-ui/charts`: `import type { ChartSelection, FocusSource, IntervalSeries, IntervalTrackProps, IntervalX, YConfig } from 'basalt-ui/charts'`.

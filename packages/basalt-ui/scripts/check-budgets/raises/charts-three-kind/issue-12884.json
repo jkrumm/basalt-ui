@@ -1,0 +1,5 @@
+{
+  "by": 1402,
+  "reason": "Event marks (tone, count, press, joined under 20 px), the gutterEnd and crosshair margins and a lane's 3 by 10 px now mark, for the Console's lanes under its clock (issue_12884).",
+  "repo": "software-factory"
+}
