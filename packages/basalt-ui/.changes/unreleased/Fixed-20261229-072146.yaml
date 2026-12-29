@@ -1,5 +1,0 @@
-kind: Fixed
-body: A table in a Markdown answer no longer breaks a number or a word in the middle, and one wider than the text scrolls sideways on its own instead of the page.
-time: 2026-12-29T07:21:46.436822+01:00
-custom:
-    Issues: "12731"

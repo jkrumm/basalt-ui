@@ -1,5 +1,0 @@
-kind: Fixed
-body: A Popover or a button Combobox open from its first render now takes focus and stays open inside a Dialog. A controlled Popover also stays open when the page focuses a field it just rebuilt.
-time: 2026-12-29T07:20:06.483144+01:00
-custom:
-    Issues: "12725"

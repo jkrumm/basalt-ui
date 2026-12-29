@@ -2,6 +2,26 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.75.0](https://github.com/jkrumm/basalt-ui/compare/v3.74.0...v3.75.0) (2026-12-29)
+An app can now put a question to a person as a card with a proposed answer, answer it from the keyboard and keep one line in the chat once it is answered. A result action that needs a confirmation now asks before it runs, from its button and from Mod+Enter.
+
+
+### Added
+
+* QuestionCard in basalt-ui/ai asks the person one matter: who asks, two to four answers with the proposed one chosen, their own words, keys 1 to 4 and Enter, and one thin line once answered. <!-- upstream: 12645 -->
+* `Composer` takes `choices`: your own control at the foot before the model, for a choice `pickers` cannot make, such as several products in a `Combobox` with `trigger="button"`. <!-- upstream: 12733 -->
+
+### Changed
+
+* `ModelPicker` puts the `proposed` mark beside the model's name, so the description keeps the full row width. <!-- upstream: 12733 -->
+
+### Fixed
+
+* A result's trailing action with `confirm` now asks first, from its button and from Mod+Enter, as it does on every other door. <!-- upstream: 12720 -->
+* A Popover or a button Combobox open from its first render now takes focus and stays open inside a Dialog. A controlled Popover also stays open when the page focuses a field it just rebuilt. <!-- upstream: 12725 -->
+* A table in a Markdown answer no longer breaks a number or a word in the middle, and one wider than the text scrolls sideways on its own instead of the page. <!-- upstream: 12731 -->
+* `data-selected:` styles match basalt parts again beside shadcn/tailwind.css, when bridge.css is imported after it. <!-- upstream: 12752 -->
+* The palette draws the actions of the thing in view before the app's groups, so Enter on the first row runs the act. <!-- upstream: 12754 -->
 ## [3.74.0](https://github.com/jkrumm/basalt-ui/compare/v3.73.0...v3.74.0) (2026-12-29)
 A page can now show how many changes stand at each step of their way, and which ones, with one square per change. Hovering a change lights it everywhere else on the page, and a named meter draws its scale on one line.
 

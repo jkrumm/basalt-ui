@@ -1,5 +1,0 @@
-kind: Added
-body: 'QuestionCard in basalt-ui/ai asks the person one matter: who asks, two to four answers with the proposed one chosen, their own words, keys 1 to 4 and Enter, and one thin line once answered.'
-time: 2026-12-29T01:32:04.566224+01:00
-custom:
-    Issues: "12645"

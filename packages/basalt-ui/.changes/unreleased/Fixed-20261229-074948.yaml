@@ -1,5 +1,0 @@
-kind: Fixed
-body: The palette draws the actions of the thing in view before the app's groups, so Enter on the first row runs the act.
-time: 2026-12-29T07:49:48.542775+01:00
-custom:
-    Issues: "12754"

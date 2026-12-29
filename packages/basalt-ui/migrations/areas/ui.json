@@ -279,7 +279,7 @@
     },
     {
       "id": "ui-combobox-home-end",
-      "since": "next",
+      "since": "3.75.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "manual": true,
@@ -290,7 +290,7 @@
     },
     {
       "id": "ui-popover-focus-from-nowhere",
-      "since": "next",
+      "since": "3.75.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "manual": true,
