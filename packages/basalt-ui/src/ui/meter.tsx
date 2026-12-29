@@ -97,6 +97,12 @@ export type MeterScaleProps = MeterSpec &
     target?: number | undefined
     /** `inline` writes the readout beside the track on one line. Default `inline` with a `target`. */
     layout?: 'stacked' | 'inline'
+    /**
+     * The scale's name in front of the track, for one inline line of 32 px (name, a 4 px track,
+     * value). Its `ticks` are drawn on the track with no number row under it; past a single tick
+     * (the limit) the fill and the value turn full ink.
+     */
+    name?: string | undefined
     segments?: never
     parts?: never
     verdict?: never
@@ -124,6 +130,7 @@ export type MeterBareProps = Omit<MeterSpec, 'zones' | 'caption'> &
     ticks?: never
     cause?: never
     layout?: never
+    name?: never
     segments?: never
     parts?: never
     verdict?: never
@@ -588,6 +595,7 @@ function ScaleMeter({
   target,
   bands,
   layout,
+  name,
   cause,
   tone,
   bare,
@@ -617,7 +625,13 @@ function ScaleMeter({
   // A zone word needs its own line, so a zoned meter stays stacked unless the page says otherwise.
   const inline =
     bare !== true &&
-    (layout ?? (target !== undefined && zones === undefined ? 'inline' : 'stacked')) === 'inline'
+    (layout ??
+      (name !== undefined || (target !== undefined && zones === undefined)
+        ? 'inline'
+        : 'stacked')) === 'inline'
+  const line = inline && name !== undefined
+  // One tick on a named line is its limit.
+  const past = line && present && ticks?.length === 1 && value > ticks[0]
   const { id, ...rest } = props
   return (
     <UiMeter
@@ -632,20 +646,32 @@ function ScaleMeter({
       getValueLabel={() => (active ? `${said}, ${active.label}` : said)}
       data-form={bare === true ? 'bare' : undefined}
       data-layout={inline ? 'inline' : undefined}
+      data-over-limit={past ? '' : undefined}
       className={cn(
         meterVariants({ tone }),
         inline && 'flex-row flex-wrap items-center gap-x-2',
+        line && 'min-h-8',
+        past && '**:data-fill:bg-foreground',
         // A bar over bands: the indicator keeps the track's height and paints its middle third.
         bullet && '**:data-fill:bg-clip-content **:data-fill:py-1',
         bullet && (tone ?? 'neutral') === 'neutral' && '**:data-fill:bg-foreground',
         className,
       )}
     >
+      {line && (
+        <span
+          aria-hidden="true"
+          data-meter-name=""
+          className="shrink-0 text-xs text-muted-foreground"
+        >
+          {name}
+        </span>
+      )}
       <div aria-hidden="true" className={cn('relative', inline && 'min-w-6 flex-1')}>
         <MeterTrack
           className={cn(
             'relative block w-full overflow-hidden bg-selected',
-            bullet ? 'h-3 rounded-chip' : 'h-2 rounded-full',
+            bullet ? 'h-3 rounded-chip' : line ? 'h-1 rounded-full' : 'h-2 rounded-full',
           )}
         >
           {bullet && (
@@ -712,7 +738,10 @@ function ScaleMeter({
             key={tick}
             data-meter-tick=""
             style={{ '--tick': pct(at(tick)) } as CSSProperties}
-            className="absolute -inset-y-0.5 left-(--tick) w-px -translate-x-1/2 bg-foreground"
+            className={cn(
+              'absolute left-(--tick) w-px -translate-x-1/2 bg-foreground',
+              line ? '-inset-y-[3px]' : '-inset-y-0.5',
+            )}
           />
         ))}
         {target !== undefined && Number.isFinite(target) && (
@@ -738,7 +767,7 @@ function ScaleMeter({
           </svg>
         )}
       </div>
-      {bare !== true && ticks !== undefined && (
+      {bare !== true && !line && ticks !== undefined && (
         <div
           aria-hidden="true"
           className={cn(
@@ -776,7 +805,9 @@ function ScaleMeter({
           )}
           {readout !== false && (
             <span className="min-w-0 text-end text-muted-foreground">
-              <span className="tabular-nums">{text}</span>
+              <span className={cn('tabular-nums', past && 'font-semibold text-foreground')}>
+                {text}
+              </span>
               {caption !== undefined && <span data-meter-caption=""> {caption}</span>}
             </span>
           )}

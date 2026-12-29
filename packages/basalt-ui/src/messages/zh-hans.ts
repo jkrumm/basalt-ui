@@ -169,6 +169,12 @@ export const zhHans: BasaltMessages = {
   'order.steps': (f, count) => (count === 1 ? '1 个步骤' : `${f.number(count)} 个步骤`),
   'order.hangs': (f, name, more) =>
     more > 0 ? `结束时间取决于 ${name} 及其后的 ${f.number(more)} 步` : `结束时间取决于 ${name}`,
+  // change
+  'change.shipped': '已交付',
+  'change.working': '进行中',
+  'change.ready': '可开始',
+  'change.blocked': '暂不能开始',
+  'change.stuck': '卡住',
 
   // flow
   'flow.tools': '画布工具',

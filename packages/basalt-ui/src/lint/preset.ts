@@ -430,6 +430,7 @@ const NATIVE_ELEMENT: Readonly<Record<string, string>> = {
   pressable: 'button',
   'swatch-button': 'button',
   'copy-button': 'button',
+  'change-mark': 'button',
   input: 'input',
   'password-input': 'input',
   textarea: 'textarea',

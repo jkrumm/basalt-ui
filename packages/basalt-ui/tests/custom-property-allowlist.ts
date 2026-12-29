@@ -63,6 +63,7 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--page-aside-w',
   '--page-fill-min',
   '--panel-cards',
+  '--belt-columns',
   '--part',
   '--peek-drawer-h',
   '--o',

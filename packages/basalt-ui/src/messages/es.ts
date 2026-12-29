@@ -174,6 +174,12 @@ export const es: BasaltMessages = {
     more > 0
       ? `El final depende de ${name} y ${f.number(more)} después`
       : `El final depende de ${name}`,
+  // change
+  'change.shipped': 'publicado',
+  'change.working': 'en curso',
+  'change.ready': 'puede empezar',
+  'change.blocked': 'aún no puede empezar',
+  'change.stuck': 'atascado',
 
   // flow
   'flow.tools': 'Herramientas del lienzo',

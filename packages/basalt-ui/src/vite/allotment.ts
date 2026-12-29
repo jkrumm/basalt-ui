@@ -157,5 +157,7 @@ export const ALLOTMENT: Allotment = {
     'tag-input',
     'smart-input',
     'confirm-dialog',
+    'belt',
+    'change-mark',
   ],
 }

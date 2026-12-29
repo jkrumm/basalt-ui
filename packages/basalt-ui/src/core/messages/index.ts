@@ -20,6 +20,8 @@ import { chain } from './chain'
 import type { ChainMessages } from './chain'
 import { order } from './order'
 import type { OrderMessages } from './order'
+import { change } from './change'
+import type { ChangeMessages } from './change'
 import { common } from './common'
 import type { CommonMessages } from './common'
 import { shell } from './shell'
@@ -86,6 +88,7 @@ export type BasaltMessages = SelectMessages &
   ListsMessages &
   ChainMessages &
   OrderMessages &
+  ChangeMessages &
   FlowMessages &
   KanbanMessages &
   SortableMessages &
@@ -119,6 +122,7 @@ export const en: BasaltMessages = {
   ...lists,
   ...chain,
   ...order,
+  ...change,
   ...flow,
   ...kanban,
   ...sortable,

@@ -175,6 +175,12 @@ export const de: BasaltMessages = {
     more > 0
       ? `Das Ende hängt an ${name} und ${f.number(more)} danach`
       : `Das Ende hängt an ${name}`,
+  // change
+  'change.shipped': 'ausgeliefert',
+  'change.working': 'in Arbeit',
+  'change.ready': 'kann starten',
+  'change.blocked': 'kann noch nicht starten',
+  'change.stuck': 'hängt',
 
   // flow
   'flow.tools': 'Canvas-Werkzeuge',

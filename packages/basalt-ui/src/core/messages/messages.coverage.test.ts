@@ -17,6 +17,7 @@ const AREAS = [
   'cards',
   'lists',
   'chain',
+  'change',
   'flow',
   'kanban',
   'controls',
@@ -84,6 +85,11 @@ const SHARED = [
  * that no longer shares one.
  */
 const KEPT_APART: { keys: string[]; reason: string }[] = [
+  {
+    keys: ['change.working', 'shell.signWork'],
+    reason:
+      'the state of one change, said after its name, and the sign of a whole rail list that holds work',
+  },
   {
     keys: ['charts.compareZoom', 'flow.zoom'],
     reason:

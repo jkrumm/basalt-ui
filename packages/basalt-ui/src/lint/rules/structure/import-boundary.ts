@@ -340,6 +340,8 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'calendar',
   'card',
   'checkbox',
+  'belt',
+  'change-mark',
   'checkbox-matrix',
   'context-menu',
   'choice-card',

@@ -28,6 +28,7 @@
         "Avatar": "div",
         "AvatarStack": "div",
         "Badge": "div",
+        "Belt": "div",
         "Button": "button",
         "ButtonGroup": "div",
         "Calendar": "div",
@@ -35,6 +36,7 @@
         "CardBand": "div",
         "CardLink": "div",
         "CardPhase": "div",
+        "ChangeMark": "button",
         "Checkbox": "Checkbox",
         "CheckboxGroup": "div",
         "CheckboxMatrix": "div",
@@ -407,6 +409,12 @@
             "message": "DeltaBadge owns its height and display: eject it (basalt-ui eject badge) to change them."
           },
           {
+            "pattern": "^Belt$",
+            "allow": ["layout"],
+            "deny": ["h-*", "min-h-*", "size-*", "display"],
+            "message": "Belt owns its height and display: eject it (basalt-ui eject belt) to change them."
+          },
+          {
             "pattern": "^Button$",
             "allow": ["layout"],
             "deny": ["h-*", "min-h-*", "size-*", "display"],
@@ -429,6 +437,12 @@
             "allow": ["layout"],
             "deny": ["h-*", "min-h-*", "size-*", "display"],
             "message": "Card owns its height and display: pass fill={false} to keep its content height, or eject it (basalt-ui eject card)."
+          },
+          {
+            "pattern": "^ChangeMark$",
+            "allow": ["layout"],
+            "deny": ["h-*", "min-h-*", "size-*", "display"],
+            "message": "ChangeMark owns its height and display: eject it (basalt-ui eject change-mark) to change them."
           },
           {
             "pattern": "^CheckboxMatrix$",
