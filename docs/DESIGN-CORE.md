@@ -196,8 +196,9 @@ custom accent: a colour outside the set is a retune of the app's base (`tokens:c
 ## Scales (decided values)
 
 Every change goes through the derive config and `src/tokens/` constants, never a hand-edited value.
-The derive config an app sets is one accent seed, a neutral preset and vibrancy; radius has no knob,
-and density is the `data-density` attribute (§ Runtime attributes).
+The derive config an app sets is one accent seed, a neutral preset, vibrancy and a surface set
+(`default` or `bright`: frame, page and well apart); radius has no knob, and density is the
+`data-density` attribute (§ Runtime attributes).
 
 | Scale         | Value                                                                                                                                                                                                                                                                                  |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
