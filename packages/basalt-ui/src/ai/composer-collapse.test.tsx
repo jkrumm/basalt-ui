@@ -4,6 +4,7 @@
  */
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { Combobox } from '../ui/combobox'
 import { Composer } from './composer'
 import type { ComposerProps } from './composer'
 
@@ -99,6 +100,41 @@ describe('Composer — the foot and the line over it', () => {
     expect(getByRole('combobox', { name: 'Product' }).textContent).toBe('ForArgo')
   })
 
+  test('an app control takes several at the foot, names them and keeps the box open', async () => {
+    let chosen: string[] = ['argo', 'rb']
+    const products = [
+      { value: 'argo', label: 'Argo' },
+      { value: 'rb', label: 'rb' },
+      { value: 'blog', label: 'Blog' },
+    ]
+    const { getByRole, findByRole, box, folded, container } = setup({
+      choices: (
+        <Combobox
+          aria-label="For"
+          trigger="button"
+          multiple
+          options={products}
+          defaultValue={chosen}
+          onValueChange={(next) => (chosen = next)}
+          renderValue={(selected) => selected.map((option) => option.label).join(', ')}
+        />
+      ),
+    })
+    const trigger = getByRole('combobox', { name: 'For' })
+    expect(trigger.textContent).toBe('Argo, rb')
+    // hidden at rest in a narrow box, as `pickers` are
+    const slot = container.querySelector('[data-slot="composer-choices"]')!
+    expect(slot.parentElement!.className).toContain('hidden @regular:contents')
+    fireEvent.focus(box)
+    expect(slot.parentElement!.className).toBe('contents')
+    fireEvent.click(trigger)
+    const list = await findByRole('listbox')
+    expect(list.getAttribute('aria-multiselectable')).toBe('true')
+    fireEvent.click(getByRole('option', { name: 'Blog' }))
+    await waitFor(() => expect(chosen).toEqual(['argo', 'rb', 'blog']))
+    expect(folded()).toBe(false)
+  })
+
   test('the waiting line says what it waits for and runs its one act', () => {
     let stopped = 0
     const { getByRole, getByText, box } = setup({
@@ -124,7 +160,8 @@ describe('Composer — the foot and the line over it', () => {
     const trigger = getByRole('button', { name: 'Model: Opus, medium' })
     fireEvent.click(trigger)
     const menu = await findByRole('menu')
-    expect(menu.textContent).toContain('Plans and hard causesProposed')
+    // the mark is on the name's line, so the description keeps the row's width
+    expect(menu.textContent).toContain('OpusProposedPlans and hard causes')
     expect(menu.textContent).toContain('How long it thinks')
     expect(menu.textContent).toContain('From your next message on')
     fireEvent.click(getByRole('menuitemradio', { name: 'Low' }))

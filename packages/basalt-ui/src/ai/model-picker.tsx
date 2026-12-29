@@ -157,7 +157,7 @@ function Note({ children }: { children: string }): ReactElement {
 
 function markItems(items: ListItems<string>, proposed: ModelProposal): ListItems<string> {
   const mark = (option: ListOption<string>): ListOption<string> =>
-    option.value === proposed.value ? { ...option, hint: proposed.label } : option
+    option.value === proposed.value ? { ...option, proposal: proposed.label } : option
   return items.map((item) =>
     isGroup(item) ? { ...item, options: item.options.map(mark) } : mark(item),
   )
@@ -183,16 +183,21 @@ function MenuRows({
       {options.map((option) => (
         <MenuRadioItem key={option.value} value={option.value} disabled={option.disabled}>
           <span className="flex min-w-0 flex-1 flex-col text-start">
-            <span className="truncate">{option.label}</span>
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="truncate">{option.label}</span>
+              {proposed?.value === option.value && (
+                <span
+                  data-slot="model-picker-proposed"
+                  className="shrink-0 text-xs text-muted-foreground"
+                >
+                  {proposed.label}
+                </span>
+              )}
+            </span>
             {option.description !== undefined && (
               <span className="text-xs text-muted-foreground">{option.description}</span>
             )}
           </span>
-          {proposed?.value === option.value && (
-            <span data-slot="model-picker-proposed" className="text-xs text-muted-foreground">
-              {proposed.label}
-            </span>
-          )}
         </MenuRadioItem>
       ))}
     </>

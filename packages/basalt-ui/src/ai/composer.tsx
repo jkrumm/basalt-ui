@@ -45,6 +45,8 @@ import { ai } from '../core/messages/ai'
 import { common } from '../core/messages/common'
 import { upload } from '../core/messages/upload'
 import { useMessages } from '../core/messages/use-messages'
+import { ControlScopeProvider } from '../core/control-scope'
+import type { ControlScope } from '../core/control-scope'
 import type { IconComponent } from '../core/ports'
 import { Button } from '../ui/button'
 import { FileUpload } from '../ui/file-upload'
@@ -187,6 +189,13 @@ export type ComposerProps<Value = unknown> = {
    * a box docked under a page. It folds again on a press or a focus elsewhere.
    */
   collapse?: boolean
+  /**
+   * The app's own control at the foot before the model, for a choice `pickers` cannot make: several
+   * at once, a word per row, a footer act (`Combobox` with `trigger="button"`). It is drawn at the
+   * foot's small size, a `Combobox` trigger without its field box, and folds with `pickers`.
+   * Disabling it is the app's.
+   */
+  choices?: ReactNode
   /** Choices at the foot before the model, as "For Argo". */
   pickers?: readonly ComposerPicker[]
   /** A line over the box: what the chat waits for, with one act. */
@@ -209,6 +218,11 @@ type Draft<Value> = { text: string; tokens: readonly Mention<Value>[] }
 const CHIP =
   'flex h-6 max-w-56 items-center gap-1 rounded-chip border border-border bg-inset pl-1.5 text-xs'
 
+// What a control of the app takes from the foot: the size of its neighbours, and no field box.
+const FOOT_SCOPE: ControlScope = { size: 'sm', variant: 'ghost', fill: false }
+const QUIET_TRIGGER =
+  'flex min-w-0 shrink items-center **:data-[name=combobox-trigger]:border-transparent **:data-[name=combobox-trigger]:bg-transparent **:data-[name=combobox-trigger]:hover:bg-accent'
+
 const isPromise = (value: unknown): value is PromiseLike<unknown> =>
   typeof value === 'object' &&
   value !== null &&
@@ -224,7 +238,7 @@ function pickable<Value>(rows: readonly ListRow<Value>[]): ListOption<Value>[] {
 /**
  * A message box: a growing textarea over a footer of add, mention, model and send. With `collapse`
  * it rests on one line until it is focused or holds something; `pickers` adds other choices beside
- * the model and `waiting` a line over the box. Text, mentions
+ * the model, `choices` takes the app's own control for one of several, and `waiting` a line over the box. Text, mentions
  * and files come back to `onSend` as data. With `files.value` the app keeps the file list instead,
  * takes new files through `onFiles` (with `onRemove` and `onRetry`), and `onSend`'s `files` is empty.
  * An entry's `preview` URL is drawn as a thumbnail; `onPreviewError` names one that did not load.
@@ -263,6 +277,7 @@ export function Composer<Value = unknown>({
   tall = false,
   collapse = false,
   pickers,
+  choices,
   waiting,
   mentions,
   add,
@@ -330,7 +345,15 @@ export function Composer<Value = unknown>({
     about.length === 0 &&
     notices.length === 0
   // The choices stand by the send button where the box follows the drawing with other pickers.
-  const trailing = collapse || pickers !== undefined
+  const own = choices !== undefined && (
+    <ControlScopeProvider value={FOOT_SCOPE}>
+      <span data-slot="composer-choices" className={QUIET_TRIGGER}>
+        {choices}
+      </span>
+    </ControlScopeProvider>
+  )
+  const chooses = pickers !== undefined || choices !== undefined
+  const trailing = collapse || chooses
 
   const found = mentions === undefined ? undefined : mentionQuery(draft.text, caret, draft.tokens)
   const query: MentionQuery | undefined = found?.start === dismissed ? undefined : found
@@ -716,9 +739,10 @@ export function Composer<Value = unknown>({
         {!trailing && model !== undefined && <ModelPicker {...model} />}
         <span className={folded ? 'contents' : 'ml-auto'} />
         <span className={folded ? 'flex min-w-0 items-center gap-1' : 'contents'}>
-          {pickers !== undefined && (
+          {chooses && (
             <span className={folded ? 'hidden @regular:contents' : 'contents'}>
-              {pickers.map((picker) => (
+              {own}
+              {pickers?.map((picker) => (
                 <ChoiceCombobox
                   key={picker['aria-label']}
                   {...picker}
