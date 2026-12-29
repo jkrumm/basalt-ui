@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { settle } from '../../tests/support/settle'
 import { createChannel } from './channel'
 import type { Transport, Wire } from './channel-transport'
@@ -63,5 +63,77 @@ describe('createChannel: what a read leaves behind', () => {
     const { first, now } = source.listeners
     off()
     expect(now).toBe(first)
+  })
+})
+
+describe('createChannel: a page that goes away', () => {
+  /** A clock that never fires: what a frozen page has. */
+  const frozen = { set: () => 0, clear: () => {}, now: () => 0 }
+  const doc = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  beforeEach(() => {
+    doc.visibilityState = 'visible'
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: doc })
+  })
+  afterEach(() => {
+    if (original) Object.defineProperty(globalThis, 'document', original)
+    else Reflect.deleteProperty(globalThis, 'document')
+  })
+
+  function open() {
+    const signals: AbortSignal[] = []
+    const transport: Transport = ({ signal }) => {
+      signals.push(signal)
+      return { [Symbol.asyncIterator]: () => ({ next: () => new Promise(() => {}) }) }
+    }
+    const channel = createChannel({ transport, scheduler: frozen })
+    return { channel, signals, off: channel.subscribe(() => {}) }
+  }
+  const hide = () => {
+    doc.visibilityState = 'hidden'
+    doc.dispatchEvent(new Event('visibilitychange'))
+  }
+
+  test('pagehide after the last unsubscribe aborts the transport with no timer', () => {
+    const { signals, off } = open()
+    off()
+    expect(signals[0]!.aborted).toBe(false)
+    globalThis.dispatchEvent(new Event('pagehide'))
+    expect(signals[0]!.aborted).toBe(true)
+  })
+
+  test('hiding after the last unsubscribe aborts it', () => {
+    const { signals, off } = open()
+    off()
+    hide()
+    expect(signals[0]!.aborted).toBe(true)
+  })
+
+  test('an unsubscribe in a hidden page aborts it', async () => {
+    const { signals, off } = open()
+    hide()
+    off()
+    await settle()
+    expect(signals[0]!.aborted).toBe(true)
+  })
+
+  test('a resubscribe in the same task keeps the connection', async () => {
+    const { channel, signals, off } = open()
+    hide()
+    off()
+    const again = channel.subscribe(() => {})
+    await settle()
+    globalThis.dispatchEvent(new Event('pagehide'))
+    expect(signals).toHaveLength(1)
+    expect(signals[0]!.aborted).toBe(false)
+    again()
+  })
+
+  test('a stream in use stays open', () => {
+    const { signals, off } = open()
+    hide()
+    globalThis.dispatchEvent(new Event('pagehide'))
+    expect(signals[0]!.aborted).toBe(false)
+    off()
   })
 })

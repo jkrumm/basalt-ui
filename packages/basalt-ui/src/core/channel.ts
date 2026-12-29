@@ -144,7 +144,8 @@ type Outcome = { status: 'done' | 'unauthorized' | 'failed' | 'aborted'; error?:
  * Reconnects with jittered backoff (cap 30 s, reset on the first byte), resumes from the last
  * frame id (`resume`), replaces a connection that goes silent for 3x `heartbeatMs`, drops repeated
  * ids (never of the `greeting`, which marks every connection live), and treats 401/403 as
- * terminal. `subscribe` is refcounted (first opens, last closes after 1 s); `frames()` is an
+ * terminal. `subscribe` is refcounted (first opens, last closes after 1 s, at once when the page is hidden
+ * or gets `pagehide`); `frames()` is an
  * own, pull-based run (an unconsumed frame holds the stream);
  * `store` is a `useSyncExternalStore` source with a constant server snapshot. Frames that fail
  * `schema` arrive as `ok: false` on `subscribe`; `frames()` yields valid values only.
@@ -383,8 +384,21 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
   let closeTimer: unknown
   let closing = false
 
-  const stop = () => {
+  // A page navigated away is frozen, so the close timer never runs there: a hidden or unloading
+  // page closes an unused stream without it
+  const isHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+  const onHide = () => {
+    if (isHidden()) stop()
+  }
+  const drop = () => {
+    if (!closing) return
     closing = false
+    sched.clear(closeTimer)
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onHide)
+    globalThis.removeEventListener?.('pagehide', stop)
+  }
+  const stop = () => {
+    drop()
     hub?.abort()
     hub = undefined
     setState(IDLE)
@@ -412,15 +426,20 @@ export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
   function subscribe(on: (d: Delivered<F>) => void): () => void {
     const sub = { on }
     subs.add(sub)
-    if (closing) {
-      sched.clear(closeTimer)
-      closing = false
-    }
+    drop()
     if (!hub) start()
     return () => {
       if (!subs.delete(sub) || subs.size > 0) return
       closing = true
       closeTimer = sched.set(stop, CLOSE_DELAY_MS)
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onHide)
+      globalThis.addEventListener?.('pagehide', stop)
+      // unsubscribed while already hidden, no event follows: a microtask still lets a
+      // resubscribe in the same task keep the connection
+      if (isHidden())
+        queueMicrotask(() => {
+          if (closing) stop()
+        })
     }
   }
 
