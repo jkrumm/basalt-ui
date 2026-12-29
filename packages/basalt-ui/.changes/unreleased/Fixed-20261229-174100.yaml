@@ -1,0 +1,5 @@
+kind: Fixed
+body: A `Board` card you drop stays where you let go while the app answers, instead of jumping back to its old place first. Undo and server changes now slide cards and their neighbours to their new places.
+time: 2026-12-29T17:41:00.790583+01:00
+custom:
+    Issues: "12890"

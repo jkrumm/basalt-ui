@@ -411,16 +411,19 @@ describe('Board move motion', () => {
     mock.restore()
   })
 
-  test('a card dropped in another column slides from where it stood, on the base step', () => {
+  const slideOf = (id: string): Play[] =>
+    played.filter(({ target }) => target.dataset['item'] === id)
+
+  test('a dropped card is at its place at once, and the cards it shifts slide on the base step', () => {
     const d = fakeDrag()
     render(<Harness drag={d.engine} initial={base()} />)
     d.start('a0')
     d.drop({ column: 'doing' })
-    expect(played).toHaveLength(1)
-    const [slide] = played
-    expect(slide!.target.querySelector('[data-card-id="a0"]')).not.toBeNull()
-    // From the first slot of To do to the third of Doing: 300 px left and 180 px up to get back.
-    expect(slide!.frames[0]).toMatchObject({ translate: '-300px -180px' })
+    // The pointer carried it there: it does not travel again.
+    expect(slideOf('a0')).toEqual([])
+    expect(slideOf('a1')).toHaveLength(1)
+    const [slide] = slideOf('a1')
+    expect(slide!.frames[0]).toMatchObject({ translate: '0px 90px' })
     expect(slide!.frames[1]).toMatchObject({ translate: '0 0' })
     expect(slide!.options).toMatchObject({
       duration: MOTION_DURATION_MS.base,
@@ -428,7 +431,7 @@ describe('Board move motion', () => {
     })
   })
 
-  test('a card moved by its menu slides too', async () => {
+  test('a card moved by its menu slides from where it stood', async () => {
     render(<Harness initial={base()} />)
     const trigger = document.querySelector<HTMLButtonElement>(
       '[data-card-id="a0"] [data-slot="kanban-menu"]',
@@ -440,18 +443,45 @@ describe('Board move motion', () => {
       (el) => el.textContent === 'Move to Doing',
     )!
     fireEvent.click(to)
-    expect(played).toHaveLength(1)
-    expect(played[0]!.frames[0]).toMatchObject({ translate: '-300px -180px' })
+    // From the first slot of To do to the third of Doing: 300 px left and 180 px up to get back.
+    expect(slideOf('a0').map(({ frames }) => frames[0]?.['translate'])).toEqual(['-300px -180px'])
   })
 
-  test('only the moved card slides, and only once', () => {
+  test('a drop the app has not answered shows the card where it was let go', () => {
     const d = fakeDrag()
-    render(<Harness drag={d.engine} initial={base()} />)
-    d.start('a2')
-    d.drop({ card: 'a0', edge: 'before' })
-    expect(order('todo')).toEqual(['a2', 'a0', 'a1'])
-    expect(played).toHaveLength(1)
-    expect(played[0]!.target.querySelector('[data-card-id="a2"]')).not.toBeNull()
+    render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={base()}
+        drag={d.engine}
+        onMove={() => undefined}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />,
+    )
+    d.start('a0')
+    d.drop({ column: 'doing' })
+    expect(order('doing')).toEqual(['b0', 'b1', 'a0'])
+    expect(order('todo')).toEqual(['a1', 'a2'])
+  })
+
+  test('a sorted column, whose place the app picks, holds the dropped card unseen', () => {
+    const d = fakeDrag()
+    render(
+      <Board
+        label="Issues"
+        columns={COLUMNS}
+        items={base()}
+        drag={d.engine}
+        sorted
+        onMove={() => undefined}
+        card={(item, move) => <KanbanCard id={item.id} title={item.title} move={move} />}
+      />,
+    )
+    d.start('a0')
+    d.drop({ column: 'doing' })
+    expect(order('todo')).toEqual(['a0', 'a1', 'a2'])
+    expect(document.querySelector('[data-item="a0"]')!.className).toContain('opacity-0')
   })
 
   test('a drop that moves nothing slides nothing', () => {
