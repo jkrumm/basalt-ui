@@ -1,8 +1,10 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, linkOptions } from '@tanstack/react-router'
+import { LayoutGrid } from 'lucide-react'
 import { RowList } from 'basalt-ui/cards'
 import { CardGrid, Page, PageSummary, Section } from 'basalt-ui/page'
+import { navTarget } from 'basalt-ui/router'
 import type { ReactElement } from 'react'
 import { DEPLOYS } from '../../demo/deploys'
 import { label } from '../../demo/i18n'
@@ -23,6 +25,14 @@ function RoomyRoute(): ReactElement {
         size="page"
         sentence={t`${live} services are live, nothing is broken`}
         facts={[t`Since your last visit at 11:48`]}
+        actions={[
+          {
+            id: 'sections',
+            label: t`Section grid`,
+            icon: LayoutGrid,
+            href: navTarget(linkOptions({ to: '/kit/section-grid' })),
+          },
+        ]}
       />
       <Section
         title={t`Look at`}
@@ -31,7 +41,7 @@ function RoomyRoute(): ReactElement {
       >
         <RowList title={t`Deploys`} items={items} />
       </Section>
-      <Section title={t`Services`} count={live} divided="above">
+      <Section title={t`Services`} count={live} summary={t`Newest first`} divided="above">
         <RowList title={t`Live`} bodyRows={3} items={items.slice(0, 3)} />
       </Section>
       <Section title={t`Incidents`} divided="above" end={t`Hover a row to read it`}>
