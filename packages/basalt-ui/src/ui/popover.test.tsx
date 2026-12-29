@@ -172,6 +172,31 @@ describe('a popover open from the first render', () => {
     await settle()
     expect(document.activeElement).toBe(first)
   })
+
+  test.each([
+    ['unset', undefined],
+    ['false', false],
+  ])('initialFocus %s at first, one named later moves nothing', async (_name, initial) => {
+    function Later({ named }: { named: boolean }) {
+      const target = useRef<HTMLInputElement>(null)
+      return (
+        <Popover open>
+          <PopoverContent aria-label="Comment" initialFocus={named ? target : initial}>
+            <input aria-label="first" />
+            <input aria-label="target" ref={target} />
+          </PopoverContent>
+        </Popover>
+      )
+    }
+    const { findByRole, rerender } = render(<Later named={false} />)
+    const first = await findByRole('textbox', { name: 'first' })
+    await frame()
+    first.focus()
+    rerender(<Later named />)
+    await frame()
+    await settle()
+    expect(document.activeElement).toBe(first)
+  })
 })
 
 test('a controlled popover stays open when the page focuses a field out of nowhere', async () => {
