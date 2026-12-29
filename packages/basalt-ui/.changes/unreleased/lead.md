@@ -1,1 +1,1 @@
-A mail row can now say more than the sender's name, such as who a sent mail went to, and keep that person's initials. A narrow flat list keeps its row charts, and custom tabs show their whole focus ring on a phone.
+A mail row can now print more than the sender's name, such as "To Vera Lind" on a sent mail, while its face keeps the initials of the name. A narrow flat list keeps its row charts, and custom tabs show their whole focus ring on a phone.
