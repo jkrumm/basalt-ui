@@ -13,6 +13,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { afterEach, describe, expect, test } from 'bun:test'
+import { inAppHref } from '../core/href'
 import { BasaltProvider } from '../core/provider'
 import { routerDefaults } from '../router/defaults'
 import { Page } from '../page/page'
@@ -117,7 +118,7 @@ describe('a page that names its whole way up', () => {
       path: '/r/$id/logs',
       component: () => (
         <Page>
-          <PageBar title="Logs" parent={{ label: 'Products', href: '/p' }} parentOnly />
+          <PageBar title="Logs" parent={{ label: 'Products', href: inAppHref('/p') }} parentOnly />
         </Page>
       ),
     })
