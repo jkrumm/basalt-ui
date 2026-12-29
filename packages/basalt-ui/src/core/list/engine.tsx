@@ -445,6 +445,8 @@ export type ListBodyProps<Value> = {
   selectedIndex?: number | undefined
   /** Draw the check of the selected value. The palette selects nothing and draws none. */
   checked?: boolean | undefined
+  /** A `multiple` list draws a tick box on every row, ticked while its value is chosen. */
+  multiple?: boolean | undefined
   /** A row's trailing part after its hint: a shortcut's keys. */
   trailing?: ((option: ListOption<Value>) => ReactNode) | undefined
   /** Called when a row is clicked, before UI SDK selects it. */
@@ -512,6 +514,21 @@ function Probes({
   )
 }
 
+/** The box of a `multiple` row: empty, or with the check while its value is chosen. */
+export function TickBox(): ReactElement {
+  return (
+    <span
+      data-slot="option-tick"
+      aria-hidden="true"
+      className="flex size-5 items-center justify-center rounded-chip border border-input bg-field"
+    >
+      <ComboboxItemIndicator className="flex">
+        <CheckMark />
+      </ComboboxItemIndicator>
+    </span>
+  )
+}
+
 /**
  * The open list's inside: the state row, then the rows. Grouped rows sit in UI SDK groups; past
  * `VIRTUAL_THRESHOLD` rows the list is windowed and a header is a row of its own.
@@ -525,6 +542,7 @@ export function OptionListBody<Value>({
   empty,
   selectedIndex,
   checked = true,
+  multiple = false,
   trailing,
   onRowClick,
   mark,
@@ -588,9 +606,13 @@ export function OptionListBody<Value>({
           mark={mark}
           check={
             checked && kind === 'combobox' ? (
-              <ComboboxItemIndicator className="flex">
-                <CheckMark />
-              </ComboboxItemIndicator>
+              multiple ? (
+                <TickBox />
+              ) : (
+                <ComboboxItemIndicator className="flex">
+                  <CheckMark />
+                </ComboboxItemIndicator>
+              )
             ) : undefined
           }
         />
