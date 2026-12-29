@@ -1,9 +1,0 @@
-{
-  "reason": "A RowList's card menu draws an act's reason, note and chat sign and folds past seven under More (issue_12644); A tab's right-click popover draws an act's reason, note and chat sign and folds past seven under More (issue_12644)",
-  "by": {
-    "row-list.js": 4556,
-    "row-list.further": 4556,
-    "tabs.js": 3136,
-    "tabs.further": 3136
-  }
-}

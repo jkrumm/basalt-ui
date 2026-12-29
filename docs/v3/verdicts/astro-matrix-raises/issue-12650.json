@@ -1,7 +1,0 @@
-{
-  "reason": "RowList with a size draws the flat list, so its island carries that too",
-  "by": {
-    "row-list.js": 6195,
-    "row-list.further": 6195
-  }
-}
