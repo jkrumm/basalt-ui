@@ -14,6 +14,7 @@
  * draws each page's share image (`share-image.ts`).
  */
 import { BASALT_FONTS } from './fonts'
+import { installedFontProvider } from './installed-fonts'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -123,7 +124,7 @@ export type BasaltAstroOptions = {
   /** Scheme options (`basalt-ui/theme-script`): the boot script reads and the theme switch writes the same key, attribute and cookie. */
   scheme?: ThemeScriptOptions
   /**
-   * Register basalt's faces with the Astro Fonts API (Fontsource provider). Default `true`; `false`
+   * Register basalt's faces with the Astro Fonts API, from the installed `@fontsource-variable` packages. Default `true`; `false`
    * leaves fonts to the site, which then sets `--basalt-font-sans`, `--basalt-font-head` and
    * `--basalt-font-mono` itself, through the `fonts` key of its series file. `{ subsets }` loads the faces for the scripts the site writes in.
    */
@@ -184,8 +185,6 @@ function writeSiteSources(root: string, srcDir: string, build: boolean, markdown
   }
   return outFile
 }
-
-type FontProviders = { fontsource: () => unknown }
 
 /**
  * Imports a module as the site resolves it, from the project root: the site's own Astro and its
@@ -324,21 +323,16 @@ export function basaltAstro(options: BasaltAstroOptions = {}): BasaltAstroIntegr
         if (options.fonts === false) {
           updateConfig({ vite })
         } else {
-          const astro = await fromSite<{ fontProviders: FontProviders }>(
-            config.root,
-            'astro/config',
-          )
-          const provider = astro.fontProviders.fontsource()
+          const subsets =
+            typeof options.fonts === 'object' ? [...options.fonts.subsets] : ['latin', 'latin-ext']
+          const provider = installedFontProvider(subsets)
           const fonts = BASALT_FONTS.map((f) => ({
             ...f,
             weights: [...f.weights],
             fallbacks: [...f.fallbacks],
             provider,
             styles: ['normal'],
-            subsets:
-              typeof options.fonts === 'object'
-                ? [...options.fonts.subsets]
-                : ['latin', 'latin-ext'],
+            subsets,
           }))
           updateConfig({ vite, fonts })
         }

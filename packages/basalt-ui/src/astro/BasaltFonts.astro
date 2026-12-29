@@ -6,7 +6,7 @@
  */
 import { Font, fontData } from 'astro:assets'
 // Nunito's digits ahead of the heading face, over the file the body face already loads. It is written
-// here because the Fonts API names each family by a hash, and the Fontsource provider ignores a
+// here because the Fonts API names each family by a hash, and basalt's provider writes each subset's own range, whatever a
 // family's `unicodeRange`, so a digit-only family would take every letter. A site whose `subsets`
 // leave out `latin` gets the heading face's own digits. `font-stretch:100%`: without it Chrome draws
 // the digits at the heading's width (88%), narrower and lighter than in the body.
