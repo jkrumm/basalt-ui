@@ -58,7 +58,8 @@ export type AiMessages = Record<
   | 'ai.actionRegenerate'
   | 'ai.actionGood'
   | 'ai.actionBad'
-  | 'ai.conversationLatest',
+  | 'ai.conversationLatest'
+  | 'ai.conversationTurns',
   string
 > &
   Record<'ai.conversationNew', (f: Format, n: number) => string> &
@@ -119,5 +120,6 @@ export const ai = {
   'ai.actionGood': 'Good response',
   'ai.actionBad': 'Bad response',
   'ai.conversationLatest': 'Latest messages',
+  'ai.conversationTurns': 'Turns',
   'ai.conversationNew': (f, n) => `${f.number(n)} new`,
 } satisfies Partial<BasaltMessages>

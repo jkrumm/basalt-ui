@@ -576,6 +576,7 @@ export const es: BasaltMessages = {
   'ai.actionGood': 'Buena respuesta',
   'ai.actionBad': 'Mala respuesta',
   'ai.conversationLatest': 'Últimos mensajes',
+  'ai.conversationTurns': 'Turnos',
   'ai.conversationNew': (f, n) => `${f.number(n)} ${f.plural(n) === 'one' ? 'nuevo' : 'nuevos'}`,
 
   // page

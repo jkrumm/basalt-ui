@@ -8,11 +8,14 @@
  * and a button counts what arrived and leads down. Older messages put in on top, a picture that
  * loads and a card that opens above the view move nothing he reads (`conversation-scroll.ts`).
  *
+ * With `ruler` a wide conversation gets a gutter of ticks beside its messages, one per marked
+ * item (`conversation-ruler.tsx`).
+ *
  * A long conversation mounts its end first and the older messages in small steps right after, so it
  * opens at once; the steps move nothing, like any other older message.
  */
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 import { cn } from '../core/cn'
 import { ai } from '../core/messages/ai'
 import { useMessages } from '../core/messages/use-messages'
@@ -30,9 +33,12 @@ import {
   rowOf,
 } from './conversation-scroll'
 import type { ConversationPlace, Held } from './conversation-scroll'
+import { ConversationRuler } from './conversation-ruler'
+import type { ConversationTick } from './conversation-ruler'
 import { DownGlyph } from './glyphs'
 
 export type { ConversationPlace } from './conversation-scroll'
+export type { ConversationTick } from './conversation-ruler'
 
 /** What a `Conversation` needs of a message: its id and who wrote it (`from`, or the AI SDK's `role`). */
 export type ConversationItem = { id: string; from?: string; role?: string }
@@ -53,6 +59,12 @@ export type ConversationProps<T extends ConversationItem> = {
   defaultPlace?: ConversationPlace | null | undefined
   /** A link to one message: it opens there, and goes there again whenever the id changes. */
   linkedId?: string | undefined
+  /**
+   * A tick beside the conversation for each message this returns one for; a press goes to the
+   * message and the tick of the one being read is dark. Shown only where the conversation is at
+   * least 800 px wide.
+   */
+  ruler?: ((item: T) => ConversationTick | null) | undefined
   /** Where the reader stands, as he scrolls; `null` is at the end. Keep it per conversation. */
   onPlaceChange?: ((place: ConversationPlace | null) => void) | undefined
   /** Layout only (`flex-1`, `max-h-96`): it needs a bounded height to scroll in. */
@@ -104,6 +116,22 @@ function firstMounted(ids: readonly string[], place: string | undefined): number
   return at < 0 ? last : Math.max(0, Math.min(last, at - FIRST_ROWS / 2))
 }
 
+/** Hands a wheel over an element laid on the thread to it. Native: React's wheel listener is passive. */
+function useForwardedWheel(
+  scroller: RefObject<HTMLElement | null>,
+  present: boolean,
+): RefObject<HTMLDivElement | null> {
+  const over = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = over.current
+    if (node === null) return
+    const forward = (e: WheelEvent): void => forwardWheel(e, node, scroller.current ?? undefined)
+    node.addEventListener('wheel', forward, { passive: false })
+    return () => node.removeEventListener('wheel', forward)
+  }, [scroller, present])
+  return over
+}
+
 /**
  * The messages of one conversation in a scroller that keeps the reader where he is: at the end it
  * follows, after his own send his message stands near the top, scrolled up nothing moves and a
@@ -126,6 +154,7 @@ export function Conversation<T extends ConversationItem>({
   defaultPlace,
   linkedId,
   onPlaceChange,
+  ruler,
   className,
 }: ConversationProps<T>): ReactElement {
   const t = useMessages(ai)
@@ -135,6 +164,12 @@ export function Conversation<T extends ConversationItem>({
 
   const ids = items.map((item) => item.id)
   const last = ids.at(-1)
+  const ticks = ruler
+    ? items.flatMap((item) => {
+        const tick = ruler(item)
+        return tick === null ? [] : [{ ...tick, id: item.id }]
+      })
+    : []
 
   // The id of the oldest mounted message, `null` once all are: an id stays right when older
   // messages are put in on top, an index would not.
@@ -150,6 +185,7 @@ export function Conversation<T extends ConversationItem>({
 
   const [below, setBelow] = useState(false)
   const [count, setCount] = useState(0)
+  const [current, setCurrent] = useState<string>()
   const [said, setSaid] = useState<readonly { id: string; text: string }[]>([])
 
   const stand = useRef<Stand>({ at: 'end' })
@@ -163,6 +199,9 @@ export function Conversation<T extends ConversationItem>({
   const frame = useRef(0)
   const told = useRef('')
   const unread = useRef<string[]>([])
+  // The message a tick asked for: `pinned` until the reader scrolls, `wanted` while it is not mounted.
+  const pinned = useRef<string | undefined>(undefined)
+  const wanted = useRef<string | undefined>(undefined)
   const report = useRef(onPlaceChange)
   report.current = onPlaceChange
 
@@ -188,6 +227,16 @@ export function Conversation<T extends ConversationItem>({
     const hidden = rows.getBoundingClientRect().bottom - view.getBoundingClientRect().bottom > 8
     setBelow(stand.current.at !== 'end' && hidden)
     if (stand.current.at === 'end') setCount(0)
+    read(view, rows)
+  }
+
+  /** The tick of what is read: the last marked message that starts above the reading line. */
+  const read = (view: HTMLElement, rows: HTMLElement): void => {
+    if (ticks.length === 0) return
+    if (gapOf(view) < END_SLACK) return setCurrent(pinned.current ?? ticks.at(-1)!.id)
+    const row = firstRow(rows, edgeOf(view) + TOP_INSET + 1)
+    const at = row === null ? -1 : ids.indexOf(rowId(row))
+    setCurrent((ticks.findLast((tick) => ids.indexOf(tick.id) <= at) ?? ticks[0]!).id)
   }
 
   /**
@@ -256,6 +305,7 @@ export function Conversation<T extends ConversationItem>({
     // Its own writes come back as scroll events too; only the reader's are read.
     if (Math.abs(view.scrollTop - written.current) < 1) return
     if (clamped(view)) return keep()
+    pinned.current = undefined
     written.current = view.scrollTop
     tall.current = view.clientHeight
     const atEnd = gapOf(view) < END_SLACK
@@ -336,6 +386,7 @@ export function Conversation<T extends ConversationItem>({
     const sent = added.findLast((id) => own(items[ids.indexOf(id)]!))
     const others = added.filter((id) => !own(items[ids.indexOf(id)]!))
     unread.current.push(...others)
+    if (added.length > 0) pinned.current = undefined
     if (sent !== undefined) {
       stand.current = { at: 'sent', id: sent }
       setCount(0)
@@ -347,6 +398,7 @@ export function Conversation<T extends ConversationItem>({
     } else if (!opened.current && defaultPlace !== undefined && defaultPlace !== null) {
       open(defaultPlace.id, defaultPlace.offset)
     }
+    if (wanted.current !== undefined && open(wanted.current, -TOP_INSET)) wanted.current = undefined
     opened.current = true
     keep()
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs when the messages or the link change; the rest is read as of then, and a resize is the observer's
@@ -393,16 +445,18 @@ export function Conversation<T extends ConversationItem>({
     setSaid((before) => [...before, ...texts].slice(-4))
   }, [items, streaming, last])
 
-  // The button sits over the scroller, not in it: a wheel on it goes to the thread, as one over the
-  // thread would, and the page around it stays still. Native, because React's wheel listener is passive.
-  const latestButton = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const button = latestButton.current
-    if (button === null) return
-    const forward = (e: WheelEvent): void => forwardWheel(e, button, scroller.current ?? undefined)
-    button.addEventListener('wheel', forward, { passive: false })
-    return () => button.removeEventListener('wheel', forward)
-  }, [below])
+  // The button and the ruler sit over the scroller, not in it: a wheel on them goes to the thread, as
+  // one over the thread would, and the page around it stays still.
+  const latestButton = useForwardedWheel(scroller, below)
+  const rulerBox = useForwardedWheel(scroller, ticks.length > 0)
+
+  /** Goes to a tick's message; one of the older ones still to be mounted is mounted first. */
+  const jump = (id: string): void => {
+    pinned.current = id
+    if (open(id, -TOP_INSET)) return
+    wanted.current = id
+    setMounted({ seeded: true, from: null })
+  }
 
   const latest = (): void => {
     stand.current = { at: 'end' }
@@ -414,7 +468,7 @@ export function Conversation<T extends ConversationItem>({
   return (
     <div
       data-slot="ai-conversation"
-      className={cn('relative flex min-h-0 min-w-0 flex-col', className)}
+      className={cn('relative flex min-h-0 min-w-0 flex-col', ruler && '@container', className)}
     >
       <section
         ref={scroller}
@@ -423,7 +477,10 @@ export function Conversation<T extends ConversationItem>({
         tabIndex={0}
         onScroll={moved}
         onClickCapture={pressed}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain focus-ring [overflow-anchor:none] [scrollbar-color:var(--basalt-line)_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin]"
+        className={cn(
+          'min-h-0 flex-1 overflow-y-auto overscroll-contain focus-ring [overflow-anchor:none] [scrollbar-color:var(--basalt-line)_transparent] [scrollbar-gutter:stable_both-edges] [scrollbar-width:thin]',
+          ticks.length > 0 && '@wide:ps-8',
+        )}
       >
         <ol ref={list} className="flex min-w-0 flex-col">
           {items.slice(from).map((item) => (
@@ -437,6 +494,9 @@ export function Conversation<T extends ConversationItem>({
         </ol>
         <div ref={room} aria-hidden="true" />
       </section>
+      {ticks.length > 0 && (
+        <ConversationRuler ref={rulerBox} ticks={ticks} current={current} onPress={jump} />
+      )}
       {below && (
         <div
           ref={latestButton}

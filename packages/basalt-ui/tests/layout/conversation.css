@@ -5,3 +5,5 @@
 @source '../../src/ai';
 @source '../../src/content';
 @source '../../src/ui/button.tsx';
+@source '../../src/ui/toolbar.tsx';
+@source '../../src/ui/tooltip.tsx';

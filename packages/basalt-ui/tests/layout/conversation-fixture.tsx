@@ -38,6 +38,11 @@ let open = false
 let place: ConversationPlace | null = null
 let linked: string | undefined
 let version = 0
+let ruled = false
+const tick = (m: Turn) =>
+  m.from === 'user'
+    ? { label: `Turn ${m.id}`, tone: m.id === 'm4' ? ('brand' as const) : undefined }
+    : null
 const listeners = new Set<() => void>()
 const set = (): void => {
   version += 1
@@ -70,6 +75,7 @@ function App() {
           streaming={streaming}
           defaultPlace={place}
           linkedId={linked}
+          ruler={ruled ? tick : undefined}
           onPlaceChange={(next) => (place = next)}
         >
           {render}
@@ -102,6 +108,12 @@ const conv = {
   place: () => place,
   clear: () => {
     items = []
+    set()
+  },
+  /** A ruler on the user turns of the first `count` messages, or of all of them. */
+  rule: (count?: number) => {
+    ruled = true
+    if (count !== undefined) items = items.slice(0, count)
     set()
   },
   link: (id: string) => {
