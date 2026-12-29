@@ -240,7 +240,11 @@
     mask-image: linear-gradient(black calc(100% - 2.5rem), transparent);
     mask-repeat: no-repeat;
     mask-size: 100% calc(100% + 2.5rem);
-    animation: basalt-scroll-more linear both;
+    /* Longhands: a minifier folds the shorthand and the timeline into a value no browser accepts. */
+    animation-name: basalt-scroll-more;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
     animation-timeline: scroll(self);
     animation-range: calc(100% - 2.5rem) 100%;
     scroll-padding-bottom: 2.5rem;

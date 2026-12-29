@@ -31,6 +31,7 @@ const CLASSES = [
   'mesh-field',
   'spotlight',
   'scroll-stagger',
+  'scroll-more',
   'chart-draw',
   'ink-fall',
   'mark-fade',
@@ -187,6 +188,12 @@ describe('the static motion utilities', () => {
       ({ prop, value }) => prop === 'animation-timeline' && value === 'view()',
     )
     expect(scrolled).toHaveLength(2)
+    // `scroll-more`, the fade of a list's bottom edge, rides its own scroll timeline.
+    const faded = declarations.filter(
+      ({ prop, value }) => prop === 'animation-timeline' && value.startsWith('scroll('),
+    )
+    expect(faded).toHaveLength(1)
+    scrolled.push(...faded)
     for (const { path } of scrolled) {
       const own = declarations.filter((d) => d.path.join() === path.join())
       expect(own.map(({ prop }) => prop)).toContain('animation-name')
