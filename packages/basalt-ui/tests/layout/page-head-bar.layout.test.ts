@@ -2,7 +2,8 @@
  * A page head (`PageSummary size="page"`) over a `PageBar` of link tabs, in real Chrome: the strip
  * scrolls inside the page and shows its open link, the bar's `h1` leads the head's `h2`, the rule keeps
  * to the content's width with the open tab's underline on it, and the room under it does not follow
- * the gutter.
+ * the gutter. The same holds with the summary in the app's own box and under an app's own head with
+ * `underHead`; a link's `hint` shows on hover and keyboard focus.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
@@ -38,14 +39,21 @@ beforeAll(async () => {
   )
 })
 
-async function measure(viewport: typeof PHONE, wrapped: boolean) {
+const FORMS = {
+  direct: '[data-slot="page-summary"]',
+  wrapped: '[data-slot="page-main"] > div > [data-slot="page-bar"]',
+  boxed: '[data-testid="head"] > [data-slot="page-summary"]',
+  own: '[data-testid="head"] > h2',
+} as const
+
+async function measure(viewport: typeof PHONE, form: keyof typeof FORMS) {
   const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce')
-  if (wrapped) {
-    await page.raw.evaluate(() => {
-      location.hash = 'wrapped'
-    })
-    await page.raw.waitForSelector('[data-slot="page-main"] > div > [data-slot="page-bar"]')
+  if (form !== 'direct') {
+    await page.raw.evaluate((hash) => {
+      location.hash = hash
+    }, form)
   }
+  await page.raw.waitForSelector(FORMS[form])
   await page.raw.waitForSelector('[data-slot="page-bar"]')
   await page.settle()
   return page.raw.evaluate(() => {
@@ -56,7 +64,7 @@ async function measure(viewport: typeof PHONE, wrapped: boolean) {
     const bar = one('[data-slot="page-bar"]')
     const open = one('[data-slot="tabs-list"] [aria-current="page"]')
     const view = list.getBoundingClientRect()
-    const summary = one('[data-slot="page-summary"]')
+    const summary = one('[data-testid="head"], [data-slot="page-summary"]')
     return {
       pageOverflow: main.scrollWidth - main.clientWidth,
       stripOverflow: list.scrollWidth - list.clientWidth,
@@ -71,10 +79,27 @@ async function measure(viewport: typeof PHONE, wrapped: boolean) {
 }
 
 layout('a page head over a PageBar of link tabs', () => {
-  for (const wrapped of [false, true]) {
-    test(`${wrapped ? 'wrapped' : 'direct'}: scrolls the strip, orders the headings, keeps one room`, async () => {
-      const phone = await measure(PHONE, wrapped)
-      const desktop = await measure(DESKTOP_1440, wrapped)
+  test('a link with a hint shows it on keyboard focus and on hover', async () => {
+    const page = await openFixture(EMPTY_SPEC, DESKTOP_1440, documentPath, 'reduce')
+    const tip = page.raw.locator('[data-name="tooltip"]')
+    const first = page.raw.locator('[data-slot="tabs-list"] a').first()
+    await first.hover()
+    await tip.waitFor()
+    expect(await tip.textContent()).toBe('What has arrived and nobody has read.')
+    await page.raw.mouse.move(0, 0)
+    await tip.waitFor({ state: 'detached' })
+    for (let i = 0; i < 40; i += 1) {
+      await page.raw.keyboard.press('Tab')
+      if (await first.evaluate((node) => node === document.activeElement)) break
+    }
+    await tip.waitFor()
+    expect(await tip.textContent()).toBe('What has arrived and nobody has read.')
+  })
+
+  for (const form of ['direct', 'wrapped', 'boxed', 'own'] as const) {
+    test(`${form}: scrolls the strip, orders the headings, keeps one room`, async () => {
+      const phone = await measure(PHONE, form)
+      const desktop = await measure(DESKTOP_1440, form)
       for (const m of [phone, desktop]) {
         expect(m.pageOverflow).toBe(0)
         expect(m.openShown).toBe(true)

@@ -106,6 +106,11 @@ export type PageLinkTab = PageTabBadge & {
   /** The tab's text, unique in its strip. */
   label: string
   href: LinkHref
+  /**
+   * One sentence about where the tab leads, in a tooltip on hover and keyboard focus. Touch has no
+   * way to it, so it never holds a fact the page needs.
+   */
+  hint?: string
   /** Draws it as the open tab and sets `aria-current="page"`; unset, the router marks the link of the page it is on. */
   current?: boolean
 }
@@ -178,6 +183,12 @@ export type PageBarProps<K extends string = string, L extends string = string> =
   controls?: ControlsSlot
   /** A view switch (`PageTabs`), or one link per route (`PageLinkTabs`). */
   tabs?: PageTabs<K> | PageLinkTabs
+  /**
+   * Gives the band its place under a page head where no `PageSummary size="page"` stands before it:
+   * the app draws its own head there, or nothing while a read loads or after it failed. A
+   * `PageSummary size="page"`, wrapped or not, gives it on its own.
+   */
+  underHead?: boolean | undefined
   /** Before `controls`; below `@wide` it takes a line of its own. */
   search?: PageSearch
   /** After `refresh`, before `settings`; `undefined` draws none (`useTableViews().layout` with one layout). */

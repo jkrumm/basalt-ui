@@ -51,6 +51,7 @@ import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
 import { useSearchHint } from './search-hint'
 import { TabsScroller } from './tabs-scroller'
+import { UNDER_HEAD } from './under-head'
 
 type Parent = NonNullable<PageBarProps['parent']>
 
@@ -481,20 +482,6 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
 }
 
 /**
- * The band under a page head (`PageSummary size="page"`) on a padded page: it is no longer the
- * work surface's first line, so it keeps to the content's width, its tabs are underlined on the rule,
- * and the room under it does not follow the gutter: the page's own gap, or 16 px inside an app's
- * wrapper, where no gap applies.
- */
-const UNDER_HEAD = [
-  '[[data-slot=page]:not([data-fill])_[data-size=page]~&]:mx-0 [[data-slot=page]:not([data-fill])_[data-size=page]~&]:mt-0 [[data-slot=page]:not([data-fill])_[data-size=page]~&]:mb-4 [[data-slot=page]:not([data-fill])_[data-size=page]~&]:px-0',
-  '[[data-slot=page]:not([data-fill])>[data-slot=page-main]>[data-size=page]~&]:mb-0',
-  '[[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-slot=page-bar-tabs]]:-my-2',
-  '[[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:h-[calc(var(--tabs-h)+1rem)] [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:rounded-none [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:border-0 [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:border-b-2 [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:border-transparent [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger]]:bg-transparent',
-  '[[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger][aria-selected=true]]:border-foreground [[data-slot=page]:not([data-fill])_[data-size=page]~&_[data-name=tabs-trigger][aria-current=page]]:border-foreground',
-]
-
-/**
  * The page's band: the title and breadcrumb, then the view row of a list page. On its start the
  * page tabs, each a named view with an optional count and tone dot; on its end, in this order, the
  * search, the controls (the filters), the connection indicator, the refresh button, the layout
@@ -518,8 +505,9 @@ const UNDER_HEAD = [
  * and `actions` end it. Without a shell `title` is the visible `h1`. A band that holds a control
  * or an action is sticky at the nearest scrollport; a band of a title alone scrolls away. It publishes its measured height as `--basalt-page-bar-h`; an empty band renders nothing. `tabs`
  * may be `{ links, label }`, one link per route (`PageLinkTab`), in a `nav` that scrolls, fades and
- * reveals the open one as the tab strip does. Under a `PageSummary size="page"` on a padded `Page`
- * the band keeps to the content's width, underlines its tabs and leaves the same room below at every
+ * reveals the open one as the tab strip does; a link's `hint` is its tooltip. Under a
+ * `PageSummary size="page"` on a padded `Page`, wrapped in the app's own box or not (`underHead`
+ * where no summary is drawn), the band keeps to the content's width, underlines its tabs and leaves the same room below at every
  * gutter; in a shell its off-screen `h1` still comes before the head's `h2`. Else `tabs`
  * is `{ state, label, badges }` of an enum field (a tab strip bound to it; `badges` keyed by value
  * give a tab its count, `attention` and tone) or a `ControlsSlot` for custom content.
@@ -547,6 +535,15 @@ const UNDER_HEAD = [
  *   parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }}
  *   controls={filters([rangeSpec, envSpec])}
  *   refresh={{ scope: 'page', ...freshness.button }}
+ * />
+ *
+ * @example
+ * // Link tabs, one per route, under a page head; `hint` shows on hover and keyboard focus.
+ * // A `PageSummary size="page"` before the bar, in a wrapper or not, gives the band its under-head look.
+ * // Where the app draws its own head there, or nothing while a read loads or fails, set `underHead`.
+ * <PageBar
+ *   underHead={read.isPending}
+ *   tabs={{ label: 'Rooms', links: [{ label: 'Inbox', href: '/inbox', hint: 'What has arrived and nobody has read.' }] }}
  * />
  *
  * @example
@@ -582,6 +579,7 @@ export function PageBar<K extends string = string, L extends string = string>({
   favorite,
   records,
   actions,
+  underHead,
 }: PageBarProps<K, L>): ReactElement | null {
   const context = useContext(PageContext)
   const host = useContext(PageHostContext)
@@ -733,6 +731,8 @@ export function PageBar<K extends string = string, L extends string = string>({
   return (
     <>
       {inShell && !named && hidden}
+      {/* Stands for the head `UNDER_HEAD` looks for; `hidden` takes no room and no gap. */}
+      {underHead === true && <span hidden data-size="page" />}
       <div
         ref={attach}
         data-slot="page-bar"
