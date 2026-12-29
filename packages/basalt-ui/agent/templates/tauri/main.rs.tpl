@@ -14,6 +14,54 @@ mod share;
 
 use tauri::Manager;
 
+/// One route change of the tour: the link after the current page's, so a step never stays where it is.
+#[cfg(debug_assertions)]
+const TOUR_STEP: &str = r#"(() => {
+  const links = [...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href'))
+  const routes = [...new Set(['/', ...links])]
+  if (routes.length < 2) routes.push('/__tour__')
+  const at = routes.indexOf(location.pathname + location.search)
+  const to = routes[(at + 1) % routes.length]
+  const link = document.querySelector(`a[href="${to}"]`)
+  if (link) link.click()
+  else {
+    history.pushState({}, '', to)
+    dispatchEvent(new PopStateEvent('popstate'))
+  }
+})()"#;
+
+/// `APP_TOUR=30` walks the routes that many times and prints visit 5 and the last one, then waits:
+/// `memory-visits.sh` reads the app's memory at both. Debug builds only.
+#[cfg(debug_assertions)]
+fn tour<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
+    use std::{thread, time::Duration};
+    let Some(visits) = std::env::var("APP_TOUR").ok().and_then(|v| v.parse::<usize>().ok()) else {
+        return;
+    };
+    thread::spawn(move || {
+        // The frontend loads and mounts.
+        thread::sleep(Duration::from_secs(3));
+        let route = || app.get_webview_window("main").and_then(|window| window.url().ok());
+        for visit in 1..=visits {
+            let before = route();
+            if let Some(window) = app.get_webview_window("main") {
+                // A step that fails shows below, as a route that stayed.
+                let _ = window.eval(TOUR_STEP);
+            }
+            thread::sleep(Duration::from_millis(500));
+            if before.is_none() || route() == before {
+                eprintln!("tour: visit {visit} changed no route");
+            }
+            if visit == 5 || visit == visits {
+                // Let what the visit freed go before the reading, and hold still while it is taken.
+                thread::sleep(Duration::from_secs(5));
+                eprintln!("tour: visit {visit}");
+                thread::sleep(Duration::from_secs(5));
+            }
+        }
+    });
+}
+
 // CEF starts its helper processes through this binary; with both features on, CEF wins.
 #[cfg_attr(feature = "cef", tauri_runtime_cef::cef_entry_point)]
 fn main() {
@@ -39,6 +87,11 @@ fn main() {
     } else {
         builder
     };
+    #[cfg(debug_assertions)]
+    let builder = builder.setup(|app| {
+        tour(app.handle().clone());
+        Ok(())
+    });
     builder
         .invoke_handler(tauri::generate_handler![
             #[cfg(target_os = "macos")]
