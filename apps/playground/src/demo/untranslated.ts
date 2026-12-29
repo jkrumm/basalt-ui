@@ -120,3 +120,31 @@ export const PRICE_UNIT = '€/kWh'
 /** The two invented model lines of the `/charts` scatter. */
 export const ATLAS = 'Atlas'
 export const NOVA = 'Nova'
+
+/** Fixture records of the flat row scenario: an invented factory's changes. */
+export const FLAT_ROWS = {
+  names: [
+    'Mailbox filter',
+    'Drafts have their own tab',
+    'A long name that takes the whole row when nothing else asks for the room beside it',
+    'Search finds a sender',
+    'The rail keeps its order',
+  ],
+  products: ['Argo', 'Rollhook', 'Basalt'],
+  seat: 'Sonnet, medium',
+  writes: 'Writes the test for two filters',
+  waits: 'Waits for the machine',
+  building: 'building',
+  stuck: 'stuck',
+  pace: 'Time taken against the usual 20 minutes',
+  broken: 'broken',
+  fault: 'Argo does not answer',
+  since: 'Since 12:41.',
+  goBack: 'Go back',
+  groupBuilding: 'Building',
+  groupChecking: 'Checking',
+  groupAside: 'Set aside',
+  empty: 'Nothing is yours.',
+  actStop: 'Stop',
+  actNext: 'Build it next',
+} as const

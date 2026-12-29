@@ -344,6 +344,10 @@ msgstr "Range"
 msgid "Profile, notifications and billing, each at its own address."
 msgstr "Profile, notifications and billing, each at its own address."
 
+#: src/scenarios/flat-rows/FlatRowsScenario.tsx
+msgid "Flat rows"
+msgstr "Flat rows"
+
 #: src/demo/kit-marks.ts
 msgid "At risk"
 msgstr "At risk"
@@ -1376,6 +1380,10 @@ msgstr "Invoice"
 msgid "Fades replace slides and zooms."
 msgstr "Fades replace slides and zooms."
 
+#: src/scenarios/scenario-info.ts
+msgid "Lists without a card, with group heads, a fault, an empty line and loading rows."
+msgstr "Lists without a card, with group heads, a fault, an empty line and loading rows."
+
 #: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "Floor price"
@@ -1803,6 +1811,10 @@ msgstr "Ship, watch, roll back"
 #: src/routes/settings.tsx
 msgid "What leaves the workspace."
 msgstr "What leaves the workspace."
+
+#: src/scenarios/scenario-info.ts
+msgid "Flat rows: one row in three heights"
+msgstr "Flat rows: one row in three heights"
 
 #: src/routes/cards.tsx
 msgid "Services healthy"

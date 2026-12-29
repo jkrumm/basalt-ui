@@ -344,6 +344,10 @@ msgstr "Plage"
 msgid "Profile, notifications and billing, each at its own address."
 msgstr "Profil, notifications et facturation, chacun à sa propre adresse."
 
+#: src/scenarios/flat-rows/FlatRowsScenario.tsx
+msgid "Flat rows"
+msgstr "Lignes à plat"
+
 #: src/demo/kit-marks.ts
 msgid "At risk"
 msgstr "À risque"
@@ -1376,6 +1380,10 @@ msgstr "Facture"
 msgid "Fades replace slides and zooms."
 msgstr "Les fondus remplacent les glissements et les zooms."
 
+#: src/scenarios/scenario-info.ts
+msgid "Lists without a card, with group heads, a fault, an empty line and loading rows."
+msgstr "Des listes sans carte, avec en-têtes de groupe, une panne, une ligne vide et des lignes en chargement."
+
 #: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "Prix plancher"
@@ -1803,6 +1811,10 @@ msgstr "Livrer, surveiller, revenir en arrière"
 #: src/routes/settings.tsx
 msgid "What leaves the workspace."
 msgstr "Ce qui sort de l’espace de travail."
+
+#: src/scenarios/scenario-info.ts
+msgid "Flat rows: one row in three heights"
+msgstr "Lignes à plat : une ligne en trois hauteurs"
 
 #: src/routes/cards.tsx
 msgid "Services healthy"

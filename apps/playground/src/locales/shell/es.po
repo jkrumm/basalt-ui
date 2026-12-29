@@ -344,6 +344,10 @@ msgstr "Rango"
 msgid "Profile, notifications and billing, each at its own address."
 msgstr "Perfil, notificaciones y facturación, cada una en su propia dirección."
 
+#: src/scenarios/flat-rows/FlatRowsScenario.tsx
+msgid "Flat rows"
+msgstr "Filas planas"
+
 #: src/demo/kit-marks.ts
 msgid "At risk"
 msgstr "En riesgo"
@@ -1376,6 +1380,10 @@ msgstr "Factura"
 msgid "Fades replace slides and zooms."
 msgstr "Los fundidos sustituyen a las diapositivas y los zooms."
 
+#: src/scenarios/scenario-info.ts
+msgid "Lists without a card, with group heads, a fault, an empty line and loading rows."
+msgstr "Listas sin tarjeta, con encabezados de grupo, un fallo, una línea vacía y filas en carga."
+
 #: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "Precio mínimo"
@@ -1803,6 +1811,10 @@ msgstr "Publicar, vigilar, revertir"
 #: src/routes/settings.tsx
 msgid "What leaves the workspace."
 msgstr "Qué sale del espacio de trabajo."
+
+#: src/scenarios/scenario-info.ts
+msgid "Flat rows: one row in three heights"
+msgstr "Filas planas: una fila en tres alturas"
 
 #: src/routes/cards.tsx
 msgid "Services healthy"

@@ -344,6 +344,10 @@ msgstr "范围"
 msgid "Profile, notifications and billing, each at its own address."
 msgstr "个人资料、通知和账单，各自有独立地址。"
 
+#: src/scenarios/flat-rows/FlatRowsScenario.tsx
+msgid "Flat rows"
+msgstr "扁平行"
+
 #: src/demo/kit-marks.ts
 msgid "At risk"
 msgstr "有风险"
@@ -1376,6 +1380,10 @@ msgstr "发票"
 msgid "Fades replace slides and zooms."
 msgstr "淡入淡出替代滑动与缩放。"
 
+#: src/scenarios/scenario-info.ts
+msgid "Lists without a card, with group heads, a fault, an empty line and loading rows."
+msgstr "无卡片的列表，带分组标题、故障行、空行和加载中的行。"
+
 #: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "底价"
@@ -1803,6 +1811,10 @@ msgstr "发布、观察、回滚"
 #: src/routes/settings.tsx
 msgid "What leaves the workspace."
 msgstr "离开工作区的内容。"
+
+#: src/scenarios/scenario-info.ts
+msgid "Flat rows: one row in three heights"
+msgstr "扁平行：一种行，三种高度"
 
 #: src/routes/cards.tsx
 msgid "Services healthy"

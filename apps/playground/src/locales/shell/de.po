@@ -344,6 +344,10 @@ msgstr "Zeitraum"
 msgid "Profile, notifications and billing, each at its own address."
 msgstr "Profil, Benachrichtigungen und Abrechnung, je unter eigener Adresse."
 
+#: src/scenarios/flat-rows/FlatRowsScenario.tsx
+msgid "Flat rows"
+msgstr "Flache Zeilen"
+
 #: src/demo/kit-marks.ts
 msgid "At risk"
 msgstr "Gefährdet"
@@ -1376,6 +1380,10 @@ msgstr "Rechnung"
 msgid "Fades replace slides and zooms."
 msgstr "Überblendungen ersetzen Schieben und Zoomen."
 
+#: src/scenarios/scenario-info.ts
+msgid "Lists without a card, with group heads, a fault, an empty line and loading rows."
+msgstr "Listen ohne Karte, mit Gruppenköpfen, einer Störung, einer Leerzeile und ladenden Zeilen."
+
 #: src/demo/all-pages.ts
 msgid "Floor price"
 msgstr "Mindestpreis"
@@ -1803,6 +1811,10 @@ msgstr "Ausliefern, beobachten, zurückrollen"
 #: src/routes/settings.tsx
 msgid "What leaves the workspace."
 msgstr "Was den Arbeitsbereich verlässt."
+
+#: src/scenarios/scenario-info.ts
+msgid "Flat rows: one row in three heights"
+msgstr "Flache Zeilen: eine Zeile in drei Höhen"
 
 #: src/routes/cards.tsx
 msgid "Services healthy"
