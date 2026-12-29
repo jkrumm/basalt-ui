@@ -1,0 +1,15 @@
+/** What `--tauri` installs, and whether `src-tauri/` is `init`'s to write. Apart from tauri.ts, so steps.ts imports no cycle. */
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+import { resolveAppDir } from '../project'
+
+/** The exact CLI pin. npm `latest` is Tauri 2, so the version is always named. */
+export const TAURI_CLI = { name: '@tauri-apps/cli', version: '3.0.0-alpha.7' } as const
+
+/** True while the app has no `src-tauri/`. One that exists, whatever it holds, is the app's own. */
+export function ownsTauri(ctx: { root: string; args: { tauri?: boolean } }): boolean {
+  if (ctx.args.tauri !== true) return false
+  const app = resolveAppDir(ctx.root)
+  return !('error' in app) && !existsSync(resolve(app.dir, 'src-tauri'))
+}

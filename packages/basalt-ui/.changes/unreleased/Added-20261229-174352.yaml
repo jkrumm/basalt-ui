@@ -1,0 +1,5 @@
+kind: Added
+body: init --profile app --tauri writes a Tauri 3 desktop shell to src-tauri, wry by default and CEF through the tauri:dev:cef and tauri:build:cef scripts.
+time: 2026-12-29T17:43:52.046805+01:00
+custom:
+    Issues: "12888"
