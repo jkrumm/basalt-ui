@@ -210,13 +210,49 @@ describe('onShow', () => {
 })
 
 describe('key', () => {
-  test('a re-emit with the same key closes the earlier toast and shows the new one', () => {
+  test('a re-emit with the same key keeps the id and closes nothing', () => {
     const h = host()
     const first = notify('error', { message: 'Sync failed', key: 'sync' })
     const second = notify('error', { message: 'Sync failed: offline', key: 'sync' })
-    expect(second).not.toBe(first)
-    expect(h.closed).toEqual([first])
-    expect(h.entries.map((e) => e.id)).toEqual([first, second])
+    expect(second).toBe(first)
+    expect(h.closed).toEqual([])
+    expect(h.entries.map((e) => e.message)).toEqual(['Sync failed', 'Sync failed: offline'])
+  })
+
+  test('the earlier text shows again after an update inside the dedup window', () => {
+    const h = host()
+    notify('info', { message: 'a', key: 'k' })
+    notify('info', { message: 'b', key: 'k' })
+    notify('info', { message: 'a', key: 'k' })
+    expect(h.entries.map((e) => e.message)).toEqual(['a', 'b', 'a'])
+  })
+
+  test('an update without undo drops the earlier revert', () => {
+    let runs = 0
+    host()
+    const id = notify('info', {
+      message: 'Sending',
+      key: 'send',
+      undo: { revert: () => void (runs += 1) },
+    })
+    notify('success', { message: 'Sent', key: 'send' })
+    expect(notify.undo(id)).toBe(false)
+    expect(runs).toBe(0)
+  })
+
+  test('a revert that reports under the same key is shown after the close', () => {
+    const log: string[] = []
+    connectNotifyHost({
+      add: (e) => log.push(e.message),
+      close: () => log.push('close'),
+    })
+    const id = notify('info', {
+      message: 'Sending',
+      key: 'send',
+      undo: { revert: () => void notify('info', { message: 'Cancelled', key: 'send' }) },
+    })
+    notify.undo(id)
+    expect(log).toEqual(['Sending', 'close', 'Cancelled'])
   })
 
   test('different keys, or no key, stack', () => {

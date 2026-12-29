@@ -45,8 +45,10 @@ export type NotificationPayload = {
   details?: readonly string[]
   /**
    * Names the event this notification reports (`'sync-failed'`). A later `notify` with the same key
-   * replaces the earlier one: its toast closes, and `onShow` sees the key so an inbox keeps one
-   * entry per key. `notify.dismiss(key)` retracts it when a later event makes it moot.
+   * updates the earlier one: the id stays, and an open toast changes in place (no close and reopen)
+   * to exactly the new payload, is announced again and restarts its timer and Undo window.
+   * `onShow` sees the key so an inbox keeps one entry per key. `notify.dismiss(key)` retracts it
+   * when a later event makes it moot.
    */
   key?: string
 }
@@ -73,6 +75,7 @@ export type NotifyEntry = {
 
 /** The host's side of the queue. `ToastHost` connects one on mount. */
 export type NotifySink = {
+  /** Shows the entry; an `id` that is still shown is updated in place. */
   add(entry: NotifyEntry): void
   close(id: string): void
 }
@@ -131,14 +134,19 @@ function deliver(entry: NotifyEntry, payload: NotificationPayload): void {
   }
 }
 
+/** Drop what is remembered about a notification: its dedup entries, revert and payload. */
+function forget(id: string): void {
+  for (const [dedup, entry] of recent) if (entry.id === id) recent.delete(dedup)
+  live.delete(id)
+  payloads.delete(id)
+}
+
 /** Close or unqueue the notification that owns `key`; true when there was one. */
 function retire(key: string): boolean {
   const id = keyed.get(key)
   if (id === undefined) return false
   keyed.delete(key)
-  for (const [dedup, entry] of recent) if (entry.id === id) recent.delete(dedup)
-  live.delete(id)
-  payloads.delete(id)
+  forget(id)
   if (pending.some((e) => e.id === id)) pending = pending.filter((e) => e.id !== id)
   else sink?.close(id)
   return true
@@ -159,8 +167,8 @@ function armNoHostWarning(): void {
 /**
  * Show a toast. Returns its id. Errors stay until dismissed; every other kind closes after 5 s; an
  * explicit `autoClose` under 5000 is raised to 5000. An identical payload within 1,500 ms returns
- * the first toast's id and shows nothing new. A `key` makes a re-emit replace the earlier toast of
- * that key instead of stacking beside it. `undo` offers Undo, which inverts the change; `action` adds
+ * the first toast's id and shows nothing new. A `key` makes a re-emit update the earlier toast of
+ * that key in place, under the same id, instead of stacking beside it. `undo` offers Undo, which inverts the change; `action` adds
  * one more button beside it for a follow-up (`run` fires at most once, the toast closes after it).
  *
  * @useWhen a result needs a short, passing note the user can ignore
@@ -171,6 +179,8 @@ function armNoHostWarning(): void {
  * notify('success', { message: 'Saved' })
  * notify('error', { message: 'Upload failed', title: 'photo.jpg' })
  * notify('error', { message: 'Sync failed', key: 'sync' })
+ * notify('info', { message: 'Sending…', key: 'send', autoClose: false, undo: { revert: cancel } })
+ * notify('success', { message: 'Sent', key: 'send' })
  * notify('info', { message: 'Category set', action: { label: 'Always for Rewe', run: () => saveRule() } })
  * notify('error', { title: 'TV off failed', message: 'soundbar.off: no IR answer', details: ['tv.off: ok', 'soundbar.off: no IR answer'] })
  */
@@ -182,9 +192,9 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
     payload.undo === undefined && payload.action === undefined ? recent.get(key) : undefined
   if (last !== undefined && now - last.at < NOTIFY_DEDUP_MS) return last.id
 
-  if (payload.key !== undefined) retire(payload.key)
-  sequence += 1
-  const id = `basalt-notify-${sequence}`
+  const held = payload.key === undefined ? undefined : keyed.get(payload.key)
+  if (held !== undefined) forget(held)
+  const id = held ?? `basalt-notify-${++sequence}`
   if (payload.key !== undefined) keyed.set(payload.key, id)
   recent.set(key, { id, at: now })
   if (recent.size > NOTIFY_QUEUE_CAP) {
@@ -238,7 +248,9 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
       : { action: { label: action.label, run: runAction } }),
   }
 
-  if (sink === undefined) {
+  const queuedAt = pending.findIndex((e) => e.id === id)
+  if (queuedAt !== -1) pending[queuedAt] = entry
+  else if (sink === undefined) {
     pending.push(entry)
     if (pending.length > NOTIFY_QUEUE_CAP) {
       const dropped = pending.shift()
@@ -267,12 +279,12 @@ export function notify(kind: NotifyKind, payload: NotificationPayload): string {
 notify.undo = function undo(id: string): boolean {
   const state = live.get(id)
   if (state?.revert === undefined || state.done()) return false
-  const wasPending = pending.some((e) => e.id === id)
-  state.revert()
-  if (wasPending) {
+  // Closed before the revert runs: a `notify` under the same key from inside it must survive.
+  if (pending.some((e) => e.id === id)) {
     pending = pending.filter((e) => e.id !== id)
     payloads.delete(id)
   } else sink?.close(id)
+  state.revert()
   return true
 }
 

@@ -71,6 +71,62 @@ describe('ToastHost', () => {
     expect(runs).toBe(1)
   })
 
+  test('a re-notify under the same key updates the open toast in place', async () => {
+    render(<ToastHost />)
+    await act(async () => {
+      notify('info', {
+        title: 'Mail',
+        message: 'Sending',
+        key: 'send',
+        autoClose: false,
+        undo: { revert: () => {} },
+      })
+    })
+    const toast = toasts()[0]
+    const undo = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Undo')
+    await act(async () => {
+      notify('info', {
+        title: 'Mail',
+        message: 'Sending, 7 s',
+        key: 'send',
+        autoClose: false,
+        undo: { revert: () => {} },
+      })
+    })
+    expect(toasts()).toHaveLength(1)
+    expect(toasts()[0]).toBe(toast!)
+    expect(toast?.textContent).toContain('Sending, 7 s')
+    expect([...document.querySelectorAll('button')]).toContain(undo!)
+    await act(async () => {
+      notify('success', { message: 'Sent', key: 'send' })
+    })
+    expect(toasts()).toHaveLength(1)
+    expect(toasts()[0]).toBe(toast!)
+    expect(toast?.textContent).toContain('Sent')
+    expect(toast?.textContent).not.toContain('Sending')
+    expect(toast?.textContent).not.toContain('Undo')
+    expect(toast?.querySelector('[data-slot="toast-description"]')).toBeNull()
+    expect(toast?.className).toContain('before:bg-good')
+  })
+
+  test('a notify from inside the Undo click stays on screen', async () => {
+    render(<ToastHost />)
+    await act(async () => {
+      notify('info', {
+        message: 'Sending',
+        key: 'send',
+        undo: { revert: () => void notify('info', { message: 'Cancelled', key: 'send' }) },
+      })
+    })
+    const undo = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Undo')
+    await act(async () => {
+      fireEvent.click(undo!)
+    })
+    await settle()
+    expect(toasts()).toHaveLength(1)
+    expect(toasts()[0]?.textContent).toContain('Cancelled')
+  })
+
   test('an action button shows beside Undo; a click runs it once and closes the toast', async () => {
     let runs = 0
     let reverts = 0

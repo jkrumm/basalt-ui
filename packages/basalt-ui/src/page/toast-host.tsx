@@ -76,7 +76,8 @@ export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactE
         priority: entry.priority === 'high' ? 'assertive' : 'polite',
         duration: timeout === 0 ? Number.POSITIVE_INFINITY : timeout,
         title: entry.title ?? entry.message,
-        ...(entry.title === undefined ? {} : { description: entry.message }),
+        // Always set: an update keeps every field it is not given.
+        description: entry.title === undefined ? undefined : entry.message,
         data,
       })
     }
@@ -113,8 +114,9 @@ export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactE
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        revert()
+                        // Closed first: a `notify` under the same key from `revert` must survive.
                         toaster.dismiss(toast.id)
+                        revert()
                       }}
                     >
                       {t('toast.undo')}
@@ -125,8 +127,8 @@ export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactE
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        action.run()
                         toaster.dismiss(toast.id)
+                        action.run()
                       }}
                     >
                       {action.label}
