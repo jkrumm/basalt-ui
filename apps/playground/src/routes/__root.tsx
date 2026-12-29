@@ -61,6 +61,9 @@ const TOP_LAYOUT_PATH = '/kit/top-layout'
 /** The page with a writing box at its foot: its toasts stand centred above the box. */
 const CHAT_FOOT_PATH = '/kit/chat-foot'
 
+/** The fixture page of the shell's `roomy` spacing (`routes/kit/roomy.tsx`). */
+const ROOMY_PATH = '/kit/roomy'
+
 /** The app's data connection, read where it renders so the strip re-renders alone. */
 function ConnectionStatus(): ReactElement {
   return <ConnectionIndicator connection={useConnection()} />
@@ -118,6 +121,7 @@ function RootLayout() {
   // The top-layout fixture: the same nav drawn in the header, for as long as its page is open.
   const top = useRouterState({ select: (s) => s.location.pathname === TOP_LAYOUT_PATH })
   const chatFoot = useRouterState({ select: (s) => s.location.pathname === CHAT_FOOT_PATH })
+  const roomy = useRouterState({ select: (s) => s.location.pathname === ROOMY_PATH })
   const [paletteOpen, setPaletteOpen] = useState(false)
   // a page that shows how the palette presents itself asks the one palette to open
   useEffect(() => onPaletteRequest(() => setPaletteOpen(true)), [])
@@ -146,6 +150,7 @@ function RootLayout() {
       brand={{ name: BRAND, logo: BasaltMark }}
       badges={BADGES}
       {...(top && { layout: 'top' as const })}
+      roomy={roomy}
       search={{ onOpen: () => setPaletteOpen(true) }}
       globalActions={globalActions(t)}
       settings={{

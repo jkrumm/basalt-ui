@@ -2406,6 +2406,10 @@ msgstr "{scope} 没有{outcomeWord}的部署。清除筛选条件即可查看其
 msgid "Status"
 msgstr "状态"
 
+#: src/demo/all-pages.ts
+msgid "Roomy page"
+msgstr "宽松页面"
+
 #: src/routes/cycle/shell-6/services.tsx
 msgid "No service has the id \"{id}\"."
 msgstr "没有 ID 为“{id}”的服务。"
@@ -2724,6 +2728,10 @@ msgstr "过去90天"
 #: src/routes/settings.tsx
 msgid "Activity"
 msgstr "活动"
+
+#: src/demo/all-pages.ts
+msgid "A page head, ruled sections and an 8 to 4 split with more room."
+msgstr "页面标题、分隔的版块和 8 比 4 分栏，留白更多。"
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Peak tide"
