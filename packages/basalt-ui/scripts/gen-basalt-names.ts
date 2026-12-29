@@ -93,6 +93,7 @@ const PART_ONLY_FAMILIES: ReadonlySet<string> = new Set([
   'beam',
   'chrome',
   'light',
+  'message',
   'page',
   'phone',
   'shell',

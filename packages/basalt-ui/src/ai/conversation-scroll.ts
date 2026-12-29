@@ -7,6 +7,37 @@
 /** A message and how far its top is above the top of the view, in px; negative is below the top. */
 export type ConversationPlace = { id: string; offset: number }
 
+/** Marks a row that may be skipped out of view: it has had its real size. */
+export const SIZED = 'data-sized'
+
+let leaving: IntersectionObserver | undefined
+
+/**
+ * Lets `row` be skipped once it has been laid out and is out of view, counting with the height it
+ * had. Skipped before, it would count with a guess and the scroll height would jump as the reader
+ * scrolls. A row in view is left alone: switching it there would save nothing and move what he reads.
+ */
+export function skipWhenOut(row: HTMLElement): () => void {
+  leaving ??= new IntersectionObserver((entries, observer) => {
+    // Every height is read before the first style is written.
+    const out = entries
+      .filter((entry) => !entry.isIntersecting && entry.boundingClientRect.height > 0)
+      .map(({ target, boundingClientRect }) => {
+        const { paddingTop, paddingBottom } = getComputedStyle(target)
+        const height =
+          boundingClientRect.height - parseFloat(paddingTop) - parseFloat(paddingBottom)
+        return { node: target as HTMLElement, height }
+      })
+    for (const { node, height } of out) {
+      observer.unobserve(node)
+      node.style.setProperty('--basalt-message-size', `${height}px`)
+      node.setAttribute(SIZED, '')
+    }
+  })
+  leaving.observe(row)
+  return () => leaving?.unobserve(row)
+}
+
 /** The elements at the top of the view, deepest first, each with its distance from that edge. */
 export type Held = readonly { node: Element; top: number }[]
 
