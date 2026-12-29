@@ -791,6 +791,10 @@ msgstr "Dépenses"
 msgid "5 exhausted"
 msgstr "5 épuisés"
 
+#: src/routes/kit/-belt-data.ts
+msgid "The same changes in a table"
+msgstr "Les mêmes changements en tableau"
+
 #: src/routes/kit/overlays.tsx
 #: src/routes/kit/panel-rail.tsx
 msgid "Panels"
@@ -1346,6 +1350,7 @@ msgstr "{days, plural, one {# jour} other {# jours}}"
 msgid "Low"
 msgstr "Faible"
 
+#: src/routes/kit/-belt-data.ts
 #: src/routes/kit/acts.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Change"
