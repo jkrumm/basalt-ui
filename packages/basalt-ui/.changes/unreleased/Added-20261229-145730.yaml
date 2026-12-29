@@ -1,5 +1,0 @@
-kind: Added
-body: "`tokens:css --format dtcg` now exports enough to draw borders, hover, selection and type weight natively: alpha colors for hairline, input, hover, selected, scrim, scrim-wash, grid, crosshair and status tints, plus font weights and tracking (an em-factor number)."
-time: 2026-12-29T14:57:30.204538+01:00
-custom:
-    Issues: "12847"

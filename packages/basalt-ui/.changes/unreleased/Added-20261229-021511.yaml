@@ -1,5 +1,0 @@
-kind: Added
-body: "A time or number x takes `x.end`: bars fill their slot, so a part hour is as wide as it is long, lines are steps, a series takes `now`, a line `behind` and a bar `foot`, and `tooltip.at: 'marks'` writes each series' value on its own mark at the pointer in place of the box."
-time: 2026-12-29T02:15:11.604157+01:00
-custom:
-    Issues: "12653"

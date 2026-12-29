@@ -1,5 +1,0 @@
-kind: Added
-body: "After a failed refresh, `DataPanel`, `ChartCard` and `StatCard` keep the body and show the data's age and the cause in the title row, at the ready height. `phase` takes `{ tag: 'stale', dataAt, message }`; a failed query refetch fills both."
-time: 2026-12-29T11:37:27.813801+01:00
-custom:
-    Issues: "12809"

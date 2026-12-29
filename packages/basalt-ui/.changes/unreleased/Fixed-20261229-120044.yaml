@@ -1,5 +1,0 @@
-kind: Fixed
-body: A Sheet opened by a pointer takes focus itself, so no control draws a focus ring; opened by a key it focuses its first control, and initialFocus still names a field that should always take it.
-time: 2026-12-29T12:00:44.31857+01:00
-custom:
-    Issues: "12821"

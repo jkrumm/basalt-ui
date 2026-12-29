@@ -1,5 +1,0 @@
-kind: Fixed
-body: A flat RowList row of 72 px wraps a name with labelLines onto two lines, a value wider than 56 px takes its room from the name, an act button is named with its row and valueTooltip is drawn.
-time: 2026-12-29T14:27:38.120389+01:00
-custom:
-    Issues: "12829"

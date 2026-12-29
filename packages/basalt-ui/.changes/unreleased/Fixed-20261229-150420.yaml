@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A folded `Composer` takes a tap on its whole height: the text box is 44 px tall, where only its 24 px line answered before.'
-time: 2026-12-29T15:04:20.362367+01:00
-custom:
-    Issues: "12860"

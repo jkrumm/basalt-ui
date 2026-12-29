@@ -1,5 +1,0 @@
-kind: Added
-body: PageBar tabs can be links, one per page, that scroll like view tabs and mark the open page. Under a page head the bar keeps to the content width, underlines its tabs and leaves the same room below on every screen.
-time: 2026-12-29T10:01:06.960564+01:00
-custom:
-    Issues: "12788"

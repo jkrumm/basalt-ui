@@ -1,5 +1,0 @@
-kind: Added
-body: '`Conversation` takes `ruler`: a tick beside a wide conversation for each message you mark, dark for the one being read, tinted where you set a tone, and a press goes to it.'
-time: 2026-12-29T15:30:00+01:00
-custom:
-    Issues: "12861"

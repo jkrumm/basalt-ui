@@ -1,5 +1,0 @@
-kind: Added
-body: 'A flat RowList item takes a change id and a DataTable takes getChangeId: the row lights with every ChangeMark of that change, under the pointer and the keyboard.'
-time: 2026-12-29T12:09:18.266038+01:00
-custom:
-    Issues: "12822"

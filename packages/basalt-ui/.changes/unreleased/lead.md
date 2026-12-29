@@ -1,1 +1,0 @@
-A chart over time can now draw bars as wide as the time they cover and write each value on its own mark at the pointer. A card whose refresh failed keeps what it showed and says how old it is, and a page bar's tabs can be links.

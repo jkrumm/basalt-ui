@@ -1,5 +1,0 @@
-kind: Added
-body: "Apps can now keep what a person types into `QuestionCard`'s own-words field across reloads and unmounts, using the optional `defaultOwnText` and `onDraftChange` props. Your app stores the words per `matterId`, and restored words are chosen as the answer. Without the props, nothing changes."
-time: 2026-12-29T14:49:00.320737+01:00
-custom:
-    Issues: "12836"
