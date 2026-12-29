@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, sep } from 'node:path'
 
 const MAX_ROUTE_FILES = 12
-const MAX_DEMO_LINES = 10_000
+// 10_150 since `Strips`: a new chart kind gets its card on the Charts page.
+const MAX_DEMO_LINES = 10_150
 
 const filesUnder = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

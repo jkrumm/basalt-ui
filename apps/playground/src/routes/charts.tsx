@@ -45,6 +45,7 @@ import { FocusScopeSection } from '../demo/charts/focus-scope'
 import { IntervalTrackSection } from '../demo/charts/interval-track'
 import { ModelScatter } from '../demo/charts/scatter'
 import { SmallMarks } from '../demo/charts/small-marks'
+import { StripsSection } from '../demo/charts/strips'
 import { UptimeStrip } from '../demo/charts/band-strip'
 
 type Translate = ReturnType<typeof useLingui>['t']
@@ -518,6 +519,7 @@ function ChartsRoute(): ReactElement {
       <ModelScatter />
       <UptimeStrip />
       <IntervalTrackSection />
+      <StripsSection />
       <FocusScopeSection />
       <SmallMarks />
       <DenseRequests />

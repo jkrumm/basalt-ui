@@ -93,6 +93,10 @@ msgstr "No"
 msgid "When"
 msgstr "Cuándo"
 
+#: src/demo/charts/strips.tsx
+msgid "A dot per change"
+msgstr "Un punto por cambio"
+
 #: src/demo/charts/small-marks.tsx
 msgid "10 of 30 accounts show high intent"
 msgstr "10 de 30 cuentas muestran intención alta"
@@ -232,6 +236,10 @@ msgstr "Cargado"
 msgid "Custom"
 msgstr "Personalizado"
 
+#: src/demo/charts/strips.tsx
+msgid "Agents"
+msgstr "Agentes"
+
 #. placeholder {0}: j.name
 #: src/demo/charts/small-marks.tsx
 msgid "{0}: {summary}"
@@ -278,6 +286,10 @@ msgstr "¿Voy bien para llegar a {WEIGHT_TARGET} kg?"
 #: src/demo/charts/small-marks.tsx
 msgid "Medium"
 msgstr "Media"
+
+#: src/demo/charts/strips.tsx
+msgid "Changes per day"
+msgstr "Cambios por día"
 
 #: src/demo/charts/small-marks.tsx
 msgid "Success, 24 h"
@@ -561,6 +573,10 @@ msgstr "Día"
 msgid "{left} kg to go"
 msgstr "Faltan {left} kg"
 
+#: src/demo/charts/strips.tsx
+msgid "{n} d"
+msgstr "{n} d"
+
 #: src/routes/table.tsx
 msgid "Month"
 msgstr "Mes"
@@ -696,6 +712,10 @@ msgstr "Fase"
 msgid "0 is a bottom, 100 a top"
 msgstr "0 es un fondo, 100 un máximo"
 
+#: src/demo/charts/strips.tsx
+msgid "Who sees it"
+msgstr "Quién lo ve"
+
 #: src/demo/charts/small-marks.tsx
 msgid "Job"
 msgstr "Trabajo"
@@ -725,6 +745,10 @@ msgstr "De la pregunta a los fotogramas, en cuatro pasos."
 #: src/routes/kit/dashboard.tsx
 msgid "{score} of 100"
 msgstr "{score} de 100"
+
+#: src/demo/charts/strips.tsx
+msgid "You"
+msgstr "Tú"
 
 #: src/routes/table.tsx
 msgid "Settled"
@@ -820,6 +844,10 @@ msgstr "Tasa de éxito"
 msgid "latency against error rate, one dot per request"
 msgstr "latencia frente a tasa de error, un punto por solicitud"
 
+#: src/demo/charts/strips.tsx
+msgid "Changes shipped each day, what a person sees over the line and the rest under it"
+msgstr "Cambios publicados cada día: lo que ve una persona sobre la línea y el resto debajo"
+
 #: src/demo/charts/bars-by-series.tsx
 msgid "Requests by kind; a kind stands for the model tried first"
 msgstr "Solicitudes por tipo; un tipo representa el modelo intentado primero"
@@ -827,6 +855,14 @@ msgstr "Solicitudes por tipo; un tipo representa el modelo intentado primero"
 #: src/demo/charts/small-marks.tsx
 msgid "7 of 24 hours below"
 msgstr "7 de 24 horas por debajo"
+
+#: src/demo/charts/strips.tsx
+msgid "{n} h"
+msgstr "{n} h"
+
+#: src/demo/charts/strips.tsx
+msgid "Others"
+msgstr "Otros"
 
 #: src/routes/charts.tsx
 msgid "Open the dashboard"
@@ -945,6 +981,10 @@ msgstr "Propuesta"
 msgid "Board"
 msgstr "Tablero"
 
+#: src/demo/charts/strips.tsx
+msgid "{n} min"
+msgstr "{n} min"
+
 #. placeholder {0}: h.fallbacks
 #. placeholder {1}: h.requests
 #: src/demo/charts/bars-by-series.tsx
@@ -967,6 +1007,10 @@ msgstr "Registros, 7 días"
 msgid "Booked"
 msgstr "Contabilizado"
 
+#: src/demo/charts/strips.tsx
+msgid "Time from filed to live for each product, on a logarithmic axis"
+msgstr "Tiempo desde el registro hasta producción de cada producto, en un eje logarítmico"
+
 #: src/routes/kit/states.tsx
 #: src/routes/table.tsx
 msgid "State"
@@ -987,6 +1031,11 @@ msgstr "Margen, ingresos, devoluciones"
 #: src/routes/kit/dashboard.tsx
 msgid "{about} Scored 0 to 100: higher is nearer a top."
 msgstr "{about} Puntuado de 0 a 100: cuanto más alto, más cerca de un máximo."
+
+#. placeholder {0}: c.id
+#: src/demo/charts/strips.tsx
+msgid "{0}: {took}"
+msgstr "{0}: {took}"
 
 #: src/routes/kit/states.tsx
 msgid "Service"
@@ -1047,6 +1096,10 @@ msgstr "Orden de la barra lateral"
 #: src/demo/charts/interval-track.tsx
 msgid "{start} to {end}"
 msgstr "de {start} a {end}"
+
+#: src/demo/charts/strips.tsx
+msgid "Time to live"
+msgstr "Tiempo hasta producción"
 
 #: src/routes/charts.tsx
 msgid "Last 30 days"
@@ -1150,6 +1203,10 @@ msgstr "Publicar una página"
 #: src/routes/kit/board.tsx
 msgid "Deals by stage"
 msgstr "Negocios por etapa"
+
+#: src/demo/charts/strips.tsx
+msgid "Nobody"
+msgstr "Nadie"
 
 #: src/routes/table.tsx
 msgid "Booking"
