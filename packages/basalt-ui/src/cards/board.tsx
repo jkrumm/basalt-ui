@@ -6,7 +6,7 @@ import { BOARD_LANE_WIDTH, boardLanes } from '../core/board-lane'
 import type { Action } from '../core/action'
 import { CardEditing } from '../core/card-editing'
 import { CardMenu } from '../core/card-menu'
-import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
+import { CardSlides } from '../core/card-slides'
 import { Chevron } from '../core/chevron'
 import { cn } from '../core/cn'
 import { commitsDraft, confirmsComposition } from '../core/commit-key'
@@ -22,7 +22,6 @@ import { ScrollArea } from '../ui/scroll-area'
 import { Segmented } from '../ui/segmented'
 import { statusVariants } from '../ui/status'
 import { RichTooltip } from '../core/rich-tooltip'
-import { cubicBezier, MOTION_DURATION_MS, MOTION_EASE_STANDARD } from '../tokens/motion'
 import type { ColumnRef, KanbanCardProps, Move } from './contract'
 
 type CardMove<C extends string> = Exclude<KanbanCardProps<C>['move'], 'static'>
@@ -209,38 +208,30 @@ export type BoardProps<C extends string, T extends { id: string; title: string }
 /** The gap between cards, px: the step a virtual row adds under its card. */
 const GAP = 10
 
-/** Where a sent card stood, until the card shows in its new cell and slides from there. */
-type Origin = { id: string; box: DOMRect; at: number }
+/** How long a dropped card holds its place for an answer: past it, `items` is what shows. */
+const PENDING_MS = 2000
 
-/** How long a sent card's origin holds: a move the app applies later than this lands without sliding. */
-const ORIGIN_MS = 1000
+/** A drop the app has not answered: `items` still has the card where it was lifted. */
+type Pending<C extends string> = {
+  id: string
+  /** Where `items` had it (`placeOf`): the answer is any change of it. */
+  place: string
+  /** Shown as applied until then; without it the app places the card, and it waits unseen. */
+  move?: Move<C>
+}
 
-/**
- * Slides a card from `from` to where it now is, on the base step of the motion scale. The step is
- * read from `--basalt-dur-base`, which is `0ms` under reduced motion (and `data-motion="reduced"`), so the
- * card then jumps. Returns whether it moved: a card that did not change place stays owed its slide.
- */
-function slide(element: HTMLElement, from: DOMRect): boolean {
-  const to = element.getBoundingClientRect()
-  const dx = from.left - to.left
-  const dy = from.top - to.top
-  if (dx === 0 && dy === 0) return false
-  if (typeof element.animate !== 'function') return true
-  const value = getComputedStyle(element).getPropertyValue('--basalt-dur-base').trim()
-  const duration =
-    value === ''
-      ? MOTION_DURATION_MS.base
-      : Number.parseFloat(value) * (/^[\d.]+ms/.test(value) ? 1 : 1000)
-  if (!(duration > 0)) return true
-  // `translate` leaves the drag tilt's `transform` alone; the card rides above its neighbours while it travels.
-  element.animate(
-    [
-      { translate: [dx, dy].map((n) => `${n}px`).join(' '), zIndex: 1 },
-      { translate: '0 0', zIndex: 1 },
-    ],
-    { duration, easing: cubicBezier(MOTION_EASE_STANDARD) },
-  )
-  return true
+/** A card's cell and neighbours: what a move of it changes, and a change elsewhere does not. */
+function placeOf<T extends { id: string }>(
+  items: Readonly<Record<string, readonly T[]>>,
+  id: string,
+  rowOf: ((item: T) => string) | undefined,
+): string {
+  for (const [column, cards] of Object.entries(items)) {
+    const at = cards.findIndex((card) => card.id === id)
+    if (at < 0) continue
+    return [column, rowOf?.(cards[at]!), cards[at - 1]?.id, cards[at + 1]?.id].join('\u0000')
+  }
+  return ''
 }
 
 /**
@@ -308,6 +299,8 @@ const idsOf = (items: Readonly<Record<string, readonly { id: string }[]>>): stri
 
 /** The last move: its card stays mounted in a virtual column, and takes focus once it remounts. */
 type Moved<C extends string> = {
+  /** By pointer: the card is already where the reader looks. */
+  byDrop?: boolean
   id: string
   to: C
   index: number
@@ -349,8 +342,10 @@ export function applyMove<C extends string, T extends { id: string }>(
  * within and between columns; both call the one `onMove` with the card's final index. Where
  * something else moves the items (a server, a pipeline), `move="static"` draws a read-only board:
  * no drag, no move in a menu and no `onMove`. A card held near the edge of the board, of a column or of the window scrolls it. While a card is dragged it stays in place at 40 %, a tilted copy follows the pointer, the
- * column under it takes a brand border and a line marks the slot. A card the app moves (by drop or menu) slides to its new
- * cell on the base motion step and jumps under reduced motion. Each move is said in a polite
+ * column under it takes a brand border and a line marks the slot. A dropped card stays where it was let go while the
+ * app answers (up to 2 seconds; in a `sorted` column or across rows it waits unseen), then `items` shows.
+ * Every card a change of `items` puts elsewhere (a move by menu, an undo, a server) slides there on the
+ * base motion step, the cards it shifts too, and jumps under reduced motion. Each move is said in a polite
  * live region and focus goes back to the moved card's menu (to its row's header when it moved into a folded row). From the regular container tier the
  * columns share the board's width, each at least 12 rem (11 from five columns on) and at most 32 rem up to
  * three columns, 24 at four and 18 from six on; where they still
@@ -417,8 +412,29 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const [ownFolded, setOwnFolded] = useState<readonly string[]>(props.defaultFolded ?? [])
   const foldedIds = props.folded ?? ownFolded
   const [moved, setMoved] = useState<Moved<C> | null>(null)
-  // The card just sent, where it stood: its new cell slides it from there.
-  const origin = useRef<Origin | null>(null)
+  const [pending, setPending] = useState<Pending<C> | null>(null)
+  // The card a drop carried to its place, until the order that shows it there is drawn.
+  const carried = useRef<string | null>(null)
+  // The answer is read in the render that brings it, so a later undo is not taken for no answer.
+  const waiting =
+    pending !== null && pending.place === placeOf(items, pending.id, rowOf) ? pending : null
+  if (pending !== waiting) setPending(null)
+  // What is drawn: `items`, with the unanswered drop applied.
+  const view = waiting?.move === undefined ? items : applyMove(items, waiting.move)
+  const order = columns
+    .map((col) =>
+      view[col.id].map((card) => (rowOf ? `${card.id} ${rowOf(card)}` : card.id)).join(),
+    )
+    .join(';')
+  useEffect(() => {
+    if (pending === null) return
+    const timer = setTimeout(() => {
+      // Back to where `items` has it, by sliding.
+      carried.current = null
+      setPending(null)
+    }, PENDING_MS)
+    return () => clearTimeout(timer)
+  }, [pending])
   // The move whose card already took focus back; read and written in the effect alone.
   const focusedFor = useRef<Moved<C> | null>(null)
   const [said, setSaid] = useState('')
@@ -457,7 +473,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
   const more = useClippedEdges(scroller, matrix)
   // A cell is one column of one row; without rows it is the whole column.
   const cardsOf = (column: C, row: string | undefined): readonly T[] =>
-    row === undefined ? items[column] : items[column].filter((item) => rowOf?.(item) === row)
+    row === undefined ? view[column] : view[column].filter((item) => rowOf?.(item) === row)
   const lanesOf = (row: string | undefined): ColumnRef<C>[] =>
     columns.map((col) => ({
       id: col.id,
@@ -472,8 +488,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   // What a column's head counts over swimlanes: its cards outside the uncounted rows.
   const headCount = (column: C): number =>
     uncounted.size === 0
-      ? items[column].length
-      : items[column].filter((item) => !uncounted.has(rowOf!(item))).length
+      ? view[column].length
+      : view[column].filter((item) => !uncounted.has(rowOf!(item))).length
   const fold = (row: string): void => {
     const open = !foldedIds.includes(row)
     // In the order of the rows, whatever order the app passed.
@@ -484,22 +500,20 @@ export function Board<C extends string, T extends { id: string; title: string }>
     props.onFoldedChange?.(next)
   }
 
-  const lift = (id: string): void => {
-    const card = root.current?.querySelector(`[data-card-id="${CSS.escape(id)}"]`)
-    const item = card?.closest('[data-slot="board-item"]')
-    origin.current =
-      item === null || item === undefined
-        ? null
-        : { id, box: item.getBoundingClientRect(), at: performance.now() }
+  // A dropped card stays where it was let go until the app answers: drawn back, it would move twice.
+  const hold = (id: string, move?: Move<C>): void => {
+    carried.current = id
+    setPending({ id, place: placeOf(items, id, rowOf), ...(move && { move }) })
   }
 
-  const send = (move: Move<C>): void => {
-    const card = items[move.from].find((item) => item.id === move.id)
+  const send = (move: Move<C>, byDrop = false): void => {
+    const card = view[move.from].find((item) => item.id === move.id)
     if (card === undefined) return
     const target = lanesOf(rowOf?.(card)).find((col) => col.id === move.to)
     if (target === undefined || target.disabled === true) return
     if (props.move === 'static') return
-    lift(move.id)
+    // A sorted column has no place to promise: the card waits unseen.
+    if (byDrop) hold(move.id, sorted ? undefined : move)
     props.onMove(move)
     // Below the regular tier the target may be a hidden column: show it, so the card stays in view.
     const at = `[data-board="${CSS.escape(scope)}"] [data-column="${CSS.escape(move.to)}"]`
@@ -512,14 +526,20 @@ export function Board<C extends string, T extends { id: string; title: string }>
         ? t('kanban.movedTo', card.title, target.label)
         : t('kanban.moved', card.title, target.label, move.index + 1, count),
     )
-    setMoved({ id: move.id, to: move.to, index: move.index })
+    setMoved({ id: move.id, to: move.to, index: move.index, byDrop })
   }
 
   // A card changes row, and takes the column of the cell it was dropped in; the app moves it.
-  const sendRow = (id: string, fromRow: string, toRow: string, column?: C): void => {
+  const sendRow = (
+    id: string,
+    fromRow: string,
+    toRow: string,
+    column?: C,
+    byDrop = false,
+  ): void => {
     if (props.move === 'static' || onRowMove === undefined || fromRow === toRow) return
     if (staticRow(fromRow) || staticRow(toRow)) return
-    const home = (Object.entries(items) as [C, readonly T[]][]).find(([, list]) =>
+    const home = (Object.entries(view) as [C, readonly T[]][]).find(([, list]) =>
       list.some((item) => item.id === id),
     )
     const card = home?.[1].find((item) => item.id === id)
@@ -528,12 +548,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
     if (rowOf?.(card) !== fromRow) return
     const cell = column === undefined ? undefined : columns.find((col) => col.id === column)
     if (column !== undefined && (cell === undefined || cell.disabled === true)) return
-    lift(id)
+    if (byDrop) hold(id)
     onRowMove({ id, fromRow, toRow, ...(column === undefined ? {} : { column }) })
     const place = cell === undefined ? target.label : `${target.label} · ${cell.label}`
     setSaid(t('kanban.movedTo', card.title, place))
     // The app places the card in its new row, so its menu takes focus back wherever it lands.
-    setMoved({ id, to: column ?? home[0], index: 0, row: toRow })
+    setMoved({ id, to: column ?? home[0], index: 0, row: toRow, byDrop })
   }
 
   // A read-only board hands every card the word itself, so it draws no move.
@@ -556,13 +576,13 @@ export function Board<C extends string, T extends { id: string; title: string }>
       const row = source['row'] as string | undefined
       const toRow = target?.['rowHead'] as string | undefined
       if (toRow !== undefined) {
-        if (row !== undefined) sendRow(id, row, toRow)
+        if (row !== undefined) sendRow(id, row, toRow, undefined, true)
         return
       }
       if (to === undefined) return
       const overRow = target?.['row'] as string | undefined
       if (overRow !== row) {
-        if (row !== undefined && overRow !== undefined) sendRow(id, row, overRow, to)
+        if (row !== undefined && overRow !== undefined) sendRow(id, row, overRow, to, true)
         return
       }
       if (sorted && from === to) return
@@ -572,7 +592,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
           ? cardsOf(to, row).length - (from === to ? 1 : 0)
           : landing(own, Number(target['index']), edge)
       if (from === to && index === own) return
-      send({ id, from, to, index })
+      send({ id, from, to, index }, true)
     },
   )
 
@@ -595,6 +615,8 @@ export function Board<C extends string, T extends { id: string; title: string }>
   // shows and the menu that sent the move has gone (its focus manager holds focus while it closes).
   useEffect(() => {
     if (moved === null || focusedFor.current === moved) return
+    // An unseen card has not arrived.
+    if (waiting?.id === moved.id && waiting.move === undefined) return
     const move = moved
     // A row move is looked up in any column: an app may move the row alone.
     const inColumn = move.row === undefined ? `[data-column="${CSS.escape(move.to)}"] ` : ''
@@ -633,12 +655,13 @@ export function Board<C extends string, T extends { id: string; title: string }>
         getComputedStyle(column).display !== 'none' &&
         document.querySelector('[role="menu"]') === null
       if (!ready) return retry()
-      menu.focus()
+      // A dropped card is where the reader let it go; nothing scrolls under them.
+      menu.focus({ preventScroll: move.byDrop === true })
       focusedFor.current = move
     }
     focus()
     return () => cancelAnimationFrame(frame)
-  }, [moved, items, sorted, foldedIds])
+  }, [moved, items, sorted, foldedIds, waiting])
 
   const askOnce = (key: string, ask: () => void): void => {
     if (revealAsks.current.has(key)) return
@@ -690,12 +713,12 @@ export function Board<C extends string, T extends { id: string; title: string }>
   // The one card a virtual column mounts wherever its scroll is.
   const keepOf = (col: C): number | undefined => {
     for (const id of [dragId, editing, revealing]) {
-      const held = items[col].findIndex((item) => item.id === id)
+      const held = view[col].findIndex((item) => item.id === id)
       if (held >= 0) return held
     }
     if (moved?.to !== col) return undefined
     if (!sorted) return moved.index
-    const at = items[col].findIndex((item) => item.id === moved.id)
+    const at = view[col].findIndex((item) => item.id === moved.id)
     return at < 0 ? undefined : at
   }
 
@@ -723,7 +746,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
           scope={scope}
           drag={still ? undefined : drag}
           held={item.id === editing}
-          origin={origin}
+          waiting={item.id === waiting?.id && waiting.move === undefined}
           droppable={!sorted && col.disabled !== true && mine}
         >
           {still
@@ -733,7 +756,7 @@ export function Board<C extends string, T extends { id: string; title: string }>
                 column,
                 index,
                 columns: refs,
-                onMove: send,
+                onMove: (move) => send(move),
                 dragging: item.id === dragId,
                 ...(sorted && { sorted }),
                 ...(onRowMove !== undefined &&
@@ -954,116 +977,118 @@ export function Board<C extends string, T extends { id: string; title: string }>
 
   return (
     <CardEditing value={setEditing}>
-      <div
-        ref={root}
-        data-slot="board"
-        data-board={scope}
-        className="@container flex min-w-0 flex-col gap-2.5"
-        style={boardLanes(columns.length)}
-      >
-        {columns.length > 1 && shown !== undefined && (
-          <div className="@regular:hidden">
-            <Segmented
-              aria-label={label}
-              fill={columns.length <= 5}
-              size="sm"
-              value={shown}
-              onValueChange={pick}
-              options={columns.map((col) => ({ value: col.id, label: col.label }))}
-            />
-          </div>
-        )}
-        {axes !== undefined ? (
-          // Below the regular tier the labels go and only the shown cell is left, as in the columns.
-          <section
-            aria-label={label}
-            className="grid min-w-0 grid-cols-1 gap-2.5 @regular:grid-cols-[6rem_repeat(2,minmax(0,1fr))]"
-          >
-            <span className="hidden @regular:block" />
-            {axes.across.map((name, i) => (
-              <AxisLabel key={i} className="text-center">
-                {name}
-              </AxisLabel>
-            ))}
-            {columns.map((col, c) => (
-              <Fragment key={col.id}>
-                {c % 2 === 0 && <AxisLabel className="self-center">{axes.down[c / 2]}</AxisLabel>}
-                {renderColumn(col, c)}
-              </Fragment>
-            ))}
-          </section>
-        ) : (
-          <ScrollArea
-            ref={scroller}
-            orientation="horizontal"
-            aria-label={label}
-            {...(more.left && { 'data-more-left': '' })}
-            {...(more.right && { 'data-more-right': '' })}
-            // A mask clips an outline too, so a focused region drops its fade.
-            className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
-          >
-            <div
-              className={
-                rows === undefined
-                  ? 'flex items-start gap-2.5 pb-1'
-                  : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
-                    // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
-                    'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
-              }
-            >
-              {rows === undefined ? (
-                columns.map(renderColumn)
-              ) : (
-                <>
-                  {columns.map((col) => (
-                    <ColumnHead
-                      key={col.id}
-                      col={col}
-                      count={headCount(col.id)}
-                      strip={{ shown: col.id === shown }}
-                    />
-                  ))}
-                  {rows.map((row) => {
-                    const refs = lanesOf(row.id)
-                    const open = !foldedIds.includes(row.id)
-                    return (
-                      <Fragment key={row.id}>
-                        <RowHead
-                          label={row.label}
-                          count={refs.reduce((sum, ref) => sum + ref.count, 0)}
-                          open={open}
-                          onToggle={() => fold(row.id)}
-                          scope={scope}
-                          drag={onRowMove === undefined || row.static === true ? undefined : drag}
-                          row={row.id}
-                          held={dragged?.row}
-                        />
-                        {open &&
-                          columns.map((col) => (
-                            <BoardColumn
-                              key={col.id}
-                              column={col.id}
-                              row={row.id}
-                              label={`${row.label} · ${col.label}`}
-                              shown={col.id === shown}
-                              scope={scope}
-                              drag={targetOf(col, row.id)}
-                            >
-                              {renderCards(col, row.id, refs)}
-                              {fieldAt(col, row)}
-                              {addAt(col, row)}
-                            </BoardColumn>
-                          ))}
-                      </Fragment>
-                    )
-                  })}
-                </>
-              )}
+      <CardSlides order={order} root={root} carried={carried}>
+        <div
+          ref={root}
+          data-slot="board"
+          data-board={scope}
+          className="@container flex min-w-0 flex-col gap-2.5"
+          style={boardLanes(columns.length)}
+        >
+          {columns.length > 1 && shown !== undefined && (
+            <div className="@regular:hidden">
+              <Segmented
+                aria-label={label}
+                fill={columns.length <= 5}
+                size="sm"
+                value={shown}
+                onValueChange={pick}
+                options={columns.map((col) => ({ value: col.id, label: col.label }))}
+              />
             </div>
-          </ScrollArea>
-        )}
-        <output className="sr-only">{said}</output>
-      </div>
+          )}
+          {axes !== undefined ? (
+            // Below the regular tier the labels go and only the shown cell is left, as in the columns.
+            <section
+              aria-label={label}
+              className="grid min-w-0 grid-cols-1 gap-2.5 @regular:grid-cols-[6rem_repeat(2,minmax(0,1fr))]"
+            >
+              <span className="hidden @regular:block" />
+              {axes.across.map((name, i) => (
+                <AxisLabel key={i} className="text-center">
+                  {name}
+                </AxisLabel>
+              ))}
+              {columns.map((col, c) => (
+                <Fragment key={col.id}>
+                  {c % 2 === 0 && <AxisLabel className="self-center">{axes.down[c / 2]}</AxisLabel>}
+                  {renderColumn(col, c)}
+                </Fragment>
+              ))}
+            </section>
+          ) : (
+            <ScrollArea
+              ref={scroller}
+              orientation="horizontal"
+              aria-label={label}
+              {...(more.left && { 'data-more-left': '' })}
+              {...(more.right && { 'data-more-right': '' })}
+              // A mask clips an outline too, so a focused region drops its fade.
+              className="[--basalt-board-fade-left:0px] [--basalt-board-fade-right:0px] not-focus-visible:data-more-left:[--basalt-board-fade-left:2.5rem] not-focus-visible:data-more-right:[--basalt-board-fade-right:2.5rem] not-focus-visible:[mask-image:linear-gradient(to_right,transparent,black_var(--basalt-board-fade-left),black_calc(100%-var(--basalt-board-fade-right)),transparent)]"
+            >
+              <div
+                className={
+                  rows === undefined
+                    ? 'flex items-start gap-2.5 pb-1'
+                    : // Below the regular tier the grid is the box's width, whatever a long row name asks for.
+                      // From the regular tier each track is as wide as its heads and cells (BOARD_LANE_WIDTH).
+                      'grid w-0 min-w-full grid-cols-1 justify-start gap-2.5 pb-1 @regular:w-max @regular:grid-cols-[repeat(var(--basalt-board-lanes),max-content)]'
+                }
+              >
+                {rows === undefined ? (
+                  columns.map(renderColumn)
+                ) : (
+                  <>
+                    {columns.map((col) => (
+                      <ColumnHead
+                        key={col.id}
+                        col={col}
+                        count={headCount(col.id)}
+                        strip={{ shown: col.id === shown }}
+                      />
+                    ))}
+                    {rows.map((row) => {
+                      const refs = lanesOf(row.id)
+                      const open = !foldedIds.includes(row.id)
+                      return (
+                        <Fragment key={row.id}>
+                          <RowHead
+                            label={row.label}
+                            count={refs.reduce((sum, ref) => sum + ref.count, 0)}
+                            open={open}
+                            onToggle={() => fold(row.id)}
+                            scope={scope}
+                            drag={onRowMove === undefined || row.static === true ? undefined : drag}
+                            row={row.id}
+                            held={dragged?.row}
+                          />
+                          {open &&
+                            columns.map((col) => (
+                              <BoardColumn
+                                key={col.id}
+                                column={col.id}
+                                row={row.id}
+                                label={`${row.label} · ${col.label}`}
+                                shown={col.id === shown}
+                                scope={scope}
+                                drag={targetOf(col, row.id)}
+                              >
+                                {renderCards(col, row.id, refs)}
+                                {fieldAt(col, row)}
+                                {addAt(col, row)}
+                              </BoardColumn>
+                            ))}
+                        </Fragment>
+                      )
+                    })}
+                  </>
+                )}
+              </div>
+            </ScrollArea>
+          )}
+          <output className="sr-only">{said}</output>
+        </div>
+      </CardSlides>
     </CardEditing>
   )
 }
@@ -1451,7 +1476,7 @@ function BoardItem<C extends string>({
   last,
   scope,
   drag,
-  origin,
+  waiting,
   droppable,
   held,
   children,
@@ -1463,7 +1488,8 @@ function BoardItem<C extends string>({
   last: boolean
   scope: string
   drag: DragLike | undefined
-  origin: RefObject<Origin | null>
+  /** Dropped, and its place is the app's to say. */
+  waiting: boolean
   droppable: boolean
   /** Its title field is open: not draggable. */
   held: boolean
@@ -1484,22 +1510,15 @@ function BoardItem<C extends string>({
     }
   }, [drag, scope, id, column, row, index, droppable, held])
 
-  // A card the app has just moved slides from where it was sent; every render asks, one place answers.
-  useIsomorphicLayoutEffect(() => {
-    const from = origin.current
-    const element = ref.current
-    if (from === null || from.id !== id || element === null) return
-    if (performance.now() - from.at > ORIGIN_MS) origin.current = null
-    else if (slide(element, from.box)) origin.current = null
-  })
-
   return (
     <div
       ref={ref}
       data-slot="board-item"
+      data-item={id}
       data-index={index}
       data-edge={edge ?? undefined}
       className={cn(
+        waiting && 'opacity-0',
         'relative data-edge:before:pointer-events-none data-edge:before:absolute data-edge:before:inset-x-0 data-edge:before:h-0.5 data-edge:before:rounded-full data-edge:before:bg-brand data-[edge=after]:before:-bottom-1.5 data-[edge=before]:before:-top-1.5',
         // The gap below a card (gap-2.5, GAP) is its hit area; the last card has none, as SortableList's last row has none.
         !last && 'after:absolute after:inset-x-0 after:top-full after:h-2.5',
