@@ -85,6 +85,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   'smart-input': 75434,
   'sortable-list': 18340,
   status: 5500,
+  'suggest-input': 26000,
   switch: 25224,
   table: 6000,
   tabs: 92868,

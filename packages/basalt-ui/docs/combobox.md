@@ -131,7 +131,8 @@ ComboboxChip({ className, label, value, ...props }: ComboboxChipProps): ReactEle
 ### `Autocomplete`
 
 Free text with suggestions on UI SDK: the input keeps what is typed, the popup suggests. It is
-also the command-palette base. For a value that must come from the list use `Combobox`.
+also the command-palette base. For a value that must come from the list use `Combobox`. It carries
+the popup engine; a search field on a bounded first load is `SuggestInput`.
 
 ```ts
 Autocomplete<Item = string>({ className, children, items, value, defaultValue, onValueChange, onItemHighlighted, inline: _inline, mode, filter, limit, itemToStringValue, locale: ownLocale, autoHighlight, loopFocus, name, disabled, id, ...props }: AutocompleteProps<Item>): ReactElement

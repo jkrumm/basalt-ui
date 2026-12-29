@@ -138,6 +138,7 @@ export const ALLOTMENT: Allotment = {
     'sortable-list',
     'tree',
     'remote-pad',
+    'suggest-input',
     'lightbox',
     'document-tabs',
     'document-list',

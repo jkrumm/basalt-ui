@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "reason": "SuggestInput, suggestInputVariants and suggestInputParts from basalt-ui/ui/suggest-input (Issue 12810): basalt-ui-startpage has a 130 KB first load and draws its own suggestion list over Input, since Autocomplete alone takes about 90 KB.",
+  "repo": "basalt-ui-startpage"
+}
