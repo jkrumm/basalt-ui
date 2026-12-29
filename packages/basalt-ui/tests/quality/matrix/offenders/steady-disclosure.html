@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>clean: a disclosure that opens in place and moves what follows it</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+        background: #fff;
+      }
+      button {
+        min-width: 120px;
+        min-height: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <button type="button" data-slot="trigger" aria-expanded="false" aria-controls="panel">
+        Details
+      </button>
+      <div id="panel" data-slot="panel" hidden><p>The steps of the chapter.</p></div>
+      <p data-slot="after">What follows.</p>
+    </main>
+    <script>
+      const trigger = document.querySelector('button')
+      const panel = document.getElementById('panel')
+      trigger.addEventListener('click', () => {
+        panel.hidden = !panel.hidden
+        trigger.setAttribute('aria-expanded', String(!panel.hidden))
+      })
+    </script>
+  </body>
+</html>

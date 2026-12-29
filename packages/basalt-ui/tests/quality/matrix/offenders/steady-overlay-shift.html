@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>offender: an unmarked popup trigger whose overlay comes with a moved page</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          16px/1.4 system-ui,
+          sans-serif;
+        color: #111;
+        background: #fff;
+      }
+      button {
+        min-width: 120px;
+        min-height: 32px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <button type="button" data-slot="trigger" aria-expanded="false">Filters</button>
+      <div
+        id="panel"
+        role="dialog"
+        aria-label="Filters"
+        style="position: fixed; top: 80px; visibility: hidden"
+      >
+        Filters
+      </div>
+      <p data-slot="after">What follows.</p>
+    </main>
+    <script>
+      const trigger = document.querySelector('button')
+      const panel = document.getElementById('panel')
+      trigger.addEventListener('click', () => {
+        panel.style.visibility = 'visible'
+        trigger.setAttribute('aria-expanded', 'true')
+        document.querySelector('[data-slot="after"]').style.marginTop = '48px'
+      })
+    </script>
+  </body>
+</html>

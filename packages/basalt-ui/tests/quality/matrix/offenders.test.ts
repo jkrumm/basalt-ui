@@ -23,6 +23,7 @@ import {
 import { bootMatrix } from './harness'
 import { chipFindingsNow } from './hover-shift'
 import { parseShard } from './shard'
+import { steadyFindings } from './steady'
 
 // A sharded run (BASALT_MATRIX_SHARD, shard.ts) holds this small suite on its first shard only.
 const shard = parseShard(process.env['BASALT_MATRIX_SHARD'])
@@ -180,12 +181,35 @@ const CASES: Case[] = [
     run: hoverChips,
     fails: /the x chip "06:00" is drawn on two charts stacked/,
   },
+  {
+    assertion: 'steady (popup trigger)',
+    offender: 'steady-popup-shift',
+    run: steady,
+    fails: /open: button\[trigger\] "Actions" opening moved/,
+  },
+  {
+    assertion: 'steady (unmarked popup trigger)',
+    offender: 'steady-overlay-shift',
+    run: steady,
+    fails: /open: button\[trigger\] "Filters" opening moved/,
+  },
+  {
+    assertion: 'steady (unmarked menu in the flow)',
+    offender: 'steady-menu-shift',
+    run: steady,
+    fails: /open: button\[trigger\] "Sort" opening moved/,
+  },
 ]
 
 /** The hover guard's chip check, as an assertion: throws what it names. */
 async function hoverChips(page: Page): Promise<void> {
   const found = await chipFindingsNow(page)
   if (found.length > 0) throw new Error(found.join('\n'))
+}
+
+async function steady(page: Page): Promise<void> {
+  const found = await steadyFindings(page)
+  if (found.length > 0) throw new Error(found.map((f) => `${f.kind}: ${f.text}`).join('\n'))
 }
 
 async function openOffender(name: string): Promise<Page> {
@@ -222,7 +246,7 @@ describe.skipIf(harness === null)('seeded offenders', () => {
     const names = [
       ...cellSteps(page, { pointer: 'fine', pseudo: true }).map((step) => step.name),
       ...languageSteps(page, [], false).map((step) => step.name),
-      // The shipped assertions no step runs, and the hover guard's chip check.
+      // The shipped assertions no step runs, and the hover and steady guards' checks.
       ...Object.keys(quality),
       'hoverChips',
     ]
@@ -244,6 +268,15 @@ describe.skipIf(harness === null)('seeded offenders', () => {
     const page = await openOffender('text-spacing-before')
     try {
       await quality.textSpacing(like(page))
+    } finally {
+      await page.context().close()
+    }
+  }, 170_000)
+
+  test('the steady guard passes a disclosure that opens in place', async () => {
+    const page = await openOffender('steady-disclosure')
+    try {
+      await steady(page)
     } finally {
       await page.context().close()
     }
