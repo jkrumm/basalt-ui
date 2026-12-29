@@ -5,6 +5,8 @@ import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { IntlScope } from '../core/provider-props'
+import { Dialog, DialogContent } from './dialog'
+import { frame, settle } from '../../tests/support/settle'
 import {
   Autocomplete,
   AutocompleteContent,
@@ -824,4 +826,26 @@ describe('a button-triggered combobox', () => {
     })
     expect(result.violations.map((v) => v.id)).toEqual([])
   })
+})
+
+test('a button combobox open from the first render in a dialog stays open', async () => {
+  const changes: boolean[] = []
+  render(
+    <Dialog open>
+      <DialogContent title="Outer">
+        <Combobox
+          trigger="button"
+          aria-label="Product"
+          options={[{ value: 'a', label: 'Alpha' }]}
+          open
+          onOpenChange={(next) => changes.push(next)}
+        />
+      </DialogContent>
+    </Dialog>,
+  )
+  await waitFor(() => expect(document.querySelectorAll('[role="option"]')).toHaveLength(1))
+  await frame()
+  await settle()
+  expect(changes).toEqual([])
+  expect(document.activeElement?.getAttribute('data-name')).toBe('select-search')
 })

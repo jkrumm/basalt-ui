@@ -50,7 +50,13 @@ import type { IconComponent } from '../core/ports'
 import { useFieldRoot, useFormValue } from './form-values'
 import { ListSheet } from './list-sheet'
 import { inheritPopupSizes } from './popup-size-vars'
-import { OverlayProvider, SHEET_LIST_CLASS, useOverlay, useOverlayRoot } from './overlay-presenter'
+import {
+  OverlayProvider,
+  SHEET_LIST_CLASS,
+  useHeldForAFrame,
+  useOverlay,
+  useOverlayRoot,
+} from './overlay-presenter'
 import type { OverlayPresent } from './overlay-presenter'
 import type { ListVirtual } from '../core/list/engine'
 import type { ListOption, ListSource } from '../core/list/options'
@@ -529,8 +535,10 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
     defaultOpen,
     onOpenChange,
   })
+  const held = useHeldForAFrame(props.trigger === 'button' && presenter.overlay.open)
   // the presenter owns the open state: it is the root's `open` from here on
-  const opened = presenter.root
+  const opened = held ? { ...presenter.root, open: false } : presenter.root
+  const overlay = held ? { ...presenter.overlay, open: false } : presenter.overlay
   if (props.options !== undefined) {
     const {
       className,
@@ -541,7 +549,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
     } = props
     return (
       <Field slot="combobox" table={comboboxVariants()} className={className}>
-        <OverlayProvider value={presenter.overlay}>
+        <OverlayProvider value={overlay}>
           <OptionsCombobox
             {...(rest as unknown as OptionsComboboxProps)}
             {...(opened as object)}
@@ -560,7 +568,7 @@ export function Combobox<Value = string, Multiple extends boolean | undefined = 
   } = props
   return (
     <Field slot="combobox" table={comboboxVariants()} className={className}>
-      <OverlayProvider value={presenter.overlay}>
+      <OverlayProvider value={overlay}>
         <PartsRoot {...(parts as unknown as PartsRootProps)} {...(opened as object)} />
       </OverlayProvider>
     </Field>
