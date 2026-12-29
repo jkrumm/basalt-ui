@@ -8,7 +8,7 @@
  * subscribing, docs/v3/issues/reach), and to 22 by Issue 3753 (plan row rc-escapes, whose brief orders the
  * mark constructors an app needs for a custom series on this barrel: `areaY`, `dot`, `lineY`, `link`,
  * `rect`, `text`, each the engine's own function), and to 23 by plan row v3-bu-treemap for `Treemap` (the
- * owner's answer on gate 46, 2026-12-16) to 24 by plan row cl-bu-sankey for `Sankey`, to 25 by plan row loop-lib-waffle for `Waffle`, to 26 by plan row loop-lib-gauge for `Gauge`, and to 27 by plan row sites-lib-dots for `Scatter`; a twenty-eighth is red. `ALLOWED` is the frozen set (the
+ * owner's answer on gate 46, 2026-12-16) to 24 by plan row cl-bu-sankey for `Sankey`, to 25 by plan row loop-lib-waffle for `Waffle`, to 26 by plan row loop-lib-gauge for `Gauge`, to 27 by plan row sites-lib-dots for `Scatter`, and to 28 by plan row cl-ui-dots (Issue 12669) for `Strips`; a twenty-ninth is red. `ALLOWED` is the frozen set (the
  * geometry seam's `useChartFocus` and `chartLabels` included). A name outside it is a violation, so a new value export fails the row on the day it lands.
  */
 import { CHART_SUBPATH } from '../../surface-gates'
@@ -24,6 +24,7 @@ export const ALLOWED: readonly string[] = [
   'Heatmap',
   'BandStrip',
   'IntervalTrack',
+  'Strips',
   'Treemap',
   'Sankey',
   'Waffle',
@@ -56,7 +57,7 @@ export const rows: readonly RowDef[] = [
   {
     id: 'charts-api',
     order: 23,
-    label: 'charts value exports outside the frozen 27',
+    label: 'charts value exports outside the frozen 28',
     ceiling: 0,
     measure: () => gate(chartsApiViolations(readSurface()[CHART_SUBPATH] ?? [])),
   },

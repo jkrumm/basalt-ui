@@ -78,6 +78,8 @@ export type ChartSeries<T> = {
   formatValue?: ((v: number, d: T) => string) | undefined
   /** Bars: a value label per bar (`true` writes `formatValue`, else the y axis format), see `Series.values`. */
   values?: boolean | ((v: number, d: T) => string) | undefined
+  /** Bars: the series hangs under the zero line, see `Series.under`; `getValue` is already negated. */
+  under?: boolean | undefined
   /** Bars: where `values` writes, see `Series.valuesAt`. `'segment'` on a stack labels this series' own segment. */
   valuesAt?: 'end' | 'segment' | undefined
   /** Bars with `Series.colorOf`: the color the datum draws in (a `paint` tone wins), highlight aside. */

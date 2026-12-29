@@ -6,6 +6,7 @@
 import { barY } from '@tanstack/charts/bar'
 import { dot } from '@tanstack/charts/dot'
 import { group } from '@tanstack/charts/group'
+import { ruleY } from '@tanstack/charts/rule'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { stack } from '@tanstack/charts/stack'
 import { CV } from '../core/theme'
@@ -347,6 +348,10 @@ export function barMarks<D>(plot: PlotContext<D, ChartX>, input: BarMarksInput<D
             : stack({ order, ...(layout === 'normalized' && { offset: 'normalize' }) }),
       }),
     ),
+    // The line the parts over and under it are read from.
+    ...(visibleBars.some((s) => s.under === true)
+      ? [decorative(ruleY([0], { id: 'under-line', stroke: CV.inkMuted, strokeWidth: 1 }))]
+      : []),
     ...(emptyTicks ? emptyBinTicks(rows, plot.focused) : []),
     ...minBars(plot, rows, { fill, solid }, layout, order, delayOf),
   ]

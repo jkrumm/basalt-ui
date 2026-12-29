@@ -115,6 +115,7 @@
   "Gauge": "basalt-ui:apps/marketing/src/islands/wall/charts.tsx",
   "Heatmap": "software-factory:apps/console/src/components/view/heatmap.tsx",
   "IntervalTrack": "basalt-ui:apps/playground/src/demo/charts/interval-track.tsx",
+  "Strips": "basalt-ui:apps/playground/src/demo/charts/strips.tsx",
   "Treemap": "a consumer app's category tiles sized by a count",
   "Sankey": "a consumer app's flow of a count from one total through stages into groups",
   "Scatter": "argo:apps/dashboard/src/features/sites/standing-chart.tsx",

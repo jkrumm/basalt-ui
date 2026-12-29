@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "`Strips`, plan row cl-ui-dots (Issue 12669): every value of a row as a dot with its median; no shipped kind has a band y axis with quartiles.",
+  "repo": "basalt-ui"
+}

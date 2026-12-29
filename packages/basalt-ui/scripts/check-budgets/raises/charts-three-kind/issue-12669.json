@@ -1,0 +1,5 @@
+{
+  "by": 920,
+  "reason": "`under` bar series (Issue 12669): the mirror on the chart, the rule at zero and the per-side stack sums are in the Bars path.",
+  "repo": "basalt-ui"
+}

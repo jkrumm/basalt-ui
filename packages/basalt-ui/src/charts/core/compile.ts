@@ -2393,7 +2393,9 @@ function rowDetail<T, X extends ChartX>(
   }
   return (s, v, d) => {
     const base = mode === undefined ? undefined : baseOf(s, d)
-    const change = base === undefined ? undefined : changeOf(v, base, input.locale)
+    // An `under` series is drawn negated; its change is that of the values as given.
+    const sign = s.under === true ? -1 : 1
+    const change = base === undefined ? undefined : changeOf(sign * v, sign * base, input.locale)
     const compared = s.compare?.getValue(d) ?? null
     const format = (n: number): string =>
       s.formatValue

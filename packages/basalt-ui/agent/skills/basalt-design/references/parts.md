@@ -116,6 +116,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Sankey` (`basalt-ui/charts`): a total flows through stages into many groups and the sizes of the flows, not their order, are the answer
 - `Scatter` (`basalt-ui/charts`): two measures of the same things are compared, and which thing is which matters
 - `Sparkline` (`basalt-ui/charts`): a card, a table row or a strip shows the trend of one metric in a small box
+- `Strips` (`basalt-ui/charts`): each single value matters and its spread too: durations by product, sizes by team, response times by host
 - `Treemap` (`basalt-ui/charts`): parts of one whole are many (a few dozen) and their sizes, not their order, are the answer
 - `Waffle` (`basalt-ui/charts`): a few parts of one total should be countable, such as who holds what of a hundred
 - `Waterfall` (`basalt-ui/charts`): a total is explained by signed contributions in order: a budget's line items, a quarter's income bridge, a release's size by package

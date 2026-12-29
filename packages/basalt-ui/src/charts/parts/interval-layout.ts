@@ -51,6 +51,14 @@ const ELLIPSIS = '\u2026'
 
 const meets = (a: PxSpan, b: PxSpan): boolean => a.from < b.to && b.from < a.to
 
+/** The width a label is placed by: the estimate with {@link LABEL_SLACK}. */
+export const slackWidth = (text: string, size: number): number =>
+  chartLabels.width(text, { size }) * LABEL_SLACK
+
+/** `text` as it stands where it fits `room` px, else cut; empty where not even a cut fits. */
+export const fitLabel = (text: string, room: number, size: number): string =>
+  slackWidth(text, size) <= room ? text : (cutToFit(text, room, size) ?? '')
+
 /** The longest prefix of `text` that fits `room` px with an ellipsis, or `null`. */
 export function cutToFit(text: string, room: number, size: number): string | null {
   const chars = [...text]

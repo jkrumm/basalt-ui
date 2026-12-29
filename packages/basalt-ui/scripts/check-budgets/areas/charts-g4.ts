@@ -22,6 +22,7 @@ const SANKEY = reExportNamed('charts/parts/sankey', ['Sankey'])
 const WAFFLE = reExportNamed('charts/parts/waffle', ['Waffle'])
 const GAUGE = reExportNamed('charts/parts/gauge', ['Gauge'])
 const SCATTER = reExportNamed('charts/parts/scatter', ['Scatter'])
+const STRIPS = reExportNamed('charts/parts/strips', ['Strips'])
 
 /** Gzip bytes the kind adds to the three-kind fixture. */
 export async function marginal(kind: string): Promise<number> {
@@ -96,5 +97,13 @@ export const rows: readonly RowDef[] = [
     label: 'charts Scatter marginal (gzip B over Sparkline + Lines + Bars)',
     ceiling: 2126,
     measure: () => marginal(SCATTER),
+  },
+  {
+    id: 'charts-strips-marginal',
+    unit: 'bytes',
+    order: 32,
+    label: 'charts Strips marginal (gzip B over Sparkline + Lines + Bars)',
+    ceiling: 5500,
+    measure: () => marginal(STRIPS),
   },
 ]
