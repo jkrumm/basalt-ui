@@ -64,7 +64,7 @@ export const rows: readonly RowDef[] = [
     id: 'barrel-types',
     order: 30,
     label: 'barrel type exports, non-chart (src entries)',
-    ceiling: 418,
+    ceiling: 422,
     measure: () => barrelTypeExports(readManifest()),
   },
   {

@@ -1,0 +1,1 @@
+An app can now draw long lists of changes, faults and loading rows as flat rows without a card around them. It can also give a page and its sections a roomy head, with acts on the page head and counts and links on a section head.

@@ -123,7 +123,7 @@ export const rows: readonly RowDef[] = [
     id: 'tokens-public-names',
     order: 322,
     label: 'public --basalt-* names (exact, src/tokens/table.ts)',
-    ceiling: 97,
+    ceiling: 101,
     measure: () => publicBasaltNames(),
   },
   {
