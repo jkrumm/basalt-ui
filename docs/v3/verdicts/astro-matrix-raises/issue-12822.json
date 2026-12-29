@@ -1,6 +1,8 @@
 {
-  "reason": "A RowList row and a DataTable row light with their change (data-lit), which adds a few bytes to the shipped stylesheet every part loads.",
+  "reason": "A RowList row and a DataTable row light with their change (data-lit), which adds a few bytes to the shipped stylesheet every part loads.; A RowList row and a DataTable row light with their change (data-lit), which adds a few bytes to the shipped stylesheet.",
   "by": {
-    "sheet.css": 3074
+    "sheet.css": 3074,
+    "data-table.css": 3086,
+    "data-table-body.css": 3074
   }
 }
