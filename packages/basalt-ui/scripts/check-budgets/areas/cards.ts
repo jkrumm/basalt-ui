@@ -4,7 +4,7 @@
  * ratcheted down only; `../ui-bundle` measures it (gzip B minus `base0`, peers bundled).
  */
 import type { RowDef } from '../lib'
-import { measureSource, reExportNamed } from '../ui-bundle'
+import { measureFirstLoad, measureSource, reExportNamed } from '../ui-bundle'
 
 export const rows: readonly RowDef[] = [
   {
@@ -14,5 +14,37 @@ export const rows: readonly RowDef[] = [
     label: 'cards StatCard, no chart (gzip B minus base0, src/cards, peers bundled)',
     ceiling: 90046,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
+  },
+  {
+    id: 'cards-stat-group',
+    unit: 'bytes',
+    order: 401,
+    label: 'cards StatGroup, first load (gzip B minus base0, src/cards, peers bundled)',
+    ceiling: 13500,
+    measure: () => measureFirstLoad(reExportNamed('cards/stat-group', ['StatGroup'])),
+  },
+  {
+    id: 'cards-stat-cell',
+    unit: 'bytes',
+    order: 402,
+    label: 'cards StatCell, first load (gzip B minus base0, src/cards, peers bundled)',
+    ceiling: 50500,
+    measure: () => measureFirstLoad(reExportNamed('cards/stat-cell', ['StatCell'])),
+  },
+  {
+    id: 'cards-row-list',
+    unit: 'bytes',
+    order: 403,
+    label: 'cards RowList, first load (gzip B minus base0, src/cards, peers bundled)',
+    ceiling: 58000,
+    measure: () => measureFirstLoad(reExportNamed('cards/row-list', ['RowList'])),
+  },
+  {
+    id: 'cards-bar-list',
+    unit: 'bytes',
+    order: 404,
+    label: 'cards BarList, first load (gzip B minus base0, src/cards, peers bundled)',
+    ceiling: 32000,
+    measure: () => measureFirstLoad(reExportNamed('cards/bar-list', ['BarList'])),
   },
 ]
