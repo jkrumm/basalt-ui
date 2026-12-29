@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A CardBand with no info, menu or actions no longer ships their code: it loads once a card passes them. Server-streamed and static pages still have them in the HTML. With renderToString or a client-only mount an empty box holds each place until then, so a test uses findByRole.'
+time: 2026-12-29T15:12:42.412508+01:00
+custom:
+    Issues: "12855"

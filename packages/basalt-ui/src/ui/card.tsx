@@ -19,7 +19,7 @@ import type {
   HeadActions,
   HeadControls,
 } from '../core/phase'
-import { FrameHeadBand, ICON_TILE } from '../core/frame-head'
+import { CardHeadBand, ICON_TILE } from '../core/frame-head'
 import { PhaseBoundary } from '../core/phase-boundary'
 import { RetryElsewhere, useRetryRole } from '../core/retry-owner'
 import type { Box, BoxSlot, LinkHref } from '../core/ports'
@@ -215,7 +215,8 @@ export type CardBandProps = Omit<FrameHead, 'title'> & {
  * glyph and badge, a subtitle of facts, up to three actions, up to two controls and the menu, on the
  * card's left edge. `StatCard`, `ChartCard` and `DataPanel` draw this same part, so a hand-built frame
  * reads as a shipped one. Data only: no node, no class. The title is one line that ends in an ellipsis;
- * `wrap` lets a title that is a sentence take as many lines as it needs.
+ * `wrap` lets a title that is a sentence take as many lines as it needs. The `info` glyph, the menu
+ * and the actions load as a chunk of their own, so a head without them ships none of their code.
  *
  * @example
  * <CardBand icon={GitMerge} title="Shipped" subtitle={['vs last week', '12 repos']} badge={{ label: 'Live', tone: 'good', dot: true }} />
@@ -224,7 +225,7 @@ export type CardBandProps = Omit<FrameHead, 'title'> & {
  * <CardBand wrap title="This page is out of date: reload to see the latest room" />
  */
 export function CardBand(props: CardBandProps): ReactElement {
-  return <FrameHeadBand slot="card" {...props} />
+  return <CardHeadBand slot="card" {...props} />
 }
 
 export type CardLinkProps = {
