@@ -28,7 +28,7 @@ says why in a line under the readout. `bare` draws a scale as the track alone, w
 and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
 minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
 from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
-state not started yet. Parts that are categories take `series` (a `groupTokens` ref) instead of a
+state not started yet, and its `innerLine` draws a line inside the edge of a filled part. Parts that are categories take `series` (a `groupTokens` ref) instead of a
 tone, so the track and the legend share the color of the app's charts. A part's `detail` is one sentence printed in a muted line under the readout
 while that part is focused (it needs `focus`, and a screen reader hears it only through the focus's
 `announce`); a meter with a detail reserves that line (16 px and the 4 px gap, two lines at most), so

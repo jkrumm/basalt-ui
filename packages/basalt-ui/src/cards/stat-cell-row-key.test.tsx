@@ -2,21 +2,23 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { cleanup, render } from '@testing-library/react'
 import { Meter } from '../ui/meter'
 import type { MeterPart } from '../ui/meter'
+import { groupTokens } from '../tokens'
 import { StatCell } from './stat-cell'
 
 afterEach(cleanup)
+
+const app = groupTokens('app', { line: { light: '#7d7d83', dark: '#8a8a90' } })
 
 const parts: readonly MeterPart[] = [
   { label: 'Spent', value: 2, tone: 'accent' },
   { label: 'Due', value: 1, tone: 'info', quiet: true },
   { label: 'Expected', value: 1, tone: 'neutral', outline: true },
+  { label: 'Nobody', value: 1, tone: 'neutral', innerLine: app.line },
 ]
 
 /** The classes that paint a mark: its fill, or its outline. */
 const paint = (element: Element): string[] =>
-  [...element.classList]
-    .filter((name) => name.startsWith('bg-') || name.startsWith('border'))
-    .toSorted()
+  [...element.classList].filter((name) => /^(bg-|border|inset-ring)/.test(name)).toSorted()
 
 describe('StatCell row keys', () => {
   test('each row is keyed with the paint of its meter segment, quiet and outline included', () => {
@@ -35,7 +37,11 @@ describe('StatCell row keys', () => {
       ['bg-brand'],
       ['bg-info/55'],
       ['border', 'border-muted-foreground'],
+      ['bg-muted-foreground/55', 'inset-ring', 'inset-ring-(--basalt-chart-part-line)'],
     ])
+    expect((keys[3] as HTMLElement).style.getPropertyValue('--basalt-chart-part-line')).toBe(
+      app.line,
+    )
     for (const key of keys) expect(key.getAttribute('aria-hidden')).toBe('true')
   })
 

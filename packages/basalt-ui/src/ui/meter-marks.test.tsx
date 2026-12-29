@@ -59,6 +59,36 @@ describe('Meter marks', () => {
     )
   })
 
+  test('an inner line keeps the fill and rings the part and its key, but not an outline', () => {
+    const app = groupTokens('app', { line: { light: '#7d7d83', dark: '#8a8a90' } })
+    const { container } = render(
+      <Meter
+        sentence="Seen by"
+        legend
+        parts={[
+          { label: 'Nobody', value: 1, tone: 'neutral', innerLine: app.line },
+          { label: 'Plain', value: 1, tone: 'neutral' },
+          { label: 'Ready', value: 1, tone: 'neutral', outline: true, innerLine: app.line },
+        ]}
+      />,
+    )
+    const marks = [
+      ...container.querySelectorAll('[data-part]'),
+      ...container.querySelectorAll('[data-meter-key]'),
+    ] as HTMLElement[]
+    const lined = marks.map((el) => [
+      el.style.getPropertyValue('--basalt-chart-part-line'),
+      el.className.includes('inset-ring-(--basalt-chart-part-line)'),
+      el.className.includes('bg-muted-foreground'),
+    ])
+    const each = [
+      [app.line, true, true],
+      ['', false, true],
+      ['', false, false],
+    ]
+    expect(lined).toEqual([...each, ...each])
+  })
+
   test('bands split the track at their ends, behind the bar and the target', () => {
     const { container } = render(
       <Meter sentence="Supply" value={10} max={40} bands={[10, 20]} target={20} />,
