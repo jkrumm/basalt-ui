@@ -376,6 +376,28 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     await page.close()
   }, 120_000)
 
+  // Chromium only: a slow host is set over its DevTools protocol.
+  test.if(engine === 'chromium')(
+    'a slow host takes a place back to the same pixel',
+    async () => {
+      const page = await ready()
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+      await scrollBy(page, -9000)
+      const before = await rowTop(page, 'm459')
+      // Three times: one run alone may round its way back to where it started.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await act(page, 'close')
+        await act(page, 'open')
+        await filled(page, 500)
+        const after = await rested(page, () => rowTop(page, 'm459'))
+        expect(Math.abs(after - before)).toBeLessThan(1)
+      }
+      await page.close()
+    },
+    120_000,
+  )
+
   test('a keyboard opening keeps the last line in view', async () => {
     const page = await ready()
     await page.click('textarea[aria-label="Message"]')

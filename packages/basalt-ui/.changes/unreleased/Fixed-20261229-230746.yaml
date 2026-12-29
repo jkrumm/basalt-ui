@@ -1,0 +1,5 @@
+kind: Fixed
+body: A Conversation reopened at a kept place lands on the same pixel on a slow device, instead of a pixel or two off.
+time: 2026-12-29T23:07:46.985579+01:00
+custom:
+    Issues: "12966"

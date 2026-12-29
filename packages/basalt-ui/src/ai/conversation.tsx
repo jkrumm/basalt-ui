@@ -336,7 +336,13 @@ export function Conversation<T extends ConversationItem>({
         // A row may have been laid out since: put back what is held before looking again.
         view.scrollTop += drift(held.current, edgeOf(view))
         written.current = view.scrollTop
-        held.current = holdAt(list.current!, edgeOf(view), view.clientHeight)
+        // The browser rounds a scroll position. What is left over is not a new place: taken as one,
+        // it adds up with every look while older messages mount.
+        const over = drift(held.current, edgeOf(view))
+        const rounded = Math.abs(over) < 1 ? over : 0
+        held.current = holdAt(list.current!, edgeOf(view), view.clientHeight).map(
+          ({ node, top }) => ({ node, top: top - rounded }),
+        )
       })
     })
   }
