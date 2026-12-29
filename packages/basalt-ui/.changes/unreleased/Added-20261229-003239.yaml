@@ -1,5 +1,0 @@
-kind: Added
-body: 'SectionGrid and SectionGridItem in basalt-ui/page: a twelve-column grid laid out by a span and an order per cell, from data; under 840 px of its own width a cell takes half or all of the row, under 600 px the grid is one column.'
-time: 2026-12-29T00:32:39.350746+01:00
-custom:
-    Issues: "12642"

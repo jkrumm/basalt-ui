@@ -2,6 +2,31 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.70.0](https://github.com/jkrumm/basalt-ui/compare/v3.69.0...v3.70.0) (2026-12-29)
+Sheet, the phone navigation tray, Dialog, AlertDialog and Lightbox now run on UI SDK, so an app that styles or queries their slots has to update them. SectionGrid is new: it lays out a page's sections from plain data.
+
+
+### Breaking
+
+* `Sheet` and the phone navigation tray run on UI SDK's drawer: `[data-slot="sheet-*"]` is now `[data-name="sheet-*"]`, `data-swiping` is `data-dragging` and some `Sheet` props are gone. `basalt-ui migrate --from 3.69.0 --profile <profile>` lists what to change. <!-- upstream: 12577 -->
+* `Dialog`, `AlertDialog` and `Lightbox` run on UI SDK: an alert's close, title and description slots are `alert-dialog-*`, `[data-slot="lightbox"]` is `[data-name="lightbox"]` and `onOpenChange` reasons changed. Run `basalt-ui migrate --from 3.69.0 --profile <profile>`. <!-- upstream: 12603 -->
+
+### Added
+
+* SectionGrid and SectionGridItem in basalt-ui/page: a twelve-column grid laid out by a span and an order per cell, from data; under 840 px of its own width a cell takes half or all of the row, under 600 px the grid is one column. <!-- upstream: 12642 -->
+* `RowList` rows take a `mark` (picture or icon with a fallback letter) and a `chart` slot for a `Sparkline` or `MiniBars`, and a `StatCell` row takes a `meter`, so a machine or app list needs no table. <!-- upstream: 12643 -->
+* `tokens:css --surfaces bright` opts into a near-white page, darker wells and white raised planes and fields, so frame, page and wells stand apart. Accent, series and text colors are unchanged, and without the flag the sheet is byte for byte as before. <!-- upstream: 12652 -->
+* Composer takes collapse (one line of 48 px until focused or filled), pickers beside the model and a waiting line over the box; ModelPicker takes proposed, note and effort. <!-- upstream: 12647 -->
+
+### Changed
+
+* `DataTable` no longer cuts titles at 40 characters while width is free: content columns (`width: 'content'` or link) grow to fit, and the last column ends at the table's right edge. `useDataTable`'s new `restColumn` option picks the column taking the rest. <!-- upstream: 12628 -->
+
+### Fixed
+
+* A read-only checkbox, radio or switch and its label show the arrow cursor, not the pointer. <!-- upstream: 12587 -->
+* Escape pressed right after a click opens a menu now closes it, also inside a Dialog. Before, the menu could stay open. <!-- upstream: 12604 -->
+* The oxlint presets no longer print two `@shadcn/lint` warnings about `rounded-ctrl` and `rounded-chip` on every lint run in a project whose theme the plugin cannot read. <!-- upstream: 12654 -->
 ## [3.69.0](https://github.com/jkrumm/basalt-ui/compare/v3.68.0...v3.69.0) (2026-12-28)
 Popovers, tooltips, menus, form fields and text inputs now run on UI SDK, and some props and data attributes changed. Run the `migrate` line of each Breaking entry before you upgrade.
 

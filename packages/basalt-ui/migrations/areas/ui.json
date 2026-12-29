@@ -164,7 +164,7 @@
     },
     {
       "id": "ui-dialog-alert-close",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/dialog#AlertDialogContent",
@@ -175,7 +175,7 @@
     },
     {
       "id": "ui-dialog-new-slots",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/dialog#DialogContent",
@@ -186,7 +186,7 @@
     },
     {
       "id": "ui-dialog-change-details",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/dialog#Dialog",
@@ -197,7 +197,7 @@
     },
     {
       "id": "ui-dialog-lightbox-slot",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/lightbox#Lightbox",
@@ -208,7 +208,7 @@
     },
     {
       "id": "ui-dialog-focus-props",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/dialog#DialogContent",
@@ -219,7 +219,7 @@
     },
     {
       "id": "ui-dialog-handle",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/dialog#Dialog.handle",
@@ -229,7 +229,7 @@
     },
     {
       "id": "ui-dialog-actions-ref",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/dialog#Dialog.actionsRef",
@@ -239,7 +239,7 @@
     },
     {
       "id": "ui-dialog-trigger-id",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/dialog#Dialog.triggerId",
@@ -249,7 +249,7 @@
     },
     {
       "id": "ui-dialog-default-trigger-id",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/dialog#Dialog.defaultTriggerId",
@@ -259,7 +259,7 @@
     },
     {
       "id": "ui-alertdialog-handle",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/dialog#AlertDialog.handle",
@@ -269,7 +269,7 @@
     },
     {
       "id": "ui-alertdialog-actions-ref",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/dialog#AlertDialog.actionsRef",
@@ -1807,7 +1807,7 @@
     },
     {
       "id": "ui-sheet-change-details",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/sheet#Sheet",
@@ -1818,7 +1818,7 @@
     },
     {
       "id": "ui-sheet-starting-style",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/sheet#SheetContent",
@@ -1829,7 +1829,7 @@
     },
     {
       "id": "ui-sheet-native-button",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "manual",
       "from": "basalt-ui/ui/sheet#SheetTrigger",
@@ -2779,7 +2779,7 @@
     },
     {
       "id": "ui-sheet-handle",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/sheet#Sheet.handle",
@@ -2789,7 +2789,7 @@
     },
     {
       "id": "ui-sheet-actions-ref",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/sheet#Sheet.actionsRef",
@@ -2799,7 +2799,7 @@
     },
     {
       "id": "ui-sheet-trigger-id",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/sheet#Sheet.triggerId",
@@ -2809,7 +2809,7 @@
     },
     {
       "id": "ui-sheet-default-trigger-id",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed-prop",
       "from": "basalt-ui/ui/sheet#Sheet.defaultTriggerId",
@@ -2819,7 +2819,7 @@
     },
     {
       "id": "ui-base-drawer",
-      "since": "next",
+      "since": "3.70.0",
       "profiles": ["parts", "app"],
       "kind": "removed",
       "from": "basalt-ui/ui/base-drawer#Drawer.Root",
@@ -3045,102 +3045,102 @@
       "to": "data-open"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "[data-slot=\"sheet-content\"]",
       "to": "[data-name=\"sheet-content\"]"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "[data-slot=\"sheet-trigger\"]",
       "to": "[data-name=\"sheet-trigger\"]"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "[data-slot=\"sheet-title\"]",
       "to": "[data-name=\"sheet-title\"]"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "[data-slot=\"sheet-close\"]",
       "to": "[data-name=\"sheet-close\"]"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-slot=\"shell-phone-sheet\"",
       "to": "data-name=\"shell-phone-sheet\""
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-swiping",
       "to": "data-dragging"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-swipe-direction",
       "to": "data-side"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-snap-point-offset",
       "to": "none: UI SDK moves the sheet itself, and the snap it rests at is data-snap-point"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-swipe-movement-x",
       "to": "none: UI SDK moves the sheet itself (--drawer-progress is how far out it is)"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-swipe-movement-y",
       "to": "none: UI SDK moves the sheet itself (--drawer-progress is how far out it is)"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-base-ui-swipe-ignore",
       "to": "data-drawer-no-drag"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-nested-drawer-open",
       "to": "data-nested-open"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-nested-drawer-swiping",
       "to": "none: the drawer under a dragged one carries no mark of the drag"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "data-swipe-dismiss",
       "to": "none: a sheet that leaves carries data-ending-style, however it was closed"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-height",
       "to": "none: UI SDK's drawer writes no such variable"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-frontmost-height",
       "to": "none: UI SDK's drawer writes no such variable"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-keyboard-inset",
       "to": "--keyboard-inset"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-swipe-progress",
       "to": "--drawer-progress"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--drawer-swipe-strength",
       "to": "none: UI SDK's drawer writes no such variable"
     },
     {
-      "since": "next",
+      "since": "3.70.0",
       "from": "--nested-drawers",
       "to": "--drawer-stack"
     }

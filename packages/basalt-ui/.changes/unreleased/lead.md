@@ -1,1 +1,0 @@
-Sheet, the phone navigation tray, Dialog, AlertDialog and Lightbox now run on UI SDK, so an app that styles or queries their slots has to update them. SectionGrid is new: it lays out a page's sections from plain data.
