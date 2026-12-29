@@ -1,0 +1,1 @@
+This minor gives dense pages a flat row list and more room in their heads: `RowList` draws a list without a card, and the page head, section head and app shell take a roomy setting. New text steps `text-answer` and `text-stat` hold a headline figure.
