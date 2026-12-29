@@ -16,7 +16,8 @@ import { TargetMenu } from '../core/card-menu'
 import { useStandardActions } from '../core/use-standard-actions'
 import { elementTarget } from '../core/standard-actions'
 import { TabCount } from '../core/tab-count'
-import { revealShift } from '../core/reveal-in-strip'
+import { revealFocused } from '../core/reveal-in-strip'
+import { MARK_FULL } from '../core/mark-tone'
 import { createValueKeys, useValueKeys } from '../core/value-keys'
 import type { ValueKeys } from '../core/value-keys'
 import type { Tone } from '../core/ports'
@@ -162,13 +163,10 @@ export function TabsList({ className, onFocus, ...props }: TabsListProps): React
       {...props}
       data-name="tabs-list"
       // The arrow keys leave the scroll to the browser, which reads no scroll padding, so a tab could
-      // end under an edge control. Keys only: a scroll on a press would move the tab from the pointer.
+      // end under an edge control.
       onFocus={(event) => {
         onFocus?.(event)
-        const tab = event.target
-        if (!tab.matches('[role="tab"]:focus-visible')) return
-        const shift = revealShift(event.currentTarget, tab as HTMLElement)
-        if (shift !== 0) event.currentTarget.scrollBy?.({ left: shift, behavior: 'instant' })
+        revealFocused(event.currentTarget, event.target, '[role="tab"]')
       }}
       className={cn(
         'flex shrink-0 items-center overflow-x-auto',
@@ -180,15 +178,6 @@ export function TabsList({ className, onFocus, ...props }: TabsListProps): React
       )}
     />
   )
-}
-
-const DOT: Record<Tone, string> = {
-  good: 'bg-good',
-  warn: 'bg-warn',
-  bad: 'bg-bad',
-  info: 'bg-info',
-  accent: 'bg-brand',
-  neutral: 'bg-muted-foreground',
 }
 
 export type TabsTriggerProps = Omit<
@@ -293,7 +282,7 @@ export function TabsTrigger(trigger: TabsTriggerProps): ReactElement {
         <span
           aria-hidden="true"
           data-badge="dot"
-          className={cn('size-1.5 shrink-0 rounded-full', DOT[tone])}
+          className={cn('size-1.5 shrink-0 rounded-full', MARK_FULL[tone])}
         />
       )}
       {children}

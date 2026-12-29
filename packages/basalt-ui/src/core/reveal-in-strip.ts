@@ -1,5 +1,5 @@
 /**
- * The one reveal of a sideways tab strip, shared by `PageBar`'s tabs and `DocumentTabs`.
+ * The one reveal of a sideways tab strip, shared by `PageBar`'s tabs, `TabsList` and `DocumentTabs`.
  */
 
 const px = (length: string): number => Number.parseFloat(length) || 0
@@ -42,4 +42,18 @@ export function revealShift(list: HTMLElement, element: HTMLElement): number {
   const lowest = (style.direction === 'rtl' ? -max : 0) - list.scrollLeft
   const clamped = Math.min(Math.max(shift, lowest), lowest + max)
   return Math.abs(clamped) < 1 ? 0 : clamped
+}
+
+/**
+ * For a strip's `onFocus`: scrolls an item the keyboard reached clear of the edge controls, which the
+ * browser's own focus scroll does not. Keys only: a scroll on a press would move the item from the pointer.
+ *
+ * @example
+ * <nav onFocus={(event) => revealFocused(event.currentTarget, event.target, 'a')} />
+ */
+export function revealFocused(list: HTMLElement, target: EventTarget, selector: string): void {
+  const item = target as HTMLElement
+  if (!item.matches(`${selector}:focus-visible`)) return
+  const shift = revealShift(list, item)
+  if (shift !== 0) list.scrollBy?.({ left: shift, behavior: 'instant' })
 }

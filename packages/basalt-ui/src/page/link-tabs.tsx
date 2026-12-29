@@ -1,27 +1,10 @@
-import type { FocusEvent, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { AppLink } from '../core/link'
-import { revealShift } from '../core/reveal-in-strip'
+import { MARK_FULL } from '../core/mark-tone'
+import { revealFocused } from '../core/reveal-in-strip'
 import { TabCount } from '../core/tab-count'
-import type { Tone } from '../core/ports'
 import type { PageLinkTabs } from './contract'
-
-const DOT: Record<Tone, string> = {
-  good: 'bg-good',
-  warn: 'bg-warn',
-  bad: 'bg-bad',
-  info: 'bg-info',
-  accent: 'bg-brand',
-  neutral: 'bg-muted-foreground',
-}
-
-/** The arrow keys never walk links, but Tab does: a focused link scrolls clear of the edge controls. */
-function reveal(event: FocusEvent<HTMLElement>): void {
-  const link = event.target as HTMLElement
-  if (!link.matches(':focus-visible')) return
-  const shift = revealShift(event.currentTarget, link)
-  if (shift !== 0) event.currentTarget.scrollBy?.({ left: shift, behavior: 'instant' })
-}
 
 /**
  * Tabs that are addresses: a `nav` of links in the look of the bar's `pill` tabs, the open one
@@ -34,7 +17,10 @@ export function LinkTabs({ links, label }: PageLinkTabs): ReactElement {
     <nav
       aria-label={label}
       data-slot="tabs-list"
-      onFocus={reveal}
+      // The arrow keys never walk links, but Tab does.
+      onFocus={(event) => {
+        revealFocused(event.currentTarget, event.target, 'a')
+      }}
       className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [--tabs-h:var(--basalt-ctl-h)] [scrollbar-width:none] touch-tablet:[--tabs-h:2.75rem]"
     >
       {links.map(({ label: name, href, current, count, max, attention, tone }) => (
@@ -53,7 +39,7 @@ export function LinkTabs({ links, label }: PageLinkTabs): ReactElement {
             <span
               aria-hidden="true"
               data-badge="dot"
-              className={cn('size-1.5 shrink-0 rounded-full', DOT[tone])}
+              className={cn('size-1.5 shrink-0 rounded-full', MARK_FULL[tone])}
             />
           )}
           {name}
