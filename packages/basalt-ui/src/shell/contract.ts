@@ -219,6 +219,11 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
   frame?: ShellFrame
   /** Default `solid`. */
   material?: ShellMaterial
+  /**
+   * More room on every page: 32 px between sections and in the split of `CardGrid` and
+   * `SectionGrid`, and 24 px at the page's edge from 840 px up (16 px on a phone). Default `false`.
+   */
+  roomy?: boolean
   compactHeader?: 'show' | 'hidden'
   /** A live count the shell writes ahead of the document title: `(3) Needs you · Factory`. */
   titleCount?: number | undefined

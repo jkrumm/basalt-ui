@@ -115,7 +115,10 @@ export function SectionGrid({ children }: SectionGridProps): ReactElement {
   const half = halves(cells)
   return (
     <div className="@container/section-grid min-w-0">
-      <div data-slot="section-grid" className="grid min-w-0 grid-cols-12 gap-3">
+      <div
+        data-slot="section-grid"
+        className="grid min-w-0 grid-cols-12 gap-(--basalt-page-split-gap,--spacing(3))"
+      >
         {cells.map((cell, index) => (
           <div
             key={cell.key}

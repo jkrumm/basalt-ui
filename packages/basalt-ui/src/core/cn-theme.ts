@@ -7,6 +7,8 @@ export const CN_THEME = {
     'md',
     'base',
     'lg',
+    'answer',
+    'stat',
     'display',
     'title',
     'figure',

@@ -233,8 +233,12 @@ export type SectionProps<K extends string = string> = {
   quiet?: boolean | undefined
   /** The title's definition, behind the card head's info glyph; an array is one paragraph per entry, which may end with a link. */
   info?: string | readonly InfoEntry[]
-  /** A hairline under the heading row. */
-  divided?: boolean
+  /** How many the section holds, beside the title. */
+  count?: number
+  /** At the far end of the heading row: one link, or one line that reads what is under the pointer. */
+  end?: ReactNode
+  /** A hairline under the heading row; `above` draws it over the section instead, in the middle of the page's gap. */
+  divided?: boolean | 'above'
   /** The heading is the trigger; open state is uncontrolled or a handle (F2 amendment n5). */
   collapsible?: { defaultOpen?: boolean; state?: ControlHandle<boolean> }
   children?: ReactNode

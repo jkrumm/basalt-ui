@@ -32,6 +32,20 @@ describe('Section', () => {
     )
   })
 
+  test('shows the count beside the title and the end slot, outside the region name', () => {
+    render(<Section title="Look at" count={5} end={<a href="/all">32 more</a>} />)
+    expect(screen.getByRole('region', { name: 'Look at' }).textContent).toContain('5')
+    expect(
+      screen.getByRole('link', { name: '32 more' }).closest('[data-slot="section-end"]'),
+    ).not.toBeNull()
+  })
+
+  test("divided='above' draws the rule over the section and none under the heading", () => {
+    render(<Section title="Services" divided="above" />)
+    expect(section().className).toContain('before:border-t')
+    expect(section().querySelector('header')!.className).not.toContain('border-b')
+  })
+
   test('renders an h2 title and its children', () => {
     render(
       <Section title="Latency">

@@ -15,6 +15,13 @@ const slots = (name: string): string[] =>
   [...document.querySelectorAll(`[data-slot="${name}"]`)].map((el) => el.textContent ?? '')
 
 describe('PageSummary', () => {
+  test("size='page' sets the headline and facts steps, loaded and loading", () => {
+    const { rerender } = render(<PageSummary size="page" sentence="All well" facts={['a']} />)
+    expect(screen.getByRole('heading').className).toContain('text-answer')
+    rerender(<PageSummary size="page" phase="loading" facts={[]} />)
+    expect(document.querySelector('.text-answer')).not.toBeNull()
+  })
+
   test('renders the sentence as an h2 headline', () => {
     render(<PageSummary sentence="12 open, 3 need you" />)
     expect(screen.getByRole('heading', { level: 2, name: '12 open, 3 need you' })).toBeDefined()

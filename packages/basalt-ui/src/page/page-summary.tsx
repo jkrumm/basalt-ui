@@ -27,6 +27,10 @@ type PageSummaryContent = {
   facts?: readonly Fact[]
   /** After the headline: a date or a freshness word. */
   aside?: ReactNode
+  /**
+   * `page` is the head of a whole page: the sentence at 24/32 with 13 px facts under it.
+   */
+  size?: 'page'
   phase?: 'ready'
 }
 
@@ -111,6 +115,9 @@ const FACT =
  * frame on the page already shows that source's error. A settled phase with no `sentence` yet stays
  * the skeleton.
  *
+ * `size="page"` is a whole page's head: the sentence at 24/32 and the facts at 13 px, the same in
+ * every phase.
+ *
  * @useWhen a page opens with a headline that carries its live number and a line of supporting facts
  * @neverWhen the headline would restate the page title (leave it out) or the figure is a KPI card (use `StatCard`)
  * @instead StatGroup, Facts
@@ -127,6 +134,9 @@ const FACT =
  */
 export function PageSummary(props: PageSummaryProps): ReactElement {
   const t = useMessages(home, common)
+  const page = props.size === 'page'
+  const headText = page ? 'text-answer' : 'text-lg'
+  const factText = page ? 'text-sm' : 'text-xs'
   const resolved = resolvePhase({ phase: props.phase })
   const tag = resolved.tag
   if (resolved.tag === 'error' && props.sentence === undefined) {
@@ -138,7 +148,7 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
           <div
             role="alert"
             data-slot="page-summary-error"
-            className="flex min-h-lh min-w-0 flex-wrap items-center gap-3 text-lg"
+            className={cn('flex min-h-lh min-w-0 flex-wrap items-center gap-3', headText)}
           >
             <span className="min-w-0 text-sm wrap-break-word text-muted-foreground">
               {causeOf(t, kind, message)}
@@ -151,19 +161,19 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
             )}
           </div>
         ) : (
-          <div aria-hidden="true" className="h-lh text-lg" />
+          <div aria-hidden="true" className={cn('h-lh', headText)} />
         )}
-        {props.facts !== undefined && <div aria-hidden="true" className="h-lh text-xs" />}
+        {props.facts !== undefined && <div aria-hidden="true" className={cn('h-lh', factText)} />}
       </div>
     )
   }
   if (tag === 'offline') {
     return (
       <div data-slot="page-summary" className="flex min-w-0 flex-col gap-1">
-        <output className="flex min-h-lh min-w-0 items-center text-lg">
+        <output className={cn('flex min-h-lh min-w-0 items-center', headText)}>
           <OfflineLine />
         </output>
-        {props.facts !== undefined && <div aria-hidden="true" className="h-lh text-xs" />}
+        {props.facts !== undefined && <div aria-hidden="true" className={cn('h-lh', factText)} />}
       </div>
     )
   }
@@ -175,13 +185,13 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
         className="@container flex min-w-0 flex-col gap-1"
       >
         {props.sentence === undefined ? (
-          <div className="flex flex-col text-lg">
+          <div className={cn('flex flex-col', headText)}>
             <Skeleton className="w-3/5" />
           </div>
         ) : (
           // A sentence passed while loading is the shape the page expects: its box is held invisible, so the
           // line count at every width is the loaded one, and one skeleton bar stands where the first line will be.
-          <div className="relative min-w-0 text-lg">
+          <div className={cn('relative min-w-0', headText)}>
             <div
               aria-hidden="true"
               className="invisible m-0 min-w-0 font-head font-semibold tracking-tight word-head text-balance"
@@ -191,7 +201,7 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
             <Skeleton className="absolute inset-s-0 top-0 w-3/5" />
           </div>
         )}
-        {props.facts !== undefined && <Skeleton className="w-2/5 text-xs" />}
+        {props.facts !== undefined && <Skeleton className={cn('w-2/5', factText)} />}
       </div>
     )
   }
@@ -200,7 +210,12 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
   return (
     <div data-slot="page-summary" className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="m-0 min-w-0 font-head text-lg font-semibold tracking-tight word-head text-balance text-foreground">
+        <h2
+          className={cn(
+            'm-0 min-w-0 font-head font-semibold tracking-tight word-head text-balance text-foreground',
+            headText,
+          )}
+        >
           {sentence}
         </h2>
         {aside !== undefined && (
@@ -215,7 +230,10 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
       {shown.length > 0 && (
         <p
           data-slot="page-summary-facts"
-          className="my-0 -mx-1 flex flex-wrap gap-x-(--facts-gap) overflow-x-clip px-1 text-xs text-muted-foreground [--facts-gap:--spacing(3)]"
+          className={cn(
+            'my-0 -mx-1 flex flex-wrap gap-x-(--facts-gap) overflow-x-clip px-1 text-muted-foreground [--facts-gap:--spacing(3)]',
+            factText,
+          )}
         >
           {shown.map((fact, i) => (
             <span key={i} data-slot="page-summary-fact" className={FACT}>

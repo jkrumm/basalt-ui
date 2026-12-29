@@ -5,7 +5,7 @@ never when: 'the part is a single card (the card has its own title) or the headi
 instead: [ChartCard, DataPanel, Card]
 subpath: basalt-ui/page
 peers: []
-slots: [section, section-controls, section-summary, section-tabs]
+slots: [section, section-controls, section-count, section-end, section-summary, section-tabs]
 ---
 
 # Section
@@ -28,7 +28,9 @@ Section<K extends string = string>(props: SectionProps<K>): ReactElement
   headingLevel?: 2 | 3 | 4  // The heading element; default 2
   quiet?: boolean  // The quiet sub-heading, asked for apart from the level: small, muted, closer to its body, with a `summary` count in tabular figures; default headingLevel > 2
   info?: string | readonly InfoEntry[]  // The title's definition, behind the card head's info glyph; an array is one paragraph per entry, which may end with a link
-  divided?: boolean  // A hairline under the heading row
+  count?: number  // How many the section holds, beside the title
+  end?: ReactNode  // At the far end of the heading row: one link, or one line that reads what is under the pointer
+  divided?: boolean | "above"  // A hairline under the heading row; `above` draws it over the section instead, in the middle of the page's gap
   collapsible?: { defaultOpen?: boolean; state?: ControlHandle<boolean>; }  // The heading is the trigger; open state is uncontrolled or a handle (F2 amendment n5)
   children?: ReactNode
 ```

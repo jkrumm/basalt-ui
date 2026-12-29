@@ -22,8 +22,8 @@ RunButton<D = unknown>({ queue, task, repeatable, onClick, loading, ...props }: 
   children?: ReactNode
   onClick?: MouseEventHandler<HTMLButtonElement>
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
-  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   size?: "key" | "sm" | "md" | "pad" | null
+  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
   loading?: boolean  // Disables interaction, sets `aria-busy` and draws a spinner over the label; the label keeps its place (transparent, still the accessible name), so the button never changes width
   shape?: "default" | "icon" | "round"
   queue: RunQueue<D>

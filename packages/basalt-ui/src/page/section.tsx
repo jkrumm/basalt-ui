@@ -20,9 +20,10 @@ import { isEmptyTabs, renderTabs } from './page-tabs'
  * `tabs` is the section's view switch: `{ state, label }` of an enum field draws a tab strip
  * bound to it, a `ControlsSlot` renders as is.
  *
- * `info` puts the card head's definition glyph beside the title and `divided` rules a hairline under
- * the row. There is no free node beside the title: words go in `summary`, a control in `controls`
- * (`filters.custom` for your own) or `tabs`.
+ * `info` puts the card head's definition glyph beside the title, `count` how many the section holds,
+ * and `divided` rules a hairline under the row (`above`: over the section, in the page's gap). `end`
+ * holds one link or one read line at the far end. There is no other free node: words go in
+ * `summary`, a control in `controls` (`filters.custom` for your own) or `tabs`.
  *
  * `summary` is one line beside the title, shown while the section is collapsed too. `collapsible`
  * makes the heading the trigger of a region around the body: `defaultOpen` for an uncontrolled
@@ -91,6 +92,8 @@ function SectionFrame<K extends string>({
   quiet,
   info,
   divided,
+  count,
+  end,
   collapse,
 }: SectionProps<K> & { collapse?: Collapse }): ReactElement {
   const headingId = useId()
@@ -140,6 +143,11 @@ function SectionFrame<K extends string>({
             </InfoGlyph>
           </div>
         )}
+        {count !== undefined && (
+          <span data-slot="section-count" className="text-sm text-muted-foreground tabular-nums">
+            {count}
+          </span>
+        )}
         {summary !== undefined && summary !== '' && (
           <p
             data-slot="section-summary"
@@ -162,6 +170,11 @@ function SectionFrame<K extends string>({
           <SlotHomeContext value="section-header">{controls.render()}</SlotHomeContext>
         </div>
       )}
+      {end !== undefined && end !== null && end !== false && (
+        <div data-slot="section-end" className="ms-auto min-w-0 text-sm text-muted-foreground">
+          {end}
+        </div>
+      )}
     </header>
   )
   return (
@@ -169,7 +182,13 @@ function SectionFrame<K extends string>({
       id={anchor === '' ? undefined : anchor}
       data-slot="section"
       aria-labelledby={headingId}
-      className={cn(stack, 'scroll-mt-(--basalt-page-sticky-top)')}
+      className={cn(
+        stack,
+        'scroll-mt-(--basalt-page-sticky-top)',
+        // Half the page's gap up, so the line stands between the two sections and moves no pixel.
+        divided === 'above' &&
+          'relative before:absolute before:inset-x-0 before:top-[calc(var(--basalt-page-gap,--spacing(4))*-0.5)] before:border-t before:border-border',
+      )}
     >
       {collapse === undefined ? (
         <>

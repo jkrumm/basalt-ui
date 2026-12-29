@@ -37,7 +37,7 @@ describe('typography.css', () => {
     const rungs = resolveTokens().filter(
       ({ def }) => def.family === 'type' && def.name.startsWith('text-'),
     )
-    expect(rungs).toHaveLength(14)
+    expect(rungs).toHaveLength(18)
     for (const { def, value } of rungs) {
       expect(typography, def.name).toContain(`--basalt-${def.name}: ${String(value)};`)
     }

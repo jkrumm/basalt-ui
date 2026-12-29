@@ -1,0 +1,5 @@
+kind: Added
+body: 'A page head and section head with room: PageSummary size="page" (24/32 sentence, 13 px facts), Section count, end and divided="above", AppShell roomy (32 px between sections and in the split, 24 px at the edge), and the text steps text-answer and text-stat.'
+time: 2026-12-29T01:36:38.125453+01:00
+custom:
+    Issues: "12648"
