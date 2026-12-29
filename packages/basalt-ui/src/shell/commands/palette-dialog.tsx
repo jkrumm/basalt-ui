@@ -303,8 +303,12 @@ export function CommandPaletteView({
                 className={cn(
                   // oxlint-disable-next-line basalt/tw-off-law -- UI SDK writes the position inline, which only !important outranks; no basalt-ui gap
                   'static! relative flex flex-col overflow-hidden outline-none',
+                  // Part of the dialog's surface, not a popup of its own: the dialog's width and no fill.
+                  'w-full max-w-none rounded-none border-0 bg-transparent p-0 shadow-none',
                   filled ? 'min-h-0 flex-1' : 'max-h-80',
-                  phoneSheet && 'pb-2',
+                  '[&>[data-name=option-list]]:scroll-more',
+                  // Inside the scrolled list, so rows run to the sheet's edge and the last one clears it.
+                  phoneSheet && '[&>[data-name=option-list]]:pb-2',
                 )}
               >
                 <OptionListBody
@@ -338,7 +342,7 @@ export function CommandPaletteView({
                         kind={record === undefined ? command?.kind : record.row.kind}
                         referenceColumn={referenceColumn}
                         kindColumn={kindColumn}
-                        // The sheet is too narrow for fixed columns: its cells take their own width.
+                        // The sheet is too narrow for the wide columns: its cells are narrower or take their own width.
                         aligned={!phoneSheet}
                         onAction={runAction}
                       />
@@ -458,7 +462,8 @@ function RowTrailing({
           data-slot="command-palette-kind"
           className={cn(
             'shrink-0 truncate text-right text-xs text-muted-foreground',
-            aligned ? 'w-20' : 'max-w-20',
+            // Fixed in the sheet too, only narrower: a row with no kind keeps its keys on the column.
+            aligned ? 'w-20' : 'w-14',
           )}
         >
           {kind}

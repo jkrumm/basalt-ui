@@ -257,6 +257,10 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
   const cardEdge =
     "@utility shadow-card {\n  /* The lit edge of a card (--basalt-card-lit): a 1 px frame behind its content, so it covers no focus ring or state. */\n  :where(&) {\n    position: relative;\n    isolation: isolate;\n  }\n  &::after {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    padding: 1px;\n    border-radius: inherit;\n    pointer-events: none;\n    background: var(--basalt-card-lit);\n    mask:\n      linear-gradient(black 0 0) content-box exclude,\n      linear-gradient(black 0 0);\n  }\n}\n"
   const link = '@utility link {\n  color: var(--basalt-brand);\n  text-underline-offset: 2px;\n}\n'
+  // The bottom edge of a scroll list fades while more follows and is whole at the end; CSS alone, so
+  // a list that does not scroll (an inactive timeline) and a browser without scroll timelines show no fade.
+  const scrollMore =
+    '@keyframes basalt-scroll-more {\n  from {\n    mask-size: 100% 100%;\n  }\n}\n@utility scroll-more {\n  @supports (animation-timeline: scroll()) {\n    mask-image: linear-gradient(black calc(100% - 2.5rem), transparent);\n    mask-repeat: no-repeat;\n    mask-size: 100% calc(100% + 2.5rem);\n    animation: basalt-scroll-more linear both;\n    animation-timeline: scroll(self);\n    animation-range: calc(100% - 2.5rem) 100%;\n    scroll-padding-bottom: 2.5rem;\n  }\n}\n'
 
   const surfaceRules = SURFACES.map(
     ([name, token]) =>
@@ -353,6 +357,7 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     focusRing +
     link +
     cardEdge +
+    scrollMore +
     siteUtilities +
     // Only a site draws a band; an app's sheet stays inside its size ceiling without it.
     (variant === 'static' ? siteBand() : '') +
