@@ -30,7 +30,14 @@ export function ceilingFor(measuredBytes: number): number {
 
 export type AppBundle = {
   /** Every emitted chunk, entry or not. */
-  readonly chunks: readonly { fileName: string; code: string; moduleIds: readonly string[] }[]
+  readonly chunks: readonly {
+    fileName: string
+    code: string
+    moduleIds: readonly string[]
+    /** The bundler's entry and static import facts, for a first-load count. */
+    isEntry?: boolean
+    imports?: readonly string[]
+  }[]
   /** Every module the build loaded, tree-shaken ones included: the real closure. */
   readonly graph: readonly string[]
 }

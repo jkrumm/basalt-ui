@@ -99,6 +99,37 @@ export function base0Gzip(): Promise<number> {
   return base0Bytes
 }
 
+/**
+ * The modules that draw a popup surface from a chunk of their own. A card's first load holds none.
+ * The native popovers (`core/card-menu`, `core/info-hint`) are not among them: they are server
+ * rendered and open with no script.
+ */
+const ON_DEMAND =
+  /\/src\/(?:core|ui)\/(?:card-menu-popup|object-menu-popup|rich-tooltip|rich-tooltip-popup|list\/popup|menu|popover|tooltip|dialog|confirm-dialog|sheet|overlay-sheet)\.tsx?$/
+
+/** The entry chunk and what it imports statically: what a page fetches before any interaction. */
+export function firstLoad(app: AppBundle): AppBundle {
+  const byName = new Map(app.chunks.map((chunk) => [chunk.fileName, chunk]))
+  const names = new Set<string>()
+  const walk = (name: string): void => {
+    const chunk = byName.get(name)
+    if (chunk === undefined || names.has(name)) return
+    names.add(name)
+    for (const next of chunk.imports ?? []) walk(next)
+  }
+  for (const chunk of app.chunks) if (chunk.isEntry === true) walk(chunk.fileName)
+  if (names.size === 0) throw new Error('g1 budgets: the fixture build has no entry chunk')
+  return { chunks: app.chunks.filter((chunk) => names.has(chunk.fileName)), graph: app.graph }
+}
+
+/** Gzip bytes of a source string's first load, minus `base0`; fails on an on-demand module in it. */
+export async function measureFirstLoad(source: string): Promise<number> {
+  const [app, base0] = [firstLoad(await bundleSource(source)), await base0Gzip()]
+  const eager = app.chunks.flatMap((c) => c.moduleIds).filter((id) => ON_DEMAND.test(id))
+  if (eager.length > 0) throw new Error(`g1 budgets: in the first load: ${eager.join(', ')}`)
+  return gzipBytes(app) - base0
+}
+
 /** Gzip bytes of a source string's production bundle, minus `base0`. */
 export async function measureSource(source: string): Promise<number> {
   const [app, base0] = [await bundleSource(source), await base0Gzip()]
