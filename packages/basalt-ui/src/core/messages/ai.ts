@@ -6,7 +6,9 @@ import type { BasaltMessages } from './index'
  * `common.copy`, and `common.copied` is announced once it worked. `ai.toolRunning`, `ai.toolAwaitingApproval` and
  * `ai.toolDenied` are the status words of a tool row (pending and running share the first; done
  * and error print no word of their own). `ai.approve` and `ai.deny` are the buttons of an
- * `ApprovalCard` and `ai.approved` its result line, beside `ai.toolDenied`. `ai.toolArguments` and `ai.toolResult` name the two blocks
+ * `ApprovalCard` and `ai.approved` its result line, beside `ai.toolDenied`. The `ai.question*` keys are a
+ * `QuestionCard`: the mark on the proposed answer, the own-words row, its buttons, the stepper over
+ * several matters and the line for an answer that did not arrive. `ai.toolArguments` and `ai.toolResult` name the two blocks
  * an opened tool step shows, `ai.toolShowAll` lifts a block's cap and `ai.toolWaiting` stands for a
  * result still to come; `ai.toolRetry` is the button of a failed step. `ai.steps` labels a folded reasoning trace that used
  * tools: the tool count, then the seconds the turn took when this client watched it run;
@@ -30,6 +32,13 @@ export type AiMessages = Record<
   | 'ai.approve'
   | 'ai.deny'
   | 'ai.approved'
+  | 'ai.questionProposed'
+  | 'ai.questionOwn'
+  | 'ai.questionAnswer'
+  | 'ai.questionLater'
+  | 'ai.questionPrevious'
+  | 'ai.questionNext'
+  | 'ai.questionFailed'
   | 'ai.blockUnavailable'
   | 'ai.thinking'
   | 'ai.composerSend'
@@ -53,6 +62,7 @@ export type AiMessages = Record<
   string
 > &
   Record<'ai.conversationNew', (f: Format, n: number) => string> &
+  Record<'ai.questionStep', (f: Format, current: number, total: number) => string> &
   Record<'ai.steps', (f: Format, n: number, seconds?: number) => string> &
   Record<'ai.stepsFailed', (f: Format, n: number, failed: number, seconds?: number) => string> &
   Record<'ai.reasoned', (f: Format, seconds?: number) => string> &
@@ -73,6 +83,14 @@ export const ai = {
   'ai.approve': 'Approve',
   'ai.deny': 'Deny',
   'ai.approved': 'Approved',
+  'ai.questionProposed': 'proposed',
+  'ai.questionOwn': 'In your own words',
+  'ai.questionAnswer': 'Answer',
+  'ai.questionLater': 'Not now',
+  'ai.questionPrevious': 'Previous question',
+  'ai.questionNext': 'Next question',
+  'ai.questionStep': (f, current, total) => `${f.number(current)} of ${f.number(total)}`,
+  'ai.questionFailed': 'The answer did not arrive. Try again.',
   'ai.blockUnavailable': 'This could not be displayed.',
   'ai.steps': (f, n, seconds) =>
     `${f.number(n)} ${f.plural(n) === 'one' ? 'tool' : 'tools'} used${took(f, seconds)}`,

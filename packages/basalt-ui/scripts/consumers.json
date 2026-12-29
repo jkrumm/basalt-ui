@@ -283,6 +283,7 @@
   "MessageActions": "basalt-ui:apps/marketing/src/islands/wall/app.tsx",
   "ModelPicker": "basalt-ui:apps/marketing/src/islands/wall/app.tsx",
   "Conversation": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the assistant's thread, in place of its own scroll area)",
+  "QuestionCard": "basalt-ui:apps/playground/src/routes/kit/question.tsx (docked over a composer, answered lines in the talk, a failed send)",
   "ApprovalCard": "basalt-ui:packages/basalt-ui/blocks/assistant/Assistant.tsx (the place_order approval with the call's arguments); apps/playground/src/recipes/ai-approvals-sources.tsx (the recipe's renderer for any tool)",
   "ReasoningTrace": "basalt-ui:apps/marketing/src/islands/wall/app.tsx",
   "defineControlKind": "basalt-ui:packages/basalt-ui/blocks/record-page/RecordPage.tsx (the supplier rating edited in place); apps/playground/src/routes/kit/prospects.tsx (the swatch kind in the visits card)",

@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "QuestionCard in basalt-ui/ai: one matter asked of a person with a proposed answer (plan row cl-ui-ask, first app the factory Console). ApprovalCard only knows approve and deny.",
+  "repo": "basalt-ui"
+}
