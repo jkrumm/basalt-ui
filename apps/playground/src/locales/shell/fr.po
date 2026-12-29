@@ -307,6 +307,10 @@ msgstr "Se connecter"
 msgid "Receivables"
 msgstr "Créances clients"
 
+#: src/demo/all-pages.ts
+msgid "Chat foot"
+msgstr "Pied du chat"
+
 #: src/cycle/dogfood-5/Overview.tsx
 #: src/routes/overview.tsx
 msgid "Overview"
@@ -1649,6 +1653,10 @@ msgstr "Comptes en arborescence sur une page de fiche."
 #: src/demo/cbbi.ts
 msgid "near a bottom"
 msgstr "près d'un creux"
+
+#: src/demo/all-pages.ts
+msgid "Filter chips, a connection sign with acts and a toast above the writing box."
+msgstr "Des puces de filtre, un indicateur de connexion avec des actions et un toast au-dessus de la zone de saisie."
 
 #: src/cycle/shell-6/overview-page.tsx
 msgid "The next call will fail. Refresh to see it."

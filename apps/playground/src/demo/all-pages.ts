@@ -146,6 +146,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/section-grid' })),
       },
       {
+        title: msg`Chat foot`,
+        about: msg`Filter chips, a connection sign with acts and a toast above the writing box.`,
+        href: navTarget(linkOptions({ to: '/kit/chat-foot' })),
+      },
+      {
         title: msg`Top layout`,
         about: msg`The same navigation as a row in the header.`,
         href: navTarget(linkOptions({ to: '/kit/top-layout' })),

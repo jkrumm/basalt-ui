@@ -157,9 +157,17 @@ msgstr "未结订单金额"
 msgid "Proposed"
 msgstr "建议方案"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Filter chips"
+msgstr "筛选标签"
+
 #: src/routes/kit/frames.tsx
 msgid "Budget $2,000"
 msgstr "预算 $2,000"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Read again"
+msgstr "重新读取"
 
 #: src/routes/kit/controls.tsx
 msgid "Table"
@@ -318,6 +326,10 @@ msgstr "中"
 #: src/routes/kit/-account-panes.tsx
 msgid "Low stock"
 msgstr "库存不足"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Toast"
+msgstr "轻提示"
 
 #: src/routes/kit/looks.tsx
 msgid "Replenishment"
@@ -505,6 +517,10 @@ msgstr "SLO"
 msgid "Live"
 msgstr "实时"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Done"
+msgstr "已完成"
+
 #: src/routes/kit/prospects.tsx
 msgid "Intent"
 msgstr "意向"
@@ -566,6 +582,10 @@ msgstr "无"
 msgid "Weeks start on Monday"
 msgstr "每周从周一开始"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Waits"
+msgstr "等待中"
+
 #: src/routes/kit/panel-rail.tsx
 msgid "The queue of the session"
 msgstr "本场会议的队列"
@@ -581,6 +601,14 @@ msgstr "点击行可打开其记录；上一条和下一条可逐行切换"
 #: src/routes/kit/overlays.tsx
 msgid "Duplicate"
 msgstr "复制"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Write a message"
+msgstr "输入消息"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Connection"
+msgstr "连接"
 
 #: src/routes/kit/projects.tsx
 msgid "Flat"
@@ -605,6 +633,10 @@ msgstr "最早发现的问题已提出"
 #: src/routes/kit/overlays.tsx
 msgid "Note {n}"
 msgstr "备注 {n}"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Show a toast"
+msgstr "显示轻提示"
 
 #: src/routes/kit/frames.tsx
 msgid "New campaign"
@@ -694,6 +726,10 @@ msgstr "编辑内容将丢失。"
 msgctxt "purchase order"
 msgid "Open"
 msgstr "未结"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Sent"
+msgstr "已发送"
 
 #: src/routes/kit/prospects.tsx
 msgid "Day"
@@ -973,6 +1009,10 @@ msgstr "即将续约或有风险的账户，以及负责跟进的人"
 msgid "Partner stores"
 msgstr "合作门店"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Asks you"
+msgstr "等你回答"
+
 #: src/routes/kit/cells.tsx
 msgid "Own cells"
 msgstr "自有单元格"
@@ -1012,6 +1052,10 @@ msgstr "移至"
 #: src/routes/kit/controls.tsx
 msgid "Page controls"
 msgstr "页面控件"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "At work"
+msgstr "进行中"
 
 #: src/routes/kit/tree.tsx
 msgid "Package"
@@ -1241,6 +1285,10 @@ msgstr "周期"
 msgid "Alert line"
 msgstr "预警线"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "The sign offers what can be done about it."
+msgstr "指示器提供可以采取的操作。"
+
 #: src/routes/kit/projects.tsx
 msgid "Leads running in the project, of the seats the host admits now."
 msgstr "项目中运行的负责人数，占主机当前允许的席位数。"
@@ -1329,6 +1377,7 @@ msgstr "剩余预算"
 msgid "Orders per week"
 msgstr "每周订单"
 
+#: src/routes/kit/chat-foot.tsx
 #: src/routes/kit/looks.tsx
 msgid "State"
 msgstr "状态"
@@ -1413,6 +1462,10 @@ msgstr "已归档"
 msgid "Modified"
 msgstr "已修改"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Load the page again"
+msgstr "重新加载页面"
+
 #: src/routes/kit/frames.tsx
 msgid "Floor to top bid"
 msgstr "底价至最高出价"
@@ -1433,6 +1486,10 @@ msgstr "事件"
 #: src/routes/kit/frames.tsx
 msgid "High 2.650 ETH on Aug 8"
 msgstr "8 月 8 日最高 2.650 ETH"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Centred, above the writing box."
+msgstr "居中显示，位于输入框上方。"
 
 #: src/routes/kit/avatars.tsx
 msgid "Image fails"
@@ -1643,6 +1700,10 @@ msgstr "没有符合这些筛选条件的公司。"
 msgid "Overlapping faces ringed in the ground they sit on, with a +N for the rest."
 msgstr "重叠的头像在其所在的底色上加环，其余以 +N 表示。"
 
+#: src/routes/kit/chat-foot.tsx
+msgid "Message"
+msgstr "消息"
+
 #: src/routes/kit/controls.tsx
 msgid "Last 90 days"
 msgstr "近 90 天"
@@ -1831,3 +1892,7 @@ msgstr "配置改动"
 #: src/routes/kit/overlays.tsx
 msgid "Menu"
 msgstr "菜单"
+
+#: src/routes/kit/chat-foot.tsx
+msgid "Loose toggles with a count each; one or several chosen, and they wrap."
+msgstr "独立的切换按钮，各带数量；可选一个或多个，并会换行。"
