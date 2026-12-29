@@ -32,6 +32,7 @@ import type {
   Verdict,
 } from '../core/ports'
 import type { SparkPoint } from '../core/mark-types'
+import type { MeterBareProps } from '../ui/meter'
 import type { GroupRef } from '../tokens/core'
 import type { PartInk } from '../core/mark-tone'
 
@@ -121,6 +122,13 @@ export type StatRow = {
   value: string | number
   delta?: Delta
   bar?: { value: number; max: number }
+  /**
+   * The value on a scale: a bare `Meter` (its `value`, `max`, `tone`, `target`, `bands` and
+   * `sentence`) between the label and `value`, which prints the number. The meters of a cell's rows
+   * start and end at one x (in rows without a `delta`), so give them one `max` to compare. In a
+   * narrow cell the track gives way, never the value or a label up to half the row.
+   */
+  meter?: Omit<MeterBareProps, 'bare' | 'className'> | undefined
   /** A micro trend drawn as a sparkline between the label and the value, in the row's own height. The label names it. */
   points?: readonly SparkPoint[] | undefined
   /** The value is a time or an id: drawn in the mono face with tabular numerals. */

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CSSProperties, ReactElement } from 'react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
 import type { Action, CheckedAction, MenuEntry } from '../core/action'
@@ -11,7 +11,7 @@ import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { itemsEmpty, resolveFrame } from '../core/phase'
 import type { FrameState } from '../core/phase'
-import type { Tone } from '../core/ports'
+import type { Box, BoxSlot, IconComponent, Tone } from '../core/ports'
 import type { IdLink } from '../core/list-link'
 import { useRowsShown } from '../core/rows-shown'
 import { enterOf } from '../core/enter'
@@ -23,6 +23,7 @@ import { actionEnabled } from '../core/action'
 import { useActionRunScope } from '../core/action-run'
 import { readLabel } from '../core/label'
 import { useLocale } from '../core/use-locale'
+import { Avatar } from '../ui/avatar'
 import { Button } from '../ui/button'
 import { Card, CardPhase, Inset } from '../ui/card'
 import { Status } from '../ui/status'
@@ -79,6 +80,29 @@ export type RowListItem = CardTarget & {
   valueTooltip?: string
   /** A muted second line under `value`. Use `lines={2}` on the list. */
   valueDetail?: string
+  /**
+   * A face before the label: the picture at `src`, else the `icon`, else the label's letters (also
+   * while the picture loads and if it fails), so `{}` draws the letters. It is decoration beside the
+   * name. Give it to every row of a list or to none, so the labels start at one x.
+   *
+   * @example
+   * { label: 'Grafana', mark: { src: '/icons/grafana.png' } }
+   */
+  mark?: { src?: string | undefined; icon?: IconComponent | undefined } | undefined
+  /**
+   * A small chart between the name and the figure, drawn in a box 20 px high and up to 96 px wide:
+   * a `Sparkline` or `MiniBars`. The charts of all rows share one column. It gives way first in a
+   * narrow list, then the `detail`, never the label or the value (a label past half the list's width
+   * is still cut).
+   *
+   * @example
+   * {
+   *   label: 'Grafana',
+   *   chart: (box) => <MiniBars points={days} height={box.height} sentence="Up 29 of 30 days" />,
+   *   value: '99.9 %',
+   * }
+   */
+  chart?: BoxSlot | undefined
   /** A dot and a word for the row's verdict, before the value. */
   status?: { tone: Tone; label: string }
   /** The row's depth in a tree or a chain: each level indents the label by 12 px. */
@@ -194,6 +218,16 @@ const ROW_HEIGHT = { 1: 'min-h-10 pointer-coarse:min-h-11', 2: 'min-h-12' } as c
  */
 const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_auto_auto]'
 const COLUMNS_WITH_BUTTONS = 'grid grid-cols-[minmax(0,1fr)_auto_auto_auto]'
+/**
+ * The tracks when a row has a `chart`: name, chart (96 px and its gap), status, figure, then the inline
+ * buttons. The name
+ * track is never narrower than its label, so the chart's track takes only what is left, up to 96 px.
+ */
+const CHART_COLUMNS = 'grid grid-cols-[minmax(auto,1fr)_minmax(0,6.75rem)_auto_auto]'
+const CHART_COLUMNS_WITH_BUTTONS =
+  'grid grid-cols-[minmax(auto,1fr)_minmax(0,6.75rem)_auto_auto_auto]'
+/** The chart box's height: inside the 40 px of a one-line row. */
+const ROW_CHART_HEIGHT = 20
 const TARGET =
   'border-0 bg-transparent text-left text-foreground no-underline focus-ring focus-visible:-outline-offset-2'
 
@@ -292,58 +326,109 @@ type RowProps = {
   mono: boolean
   lines: 1 | 2
   current: boolean
-  /** The list draws its rows on shared tracks (`COLUMNS`). */
-  columns: boolean
+  /** The shared tracks the list draws its rows on: `CHART_COLUMNS`, `COLUMNS` or none. */
+  tracks: 'chart' | 'status' | undefined
+  phase: Box['phase']
 }
 
-function Row({ item, mono, lines, current, columns }: RowProps): ReactElement {
+/** Calls the chart slot as a component, so a throw lands in the card's boundary. */
+function RowChart({ chart, phase }: { chart: BoxSlot; phase: Box['phase'] }): ReactNode {
+  return chart({ height: ROW_CHART_HEIGHT, phase })
+}
+
+function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElement {
+  const columns = tracks === 'status'
+  const charted = tracks === 'chart'
+  const marked = item.mark !== undefined
   const indent = item.indent ?? 0
   const figure = item.value !== undefined || item.valueDetail !== undefined
-  const content = (
-    <>
-      <span
-        data-slot="row-list-main"
-        className={cn(
-          'flex min-w-0 flex-1 flex-col',
-          // A row with no status, or no figure either, gives its name the empty tracks.
-          columns && item.status === undefined && (figure ? 'col-[1/3]' : 'col-[1/4]'),
-        )}
-        {...(indent > 0 && {
-          style: { paddingInlineStart: `calc(var(--spacing) * ${indent * 3})` } as CSSProperties,
-        })}
-      >
-        <span className="flex min-w-0 items-baseline gap-2">
-          <span
-            data-slot="row-list-label"
-            className={cn(
-              'min-w-0 text-sm',
-              detailClass(item.labelLines),
-              mono && 'font-mono tabular-nums',
-            )}
-            title={item.label}
-          >
-            {item.label}
-          </span>
-          {item.meta !== undefined && (
-            <span data-slot="row-list-meta" className="shrink-0 text-xs text-muted-foreground">
-              {item.meta}
-            </span>
+  const main = (
+    <span
+      {...(!marked && { 'data-slot': 'row-list-main' })}
+      className={cn(
+        'flex flex-1 flex-col',
+        // A chart's track is sized after the name's: only a name with no floor of its own has one.
+        (!charted || marked) && 'min-w-0',
+        // A row with no status, or no figure either, gives its name the empty tracks.
+        columns && item.status === undefined && (figure ? 'col-[1/3]' : 'col-[1/4]'),
+      )}
+      {...(indent > 0 && {
+        style: { paddingInlineStart: `calc(var(--spacing) * ${indent * 3})` } as CSSProperties,
+      })}
+    >
+      <span className="flex min-w-0 items-baseline gap-2">
+        <span
+          data-slot="row-list-label"
+          className={cn(
+            'min-w-0 text-sm',
+            // The widest a label holds its track open against the chart.
+            charted && 'max-w-[50cqi]',
+            detailClass(item.labelLines),
+            mono && 'font-mono tabular-nums',
           )}
+          title={item.label}
+        >
+          {item.label}
         </span>
-        {item.detail !== undefined && (
-          <span
-            data-slot="row-list-detail"
-            className={cn('text-xs text-muted-foreground', detailClass(item.detailLines))}
-            {...(item.detailLines !== undefined && { title: item.detail })}
-          >
-            {item.detail}
+        {item.meta !== undefined && (
+          <span data-slot="row-list-meta" className="shrink-0 text-xs text-muted-foreground">
+            {item.meta}
           </span>
         )}
       </span>
+      {item.detail !== undefined && (
+        <span
+          data-slot="row-list-detail"
+          className={cn(
+            'text-xs text-muted-foreground',
+            detailClass(item.detailLines),
+            // Fills the name's track and never widens it, so the detail gives way before the chart's track is empty.
+            charted && 'contain-inline-size',
+          )}
+          {...(item.detailLines !== undefined && { title: item.detail })}
+        >
+          {item.detail}
+        </span>
+      )}
+    </span>
+  )
+  const content = (
+    <>
+      {item.mark === undefined ? (
+        main
+      ) : (
+        <span
+          data-slot="row-list-main"
+          className={cn(
+            'flex flex-1 items-center gap-2',
+            !charted && 'min-w-0',
+            columns && item.status === undefined && (figure ? 'col-[1/3]' : 'col-[1/4]'),
+          )}
+        >
+          <Avatar
+            name={item.label}
+            {...(item.mark.src !== undefined && { src: item.mark.src })}
+            {...(item.mark.icon !== undefined && { icon: item.mark.icon })}
+            size="sm"
+            shape="object"
+            aria-hidden="true"
+          />
+          {main}
+        </span>
+      )}
+      {item.chart !== undefined && (
+        <span data-slot="row-list-chart" className="col-start-2 ms-3 h-5 min-w-0 overflow-clip">
+          <RowChart chart={item.chart} phase={phase} />
+        </span>
+      )}
       {item.status !== undefined && (
         <Status
           tone={item.status.tone}
-          className={cn('shrink-0', columns && 'col-start-2 justify-self-start ps-3')}
+          className={cn(
+            'shrink-0',
+            columns && 'col-start-2 justify-self-start ps-3',
+            charted && 'col-start-3 justify-self-start ps-3',
+          )}
         >
           {item.status.label}
         </Status>
@@ -353,6 +438,7 @@ function Row({ item, mono, lines, current, columns }: RowProps): ReactElement {
           className={cn(
             'flex shrink-0 flex-col items-end text-sm tabular-nums',
             columns && 'col-start-3 ps-3',
+            charted && 'col-start-4 ps-3',
           )}
         >
           {item.value !== undefined && <RowValue value={item.value} full={item.valueTooltip} />}
@@ -370,6 +456,7 @@ function Row({ item, mono, lines, current, columns }: RowProps): ReactElement {
     ROW_HEIGHT[lines],
     (item.labelLines !== undefined || item.detailLines !== undefined) && 'py-1.5',
     columns && 'col-span-3 grid grid-cols-subgrid gap-0',
+    charted && 'col-span-4 grid grid-cols-subgrid gap-0',
   )
   if (item.href !== undefined) {
     return (
@@ -440,6 +527,26 @@ function Row({ item, mono, lines, current, columns }: RowProps): ReactElement {
  *
  * @example
  * <RowList title="Needs" items={[{ label: question, labelLines: 'all' }]} />
+ *
+ * @example
+ * // An app row: a face, the name and its uptime strip.
+ * <RowList
+ *   title="Apps"
+ *   items={apps.map((app) => ({
+ *     label: app.name,
+ *     href: app.url,
+ *     mark: { src: app.icon },
+ *     chart: (box) => (
+ *       <MiniBars
+ *         form="capsules"
+ *         points={app.days}
+ *         height={box.height}
+ *         sentence={`Up ${app.upDays} of 30 days`}
+ *       />
+ *     ),
+ *     value: app.uptime,
+ *   }))}
+ * />
  */
 export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const { items, active, phase, empty, focus, title, subtitle, icon, info, headingLevel, badge } =
@@ -461,9 +568,14 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const inline = actions
     .filter((action) => action.icon !== undefined)
     .slice(0, props.inlineActions ?? 0)
-  const columns = items.some((item) => item.status !== undefined)
+  const tracks = items.some((item) => item.chart !== undefined)
+    ? 'chart'
+    : items.some((item) => item.status !== undefined)
+      ? 'status'
+      : undefined
   const emptyState = itemsEmpty(empty, items.length === 0, t('lists.noRows'))
-  const scrolls = items.length > rows && resolveFrame({ phase, empty: emptyState }, 'RowList').body
+  const resolved = resolveFrame({ phase, empty: emptyState }, 'RowList')
+  const scrolls = items.length > rows && resolved.body
   return (
     <div
       data-slot="row-list"
@@ -515,7 +627,9 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                     aria-label={title}
                     className={cn(
                       '-mx-2 my-0 list-none p-0 focus-visible:outline-none',
-                      columns && (inline.length > 0 ? COLUMNS_WITH_BUTTONS : COLUMNS),
+                      tracks === 'status' && (inline.length > 0 ? COLUMNS_WITH_BUTTONS : COLUMNS),
+                      tracks === 'chart' &&
+                        (inline.length > 0 ? CHART_COLUMNS_WITH_BUTTONS : CHART_COLUMNS),
                     )}
                     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- with a shared focus the list is the one tab stop that steps it
                     {...(link !== undefined && linkedList(link, at, setAt))}
@@ -550,7 +664,8 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 item.onClick === undefined && { tabIndex: 0 })}
                               className={cn(
                                 'rounded-chip focus-ring focus-visible:-outline-offset-2',
-                                columns && 'col-span-full grid grid-cols-subgrid items-center',
+                                tracks !== undefined &&
+                                  'col-span-full grid grid-cols-subgrid items-center',
                                 // The surface follows `aria-current`, whoever wrote it: `active` or the
                                 // router's link.
                                 'has-[>[aria-current]]:bg-accent',
@@ -559,7 +674,7 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 // A ghost button's hover is the accent surface, invisible on the row's.
                                 inline.length > 0 &&
                                   cn(
-                                    !columns && 'flex',
+                                    tracks === undefined && 'flex',
                                     'items-center pe-2 [&_[data-slot=button]]:hover:bg-card',
                                   ),
                                 link !== undefined && 'data-focused:bg-accent',
@@ -573,7 +688,8 @@ export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
                                 mono={mono}
                                 lines={lines}
                                 current={keyOf(item) === active}
-                                columns={columns}
+                                tracks={tracks}
+                                phase={resolved.tag === 'stale' ? 'stale' : 'ready'}
                               />
                               {inline.length > 0 && <RowButtons item={item} actions={inline} />}
                             </li>

@@ -79,3 +79,15 @@ export const rowsNotACount: ReactElement = (
   // @ts-expect-error the body holds a count of rows, never a height
   <RowList title="Open Issues" items={items} bodyRows="h-56" />
 )
+
+export const rowSlots: ReactElement = (
+  <RowList
+    title="Apps"
+    items={[{ label: 'a', mark: { src: '/a.png' }, chart: (box) => <b>{box.height}</b> }]}
+  />
+)
+
+export const rowChartNode: ReactElement = (
+  // @ts-expect-error a chart is a slot called with its box, never a node
+  <RowList title="Apps" items={[{ label: 'a', chart: <b /> }]} />
+)
