@@ -139,6 +139,21 @@ export const FIXTURE_TEXTS: ReadonlySet<string> = new Set([
   // the scatter chart's model lines
   'Atlas',
   'Nova',
+  // the strip chart's product codes, one row each (apps/playground/src/demo/untranslated.ts)
+  'atlas',
+  'beacon',
+  'cinder',
+  'delta',
+  'ember',
+  'fjord',
+  'grove',
+  'harbor',
+  'inlet',
+  'juniper',
+  'kestrel',
+  'lagoon',
+  'mesa',
+  'nimbus',
 ])
 
 /** Whole texts that are a fixture record with a number. */
