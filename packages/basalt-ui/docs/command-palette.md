@@ -17,7 +17,7 @@ top layer: the palette, never the dialog it was opened over. Mount it once, insi
 so `shell.toggle-rail` has a rail to toggle and the nav is registered. It is the app's one
 palette: while an `AppShell` is mounted, `BasaltProvider` mounts no Spotlight of its own. Hand
 the shell's search row the same open state (`search={{ onOpen }}`, as in the example).
-Lists the app fills itself ('Recent', 'This page') go in `groups`, drawn first, each row with an
+Lists the app fills itself ('Recent', 'This page') go in `groups`, drawn after the `actions` group, each row with an
 icon, a `reference` and a `kind` column; never compose a command list of your own for them.
 
 ## Signature
@@ -32,7 +32,7 @@ CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, pres
   present?: OverlayPresent  // How it opens: `auto` is a full-height sheet with the field on top on a phone (compact width, coarse pointer) and a dialog anchored near the top elsewhere; `popup` and `sheet` force one
   sources?: readonly PaletteSource[]  // Record search beside the commands: one group per source, headed by its `label`
   actions?: PaletteActions  // The acts of the thing in view, as the palette's first group: ranked like commands, an act with a reason grey under it, `confirm` asked first and each `chord` bound
-  groups?: (query: string) => readonly PaletteGroup[]  // The app's own groups ('Recent', 'This page'), before the command groups
+  groups?: (query: string) => readonly PaletteGroup[]  // The app's own groups ('Recent', 'This page'), after the `actions` group and before the command groups
   mark?: boolean  // Marks the typed words in each row's title and detail; `Marked` does the same in a preview
   preview?: (row: Omit<PaletteResult, "to">, query: string) => ReactNode  // A pane beside the list for the highlighted row of `groups` or `sources`, called with that row and the trimmed query; a command row leaves it empty
 ```

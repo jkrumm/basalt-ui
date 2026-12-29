@@ -71,6 +71,7 @@ type Mount = {
   onOpenChange?: CommandPaletteProps['onOpenChange']
   present?: CommandPaletteProps['present']
   actions?: CommandPaletteProps['actions']
+  groups?: CommandPaletteProps['groups']
 }
 
 async function mountShell({
@@ -82,6 +83,7 @@ async function mountShell({
   onOpenChange,
   present,
   actions,
+  groups,
 }: Mount) {
   const root = createRootRoute({
     component: () => (
@@ -93,6 +95,7 @@ async function mountShell({
           {...(onOpenChange !== undefined && { onOpenChange })}
           {...(present !== undefined && { present })}
           {...(actions !== undefined && { actions })}
+          {...(groups !== undefined && { groups })}
         />
       </AppShell>
     ),
@@ -777,6 +780,21 @@ describe('one list of acts in the palette', () => {
     press('ArrowDown', { target: input })
     press('Enter', { target: input })
     await waitFor(() => expect(stop).toHaveBeenCalledTimes(1))
+  })
+
+  test("lead the app's groups in the palette, and Enter runs the first act", async () => {
+    const run = mock(() => undefined)
+    await mountShell({
+      commands: defineCommands({ reload: { label: 'Reload', run: () => {} } }),
+      actions: { label: 'Thing', actions: [{ id: 'a', label: 'Act a', run }] },
+      groups: () => [{ label: 'Recent', rows: [{ id: '1', title: 'Recent one', run: () => {} }] }],
+    })
+    press('k', { mod: true })
+    const input = await waitFor(() => screen.getByRole('combobox', { name: 'Search commands' }))
+    await waitFor(() => expect(labels()).toContain('Recent one'))
+    expect(labels().slice(0, 2)).toEqual(['Act a', 'Recent one'])
+    press('Enter', { target: input })
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
   })
 
   test("binds each act's chord", async () => {

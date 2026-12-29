@@ -45,7 +45,7 @@ export type CommandPaletteProps = {
    */
   actions?: PaletteActions | undefined
   /**
-   * The app's own groups ('Recent', 'This page'), before the command groups. Called with the trimmed
+   * The app's own groups ('Recent', 'This page'), after the `actions` group and before the command groups. Called with the trimmed
    * query (`''` on opening) while the palette is open; groups and rows are drawn as returned, so the
    * app filters and orders them, and an empty group is left out.
    */
@@ -71,7 +71,7 @@ export type CommandPaletteProps = {
  * so `shell.toggle-rail` has a rail to toggle and the nav is registered. It is the app's one
  * palette: while an `AppShell` is mounted, `BasaltProvider` mounts no Spotlight of its own. Hand
  * the shell's search row the same open state (`search={{ onOpen }}`, as in the example).
- * Lists the app fills itself ('Recent', 'This page') go in `groups`, drawn first, each row with an
+ * Lists the app fills itself ('Recent', 'This page') go in `groups`, drawn after the `actions` group, each row with an
  * icon, a `reference` and a `kind` column; never compose a command list of your own for them.
  *
  * It also binds every chord of the set: a command fires when its chord is pressed, `enabled()` holds
@@ -92,7 +92,7 @@ export type CommandPaletteProps = {
  * closes the palette, records the recent and opens its `to`. A result's `actions` draw as small
  * trailing buttons, and `Mod+Enter` runs the first action of the highlighted row.
  *
- * `groups` are lists the app fills itself, drawn first. A row there takes the same icon, `reference`,
+ * `groups` are lists the app fills itself, drawn after the `actions` group. A row there takes the same icon, `reference`,
  * `kind`, `detail` and `actions` as a source's result, and opens `to` or calls `run`. Once one
  * listed row has a `reference` or a `kind`, that column is reserved on every row; a command's keys
  * sit in the reference column, and a command's `kind` (`defineCommands`) in the kind column.
@@ -200,6 +200,7 @@ export function CommandPalette({
             {...(present !== undefined && { present })}
             {...(sources !== undefined && { sources })}
             {...(groups !== undefined && { groups })}
+            {...(actions !== undefined && { actions })}
             {...(mark !== undefined && { mark })}
             {...(preview !== undefined && { preview })}
           />
