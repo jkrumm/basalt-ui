@@ -137,7 +137,9 @@ type Action<R = void> = {
   icon?: IconComponent
   chord?: string // bound while a CommandPalette is mounted: runs on the reader's row, listed in the palette
   destructive?: boolean
-  enabled?(record: R): boolean
+  enabled?(record: R): boolean | string // a non-empty string is why not: the act stays, grey, with it
+  note?(record: R): string | undefined // second short line; a reason replaces it
+  toChat?: boolean // sent as a sentence to a chat: the sign
   loading?(record: R): boolean
 } & ({ run(record: R): void | Promise<void> } | { href: string | NavTarget })
 type BulkTarget<T> = { rows: readonly T[]; selection: Selection }

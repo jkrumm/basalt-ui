@@ -270,6 +270,10 @@ msgstr "Kunde"
 msgid "2 spectators"
 msgstr "2 Zuschauer"
 
+#: src/routes/kit/acts.tsx
+msgid "Queued"
+msgstr "Eingereiht"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pick an owner"
 msgstr "Verantwortliche Person wählen"
@@ -311,6 +315,10 @@ msgstr "Suchen"
 #: src/routes/kit/frames.tsx
 msgid "Edit thresholds"
 msgstr "Schwellen bearbeiten"
+
+#: src/routes/kit/acts.tsx
+msgid "Changes"
+msgstr "Änderungen"
 
 #: src/routes/kit/peek.tsx
 msgid "views in the last 14 days"
@@ -418,6 +426,10 @@ msgstr "Rechnungen per E-Mail"
 #: src/routes/kit/tree-record.tsx
 msgid "Accounts"
 msgstr "Konten"
+
+#: src/routes/kit/acts.tsx
+msgid "Write to its agent"
+msgstr "An seinen Agenten schreiben"
 
 #: src/routes/kit/projects.tsx
 msgid "the 7 days before"
@@ -1067,6 +1079,10 @@ msgstr "640 px"
 msgid "Four options, the check on the chosen one."
 msgstr "Vier Optionen, das Häkchen bei der gewählten."
 
+#: src/routes/kit/acts.tsx
+msgid "Build it next"
+msgstr "Als Nächstes bauen"
+
 #: src/routes/kit/roomy.tsx
 msgid "Hover a row to read it"
 msgstr "Zeige auf eine Zeile, um sie zu lesen"
@@ -1174,6 +1190,7 @@ msgstr "{days, plural, one {# Tag} other {# Tage}}"
 msgid "Low"
 msgstr "Niedrig"
 
+#: src/routes/kit/acts.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Change"
 msgstr "Änderung"
@@ -1231,6 +1248,10 @@ msgstr "6. Sep. bis 5. Okt."
 #: src/routes/kit/projects.tsx
 msgid "Project name"
 msgstr "Projektname"
+
+#: src/routes/kit/acts.tsx
+msgid "Building"
+msgstr "Wird gebaut"
 
 #: src/routes/kit/top-layout.tsx
 msgid "Start edge"
@@ -1417,6 +1438,7 @@ msgstr "Budget übrig"
 msgid "Orders per week"
 msgstr "Bestellungen pro Woche"
 
+#: src/routes/kit/acts.tsx
 #: src/routes/kit/chat-foot.tsx
 #: src/routes/kit/looks.tsx
 msgid "State"
@@ -1598,6 +1620,10 @@ msgstr "Weg vom Hoch"
 #: src/routes/kit/frames.tsx
 msgid "Details"
 msgstr "Details"
+
+#: src/routes/kit/acts.tsx
+msgid "It is already being built"
+msgstr "Wird bereits gebaut"
 
 #: src/routes/kit/frames.tsx
 msgid "2 muted"
@@ -1810,6 +1836,10 @@ msgstr "Plätze auf {0} gesetzt"
 msgid "An order misses its promised date."
 msgstr "Eine Bestellung verfehlt ihr zugesagtes Datum."
 
+#: src/routes/kit/acts.tsx
+msgid "20 min of work"
+msgstr "20 Minuten Arbeit"
+
 #: src/routes/kit/frames.tsx
 msgid "Copy link"
 msgstr "Link kopieren"
@@ -1833,6 +1863,10 @@ msgstr "Zuverlässigkeitsindex"
 #: src/routes/kit/prospects.tsx
 msgid "Any intent"
 msgstr "Jede Absicht"
+
+#: src/routes/kit/acts.tsx
+msgid "Stop"
+msgstr "Stoppen"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
