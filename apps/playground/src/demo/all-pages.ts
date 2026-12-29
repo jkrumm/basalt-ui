@@ -126,6 +126,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/overlays' })),
       },
       {
+        title: msg`Acts`,
+        about: msg`One list of acts in a row menu, a panel's foot and the command palette.`,
+        href: navTarget(linkOptions({ to: '/kit/acts' })),
+      },
+      {
         title: msg`Peek`,
         about: msg`A record opened over the list it came from.`,
         href: navTarget(linkOptions({ to: '/kit/peek' })),

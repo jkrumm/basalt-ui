@@ -270,6 +270,10 @@ msgstr "Customer"
 msgid "2 spectators"
 msgstr "2 spectators"
 
+#: src/routes/kit/acts.tsx
+msgid "Queued"
+msgstr "Queued"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pick an owner"
 msgstr "Pick an owner"
@@ -311,6 +315,10 @@ msgstr "Search"
 #: src/routes/kit/frames.tsx
 msgid "Edit thresholds"
 msgstr "Edit thresholds"
+
+#: src/routes/kit/acts.tsx
+msgid "Changes"
+msgstr "Changes"
 
 #: src/routes/kit/peek.tsx
 msgid "views in the last 14 days"
@@ -418,6 +426,10 @@ msgstr "Invoices by email"
 #: src/routes/kit/tree-record.tsx
 msgid "Accounts"
 msgstr "Accounts"
+
+#: src/routes/kit/acts.tsx
+msgid "Write to its agent"
+msgstr "Write to its agent"
 
 #: src/routes/kit/projects.tsx
 msgid "the 7 days before"
@@ -1067,6 +1079,10 @@ msgstr "640 px"
 msgid "Four options, the check on the chosen one."
 msgstr "Four options, the check on the chosen one."
 
+#: src/routes/kit/acts.tsx
+msgid "Build it next"
+msgstr "Build it next"
+
 #: src/routes/kit/roomy.tsx
 msgid "Hover a row to read it"
 msgstr "Hover a row to read it"
@@ -1174,6 +1190,7 @@ msgstr "{days, plural, one {# day} other {# days}}"
 msgid "Low"
 msgstr "Low"
 
+#: src/routes/kit/acts.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Change"
 msgstr "Change"
@@ -1231,6 +1248,10 @@ msgstr "Sep 6 to Oct 5"
 #: src/routes/kit/projects.tsx
 msgid "Project name"
 msgstr "Project name"
+
+#: src/routes/kit/acts.tsx
+msgid "Building"
+msgstr "Building"
 
 #: src/routes/kit/top-layout.tsx
 msgid "Start edge"
@@ -1417,6 +1438,7 @@ msgstr "Budget left"
 msgid "Orders per week"
 msgstr "Orders per week"
 
+#: src/routes/kit/acts.tsx
 #: src/routes/kit/chat-foot.tsx
 #: src/routes/kit/looks.tsx
 msgid "State"
@@ -1598,6 +1620,10 @@ msgstr "Off high"
 #: src/routes/kit/frames.tsx
 msgid "Details"
 msgstr "Details"
+
+#: src/routes/kit/acts.tsx
+msgid "It is already being built"
+msgstr "It is already being built"
 
 #: src/routes/kit/frames.tsx
 msgid "2 muted"
@@ -1810,6 +1836,10 @@ msgstr "Seats set to {0}"
 msgid "An order misses its promised date."
 msgstr "An order misses its promised date."
 
+#: src/routes/kit/acts.tsx
+msgid "20 min of work"
+msgstr "20 min of work"
+
 #: src/routes/kit/frames.tsx
 msgid "Copy link"
 msgstr "Copy link"
@@ -1833,6 +1863,10 @@ msgstr "Reliability index"
 #: src/routes/kit/prospects.tsx
 msgid "Any intent"
 msgstr "Any intent"
+
+#: src/routes/kit/acts.tsx
+msgid "Stop"
+msgstr "Stop"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx

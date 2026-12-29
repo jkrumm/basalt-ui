@@ -783,6 +783,10 @@ msgstr "Flotteneinstellungen"
 msgid "Ready"
 msgstr "Bereit"
 
+#: src/demo/all-pages.ts
+msgid "One list of acts in a row menu, a panel's foot and the command palette."
+msgstr "Eine Liste von Aktionen im Zeilenmenü, im Fuß eines Panels und in der Befehlspalette."
+
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Last day"
 msgstr "Letzter Tag"
@@ -2247,6 +2251,10 @@ msgstr "Inspektor-Seitenleiste"
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
 msgstr "Ausgeliefert pro Tag, {days} Tage"
+
+#: src/demo/all-pages.ts
+msgid "Acts"
+msgstr "Aktionen"
 
 #: src/demo/start/company.tsx
 msgid "Purchase orders"

@@ -783,6 +783,10 @@ msgstr "集群设置"
 msgid "Ready"
 msgstr "就绪"
 
+#: src/demo/all-pages.ts
+msgid "One list of acts in a row menu, a panel's foot and the command palette."
+msgstr "同一份操作列表用于行菜单、面板底部和命令面板。"
+
 #: src/cycle/dogfood-5/overview-fixtures.ts
 msgid "Last day"
 msgstr "最近一天"
@@ -2247,6 +2251,10 @@ msgstr "检查器侧栏"
 #: src/routes/cards.tsx
 msgid "Shipped per day, {days} days"
 msgstr "每日发布数，{days}天"
+
+#: src/demo/all-pages.ts
+msgid "Acts"
+msgstr "操作"
 
 #: src/demo/start/company.tsx
 msgid "Purchase orders"

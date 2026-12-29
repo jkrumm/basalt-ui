@@ -270,6 +270,10 @@ msgstr "客户"
 msgid "2 spectators"
 msgstr "2 位旁观者"
 
+#: src/routes/kit/acts.tsx
+msgid "Queued"
+msgstr "排队中"
+
 #: src/routes/kit/overlays.tsx
 msgid "Pick an owner"
 msgstr "选择负责人"
@@ -311,6 +315,10 @@ msgstr "搜索"
 #: src/routes/kit/frames.tsx
 msgid "Edit thresholds"
 msgstr "编辑阈值"
+
+#: src/routes/kit/acts.tsx
+msgid "Changes"
+msgstr "变更"
 
 #: src/routes/kit/peek.tsx
 msgid "views in the last 14 days"
@@ -418,6 +426,10 @@ msgstr "通过邮件接收账单"
 #: src/routes/kit/tree-record.tsx
 msgid "Accounts"
 msgstr "账户"
+
+#: src/routes/kit/acts.tsx
+msgid "Write to its agent"
+msgstr "给它的代理写消息"
 
 #: src/routes/kit/projects.tsx
 msgid "the 7 days before"
@@ -1067,6 +1079,10 @@ msgstr "640 px"
 msgid "Four options, the check on the chosen one."
 msgstr "四个选项，所选项显示对勾。"
 
+#: src/routes/kit/acts.tsx
+msgid "Build it next"
+msgstr "下一个构建"
+
 #: src/routes/kit/roomy.tsx
 msgid "Hover a row to read it"
 msgstr "将鼠标悬停在某一行上以阅读"
@@ -1174,6 +1190,7 @@ msgstr "{days, plural, other {# 天}}"
 msgid "Low"
 msgstr "低"
 
+#: src/routes/kit/acts.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Change"
 msgstr "更改"
@@ -1231,6 +1248,10 @@ msgstr "9 月 6 日至 10 月 5 日"
 #: src/routes/kit/projects.tsx
 msgid "Project name"
 msgstr "项目名称"
+
+#: src/routes/kit/acts.tsx
+msgid "Building"
+msgstr "构建中"
 
 #: src/routes/kit/top-layout.tsx
 msgid "Start edge"
@@ -1417,6 +1438,7 @@ msgstr "剩余预算"
 msgid "Orders per week"
 msgstr "每周订单"
 
+#: src/routes/kit/acts.tsx
 #: src/routes/kit/chat-foot.tsx
 #: src/routes/kit/looks.tsx
 msgid "State"
@@ -1598,6 +1620,10 @@ msgstr "已离开高位"
 #: src/routes/kit/frames.tsx
 msgid "Details"
 msgstr "详情"
+
+#: src/routes/kit/acts.tsx
+msgid "It is already being built"
+msgstr "已在构建中"
 
 #: src/routes/kit/frames.tsx
 msgid "2 muted"
@@ -1810,6 +1836,10 @@ msgstr "席位已设为{0}"
 msgid "An order misses its promised date."
 msgstr "订单未按承诺日期交付。"
 
+#: src/routes/kit/acts.tsx
+msgid "20 min of work"
+msgstr "约 20 分钟的工作"
+
 #: src/routes/kit/frames.tsx
 msgid "Copy link"
 msgstr "复制链接"
@@ -1833,6 +1863,10 @@ msgstr "可靠性指数"
 #: src/routes/kit/prospects.tsx
 msgid "Any intent"
 msgstr "任意意向"
+
+#: src/routes/kit/acts.tsx
+msgid "Stop"
+msgstr "停止"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
