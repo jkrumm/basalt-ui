@@ -81,6 +81,19 @@ layout('composer at rest', () => {
     })
   }
 
+  test('a touch tablet: a tap off the line reaches the folded text box', async () => {
+    const page = await open({ name: 'tablet', width: 800, height: 1280 }, true)
+    const { raw } = page
+    const line = (await raw.locator(AREA).boundingBox())!
+    expect(line.height).toBeGreaterThanOrEqual(44)
+    const x = line.x + line.width / 2
+    for (const off of [-20, 20]) {
+      await raw.touchscreen.tap(x, line.y + line.height / 2 + off)
+      expect(await raw.locator(AREA).evaluate((el) => el === document.activeElement)).toBe(true)
+      await raw.click('[data-testid="elsewhere"]')
+    }
+  })
+
   test('the model menu fits a phone with its keyboard up', async () => {
     const page = await open(PHONE, true)
     const { raw } = page
