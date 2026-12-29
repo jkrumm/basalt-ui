@@ -32,6 +32,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   columns: C & readonly KindColumn<T, string, string>[]  // The kind columns, in declared order
   data?: readonly T[]  // Optional while `phase` is a pending query: the table shows its loading phase until rows arrive
   getRowId: (row: T) => string
+  getChangeId?: ((row: T) => string | undefined)  // The id of the change a row stands for, or `undefined` for none
   mode: Mode
   state?: StateHandle<TableState<K>> & CodecWithin<NoInfer<K>, NoInfer<C>>  // The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the columns, or over some of them (columns built from data beside fixed ones): a column the codec does not hold has no sort and no column filter
   phase?: Phase | QueryStateLike

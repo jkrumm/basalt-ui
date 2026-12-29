@@ -44,10 +44,11 @@ export type ChangeHover = {
   blur: () => void
 }
 
-export function useChangeHover(change: string): ChangeHover {
+/** `undefined` is a part that stands for no change: it is never lit and holds nothing. */
+export function useChangeHover(change: string | undefined): ChangeHover {
   const isLit = useSyncExternalStore(
     subscribe,
-    () => lit === change,
+    () => change !== undefined && lit === change,
     () => false,
   )
   const sources = useRef({ pointer: {}, keyboard: {} })
@@ -60,9 +61,9 @@ export function useChangeHover(change: string): ChangeHover {
   }, [change])
   return {
     lit: isLit,
-    enter: () => hold(sources.current.pointer, change),
+    enter: () => change !== undefined && hold(sources.current.pointer, change),
     leave: () => release(sources.current.pointer),
-    focus: () => hold(sources.current.keyboard, change),
+    focus: () => change !== undefined && hold(sources.current.keyboard, change),
     blur: () => release(sources.current.keyboard),
   }
 }

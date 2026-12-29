@@ -134,6 +134,14 @@ export type RowListItem = RowTarget & {
   /** Flat lists only: tints the whole row, for a fault or a warning. */
   tone?: 'bad' | 'warn' | undefined
   /**
+   * Flat lists only: the id of the change the row stands for. The row, and every `ChangeMark` and
+   * other part of that id on the page, light together under the pointer or the keyboard.
+   *
+   * @example
+   * { key: '7', label: 'Mail saves', change: '7' }
+   */
+  change?: string | undefined
+  /**
    * Flat lists only: the text before the name in place of the sign, a place in an order or a few
    * characters (28 px).
    */

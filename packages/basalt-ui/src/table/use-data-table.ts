@@ -231,6 +231,8 @@ export type TableModel<T> = {
   keyboard: RowKeyboard
   /** Identity of a row, for the link to a chart's focus items. */
   getRowId: (row: T) => string
+  /** The change a row stands for, lit with that change's marks. */
+  getChangeId: ((row: T) => string | undefined) | undefined
   /** A `ViewStore` the caller supplied; absent, the view tabs keep the views on the device. */
   viewStore: ViewStore | undefined
   /**
@@ -1045,6 +1047,7 @@ export function useDataTable<
       : undefined,
     onActivate: activation.kind === 'none' ? undefined : activate,
     onToggle: options.selection === undefined ? undefined : selection.toggle,
+    focusable: options.getChangeId !== undefined,
     onClear: options.selection === undefined ? undefined : selection.clear,
     // The grid look roves cells: the tick (on a selectable table) and every drawn column.
     cells:
@@ -1264,6 +1267,7 @@ export function useDataTable<
     activation,
     keyboard,
     getRowId,
+    getChangeId: options.getChangeId,
     viewStore: options.views?.store,
     setHost(next, kind) {
       const previous = host.current

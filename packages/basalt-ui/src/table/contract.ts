@@ -443,6 +443,15 @@ export type UseDataTable<
   /** Optional while `phase` is a pending query: the table shows its loading phase until rows arrive. */
   data?: readonly T[] | undefined
   getRowId: (row: T) => string
+  /**
+   * The id of the change a row stands for, or `undefined` for none. The row, and every `ChangeMark`
+   * and other part of that id on the page, light together under the pointer or the keyboard. Such a
+   * table's rows take the keyboard even with nothing to activate.
+   *
+   * @example
+   * getChangeId: (ticket) => ticket.id
+   */
+  getChangeId?: ((row: T) => string | undefined) | undefined
   mode: Mode
   /**
    * The table state's handle: `field.composite(tableCodec(c.codec(columns)))` over the columns, or
