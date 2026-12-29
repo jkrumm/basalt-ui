@@ -22,12 +22,13 @@ the search line under the band, or sits in the band when there is no `search`.
 ## Signature
 
 ```ts
-PageBar<K extends string = string, L extends string = string>({ title, identity, parent, controls, tabs, search, connection, refresh, layout, settings, favorite, records, actions, }: PageBarProps<K, L>): ReactElement | null
+PageBar<K extends string = string, L extends string = string>({ title, identity, parent, controls, tabs, search, connection, refresh, layout, settings, favorite, records, actions, underHead, }: PageBarProps<K, L>): ReactElement | null
   title?: string  // Breadcrumb leaf and `h1` in a shell; the visible `h1` without one
   identity?: PageIdentity  // A record page's identity: the band draws the title as a heading with its face, subtitle and tags (the title is then the visible `h1` in a shell too, and the breadcrumb leaf is kept)
   parent?: { label: string; href: LinkHref; }
   controls?: { readonly kind: "controls-slot"; readonly count: number; readonly compact?: boolean; render(route?: { pathname: string; }): ReactNode; }
   tabs?: PageLinkTabs | PageTabs<K>  // A view switch (`PageTabs`), or one link per route (`PageLinkTabs`)
+  underHead?: boolean  // Gives the band its place under a page head where no `PageSummary size="page"` stands before it: the app draws its own head there, or nothing while a read loads or after it failed
   search?: PageSearch  // Before `controls`; below `@wide` it takes a line of its own
   layout?: PageLayout<L>  // After `refresh`, before `settings`; `undefined` draws none (`useTableViews().layout` with one layout)
   settings?: PageSettings  // After `layout`, before `actions`
@@ -65,6 +66,18 @@ PageBar<K extends string = string, L extends string = string>({ title, identity,
   parent={{ label: 'Runs', href: navTarget(linkOptions({ to: '/runs' })) }}
   controls={filters([rangeSpec, envSpec])}
   refresh={{ scope: 'page', ...freshness.button }}
+/>
+```
+
+## Example
+
+```tsx
+// Link tabs, one per route, under a page head; `hint` shows on hover and keyboard focus.
+// A `PageSummary size="page"` before the bar, in a wrapper or not, gives the band its under-head look.
+// Where the app draws its own head there, or nothing while a read loads or fails, set `underHead`.
+<PageBar
+  underHead={read.isPending}
+  tabs={{ label: 'Rooms', links: [{ label: 'Inbox', href: '/inbox', hint: 'What has arrived and nobody has read.' }] }}
 />
 ```
 
