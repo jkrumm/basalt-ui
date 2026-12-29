@@ -70,17 +70,20 @@ export const markFill = (
 export type PartInk = {
   /** An outline in the full ink or series color instead of a fill; `quiet` is not read. */
   outline?: boolean | undefined
+  /**
+   * A `groupTokens` ref drawn as a 1 px line inside the edge of a filled mark, for a fill too pale
+   * to stand out; the app owns its two scheme values. Not read with `outline`.
+   */
+  innerLine?: GroupRef | undefined
 } & (
   | { tone: Tone; quiet?: boolean | undefined; series?: never }
   /** A `groupTokens` ref, for parts that are categories and not verdicts. */
   | { series: GroupRef; tone?: never; quiet?: never }
 )
 
-/** The paint of a `Meter` part and of its key: its outline, else its fill (a tone by the quiet rule). */
-export const partPaint = (
-  part: PartInk,
-  common?: Tone | undefined,
-): { className: string; style?: CSSProperties } => {
+type Paint = { className: string; style?: CSSProperties }
+
+const inkPaint = (part: PartInk, common: Tone | undefined): Paint => {
   if (part.series === undefined)
     return {
       className:
@@ -92,5 +95,22 @@ export const partPaint = (
         ? 'border border-(--basalt-chart-part-ink)'
         : 'bg-(--basalt-chart-part-ink)',
     style: { '--basalt-chart-part-ink': part.series } as CSSProperties,
+  }
+}
+
+/** Whether a part draws its inner line: an outlined one is already a line. */
+export const isLined = (part: PartInk): boolean =>
+  part.innerLine !== undefined && part.outline !== true
+
+/**
+ * The paint of a `Meter` part, its key and a `StatCell` row key: its outline, else its fill (a tone
+ * by the quiet rule), with its inner line.
+ */
+export const partPaint = (part: PartInk, common?: Tone | undefined): Paint => {
+  const paint = inkPaint(part, common)
+  if (!isLined(part)) return paint
+  return {
+    className: `${paint.className} inset-ring inset-ring-(--basalt-chart-part-line)`,
+    style: { ...paint.style, '--basalt-chart-part-line': part.innerLine } as CSSProperties,
   }
 }

@@ -41,6 +41,14 @@ export const rawSeries: import('./meter').MeterPart = {
   series: '#2f6fed',
 }
 
+export const rawInnerLine: import('./meter').MeterPart = {
+  label: 'Tools',
+  value: 1,
+  tone: 'neutral',
+  // @ts-expect-error the inner line is a `groupTokens` ref, never a raw color
+  innerLine: '#7d7d83',
+}
+
 // @ts-expect-error tone is a closed union, not a free string
 export const closedTone: Pick<MeterProps, 'tone'> = { tone: 'purple' }
 

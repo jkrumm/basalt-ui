@@ -7,7 +7,7 @@ import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
 import { AppLink } from '../core/link'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
-import { markFill, partPaint } from '../core/mark-tone'
+import { isLined, markFill, partPaint } from '../core/mark-tone'
 import type { PartInk } from '../core/mark-tone'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
@@ -182,7 +182,8 @@ export type MeterSegmentsProps = MeterStripShared & {
  * rule (the `common` tone and `neutral` quiet, the rest full): `true` draws any tone at the quiet
  * strength, so two parts of one hue read apart; `false` draws it at full strength. `outline` draws the
  * part as an outline with no fill (not started, beside the filled part in work). `href` links the part
- * to what it counts.
+ * to what it counts. `innerLine` draws a 1 px line of a series color inside the edge of a filled part
+ * and its key, for a fill too pale to stand out on its own; it is not read with `outline`.
  */
 export type MeterPart = PartInk & {
   label: string
@@ -270,7 +271,7 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * and no zones, for a table cell or a status strip whose words sit elsewhere; a value above the
  * minimum always keeps a 4 px stub of fill. A part's `quiet` overrides the strength its tone gets
  * from the rule above, so two parts of one hue read apart, and its `outline` draws it unfilled, a
- * state not started yet. Parts that are categories take `series` (a `groupTokens` ref) instead of a
+ * state not started yet, and its `innerLine` draws a line inside the edge of a filled part. Parts that are categories take `series` (a `groupTokens` ref) instead of a
  * tone, so the track and the legend share the color of the app's charts. A part's `detail` is one sentence printed in a muted line under the readout
  * while that part is focused (it needs `focus`, and a screen reader hears it only through the focus's
  * `announce`); a meter with a detail reserves that line (16 px and the 4 px gap, two lines at most), so
@@ -464,6 +465,7 @@ function PartMeter({
         {parts.map((part, i) => {
           if (drawn[i] === 0) return null
           const paint = partPaint(part, common)
+          const lined = isLined(part)
           return (
             // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- prevent pointer focus on the hidden link without blocking its click
             <span
@@ -471,14 +473,15 @@ function PartMeter({
               data-part={part.label}
               data-tone={part.tone}
               data-outline={part.outline === true ? '' : undefined}
+              data-inner-line={lined ? '' : undefined}
               aria-hidden={part.href === undefined ? undefined : 'true'}
               onMouseDown={part.href === undefined ? undefined : (event) => event.preventDefault()}
               {...markItem(focus, i)}
               style={{ ...paint.style, '--part': pct(drawn[i]! / scale) } as CSSProperties}
               className={cn(
                 'h-full w-(--part) shrink-0',
-                // The track clips square corners off a border: an outlined part rounds its own.
-                part.outline === true && 'rounded-full',
+                // The track clips square corners off a border or line: such a part rounds its own.
+                (part.outline === true || lined) && 'rounded-full',
                 PART_RING,
                 paint.className,
               )}

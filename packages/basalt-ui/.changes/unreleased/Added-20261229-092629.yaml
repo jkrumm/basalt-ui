@@ -1,0 +1,5 @@
+kind: Added
+body: A Meter part takes innerLine, a series color drawn as a 1 px line inside the edge of its fill, for a fill too pale to stand out.
+time: 2026-12-29T09:26:29.021053+01:00
+custom:
+    Issues: "12777"

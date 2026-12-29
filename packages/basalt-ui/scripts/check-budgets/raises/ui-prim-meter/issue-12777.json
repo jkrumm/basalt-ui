@@ -1,0 +1,5 @@
+{
+  "by": 317,
+  "reason": "MeterPart.innerLine: a line inside the edge of a filled part and its key, with its own round ends.",
+  "repo": "basalt-ui"
+}
