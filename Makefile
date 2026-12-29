@@ -458,6 +458,7 @@ regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md,
 	@bun packages/basalt-ui/scripts/gen-parts.ts
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts
 	@bun packages/basalt-ui/scripts/gen-core-exports.ts
+	@bun packages/basalt-ui/scripts/gen-platforms.ts
 	@cd packages/basalt-ui && bun run build > /dev/null
 	@$(MAKE) --no-print-directory sync-self
 	@bun apps/playground-astro/scripts/matrix.ts --render
