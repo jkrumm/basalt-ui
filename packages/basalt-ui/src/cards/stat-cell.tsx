@@ -146,7 +146,9 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  * it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
  * declares. A row with `points` draws them as a micro trend between its label and its value, and a
  * cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for
- * the room beside its label is cut with an ellipsis, never the label for it. A row with `part` draws
+ * the room beside its label is cut with an ellipsis, never the label for it. A row with `meter` draws
+ * a bare `Meter` between its label and its value, one width in every row of the cell, so several rows
+ * read on one scale; such a cell also takes a whole line of a group two tracks wide. A row with `part` draws
  * the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
  * Inside a group its tracks are shared with its neighbours; a track a cell does
  * not declare is left empty, and one nobody declares collapses. A cell with a `sub` and no `delta`,
@@ -180,6 +182,22 @@ const rowsOf = (rows: StatCellProps['rows']): StatRow[] => {
  *   rows={[{ label: 'HRV', value: '64 ms', points: hrv }, { label: 'Resting', value: '48 bpm' }]}
  *   phase={query}
  * />
+ *
+ * @example
+ * // A machine: a name and three meters on one scale.
+ * <StatCell
+ *   title="mini"
+ *   value="Up"
+ *   rows={[
+ *     { label: 'CPU', value: '34 %', meter: { sentence: 'CPU 34 %', value: 34, max: 100 } },
+ *     { label: 'Memory', value: '71 %', meter: { sentence: 'Memory 71 %', value: 71, max: 100 } },
+ *     {
+ *       label: 'Disk',
+ *       value: '92 %',
+ *       meter: { sentence: 'Disk 92 %, nearly full', value: 92, max: 100, tone: 'bad' },
+ *     },
+ *   ]}
+ * />
  */
 export function StatCell(props: StatCellProps): ReactElement {
   const {
@@ -205,6 +223,7 @@ export function StatCell(props: StatCellProps): ReactElement {
   const staleText = useStaleText(resolved.tag === 'stale' && resolved.refreshFailed)
   const rows = rowsOf(props.rows)
   const numbers = useFormat()
+  const meterColumns = meterColumnsOf(rows, numbers)
   const figure = formatValue(value ?? null, numbers)
   const standard = useStandardActions()
   const hidden = srText === undefined ? undefined : true
@@ -328,7 +347,7 @@ export function StatCell(props: StatCellProps): ReactElement {
       {rows.map((row, i) => (
         <div key={row.label} data-slot="stat-row" aria-hidden={hidden} className={T_ROWS[i]}>
           {resolved.tag === 'loading' && <RowSkeleton />}
-          {body && <Row row={row} />}
+          {body && <Row row={row} columns={meterColumns} />}
         </div>
       ))}
       {resolved.tag === 'empty' && spans && !collapsed && (
@@ -366,7 +385,9 @@ export function StatCell(props: StatCellProps): ReactElement {
   const element = {
     ...common,
     // Read from the props, so the group's lines hold in every phase.
-    ...(rows.some((row) => row.points !== undefined) && { 'data-row-trend': '' }),
+    ...(rows.some((row) => row.points !== undefined || row.meter !== undefined) && {
+      'data-row-trend': '',
+    }),
     ...(targeted && { 'data-context-trigger': '' }),
   }
   const targetMenu = targeted && (
@@ -511,17 +532,43 @@ function ChartSlot({ slot, box }: { slot: BoxSlot; box: Box }): ReactNode {
   return slot(box)
 }
 
-function Row({ row }: { row: StatRow }): ReactElement {
+/**
+ * The widths a cell's meter rows share, so their tracks start and end at one x: its longest label and
+ * longest figure, in `ch` with room for wide glyphs.
+ */
+type MeterColumns = { label: string; value: string }
+
+const meterColumnsOf = (rows: readonly StatRow[], numbers: Format): MeterColumns => {
+  const metered = rows.filter((row) => row.meter !== undefined)
+  const ch = (texts: readonly string[]): string =>
+    `${Math.ceil(Math.max(0, ...texts.map((text) => text.length)) * 1.15) + 1}ch`
+  return {
+    label: ch(metered.map((row) => row.label)),
+    value: ch(
+      metered.map((row) =>
+        typeof row.value === 'number' ? (formatValue(row.value, numbers) ?? '') : row.value,
+      ),
+    ),
+  }
+}
+
+function Row({ row, columns }: { row: StatRow; columns: MeterColumns }): ReactElement {
   const numbers = useFormat()
   const value = typeof row.value === 'number' ? formatValue(row.value, numbers) : row.value
   const trend = row.points !== undefined
+  const metered = row.meter !== undefined
   return (
     <div className={cn('flex h-full min-w-0 items-center text-xs', trend ? 'gap-1.5' : 'gap-2')}>
       {row.part !== undefined && <RowKey part={row.part} />}
       {/* A long value is cut before the label is: without a trend the label keeps two fifths of the
           row, with one the value takes no more than that. */}
+      {/* Beside a meter the label takes the cell's one label width, up to half the row: the track gives way. */}
       <span
-        className={cn('truncate text-muted-foreground', trend ? 'min-w-0' : 'min-w-2/5 flex-1')}
+        className={cn(
+          'truncate text-muted-foreground',
+          metered ? 'max-w-1/2 shrink-0' : trend ? 'min-w-0' : 'min-w-2/5 flex-1',
+        )}
+        {...(metered && { style: { width: columns.label } })}
       >
         {row.label}
       </span>
@@ -541,14 +588,21 @@ function Row({ row }: { row: StatRow }): ReactElement {
           />
         </span>
       )}
+      {row.meter !== undefined && (
+        <span data-slot="stat-row-meter" className="flex min-w-0 flex-1 items-center">
+          <Meter {...row.meter} bare />
+        </span>
+      )}
       <span
         data-monospace={row.mono === true ? '' : undefined}
         title={typeof row.value === 'string' ? row.value : undefined}
         className={cn(
           'truncate font-medium text-foreground tabular-nums',
-          trend ? 'max-w-2/5 shrink-0' : 'min-w-0',
+          trend || metered ? 'max-w-2/5 shrink-0' : 'min-w-0',
+          metered && 'text-end',
           row.mono === true && 'font-mono',
         )}
+        {...(metered && { style: { minWidth: columns.value } })}
       >
         {value}
       </span>

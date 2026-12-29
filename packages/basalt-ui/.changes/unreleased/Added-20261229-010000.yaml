@@ -1,0 +1,5 @@
+kind: Added
+body: '`RowList` rows take a `mark` (picture or icon with a fallback letter) and a `chart` slot for a `Sparkline` or `MiniBars`, and a `StatCell` row takes a `meter`, so a machine or app list needs no table.'
+time: 2026-12-29T01:00:00.000000+01:00
+custom:
+    Issues: "12643"

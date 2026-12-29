@@ -5,7 +5,7 @@ never when: 'the figure stands alone as a card (use a stat card) or the rows are
 instead: [StatCard, RowList]
 subpath: basalt-ui/cards
 peers: []
-slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure, stat-foot, stat-meter, stat-row, stat-row-key, stat-row-trend, stat-swatch, stat-target]
+slots: [stat-base, stat-caption, stat-cell, stat-chart, stat-empty, stat-figure, stat-foot, stat-meter, stat-row, stat-row-key, stat-row-meter, stat-row-trend, stat-swatch, stat-target]
 ---
 
 # StatCell
@@ -16,7 +16,9 @@ so the figure is never cut for it), the delta pill on the line under it beside t
 it names ("vs prior 7 days", from `delta.label`), then the meter, chart, rows and foot line it
 declares. A row with `points` draws them as a micro trend between its label and its value, and a
 cell with such a row takes a whole line of a group two tracks wide (a phone). A row's value too long for
-the room beside its label is cut with an ellipsis, never the label for it. A row with `part` draws
+the room beside its label is cut with an ellipsis, never the label for it. A row with `meter` draws
+a bare `Meter` between its label and its value, one width in every row of the cell, so several rows
+read on one scale; such a cell also takes a whole line of a group two tracks wide. A row with `part` draws
 the key of that `Meter` part before its label, so the rows are the legend of a parts meter in the cell.
 Inside a group its tracks are shared with its neighbours; a track a cell does
 not declare is left empty, and one nobody declares collapses. A cell with a `sub` and no `delta`,
@@ -70,5 +72,24 @@ StatCell(props: StatCellProps): ReactElement
   meter={{ sentence: 'Recovery 82 of 100', value: 82, max: 100 }}
   rows={[{ label: 'HRV', value: '64 ms', points: hrv }, { label: 'Resting', value: '48 bpm' }]}
   phase={query}
+/>
+```
+
+## Example
+
+```tsx
+// A machine: a name and three meters on one scale.
+<StatCell
+  title="mini"
+  value="Up"
+  rows={[
+    { label: 'CPU', value: '34 %', meter: { sentence: 'CPU 34 %', value: 34, max: 100 } },
+    { label: 'Memory', value: '71 %', meter: { sentence: 'Memory 71 %', value: 71, max: 100 } },
+    {
+      label: 'Disk',
+      value: '92 %',
+      meter: { sentence: 'Disk 92 %, nearly full', value: 92, max: 100, tone: 'bad' },
+    },
+  ]}
 />
 ```

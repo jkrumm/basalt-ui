@@ -5,7 +5,7 @@ never when: 'the rows have several columns to compare (use a table), rank by one
 instead: [DataTable, BarList, EventList]
 subpath: basalt-ui/cards
 peers: []
-slots: [row-list, row-list-actions, row-list-detail, row-list-label, row-list-main, row-list-meta, row-list-row, row-list-scroll-cue, row-list-target, row-list-value, row-list-value-detail]
+slots: [row-list, row-list-actions, row-list-chart, row-list-detail, row-list-label, row-list-main, row-list-meta, row-list-row, row-list-scroll-cue, row-list-target, row-list-value, row-list-value-detail]
 ---
 
 # RowList
@@ -76,4 +76,27 @@ RowList<I = unknown>(props: RowListProps<I>): ReactElement
 
 ```tsx
 <RowList title="Needs" items={[{ label: question, labelLines: 'all' }]} />
+```
+
+## Example
+
+```tsx
+// An app row: a face, the name and its uptime strip.
+<RowList
+  title="Apps"
+  items={apps.map((app) => ({
+    label: app.name,
+    href: app.url,
+    mark: { src: app.icon },
+    chart: (box) => (
+      <MiniBars
+        form="capsules"
+        points={app.days}
+        height={box.height}
+        sentence={`Up ${app.upDays} of 30 days`}
+      />
+    ),
+    value: app.uptime,
+  }))}
+/>
 ```
