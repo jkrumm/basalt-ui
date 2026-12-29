@@ -28,6 +28,7 @@ createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F>
   transport?: Transport
   headers?: () => HeadersInit | Promise<HeadersInit>
   resume?: "header" | { param: string; }
+  credentials?: RequestCredentials  // Of the default transport's `fetch`; `'include'` sends the cookie to another origin, which must allow it by CORS
   schema?: ChannelSchema<F>
   greeting?: string
   beats?: readonly string[]

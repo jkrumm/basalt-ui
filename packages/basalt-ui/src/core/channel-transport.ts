@@ -22,6 +22,8 @@ export type FetchTransportOptions = {
   url: string | (() => string)
   headers?: (() => HeadersInit | Promise<HeadersInit>) | undefined
   resume?: 'header' | { param: string } | undefined
+  /** Passed to `fetch`; `'include'` sends the cookie to another origin, which must allow it by CORS. */
+  credentials?: RequestCredentials | undefined
 }
 
 function withParam(url: string, param: string, value: string): string {
@@ -40,7 +42,11 @@ export function fetchTransport(o: FetchTransportOptions): Transport {
     if (cursor !== undefined && typeof o.resume === 'object') {
       url = withParam(url, o.resume.param, cursor)
     }
-    const res = await fetch(url, { headers, signal })
+    const res = await fetch(url, {
+      headers,
+      signal,
+      ...(o.credentials === undefined ? {} : { credentials: o.credentials }),
+    })
     if (!res.ok) {
       void res.body?.cancel().catch(() => {})
       throw { status: res.status }

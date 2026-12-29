@@ -137,3 +137,33 @@ describe('createChannel: a page that goes away', () => {
     off()
   })
 })
+
+describe('createChannel: the default transport', () => {
+  const original = globalThis.fetch
+  afterEach(() => {
+    globalThis.fetch = original
+  })
+
+  test('`credentials` goes to fetch on the connect and on the reconnect', async () => {
+    const sent: (RequestCredentials | undefined)[] = []
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      sent.push(init?.credentials)
+      // one frame, then the stream ends: the channel reconnects
+      return new Response('data: 1\n\n')
+    }) as unknown as typeof fetch
+    const channel = createChannel({
+      url: 'https://api.example.com/events',
+      credentials: 'include',
+      // every timer but the watchdog is due at once, so the backoff does not wait
+      scheduler: {
+        set: (fn, ms) => (ms < 45_000 ? setImmediate(fn) : undefined),
+        clear: () => {},
+        now: () => 0,
+      },
+    })
+    const off = channel.subscribe(() => {})
+    while (sent.length < 2) await settle()
+    off()
+    expect(sent.slice(0, 2)).toEqual(['include', 'include'])
+  })
+})
