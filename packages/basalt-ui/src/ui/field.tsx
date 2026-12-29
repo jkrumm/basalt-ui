@@ -291,7 +291,8 @@ export function FieldsetLegend({ className, ...props }: FieldsetLegendProps): Re
     <UiFieldLegend
       {...props}
       data-name="fieldset-legend"
-      className={cn('text-sm font-medium text-foreground', className)}
+      // Floated, a native legend is an ordinary flex item, so the fieldset's gap follows it.
+      className={cn('float-left w-full text-sm font-medium text-foreground', className)}
     />
   )
 }
