@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How each basalt-ui component appears on each platform",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["parts"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "group", "role", "states", "touch", "targets"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The module of src/ui, or the chart kind in kebab case"
+          },
+          "group": {
+            "enum": [
+              "actions",
+              "inputs",
+              "overlays",
+              "navigation",
+              "disclosure",
+              "layout",
+              "display",
+              "feedback",
+              "charts"
+            ]
+          },
+          "role": {
+            "enum": [
+              "alert",
+              "alertdialog",
+              "button",
+              "checkbox",
+              "combobox",
+              "dialog",
+              "generic",
+              "grid",
+              "group",
+              "img",
+              "list",
+              "menu",
+              "meter",
+              "progressbar",
+              "radio",
+              "radiogroup",
+              "region",
+              "separator",
+              "slider",
+              "switch",
+              "table",
+              "tablist",
+              "textbox",
+              "toolbar",
+              "tooltip",
+              "tree"
+            ]
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "busy",
+                "checked",
+                "current",
+                "disabled",
+                "expanded",
+                "indeterminate",
+                "invalid",
+                "pressed",
+                "readonly",
+                "selected"
+              ]
+            }
+          },
+          "touch": {
+            "description": "The smallest pointer target in px under a coarse pointer, and the gesture. null: nothing to press. px null: no fixed target (a plot, or the caller's own trigger).",
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["px"],
+                "properties": {
+                  "px": {
+                    "type": ["integer", "null"],
+                    "minimum": 1
+                  },
+                  "gesture": {
+                    "enum": ["tap", "long-press", "press-and-hold", "drag", "swipe", "scroll"]
+                  }
+                }
+              }
+            ]
+          },
+          "targets": {
+            "description": "same: this component runs. system:<control>: the platform's own control with basalt tokens. twin:<Type>: a component of that platform's package. web: shown in a web view there. none: nothing.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["web", "desktop", "phoneWeb", "swift", "nitro"],
+            "properties": {
+              "web": {
+                "type": "string",
+                "pattern": "^(same|web|none|system:[A-Za-z][A-Za-z0-9 .-]*|twin:[A-Z][A-Za-z0-9]*)$",
+                "description": "The browser"
+              },
+              "desktop": {
+                "type": "string",
+                "pattern": "^(same|web|none|system:[A-Za-z][A-Za-z0-9 .-]*|twin:[A-Z][A-Za-z0-9]*)$",
+                "description": "Tauri"
+              },
+              "phoneWeb": {
+                "type": "string",
+                "pattern": "^(same|web|none|system:[A-Za-z][A-Za-z0-9 .-]*|twin:[A-Z][A-Za-z0-9]*)$",
+                "description": "basalt-ui in a web view on a phone; same only where the part's docs or tests show a phone or touch form"
+              },
+              "swift": {
+                "type": "string",
+                "pattern": "^(same|web|none|system:[A-Za-z][A-Za-z0-9 .-]*|twin:[A-Z][A-Za-z0-9]*)$",
+                "description": "basalt-swift"
+              },
+              "nitro": {
+                "type": "string",
+                "pattern": "^(same|web|none|system:[A-Za-z][A-Za-z0-9 .-]*|twin:[A-Z][A-Za-z0-9]*)$",
+                "description": "basalt-native"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
