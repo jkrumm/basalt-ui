@@ -1,0 +1,5 @@
+kind: Added
+body: "A platform map records how each component and chart kind appears on the web, on desktop, in a phone web view, in Swift and in NitroUI."
+time: 2026-12-29T15:41:32.457128+01:00
+custom:
+    Issues: "12853"

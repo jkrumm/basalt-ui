@@ -43,6 +43,9 @@ reduced motion on their own. A literal duration, delay, spring or easing is a `b
 and line; a waiver without `-- <why>` is itself a finding (`basalt/waiver-needs-reason`). The 2.x
 `theme-allow` and `theme-allow-file` annotations are inert: no rule reads them.
 
+**A new component adds its entry** to `platforms.json` (a module of `src/ui` or a chart kind; values in
+`platforms.schema.json`), then `bun packages/basalt-ui/scripts/gen-platforms.ts` rewrites `docs/platforms.md`.
+
 ## Branches
 
 - Before changing `bin/basalt-ui.mjs` or anything under `src/cli/`, Read `docs/agents/cli.md`: the commands, the one resolver, the local-bin rule, the editor hook.

@@ -1,0 +1,1329 @@
+{
+  "$schema": "./platforms.schema.json",
+  "parts": [
+    {
+      "name": "accordion",
+      "group": "disclosure",
+      "role": "button",
+      "states": ["disabled", "expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "alert",
+      "group": "feedback",
+      "role": "alert",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "avatar",
+      "group": "display",
+      "role": "img",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "badge",
+      "group": "display",
+      "role": "generic",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "band-strip",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "bars",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "belt",
+      "group": "navigation",
+      "role": "toolbar",
+      "states": ["selected"],
+      "touch": {
+        "px": 24,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "button",
+      "group": "actions",
+      "role": "button",
+      "states": ["busy", "disabled", "expanded", "pressed"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "calendar",
+      "group": "inputs",
+      "role": "grid",
+      "states": ["disabled", "selected"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "card",
+      "group": "layout",
+      "role": "generic",
+      "states": ["busy"],
+      "touch": {
+        "px": 44,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "change-mark",
+      "group": "display",
+      "role": "img",
+      "states": [],
+      "touch": {
+        "px": 24,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "checkbox",
+      "group": "inputs",
+      "role": "checkbox",
+      "states": ["checked", "disabled", "indeterminate", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "checkbox-matrix",
+      "group": "inputs",
+      "role": "table",
+      "states": ["checked", "disabled", "indeterminate", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "choice-card",
+      "group": "inputs",
+      "role": "radio",
+      "states": ["checked", "disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "collapsible",
+      "group": "disclosure",
+      "role": "button",
+      "states": ["disabled", "expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "combobox",
+      "group": "inputs",
+      "role": "combobox",
+      "states": ["disabled", "expanded", "invalid", "readonly", "selected"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "confirm-dialog",
+      "group": "overlays",
+      "role": "alertdialog",
+      "states": ["busy"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "context-menu",
+      "group": "overlays",
+      "role": "menu",
+      "states": ["disabled", "expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "control-group",
+      "group": "layout",
+      "role": "group",
+      "states": ["disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "copy-button",
+      "group": "actions",
+      "role": "button",
+      "states": [],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "date-picker",
+      "group": "inputs",
+      "role": "button",
+      "states": ["disabled", "expanded", "invalid", "selected"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "dialog",
+      "group": "overlays",
+      "role": "dialog",
+      "states": ["expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "document-list",
+      "group": "navigation",
+      "role": "list",
+      "states": ["current"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "document-tabs",
+      "group": "navigation",
+      "role": "tablist",
+      "states": ["selected"],
+      "touch": {
+        "px": 44,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "entity",
+      "group": "display",
+      "role": "generic",
+      "states": [],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "field",
+      "group": "inputs",
+      "role": "group",
+      "states": ["disabled", "invalid"],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "file-upload",
+      "group": "inputs",
+      "role": "button",
+      "states": ["disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "gauge",
+      "group": "charts",
+      "role": "meter",
+      "states": ["busy"],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "heatmap",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "info-hint",
+      "group": "overlays",
+      "role": "button",
+      "states": ["expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "input",
+      "group": "inputs",
+      "role": "textbox",
+      "states": ["disabled", "invalid", "readonly"],
+      "touch": {
+        "px": 24,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "interval-track",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "kbd",
+      "group": "display",
+      "role": "generic",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "lightbox",
+      "group": "overlays",
+      "role": "dialog",
+      "states": ["busy", "current", "expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "swipe"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "lines",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "menu",
+      "group": "overlays",
+      "role": "menu",
+      "states": ["checked", "disabled", "expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "meter",
+      "group": "display",
+      "role": "meter",
+      "states": [],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "mini-bars",
+      "group": "charts",
+      "role": "group",
+      "states": [],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "native-select",
+      "group": "inputs",
+      "role": "combobox",
+      "states": ["disabled", "invalid"],
+      "touch": {
+        "px": 24,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "num",
+      "group": "display",
+      "role": "generic",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "number-field",
+      "group": "inputs",
+      "role": "textbox",
+      "states": ["disabled", "invalid", "readonly"],
+      "touch": {
+        "px": 24,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "one-time-code",
+      "group": "inputs",
+      "role": "textbox",
+      "states": ["disabled", "invalid", "readonly"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "password-input",
+      "group": "inputs",
+      "role": "textbox",
+      "states": ["disabled", "invalid", "pressed"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "photo",
+      "group": "display",
+      "role": "img",
+      "states": ["busy"],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "popover",
+      "group": "overlays",
+      "role": "dialog",
+      "states": ["expanded"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "progress",
+      "group": "feedback",
+      "role": "progressbar",
+      "states": ["indeterminate"],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "quick-picks",
+      "group": "inputs",
+      "role": "radiogroup",
+      "states": ["checked", "disabled"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "radio-group",
+      "group": "inputs",
+      "role": "radiogroup",
+      "states": ["checked", "disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "range-navigator",
+      "group": "charts",
+      "role": "slider",
+      "states": [],
+      "touch": {
+        "px": 12,
+        "gesture": "drag"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "remote-pad",
+      "group": "actions",
+      "role": "group",
+      "states": ["disabled"],
+      "touch": {
+        "px": 44,
+        "gesture": "press-and-hold"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "resizable",
+      "group": "layout",
+      "role": "separator",
+      "states": ["disabled"],
+      "touch": {
+        "px": 20,
+        "gesture": "drag"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "sankey",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "scatter",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "scroll-area",
+      "group": "layout",
+      "role": "region",
+      "states": [],
+      "touch": {
+        "px": null,
+        "gesture": "scroll"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "segmented",
+      "group": "inputs",
+      "role": "group",
+      "states": ["disabled", "pressed"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "select",
+      "group": "inputs",
+      "role": "combobox",
+      "states": ["disabled", "expanded", "invalid", "readonly", "selected"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "separator",
+      "group": "layout",
+      "role": "separator",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "sheet",
+      "group": "overlays",
+      "role": "dialog",
+      "states": ["expanded"],
+      "touch": {
+        "px": 44,
+        "gesture": "swipe"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "skeleton",
+      "group": "feedback",
+      "role": "generic",
+      "states": ["busy"],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "slider",
+      "group": "inputs",
+      "role": "slider",
+      "states": ["disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "drag"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "smart-input",
+      "group": "inputs",
+      "role": "combobox",
+      "states": ["expanded", "selected"],
+      "touch": {
+        "px": 32,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "sortable-list",
+      "group": "inputs",
+      "role": "list",
+      "states": ["busy", "disabled"],
+      "touch": {
+        "px": 44,
+        "gesture": "drag"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "sparkline",
+      "group": "charts",
+      "role": "group",
+      "states": [],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "status",
+      "group": "display",
+      "role": "generic",
+      "states": ["disabled"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "strips",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "suggest-input",
+      "group": "inputs",
+      "role": "combobox",
+      "states": ["expanded", "selected"],
+      "touch": {
+        "px": 32,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "swatch-picker",
+      "group": "inputs",
+      "role": "radiogroup",
+      "states": ["checked", "disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "switch",
+      "group": "inputs",
+      "role": "switch",
+      "states": ["checked", "disabled", "invalid"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "table",
+      "group": "display",
+      "role": "table",
+      "states": [],
+      "touch": null,
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "tabs",
+      "group": "navigation",
+      "role": "tablist",
+      "states": ["disabled", "selected"],
+      "touch": {
+        "px": 44,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "tag-input",
+      "group": "inputs",
+      "role": "textbox",
+      "states": ["disabled", "invalid", "readonly"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "textarea",
+      "group": "inputs",
+      "role": "textbox",
+      "states": ["disabled", "invalid", "readonly"],
+      "touch": {
+        "px": 32,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "toast",
+      "group": "feedback",
+      "role": "dialog",
+      "states": [],
+      "touch": {
+        "px": 44,
+        "gesture": "swipe"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "toolbar",
+      "group": "actions",
+      "role": "toolbar",
+      "states": ["disabled"],
+      "touch": {
+        "px": 44,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "tooltip",
+      "group": "overlays",
+      "role": "tooltip",
+      "states": ["expanded"],
+      "touch": {
+        "px": null,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "tree",
+      "group": "navigation",
+      "role": "tree",
+      "states": ["busy", "current", "disabled", "expanded", "selected"],
+      "touch": {
+        "px": 24,
+        "gesture": "long-press"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "treemap",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "virtual-list",
+      "group": "layout",
+      "role": "list",
+      "states": [],
+      "touch": {
+        "px": null,
+        "gesture": "scroll"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "same",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "waffle",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    },
+    {
+      "name": "waterfall",
+      "group": "charts",
+      "role": "group",
+      "states": ["busy"],
+      "touch": {
+        "px": null,
+        "gesture": "tap"
+      },
+      "targets": {
+        "web": "same",
+        "desktop": "same",
+        "phoneWeb": "none",
+        "swift": "none",
+        "nitro": "none"
+      }
+    }
+  ]
+}
