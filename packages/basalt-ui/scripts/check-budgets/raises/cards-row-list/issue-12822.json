@@ -1,5 +1,0 @@
-{
-  "by": 344,
-  "reason": "A flat RowList item takes a change id, so the Console's lists light with the ChangeMark of the same change on its belt and plan bars: the row loads the shared change-hover store.",
-  "repo": "software-factory"
-}

@@ -1,5 +1,0 @@
-{
-  "by": 4,
-  "reason": "The flat RowList: RowListItem, RowSize, RowListGroup and FlatRowListProps, which an app needs to type its rows and groups",
-  "repo": "software-factory"
-}

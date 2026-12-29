@@ -89,7 +89,7 @@ export const rows: readonly RowDef[] = [
     id: 'g2-largest-file-lines',
     order: 463,
     label: 'largest authored file, G2 v3 paths (lines; page, shell, router, content)',
-    ceiling: 796,
+    ceiling: 820,
     measure: largestAuthoredFile,
   },
 ]

@@ -13,7 +13,7 @@ export const rows: readonly RowDef[] = [
     id: 'ai-catalog-lines',
     order: 170,
     label: 'catalog engine lines (src/ai/catalog, tests excluded)',
-    ceiling: 351,
+    ceiling: 352,
     measure: () =>
       totalLines(
         walkFiles(join(PKG_ROOT, 'src/ai/catalog'), /\.tsx?$/).filter(

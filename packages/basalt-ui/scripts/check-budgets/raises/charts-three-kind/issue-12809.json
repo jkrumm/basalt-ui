@@ -1,5 +1,0 @@
-{
-  "by": 347,
-  "reason": "ChartCard draws the frame head, which now carries the kept-data note; the fixture also sits on the bytes the slot-axis bars added within the headroom.",
-  "repo": "basalt-ui"
-}

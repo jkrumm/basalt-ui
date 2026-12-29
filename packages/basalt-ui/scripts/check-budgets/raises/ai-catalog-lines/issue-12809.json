@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "reason": "A catalog block reads the tag of the new stale phase object.",
-  "repo": "basalt-ui"
-}

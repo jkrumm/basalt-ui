@@ -1,5 +1,0 @@
-{
-  "by": 2,
-  "reason": "QuestionCardProps and QuestionAnswer in basalt-ui/ai: the props of the new question card and the answer its onAnswer hands the app (plan row cl-ui-ask, first app the factory Console).",
-  "repo": "basalt-ui"
-}
