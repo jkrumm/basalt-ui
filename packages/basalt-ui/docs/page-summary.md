@@ -5,7 +5,7 @@ never when: 'the headline would restate the page title (leave it out) or the fig
 instead: [StatGroup, Facts]
 subpath: basalt-ui/page
 peers: []
-slots: [page-summary, page-summary-aside, page-summary-error, page-summary-fact, page-summary-facts]
+slots: [page-summary, page-summary-actions, page-summary-aside, page-summary-error, page-summary-fact, page-summary-facts]
 ---
 
 # PageSummary
@@ -24,10 +24,11 @@ PageSummary(props: PageSummaryProps): ReactElement
   facts?: readonly Fact[]  // Short facts under the headline, e.g
   aside?: ReactNode  // After the headline: a date or a freshness word
   size?: "page"  // `page` is the head of a whole page: the sentence at 24/32 with 13 px facts under it
+  actions?: HeadActions  // The acts of the page, one to three, at the right end of the head on the headline's line; where the head is too narrow they take their own line, still at the right
   phase?: "ready" | Phase | QueryStateLike
 ```
 
-`Fact`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Fact, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Fact`, `HeadActions`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Fact, HeadActions, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
 ## Example
 

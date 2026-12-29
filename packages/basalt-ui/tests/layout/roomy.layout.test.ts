@@ -43,6 +43,8 @@ async function measure(viewport: Viewport) {
     const stacked = side.top >= lead.bottom
     const headline = getComputedStyle(main.querySelector('h2')!)
     const ruled = blocks[2]!
+    const acts = main.querySelector('[data-slot="page-summary-actions"]')!.getBoundingClientRect()
+    const line = main.querySelector('h2')!.getBoundingClientRect()
     return {
       edge: parseFloat(getComputedStyle(main).paddingLeft),
       gaps,
@@ -51,6 +53,11 @@ async function measure(viewport: Viewport) {
       headline: [headline.fontSize, headline.lineHeight],
       rule: parseFloat(getComputedStyle(ruled, '::before').top),
       overflow: main.scrollWidth - main.clientWidth,
+      actsEnd:
+        main.getBoundingClientRect().right -
+        parseFloat(getComputedStyle(main).paddingRight) -
+        acts.right,
+      actsBelow: acts.top - line.top,
     }
   })
 }
@@ -73,6 +80,9 @@ layout('a roomy page on the playground', () => {
       expect(m.headline).toEqual(['24px', '32px'])
       expect(m.rule).toBeCloseTo(-16, 0)
       expect(m.overflow).toBe(0)
+      expect(m.actsEnd).toBeCloseTo(0, 0)
+      // On the headline's line, or on the line under it where a phone has no room.
+      if (viewport.width >= 840) expect(m.actsBelow).toBeCloseTo(0, 0)
     })
   }
 })
