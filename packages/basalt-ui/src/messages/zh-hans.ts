@@ -145,6 +145,8 @@ export const zhHans: BasaltMessages = {
   'lists.mailActions': '邮件操作',
   'lists.mailAttachment': '有附件',
   'lists.mailDownload': (_f, name) => `下载“${name}”`,
+  'lists.pictureFailed': '未加载',
+  'lists.pictureRetry': (_f, name) => `重新加载“${name}”的图片`,
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) => `条形长度以最长步骤（${stepDuration(f, longest)}）为基准`,
   'lists.stepScaleShared': (f, longest) => `条形长度以共享基准（${stepDuration(f, longest)}）为准`,

@@ -151,6 +151,8 @@ export const fr: BasaltMessages = {
   'lists.mailActions': 'Actions sur le message',
   'lists.mailAttachment': 'Contient des pièces jointes',
   'lists.mailDownload': (_f, name) => `Télécharger ${name}`,
+  'lists.pictureFailed': 'Non chargée',
+  'lists.pictureRetry': (_f, name) => `Recharger l’image de ${name}`,
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Barres à l’échelle de l’étape la plus longue\u00a0: ${stepDuration(f, longest)}`,
