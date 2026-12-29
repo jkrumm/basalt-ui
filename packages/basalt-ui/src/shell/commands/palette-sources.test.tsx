@@ -362,3 +362,48 @@ describe('palette groups', () => {
     expect(column('kind').every((cell) => cell === null)).toBe(true)
   })
 })
+
+describe('a result action with confirm', () => {
+  const archiveSource = (id: string, archive: () => void): PaletteSource => ({
+    id,
+    label: 'Confirm records',
+    search: async () => [
+      run12({
+        actions: [
+          {
+            id: 'archive',
+            label: 'Archive',
+            run: archive,
+            confirm: { title: 'Archive run 12?', label: 'Archive' },
+          },
+        ],
+      }),
+    ],
+  })
+
+  test('asks first on its trailing button', async () => {
+    const archive = mock(() => {})
+    await mount([archiveSource('confirm-click', archive)])
+    await openAndType('run')
+    fireEvent.click(await screen.findByRole('button', { name: 'Archive' }))
+    expect(archive).not.toHaveBeenCalled()
+    await screen.findByText('Archive run 12?')
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
+    await waitFor(() => expect(archive).toHaveBeenCalledTimes(1))
+  })
+
+  test('asks first on Mod+Enter and runs once confirmed', async () => {
+    const archive = mock(() => {})
+    await mount([archiveSource('confirm-key', archive)])
+    const input = await openAndType('runs')
+    await waitFor(() => expect(labels()).toContain('Run 12'))
+    await waitFor(() => expect(highlighted()).toBe('Go to Runs'))
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    await waitFor(() => expect(highlighted()).toBe('Run 12'))
+    press('Enter', { mod: true, target: input })
+    expect(archive).not.toHaveBeenCalled()
+    await screen.findByText('Archive run 12?')
+    fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
+    await waitFor(() => expect(archive).toHaveBeenCalledTimes(1))
+  })
+})

@@ -191,6 +191,7 @@ export function CommandPalette({
             open={open}
             setOpen={setOpen}
             runnable={runnable}
+            run={run}
             area={area}
             // Toggle sidebar acts on the rail: with no shell, or in the top layout that draws none, it is not listed.
             railDrawn={rail !== null && rail.drawn !== false}
