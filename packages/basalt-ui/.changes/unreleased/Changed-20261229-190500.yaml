@@ -1,0 +1,5 @@
+kind: Changed
+body: "On a phone, a Markdown table of three or more columns now shows every cell without sideways scrolling: each row stacks as header and value pairs under its first cell. Tables that still scroll show a faded edge and keep their first column in place. Wider screens still show a table."
+time: 2026-12-29T19:05:00.000000+01:00
+custom:
+    Issues: "12907"

@@ -17,6 +17,20 @@ const TABLE = [
   '| #7 | remark-gfm | Task lists and strikethrough render in answers | 2026-10-02 |',
 ].join('\n')
 
+// Five columns with figures and units, as a chat answer in a phone's column writes them.
+const BOOKS = [
+  '| Book | Why | Series | Rating (count) | English, price |',
+  '|-|-|-|-|-|',
+  '| Empire of the Example, Writer | vampire hunters in a world without sun | 1 of 3 | 4.7 (17,805) | TB 10,99 € |',
+  '| The Samples, Author | monster squad with a vampire, dark humour | book 1, closed ending | 4.6 (14,149) | HC 18,35 €, TB 11,57 € |',
+].join('\n')
+
+const PAIRS = [
+  '| Package | Command |',
+  '| - | - |',
+  '| Router | bun run build --filter=basalt-ui-with-a-long-tail |',
+].join('\n')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <div className="flex flex-col gap-6 bg-background p-3 text-foreground">
@@ -24,8 +38,18 @@ createRoot(document.getElementById('root')!).render(
       <Prose density="chat" measure={false} className="min-w-0 wrap-anywhere">
         <Markdown contentTrust="untrusted">{TABLE}</Markdown>
       </Prose>
+      <div data-testid="books">
+        <Prose density="chat" measure={false}>
+          <Markdown contentTrust="untrusted">{BOOKS}</Markdown>
+        </Prose>
+      </div>
+      <div data-testid="bubble" className="flex flex-col items-end">
+        <div className="max-w-full">
+          <Markdown contentTrust="untrusted">{BOOKS}</Markdown>
+        </div>
+      </div>
       <div data-testid="squeezed" className="w-24 wrap-anywhere">
-        <Markdown contentTrust="untrusted">{TABLE}</Markdown>
+        <Markdown contentTrust="untrusted">{PAIRS}</Markdown>
       </div>
     </div>
   </StrictMode>,
