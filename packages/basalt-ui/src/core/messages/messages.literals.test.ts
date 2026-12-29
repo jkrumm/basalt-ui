@@ -115,21 +115,12 @@ const EXEMPT: Exemption[] = [
     text: 'the nav item at position ',
     reason: 'developer-facing owner name in a thrown chord conflict',
   },
-  {
-    file: 'shell/parts/mobile/section-nav/phone-rail.tsx',
-    text: 'a, button',
-    reason: 'a CSS selector',
-  },
   { file: 'shell/app-shell-host.ts', text: 'newest', reason: 'a claim policy name' },
   { file: 'page/core/panel-store.ts', text: 'rejected', reason: 'a promise status, not text' },
   { file: 'ui/sheet.tsx', text: 'rejected', reason: 'a promise status, not text' },
   { file: 'ui/tree.tsx', text: 'use no memo', reason: 'the React Compiler directive' },
-  { file: 'ui/tree.tsx', text: 'count', reason: 'a discriminant of a badge union' },
-  { file: 'ui/card.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'page/page-bar.tsx', text: 'title', reason: 'a prop name' },
-  { file: 'page/empty-state.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'page/section.tsx', text: 'segment', reason: 'a state name' },
-  { file: 'page/parts/split-page.tsx', text: 'h1, h2, h3', reason: 'a CSS selector' },
   {
     file: 'core/list/engine.tsx',
     text: 'M',
@@ -146,8 +137,6 @@ const EXEMPT: Exemption[] = [
   { file: 'cards/flow-canvas.tsx', text: 'bad', reason: 'a tone name' },
   { file: 'cards/event-list.tsx', text: 'weekday', reason: 'an Intl option value' },
   { file: 'cards/event-list.tsx', text: 'short', reason: 'an Intl option value' },
-  { file: 'cards/data-panel.tsx', text: 'button, select, input', reason: 'a CSS selector' },
-  { file: 'cards/stat-cell.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'cards/edge-path.ts', reason: 'SVG path data' },
   { file: 'cards/stat-group.tsx', reason: 'a developer-facing lint message' },
   { file: 'charts/core/compile.ts', text: 'ref--label', reason: 'an SVG reference id' },
@@ -166,11 +155,6 @@ const EXEMPT: Exemption[] = [
     text: 'default',
     reason: 'an object key of the error map',
   },
-  {
-    file: 'charts/parts/chart-card-frame.tsx',
-    text: 'href',
-    reason: 'a discriminant of an action union',
-  },
   { file: 'content/markdown.tsx', text: 'noreferrer noopener', reason: 'a link rel attribute' },
   { file: 'content/mermaid.tsx', text: 'noopener noreferrer', reason: 'a link rel attribute' },
   {
@@ -185,9 +169,7 @@ const EXEMPT: Exemption[] = [
     text: 'not a list of views',
     reason: 'a developer-facing error message',
   },
-  { file: 'core/card-menu.tsx', text: 'button, a', reason: 'a selector' },
   { file: 'table/parts/column-actions.tsx', text: 'none', reason: 'a discriminant' },
-  { file: 'table/parts/phases.tsx', text: 'href', reason: 'a discriminant of an action union' },
   { file: 'table/parts/group-row.tsx', text: 'client', reason: 'a value kind' },
   { file: 'static/article-layout.tsx', text: 'prev', reason: 'a pager cell kind' },
   { file: 'static/article-layout.tsx', text: 'next', reason: 'a pager cell kind' },
@@ -360,16 +342,38 @@ const GLUE_CODE = /[[\]{}=<>#;|&*\\]|(^|\s)[a-z]+-[a-z0-9/.-]+|\w:\w|\bpx\b|var\
 const isFragment = (part: string): boolean =>
   /\s/u.test(part) && GLUED_WORD.test(part) && !GLUE_CODE.test(part)
 
-/** A literal compared with `===`, `case`, or indexed: a value the code branches on, never printed. */
-function isBranchValue(node: ts.Node): boolean {
+/** The calls whose first argument is a selector or an element type, never printed: `querySelector('button, a')`, `renderElement('button', props, child)`. */
+const SELECTOR_OR_TYPE_CALLS = new Set([
+  'querySelector',
+  'querySelectorAll',
+  'closest',
+  'matches',
+  'createElement',
+  'renderElement',
+])
+
+/** A literal the code branches on, indexes, tests for a key, or passes as a selector or element type: never printed. */
+function isNeverPrinted(node: ts.Node): boolean {
   const parent = node.parent
   if (ts.isCaseClause(parent) || ts.isElementAccessExpression(parent)) return true
-  return (
-    ts.isBinaryExpression(parent) &&
-    [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(
-      parent.operatorToken.kind,
-    )
-  )
+  if (ts.isBinaryExpression(parent)) {
+    // `'links' in tabs`: the key tested is a property name; the text beside it is not.
+    if (parent.operatorToken.kind === ts.SyntaxKind.InKeyword) return parent.left === node
+    return [
+      ts.SyntaxKind.EqualsEqualsEqualsToken,
+      ts.SyntaxKind.ExclamationEqualsEqualsToken,
+    ].includes(parent.operatorToken.kind)
+  }
+  if (ts.isCallExpression(parent) && parent.arguments[0] === node) {
+    const callee = parent.expression
+    const name = ts.isIdentifier(callee)
+      ? callee.text
+      : ts.isPropertyAccessExpression(callee)
+        ? callee.name.text
+        : ''
+    return SELECTOR_OR_TYPE_CALLS.has(name)
+  }
+  return false
 }
 
 function inDevCode(node: ts.Node): boolean {
@@ -428,7 +432,7 @@ export function scanSource(file: string, text: string): Finding[] {
   const reportLiterals = (node: ts.Node, why: string): void => {
     for (const literal of textLiterals(node)) {
       const shown = literalText(literal)
-      if (isReaderLiteral(shown) && !inDevCode(literal) && !isBranchValue(literal))
+      if (isReaderLiteral(shown) && !inDevCode(literal) && !isNeverPrinted(literal))
         report(literal, shown, why)
     }
   }
@@ -480,7 +484,7 @@ export function scanSource(file: string, text: string): Finding[] {
       LABEL_WORD.test(node.text) &&
       !inMarkup(node) &&
       !inDevCode(node) &&
-      !isBranchValue(node)
+      !isNeverPrinted(node)
     ) {
       report(node, node.text, 'capitalised word')
     }
@@ -504,7 +508,7 @@ export function scanSource(file: string, text: string): Finding[] {
       ts.isTemplateExpression(node)
     ) {
       const shown = literalText(node)
-      if (isSentence(shown) && !inMarkup(node) && !inDevCode(node) && !isBranchValue(node))
+      if (isSentence(shown) && !inMarkup(node) && !inDevCode(node) && !isNeverPrinted(node))
         report(node, shown, 'sentence')
     }
     // Only in a component file: a `.ts` template with words is almost always a developer's error text.
@@ -582,6 +586,21 @@ describe('messages.literals', () => {
       'unavailable',
     ])
       expect(texts).toContain(missed)
+  })
+
+  test('the scanner skips a string that is never printed, and still reads the text beside it', () => {
+    const seeded = scanSource(
+      'ui/never-printed.tsx',
+      [
+        "export const A = (tabs: object) => <p>{'links' in tabs ? 'Open all' : null}</p>",
+        "export const B = (root: Element) => (root.querySelectorAll('button, a').length > 0 ? 'Show all rows' : '')",
+        "export const C = () => <p>{renderElement('button', { 'data-slot': 'mark' }, 'Mark all read')}</p>",
+      ].join('\n'),
+    )
+    const texts = seeded.map((f) => f.text)
+    for (const printed of ['Open all', 'Show all rows', 'Mark all read'])
+      expect(texts).toContain(printed)
+    for (const skipped of ['links', 'button, a', 'button']) expect(texts).not.toContain(skipped)
   })
 
   test('no reader-visible string sits outside core/messages', () => {
