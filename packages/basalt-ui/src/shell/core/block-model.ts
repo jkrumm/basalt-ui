@@ -22,11 +22,12 @@ export function blockPlacement(block: RailBlock): 'top' | 'nav' | 'bottom' {
 }
 
 /**
- * The collapsed-rail form: a progress block is a ring; a custom block an icon only when it is named
- * by `collapsed`.
+ * The collapsed-rail form: a progress block is a ring; a list always an icon; a custom block an icon
+ * only when it is named by `collapsed`.
  */
 export function blockRail(block: RailBlock): 'ring' | 'icon' | 'hidden' {
   if (block.kind === 'progress') return 'ring'
+  if (block.kind === 'list') return 'icon'
   return block.collapsed === undefined ? 'hidden' : 'icon'
 }
 

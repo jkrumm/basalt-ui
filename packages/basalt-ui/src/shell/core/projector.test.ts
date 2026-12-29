@@ -71,6 +71,13 @@ describe('rollupBadges', () => {
     expect(rollupBadges([lost, { count: 2 }])).toEqual({ count: 2 })
   })
 
+  test('a live or worded count never paints over another badge attention', () => {
+    for (const calm of [{ live: 2 }, { count: 1, text: 'new' }] as const) {
+      const rolled = rollupBadges([{ count: 3, attention: true }, calm])
+      expect(badgeTone(rolled)).toBe('warn')
+    }
+  })
+
   test('attention survives the rollup as the one warn color; an unlit attention badge does not', () => {
     const rolled = rollupBadges([
       { count: 2, attention: true },

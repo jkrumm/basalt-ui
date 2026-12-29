@@ -6,14 +6,14 @@ import { useRouter } from '@tanstack/react-router'
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { cn } from '../../../../core/cn'
 import { useFormat } from '../../../../core/format'
-import { CountBadge } from '../../../../ui/badge'
 import { requestMainFocus } from '../../../../common/focus'
 import { navAnchor } from '../../../../router/nav/anchor'
-import { badgeTone, isLit } from '../../../core/badges'
+import { isLit } from '../../../core/badges'
 import type { PhoneRow } from '../../../core/phone-groups'
 import type { NavBadge } from '../../../core/types'
 import { NavRowMenu } from '../../nav-row-menu'
-import { dotFill, dotWords, rowName } from '../../rail-text'
+import { NavBadgeMark } from '../../nav-badge'
+import { rowName } from '../../rail-text'
 import { retap } from '../retap'
 
 /** A destination's own row height: above the 44 px touch floor, below nothing. */
@@ -22,15 +22,11 @@ const ROW =
 
 function RowBadge({ badge }: { badge: NavBadge | null }): ReactElement | null {
   if (!isLit(badge)) return null
-  if ('dot' in badge) {
-    return (
-      <span
-        aria-hidden="true"
-        className={cn('size-2 rounded-full', dotFill(badgeTone(badge), 'bg-muted'))}
-      />
-    )
-  }
-  return <CountBadge count={badge.count} attention={badge.attention === true} />
+  return (
+    <span aria-hidden="true" className="flex shrink-0">
+      <NavBadgeMark badge={badge} dot="size-2" neutral="bg-muted" />
+    </span>
+  )
 }
 
 function RowBody({ row }: { row: PhoneRow }): ReactElement {
@@ -55,11 +51,9 @@ type DestinationProps = {
 function DestinationRow({ row, depth, close }: DestinationProps): ReactElement {
   const router = useRouter()
   const format = useFormat()
-  // A labelled dot is drawn only: its words join the row's name. A count is already text in it.
-  const said =
-    dotWords(row.badge, format.locale) === undefined
-      ? undefined
-      : rowName(row.label, row.badge, format)
+  // The badge is drawn only: what it says joins the row's name.
+  const name = rowName(row.label, row.badge, format)
+  const said = name === row.label ? undefined : name
   const className = cn(ROW, depth > 0 && 'ps-9', row.active && 'bg-selected font-medium')
   if (row.disabled) {
     return (

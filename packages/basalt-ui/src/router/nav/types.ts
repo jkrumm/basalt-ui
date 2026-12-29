@@ -153,15 +153,61 @@ export type DefinedNav = AnyNavConfig & { readonly [builtByDefineNav]: true }
 // ── badges ───────────────────────────────────────────────────────────────────────────────────────
 
 /**
- * One badge per row: a count (optionally attention-tinted) or a dot, never both. A dot's `label` is
+ * One badge per row, one of these forms. A count (optionally attention-tinted). `count` with `text`: the
+ * number in the accent ink, then the words (`2 23 min`). `live`: a green lamp and a number (agents at
+ * work); its `label` is said after the number, never drawn. `text` alone: words in the accent ink
+ * (`new`) or red (`bad`). Or a dot, never with a count. A dot's `label` is
  * what it means, said after the row's name ("Settings, connection lost"); never drawn. Without one
  * the phone bar says "new". On the phone bar, where every count is filled, an attention count takes
  * the warn color. A dot's `tone` colors it for a state (`warn` or `bad`); give it a
  * `label` too, so the state is not told by color alone.
  */
 export type NavBadge =
-  | { count: number; attention?: boolean; dot?: never; label?: never; tone?: never }
-  | { dot: true; count?: never; attention?: never; label?: LazyLabel; tone?: 'warn' | 'bad' }
+  | {
+      count: number
+      attention?: boolean
+      text?: never
+      live?: never
+      dot?: never
+      label?: never
+      tone?: never
+    }
+  | {
+      count: number
+      text: LazyLabel
+      attention?: never
+      live?: never
+      dot?: never
+      label?: never
+      tone?: never
+    }
+  | {
+      live: number
+      label?: LazyLabel
+      count?: never
+      text?: never
+      attention?: never
+      dot?: never
+      tone?: never
+    }
+  | {
+      text: LazyLabel
+      tone: 'new' | 'bad'
+      count?: never
+      live?: never
+      attention?: never
+      dot?: never
+      label?: never
+    }
+  | {
+      dot: true
+      count?: never
+      live?: never
+      text?: never
+      attention?: never
+      label?: LazyLabel
+      tone?: 'warn' | 'bad'
+    }
 
 /** Keys are typed from the declared nav; a typo is a compile error. */
 export type NavBadges<N> = Partial<Record<NavItemId<N>, NavBadge>>

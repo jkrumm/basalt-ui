@@ -11,10 +11,16 @@ export function sidebarToggleName(text: Translate<typeof shell>, collapsed: bool
   return collapsed ? text('shell.expand') : text('shell.collapse')
 }
 
+const DOT: Record<Exclude<BadgeTone, 'neutral'>, string> = {
+  good: 'bg-good',
+  new: 'bg-brand',
+  warn: 'bg-warn',
+  bad: 'bg-bad',
+}
+
 /** A dot's fill: its tone's color, else the place's own `neutral`. */
 export function dotFill(tone: BadgeTone, neutral: string): string {
-  if (tone === 'bad') return 'bg-bad'
-  return tone === 'warn' ? 'bg-warn' : neutral
+  return tone === 'neutral' ? neutral : DOT[tone]
 }
 
 /** A dot's own words at the locale; `undefined` for a count, an unlabelled dot or no badge. */
@@ -23,10 +29,22 @@ export function dotWords(badge: NavBadge | null, locale: string): string | undef
   return readOptionalLabel(badge.label, locale)
 }
 
-/** The accessible name of a row: its label, plus a lit badge's count or the dot's own words. */
+/** What a lit badge says after the row's name: its number and words, or a dot's own words. */
+function badgeWords(badge: NavBadge | null, format: Format): string | undefined {
+  if (!isLit(badge)) return undefined
+  if ('dot' in badge) return dotWords(badge, format.locale)
+  if ('live' in badge) {
+    const words = readOptionalLabel(badge.label, format.locale)
+    return words === undefined ? format.number(badge.live) : `${format.number(badge.live)} ${words}`
+  }
+  const words = readOptionalLabel(badge.text, format.locale)
+  if (!('count' in badge)) return words
+  return words === undefined ? format.number(badge.count) : `${format.number(badge.count)} ${words}`
+}
+
+/** The accessible name of a row: its label, plus what a lit badge says. */
 export function rowName(label: string, badge: NavBadge | null, format: Format): string {
-  const said =
-    isLit(badge) && 'count' in badge ? format.number(badge.count) : dotWords(badge, format.locale)
+  const said = badgeWords(badge, format)
   return said === undefined ? label : `${label}, ${said}`
 }
 

@@ -9,45 +9,64 @@
  */
 import type { BadgeMap, DotTone, NavBadge } from './types'
 
-/** The colors a badge's dot has. `warn` is the attention color; `bad` only a dot's own tone gives. */
+/** The colors a badge's dot has. `warn` is the attention color. */
 export type BadgeTone = 'neutral' | DotTone
 
-/** Lit: a dot, or a count above zero. `count: 0` renders nothing and rolls up as nothing. */
+/** Lit: a dot, words, or a number above zero. `count: 0` renders nothing and rolls up as nothing. */
 export function isLit(badge: NavBadge | null | undefined): badge is NavBadge {
   if (badge === null || badge === undefined) return false
-  return 'dot' in badge ? badge.dot === true : badge.count > 0
+  if ('dot' in badge) return badge.dot === true
+  if ('live' in badge) return badge.live > 0
+  return 'count' in badge ? badge.count > 0 : true
 }
 
 export function badgeTone(badge: NavBadge | null | undefined): BadgeTone {
   if (!isLit(badge)) return 'neutral'
-  return badge.tone ?? (badge.attention === true ? 'warn' : 'neutral')
+  if (badge.tone !== undefined) return badge.tone
+  if (badge.attention === true) return 'warn'
+  if ('live' in badge) return 'good'
+  return 'count' in badge && badge.text !== undefined ? 'new' : 'neutral'
 }
 
+/** The order a rollup keeps: the worst tone under it. */
+const RANK: Record<BadgeTone, number> = { neutral: 0, good: 1, new: 2, warn: 3, bad: 4 }
+
 /**
- * Folds badges into one: the sum of the lit counts, else a dot when only dots are lit, else `null`.
- * `attention` is set when any lit badge carries it, so the rollup shows the one warn color. A dot
- * keeps a `label` only when every lit dot carries that same one: two meanings have no one word.
- * The rollup carries the worst `tone` (`bad` over `warn`), on a count too, so the collapsed rail's
- * dot keeps it.
+ * Folds badges into one. A single lit badge stands as it is. Else: the sum of the lit counts; else the
+ * sum of the live counts when nothing else is lit; else a dot; else `null`. `attention` is set when any
+ * lit badge carries it, so the rollup shows the one warn color. A dot or live count keeps a `label`
+ * only when every lit one carries that same one: two meanings have no one word. The rollup carries
+ * the worst `tone` (`bad`, `warn`, `new`, `good`), so the collapsed rail's dot keeps it.
  */
 export function rollupBadges(badges: Iterable<NavBadge | null | undefined>): NavBadge | null {
+  const lit = [...badges].filter(isLit)
+  if (lit.length < 2) return lit[0] ?? null
   let count = 0
-  const dots = new Set<Extract<NavBadge, { dot: true }>['label']>()
+  let live = 0
+  const words = new Set<Extract<NavBadge, { dot: true }>['label']>()
   let attention = false
   let tone: DotTone | undefined
-  for (const badge of badges) {
-    if (!isLit(badge)) continue
+  let allLive = true
+  for (const badge of lit) {
     if (badge.attention === true) attention = true
-    if (badge.tone !== undefined && tone !== 'bad') tone = badge.tone
-    if ('dot' in badge) dots.add(badge.label)
-    else count += badge.count
+    // Attention alone tints through `attention`; a tone is one a badge says or implies.
+    const own = badge.tone ?? (badge.attention === true ? undefined : badgeTone(badge))
+    if (own !== undefined && own !== 'neutral' && (tone === undefined || RANK[own] > RANK[tone])) {
+      tone = own
+    }
+    if ('count' in badge) count += badge.count
+    if ('live' in badge) live += badge.live
+    else allLive = false
+    if ('dot' in badge || 'live' in badge) words.add(badge.label)
+    else words.add(undefined)
   }
+  // Attention is the warn color: no calmer tone paints over it.
+  if (attention && tone !== undefined && RANK[tone] < RANK.warn) tone = undefined
   const tint = { ...(attention && { attention: true }), ...(tone !== undefined && { tone }) }
   if (count > 0) return { count, ...tint }
-  if (dots.size === 0) return null
-  const [label] = dots
-  const words = dots.size === 1 && label !== undefined ? { label } : {}
-  return { dot: true, ...words, ...tint }
+  const [label] = words
+  const said = words.size === 1 && label !== undefined ? { label } : {}
+  return allLive ? { live, ...said, ...tint } : { dot: true, ...said, ...tint }
 }
 
 /** Ids whose badge is lit with `attention: true`, in map order. More than one is the "never". */
