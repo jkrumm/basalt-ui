@@ -3,6 +3,24 @@
  * none of these belongs in a catalogue (`i18n.ts`).
  */
 export const BRAND = 'Basalt'
+
+/** The products of the strip demo. */
+export const PRODUCT_CODES: readonly string[] = [
+  'atlas',
+  'beacon',
+  'cinder',
+  'delta',
+  'ember',
+  'fjord',
+  'grove',
+  'harbor',
+  'inlet',
+  'juniper',
+  'kestrel',
+  'lagoon',
+  'mesa',
+  'nimbus',
+]
 /** The library's site, a name a reader reads as an address. */
 export const SITE = 'basalt-ui.com'
 /** The invented workspaces of the shell's switcher. */
