@@ -1,0 +1,596 @@
+/**
+ * The flat form of `RowList` (`size`): no card, one row in three heights with fixed columns at the
+ * right, group heads with a count and a fold, and J, K and the arrows over the rows.
+ */
+import { useState } from 'react'
+import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { Action, CheckedAction, MenuEntry } from '../core/action'
+import { cardMenuChunk } from '../core/card-menu-chunk'
+import { cn } from '../core/cn'
+import { EmptyLine } from '../core/empty-line'
+import { HostTitleContext } from '../core/could-not-load'
+import { AppLink } from '../core/link'
+import { common } from '../core/messages/common'
+import { useMessages } from '../core/messages/use-messages'
+import { ObjectMenu } from '../core/object-menu'
+import { itemsEmpty, resolveFrame } from '../core/phase'
+import type { FrameState } from '../core/phase'
+import { bindActions, elementTarget } from '../core/standard-actions'
+import { useStandardActions } from '../core/use-standard-actions'
+import { Avatar } from '../ui/avatar'
+import { Button } from '../ui/button'
+import { CardPhase } from '../ui/card'
+import type { RowListItem } from './row-list'
+
+/** The height of a flat row in px: one line, two lines, or two lines beside a picture. */
+export type RowSize = 32 | 48 | 72
+
+/** A run of rows of a flat list under one head, which carries the state and the count. */
+export type RowListGroup = {
+  /** Identity across renders; defaults to the label. */
+  key?: string
+  label: string
+  /** The figure beside the label. Default: the number of `items`; pass it when they are a part. */
+  count?: number
+  /** `open` (default) and `closed` draw a fold arrow and start that way; `none` cannot be folded. */
+  fold?: 'open' | 'closed' | 'none'
+  items: readonly RowListItem[]
+}
+
+export type FlatRowListProps = FrameState & {
+  /** Draws the flat list: no card, rows of this height, 48 px for a 32 px row in a narrow box. */
+  size: RowSize
+  /** The list's name and its visible heading. Leave it out under a heading that exists. */
+  title?: string
+  /** The heading level of `title`: `3` by default. */
+  headingLevel?: 2 | 3 | 4 | undefined
+  /** As on the card list: the row open beside the list, by its `key` (its label where it has none). */
+  active?: string | null | undefined
+  /**
+   * What a row offers, listed by its "..." button (shown on hover and focus, always on touch), a
+   * right click, a long press and Shift+F10. The same list a `DataTable` takes as `rowActions`.
+   */
+  actions?: readonly Action<RowListItem>[] | undefined
+  /** As on the card list: entries only a menu can draw, built for each row. */
+  menu?: ((item: RowListItem) => readonly (MenuEntry | CheckedAction)[]) | undefined
+  /** How many rows the loading state draws, at the height of the loaded ones. Default 3. */
+  bodyRows?: number
+  /** Draw every name in the mono face with tabular figures. */
+  mono?: boolean
+  subtitle?: never
+  icon?: never
+  info?: never
+  badge?: never
+  lines?: never
+  separator?: never
+  inlineActions?: never
+  enterDelay?: never
+  focus?: never
+} & (
+    | { items: readonly RowListItem[]; groups?: never }
+    | {
+        /** The rows in runs, each under its head, in place of `items`. */
+        groups: readonly RowListGroup[]
+        items?: never
+      }
+  )
+
+/** A row is one height at each width, so a loading list and its loaded one take the same room. */
+const HEIGHT: Record<RowSize, string> = {
+  32: 'h-8 pointer-coarse:h-11 @max-lg:h-12 @max-lg:pointer-coarse:h-12',
+  48: 'h-12',
+  72: 'h-18',
+}
+
+/**
+ * `pe-9` is the hover bleed and the 28 px the "..." stands in, so it never covers a figure.
+ * The hairline is its own box at the content's edges, so the row's rounded surface never bends it. */
+const LINE =
+  "relative flex items-center gap-3 ps-2 pe-9 before:absolute before:inset-x-2 before:top-0 before:h-px before:bg-grid before:content-[''] first:before:hidden"
+
+const TONE_INK = {
+  good: 'text-good',
+  warn: 'text-warn',
+  bad: 'text-bad',
+  info: 'text-info',
+  accent: 'text-foreground',
+  neutral: 'text-muted-foreground',
+} as const
+
+const ROW_TINT = { bad: 'bg-bad-tint', warn: 'bg-warn-tint' } as const
+
+/** The name is the row's target and stretches over the whole row; the buttons sit above it. */
+const TARGET =
+  "block max-w-full border-0 bg-transparent p-0 text-left text-foreground no-underline after:absolute after:inset-0 after:rounded-chip after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring focus-visible:after:outline-solid"
+
+/**
+ * Which fixed columns any row of the list fills: a row that leaves one empty keeps its track, and a
+ * column no row fills takes no width from the names.
+ */
+type Tracks = {
+  lead: 'picture' | 'sign' | undefined
+  place: boolean
+  seat: boolean
+  chart: boolean
+  value: boolean
+}
+
+const tracksOf = (items: readonly RowListItem[], size: RowSize): Tracks => ({
+  lead:
+    size === 72 && items.some((item) => item.picture !== undefined)
+      ? 'picture'
+      : items.some((item) => item.sign !== undefined || item.mark !== undefined)
+        ? 'sign'
+        : undefined,
+  place: items.some((item) => item.place !== undefined),
+  seat: items.some((item) => item.seat !== undefined),
+  chart: items.some((item) => item.chart !== undefined),
+  value: items.some((item) => item.value !== undefined),
+})
+
+function Lead({ item, lead }: { item: RowListItem; lead: 'picture' | 'sign' }): ReactElement {
+  const box = cn('flex shrink-0 items-center justify-center', lead === 'picture' ? 'w-23' : 'w-4')
+  if (lead === 'picture' && item.picture !== undefined) {
+    return (
+      <span data-slot="row-list-picture" className={box}>
+        <img
+          src={item.picture}
+          alt=""
+          loading="lazy"
+          className="h-14 w-23 rounded-chip bg-foreground/5 object-cover object-left-top"
+        />
+      </span>
+    )
+  }
+  const sign = item.sign
+  if (sign !== undefined) {
+    const Icon = sign.icon
+    return (
+      <span data-slot="row-list-sign" className={cn(box, TONE_INK[sign.tone ?? 'neutral'])}>
+        <Icon aria-hidden="true" size={16} />
+        <span className="sr-only">{sign.label}</span>
+      </span>
+    )
+  }
+  return (
+    <span className={box}>
+      {item.mark !== undefined && (
+        <Avatar
+          name={item.label}
+          {...(item.mark.src !== undefined && { src: item.mark.src })}
+          {...(item.mark.icon !== undefined && { icon: item.mark.icon })}
+          size="sm"
+          shape="object"
+          aria-hidden="true"
+          className="size-4"
+        />
+      )}
+    </span>
+  )
+}
+
+/** Calls the chart slot as a component, so a throw lands in the list's boundary. */
+function RowChart({
+  chart,
+  stale,
+}: {
+  chart: NonNullable<RowListItem['chart']>
+  stale: boolean
+}): ReactNode {
+  return chart({ height: 20, phase: stale ? 'stale' : 'ready' })
+}
+
+/** The row's "..." button: it opens the row's own menu at the button. */
+function MoreButton({ name }: { name: string }): ReactElement {
+  const t = useMessages(common)
+  return (
+    <span
+      data-slot="row-list-more"
+      className="absolute end-2 top-1/2 z-1 flex w-7 -translate-y-1/2 justify-center opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100"
+    >
+      <Button
+        variant="ghost"
+        size="sm"
+        shape="icon"
+        // The touch margin would push the button out of its slot; its hit area stays.
+        className="pointer-coarse:mx-0"
+        // The menu key on the focused row is the keyboard's way in.
+        tabIndex={-1}
+        aria-label={t('common.actionsFor', name)}
+        aria-haspopup="menu"
+        onClick={(event) => {
+          event.stopPropagation()
+          const at = event.currentTarget.getBoundingClientRect()
+          event.currentTarget.dispatchEvent(
+            new MouseEvent('contextmenu', {
+              bubbles: true,
+              cancelable: true,
+              clientX: at.left,
+              clientY: at.bottom,
+            }),
+          )
+        }}
+      >
+        <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+          <circle cx="3" cy="8" r="1.4" />
+          <circle cx="8" cy="8" r="1.4" />
+          <circle cx="13" cy="8" r="1.4" />
+        </svg>
+      </Button>
+    </span>
+  )
+}
+
+/** The one button of a row that asks for an act, a fault first of all. */
+function ActButton({ act }: { act: NonNullable<RowListItem['act']> }): ReactElement {
+  return (
+    <span data-slot="row-list-act" className="relative z-1 flex shrink-0">
+      <Button
+        variant="secondary"
+        size="sm"
+        {...('href' in act ? { render: <AppLink href={act.href} /> } : { onClick: act.onClick })}
+      >
+        {act.label}
+      </Button>
+    </span>
+  )
+}
+
+type FlatRowProps = {
+  item: RowListItem
+  size: RowSize
+  tracks: Tracks
+  mono: boolean
+  current: boolean
+  /** The roving tab stop of the list. */
+  tabbed: boolean
+  /** The row has a menu. */
+  offers: boolean
+  stale: boolean
+  onFocus: () => void
+}
+
+function FlatRow(props: FlatRowProps): ReactElement {
+  const { item, size, tracks, mono, current, tabbed, offers, stale, onFocus } = props
+  const reachable = offers || item.href !== undefined || item.onClick !== undefined
+  // A fault row says it with its tint; its words stay quiet.
+  const stuck = item.sign?.tone === 'warn' && item.tone === undefined
+  const name = (
+    <span className={cn('block truncate text-sm', mono && 'font-mono tabular-nums')}>
+      {item.label}
+    </span>
+  )
+  const target = {
+    'data-slot': 'row-list-target',
+    ...(reachable && { 'data-row-focus': '', tabIndex: tabbed ? 0 : -1, onFocus }),
+    'aria-current': current ? ('true' as const) : undefined,
+    title: item.label,
+  }
+  const facts = [item.place, item.seat].filter((fact) => fact !== undefined).join(' · ')
+  return (
+    <>
+      {tracks.lead !== undefined && <Lead item={item} lead={tracks.lead} />}
+      {/* The button shares the flexible area, so a row that has one keeps its columns where the others are. */}
+      <span className="flex min-w-0 flex-1 items-center gap-3">
+        <span
+          data-slot="row-list-main"
+          className={cn(
+            'flex min-w-0 flex-1',
+            size === 32
+              ? 'items-baseline gap-3 @max-lg:flex-col @max-lg:items-stretch @max-lg:gap-0'
+              : 'flex-col',
+          )}
+        >
+          <span data-slot="row-list-label" className="block max-w-full min-w-0">
+            {item.href !== undefined ? (
+              <AppLink {...target} href={item.href} className={TARGET}>
+                {name}
+              </AppLink>
+            ) : item.onClick !== undefined ? (
+              <button {...target} type="button" onClick={item.onClick} className={TARGET}>
+                {name}
+              </button>
+            ) : (
+              <span {...target} className={TARGET}>
+                {name}
+              </span>
+            )}
+          </span>
+          <span
+            data-slot="row-list-detail"
+            className={cn(
+              'flex min-w-0 gap-1 text-xs',
+              stuck ? 'text-warn' : 'text-faint',
+              size === 32 && 'flex-[1_1_0] @max-lg:flex-none',
+            )}
+          >
+            <span className="truncate">{item.detail}</span>
+            {facts !== '' && (
+              // Stacked, the columns stay whole at the line's end and the detail gives way.
+              <span className="hidden max-w-2/3 shrink-0 truncate text-faint @max-lg:inline">
+                {item.detail === undefined ? facts : `· ${facts}`}
+              </span>
+            )}
+          </span>
+        </span>
+        {item.act !== undefined && <ActButton act={item.act} />}
+      </span>
+      {tracks.place && (
+        <span
+          data-slot="row-list-place"
+          className="w-28 shrink-0 truncate text-xs text-muted-foreground @max-lg:hidden"
+        >
+          {item.place}
+        </span>
+      )}
+      {tracks.seat && (
+        <span
+          data-slot="row-list-seat"
+          className="w-26 shrink-0 truncate text-xs text-faint @max-lg:hidden"
+        >
+          {item.seat}
+        </span>
+      )}
+      {tracks.chart && (
+        <span
+          data-slot="row-list-chart"
+          className="flex h-5 w-18 shrink-0 items-center overflow-clip *:w-full @max-lg:hidden"
+        >
+          {item.chart !== undefined && <RowChart chart={item.chart} stale={stale} />}
+        </span>
+      )}
+      {tracks.value && (
+        // A figure wider than its track grows to the left, never into the button's slot.
+        <span
+          data-slot="row-list-value"
+          className="flex w-14 shrink-0 justify-end text-xs whitespace-nowrap text-faint tabular-nums"
+        >
+          {item.value}
+        </span>
+      )}
+      {offers && <MoreButton name={item.label} />}
+    </>
+  )
+}
+
+/** A group head's height, one for the head and its loading placeholder. */
+const HEAD = 'flex h-8 w-full min-w-0 items-center gap-2 text-sm pointer-coarse:h-11'
+
+function FlatSkeleton({
+  rows,
+  size,
+  grouped,
+}: {
+  rows: number
+  size: RowSize
+  grouped: boolean
+}): ReactElement {
+  const bar = 'animate-pulse rounded-chip bg-foreground/10 motion-reduce:animate-none'
+  const widths = ['w-2/5', 'w-1/3', 'w-1/2', 'w-1/4', 'w-2/5'] as const
+  return (
+    <div aria-hidden="true" className="-mx-2">
+      {grouped && (
+        <div data-slot="row-list-skeleton-group" className={cn(HEAD, 'px-2')}>
+          <span className={cn(bar, 'block h-2 w-24')} />
+        </div>
+      )}
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} data-slot="row-list-skeleton" className={cn(LINE, HEIGHT[size])}>
+          <span className={cn(bar, 'size-4 shrink-0')} />
+          <span className="min-w-0 flex-1">
+            <span className={cn(bar, 'block h-2', widths[i % widths.length])} />
+          </span>
+          <span className={cn(bar, 'h-2 w-14 shrink-0')} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** The head of a group: the state and the count, so no row repeats them. */
+function GroupHead({
+  group,
+  open,
+  onToggle,
+}: {
+  group: RowListGroup
+  open: boolean
+  onToggle: () => void
+}): ReactElement {
+  const words = (
+    <>
+      <span className="truncate font-semibold text-foreground">{group.label}</span>
+      <span data-slot="row-list-group-count" className="text-faint tabular-nums">
+        {group.count ?? group.items.length}
+      </span>
+    </>
+  )
+  if (group.fold === 'none') {
+    return (
+      <div data-slot="row-list-group" className={HEAD}>
+        {words}
+      </div>
+    )
+  }
+  return (
+    <button
+      data-slot="row-list-group"
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={cn(HEAD, 'rounded-chip border-0 bg-transparent p-0 text-left focus-ring')}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        className={cn('size-3.5 shrink-0 text-faint', open && 'rotate-90')}
+        fill="none"
+        stroke="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M6 4l4 4-4 4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      {words}
+    </button>
+  )
+}
+
+/** The key that moves the focus, J and K beside the arrows. */
+const STEP: Record<string, 'next' | 'previous' | 'first' | 'last'> = {
+  j: 'next',
+  ArrowDown: 'next',
+  k: 'previous',
+  ArrowUp: 'previous',
+  Home: 'first',
+  End: 'last',
+}
+
+function onStepKey(event: KeyboardEvent<HTMLDivElement>): void {
+  const step = STEP[event.key]
+  if (step === undefined || event.defaultPrevented) return
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-row-focus]')]
+  const at = rows.indexOf(event.target as HTMLElement)
+  if (at === -1) return
+  event.preventDefault()
+  const to =
+    step === 'first'
+      ? 0
+      : step === 'last'
+        ? rows.length - 1
+        : Math.min(rows.length - 1, Math.max(0, at + (step === 'next' ? 1 : -1)))
+  rows[to]?.focus()
+}
+
+export function FlatRowList(props: FlatRowListProps & { noRows: string }): ReactElement {
+  const { size, title, phase, empty, active, menu } = props
+  const actions = props.actions ?? []
+  const standard = useStandardActions()
+  const Heading = `h${props.headingLevel ?? 3}` as const
+  const grouped = props.groups !== undefined
+  const groups: readonly RowListGroup[] = props.groups ?? [
+    { label: '', fold: 'none', items: props.items },
+  ]
+  const all = groups.flatMap((group) => group.items)
+  const [folds, setFolds] = useState<Readonly<Record<string, boolean>>>({})
+  const isOpen = (group: RowListGroup): boolean =>
+    group.fold === 'none' || (folds[group.key ?? group.label] ?? group.fold !== 'closed')
+  const offersOf = (item: RowListItem): boolean =>
+    actions.length > 0 || (menu?.(item).length ?? 0) > 0
+  const rowId = (group: RowListGroup, item: RowListItem, i: number): string =>
+    `${group.key ?? group.label}/${item.key ?? `${item.label}-${i}`}`
+  // The list is one tab stop: the row focused last, else the first that can take the focus.
+  const [focused, setFocused] = useState<string | null>(null)
+  const reachable = groups
+    .filter(isOpen)
+    .flatMap((group) =>
+      group.items.flatMap((item, i) =>
+        item.href !== undefined || item.onClick !== undefined || offersOf(item)
+          ? [rowId(group, item, i)]
+          : [],
+      ),
+    )
+  const tabStop = focused !== null && reachable.includes(focused) ? focused : reachable[0]
+  const tracks = tracksOf(all, size)
+
+  const emptyState = itemsEmpty(empty, all.length === 0, props.noRows)
+  const resolved = resolveFrame({ phase, empty: emptyState }, 'RowList')
+
+  const rows = (group: RowListGroup): ReactElement => (
+    // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- `list-style: none` makes Safari drop the role
+    <ul role="list" aria-label={grouped ? group.label : title} className="-mx-2 my-0 list-none p-0">
+      {group.items.map((item, i) => {
+        const id = rowId(group, item, i)
+        const offers = offersOf(item)
+        const interactive = offers || item.href !== undefined || item.onClick !== undefined
+        return (
+          <ObjectMenu
+            key={id}
+            enabled={interactive}
+            {...(menu !== undefined && { chunk: cardMenuChunk })}
+            groups={({ host }) => [
+              [...bindActions(actions, item), ...(menu?.(item) ?? [])],
+              standard({
+                ...elementTarget(host.querySelector('[data-slot="row-list-target"]')),
+                value: item.value,
+              }),
+            ]}
+          >
+            {(trigger) => (
+              <li
+                data-slot="row-list-row"
+                {...trigger}
+                className={cn(
+                  LINE,
+                  HEIGHT[size],
+                  'group/row rounded-chip',
+                  'has-[[aria-current]]:bg-accent',
+                  item.tone !== undefined && ROW_TINT[item.tone],
+                  interactive && 'hover:bg-accent/60 data-open:bg-accent',
+                )}
+              >
+                <FlatRow
+                  item={item}
+                  size={size}
+                  tracks={tracks}
+                  mono={props.mono ?? false}
+                  current={(item.key ?? item.label) === active}
+                  tabbed={id === tabStop}
+                  offers={offers}
+                  stale={resolved.tag === 'stale'}
+                  onFocus={() => setFocused(id)}
+                />
+              </li>
+            )}
+          </ObjectMenu>
+        )
+      })}
+    </ul>
+  )
+
+  return (
+    <div data-slot="row-list" data-size={size} className="@container min-w-0">
+      {title !== undefined && (
+        <Heading className="m-0 flex h-8 items-center text-sm font-semibold text-foreground">
+          {title}
+        </Heading>
+      )}
+      {resolved.tag === 'empty' ? (
+        <div data-slot="card-phase" data-phase="empty">
+          <EmptyLine {...resolved.empty} />
+        </div>
+      ) : (
+        <HostTitleContext.Provider value={title}>
+          <CardPhase
+            phase={phase}
+            empty={emptyState}
+            arms="line"
+            skeleton={<FlatSkeleton rows={props.bodyRows ?? 3} size={size} grouped={grouped} />}
+            className="min-h-8"
+          >
+            {() => (
+              // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- J, K and the arrows move between the rows' own focus stops
+              <div onKeyDown={onStepKey}>
+                {grouped
+                  ? groups.map((group) => {
+                      const id = group.key ?? group.label
+                      const open = isOpen(group)
+                      return (
+                        <div key={id} className="not-first:mt-4">
+                          <GroupHead
+                            group={group}
+                            open={open}
+                            onToggle={() => setFolds((was) => ({ ...was, [id]: !open }))}
+                          />
+                          {open && rows(group)}
+                        </div>
+                      )
+                    })
+                  : rows(groups[0] as RowListGroup)}
+              </div>
+            )}
+          </CardPhase>
+        </HostTitleContext.Provider>
+      )}
+    </div>
+  )
+}

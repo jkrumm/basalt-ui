@@ -1,0 +1,117 @@
+/**
+ * The `row-list-flat` fixture: a flat `RowList` of three rows, loading and loaded, at each height in
+ * a 900 px and a 400 px box. Entry of `row-list-flat.layout.test.ts`, which bundles it in memory.
+ */
+import { createRoot } from 'react-dom/client'
+import type { ReactElement } from 'react'
+import { RowList } from '../../../src/cards/row-list'
+import { Meter } from '../../../src/ui/meter'
+import type { RowListItem } from '../../../src/cards/row-list'
+import type { RowSize } from '../../../src/cards/row-list-flat'
+
+const Dot = ({ size }: { size?: number | string }): ReactElement => (
+  <svg width={size} height={size} viewBox="0 0 16 16">
+    <circle cx="8" cy="8" r="4" fill="currentColor" />
+  </svg>
+)
+
+const ITEMS: readonly RowListItem[] = [
+  'Mailbox filter',
+  'Drafts have their own tab',
+  'A name that is as long as a name gets before a reader gives up',
+].map((label) => ({
+  label,
+  detail: 'Writes the test for two filters and then the next one after that',
+  sign: { icon: Dot, label: 'building' },
+  place: 'Argo',
+  seat: 'Sonnet, medium',
+  value: '12 min',
+  onClick: () => {},
+}))
+
+const ACTIONS = [{ id: 'stop', label: 'Stop', run: () => {} }]
+
+function Box({ width, size }: { width: number; size: RowSize }): ReactElement {
+  return (
+    <div style={{ width }}>
+      <div data-testid={`loaded-${size}-${width}`}>
+        <RowList size={size} items={ITEMS} actions={ACTIONS} />
+      </div>
+      <div data-testid={`loading-${size}-${width}`}>
+        <RowList size={size} items={[]} phase="loading" bodyRows={3} />
+      </div>
+    </div>
+  )
+}
+
+const container = document.getElementById('root')
+if (!container) throw new Error('fixture host is missing #root')
+;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
+  async () => {}
+document.body.classList.add('bg-background')
+const SHOWN: readonly RowListItem[] = ITEMS.map((item, i) => ({
+  ...item,
+  key: `shown-${i}`,
+  // The stuck row leaves the meter and the seat empty: their tracks stay.
+  ...(i !== 1 && {
+    chart: () => (
+      <Meter bare value={12} max={60} target={20} sentence="12 of the usual 20 minutes" />
+    ),
+  }),
+  ...(i === 1 && {
+    seat: undefined,
+    detail: 'Waits for the machine',
+    sign: { icon: Dot, label: 'stuck', tone: 'warn' },
+  }),
+}))
+
+createRoot(container).render(
+  <div className="bg-background p-4 text-foreground">
+    <div data-testid="mixed" style={{ width: 900 }}>
+      <RowList
+        size={32}
+        items={ITEMS.slice(0, 2).map((item, i) => ({
+          ...item,
+          key: `mixed-${i}`,
+          ...(i === 1 && { act: { label: 'Go back', onClick: () => {} } }),
+        }))}
+      />
+    </div>
+    <div data-testid="grouped-loaded" style={{ width: 900 }}>
+      <RowList size={32} groups={[{ label: 'Building', items: ITEMS }]} />
+    </div>
+    <div data-testid="grouped-loading" style={{ width: 900 }}>
+      <RowList size={32} groups={[]} phase="loading" />
+    </div>
+    <div data-testid="shown" style={{ width: 900 }} className="flex flex-col gap-4">
+      <RowList
+        size={32}
+        items={[
+          {
+            label: 'Argo does not answer',
+            detail: 'Since 12:41.',
+            tone: 'bad',
+            sign: { icon: Dot, label: 'broken', tone: 'bad' },
+            value: '19 min',
+            act: { label: 'Go back', onClick: () => {} },
+          },
+        ]}
+      />
+      <RowList
+        size={32}
+        actions={ACTIONS}
+        groups={[
+          { label: 'Building', items: SHOWN },
+          { label: 'Set aside', fold: 'closed', items: SHOWN },
+        ]}
+      />
+      <RowList size={32} items={[]} empty={{ cause: 'Nothing is yours.' }} />
+    </div>
+    {([32, 48, 72] as const).map((size) => (
+      <div key={size}>
+        <Box width={900} size={size} />
+        <Box width={400} size={size} />
+      </div>
+    ))}
+  </div>,
+)

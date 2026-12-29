@@ -24,7 +24,7 @@ EmptyState(props: EmptyStateProps): ReactElement
   cause: string  // One line: the cause, and the next step when there is one
   title?: string  // What is empty, in a few words (`No runs yet`), on the line above `cause`
   icon?: IconComponent
-  tier?: "page" | "section"  // `page` for a whole route body (generous space), `section` for a region inside a card or panel; default 'page'
+  tier?: "line" | "page" | "section"  // `page` for a whole route body (generous space), `section` for a region inside a card or panel, `line` for an empty list among rows: one faint 32 px line at the left, without title or icon; default 'page'
   bare?: boolean  // Drops the `section` tier's box, for a region the page does not frame
   action?: CardAction
   filtered?: { reset: () => void; }
