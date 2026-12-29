@@ -96,7 +96,24 @@ const plan = (
     closed: closed.flatMap((rows, index) =>
       rows === 0 ? [] : [{ day: day(closed.length - 1 - index), rows }],
     ),
-    estimateDays,
+    end:
+      estimateDays === null
+        ? {
+            endsAt: null,
+            hoursLeft: null,
+            by: "unknown" as const,
+            why: "no estimate: the plan waits",
+          }
+        : {
+            endsAt: hoursAgo(-24 * estimateDays),
+            hoursLeft: estimateDays * 24,
+            by: "pace" as const,
+            why: null,
+          },
+    next:
+      state === "waiting_for_date"
+        ? "Waits for a date: an image host moves."
+        : "Next: the open rows, in order.",
     pending: state === "waiting_for_date" ? ("date" as const) : null,
     initiative: null,
     documents: [],
