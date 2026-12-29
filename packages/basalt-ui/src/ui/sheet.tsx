@@ -655,7 +655,8 @@ export function SheetContent({
           </>
         ) : (
           <>
-            <header data-panel="header" className={PANEL_HEADER}>
+            {/* A div: in a portal a <header> is a second banner landmark beside the page's own. */}
+            <div data-panel="header" className={PANEL_HEADER}>
               {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
               <SheetTitle className={PANEL_TITLE}>{title}</SheetTitle>
               <div className="flex shrink-0 items-center gap-1">
@@ -666,7 +667,7 @@ export function SheetContent({
                 )}
                 <SheetClose data-panel="close" />
               </div>
-            </header>
+            </div>
             {/* A native scroll, so the sheet renders only its own slots. */}
             <div
               data-panel="body"

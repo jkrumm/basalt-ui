@@ -219,11 +219,7 @@ export function PanelHeader({
   const end = menu !== undefined || onClose !== undefined
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a window's drag handle; the keyboard path is the side panel and the page presentation
-    <header
-      data-panel="header"
-      onPointerDown={onPointerDown}
-      className={cn(PANEL_HEADER, className)}
-    >
+    <div data-panel="header" onPointerDown={onPointerDown} className={cn(PANEL_HEADER, className)}>
       {lead !== null && <span className={PANEL_LEAD}>{lead}</span>}
       {tag !== undefined && <span className={PANEL_TAG}>{tag}</span>}
       <h2 {...titleProps} className={PANEL_TITLE}>
@@ -270,7 +266,7 @@ export function PanelHeader({
           </Button>
         )}
       </div>
-    </header>
+    </div>
   )
 }
 

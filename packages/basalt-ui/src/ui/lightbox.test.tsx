@@ -321,7 +321,7 @@ const tap = (stage: Element, pointerType = 'touch', dx = 0, dy = 0): void => {
 describe('lightbox: what a public photo viewer adds', () => {
   test('actions draw in the header, beside the counter and the close', () => {
     render(<Viewer actions={<button type="button">Like</button>} />)
-    expect(popup().querySelector('header')?.textContent).toContain('Like')
+    expect(popup().querySelector('[data-lightbox="header"]')?.textContent).toContain('Like')
   })
 
   test('srcSet and sizes reach the stage; sizes default to the viewport; thumbSrcSet reaches the thumbnail', () => {
@@ -432,7 +432,7 @@ describe('lightbox: what a public photo viewer adds', () => {
     expect(popup().dataset['chrome']).toBe('shown')
     await doubleTapWait()
     expect(popup().dataset['chrome']).toBe('hidden')
-    expect(popup().querySelector('header')?.hasAttribute('inert')).toBe(true)
+    expect(popup().querySelector('[data-lightbox="header"]')?.hasAttribute('inert')).toBe(true)
     expect(popup().querySelector('ul[aria-label="Pictures"]')?.hasAttribute('inert')).toBe(true)
     tap(stage)
     await doubleTapWait()

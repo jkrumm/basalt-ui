@@ -96,6 +96,8 @@ describe('readWordsInPage in real Chrome', () => {
         `<header><h1>Big title</h1><p>lede under it</p></header>
         <span class="sr-only">read aloud only</span><p style="visibility:hidden">not seen</p>
         <p style="display:none">not there</p><p aria-hidden="true">decoration</p>
+        <div data-panel="header"><p>tag</p></div><div data-dialog="header"><p>meta line</p></div>
+        <div data-lightbox="header"><p>one of two</p></div><div data-slot="wizard-top-bar"><p>step</p></div>
         <button>press me</button><details><summary>asked</summary><p>answered when opened</p></details>`,
       ),
     )

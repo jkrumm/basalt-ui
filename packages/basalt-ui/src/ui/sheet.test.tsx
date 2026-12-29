@@ -280,3 +280,30 @@ describe('Sheet state', () => {
     expect(panel()).not.toBeNull()
   })
 })
+
+describe('landmarks', () => {
+  // In a portal no ancestor scopes a <header>, so it is a second banner beside the page's own.
+  test.each([
+    [
+      'sheet',
+      <Sheet key="sheet" open>
+        <SheetContent title="Settings" />
+      </Sheet>,
+    ],
+    [
+      'dialog',
+      <Dialog key="dialog" open>
+        <DialogContent title="Settings" />
+      </Dialog>,
+    ],
+  ])('an open %s adds no banner beside the page header', (_name, layer) => {
+    render(
+      <>
+        <header>Page</header>
+        {layer}
+      </>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeTruthy()
+    expect(document.querySelectorAll('header')).toHaveLength(1)
+  })
+})
