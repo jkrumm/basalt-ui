@@ -31,6 +31,13 @@ const PAIRS = [
   '| Router | bun run build --filter=basalt-ui-with-a-long-tail |',
 ].join('\n')
 
+// Too wide for its box even at the width where a table no longer stacks.
+const WIDE = [
+  '| Change | Package | Range | From | To |',
+  '|-|-|-|-|-|',
+  '| #173 | @tanstack/react-router | 2026-10-02/2026-12-29 | basalt-ui/content-v3 | rehype-sanitize/strict |',
+].join('\n')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <div className="flex flex-col gap-6 bg-background p-3 text-foreground">
@@ -47,6 +54,9 @@ createRoot(document.getElementById('root')!).render(
         <div className="max-w-full">
           <Markdown contentTrust="untrusted">{BOOKS}</Markdown>
         </div>
+      </div>
+      <div data-testid="wide" className="w-[30rem] wrap-anywhere">
+        <Markdown contentTrust="untrusted">{WIDE}</Markdown>
       </div>
       <div data-testid="squeezed" className="w-24 wrap-anywhere">
         <Markdown contentTrust="untrusted">{PAIRS}</Markdown>
