@@ -1,6 +1,7 @@
 /**
- * A table in a chat's answer in real Chrome: no number or word is broken, no column is narrower than
- * its longest word, and a table wider than the text scrolls inside itself, never the page.
+ * A table in a chat's answer in real Chrome: no number or word is broken, a phone stacks a table of
+ * three or more columns, and one that stays a table and is wider than the text scrolls inside itself,
+ * with a faded edge and a held first column, never the page.
  * `TABLE_SHOTS=<dir>` also writes each width in both themes.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
@@ -52,7 +53,11 @@ layout('a table in a chat answer', () => {
         const found = await page.raw.evaluate(() => {
           // every word of every cell, measured: a word on two lines has two boxes
           const broken: string[] = []
-          for (const cell of document.querySelectorAll('td, th')) {
+          // the squeezed box is narrower than a word on purpose; its own test reads it
+          for (const cell of document.querySelectorAll(
+            ':not([data-testid="squeezed"]) > [data-slot="markdown"] :is(td, th)',
+          )) {
+            if (cell.closest('[data-testid="squeezed"]')) continue
             const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
               for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
@@ -83,6 +88,54 @@ layout('a table in a chat answer', () => {
       })
     }
   }
+
+  test('a phone stacks every row, each price on screen with its header', async () => {
+    const page = await openDocument(html.light!, PHONE)
+    await page.raw.waitForSelector('[data-testid="books"] table')
+    const found = await page.raw.evaluate(() =>
+      ['books', 'bubble'].map((id) => {
+        const box = document.querySelector(`[data-testid="${id}"] [data-slot="markdown-table"]`)!
+        const prices = [...box.querySelectorAll('tbody td:last-child')]
+        return {
+          overflow: box.scrollWidth - box.clientWidth,
+          right: Math.max(...prices.map((cell) => cell.getBoundingClientRect().right)),
+          labels: prices.map((cell) => cell.getAttribute('data-label')),
+          rows: getComputedStyle(box.querySelector('tbody tr')!).display,
+          width: box.getBoundingClientRect().width,
+        }
+      }),
+    )
+    for (const table of found) {
+      expect(table.overflow).toBeLessThanOrEqual(0)
+      expect(table.right).toBeLessThanOrEqual(PHONE.width)
+      expect(table.width).toBeGreaterThan(300)
+      expect(table.labels).toEqual(['English, price', 'English, price'])
+      expect(table.rows).toBe('block')
+    }
+    // the header row is still there for a screen reader, with the roles block layout would drop
+    const roles = await page.raw.evaluate(() => {
+      const table = document.querySelector('[data-testid="books"] table')!
+      return [
+        table.getAttribute('role'),
+        table.querySelectorAll('[role="columnheader"]').length,
+        table.querySelectorAll('[role="cell"]').length,
+      ]
+    })
+    expect(roles).toEqual(['table', 5, 10])
+    await page.raw.close()
+  })
+
+  test('a desktop keeps it a table', async () => {
+    const page = await openDocument(html.light!, VIEWPORTS[1])
+    await page.raw.waitForSelector('[data-testid="books"] table')
+    const display = await page.raw.evaluate(() =>
+      ['books', 'bubble'].map(
+        (id) => getComputedStyle(document.querySelector(`[data-testid="${id}"] tbody tr`)!).display,
+      ),
+    )
+    expect(display).toEqual(['table-row', 'table-row'])
+    await page.raw.close()
+  })
 
   test('the first column holds its longest word and the table scrolls in its box', async () => {
     const page = await openDocument(html.light!, PHONE)
@@ -115,6 +168,11 @@ layout('a table in a chat answer', () => {
     expect(found.lines.every((n) => n === 1)).toBe(true)
     expect(found.scrolls).toBe(true)
     expect(found.page).toBe(0)
+    const box = '[data-testid="squeezed"] [data-slot="markdown-table"]'
+    const mask = await page.raw.$eval(`${box}[data-more]`, (el) => getComputedStyle(el).maskImage)
+    expect(mask).toContain('linear-gradient')
+    await page.raw.$eval(box, (el) => (el.scrollLeft = el.scrollWidth))
+    await page.raw.waitForSelector(`${box}:not([data-more])`)
     await page.raw.close()
   })
 })

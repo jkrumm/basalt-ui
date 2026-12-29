@@ -1,0 +1,5 @@
+{
+  "by": 923,
+  "reason": "A Markdown table of three or more columns stacks on a phone instead of scrolling: the header labels, the roles, the stacked and scroll-cue classes and the scroll state (markdown-table.tsx)",
+  "repo": "basalt-ui"
+}

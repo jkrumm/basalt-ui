@@ -10,7 +10,8 @@
  * props ignored.
  *
  * Pipeline: remark-gfm + consumer remark plugins, (trusted) consumer rehype plugins, then
- * `rehype-sanitize` LAST so nothing a plugin injects outruns it. `urlTransform` applies the parser
+ * `rehype-sanitize` after every consumer plugin so nothing they inject outruns it (only the table
+ * part's own `rehypeStackTables` follows). `urlTransform` applies the parser
  * policy from `core/url` to links and images alike. An untrusted image loads only as `images` says
  * (none, same origin, or also `https:` from listed hosts); a refused one arrives at the `img` part
  * with no `src` and the refused URL in `data-blocked-src`.
@@ -35,7 +36,7 @@ import { FenceTrust } from './fence-trust'
 import { FenceSettled, createFencePre } from './fences'
 import { HeadingSlugs, createHeadingComponents } from './headings'
 import { isAllowedImageUrl } from './image-policy'
-import { MarkdownCell, MarkdownHeadCell, MarkdownTable } from './markdown-table'
+import { MarkdownCell, MarkdownHeadCell, MarkdownTable, rehypeStackTables } from './markdown-table'
 import { createSanitizeSchema } from './sanitize'
 import type { SanitizeAdditions } from './sanitize'
 
@@ -166,6 +167,7 @@ function usePipeline(props: MarkdownProps): Pipeline {
       rehypePlugins: [
         ...(rehypePlugins ?? []),
         [rehypeSanitize, schemaFor(trusted, sanitize)],
+        rehypeStackTables,
       ] as RehypePlugins,
       components: {
         a: LinkRenderer,
