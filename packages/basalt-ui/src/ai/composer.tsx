@@ -576,7 +576,7 @@ export function Composer<Value = unknown>({
       className={cn(
         // The box draws the one ring of its text box, as a combobox draws the ring of its input.
         'rounded-card border border-border bg-field has-[>textarea:focus-visible]:outline-2 has-[>textarea:focus-visible]:outline-offset-2 has-[>textarea:focus-visible]:outline-brand has-[>textarea:focus-visible]:outline-solid data-dragging:border-brand data-dragging:bg-accent',
-        folded ? 'flex min-h-12 items-center gap-1 px-2.5 py-1.5' : 'flex flex-col gap-2 p-2.5',
+        folded ? 'flex min-h-12 items-center gap-1 px-2.5' : 'flex flex-col gap-2 p-2.5',
         // The narrow box drops the pickers at rest and their prefixes.
         collapse && '@container',
         disabled && 'opacity-50',
@@ -699,7 +699,8 @@ export function Composer<Value = unknown>({
         className={cn(
           'block max-h-50 resize-none bg-transparent px-1 text-sm leading-6 text-foreground outline-none placeholder:text-faint',
           folded
-            ? 'h-6 min-w-0 flex-1 overflow-hidden whitespace-nowrap'
+            ? // The box keeps no padding above or below it: the line's own padding takes the tap.
+              'h-11 min-w-0 flex-1 overflow-hidden whitespace-nowrap py-2.5'
             : cn('field-sizing-content w-full overflow-y-auto', tall ? 'min-h-18' : 'min-h-12'),
         )}
       />
