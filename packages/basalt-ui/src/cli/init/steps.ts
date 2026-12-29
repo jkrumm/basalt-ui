@@ -30,6 +30,7 @@ import { parseJsonc, readIfExists } from '../source-text'
 import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir } from '../project'
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { VITE_CONFIGS } from '../router-wiring'
+import { ownsTauri, TAURI_CLI } from './tauri-target'
 import { isSiblingApp, peerHome, unplacedPeers } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
@@ -69,6 +70,8 @@ export type Args = {
   noInstall: boolean
   /** `--start`: the app is a TanStack Start host (`init --profile app --start`). */
   start: boolean
+  /** `--tauri`: a desktop shell in `src-tauri/` beside the app (app only). */
+  tauri?: boolean
   /** `--harness`: the agent harnesses to place for; absent keeps the manifest's, else detects. */
   harnesses?: Harness[]
   /** `--locales`: the languages the app ships; absent keeps the manifest's. */
@@ -573,6 +576,8 @@ export function installPeers(ctx: Ctx): void {
         )
       }
     }
+    // Pinned exactly: it has to match the crate pins of the `src-tauri/` written with it.
+    if (name === TAURI_CLI.name) return declared === spec
     // The catalogue packages are the app's own once declared, like the scaffold's: a newer one is kept.
     if (
       name === 'typescript' ||
@@ -598,6 +603,8 @@ export function installPeers(ctx: Ctx): void {
     Object.entries(group)
       .filter(([name, spec]) => !met(name, spec))
       .map(([name, spec]) => `${name}@${spec}`)
+  // The desktop CLI, only where `src-tauri/` is `init`'s to write.
+  if (ownsTauri(ctx)) plan.dev[TAURI_CLI.name] = TAURI_CLI.version
   const runtime = missing(plan.runtime)
   const dev = missing(plan.dev)
   rootLintTodo(ctx, home, plan, own)

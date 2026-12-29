@@ -65,6 +65,7 @@ import {
 import { bunLints, bunVersion } from '../../lint/bin'
 import { dropStockAssets, formatWritten, seedTestLane } from './app-files'
 import { placeRouterSeeds } from './router-seeds'
+import { placeTauri } from './tauri'
 import type { Args, Ctx, Runner } from './steps'
 
 export type InitDeps = {
@@ -103,6 +104,7 @@ export const FLAGS = {
   selector: { type: 'string' },
   'no-install': { type: 'boolean' },
   start: { type: 'boolean' },
+  tauri: { type: 'boolean' },
   harness: { type: 'string' },
   locales: { type: 'string' },
   agents: { type: 'string' },
@@ -146,6 +148,13 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
   }
   if (values.start === true && profile !== 'app') {
     return { error: `--start needs --profile app (got '${profile}')` }
+  }
+  if (values.tauri === true && profile !== 'app') {
+    return { error: `--tauri needs --profile app (got '${profile}')` }
+  }
+  // A Start app renders on a server, and the desktop shell loads a static dist/.
+  if (values.tauri === true && values.start === true) {
+    return { error: '--tauri cannot be used with --start: the shell loads a static dist/' }
   }
   const harnesses = values.harness
     ?.split(',')
@@ -219,6 +228,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       identity,
       noInstall: values['no-install'] === true,
       start: values.start === true,
+      ...(values.tauri === true ? { tauri: true } : {}),
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses)] as Harness[] }),
       ...(locales === undefined ? {} : { locales: [...new Set(locales)] }),
       ...(agents === undefined ? {} : { agents }),
@@ -382,6 +392,7 @@ export async function init(
     dropStockAssets,
     placeViewportMeta,
     wireApp,
+    placeTauri,
     wireBuildScript,
     wireLintScript,
     wireFormatScript,

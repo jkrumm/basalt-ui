@@ -66,6 +66,9 @@ for f in \
   agent/templates/_app-pending.tpl agent/templates/_app-index.tpl agent/templates/__root.start.tpl agent/templates/router.start.tpl \
   agent/templates/main.i18n.tpl agent/templates/nav.i18n.tpl agent/templates/_app-error.i18n.tpl \
   agent/templates/_app-missing.i18n.tpl agent/templates/_app-pending.i18n.tpl agent/templates/_app-index.i18n.tpl \
+  agent/templates/tauri/Cargo.toml.tpl agent/templates/tauri/build.rs.tpl agent/templates/tauri/main.rs.tpl \
+  agent/templates/tauri/tauri.conf.json.tpl agent/templates/tauri/tauri.cef.conf.json.tpl agent/templates/tauri/entitlements.plist.tpl \
+  agent/templates/tauri/capability.json.tpl agent/templates/tauri/gitignore.tpl agent/templates/tauri/README.md.tpl agent/templates/tauri/icon.png \
   agent/templates/i18n.ts.tpl agent/templates/localized-provider.tsx.tpl agent/templates/lingui.config.ts.tpl agent/templates/po.d.ts.tpl agent/templates/seed-messages.json \
   agent/skills/basalt-app/SKILL.md agent/skills/basalt-charts/SKILL.md \
   agent/skills/basalt-design/SKILL.md agent/skills/basalt-site/SKILL.md agent/skills/basalt-landing/SKILL.md \
