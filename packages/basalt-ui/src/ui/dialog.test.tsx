@@ -107,7 +107,7 @@ describe('dialog module', () => {
     expect(panel?.className).toContain('max-w-275')
     expect(panel?.className).toContain('p-0')
     expect(panel?.className).not.toContain('p-4')
-    expect(panel?.querySelector('header')).toBeNull()
+    expect(panel?.querySelector('[data-dialog="header"]')).toBeNull()
     expect(document.querySelector('[data-slot="dialog-title"]')?.className).toContain('sr-only')
     expect(panel?.getAttribute('aria-labelledby')).toBe(
       document.querySelector('[data-slot="dialog-title"]')?.id ?? 'missing',
@@ -137,8 +137,8 @@ describe('dialog module', () => {
         </DialogContent>
       </Dialog>,
     )
-    expect(document.querySelector('header p')?.textContent).toBe('2.4 MB, 12 Nov')
-    const names = [...document.querySelectorAll('header button[title]')]
+    expect(document.querySelector('[data-dialog="header"] p')?.textContent).toBe('2.4 MB, 12 Nov')
+    const names = [...document.querySelectorAll('[data-dialog="header"] button[title]')]
     expect(names.map((b) => b.getAttribute('aria-label'))).toEqual(['Download', 'Delete'])
     fireEvent.click(names[1]!)
     expect(seen).toEqual(['delete'])

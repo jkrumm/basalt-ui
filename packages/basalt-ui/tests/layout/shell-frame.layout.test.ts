@@ -204,7 +204,7 @@ layout('AppShell frame — real layout', () => {
     const aside = await p.box('aside', ASIDE)
     expect(aside.box.width).toBe(360)
     const band = await p.box('band', BAND)
-    const header = await p.box('aside header', `${slot('page-aside')} > header`)
+    const header = await p.box('aside header', `${slot('page-aside')} > [data-panel="header"]`)
     expect(Math.abs(header.box.bottom - band.box.bottom)).toBeLessThanOrEqual(SEAM_TOLERANCE)
     expect(Math.abs(header.box.top - band.box.top)).toBeLessThanOrEqual(SEAM_TOLERANCE)
     const o = await overflowOf(p)
@@ -215,7 +215,9 @@ layout('AppShell frame — real layout', () => {
     const p = await openFixture(specOf({ aside: true }), DESKTOP_1440)
     const seam = await p.raw.evaluate(async () => {
       const bar = document.querySelector<HTMLElement>('[data-slot="page-bar"]')
-      const head = document.querySelector<HTMLElement>('[data-slot="page-aside"] > header')
+      const head = document.querySelector<HTMLElement>(
+        '[data-slot="page-aside"] > [data-panel="header"]',
+      )
       if (bar === null || head === null) return null
       let worst = 0
       const observer = new ResizeObserver(() => {

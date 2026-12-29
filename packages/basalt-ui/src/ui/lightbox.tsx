@@ -564,7 +564,8 @@ export function Lightbox({
                 className={lightboxVariants({ variant })}
                 onKeyDown={onKeyDown}
               >
-                <header
+                <div
+                  data-lightbox="header"
                   inert={!chromeShown}
                   className={cn(
                     'flex items-center gap-3 transition-opacity duration-fast',
@@ -579,7 +580,7 @@ export function Lightbox({
                     <div className="flex shrink-0 items-center gap-1">{actions}</div>
                   )}
                   <DialogClose {...(onStage ? { className: STAGE_BUTTON } : {})} />
-                </header>
+                </div>
                 <div
                   className={cn(
                     'grid min-h-0 flex-1 items-center gap-2',

@@ -1,0 +1,5 @@
+{
+  "by": 2,
+  "reason": "The shot word count skips the overlay heads by their data attribute now that they are divs, not <header>.",
+  "repo": "basalt-ui"
+}

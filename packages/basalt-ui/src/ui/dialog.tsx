@@ -328,7 +328,7 @@ export function DialogContent({
                     )}
                   </>
                 ) : (
-                  <header className="flex items-start gap-3">
+                  <div data-dialog="header" className="flex items-start gap-3">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                       <DialogTitle>{title}</DialogTitle>
                       {description === undefined ? null : (
@@ -344,7 +344,7 @@ export function DialogContent({
                       </div>
                     )}
                     <DialogClose />
-                  </header>
+                  </div>
                 )}
                 {children}
               </SdkDialogContent>

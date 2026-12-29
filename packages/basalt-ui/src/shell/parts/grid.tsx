@@ -671,7 +671,7 @@ export function AsideRegion({
           className={cn(
             // The panel is `h-dvh` for use without a shell; in the region it is as tall as the row,
             // and its header meets the page-bar band's bottom edge.
-            '[&>[data-slot=page-aside]]:h-full [&>[data-slot=page-aside]]:bg-surface [&>[data-slot=page-aside]>header]:min-h-[var(--basalt-page-bar-h,0px)]',
+            '[&>[data-slot=page-aside]]:h-full [&>[data-slot=page-aside]]:bg-surface [&>[data-slot=page-aside]>[data-panel=header]]:min-h-[var(--basalt-page-bar-h,0px)]',
             model.docks ? 'h-full' : 'absolute inset-y-0 end-0 z-bar shadow-overlay',
           )}
         >

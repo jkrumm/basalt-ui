@@ -207,7 +207,7 @@ export function PeekWindow({
         'fixed start-(--win-x) top-(--win-y) z-chrome m-0 flex h-(--win-h) max-h-none w-(--win-w) max-w-none flex-col overflow-hidden',
         'rounded-card border border-border bg-popover p-0 text-popover-foreground shadow-overlay outline-none',
         'transition-[translate,opacity] duration-slow ease-standard starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none',
-        '[&>header]:cursor-grab [&>header]:select-none',
+        '*:data-[panel=header]:cursor-grab *:data-[panel=header]:select-none',
       )}
     >
       {header(drag)}

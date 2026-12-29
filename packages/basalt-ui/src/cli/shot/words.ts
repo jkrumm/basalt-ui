@@ -40,7 +40,9 @@ export function readWordsInPage({
     const at = node.parentElement
     if (!at || at.closest(SKIPPED) || at.closest(picture)) continue
     const heading = at.closest('h1, h2, h3, h4, h5, h6') !== null
-    if ((!heading && at.closest('header')) || hidden(at) || clipped(at)) continue
+    const head =
+      'header, [data-panel="header"], [data-dialog="header"], [data-lightbox="header"], [data-slot="wizard-top-bar"]'
+    if ((!heading && at.closest(head)) || hidden(at) || clipped(at)) continue
     range.selectNodeContents(node)
     const lines = Array.from(range.getClientRects()).filter((r) => r.width > 0 && r.height > 0)
     if (lines.length === 0) continue

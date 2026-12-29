@@ -116,7 +116,7 @@ describe('defineOverlays + OverlayHost', () => {
     act(() => overlays.open('wizard:split'))
     const panel = [...document.querySelectorAll('[data-slot="dialog-content"]')].at(-1)
     expect(panel?.className).toContain('max-w-275')
-    expect(panel?.querySelector('header')).toBeNull()
+    expect(panel?.querySelector('[data-panel="header"]')).toBeNull()
   })
 
   test('opening before the host mounts keeps the entry until it does', () => {

@@ -256,7 +256,7 @@ export function WizardDialog<F extends WizardForm>({
           else setStep(step + 1)
         }}
       >
-        <header data-slot="wizard-top-bar" className="flex h-14 shrink-0 items-center gap-3 px-4">
+        <div data-slot="wizard-top-bar" className="flex h-14 shrink-0 items-center gap-3 px-4">
           <Button
             type="button"
             variant="ghost"
@@ -284,7 +284,7 @@ export function WizardDialog<F extends WizardForm>({
             {step + 1}/{last + 1}
           </span>
           <DialogClose />
-        </header>
+        </div>
         <div
           data-slot="wizard-body"
           className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto px-4 py-6 @wide:px-12"
