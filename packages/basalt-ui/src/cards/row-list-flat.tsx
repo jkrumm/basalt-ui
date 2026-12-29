@@ -3,9 +3,11 @@
  * right, group heads with a count and a fold, and J, K and the arrows over the rows.
  */
 import { useState } from 'react'
-import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { Action, CheckedAction, MenuEntry } from '../core/action'
 import { cardMenuChunk } from '../core/card-menu-chunk'
+import { useChangeHover } from '../core/change-hover'
+import { changeRowProps } from '../core/change-row'
 import { cn } from '../core/cn'
 import { EmptyLine } from '../core/empty-line'
 import { HostTitleContext } from '../core/could-not-load'
@@ -309,7 +311,9 @@ const hasBelow = (item: RowListItem): boolean =>
 
 function FlatRow(props: FlatRowProps): ReactElement {
   const { item, size, tracks, mono, current, tabbed, offers, stale, onFocus } = props
-  const reachable = offers || item.href !== undefined || item.onClick !== undefined
+  // A row of a change is a stop with nothing to press: the keyboard lights it like the pointer.
+  const reachable =
+    offers || item.change !== undefined || item.href !== undefined || item.onClick !== undefined
   // A fault row says it with its tint; its words stay quiet.
   const stuck = item.sign?.tone === 'warn' && item.tone === undefined
   const name = (
@@ -424,6 +428,15 @@ function FlatRow(props: FlatRowProps): ReactElement {
       {offers && <MoreButton name={item.label} />}
     </>
   )
+}
+
+/** The row's element: a row of a change lights with that change's marks. */
+function ChangeItem({
+  change,
+  ...props
+}: ComponentProps<'li'> & { change: string | undefined }): ReactElement {
+  const hover = useChangeHover(change)
+  return <li {...props} {...(change !== undefined && changeRowProps(hover, props))} />
 }
 
 /** A group head's height, one for the head and its loading placeholder. */
@@ -558,7 +571,10 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
     .filter(isOpen)
     .flatMap((group) =>
       group.items.flatMap((item, i) =>
-        item.href !== undefined || item.onClick !== undefined || offersOf(item)
+        item.change !== undefined ||
+        item.href !== undefined ||
+        item.onClick !== undefined ||
+        offersOf(item)
           ? [rowId(group, item, i)]
           : [],
       ),
@@ -590,7 +606,8 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
             ]}
           >
             {(trigger) => (
-              <li
+              <ChangeItem
+                change={item.change}
                 {...item.data}
                 data-slot="row-list-row"
                 {...trigger}
@@ -600,6 +617,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
                   'has-[[aria-current]]:bg-accent',
                   item.tone !== undefined && ROW_TINT[item.tone],
                   interactive && 'hover:bg-accent/60 data-open:bg-accent',
+                  item.change !== undefined && 'data-lit:bg-accent/60',
                 )}
               >
                 <div data-slot="row-list-line" className={cn(LINE, HEIGHT[size])}>
@@ -626,7 +644,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
                     {item.below}
                   </div>
                 )}
-              </li>
+              </ChangeItem>
             )}
           </ObjectMenu>
         )

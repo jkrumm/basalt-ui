@@ -104,10 +104,10 @@
       --basalt-table-row-wash: var(--basalt-hover);
     }
   }
-  [data-slot='table-row']:is([data-focused], [data-open]) > [data-slot='table-cell'] {
+  [data-slot='table-row']:is([data-focused], [data-open], [data-lit]) > [data-slot='table-cell'] {
     --basalt-table-row-wash: var(--basalt-hover);
   }
-  [data-slot='table-row']:is([data-focused], [data-open]) {
+  [data-slot='table-row']:is([data-focused], [data-open], [data-lit]) {
     background-color: var(--basalt-hover);
   }
   [data-slot='table-row'][data-selected] > [data-slot='table-cell'] {

@@ -12,8 +12,9 @@ slots: [change-mark]
 
 One change as one square, the same in every place: solid grey shipped, solid ink at work, a full
 outline can start, a dotted outline cannot yet, amber stuck. Hovering or focusing it names it and
-lights every mark of the same `change` on the page. A list row, a bar or a node of a flow joins the
-same light with `useChangeHover(change)`. The element carries `data-change` with that id, so the app
+lights every mark of the same `change` on the page. A row of a flat `RowList` joins the same light
+with its `change`, a `DataTable` row with `getChangeId`, anything else (a bar, a node of a flow)
+with `useChangeHover(change)`. The element carries `data-change` with that id, so the app
 finds its mark to light it from elsewhere or to animate it from one place to the next.
 
 ## Props

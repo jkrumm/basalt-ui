@@ -8,6 +8,8 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- explicit roles keep the table a table under CSS projection (concept section 6, Roselli) */
 import { useState } from 'react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import { useChangeHover } from '../../core/change-hover'
+import { changeRowProps } from '../../core/change-row'
 import { enterOf } from '../../core/enter'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
@@ -302,6 +304,8 @@ export function DataRow<T>({
   // grid roves its cells, so a control is reached through its cell (Enter or F2), never by Tab.
   const grid = model.variant === 'grid'
   const rowTag = useRowTag(model.id, row.original, rowProps.ref)
+  const change = model.getChangeId?.(row.original)
+  const changeHover = useChangeHover(change)
   // What the row's tick and menu are named by: its identity cell's text.
   const identity = columns.find(({ planned }) => planned.identity)
   const name =
@@ -366,6 +370,7 @@ export function DataRow<T>({
             }
       }
       {...rowProps}
+      {...(change !== undefined && changeRowProps<HTMLElement>(changeHover, rowProps))}
       ref={rowTag}
     >
       {selection !== undefined && (

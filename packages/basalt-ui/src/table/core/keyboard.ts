@@ -32,7 +32,7 @@
  * `target !== currentTarget` and is left alone, so Enter on a nested control never also activates
  * the row, and an arrow in a cell editor never moves rows. A row is never `role="button"`: it is a
  * row that happens to be focusable. A table with neither activation nor selection has no tab
- * stops at all (its scroller takes the stop).
+ * stops at all (its scroller takes the stop), unless its rows are `focusable`.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, MouseEvent, RefObject } from 'react'
@@ -47,6 +47,8 @@ export type RowKeyboardOptions = {
   onToggle?: ((id: string) => void) | undefined
   /** Escape outside a text field. */
   onClear?: (() => void) | undefined
+  /** The rows take the stop with nothing to activate or tick: focus on one says something itself. */
+  focusable?: boolean | undefined
   /** The table's search; `/` focuses it from anywhere inside the table. */
   searchRef?: RefObject<HTMLElement | null> | undefined
   /** @default 10 */
@@ -178,7 +180,12 @@ export function useRowKeyboard(options: RowKeyboardOptions): RowKeyboard {
   const { rowIds, onActivate, onToggle, onClear, searchRef, pageStep, tree, cells, treeCell } =
     options
   const grid = cells !== undefined && cells > 0
-  const enabled = grid || onActivate !== undefined || onToggle !== undefined || tree !== undefined
+  const enabled =
+    grid ||
+    options.focusable === true ||
+    onActivate !== undefined ||
+    onToggle !== undefined ||
+    tree !== undefined
   const [stop, setStop] = useState<string | undefined>(undefined)
   const elements = useRef(new Map<string, HTMLElement>())
   const pending = useRef<string | undefined>(undefined)
