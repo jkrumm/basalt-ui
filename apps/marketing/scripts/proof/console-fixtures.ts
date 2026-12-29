@@ -518,6 +518,19 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       notLimits: [],
     },
   ],
+  "/v1/queue": [
+    "QueueListModel",
+    {
+      at: NOW,
+      look: { state: "ok", readAt: NOW },
+      counts: { queued: 0, canStart: 0, cannotYet: 0 },
+      waits: [],
+      products: [],
+      groups: [],
+      matched: 0,
+      entries: [],
+    },
+  ],
   "/v1/plan-roadmap": [
     "PlanRoadmapModel",
     {
