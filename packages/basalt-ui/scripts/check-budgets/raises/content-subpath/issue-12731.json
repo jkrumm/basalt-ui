@@ -1,0 +1,5 @@
+{
+  "by": 289,
+  "reason": "The Markdown table part (scroll box, whole tokens in cells) for the Console chat, where a table broke numbers one figure a line.",
+  "repo": "software-factory"
+}
