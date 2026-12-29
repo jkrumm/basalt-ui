@@ -104,6 +104,7 @@ check-cheap:
 	bun scripts/check-legacy-names.ts || rc=1; \
 	bun run check-literals || rc=1; \
 	bun packages/basalt-ui/scripts/check-coverage.ts --check || rc=1; \
+	bun packages/basalt-ui/scripts/gen-core-exports.ts --check || rc=1; \
 	exit $$rc
 
 # The release-notes gate (docs/release.md): a feat or fix commit that changes what an app can notice in packages/basalt-ui
@@ -456,6 +457,7 @@ regen: ## After a rebase: rewrite every generated file (sources, docs, parts.md,
 	@bun packages/basalt-ui/scripts/gen-docs.ts
 	@bun packages/basalt-ui/scripts/gen-parts.ts
 	@bun packages/basalt-ui/scripts/gen-oxlint.ts
+	@bun packages/basalt-ui/scripts/gen-core-exports.ts
 	@cd packages/basalt-ui && bun run build > /dev/null
 	@$(MAKE) --no-print-directory sync-self
 	@bun apps/playground-astro/scripts/matrix.ts --render
