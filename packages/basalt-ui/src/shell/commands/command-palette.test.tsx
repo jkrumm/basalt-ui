@@ -15,6 +15,7 @@ import {
 import { afterEach, describe, expect, mock, test, jest } from 'bun:test'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { ReactElement } from 'react'
 import { Page } from '../../page/page'
 import { Combobox } from '../../ui/combobox'
@@ -427,6 +428,34 @@ describe('palette', () => {
         screen.getByRole('combobox', { name: 'Search commands' }),
       ),
     )
+  })
+
+  test('a field a command opens keeps the focus the closing palette hands back', async () => {
+    let edit: (() => void) | undefined
+    function Topic(): ReactElement {
+      const [editing, setEditing] = useState(false)
+      edit = () => setEditing(true)
+      return (
+        <>
+          <button type="button">before</button>
+          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the app's case under test */}
+          {editing && <input aria-label="Topic" autoFocus onBlur={() => setEditing(false)} />}
+        </>
+      )
+    }
+    // `flushSync`: an app's store renders the field while its command still runs.
+    const run = mock(() => flushSync(() => edit?.()))
+    await mountShell({
+      commands: defineCommands({ x: { label: 'Edit the topic', run } }),
+      body: <Topic />,
+      present: 'popup',
+    })
+    screen.getByText('before').focus()
+    press('k', { mod: true })
+    fireEvent.click(await screen.findByText('Edit the topic'))
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(document.querySelector('[data-slot="command-palette"]')).toBeNull())
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Topic' }))
   })
 
   test('Escape closes the palette first and the dialog under it stays', async () => {

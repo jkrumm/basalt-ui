@@ -1,0 +1,5 @@
+kind: Fixed
+body: A field a command palette command opens keeps the focus, instead of losing it to the closing palette.
+time: 2026-12-29T14:11:04.666239+01:00
+custom:
+    Issues: "12825"

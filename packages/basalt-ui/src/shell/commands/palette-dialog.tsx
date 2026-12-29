@@ -6,6 +6,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { lazy, Suspense, useMemo, useRef, useState, useLayoutEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { requestMainFocus } from '../../common/focus'
 import { cn } from '../../core/cn'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
@@ -125,16 +126,21 @@ export function CommandPaletteView({
     return rank(query, translated)
   }, [open, runnable, area, railDrawn, rank, query, t])
 
+  // The dialog returns focus as it closes, so it closes first: what `then` focuses keeps the focus.
+  // Still inside the gesture, as a clipboard write or `window.open` needs.
+  const closeThen = (then: () => void): void => {
+    flushSync(() => setOpen(false))
+    queueMicrotask(then)
+  }
+
   const choose = (item: PaletteItem): void => {
     // A row with a reason stays where it is: nothing runs and the palette stays open.
     if (item.reason?.() !== undefined) return
-    setOpen(false)
-    queueMicrotask(() => void item.run())
+    closeThen(() => void item.run())
   }
 
   const openRecord = (to: ShownResult['to']): void => {
-    setOpen(false)
-    queueMicrotask(() => {
+    closeThen(() => {
       requestMainFocus()
       openResult(router, to)
     })
@@ -148,14 +154,12 @@ export function CommandPaletteView({
 
   const chooseRow = (row: PaletteRow): void => {
     if (row.run === undefined) return openRecord(row.to)
-    setOpen(false)
-    queueMicrotask(() => void row.run())
+    closeThen(() => void row.run())
   }
 
   const runAction = (action: Action): void => {
     if (!actionEnabled(action, undefined)) return
-    setOpen(false)
-    queueMicrotask(() => {
+    closeThen(() => {
       if (action.href !== undefined) openResult(router, action.href)
       else run(action, undefined)
     })
