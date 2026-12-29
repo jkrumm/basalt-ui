@@ -19,6 +19,7 @@ seam custom-series src/routes/kit/reach/inbound-leads.tsx
 seam custom-series src/routes/kit/reach/inbound-leads.tsx
 seam custom-series src/routes/kit/reach/slo.tsx
 seam form-control src/routes/kit/forms/-app-form.tsx
+seam frame-body src/demo/charts/slot-clock.tsx
 seam frame-body src/recipes/ai-blocks.tsx
 seam frame-body src/recipes/ai-card.tsx
 seam frame-body src/recipes/card-regions.tsx

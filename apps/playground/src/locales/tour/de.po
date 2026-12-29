@@ -93,6 +93,10 @@ msgstr "Nein"
 msgid "When"
 msgstr "Wann"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Usual"
+msgstr "Üblich"
+
 #: src/demo/charts/strips.tsx
 msgid "A dot per change"
 msgstr "Ein Punkt je Änderung"
@@ -169,6 +173,10 @@ msgstr "Betriebsergebnis-Brücke von Q2 bis Q3"
 #: src/demo/charts/small-marks.tsx
 msgid "Hosts"
 msgstr "Hosts"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Jobs by hour"
+msgstr "Jobs je Stunde"
 
 #: src/routes/kit/dashboard.tsx
 msgid "Diminishing returns"
@@ -291,9 +299,17 @@ msgstr "Mittel"
 msgid "Changes per day"
 msgstr "Änderungen pro Tag"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Last 24 hours"
+msgstr "Letzte 24 Stunden"
+
 #: src/demo/charts/small-marks.tsx
 msgid "Success, 24 h"
 msgstr "Erfolg, 24 h"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Shipped"
+msgstr "Geliefert"
 
 #: src/routes/charts.tsx
 msgid "Load"
@@ -346,6 +362,10 @@ msgstr "Retouren"
 #: src/routes/charts.tsx
 msgid "Cut"
 msgstr "Ausschneiden"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Reviews"
+msgstr "Reviews"
 
 #: src/routes/table.tsx
 msgid "Bookings"
@@ -712,6 +732,10 @@ msgstr "Phase"
 msgid "0 is a bottom, 100 a top"
 msgstr "0 ist ein Tief, 100 ein Hoch"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Usual range"
+msgstr "Üblicher Bereich"
+
 #: src/demo/charts/strips.tsx
 msgid "Who sees it"
 msgstr "Wer sieht es"
@@ -807,6 +831,10 @@ msgstr "Cron-Jobs"
 msgid "Metric charts"
 msgstr "Kennzahl-Diagramme"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "At work"
+msgstr "In Arbeit"
+
 #: src/routes/table.tsx
 msgid "Title"
 msgstr "Titel"
@@ -818,6 +846,10 @@ msgstr "Gelöste Aufgaben gegen Kosten pro Aufgabe"
 #: src/routes/kit/states.tsx
 msgid "No incident in 30 days: one opens when a probe fails twice."
 msgstr "Kein Vorfall in 30 Tagen: Einer öffnet sich, wenn eine Prüfung zweimal fehlschlägt."
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Jobs per hour"
+msgstr "Jobs pro Stunde"
 
 #: src/demo/charts/band-strip.tsx
 msgid "Up"
@@ -1045,6 +1077,10 @@ msgstr "Dienst"
 msgid "Payee"
 msgstr "Empfänger"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "the last 24 hours"
+msgstr "die letzten 24 Stunden"
+
 #: src/routes/table.tsx
 msgid "November"
 msgstr "November"
@@ -1110,6 +1146,10 @@ msgstr "Letzte 30 Tage"
 msgid "{0}: {verdict}, {done} of {total} goals met"
 msgstr "{0}: {verdict}, {done} von {total} Zielen erreicht"
 
+#: src/demo/charts/slot-clock.tsx
+msgid "Jobs shipped per hour, jobs at work and the usual number. The dot counts those at work now. Press an hour or drag."
+msgstr "Ausgelieferte Jobs pro Stunde, laufende Jobs und die übliche Zahl. Der Punkt zeigt die jetzt laufenden. Eine Stunde anklicken oder ziehen."
+
 #: src/demo/charts/small-marks.tsx
 msgid "vs the week before"
 msgstr "gegenüber der Vorwoche"
@@ -1127,6 +1167,10 @@ msgstr "{0} ms, {1} % Fehler"
 #: src/routes/charts.tsx
 msgid "Strained"
 msgstr "Angespannt"
+
+#: src/demo/charts/slot-clock.tsx
+msgid "Memory"
+msgstr "Arbeitsspeicher"
 
 #: src/routes/table.tsx
 msgid "Author"
@@ -1247,6 +1291,10 @@ msgstr "Gefährdet: 2 von 3 Zielen erreicht, Umsatz liegt hinter dem Plan"
 #: src/demo/charts/small-marks.tsx
 msgid "Each mark in a stat tile, then the same marks in table cells."
 msgstr "Jede Markierung in einer Kennzahlenkachel, dann dieselben Markierungen in Tabellenzellen."
+
+#: src/demo/charts/slot-clock.tsx
+msgid "jobs shipped"
+msgstr "gelieferte Jobs"
 
 #: src/demo/charts/small-marks.tsx
 msgid "Failed runs"
