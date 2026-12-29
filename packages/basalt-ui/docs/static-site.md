@@ -93,6 +93,8 @@ it carries no fallback colors.
 ./node_modules/.bin/basalt-ui tokens:css --accent <hex> --vibrancy 2 --format json --out src/tokens.json
 ```
 
+`tokens:css --surfaces bright` is an opt-in token sheet setting for apps whose frame (rail and header), page and wells must stand apart. It gives a near-white page (the work surface), a darker well, and white raised planes and fields. Cards take the page color and are drawn by their ring. Accent, series and text colors stay the same.
+
 The JSON carries the resolved hex per opaque role and scheme, for `theme-color` metas and email.
 Without a manifest, add `--check` to either command in CI: it writes nothing and exits 1 when the committed file differs. With one, `sync --check` covers it.
 

@@ -113,7 +113,7 @@ export async function loadShareImageEngine(
 const SCOPED_FLAGS = ['selector', 'accents', 'pick', 'extra']
 
 /**
- * The light colors of the site's tokens: the `--accent`, `--neutral` and `--vibrancy` among the flags of
+ * The light colors of the site's tokens: the `--accent`, `--neutral`, `--vibrancy` and `--surfaces` among the flags of
  * the token outputs its manifest records (one list per output), else basalt's own. A tenant or extra
  * sheet is not the site's palette and is skipped.
  */
@@ -135,6 +135,7 @@ export function shareColors(outputs: readonly (readonly string[])[]): ShareImage
       (value('--neutral') as DeriveV3Config['neutral'] | undefined) ??
       DEFAULT_DERIVE_V3_CONFIG.neutral,
     vibrancy: Number(value('--vibrancy') ?? DEFAULT_DERIVE_V3_CONFIG.vibrancy),
+    surfaces: (value('--surfaces') as DeriveV3Config['surfaces'] | undefined) ?? 'default',
   }
   const { light } = emitJson({ config, version: '' }).schemes
   const color = (role: string): string => light[role] as string

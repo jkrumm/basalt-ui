@@ -272,7 +272,8 @@ export default defineConfig({
 ```
 
 `./tokens.css` is the app's own `tokens:css --out` output; it follows `tailwind.css` so a retune
-wins. Without a retune, leave the line out.
+wins. Without a retune, leave the line out. `tokens:css --surfaces bright` is the retune for an app
+whose frame, page and wells must stand apart.
 
 `basalt()` is the plugin half of the setup: the missing-peer and stale-seed build gates, eject
 aliases, `.basalt/sources.css` (the `@source` lines Tailwind scans), and the document head. Options

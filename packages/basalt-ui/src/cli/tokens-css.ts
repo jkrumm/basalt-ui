@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 
 import { VIBRANCY_RANGE_V3 } from '../tokens/derive'
-import type { DeriveV3Config, NeutralV3 } from '../tokens/derive'
+import type { DeriveV3Config, NeutralV3, SurfacesV3 } from '../tokens/derive'
 import { ACCENT_NAMES, isAccentName } from '../tokens/accents'
 import type { AccentName } from '../tokens/accents'
 import { GENERATED_HEADER_LINE, emitAccentsCss, emitTokensCss } from '../tokens/emit'
@@ -123,6 +123,7 @@ const VALUE_FLAGS = [
   '--accent',
   '--neutral',
   '--vibrancy',
+  '--surfaces',
   '--selector',
   '--accents',
   '--pick',
@@ -159,7 +160,9 @@ function flagError(flags: readonly string[]): string | null {
   return null
 }
 
-/** `--accent`, `--neutral`, `--vibrancy` as a derive config, or the reason they are not one. */
+const SURFACES: readonly SurfacesV3[] = ['default', 'bright']
+
+/** `--accent`, `--neutral`, `--vibrancy`, `--surfaces` as a derive config, or the reason they are not one. */
 function readConfig(flags: string[]): { config: Partial<DeriveV3Config> } | { error: string } {
   const config: Partial<DeriveV3Config> = {}
   const accent = flagValue(flags, '--accent')
@@ -183,6 +186,13 @@ function readConfig(flags: string[]): { config: Partial<DeriveV3Config> } | { er
       return { error: `--vibrancy must be an integer ${min}..${max} (got '${vibrancy}')` }
     }
     config.vibrancy = level
+  }
+  const surfaces = flagValue(flags, '--surfaces')
+  if (surfaces !== undefined) {
+    if (!SURFACES.includes(surfaces as SurfacesV3)) {
+      return { error: `--surfaces must be one of ${SURFACES.join(', ')} (got '${surfaces}')` }
+    }
+    config.surfaces = surfaces as SurfacesV3
   }
   return { config }
 }
@@ -234,6 +244,7 @@ function extraOutput(flags: string[], cwd: string, version: string): TokenEmit |
     '--accent',
     '--neutral',
     '--vibrancy',
+    '--surfaces',
     '--selector',
     '--accents',
     '--pick',
@@ -355,6 +366,7 @@ export function renderTokens(
  *
  * - `--accent --neutral --vibrancy` retune the identity; a config that fails a gate exits 1 with
  *   the gate, the scheme and the ratio.
+ * - `--surfaces bright` lightens the work surface so frame, page and well stand apart.
  * - `--selector ":root[<attr>]"` emits a tenant sheet: only the roles that differ from the default.
  * - `--pick canvas,ink` cuts the sheet down to those tokens and what they reference, for a standalone
  *   document that loads no basalt sheet.
