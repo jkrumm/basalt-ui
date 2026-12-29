@@ -11,7 +11,8 @@ slots: [tooltip-content, rich-tooltip]
 # Tooltip
 
 A short label on a trigger, on UI SDK: it opens on hover after `delay` and on keyboard focus at
-once, closes on Escape, blur, press or leave, and opens in the top layer above the page. While
+once, closes on Escape, blur, press or leave, and opens in the top layer above the page. A context
+menu opened on the trigger closes it until the pointer leaves or focus returns. While
 another tooltip is open, or was a moment ago, the next opens at once. The label is a string and a
 visual aid: an icon-only button keeps its own `aria-label` as its name, and the open label
 describes a trigger named otherwise. Works with no provider.

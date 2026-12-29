@@ -1,5 +1,6 @@
 import { LIST_POPUP } from './list-popup'
 import { isMenuKey } from './menu-key'
+import { CONTEXT_OPEN } from './popup-place'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, TouchEvent } from 'react'
 
@@ -164,6 +165,7 @@ export function contextHandlers(read: () => ContextOptions): ContextHandlers {
     start = null
   }
   const open = (at: ContextPoint, hit: ContextHit): void => {
+    hit.target.dispatchEvent(new CustomEvent(CONTEXT_OPEN, { bubbles: true }))
     read().onOpen(at, hit)
   }
 
