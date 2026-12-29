@@ -44,6 +44,11 @@ const EXEMPT: Exemption[] = [
   },
   { file: 'tokens/emit.ts', reason: 'the CSS header comment that names the generating command' },
   {
+    file: 'tokens/emit-dtcg.ts',
+    text: 'em: multiply by the font size',
+    reason: 'the $description of a token in the generated DTCG file, read by developers',
+  },
+  {
     file: 'core/shot-flag.ts',
     reason:
       'the error and empty texts a design-shot round forces, drawn only under the shot runner',

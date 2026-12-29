@@ -43,7 +43,8 @@ function cssNameOf(path: string[]): string {
   return `${head}-${second}`
 }
 
-function cssValueOf({ type, value }: Leaf): string {
+function cssValueOf({ path, type, value }: Leaf): string {
+  if (path[0] === 'tracking') return `${String(value)}em`
   if (type === 'dimension' || type === 'duration') {
     const { value: n, unit } = value as { value: number; unit: string }
     return `${n}${unit}`
@@ -65,9 +66,13 @@ describe('emitDtcg', () => {
     expect(emitDtcgFiles(OPTIONS).map((f) => f.name)).toEqual([...DTCG_FILES])
   })
 
+  const isMix = (leaf: Leaf): boolean => (leaf.value as { alpha?: number }).alpha !== undefined
+
   test('every color role equals the color the CSS emit declares, with sRGB components', () => {
     for (const scheme of ['light', 'dark'] as const) {
-      const colors = leaves(docs[`${scheme}.tokens.json`]).filter((l) => l.path[0] !== 'accent')
+      const colors = leaves(docs[`${scheme}.tokens.json`]).filter(
+        (l) => l.path[0] !== 'accent' && !isMix(l),
+      )
       expect(colors.length).toBeGreaterThan(20)
       for (const { path, type, value } of colors) {
         const { colorSpace, components, hex } = value as {
@@ -85,21 +90,57 @@ describe('emitDtcg', () => {
     }
   })
 
-  test('colors sit in a group per family and no alpha mix is in them', () => {
-    const light = docs['light.tokens.json']
-    expect(Object.keys(light)).toEqual([
+  test('colors sit in a group per family', () => {
+    expect(Object.keys(docs['light.tokens.json'])).toEqual([
       '$extensions',
       'surface',
       'ink',
       'brand',
       'status',
       'viz',
+      'interaction',
+      'line',
       'accent',
     ])
-    const roles = leaves(light).map((l) => l.path.at(-1)!)
-    for (const alpha of ['hairline', 'hover', 'selected', 'scrim', 'input', 'grid', 'crosshair'])
-      expect(roles).not.toContain(alpha)
-    expect(roles.filter((r) => r.endsWith('-tint'))).toEqual([])
+  })
+
+  test('every alpha mix is the color and share the CSS emit mixes, unflattened', () => {
+    for (const scheme of ['light', 'dark'] as const) {
+      const declared = sides[scheme]
+      const mixes = leaves(docs[`${scheme}.tokens.json`]).filter(
+        (l) => l.path[0] !== 'accent' && isMix(l),
+      )
+      expect(mixes.map((l) => l.path.join('.')).toSorted()).toEqual(
+        [
+          'interaction.hover',
+          'interaction.scrim',
+          'interaction.scrim-wash',
+          'interaction.selected',
+          'line.hairline',
+          'line.input',
+          'status.bad-tint',
+          'status.good-tint',
+          'status.info-tint',
+          'status.warn-tint',
+          'viz.crosshair',
+          'viz.grid',
+        ].toSorted(),
+      )
+      for (const { path, type, value } of mixes) {
+        const name = path.at(-1)!
+        const { hex, alpha } = value as { hex: string; alpha: number }
+        const tinted = /^(.+)-tint$/.exec(name)?.[1]
+        const css = tinted
+          ? `color-mix(in srgb, var(--basalt-${tinted}) ${declared.get('--basalt-tint-pct')}, transparent)`
+          : declared.get(`--basalt-${name}`)!
+        const [, color = '', percent = ''] =
+          /^color-mix\(in srgb, (.+) ([\d.]+)%, transparent\)$/.exec(css)!
+        const role = /^var\((--basalt-[\w-]+)\)$/.exec(color)?.[1]
+        expect(type).toBe('color')
+        expect([name, hex]).toEqual([name, role ? declared.get(role)! : color])
+        expect([name, alpha]).toEqual([name, Number((Number(percent) / 100).toFixed(4))])
+      }
+    }
   })
 
   test('each scheme file carries the five accents besides blue, holding only roles that differ', () => {
@@ -112,9 +153,9 @@ describe('emitDtcg', () => {
         expect(roles.length).toBeGreaterThan(0)
         for (const { path, value } of roles) {
           const role = path[0]!
-          expect(role).toMatch(/^(brand|brand-fill|info|chart-\d|seq-\d)$/)
+          expect(role).toMatch(/^(brand|brand-fill|info|info-tint|chart-\d|seq-\d)$/)
           const hex = (value as { hex: string }).hex
-          expect(hex).not.toBe(sides[scheme].get(`--basalt-${role}`))
+          expect(hex).not.toBe(sides[scheme].get(`--basalt-${role.replace(/-tint$/, '')}`))
         }
         expect(name).not.toBe('blue')
       }
@@ -122,30 +163,52 @@ describe('emitDtcg', () => {
   })
 
   test('a contrast context resolves to the increased-contrast palette, for the base and every accent', () => {
-    const hexes = (node: DtcgNode | undefined): Map<string, string> =>
+    const paintOf = ({ value }: Leaf): string => {
+      const { hex, alpha = 1 } = value as { hex: string; alpha?: number }
+      return `${hex} ${alpha}`
+    }
+    const paints = (node: DtcgNode | undefined): Map<string, string> =>
       new Map(
         leaves(node ?? {})
           .filter((l) => l.path[0] !== 'accent')
-          .map((l) => [l.path.at(-1)!, (l.value as { hex: string }).hex]),
+          .map((l) => [l.path.at(-1)!, paintOf(l)]),
       )
     const accentOf = (node: DtcgNode, name: string) =>
-      hexes((node['accent'] as DtcgNode)[name] as DtcgNode)
+      paints((node['accent'] as DtcgNode)[name] as DtcgNode)
     for (const scheme of ['light', 'dark'] as const) {
       const standard = docs[`${scheme}.tokens.json`]
       const over = docs[`${scheme}-contrast.tokens.json`]
-      const changed = hexes(over)
+      const changed = paints(over)
       expect([...changed.keys()]).toContain('ink-muted')
       expect([...changed.keys()]).not.toContain('canvas')
-      for (const [role, hex] of changed) expect(hex).not.toBe(hexes(standard).get(role))
-      const base = new Map([...hexes(standard), ...changed])
+      expect([...changed.keys()]).toContain('hairline')
+      for (const [role, paint] of changed) expect(paint).not.toBe(paints(standard).get(role))
+      const base = new Map([...paints(standard), ...changed])
       for (const [name, accent] of Object.entries(ACCENTS)) {
         const merged =
           name === 'blue'
             ? base
             : new Map([...base, ...accentOf(standard, name), ...accentOf(over, name)])
         const want = deriveV3({ ...DEFAULT_DERIVE_V3_CONFIG, accent, contrast: 'more' })
-        for (const [role, hex] of merged)
-          expect([name, role, hex]).toEqual([name, role, want.colors[role as ColorNameV3][scheme]])
+        const colorOf = (role: string): string => want.colors[role as ColorNameV3][scheme]
+        for (const [role, paint] of merged) {
+          const [hex = '', alpha] = paint.split(' ')
+          const tinted = /^(.+)-tint$/.exec(role)?.[1]
+          if (tinted)
+            expect([name, role, paint]).toEqual([
+              name,
+              role,
+              `${colorOf(tinted)} ${want.tint[scheme] / 100}`,
+            ])
+          else if (alpha === '1') expect([name, role, hex]).toEqual([name, role, colorOf(role)])
+          // `scrim` keeps its standard share: the table reads no derived one.
+          else if (role !== 'scrim' && role in want.mix)
+            expect([name, role, Number(alpha)]).toEqual([
+              name,
+              role,
+              want.mix[role as keyof typeof want.mix][scheme] / 100,
+            ])
+        }
       }
     }
   })
@@ -176,6 +239,20 @@ describe('emitDtcg', () => {
       expect(declared).toContain(cssValueOf(scalar))
     }
     expect(root.size).toBeGreaterThan(0)
+  })
+
+  test('weights are fontWeight and tracking is the em factor as a number', () => {
+    expect(docs['scalars.tokens.json']).toMatchObject({
+      weight: {
+        body: { $type: 'fontWeight', $value: 400 },
+        medium: { $type: 'fontWeight', $value: 500 },
+        strong: { $type: 'fontWeight', $value: 600 },
+      },
+      tracking: {
+        head: { $type: 'number', $value: -0.01 },
+        label: { $type: 'number', $value: 0.06, $description: expect.stringContaining('em') },
+      },
+    })
   })
 
   test('scalars leave out springs, fonts and z layers, and type each kind', () => {
