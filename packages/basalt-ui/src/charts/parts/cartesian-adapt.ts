@@ -284,10 +284,11 @@ export function toEngineTooltip<D>(t: ChartTooltipConfig<D>): EngineTooltip<D> {
 }
 
 /** An event as the compiler reads it. */
-export const toEngineEvent = (e: ChartEvent): XEvent => ({
+export const toEngineEvent = (e: ChartEvent, mark = false): XEvent => ({
   at: e.at,
   label: e.label,
   ...(e.note !== undefined && { note: e.note }),
+  ...(mark && { mark }),
 })
 
 /** An event's rule: dashed, in the axis ink, captioned with its label. */
@@ -357,6 +358,8 @@ const asXDomain = (d: NonNullable<XConfig<unknown>['domain']>): readonly [ChartX
 export function toEngineSpec<D>(
   props: CartesianChartProps<D>,
   series: readonly Series<D>[] = props.series,
+  /** Which events are drawn as marks over the plot, so they draw no rule. */
+  marked: (e: ChartEvent) => boolean = () => false,
 ): EngineSpec<D> {
   const { x, y, zones, refLines, cursor, tooltip, events } = props
   const slots = slotsOf(props.data, x)
@@ -364,7 +367,7 @@ export function toEngineSpec<D>(
   const engineY = toEngineY<D>(y)
   const xRules = [
     ...(refLines ?? []).filter(isXRefLine).map(toEngineXRefLine),
-    ...(events ?? []).map(eventRule),
+    ...(events ?? []).filter((e) => !marked(e)).map(eventRule),
   ]
   return {
     data: props.data,
@@ -374,7 +377,10 @@ export function toEngineSpec<D>(
     ...(engineY !== undefined && { y: engineY }),
     // A right-axis series needs the chart's second axis, configured by `y2` or by default.
     ...(series.some((s) => s.axis === 'right') && { y2: toEngineY<D>(props.y2) ?? {} }),
-    ...(events !== undefined && events.length > 0 && { events: events.map(toEngineEvent) }),
+    ...(events !== undefined &&
+      events.length > 0 && {
+        events: events.map((e) => toEngineEvent(e, marked(e))),
+      }),
     ...(xDomain !== undefined && { xDomain: asXDomain(xDomain) }),
     ...(x.format !== undefined && { formatX: x.format }),
     ...(x.tickFormat !== undefined && { formatXTick: x.tickFormat }),

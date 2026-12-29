@@ -115,6 +115,18 @@ export type ChartEvent = {
   label: string
   /** The tooltip row's value. Default: the event's x, formatted as the axis formats it. */
   note?: string
+  /**
+   * Draws the event as a mark over the plot, in this tone, instead of a dashed rule. So does `count`
+   * or `onPress`; events nearer than 20 px join into one mark with their number, whatever they carry.
+   */
+  tone?: Tone
+  /** The number the mark writes: how many things the event stands for. Joined marks add theirs up. */
+  count?: number
+  /**
+   * A press on the mark (click, Enter, Space), handed every event the mark holds: one, or the joined
+   * ones. The first of them that names a handler takes it.
+   */
+  onPress?: (events: readonly ChartEvent[]) => void
 }
 
 export type Y<D> = { y: (d: D) => number | null }
@@ -491,7 +503,14 @@ export type YConfig = {
     | [number, number]
     | { floor?: number; ceil?: number; pad?: number }
     | ((v: Extent) => Extent)
+  /**
+   * The left margin in px, locked: parts that stand under each other on one x axis (charts,
+   * `BandStrip`, `IntervalTrack`, time-axis `MiniBars`) take one number and start on one pixel
+   * column. It must hold the widest tick label: a wider one is clipped.
+   */
   gutter?: number
+  /** The right margin in px, locked, as `gutter` locks the left one: the parts end on one column. */
+  gutterEnd?: number
   /** The axis name with its unit, drawn above the ticks. */
   title?: string
   /** Writes the y tick labels (a series' `format` still writes its tooltip value). */
@@ -628,10 +647,16 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
    * format, title and `scale: 'log'` (a price over years beside a 0 to 100 score). The gutter is the
    * left axis' alone.
    */
-  y2?: Omit<YConfig, 'gutter' | 'side'> | undefined
+  y2?: Omit<YConfig, 'gutter' | 'gutterEnd' | 'side'> | undefined
   /** Dated events on the x axis, see {@link ChartEvent}. */
   events?: readonly ChartEvent[] | undefined
   series: readonly Series<D>[]
+  /**
+   * The vertical rule under the pointer or a shared cursor. Default: on, except where the chart
+   * holds bars (their hover is the bar). Set `true` on a bar chart that stands over other parts on
+   * one time axis, so the pointer's line runs through all of them.
+   */
+  crosshair?: boolean | undefined
   summary?: string
   table?: boolean
   height?: number | 'fill'
@@ -714,6 +739,18 @@ export type {
   SparklineProps,
   MiniBarsProps,
 } from '../core/mark-types'
+
+/**
+ * `MiniBars` on a time axis: each point stands at its `at` (the start of its slot, `step` ms wide)
+ * between the two ends of `x.domain`, so rows of small bars stand on the same hours as a chart.
+ */
+export type MiniBarsTimeProps = {
+  x?: { domain: readonly [Date, Date]; step: number } | undefined
+  /** The room left and right of the bars, px: the numbers the chart above takes in `y`. */
+  y?: Pick<YConfig, 'gutter' | 'gutterEnd'> | undefined
+  /** With `x`: the shared cursor group. Its line runs through the strip, and the pointer writes it. */
+  cursor?: string | undefined
+}
 
 /**
  * A stretch of the x axis. On a time or number axis `from` is in it and `to` is not (the end of the

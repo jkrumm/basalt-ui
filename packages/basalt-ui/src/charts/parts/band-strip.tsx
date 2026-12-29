@@ -20,7 +20,7 @@ import { barY } from '@tanstack/charts/bar'
 import { decorative } from '@tanstack/charts/mark/decorative'
 import { rect } from '@tanstack/charts/rect'
 import { text } from '@tanstack/charts/text'
-import { useCallback, useContext, useId, useMemo, useState } from 'react'
+import { useCallback, useContext, useId, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactElement } from 'react'
 import { oneOf, requiredProp } from '../../common/errors'
 import { useIntl } from '../../core/provider-props'
@@ -35,6 +35,7 @@ import { ChartEngine, idPrefixOf } from '../host'
 import { ChartLegend, legendEntries } from '../legend'
 import type { GlyphKey } from '../legend'
 import { PaneGutterContext } from '../pane-gutter'
+import { useEventMarks } from './event-marks'
 import { useChartSize } from '../sizing'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import {
@@ -165,10 +166,10 @@ export type BandStripProps<T, K extends string = string> = ChartName & {
    * both plots start on one column (unset, a strip in a card's `panes` takes only the gutter that panes
    * with none of their own share).
    */
-  y?: Pick<YConfig, 'gutter'> | undefined
+  y?: Pick<YConfig, 'gutter' | 'gutterEnd'> | undefined
   /** `false` hides the tooltip; `rows` adds data rows beside the band's state. */
   tooltip?: ChartTooltipConfig<T> | false | undefined
-  /** Dated events, drawn as dashed rules on the x axis with their label. */
+  /** Dated events: dashed rules on the x axis with their label, or marks over the strip (`ChartEvent`; a bare strip keeps rules). */
   events?: readonly ChartEvent[] | undefined
   /** Vertical rules on the x axis (`axis: 'x'`), in the given color. */
   refLines?: readonly Extract<ChartRefLine, { axis: 'x' }>[] | undefined
@@ -183,6 +184,20 @@ export type BandStripProps<T, K extends string = string> = ChartName & {
    * "no data" by hue and by sitting at the band's right edge, not as zero.
    */
   absentState?: K | undefined
+}
+
+/**
+ * Where a time or number stands on a strip of equal bands, each one the slot from its x to the next
+ * (`bandShare` of a band's start is its left edge); `null` for a category or off the strip.
+ */
+function bandShare(starts: readonly ChartX[], at: ChartX): number | null {
+  if (typeof at === 'string' || starts.length < 2) return null
+  const nums = starts.map(Number)
+  const i = nums.findLastIndex((start) => start <= +at)
+  if (i < 0) return null
+  const [from, next = 2 * from! - nums[i - 1]!] = nums.slice(i)
+  const share = (i + (+at - from!) / (next - from!)) / nums.length
+  return share <= 1 ? share : null
 }
 
 /** The previous object while every field is `Object.is`-equal: a one-dependency memo key. */
@@ -614,6 +629,19 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
     refLines,
     label,
   } = props
+  const gutter = y?.gutter
+  const gutterEnd = y?.gutterEnd
+  // A bare strip has no height to spare: its events stay rules.
+  const bare = typeof height === 'number' && height <= BARE_MAX_PX
+  const { marked, room, onFrame: placeMarks, layer } = useEventMarks(events, bare)
+  // How the strip's axis reads an x, as last built: what places an event's mark.
+  const xShare = useRef<((v: ChartX) => number | null) | null>(null)
+  const place = useCallback(
+    (frame: { x: number; y: number; width: number }) => {
+      if (xShare.current) placeMarks(frame, xShare.current)
+    },
+    [placeMarks],
+  )
   // The engine reads CSS colors: a `{ light, dark }` pair resolves here, once per `states` change.
   const states = useMemo(
     () => props.states.map((s) => ({ ...s, color: cssColor(s.color) })),
@@ -676,12 +704,12 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   )
 
   // A strip too low for axis words draws none in its bands either.
-  const bare = typeof height === 'number' && height <= BARE_MAX_PX
   const worded = labels && !bare
   const [named, setNamed] = useState(true)
   const selectedFirst = selection?.selected?.first
   const marks = useCallback(
     (plot: PlotContext<T, ChartX>): ChartMarks => {
+      xShare.current = (v) => bandShare(data.map(x.value), v) ?? plot.xFraction(v)
       const {
         base,
         markers,
@@ -891,12 +919,15 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   }, [engineTip, absentKey, getBand, states])
 
   const engineEvents = useMemo(
-    () => (events === undefined || events.length === 0 ? undefined : events.map(toEngineEvent)),
-    [events],
+    () => (events?.length ? events.map((e) => toEngineEvent(e, marked(e))) : undefined),
+    [events, marked],
   )
   const xRules = useMemo(
-    () => [...(refLines ?? []).map(toEngineXRefLine), ...(events ?? []).map(eventRule)],
-    [refLines, events],
+    () => [
+      ...(refLines ?? []).map(toEngineXRefLine),
+      ...(events ?? []).filter((e) => !marked(e)).map(eventRule),
+    ],
+    [refLines, events, marked],
   )
   const engineX = useMemo(
     () => ({
@@ -927,7 +958,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
   const { ref, coarse } = useChartSize()
   // A strip has no y labels: it takes the panes' shared gutter and reports none of its own.
   const pane = useContext(PaneGutterContext)
-  const yGutter = y?.gutter ?? pane?.gutter
+  const yGutter = gutter ?? pane?.gutter
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
   const [highlighted, setHighlighted] = useState<string | null>(null)
   // The engine lays the plot out AFTER `marks` runs, and the bands read its size: recompile once.
@@ -975,13 +1006,30 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
       yAxis: false,
       xZones: ZX_ANCHOR,
       ...(yGutter !== undefined && { yGutter }),
+      ...(gutter !== undefined && { bareGutter: gutter }),
+      ...(gutterEnd !== undefined && { yGutterEnd: gutterEnd }),
+      ...(room && { eventRoom: true }),
       ...(bare && { bare: true, stripTooltip: true }),
     })
     return withSelection(
       compiled,
       controller as unknown as CartesianDefinition['selection'] | undefined,
     )
-  }, [stable, chartId, locale, hidden, highlighted, coarse, plot, yGutter, bare, controller])
+  }, [
+    stable,
+    chartId,
+    locale,
+    hidden,
+    highlighted,
+    coarse,
+    plot,
+    yGutter,
+    gutter,
+    gutterEnd,
+    room,
+    bare,
+    controller,
+  ])
 
   // The legend names every state: a single entry names nothing the axis and tooltip do not.
   const entryCount = legendEntries(series, false)[0]?.length ?? 0
@@ -1023,6 +1071,7 @@ export function BandStrip<T, K extends string = string>(props: BandStripProps<T,
           idPrefix={idPrefixOf(chartId)}
           coarse={coarse}
           onPlot={onPlot}
+          {...(events && { onFrame: place, overlay: layer })}
         />
       ) : (
         <ChartPlaceholder state={chartState} height={height} />

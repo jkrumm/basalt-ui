@@ -215,6 +215,12 @@ export type CartesianInput<T, X extends ChartX> = Pick<
   bare?: boolean
   /** `y.gutter` (the seam): a fixed left margin in px, so stacked panes share one plot x. */
   yGutter?: number
+  /** `y.gutterEnd`: a fixed right margin in px. */
+  yGutterEnd?: number
+  /** A bare strip's own `y.gutter`: the one left margin it keeps (`yGutter` may be a pane's). */
+  bareGutter?: number
+  /** Room over the plot for event marks (`event-marks`), which the page's layer draws there. */
+  eventRoom?: boolean
   /**
    * The narrow class draws the y tick labels inside the plot, above their grid line, and reserves no axis column
    * (the plot is the frame) while no line or dot runs under them. Set by a chart that owns its y axis; a pane of stacked charts (they share one gutter),
@@ -3664,10 +3670,8 @@ export function compileCartesian<T, X extends ChartX>(
         }),
         theme: CHART_THEME,
         ...(input.bare === true
-          ? { guides: false as const, margin: 0 }
-          : input.yGutter !== undefined
-            ? { margin: { left: input.yGutter } }
-            : yInsideOf(laid, cls, axes.right !== null) && { margin: { left: 0, right: 0 } }),
+          ? { guides: false as const, margin: bareMargin(input) }
+          : lockedMargins(input, yInsideOf(laid, cls, axes.right !== null))),
         ...(gradients.length > 0 && { gradients }),
         clip: true,
       }
@@ -3818,6 +3822,30 @@ function richTooltip<T, X extends ChartX>(input: CartesianInput<T, X>): boolean 
   )
 }
 
+/** The margins the page fixes; every side left out stays measured. */
+function lockedMargins(
+  input: { yGutter?: number; yGutterEnd?: number; eventRoom?: boolean },
+  inside: boolean,
+): { margin?: { left?: number; right?: number; top?: number } } {
+  const margin = {
+    ...(input.yGutter !== undefined ? { left: input.yGutter } : inside && { left: 0, right: 0 }),
+    ...(input.yGutterEnd !== undefined && { right: input.yGutterEnd }),
+    ...(input.eventRoom === true && { top: EVENT_ROOM_PX }),
+  }
+  return Object.keys(margin).length === 0 ? {} : { margin }
+}
+
+/** A bare plot is its whole box, save the sides the page fixes. */
+function bareMargin(input: {
+  bareGutter?: number
+  yGutterEnd?: number
+  eventRoom?: boolean
+}): number | { left: number; right: number; top: number; bottom: number } {
+  const { bareGutter: left = 0, yGutterEnd: right = 0 } = input
+  const top = input.eventRoom === true ? EVENT_ROOM_PX : 0
+  return left + right + top === 0 ? 0 : { left, right, top, bottom: 0 }
+}
+
 /** Gradient resource id for a `colorBy` line's stroke; the host's `idPrefix` scopes it. */
 export const rampGradientId = (index: number): string => `basalt-ramp-${index}`
 
@@ -3870,18 +3898,21 @@ export function rampColorAt<T>(s: ChartSeries<T>, d: T): string {
   return rampColor(rampShare(reading, by.domain), by.ramp)
 }
 
+/** The room over the plot an event mark takes, px. */
+export const EVENT_ROOM_PX = 22
 /** Radius of an event's dot on the x axis line, px. */
 const EVENT_DOT_R = 3.5
 
 /** A dot on the x axis line under each event's rule (the rule and its caption are `xRefLines`). */
 function eventDots<T, X extends ChartX>(input: CartesianInput<T, X>, axes: Axes<T>): ChartMarks {
   const events = input.events ?? []
-  if (events.length === 0) return []
+  const ruled = events.filter((e) => e.mark !== true)
+  if (ruled.length === 0) return []
   const floor = Math.min(...axes.left.domain)
   return [
     decorative(
       dot(
-        events.map((e) => ({ x: e.at, y: floor })),
+        ruled.map((e) => ({ x: e.at, y: floor })),
         {
           id: 'basalt-events',
           x: (p: { x: X }) => p.x,

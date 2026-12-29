@@ -1,5 +1,6 @@
 /** The box, the label axis and the plot of a row chart (`IntervalTrack`, `Strips`): the engine or its placeholder, and the keys over it. */
 import { scaleLinear } from '@tanstack/charts/scales/linear'
+import type { ChartBounds } from '@tanstack/charts/types/core'
 import type { ComponentProps, CSSProperties, ReactElement, ReactNode } from 'react'
 import type { BasaltProps } from '../../common/props'
 import { useCoarsePointer } from '../../common/use-media-query'
@@ -73,6 +74,9 @@ export function RowRoot(
   )
 }
 
+/** The engine reports a layout only to a chart that asks for its plot size. */
+const ignorePlot = (): void => {}
+
 export function RowPlot<D>(props: {
   definition: CartesianDefinition
   label: string
@@ -85,8 +89,12 @@ export function RowPlot<D>(props: {
   onKey: (key: string, index: number | null) => number | null | undefined
   /** Extra live text beside the focus readout. */
   children?: ReactNode
+  /** Told the plot's place in the box after every layout, px. */
+  onFrame?: ((plot: ChartBounds) => void) | undefined
+  /** A layer drawn over the plot, inside the chart box. */
+  overlay?: ReactNode
 }): ReactElement {
-  const { definition, label, state, height, chartId, focus } = props
+  const { definition, label, state, height, chartId, focus, onFrame, overlay } = props
   const t = useMessages(mark)
   const coarse = useCoarsePointer()
   const resolved = resolveChartState(state)
@@ -99,6 +107,7 @@ export function RowPlot<D>(props: {
         idPrefix={idPrefixOf(chartId)}
         coarse={coarse}
         onFocusDatum={engineFocusHandler(focus)}
+        {...(onFrame !== undefined && { onFrame, onPlot: ignorePlot, overlay })}
       />
     ) : (
       <ChartPlaceholder state={state} height={height} ghost="grid" />

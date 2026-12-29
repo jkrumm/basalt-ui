@@ -1,0 +1,5 @@
+/* The shared-axis story's Tailwind entry: preflight like a consumer's. */
+@import '../../src/css/tailwind.css' source(none);
+@source './shared-axis-fixture.tsx';
+@source '../../src/charts';
+@source '../../src/core/spark';

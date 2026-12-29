@@ -117,6 +117,11 @@ export function MiniBarsView(
   props: MiniBarsProps & {
     onRead?: ((reading: string | null) => void) | undefined
     tabStop?: boolean | undefined
+    /**
+     * Where each point stands, as shares of the strip (a time axis): every point draws, at its own
+     * place, and one with no place draws nothing.
+     */
+    place?: ((point: number) => { left: number; width: number } | null) | undefined
   },
 ): ReactElement {
   const t = useMessages(mark)
@@ -135,8 +140,9 @@ export function MiniBarsView(
   // A numeric highlight indexes the points as given, so it names an item by its 1-based `n`.
   const picked = typeof props.highlight === 'number' ? props.highlight + 1 : undefined
   // Only bars pool: a tick or a capsule is an item. A shared focus indexes the points as given.
+  const { place } = props
   const rows =
-    form === 'bars' && focus === undefined
+    form === 'bars' && focus === undefined && place === undefined
       ? pool(
           all,
           BAR_CAP,
@@ -206,10 +212,12 @@ export function MiniBarsView(
               // A capped bar keeps the room its off-scale caret takes over it.
               form !== 'ticks' && (capped.size === 0 ? 'top-0' : 'top-1.5'),
             )}
-            style={{ columnGap: gapOf(form, rows.length) }}
+            style={place === undefined ? { columnGap: gapOf(form, rows.length) } : undefined}
           >
             {rows.map((row, i) => {
               const point = props.points[row.n - 1]
+              const spot = place?.(row.n - 1)
+              if (spot === null) return null
               const arrival = enterOf(
                 point === undefined ? undefined : props.enterDelay?.(point, row.n - 1),
               )
@@ -221,12 +229,16 @@ export function MiniBarsView(
                   data-index={i}
                   {...markItem(focus, i)}
                   className={cn(
-                    'relative h-full min-w-0 flex-1',
-                    SLOT[form],
+                    spot === undefined ? ['relative min-w-0 flex-1', SLOT[form]] : 'absolute',
+                    'h-full',
                     dimsOthers && i !== active && 'opacity-40',
                     arrival?.className,
                   )}
-                  style={arrival?.style}
+                  style={
+                    spot === undefined
+                      ? arrival?.style
+                      : { ...arrival?.style, left: `${spot.left}%`, width: `${spot.width}%` }
+                  }
                 >
                   <Mark
                     form={form}
