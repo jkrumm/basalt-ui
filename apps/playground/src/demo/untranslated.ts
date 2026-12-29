@@ -148,3 +148,9 @@ export const FLAT_ROWS = {
   actStop: 'Stop',
   actNext: 'Build it next',
 } as const
+
+/** The rail list's fixture words (`/kit/rail-list`): the data of a demo, not the app's copy. */
+export const RAIL_LIST_HEADING = 'Products'
+export const RAIL_LIST_MORE = 'All 18'
+export const RAIL_LIST_PIN = 'Pin in the rail'
+export const RAIL_LIST_END = 'End the chat'

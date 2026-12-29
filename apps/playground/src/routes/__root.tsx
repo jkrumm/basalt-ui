@@ -28,7 +28,7 @@ import { useConnection } from 'basalt-ui/data'
 import { ConnectionIndicator, OverlayHost, ToastHost } from 'basalt-ui/page'
 import { AppShell, CommandPalette } from 'basalt-ui/shell'
 import { Building2, Globe, Palette } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
 import { BasaltMark, siteAction } from '../demo/brand-link'
 import { groupsOf } from '../demo/catalogues'
@@ -43,6 +43,7 @@ import { PeekLayer } from '../demo/peek-layer'
 import { AUTH_PATHS, signOut, useSession } from '../auth/stub'
 import { ACCENTS } from '../lib/accents'
 import { onPaletteRequest } from '../lib/palette-open'
+import { railListBlock, railListState } from '../demo/rail-list-demo'
 
 type ShellProps = ComponentProps<typeof AppShell>
 
@@ -60,6 +61,8 @@ const TOP_LAYOUT_PATH = '/kit/top-layout'
 
 /** The page with a writing box at its foot: its toasts stand centred above the box. */
 const CHAT_FOOT_PATH = '/kit/chat-foot'
+/** The page that puts a `list` block in the rail (`routes/kit/rail-list.tsx`). */
+const RAIL_LIST_PATH = '/kit/rail-list'
 
 /** The fixture page of the shell's `roomy` spacing (`routes/kit/roomy.tsx`). */
 const ROOMY_PATH = '/kit/roomy'
@@ -122,6 +125,13 @@ function RootLayout() {
   const top = useRouterState({ select: (s) => s.location.pathname === TOP_LAYOUT_PATH })
   const chatFoot = useRouterState({ select: (s) => s.location.pathname === CHAT_FOOT_PATH })
   const roomy = useRouterState({ select: (s) => s.location.pathname === ROOMY_PATH })
+  const railList = useRouterState({ select: (s) => s.location.pathname === RAIL_LIST_PATH })
+  const listState = useSyncExternalStore(
+    railListState.subscribe,
+    railListState.get,
+    railListState.get,
+  )
+  const railBlocks = railList ? { blocks: [railListBlock(listState)] } : {}
   const [paletteOpen, setPaletteOpen] = useState(false)
   // a page that shows how the palette presents itself asks the one palette to open
   useEffect(() => onPaletteRequest(() => setPaletteOpen(true)), [])
@@ -149,7 +159,7 @@ function RootLayout() {
       nav={NAV}
       brand={{ name: BRAND, logo: BasaltMark }}
       badges={BADGES}
-      {...(top && { layout: 'top' as const })}
+      {...(top ? { layout: 'top' as const } : railBlocks)}
       roomy={roomy}
       search={{ onOpen: () => setPaletteOpen(true) }}
       globalActions={globalActions(t)}

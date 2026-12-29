@@ -47,6 +47,10 @@ msgstr "30个推广活动"
 msgid "Updated"
 msgstr "更新时间"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Mixed"
+msgstr "混合"
+
 #: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Section grid"
@@ -764,6 +768,7 @@ msgid "Limited"
 msgstr "有限"
 
 #: src/routes/kit/projects.tsx
+#: src/routes/kit/rail-list.tsx
 msgid "Rows"
 msgstr "行数"
 
@@ -1303,6 +1308,10 @@ msgstr "分区列"
 msgid "Showing {shown} of {total} SLOs"
 msgstr "显示 {total} 个 SLO 中的 {shown} 个"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Signs"
+msgstr "标记"
+
 #: src/routes/kit/projects.tsx
 msgid "Cycle"
 msgstr "周期"
@@ -1346,6 +1355,7 @@ msgid "Billing"
 msgstr "账单"
 
 #: src/routes/kit/frames.tsx
+#: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "安静"
 
@@ -1388,6 +1398,10 @@ msgstr "360 px"
 #: src/routes/kit/prospects.tsx
 msgid "Retail"
 msgstr "零售"
+
+#: src/routes/kit/rail-list.tsx
+msgid "Rail list"
+msgstr "侧栏列表"
 
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
