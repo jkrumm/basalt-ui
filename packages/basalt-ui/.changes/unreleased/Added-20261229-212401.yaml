@@ -1,5 +1,0 @@
-kind: Added
-body: 'A Tauri app from `init --tauri` now ships rules for motion, memory, focus and a narrow window, the desktop checks `e2e/tauri.spec.ts` and `src-tauri/memory-visits.sh`, and a debug `APP_TOUR` that walks its routes.'
-time: 2026-12-29T21:24:01.174618+01:00
-custom:
-    Issues: "12949"

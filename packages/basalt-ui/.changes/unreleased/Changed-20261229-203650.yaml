@@ -1,5 +1,0 @@
-kind: Changed
-body: A flat RowList in a box under 512 px now keeps each row's chart, under its figure, instead of dropping it.
-time: 2026-12-29T20:36:50.748095+01:00
-custom:
-    Issues: "12933"

@@ -1,5 +1,0 @@
-kind: Fixed
-body: On a phone, a control in PageBar's custom tabs slot shows its whole focus ring and is no longer faded at its end.
-time: 2026-12-29T20:17:47.882438+01:00
-custom:
-    Issues: "12931"
