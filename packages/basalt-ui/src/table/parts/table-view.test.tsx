@@ -7,6 +7,7 @@ import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { useEffect } from 'react'
 import type { ReactElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import type { TableState, UseDataTable } from '../contract'
 import { col } from '../core/kinds'
 import { planInputs, RESIZE_MAX_PX, minWidthPx, rowNumberPx } from '../core/plan'
@@ -432,6 +433,20 @@ describe('the view carries them', () => {
 })
 
 describe('the grid look', () => {
+  test('capped text columns split the free width by kind weight, each up to its cap', () => {
+    const c = col<Row>()
+    const columns = [c.entity('name'), c.entity('status'), c.person('team')]
+    // the server markup: happy-dom drops a calc width from the DOM
+    const html = renderToStaticMarkup(
+      <Subject id="shares" options={{ variant: 'grid', columns }} />,
+    )
+    const widths = [...html.matchAll(/<col style="width:([^"]*)"/g)].map((m) => m[1]!)
+    // the pinned name keeps its px; an entity has weight 2, a person 1
+    expect(widths.slice(1).map((w) => w.startsWith('clamp('))).toEqual([true, true])
+    expect(widths[1]).toContain(`* ${2 / 3}`)
+    expect(widths[2]).toContain(`* ${1 / 3}`)
+  })
+
   test('the row-number column fits the largest number as it prints, separator included', () => {
     expect(rowNumberPx('9')).toBe(44)
     expect(rowNumberPx('3,334')).toBe(56)

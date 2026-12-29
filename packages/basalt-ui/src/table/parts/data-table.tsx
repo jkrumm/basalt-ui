@@ -143,11 +143,13 @@ function weight(kind: string): number {
 
 /**
  * `<col>` widths of the plan, one set at every phase. A figure, a date or a mark keeps its planned px.
- * A flexible (text-like) column takes its floor plus its share of the free width (the scroller's
- * width less every floor), up to its kind's cap in the grid look and without one in the reading look, so the
- * table fills its container. A content column's floor is its `minPx`: the free width first gives it back
- * its content width, then is shared; a pinned column of the grid keeps its px, so the
- * offsets of the pinned columns stay sums of known widths. The filler is the one `<col>` without a
+ * A flexible (text-like) column takes its floor plus part of the free width (the scroller's width less
+ * every floor). The free width is spent in order: a content column gets back its content width (its floor
+ * is `minPx`), then every capped column grows to its cap (`capPx`: its longest loaded value in the reading
+ * look), then the rest goes to the column `restColumn` names, else to the uncapped columns by weight, else
+ * to the name column, so the table fills its container and its last column ends at the edge. In the grid
+ * look a column stops at its kind's cap and a pinned column keeps its px, so the offsets of the pinned
+ * columns stay sums of known widths. The filler is the one `<col>` without a
  * width: under `table-layout: fixed` it takes exactly what is left at every tier, so the head
  * surface, the hairlines, a group row and the footer run to the scroller's edge (`table.css`).
  */
@@ -181,23 +183,40 @@ function Columns<T>({ model }: { model: TableModel<T> }): ReactElement {
     tierFloors > 0 && fullAt !== null
       ? ` - clamp(0px, (100cqw - ${fullAt - 1}px) * 1000, ${tierFloors}px)`
       : ''
-  const shares = visible.reduce(
-    (sum, { spec, planned }) => (grows(planned) ? sum + weight(spec.kind) : sum),
-    0,
-  )
+  // What the capped columns still want past their planned width.
+  const wantOf = (planned: PlannedColumn): number =>
+    !grid && grows(planned) && planned.capPx !== null
+      ? Math.max(0, planned.capPx - planned.widthPx)
+      : 0
+  const want = visible.reduce((sum, { planned }) => sum + wantOf(planned), 0)
+  // Who takes what is left after that. In the grid look every growing column has its weighted part, up
+  // to its cap, and the filler the rest.
+  const growing = visible.filter(({ planned }) => grows(planned))
+  const named = growing.filter(({ planned }) => planned.rest)
+  const uncapped = growing.filter(({ planned }) => planned.capPx === null)
+  const identity = growing.filter(({ planned }) => planned.identity)
+  const fallback = identity.length > 0 ? identity : growing.slice(-1)
+  const reading = named.length > 0 ? named : uncapped.length > 0 ? uncapped : fallback
+  const takers = grid ? growing : reading
+  const taking = new Set(takers.map(({ spec }) => spec.id))
+  const shares = takers.reduce((sum, { spec }) => sum + weight(spec.kind), 0)
   const widthOf = (kind: string, planned: PlannedColumn): string => {
-    if (!grows(planned) || shares === 0)
-      return pinnedNameWidth(model, planned) ?? `${floorOf(planned)}px`
-    const share = weight(kind) / shares
+    if (!grows(planned)) return pinnedNameWidth(model, planned) ?? `${floorOf(planned)}px`
+    const share = taking.has(planned.id) ? weight(kind) / shares : 0
     const floor = floorOf(planned)
     const own = planned.widthPx - floor
     const free = `100cqw - ${coreFloors}px${tierStep}`
     const back = own === 0 ? '' : ` + clamp(0px, (${free}) * ${own / give}, ${own}px)`
-    const shared = give === 0 ? `(${free})` : `max(0px, ${free} - ${give}px)`
-    const grown = `calc(${floor}px${back} + ${shared} * ${share})`
-    return planned.capPx === null
-      ? `max(${floor}px, ${grown})`
-      : `clamp(${floor}px, ${grown}, ${planned.capPx}px)`
+    const wanted = wantOf(planned)
+    const reach =
+      wanted === 0 ? '' : ` + clamp(0px, (${free} - ${give}px) * ${wanted / want}, ${wanted}px)`
+    const spent = give + want
+    const left = spent === 0 ? `(${free})` : `max(0px, ${free} - ${spent}px)`
+    const taken = share === 0 ? '' : ` + ${left} * ${share}`
+    const grown = `calc(${floor}px${back}${reach}${taken})`
+    return grid && planned.capPx !== null
+      ? `clamp(${floor}px, ${grown}, ${planned.capPx}px)`
+      : `max(${floor}px, ${grown})`
   }
   return (
     <colgroup>

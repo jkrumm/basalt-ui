@@ -53,6 +53,7 @@ useDataTable<T, const F extends readonly unknown[] = readonly [], C extends read
   contextMenu?: boolean  // Whether a right click, a long press or Shift+F10 on a row, gallery card or board card opens its menu where the pointer is; default true
   columnMenu?: boolean  // Whether a column header opens its menu (sort, filter, move, pin, group, hide); default true
   rowNumbers?: boolean  // A row-number column after the tick: the row's place in the request (it runs on across groups and pages)
+  restColumn?: ColumnIdOf<C>  // The column that takes the width the others leave, in the reading look
   group?: { by: ColumnIdOf<C>; summary?: (rows: readonly T[], box: Box) => ReactNode; fold?: boolean; startClosed?: boolean; }  // The rows grouped by a column, until a reader picks another column or none in a view
   nested?: { parentOf: (row: T) => string | null | undefined; blank?: boolean; startClosed?: boolean; }  // Nested rows (client mode only, never with `group`): each row is drawn under the row `parentOf` names, one level deeper, with the indent and the expander the table draws in its first column; a row whose parent is absent, itself or below it is a root
   rowState?: (row: T) => RowState  // A row that draws apart from the rest, closed to the tone set: `muted` or `error`, with an optional `text` that replaces its value cells (spoken once, wrapped, in a narrow tier)

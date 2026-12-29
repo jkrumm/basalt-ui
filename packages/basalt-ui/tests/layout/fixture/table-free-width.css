@@ -1,0 +1,8 @@
+/* The Tailwind v4 entry of `table-free-width-fixture.tsx`, compiled like a Tailwind consumer. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './table-free-width-fixture.tsx';
+@source '../../../src/ui';
+@source '../../../src/table';
+@source '../../../src/cards';
+@source '../../../src/core';
+@source '../../../src/charts';

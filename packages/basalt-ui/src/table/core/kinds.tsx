@@ -177,7 +177,8 @@ export type EntityOptions<T> = CommonOptions & {
   filter?: 'text'
   /**
    * `'content'` sizes the column to its widest loaded value, name or sub line (floor 18ch, cap
-   * 40ch), instead of a flexible share of what the other columns leave. As the table's identity column
+   * 40ch), instead of a flexible share of what the other columns leave; with free width it grows past the
+   * cap to its longest value, and with no uncapped column beside it takes the rest. As the table's identity column
    * it narrows to 24ch before another column leaves a narrow table. A number is the column's floor
    * in `ch` (default 18, never under its header): it still takes a share of the free width, so a
    * name column in a 350 px card asks for 8 and the columns beside it keep their room.

@@ -13,7 +13,7 @@ type Issue = { id: string; name: string; state: string; project: string }
 const ISSUES: readonly Issue[] = [
   {
     id: 'i1',
-    name: 'Entity title cannot stay one line: the name wraps at container widths of 800 px and up, so a list',
+    name: 'Entity title cannot stay one line: the name wraps at container widths of 800 px and up, so a list of long titles never holds one row height in a table of records',
     state: 'Waiting',
     project: 'basalt-ui',
   },

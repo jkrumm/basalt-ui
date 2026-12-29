@@ -97,8 +97,14 @@ export type PlannedColumn = {
    * value: it shares the free width of its table, from `widthPx` up to `capPx` (the reading look has none, except for a column sized to its content).
    */
   flex: boolean
-  /** The widest a flexible column grows in px (`null`: no cap, or not flexible). The reading look has none, so it fills its container; a column sized to its content keeps its cap. */
+  /**
+   * The widest a flexible column grows in px (`null`: no cap, or not flexible). The reading look has none
+   * except for a column sized to its content, whose cap reaches its longest loaded value, so it ends in an
+   * ellipsis only when the table has no free width left.
+   */
   capPx: number | null
+  /** The column `PlanOptions.restColumn` names: it takes the width the other columns leave. */
+  rest: boolean
   /**
    * Kept by `phone: 'columns'`: the identity, the card's `value`, its first `meta` and the actions.
    * Every other column leaves the phone row and stays in the row's details.
@@ -137,6 +143,8 @@ export type PlanOptions = {
   visibility?: Readonly<Record<string, boolean>>
   /** The widest loaded value in `ch` of each `width: 'content'` column, by id. */
   contentCh?: Readonly<Record<string, number>>
+  /** The column that takes the width the others leave (reading look); a reader's dragged width wins over it. */
+  restColumn?: string
   /** `display.widths`: the px a reader dragged a column to; it wins over the kind and the content width. */
   widths?: Readonly<Record<string, number>>
   /**
@@ -172,6 +180,12 @@ function contentWidth(input: PlanInput, loaded: number | undefined): number | nu
     return widthPx({ ch: Math.max(content.short.minCh, ch), flex: false })
   }
   return widthPx({ ch: Math.min(CONTENT_MAX_CH, Math.max(CONTENT_MIN_CH, ch)), flex: false })
+}
+
+/** The px of the longest loaded value of a column sized to its content; 0 for any other column. */
+function longestPx(input: PlanInput, loaded: number | undefined): number {
+  if (input.content === undefined || input.content.short !== undefined) return 0
+  return widthPx({ ch: Math.max(CONTENT_MIN_CH, Math.ceil(loaded ?? 0)), flex: false })
 }
 
 /** The width the grid look draws a column at: its kind's `gridCh`, never below its own floor. */
@@ -329,6 +343,9 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
   )
   const places = placeCards(inputs, identity, visible)
   const { priorities, demoted } = resolvePriorities(inputs, identity)
+  // A tier that hid the named rest column would leave its width to nobody.
+  const restIndex = grid ? -1 : inputs.findIndex((c) => c.id === options.restColumn)
+  if (priorities[restIndex] === 3) priorities[restIndex] = 2
   if (demoted.length > 0) {
     warn(
       `basalt-ui/table: more than two priority-1 columns; ${demoted.join(', ')} demoted to 2 by declaration order`,
@@ -344,13 +361,19 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
       resized[index] ??
       Math.max(content[index] ?? widthPx(c.width), grid && index !== identity ? gridWidthPx(c) : 0),
   )
+  // The column named to take the rest grows like a text column, whatever its kind.
+  const rest = inputs.map(
+    (c, index) =>
+      !grid && c.id === options.restColumn && resized[index] === null && c.width !== 'icon',
+  )
   // A short text column sized to its values is a category: it keeps that width like a figure.
   const flexible = inputs.map(
     (c, index) =>
-      resized[index] === null &&
-      c.width !== 'icon' &&
-      c.width.flex &&
-      !(content[index] !== null && c.content?.short !== undefined),
+      rest[index] === true ||
+      (resized[index] === null &&
+        c.width !== 'icon' &&
+        c.width.flex &&
+        !(content[index] !== null && c.content?.short !== undefined)),
   )
 
   // A content identity gives way before a column leaves; the grid scrolls sideways instead.
@@ -401,7 +424,7 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
   }
 
   for (let index = inputs.length - 1; core > 800 && index >= 0; index -= 1) {
-    if (priorities[index] !== 2 || !visible[index]) continue
+    if (priorities[index] !== 2 || !visible[index] || index === restIndex) continue
     priorities[index] = 3
     demoted.push(inputs[index]!.id)
     core -= mins[index]!
@@ -442,6 +465,13 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
   // second takes the line below, and a named third waits in the details.
   const stacked = first.length === 2 && tooWide(inputs[first[0]!]!.kind, inputs[first[1]!]!.kind)
   const lines = third === undefined || stacked ? first : [...first, third]
+  const capOf = (c: PlanInput, index: number): number | null => {
+    const sized = c.content !== undefined && c.content.short === undefined
+    if (!flexible[index] || rest[index] || !(grid || sized)) return null
+    const cap = capWidthPx(c, widths[index]!)
+    if (grid || cap === null) return cap
+    return Math.max(cap, longestPx(c, options.contentCh?.[c.id]))
+  }
   const columns = inputs.map((c, index): PlannedColumn => ({
     id: c.id,
     kind: c.kind,
@@ -453,10 +483,8 @@ export function planInputs(declared: readonly PlanInput[], options: PlanOptions 
     widthPx: widths[index]!,
     minPx: mins[index]!,
     flex: flexible[index]!,
-    capPx:
-      flexible[index] && (grid || (c.content !== undefined && c.content.short === undefined))
-        ? capWidthPx(c, widths[index]!)
-        : null,
+    capPx: capOf(c, index),
+    rest: rest[index]!,
     cardDetail: c.cardFirst === true && c.card[0] === 'detail',
     phoneKeep:
       index === identity ||
