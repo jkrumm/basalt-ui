@@ -11,7 +11,7 @@ import { parentsOf } from '../common/nest'
 import { Button } from '../ui/button'
 import { ScrollArea } from '../ui/scroll-area'
 import { Status } from '../ui/status'
-import { CHAIN_SIZE, chainLayout } from './chain-layout'
+import { CHAIN_SIZE, chainLayout, reach } from './chain-layout'
 import { listFocus, rowFocus } from './list-focus'
 import { useFocusHandle } from '../core/focus-handle'
 import { storeOf } from '../core/focus-store'
@@ -187,18 +187,7 @@ function traceOf(
   up: ReadonlyMap<string, readonly string[]>,
   down: ReadonlyMap<string, readonly string[]>,
 ): Set<string> {
-  const seen = new Set([id])
-  for (const links of [up, down]) {
-    const stack = [id]
-    while (stack.length > 0) {
-      for (const next of links.get(stack.pop() ?? '') ?? []) {
-        if (seen.has(next)) continue
-        seen.add(next)
-        stack.push(next)
-      }
-    }
-  }
-  return seen
+  return new Set([...reach(id, up), ...reach(id, down)])
 }
 
 /** The chain zooms from a quarter to twice its size; a drag pans from empty canvas only, a node being a target of its own. */

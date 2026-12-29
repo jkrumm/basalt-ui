@@ -47,6 +47,7 @@
   "CellMeta": "basalt-ui:apps/playground/src/routes/kit/cells.tsx (the channel own cell: a medium with its icon and the market on one line)",
   "CellStack": "basalt-ui:apps/playground/src/routes/kit/cells.tsx (revenue over its change, spend over its share of budget, an account over its meta line)",
   "ChainView": "software-factory:apps/console/src/components/chain/graph.tsx",
+  "OrderGraph": "basalt-ui:apps/playground/src/routes/kit/order.tsx (plans of 5, 17 and 98 steps by what each waits for)",
   "ChartCard": "argo:apps/dashboard/src/features/finance/components/cbbi-panel.tsx",
   "chartCursor": "basalt-ui:apps/playground/src/recipes/stacked-scales.test.tsx",
   "chartLabels": "argo:apps/dashboard/src/features/usage-tracking/drain-chart.tsx",

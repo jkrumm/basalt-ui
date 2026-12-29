@@ -289,3 +289,20 @@ export function chainLayout(
     dropped,
   }
 }
+
+/** The ids reachable from `id` along `links`, itself included. */
+export function reach(
+  id: string,
+  links: ReadonlyMap<string, readonly string[]>,
+): ReadonlySet<string> {
+  const seen = new Set([id])
+  const stack = [id]
+  while (stack.length > 0) {
+    for (const next of links.get(stack.pop() ?? '') ?? []) {
+      if (seen.has(next)) continue
+      seen.add(next)
+      stack.push(next)
+    }
+  }
+  return seen
+}

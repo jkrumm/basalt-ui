@@ -18,6 +18,8 @@ import { cards } from './cards'
 import type { CardsMessages } from './cards'
 import { chain } from './chain'
 import type { ChainMessages } from './chain'
+import { order } from './order'
+import type { OrderMessages } from './order'
 import { common } from './common'
 import type { CommonMessages } from './common'
 import { shell } from './shell'
@@ -83,6 +85,7 @@ export type BasaltMessages = SelectMessages &
   CardsMessages &
   ListsMessages &
   ChainMessages &
+  OrderMessages &
   FlowMessages &
   KanbanMessages &
   SortableMessages &
@@ -115,6 +118,7 @@ export const en: BasaltMessages = {
   ...cards,
   ...lists,
   ...chain,
+  ...order,
   ...flow,
   ...kanban,
   ...sortable,

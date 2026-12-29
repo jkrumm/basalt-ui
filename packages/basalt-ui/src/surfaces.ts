@@ -281,7 +281,7 @@ export const SURFACES = {
     layer: 'ui',
     description:
       // ChainView owns dependency record cards; FlowCanvas owns the editable flow surface.
-      'v3 card composites — StatCard, StatGroup, BarList, EventList, RowList, RelationshipCard, StepRail, FocusReadout, ChainView, Board, FlowCanvas, FlowChecklist, useFlow',
+      'v3 card composites — StatCard, StatGroup, BarList, EventList, RowList, RelationshipCard, StepRail, FocusReadout, ChainView, OrderGraph, Board, FlowCanvas, FlowChecklist, useFlow',
     globs: ['packages/basalt-ui/src/cards/**'],
     forbiddenImports: [],
   },
