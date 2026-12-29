@@ -18,7 +18,10 @@ import { itemsEmpty, resolveFrame } from '../core/phase'
 import type { FrameState } from '../core/phase'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { useStandardActions } from '../core/use-standard-actions'
+import { RetryButton } from '../common/retry-button'
+import { useRetryLabel } from '../core/retry-label'
 import { Avatar } from '../ui/avatar'
+import { Photo } from '../ui/photo'
 import { Button } from '../ui/button'
 import { CardPhase } from '../ui/card'
 import type { RowAct, RowListItem } from './row-list'
@@ -138,37 +141,32 @@ const tracksOf = (items: readonly RowListItem[], size: RowSize): Tracks => ({
 /** The picture, or the words that it could not load and a button that asks for it again. */
 function Picture({ src, name }: { src: string; name: string }): ReactElement {
   const t = useMessages(lists)
-  const tc = useMessages(common)
+  const retry = useRetryLabel()
   // Keyed by the address, so a row that takes another picture starts over.
   const [failed, setFailed] = useState<string | null>(null)
   if (failed === src) {
     return (
       <span
         data-slot="row-list-picture-failed"
-        className="flex h-14 w-23 flex-col items-center justify-center rounded-chip bg-foreground/5 text-xs text-muted-foreground"
+        className="flex h-14 w-23 flex-col items-center justify-center gap-1 rounded-chip bg-foreground/5 text-xs text-muted-foreground"
       >
+        {/* The button is named "Retry" alone, so the words before it say which row. */}
+        <span className="sr-only">{name}: </span>
         {t('lists.pictureFailed')}
-        <span className="relative z-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t('lists.pictureRetry', name)}
-            // A new <img> asks again.
-            onClick={() => setFailed(null)}
-          >
-            {tc('common.retry')}
-          </Button>
+        <span className="relative z-1 flex">
+          {/* A new picture asks again. */}
+          <RetryButton label={retry} onClick={() => setFailed(null)} />
         </span>
       </span>
     )
   }
   return (
-    <img
+    <Photo
       src={src}
       alt=""
-      loading="lazy"
-      onError={() => setFailed(src)}
-      className="h-14 w-23 rounded-chip bg-foreground/5 object-cover object-left-top"
+      fallback="none"
+      onFail={() => setFailed(src)}
+      className="h-14 w-23 rounded-chip bg-foreground/5 [&_img]:object-left-top"
     />
   )
 }
