@@ -157,6 +157,28 @@ describe('QuestionCard', () => {
     expect(own().value).toBe('tomorrow')
   })
 
+  test('a draft the app keeps per matter survives unmounting and mounting the card', () => {
+    const drafts = new Map<string, string>()
+    const sent: QuestionAnswer[] = []
+    const kept = (matterId: string) =>
+      card(sent, {
+        matterId,
+        defaultOwnText: drafts.get(matterId),
+        onDraftChange: (text) => void drafts.set(matterId, text),
+      })
+    const own = (ui: ReturnType<typeof render>) =>
+      ui.getByRole('textbox', { name: 'In your own words' }) as HTMLInputElement
+    const first = render(kept('one'))
+    fireEvent.input(own(first), { target: { value: 'tomorrow' } })
+    first.rerender(kept('two'))
+    expect(own(first).value).toBe('')
+    first.unmount()
+    const again = render(kept('one'))
+    expect(own(again).value).toBe('tomorrow')
+    key('Enter')
+    expect(sent).toEqual([{ text: 'tomorrow' }])
+  })
+
   test('an untouched card follows a moved proposal, a pick stays with its answer', () => {
     const sent: QuestionAnswer[] = []
     const named = { matterId: 'one' }

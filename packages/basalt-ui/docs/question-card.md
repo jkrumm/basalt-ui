@@ -14,12 +14,13 @@ One question to a person: who asks, one matter, two to four answers with the pro
 their own words, and what happens without an answer. It takes the full width it is given, so it
 can stand docked over a composer. While it is open, keys 1 to 4 pick an answer and Enter sends
 it, from inside the card, or with nothing focused while it is the only open card. Several matters are stepped through; the
-pick and the typed words reset when the matter changes.
+pick and the typed words reset when the matter changes. The card keeps the words only while it is
+mounted: an app that unmounts it keeps them with `onDraftChange` and `defaultOwnText`.
 
 ## Signature
 
 ```ts
-QuestionCard({ who, matterId, question, why, answers, proposed, ownWords, unanswered, step, answered, onAnswer, onLater, className, }: QuestionCardProps): ReactElement
+QuestionCard({ who, matterId, question, why, answers, proposed, ownWords, defaultOwnText, onDraftChange, unanswered, step, answered, onAnswer, onLater, className, }: QuestionCardProps): ReactElement
   who: string  // Who asks, as a sentence (`Mail in daily use asks`)
   matterId?: string  // Names the matter where one card steps through several: a new name starts from its own proposal with empty words
   question: string  // The one matter, in one sentence
@@ -27,6 +28,8 @@ QuestionCard({ who, matterId, question, why, answers, proposed, ownWords, unansw
   answers: readonly { value: string; label: string; }[]  // Two to four answers
   proposed: string  // The `value` of the answer the asker proposes: marked, and chosen until the person picks
   ownWords?: boolean  // A last row for the person's own words
+  defaultOwnText?: string  // The own words the matter starts with, read when the card mounts or the matter changes
+  onDraftChange?: ((text: string) => void)  // The own words after every keystroke, so an app keeps the draft per `matterId` and gives it back as `defaultOwnText`; drop it once the answer has arrived
   unanswered?: string  // What happens without an answer (`No answer: after 12 hours`)
   step?: { current: number; total: number; onStep: (next: number) => void; }  // Several matters at once: this is number `current` of `total`, and the arrows ask for another
   answered?: string  // Set once answered: the card becomes one thin line, the question and this answer
