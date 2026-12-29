@@ -84,6 +84,9 @@ createRoot(container).render(
     <div data-testid="acts" style={{ maxWidth: 640 }}>
       <RowList size={72} label="Yours" items={ACTS} />
     </div>
+    <div data-testid="narrow-chart" style={{ width: 480 }}>
+      <RowList size={48} label="Narrow" items={SHOWN.slice(0, 1)} />
+    </div>
     <div data-testid="mixed" style={{ width: 900 }}>
       <RowList
         size={32}

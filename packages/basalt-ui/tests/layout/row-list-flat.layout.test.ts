@@ -96,6 +96,26 @@ layout('a flat list under the pointer and the keys', () => {
   })
 })
 
+layout('a flat row in a box under 512 px', () => {
+  test('keeps its chart under the figure, inside the row', async () => {
+    const page = await open()
+    const got = await page.raw.evaluate(() => {
+      const row = document.querySelector('[data-testid="narrow-chart"] [data-slot="row-list-row"]')!
+      const box = (selector: string) => row.querySelector(selector)!.getBoundingClientRect()
+      return {
+        row: row.getBoundingClientRect(),
+        meter: box('[data-slot="row-list-chart"] [data-name="meter"]'),
+        value: box('[data-slot="row-list-value"]'),
+      }
+    })
+    expect(got.row.height).toBe(48)
+    expect(got.meter.width).toBeGreaterThanOrEqual(48)
+    expect(got.meter.top).toBeGreaterThanOrEqual(got.value.bottom - 4)
+    expect(got.meter.bottom).toBeLessThanOrEqual(got.row.bottom)
+    expect(Math.round(got.meter.right)).toBe(Math.round(got.value.right))
+  })
+})
+
 layout('a flat list keeps its places', () => {
   test('a button moves no column, and a group head holds its room while loading', async () => {
     const page = await open()

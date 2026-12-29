@@ -561,7 +561,8 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * its usual value, a bare `Meter` with a `target`. A row's `actions` also open from a "..." button on
  * hover and focus, in 28 px kept free at the right end. `groups` puts heads
  * with a count and a fold over runs of rows, J, K and the arrows move between the rows, and in a box
- * under 512 px the columns join the second line. A row takes `act` and `secondAct` buttons with an
+ * under 512 px `place`, `seat` and `actNote` join the second line and the `chart` stands under the
+ * `value` (56 px wide, the value's own track). A row takes `act` and `secondAct` buttons with an
  * `actNote` before them, an area `below` it that stays inside it, and `data-*` attributes in `data`;
  * with `href` and `onClick` it stays a link whose clicks `onClick` hears. A flat row draws no `status`, `meta`, `valueDetail`,
  * `valueTooltip`, `indent`, `labelLines` or `detailLines`. The loading state draws `bodyRows` rows of the
