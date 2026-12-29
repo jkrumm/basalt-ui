@@ -76,7 +76,8 @@ bun run check
 ```
 
 If your components use Tailwind's default class names or shadcn's, import `basalt-ui/bridge.css`
-directly after `basalt-ui/tailwind.css`.
+directly after `basalt-ui/tailwind.css`, and after `shadcn/tailwind.css` when you import that: a later
+`@custom-variant` wins, so the bridge's `data-selected` variant must come last.
 
 ## tokens
 
