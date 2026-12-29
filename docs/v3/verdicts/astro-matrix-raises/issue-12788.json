@@ -1,0 +1,13 @@
+{
+  "reason": "PageBar link tabs and the band under a page head (Issue 12788, for the software-factory Console): the classes add about 0.3 KB gzip to the sheet the card and toast parts share; static HTML stays 0 B of JavaScript",
+  "by": {
+    "bar-list.css": 3219,
+    "chain-view.css": 3219,
+    "data-panel.css": 3219,
+    "event-list.css": 3219,
+    "kanban-card.css": 3219,
+    "row-list.css": 3219,
+    "step-rail.css": 3219,
+    "toast-host.css": 3080
+  }
+}
