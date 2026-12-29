@@ -165,6 +165,18 @@ export const FLAT_ROWS = {
   empty: 'Nothing is yours.',
   actStop: 'Stop',
   actNext: 'Build it next',
+  slotsList: 'Waiting for you',
+  question: 'Ship the new filter today?',
+  yes: 'Yes',
+  later: 'Later',
+  words: 'Your words',
+  wordsHint: 'Why, if you like',
+  queued: 'Search finds a sender',
+  behind: 'behind 1 landing',
+  undo: 'Undo',
+  look: 'Look',
+  broken72: 'A picture that could not load',
+  opens: 'Opens beside the list',
 } as const
 
 /** The rail list's fixture words (`/kit/rail-list`): the data of a demo, not the app's copy. */
