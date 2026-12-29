@@ -18,7 +18,7 @@ The Astro integration of the `site` profile. Put it after `react()`; do not also
 ```ts
 basaltAstro(options?: BasaltAstroOptions): BasaltAstroIntegration
   scheme?: ThemeScriptOptions  // Scheme options (`basalt-ui/theme-script`): the boot script reads and the theme switch writes the same key, attribute and cookie
-  fonts?: boolean | BasaltFontsOptions  // Register basalt's faces with the Astro Fonts API (Fontsource provider)
+  fonts?: boolean | BasaltFontsOptions  // Register basalt's faces with the Astro Fonts API, from the installed `@fontsource-variable` packages
   sources?: boolean  // Write `.basalt/sources.css` and inject it on every page in place of `basalt-ui/static.css`
   markdown?: SiteMdxLabels  // Give plain `.md` content the parts an `.mdx` page gets from `siteMdxComponents`: a copy button on each code block, an anchor on each `h2`-`h4` and a scroller around each table
   speculation?: false | "prefetch" | { prefetch: { exclude?: readonly string[]; }; }  // Prefetch same-origin document links: the build writes `speculationrules.json` and logs the `Speculation-Rules` header the host must send with each document

@@ -37,6 +37,12 @@ const APP_MAY_IMPORT: Readonly<Record<string, string>> = {
   'pdfjs-dist': 'DocumentViewer takes the URL of the worker module, which the app imports',
   'class-variance-authority': 'an app and every ejected primitive write cva variants',
   'eventsource-parser': 'a plain parser with no basalt part around it for app code',
+  '@fontsource-variable/hubot-sans':
+    'one of the three faces, which `basaltAstro()` reads and `fonts.css` is copied from; an app takes the faces through those',
+  '@fontsource-variable/jetbrains-mono':
+    'one of the three faces, which `basaltAstro()` reads and `fonts.css` is copied from; an app takes the faces through those',
+  '@fontsource-variable/nunito-sans':
+    'one of the three faces, which `basaltAstro()` reads and `fonts.css` is copied from; an app takes the faces through those',
   yaml: 'a plain parser the CLI reads pnpm-workspace.yaml with; no basalt part wraps it for app code',
 }
 
