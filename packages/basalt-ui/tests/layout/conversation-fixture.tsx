@@ -106,6 +106,17 @@ const conv = {
     set()
   },
   place: () => place,
+  /** 24 exchanges before it opens, the sixth answer far taller than the view. */
+  tall: () => {
+    items = Array.from({ length: 48 }, (_, n) => make(n))
+    items[11] = {
+      ...items[11]!,
+      text: Array.from({ length: 60 }, (_, i) => `Paragraph ${i}. ${prose(i).slice(0, 80)}`).join(
+        '\n\n',
+      ),
+    }
+    set()
+  },
   clear: () => {
     items = []
     set()

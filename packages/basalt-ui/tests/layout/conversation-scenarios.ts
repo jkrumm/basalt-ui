@@ -173,6 +173,21 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     await page.close()
   }, 120_000)
 
+  test('the scroll height holds on the way up past an answer that was never in view', async () => {
+    const page = await open()
+    await act(page, 'tall')
+    await act(page, 'open')
+    await filled(page, 48)
+    await settle(page)
+    const height = (): Promise<number> => page.$eval(SCROLLER, (el) => el.scrollHeight)
+    const first = await height()
+    for (let i = 0; i < 100 && (await page.$eval(SCROLLER, (el) => el.scrollTop)) > 0; i += 1) {
+      await scrollBy(page, -300)
+      expect(Math.abs((await height()) - first)).toBeLessThanOrEqual(first * 0.1)
+    }
+    await page.close()
+  }, 120_000)
+
   test('after a send the message stands near the top and the answer grows below it', async () => {
     const page = await ready()
     await act(page, 'send', 'What runs out first?')
@@ -259,11 +274,11 @@ export function conversationScenarios(open: () => Promise<Page>, engine: string)
     expect(Math.abs((await marked(page)) - at)).toBeLessThanOrEqual(1)
     // Something above grows without React knowing, as a loading picture does.
     await page.$eval(SCROLLER, (el) => {
-      const line = (window as unknown as { line: Element }).line
-      const row = line.closest('[data-message-id]')!
-      // Into the message above, and into this one only where its top is already out of view.
-      const out = row.getBoundingClientRect().top < el.getBoundingClientRect().top
-      for (const target of [row.previousElementSibling!, ...(out ? [row] : [])]) {
+      // Into the two messages whose tops are already out of view, the one cut by the edge included.
+      const above = [...el.querySelectorAll('[data-message-id]')].filter(
+        (row) => row.getBoundingClientRect().top < el.getBoundingClientRect().top,
+      )
+      for (const target of above.slice(-2)) {
         const picture = document.createElement('div')
         picture.style.height = '180px'
         picture.style.flexShrink = '0'

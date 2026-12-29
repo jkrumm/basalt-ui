@@ -40,6 +40,7 @@ export const PART_VARS: readonly string[] = [
   '--basalt-light-x',
   '--basalt-light-y',
   '--basalt-lightbox-thumb',
+  '--basalt-message-size',
   '--basalt-page-bar-h',
   '--basalt-page-gap',
   '--basalt-page-gutter',

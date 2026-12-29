@@ -1,7 +1,7 @@
 /**
  * `Conversation`: the scroller around the messages of a chat. Plain DOM and no virtual list: every
- * message is in the document, so find in page and text marking work, and a message out of view
- * costs no layout (`content-visibility: auto` with a remembered size).
+ * message is in the document, so find in page and text marking work. A row is laid out once; once
+ * out of view it costs no layout (`content-visibility: auto`) and counts with the height it had.
  *
  * It stands one of three ways. At the end it follows what arrives. After the person's own send his
  * message goes near the top and the answer grows below it. Scrolled anywhere else it stays still,
@@ -29,6 +29,7 @@ import {
   gapOf,
   firstRow,
   holdAt,
+  skipWhenOut,
   rowId,
   rowOf,
 } from './conversation-scroll'
@@ -97,10 +98,13 @@ type RowProps<T> = {
 }
 
 function Row<T extends ConversationItem>({ item, streaming, render }: RowProps<T>): ReactElement {
+  const row = useRef<HTMLLIElement>(null)
+  useEffect(() => skipWhenOut(row.current!), [])
   return (
     <li
+      ref={row}
       {...{ [ROW_ID]: item.id }}
-      className="flex min-w-0 flex-col px-3 py-3 [contain-intrinsic-size:auto_6rem] [content-visibility:auto]"
+      className="flex min-w-0 flex-col px-3 py-3 [contain-intrinsic-size:auto_var(--basalt-message-size,6rem)] data-sized:[content-visibility:auto]"
     >
       {render(item as T & ConversationItem, { streaming })}
     </li>

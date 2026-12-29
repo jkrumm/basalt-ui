@@ -123,6 +123,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-line',
   '--basalt-line2',
   '--basalt-measure',
+  '--basalt-message-size',
   '--basalt-muted',
   '--basalt-neutral',
   '--basalt-on-accent',
