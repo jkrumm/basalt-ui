@@ -3,7 +3,8 @@
  * half of a row as a band, its median as a line with the figure over it. A row of fewer than five values
  * is its dots alone. The dots are spread a little across the band's height, the same way on every draw,
  * so a dense row reads as a density. Built like `IntervalTrack`: its own definition on `core/compile` and
- * the host, because `CartesianChart` has no band y. Past 2,000 dots they paint on the canvas.
+ * the host, because `CartesianChart` has no band y. Past 2,000 dots they paint on the canvas. A dot is
+ * chosen by `selection` and offers `actions`.
  */
 import { dot } from '@tanstack/charts/dot'
 import { decorative } from '@tanstack/charts/mark/decorative'
@@ -12,9 +13,12 @@ import { ruleX } from '@tanstack/charts/rule'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import { text } from '@tanstack/charts/text'
 import type { ChartBuildContext, ChartPoint, StoredChartSpec } from '@tanstack/charts/types/core'
-import { useId, useMemo } from 'react'
+import { lazy, Suspense, useId, useMemo, useRef } from 'react'
 import type { ReactElement } from 'react'
 import type { BasaltProps } from '../../common/props'
+import type { Action } from '../../core/action'
+import type { ContextPoint } from '../../core/context-trigger'
+import type { PointMenu as PointMenuOf } from '../../core/point-menu'
 import { reportOnce } from '../../common/validate'
 import type { FocusSource } from '../../core/focus-store'
 import type { Empty } from '../../core/phase'
@@ -25,7 +29,7 @@ import { BASALT } from '../../tokens'
 import { resolveContainerClass } from '../../tokens/size-classes'
 import { HEIGHT_MIN } from '../box'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
-import type { ChartName } from '../contract'
+import type { ChartName, ChartSelection } from '../contract'
 import { engineRow, xGuide } from '../core/compile'
 import type { CartesianDefinition } from '../core/compile'
 import { engineTooltip } from '../core/cursor'
@@ -33,6 +37,7 @@ import { cardPortal } from '../core/portal'
 import { scaleLog, xScaleFor } from '../core/scales'
 import { CHART_THEME, CV, GRID_LINE } from '../core/theme'
 import { useFocusHandle } from '../focus'
+import type { ScenePoint } from '../host'
 import type { ChartTooltipRow, ResponsiveChartHeight } from '../types'
 import { toChartState } from './cartesian-adapt'
 import { fitLabel, slackWidth } from './interval-layout'
@@ -74,9 +79,26 @@ export type StripsProps<D> = BasaltProps &
       | undefined
     /**
      * `useChartFocus(data, …)`: pointing at a dot or stepping with the arrow keys focuses it and it takes a
-     * ring. The chart stays one tab stop.
+     * ring. The chart stays one tab stop. With `pinBy` a click on a dot and Enter pin it.
      */
     focus?: FocusSource<D> | undefined
+    /**
+     * A click, a tap and Enter propose the dot under the pointer or focus, a click on blank ground
+     * `null`; the selected dot takes a ring in the brand color. To open a dot, keep `selected` at
+     * `null` and open what `onSelect` hands over.
+     */
+    selection?: ChartSelection<D> | undefined
+    /**
+     * What a dot offers, in a menu on a right click, a long press and Shift+F10: the same list a
+     * `DataTable` takes as `rowActions`. An action with `confirm` runs only under an
+     * `ActionRunScope`.
+     */
+    actions?: readonly Action<D>[] | undefined
+    /**
+     * Whether a row draws its middle half and median. `false`, or a function answering `false` for a
+     * row, leaves the dots alone: a row that pools several groups has no one median. Default `true`.
+     */
+    stats?: boolean | ((row: string) => boolean) | undefined
     /** A fixed height, or `'fill'` (a `ChartCard` box) to take the parent's. Default: by row count. */
     height?: number | ResponsiveChartHeight | 'fill' | undefined
     /** The load state, as on every data part: a `Phase` or a query result. */
@@ -108,6 +130,11 @@ const ROW_LABEL_SHARE = 0.3
 const AIR = 8
 /** How near a pointer must be to a dot to name it, px. */
 const REACH = 12
+const SELECT_PX = 2
+/** The dot menu, loaded for a chart that was given actions. */
+const PointMenu = lazy(() =>
+  import('../../core/point-menu').then((m) => ({ default: m.PointMenu })),
+) as typeof PointMenuOf
 const TICKS = { micro: 2, narrow: 3, regular: 5, wide: 8 } as const
 /** The golden ratio's fraction: successive dots land far apart across the band. */
 const GOLDEN = 0.618_033_988_75
@@ -188,6 +215,9 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
     rowEnd,
     tooltip,
     focus: focusSource,
+    selection,
+    actions,
+    stats: showStats = true,
     height,
     phase,
     empty,
@@ -200,6 +230,10 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
   const chartId = useId()
   const { locale } = useIntl()
   const focused = focus?.datum ?? null
+  const selected = selection?.selected ?? null
+  // The engine's own reading of the pointer (and of its keys, without a `focus`), and the dots as drawn.
+  const hovered = useRef<D | null>(null)
+  const points = useRef<readonly ScenePoint[]>([])
   const ownsKeys = focus !== undefined
   const log = scale === 'log'
   const showTooltip = tooltip !== false
@@ -223,11 +257,38 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
       seen[row] = k + 1
       return [{ id, d, datum: d, row, start: v, y: ((k * GOLDEN + 0.5) % 1) - 0.5 }]
     })
-    const stats = rows.map((_, r): StripStats | null =>
-      stripStats(dots.flatMap((p) => (p.row === r ? [p.start] : []))),
+    const stats = rows.map((row, r): StripStats | null =>
+      (typeof showStats === 'function' ? showStats(row) : showStats)
+        ? stripStats(dots.flatMap((p) => (p.row === r ? [p.start] : [])))
+        : null,
     )
     return { dots, stats }
-  }, [data, rows, getRow, getValue, log])
+  }, [data, rows, getRow, getValue, log, showStats])
+
+  /** A dot chosen (a click, a tap, Enter): the focus pins it where it pins, the app is told. */
+  const select = (d: D | null): void => {
+    if (d !== null && focus !== undefined) {
+      const index = focus.items.indexOf(d)
+      // `pin` does nothing on a focus with no `pinBy`.
+      if (index >= 0) focus.pin(focus.pinned === index ? null : index)
+    }
+    selection?.onSelect(d)
+  }
+  /** The datum of the dot at a viewport point, or of the focused dot for a key (`at` is `null`). */
+  const dotAt = (at: ContextPoint | null, host: Element): D | null => {
+    if (at === null) return focused ?? hovered.current
+    const box = host.querySelector('.basalt-chart')?.getBoundingClientRect()
+    if (box === undefined) return null
+    let best: D | null = null
+    let near = REACH
+    for (const p of points.current) {
+      const distance = Math.hypot(p.x - (at.x - box.left), p.y - (at.y - box.top))
+      if (distance > near) continue
+      near = distance
+      best = (p.datum as Dot<D>).d
+    }
+    return best
+  }
 
   const canvas = useCanvasPaint(wantsCanvas('auto', model.dots.length))
   const fill = height === 'fill'
@@ -344,6 +405,7 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
           })
         const all = dotMark(dots, 'dots', DOT_R, false)
         const held = focused === null ? [] : dots.filter((p) => p.d === focused)
+        const picked = selected === null ? [] : dots.filter((p) => p.d === selected)
         const marks = [
           decorative(
             ruleX(ticks as number[], {
@@ -359,6 +421,22 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
           canvas === undefined ? all : onCanvas(all, canvas),
           decorative(rect(medians, { id: 'median', ...AT_BOX, fill: CV.ink, inset: 0 })),
           ...(held.length > 0 ? [decorative(dotMark(held, 'dot:focused', FOCUS_R, true))] : []),
+          ...(picked.length > 0
+            ? [
+                decorative(
+                  dot(picked, {
+                    id: 'selection',
+                    x: (p: Dot<D>) => p.start,
+                    y: (p: Dot<D>) => centre(p.row) + p.y * spread,
+                    key: (p: Dot<D>) => p.id,
+                    r: FOCUS_R + SELECT_PX / 2,
+                    fill: 'none',
+                    stroke: CV.brand,
+                    strokeWidth: SELECT_PX,
+                  }),
+                ),
+              ]
+            : []),
           decorative(
             text(figures, {
               id: 'median-figures',
@@ -431,6 +509,7 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
     showTooltip,
     tooltipRows,
     focused,
+    selected,
     ownsKeys,
     canvas,
     locale,
@@ -452,12 +531,33 @@ export function Strips<D>(props: StripsProps<D>): ReactElement {
         height={engineHeight}
         chartId={chartId}
         focus={focus}
-        onKey={(key, index) =>
-          stepTrack(model.dots, key, index === null ? undefined : focus?.items[index], (d) =>
-            (focus?.items ?? []).indexOf(d),
-          )
-        }
+        onHover={(datum) => {
+          hovered.current = (datum as Dot<D> | null)?.d ?? null
+        }}
+        {...((selection !== undefined || focus !== undefined) && {
+          onSelectDatum: (datum: unknown) => select((datum as Dot<D> | null)?.d ?? null),
+        })}
+        {...(actions !== undefined && {
+          onPoints: (next: readonly ScenePoint[]) => {
+            points.current = next
+          },
+        })}
+        onKey={(key, index) => {
+          const at = index === null ? undefined : focus?.items[index]
+          // The wrapper owns the keys, so Enter chooses the focused dot here.
+          if (key === 'Enter') {
+            if (at === undefined) return undefined
+            select(at)
+            return index
+          }
+          return stepTrack(model.dots, key, at, (d) => (focus?.items ?? []).indexOf(d))
+        }}
       />
+      {actions !== undefined && (
+        <Suspense fallback={null}>
+          <PointMenu actions={actions} recordAt={dotAt} />
+        </Suspense>
+      )}
     </RowRoot>
   )
 }

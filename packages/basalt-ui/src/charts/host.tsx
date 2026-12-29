@@ -42,6 +42,9 @@ import { RichTooltipBody } from './tooltip-body'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
 
+/** A drawn point of the scene: its place and the engine's datum for it. */
+export type ScenePoint = { x: number; y: number; datum: unknown }
+
 export type ChartEngineProps = {
   definition: CartesianDefinition
   ariaLabel: string
@@ -60,6 +63,10 @@ export type ChartEngineProps = {
   onPlotLeft?: ((left: number) => void) | undefined
   /** The engine's focused point (pointer or arrow keys) as its datum; `null` when it leaves. */
   onFocusDatum?: ((datum: unknown) => void) | undefined
+  /** A click, a tap or the engine's Enter: the datum of the point in reach, `null` for none. */
+  onSelectDatum?: ((datum: unknown) => void) | undefined
+  /** Told the drawn points after every layout, in the chart box's px: what a press on the box is on. */
+  onPoints?: ((points: readonly ScenePoint[]) => void) | undefined
   /** Told the plot's place in the box after every layout, px. */
   onFrame?: ((plot: ChartBounds) => void) | undefined
   /**
@@ -190,6 +197,8 @@ export function ChartEngine({
   onPlot,
   onPlotLeft,
   onFocusDatum,
+  onSelectDatum,
+  onPoints,
   onFrame,
   overlay,
   onSize,
@@ -217,9 +226,11 @@ export function ChartEngine({
   // Stable, so the engine does not re-register its render hook on every chart render.
   const onRender = useMemo<ChartCommon['onRender']>(
     () =>
-      onPlot &&
+      (onPlot || onPoints) &&
       ((context) => {
         scene.current = context.scene.points
+        onPoints?.(context.scene.points)
+        if (!onPlot) return
         const sizes = plotSizesOf(context.scene)
         recordPlots(definition, sizes, drawnXAxisOf(context.scene))
         if (readsPlot(definition)) onPlot(sizes)
@@ -228,7 +239,7 @@ export function ChartEngine({
         onFrame?.(context.scene.chart)
         onSize?.(`${context.scene.width}x${context.scene.height}`)
       }),
-    [onPlot, onPlotLeft, onFrame, onSize, definition, scene],
+    [onPlot, onPoints, onPlotLeft, onFrame, onSize, definition, scene],
   )
   const enclosing = useServerFrame()
   const frame = stated ?? enclosing
@@ -248,6 +259,9 @@ export function ChartEngine({
     ...(onRender && { onRender }),
     ...(onFocusDatum && {
       onFocusChange: (point: { datum: unknown } | null) => onFocusDatum(point?.datum ?? null),
+    }),
+    ...(onSelectDatum && {
+      onSelect: (point: { datum: unknown } | null) => onSelectDatum(point?.datum ?? null),
     }),
     ...(isRich(definition) && { renderTooltipBody: richBody }),
     style: {

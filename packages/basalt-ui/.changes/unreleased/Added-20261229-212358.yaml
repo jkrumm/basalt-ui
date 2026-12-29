@@ -1,0 +1,5 @@
+kind: Added
+body: Dots in a Strips chart can now be opened. selection hands over a dot on click, tap or Enter (and pins it on a focus with pinBy), actions gives it a menu on right click, long press or Shift+F10, and stats draws a row with its dots alone.
+time: 2026-12-29T21:23:58.595888+01:00
+custom:
+    Issues: "12954"
