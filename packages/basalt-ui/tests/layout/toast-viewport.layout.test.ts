@@ -153,6 +153,28 @@ layout('toast viewport', () => {
         expect(await page.count('[data-slot="toast"]')).toBe(1)
       })
 
+      test('a centred stack stands in the middle and above a composer at the foot', async () => {
+        const page = await open(viewport)
+        await press(page, 'tv-center')
+        await press(page, 'tv-success')
+        await page.raw.waitForSelector('[data-slot="composer"]')
+        await page.settle()
+        const info = await page.raw.evaluate(() => {
+          const composer = document.querySelector('[data-slot="composer"]')!.getBoundingClientRect()
+          const boxes = [...document.querySelectorAll('[data-slot="toast"]')].map((el) =>
+            el.getBoundingClientRect(),
+          )
+          return {
+            composerTop: composer.top,
+            bottom: Math.max(...boxes.map((b) => b.bottom)),
+            middle: (boxes[0]!.left + boxes[0]!.right) / 2,
+            width: window.innerWidth,
+          }
+        })
+        expect(info.bottom).toBeLessThanOrEqual(info.composerTop)
+        expect(Math.abs(info.middle - info.width / 2)).toBeLessThanOrEqual(1)
+      })
+
       test('adding, replacing and closing toasts shift no layout (CLS)', async () => {
         const page = await open(viewport)
         await page.raw.evaluate(() => {

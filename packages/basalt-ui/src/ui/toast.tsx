@@ -19,13 +19,24 @@ import { buttonVariants } from './button'
  * The `ToastViewport` cva table: the fixed stack in the bottom-right corner (full width on a
  * phone), lifted above the shell's section bar by `--basalt-phone-bar-h` (0 without one). It sits
  * in the top layer, over every popup and dialog (`z-toast` orders it where there is no top layer).
- * No axes.
+ * `position` `bottom-center` centres it, and clears `--basalt-toast-foot`, the height `ToastHost` measures
+ * for a composer at the foot.
  *
  * @example
- * toastViewportVariants()
+ * toastViewportVariants({ position: 'bottom-center' })
  */
 export const toastViewportVariants = cva(
-  'fixed right-4 bottom-[calc(--spacing(4)+var(--basalt-phone-bar-h,0px))] z-toast h-0 w-[calc(100%-2rem)] max-w-sm outline-none',
+  'fixed z-toast h-0 w-[calc(100%-2rem)] max-w-sm outline-none',
+  {
+    variants: {
+      position: {
+        'bottom-right': 'right-4 bottom-[calc(--spacing(4)+var(--basalt-phone-bar-h,0px))]',
+        'bottom-center':
+          'inset-x-0 mx-auto bottom-[max(calc(--spacing(4)+var(--basalt-phone-bar-h,0px)),calc(var(--basalt-toast-foot,0px)+--spacing(3)))]',
+      },
+    },
+    defaultVariants: { position: 'bottom-right' },
+  },
 )
 
 /**
@@ -69,7 +80,8 @@ type Layout<P> = Omit<P, 'className'> & {
   className?: string
 }
 
-export type ToastViewportProps = Layout<ComponentProps<typeof SdkToastRegion>>
+export type ToastViewportProps = Layout<ComponentProps<typeof SdkToastRegion>> &
+  VariantProps<typeof toastViewportVariants>
 export type ToastProps = Layout<ComponentProps<typeof SdkToast>> &
   VariantProps<typeof toastVariants> & {
     /** The toast the viewport's render function hands over. The viewport provides it already. */
@@ -87,7 +99,7 @@ export type ToastCloseProps = Layout<ComponentProps<typeof SdkToastClose>>
  * @example
  * <ToastViewport toaster={toaster}>{(toast) => <Toast toast={toast}><ToastTitle /></Toast>}</ToastViewport>
  */
-export function ToastViewport({ className, ...props }: ToastViewportProps): ReactElement {
+export function ToastViewport({ position, className, ...props }: ToastViewportProps): ReactElement {
   const t = useMessages(dialogs, common)
   return (
     <SdkToastRegion
@@ -98,7 +110,8 @@ export function ToastViewport({ className, ...props }: ToastViewportProps): Reac
       aria-relevant="removals"
       {...props}
       data-name="toast-viewport"
-      className={cn(toastViewportVariants(), className)}
+      // `??`: cva reads an explicit `null` as no class at all, not as the default.
+      className={cn(toastViewportVariants({ position: position ?? 'bottom-right' }), className)}
     />
   )
 }

@@ -21,6 +21,26 @@ const view = (patch: Partial<ConnectionView> = {}): ConnectionView => ({
 const glyph = () => document.querySelector('[data-glyph]')?.getAttribute('data-glyph')
 const trigger = () => document.querySelector('[data-trigger]') as HTMLElement
 
+describe('acts', () => {
+  test('the popover offers the acts, and running one closes it', async () => {
+    let runs = 0
+    render(
+      <ConnectionIndicator
+        connection={view()}
+        acts={[{ label: 'Read again', run: () => (runs += 1) }]}
+      />,
+    )
+    await act(async () => {
+      fireEvent.click(trigger())
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Read again' }))
+    })
+    expect(runs).toBe(1)
+    expect(screen.queryByRole('button', { name: 'Read again' })).toBeNull()
+  })
+})
+
 describe('state', () => {
   test.each([
     [{ state: 'live', stream: 'live' }, 'Live', 'dot'],

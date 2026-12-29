@@ -12,13 +12,16 @@ type Called = {
   value?: string
   defaultValue?: string
   disabled?: boolean
-  options: readonly { value: string; label: string; disabled?: boolean }[]
+  variant?: 'track' | 'chips'
+  options: readonly { value: string; label: string; count?: number | string; disabled?: boolean }[]
 }
 
 export const requires = (
   c: Called,
-): Pick<SegmentedProps, 'size' | 'multiple' | 'value' | 'defaultValue' | 'disabled' | 'options'> =>
-  c
+): Pick<
+  SegmentedProps,
+  'size' | 'variant' | 'multiple' | 'value' | 'defaultValue' | 'disabled' | 'options'
+> => c
 
 // basalt:guard closed
 // @ts-expect-error a size outside the union is a type error

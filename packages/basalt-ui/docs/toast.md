@@ -21,8 +21,9 @@ while a modal dialog is open. Named by the `toast.viewport` message; `children` 
 toast. The app-level `ToastHost` owns the toaster that `notify` feeds.
 
 ```ts
-ToastViewport({ className, ...props }: ToastViewportProps): ReactElement
+ToastViewport({ position, className, ...props }: ToastViewportProps): ReactElement
   className?: string  // Layout only (`mt-2`)
+  position?: "bottom-right" | "bottom-center" | null
 ```
 
 ### `Toast`
@@ -66,7 +67,7 @@ ToastClose({ className, children, ...props }: ToastCloseProps): ReactElement
 
 Part `toast-viewport`.
 
-No variant axes.
+- `position`: `bottom-right`, `bottom-center` (default `bottom-right`)
 
 ## `toastVariants`
 

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { dialogs } from '../core/messages/dialogs'
 import { useMessages } from '../core/messages/use-messages'
+import { watchFoot } from './toast-foot'
 import { connectNotifyHost } from '../core/notify'
 import type { NotifyEntry } from '../core/notify'
 import { createToaster } from '../ui/base-toast'
@@ -21,6 +22,24 @@ type ToastExtras = {
   details?: readonly string[]
 }
 
+/** Mounted inside a toast: while one is shown, its viewport clears a composer at the foot. */
+function FootClearance(): ReactElement {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const region = ref.current?.closest<HTMLElement>('[data-slot="toast-region"]')
+    return region ? watchFoot(region) : undefined
+  }, [])
+  return <span ref={ref} hidden />
+}
+
+export type ToastHostProps = {
+  /**
+   * Where the stack stands: `bottom-right` (default), or `bottom-center`, which also lifts itself
+   * above a `Composer` at the foot of the window. Both clear the phone's section bar.
+   */
+  position?: 'bottom-right' | 'bottom-center'
+}
+
 /**
  * The one toast host: mount it once, inside the app, as an explicit child. It drains the `notify`
  * queue (anything sent before it mounted included) into the viewport and never moves focus. An
@@ -34,7 +53,7 @@ type ToastExtras = {
  * @example
  * <ToastHost />
  */
-export function ToastHost(): ReactElement {
+export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactElement {
   const t = useMessages(dialogs)
   const [toaster] = useState(() => createToaster<ReactNode>())
 
@@ -65,7 +84,7 @@ export function ToastHost(): ReactElement {
   }, [toaster])
 
   return (
-    <ToastViewport className="print:hidden" toaster={toaster}>
+    <ToastViewport className="print:hidden" position={position} toaster={toaster}>
       {(toast) => {
         const { revert, action, details } = (toast.data ?? {}) as ToastExtras
         return (
@@ -117,6 +136,7 @@ export function ToastHost(): ReactElement {
               )}
             </div>
             <ToastClose />
+            {position === 'bottom-center' ? <FootClearance /> : null}
           </Toast>
         )
       }}

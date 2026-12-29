@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
 import { useFormat } from '../core/format'
@@ -5,13 +6,18 @@ import { live } from '../core/messages/live'
 import { useMessages } from '../core/messages/use-messages'
 import type { ConnectionView } from '../core/ports'
 import { useNow } from '../core/use-now'
-import { Pressable } from '../ui/button'
+import { Button, Pressable } from '../ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
 
 /** How often the ages in the open popover re-read the clock. */
 const POPOVER_TICK_MS = 5_000
 
+/** One thing the person can do about the connection: `Read again`, `Load the page again`. */
+export type ConnectionAct = { label: string; run: () => void }
+
 export type ConnectionIndicatorProps = {
+  /** What the popover offers under its rows, in order; running one closes it. */
+  acts?: readonly ConnectionAct[]
   /** The live view: `useConnection()`. Required, so the indicator never reads a QueryClient itself. */
   connection: ConnectionView
   /** Layout only (`ml-auto`, `shrink-0`). */
@@ -106,7 +112,7 @@ function Detail({ connection }: { connection: ConnectionView }): ReactElement {
  * age of the data. Below 840 px the word is read by assistive tech only (unless it is the only control
  * at a page bar's end) and each state keeps its own glyph (filled dot, ring, dashed ring, slashed circle, bang), so state is never color alone;
  * the hit area is 44 px on a coarse pointer. A polite live region announces a state change, not the
- * age ticking. Hidden on paper.
+ * age ticking. `acts` adds buttons under the rows. Hidden on paper.
  *
  * @useWhen a live surface shows whether its data is streaming, polling or cut off, in the end slot of the page bar
  * @neverWhen the verdict is about a record, not the connection (use `Status`)
@@ -114,11 +120,14 @@ function Detail({ connection }: { connection: ConnectionView }): ReactElement {
  *
  * @example
  * <ConnectionIndicator connection={useConnection()} />
+ * <ConnectionIndicator connection={connection} acts={[{ label: 'Read again', run: refetch }]} />
  */
 export function ConnectionIndicator({
   connection,
+  acts,
   className,
 }: ConnectionIndicatorProps): ReactElement {
+  const [open, setOpen] = useState(false)
   const t = useMessages(live)
   const shown = shownOf(connection)
   const word = t(shown.word)
@@ -128,7 +137,7 @@ export function ConnectionIndicator({
       data-state={connection.state}
       className={cn('inline-flex print:hidden', className)}
     >
-      <Popover>
+      <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
             <Pressable
@@ -148,6 +157,24 @@ export function ConnectionIndicator({
         </PopoverTrigger>
         <PopoverContent aria-label={t('live.name')} align="end">
           <Detail connection={connection} />
+          {acts === undefined || acts.length === 0 ? null : (
+            <div data-slot="connection-indicator-acts" className="mt-2 flex flex-col gap-1">
+              {acts.map((act) => (
+                <Button
+                  key={act.label}
+                  variant="ghost"
+                  size="sm"
+                  className="justify-start"
+                  onClick={() => {
+                    setOpen(false)
+                    act.run()
+                  }}
+                >
+                  {act.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </PopoverContent>
       </Popover>
       <output className="sr-only">{word}</output>

@@ -167,6 +167,37 @@ describe('segmented module', () => {
     expect(container.querySelector('[data-pill]')).toBeNull()
   })
 
+  test('chips draw no track, wrap, print their counts and can all be off', () => {
+    const { container, getByText } = render(
+      <Segmented
+        aria-label="State"
+        variant="chips"
+        multiple
+        options={[
+          { value: 'open', label: 'Open', count: 4 },
+          { value: 'done', label: 'Done', count: 0 },
+        ]}
+      />,
+    )
+    const root = container.querySelector('[data-slot="segmented"]')
+    expect(root?.getAttribute('data-variant')).toBe('chips')
+    expect(root?.className).not.toContain('bg-accent')
+    const items = [...container.querySelectorAll('[data-name="segmented-item"]')]
+    expect(items.map((item) => item.textContent)).toEqual(['Open4', 'Done0'])
+    expect(items[0]?.parentElement?.className).toContain('flex-wrap')
+    expect(items[0]?.className).toContain('data-pressed:bg-selected')
+    expect(items[0]?.className).not.toContain('data-pressed:shadow-raised')
+    fireEvent.click(getByText('Open'))
+    expect(items[0]?.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(getByText('Open'))
+    expect(items[0]?.getAttribute('aria-pressed')).toBe('false')
+  })
+
+  test('a null variant is the track, as an absent one', () => {
+    const { container } = render(<Segmented aria-label="Range" variant={null} options={OPTIONS} />)
+    expect(container.querySelector('[data-slot="segmented"]')?.className).toContain('bg-accent')
+  })
+
   test('fill takes the box width and gives every option an equal share', () => {
     const { container } = render(
       <Segmented
