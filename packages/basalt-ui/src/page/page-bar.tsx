@@ -521,6 +521,10 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * />
  *
  * @example
+ * // A page whose way up is not its address: `/chats/$id` under a product reads Products / argo / title.
+ * <PageBar title={chat.title} parent={[{ label: 'Products', href: products }, { label: 'argo', href: product }]} parentOnly />
+ *
+ * @example
  * // Link tabs, one per route, under a page head; `hint` shows on hover and keyboard focus.
  * // A `PageSummary size="page"` before the bar, in a wrapper or not, gives the band its under-head look.
  * // Where the app draws its own head there, or nothing while a read loads or fails, set `underHead`.
@@ -552,6 +556,7 @@ export function PageBar<K extends string = string, L extends string = string>({
   title,
   identity,
   parent,
+  parentOnly,
   controls,
   tabs,
   search,
@@ -615,13 +620,17 @@ export function PageBar<K extends string = string, L extends string = string>({
   // The title is the shell's: the breadcrumb leaf, and the document title it writes. Only the owner claims.
   useIsomorphicLayoutEffect(() => {
     if (host === null || !owns || title === undefined) return undefined
-    const releaseCrumb = host.claim('breadcrumb', <PageCrumb title={title} parent={parent} />, id)
+    const releaseCrumb = host.claim(
+      'breadcrumb',
+      <PageCrumb title={title} parent={parent} parentOnly={parentOnly} />,
+      id,
+    )
     const releaseTitle = host.claim('title', title, id)
     return () => {
       releaseCrumb()
       releaseTitle()
     }
-  }, [host, owns, id, title, parent])
+  }, [host, owns, id, title, parent, parentOnly])
 
   // Publish the band height onto Page before paint, then on every resize. A zero reading is refused.
   useIsomorphicLayoutEffect(() => {

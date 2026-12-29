@@ -68,6 +68,28 @@ const labels = (t: CrumbTrail): (string | undefined)[] => [
 ]
 
 describe('buildCrumbs', () => {
+  test('parentOnly draws the parents and the leaf, nothing from the nav or the address', () => {
+    const claim = {
+      title: 'checkout',
+      parent: [
+        { label: 'Products', href: '/factory' },
+        { label: 'argo', href: '/products/argo' },
+      ],
+    }
+    const over = { routes: [{ pathname: '/fleet/services/checkout', title: 'Checkout' }] }
+    expect(
+      labels(trail('/fleet/services/checkout/logs', 'services', { ...over, claim })),
+    ).toContain('Fleet')
+    expect(
+      labels(
+        trail('/fleet/services/checkout/logs', 'services', {
+          ...over,
+          claim: { ...claim, parentOnly: true },
+        }),
+      ),
+    ).toEqual([undefined, 'Products', 'argo', 'checkout'])
+  })
+
   test('a top-level page is its section and its label', () => {
     expect(labels(trail('/ref/parts', 'parts'))).toEqual(['Tour', 'Parts'])
     expect(labels(trail('/kit/forms/inputs', 'inputs'))).toEqual([

@@ -102,3 +102,39 @@ describe('the crumb trail at an encoded URL', () => {
     expect(parts[0]?.href).toBe('/n/a%3Fb')
   })
 })
+
+describe('a page that names its whole way up', () => {
+  test('parentOnly drops the section and the address prefix from the header', async () => {
+    const rootRoute = createRootRoute({
+      component: () => (
+        <AppShell nav={NAV} brand={{ name: 'Basalt' }}>
+          <Outlet />
+        </AppShell>
+      ),
+    })
+    const logs = createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/r/$id/logs',
+      component: () => (
+        <Page>
+          <PageBar title="Logs" parent={{ label: 'Products', href: '/p' }} parentOnly />
+        </Page>
+      ),
+    })
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([logs]),
+      history: createMemoryHistory({ initialEntries: ['/r/7/logs'] }),
+    })
+    render(
+      <BasaltProvider link={routerDefaults().link}>
+        <RouterProvider router={router} />
+      </BasaltProvider>,
+    )
+    await waitFor(() =>
+      expect(trail()).toEqual([
+        { text: 'Products', href: '/p' },
+        { text: 'Logs', href: null },
+      ]),
+    )
+  })
+})

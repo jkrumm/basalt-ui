@@ -26,6 +26,8 @@ every ancestor is a link, joined by `/`. A selection such as
 `<PageBar title={service.name} parent={{ label: 'Services', href: navTarget({ to: '/services', ...services.field.service.link('') }) }} />`.
 A path of several steps is a list, nearest last:
 `parent={[{ label: 'Products', href: products }, { label: product.name, href: productPage }]}`.
+A page whose way up is not its address adds `parentOnly`: the trail is the parents and the title,
+with no section, nav ancestor or path prefix before them.
 The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
 page's store `retain`s (`services` is that store). A phone keeps the nearest ancestor and the
 title, so the way up stays one tap away. The parent is the way up, never the

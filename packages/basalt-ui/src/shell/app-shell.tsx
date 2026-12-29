@@ -70,14 +70,14 @@ import { usePrintScheme } from './parts/print'
 import { useMessages } from '../core/messages/use-messages'
 import { shell } from '../core/messages/shell'
 
-/** The page's breadcrumb claim (a `PageCrumb` element) as data: its `title` and `parent`. */
+/** The page's breadcrumb claim (a `PageCrumb` element) as data: `title`, `parent`, `parentOnly`. */
 function readCrumbClaim(node: ReactNode | undefined): CrumbClaim | undefined {
   if (node === undefined || node === null || typeof node !== 'object' || !('props' in node)) {
     return undefined
   }
-  const props = node.props as { title?: unknown; parent?: CrumbClaim['parent'] }
+  const props = node.props as Partial<CrumbClaim>
   if (typeof props.title !== 'string') return undefined
-  return { title: props.title, parent: props.parent }
+  return { title: props.title, parent: props.parent, parentOnly: props.parentOnly }
 }
 
 /** One string per matched route that names itself (`staticData.title`), so the selection is stable. */
@@ -152,6 +152,8 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * `<PageBar title={service.name} parent={{ label: 'Services', href: navTarget({ to: '/services', ...services.field.service.link('') }) }} />`.
  * A path of several steps is a list, nearest last:
  * `parent={[{ label: 'Products', href: products }, { label: product.name, href: productPage }]}`.
+ * A page whose way up is not its address adds `parentOnly`: the trail is the parents and the title,
+ * with no section, nav ancestor or path prefix before them.
  * The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
  * page's store `retain`s (`services` is that store). A phone keeps the nearest ancestor and the
  * title, so the way up stays one tap away. The parent is the way up, never the

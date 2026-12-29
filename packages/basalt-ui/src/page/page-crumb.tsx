@@ -34,6 +34,8 @@ export function PageCrumb({
 }: {
   title: string
   parent?: PageBarProps['parent'] | undefined
+  /** Read off this element by a shell that draws its own trail; the element draws the same either way. */
+  parentOnly?: boolean | undefined
 }): ReactElement {
   return (
     <>
