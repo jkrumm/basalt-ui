@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { EmptyLine } from '../core/empty-line'
 import { AppLink } from '../core/link'
 import { home } from '../core/messages/home'
 import { useMessages } from '../core/messages/use-messages'
@@ -15,11 +16,12 @@ type EmptyStateBase = {
   title?: string
   icon?: IconComponent
   /**
-   * `page` for a whole route body (generous space), `section` for a region inside a card or panel.
+   * `page` for a whole route body (generous space), `section` for a region inside a card or panel,
+   * `line` for an empty list among rows: one faint 32 px line at the left, without title or icon.
    *
    * @default 'page'
    */
-  tier?: 'page' | 'section'
+  tier?: 'page' | 'section' | 'line'
   /** Drops the `section` tier's box, for a region the page does not frame. The `page` tier has none. */
   bare?: boolean
 }
@@ -54,6 +56,10 @@ const ACTION = buttonVariants({ variant: 'secondary', size: 'sm' })
 export function EmptyState(props: EmptyStateProps): ReactElement {
   const { cause, title, icon: Icon, tier = 'page', bare, action, filtered } = props
   const t = useMessages(home, common)
+  if (tier === 'line') {
+    const rest = filtered !== undefined ? { filtered } : action !== undefined && { action }
+    return <EmptyLine cause={cause} {...rest} />
+  }
   return (
     <div
       data-slot="empty-state"

@@ -1,0 +1,5 @@
+kind: Added
+body: '`RowList` with `size` 32, 48 or 72 draws a flat list without a card: a sign or picture, fixed columns at the right, the row actions behind a "..." button and the right click, group heads with a count and a fold, a tinted fault row with one button, J, K and the arrows, and `EmptyState` takes `tier="line"`.'
+time: 2026-12-29T03:00:00.000000+01:00
+custom:
+    Issues: "12650"

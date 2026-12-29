@@ -10,7 +10,7 @@ import { chunk, useChunk } from '../core/use-chunk'
 import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { itemsEmpty, resolveFrame } from '../core/phase'
-import type { FrameState } from '../core/phase'
+import type { CardAction, FrameState } from '../core/phase'
 import type { Box, BoxSlot, IconComponent, Tone } from '../core/ports'
 import type { IdLink } from '../core/list-link'
 import { useRowsShown } from '../core/rows-shown'
@@ -39,6 +39,8 @@ import {
 import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { CardTarget, FrameHead } from './contract'
 import { linkedList, linkedRow, useRowsLink } from './list-focus'
+import { FlatRowList } from './row-list-flat'
+import type { FlatRowListProps } from './row-list-flat'
 
 /**
  * One row. A row is a link, a button or inert; never a link and a button at once. The type is
@@ -105,6 +107,21 @@ export type RowListItem = CardTarget & {
   chart?: BoxSlot | undefined
   /** A dot and a word for the row's verdict, before the value. */
   status?: { tone: Tone; label: string }
+  /**
+   * Flat lists (`size`) only: the glyph before the name, tinted by `tone`; `label` names it for a
+   * screen reader. A `warn` sign on a row with no `tone` also turns the `detail` to the warn ink (stuck).
+   */
+  sign?: { icon: IconComponent; label: string; tone?: Tone | undefined } | undefined
+  /** Flat lists of 72 px rows only: a picture in place of the sign, 92 by 56, decoration. */
+  picture?: string | undefined
+  /** Flat lists only: the 112 px column (a product, a repo). */
+  place?: string | undefined
+  /** Flat lists only: the 104 px column (who works on it). */
+  seat?: string | undefined
+  /** Flat lists only: tints the whole row, for a fault or a warning. */
+  tone?: 'bad' | 'warn' | undefined
+  /** Flat lists only: the row's one button, for a fault or an ask. */
+  act?: CardAction | undefined
   /** The row's depth in a tree or a chain: each level indents the label by 12 px. */
   indent?: number
 }
@@ -198,6 +215,8 @@ export type RowListProps<I = unknown> = FrameHead &
      * <RowList title="Open Issues" items={rows} focus={{ focus, id: (issue) => issue.key }} />
      */
     focus?: IdLink<I> | undefined
+    size?: never
+    groups?: never
   }
 
 /** A row's identity: the key a focus link's `id` names. */
@@ -503,6 +522,17 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
  * for one with a `value`.
  *
+ * With `size` the list is flat, for a page of its own: no card, `title` optional, rows of 32, 48 or
+ * 72 px with a sign or a picture, the name with its `detail` beside it (32) or under it, and the
+ * columns `place`, `seat`, `chart` and `value` (112, 104, 72 and 56 px): a column a row of the list
+ * fills is a track of every row, empty or not. The `chart` column is for a thin bar with a tick at
+ * its usual value, a bare `Meter` with a `target`. A row's `actions` also open from a "..." button on
+ * hover and focus, in 28 px kept free at the right end. `groups` puts heads
+ * with a count and a fold over runs of rows, J, K and the arrows move between the rows, and in a box
+ * under 512 px the columns join the second line. A flat row draws no `status`, `meta`, `valueDetail`,
+ * `valueTooltip`, `indent`, `labelLines` or `detailLines`. The loading state draws `bodyRows` rows of the
+ * same height.
+ *
  * @useWhen the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
  * @neverWhen the rows have several columns to compare (use a table), rank by one number with a bar (use a bar list) or are a stream of things that happened (use an event list)
  * @instead DataTable, BarList, EventList
@@ -529,6 +559,25 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * <RowList title="Needs" items={[{ label: question, labelLines: 'all' }]} />
  *
  * @example
+ * // A flat list of changes in two groups, under the page's own heading.
+ * <RowList
+ *   size={32}
+ *   actions={changeActions}
+ *   groups={[
+ *     {
+ *       label: 'Building',
+ *       items: building.map((change) => ({
+ *         label: change.name,
+ *         chart: () => (
+ *           <Meter bare value={change.min} max={60} target={change.usual} sentence={change.pace} />
+ *         ),
+ *       })),
+ *     },
+ *     { label: 'Set aside', fold: 'closed', items: aside },
+ *   ]}
+ * />
+ *
+ * @example
  * // An app row: a face, the name and its uptime strip.
  * <RowList
  *   title="Apps"
@@ -548,7 +597,19 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  *   }))}
  * />
  */
-export function RowList<I = unknown>(props: RowListProps<I>): ReactElement {
+export function RowList(props: FlatRowListProps): ReactElement
+export function RowList<I = unknown>(props: RowListProps<I>): ReactElement
+export function RowList<I = unknown>(props: RowListProps<I> | FlatRowListProps): ReactElement {
+  return props.size === undefined ? <CardRowList {...props} /> : <FlatList {...props} />
+}
+
+/** The flat list with the card list's empty line: a message key has one referencing file. */
+function FlatList(props: FlatRowListProps): ReactElement {
+  const t = useMessages(lists)
+  return <FlatRowList {...props} noRows={t('lists.noRows')} />
+}
+
+function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
   const { items, active, phase, empty, focus, title, subtitle, icon, info, headingLevel, badge } =
     props
   const link = useRowsLink(focus, items, keyOf)
