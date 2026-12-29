@@ -1,0 +1,13 @@
+{
+  "reason": "CardBand loads its info glyph, menu and actions as a chunk (Issue 12855): the shared head code is split into more chunks, so a page holding these parts fetches 2 to 4 KB more while an app whose CardBand passes none of them ships none of their code",
+  "by": {
+    "card.js": 3836,
+    "card.further": 3207,
+    "stat-card.js": 3191,
+    "stat-card.further": 3191,
+    "bar-list.js": 3254,
+    "bar-list.further": 3254,
+    "data-panel.js": 3207,
+    "data-panel.further": 3207
+  }
+}
