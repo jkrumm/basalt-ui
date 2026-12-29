@@ -309,6 +309,7 @@ const CHECKBOX_INNER = ['checkbox-indicator', 'checkbox-input']
 const COMPOSED: Record<string, readonly string[]> = {
   tree: ['button'],
   'remote-pad': ['button'],
+  'suggest-input': ['input'],
   lightbox: ['dialog-title', 'dialog-close', 'button'],
   'document-list': ['button'],
   'document-tabs': ['tabs', 'tabs-list', 'tabs-trigger', 'button', 'menu-trigger'],
@@ -351,6 +352,12 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
   'checkbox-matrix': { rows: [], columns: [], 'aria-label': 'x' },
   'swatch-picker': { options: [], 'aria-label': 'x' },
   'quick-picks': { options: [], 'aria-label': 'x' },
+  'suggest-input': {
+    'aria-label': 'x',
+    value: '',
+    suggestions: [],
+    onValueChange: () => undefined,
+  },
   lightbox: {
     label: 'x',
     items: [{ src: 'a.png', alt: 'a' }],

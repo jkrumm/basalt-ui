@@ -1420,7 +1420,8 @@ function useSuggest(): NonNullable<ContextType<typeof SuggestContext>> {
 
 /**
  * Free text with suggestions on UI SDK: the input keeps what is typed, the popup suggests. It is
- * also the command-palette base. For a value that must come from the list use `Combobox`.
+ * also the command-palette base. For a value that must come from the list use `Combobox`. It carries
+ * the popup engine; a search field on a bounded first load is `SuggestInput`.
  *
  * @useWhen free text with suggestions, or a command palette
  * @neverWhen the value must be one of the options (Combobox)

@@ -100,6 +100,7 @@ export const SLOTS = {
   'smart-input': ['smart-input'],
   'sortable-list': ['sortable-list'],
   status: ['status', 'swatch', 'swatch-button'],
+  'suggest-input': ['suggest-input'],
   'swatch-picker': ['radio-group'],
   switch: ['switch'],
   table: [

@@ -386,6 +386,7 @@ export const SHIPPED_PRIMITIVES: ReadonlySet<string> = new Set([
   'sortable-list',
   'status',
   'swatch-picker',
+  'suggest-input',
   'switch',
   'table',
   'tabs',

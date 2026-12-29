@@ -57,6 +57,7 @@ const NOT_FOR_SITES: Record<string, string> = {
   'remote-pad': UNMEASURED,
   'smart-input': UNMEASURED,
   'sortable-list': UNMEASURED,
+  'suggest-input': UNMEASURED,
   toast: UNMEASURED,
   tree: UNMEASURED,
 }

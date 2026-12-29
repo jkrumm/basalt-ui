@@ -585,6 +585,14 @@
       "message": "SwatchButton owns its height and display: eject it (basalt-ui eject status) to change them."
     },
     {
+      "module": "suggest-input",
+      "part": "suggest-input",
+      "pattern": "^SuggestInput$",
+      "allow": ["layout"],
+      "deny": ["h-*", "min-h-*", "size-*", "display"],
+      "message": "SuggestInput owns its height and display: eject it (basalt-ui eject suggest-input) to change them."
+    },
+    {
       "module": "swatch-picker",
       "part": "swatch-picker",
       "pattern": "^SwatchPicker$",
