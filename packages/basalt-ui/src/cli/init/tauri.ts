@@ -27,6 +27,11 @@ const TEMPLATES = 'agent/templates/tauri'
 const FILES: readonly (readonly [template: string, path: string])[] = [
   ['build.rs.tpl', 'build.rs'],
   ['main.rs.tpl', 'src/main.rs'],
+  ['error.rs.tpl', 'src/error.rs'],
+  ['keychain.rs.tpl', 'src/keychain.rs'],
+  ['quicklook.rs.tpl', 'src/quicklook.rs'],
+  ['share.rs.tpl', 'src/share.rs'],
+  ['tauri.release.conf.json.tpl', 'tauri.release.conf.json'],
   ['tauri.cef.conf.json.tpl', 'tauri.cef.conf.json'],
   ['entitlements.plist.tpl', 'entitlements.plist'],
   ['capability.json.tpl', 'capabilities/default.json'],

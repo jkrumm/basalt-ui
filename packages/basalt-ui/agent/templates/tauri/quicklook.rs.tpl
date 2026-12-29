@@ -1,0 +1,102 @@
+//! Quick Look thumbnails of any file the system can preview, as PNG bytes.
+//! From TypeScript: `invoke('quicklook_thumbnail', { path, size: 256 })` resolves the bytes.
+
+use std::{path::Path, sync::mpsc, time::Duration};
+
+use block2::RcBlock;
+use objc2::{AnyThread, rc::Retained};
+use objc2_app_kit::{NSBitmapImageFileType, NSBitmapImageRep};
+use objc2_foundation::{NSDictionary, NSError, NSSize, NSString, NSURL};
+use objc2_quick_look_thumbnailing::{
+    QLThumbnailGenerationRequest, QLThumbnailGenerationRequestRepresentationTypes,
+    QLThumbnailGenerator, QLThumbnailRepresentation,
+};
+use tauri::ipc::Response;
+
+use crate::error::{Error, blocking};
+
+/// `size` is the longest edge in points, `scale` the pixels per point (2 unless given).
+#[tauri::command]
+pub async fn quicklook_thumbnail(
+    path: String,
+    size: f64,
+    scale: Option<f64>,
+) -> Result<Response, Error> {
+    blocking(move || thumbnail(&path, size, scale.unwrap_or(2.0)).map(Response::new)).await
+}
+
+fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
+    if !(1.0..=2048.0).contains(&size) || !(1.0..=4.0).contains(&scale) {
+        return Err(Error::new("invalid", "size is 1 to 2048, scale 1 to 4"));
+    }
+    if !Path::new(path).exists() {
+        return Err(Error::new("not_found", format!("no file at {path}")));
+    }
+    let url = NSURL::fileURLWithPath(&NSString::from_str(path));
+    // SAFETY: a file URL, a positive size and scale, and a declared representation type.
+    let request: Retained<QLThumbnailGenerationRequest> = unsafe {
+        QLThumbnailGenerationRequest::initWithFileAtURL_size_scale_representationTypes(
+            QLThumbnailGenerationRequest::alloc(),
+            &url,
+            NSSize::new(size, size),
+            scale,
+            QLThumbnailGenerationRequestRepresentationTypes::Thumbnail,
+        )
+    };
+    let (send, receive) = mpsc::channel();
+    let done = RcBlock::new(
+        move |result: *mut QLThumbnailRepresentation, error: *mut NSError| {
+            // SAFETY: the framework passes either a valid object or null, for both arguments.
+            let (result, error) = unsafe { (result.as_ref(), error.as_ref()) };
+            let png = match result {
+                Some(result) => png(result),
+                None => Err(Error::new(
+                    "quicklook",
+                    error.map_or_else(
+                        || "no thumbnail".to_owned(),
+                        |error| error.localizedDescription().to_string(),
+                    ),
+                )),
+            };
+            // Fails only after the wait below gave up.
+            let _ = send.send(png);
+        },
+    );
+    // SAFETY: the block owns what it captures and outlives the call, as RcBlock copies it.
+    unsafe {
+        QLThumbnailGenerator::sharedGenerator()
+            .generateBestRepresentationForRequest_completionHandler(&request, &done)
+    };
+    receive
+        .recv_timeout(Duration::from_secs(30))
+        .map_err(|error| Error::new("quicklook", error))?
+}
+
+fn png(representation: &QLThumbnailRepresentation) -> Result<Vec<u8>, Error> {
+    // SAFETY: a representation always carries its image.
+    let image = unsafe { representation.CGImage() };
+    let bitmap = NSBitmapImageRep::initWithCGImage(NSBitmapImageRep::alloc(), &image);
+    // SAFETY: an empty property dictionary is valid for PNG.
+    let data = unsafe {
+        bitmap.representationUsingType_properties(NSBitmapImageFileType::PNG, &NSDictionary::new())
+    };
+    data.map(|data| data.to_vec())
+        .ok_or_else(|| Error::new("quicklook", "the thumbnail did not encode as PNG"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::thumbnail;
+
+    #[test]
+    fn the_app_icon_thumbnails_as_a_png() {
+        let png = thumbnail("icons/icon.png", 64.0, 1.0).expect("thumbnail");
+        assert!(png.starts_with(b"\x89PNG"));
+    }
+
+    #[test]
+    fn a_missing_file_is_not_found() {
+        let error = thumbnail("no/such/file", 64.0, 1.0).expect_err("no file");
+        assert_eq!(error.code, "not_found");
+    }
+}

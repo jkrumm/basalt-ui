@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Scaffolds `init --profile app --tauri` into a temp dir against the built package, installs and builds
-# the frontend (generate_context! needs dist/ and the icon), then `cargo check`s one runtime.
+# the frontend (generate_context! needs dist/ and the icon), then `cargo clippy`s and `cargo test`s one runtime.
 # Needs Rust; cef needs cmake and ninja and downloads Chromium once. Usage: tauri-scaffold-check.sh <wry|cef>
 set -euo pipefail
 
@@ -40,5 +40,9 @@ bun x vite build --config vite.config.ts >/dev/null
 
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
-cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
+cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+# The release overlay must compile too: its `plugins` values reach generate_context!.
+TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
+  cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
 echo "tauri-scaffold-check: $runtime ok"
