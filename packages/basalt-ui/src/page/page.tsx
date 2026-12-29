@@ -203,6 +203,8 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
             last && 'min-h-full',
           )}
         >
+          {/* Ahead of the page's main column and outside it, so no block of the page is displaced. */}
+          {host !== null && <div ref={setHeadingSlot} data-page-heading="" className="contents" />}
           <div
             data-slot="page-main"
             // The page's one inset: the gutter on every side, the top included. A band pulls itself
@@ -217,9 +219,6 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
               last && FILL_LAST,
             )}
           >
-            {host !== null && (
-              <div ref={setHeadingSlot} data-page-heading="" className="contents" />
-            )}
             {children}
           </div>
           {host === null && (
