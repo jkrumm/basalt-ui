@@ -1,0 +1,5 @@
+kind: Added
+body: '`ux` in `basalt-ui/testing` checks in a browser that focus returns after an overlay, two quick edits end in the second, a failed write shows a message, every control is in reach at 320 px and repeat visits add no DOM nodes.'
+time: 2026-12-29T14:57:07.509526+01:00
+custom:
+    Issues: "12848"

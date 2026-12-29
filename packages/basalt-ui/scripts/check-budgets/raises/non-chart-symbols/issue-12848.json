@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "`ux` in basalt-ui/testing (issue_12848): one export for the five browser checks no other symbol covers, for the pages lane of every app",
+  "repo": "basalt-ui"
+}
