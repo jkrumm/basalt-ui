@@ -30,9 +30,9 @@ describe('the flat RowList slots', () => {
     ]
     const { container, getByRole, rerender } = render(<RowList size={32} items={items(false)} />)
     expect(container.querySelector('[data-slot="row-list-below"]')).toBeNull()
-    const reply = getByRole('button', { name: 'Reply' })
+    const reply = getByRole('button', { name: 'Reply Ship it?' })
     rerender(<RowList size={32} items={items(true)} />)
-    expect(getByRole('button', { name: 'Reply' })).toBe(reply)
+    expect(getByRole('button', { name: 'Reply Ship it?' })).toBe(reply)
     const below = container.querySelector('[data-slot="row-list-below"]')
     expect(below?.closest('[data-slot="row-list-row"]')).not.toBeNull()
     fireEvent.click(getByRole('button', { name: 'Yes' }))
@@ -86,10 +86,39 @@ describe('the flat RowList slots', () => {
     expect(container.querySelector('[data-slot="row-list-act-note"]')?.textContent).toBe(
       'behind 1 landing',
     )
-    fireEvent.click(getByRole('button', { name: 'Undo' }))
+    fireEvent.click(getByRole('button', { name: 'Undo Queued' }))
     expect(undo).not.toHaveBeenCalled()
     expect(container.querySelector('a[href="https://example.com/look"]')?.textContent).toBe('Look')
   })
+
+  test.each(['href', 'button'] as const)(
+    'a value with a valueTooltip opens its %s row with the keys held',
+    (kind) => {
+      const open = mock((event: MouseEvent<HTMLElement>) => {
+        event.preventDefault()
+        return event.metaKey
+      })
+      const { container } = render(
+        <RowList
+          size={32}
+          items={[
+            {
+              label: 'Bank feed',
+              value: '23 h ago',
+              valueTooltip: 'Tuesday 09:12',
+              ...(kind === 'href' && { href: '#bank' as const }),
+              onClick: open,
+            },
+          ]}
+        />,
+      )
+      const value = container.querySelector('[data-slot="row-list-value-text"]') as HTMLElement
+      expect(value.textContent).toBe('23 h ago, Tuesday 09:12')
+      expect(value.closest('a')?.getAttribute('href')).toBe(kind === 'href' ? '#bank' : undefined)
+      fireEvent.click(value, { metaKey: true })
+      expect(open.mock.results.map((result) => result.value)).toEqual([true])
+    },
+  )
 
   test.each([32, undefined] as const)(
     'a link row hands its click to onClick, which can keep the page (size %s)',

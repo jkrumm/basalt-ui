@@ -2,8 +2,8 @@
  * The flat form of `RowList` (`size`): no card, one row in three heights with fixed columns at the
  * right, group heads with a count and a fold, and J, K and the arrows over the rows.
  */
-import { useState } from 'react'
-import type { ComponentProps, KeyboardEvent, ReactElement, ReactNode } from 'react'
+import { useId, useState } from 'react'
+import type { ComponentProps, KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
 import type { Action, CheckedAction, MenuEntry } from '../core/action'
 import { cardMenuChunk } from '../core/card-menu-chunk'
 import { useChangeHover } from '../core/change-hover'
@@ -27,6 +27,7 @@ import { Photo } from '../ui/photo'
 import { Button } from '../ui/button'
 import { CardPhase } from '../ui/card'
 import type { RowAct, RowListItem } from './row-list'
+import { RowValue } from './row-value'
 
 /** The height of a flat row in px: one line, two lines, or two lines beside a picture. */
 export type RowSize = 32 | 48 | 72
@@ -44,7 +45,10 @@ export type RowListGroup = {
 }
 
 export type FlatRowListProps = FrameState & {
-  /** Draws the flat list: no card, rows of this height, 48 px for a 32 px row in a narrow box. */
+  /**
+   * Draws the flat list: no card, rows of this height, 48 px for a 32 px row in a narrow box. A 72 px
+   * row wraps a name with `labelLines` onto two lines.
+   */
   size: RowSize
   /** The list's name and its visible heading. Leave it out under a heading that exists. */
   title?: string
@@ -123,6 +127,8 @@ type Tracks = {
   seat: boolean
   chart: boolean
   value: boolean
+  /** The characters of the longest value: the track every row of the list keeps. */
+  valueChars: number
 }
 
 const tracksOf = (items: readonly RowListItem[], size: RowSize): Tracks => ({
@@ -138,6 +144,7 @@ const tracksOf = (items: readonly RowListItem[], size: RowSize): Tracks => ({
   seat: items.some((item) => item.seat !== undefined),
   chart: items.some((item) => item.chart !== undefined),
   value: items.some((item) => item.value !== undefined),
+  valueChars: items.reduce((most, item) => Math.max(most, item.value?.length ?? 0), 0),
 })
 
 /** The picture, or the words that it could not load and a button that asks for it again. */
@@ -276,12 +283,24 @@ function MoreButton({ name }: { name: string }): ReactElement {
 }
 
 /** A button of a row that asks for an act, a fault first of all. */
-function ActButton({ act, quiet }: { act: RowAct; quiet?: boolean }): ReactElement {
+function ActButton({
+  act,
+  quiet,
+  rowName,
+}: {
+  act: RowAct
+  quiet?: boolean
+  /** The id of the row's name, which follows the button's word in its accessible name. */
+  rowName: string
+}): ReactElement {
+  const id = useId()
   return (
     <span data-slot="row-list-act" className="relative z-1 flex shrink-0">
       <Button
         variant={quiet === true ? 'ghost' : 'secondary'}
         size="sm"
+        id={id}
+        aria-labelledby={`${id} ${rowName}`}
         {...(act.disabled === true && { disabled: true })}
         {...('href' in act ? { render: <AppLink href={act.href} /> } : { onClick: act.onClick })}
       >
@@ -305,6 +324,46 @@ type FlatRowProps = {
   onFocus: () => void
 }
 
+/** A button row's tooltip trigger stands above the target, so the click and its keys are handed on. */
+function openRow(event: MouseEvent<HTMLSpanElement>): void {
+  event.currentTarget
+    .closest('[data-slot="row-list-line"]')
+    ?.querySelector('[data-slot="row-list-target"]')
+    ?.dispatchEvent(new window.MouseEvent('click', event.nativeEvent))
+}
+
+/**
+ * A value with a tooltip stands above the row's target to be hovered. On a link row it is the same
+ * link again, so a modifier or a middle click stays the browser's.
+ */
+function TipValue({ item, value }: { item: RowListItem; value: string }): ReactElement {
+  const full = item.valueTooltip
+  const figure = (
+    <RowValue
+      value={value}
+      full={full}
+      slot="row-list-value-text"
+      {...(item.href === undefined && { className: 'z-1', onClick: openRow })}
+    />
+  )
+  if (item.href === undefined) return figure
+  return (
+    <>
+      {/* The words are read here: the second link is for the pointer alone. */}
+      <span className="sr-only">{`${value}, ${full}`}</span>
+      <AppLink
+        href={item.href}
+        {...(item.onClick !== undefined && { onClick: item.onClick })}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="relative z-1 text-faint no-underline"
+      >
+        {figure}
+      </AppLink>
+    </>
+  )
+}
+
 /** A `cond && <Form />` that is off leaves no empty box under the row. */
 const hasBelow = (item: RowListItem): boolean =>
   item.below !== undefined && item.below !== null && typeof item.below !== 'boolean'
@@ -316,8 +375,18 @@ function FlatRow(props: FlatRowProps): ReactElement {
     offers || item.change !== undefined || item.href !== undefined || item.onClick !== undefined
   // A fault row says it with its tint; its words stay quiet.
   const stuck = item.sign?.tone === 'warn' && item.tone === undefined
+  const nameId = useId()
+  // Only 72 px hold two lines of the name above the detail.
+  const wraps = size === 72 && item.labelLines !== undefined
   const name = (
-    <span className={cn('block truncate text-sm', mono && 'font-mono tabular-nums')}>
+    <span
+      id={nameId}
+      className={cn(
+        wraps ? 'line-clamp-2 wrap-break-word' : 'block truncate',
+        'text-sm',
+        mono && 'font-mono tabular-nums',
+      )}
+    >
       {item.label}
     </span>
   )
@@ -389,8 +458,8 @@ function FlatRow(props: FlatRowProps): ReactElement {
             {item.actNote}
           </span>
         )}
-        {item.act !== undefined && <ActButton act={item.act} />}
-        {item.secondAct !== undefined && <ActButton act={item.secondAct} quiet />}
+        {item.act !== undefined && <ActButton act={item.act} rowName={nameId} />}
+        {item.secondAct !== undefined && <ActButton act={item.secondAct} rowName={nameId} quiet />}
       </span>
       {tracks.place && (
         <span
@@ -417,12 +486,18 @@ function FlatRow(props: FlatRowProps): ReactElement {
         </span>
       )}
       {tracks.value && (
-        // A figure wider than its track grows to the left, never into the button's slot.
+        // A figure wider than 56 px widens the track of every row and takes the room from the names.
         <span
           data-slot="row-list-value"
-          className="flex w-14 shrink-0 justify-end text-xs whitespace-nowrap text-faint tabular-nums"
+          className="flex shrink-0 justify-end text-xs whitespace-nowrap text-faint tabular-nums"
+          // Inline, so a length computed per list costs no rule in the stylesheet.
+          style={{ minWidth: `max(3.5rem, ${tracks.valueChars}ch)` }}
         >
-          {item.value}
+          {item.value !== undefined && item.valueTooltip !== undefined ? (
+            <TipValue item={item} value={item.value} />
+          ) : (
+            item.value
+          )}
         </span>
       )}
       {offers && <MoreButton name={item.label} />}

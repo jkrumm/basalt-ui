@@ -112,7 +112,7 @@ describe('RowList with a size', () => {
         ]}
       />,
     )
-    fireEvent.click(getByRole('button', { name: 'Go back' }))
+    fireEvent.click(getByRole('button', { name: 'Go back Argo does not answer' }))
     expect(back).toHaveBeenCalledTimes(1)
     expect(container.querySelector('[data-slot="row-list-row"]')?.className).toContain(
       'bg-bad-tint',

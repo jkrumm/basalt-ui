@@ -40,8 +40,8 @@ beforeAll(async () => {
   )
 })
 
-async function open(): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, WIDE, documentPath, 'reduce', 'fine')
+async function open(viewport: Viewport = WIDE): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
   await page.raw.waitForSelector('[data-testid="loaded-72-400"] [data-slot="row-list-row"]')
   await page.settle()
   return page
@@ -135,6 +135,31 @@ layout('a flat row holds its height from loading to loaded', () => {
         expect(got.skeleton).toEqual([height, height, height])
         if (width === 900) expect(got.cutNames).toBe(0)
       }
+    })
+  }
+})
+
+layout("an act's row of 72 px", () => {
+  for (const width of [390, 1800]) {
+    test(`wraps the name onto two lines, 12 px before a wide value, at ${width}`, async () => {
+      const page = await open({ name: 'acts', width, height: 1400 })
+      const got = await page.raw.evaluate(() => {
+        const row = document.querySelector('[data-testid="acts"] [data-slot="row-list-row"]')!
+        const label = row.querySelector('[data-slot="row-list-label"]')!
+        const name = label.querySelector('[data-slot="row-list-target"] > span')!
+        const text = document.createRange()
+        text.selectNodeContents(row.querySelector('[data-slot="row-list-value"]')!)
+        return {
+          lines:
+            name.getBoundingClientRect().height /
+            Number.parseFloat(getComputedStyle(name).lineHeight),
+          gap: text.getBoundingClientRect().left - label.getBoundingClientRect().right,
+          row: row.getBoundingClientRect().height,
+        }
+      })
+      expect(Math.round(got.lines)).toBe(2)
+      expect(got.gap).toBeGreaterThanOrEqual(12)
+      expect(got.row).toBe(72)
     })
   }
 })
