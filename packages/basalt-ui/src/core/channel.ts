@@ -60,6 +60,8 @@ export type ChannelOptions<F> = {
   transport?: Transport
   headers?: () => HeadersInit | Promise<HeadersInit>
   resume?: 'header' | { param: string }
+  /** Of the default transport's `fetch`; `'include'` sends the cookie to another origin, which must allow it by CORS. */
+  credentials?: RequestCredentials
   schema?: ChannelSchema<F>
   greeting?: string
   beats?: readonly string[]
@@ -163,7 +165,13 @@ type Outcome = { status: 'done' | 'unauthorized' | 'failed' | 'aborted'; error?:
 export function createChannel<F = Envelope>(o: ChannelOptions<F>): Channel<F> {
   if (!o.url && !o.transport) throw new Error('createChannel: pass `url` or `transport`')
   const transport: Transport =
-    o.transport ?? fetchTransport({ url: o.url!, headers: o.headers, resume: o.resume })
+    o.transport ??
+    fetchTransport({
+      url: o.url!,
+      headers: o.headers,
+      resume: o.resume,
+      credentials: o.credentials,
+    })
   const sched = o.scheduler ?? defaultScheduler
   const silenceMs = 3 * (o.heartbeatMs ?? 15_000)
   const beats = new Set(o.beats)

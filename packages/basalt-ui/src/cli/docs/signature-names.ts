@@ -77,6 +77,7 @@ export const BUILTIN_NAMES: ReadonlySet<string> = new Set([
   'NoInfer',
   'Blob',
   'HeadersInit',
+  'RequestCredentials',
   'FC',
   'FunctionComponent',
   'PropsWithChildren',
