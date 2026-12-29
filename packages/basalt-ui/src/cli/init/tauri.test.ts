@@ -86,6 +86,11 @@ describe('init --tauri', () => {
       'Cargo.toml',
       'build.rs',
       'src/main.rs',
+      'src/error.rs',
+      'src/keychain.rs',
+      'src/quicklook.rs',
+      'src/share.rs',
+      'tauri.release.conf.json',
       'tauri.conf.json',
       'tauri.cef.conf.json',
       'entitlements.plist',
@@ -108,11 +113,37 @@ describe('init --tauri', () => {
     expect(read(dir, 'src-tauri/Cargo.toml')).toContain('default = ["wry"]')
     // The CLI and the crates come from one release.
     expect(read(dir, 'src-tauri/Cargo.toml')).toContain(`\ntauri = "=${TAURI_CLI.version}"`)
+    const { csp } = config.app.security
+    expect(csp['default-src']).toBe("'self'")
+    expect(csp['script-src']).toBe("'self'")
+    expect(csp['connect-src']).toBe("'self' ipc: http://ipc.localhost")
     const scripts = JSON.parse(read(dir, 'package.json')).scripts
     expect(scripts['tauri:build']).toBe('tauri build')
     expect(scripts['tauri:build:cef']).toContain('--features cef')
     expect(scripts['tauri:build:cef']).toEndWith('-- --no-default-features')
     expect(commands.flat()).toContain(`${TAURI_CLI.name}@${TAURI_CLI.version}`)
+  })
+
+  it('returns the one error type from every command and keeps the updater a placeholder', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    const sources = readdirSync(join(dir, 'src-tauri/src')).map((file) =>
+      read(dir, `src-tauri/src/${file}`),
+    )
+    const commands = sources.flatMap((source) => [
+      ...source.matchAll(/#\[tauri::command\]\s*(?:pub )?async fn (\w+)[^{]*?->\s*([^{]+?)\s*\{/g),
+    ])
+    // Every command is async and matched: none slips past the check as a sync one.
+    expect(commands.length).toBe(sources.join('').split('#[tauri::command]').length - 1)
+    expect(commands.map(([, name]) => name)).toEqual(
+      expect.arrayContaining(['share', 'keychain_get', 'quicklook_thumbnail']),
+    )
+    for (const [, , returns] of commands) expect(returns).toMatch(/^Result<.+, Error>$/)
+    const main = read(dir, 'src-tauri/src/main.rs')
+    expect(main.indexOf('.plugin(tauri_plugin_single_instance')).toBe(main.indexOf('.plugin('))
+    const release = JSON.parse(read(dir, 'src-tauri/tauri.release.conf.json'))
+    expect(release.plugins.updater.endpoints[0]).toContain('<your-domain>')
+    expect(JSON.parse(read(dir, 'src-tauri/tauri.conf.json')).plugins).toBeUndefined()
   })
 
   it('changes nothing on a second run', async () => {
