@@ -2,6 +2,18 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.76.0](https://github.com/jkrumm/basalt-ui/compare/v3.75.0...v3.76.0) (2026-12-29)
+A keyed `notify` now updates its open toast in place, so a send can report progress and result in one toast. A channel also closes an unused stream right away in a hidden or unloading page.
+
+
+### Changed
+
+* A notify with the key of a still-open toast now updates it in place, keeping its id, taking the new text, Undo button and action, and restarting the close timer. <!-- upstream: 12759 -->
+
+### Fixed
+
+* A channel closes an unused stream at once in a hidden or unloading page, so a page in the back/forward cache holds no connection. <!-- upstream: 12758 -->
+* A popover open from the first render no longer takes the focus when `initialFocus` is set later. <!-- upstream: 12770 -->
 ## [3.75.0](https://github.com/jkrumm/basalt-ui/compare/v3.74.0...v3.75.0) (2026-12-29)
 An app can now put a question to a person as a card with a proposed answer, answer it from the keyboard and keep one line in the chat once it is answered. A result action that needs a confirmation now asks before it runs, from its button and from Mod+Enter.
 

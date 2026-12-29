@@ -1,5 +1,0 @@
-kind: Fixed
-body: A channel closes an unused stream at once in a hidden or unloading page, so a page in the back/forward cache holds no connection.
-time: 2026-12-29T08:35:07.851436+01:00
-custom:
-    Issues: "12758"
