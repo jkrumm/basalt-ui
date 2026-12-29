@@ -11,6 +11,7 @@ import { EmptyLine } from '../core/empty-line'
 import { HostTitleContext } from '../core/could-not-load'
 import { AppLink } from '../core/link'
 import { common } from '../core/messages/common'
+import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
 import { ObjectMenu } from '../core/object-menu'
 import { itemsEmpty, resolveFrame } from '../core/phase'
@@ -20,7 +21,7 @@ import { useStandardActions } from '../core/use-standard-actions'
 import { Avatar } from '../ui/avatar'
 import { Button } from '../ui/button'
 import { CardPhase } from '../ui/card'
-import type { RowListItem } from './row-list'
+import type { RowAct, RowListItem } from './row-list'
 
 /** The height of a flat row in px: one line, two lines, or two lines beside a picture. */
 export type RowSize = 32 | 48 | 72
@@ -42,6 +43,8 @@ export type FlatRowListProps = FrameState & {
   size: RowSize
   /** The list's name and its visible heading. Leave it out under a heading that exists. */
   title?: string
+  /** The list's name for a screen reader where it has no `title`, under a heading that exists. */
+  label?: string | undefined
   /** The heading level of `title`: `3` by default. */
   headingLevel?: 2 | 3 | 4 | undefined
   /** As on the card list: the row open beside the list, by its `key` (its label where it has none). */
@@ -84,9 +87,11 @@ const HEIGHT: Record<RowSize, string> = {
 
 /**
  * `pe-9` is the hover bleed and the 28 px the "..." stands in, so it never covers a figure.
- * The hairline is its own box at the content's edges, so the row's rounded surface never bends it. */
-const LINE =
-  "relative flex items-center gap-3 ps-2 pe-9 before:absolute before:inset-x-2 before:top-0 before:h-px before:bg-grid before:content-[''] first:before:hidden"
+ * `RULE` is the hairline, its own box at the content's edges, so the row's rounded surface never bends it. */
+const RULE =
+  "relative before:absolute before:inset-x-2 before:top-0 before:h-px before:bg-grid before:content-[''] first:before:hidden"
+/** The line of a row: what `below` opens stands under it, outside the row's target. */
+const LINE = 'relative flex items-center gap-3 ps-2 pe-9'
 
 const TONE_INK = {
   good: 'text-good',
@@ -108,7 +113,7 @@ const TARGET =
  * column no row fills takes no width from the names.
  */
 type Tracks = {
-  lead: 'picture' | 'sign' | undefined
+  lead: 'picture' | 'text' | 'sign' | undefined
   place: boolean
   seat: boolean
   chart: boolean
@@ -119,26 +124,75 @@ const tracksOf = (items: readonly RowListItem[], size: RowSize): Tracks => ({
   lead:
     size === 72 && items.some((item) => item.picture !== undefined)
       ? 'picture'
-      : items.some((item) => item.sign !== undefined || item.mark !== undefined)
-        ? 'sign'
-        : undefined,
+      : items.some((item) => item.lead !== undefined)
+        ? 'text'
+        : items.some((item) => item.sign !== undefined || item.mark !== undefined)
+          ? 'sign'
+          : undefined,
   place: items.some((item) => item.place !== undefined),
   seat: items.some((item) => item.seat !== undefined),
   chart: items.some((item) => item.chart !== undefined),
   value: items.some((item) => item.value !== undefined),
 })
 
-function Lead({ item, lead }: { item: RowListItem; lead: 'picture' | 'sign' }): ReactElement {
-  const box = cn('flex shrink-0 items-center justify-center', lead === 'picture' ? 'w-23' : 'w-4')
+/** The picture, or the words that it could not load and a button that asks for it again. */
+function Picture({ src, name }: { src: string; name: string }): ReactElement {
+  const t = useMessages(lists)
+  const tc = useMessages(common)
+  // Keyed by the address, so a row that takes another picture starts over.
+  const [failed, setFailed] = useState<string | null>(null)
+  if (failed === src) {
+    return (
+      <span
+        data-slot="row-list-picture-failed"
+        className="flex h-14 w-23 flex-col items-center justify-center rounded-chip bg-foreground/5 text-xs text-muted-foreground"
+      >
+        {t('lists.pictureFailed')}
+        <span className="relative z-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={t('lists.pictureRetry', name)}
+            // A new <img> asks again.
+            onClick={() => setFailed(null)}
+          >
+            {tc('common.retry')}
+          </Button>
+        </span>
+      </span>
+    )
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(src)}
+      className="h-14 w-23 rounded-chip bg-foreground/5 object-cover object-left-top"
+    />
+  )
+}
+
+/** The lead column's width, and where what stands under a row begins: under the name. */
+const LEAD_WIDTH = { picture: 'w-23', text: 'w-7', sign: 'w-4' } as const
+const BELOW_INSET = { picture: 'ps-28', text: 'ps-12', sign: 'ps-9' } as const
+
+function Lead({ item, lead }: { item: RowListItem; lead: keyof typeof LEAD_WIDTH }): ReactElement {
+  const box = cn('flex shrink-0 items-center justify-center', LEAD_WIDTH[lead])
   if (lead === 'picture' && item.picture !== undefined) {
     return (
       <span data-slot="row-list-picture" className={box}>
-        <img
-          src={item.picture}
-          alt=""
-          loading="lazy"
-          className="h-14 w-23 rounded-chip bg-foreground/5 object-cover object-left-top"
-        />
+        <Picture src={item.picture} name={item.label} />
+      </span>
+    )
+  }
+  if (item.lead !== undefined) {
+    return (
+      <span
+        data-slot="row-list-lead"
+        className={cn(box, 'justify-end truncate text-xs text-muted-foreground tabular-nums')}
+      >
+        {item.lead}
       </span>
     )
   }
@@ -221,13 +275,14 @@ function MoreButton({ name }: { name: string }): ReactElement {
   )
 }
 
-/** The one button of a row that asks for an act, a fault first of all. */
-function ActButton({ act }: { act: NonNullable<RowListItem['act']> }): ReactElement {
+/** A button of a row that asks for an act, a fault first of all. */
+function ActButton({ act, quiet }: { act: RowAct; quiet?: boolean }): ReactElement {
   return (
     <span data-slot="row-list-act" className="relative z-1 flex shrink-0">
       <Button
-        variant="secondary"
+        variant={quiet === true ? 'ghost' : 'secondary'}
         size="sm"
+        {...(act.disabled === true && { disabled: true })}
         {...('href' in act ? { render: <AppLink href={act.href} /> } : { onClick: act.onClick })}
       >
         {act.label}
@@ -250,6 +305,10 @@ type FlatRowProps = {
   onFocus: () => void
 }
 
+/** A `cond && <Form />` that is off leaves no empty box under the row. */
+const hasBelow = (item: RowListItem): boolean =>
+  item.below !== undefined && item.below !== null && typeof item.below !== 'boolean'
+
 function FlatRow(props: FlatRowProps): ReactElement {
   const { item, size, tracks, mono, current, tabbed, offers, stale, onFocus } = props
   const reachable = offers || item.href !== undefined || item.onClick !== undefined
@@ -266,7 +325,9 @@ function FlatRow(props: FlatRowProps): ReactElement {
     'aria-current': current ? ('true' as const) : undefined,
     title: item.label,
   }
-  const facts = [item.place, item.seat].filter((fact) => fact !== undefined).join(' · ')
+  const facts = [item.place, item.seat, item.actNote]
+    .filter((fact) => fact !== undefined)
+    .join(' · ')
   return (
     <>
       {tracks.lead !== undefined && <Lead item={item} lead={tracks.lead} />}
@@ -283,7 +344,12 @@ function FlatRow(props: FlatRowProps): ReactElement {
         >
           <span data-slot="row-list-label" className="block max-w-full min-w-0">
             {item.href !== undefined ? (
-              <AppLink {...target} href={item.href} className={TARGET}>
+              <AppLink
+                {...target}
+                href={item.href}
+                {...(item.onClick !== undefined && { onClick: item.onClick })}
+                className={TARGET}
+              >
                 {name}
               </AppLink>
             ) : item.onClick !== undefined ? (
@@ -313,7 +379,16 @@ function FlatRow(props: FlatRowProps): ReactElement {
             )}
           </span>
         </span>
+        {item.actNote !== undefined && (
+          <span
+            data-slot="row-list-act-note"
+            className="shrink-0 text-xs text-muted-foreground @max-lg:hidden"
+          >
+            {item.actNote}
+          </span>
+        )}
         {item.act !== undefined && <ActButton act={item.act} />}
+        {item.secondAct !== undefined && <ActButton act={item.secondAct} quiet />}
       </span>
       {tracks.place && (
         <span
@@ -375,7 +450,7 @@ function FlatSkeleton({
         </div>
       )}
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} data-slot="row-list-skeleton" className={cn(LINE, HEIGHT[size])}>
+        <div key={i} data-slot="row-list-skeleton" className={cn(RULE, LINE, HEIGHT[size])}>
           <span className={cn(bar, 'size-4 shrink-0')} />
           <span className="min-w-0 flex-1">
             <span className={cn(bar, 'block h-2', widths[i % widths.length])} />
@@ -463,6 +538,7 @@ function onStepKey(event: KeyboardEvent<HTMLDivElement>): void {
 
 export function FlatRowList(props: FlatRowListProps & { noRows: string }): ReactElement {
   const { size, title, phase, empty, active, menu } = props
+  const name = title ?? props.label
   const actions = props.actions ?? []
   const standard = useStandardActions()
   const Heading = `h${props.headingLevel ?? 3}` as const
@@ -497,7 +573,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
 
   const rows = (group: RowListGroup): ReactElement => (
     // oxlint-disable-next-line jsx-a11y/no-redundant-roles -- `list-style: none` makes Safari drop the role
-    <ul role="list" aria-label={grouped ? group.label : title} className="-mx-2 my-0 list-none p-0">
+    <ul role="list" aria-label={grouped ? group.label : name} className="-mx-2 my-0 list-none p-0">
       {group.items.map((item, i) => {
         const id = rowId(group, item, i)
         const offers = offersOf(item)
@@ -517,28 +593,41 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
           >
             {(trigger) => (
               <li
+                {...item.data}
                 data-slot="row-list-row"
                 {...trigger}
                 className={cn(
-                  LINE,
-                  HEIGHT[size],
+                  RULE,
                   'group/row rounded-chip',
                   'has-[[aria-current]]:bg-accent',
                   item.tone !== undefined && ROW_TINT[item.tone],
                   interactive && 'hover:bg-accent/60 data-open:bg-accent',
                 )}
               >
-                <FlatRow
-                  item={item}
-                  size={size}
-                  tracks={tracks}
-                  mono={props.mono ?? false}
-                  current={(item.key ?? item.label) === active}
-                  tabbed={id === tabStop}
-                  offers={offers}
-                  stale={resolved.tag === 'stale'}
-                  onFocus={() => setFocused(id)}
-                />
+                <div data-slot="row-list-line" className={cn(LINE, HEIGHT[size])}>
+                  <FlatRow
+                    item={item}
+                    size={size}
+                    tracks={tracks}
+                    mono={props.mono ?? false}
+                    current={(item.key ?? item.label) === active}
+                    tabbed={id === tabStop}
+                    offers={offers}
+                    stale={resolved.tag === 'stale'}
+                    onFocus={() => setFocused(id)}
+                  />
+                </div>
+                {hasBelow(item) && (
+                  <div
+                    data-slot="row-list-below"
+                    className={cn(
+                      'min-w-0 pe-2 pb-2',
+                      tracks.lead === undefined ? 'ps-2' : BELOW_INSET[tracks.lead],
+                    )}
+                  >
+                    {item.below}
+                  </div>
+                )}
               </li>
             )}
           </ObjectMenu>
@@ -548,7 +637,15 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
   )
 
   return (
-    <div data-slot="row-list" data-size={size} className="@container min-w-0">
+    <div
+      data-slot="row-list"
+      data-size={size}
+      // The groups name their own lists; a list with no heading names the whole of them here.
+      {...(grouped &&
+        title === undefined &&
+        props.label !== undefined && { role: 'group', 'aria-label': props.label })}
+      className="@container min-w-0"
+    >
       {title !== undefined && (
         <Heading className="m-0 flex h-8 items-center text-sm font-semibold text-foreground">
           {title}
@@ -559,7 +656,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
           <EmptyLine {...resolved.empty} />
         </div>
       ) : (
-        <HostTitleContext.Provider value={title}>
+        <HostTitleContext.Provider value={name}>
           <CardPhase
             phase={phase}
             empty={emptyState}

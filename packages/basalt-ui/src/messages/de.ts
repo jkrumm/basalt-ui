@@ -147,6 +147,8 @@ export const de: BasaltMessages = {
   'lists.mailActions': 'E-Mail-Aktionen',
   'lists.mailAttachment': 'Mit Anhang',
   'lists.mailDownload': (_f, name) => `${name} herunterladen`,
+  'lists.pictureFailed': 'Nicht geladen',
+  'lists.pictureRetry': (_f, name) => `Bild von ${name} erneut laden`,
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Balken relativ zum längsten Schritt: ${stepDuration(f, longest)}`,

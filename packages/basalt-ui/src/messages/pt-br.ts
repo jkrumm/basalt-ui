@@ -146,6 +146,8 @@ export const ptBR: BasaltMessages = {
   'lists.mailActions': 'Ações do e-mail',
   'lists.mailAttachment': 'Com anexos',
   'lists.mailDownload': (_f, name) => `Baixar ${name}`,
+  'lists.pictureFailed': 'Não carregada',
+  'lists.pictureRetry': (_f, name) => `Carregar novamente a imagem de ${name}`,
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) =>
     `Barras em escala pela etapa mais longa, ${stepDuration(f, longest)}`,

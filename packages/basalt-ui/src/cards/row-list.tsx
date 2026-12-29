@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from 'react'
 import { AppLink } from '../core/link'
 import { cn } from '../core/cn'
 import type { Action, CheckedAction, MenuEntry } from '../core/action'
@@ -11,7 +11,7 @@ import { bindActions, elementTarget } from '../core/standard-actions'
 import { HostTitleContext } from '../core/could-not-load'
 import { itemsEmpty, resolveFrame } from '../core/phase'
 import type { CardAction, FrameState } from '../core/phase'
-import type { Box, BoxSlot, IconComponent, Tone } from '../core/ports'
+import type { Box, BoxSlot, IconComponent, LinkHref, Tone } from '../core/ports'
 import type { IdLink } from '../core/list-link'
 import { useRowsShown } from '../core/rows-shown'
 import { enterOf } from '../core/enter'
@@ -38,16 +38,28 @@ import {
   STACKED_ARM_ROWS,
 } from './bar-list-scroll'
 import type { DetailLines, ListRows } from './bar-list-scroll'
-import type { CardTarget, FrameHead } from './contract'
+import type { FrameHead } from './contract'
 import { linkedList, linkedRow, useRowsLink } from './list-focus'
 import { FlatRowList } from './row-list-flat'
 import type { FlatRowListProps } from './row-list-flat'
 
+/** An act of a flat row: a link or a handler, and `disabled` while the handler's work is running. */
+export type RowAct = CardAction & { disabled?: boolean | undefined }
+
 /**
- * One row. A row is a link, a button or inert; never a link and a button at once. The type is
- * declared here because `src/cards/contract.ts` has no `RowList` entry.
+ * Where a row leads: a link, a button or nothing. With both, the row is a link that keeps its `href`
+ * for a new tab and `onClick` hears every click on it: call `preventDefault` to stay on the page,
+ * and leave a click with a modifier key to the browser.
  */
-export type RowListItem = CardTarget & {
+type RowTarget =
+  | { href: LinkHref; onClick?: ((event: MouseEvent<HTMLElement>) => void) | undefined }
+  | { href?: never; onClick: (event: MouseEvent<HTMLElement>) => void }
+  | { href?: never; onClick?: never }
+
+/**
+ * One row. The type is declared here because `src/cards/contract.ts` has no `RowList` entry.
+ */
+export type RowListItem = RowTarget & {
   /** Identity across renders; defaults to the label. */
   key?: string
   /** The name, one line that truncates unless `labelLines` lets it wrap. */
@@ -121,8 +133,27 @@ export type RowListItem = CardTarget & {
   seat?: string | undefined
   /** Flat lists only: tints the whole row, for a fault or a warning. */
   tone?: 'bad' | 'warn' | undefined
-  /** Flat lists only: the row's one button, for a fault or an ask. */
-  act?: CardAction | undefined
+  /**
+   * Flat lists only: the text before the name in place of the sign, a place in an order or a few
+   * characters (28 px).
+   */
+  lead?: string | undefined
+  /** Flat lists only: the row's button, for a fault or an ask. */
+  act?: RowAct | undefined
+  /** Flat lists only: a second, quieter button after `act`. */
+  secondAct?: RowAct | undefined
+  /**
+   * Flat lists only: quiet words before the buttons ("behind 1 landing" beside Undo); in a narrow box
+   * they join the second line.
+   */
+  actNote?: string | undefined
+  /**
+   * Flat lists only: what stands open under the row, inside it: answer buttons, a reply form. It
+   * starts under the name, and a click in it is not a click on the row.
+   */
+  below?: ReactNode
+  /** Flat lists only: `data-*` attributes of the row's element, for a test or a delegated click handler. */
+  data?: Readonly<Record<`data-${string}`, string>> | undefined
   /** The row's depth in a tree or a chain: each level indents the label by 12 px. */
   indent?: number
 }
@@ -490,6 +521,7 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
       <AppLink
         data-slot="row-list-target"
         href={item.href}
+        {...(item.onClick !== undefined && { onClick: item.onClick })}
         aria-current={current ? 'true' : undefined}
         className={cn(row, TARGET)}
       >
@@ -530,14 +562,17 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * a row with `href` or `onClick`, Open in new tab and Copy link for one with `href`, and Copy value
  * for one with a `value`.
  *
- * With `size` the list is flat, for a page of its own: no card, `title` optional, rows of 32, 48 or
- * 72 px with a sign or a picture, the name with its `detail` beside it (32) or under it, and the
+ * With `size` the list is flat, for a page of its own: no card, `title` optional (`label` then names
+ * the list), rows of 32, 48 or 72 px with a sign, a `lead` text or a picture (which says when it
+ * could not load and asks again), the name with its `detail` beside it (32) or under it, and the
  * columns `place`, `seat`, `chart` and `value` (112, 104, 72 and 56 px): a column a row of the list
  * fills is a track of every row, empty or not. The `chart` column is for a thin bar with a tick at
  * its usual value, a bare `Meter` with a `target`. A row's `actions` also open from a "..." button on
  * hover and focus, in 28 px kept free at the right end. `groups` puts heads
  * with a count and a fold over runs of rows, J, K and the arrows move between the rows, and in a box
- * under 512 px the columns join the second line. A flat row draws no `status`, `meta`, `valueDetail`,
+ * under 512 px the columns join the second line. A row takes `act` and `secondAct` buttons with an
+ * `actNote` before them, an area `below` it that stays inside it, and `data-*` attributes in `data`;
+ * with `href` and `onClick` it stays a link whose clicks `onClick` hears. A flat row draws no `status`, `meta`, `valueDetail`,
  * `valueTooltip`, `indent`, `labelLines` or `detailLines`. The loading state draws `bodyRows` rows of the
  * same height.
  *
@@ -582,6 +617,32 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  *       })),
  *     },
  *     { label: 'Set aside', fold: 'closed', items: aside },
+ *   ]}
+ * />
+ *
+ * @example
+ * // A question answered in its row, and a change that opens beside the list on a plain click.
+ * <RowList
+ *   size={48}
+ *   label="Waiting for you"
+ *   items={[
+ *     {
+ *       label: question.text,
+ *       lead: '1',
+ *       below: <Answers question={question} />,
+ *       data: { 'data-testid': 'question' },
+ *     },
+ *     {
+ *       label: change.name,
+ *       href: navTarget(linkOptions({ to: '/changes/$id', params: { id: change.id } })),
+ *       onClick: (event) => {
+ *         if (event.metaKey || event.ctrlKey || event.shiftKey) return
+ *         event.preventDefault()
+ *         openPanel(change.id)
+ *       },
+ *       actNote: 'behind 1 landing',
+ *       act: { label: 'Undo', onClick: undo, disabled: busy },
+ *     },
  *   ]}
  * />
  *

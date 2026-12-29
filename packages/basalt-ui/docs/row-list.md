@@ -31,6 +31,7 @@ RowList(props: FlatRowListProps): ReactElement
   empty?: Empty | null
   size: RowSize  // Draws the flat list: no card, rows of this height, 48 px for a 32 px row in a narrow box
   title?: string  // The list's name and its visible heading
+  label?: string  // The list's name for a screen reader where it has no `title`, under a heading that exists
   headingLevel?: 2 | 3 | 4  // The heading level of `title`: `3` by default
   active?: string | null  // As on the card list: the row open beside the list, by its `key` (its label where it has none)
   actions?: readonly Action<RowListItem>[]  // What a row offers, listed by its "..." button (shown on hover and focus, always on touch), a right click, a long press and Shift+F10
@@ -97,6 +98,35 @@ RowList(props: FlatRowListProps): ReactElement
       })),
     },
     { label: 'Set aside', fold: 'closed', items: aside },
+  ]}
+/>
+```
+
+## Example
+
+```tsx
+// A question answered in its row, and a change that opens beside the list on a plain click.
+<RowList
+  size={48}
+  label="Waiting for you"
+  items={[
+    {
+      label: question.text,
+      lead: '1',
+      below: <Answers question={question} />,
+      data: { 'data-testid': 'question' },
+    },
+    {
+      label: change.name,
+      href: navTarget(linkOptions({ to: '/changes/$id', params: { id: change.id } })),
+      onClick: (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return
+        event.preventDefault()
+        openPanel(change.id)
+      },
+      actNote: 'behind 1 landing',
+      act: { label: 'Undo', onClick: undo, disabled: busy },
+    },
   ]}
 />
 ```
