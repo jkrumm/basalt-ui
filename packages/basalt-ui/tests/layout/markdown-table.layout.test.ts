@@ -53,14 +53,12 @@ layout('a table in a chat answer', () => {
         const found = await page.raw.evaluate(() => {
           // every word of every cell, measured: a word on two lines has two boxes
           const broken: string[] = []
-          // the squeezed box is narrower than a word on purpose; its own test reads it
-          for (const cell of document.querySelectorAll(
-            ':not([data-testid="squeezed"]) > [data-slot="markdown"] :is(td, th)',
-          )) {
-            if (cell.closest('[data-testid="squeezed"]')) continue
+          for (const cell of document.querySelectorAll('td, th')) {
             const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
             for (let node = walker.nextNode(); node; node = walker.nextNode()) {
               for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+                // past 32 characters a token is an address or code, which may break
+                if (word[0].length > 32) continue
                 const range = document.createRange()
                 range.setStart(node, word.index)
                 range.setEnd(node, word.index + word[0].length)
@@ -134,6 +132,26 @@ layout('a table in a chat answer', () => {
       ),
     )
     expect(display).toEqual(['table-row', 'table-row'])
+    await page.raw.close()
+  })
+
+  test('a table of five columns too wide for 30rem stays a table and holds its first column', async () => {
+    const page = await openDocument(html.light!, VIEWPORTS[1])
+    const box = '[data-testid="wide"] [data-slot="markdown-table"]'
+    await page.raw.waitForSelector(`${box}[tabindex][data-more]`)
+    await page.raw.$eval(box, (el) => (el.scrollLeft = 80))
+    await page.raw.waitForSelector(`${box}[data-pinned]`)
+    const found = await page.raw.$eval(box, (el) => {
+      const first = el.querySelector('tbody td')!
+      return {
+        display: getComputedStyle(el.querySelector('tbody tr')!).display,
+        position: getComputedStyle(first).position,
+        offset: first.getBoundingClientRect().left - el.getBoundingClientRect().left,
+      }
+    })
+    expect(found.display).toBe('table-row')
+    expect(found.position).toBe('sticky')
+    expect(Math.abs(found.offset)).toBeLessThanOrEqual(0.5)
     await page.raw.close()
   })
 
