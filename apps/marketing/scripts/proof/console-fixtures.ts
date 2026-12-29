@@ -80,6 +80,18 @@ const plan = (
     measures: [],
     state,
     rows: { done, inWork, waiting: total - done - inWork, held: 0, total },
+    // the build rows in the order of PLAN_STEP_KINDS: shipped, then at work, then waiting
+    steps: Array.from({ length: total }, (_, index) => ({
+      key: null,
+      issue: null,
+      kind:
+        index < done
+          ? ("shipped" as const)
+          : index < done + inWork
+            ? ("at_work" as const)
+            : ("cannot_yet" as const),
+    })),
+    atOnce: inWork,
     chunks: chunks.map(([name, shipped, of]) => ({ name, done: shipped, total: of })),
     closed: closed.flatMap((rows, index) =>
       rows === 0 ? [] : [{ day: day(closed.length - 1 - index), rows }],
@@ -93,6 +105,7 @@ const plan = (
       kind: mark.kind,
       row: null,
       title: mark.title,
+      short: mark.title,
       at: hoursAgo(-24 * mark.days),
       days: null,
       ref: null,
@@ -663,7 +676,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         },
       ],
       later: [],
-      intake: 0,
+      quarantined: [],
     },
   ],
   "/v1/now": [
@@ -773,6 +786,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         {
           issue: "issue_412",
           title: "Retry a declined payment once",
+          short: "Payment retry",
           product: "Harbor",
           plan: "harbor-booking/checkout",
           startedAt: hoursAgo(1),
@@ -781,6 +795,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           hereMinutes: 60,
           usualMinutes: 40,
           stuck: false,
+          say: { words: "Building the retry step on the checkout branch.", at: hoursAgo(1) },
           on: "the build of the branch",
           agent: "/agents/issue_412",
           seat: null,
@@ -788,6 +803,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         {
           issue: "issue_413",
           title: "Back off the sync retries",
+          short: "Sync backoff",
           product: "Lantern",
           plan: "lantern-notes/offline",
           startedAt: hoursAgo(0.5),
@@ -796,6 +812,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           hereMinutes: 12,
           usualMinutes: 25,
           stuck: false,
+          say: { words: "Running the sync tests in the test slot.", at: minutesAgo(12) },
           on: "the test slot",
           agent: "/agents/issue_413",
           seat: null,
@@ -820,6 +837,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           product: "Harbor",
           plan: null,
           title: "Why the checkout dropped a payment",
+          short: "Payment drop",
           line: "A report on the payment step, four minutes to read.",
           picture: null,
           at: hoursAgo(2),
@@ -833,6 +851,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           product: "Lantern",
           plan: "lantern-notes/offline",
           title: "Sync conflicts show a clear choice",
+          short: "Conflict choice",
           line: "Shipped and watched: no conflict has come back since.",
           picture: null,
           at: hoursAgo(6),
@@ -996,6 +1015,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           issue: "issue_419",
           at: hoursAgo(30),
           words: "The retry default stood: one retry, no prompt.",
+          technical: false,
           proof: null,
           by: "the factory",
           since: null,
@@ -1009,6 +1029,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           issue: "issue_417",
           at: hoursAgo(50),
           words: "The import gate passed on its own.",
+          technical: false,
           proof: null,
           by: "the factory",
           since: null,
