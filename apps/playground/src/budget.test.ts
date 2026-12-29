@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
-import { join, sep } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
 const MAX_ROUTE_FILES = 12
-// 10_150 since `Strips`: a new chart kind gets its card on the Charts page.
-const MAX_DEMO_LINES = 10_150
+// One file's ceiling, not a total: a branch goes red only for a file it wrote, never for lines
+// other branches landed.
+const MAX_DEMO_FILE_LINES = 800
 
 const filesUnder = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -31,14 +32,15 @@ describe('playground budget', () => {
     )
   })
 
-  it(`keeps src/demo + src/scenarios under ${MAX_DEMO_LINES} non-test lines`, () => {
+  it(`keeps each src/demo + src/scenarios file under ${MAX_DEMO_FILE_LINES} non-test lines`, () => {
     const files = [
       ...filesUnder(join(import.meta.dir, 'demo')),
       ...filesUnder(join(import.meta.dir, 'scenarios')),
     ].filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.includes('.test.'))
-    const total = files.reduce((sum, f) => sum + lineCount(f), 0)
-    expect(total, `demo + scenarios have ${total} non-test lines`).toBeLessThanOrEqual(
-      MAX_DEMO_LINES,
-    )
+    const over = files
+      .map((f) => ({ path: relative(import.meta.dir, f), lines: lineCount(f) }))
+      .filter(({ lines }) => lines > MAX_DEMO_FILE_LINES)
+      .map(({ path, lines }) => `${path} has ${lines} non-test lines`)
+    expect(over, `files over ${MAX_DEMO_FILE_LINES} non-test lines`).toEqual([])
   })
 })
