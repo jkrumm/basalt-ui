@@ -1,11 +1,9 @@
 import { msg } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { createFileRoute } from '@tanstack/react-router'
-import { cn, useControl } from 'basalt-ui'
+import { cn } from 'basalt-ui'
 import { OrderGraph } from 'basalt-ui/cards'
-import { filter, filters } from 'basalt-ui/controls'
-import { Page, PageBar, Section } from 'basalt-ui/page'
-import { defineControls, field } from 'basalt-ui/router'
+import { Page, Section } from 'basalt-ui/page'
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { label } from '../../demo/i18n'
@@ -30,17 +28,7 @@ const plan = (count: number) =>
     }
   })
 
-const PLANS = { small: [plan(5), plan(17)], large: [plan(98)] }
-
-const store = defineControls({
-  id: 'kit-order',
-  scope: 'page',
-  fields: {
-    size: field
-      .enum(['small', 'large'], 'small')
-      .labels({ small: label(msg`5 and 17 steps`), large: label(msg`98 steps`) }),
-  },
-})
+const PLANS = [plan(5), plan(17), plan(98)]
 
 const MARKS: Record<TaskState, string> = {
   running: 'bg-foreground',
@@ -52,12 +40,10 @@ const MARKS: Record<TaskState, string> = {
 /** Three plans, read by what each step waits for: columns where they fit, a list where not. */
 function OrderRoute(): ReactElement {
   const { t } = useLingui()
-  const [size] = useControl(store.field.size)
   const [picked, setPicked] = useState<string>()
   return (
     <Page area="kit-order">
-      <PageBar controls={filters([filter(store.field.size, t`Plan`, { as: 'segmented' })])} />
-      {PLANS[size].map((steps) => {
+      {PLANS.map((steps) => {
         const count = steps.length
         const title = t`A plan of ${count} steps`
         return (
@@ -91,7 +77,5 @@ function OrderRoute(): ReactElement {
 
 export const Route = createFileRoute('/kit/order')({
   staticData: { title: label(msg`Order of work`) },
-  validateSearch: store.validateSearch,
-  search: { middlewares: store.middlewares },
   component: OrderRoute,
 })

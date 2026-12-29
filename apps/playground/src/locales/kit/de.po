@@ -722,10 +722,6 @@ msgstr "Eine Zeile öffnet ihren Datensatz; zurück und weiter blättern durch d
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/routes/kit/order.tsx
-msgid "98 steps"
-msgstr "98 Schritte"
-
 #: src/routes/kit/chat-foot.tsx
 msgid "Write a message"
 msgstr "Nachricht schreiben"
@@ -801,7 +797,6 @@ msgid "Panels"
 msgstr "Panels"
 
 #: src/routes/kit/-account-panes.tsx
-#: src/routes/kit/order.tsx
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Plan"
@@ -2150,10 +2145,6 @@ msgstr "Ein Datensatz als Pille, verlinkt, mit einer Entfernen-Schaltfläche, di
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "Team, 10 Plätze"
-
-#: src/routes/kit/order.tsx
-msgid "5 and 17 steps"
-msgstr "5 und 17 Schritte"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"
