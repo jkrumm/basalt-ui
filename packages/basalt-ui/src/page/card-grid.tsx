@@ -158,7 +158,12 @@ export function CardGrid({ min, narrow, split, children }: CardGridProps): React
       <div className="@container min-w-0">
         <div
           data-slot="card-grid"
-          className={cn(GRID, 'grid-cols-1 [&>*:not([popover])]:min-w-0', SPLIT[split])}
+          className={cn(
+            GRID,
+            '[--basalt-card-grid-gap:var(--basalt-page-split-gap,--spacing(3))]',
+            'grid-cols-1 [&>*:not([popover])]:min-w-0',
+            SPLIT[split],
+          )}
         >
           {children}
         </div>

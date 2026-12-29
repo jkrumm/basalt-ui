@@ -202,7 +202,7 @@ export function Page({ area, fill, landmark, children }: PageProps): ReactElemen
               'flex min-w-0 flex-1 flex-col',
               filled
                 ? 'min-h-0 gap-0 p-0 [&>[data-slot=page-bar]]:m-0'
-                : 'gap-4 p-(--basalt-page-gutter)',
+                : 'gap-(--basalt-page-gap,--spacing(4)) p-(--basalt-page-gutter)',
               last && FILL_LAST,
             )}
           >

@@ -41,7 +41,7 @@ color is not the only sign. A section draws its worst dot tone (`bad` over `warn
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, material, layout, railOpens, columnFooter, mobileBar, children, }: AppShellProps<N>): ReactElement
+AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, material, roomy, layout, railOpens, columnFooter, mobileBar, children, }: AppShellProps<N>): ReactElement
   // either railOpens + blocks + favorites or layout
   layout?: "rail" | "top"
   railOpens?: "beside" | "over"  [with layout="rail"]  // How the folded rail opens from `md` up
@@ -63,6 +63,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalContr
   chrome?: ShellChrome
   frame?: ShellFrame  // Default `panel`
   material?: ShellMaterial  // Default `solid`
+  roomy?: boolean  // More room on every page: 32 px between sections and in the split of `CardGrid` and `SectionGrid`, and 24 px at the page's edge from 840 px up (16 px on a phone)
   compactHeader?: "show" | "hidden"
   titleCount?: number  // A live count the shell writes ahead of the document title: `(3) Needs you · Factory`
   documentTitle?: false | ((parts: { page: string | undefined; brand: string; count: number | undefined; }) => string)  // What the shell writes to `document.title`, by default `page · brand` with `titleCount` ahead

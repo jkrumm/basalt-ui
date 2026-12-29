@@ -94,6 +94,9 @@ const TEXT_RUNGS = [
   ['md', '0.9375rem', '1.25rem'],
   ['base', '1rem', '1.5rem'],
   ['lg', '1.125rem', '1.5rem'],
+  // The two page-head steps: the headline that answers, and a figure.
+  ['answer', '1.5rem', '2rem'],
+  ['stat', '1.25rem', '1.5rem'],
   ['display', '1.875rem', '1'],
 ] as const
 

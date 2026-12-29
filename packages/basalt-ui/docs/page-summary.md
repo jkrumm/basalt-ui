@@ -23,6 +23,7 @@ PageSummary(props: PageSummaryProps): ReactElement
   sentence?: ReactNode  // The headline sentence
   facts?: readonly Fact[]  // Short facts under the headline, e.g
   aside?: ReactNode  // After the headline: a date or a freshness word
+  size?: "page"  // `page` is the head of a whole page: the sentence at 24/32 with 13 px facts under it
   phase?: "ready" | Phase | QueryStateLike
 ```
 

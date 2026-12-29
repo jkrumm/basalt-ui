@@ -113,6 +113,10 @@
   --text-base--line-height: var(--basalt-text-base-lh);
   --text-lg: var(--basalt-text-lg);
   --text-lg--line-height: var(--basalt-text-lg-lh);
+  --text-answer: var(--basalt-text-answer);
+  --text-answer--line-height: var(--basalt-text-answer-lh);
+  --text-stat: var(--basalt-text-stat);
+  --text-stat--line-height: var(--basalt-text-stat-lh);
   --text-display: var(--basalt-text-display);
   --text-display--line-height: var(--basalt-text-display-lh);
   --transition-duration-fast: var(--basalt-dur-fast);

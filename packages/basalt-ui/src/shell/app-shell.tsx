@@ -230,6 +230,7 @@ export function AppShell<N extends DefinedNav>({
   chrome = 'web',
   frame = 'panel',
   material = 'solid',
+  roomy = false,
   layout = 'rail',
   railOpens = 'beside',
   columnFooter,
@@ -410,6 +411,7 @@ export function AppShell<N extends DefinedNav>({
                   railOpenWidth={railWidth.width}
                   layout={layout}
                   column={columnOpen}
+                  roomy={roomy}
                 >
                   <SkipLink />
                   <RouteAnnouncer message={announcement} />

@@ -262,6 +262,8 @@ export type ShellGridProps = {
   layout?: ShellLayout
   /** An item's section column is open: its column is `COLUMN_PX` from `md` up. */
   column?: boolean
+  /** More room: 32 px between a page's sections and in its split, 24 px at its edge from `md`. */
+  roomy?: boolean
   children: ReactNode
 }
 
@@ -320,6 +322,7 @@ export function ShellGrid({
   railOpenWidth = RAIL_EXPANDED_PX,
   layout = 'rail',
   column = false,
+  roomy = false,
   children,
 }: ShellGridProps): ReactElement {
   const top = layout === 'top'
@@ -342,6 +345,7 @@ export function ShellGrid({
       data-compact-header={compactHeader}
       data-layout={layout}
       data-column={column ? '' : undefined}
+      data-roomy={roomy ? '' : undefined}
       style={style}
       className={cn(
         'group/shell grid h-dvh w-full grid-cols-[var(--basalt-shell-rail-w)_var(--basalt-shell-column-w)_minmax(0,1fr)] grid-rows-[var(--basalt-shell-top-h)_minmax(0,1fr)_auto] font-sans text-foreground',
@@ -367,6 +371,9 @@ export function ShellGrid({
           'md:[--basalt-shell-rail-w:--spacing(12)] xl:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)]',
           'data-[rail=expanded]:md:[--basalt-shell-rail-w:var(--basalt-shell-rail-open-w)] data-[rail=collapsed]:md:[--basalt-shell-rail-w:--spacing(12)] data-[rail=collapsed]:xl:[--basalt-shell-rail-w:--spacing(12)]',
         ],
+        // `roomy`: after the gutter's own steps, so it wins from `md` up; a phone keeps 16 px.
+        roomy &&
+          '[--basalt-page-gap:--spacing(8)] [--basalt-page-split-gap:--spacing(8)] [--basalt-shell-gutter:--spacing(4)] md:[--basalt-shell-gutter:--spacing(6)] xl:[--basalt-shell-gutter:--spacing(6)]',
         '[@media(max-height:30rem)_and_(orientation:landscape)]:max-md:[--basalt-shell-header-h:clamp(2.25rem,9dvh,3rem)]',
         'data-[compact-header=hidden]:max-md:[--basalt-shell-header-h:0px]',
         // The section bar is the footer row, so main ends above it; the frame keeps off all four
