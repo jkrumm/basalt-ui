@@ -3,6 +3,8 @@
  * parts, deals, events, jobs, services, categories, rooms), brands, code names, acronyms and units.
  * `english.ts` reads every other Latin word as English.
  */
+import { PRODUCT_CODES } from '../../../../../apps/playground/src/demo/untranslated'
+
 const names = (list: string): string[] => list.trim().split(/\s*\|\s*/)
 
 export const FIXTURE_NAMES: readonly string[] = [
@@ -34,6 +36,8 @@ export const FIXTURE_NAMES: readonly string[] = [
   ),
   // deals
   ...names(`Wingtip | Proseware | Fabrikam | Litware | Northwind | Tailspin | Adatum | Contoso`),
+  // the products of the strip demo
+  ...PRODUCT_CODES,
   // services, teams and deploys
   ...names(
     `checkout | search-api | search | ledger | billing | auth | notifications | Europe/Berlin | America/New_York | Ada | Lin | Sam | Mo | closed: search answered 503 after 2.8.1 | closed: billing webhooks retried for 40 minutes`,
