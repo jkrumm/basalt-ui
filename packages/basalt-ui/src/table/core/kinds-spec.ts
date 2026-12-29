@@ -285,7 +285,7 @@ export type KindDefaults = {
   gridCh: number | null
   /**
    * A text-like column (title, text, link, person, tags) of the grid look shares the free width of its table
-   * up to this many `ch`; the reading look has no cap and fills its container (a column sized to its content keeps it). `null`: figures, dates and
+   * up to this many `ch`; the reading look has no cap and fills its container (a column sized to its content is capped at its longest value). `null`: figures, dates and
    * marks keep their width.
    */
   capCh: number | null

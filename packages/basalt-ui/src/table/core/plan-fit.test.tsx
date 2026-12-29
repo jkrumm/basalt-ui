@@ -55,6 +55,43 @@ describe("entity width: 'content'", () => {
   })
 })
 
+describe('free width (reading look)', () => {
+  const entity = c.entity('name', { width: 'content' })
+  const px = (ch: number) => ch * CH_PX + CELL_PAD_PX
+
+  test('a content column caps at its longest value, not at 40ch, and plans its tiers as before', () => {
+    const [name] = planTable([entity, c.number('per')], {
+      ...quiet,
+      contentCh: { name: 120 },
+    }).columns
+    expect(name?.widthPx).toBe(px(CONTENT_MAX_CH))
+    expect(name?.capPx).toBe(px(120))
+  })
+
+  test('a short value keeps the kind cap, and the grid look keeps its own', () => {
+    const at = (variant: 'reading' | 'grid', ch: number) =>
+      planTable([entity], { ...quiet, variant, contentCh: { name: ch } }).columns[0]?.capPx
+    expect(at('reading', 10)).toBe(px(KIND_DEFAULTS.entity.capCh!))
+    expect(at('grid', 120)).toBe(px(CONTENT_MAX_CH))
+  })
+
+  test('the named column is not dropped by a tier, priority 3 by default or not', () => {
+    const column = (options: Parameters<typeof planTable>[1]) =>
+      planTable([entity, c.number('per', { priority: 3 })], { ...quiet, ...options }).columns[1]
+    expect(column({})?.priority).toBe(3)
+    expect(column({ restColumn: 'per' })?.priority).toBe(2)
+  })
+
+  test('the named column takes the rest, unless the reader dragged it or the look is the grid', () => {
+    const columns = [entity, c.number('per')]
+    const named = (options: Parameters<typeof planTable>[1]) =>
+      planTable(columns, { ...quiet, restColumn: 'per', ...options }).columns[1]
+    expect(named({})).toMatchObject({ rest: true, flex: true, capPx: null })
+    expect(named({ widths: { per: 200 } })).toMatchObject({ rest: false, flex: false })
+    expect(named({ variant: 'grid' })).toMatchObject({ rest: false, flex: false })
+  })
+})
+
 describe('card slot order', () => {
   test("a column that names 'value' wins it over an earlier column of the same kind", () => {
     const plan = planTable(

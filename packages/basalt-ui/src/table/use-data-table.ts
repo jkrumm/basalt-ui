@@ -698,12 +698,15 @@ export function useDataTable<
       JSON.stringify(contentCh) +
       JSON.stringify(widths) +
       (preview === null ? '' : '|preview') +
-      (options.variant ?? 'reading'),
+      (options.variant ?? 'reading') +
+      '|' +
+      (options.restColumn ?? ''),
     visibility,
     contentCh,
     widths,
     preview !== null,
     options.variant ?? 'reading',
+    options.restColumn,
   )
   const variant = options.variant ?? 'reading'
   const phone = options.phone ?? (variant === 'grid' ? 'scroll' : 'cards')
@@ -1487,10 +1490,18 @@ function usePlan<T>(
   widths: Readonly<Record<string, number>>,
   previewing: boolean,
   variant: 'reading' | 'grid',
+  restColumn: string | undefined,
 ): TablePlan {
   // A drag re-plans on every pointer move: its dev warnings wait for the width it writes on release.
   const quiet = previewing ? { warn: () => {} } : {}
-  const input = { visibility, contentCh, widths, variant, ...quiet }
+  const input = {
+    visibility,
+    contentCh,
+    widths,
+    variant,
+    ...(restColumn !== undefined && { restColumn }),
+    ...quiet,
+  }
   // oxlint-disable-next-line react/exhaustive-deps -- `key` IS the shape of `columns`, `visibility`, `contentCh` and `widths`
   return useMemo(() => planTable(columns, input), [key])
 }

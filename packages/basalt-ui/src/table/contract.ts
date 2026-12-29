@@ -593,6 +593,17 @@ export type UseDataTable<
    */
   rowNumbers?: boolean
   /**
+   * The column that takes the width the others leave, in the reading look. Without it the columns with
+   * no cap share that width, and with none of those the name column takes it. A column sized to its
+   * content first grows to its longest loaded value. A width the reader dragged wins over it, and a
+   * column the reader hid leaves the default in charge. The named column counts as priority 2 at
+   * least, so no tier drops it first.
+   *
+   * @example
+   * useDataTable({ columns, data, mode: { kind: 'client' }, restColumn: 'note' })
+   */
+  restColumn?: ColumnIdOf<C>
+  /**
    * The rows grouped by a column, until a reader picks another column or none in a view. A type
    * error unless `mode.kind` is `'client'` (enforced in `useDataTable` at the call site).
    */
