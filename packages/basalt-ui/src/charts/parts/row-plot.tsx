@@ -11,6 +11,7 @@ import type { CartesianDefinition } from '../core/compile'
 import { engineFocusHandler, hostFocusProps } from '../focus'
 import type { useFocusHandle } from '../focus'
 import { ChartEngine, idPrefixOf } from '../host'
+import type { ScenePoint } from '../host'
 import { ChartPlaceholder, resolveChartState } from '../state'
 import type { ChartState } from '../types'
 
@@ -91,6 +92,11 @@ export function RowPlot<D>(props: {
   children?: ReactNode
   /** Told the plot's place in the box after every layout, px. */
   onFrame?: ((plot: ChartBounds) => void) | undefined
+  /** The engine's focused datum too, where the part reads it beside the `focus`. */
+  onHover?: ((datum: unknown) => void) | undefined
+  /** A click, a tap or the engine's Enter, see `ChartEngine`. */
+  onSelectDatum?: ((datum: unknown) => void) | undefined
+  onPoints?: ((points: readonly ScenePoint[]) => void) | undefined
   /** A layer drawn over the plot, inside the chart box. */
   overlay?: ReactNode
 }): ReactElement {
@@ -98,6 +104,15 @@ export function RowPlot<D>(props: {
   const t = useMessages(mark)
   const coarse = useCoarsePointer()
   const resolved = resolveChartState(state)
+  const { onHover, onSelectDatum, onPoints } = props
+  const focusDatum = engineFocusHandler(focus)
+  const hover =
+    onHover === undefined
+      ? focusDatum
+      : (datum: unknown): void => {
+          onHover(datum)
+          focusDatum?.(datum)
+        }
   const engine =
     resolved === null ? (
       <ChartEngine
@@ -106,7 +121,9 @@ export function RowPlot<D>(props: {
         height={height}
         idPrefix={idPrefixOf(chartId)}
         coarse={coarse}
-        onFocusDatum={engineFocusHandler(focus)}
+        onFocusDatum={hover}
+        {...(onSelectDatum !== undefined && { onSelectDatum })}
+        {...(onPoints !== undefined && { onPoints })}
         {...(onFrame !== undefined && { onFrame, onPlot: ignorePlot, overlay })}
       />
     ) : (

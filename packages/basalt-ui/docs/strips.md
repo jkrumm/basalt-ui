@@ -33,14 +33,17 @@ Strips<D>(props: StripsProps<D>): ReactElement
   rowEnd?: ((row: string) => string)  // A figure at the end of each row (how many values), right aligned
   tooltip?: false | { rows?: ((d: D) => readonly Omit<ChartTooltipRow, "status">[]) | undefined; }  // Rows after the value row (a split of it)
   focus?: FocusSource<D>  // `useChartFocus(data, …)`: pointing at a dot or stepping with the arrow keys focuses it and it takes a ring
+  selection?: ChartSelection<D>  // A click, a tap and Enter propose the dot under the pointer or focus, a click on blank ground `null`; the selected dot takes a ring in the brand color
+  actions?: readonly Action<D>[]  // What a dot offers, in a menu on a right click, a long press and Shift+F10: the same list a `DataTable` takes as `rowActions`
+  stats?: boolean | ((row: string) => boolean)  // Whether a row draws its middle half and median
   height?: number | "fill" | ResponsiveChartHeight  // A fixed height, or `'fill'` (a `ChartCard` box) to take the parent's
   phase?: Phase | QueryStateLike  // The load state, as on every data part: a `Phase` or a query result
   empty?: Empty | null  // The measured-empty state once the query settled; `cause` is the line the tile prints
 ```
 
-`Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
+`Action`, `Empty`, `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Action, Empty, Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`FocusSource`, `StripsProps` import from `basalt-ui/charts`: `import type { FocusSource, StripsProps } from 'basalt-ui/charts'`.
+`ChartSelection`, `FocusSource`, `StripsProps` import from `basalt-ui/charts`: `import type { ChartSelection, FocusSource, StripsProps } from 'basalt-ui/charts'`.
 
 ## Example
 

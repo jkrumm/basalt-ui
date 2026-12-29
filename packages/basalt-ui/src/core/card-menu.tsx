@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
 import { bindContextTrigger, contextHandlers } from './context-trigger'
-import type { ContextPoint } from './context-trigger'
+import type { ContextHandlers, ContextPoint } from './context-trigger'
 import { AppLink } from './link'
 import type { Action } from './action'
 import { actionEnabled, actionNote, actionReason, MAX_ACTION_LINES } from './action'
@@ -50,16 +50,18 @@ const NO_ACTIONS: readonly Action[] = []
  * Opens a native popover from a right click, a long press and Shift+F10 on `hostOf`'s element, at
  * the pointer. `standard` is read as it opens; the items it gives are returned for the popover.
  */
-function usePopoverContext(
+export function usePopoverContext(
   id: string,
   hostOf: (popover: HTMLElement) => HTMLElement | null,
   enabled: boolean,
-  standard: ((host: HTMLElement) => readonly Action[]) | undefined,
+  standard: ((host: HTMLElement, at: ContextPoint | null) => readonly Action[]) | undefined,
+  /** Stands between the host's events and the menu: for a part that answers in places only. */
+  narrow?: (handlers: ContextHandlers, host: HTMLElement) => ContextHandlers,
 ): readonly Action[] {
   const [request, setRequest] = useState<OpenRequest | null>(null)
-  const latest = useRef({ hostOf, enabled, standard })
+  const latest = useRef({ hostOf, enabled, standard, narrow })
   useEffect(() => {
-    latest.current = { hostOf, enabled, standard }
+    latest.current = { hostOf, enabled, standard, narrow }
   })
   useEffect(() => {
     const popover = document.getElementById(id)
@@ -71,16 +73,14 @@ function usePopoverContext(
       setRequest(null)
       for (const name of PLACEMENT) popover.style.removeProperty(name)
     }
-    const unbind = bindContextTrigger(
-      host,
-      contextHandlers(() => ({
-        onOpen: (at) => {
-          popover.hidePopover()
-          setRequest({ at, extra: latest.current.standard?.(host) ?? [] })
-        },
-        disabled: !latest.current.enabled,
-      })),
-    )
+    const handlers = contextHandlers(() => ({
+      onOpen: (at, hit) => {
+        popover.hidePopover()
+        setRequest({ at, extra: latest.current.standard?.(host, hit.at ?? null) ?? [] })
+      },
+      disabled: !latest.current.enabled,
+    }))
+    const unbind = bindContextTrigger(host, latest.current.narrow?.(handlers, host) ?? handlers)
     popover.addEventListener('toggle', onToggle)
     return () => {
       unbind()
@@ -103,7 +103,7 @@ function usePopoverContext(
  * The popover's rows: the part's own actions (the first `own` entries, past seven the rest under
  * More), then the standard items, set apart by a rule.
  */
-function PopoverItems({
+export function PopoverItems({
   entries,
   own,
   close,
@@ -204,7 +204,7 @@ function PopoverItem({
   )
 }
 
-const POPOVER =
+export const POPOVER =
   'm-0 max-h-[calc(100dvh-1rem)] w-56 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay'
 
 /**
