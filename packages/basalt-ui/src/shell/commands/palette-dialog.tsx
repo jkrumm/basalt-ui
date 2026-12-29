@@ -34,6 +34,7 @@ import { Marked } from '../../core/marked'
 import type { CommandPaletteProps } from './command-palette'
 import { SHELL_TOGGLE_RAIL, commandLabel, groupName } from './define-commands'
 import { openResult, rememberRecent, useSourceRows } from './palette-sources'
+import { ownActionId } from './runnable'
 import type { PaletteResult, PaletteRow, PaletteSource, ShownResult } from './palette-sources'
 import { defaultRank, orderByMatch } from './rank'
 import type { PaletteItem } from './rank'
@@ -63,7 +64,7 @@ type RecordRow = {
 
 type CommandPaletteViewProps = Pick<
   CommandPaletteProps,
-  'rank' | 'placeholder' | 'present' | 'sources' | 'groups' | 'mark' | 'preview'
+  'rank' | 'placeholder' | 'present' | 'sources' | 'groups' | 'actions' | 'mark' | 'preview'
 > & {
   open: boolean
   setOpen: (open: boolean) => void
@@ -88,6 +89,7 @@ export function CommandPaletteView({
   present,
   sources = NO_SOURCES,
   groups,
+  actions,
   mark = false,
   preview,
 }: CommandPaletteViewProps): ReactElement {
@@ -206,8 +208,18 @@ export function CommandPaletteView({
           flatOptions(block).map((option) => byId.get(option.value) ?? option),
         )
       : [commandItems, ...sourceGroups.map((group) => [group])]
+  // The actions group leads, the app's groups follow it, then the command groups and the records.
+  // It is the group holding the app's own acts, found by their ids: a source or command with the same heading is not it.
+  const ownActs = new Set(actions?.actions.map((action) => ownActionId(action)))
+  const listItems = ordered.flat()
+  const isActions = (item: ListOption<string> | ListGroup<string>): boolean =>
+    isGroup(item) && item.options.some((option) => ownActs.has(option.value))
   const list = useOptionList({
-    source: [...appGroups, ...ordered.flat()],
+    source: [
+      ...listItems.filter(isActions),
+      ...appGroups,
+      ...listItems.filter((item) => !isActions(item)),
+    ],
     query: '',
     open,
   })

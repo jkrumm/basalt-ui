@@ -69,6 +69,11 @@ function liveItem(
   }
 }
 
+/** The palette id of one of the app's own acts: its group's rows are found by it, never by the heading. */
+export function ownActionId(action: { readonly id: string }): string {
+  return `actions:${action.id}`
+}
+
 /** The app's own acts, which already hold their record, run through the palette's scope. */
 function ownLiveActions({
   label,
@@ -76,7 +81,7 @@ function ownLiveActions({
   run,
 }: PaletteActions & { run: ActionRun }): LiveAction[] {
   return actions.map((action) => ({
-    id: `actions:${action.id}`,
+    id: ownActionId(action),
     label: action.label,
     group: label,
     icon: action.icon,

@@ -57,8 +57,9 @@ async function mount(
   sources: readonly PaletteSource[],
   {
     groups,
+    actions,
     commands = defineCommands({}),
-  }: Pick<CommandPaletteProps, 'groups'> & {
+  }: Pick<CommandPaletteProps, 'groups' | 'actions'> & {
     commands?: CommandSet
   } = {},
 ) {
@@ -70,6 +71,7 @@ async function mount(
           commands={commands}
           sources={sources}
           {...(groups !== undefined && { groups })}
+          {...(actions !== undefined && { actions })}
         />
       </AppShell>
     ),
@@ -360,6 +362,26 @@ describe('palette groups', () => {
     await waitFor(() => expect(labels().length).toBeGreaterThan(0))
     expect(column('reference').every((cell) => cell === null)).toBe(true)
     expect(column('kind').every((cell) => cell === null)).toBe(true)
+  })
+})
+
+describe('an act and a source with the same heading', () => {
+  test("the act leads; the source's group stays after the app's groups", async () => {
+    const run = mock(() => {})
+    const source: PaletteSource = {
+      id: 'thing-records',
+      label: 'Thing',
+      search: async () => [{ id: '1', title: 'Thing record', to: navTarget({ to: '/jobs' }) }],
+    }
+    await mount([source], {
+      actions: { label: 'Thing', actions: [{ id: 'a', label: 'Thing act', run }] },
+      groups: () => [{ label: 'Recent', rows: [{ id: 'r', title: 'Recent row', run: () => {} }] }],
+    })
+    const input = await openAndType('thing')
+    await waitFor(() => expect(labels()).toContain('Thing record'))
+    expect(labels().slice(0, 3)).toEqual(['Thing act', 'Recent row', 'Thing record'])
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
   })
 })
 
