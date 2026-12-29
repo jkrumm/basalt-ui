@@ -161,6 +161,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `Message` (`basalt-ui/ai`): one turn of a chat thread, the person's or the assistant's
 - `MessageActions` (`basalt-ui/ai`): the copy, regenerate, feedback and edit buttons of a message the app draws itself
 - `ModelPicker` (`basalt-ui/ai`): a person picks the model, or several to compare, that answers a prompt; it sits in the Composer's footer through `model`
+- `QuestionCard` (`basalt-ui/ai`): a model or an agent asks the person to choose, and can propose one answer
 - `ReasoningTrace` (`basalt-ui/ai`): the reasoning and tool calls behind a model reply, from another runtime than partView reads
 
 ## Check the shipped surface in a test

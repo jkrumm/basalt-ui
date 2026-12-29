@@ -5,6 +5,7 @@
   "Message",
   "MessageActions",
   "ModelPicker",
+  "QuestionCard",
   "ReasoningTrace",
   "defineBlock",
   "defineCatalog",

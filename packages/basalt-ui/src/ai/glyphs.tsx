@@ -76,6 +76,12 @@ export const BadGlyph = (): ReactElement => (
   </Glyph>
 )
 
+export const CheckGlyph = (): ReactElement => (
+  <Glyph>
+    <path d="m3.5 8.5 3 3 6-7" />
+  </Glyph>
+)
+
 export const CloseGlyph = (): ReactElement => (
   <Glyph>
     <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
