@@ -466,6 +466,7 @@ const fixtureAccount = (id: string, used: number, leads: string[]) => ({
 
 /** Path to the contract's schema for it and the answer given. */
 export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: unknown]>> = {
+  "/v1/products": ["ProductsModel", { at: NOW, from: NOW, products: [] }],
   "/v1/pulse": [
     "PulseModel",
     {
