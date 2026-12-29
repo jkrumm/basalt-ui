@@ -1,5 +1,0 @@
-kind: Added
-body: 'An `enabled` reason keeps an act, grey, with that line under it or in its tip; `note` gives a second line and `toChat` the sign of an act sent to a chat. `ActionFoot`, `CommandPalette actions` and `bindActions` share one list of acts.'
-time: 2026-12-29T01:28:41.089144+01:00
-custom:
-    Issues: "12644"

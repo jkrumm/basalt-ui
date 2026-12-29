@@ -1,5 +1,0 @@
-kind: Added
-body: 'AppShell rail blocks take kind ''list'': head rows with a lamp and a count at work over rows of one or two lines, menus, arrow keys, and one icon on the collapsed rail. NavBadge adds a live count, a count with words and words alone.'
-time: 2026-12-29T01:40:52.998945+01:00
-custom:
-    Issues: "12649"

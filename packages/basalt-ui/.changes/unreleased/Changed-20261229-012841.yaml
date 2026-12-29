@@ -1,5 +1,0 @@
-kind: Changed
-body: 'Action menus are 224 px wide, a list of more than seven acts keeps the rest under More, and `Action.enabled` returns `boolean | string`: code that calls it itself compares with `=== true`.'
-time: 2026-12-29T01:28:41.212984+01:00
-custom:
-    Issues: "12644"

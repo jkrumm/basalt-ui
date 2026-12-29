@@ -1,5 +1,0 @@
-kind: Added
-body: '`RowList` with a `size` of 32, 48 or 72 draws a flat list without a card. Rows carry a sign or picture, fixed columns at the right and a "..." menu; groups fold, a fault row has one button, J, K and the arrows move between rows, and `EmptyState` takes `tier="line"`.'
-time: 2026-12-29T03:00:00.000000+01:00
-custom:
-    Issues: "12650"

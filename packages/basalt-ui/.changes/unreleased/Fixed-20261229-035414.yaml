@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A fresh parts app passes `bun lint --no-script .`: the shipped edit hook declares its path helper before its first use.'
-time: 2026-12-29T03:54:14.371003+01:00
-custom:
-    Issues: "12690"

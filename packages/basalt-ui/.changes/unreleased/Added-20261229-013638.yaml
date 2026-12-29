@@ -1,5 +1,0 @@
-kind: Added
-body: 'A roomy page head and section head. PageSummary takes size="page" and actions at its right end. Section takes a count, an end slot and divided="above". AppShell takes roomy: 32 px between sections and in the split, 24 px at the edge. New text steps: text-answer and text-stat.'
-time: 2026-12-29T01:36:38.125453+01:00
-custom:
-    Issues: "12648"
