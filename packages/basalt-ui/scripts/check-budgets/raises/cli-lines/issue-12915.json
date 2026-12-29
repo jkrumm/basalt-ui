@@ -1,5 +1,0 @@
-{
-  "by": 5,
-  "reason": "init --tauri places five more shell files (four Rust sources and the release overlay)",
-  "repo": "basalt-ui"
-}

@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "reason": "docs: RequestCredentials is a built-in type name in a signature",
-  "repo": "basalt-ui"
-}
