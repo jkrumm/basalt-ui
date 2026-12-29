@@ -174,6 +174,12 @@ export const ptBR: BasaltMessages = {
     more > 0
       ? `O fim depende de ${name} e de ${f.number(more)} depois`
       : `O fim depende de ${name}`,
+  // change
+  'change.shipped': 'entregue',
+  'change.working': 'em andamento',
+  'change.ready': 'pode começar',
+  'change.blocked': 'ainda não pode começar',
+  'change.stuck': 'travado',
 
   // flow
   'flow.tools': 'Ferramentas da tela',

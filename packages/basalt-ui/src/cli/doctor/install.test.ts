@@ -37,6 +37,8 @@ const NOT_FOR_SITES: Record<string, string> = {
   'document-tabs': UNMEASURED,
   'drag-auto-scroll': INTERNAL,
   entity: UNMEASURED,
+  belt: UNMEASURED,
+  'change-mark': UNMEASURED,
   'checkbox-box': INTERNAL,
   'header-actions': INTERNAL,
   'leave-confirm': UNMEASURED,

@@ -173,9 +173,11 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 - `basalt-ui/ui/alert` (`Alert`): the page must say something about its own state next to the content it concerns: a failed sync, a warning
 - `basalt-ui/ui/avatar` (`Avatar`): a person or a company needs a face in a table cell, a record header, a row or a card: round for a person, a rounded square for an object
 - `basalt-ui/ui/badge` (`Badge`, `CountBadge`, `DeltaBadge`): a state, a count or a change needs a small chip beside a label: `Badge` for a word, `CountBadge` for a number, `DeltaBadge` for a change against a period
+- `basalt-ui/ui/belt` (`Belt`): items move through a fixed order of steps and the reader asks how many stand where, and which
 - `basalt-ui/ui/button` (`Button`, `Pressable`): an action the user takes: save, delete, open
 - `basalt-ui/ui/calendar` (`Calendar`): a month is shown inline: a mini month beside a schedule, or a page's day picker with no field
 - `basalt-ui/ui/card` (`Card`, `IconTile`, `Inset`): a group of content needs a surface of its own in a hand-built layout
+- `basalt-ui/ui/change-mark` (`ChangeMark`): one change (a ticket, a task, a run) appears in several parts of a page and the reader should follow it
 - `basalt-ui/ui/checkbox` (`Checkbox`): a yes or no the user sets, or several independent choices in a `CheckboxGroup`
 - `basalt-ui/ui/checkbox-matrix` (`CheckboxMatrix`): a permission or notification grid, where rows and columns are known and each cell is a yes or no
 - `basalt-ui/ui/choice-card` (`ChoiceCard`): a choice carries a description, a price or a picture and the options sit side by side

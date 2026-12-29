@@ -61,6 +61,7 @@ Meter(props: MeterProps): ReactElement
   ticks?: readonly [number] | readonly [number, number]  // One or two values marked across the track, each with its `format`ted number under it: a range's two ends or one limit
   target?: number  [with bare]  // The bar a value is read against (a bullet bar): one tall tick across the track
   layout?: "inline" | "stacked"  [with parts]  // `inline` writes the readout beside the track on one line
+  name?: string  // The scale's name in front of the track, for one inline line of 32 px (name, a 4 px track, value)
   segments?: readonly MeterSegment[]
   parts?: readonly MeterPart[]
   verdict?: string  [with segments]  // The verdict word beside the count ("At risk")

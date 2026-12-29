@@ -180,6 +180,12 @@ export const fr: BasaltMessages = {
     more > 0
       ? `La fin dépend de ${name} et de ${f.number(more)} ensuite`
       : `La fin dépend de ${name}`,
+  // change
+  'change.shipped': 'livré',
+  'change.working': 'en cours',
+  'change.ready': 'prêt à démarrer',
+  'change.blocked': 'pas encore possible',
+  'change.stuck': 'bloqué',
 
   // flow
   'flow.tools': 'Outils du canevas',

@@ -359,6 +359,8 @@ const PART_PROPS: Record<string, Record<string, unknown>> = {
     open: true,
     onOpenChange: () => undefined,
   },
+  belt: { 'aria-label': 'x', stations: [] },
+  'change-mark': { change: 'x', label: 'x' },
   'remote-pad': {
     dpad: Object.fromEntries(
       ['up', 'left', 'select', 'right', 'down'].map((key) => [key, { key, label: key }]),

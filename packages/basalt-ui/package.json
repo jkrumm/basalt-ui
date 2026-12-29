@@ -123,6 +123,11 @@
       "import": "./dist/core/value-keys.js",
       "default": "./dist/core/value-keys.js"
     },
+    "./core/change-hover": {
+      "types": "./dist/core/change-hover.d.ts",
+      "import": "./dist/core/change-hover.js",
+      "default": "./dist/core/change-hover.js"
+    },
     "./core/chevron": {
       "types": "./dist/core/chevron.d.ts",
       "import": "./dist/core/chevron.js",
@@ -242,6 +247,11 @@
       "types": "./dist/core/messages/base.d.ts",
       "import": "./dist/core/messages/base.js",
       "default": "./dist/core/messages/base.js"
+    },
+    "./core/messages/change": {
+      "types": "./dist/core/messages/change.d.ts",
+      "import": "./dist/core/messages/change.js",
+      "default": "./dist/core/messages/change.js"
     },
     "./core/messages/common": {
       "types": "./dist/core/messages/common.d.ts",
