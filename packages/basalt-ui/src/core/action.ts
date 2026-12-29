@@ -17,10 +17,25 @@ type ActionBase<R> = {
   /** Deletes or cannot be undone: the item is drawn in the destructive ink. */
   destructive?: boolean | undefined
   /**
-   * `false` leaves the action inert: a menu draws it disabled, the palette leaves it out and its
-   * chord does nothing. Read when a menu or the palette opens and at the key press.
+   * Whether the action can be done on this record now; no `enabled` reads as yes. Return a
+   * **reason** (one short line, `'It is already being built'`) to keep the act where it is: every
+   * place that draws it shows it grey with the line under it or in its tip, reachable by keyboard
+   * and screen reader, and choosing it does nothing. `false` (or `''`) is inert with no reason: a
+   * menu draws it disabled and the palette leaves it out. Its chord does nothing either way. Read
+   * when a menu or the palette opens and at the key press.
    */
-  enabled?: ((record: R) => boolean) | undefined
+  enabled?: ((record: R) => boolean | string) | undefined
+  /**
+   * A second short line under the name: what choosing it takes (`'20 min of work'`). Drawn where an
+   * act is a line or has room for one (menus, card popovers, a panel foot, the palette); a reason
+   * from `enabled` replaces it.
+   */
+  note?: ((record: R) => string | undefined) | undefined
+  /**
+   * Choosing it sends a written sentence to a chat, where an act without this is a write. Those same
+   * places draw a small speech-bubble sign beside it, named "Sent to a chat".
+   */
+  toChat?: boolean | undefined
   /** True while the action runs on this record: the menu item is busy and inert. */
   loading?: ((record: R) => boolean) | undefined
 }
@@ -122,5 +137,20 @@ export function isSubmenu<R>(entry: MenuEntry<R>): entry is SubmenuAction<R> {
 
 /** Whether an action is live for a record: no `enabled` reads as yes, `loading` reads as no. */
 export function actionEnabled<R>(action: Action<R>, record: R): boolean {
-  return action.enabled?.(record) !== false && action.loading?.(record) !== true
+  const enabled = action.enabled?.(record)
+  return (enabled === undefined || enabled === true) && action.loading?.(record) !== true
 }
+
+/** Why an action cannot be done on a record now, when its `enabled` says why. */
+export function actionReason<R>(action: Action<R>, record: R): string | undefined {
+  const enabled = action.enabled?.(record)
+  return typeof enabled === 'string' && enabled !== '' ? enabled : undefined
+}
+
+/** The second line of an act now: why it cannot be done, else its note. */
+export function actionNote<R>(action: Action<R>, record: R): string | undefined {
+  return actionReason(action, record) ?? (action.note?.(record) || undefined)
+}
+
+/** A list draws at most this many of its own actions; the rest stand under More. */
+export const MAX_ACTION_LINES = 7

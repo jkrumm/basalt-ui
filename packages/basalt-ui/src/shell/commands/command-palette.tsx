@@ -8,6 +8,8 @@ import { useChordBindings, usePaletteKeys } from './bindings'
 import { SHELL_PALETTE } from './define-commands'
 import type { CommandSet } from './define-commands'
 import type { PaletteGroup, PaletteResult, PaletteSource } from './palette-sources'
+import type { PaletteActions } from './palette-types'
+import { useActionRunScope } from '../../core/action-run'
 import type { RankFn } from './rank'
 import { useRunnable } from './runnable'
 import { ShortcutOverlay } from './shortcut-overlay'
@@ -37,6 +39,11 @@ export type CommandPaletteProps = {
    * `basalt-ui/shell`, names the record types from the root `basalt-ui` entry.
    */
   sources?: readonly PaletteSource[]
+  /**
+   * The acts of the thing in view, as the palette's first group: ranked like commands, an act with a
+   * reason grey under it, `confirm` asked first and each `chord` bound.
+   */
+  actions?: PaletteActions | undefined
   /**
    * The app's own groups ('Recent', 'This page'), before the command groups. Called with the trimmed
    * query (`''` on opening) while the palette is open; groups and rows are drawn as returned, so the
@@ -127,6 +134,7 @@ export function CommandPalette({
   present,
   sources,
   groups,
+  actions,
   mark,
   preview,
 }: CommandPaletteProps): ReactElement {
@@ -150,7 +158,8 @@ export function CommandPalette({
   }, [open])
 
   // Every command the keyboard can reach: the set's, the nav's and the live actions of the page.
-  const runnable = useRunnable(commands)
+  const { run, dialog } = useActionRunScope()
+  const runnable = useRunnable(commands, actions && { ...actions, run })
 
   useEffect(
     () =>
@@ -174,7 +183,8 @@ export function CommandPalette({
 
   return (
     <>
-      <ShortcutOverlay commands={commands} />
+      <ShortcutOverlay commands={commands} actions={actions && { ...actions, run }} />
+      {dialog}
       {opened && (
         <Suspense fallback={null}>
           <CommandPaletteView

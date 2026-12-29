@@ -2,6 +2,7 @@
  * The palette's rows and its rank. The ranking itself is the one every list uses
  * (`src/core/list/rank.ts`); this module keeps the palette's row type.
  */
+import { actionEnabled, actionReason } from '../../core/action'
 import { defaultRank } from '../../core/list/rank'
 import type { Rankable, RankFn as ListRankFn } from '../../core/list/rank'
 import { readLabel, readOptionalLabel } from '../../core/label'
@@ -15,21 +16,33 @@ export { defaultRank } from '../../core/list/rank'
  */
 export type PaletteItem = Pick<
   CommandEntry,
-  'id' | 'icon' | 'steps' | 'chord' | 'area' | 'enabled' | 'listed' | 'run' | 'destructive'
+  'id' | 'icon' | 'steps' | 'chord' | 'area' | 'listed' | 'run' | 'destructive'
 > & {
+  /** False while the row cannot be run: a command's own `enabled`, read as a yes or no. */
+  readonly enabled?: (() => boolean) | undefined
   readonly label: string
   readonly group?: string | undefined
   readonly kind?: string | undefined
   readonly keywords?: readonly string[] | undefined
   /** A live action on the reader's record (a table's row): it beats a command on the same chord. */
   readonly bound?: boolean | undefined
+  /** Why it cannot be done now: the row stays, grey with this under it, and choosing it does nothing. */
+  readonly reason?: (() => string | undefined) | undefined
+  /** Its second line when nothing is in the way (`Action.note`). */
+  readonly note?: (() => string | undefined) | undefined
+  /** Choosing it sends a sentence to a chat (`Action.toChat`): the row carries the sign. */
+  readonly toChat?: boolean | undefined
 }
 
 /** A command entry as a palette row, its label, group and keywords read at `locale`. */
 export function paletteItemOf(entry: CommandEntry, locale?: string): PaletteItem {
-  const { label, group, kind, keywords, ...rest } = entry
+  const { label, group, kind, keywords, enabled, ...rest } = entry
   return {
     ...rest,
+    ...(enabled !== undefined && {
+      enabled: () => actionEnabled(entry, undefined),
+      reason: () => actionReason(entry, undefined),
+    }),
     label: readLabel(label, locale),
     group: readOptionalLabel(group, locale),
     kind: readOptionalLabel(kind, locale),

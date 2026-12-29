@@ -1,0 +1,5 @@
+{
+  "by": 838,
+  "reason": "A card's action popover draws an act's reason, note and chat sign and folds past seven under More",
+  "repo": "basalt-ui"
+}

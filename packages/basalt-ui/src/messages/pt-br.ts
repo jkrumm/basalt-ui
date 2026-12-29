@@ -664,6 +664,7 @@ export const ptBR: BasaltMessages = {
   'common.open': 'Abrir',
   'common.onThisPage': 'Nesta página',
   'common.moreActions': 'Mais ações',
+  'common.sentToChat': 'Enviado para um chat',
   'common.closePanel': 'Fechar painel',
   'common.offline': 'Você está sem conexão. O carregamento acontece quando ela voltar.',
   'common.refreshFailed': 'Não foi possível atualizar. Mostrando dados anteriores.',

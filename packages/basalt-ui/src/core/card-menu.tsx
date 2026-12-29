@@ -1,10 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement } from 'react'
 import { bindContextTrigger, contextHandlers } from './context-trigger'
 import type { ContextPoint } from './context-trigger'
 import { AppLink } from './link'
 import type { Action } from './action'
-import { actionEnabled } from './action'
+import { actionEnabled, actionNote, actionReason, MAX_ACTION_LINES } from './action'
+import { useActionLine } from './action-reason'
+import { common } from './messages/common'
+import { useMessages } from './messages/use-messages'
 import { useActionRun } from './action-run-context'
 import { cn } from './cn'
 import { LabelText } from './label-text'
@@ -12,7 +15,7 @@ import { LabelText } from './label-text'
 const identOf = (id: string): string => id.replace(/[^\w-]/g, '')
 
 const ITEM =
-  'flex h-8 w-full items-center gap-2 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground no-underline hover:bg-accent focus-ring pointer-coarse:min-h-11 disabled:pointer-events-none disabled:opacity-50'
+  'flex min-h-8 w-full items-center gap-2 rounded-ctrl border-0 bg-transparent px-2 text-left text-sm text-foreground no-underline hover:bg-accent focus-ring pointer-coarse:min-h-11 disabled:pointer-events-none disabled:opacity-50'
 
 /** The card the menu belongs to: a right click anywhere on it opens the menu. */
 const HOST = '[data-surface="card"], [data-slot="flow-group"], [data-menu-host]'
@@ -96,68 +99,113 @@ function usePopoverContext(
   return request?.extra ?? NO_ACTIONS
 }
 
-/** The popover's rows; a rule sets the standard items (from `divider` on) apart. */
-function popoverItems(entries: readonly Action[], divider: number, close: () => void): ReactNode {
-  return entries.map((entry, index) => {
-    const live = actionEnabled(entry, undefined)
-    const className = cn(
-      ITEM,
-      entry.destructive === true && 'text-bad hover:bg-bad-tint',
-      index === divider &&
-        index > 0 &&
-        'relative mt-2 before:absolute before:inset-x-0 before:-top-1 before:h-px before:bg-border',
-    )
-    const content = (
-      <>
-        <LabelText label={entry.label} />
-        {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
-      </>
-    )
-    // A link that is not live is the disabled button: an anchor would still follow.
-    if (entry.href !== undefined && live)
-      return (
-        <AppLink key={entry.id} href={entry.href} className={className} onClick={close}>
-          {content}
-        </AppLink>
-      )
-    return (
-      <PopoverButton key={entry.id} entry={entry} className={className} live={live} close={close}>
-        {content}
-      </PopoverButton>
-    )
-  })
+/**
+ * The popover's rows: the part's own actions (the first `own` entries, past seven the rest under
+ * More), then the standard items, set apart by a rule.
+ */
+function PopoverItems({
+  entries,
+  own,
+  close,
+}: {
+  entries: readonly Action[]
+  own: number
+  close: () => void
+}): ReactElement {
+  const t = useMessages(common)
+  const [all, setAll] = useState(false)
+  const folded = own > MAX_ACTION_LINES && !all
+  const list = useRef<HTMLDivElement>(null)
+  // More leaves with its press and the popover grows: the focus goes to the first new row, and a
+  // popover placed at a pointer is pulled back inside the window.
+  useLayoutEffect(() => {
+    const popover = list.current?.parentElement
+    if (!all || popover === null || popover === undefined) return
+    // a plain inert row takes no focus: the first one after the fold that does
+    const rows = [...popover.querySelectorAll<HTMLElement>('button, a')].slice(MAX_ACTION_LINES)
+    rows.find((row) => !row.matches(':disabled'))?.focus()
+    if (popover.style.getPropertyValue('top') === '') return
+    const { top, height } = popover.getBoundingClientRect()
+    const room = window.innerHeight - height - VIEWPORT_GAP
+    if (top > room) popover.style.setProperty('top', `${Math.max(VIEWPORT_GAP, room)}px`)
+  }, [all])
+  const row = (entry: Action, index: number): ReactElement => (
+    <PopoverItem key={entry.id} entry={entry} rule={index === own && index > 0} close={close} />
+  )
+  return (
+    <div ref={list} className="contents">
+      {entries.slice(0, folded ? MAX_ACTION_LINES : own).map(row)}
+      {folded && (
+        <button type="button" className={ITEM} aria-expanded="false" onClick={() => setAll(true)}>
+          {t('common.more')}
+        </button>
+      )}
+      {entries.slice(own).map((entry, index) => row(entry, own + index))}
+    </div>
+  )
 }
 
-function PopoverButton({
+function PopoverItem({
   entry,
-  className,
-  live,
+  rule,
   close,
-  children,
 }: {
   entry: Action
-  className: string
-  live: boolean
+  rule: boolean
   close: () => void
-  children: ReactNode
 }): ReactElement {
   const run = useActionRun()
+  const reason = actionReason(entry, undefined)
+  const live = actionEnabled(entry, undefined)
+  const line = actionNote(entry, undefined)
+  const { names, lines, sign } = useActionLine({
+    line,
+    reason: reason !== undefined,
+    toChat: entry.toChat,
+  })
+  const className = cn(
+    ITEM,
+    entry.destructive === true && 'text-bad hover:bg-bad-tint',
+    line !== undefined && 'py-1',
+    reason !== undefined && 'text-muted-foreground',
+    rule &&
+      'relative mt-2 before:absolute before:inset-x-0 before:-top-1 before:h-px before:bg-border',
+  )
+  const label = <LabelText label={entry.label} />
+  const content = (
+    <>
+      {lines(label)}
+      {entry.icon !== undefined && <entry.icon aria-hidden="true" size={16} />}
+      {sign}
+    </>
+  )
+  // A link that is not live is the disabled button: an anchor would still follow.
+  if (entry.href !== undefined && live)
+    return (
+      <AppLink href={entry.href} className={className} onClick={close} {...names}>
+        {content}
+      </AppLink>
+    )
   return (
     <button
       type="button"
       className={className}
-      disabled={!live}
+      // With a reason the row stays focusable, so the reason can be read.
+      {...names}
+      {...(reason === undefined ? { disabled: !live } : { 'aria-disabled': true })}
       onClick={() => {
+        if (!live) return
         close()
         run(entry, undefined)
       }}
     >
-      {children}
+      {content}
     </button>
   )
 }
 
-const POPOVER = 'm-0 min-w-40 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay'
+const POPOVER =
+  'm-0 max-h-[calc(100dvh-1rem)] w-56 rounded-inset border-0 bg-popover p-1 text-foreground shadow-overlay'
 
 /**
  * The right-click menu of a part with no "..." button (a linked card, a tab): the standard items,
@@ -186,9 +234,11 @@ export function TargetMenu({
             {title}
           </p>
         )}
-        {popoverItems([...actions, ...extra], actions.length, () =>
-          document.getElementById(id)?.hidePopover(),
-        )}
+        <PopoverItems
+          entries={[...actions, ...extra]}
+          own={actions.length}
+          close={() => document.getElementById(id)?.hidePopover()}
+        />
       </div>
     </>
   )
@@ -255,7 +305,7 @@ export function CardMenu({
           'supports-[position-area:bottom]:m-2 supports-[position-area:bottom]:[position-area:bottom_span-left] supports-[position-area:bottom]:[position-try-fallbacks:flip-block]',
         )}
       >
-        {popoverItems([...menu, ...extra], menu.length, close)}
+        <PopoverItems entries={[...menu, ...extra]} own={menu.length} close={close} />
       </div>
     </>
   )

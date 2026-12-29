@@ -32,6 +32,12 @@ export type ListOption<Value = string> = {
   disabled?: boolean | undefined
 }
 
+/**
+ * A row that cannot be chosen now but stays reachable, grey, its `description` saying why (the
+ * palette's acts). The list only draws it so; the caller's `onRowClick` does nothing for it.
+ */
+export type UnavailableOption = { unavailable?: boolean | undefined }
+
 /** A labelled run of options. A group is data, so every list draws its header the same way. */
 export type ListGroup<Value = string> = {
   label: string

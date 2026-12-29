@@ -1,4 +1,6 @@
 {
+  "ActionFoot": "basalt-ui:apps/playground/src/routes/kit/acts.tsx (the foot of the act row's panel; issue_12644)",
+  "bindActions": "basalt-ui:packages/basalt-ui/src/cards/row-list.tsx (drawn by RowList; exported for CommandPalette actions, which takes acts on no record; issue_12644)",
   "batchWrites": "basalt-ui:apps/playground/src/routes/kit/reach/job-tiles.tsx (the job table's Clear filters writes the status and the search in one navigate; issue_9566)",
   "combineQueries": "argo:apps/dashboard/src/features/finance/pages/recurring.tsx",
   "phaseTag": "argo:apps/dashboard/src/lib/phase.ts (`pagePhase` re-reads the flags of a joined read to word what a page shows; issue_10350)",

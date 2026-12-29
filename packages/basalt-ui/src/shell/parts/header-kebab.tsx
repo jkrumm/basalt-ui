@@ -52,7 +52,12 @@ function KebabRow({ action, box }: { action: GlobalAction; box: ShellBox }): Rea
     )
   }
   if (action.kind === 'popover') {
-    return <MenuSub label={actionLabel(action, format)}>{action.content(box)}</MenuSub>
+    // the app's own panel, of its own width: it widens the popup past a menu's fixed one
+    return (
+      <MenuSub label={actionLabel(action, format)}>
+        <div data-menu-fit>{action.content(box)}</div>
+      </MenuSub>
+    )
   }
   return (
     <div

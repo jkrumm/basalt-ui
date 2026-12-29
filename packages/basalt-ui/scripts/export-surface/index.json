@@ -1,6 +1,7 @@
 [
   "BasaltProvider",
   "IntlScope",
+  "bindActions",
   "cn",
   "createFormat",
   "externalField",

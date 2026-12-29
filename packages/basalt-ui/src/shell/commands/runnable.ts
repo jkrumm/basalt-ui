@@ -9,6 +9,8 @@ import { requestMainFocus } from '../../common/focus'
 import { parseChordSequence } from '../../core/chord'
 import type { Chord } from '../../core/chord'
 import { readLabel } from '../../core/label'
+import { actionEnabled, actionReason } from '../../core/action'
+import type { ActionRun } from '../../core/action-run-context'
 import { liveActions, subscribeLiveActions } from '../../core/live-actions'
 import type { LiveAction } from '../../core/live-actions'
 import { navFor } from '../../router/nav/registry'
@@ -18,6 +20,7 @@ import type { CommandSet } from './define-commands'
 import { navCommands } from './nav-commands'
 import { openResult } from './palette-sources'
 import { paletteItemOf } from './rank'
+import type { PaletteActions } from './palette-types'
 import type { PaletteItem } from './rank'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
@@ -40,11 +43,66 @@ function liveSteps(action: LiveAction): readonly Chord[] {
   return []
 }
 
+/** A live action as a palette row. */
+function liveItem(
+  action: LiveAction,
+  locale: string,
+  router: Parameters<typeof openResult>[0],
+): PaletteItem {
+  return {
+    id: action.id,
+    label: readLabel(action.label, locale),
+    group: action.group,
+    icon: action.icon,
+    chord: action.chord,
+    destructive: action.destructive,
+    steps: liveSteps(action),
+    enabled: action.live,
+    reason: action.reason,
+    note: action.note,
+    toChat: action.toChat,
+    bound: true,
+    run: () => {
+      const link = action.perform()
+      if (link !== undefined) openResult(router, link.href)
+    },
+  }
+}
+
+/** The app's own acts, which already hold their record, run through the palette's scope. */
+function ownLiveActions({
+  label,
+  actions,
+  run,
+}: PaletteActions & { run: ActionRun }): LiveAction[] {
+  return actions.map((action) => ({
+    id: `actions:${action.id}`,
+    label: action.label,
+    group: label,
+    icon: action.icon,
+    chord: action.chord,
+    destructive: action.destructive,
+    toChat: action.toChat,
+    note: () => action.note?.(undefined),
+    live: () => actionEnabled(action, undefined),
+    reason: () => actionReason(action, undefined),
+    perform: () => {
+      if (!actionEnabled(action, undefined)) return undefined
+      if (action.href !== undefined) return { href: action.href }
+      run(action, undefined)
+      return undefined
+    },
+  }))
+}
+
 /**
  * The set's commands, the nav's destinations and the live actions, in that order, every label read
  * at the provider's locale (an input of the memo, so a language switch relists them).
  */
-export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
+export function useRunnable(
+  commands: CommandSet,
+  own?: PaletteActions & { run: ActionRun },
+): readonly PaletteItem[] {
   const t = useMessages(shell)
   const router = useRouter()
   const locale = useLocale()
@@ -52,6 +110,9 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
   const live = useSyncExternalStore(subscribeLiveActions, liveActions, () => NO_LIVE)
   return useMemo<readonly PaletteItem[]>(
     () => [
+      ...(own === undefined ? [] : ownLiveActions(own)).map((action) =>
+        liveItem(action, locale, router),
+      ),
       ...commands.entries.map((entry) => paletteItemOf(entry, locale)),
       ...(nav === undefined ? [] : navCommands(nav, t)).map((cmd): PaletteItem => ({
         id: cmd.id,
@@ -65,22 +126,8 @@ export function useRunnable(commands: CommandSet): readonly PaletteItem[] {
           void router.navigate({ ...cmd.item.link } as never)
         },
       })),
-      ...live.map((action): PaletteItem => ({
-        id: action.id,
-        label: readLabel(action.label, locale),
-        group: action.group,
-        icon: action.icon,
-        chord: action.chord,
-        destructive: action.destructive,
-        steps: liveSteps(action),
-        enabled: action.live,
-        bound: true,
-        run: () => {
-          const link = action.perform()
-          if (link !== undefined) openResult(router, link.href)
-        },
-      })),
+      ...live.map((action) => liveItem(action, locale, router)),
     ],
-    [commands, nav, live, router, locale, t],
+    [own, commands, nav, live, router, locale, t],
   )
 }

@@ -12,6 +12,7 @@ export { Marked } from '../core/marked'
 export type { MarkedProps } from '../core/marked'
 export type { Command } from './commands/define-commands'
 export type {
+  PaletteActions,
   PaletteGroup,
   PaletteResult,
   PaletteRow,

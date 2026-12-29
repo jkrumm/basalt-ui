@@ -66,11 +66,14 @@ export type { CustomProperty } from './core/cn'
 
 // The one action shape: a row's menu, a card's menu, the bulk bar, the palette and a chord.
 export type { Action } from './core/action'
+// A record's actions bound to it, for a place that takes acts on no record (the palette's first group).
+export { bindActions } from './core/standard-actions'
 // A label an app writes may be a function of the locale; parts read it with the provider's locale.
 export type { LazyLabel } from './core/label'
 
 // The palette's record types, for a parts app that cannot import `basalt-ui/shell`. Type-only: no shell code joins its bundle.
 export type {
+  PaletteActions,
   PaletteGroup,
   PaletteResult,
   PaletteRow,

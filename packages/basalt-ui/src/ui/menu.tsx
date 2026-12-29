@@ -33,7 +33,7 @@ import { inheritPopupSizes } from './popup-size-vars'
 inheritPopupSizes()
 
 /**
- * The `MenuContent` cva table: the popup of a list of actions, at least 10 rem wide and never taller
+ * The `MenuContent` cva table: the popup of a list of actions, 14 rem (224 px) wide and never taller
  * than the room the browser leaves (`--available-height`), so a long menu scrolls inside it. It
  * grows from the trigger.
  *
@@ -41,7 +41,7 @@ inheritPopupSizes()
  * menuContentVariants() // class string for a hand-built popup
  */
 export const menuContentVariants = cva(
-  'max-h-(--available-height) max-w-(--available-width) min-w-40 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-1 text-sm shadow-overlay outline-none transition-[opacity,scale] duration-fast ease-enter data-ending-style:ease-exit data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none',
+  'max-h-(--available-height) w-56 has-data-menu-fit:w-auto has-data-menu-fit:min-w-56 max-w-(--available-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-ctrl border border-border bg-popover p-1 text-sm shadow-overlay outline-none transition-[opacity,scale] duration-fast ease-enter data-ending-style:ease-exit data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0 motion-reduce:transition-none',
 )
 
 /**

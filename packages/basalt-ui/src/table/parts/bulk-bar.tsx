@@ -15,7 +15,10 @@ import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { table } from '../../core/messages/table'
-import { actionEnabled } from '../../core/action'
+import { actionEnabled, actionReason } from '../../core/action'
+import { REASON_BUTTON, ReasonTip } from '../../core/reason-tip'
+import { readLabel } from '../../core/label'
+import { useLocale } from '../../core/use-locale'
 import type { Action } from '../../core/action'
 import { ActionRunScope, useActionRun } from '../../core/action-run'
 import { LabelText } from '../../core/label-text'
@@ -111,9 +114,53 @@ export function BulkBar<T>(props: BulkBarProps<T>): ReactElement | null {
   )
 }
 
+/** One bulk action's button; with a reason it is grey, its reason in its tip. */
+function BulkAction<R>({
+  action,
+  record,
+  size,
+  variant,
+}: {
+  action: Action<R>
+  record: R
+  size?: 'sm'
+  variant?: 'danger' | 'ghost'
+}): ReactElement {
+  const run = useActionRun()
+  const locale = useLocale()
+  const reason = actionReason(action, record)
+  const Icon = action.icon
+  const content = (
+    <>
+      {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
+      <LabelText label={action.label} />
+    </>
+  )
+  const axes = { ...(size !== undefined && { size }), ...(variant !== undefined && { variant }) }
+  if (reason !== undefined)
+    return (
+      <ReasonTip title={readLabel(action.label, locale)} reason={reason}>
+        {(describe) => (
+          <Button {...axes} {...REASON_BUTTON} {...describe}>
+            {content}
+          </Button>
+        )}
+      </ReasonTip>
+    )
+  const disabled = !actionEnabled(action, record)
+  return action.href !== undefined ? (
+    <Button {...axes} disabled={disabled} render={<AppLink href={action.href} />}>
+      {content}
+    </Button>
+  ) : (
+    <Button {...axes} disabled={disabled} onClick={() => run(action, record)}>
+      {content}
+    </Button>
+  )
+}
+
 function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElement | null {
   const t = useMessages(table, common)
-  const run = useActionRun()
   if (count === 0) return null
   return (
     <div
@@ -126,38 +173,15 @@ function ListBulkBar({ count, actions, onClear }: ListBulkBarProps): ReactElemen
       <output className="px-2 text-sm font-medium tabular-nums">
         {t('common.selectedCount', count)}
       </output>
-      {actions.map((action) => {
-        const Icon = action.icon
-        const variant = action.destructive === true ? 'danger' : 'ghost'
-        const content = (
-          <>
-            {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-            <LabelText label={action.label} />
-          </>
-        )
-        const disabled = !actionEnabled(action, undefined)
-        return action.href !== undefined ? (
-          <Button
-            key={action.id}
-            size="sm"
-            variant={variant}
-            disabled={disabled}
-            render={<AppLink href={action.href} />}
-          >
-            {content}
-          </Button>
-        ) : (
-          <Button
-            key={action.id}
-            size="sm"
-            variant={variant}
-            disabled={disabled}
-            onClick={() => run(action, undefined)}
-          >
-            {content}
-          </Button>
-        )
-      })}
+      {actions.map((action) => (
+        <BulkAction
+          key={action.id}
+          action={action}
+          record={undefined}
+          size="sm"
+          variant={action.destructive === true ? 'danger' : 'ghost'}
+        />
+      ))}
       <Button size="sm" variant="ghost" onClick={onClear}>
         {t('table.bulkClear')}
       </Button>
@@ -232,7 +256,6 @@ function BulkRowBody<T>({
 }): ReactElement | null {
   const model = modelOf(instance)
   const t = useMessages(table, common)
-  const run = useActionRun()
   const { selection, bulk } = model
   if (selection === undefined || bulk === undefined || selection.count === 0) return null
 
@@ -260,25 +283,9 @@ function BulkRowBody<T>({
           {t('table.selectAllMatching', total)}
         </Button>
       )}
-      {bulk.actions.map((action) => {
-        const Icon = action.icon
-        const content = (
-          <>
-            {Icon !== undefined && <Icon aria-hidden="true" size={16} />}
-            <LabelText label={action.label} />
-          </>
-        )
-        const disabled = !actionEnabled(action, target)
-        return action.href !== undefined ? (
-          <Button key={action.id} disabled={disabled} render={<AppLink href={action.href} />}>
-            {content}
-          </Button>
-        ) : (
-          <Button key={action.id} disabled={disabled} onClick={() => run(action, target)}>
-            {content}
-          </Button>
-        )
-      })}
+      {bulk.actions.map((action) => (
+        <BulkAction key={action.id} action={action} record={target} />
+      ))}
       <Button variant="ghost" onClick={selection.clear}>
         {t('table.bulkClear')}
       </Button>

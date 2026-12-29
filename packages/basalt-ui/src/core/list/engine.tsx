@@ -34,7 +34,15 @@ import {
 import type { ListStatus, RowSize } from './option-row'
 import { itemKey } from './item-key'
 import { CREATE_ROW, buildRows, flatOptions, optionText } from './options'
-import type { ListItems, ListLoader, ListModel, ListOption, ListRow, ListSource } from './options'
+import type {
+  ListItems,
+  ListLoader,
+  ListModel,
+  ListOption,
+  ListRow,
+  ListSource,
+  UnavailableOption,
+} from './options'
 import type { RankFn } from './rank'
 
 /** Past this many rows a list with a `virtual` port renders windowed. */
@@ -564,6 +572,10 @@ export function OptionListBody<Value>({
         value={option.value as never}
         label={optionText(option)}
         disabled={option.disabled ?? false}
+        {...((option as UnavailableOption).unavailable === true && {
+          'aria-disabled': true,
+          'data-unavailable': '',
+        })}
         {...(windowed && { index: row.index })}
         {...(onRowClick !== undefined && { onClick: () => onRowClick(option) })}
         data-name="option-row"
