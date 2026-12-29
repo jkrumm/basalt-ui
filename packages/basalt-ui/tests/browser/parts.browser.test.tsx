@@ -173,6 +173,31 @@ describe('page-bar-tabs', () => {
     })
   })
 
+  describe('PageBar: a control in a custom tabs slot', () => {
+    test('390: nothing masks the focus ring or the end of the control', async () => {
+      const frame = await story(PHONE, 'page-bar-custom-slot')
+      await shownNow(frame, '[data-slot="page-bar-tabs"] button')
+      await settle(frame)
+      const button = frame.doc.querySelector('[data-slot="page-bar-tabs"] button')!
+      const masked: string[] = []
+      for (let el: Element | null = button; el !== null; el = el.parentElement) {
+        if (frame.win.getComputedStyle(el).maskImage !== 'none') masked.push(el.outerHTML)
+      }
+      expect(masked).toEqual([])
+    })
+  })
+
+  describe('PageBar: the tab list fades what it cuts on a phone', () => {
+    test('390: the fade is on the list', async () => {
+      const frame = await story(PHONE, 'page-bar-late-counts')
+      frame.doc.querySelector('main')!.classList.add('@container')
+      await shownNow(frame, '[data-slot="tabs-list"]')
+      await settle(frame)
+      const list = frame.doc.querySelector('[data-slot="tabs-list"]')!
+      expect(frame.win.getComputedStyle(list).maskImage).toContain('linear-gradient')
+    })
+  })
+
   describe('PageBar: a view row too full for the band', () => {
     for (const viewport of VIEWPORTS) {
       test(`${viewport.width}: every view is reached by the arrows, and nothing covers + View`, async () => {

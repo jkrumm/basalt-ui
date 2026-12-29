@@ -23,6 +23,10 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     await import('../layout/fixture/page-bar-late-counts.css')
     await import('../layout/fixture/page-bar-late-counts-fixture')
   },
+  'page-bar-custom-slot': async () => {
+    await import('../layout/fixture/page-bar-late-counts.css')
+    await import('../layout/fixture/page-bar-custom-slot-fixture')
+  },
   'ui-avatar': async () => {
     await import('../layout/fixture/ui-avatar.css')
     await import('../layout/fixture/ui-avatar-fixture')
