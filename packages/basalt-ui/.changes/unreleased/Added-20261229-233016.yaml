@@ -1,5 +1,0 @@
-kind: Added
-body: '`PageBar parentOnly` says the `parent` list is the whole way up: the shell''s breadcrumb draws no section, nav item or address prefix before it.'
-time: 2026-12-29T23:30:16.327633+01:00
-custom:
-    Issues: "12965"

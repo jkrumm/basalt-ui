@@ -2,6 +2,17 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.81.0](https://github.com/jkrumm/basalt-ui/compare/v3.80.0...v3.81.0) (2026-12-29)
+A page whose way up is not its address can now say so: `PageBar parentOnly` draws only the page's own parents and title in the breadcrumb.
+
+
+### Added
+
+* `PageBar parentOnly` says the `parent` list is the whole way up: the shell's breadcrumb draws no section, nav item or address prefix before it. <!-- upstream: 12965 -->
+
+### Fixed
+
+* On an Astro site, `basaltAstro()` now reads its three faces from the installed `@fontsource-variable` packages. A build needs no network for them and fails if one is missing. The faces are the versions basalt-ui pins, no longer the newest release. <!-- upstream: 12956 -->
 ## [3.80.0](https://github.com/jkrumm/basalt-ui/compare/v3.79.0...v3.80.0) (2026-12-29)
 The command palette can draw tiles and offers a row's actions as a menu, and the dots of a Strips chart can be opened. A mail row can print more than the sender's name, such as "To Vera Lind", while its face keeps that name's initials. A new Tauri app ships with desktop rules and checks.
 

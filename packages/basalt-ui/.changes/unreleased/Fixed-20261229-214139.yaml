@@ -1,5 +1,0 @@
-kind: Fixed
-body: On an Astro site, `basaltAstro()` now reads its three faces from the installed `@fontsource-variable` packages. A build needs no network for them and fails if one is missing. The faces are the versions basalt-ui pins, no longer the newest release.
-time: 2026-12-29T21:41:39.400064+01:00
-custom:
-    Issues: "12956"
