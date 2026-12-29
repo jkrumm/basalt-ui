@@ -51,6 +51,11 @@ export const faceOf = (entry: AvatarEntry): AvatarEntry => ({
 
 /** Who sent it: a face, and the organisation as a badge on the face's corner where it is known. */
 export type MailSender = AvatarEntry & {
+  /**
+   * The sender text where it says more than the name (`To Vera Lind`): printed in the row and in its
+   * accessible name. The face keeps `name`. Without it the row prints `name`.
+   */
+  label?: string | undefined
   /** The sender's organisation: a small square on the avatar's corner. */
   org?: AvatarEntry | undefined
 }
@@ -317,7 +322,8 @@ function MailRow({
   const unread = item.unread === true
   const heavy = unread || item.strong === true
   const starred = item.starred === true
-  const name = `${unread ? `${unreadWord}, ` : ''}${item.from.name}, ${item.subject}`
+  const sender = item.from.label || item.from.name
+  const name = `${unread ? `${unreadWord}, ` : ''}${sender}, ${item.subject}`
   const timeNode = (
     <span
       className={cn(
@@ -433,7 +439,7 @@ function MailRow({
               heavy ? 'font-medium text-foreground' : 'text-muted-foreground',
             )}
           >
-            {item.from.name}
+            {sender}
           </span>
           {item.count !== undefined && item.count > 1 && (
             <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
