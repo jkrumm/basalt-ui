@@ -1,5 +1,0 @@
-kind: Added
-body: "`OrderGraph` (`basalt-ui/cards`) shows a plan of 5 to 100 steps by what each waits for, with the chain that decides the end bold when the end is known. Above 40 steps chapters open in place; where columns do not fit it is a list. A wait can carry words such as \"7 days later\"."
-time: 2026-12-29T02:17:53.364244+01:00
-custom:
-    Issues: "12670"

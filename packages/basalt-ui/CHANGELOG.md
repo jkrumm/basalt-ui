@@ -2,6 +2,14 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.73.0](https://github.com/jkrumm/basalt-ui/compare/v3.72.0...v3.73.0) (2026-12-29)
+Charts can now show every single value behind a median, one row per group, and bars can grow both ways from one line. A page can show its spread and what a total leaves out without drawing its own chart.
+
+
+### Added
+
+* charts: `Strips` draws every value of each row as a dot on a linear or log axis. From five values on, a row also shows its middle half as a band and its median with the figure. A bar series with `under: true` hangs below the zero line and reads as positive. <!-- upstream: 12669 -->
+* `OrderGraph` (`basalt-ui/cards`) shows a plan of 5 to 100 steps by what each waits for, with the chain that decides the end bold when the end is known. Above 40 steps chapters open in place; where columns do not fit it is a list. A wait can carry words such as "7 days later". <!-- upstream: 12670 -->
 ## [3.72.0](https://github.com/jkrumm/basalt-ui/compare/v3.71.0...v3.72.0) (2026-12-29)
 This minor gives dense pages a flat row list and more room in their heads: `RowList` draws a list without a card, and the page head, section head and app shell take a roomy setting. New text steps `text-answer` and `text-stat` hold a headline figure.
 

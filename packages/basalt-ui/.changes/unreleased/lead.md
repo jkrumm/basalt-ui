@@ -1,1 +1,0 @@
-Charts can now show every single value behind a median, one row per group, and bars can grow both ways from one line. A page can show its spread and what a total leaves out without drawing its own chart.
