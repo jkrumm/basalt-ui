@@ -15,6 +15,16 @@ const slots = (name: string): string[] =>
   [...document.querySelectorAll(`[data-slot="${name}"]`)].map((el) => el.textContent ?? '')
 
 describe('PageSummary', () => {
+  test('actions stand at the head, and are absent while it loads', () => {
+    const actions = [{ id: 'export', label: 'Export', run: () => {} }] as const
+    const { rerender } = render(<PageSummary sentence="All well" actions={actions} />)
+    expect(
+      screen.getByRole('button', { name: 'Export' }).closest('[data-slot="page-summary-actions"]'),
+    ).not.toBeNull()
+    rerender(<PageSummary phase="loading" sentence="All well" actions={actions} />)
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull()
+  })
+
   test("size='page' sets the headline and facts steps, loaded and loading", () => {
     const { rerender } = render(<PageSummary size="page" sentence="All well" facts={['a']} />)
     expect(screen.getByRole('heading').className).toContain('text-answer')

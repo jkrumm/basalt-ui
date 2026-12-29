@@ -2,12 +2,13 @@ import { isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { RetryButton } from '../common/retry-button'
 import { cn } from '../core/cn'
+import { HeadTool } from '../core/frame-head'
 import { home } from '../core/messages/home'
 import { common } from '../core/messages/common'
 import { useMessages } from '../core/messages/use-messages'
 import { OfflineLine } from '../core/offline-line'
 import { resolvePhase } from '../core/phase'
-import type { ErrorKind, Fact as LabelledFact } from '../core/phase'
+import type { ErrorKind, Fact as LabelledFact, HeadActions } from '../core/phase'
 import type { Phase, QueryStateLike } from '../core/ports'
 import { Skeleton } from '../ui/skeleton'
 import { errorCause, RETRY_KEY } from './error-cause'
@@ -31,6 +32,11 @@ type PageSummaryContent = {
    * `page` is the head of a whole page: the sentence at 24/32 with 13 px facts under it.
    */
   size?: 'page'
+  /**
+   * The acts of the page, one to three, at the right end of the head on the headline's line; where
+   * the head is too narrow they take their own line, still at the right. Drawn once the sentence is.
+   */
+  actions?: HeadActions
   phase?: 'ready'
 }
 
@@ -205,10 +211,10 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
       </div>
     )
   }
-  const { sentence, facts = NO_FACTS, aside } = props
+  const { sentence, facts = NO_FACTS, aside, actions } = props
   const shown = facts.filter(isShown)
-  return (
-    <div data-slot="page-summary" className="flex min-w-0 flex-col gap-1">
+  const head = (
+    <div className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2
           className={cn(
@@ -242,6 +248,23 @@ export function PageSummary(props: PageSummaryProps): ReactElement {
           ))}
         </p>
       )}
+    </div>
+  )
+  if (actions === undefined) {
+    return <div data-slot="page-summary">{head}</div>
+  }
+  return (
+    <div data-slot="page-summary" className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-2">
+      <div className="min-w-0 flex-1 basis-64">{head}</div>
+      {/* One headline line tall, so the acts sit at the same height under every head. */}
+      <div
+        data-slot="page-summary-actions"
+        className={cn('ms-auto flex h-lh shrink-0 items-center gap-2', headText)}
+      >
+        {actions.map(
+          (action) => action !== undefined && <HeadTool key={action.id} action={action} />,
+        )}
+      </div>
     </div>
   )
 }
