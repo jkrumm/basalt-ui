@@ -38,6 +38,9 @@ export type ListOption<Value = string> = {
  */
 export type UnavailableOption = { unavailable?: boolean | undefined }
 
+/** A word that marks a row as the one proposed, on the label's line (`ModelPicker` sets it). */
+export type ProposedOption = { proposal?: string | undefined }
+
 /** A labelled run of options. A group is data, so every list draws its header the same way. */
 export type ListGroup<Value = string> = {
   label: string

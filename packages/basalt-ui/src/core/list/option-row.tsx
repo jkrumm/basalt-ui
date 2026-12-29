@@ -10,7 +10,7 @@ import { select } from '../messages/select'
 import { useMessages } from '../messages/use-messages'
 import { common } from '../messages/common'
 import { Avatar } from '../../ui/avatar'
-import type { ListOption } from './options'
+import type { ListOption, ProposedOption } from './options'
 
 /** How tall a row is: `sm` and `md` follow the control sizes, `lg` is the palette's row. */
 export type RowSize = 'sm' | 'md' | 'lg'
@@ -73,7 +73,8 @@ export function CheckMark(): ReactElement {
 }
 
 export type OptionRowBodyProps<Value> = {
-  option: Pick<ListOption<Value>, 'label' | 'description' | 'icon' | 'avatar' | 'hint'>
+  option: Pick<ListOption<Value>, 'label' | 'description' | 'icon' | 'avatar' | 'hint'> &
+    ProposedOption
   size: RowSize
   /** Wraps the label: `Select` passes its item text so typeahead and the trigger read it. */
   Text?:
@@ -104,8 +105,13 @@ export function OptionRowBody<Value>({
   check,
   mark,
 }: OptionRowBodyProps<Value>): ReactElement {
-  const { icon: Icon, avatar, label, description, hint } = option
+  const { icon: Icon, avatar, label, description, hint, proposal } = option
   const LabelText = Text ?? 'span'
+  const name = (
+    <LabelText data-slot="option-label" className="truncate">
+      {mark !== undefined && typeof label === 'string' ? mark(label) : label}
+    </LabelText>
+  )
   return (
     <>
       {avatar !== undefined ? (
@@ -122,9 +128,17 @@ export function OptionRowBody<Value>({
         )
       )}
       <span data-slot="option-text" className="flex min-w-0 flex-1 flex-col">
-        <LabelText data-slot="option-label" className="truncate">
-          {mark !== undefined && typeof label === 'string' ? mark(label) : label}
-        </LabelText>
+        {proposal === undefined ? (
+          name
+        ) : (
+          // Beside the name, so the description keeps the row's width.
+          <span className="flex min-w-0 items-baseline gap-2">
+            {name}
+            <span data-slot="option-proposal" className="shrink-0 text-xs text-muted-foreground">
+              {proposal}
+            </span>
+          </span>
+        )}
         {description !== undefined && (
           <span
             data-slot="option-description"

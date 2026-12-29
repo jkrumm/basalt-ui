@@ -1,0 +1,5 @@
+kind: Added
+body: '`Composer` takes `choices`: your own control at the foot before the model, for a choice `pickers` cannot make, such as several products in a `Combobox` with `trigger="button"`.'
+time: 2026-12-29T07:36:39.289527+01:00
+custom:
+    Issues: "12733"

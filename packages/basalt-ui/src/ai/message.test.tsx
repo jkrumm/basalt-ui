@@ -52,6 +52,23 @@ describe('ModelPicker', () => {
     )
   })
 
+  test('the proposed mark stands on the name line of a list row, beside its own hint', async () => {
+    const { getByRole } = render(
+      <ModelPicker
+        aria-label="Model"
+        options={[{ value: 'a', label: 'Alpha', description: 'Plans', hint: '200k' }]}
+        proposed={{ value: 'a', label: 'Proposed' }}
+      />,
+    )
+    fireEvent.click(getByRole('combobox', { name: 'Model' }))
+    await waitFor(() =>
+      expect(document.querySelector('[data-slot="option-proposal"]')).not.toBeNull(),
+    )
+    const mark = document.querySelector('[data-slot="option-proposal"]')!
+    expect(mark.previousElementSibling?.getAttribute('data-slot')).toBe('option-label')
+    expect(document.querySelector('[data-slot="option-hint"]')?.textContent).toBe('200k')
+  })
+
   test('a single picker names its choice and draws no footer', () => {
     const { getByRole } = render(
       <ModelPicker aria-label="Model" options={MODELS} defaultValue="b" />,
