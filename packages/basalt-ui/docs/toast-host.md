@@ -18,8 +18,11 @@ sits in the top layer and stays usable while a modal dialog is open.
 ## Signature
 
 ```ts
-ToastHost(): ReactElement
+ToastHost({ position }: ToastHostProps): ReactElement
+  position?: "bottom-right" | "bottom-center"  // Where the stack stands: `bottom-right` (default), or `bottom-center`, which also lifts itself above a `Composer` at the foot of the window
 ```
+
+`ToastHostProps` import from `basalt-ui/page`: `import type { ToastHostProps } from 'basalt-ui/page'`.
 
 ## Example
 

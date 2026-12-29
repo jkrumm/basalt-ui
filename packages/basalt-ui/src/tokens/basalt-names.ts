@@ -366,6 +366,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-text-xs',
   '--basalt-text-xs-lh',
   '--basalt-tint-pct',
+  '--basalt-toast-foot',
   '--basalt-tooltip-bg',
   '--basalt-tooltip-border',
   '--basalt-tooltip-muted',

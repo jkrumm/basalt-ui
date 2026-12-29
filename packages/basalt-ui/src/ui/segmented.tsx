@@ -14,26 +14,31 @@ import type { Undefinable } from './button'
  * option sizes to its label on one line; a row wider than its track scrolls sideways rather than break
  * a label. The track is at least one control high on every pointer; a coarse one gets a 44 px target
  * per option through its `::after`, and `--basalt-hit-reach` is how far that target passes the track.
+ * `variant="chips"` draws no track: loose options that wrap onto further lines, for filters.
  *
  * @example
  * segmentedVariants({ size: 'sm' })
  */
-export const segmentedVariants = cva(
-  'group/segmented inline-flex min-w-0 max-w-full rounded-ctrl bg-accent',
-  {
-    variants: {
-      size: {
-        md: 'min-h-ctl pointer-coarse:[--basalt-hit-reach:max(0px,calc((2.75rem-var(--basalt-ctl-h))/2))]',
-        sm: 'min-h-6 pointer-coarse:[--basalt-hit-reach:0.625rem]',
-      },
-      fill: {
-        true: 'flex w-full',
-        false: '',
-      },
+export const segmentedVariants = cva('group/segmented inline-flex min-w-0 max-w-full', {
+  variants: {
+    variant: {
+      track: 'rounded-ctrl bg-accent',
+      chips: '',
     },
-    defaultVariants: { size: 'md', fill: false },
+    size: {
+      md: 'min-h-ctl pointer-coarse:[--basalt-hit-reach:max(0px,calc((2.75rem-var(--basalt-ctl-h))/2))]',
+      sm: 'min-h-6 pointer-coarse:[--basalt-hit-reach:0.625rem]',
+    },
+    fill: {
+      true: 'flex w-full',
+      false: '',
+    },
   },
-)
+  compoundVariants: [
+    { variant: 'chips', class: 'min-h-0 pointer-coarse:[--basalt-hit-reach:0px]' },
+  ],
+  defaultVariants: { variant: 'track', size: 'md', fill: false },
+})
 
 // The scroll box inside the track. It clips on both axes, so for a coarse pointer it is as tall as
 // the option's hit target: padding grows it past the track and the same negative margin takes it out
@@ -41,6 +46,9 @@ export const segmentedVariants = cva(
 // box does not clip it.
 const SCROLLER =
   'relative flex min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden rounded-[inherit] -my-(--basalt-hit-reach,0px) px-0.5 py-[calc(var(--basalt-hit-reach,0px)+0.125rem)] [scrollbar-width:none]'
+
+// Loose chips wrap instead: nothing scrolls, so nothing clips and the box needs no reach.
+const WRAPPER = 'flex min-w-0 flex-1 flex-wrap gap-1'
 
 // The pressed option draws the raised face itself, in CSS: the server HTML shows the selection, and
 // no measured rect decides where it sits.
@@ -56,15 +64,22 @@ const OWN_FACE =
  * segmentedItemVariants({ size: 'md' })
  */
 export const segmentedItemVariants = cva(
-  `relative z-1 flex flex-auto shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-chip text-center font-medium text-muted-foreground transition-colors select-none motion-reduce:transition-none group-data-[fill=true]/segmented:flex-1 group-data-[fill=true]/segmented:basis-0 focus-ring focus-visible:-outline-offset-2 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-6 after:-translate-y-1/2 pointer-coarse:after:min-h-11 hover:text-foreground data-pressed:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 ${OWN_FACE}`,
+  `relative z-1 flex flex-auto shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-chip text-center font-medium text-muted-foreground transition-colors select-none motion-reduce:transition-none group-data-[fill=true]/segmented:flex-1 group-data-[fill=true]/segmented:basis-0 focus-ring focus-visible:-outline-offset-2 after:absolute after:inset-x-0 after:top-1/2 after:h-full after:min-h-6 after:-translate-y-1/2 pointer-coarse:after:min-h-11 hover:text-foreground data-pressed:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50`,
   {
     variants: {
+      variant: {
+        track: OWN_FACE,
+        chips:
+          'flex-none min-h-6 pointer-coarse:min-h-11 hover:bg-accent data-pressed:bg-selected forced-colors:data-pressed:outline-2 forced-colors:data-pressed:-outline-offset-2 forced-colors:data-pressed:outline-current',
+      },
       size: {
         md: 'px-3 text-sm',
         sm: 'px-2 text-xs',
       },
     },
-    defaultVariants: { size: 'md' },
+    // A chip is one size of text whatever the row's `size` is.
+    compoundVariants: [{ variant: 'chips', class: 'px-2 text-xs' }],
+    defaultVariants: { variant: 'track', size: 'md' },
   },
 )
 
@@ -76,14 +91,18 @@ export const segmentedParts = {
 
 type Size = NonNullable<VariantProps<typeof segmentedVariants>['size']>
 
+type Look = NonNullable<VariantProps<typeof segmentedVariants>['variant']>
+
 type Group = {
   size: Size | null | undefined
+  variant: Look | null | undefined
   select: ((value: string) => void) | undefined
   /** True while an arrow key is down: the focus it moves is a selection. */
   viaArrow: { current: boolean } | undefined
 }
 const GroupContext = createContext<Group>({
   size: undefined,
+  variant: undefined,
   select: undefined,
   viaArrow: undefined,
 })
@@ -91,12 +110,15 @@ const GroupContext = createContext<Group>({
 export type SegmentedOption<V extends string = string> = {
   value: V
   label: ReactNode
+  /** How many the option holds, printed after its label as given: format a large figure first. */
+  count?: number | string
   disabled?: boolean
   /** Names an option whose label is an icon. */
   'aria-label'?: string
 }
 
 type Shared = Omit<VariantProps<typeof segmentedVariants>, 'fill'> & {
+  /** `chips` draws loose options that wrap, with no track; `track` (default) is the drawn switch. */
   /** The track takes its box's width and every option an equal share of it (a phone's full-width switch). */
   fill?: boolean
   disabled?: boolean
@@ -149,12 +171,13 @@ function dataAttributes(props: object): Record<string, unknown> {
  * `multiple` lets several be on. The raised face is CSS on the pressed option, so a server render
  * shows the selection with no script. Works with no provider.
  *
- * @useWhen a view or a range is one of two to five short options switched in place
- * @neverWhen the options are more than five (use Select), or they open different pages (use Tabs or InnerNav)
+ * @useWhen a view or a range is one of two to five short options switched in place, or (`variant="chips"`) rows are filtered by chips with a count each
+ * @neverWhen a track's options are more than five (use Select or chips), or they open different pages (use Tabs or InnerNav)
  * @instead Select, Tabs, InnerNav
  * @example
  * <Segmented value={range} onValueChange={setRange} aria-label="Range"
  *   options={[{ value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }]} />
+ * <Segmented variant="chips" multiple aria-label="State" options={[{ value: 'open', label: 'Open', count: 4 }]} />
  * <Segmented multiple defaultValue={['a']} aria-label="Series">
  *   <SegmentedItem value="a">A</SegmentedItem><SegmentedItem value="b">B</SegmentedItem>
  * </Segmented>
@@ -163,6 +186,7 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
   // The toggle group speaks plain strings; every string it reports is one of the options' values.
   const {
     size: ownSize,
+    variant: ownVariant,
     fill = false,
     className,
     options,
@@ -171,6 +195,7 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
   } = props as unknown as SegmentedProps
   const scope = useControlScope()
   const size = ownSize ?? scope?.size
+  const variant = ownVariant ?? 'track'
   const multiple = rest.multiple === true
   const [inner, setInner] = useState<string | undefined>(
     rest.multiple === true ? undefined : rest.defaultValue,
@@ -210,14 +235,15 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
   }
 
   return (
-    <GroupContext value={{ size, select: multiple ? undefined : select, viaArrow }}>
+    <GroupContext value={{ size, variant, select: multiple ? undefined : select, viaArrow }}>
       <div
         {...dataAttributes(rest)}
         data-slot="segmented"
         data-name="segmented"
+        data-variant={variant}
         data-fill={fill}
         data-multiple={multiple ? '' : undefined}
-        className={cn(segmentedVariants({ size, fill }), scopeClass(scope), className)}
+        className={cn(segmentedVariants({ variant, size, fill }), scopeClass(scope), className)}
       >
         <SdkToggleGroup
           {...(groupProps as ComponentProps<typeof SdkToggleGroup>)}
@@ -225,7 +251,7 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
           render={({ 'data-slot': _slot, ...group }: Record<string, unknown>) => (
             <div {...(field ? field.props(group) : group)} />
           )}
-          className={SCROLLER}
+          className={variant === 'chips' ? WRAPPER : SCROLLER}
           onKeyDownCapture={(event: KeyboardEvent) => {
             viaArrow.current = ARROWS.has(event.key)
           }}
@@ -243,6 +269,9 @@ export function Segmented<V extends string = string>(props: SegmentedProps<V>): 
                   aria-label={option['aria-label']}
                 >
                   {option.label}
+                  {option.count === undefined ? null : (
+                    <span className="text-muted-foreground tabular-nums">{option.count}</span>
+                  )}
                 </SegmentedItem>
               ))}
         </SdkToggleGroup>
@@ -282,7 +311,7 @@ export function SegmentedItem({ className, onFocus, ...props }: SegmentedItemPro
     <SdkToggle
       {...(props as ComponentProps<typeof SdkToggle>)}
       data-name="segmented-item"
-      className={cn(segmentedItemVariants({ size: group.size }), className)}
+      className={cn(segmentedItemVariants({ variant: group.variant, size: group.size }), className)}
       onFocus={(event) => {
         onFocus?.(event)
         // UI SDK keeps a disabled option focusable: an arrow key reaches it and must not select it.

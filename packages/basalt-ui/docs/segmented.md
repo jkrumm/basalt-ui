@@ -1,7 +1,7 @@
 ---
 name: Segmented
-use when: 'a view or a range is one of two to five short options switched in place'
-never when: 'the options are more than five (use Select), or they open different pages (use Tabs or InnerNav)'
+use when: 'a view or a range is one of two to five short options switched in place, or (`variant="chips"`) rows are filtered by chips with a count each'
+never when: 'a track''s options are more than five (use Select or chips), or they open different pages (use Tabs or InnerNav)'
 instead: [Select, Tabs, InnerNav]
 subpath: basalt-ui/ui/segmented
 peers: []
@@ -23,6 +23,7 @@ shows the selection with no script. Works with no provider.
 Segmented<V extends string = string>(props: SegmentedProps<V>): ReactElement
   // either children, children + multiple, options or options + multiple
   size?: "sm" | "md" | null
+  variant?: "track" | "chips" | null
   fill?: boolean  // The track takes its box's width and every option an equal share of it (a phone's full-width switch)
   disabled?: boolean
   className?: string  // Layout only (`w-full`, `mt-2`)
@@ -51,6 +52,7 @@ SegmentedItem({ className, onFocus, ...props }: SegmentedItemProps): ReactElemen
 
 Part `segmented`.
 
+- `variant`: `track`, `chips` (default `track`)
 - `size`: `md`, `sm` (default `md`)
 - `fill`: `true`, `false` (default `false`)
 
@@ -58,6 +60,7 @@ Part `segmented`.
 
 Part `segmented-item`.
 
+- `variant`: `track`, `chips` (default `track`); not a prop of `SegmentedItem`, which resolves it itself
 - `size`: `md`, `sm` (default `md`); not a prop of `SegmentedItem`, which resolves it itself
 
 ## Slots

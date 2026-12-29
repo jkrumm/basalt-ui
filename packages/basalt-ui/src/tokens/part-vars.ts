@@ -90,5 +90,6 @@ export const PART_VARS: readonly string[] = [
   '--basalt-table-row-wash',
   '--basalt-table-scroll-pad-end',
   '--basalt-table-scroll-pad-start',
+  '--basalt-toast-foot',
   '--basalt-tooltip-surface',
 ]

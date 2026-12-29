@@ -4,9 +4,11 @@
  * mounts (S5), and buttons send more.
  *
  * Probes, each a `data-testid`: `tv-error`, `tv-success`, `tv-undo`: send one notification;
- * `tv-page`: the page behind the viewport.
+ * `tv-center`: centre the stack and put a composer at the foot; `tv-page`: the page behind the
+ * viewport.
  */
 import { createRoot } from 'react-dom/client'
+import { useState } from 'react'
 import type { ReactElement } from 'react'
 import { notify } from '../../../src/core/notify'
 import { ToastHost } from '../../../src/page/toast-host'
@@ -17,6 +19,7 @@ notify('info', { title: 'Queued', message: 'Sent before the host mounted.' })
 let n = 0
 
 function Fixture(): ReactElement {
+  const [center, setCenter] = useState(false)
   return (
     <main
       className="flex min-h-dvh flex-col gap-4 bg-background p-4 text-foreground"
@@ -52,7 +55,16 @@ function Fixture(): ReactElement {
         >
           Undo
         </Button>
+        <Button data-testid="tv-center" onClick={() => setCenter(true)}>
+          Centre
+        </Button>
       </div>
+      {center ? (
+        <div data-slot="composer" className="fixed inset-x-4 bottom-4 h-24 rounded-card border">
+          Write a message
+        </div>
+      ) : null}
+      <ToastHost position={center ? 'bottom-center' : 'bottom-right'} />
     </main>
   )
 }
@@ -64,6 +76,5 @@ if (!container) throw new Error('fixture host is missing #root')
 createRoot(container).render(
   <>
     <Fixture />
-    <ToastHost />
   </>,
 )
