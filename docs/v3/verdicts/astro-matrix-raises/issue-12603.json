@@ -1,9 +1,0 @@
-{
-  "reason": "Dialog, AlertDialog and Lightbox on UI SDK beside Base UI until row sdk-base-out",
-  "by": {
-    "dialog.js": 14479,
-    "dialog.further": 14479,
-    "alert-dialog.js": 14478,
-    "alert-dialog.further": 14478
-  }
-}
