@@ -39,7 +39,11 @@ export const TOUR_STOPS: Readonly<Record<string, string>> = {
   '/kit/states': '/kit/states',
 }
 
-export type EnglishLanguage = 'de' | 'zh-Hans'
+export const ENGLISH_LANGUAGES = ['de', 'zh-Hans'] as const
+export type EnglishLanguage = (typeof ENGLISH_LANGUAGES)[number]
+
+export const readsEnglish = (language: string): language is EnglishLanguage =>
+  (ENGLISH_LANGUAGES as readonly string[]).includes(language)
 
 /** Words English has and German does not. */
 const ENGLISH_ONLY = /\b(the|and|of|with|your|this|that|are|not|from|for|by|to|is|no|new|all)\b/i
