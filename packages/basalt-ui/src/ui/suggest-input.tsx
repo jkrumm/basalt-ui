@@ -2,6 +2,7 @@ import { cva } from 'class-variance-authority'
 import { useId, useState } from 'react'
 import type { KeyboardEvent, ReactElement } from 'react'
 import { cn } from '../core/cn'
+import { optionRowVariants } from '../core/list/option-row-variants'
 import type { IconComponent } from '../core/ports'
 import { Input } from './input'
 import type { InputProps } from './input'
@@ -175,7 +176,7 @@ export function SuggestInput<S extends Suggestion = Suggestion>({
               tabIndex={-1}
               aria-selected={index === active}
               ref={index === active ? scrollToRow : undefined}
-              className="flex w-full items-center gap-2 rounded-chip px-2 py-1.5 text-sm select-none aria-selected:bg-accent pointer-coarse:min-h-11"
+              className={cn(optionRowVariants(), 'aria-selected:bg-accent')}
               onPointerMove={() => setHighlighted(row.value)}
               onClick={() => pick(row)}
             >

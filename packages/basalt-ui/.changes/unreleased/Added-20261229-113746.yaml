@@ -1,5 +1,5 @@
 kind: Added
-body: '`SuggestInput` (`basalt-ui/ui/suggest-input`): a search field with a list of suggestions at about a tenth of the bytes of `Autocomplete`, for a bounded first load.'
+body: '`SuggestInput` (`basalt-ui/ui/suggest-input`): a search field with a list of suggestions at about a quarter of the bytes of `Autocomplete`, for a bounded first load.'
 time: 2026-12-29T11:37:46.225257+01:00
 custom:
     Issues: "12810"
