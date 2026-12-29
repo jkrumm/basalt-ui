@@ -128,13 +128,14 @@ const RIGHT_INSET =
  * than the first one it is that tall and rests lower. While it leaves it keeps the height it had
  * (`--sheet-rest-h`, written by `PopupWatch`), so a list that unmounts first never shrinks it mid-slide.
  */
-const BOTTOM = `max-h-[90dvh] w-full rounded-t-card ${BOTTOM_INSET} data-ending-style:h-(--sheet-rest-h,auto)`
+const BOTTOM = `max-h-[90dvh] w-full max-w-full rounded-t-card ${BOTTOM_INSET} data-ending-style:h-(--sheet-rest-h,auto)`
 
 /**
  * The `SheetContent` cva table: a panel on an edge, its header, body and footer drawn inside it
  * (no padding of its own). UI SDK slides it, so no class here moves it. `bottom` hugs its content
  * up to 90dvh, `right` is a full-height column 360 px wide (a `w-80`, `w-90`, `w-120` or
- * `w-160` class in `className` picks 320, 360, 480 or 640), and `auto` is the `bottom` table: `Sheet`
+ * `w-160` class in `className` picks 320, 360, 480 or 640; a bottom sheet given one never gets wider
+ * than the viewport), and `auto` is the `bottom` table: `Sheet`
  * resolves `auto` to `bottom` below the `md` breakpoint and `right` from it, and hands `SheetContent`
  * the result. The axis is set on `Sheet`, not on the content.
  *
@@ -280,7 +281,7 @@ export type SheetContentProps = Layout<
 type SheetFrameProps = Layout<Omit<SdkContentProps, 'title' | 'children'>> & {
   children?: ReactNode
   ref?: (el: HTMLDivElement | null) => void
-  /** Drawn after the grabber and before the children: a right sheet's resize handle. */
+  /** Drawn after the children: a right sheet's resize handle. */
   handle?: ReactNode
 }
 export type SheetTitleProps = Layout<ComponentProps<typeof SdkDrawerTitle>>
@@ -568,10 +569,11 @@ function SheetFrame({ className, handle, children, ...props }: SheetFrameProps):
       >
         {!right && <PopupWatch first={first} snapped={snapped} inset={inset} report={report} />}
         {!right && GRABBER}
-        {handle}
         <div className="flex min-h-0 flex-1 flex-col" onPointerDownCapture={keepSelection}>
           {children}
         </div>
+        {/* Last in the tab order, so an opening sheet focuses its own controls, never the resize handle. */}
+        {handle}
       </SdkDrawerContent>
     </>
   )

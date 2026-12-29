@@ -549,12 +549,15 @@ export function coveredInPage(el: Element): string {
     ),
   ).find((o) => o.getBoundingClientRect().width > 0)
   if (!open) return ''
+  const covered = `covered by an open overlay (${open.getAttribute('data-slot') ?? 'overlay'})`
+  // A modal makes the page behind inert: the point then hits an ancestor, above all once `hideChrome` hid the scrim.
+  if (el.closest('[inert]')) return covered
   const rect = el.getBoundingClientRect()
   const x = Math.min(Math.max(rect.left + rect.width / 2, 0), window.innerWidth - 1)
   const y = Math.min(Math.max(rect.top + rect.height / 2, 0), window.innerHeight - 1)
   const hit = document.elementFromPoint(x, y)
   if (!hit || el.contains(hit) || hit.contains(el)) return ''
-  return `covered by an open overlay (${open.getAttribute('data-slot') ?? 'overlay'})`
+  return covered
 }
 
 /** Runs in the page: hides every fixed or sticky element that is not (in, around) the anchor or an open popup. */

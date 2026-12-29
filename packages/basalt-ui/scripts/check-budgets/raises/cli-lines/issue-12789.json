@@ -1,0 +1,5 @@
+{
+  "by": 3,
+  "reason": "shot reads an anchor in an inert page as covered by the open overlay, so a hover behind a sheet is absent, not a timeout.",
+  "repo": "basalt-ui"
+}
