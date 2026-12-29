@@ -1,0 +1,5 @@
+kind: Fixed
+body: A popover open from the first render no longer takes the focus when `initialFocus` is set later.
+time: 2026-12-29T09:05:02.292005+01:00
+custom:
+    Issues: "12770"

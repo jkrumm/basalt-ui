@@ -123,12 +123,12 @@ const MountedOpenContext = createContext<RefObject<boolean> | null>(null)
 function useFocusOnMount(target: unknown, panel: RefObject<HTMLElement | null>): void {
   const mountedOpen = use(MountedOpenContext)
   useEffect(() => {
-    if (mountedOpen?.current !== true || target === undefined || target === 'none') return undefined
+    if (mountedOpen?.current !== true) return undefined
     const frame = requestAnimationFrame(() => {
-      // once, whether or not the panel is there: a later render never takes the focus back
+      // once, with or without a panel or a target: a later render never takes the focus back
       mountedOpen.current = false
       const el = panel.current
-      if (el === null) return
+      if (el === null || target === undefined || target === 'none') return
       let found: unknown = target
       if (typeof target === 'function') found = (target as () => unknown)()
       else if (typeof target === 'string') {
