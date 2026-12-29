@@ -67,6 +67,7 @@ msgstr "6 marketplaces"
 msgid "Spend this cycle"
 msgstr "Spend this cycle"
 
+#: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Deploys"
 msgstr "Deploys"
@@ -235,6 +236,7 @@ msgstr "Each invoice goes to the billing contact."
 msgid "Calendars and weekly totals begin on Monday."
 msgstr "Calendars and weekly totals begin on Monday."
 
+#: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Failed"
 msgstr "Failed"
@@ -513,6 +515,7 @@ msgid "SLOs"
 msgstr "SLOs"
 
 #: src/routes/kit/frames.tsx
+#: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Live"
 msgstr "Live"
@@ -537,6 +540,10 @@ msgstr "CPA change"
 msgctxt "marketing channel"
 msgid "Search"
 msgstr "Search"
+
+#: src/routes/kit/roomy.tsx
+msgid "Since your last visit at 11:48"
+msgstr "Since your last visit at 11:48"
 
 #: src/routes/kit/projects.tsx
 msgid "Project"
@@ -868,6 +875,7 @@ msgstr "{total, plural, one {# company} other {# companies}}"
 msgid "Site visits per day"
 msgstr "Site visits per day"
 
+#: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Incidents"
 msgstr "Incidents"
@@ -969,6 +977,10 @@ msgstr "Conversions"
 msgid "Kind"
 msgstr "Kind"
 
+#: src/routes/kit/roomy.tsx
+msgid "Look at"
+msgstr "Look at"
+
 #: src/routes/kit/peek.tsx
 msgid "Selecting a bar opens the same panel"
 msgstr "Selecting a bar opens the same panel"
@@ -1045,6 +1057,10 @@ msgstr "640 px"
 msgid "Four options, the check on the chosen one."
 msgstr "Four options, the check on the chosen one."
 
+#: src/routes/kit/roomy.tsx
+msgid "Hover a row to read it"
+msgstr "Hover a row to read it"
+
 #: src/routes/kit/overlays.tsx
 msgid "Move to"
 msgstr "Move to"
@@ -1061,6 +1077,7 @@ msgstr "At work"
 msgid "Package"
 msgstr "Package"
 
+#: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Services"
 msgstr "Services"
@@ -1245,6 +1262,10 @@ msgstr "Logistics"
 #: src/routes/kit/overlays.tsx
 msgid "The calendar in a sheet with Done."
 msgstr "The calendar in a sheet with Done."
+
+#: src/routes/kit/roomy.tsx
+msgid "{live} services are live, nothing is broken"
+msgstr "{live} services are live, nothing is broken"
 
 #: src/routes/kit/projects.tsx
 msgid "Plan rows done, of all the rows in the project's plan."
@@ -1501,6 +1522,10 @@ msgstr "Image fails"
 msgid "Status"
 msgstr "Status"
 
+#: src/routes/kit/roomy.tsx
+msgid "Roomy page"
+msgstr "Roomy page"
+
 #: src/routes/kit/avatars.tsx
 msgid "Initials, an icon or an image, in a circle for a person and a rounded square for an object. 16 px in a table cell up to 48 px in a record header."
 msgstr "Initials, an icon or an image, in a circle for a person and a rounded square for an object. 16 px in a table cell up to 48 px in a record header."
@@ -1615,6 +1640,10 @@ msgstr "Shipped 7 d"
 #: src/routes/kit/-account-panes.tsx
 msgid "A part falls below its reorder point."
 msgstr "A part falls below its reorder point."
+
+#: src/routes/kit/roomy.tsx
+msgid "All deploys"
+msgstr "All deploys"
 
 #: src/routes/kit/photos.$id.tsx
 msgid "Photo {id}"

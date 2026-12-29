@@ -2406,6 +2406,10 @@ msgstr "{scope} no tiene despliegues {outcomeWord}. Quita el filtro para ver el 
 msgid "Status"
 msgstr "Estado"
 
+#: src/demo/all-pages.ts
+msgid "Roomy page"
+msgstr "Página holgada"
+
 #: src/routes/cycle/shell-6/services.tsx
 msgid "No service has the id \"{id}\"."
 msgstr "Ningún servicio tiene el id \"{id}\"."
@@ -2724,6 +2728,10 @@ msgstr "Últimos 90 días"
 #: src/routes/settings.tsx
 msgid "Activity"
 msgstr "Actividad"
+
+#: src/demo/all-pages.ts
+msgid "A page head, ruled sections and an 8 to 4 split with more room."
+msgstr "Una cabecera de página, secciones separadas y una división 8 a 4 con más espacio."
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Peak tide"

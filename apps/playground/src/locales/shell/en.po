@@ -2406,6 +2406,10 @@ msgstr "{scope} has no {outcomeWord} deploys. Clear the filter to see the rest."
 msgid "Status"
 msgstr "Status"
 
+#: src/demo/all-pages.ts
+msgid "Roomy page"
+msgstr "Roomy page"
+
 #: src/routes/cycle/shell-6/services.tsx
 msgid "No service has the id \"{id}\"."
 msgstr "No service has the id \"{id}\"."
@@ -2724,6 +2728,10 @@ msgstr "Last 90 days"
 #: src/routes/settings.tsx
 msgid "Activity"
 msgstr "Activity"
+
+#: src/demo/all-pages.ts
+msgid "A page head, ruled sections and an 8 to 4 split with more room."
+msgstr "A page head, ruled sections and an 8 to 4 split with more room."
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Peak tide"

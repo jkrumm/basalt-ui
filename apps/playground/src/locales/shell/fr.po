@@ -2406,6 +2406,10 @@ msgstr "{scope} n’a aucun déploiement {outcomeWord}. Effacez le filtre pour v
 msgid "Status"
 msgstr "Statut"
 
+#: src/demo/all-pages.ts
+msgid "Roomy page"
+msgstr "Page aérée"
+
 #: src/routes/cycle/shell-6/services.tsx
 msgid "No service has the id \"{id}\"."
 msgstr "Aucun service n’a l’identifiant « {id} »."
@@ -2724,6 +2728,10 @@ msgstr "90 derniers jours"
 #: src/routes/settings.tsx
 msgid "Activity"
 msgstr "Activité"
+
+#: src/demo/all-pages.ts
+msgid "A page head, ruled sections and an 8 to 4 split with more room."
+msgstr "Un en-tête de page, des sections séparées et un partage 8 pour 4 avec plus d’espace."
 
 #: src/scenarios/linked-windows/LinkedWindows.tsx
 msgid "Peak tide"
