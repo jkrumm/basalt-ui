@@ -82,6 +82,13 @@ export const CloseGlyph = (): ReactElement => (
   </Glyph>
 )
 
+export const ClockGlyph = (): ReactElement => (
+  <Glyph>
+    <circle cx="8" cy="8" r="5.5" />
+    <path d="M8 5v3l2 1.5" />
+  </Glyph>
+)
+
 export const FileGlyph = (): ReactElement => (
   <Glyph>
     <path d="M9 2.5H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-7l-3-3Zm0 0v3h3" />
