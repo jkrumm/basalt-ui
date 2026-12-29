@@ -1,6 +1,6 @@
 /**
  * The command palette in real Chrome: the highlighted row is told from its neighbours, the list takes
- * the palette's width, and Escape gives the focus back to what had it.
+ * the field's width, and Escape gives the focus back to what had it.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
@@ -111,11 +111,12 @@ layout('command palette rows', () => {
   }
 
   for (const viewport of [DESKTOP, PHONE]) {
-    test(`a row spans the palette, not the width of its own words, ${viewport.name}`, async () => {
+    test(`a row is as wide as the search field, ${viewport.name}`, async () => {
       const page = await openDown('light', viewport)
-      const palette = await page.box('palette', '[data-slot="command-palette"]')
+      // The box that holds the input draws the field's border.
+      const field = await page.box('field', '[data-slot="command-palette"] :has(> input)')
       const row = await page.box('row', '[data-name="option-row"][data-highlighted]')
-      expect(Math.abs(row.box.width - palette.box.width)).toBeLessThanOrEqual(2)
+      expect(Math.abs(row.box.width - field.box.width)).toBeLessThanOrEqual(2)
     })
   }
 
