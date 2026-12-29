@@ -1,0 +1,5 @@
+kind: Added
+body: 'CommandPalette groups with `tiles: 2` or `tiles: 3` now draw a grid of tiles, icon over name, and a new `footer` slot holds a line under the list. Right click, long press or Shift+F10 opens a row''s `actions` as a menu; `rowActions="menu"` draws no buttons at rest.'
+time: 2026-12-29T21:18:25.203102+01:00
+custom:
+    Issues: "12948"

@@ -50,6 +50,13 @@ export type CommandPaletteProps = {
    * app filters and orders them, and an empty group is left out.
    */
   groups?: (query: string) => readonly PaletteGroup[]
+  /**
+   * Where a record row's `actions` show. `buttons` (default) draws them at rest; `menu` draws
+   * none. In both, right click, long press and Shift+F10 on the highlighted row open them as a menu.
+   */
+  rowActions?: 'buttons' | 'menu'
+  /** Stands under the list, outside its scroll: what Enter and right click do. */
+  footer?: ReactNode
   /** Marks the typed words in each row's title and detail; `Marked` does the same in a preview. */
   mark?: boolean
   /**
@@ -90,7 +97,11 @@ export type CommandPaletteProps = {
  * source's `search` after 150 ms of rest, and a newer query or closing aborts the older call through
  * its `signal`. A source's rows keep the order it returned. Choosing a result (Enter or a click)
  * closes the palette, records the recent and opens its `to`. A result's `actions` draw as small
- * trailing buttons, and `Mod+Enter` runs the first action of the highlighted row.
+ * trailing buttons (`rowActions="menu"` draws none), and `Mod+Enter` runs the first action of the
+ * highlighted row. Right click, a long press and Shift+F10 open the same list as a menu.
+ *
+ * A group with `tiles` is a grid, two or three across; the arrows walk it by row, and left and right
+ * walk it while the field is empty. `footer` stands under the list.
  *
  * `groups` are lists the app fills itself, drawn after the `actions` group. A row there takes the same icon, `reference`,
  * `kind`, `detail` and `actions` as a source's result, and opens `to` or calls `run`. Once one
@@ -137,6 +148,8 @@ export function CommandPalette({
   actions,
   mark,
   preview,
+  rowActions,
+  footer,
 }: CommandPaletteProps): ReactElement {
   const rail = useContext(RailControlProvider)
   const [own, setOwn] = useState(false)
@@ -203,6 +216,8 @@ export function CommandPalette({
             {...(actions !== undefined && { actions })}
             {...(mark !== undefined && { mark })}
             {...(preview !== undefined && { preview })}
+            {...(rowActions !== undefined && { rowActions })}
+            {...(footer !== undefined && { footer })}
           />
         </Suspense>
       )}

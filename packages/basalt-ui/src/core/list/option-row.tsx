@@ -152,6 +152,24 @@ export function OptionRowBody<Value>({
   )
 }
 
+/** The inside of a tile: the icon over the name. */
+export function OptionTileBody<Value>({
+  option,
+  mark,
+}: Pick<OptionRowBodyProps<Value>, 'option' | 'mark'>): ReactElement {
+  const { icon: Icon, label } = option
+  return (
+    <>
+      {Icon !== undefined && (
+        <Icon className="size-icon shrink-0 text-muted-foreground" aria-hidden="true" />
+      )}
+      <span data-slot="option-label" className="max-w-full truncate">
+        {mark !== undefined && typeof label === 'string' ? mark(label) : label}
+      </span>
+    </>
+  )
+}
+
 /** The create row's text: `Create "<text>"` from the message key `combobox.create`. */
 export function CreateRowText({ text }: { text: string }): ReactElement {
   const t = useMessages(select, common)

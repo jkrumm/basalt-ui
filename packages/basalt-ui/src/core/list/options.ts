@@ -38,6 +38,12 @@ export type ListOption<Value = string> = {
  */
 export type UnavailableOption = { unavailable?: boolean | undefined }
 
+/**
+ * An option drawn as a tile, icon over name, in a grid of this many columns. Every option of a group
+ * takes the same number (the palette's `tiles`).
+ */
+export type TileOption = { tile?: 2 | 3 | undefined }
+
 /** A word that marks a row as the one proposed, on the label's line (`ModelPicker` sets it). */
 export type ProposedOption = { proposal?: string | undefined }
 

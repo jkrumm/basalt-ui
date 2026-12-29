@@ -34,6 +34,11 @@ export type PaletteGroup = {
   label: string
   /** Drawn in this order; each `id` is unique within its group. */
   rows: readonly PaletteRow[]
+  /**
+   * Draws the rows as tiles, icon over title, this many across: a grid of places. A tile shows no
+   * `detail`, `reference`, `kind` or buttons; its `actions` open on right click and long press.
+   */
+  tiles?: 2 | 3 | undefined
 }
 
 /**

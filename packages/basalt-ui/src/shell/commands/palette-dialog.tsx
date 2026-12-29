@@ -18,7 +18,15 @@ import { Dialog, DialogContent } from '../../ui/dialog'
 import { useSheetPresent } from '../../ui/overlay-presenter'
 import { OptionListBody, useListHighlight, useOptionList } from '../../core/list/engine'
 import { flatOptions, isGroup } from '../../core/list/options'
-import type { ListGroup, ListItems, ListOption, UnavailableOption } from '../../core/list/options'
+import type {
+  ListGroup,
+  ListItems,
+  ListOption,
+  TileOption,
+  UnavailableOption,
+} from '../../core/list/options'
+import { useObjectMenu } from '../../core/object-menu'
+import { isMenuKey } from '../../core/menu-key'
 import { inFlow } from '../../core/in-flow'
 import { PopupFrame, SuggestController } from '../../core/list/popup'
 import { actionEnabled, actionReason } from '../../core/action'
@@ -65,7 +73,16 @@ type RecordRow = {
 
 type CommandPaletteViewProps = Pick<
   CommandPaletteProps,
-  'rank' | 'placeholder' | 'present' | 'sources' | 'groups' | 'actions' | 'mark' | 'preview'
+  | 'rank'
+  | 'placeholder'
+  | 'present'
+  | 'sources'
+  | 'groups'
+  | 'actions'
+  | 'mark'
+  | 'preview'
+  | 'rowActions'
+  | 'footer'
 > & {
   open: boolean
   setOpen: (open: boolean) => void
@@ -93,6 +110,8 @@ export function CommandPaletteView({
   actions,
   mark = false,
   preview,
+  rowActions = 'buttons',
+  footer,
 }: CommandPaletteViewProps): ReactElement {
   const t = useMessages(shell, common)
   const router = useRouter()
@@ -165,27 +184,100 @@ export function CommandPaletteView({
     })
   }
 
-  // Mod+Enter runs the first action of the highlighted result, before UI SDK reads it as a choice.
+  // A record row's actions as a menu. Each entry runs as its button does: the palette closes first.
+  const [menuOn, setMenuOn] = useState<string | undefined>(undefined)
+  const menu = useObjectMenu({
+    enabled: true,
+    groups: ({ host }) => {
+      const value = host.getAttribute('data-palette-value') ?? ''
+      setMenuOn(value)
+      return [
+        (records.get(value)?.row.actions ?? []).map((action) => menuAction(action, runAction)),
+      ]
+    },
+  })
+
   const onKeyDownCapture = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== 'Enter' || !(isApplePlatform() ? event.metaKey : event.ctrlKey)) return
-    const action = records.get(String(highlighted.current))?.row.actions?.[0]
-    if (action === undefined) return
-    event.preventDefault()
-    event.stopPropagation()
-    runAction(action)
+    // The field's keys only: the row menu's bubble through here too.
+    const field = event.target
+    if (!(field instanceof HTMLInputElement) || event.nativeEvent.isComposing) return
+    const value = String(highlighted.current)
+    const take = (): void => {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+    // Mod+Enter runs the first action of the highlighted result, before UI SDK reads it as a choice.
+    if (event.key === 'Enter' && (isApplePlatform() ? event.metaKey : event.ctrlKey)) {
+      const action = records.get(value)?.row.actions?.[0]
+      if (action === undefined) return
+      take()
+      runAction(action)
+      return
+    }
+    if (isMenuKey(event)) {
+      const row = field.ownerDocument.getElementById(
+        field.getAttribute('aria-activedescendant') ?? '',
+      )
+      if (row === null || (records.get(value)?.row.actions?.length ?? 0) === 0) return
+      take()
+      menu.openOn(row)
+      return
+    }
+    const to = tileStep(event, field, value)
+    if (to === undefined) return
+    take()
+    controller.highlight(to)
+  }
+
+  /** Where an arrow takes the highlight from a tile; undefined leaves the key to the list. */
+  const tileStep = (
+    event: ReactKeyboardEvent,
+    field: HTMLInputElement,
+    value: string,
+  ): string | undefined => {
+    const grid = grids.get(value)
+    if (grid === undefined || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return undefined
+    }
+    const { columns, values } = grid
+    const at = values.indexOf(value)
+    const all = list.values as readonly string[]
+    if (event.key === 'ArrowDown') {
+      const lastRow = Math.floor(at / columns) === Math.floor((values.length - 1) / columns)
+      if (!lastRow) return values[Math.min(at + columns, values.length - 1)]
+      return all[(all.indexOf(values.at(-1) ?? '') + 1) % all.length]
+    }
+    if (event.key === 'ArrowUp') {
+      if (at >= columns) return values[at - columns]
+      return all.at(all.indexOf(values[0] ?? '') - 1)
+    }
+    // With text in the field, left and right move the caret.
+    if (field.value !== '' || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) {
+      return undefined
+    }
+    const ahead = getComputedStyle(field).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
+    return values[at + (event.key === ahead ? 1 : -1)] ?? value
   }
 
   const byId = new Map(rows.map((item) => [item.id, item]))
   const sourceRows = useSourceRows(sources, query, open, recentsVersion)
   const records = new Map<string, RecordRow>()
   const appGroups: ListGroup<string>[] = []
+  const grids = new Map<string, { columns: number; values: readonly string[] }>()
   for (const group of open ? (groups?.(query.trim()) ?? []) : []) {
     const options = group.rows.map((row) => {
       const value = `group:${group.label}:${row.id}`
       records.set(value, { row, choose: () => chooseRow(row) })
-      return toRecordOption(value, row)
+      const option = toRecordOption(value, row)
+      if (group.tiles === undefined) return option
+      const { description: _, ...tile } = option
+      return { ...tile, tile: group.tiles } satisfies ListOption<string> & TileOption
     })
     if (options.length > 0) appGroups.push({ label: group.label, options })
+    if (group.tiles !== undefined) {
+      const values = options.map((option) => option.value)
+      for (const value of values) grids.set(value, { columns: group.tiles, values })
+    }
   }
   const sourceGroups: ListGroup<string>[] = []
   for (const { source, results } of sourceRows) {
@@ -319,6 +411,16 @@ export function CommandPaletteView({
                   virtual={undefined}
                   mark={markText}
                   checked={false}
+                  rowProps={(option) => {
+                    const actions = records.get(option.value)?.row.actions
+                    if (actions === undefined || actions.length === 0) return undefined
+                    const { 'data-open': open, ...trigger } = menu.trigger
+                    return {
+                      ...trigger,
+                      'data-palette-value': option.value,
+                      ...(option.value === menuOn && open !== undefined && { 'data-open': open }),
+                    }
+                  }}
                   trailing={(option) => {
                     const record = records.get(option.value)
                     const command = record === undefined ? byId.get(option.value) : undefined
@@ -327,7 +429,7 @@ export function CommandPaletteView({
                     const chord = steps.length > 0 ? <ChordKeys steps={steps} /> : undefined
                     return (
                       <RowTrailing
-                        actions={record?.row.actions}
+                        actions={rowActions === 'menu' ? undefined : record?.row.actions}
                         reference={
                           record?.row.reference ??
                           (command?.toChat === true ? (
@@ -373,6 +475,18 @@ export function CommandPaletteView({
           </div>
         </Autocomplete>
       </SuggestController>
+      {footer !== undefined && (
+        <div
+          data-slot="command-palette-footer"
+          className={cn(
+            'mt-2 shrink-0 border-t border-border pt-2 text-xs text-muted-foreground',
+            phoneSheet && 'pb-4',
+          )}
+        >
+          {footer}
+        </div>
+      )}
+      {menu.popup}
     </div>
   )
 
@@ -401,6 +515,12 @@ export function CommandPaletteView({
       </DialogContent>
     </Dialog>
   )
+}
+
+/** A row action as a menu entry: the palette runs it, so it closes first and asks outside itself. */
+function menuAction(action: Action, run: (action: Action) => void): Action {
+  const { href: _, run: __, confirm: ___, ...shown } = action
+  return { ...shown, run: () => run(action) }
 }
 
 /** A record as a list option: its title, with the detail line and icon when it has them. */

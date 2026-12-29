@@ -5,7 +5,7 @@
  */
 import { useMemo, useRef, useState } from 'react'
 import type { ComponentType, ReactElement, ReactNode, TouchEvent } from 'react'
-import { useContextTrigger } from './context-trigger'
+import { anchorOf, useContextTrigger } from './context-trigger'
 import type { ContextHit, ContextPoint, ContextTriggerProps } from './context-trigger'
 import type { Action, MenuEntry } from './action'
 import { ActionRunScope } from './action-run'
@@ -96,6 +96,8 @@ export type ObjectMenuTrigger = ContextTriggerProps & {
 export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOptions): {
   trigger: ObjectMenuTrigger
   popup: ReactNode
+  /** Opens the menu of an element focus never reaches (a row of a list driven from its field). */
+  openOn: (host: Element) => void
 } {
   const { Popup, load } = useObjectMenuPopup(chunk)
   const [state, setState] = useState<{
@@ -104,18 +106,17 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
     container: HTMLElement | null
   } | null>(null)
   const [open, setOpen] = useState(false)
-  const props = useContextTrigger({
-    disabled: !enabled,
-    onOpen: (at, hit) => {
-      const next = groups(hit)
-      if (next.every((group) => group.length === 0)) return
-      load(() => setOpen(false))
-      setState({ at, groups: next, container: popupHostFor(hit.host) })
-      setOpen(true)
-    },
-  })
+  const openAt = (at: ContextPoint, hit: ContextHit): void => {
+    const next = groups(hit)
+    if (next.every((group) => group.length === 0)) return
+    load(() => setOpen(false))
+    setState({ at, groups: next, container: popupHostFor(hit.host) })
+    setOpen(true)
+  }
+  const props = useContextTrigger({ disabled: !enabled, onOpen: openAt })
   const anchor = usePointAnchor(state?.at ?? null)
   return {
+    openOn: (host) => openAt(anchorOf(host), { target: host, host }),
     trigger: {
       ...props,
       onTouchStart: (event: TouchEvent) => {
