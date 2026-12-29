@@ -47,6 +47,7 @@ msgstr "30 campañas"
 msgid "Updated"
 msgstr "Actualizado"
 
+#: src/routes/kit/roomy.tsx
 #: src/routes/kit/section-grid.tsx
 msgid "Section grid"
 msgstr "Cuadrícula de secciones"
@@ -492,6 +493,10 @@ msgstr "Eliminar"
 #: src/routes/kit/overlays.tsx
 msgid "Filters"
 msgstr "Filtros"
+
+#: src/routes/kit/roomy.tsx
+msgid "Newest first"
+msgstr "Más recientes primero"
 
 #: src/routes/kit/frames.tsx
 msgid "Budget left per SLO, lowest first"
