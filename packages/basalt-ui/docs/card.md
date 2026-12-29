@@ -62,7 +62,8 @@ The head every frame shares, for a hand-built card: the icon tile, the title wit
 glyph and badge, a subtitle of facts, up to three actions, up to two controls and the menu, on the
 card's left edge. `StatCard`, `ChartCard` and `DataPanel` draw this same part, so a hand-built frame
 reads as a shipped one. Data only: no node, no class. The title is one line that ends in an ellipsis;
-`wrap` lets a title that is a sentence take as many lines as it needs.
+`wrap` lets a title that is a sentence take as many lines as it needs. The `info` glyph, the menu
+and the actions load as a chunk of their own, so a head without them ships none of their code.
 
 ```ts
 CardBand(props: CardBandProps): ReactElement

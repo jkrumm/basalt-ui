@@ -1,4 +1,5 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { createElement, lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 
 export type Chunk<T> = {
   /** Asks for the module, once; a failed fetch is asked again by the next call. */
@@ -45,4 +46,28 @@ export function useChunk<T>({ load, watch, read }: Chunk<T>, wanted: boolean): T
     if (wanted) void load()
   }, [load, wanted])
   return module
+}
+
+/**
+ * A part in a chunk of its own that the server draws too: a streamed render waits for it, the
+ * browser shows `box` until it has arrived. A failed fetch is reported and leaves `box` in place,
+ * and the next render asks again, where `React.lazy` alone would throw for the whole session.
+ */
+export function lazyPart<P extends object>(
+  load: () => Promise<ComponentType<P>>,
+  box: ReactNode,
+): ComponentType<P> {
+  const make = (): ComponentType<P> =>
+    lazy(() =>
+      load().then(
+        (part) => ({ default: part }),
+        (error: unknown) => {
+          Part = make()
+          globalThis.reportError?.(error)
+          return { default: () => box }
+        },
+      ),
+    )
+  let Part = make()
+  return (props) => createElement(Suspense, { fallback: box }, createElement(Part, props))
 }

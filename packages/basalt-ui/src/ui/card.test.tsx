@@ -15,8 +15,8 @@ const slots = (root: ParentNode): string[] =>
   [...root.querySelectorAll('[data-slot]')].map((el) => el.getAttribute('data-slot') ?? '')
 
 describe('card module', () => {
-  test('renders with no provider; every part carries data-slot and cardParts lists them', () => {
-    const { container } = render(
+  test('renders with no provider; every part carries data-slot and cardParts lists them', async () => {
+    const { container, findByRole } = render(
       <Card flush>
         <CardBand title="Revenue" info="Billed revenue." />
         <IconTile>i</IconTile>
@@ -25,7 +25,8 @@ describe('card module', () => {
         <CardLink href="https://example.com/4" label="Open 4" />
       </Card>,
     )
-    // The band's definition glyph is the `info-hint` part, composed.
+    // The band's definition glyph is the `info-hint` part, composed, once its chunk has loaded.
+    await findByRole('button', { name: 'What Revenue means' })
     expect(slots(container).toSorted()).toEqual([...cardParts, ...infoHintParts].toSorted())
     expect(container.firstElementChild?.tagName).toBe('DIV')
   })
@@ -143,9 +144,9 @@ describe('card module', () => {
     expect(el?.className).toContain('bg-card')
   })
 
-  test('the band renders icon, title, badge, subtitle facts and actions on one row', () => {
+  test('the band renders icon, title, badge, subtitle facts and actions on one row', async () => {
     const Icon = (): string => 'ic'
-    const { container, getByText, getByRole } = render(
+    const { container, getByText, findByRole } = render(
       <CardBand
         icon={Icon}
         title="Shipped"
@@ -159,12 +160,12 @@ describe('card module', () => {
     expect(container.querySelector('[data-slot="badge"]')?.textContent).toBe('Live')
     expect(getByText('vs last week')).toBeTruthy()
     expect(getByText('12 repos')).toBeTruthy()
-    expect(getByRole('button', { name: 'Export' })).toBeTruthy()
+    expect(await findByRole('button', { name: 'Export' })).toBeTruthy()
   })
 
-  test('info draws the one info glyph over its panel, titled by the card', () => {
-    const { container, getByRole } = render(<CardBand title="Shipped" info="Merged PRs." />)
-    const trigger = getByRole('button', { name: 'What Shipped means' })
+  test('info draws the one info glyph over its panel, titled by the card', async () => {
+    const { container, findByRole } = render(<CardBand title="Shipped" info="Merged PRs." />)
+    const trigger = await findByRole('button', { name: 'What Shipped means' })
     const popover = container.querySelector('[popover]')
     expect(trigger.getAttribute('data-slot')).toBe('info-hint')
     expect(trigger.getAttribute('type')).toBe('button')
