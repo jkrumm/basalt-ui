@@ -146,6 +146,7 @@
         "Spinner": "div",
         "StaticTable": "div",
         "Status": "div",
+        "SuggestInput": "div",
         "Swatch": "div",
         "SwatchButton": "button",
         "SwatchPicker": "div",
