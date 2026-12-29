@@ -52,6 +52,16 @@ new_repo
 mkdir -p "$tmp/origin/$(dirname $LEAD)" && echo lead >"$tmp/origin/$LEAD"
 git -C "$tmp/origin" add -A && git -C "$tmp/origin" commit -qm 'docs: lead'
 expect 'a merged lead not released refuses a branch without it' fail "$tmp/b" 'origin/master holds its lead'
+git -C "$tmp/b" fetch -q && git -C "$tmp/b" merge -q origin/master
+expect 'and a branch that already holds it' fail "$tmp/b" 'origin/master holds its lead'
+TAKE_OVER=1 expect 'a lead can be taken over' pass "$tmp/b"
+expect 'the new holder goes on' pass "$tmp/b"
+
+new_repo; expect 'claim' pass "$tmp/a"
+mkdir -p "$tmp/origin/$(dirname $LEAD)" && echo lead >"$tmp/origin/$LEAD"
+git -C "$tmp/origin" add -A && git -C "$tmp/origin" commit -qm 'docs: lead'
+expect 'the holder keeps its merged lead' pass "$tmp/a"
+TAKE_OVER=1 expect 'a live claim is not taken over' fail "$tmp/b" 'master claimed it'
 
 new_repo; expect 'claim' pass "$tmp/a"
 expect 'a commit without the lead passes the hook' pass "$tmp/b" '' --staged

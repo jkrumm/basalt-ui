@@ -101,7 +101,8 @@ subjects, and no model runs in CI: text published to npm and GitHub has been rea
    `basalt-ui migrate --from <previous version> --profile <profile>` line. `### Breaking` heads the entry.
 4. **A release.** First claim it: `make release-claim` in your worktree, before the lead and the folds. One release is
    prepared at a time; a refusal names who holds it (another worktree's claim, or a lead on `master` that is not
-   released yet), and then you leave the release to that lead. A pre-commit hook claims or refuses the same way when a
+   released yet), and then you leave the release to that lead. A merged lead that was given up is taken over with
+   `TAKE_OVER=1 make release-claim`. A pre-commit hook claims or refuses the same way when a
    commit writes the lead. A claim ends with the next tag, with its worktree, or after four hours. Then fold the budget raise files into their ceilings (`bun packages/basalt-ui/scripts/check-budgets.ts --fold`; no ceiling moves). Fold the Astro matrix's raise files into its record (`bun apps/playground-astro/scripts/matrix.ts --fold`; then `packages/basalt-ui/docs/astro.md`'s island costs and the article's figures follow where their tests name them). Read the fragments back, fix wording, merge duplicates and check each Breaking line against the
    last tag. A minor and a major open with a lead in `.changes/unreleased/lead.md`: one to three sentences, written by
    whoever cuts the release from the fragments, saying what the release means for the people who use an app, with no
