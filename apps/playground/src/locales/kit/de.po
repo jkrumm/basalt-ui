@@ -27,6 +27,10 @@ msgstr "Person, Bild"
 msgid "Release notes"
 msgstr "Versionshinweise"
 
+#: src/routes/kit/order.tsx
+msgid "A plan of {count} steps"
+msgstr "Ein Plan mit {count} Schritten"
+
 #: src/routes/kit/frames.tsx
 msgid "1 paging"
 msgstr "1 Seite"
@@ -94,6 +98,10 @@ msgstr "Ansichten"
 #: src/routes/kit/overlays.tsx
 msgid "Dock"
 msgstr "Dock"
+
+#: src/routes/kit/order.tsx
+msgid "Picked"
+msgstr "Ausgewählt"
 
 #: src/routes/kit/projects.tsx
 msgid "Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
@@ -489,6 +497,10 @@ msgstr "Karten"
 msgid "Changes apply from the next billing period."
 msgstr "Änderungen gelten ab der nächsten Abrechnungsperiode."
 
+#: src/routes/kit/order.tsx
+msgid "Order of work"
+msgstr "Reihenfolge der Arbeit"
+
 #: src/routes/kit/projects.tsx
 msgid "Now"
 msgstr "Jetzt"
@@ -630,6 +642,10 @@ msgstr "Eine Zeile öffnet ihren Datensatz; zurück und weiter blättern durch d
 msgid "Duplicate"
 msgstr "Duplizieren"
 
+#: src/routes/kit/order.tsx
+msgid "98 steps"
+msgstr "98 Schritte"
+
 #: src/routes/kit/chat-foot.tsx
 msgid "Write a message"
 msgstr "Nachricht schreiben"
@@ -701,6 +717,7 @@ msgid "Panels"
 msgstr "Panels"
 
 #: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/order.tsx
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Plan"
@@ -1400,6 +1417,10 @@ msgstr "6 Kontingente"
 msgid "Files without lines to show"
 msgstr "Dateien ohne anzeigbare Zeilen"
 
+#: src/routes/kit/order.tsx
+msgid "Copy name"
+msgstr "Namen kopieren"
+
 #: src/routes/kit/frames.tsx
 msgid "{name}: {budget}% budget left"
 msgstr "{name}: {budget} % Budget übrig"
@@ -1922,6 +1943,10 @@ msgstr "Ein Datensatz als Pille, verlinkt, mit einer Entfernen-Schaltfläche, di
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "Team, 10 Plätze"
+
+#: src/routes/kit/order.tsx
+msgid "5 and 17 steps"
+msgstr "5 und 17 Schritte"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"
