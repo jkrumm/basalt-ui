@@ -10,6 +10,7 @@ import { Page, PageBar } from 'basalt-ui/page'
 import type { ScenarioProps } from '../shot-state'
 import { FLAT_ROWS } from '../../demo/untranslated'
 import { changes, FAULT, PICTURE } from './records'
+import { SlotRows } from './slot-rows'
 
 const ACTIONS = [
   { id: 'next', label: FLAT_ROWS.actNext, run: () => {} },
@@ -43,6 +44,7 @@ export function FlatRowsScenario({ shotState, fixture }: ScenarioProps): ReactEl
           items={all.slice(0, 3).map((item) => ({ ...item, picture: PICTURE }))}
           phase={phase}
         />
+        <SlotRows />
         <RowList size={32} items={[]} empty={{ cause: FLAT_ROWS.empty }} />
         <RowList size={48} items={[]} phase="loading" bodyRows={2} />
       </div>
