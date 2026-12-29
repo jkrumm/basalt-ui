@@ -8,7 +8,9 @@
  * - rests the pointer on each of the first interactive targets in view: nothing moves (`hover`), the
  *   target keeps its size over five frames (`flicker`) and the layout comes back when it leaves;
  * - opens each of the first menu, popover and dialog triggers in view: nothing moves (`open`), the
- *   popup does not open upward with room below (`open`), and Escape brings the layout back (`flicker`);
+ *   popup does not open upward with room below (`open`), and Escape brings the layout back (`flicker`).
+ *   A disclosure that opens in place (no `aria-haspopup`, no popup comes) is meant to move what
+ *   follows it: only its scroll position is judged, and the page is loaded afresh after it;
  * - never lets the scroll position change.
  *
  * The date is frozen and the page starts from a fresh, settled load, so a live ticker is no finding.
@@ -58,6 +60,11 @@ const TRIGGERS = [
   '[role="button"][aria-expanded="false"]',
 ].join(', ')
 const POPUPS = '[data-side], [role="menu"], [role="dialog"], .ts-chart-tooltip'
+/** What a popup trigger brings up, when it lies over the page. */
+const OVERLAYS =
+  '[data-side], [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"], [data-slot$="-content"], [data-slot="toast"]'
+/** Of those, what is a popup wherever it lands: one in the page's flow is the shift the guard is for. */
+const POPUP_ROLES = '[role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]'
 
 const fmt = (b: Box): string => `${b.left},${b.top} ${b.width}x${b.height}`
 
@@ -241,9 +248,44 @@ const hoverProbe: Probe = async (page, handle, target) => {
 }
 
 /** Runs in the page: marks the popups already there, so the one a trigger opens is told apart. */
-function markPopups(): void {
-  for (const el of document.querySelectorAll('[data-side]'))
-    (el as Element & { steadyBefore?: boolean }).steadyBefore = true
+function markPopups(overlays: string): void {
+  type Marked = Element & { steadyBefore?: boolean; steadyShown?: boolean }
+  for (const el of document.querySelectorAll('[data-side]')) (el as Marked).steadyBefore = true
+  // A dialog kept mounted while hidden (`display`, `visibility` or `opacity`) is new once it shows.
+  for (const el of document.querySelectorAll(overlays))
+    (el as Marked).steadyShown = el.checkVisibility({
+      visibilityProperty: true,
+      opacityProperty: true,
+    })
+}
+
+/**
+ * Runs in the page: whether a popup came since {@link markPopups}: one with a popup role anywhere, or
+ * another overlay out of the page's flow.
+ */
+function overlayOpened({ overlays, roles }: { overlays: string; roles: string }): boolean {
+  return [...document.querySelectorAll<Element & { steadyShown?: boolean }>(overlays)].some(
+    (el) => {
+      const shown = el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+      if (el.steadyShown === true || !shown) return false
+      if (el.matches(roles)) return true
+      for (let n: Element | null = el; n !== null; n = n.parentElement) {
+        const position = getComputedStyle(n).position
+        if (position === 'absolute' || position === 'fixed') return true
+      }
+      return false
+    },
+  )
+}
+
+/**
+ * Runs in the page, after the click: whether the trigger is a disclosure that opens in place rather
+ * than a popup trigger. One that still reads `aria-expanded="false"` opened nothing.
+ */
+function opensInPlace(el: Element): boolean {
+  const popup = el.getAttribute('aria-haspopup')
+  if (popup !== null && popup !== 'false') return false
+  return !el.isConnected || el.getAttribute('aria-expanded') !== 'false'
 }
 
 /** Runs in the page: the popup that was opened since {@link markPopups}: its side and box. */
@@ -262,13 +304,13 @@ function openedPopup(): { side: string | null; box: Box } | null {
   return null
 }
 
-const openProbe: Probe = async (page, _handle, trigger) => {
+const openProbe: Probe = async (page, handle, trigger) => {
   const found: SteadyFinding[] = []
   const url = page.url()
   const viewportHeight = page.viewportSize()?.height ?? 0
   await page.mouse.move(0, 0)
   const rest = await settled(page)
-  await page.evaluate(markPopups)
+  await page.evaluate(markPopups, OVERLAYS)
   await page.mouse.click(trigger.x, trigger.y)
   await page.waitForTimeout(SHOW_WAIT_MS)
   await frames(page)
@@ -278,6 +320,16 @@ const openProbe: Probe = async (page, _handle, trigger) => {
     return found
   }
   const open = await read(page)
+  if (
+    (await handle.evaluate(opensInPlace)) &&
+    !(await page.evaluate(overlayOpened, { overlays: OVERLAYS, roles: POPUP_ROLES }))
+  ) {
+    if (open.scroll !== rest.scroll)
+      found.push({ kind: 'open', text: `${trigger.label} opening jumped the scroll position` })
+    // Escape does not close it: the next trigger starts from a fresh page.
+    await load(page, url)
+    return found
+  }
   const moved = layoutDrift(rest.layout, open.layout)
   if (moved !== null) found.push({ kind: 'open', text: `${trigger.label} opening moved ${moved}` })
   if (open.scroll !== rest.scroll)
