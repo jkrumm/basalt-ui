@@ -1,9 +1,0 @@
-{
-  "reason": "Sheet on UI SDK's drawer: until sdk-dialog a sheet also carries Base UI's dialog for its discard question, which the Base UI drawer used to share",
-  "by": {
-    "sheet.js": 44843,
-    "sheet.further": 44843,
-    "overlay-host.js": 29869,
-    "overlay-host.further": 29869
-  }
-}
