@@ -125,7 +125,7 @@ Every part of a family on one page, each its own island, in one mode: the JavaSc
 | Family | Parts | no directive | client:visible | client:idle | client:load | client:only |
 |-|-|-|-|-|-|-|
 | ui | 28 | 0 | 183.9 kB | 319.3 kB | 319.2 kB | 319.2 kB |
-| cards | 9 | 0 | 186.6 kB | 213.6 kB | 213.6 kB | 213.6 kB |
+| cards | 10 | 0 | 186.6 kB | 213.6 kB | 213.6 kB | 213.6 kB |
 | table | 4 | 0 | 456.4 kB | 501.1 kB | 501.0 kB | 501.0 kB |
 | content | 10 | 0 | 429.2 kB | 441.6 kB | 441.5 kB | 441.5 kB |
 | page | 19 | 0 | 309.1 kB | 350.0 kB | 349.9 kB | 534.8 kB |
