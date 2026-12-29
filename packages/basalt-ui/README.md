@@ -284,12 +284,7 @@ and failure messages: `docs/vite.md`.
 "lint": "basalt-ui lint"
 ```
 
-> **Local consumption (sibling checkouts).** Developing against an unpublished / `file:`-linked
-> basalt-ui from a sibling repo? Build `dist/` first — `bunx basalt-ui` always resolves
-> `bin/basalt-ui.mjs` → `dist/cli/index.js`. And in a monorepo, add `basalt-ui` as a **root**
-> devDependency (not only a leaf-workspace dep) so its bin hoists into the root
-> `node_modules/.bin` — otherwise `bunx basalt-ui` silently resolves the stale published package
-> from npm instead of your local checkout.
+> **Local consumption (sibling checkouts).** Using a local checkout of basalt-ui? Build it first, and add `basalt-ui` as a root devDependency so the local bin runs, not the published package from npm.
 
 **No `'use client'` directive ships anywhere in the package.** A Next.js App Router consumer wraps
 the provider in its own client file and renders that from a server layout — basalt stays
