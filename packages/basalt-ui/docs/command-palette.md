@@ -5,7 +5,7 @@ never when: 'the app has a handful of screens and no actions (the rail is the wh
 instead: [AppShell]
 subpath: basalt-ui/shell
 peers: ['@tanstack/react-router']
-slots: [command-palette, command-palette-kind, command-palette-list, command-palette-preview, command-palette-reference]
+slots: [command-palette, command-palette-footer, command-palette-kind, command-palette-list, command-palette-preview, command-palette-reference]
 ---
 
 # CommandPalette
@@ -23,7 +23,7 @@ icon, a `reference` and a `kind` column; never compose a command list of your ow
 ## Signature
 
 ```ts
-CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, present, sources, groups, actions, mark, preview, }: CommandPaletteProps): ReactElement
+CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, present, sources, groups, actions, mark, preview, rowActions, footer, }: CommandPaletteProps): ReactElement
   commands: CommandSet
   rank?: RankFn  // Orders and filters the command rows for a query
   open?: boolean  // Controlled state, for `AppShell search={{ onOpen }}`; without it the palette keeps its own
@@ -33,6 +33,8 @@ CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, pres
   sources?: readonly PaletteSource[]  // Record search beside the commands: one group per source, headed by its `label`
   actions?: PaletteActions  // The acts of the thing in view, as the palette's first group: ranked like commands, an act with a reason grey under it, `confirm` asked first and each `chord` bound
   groups?: (query: string) => readonly PaletteGroup[]  // The app's own groups ('Recent', 'This page'), after the `actions` group and before the command groups
+  rowActions?: "menu" | "buttons"  // Where a record row's `actions` show
+  footer?: ReactNode  // Stands under the list, outside its scroll: what Enter and right click do
   mark?: boolean  // Marks the typed words in each row's title and detail; `Marked` does the same in a preview
   preview?: (row: Omit<PaletteResult, "to">, query: string) => ReactNode  // A pane beside the list for the highlighted row of `groups` or `sources`, called with that row and the trimmed query; a command row leaves it empty
 ```

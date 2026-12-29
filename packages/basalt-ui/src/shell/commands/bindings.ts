@@ -307,6 +307,9 @@ export function usePaletteKeys(options: {
     {
       hotkey: 'Escape',
       callback: (event: KeyboardEvent) => {
+        // A row's menu is the layer above: its Escape is its own.
+        const { target: at } = event
+        if (at instanceof Element && at.closest('[data-slot="menu-content"]') !== null) return
         event.stopImmediatePropagation()
         event.preventDefault()
         close()

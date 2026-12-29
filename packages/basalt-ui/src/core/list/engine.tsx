@@ -8,6 +8,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
+import type { ContextTriggerProps } from '../context-trigger'
 import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import type { VirtualItem } from '../ports'
 import {
@@ -28,6 +29,7 @@ import {
   CreateRowText,
   ListStatusRow,
   OptionRowBody,
+  OptionTileBody,
   groupLabelVariants,
   optionRowVariants,
 } from './option-row'
@@ -41,8 +43,10 @@ import type {
   ListOption,
   ListRow,
   ListSource,
+  TileOption,
   UnavailableOption,
 } from './options'
+import { cn } from '../cn'
 import type { RankFn } from './rank'
 
 /** Past this many rows a list with a `virtual` port renders windowed. */
@@ -432,6 +436,12 @@ export function useListHighlight(): ListHighlight {
   }
 }
 
+/** A context-menu trigger's handlers and the marks its row carries. */
+export type ListRowProps = Partial<ContextTriggerProps> & {
+  'data-palette-value'?: string
+  'data-open'?: ''
+}
+
 export type ListBodyProps<Value> = {
   list: OptionList<Value>
   size: RowSize
@@ -453,6 +463,8 @@ export type ListBodyProps<Value> = {
   onRowClick?: ((option: ListOption<Value>) => void) | undefined
   /** Draws a row's label and description text: the palette marks the searched words. */
   mark?: ((text: string) => ReactNode) | undefined
+  /** More props for a row's own element: the palette's row menu. */
+  rowProps?: ((option: ListOption<Value>) => ListRowProps | undefined) | undefined
 }
 
 type Heights = { row: number; tall: number; header: number }
@@ -546,6 +558,7 @@ export function OptionListBody<Value>({
   trailing,
   onRowClick,
   mark,
+  rowProps,
 }: ListBodyProps<Value>): ReactElement {
   const List = kind === 'combobox' ? ComboboxList : AutocompleteList
   const Item = (kind === 'combobox' ? ComboboxItem : AutocompleteItem) as typeof ComboboxItem
@@ -584,6 +597,7 @@ export function OptionListBody<Value>({
       )
     }
     const { option } = row
+    const tile = (option as TileOption).tile !== undefined
     return (
       <Item
         key={row.key}
@@ -596,26 +610,36 @@ export function OptionListBody<Value>({
         })}
         {...(windowed && { index: row.index })}
         {...(onRowClick !== undefined && { onClick: () => onRowClick(option) })}
+        {...rowProps?.(option)}
         data-name="option-row"
-        className={optionRowVariants({ size })}
+        className={cn(
+          optionRowVariants({ size }),
+          // Over the name, so the bar of a highlighted row moves under it.
+          tile &&
+            'min-w-0 flex-col justify-center gap-1.5 px-2 py-3 text-center data-highlighted:before:inset-x-3 data-highlighted:before:inset-y-auto data-highlighted:before:bottom-0 data-highlighted:before:h-0.75 data-highlighted:before:w-auto',
+        )}
       >
-        <OptionRowBody
-          option={option}
-          size={size}
-          trailing={trailing?.(option)}
-          mark={mark}
-          check={
-            checked && kind === 'combobox' ? (
-              multiple ? (
-                <TickBox />
-              ) : (
-                <ComboboxItemIndicator className="flex">
-                  <CheckMark />
-                </ComboboxItemIndicator>
-              )
-            ) : undefined
-          }
-        />
+        {tile ? (
+          <OptionTileBody option={option} mark={mark} />
+        ) : (
+          <OptionRowBody
+            option={option}
+            size={size}
+            trailing={trailing?.(option)}
+            mark={mark}
+            check={
+              checked && kind === 'combobox' ? (
+                multiple ? (
+                  <TickBox />
+                ) : (
+                  <ComboboxItemIndicator className="flex">
+                    <CheckMark />
+                  </ComboboxItemIndicator>
+                )
+              ) : undefined
+            }
+          />
+        )}
       </Item>
     )
   }
@@ -676,6 +700,8 @@ export function OptionListBody<Value>({
       continue
     }
     const members: ReactNode[] = []
+    const first = rows[at + 1]
+    const tiles = first?.kind === 'option' ? (first.option as TileOption).tile : undefined
     while (rows[at + 1]?.kind === 'option' && (rows[at + 1] as { grouped: boolean }).grouped) {
       at += 1
       members.push(item(rows[at] as ListRow<Value>, false))
@@ -685,7 +711,17 @@ export function OptionListBody<Value>({
         <GroupLabel data-name="option-group-label" className={groupLabelVariants({ size })}>
           {row.label}
         </GroupLabel>
-        {members}
+        {tiles === undefined ? (
+          members
+        ) : (
+          <div
+            role="presentation"
+            data-name="option-tiles"
+            className={cn('grid gap-1 px-1', tiles === 2 ? 'grid-cols-2' : 'grid-cols-3')}
+          >
+            {members}
+          </div>
+        )}
       </Group>,
     )
   }

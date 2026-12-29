@@ -95,7 +95,9 @@ const inside = (e: Evt): boolean => {
   // A definition's panel is a popup like a portalled one, though it sits in the host's DOM (a column head).
   if (target.closest('[data-info-panel]') !== null) return false
   // A list or menu popup is drawn inside whatever holds its trigger; its rows are not the host's surface.
-  if (target.closest(LIST_POPUP) !== null) return false
+  // A trigger that is itself a row of such a list (the palette's) still answers.
+  const list = target.closest(LIST_POPUP)
+  if (list !== null && list !== host && host.contains(list)) return false
   const menu = target.closest('[data-slot="menu-content"]')
   if (menu !== null && menu !== host && host.contains(menu)) return false
   const nearest = target.closest('[data-context-trigger]')
@@ -105,7 +107,8 @@ const inside = (e: Evt): boolean => {
 /** The browser's own menu for a modifier right click (Shift), the way a native menu yields to it. */
 const wantsBrowserMenu = (e: PointerEvt): boolean => e.shiftKey
 
-function anchorOf(target: EventTarget | null): ContextPoint {
+/** Where a menu opened by a key stands: just inside the top-left corner of what has focus. */
+export function anchorOf(target: EventTarget | null): ContextPoint {
   if (!(target instanceof Element)) return { x: 0, y: 0 }
   const rect = target.getBoundingClientRect()
   return { x: rect.left + Math.min(16, rect.width / 2), y: rect.top + Math.min(28, rect.height) }
