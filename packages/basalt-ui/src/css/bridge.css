@@ -1,8 +1,10 @@
 /* @generated basalt-ui — do not edit; regenerate with the command on the next line */
 /* basalt-ui 3.0.0 — `bun packages/basalt-ui/src/css/generate.ts` */
-/* Opt-in, imported after tailwind.css (or static.css): the Tailwind scale names the basalt theme
+/* Opt-in, imported after tailwind.css (or static.css) and after shadcn/tailwind.css: the Tailwind scale names the basalt theme
    clears (sm, lg and 2xl; radius; shadow; text-xl and up) and the shadcn color names. md and xl stay
-   840px and 1200px. primary becomes the brand fill, for basalt parts too: brand text is text-brand. */
+   840px and 1200px. primary becomes the brand fill, for basalt parts too: brand text is text-brand.
+   data-selected matches an empty basalt part and the shadcn value "true"; a later @custom-variant wins, so shadcn comes first. */
+@custom-variant data-selected (&:where([data-selected=""], [data-selected="true"]));
 @theme {
   --breakpoint-sm: 640px;
   --breakpoint-lg: 1024px;

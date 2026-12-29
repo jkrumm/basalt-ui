@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`data-selected:` styles match basalt parts again beside shadcn/tailwind.css, when bridge.css is imported after it.'
+time: 2026-12-29T07:48:55.854887+01:00
+custom:
+    Issues: "12752"

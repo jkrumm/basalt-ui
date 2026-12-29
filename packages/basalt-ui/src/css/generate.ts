@@ -1310,9 +1310,11 @@ const scaled = (namespace: string, values: Readonly<Record<string, string>>): st
 
 const bridgeCss = (): string =>
   header() +
-  '/* Opt-in, imported after tailwind.css (or static.css): the Tailwind scale names the basalt theme\n' +
+  '/* Opt-in, imported after tailwind.css (or static.css) and after shadcn/tailwind.css: the Tailwind scale names the basalt theme\n' +
   '   clears (sm, lg and 2xl; radius; shadow; text-xl and up) and the shadcn color names. md and xl stay\n' +
-  '   840px and 1200px. primary becomes the brand fill, for basalt parts too: brand text is text-brand. */\n' +
+  '   840px and 1200px. primary becomes the brand fill, for basalt parts too: brand text is text-brand.\n' +
+  '   data-selected matches an empty basalt part and the shadcn value "true"; a later @custom-variant wins, so shadcn comes first. */\n' +
+  '@custom-variant data-selected (&:where([data-selected=""], [data-selected="true"]));\n' +
   block('@theme', [
     ...scaled('breakpoint', BRIDGE_BREAKPOINTS),
     ...scaled('radius', BRIDGE_RADII),
