@@ -1,0 +1,11 @@
+{
+  "reason": "PageBar's under-head selectors also match a wrapped PageSummary (issue_12895): about 40 B gzip of the shared sheet; the rest of the step is drift already inside the old headroom",
+  "by": {
+    "dialog.css": 3085,
+    "alert-dialog.css": 3075,
+    "page-aside.css": 3075,
+    "dock.css": 3075,
+    "peek.css": 3075,
+    "command-palette.css": 3085
+  }
+}
