@@ -1,0 +1,7 @@
+{
+  "reason": "Markdown tables stack on a phone: header labels, roles, stacked and scroll-cue classes",
+  "by": {
+    "markdown.js": 3082,
+    "markdown.further": 3082
+  }
+}
