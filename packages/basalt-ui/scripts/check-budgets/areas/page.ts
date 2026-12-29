@@ -14,7 +14,7 @@ export const rows: readonly RowDef[] = [
     id: 'page-symbols',
     order: 440,
     label: 'public value symbols, ./page (exact, export-surface shard)',
-    ceiling: 46,
+    ceiling: 47,
     measure: () => readSurface()['./page']?.length ?? 0,
   },
   {

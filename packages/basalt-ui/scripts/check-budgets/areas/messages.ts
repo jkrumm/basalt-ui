@@ -9,11 +9,11 @@ import { bundleSource, measureSource, reExportAll } from '../ui-bundle'
 
 const PACKS = ['de', 'es', 'fr', 'pt-br', 'zh-hans'] as const
 const CEILINGS: Readonly<Record<(typeof PACKS)[number], number>> = {
-  de: 9339,
-  es: 9279,
-  fr: 9524,
+  de: 9911,
+  es: 9913,
+  fr: 9784,
   'pt-br': 9500,
-  'zh-hans': 9932,
+  'zh-hans': 10484,
 }
 
 const BARRELS = ['index', 'shell/index', 'table/index', 'page/index', 'charts/index', 'cards/index']

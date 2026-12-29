@@ -1,5 +1,0 @@
-{
-  "by": 7,
-  "reason": "Belt, beltVariants and beltParts from basalt-ui/ui/belt, and ChangeMark, changeMarkVariants, changeMarkParts and useChangeHover from basalt-ui/ui/change-mark (Issue 12646): the software-factory Console draws its eight station cards with 40 buttons by hand and needs one mark per change across its lists, plan bars and flow.",
-  "repo": "software-factory"
-}

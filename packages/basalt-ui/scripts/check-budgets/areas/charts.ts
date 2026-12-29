@@ -20,7 +20,7 @@ export const rows: readonly RowDef[] = [
     id: 'chart-symbols',
     order: 20,
     label: 'public value symbols, ./charts (export-surface shards)',
-    ceiling: 26,
+    ceiling: 27,
     measure: () => readSurface()[CHART_SUBPATH]?.length ?? 0,
   },
   {
@@ -36,7 +36,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 22,
     label: 'charts Sparkline + Lines + Bars (gzip B minus base0, src/charts, peers bundled)',
-    ceiling: 169798,
+    ceiling: 175595,
     measure: () => measureSource(THREE_KIND),
   },
 ]

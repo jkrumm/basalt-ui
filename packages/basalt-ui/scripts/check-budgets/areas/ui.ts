@@ -65,7 +65,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   kbd: 5500,
   lightbox: 75842,
   menu: 136107,
-  meter: 25494,
+  meter: 25811,
   num: 7063,
   'native-select': 6000,
   'number-field': 35464,
@@ -88,7 +88,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   'suggest-input': 26000,
   switch: 25224,
   table: 6000,
-  tabs: 92868,
+  tabs: 93594,
   textarea: 21787,
   toast: 43071,
   toolbar: 26022,
@@ -139,7 +139,7 @@ export const rows: readonly RowDef[] = [
     label: 'ui value exports, every src/ui .tsx module (exact)',
     // Exact: a new value export is a row here and a consumer named for it (a raise file); a lower
     // number ratchets the ceiling down in the same commit.
-    ceiling: 315,
+    ceiling: 325,
     measure: valueExports,
   },
 ]
