@@ -27,6 +27,10 @@ msgstr "Personne, image"
 msgid "Release notes"
 msgstr "Notes de version"
 
+#: src/routes/kit/order.tsx
+msgid "A plan of {count} steps"
+msgstr "Un plan de {count} étapes"
+
 #: src/routes/kit/frames.tsx
 msgid "1 paging"
 msgstr "1 pagination"
@@ -94,6 +98,10 @@ msgstr "Vues"
 #: src/routes/kit/overlays.tsx
 msgid "Dock"
 msgstr "Dock"
+
+#: src/routes/kit/order.tsx
+msgid "Picked"
+msgstr "Choisi"
 
 #: src/routes/kit/projects.tsx
 msgid "Median time from filed to a lead started over the last 7 days. The arrow compares it with the 7 days before; no arrow, nothing to compare."
@@ -489,6 +497,10 @@ msgstr "Cartes"
 msgid "Changes apply from the next billing period."
 msgstr "Les modifications s’appliquent à partir de la prochaine période de facturation."
 
+#: src/routes/kit/order.tsx
+msgid "Order of work"
+msgstr "Ordre du travail"
+
 #: src/routes/kit/projects.tsx
 msgid "Now"
 msgstr "Maintenant"
@@ -630,6 +642,10 @@ msgstr "Une ligne ouvre sa fiche ; précédent et suivant parcourent les lignes"
 msgid "Duplicate"
 msgstr "Dupliquer"
 
+#: src/routes/kit/order.tsx
+msgid "98 steps"
+msgstr "98 étapes"
+
 #: src/routes/kit/chat-foot.tsx
 msgid "Write a message"
 msgstr "Écrivez un message"
@@ -701,6 +717,7 @@ msgid "Panels"
 msgstr "Panneaux"
 
 #: src/routes/kit/-account-panes.tsx
+#: src/routes/kit/order.tsx
 #: src/routes/kit/projects.tsx
 #: src/routes/kit/tree-record.tsx
 msgid "Plan"
@@ -1400,6 +1417,10 @@ msgstr "6 quotas"
 msgid "Files without lines to show"
 msgstr "Fichiers sans lignes à afficher"
 
+#: src/routes/kit/order.tsx
+msgid "Copy name"
+msgstr "Copier le nom"
+
 #: src/routes/kit/frames.tsx
 msgid "{name}: {budget}% budget left"
 msgstr "{name} : {budget} % du budget restant"
@@ -1922,6 +1943,10 @@ msgstr "Une fiche sous forme de pastille, liée, avec un bouton de suppression q
 #: src/routes/kit/-account-panes.tsx
 msgid "Team, 10 seats"
 msgstr "Équipe, 10 sièges"
+
+#: src/routes/kit/order.tsx
+msgid "5 and 17 steps"
+msgstr "5 et 17 étapes"
 
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"

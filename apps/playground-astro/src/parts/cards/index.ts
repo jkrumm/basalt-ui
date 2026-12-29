@@ -59,6 +59,14 @@ export const PARTS: readonly PartEntry[] = [
     why: 'the move menu and drag need JS; the card is drawn at rest',
   },
   {
+    id: 'order-graph',
+    family: 'cards',
+    module: 'cards/order-graph',
+    covers: ['OrderGraph'],
+    interaction: 'enhance',
+    why: 'the columns need a measured width and hover lights the trace; the list is the static picture',
+  },
+  {
     id: 'row-list',
     family: 'cards',
     module: 'cards/row-list',

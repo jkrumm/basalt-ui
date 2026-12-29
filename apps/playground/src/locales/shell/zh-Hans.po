@@ -758,6 +758,10 @@ msgid "Service visits"
 msgstr "服务访问"
 
 #: src/demo/all-pages.ts
+msgid "Order of work"
+msgstr "工作顺序"
+
+#: src/demo/all-pages.ts
 msgid "Dates and numbers"
 msgstr "日期与数字"
 
@@ -2602,6 +2606,10 @@ msgstr "无未关闭项"
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "No Issue matches this filter."
 msgstr "没有符合此筛选条件的工单。"
+
+#: src/demo/all-pages.ts
+msgid "Plans of 5, 17 and 98 steps, by what each step waits for."
+msgstr "包含 5、17 和 98 个步骤的计划，按各步骤等待的内容排列。"
 
 #: src/cycle/shell-6/overview-page.tsx
 #: src/cycle/shell-6/services-page.tsx

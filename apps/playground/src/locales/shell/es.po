@@ -758,6 +758,10 @@ msgid "Service visits"
 msgstr "Visitas al servicio"
 
 #: src/demo/all-pages.ts
+msgid "Order of work"
+msgstr "Orden del trabajo"
+
+#: src/demo/all-pages.ts
 msgid "Dates and numbers"
 msgstr "Fechas y números"
 
@@ -2602,6 +2606,10 @@ msgstr "Ninguna abierta"
 #: src/cycle/dogfood-5/Overview.tsx
 msgid "No Issue matches this filter."
 msgstr "Ninguna incidencia coincide con este filtro."
+
+#: src/demo/all-pages.ts
+msgid "Plans of 5, 17 and 98 steps, by what each step waits for."
+msgstr "Planes de 5, 17 y 98 pasos, según lo que espera cada paso."
 
 #: src/cycle/shell-6/overview-page.tsx
 #: src/cycle/shell-6/services-page.tsx

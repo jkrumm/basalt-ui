@@ -31,6 +31,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         href: navTarget(linkOptions({ to: '/kit/chain' })),
       },
       {
+        title: msg`Order of work`,
+        about: msg`Plans of 5, 17 and 98 steps, by what each step waits for.`,
+        href: navTarget(linkOptions({ to: '/kit/order' })),
+      },
+      {
         title: msg`Tree`,
         about: msg`A file tree with icons, colors, sorting and favorites.`,
         href: navTarget(linkOptions({ to: '/kit/tree' })),
