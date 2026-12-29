@@ -34,10 +34,30 @@ type AnyMark = ChartMark<any, any, any, any, any, any, any>
 
 /** `mark` with each rect timed by its own datum. Wrap it before `decorative`, which drops the points. */
 export function arriving<M extends AnyMark>(mark: M, delayOf: DelayOfDatum): M {
+  return onNodes(mark, (node) => timed(node, delayOf))
+}
+
+/** The engine puts a rect's point in its middle: a bar's stands at its value's end, as a band bar's does. */
+function ended(node: SceneNode): SceneNode {
+  if (node.kind === 'group') return { ...node, children: node.children.map(ended) }
+  if (node.kind !== 'rect' || !node.interaction || !('point' in node.interaction)) return node
+  const { point } = node.interaction
+  if (point === undefined) return node
+  const inset = node.inset ?? 0
+  const y = Number(point.yValue) < 0 ? node.y + node.height + inset : node.y - inset
+  return { ...node, interaction: { ...node.interaction, point: { ...point, y } } }
+}
+
+/** `mark` (engine rects) with each point at its bar's end: the y chip and a ring read the value there. */
+export function pointedAtEnd<M extends AnyMark>(mark: M): M {
+  return onNodes(mark, ended)
+}
+
+function onNodes<M extends AnyMark>(mark: M, onNode: (node: SceneNode) => SceneNode): M {
   // oxlint-disable-next-line typescript/no-explicit-any -- as above
   const onScene = <S extends MarkScene<any, any, any>>(scene: S): S => ({
     ...scene,
-    nodes: scene.nodes.map((node) => timed(node, delayOf)),
+    nodes: scene.nodes.map(onNode),
   })
   return {
     ...mark,

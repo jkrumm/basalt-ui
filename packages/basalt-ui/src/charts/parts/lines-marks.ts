@@ -68,6 +68,8 @@ export type LineMarksInput<D> = {
   rules: readonly number[]
   /** The captions of a series' highest and lowest point, in the reader's language. */
   extremeWords: ExtremeWords
+  /** The extreme captions placed so far, shared by the calls of one chart: each places round them. */
+  captionBoxes?: LabelBox[]
 }
 
 type ExtremeWords = { readonly high: string; readonly low: string }
@@ -78,7 +80,7 @@ export function lineMarks<D>(plot: PlotContext<D, ChartX>, input: LineMarksInput
   const plotted = lines.filter((s) => plot.rows(s.key).some(hasValue))
   const out: ChartMarks[number][] = []
   // The extreme captions of the series drawn so far: the next series places its own round them.
-  const captionBoxes: LabelBox[] = []
+  const captionBoxes = input.captionBoxes ?? []
   for (const s of lines) {
     if (!s.area) continue
     const yScale = yScaleOf(plot, s)

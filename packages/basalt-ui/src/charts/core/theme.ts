@@ -101,6 +101,8 @@ export const CROSSHAIR = { stroke: CV.crosshair, strokeOpacity: 1, strokeDasharr
 export const DASH = BASALT.dashArray
 /** The default plotted stroke: the redesign's 1.9px line overlay. */
 export const LINE_STROKE_WIDTH = 1.9
+/** A band's bar spans this share of its half step (`paddingInner` 0.2 leaves 0.8 of the step). */
+export const BAR_BODY = 0.8
 /**
  * The opacity of the rest while another datum or legend entry holds the focus: one value for every
  * v3 kind and for a mark a page draws through the seam (`[data-chart-mark][data-dimmed]` in

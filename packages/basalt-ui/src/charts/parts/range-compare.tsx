@@ -26,6 +26,8 @@ export type RangeCompareProps<D> = RangeBrushProps & {
   y: YConfig | undefined
   y2: YConfig | undefined
   zoom: ChartZoomTarget | undefined
+  /** A datum's two ends on a slot axis: Zoom takes whole slots, not the marked middles. */
+  slot?: ((d: D) => readonly [number, number]) | undefined
   /** `changeOf`, handed in: an import here would split the tooltip's module off every chart's chunk. */
   percentOf: typeof changeOf
   /** Told whether a read-out stands on the plot: the tooltip hides only then. */
@@ -60,7 +62,7 @@ function ZoomButton(props: {
 }
 
 export function RangeCompare<D>(props: RangeCompareProps<D>): ReactElement {
-  const { data, series, colors, hidden, y, y2, zoom, percentOf, onShown, ...brush } = props
+  const { data, series, colors, hidden, y, y2, zoom, slot, percentOf, onShown, ...brush } = props
   const { locale } = useIntl()
   const { range, values, geometry, draft, setDraft, format } = brush
   const t = useMessages(charts)
@@ -106,7 +108,18 @@ export function RangeCompare<D>(props: RangeCompareProps<D>): ReactElement {
           ]
         })
 
-  const days = zoomDays(from, to)
+  let [first, last] = [from.getTime(), to.getTime()]
+  if (slot !== undefined) {
+    for (const d of data) {
+      const time = at(d).getTime()
+      if (time < from.getTime() || time > to.getTime()) continue
+      const [start, end] = slot(d)
+      first = Math.min(first, start)
+      // The end is exclusive: a slot ending at midnight does not reach the next day.
+      last = Math.max(last, end - 1)
+    }
+  }
+  const days = zoomDays(new Date(first), new Date(last))
   const shown = xs.length > 0 && geometry !== null
   useEffect(() => {
     onShown(shown)

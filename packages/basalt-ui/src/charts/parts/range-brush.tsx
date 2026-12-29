@@ -53,6 +53,8 @@ export type RangeBrushProps = {
   tapped: RefObject<ChartX | null>
   /** `false`: a touch on the plot marks nothing (`compare`, whose tap stays the tooltip's). */
   taps?: boolean | undefined
+  /** A slot axis (`x.end`): a column is its stretch's own ends, not halfway between two points. */
+  slots?: boolean | undefined
 }
 
 type Press = {
@@ -128,6 +130,7 @@ export function RangeBrush(props: RangeBrushProps): ReactElement {
             return at === null ? null : geometry.x + at * geometry.width
           },
           plot,
+          props.slots,
         )
       : []
   const span = spanOfValue(buckets, draft ?? range.value)

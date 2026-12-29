@@ -393,6 +393,12 @@ export async function labelOverlap(page: Page): Promise<void> {
       let masked = false
       for (let at: Element | null = el; at && !masked; at = at.parentElement) masked = hidden(at)
       if (masked) continue
+      // SVG text with no fill and no stroke draws nothing: a chart's labels wait like that for a focus.
+      if (el instanceof SVGElement) {
+        const paint = getComputedStyle(el)
+        const blank = (v: string) => v === 'none' || v === 'transparent' || v === 'rgba(0, 0, 0, 0)'
+        if (blank(paint.fill) && blank(paint.stroke)) continue
+      }
       // What its own clipping box shows: a truncated word's hidden rest overlaps nothing.
       const own = el.getBoundingClientRect()
       const clips = getComputedStyle(el).overflowX !== 'visible'

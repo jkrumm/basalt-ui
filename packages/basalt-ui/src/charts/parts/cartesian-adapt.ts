@@ -33,6 +33,7 @@ import type {
   XZoneSpec,
   ZoneSpec,
 } from '../types'
+import { slotsOf } from '../core/slots'
 import { CV, CV_STATUS } from '../core/theme'
 import { plotScales } from '../seams/plot-scales'
 
@@ -114,6 +115,7 @@ export function toEngineSeries<D>(
     ...(s.legend === false && { legend: false }),
     ...(s.tooltip === false && { tooltip: false }),
     ...(s.note !== undefined && { note: s.note }),
+    ...(s.now !== undefined && Number.isFinite(s.now) && { now: s.now }),
     ...(s.format !== undefined && { formatValue: s.format }),
     ...(s.getMarker !== undefined && {
       getMarker: (d: D) => {
@@ -317,6 +319,8 @@ export type EngineSpec<D> = {
   y2?: Omit<AxisConfig<D>, 'domain'> & { domain?: readonly [number, number] }
   events?: readonly XEvent[]
   xDomain?: readonly [ChartX, ChartX]
+  /** A slot axis (`x.end`): the x a readout names for a point's x. */
+  xStart?: (x: ChartX) => ChartX
   xTitle?: string
   xScale?: 'linear' | 'log'
   xTicks?: number | readonly ChartX[]
@@ -355,6 +359,8 @@ export function toEngineSpec<D>(
   series: readonly Series<D>[] = props.series,
 ): EngineSpec<D> {
   const { x, y, zones, refLines, cursor, tooltip, events } = props
+  const slots = slotsOf(props.data, x)
+  const xDomain = x.domain ?? (slots?.extent as readonly [number | Date, number | Date] | undefined)
   const engineY = toEngineY<D>(y)
   const xRules = [
     ...(refLines ?? []).filter(isXRefLine).map(toEngineXRefLine),
@@ -362,13 +368,14 @@ export function toEngineSpec<D>(
   ]
   return {
     data: props.data,
-    x: x.value,
+    x: slots?.mid ?? x.value,
+    ...(slots !== undefined && { xStart: slots.startOf, slot: slots.of }),
     series: series.map((s, i) => toEngineSeries(s, inksOf(series)[i])),
     ...(engineY !== undefined && { y: engineY }),
     // A right-axis series needs the chart's second axis, configured by `y2` or by default.
     ...(series.some((s) => s.axis === 'right') && { y2: toEngineY<D>(props.y2) ?? {} }),
     ...(events !== undefined && events.length > 0 && { events: events.map(toEngineEvent) }),
-    ...(x.domain !== undefined && { xDomain: asXDomain(x.domain) }),
+    ...(xDomain !== undefined && { xDomain: asXDomain(xDomain) }),
     ...(x.format !== undefined && { formatX: x.format }),
     ...(x.tickFormat !== undefined && { formatXTick: x.tickFormat }),
     ...(x.title !== undefined && { xTitle: x.title }),
@@ -383,7 +390,9 @@ export function toEngineSpec<D>(
     }),
     ...(xRules.length > 0 && { xRefLines: xRules }),
     ...(cursor !== undefined && { cursorGroup: cursor }),
-    ...(tooltip !== undefined && { tooltip: tooltip === false ? false : toEngineTooltip(tooltip) }),
+    ...(tooltip !== undefined && {
+      tooltip: tooltip === false || tooltip.at === 'marks' ? false : toEngineTooltip(tooltip),
+    }),
   }
 }
 

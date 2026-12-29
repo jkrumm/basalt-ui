@@ -25,8 +25,10 @@ import { inStillSubtree } from '../../common/motion-still'
 import { useCardHidden, useInChartCard } from '../card-context'
 import {
   compileCartesian,
+  dayGranular,
   defaultNumberFormat,
   refLegendSeries,
+  utcHeaderDate,
   zoneLegendSeries,
 } from '../core/compile'
 import type { CartesianDefinition } from '../core/compile'
@@ -68,6 +70,10 @@ import {
 } from './cartesian-adapt'
 import { chartSelection, indexMap, withSelection } from './cartesian-selection'
 import { barMarks, floorIsZero, shadeBars } from './bars-marks'
+import type { LabelBox } from '../chart-labels'
+import { markValues } from './mark-values'
+import { nowDot, stepLine, stepRows } from './slot-marks'
+import { slotsOf } from '../core/slots'
 import { cursorDots, dimmedPaint, emphasis, focusedPaint, isReduced, linePaint } from '../marks'
 import { asGiven, mirrorUnder } from './bars-under'
 import { onCanvas, useCanvasPaint, wantsCanvas } from '../canvas'
@@ -88,7 +94,6 @@ import { common } from '../../core/messages/common'
 /** The pointer and keyboard layer of `range`: a chunk only a chart that takes one asks for. */
 const BRUSH = chunk(() => import('./range-brush'))
 const COMPARE = chunk(() => import('./range-compare'))
-
 /** The most points a `table` renders: past it the table is a wall, not an alternative. */
 export const TABLE_MAX_POINTS = 200
 
@@ -260,6 +265,39 @@ export function autoSummary<D>(
 
 const xLabel = (v: ChartX): string => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v))
 
+/** What a screen reader hears for a focused datum: its x, then each series and its value. */
+function sentenceOf<D>(
+  d: D,
+  x: CartesianChartProps<D>['x'],
+  series: CartesianChartProps<D>['series'],
+  axes: { left: CartesianChartProps<D>['y']; right: CartesianChartProps<D>['y2'] },
+  between: (from: string, to: string) => string,
+  locale: string,
+  /** The box header's rule: a day-granular x is named by its date alone. */
+  dayOnly: boolean,
+  tooltip: CartesianChartProps<D>['tooltip'],
+): string {
+  const at = x.value(d)
+  const values = series.flatMap((s) => {
+    const v = s.failed === true || s.tooltip === false ? null : seriesValue(s)(d)
+    if (v === null || !Number.isFinite(v)) return []
+    const write = (n: number): string =>
+      s.format?.(n, d) ??
+      (s.axis === 'right' ? axes.right : axes.left)?.format?.(n) ??
+      defaultNumberFormat(n, locale)
+    const low = s.mark === 'band' ? s.low(d) : undefined
+    if (low !== undefined && (low === null || !Number.isFinite(low))) return []
+    return [`${s.label} ${low === undefined ? write(v) : between(write(low), write(v))}`]
+  })
+  // As the box header names it: a slot's start with its time, a day by its date whatever `x.format`.
+  const named = (): string => {
+    if (tooltip && tooltip.formatHeader) return tooltip.formatHeader(d)
+    if (at instanceof Date && (!x.format || dayOnly)) return utcHeaderDate(at, dayOnly, locale)
+    return x.format ? x.format(at) : xLabel(at)
+  }
+  return [named(), ...values].join(', ')
+}
+
 /** The data table behind the picture: every point of every series, up to {@link TABLE_MAX_POINTS}. */
 function DataTable<D>(
   props: CartesianChartProps<D> & Pick<PlotOptions<D>, 'rowName'>,
@@ -418,6 +456,9 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
   const { data, x, series, refLines, cursor, tooltip, selection, y2, events } = props
   // The host reads the focus itself, so the page that holds the scope never renders for a hover.
   const focus = useFocusHandle(props.focus)
+  // A slot axis (`x.end`): every mark that is one point per datum stands at its slot's middle.
+  const slots = useMemo(() => slotsOf(data, x), [data, x])
+  const xAt = slots?.mid ?? x.value
   // A card's `range` reaches every pane, and so does the stretch a drag holds before it commits.
   const sharedRange = useContext(RangeContext)
   const pageRange = props.range ?? sharedRange?.range
@@ -432,7 +473,12 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
   }, [refused])
   const [compared, setCompared] = useState<ChartStretch<ChartX> | null>(null)
   const ownRange = pageRange === undefined && comparing
-  const range = ownRange ? { value: compared, onChange: setCompared } : pageRange
+  const asked = ownRange ? { value: compared, onChange: setCompared } : pageRange
+  // A stretch of a slot axis is made of whole slots.
+  const range =
+    asked === undefined || slots === undefined || asked.snap !== undefined
+      ? asked
+      : { ...asked, snap: slots.holding }
   const [ownDraft, setOwnDraft] = useState<ChartStretch<ChartX> | null>(null)
   const shared = ownRange ? undefined : sharedRange
   const draft = shared ? shared.draft : ownDraft
@@ -467,6 +513,10 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
         : at,
     )
   }, [])
+  // `tooltip.at: 'marks'` has no box, which was the live region: the focused point is said here.
+  // Written to the node, never to state: a render between a press and its release loses the click.
+  const saidRef = useRef<HTMLSpanElement>(null)
+  const atMarks = tooltip !== false && tooltip?.at === 'marks'
   // Without a `focus` the engine's own focused point is the one the keys widen from.
   // The engine reports the datum or the plot row holding it.
   const onFocusDatum = useCallback(
@@ -475,8 +525,24 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
         datum === null || props.data.includes(datum as D)
           ? (datum as D | null)
           : ((datum as { datum: D }).datum ?? null)
+      if (!atMarks) return
+      const d = engineDatum.current
+      if (saidRef.current === null) return
+      saidRef.current.textContent =
+        d === null
+          ? ''
+          : sentenceOf(
+              d,
+              x,
+              series.filter((s) => !hidden.has(s.key)),
+              { left: props.y, right: props.y2 },
+              (from, to) => t('mark.rangeBetween', from, to),
+              locale,
+              dayGranular(props.data.map(xAt)),
+              props.tooltip,
+            )
     },
-    [props.data],
+    [props.data, props.y, props.y2, props.tooltip, atMarks, x, xAt, series, hidden, t, locale],
   )
   // Panes of one card share the widest y gutter unless the page fixed its own (`y.gutter`).
   const pane = useContext(PaneGutterContext)
@@ -516,7 +582,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
         : null)
   const hostFocus = useCursorFocus(focus, {
     group: cursor,
-    x: x.value,
+    x: xAt,
     y: pointY,
     descending: props.nearest?.descending,
     label: ariaLabel,
@@ -537,7 +603,8 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
   const spanFirst = held?.[0]
   const spanLast = held?.at(-1)
   const ownZones = props.zones
-  const xValue = x.value
+  const xValue = xAt
+  const xEnd = slots?.extent === undefined ? undefined : x.end
   const focusItems = focus?.items
   const onBands = series.some((s) => s.mark === 'bar')
   const zones = useMemo((): readonly ChartZone[] | undefined => {
@@ -545,13 +612,18 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     const last = xValue(spanLast)
     const band: ChartZone = {
       axis: 'x',
-      from: xValue(spanFirst),
+      from: xEnd === undefined ? xValue(spanFirst) : x.value(spanFirst),
       // On a time axis an item stands for the interval after its x: the band runs to its end.
-      to: onBands || focusItems === undefined ? last : itemEnd(last, focusItems.map(xValue)),
+      to:
+        xEnd !== undefined
+          ? xEnd(spanLast)
+          : onBands || focusItems === undefined
+            ? last
+            : itemEnd(last, focusItems.map(xValue)),
       fill: BASALT.selected,
     }
     return [...(ownZones ?? []), band]
-  }, [ownZones, spanFirst, spanLast, xValue, focusItems, onBands, nearest])
+  }, [ownZones, spanFirst, spanLast, xValue, xEnd, x, focusItems, onBands, nearest])
   // With a `focus` the emphasised series is the shared one: a list row of a series and the legend
   // set the same key, so either marks the other.
   const highlighted = focus === undefined ? ownHighlight : focus.series
@@ -630,6 +702,15 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
       ),
     [stable.series],
   )
+  const footOf = useMemo(
+    () =>
+      new Map(
+        stable.series.flatMap((s) =>
+          s.mark === 'bar' && s.foot ? [[s.key, s.foot] as const] : [],
+        ),
+      ),
+    [stable.series],
+  )
   const spec = useMemo(() => {
     const bars = shadeBars(
       base.series.filter((s, i) => stable.series[i]?.mark === 'bar'),
@@ -671,12 +752,16 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
   const labelled = lineSeries.filter((s) => s.role !== 'reference')
   const namedByLabels =
     !hasBars &&
+    // Lines under and over the bars paint in two passes, and end labels are planned in one.
+    !stable.series.some((s) => s.mark === 'line' && s.behind === true) &&
     stable.series.every((s) => s.mark === 'line') &&
     spec.y2 === undefined &&
     spec.series.every((s) => s.role !== 'reference')
   // A chart shorter than its end labels' room (`END_LABEL_MIN_PLOT_PX` and an axis) names no line; a 'fill' box is read on its plot (`planEndLabels`).
   const short = typeof props.height === 'number' && props.height < END_LABEL_MIN_HEIGHT
-  const effective: LinesNaming = namedByLabels && !short ? stable.naming : 'legend'
+  // Stepped lines draw no end labels: the legend names them.
+  const effective: LinesNaming =
+    namedByLabels && !short && slots === undefined ? stable.naming : 'legend'
   const placeable = labelled.every((s) => lastIsPlaceable(spec.data, spec.x, spec.xDomain, s))
   const labelsOnly = effective === 'endLabels'
   const namedAtEnds =
@@ -720,6 +805,19 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     [pick, indexOf, stable.data],
   )
 
+  // A tap holds no engine focus once it has marked a stretch: the tapped slot keeps its values.
+  const only = range?.value
+  const tapped = !coarse
+    ? null
+    : ((only === undefined || only === null || slots === undefined
+        ? undefined
+        : data.find((d) => {
+            const [from, to] = slots.of(d)
+            return from === Number(only.from) && to === Number(only.to)
+          })) ??
+      selection?.selected ??
+      null)
+
   const marks = useCallback(
     (ctx: PlotContext<D, ChartX>): ChartMarks => {
       xFraction.current = ctx.xFraction
@@ -742,7 +840,87 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
           ...built,
         ]
       }
+      /** A line of a slot axis is steps; `curve: 'linear'` alone joins the middles. */
+      const stepped = (s: Series<D>): boolean =>
+        slots !== undefined && s.mark === 'line' && s.curve !== 'linear'
+      /** The line series under the bars or over them (`behind`), steps and curves alike. */
+      const captionBoxes: LabelBox[] = []
+      const linesOf = (behind: boolean): void => {
+        const own = stable.series.filter((s) => s.mark === 'line' && (s.behind === true) === behind)
+        const curved = new Set(own.filter((s) => !stepped(s)).map((s) => s.key))
+        if (curved.size > 0)
+          out.push(
+            ...lineMarks(ctx, {
+              all: spec.series,
+              keys: curved,
+              naming: effective,
+              rules: (spec.refLines ?? []).flatMap((r) => (r.axis === 'right' ? [] : [r.value])),
+              extremeWords: { high: t('charts.extremeHigh'), low: t('charts.extremeLow') },
+              captionBoxes,
+            }),
+          )
+        for (const s of own) {
+          const engine = spec.series.find((e) => e.key === s.key)
+          if (slots === undefined || !stepped(s) || engine === undefined) continue
+          if (!ctx.visible.some((v) => v.key === s.key)) continue
+          const yScale = s.axis === 'right' && ctx.y2 !== undefined ? ctx.y2 : undefined
+          out.push(
+            ...stepLine(ctx, {
+              series: engine,
+              slot: slots.of,
+              paint: linePaint(ctx, engine.color),
+              opacity: emphasis(ctx.highlighted, engine),
+              yScale,
+            }),
+            ...cursorDots(
+              engine,
+              ctx.rows(s.key).filter((row) => row.y !== null),
+              yScale,
+            ),
+          )
+        }
+      }
+      const engineOf = (key: string): ChartSeries<D> | undefined =>
+        spec.series.find((e) => e.key === key)
+      const yScaleFor = (s: Series<D>): 'y2' | undefined =>
+        s.axis === 'right' && ctx.y2 !== undefined ? ctx.y2 : undefined
+      const shownOn = (s: Series<D>): boolean => ctx.visible.some((v) => v.key === s.key)
+      const bandsOf = (): void => {
+        for (const s of stable.series) {
+          if (s.mark !== 'band' || !shownOn(s)) continue
+          const engine = engineOf(s.key)
+          if (engine === undefined) continue
+          const rows = ctx.rows(s.key)
+          const yScale = yScaleFor(s)
+          const low = s.low
+          const steps = slots !== undefined && s.curve !== 'linear' ? slots.of : undefined
+          out.push(
+            decorative(
+              areaY(steps === undefined ? rows : stepRows(rows, steps), {
+                id: `${s.key}-band`,
+                ...(steps !== undefined && {
+                  key: (row: unknown) => (row as { edge: string }).edge,
+                }),
+                x: rowX,
+                y1: (row: { datum: D }) => low(row.datum),
+                y2: 'y',
+                fill: linePaint(ctx, engine.color),
+                fillOpacity: BAND_OPACITY * emphasis(ctx.highlighted, engine),
+                curve: chartCurve(steps === undefined ? (s.curve ?? 'linear') : 'linear'),
+                ...(yScale !== undefined && { yScale }),
+              }),
+            ),
+            ...cursorDots(
+              engine,
+              rows.filter((row) => row.y !== null),
+              yScale,
+            ),
+          )
+        }
+      }
       if (stable.underlay !== undefined) out.push(...pageMarks(stable.underlay))
+      if (slots !== undefined) bandsOf()
+      linesOf(true)
       for (const layer of stable.layers ?? [])
         if (!hidden.has(layer.key)) out.push(...pageMarks(layer.draw))
       const barKeys = byMark('bar')
@@ -760,58 +938,21 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
                 enterDelayOf.get(key)?.(d, block),
             }),
             emptyTicks: stable.bare && floorIsZero(spec.y?.domain),
+            ...(slots !== undefined && { slot: slots.of }),
+            ...(footOf.size > 0 && {
+              footOf: (d: D, key: string) => footOf.get(key)?.(d) === true,
+            }),
             ...(canvas !== undefined && { bodies: paintOn }),
           }),
         )
       }
-      const lineKeys = byMark('line')
-      if (lineKeys.size > 0) {
-        out.push(
-          ...lineMarks(ctx, {
-            all: spec.series,
-            keys: lineKeys,
-            naming: effective,
-            rules: (spec.refLines ?? []).flatMap((r) => (r.axis === 'right' ? [] : [r.value])),
-            extremeWords: { high: t('charts.extremeHigh'), low: t('charts.extremeLow') },
-          }),
-        )
-      }
+      linesOf(false)
       const focused = ctx.focused
       // A held span keeps its marks and dims the rest, as one focused datum does.
       const lit = (d: D): boolean => (held === undefined ? d === focused : held.includes(d))
       const resting = focused === null && held === undefined
-      const engineOf = (key: string): ChartSeries<D> | undefined =>
-        spec.series.find((e) => e.key === key)
-      const yScaleFor = (s: Series<D>): 'y2' | undefined =>
-        s.axis === 'right' && ctx.y2 !== undefined ? ctx.y2 : undefined
-      const shownOn = (s: Series<D>): boolean => ctx.visible.some((v) => v.key === s.key)
-      for (const s of stable.series) {
-        if (s.mark !== 'band' || !shownOn(s)) continue
-        const engine = engineOf(s.key)
-        if (engine === undefined) continue
-        const rows = ctx.rows(s.key)
-        const yScale = yScaleFor(s)
-        const low = s.low
-        out.push(
-          decorative(
-            areaY(rows, {
-              id: `${s.key}-band`,
-              x: rowX,
-              y1: (row: { datum: D }) => low(row.datum),
-              y2: 'y',
-              fill: linePaint(ctx, engine.color),
-              fillOpacity: BAND_OPACITY * emphasis(ctx.highlighted, engine),
-              curve: chartCurve(s.curve ?? 'linear'),
-              ...(yScale !== undefined && { yScale }),
-            }),
-          ),
-          ...cursorDots(
-            engine,
-            rows.filter((row) => row.y !== null),
-            yScale,
-          ),
-        )
-      }
+      // A slot axis draws its bands first, under the steps and the bars.
+      if (slots === undefined) bandsOf()
       const dots = stable.series.filter((s) => s.mark === 'dot')
       for (const s of dots) {
         if (!shownOn(s) || s.mark !== 'dot') continue
@@ -915,6 +1056,33 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
         )
       }
       if (stable.custom !== undefined) out.push(...pageMarks(stable.custom))
+      if (slots !== undefined)
+        for (const engine of spec.series)
+          if (engine.now !== undefined && ctx.visible.some((v) => v.key === engine.key))
+            out.push(
+              ...nowDot(ctx, {
+                series: engine,
+                extent: slots.extent,
+                paint: engine.color,
+                yScale: engine.axis === 'right' && ctx.y2 !== undefined ? ctx.y2 : undefined,
+              }),
+            )
+      if (stable.tooltip !== false && stable.tooltip?.at === 'marks')
+        out.push(
+          ...markValues(ctx, {
+            held: tapped,
+            series: stable.series,
+            stacked: barKeys.size > 1 && stable.layout === 'stacked',
+            normalized: stable.layout === 'normalized',
+            ownLabels: slots === undefined,
+            ...(stable.layout === 'grouped' && { grouped: { slot: slots?.of } }),
+            format: (s, v, d) =>
+              s.format?.(v, d) ??
+              (s.axis === 'right' ? stable.y2 : stable.y)?.format?.(v) ??
+              defaultNumberFormat(v, locale),
+            between: rangeText,
+          }),
+        )
       if (controller !== undefined) {
         const rows = ctx.visible.flatMap((s) => ctx.rows(s.key)).filter((row) => row.y !== null)
         out.push(
@@ -947,6 +1115,11 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
       hidden,
       canvas,
       t,
+      slots,
+      rangeText,
+      locale,
+      tapped,
+      footOf,
     ],
   )
 
@@ -1030,7 +1203,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
       // With `focus` the wrapper is the one tab stop and steps `focus.items` itself.
       ...(ownsKeys && { keyboard: false }),
       ...(hasBars && {
-        band: true,
+        band: slots === undefined,
         crosshair: false,
         focusRing: false,
         reverseRows: stable.layout !== 'grouped',
@@ -1076,6 +1249,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     pane,
     controls,
     morphs,
+    slots,
   ])
 
   // ── legend: micro has none, compact shows dots, regular and wide show chips (CSS) ──────────────
@@ -1154,13 +1328,14 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
     if (range === undefined) return null
     const brush = {
       range,
-      values: stable.data.map(x.value),
+      values: stable.data.map(xAt),
       format: x.format,
       geometry: frameAt,
       focused: () => {
         const d = focus === undefined ? engineDatum.current : focus.datum
-        return d === null ? null : x.value(d)
+        return d === null ? null : xAt(d)
       },
+      ...(slots !== undefined && { slots: true }),
       draft,
       setDraft: shared ? shared.setDraft : setOwnDraft,
       tapped: shared ? shared.tapped : ownTapped,
@@ -1179,6 +1354,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
           y={stable.y}
           y2={stable.y2}
           zoom={props.compare?.zoom}
+          slot={slots?.of}
           percentOf={changeOf}
           onShown={setReadout}
         />
@@ -1214,6 +1390,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
               onPlotLeft={reportLeft}
               lineHover={lineHover}
               {...(props.morph === true && { onSize: setDrawnSize })}
+              {...(atMarks && focus === undefined && { onFocusDatum })}
               {...(ranged && {
                 onFrame,
                 ...(focus === undefined && { onFocusDatum }),
@@ -1240,6 +1417,15 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
           </div>
         )}
       </div>
+      {atMarks && focus === undefined && (
+        <span
+          ref={saidRef}
+          aria-live="polite"
+          aria-atomic="true"
+          data-basalt-chart-said=""
+          style={srOnly}
+        />
+      )}
       {resolved === null && text !== '' && (
         <p data-basalt-chart-summary="" style={srOnly}>
           {text}

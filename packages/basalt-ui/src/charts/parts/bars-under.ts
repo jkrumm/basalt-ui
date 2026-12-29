@@ -13,12 +13,13 @@ const flip = (v: number | null): number | null => (v === null ? null : 0 - v)
  */
 function mirrored<D>(s: Series<D>, axis: (v: number) => string): Series<D> {
   if (s.mark !== 'bar' || s.under !== true) return s
-  const { y, status, values, compare } = s
+  const { y, status, values, compare, now } = s
   const format = s.format ?? axis
   return {
     ...s,
     y: (d) => flip(y(d)),
     format: (v: number, d: D) => format(Math.abs(v), d),
+    ...(now !== undefined && { now: 0 - now }),
     ...(status !== undefined && { status: (v: number, d: D) => status(Math.abs(v), d) }),
     ...(typeof values === 'function' && { values: (v: number, d: D) => values(Math.abs(v), d) }),
     ...(compare !== undefined && {

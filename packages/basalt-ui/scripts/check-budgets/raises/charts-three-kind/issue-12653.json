@@ -1,0 +1,5 @@
+{
+  "by": 4530,
+  "reason": "Bars on a slot axis (x.end) draw as rects, lines as steps, with the now dot and the foot, and tooltip.at 'marks' writes values on the marks: both are part of CartesianChart, so of Bars and Lines (Issue 12653)",
+  "repo": "basalt-ui"
+}

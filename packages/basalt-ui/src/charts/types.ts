@@ -19,6 +19,8 @@ export type ChartX = Date | number | string
  * legend and the tooltip are derived from it, never authored beside it.
  */
 export type ChartSeries<T> = {
+  /** The value as of now (`Series.now`): the y domain holds it. */
+  now?: number
   key: string
   label: string
   /** A `BASALT.*` ref or a consumer series token (`var(--…)`), never a literal. */
