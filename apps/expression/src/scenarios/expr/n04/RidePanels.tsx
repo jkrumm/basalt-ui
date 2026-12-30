@@ -1,5 +1,5 @@
 import { CartesianChart } from 'basalt-ui/charts'
-import type { ChartFocus, ChartRefLine, ChartZone } from 'basalt-ui/charts'
+import type { ChartFocus, ChartRefLine, ChartZone, XConfig } from 'basalt-ui/charts'
 import { BASALT, alpha } from 'basalt-ui/tokens'
 import type { ReactElement } from 'react'
 import { RIDE_SERIES } from '../../../demo/series'
@@ -48,7 +48,7 @@ export function RidePanels({
   const last = hours.at(-1)?.at
   const domain: readonly [Date, Date] | undefined =
     first === undefined || last === undefined ? undefined : [first, last]
-  const x = (ticks: readonly Date[]): Parameters<typeof CartesianChart<Hour>>[0]['x'] => ({
+  const x = (ticks: readonly Date[]): Omit<XConfig<Hour>, 'end'> => ({
     value: (d) => d.at,
     format: (v) => (v instanceof Date ? clock(v) : String(v)),
     ticks,
