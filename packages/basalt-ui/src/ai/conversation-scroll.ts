@@ -38,6 +38,37 @@ export function skipWhenOut(row: HTMLElement): () => void {
   return () => leaving?.unobserve(row)
 }
 
+/** How many rows get their real height in one step. */
+const SIZE_STEP = 25
+const waiting: HTMLElement[] = []
+
+function sizeNext(): void {
+  for (const row of waiting.splice(0, SIZE_STEP)) {
+    row.removeAttribute(SIZED)
+    skipWhenOut(row)
+  }
+  if (waiting.length > 0) afterPaint()
+}
+
+const afterPaint = (): void => {
+  requestAnimationFrame(() => setTimeout(sizeNext, 0))
+}
+
+/**
+ * For a row mounted far below the place a conversation opens at: skipped from the start with the
+ * guessed height, so the place opens without laying out all that follows, then laid out a step at
+ * a time. Its height changing there moves nothing he reads.
+ */
+export function sizeLater(row: HTMLElement): () => void {
+  row.setAttribute(SIZED, '')
+  if (waiting.push(row) === 1) afterPaint()
+  return () => {
+    const at = waiting.indexOf(row)
+    if (at >= 0) waiting.splice(at, 1)
+    leaving?.unobserve(row)
+  }
+}
+
 /** The elements at the top of the view, deepest first, each with its distance from that edge. */
 export type Held = readonly { node: Element; top: number }[]
 

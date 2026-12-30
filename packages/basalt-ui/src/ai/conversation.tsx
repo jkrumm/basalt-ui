@@ -29,6 +29,7 @@ import {
   gapOf,
   firstRow,
   holdAt,
+  sizeLater,
   skipWhenOut,
   rowId,
   rowOf,
@@ -94,12 +95,21 @@ const own = (item: ConversationItem): boolean => (item.from ?? item.role) === 'u
 type RowProps<T> = {
   item: T
   streaming: boolean
+  /** Mounted far below the opened place; read at the mount only. */
+  later: boolean
   render: ConversationProps<ConversationItem & T>['children']
 }
 
-function Row<T extends ConversationItem>({ item, streaming, render }: RowProps<T>): ReactElement {
+function Row<T extends ConversationItem>({
+  item,
+  streaming,
+  later,
+  render,
+}: RowProps<T>): ReactElement {
   const row = useRef<HTMLLIElement>(null)
-  useEffect(() => skipWhenOut(row.current!), [])
+  const deferred = useRef(later)
+  // Before the parent's effect reads any layout, or the deferred rows are laid out after all.
+  useLayoutEffect(() => (deferred.current ? sizeLater : skipWhenOut)(row.current!), [])
   return (
     <li
       ref={row}
@@ -181,6 +191,12 @@ export function Conversation<T extends ConversationItem>({
     seeded: ids.length > 0,
     from: ids[firstMounted(ids, linkedId ?? defaultPlace?.id)] ?? null,
   }))
+  // The rows far below a place opened at, which the first mount lays out later.
+  const later = useRef<ReadonlySet<string> | null>(null)
+  if (later.current === null && ids.length > 0) {
+    const start = firstMounted(ids, linkedId ?? defaultPlace?.id)
+    later.current = new Set(ids.slice(start + FIRST_ROWS))
+  }
   // A history that arrives after the first render opens like one that was there.
   if (!mounted.seeded && ids.length > 0) {
     setMounted({ seeded: true, from: ids[firstMounted(ids, linkedId ?? defaultPlace?.id)] ?? null })
@@ -498,6 +514,7 @@ export function Conversation<T extends ConversationItem>({
               key={item.id}
               item={item}
               streaming={streaming && item.id === last}
+              later={later.current?.has(item.id) === true}
               render={children}
             />
           ))}
