@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from 'react'
 import type { MenuEntry } from '../core/action'
-import type { ControlsSlot, IconComponent, LinkHref } from '../core/ports'
+import type { ControlsSlot, DragData, DragLike, IconComponent, LinkHref } from '../core/ports'
 import type { FavoritesStore } from '../page/contract'
 import type { DefinedNav, NavBadges, NavColumnId, NavItemId } from '../router/nav/types'
 import type { SizeClass } from '../page/use-size-class'
@@ -81,6 +81,19 @@ export type RailListRow = {
    * titles stay in one column.
    */
   state?: RailListRowState
+  /** A glyph before the title, after the state's sign: what kind of thing the row is. */
+  icon?: IconComponent
+  /**
+   * A second glyph at the row's end, after `end` (pinned, shared). `label` is its name, and joins
+   * the row's accessible name.
+   */
+  mark?: { icon: IconComponent; label: string }
+  /**
+   * Makes the row a drop target of the block's `drop`: only a drag whose `data.scope` equals
+   * `drop.scope` lands on it (as `SortableList`'s rows do). Without the block's `drop` it does
+   * nothing. A drag has no keyboard path: add the same act to `actions`.
+   */
+  drop?: DragData
   facts?: RailListFacts
   /** A short time (`12:58`); a word fits too. */
   end?: string
@@ -137,6 +150,13 @@ export type RailBlock =
       groups: readonly RailListGroup[]
       /** As a custom block's. @default 'nav' */
       placement?: 'top' | 'nav' | 'bottom'
+      /**
+       * Lets a dragged item land on the rows that carry `drop`, in the open rail and in the
+       * collapsed rail's popover. `port` is `drag` from `basalt-ui/ui/sortable-list`; a row
+       * highlights while a matching drag is over it, and `onDrop` gets the dragged item's data and
+       * the row's id. Add the same act to each row's `actions`, the keyboard's way.
+       */
+      drop?: { port: DragLike; onDrop: (source: DragData, rowId: string) => void }
     }
   | {
       kind: 'custom'
