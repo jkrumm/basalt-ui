@@ -1,0 +1,8 @@
+{
+  "reason": "a linked Meter legend entry gains a 44 px hit area on a coarse pointer (issue 12980)",
+  "by": {
+    "family:cards.idle": 3105,
+    "family:cards.load": 3105,
+    "family:cards.only": 3105
+  }
+}
