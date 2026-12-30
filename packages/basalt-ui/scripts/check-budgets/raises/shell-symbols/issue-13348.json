@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "reason": "useRailView lets one view fold the rail without writing the choice of the reader; Shutterflow needs it",
-  "repo": "shutterflow"
-}

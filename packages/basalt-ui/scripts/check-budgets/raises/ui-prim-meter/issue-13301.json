@@ -1,5 +1,0 @@
-{
-  "by": 603,
-  "repo": "software-factory",
-  "reason": "Meter takes a small status size (size=\"sm\"): a name and figure over a 3 px bar with a tick, or upright at 4 by 18, with faint and warning states (Issue 13301)"
-}

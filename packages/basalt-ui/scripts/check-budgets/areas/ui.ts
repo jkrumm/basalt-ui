@@ -65,7 +65,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   kbd: 5500,
   lightbox: 75842,
   menu: 136107,
-  meter: 25811,
+  meter: 26414,
   num: 7063,
   'native-select': 6000,
   'number-field': 35464,
