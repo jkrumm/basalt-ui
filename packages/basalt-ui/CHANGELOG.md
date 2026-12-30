@@ -2,6 +2,13 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.85.0](https://github.com/jkrumm/basalt-ui/compare/v3.84.0...v3.85.0) (2026-12-30)
+An app can now show richer rows in its rail list, take dragged items onto them, and fold the rail for one view without changing how the reader left it.
+
+
+### Added
+
+* Rail list rows take an icon, a mark and a drop target, a view can fold the rail for itself with useRailView, and the collapsed rail's tooltip keeps the count. <!-- upstream: 13348 -->
 ## [3.84.0](https://github.com/jkrumm/basalt-ui/compare/v3.83.0...v3.84.0) (2026-12-30)
 A rail list row without a second line now takes one dense line, a line on a slot axis says whether it shows a mean or a count, and each conversation thread keeps its own scroll place.
 
