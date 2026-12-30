@@ -69,6 +69,11 @@ grep -q "to: '/settings'" src/lib/nav.tsx
 # Writes src/routeTree.gen.ts and dist/, which generate_context! needs with the icon.
 bun x vite build >/dev/null
 
+# One run at a time on a host, from the first cargo call to the end: all runs share the target dir, the crate name and the
+# app's single-instance socket. The lock goes with fd 9 when the script ends.
+exec 9>/tmp/basalt-tauri-check.lock
+lockf -s -t 0 9 || { echo "tauri-scaffold-check: waiting for another run to end" >&2; lockf 9; }
+
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
