@@ -1,5 +1,0 @@
-kind: Changed
-body: The viewer decodes the neighbour pictures ahead, so a page turn shows the next picture without a decode pause.
-time: 2026-12-30T09:03:35.591446+01:00
-custom:
-    Issues: "13000"

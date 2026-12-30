@@ -2,6 +2,22 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.83.0](https://github.com/jkrumm/basalt-ui/compare/v3.82.0...v3.83.0) (2026-12-30)
+`notify` now keeps an undo history (`undoCommands` binds Mod+Z and Mod+Shift+Z), and `pageBar="titlebar"` moves a `native-overlay` desktop window's page bar into its title row. Reopening a long conversation far up is fast again, and the picture viewer skips the decode pause.
+
+
+### Added
+
+* notify keeps an undo history: undoCommands binds Mod+Z and Mod+Shift+Z, and notify gains undoLast, redo, holdHistory and clearHistory; an undo entry takes an optional redo. <!-- upstream: 13001 -->
+* A desktop app window can now put a page's bar, with its tabs, search, filters and actions, in the title row: set `AppShell pageBar="titlebar"` with `chrome="native-overlay"`. It applies from 840 px wide; bars with an `identity` stay a band. <!-- upstream: 13004 -->
+
+### Changed
+
+* The viewer decodes the neighbour pictures ahead, so a page turn shows the next picture without a decode pause. <!-- upstream: 13000 -->
+
+### Fixed
+
+* Reopening a long conversation at a place far up is fast again: the messages below it get their real height a few at a time. <!-- upstream: 13225 -->
 ## [3.82.0](https://github.com/jkrumm/basalt-ui/compare/v3.81.0...v3.82.0) (2026-12-30)
 Commands can now take keys across a whole page and repeat on a held key. Two interruptions are gone: a tooltip over an open context menu and the edit hook refusing a session's first UI edit.
 

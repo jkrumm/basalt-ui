@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'Reopening a long conversation at a place far up is fast again: the messages below it get their real height a few at a time.'
-time: 2026-12-30T09:40:26.821272+01:00
-custom:
-    Issues: "13225"

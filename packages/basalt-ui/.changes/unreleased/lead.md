@@ -1,1 +1,0 @@
-`notify` now keeps an undo history (`undoCommands` binds Mod+Z and Mod+Shift+Z), and `pageBar="titlebar"` moves a `native-overlay` desktop window's page bar into its title row. Reopening a long conversation far up is fast again, and the picture viewer skips the decode pause.

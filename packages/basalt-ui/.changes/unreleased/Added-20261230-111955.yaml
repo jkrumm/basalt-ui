@@ -1,5 +1,0 @@
-kind: Added
-body: 'A desktop app window can now put a page''s bar, with its tabs, search, filters and actions, in the title row: set `AppShell pageBar="titlebar"` with `chrome="native-overlay"`. It applies from 840 px wide; bars with an `identity` stay a band.'
-time: 2026-12-30T11:19:55.404479+01:00
-custom:
-    Issues: "13004"
