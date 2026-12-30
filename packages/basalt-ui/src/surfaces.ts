@@ -294,6 +294,14 @@ export const SURFACES = {
     globs: ['packages/basalt-ui/src/motion/**'],
     forbiddenImports: [],
   },
+  './photos': {
+    kind: 'tooling',
+    layer: 'ui',
+    description:
+      'Pure photo grid layout and selection — layoutRows, layoutColumns, windowOf, step, revealTop and pick, on numbers, with no DOM',
+    globs: ['packages/basalt-ui/src/photos/**'],
+    forbiddenImports: [],
+  },
   './ai': {
     kind: 'tooling',
     layer: 'ui',
