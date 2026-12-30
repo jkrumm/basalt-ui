@@ -360,6 +360,30 @@ describe('lightbox: what a public photo viewer adds', () => {
     ])
   })
 
+  test('decodes both neighbours', () => {
+    const decoded: string[] = []
+    const Native = globalThis.Image
+    class Probe {
+      src = ''
+      decode(): Promise<void> {
+        decoded.push(this.src)
+        return Promise.resolve()
+      }
+    }
+    globalThis.Image = Probe as unknown as typeof Image
+    try {
+      render(<Viewer start={1} />)
+    } finally {
+      globalThis.Image = Native
+    }
+    expect(decoded).toEqual(
+      rich
+        .slice(0, 3)
+        .map((item) => item.src)
+        .filter((_, i) => i !== 1),
+    )
+  })
+
   test('renderImage draws the stage and each thumbnail, and the stage starts over per picture', () => {
     const roles: string[] = []
     let mounts = 0

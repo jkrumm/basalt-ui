@@ -345,6 +345,8 @@ export function Lightbox({
         image.srcset = near.srcSet
       }
       image.src = near.src
+      // Decode ahead too, so a page turn paints without the decode pause; a failed or superseded load is no error here.
+      image.decode?.().catch(() => undefined)
     }
   }, [open, items, at])
 
