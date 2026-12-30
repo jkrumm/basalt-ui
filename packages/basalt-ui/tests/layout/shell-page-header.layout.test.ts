@@ -214,6 +214,27 @@ layout('an article clears the sticky page bar', () => {
 })
 
 layout('a crumb parent is an in-app link', () => {
+  test('390: the strip shows the path, and a long name gives way before it', async () => {
+    const title = 'Subscriptions of every account and seat in the whole organisation'
+    const spec = specOf({ title, parent: { label: 'Limits', href: '/limits' } })
+    const page = await openFixture(spec, PHONE)
+    await page.raw.waitForSelector('a[data-slot="page-breadcrumb-parent"]')
+    const strip = await page.raw.evaluate(() => {
+      const root = document.querySelector<HTMLElement>('[data-slot="shell-breadcrumb"]')!
+      const parent = root.querySelector<HTMLElement>('a[data-slot="page-breadcrumb-parent"]')!
+      const leaf = root.querySelector<HTMLElement>('[data-slot="page-breadcrumb-leaf"]')!
+      return {
+        text: [...root.children].map((el) => el.textContent),
+        parentCut: parent.scrollWidth - parent.clientWidth,
+        leafEnd: leaf.getBoundingClientRect().right,
+        viewport: window.innerWidth,
+      }
+    })
+    expect(strip.text).toEqual(['Limits', '/', title])
+    expect(strip.parentCut, 'the parent is not cut').toBeLessThanOrEqual(0)
+    expect(strip.leafEnd).toBeLessThanOrEqual(strip.viewport)
+  })
+
   for (const viewport of [DESKTOP_1800, PHONE]) {
     test(`${viewport.name}: a click keeps the document and the page's other search params`, async () => {
       const spec = {

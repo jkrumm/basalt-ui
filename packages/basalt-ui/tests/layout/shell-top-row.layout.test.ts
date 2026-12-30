@@ -4,7 +4,7 @@
  * - at 1800x1200 the brand zone (workspace switcher, collapse button) and the breadcrumb strip are
  *   one row: one top, one height, and their text on one baseline, on a list page and a record page;
  * - a route two levels deep shows every ancestor, each a link, joined by the separator, the record
- *   name last and not a link; a phone keeps the nearest ancestor and the leaf;
+ *   name last and not a link; a phone keeps every ancestor and the leaf;
  * - the strip's trailing slot holds the app's typed `GlobalAction` entries (connection, appearance).
  *
  * It serves `apps/playground/dist`, which `make check` and CI build before the layout suite.
@@ -158,9 +158,9 @@ layout('the frame top row on the playground', () => {
 
   test('390: the phone header keeps a way back and a leaf it does not cut', async () => {
     const page = await open('/ref/suppliers/sup-1', PHONE, SUPPLIER)
-    // The ancestor is a chevron named by its label, so no separator.
     expect(await trailOf(page)).toEqual([
       { text: 'Parts', link: '/ref/parts' },
+      { text: '/', link: null },
       { text: SUPPLIER, link: null },
     ])
     const cut = await page.raw.evaluate(() => {
@@ -169,14 +169,16 @@ layout('the frame top row on the playground', () => {
       return {
         x: leaf.scrollWidth - leaf.clientWidth,
         y: leaf.scrollHeight - leaf.clientHeight,
-        back: back.getBoundingClientRect().width,
+        backCut: back.scrollWidth - back.clientWidth,
+        back: back.getBoundingClientRect().height,
       }
     })
     expect(cut.x, 'the leaf is not cut across').toBeLessThanOrEqual(0)
     // 1 px of line-box rounding; a third, clamped line would overflow by 18.
     expect(cut.y, 'the leaf is not cut down').toBeLessThanOrEqual(1)
-    // the touch box is 44 px and its negative margin gives back all but the 24 px the row holds
-    expect(cut.back, 'the way back is the chevron alone').toBe(44)
+    // the path gives way after the leaf, and its link keeps a 44 px touch box
+    expect(cut.backCut, 'the way back is not cut').toBeLessThanOrEqual(0)
+    expect(cut.back).toBeGreaterThanOrEqual(44)
   })
 
   test("1800: the strip's trailing slot holds the app's typed global actions", async () => {

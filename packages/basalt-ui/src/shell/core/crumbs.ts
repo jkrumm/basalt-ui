@@ -10,7 +10,7 @@
  * a parent whose path an ancestor already links to takes that ancestor's place: the page names its
  * own way up. The parents stay together, where the first ancestor they stand for was. The leaf is the page's `title` when it
  * claimed one (a record route ends on its record's name), else the nav label. A compact screen keeps
- * the nearest ancestor and the leaf: the rest is a tab away there.
+ * every ancestor and the leaf and drops the section, which is no link.
  *
  * A claim with `parentOnly` says the page's parents are the whole way up: no section, no nav ancestor
  * and no path prefix is drawn before them (a record reached from somewhere its address does not show).
@@ -160,7 +160,7 @@ export function buildCrumbs(input: CrumbInput): CrumbTrail {
     ...ancestors.filter((_, n) => n > start && !taken.has(n)),
   ]
 
-  if (input.compact) return { section: undefined, ancestors: trail.slice(-1), leaf }
   // A section with no label (a nav of one unnamed section) is no part of the trail.
-  return { section: own ? undefined : active?.section || undefined, ancestors: trail, leaf }
+  const section = own || input.compact ? undefined : active?.section || undefined
+  return { section, ancestors: trail, leaf }
 }

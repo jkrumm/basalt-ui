@@ -133,7 +133,7 @@ describe('buildCrumbs', () => {
     expect(labels(t)).toEqual(['Tour', 'Fleet', 'All services', 'checkout'])
   })
 
-  test('parents draw in their order, the nearest last, and a phone keeps it', () => {
+  test('parents draw in their order, the nearest last, and a phone keeps them all', () => {
     const claim = {
       title: 'Mail settings',
       parent: [
@@ -148,7 +148,7 @@ describe('buildCrumbs', () => {
       '/products/argo',
     ])
     const phone = trail('/ref/suppliers/sup-1', 'supplier', { claim, compact: true })
-    expect(labels(phone)).toEqual([undefined, 'Argo', 'Mail settings'])
+    expect(labels(phone)).toEqual([undefined, 'Products', 'Argo', 'Mail settings'])
   })
 
   test('two parents of one name both draw', () => {
@@ -184,12 +184,12 @@ describe('buildCrumbs', () => {
     expect(run?.kind === 'nav' && run.item.id).toBe('run')
   })
 
-  test('a compact screen keeps the nearest ancestor and the leaf', () => {
+  test('a compact screen keeps every ancestor and drops the section', () => {
     const t = trail('/fleet/services/checkout', 'services', {
       claim: { title: 'checkout' },
       compact: true,
     })
-    expect(labels(t)).toEqual([undefined, 'Services', 'checkout'])
+    expect(labels(t)).toEqual([undefined, 'Fleet', 'Services', 'checkout'])
   })
 
   test('a section with no label draws no section part', () => {

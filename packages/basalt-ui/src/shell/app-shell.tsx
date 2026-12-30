@@ -158,8 +158,8 @@ function AsideSheet({ claim }: { claim: AsideClaim }): ReactElement {
  * A page whose way up is not its address adds `parentOnly`: the trail is the parents and the title,
  * with no section, nav ancestor or path prefix before them.
  * The parent is a link through the provider's `link` (a `LinkHref`), so a click keeps the document; the `NavTarget` form shown clears the selection and keeps the params the
- * page's store `retain`s (`services` is that store). A phone keeps the nearest ancestor and the
- * title, so the way up stays one tap away. The parent is the way up, never the
+ * page's store `retain`s (`services` is that store). A phone draws the same trail without the
+ * section, and the title gives way before the path does. The parent is the way up, never the
  * current page: it carries no `aria-current`, and a click hands focus to main. A page with no bar
  * shows its nav label, and a path no route matches shows `Not found`, in the crumb and in the document title.
  * Context menu: a right click or a long press on a nav item or a favorite lists Open, Open in new tab,
@@ -392,7 +392,7 @@ export function AppShell<N extends DefinedNav>({
   const header = (
     <Header
       brand={brand}
-      breadcrumb={<Crumbs trail={crumbs} compact={sizeClass === 'compact'} />}
+      breadcrumb={<Crumbs trail={crumbs} />}
       globalControls={globalControls}
       pathname={pathname}
       globalActions={globalActions}
