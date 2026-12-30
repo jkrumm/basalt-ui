@@ -472,6 +472,123 @@ describe('L2: unparseable frames and beats', () => {
   })
 })
 
+// ---- L2b: unreadable frames are limited --------------------------------------------------------
+
+describe('L2b: frames that cannot be read refetch everything once a minute at most', () => {
+  /** A bound world whose `map` throws on a `null` frame. */
+  async function limited() {
+    const w = await bound({
+      aggregates: [],
+      map: (c) => {
+        if (c === null) throw new Error('boom')
+        return 'all'
+      },
+    })
+    const spy = spyOn(w.client, 'invalidateQueries')
+    spy.mockClear()
+    return { ...w, spy }
+  }
+
+  /** A frame every 5 s for three minutes, then two quiet minutes. */
+  async function storm(send: () => unknown, clock: ReturnType<typeof fakeScheduler>) {
+    for (let i = 0; i < 36; i++) {
+      await send()
+      clock.advance(5_000)
+    }
+    clock.advance(120_000)
+  }
+
+  async function unparseable(unreadableEveryMs?: number) {
+    const clock = fakeScheduler()
+    const wire = pipe()
+    const channel = createChannel<Change>({
+      transport: wire.transport,
+      schema: { '~standard': { validate: () => ({ issues: [{ message: 'no' }] }) } },
+      // The channel's own watchdog runs on its own clock, which never advances.
+      scheduler: fakeScheduler().scheduler,
+    })
+    const w = await world()
+    const spy = spyOn(w.client, 'invalidateQueries')
+    stops.push(
+      bindInvalidation<Change, Root>(w.client, channel, {
+        roots: ROOTS,
+        map: () => 'none',
+        scheduler: clock.scheduler,
+        ...(unreadableEveryMs === undefined ? {} : { unreadableEveryMs }),
+      }).start(),
+    )
+    const send = async () => {
+      wire.push('issue', 'not json')
+      await settle()
+    }
+    return { ...w, clock, spy, send }
+  }
+
+  test('an unparseable frame every 5 s: at once, then once a minute, the last one followed', async () => {
+    const w = await unparseable()
+    await w.send()
+    w.clock.advance(250)
+    w.clock.advance(120_000)
+    w.spy.mockClear()
+    w.clean()
+    await w.send()
+    w.clock.advance(250)
+    expect(w.invalidated().sort()).toEqual([...NAMES].sort()) // the first, at once
+    w.clock.advance(4_750)
+    for (let i = 1; i < 36; i++) {
+      await w.send()
+      w.clock.advance(i === 35 ? 250 : 5_000)
+    }
+    expect(w.spy.mock.calls.length).toBe(3)
+    w.clean()
+    w.clock.advance(10_000)
+    expect(w.spy.mock.calls.length).toBe(4)
+    expect(w.invalidated().sort()).toEqual([...NAMES].sort())
+  })
+
+  test('unreadableEveryMs 0 invalidates at every frame', async () => {
+    const w = await unparseable(0)
+    await w.send() // the first frame also turns the stream live, which joins the boot requests
+    w.clock.advance(10_000)
+    w.spy.mockClear()
+    await storm(w.send, w.clock)
+    expect(w.spy.mock.calls.length).toBe(36)
+  })
+
+  test('a throwing map is limited the same way', async () => {
+    const err = spyOn(console, 'error').mockImplementation(() => {})
+    const w = await limited()
+    await storm(() => w.channel.emit(null), w.clock)
+    expect(w.spy.mock.calls.length).toBe(4)
+    err.mockRestore()
+  })
+
+  test("a gap and an 'all' from map are not limited", async () => {
+    const err = spyOn(console, 'error').mockImplementation(() => {})
+    const w = await limited()
+    w.channel.emit(null)
+    w.clock.advance(1_000)
+    w.spy.mockClear()
+    w.channel.reset('gap')
+    w.clock.advance(1_000)
+    expect(w.spy.mock.calls.length).toBe(1)
+    w.channel.emit({ kind: 'issue', ref: null })
+    w.clock.advance(1_000)
+    expect(w.spy.mock.calls.length).toBe(2)
+    err.mockRestore()
+  })
+
+  test('after stop no timer runs', async () => {
+    const err = spyOn(console, 'error').mockImplementation(() => {})
+    const w = await limited()
+    w.channel.emit(null)
+    w.channel.emit(null)
+    for (const stop of stops.splice(0)) stop()
+    expect(w.clock.pending()).toBe(0)
+    err.mockRestore()
+  })
+})
+
 // ---- L3: greeting and gaps ---------------------------------------------------------------------
 
 describe('L3: the first greeting joins boot, a later one is a gap', () => {
