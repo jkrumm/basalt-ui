@@ -292,15 +292,16 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
     const root = checkout()
     const session = `wt-${root}`
     const first = shim(root, 'pre-edit', session, `${WT}/src/page.tsx`)
-    expect(first.status).toBe(2)
-    expect(first.stderr).toContain('refused once')
-    expect(first.stderr).toContain('basalt-design skill')
-    expect(shim(root, 'pre-edit', session, `${WT}/src/page.tsx`).status).toBe(0)
+    expect(first.status).toBe(0)
+    expect(first.stdout + first.stderr).toBe('')
 
     write(root, { [`${WT}/src/page.tsx`]: RAW })
     const post = shim(root, 'post-edit', session, `${WT}/src/page.tsx`)
     expect(post.status).toBe(2)
     expect(post.stderr).toContain(`${WT}/src/page.tsx:1 basalt/primitive-bypass`)
+    expect(post.stderr.split('basalt-design skill')).toHaveLength(2)
+    const again = shim(root, 'post-edit', session, `${WT}/src/page.tsx`)
+    expect(again.stderr).not.toContain('basalt-design skill')
 
     const stopped = shim(root, 'stop', session)
     expect(stopped.status).toBe(2)
@@ -308,11 +309,12 @@ describe('a git worktree of the app is its own install to the shipped shim', () 
     expect(shim(root, 'stop', `${session}-other`).status).toBe(0)
 
     // The main checkout's own file is hinted and linted as before, with its own note.
-    expect(shim(root, 'pre-edit', session, 'src/page.tsx').status).toBe(2)
+    expect(shim(root, 'pre-edit', session, 'src/page.tsx').status).toBe(0)
     write(root, { 'src/page.tsx': RAW })
     const main = shim(root, 'post-edit', session, 'src/page.tsx')
     expect(main.status).toBe(2)
     expect(main.stderr).toStartWith('src/page.tsx:1 basalt/primitive-bypass')
+    expect(main.stderr.split('basalt-design skill')).toHaveLength(2)
   })
 
   /** The app's manifest with a root of ".", which covers everything below the app. */

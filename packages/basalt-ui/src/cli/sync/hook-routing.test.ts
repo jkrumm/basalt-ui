@@ -138,54 +138,40 @@ describe('the reviewer is named only where a harness places one', () => {
   })
 })
 
-/** Claude Code's pre-edit run: the edit is refused on exit 2. */
-const pre = (root: string, path: string, more: object = {}, session: string | undefined = 's1') =>
+/** Claude Code's pre-edit run. */
+const pre = (root: string, path: string) =>
   spawnSync('node', [join(root, '.basalt/hook.mjs'), 'pre-edit'], {
     input: JSON.stringify({
       cwd: root,
-      session_id: session,
-      tool_input: { file_path: join(root, path), ...more },
+      session_id: 's1',
+      tool_input: { file_path: join(root, path) },
     }),
     encoding: 'utf8',
   })
 
-describe('the hint comes before the first edit', () => {
-  it('refuses the first UI edit once with the hint, and no other file', async () => {
-    const root = install()
-    expect(pre(root, 'scripts/tool.tsx').status).toBe(0)
-    expect(pre(root, 'src/util.ts').status).toBe(0)
-    const first = pre(root, 'src/page.tsx')
-    expect(first.status).toBe(2)
-    expect(first.stderr).toContain('refused once')
-    expect(first.stderr).toContain('basalt-design skill')
-    const retry = pre(root, 'src/page.tsx')
-    expect(retry.status).toBe(0)
-    expect(retry.stdout + retry.stderr).toBe('')
-    expect(await claude(root)('src/page.tsx')).toBe('')
+describe('the hint comes after the first edit', () => {
+  it('allows the first UI pre-edit in silence and names the skills after the edit, once', async () => {
+    for (const [path, chart] of [
+      ['src/page.tsx', false],
+      ['src/chart.tsx', true],
+    ] as const) {
+      const root = install()
+      const before = pre(root, path)
+      expect(before.status).toBe(0)
+      expect(before.stdout + before.stderr).toBe('')
+      const edit = claude(root)
+      const note = await edit(path)
+      expect(note).toContain('basalt-design skill')
+      expect(note.includes('load basalt-charts too')).toBe(chart)
+      expect(await edit(path)).toBe('')
+    }
   })
 
-  it('reads the chart from the content of a file that does not exist yet', () => {
-    const run = pre(install(), 'src/new.tsx', { content: CHART })
-    expect(run.status).toBe(2)
-    expect(run.stderr).toContain('load basalt-charts too')
-  })
-
-  it('refuses one edit a session and leaves a later note to post-edit', async () => {
-    const root = install(undefined, undefined, ['site/landing'])
-    expect(pre(root, 'src/page.tsx').status).toBe(2)
-    expect(pre(root, PAGE).status).toBe(0)
-    expect(await claude(root)(PAGE)).toContain(SELLS)
-  })
-
-  it('allows the edit with no install and leaves the hint to post-edit', async () => {
+  it('leaves the hint to post-edit with no install', async () => {
     const root = install()
     rmSync(join(root, 'node_modules'), { recursive: true })
     expect(pre(root, 'src/page.tsx').status).toBe(0)
     expect(await claude(root)('src/page.tsx')).toContain(ROUTE)
-  })
-
-  it('allows the edit with no session id', () => {
-    expect(pre(install(), 'src/page.tsx', {}, '').status).toBe(0)
   })
 })
 
