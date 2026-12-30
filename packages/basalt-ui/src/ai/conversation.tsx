@@ -80,6 +80,9 @@ const STEP_ROWS = 25
 /** Where a sent or linked message stands below the top of the view, in px. */
 const TOP_INSET = 16
 
+/** How the scroller's restoration name starts; `routerDefaults` leaves these out of its reset. */
+const SCROLL_ID = 'ai-conversation-'
+
 /** Closer to the end than this is at the end. */
 const END_SLACK = 2
 
@@ -175,6 +178,15 @@ export function Conversation<T extends ConversationItem>({
   const scroller = useRef<HTMLElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const room = useRef<HTMLDivElement>(null)
+
+  // A router's scroll restoration keys an unnamed scroller by its place in the document, so two
+  // chats shared one place. A name per mount matches no other's; set after it, so SSR agrees.
+  useLayoutEffect(() => {
+    scroller.current!.setAttribute(
+      'data-scroll-restoration-id',
+      `${SCROLL_ID}${Math.random().toString(36).slice(2)}`,
+    )
+  }, [])
 
   const ids = items.map((item) => item.id)
   const last = ids.at(-1)

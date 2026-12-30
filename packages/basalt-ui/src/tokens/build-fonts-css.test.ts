@@ -38,6 +38,12 @@ describe('buildFontsCss', () => {
     expect(css).toContain('--basalt-font-mono: Fira Code, monospace;')
   })
 
+  test('takes the added word space off a head face of the app', () => {
+    expect(buildFontsCss({ head: "'Nunito Sans', sans-serif" })).toContain(
+      '--basalt-font-head-word-space: 0em;',
+    )
+  })
+
   test('throws on values that could break out of the emitted declaration', () => {
     expect(() => buildFontsCss({ sans: 'Inter; } body { color: red' })).toThrow(
       /Invalid fonts.sans/,

@@ -155,7 +155,7 @@
   height: var(--basalt-icon);
 }
 @utility word-head {
-  word-spacing: 0.12em;
+  word-spacing: var(--basalt-font-head-word-space, 0.12em);
 }
 @utility stagger {
   animation-delay: min(calc(var(--i, 0) * var(--basalt-stagger)), var(--basalt-dur-slow));

@@ -23,7 +23,6 @@ bar as whole blocks of that size (one block a vote), and its `enterDelay` times 
 
 ```ts
 Bars<D>(props: BarsProps<D>): ReactElement
-  x: XConfig<D, string | number | Date>
   y2?: Omit<YConfig, "gutter" | "gutterEnd" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
   data: readonly D[]
@@ -45,14 +44,15 @@ Bars<D>(props: BarsProps<D>): ReactElement
   axes?: "x" | "all" | "none"  // Which axes the chart draws
   morph?: boolean  // The marks glide for 200 ms instead of jumping when the chart redraws: new data (a filter, a window), a legend toggle, a linked focus or a highlighted entry
   label: string
-  series: readonly BarsSeries<D>[]
+  x: XConfig<D> & { end?: undefined; } | XConfig<D> & { end: (d: D) => string | number | Date; }
+  series: readonly BarsSeries<D>[] | readonly ((SeriesBase<D> & Y<D> & { mark: "bar"; stack?: string; opacity?: (d: D) => number; foot?: (d: D) => boolean; values?: boolean | ((v: number, d: D) => string); valuesAt?: "end" | "segment"; under?: boolean; highlight?: (d: D) => boolean; paint?: Paint<D>; colorOf?: (d: D) => SeriesColor | undefined; enterDelay?: (d: D, block?: number) => number | undefined; unit?: number; unitMax?: number; }) | (SeriesBase<D> & Y<D> & { mark: "line"; curve?: CurveName; dash?: boolean; area?: "fade" | "zones"; behind?: boolean; weight?: "quiet" | "strong"; gaps?: "connect"; parent?: string; colorBy?: ColorBy<D>; extremes?: boolean; } & { curve: "linear" | "stepAfter"; }))[]
   y?: Omit<YConfig, "scale">  // A bar stands on zero, so `y` takes no `scale`: a log y is a type error here
   layout?: "stacked" | "grouped" | "normalized"  // Default `'stacked'`
 ```
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`BarsProps`, `BarsSeries`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `FocusSource`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { BarsProps, BarsSeries, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, FocusSource, XConfig, YConfig } from 'basalt-ui/charts'`.
+`BarsProps`, `BarsSeries`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `ColorBy`, `CurveName`, `FocusSource`, `Paint`, `SeriesBase`, `SeriesColor`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { BarsProps, BarsSeries, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, ColorBy, CurveName, FocusSource, Paint, SeriesBase, SeriesColor, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

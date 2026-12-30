@@ -246,7 +246,8 @@ function tailwindCss(variant: 'app' | 'static' = 'app'): string {
     ['min-h-row', ['min-height: var(--basalt-row-h)']],
     ['size-icon', ['width: var(--basalt-icon)', 'height: var(--basalt-icon)']],
     // Hubot Sans at 88% stretch draws a word space of ~0.15em; with tracking-tight a heading reads as one word.
-    ['word-head', ['word-spacing: 0.12em']],
+    // An app's own head face needs none, so `tokens:css --extra` sets the variable to 0em with `fonts.head`.
+    ['word-head', ['word-spacing: var(--basalt-font-head-word-space, 0.12em)']],
   ] as const
   const utilityCss = utilities.map(([name, lines]) => block(`@utility ${name}`, lines)).join('')
   const focusRing =

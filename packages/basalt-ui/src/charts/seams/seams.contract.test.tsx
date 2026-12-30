@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import type { CartesianChartProps, Series, SeriesColor } from '../contract'
+import type { CartesianChartBase, Series, SeriesColor } from '../contract'
 import { CartesianChart } from '../parts/cartesian'
 import { cssColor, toEngineSpec } from '../parts/cartesian-adapt'
 import { applySeams } from '../seams'
@@ -28,7 +28,10 @@ const a: Series<Row> = { mark: 'line', key: 'a', label: 'A', color: pair('line')
 const b: Series<Row> = { mark: 'line', key: 'b', label: 'B', color: pair('accent'), y: (d) => d.b }
 
 /** The chart props of a seam case: `y` only when given (`exactOptionalPropertyTypes`). */
-const chartProps = ({ y, ...rest }: SeamProps<Row>): CartesianChartProps<Row> => ({
+const chartProps = ({
+  y,
+  ...rest
+}: SeamProps<Row>): CartesianChartBase<Row> & { label: string } => ({
   label: 'T',
   ...rest,
   ...(y !== undefined && { y }),

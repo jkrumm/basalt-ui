@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'Two `Conversation` threads no longer share one scroll place, and `word-head` adds no word space with a head face of your own (`fonts.head` in the series file).'
+time: 2026-12-30T13:57:18.838919+01:00
+custom:
+    Issues: "13298"

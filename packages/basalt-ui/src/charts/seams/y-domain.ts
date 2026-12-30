@@ -1,11 +1,11 @@
-import type { CartesianChartProps, Extent, Series, YConfig } from '../contract'
+import type { CartesianChartBase, Extent, Series, YConfig } from '../contract'
 import { reportOnce } from '../../common/validate'
 import { LOG_DOMAIN_WARNING } from '../core/scales'
 import type { BarLayout } from '../parts/bars-marks'
 import type { EngineSpec } from '../parts/cartesian-adapt'
 
 /** The v3 props a spec rewrite reads. */
-export type SeamProps<D> = Pick<CartesianChartProps<D>, 'data' | 'series' | 'x'> & {
+export type SeamProps<D> = Pick<CartesianChartBase<D>, 'data' | 'series' | 'x'> & {
   y?: YConfig | undefined
   /** The right axis (`CartesianChart.y2`). */
   y2?: Omit<YConfig, 'gutter'> | undefined

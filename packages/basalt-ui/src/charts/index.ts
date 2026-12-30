@@ -85,6 +85,7 @@ export type {
 } from './track'
 export type {
   CartesianChartProps,
+  SlotSeries,
   ChartCardProps,
   ChartCsv,
   ChartEvent,

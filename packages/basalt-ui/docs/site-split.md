@@ -23,7 +23,7 @@ SiteSplit({ title, text, points, action, media, side, align, bleed, className, }
   points?: readonly ReactNode[]  // Short lines under the text, each behind a check mark
   action?: SiteAction  // One link under the points; `primary` fills it
   media?: ReactNode  // The picture of the claim: an image, a static part or an island
-  side?: "start" | "end"  // The side of the media from 64rem; below that the media follows the text
+  side?: "end" | "start"  // The side of the media from 64rem; below that the media follows the text
   align?: "start" | "center"  // How the text column sits beside the media from 64rem: `center` (default) or `start`, its top level with the picture's
   bleed?: boolean  // The media runs off the section's edge on its side, from 64rem
   className?: string

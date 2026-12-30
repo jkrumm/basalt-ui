@@ -43,7 +43,9 @@ import { ChartPlaceholder, resolveChartState } from '../state'
 import { rowX } from '../types'
 import type { ChartMarks, ChartSeries, ChartX, PlotContext } from '../types'
 import type {
+  CartesianChartBase,
   CartesianChartProps,
+  ChartName,
   ChartStretch,
   ChartZone,
   CustomMarks,
@@ -137,6 +139,9 @@ export type DotLook<D> = {
 /** A ring's line, px; its radius gives up half of it, so it ends where a filled dot does. */
 const HOLLOW_STROKE = 1.5
 
+/** What the plot is handed: the public props, or a kind's own, past the either-or of x and series. */
+type PlotInput<D> = CartesianChartBase<D> & ChartName
+
 /** Kind-only switches the public props never carry: `Lines` and `Bars` set them, a bare chart has none. */
 export type PlotOptions<D = never> = {
   /** Bar stacking. Default `'stacked'`. */
@@ -152,7 +157,7 @@ export type PlotOptions<D = never> = {
   /** `Scatter`'s `x.readout: false`: the focused x is not written on the axis. */
   xReadout?: false | undefined
   /** `Scatter`'s `marks`: custom marks drawn under the series' own. */
-  underlay?: CartesianChartProps<D>['marks']
+  underlay?: PlotInput<D>['marks']
   /** `Scatter`'s legend-carrying marks, drawn over `underlay` and under the series. */
   layers?: readonly PlotLayer<D>[] | undefined
   dotLook?: DotLook<D> | undefined
@@ -226,8 +231,7 @@ const SUMMARY_MAX_CATEGORIES = 12
  * category with a non-zero value. Honest about an empty series rather than inventing a number.
  */
 export function autoSummary<D>(
-  props: Pick<CartesianChartProps<D>, 'data' | 'series'> &
-    Partial<Pick<CartesianChartProps<D>, 'x'>>,
+  props: Pick<PlotInput<D>, 'data' | 'series'> & Partial<Pick<PlotInput<D>, 'x'>>,
   locale?: string,
   text: Translate<typeof charts> = plainMessages(charts),
 ): string {
@@ -269,14 +273,14 @@ const xLabel = (v: ChartX): string => (v instanceof Date ? v.toISOString().slice
 /** What a screen reader hears for a focused datum: its x, then each series and its value. */
 function sentenceOf<D>(
   d: D,
-  x: CartesianChartProps<D>['x'],
-  series: CartesianChartProps<D>['series'],
-  axes: { left: CartesianChartProps<D>['y']; right: CartesianChartProps<D>['y2'] },
+  x: PlotInput<D>['x'],
+  series: PlotInput<D>['series'],
+  axes: { left: PlotInput<D>['y']; right: PlotInput<D>['y2'] },
   between: (from: string, to: string) => string,
   locale: string,
   /** The box header's rule: a day-granular x is named by its date alone. */
   dayOnly: boolean,
-  tooltip: CartesianChartProps<D>['tooltip'],
+  tooltip: PlotInput<D>['tooltip'],
 ): string {
   const at = x.value(d)
   const values = series.flatMap((s) => {
@@ -300,9 +304,7 @@ function sentenceOf<D>(
 }
 
 /** The data table behind the picture: every point of every series, up to {@link TABLE_MAX_POINTS}. */
-function DataTable<D>(
-  props: CartesianChartProps<D> & Pick<PlotOptions<D>, 'rowName'>,
-): ReactElement | null {
+function DataTable<D>(props: PlotInput<D> & Pick<PlotOptions<D>, 'rowName'>): ReactElement | null {
   const t = useMessages(mark)
   const header = useText(charts)
   const { data, series, x } = props
@@ -382,7 +384,7 @@ export function CartesianChart<D, X extends number | Date | string = number | Da
   props: CartesianChartProps<D, X>,
 ): ReactElement {
   // `X` types the x formatters only: they are called with the values `x.value` returns.
-  return <CartesianPlot {...(props as unknown as CartesianChartProps<D>)} />
+  return <CartesianPlot {...(props as unknown as PlotInput<D>)} />
 }
 
 /**
@@ -404,9 +406,7 @@ function itemEnd(last: ChartX, xs: readonly ChartX[]): ChartX {
 
 /** The rung `Lines` and `Bars` render through: the public props plus the kind-only options. */
 /** The props as drawn: bar series with `under` hang below zero (`./bars-under`). */
-function useUnder<D>(
-  given: CartesianChartProps<D> & PlotOptions<D>,
-): CartesianChartProps<D> & PlotOptions<D> {
+function useUnder<D>(given: PlotInput<D> & PlotOptions<D>): PlotInput<D> & PlotOptions<D> {
   const { locale } = useIntl()
   const { series, y, y2 } = given
   const drawn = useMemo(
@@ -419,7 +419,7 @@ function useUnder<D>(
   return { ...given, series: drawn.series, ...axes }
 }
 
-export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>): ReactElement {
+export function CartesianPlot<D>(given: PlotInput<D> & PlotOptions<D>): ReactElement {
   const props = useUnder(given)
   const { summary, table, phase, layout = 'stacked', naming = 'auto', floating, controls } = props
   const ariaLabel = props.label
@@ -687,7 +687,7 @@ export function CartesianPlot<D>(given: CartesianChartProps<D> & PlotOptions<D>)
       s.failed === true && s.note === undefined ? { ...s, note: unavailable } : s,
     )
     const spec = toEngineSpec(
-      { ...stable, label: ariaLabel } as CartesianChartProps<D>,
+      { ...stable, label: ariaLabel } as PlotInput<D>,
       series,
       eventMarks.marked,
     )

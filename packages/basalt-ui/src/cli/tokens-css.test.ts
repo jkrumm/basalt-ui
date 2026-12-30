@@ -442,11 +442,20 @@ describe('tokens:css --extra', () => {
     expect(css).toContain('--basalt-usage-hrv: #38bdf8;')
   })
 
+  it('takes the added word space off a head face of the app', () => {
+    write({ fonts: { head: "'Nunito Sans', sans-serif" } })
+    expect(tokensCss(extra(), dir)).toBe(0)
+    expect(read('app-tokens.css')).toContain('--basalt-font-head-word-space: 0em;')
+    write({ fonts: { sans: "'Nunito Sans', sans-serif" } })
+    expect(tokensCss(extra(), dir)).toBe(0)
+    expect(read('app-tokens.css')).not.toContain('--basalt-font-head-word-space')
+  })
+
   it('emits a fonts-only file, and a check agrees with it', () => {
     write({ fonts: { head: 'Poppins, sans-serif' } })
     expect(tokensCss(extra(), dir)).toBe(0)
     expect(read('app-tokens.css')).toMatch(
-      /\n:root:root \{\n  --basalt-font-head: Poppins, sans-serif;\n\}\n$/,
+      /\n:root:root \{\n  --basalt-font-head: Poppins, sans-serif;\n  --basalt-font-head-word-space: 0em;\n\}\n$/,
     )
     expect(tokensCss([...extra(), '--check'], dir)).toBe(0)
   })
