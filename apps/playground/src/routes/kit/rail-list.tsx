@@ -4,7 +4,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ControlHome } from 'basalt-ui/controls'
 import { Page, PageBar, Section } from 'basalt-ui/page'
 import { Segmented } from 'basalt-ui/ui/segmented'
-import { useSyncExternalStore } from 'react'
+import { useRailView } from 'basalt-ui/shell'
+import { useState, useSyncExternalStore } from 'react'
 import type { ReactElement } from 'react'
 import { label } from '../../demo/i18n'
 import { railListState } from '../../demo/rail-list-demo'
@@ -17,6 +18,12 @@ export const Route = createFileRoute('/kit/rail-list')({
   component: RailListPage,
 })
 
+/** While mounted, the rail is this page's own: folded until the reader opens it. */
+function FoldedRail(): null {
+  useRailView({ id: 'kit-rail-list', initial: 'collapsed' })
+  return null
+}
+
 /** Reached from All pages: while it is open the root puts a `list` block in the rail. */
 function RailListPage(): ReactElement {
   const { t } = useLingui()
@@ -25,8 +32,10 @@ function RailListPage(): ReactElement {
     railListState.get,
     railListState.get,
   )
+  const [folded, setFolded] = useState(false)
   return (
     <Page area="kit-rail-list">
+      {folded && <FoldedRail />}
       <PageBar title={t`Rail list`} />
       <Section title={t`Rows`}>
         <ControlHome home="view-mode">
@@ -54,6 +63,19 @@ function RailListPage(): ReactElement {
             options={[
               { value: 'mixed', label: t`Mixed` },
               { value: 'quiet', label: t`Quiet` },
+            ]}
+          />
+        </ControlHome>
+      </Section>
+      <Section title={t`Rail on this page`}>
+        <ControlHome home="view-mode">
+          <Segmented
+            aria-label={t`Rail on this page`}
+            value={folded ? 'folded' : 'reader'}
+            onValueChange={(value) => setFolded(value === 'folded')}
+            options={[
+              { value: 'reader', label: t`As you left it` },
+              { value: 'folded', label: t`Folded` },
             ]}
           />
         </ControlHome>
