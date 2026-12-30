@@ -1,5 +1,0 @@
-{
-  "by": 5301,
-  "reason": "a dot's actions: the row-action menu (card popover, context trigger, standard actions), loaded only for a chart with actions and mostly shared with any card on the page",
-  "repo": "software-factory"
-}

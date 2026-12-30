@@ -1,5 +1,0 @@
-{
-  "by": 283,
-  "reason": "RowList shares the object menu, which gained openOn so the command palette (the software-factory Find) can open a row menu from the keyboard; it lands together with the flat-row chart layout of 8de057f20e, and the two pass the headroom.",
-  "repo": "software-factory"
-}

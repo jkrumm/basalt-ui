@@ -1,5 +1,0 @@
-{
-  "by": 292,
-  "reason": "Tooltip closes and stays closed while a context menu is open on its trigger (a context-open event and the hold that answers it); both rows were already near their ceiling",
-  "repo": "basalt-ui"
-}

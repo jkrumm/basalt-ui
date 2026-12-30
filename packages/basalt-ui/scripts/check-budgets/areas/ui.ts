@@ -88,7 +88,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   'suggest-input': 26000,
   switch: 25224,
   table: 6000,
-  tabs: 93594,
+  tabs: 93864,
   textarea: 21787,
   toast: 43071,
   toolbar: 26022,
