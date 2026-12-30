@@ -488,6 +488,11 @@
       "import": "./dist/motion/index.js",
       "default": "./dist/motion/index.js"
     },
+    "./photos": {
+      "types": "./dist/photos/index.d.ts",
+      "import": "./dist/photos/index.js",
+      "default": "./dist/photos/index.js"
+    },
     "./ai": {
       "types": "./dist/ai/index.d.ts",
       "import": "./dist/ai/index.js",

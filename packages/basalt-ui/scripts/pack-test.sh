@@ -48,7 +48,7 @@ for f in \
   dist/vite/index.js dist/vite/index.d.ts \
   dist/cli/index.js dist/css/base.css \
   dist/shell/index.js \
-  dist/router/index.js dist/data/index.js dist/page/index.js dist/cards/index.js dist/ai/index.js dist/motion/index.js \
+  dist/router/index.js dist/data/index.js dist/page/index.js dist/cards/index.js dist/ai/index.js dist/motion/index.js dist/photos/index.js \
   dist/lint/index.js dist/lint/shadcn.js dist/lint/stylelint/index.js dist/testing/index.js dist/css/theme-script.js \
   dist/css/tokens.css dist/css/typography.css dist/css/prose.css dist/css/fonts.css dist/css/tailwind.css dist/css/archify.css dist/table/table.css \
   dist/static/index.js dist/static/index.d.ts dist/astro/index.js dist/astro/index.d.ts dist/astro/BasaltFonts.astro dist/astro/SiteHead.astro dist/astro/SiteSearch.astro dist/astro/search-trigger.client.js dist/search/open.js dist/astro/head.js dist/astro/share-image.js dist/astro/files/hubot-sans-latin-400-normal.woff dist/astro/files/hubot-sans-latin-700-normal.woff dist/astro/files/hubot-sans-latin-ext-400-normal.woff dist/astro/files/hubot-sans-latin-ext-700-normal.woff dist/astro/mdx/Chart.astro dist/astro/mdx/DataTable.astro dist/astro/mdx/chart-island.js dist/astro/mdx/table-island.js \
@@ -217,6 +217,7 @@ const subpaths = [
   'basalt-ui/page',
   'basalt-ui/cards',
   'basalt-ui/motion',
+  'basalt-ui/photos',
   'basalt-ui/ai',
   'basalt-ui/lint',
   'basalt-ui/lint/shadcn',
