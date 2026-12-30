@@ -1134,6 +1134,10 @@ msgstr "Baum und Datensatz"
 msgid "Team"
 msgstr "Team"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Rail on this page"
+msgstr "Leiste auf dieser Seite"
+
 #: src/routes/kit/overlays.tsx
 msgid "Backlog"
 msgstr "Backlog"
@@ -1680,6 +1684,10 @@ msgstr "Kamera"
 msgid "Mobile app"
 msgstr "Mobile App"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Folded"
+msgstr "Eingeklappt"
+
 #: src/routes/kit/-belt-data.ts
 msgid "shipped in 24 hours"
 msgstr "in 24 Stunden ausgeliefert"
@@ -1858,6 +1866,10 @@ msgstr "Weg vom Hoch"
 #: src/routes/kit/frames.tsx
 msgid "Details"
 msgstr "Details"
+
+#: src/routes/kit/rail-list.tsx
+msgid "As you left it"
+msgstr "Wie du sie hattest"
 
 #: src/routes/kit/acts.tsx
 msgid "It is already being built"

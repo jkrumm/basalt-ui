@@ -1134,6 +1134,10 @@ msgstr "树与记录"
 msgid "Team"
 msgstr "团队"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Rail on this page"
+msgstr "本页的侧栏"
+
 #: src/routes/kit/overlays.tsx
 msgid "Backlog"
 msgstr "待办"
@@ -1680,6 +1684,10 @@ msgstr "相机"
 msgid "Mobile app"
 msgstr "移动应用"
 
+#: src/routes/kit/rail-list.tsx
+msgid "Folded"
+msgstr "已收起"
+
 #: src/routes/kit/-belt-data.ts
 msgid "shipped in 24 hours"
 msgstr "24 小时内交付"
@@ -1858,6 +1866,10 @@ msgstr "已离开高位"
 #: src/routes/kit/frames.tsx
 msgid "Details"
 msgstr "详情"
+
+#: src/routes/kit/rail-list.tsx
+msgid "As you left it"
+msgstr "沿用你的设置"
 
 #: src/routes/kit/acts.tsx
 msgid "It is already being built"

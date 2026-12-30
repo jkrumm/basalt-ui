@@ -3,10 +3,16 @@
  * lines are fixture data, so they stay in one language.
  */
 import { linkOptions } from '@tanstack/react-router'
-import { Archive, Boxes, Pin } from 'lucide-react'
+import { Archive, Boxes, Mail, Pin, Users } from 'lucide-react'
 import { navTarget } from 'basalt-ui/router'
 import type { RailBlock, RailListGroup, RailListRow, RailListRowState } from 'basalt-ui/shell'
-import { RAIL_LIST_END, RAIL_LIST_HEADING, RAIL_LIST_MORE, RAIL_LIST_PIN } from './untranslated'
+import {
+  RAIL_LIST_END,
+  RAIL_LIST_HEADING,
+  RAIL_LIST_MORE,
+  RAIL_LIST_PIN,
+  RAIL_LIST_SHARED,
+} from './untranslated'
 
 /** How full the list is and what its signs say. */
 export type RailListState = { rows: 'few' | 'many'; signs: 'mixed' | 'quiet' }
@@ -79,7 +85,11 @@ export function railListBlock({ rows, signs }: RailListState): RailBlock {
         ...(loud && { sign: 'new' as const, work: 2 }),
       },
       rows: [
-        dense(loud, 'mail', 'Mail in daily use', 'asks', '12:58'),
+        {
+          ...dense(loud, 'mail', 'Mail in daily use', 'asks', '12:58'),
+          icon: Mail,
+          mark: { icon: Users, label: RAIL_LIST_SHARED },
+        },
         dense(loud, 'sync', 'Calendar sync', 'work'),
         dense(loud, 'tax', 'Tax documents', 'waits', '10:14'),
         dense(loud, 'health', 'Sleep data import', 'new', '09:30'),
