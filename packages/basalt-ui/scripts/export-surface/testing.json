@@ -1,4 +1,5 @@
 [
+  "SLOTS",
   "checkState",
   "defineStates",
   "expectCatalog",
@@ -9,7 +10,6 @@
   "quality",
   "serveStates",
   "settled",
-  "SLOTS",
   "ux",
   "writeStateIndex"
 ]
