@@ -1,0 +1,5 @@
+kind: Added
+body: 'basalt-ui/photos now has PhotoStrip, a filmstrip that handles any number of photos by drawing only nearby thumbnails, and photo stage zoom arithmetic: createStageView, layoutFrames, wheelFactor and oneToOneScale.'
+time: 2026-12-30T23:20:38.139933804Z
+custom:
+    Issues: "13517"

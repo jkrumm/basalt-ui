@@ -1,1 +1,13 @@
-["layoutColumns", "layoutRows", "pick", "revealTop", "step", "windowOf"]
+[
+  "PhotoStrip",
+  "createStageView",
+  "layoutColumns",
+  "layoutFrames",
+  "layoutRows",
+  "oneToOneScale",
+  "pick",
+  "revealTop",
+  "step",
+  "wheelFactor",
+  "windowOf"
+]
