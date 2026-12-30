@@ -12,7 +12,7 @@ import { ShotError } from './playwright'
 const FETCH_MODES = new Set(['cors', 'same-origin', 'navigate'])
 
 /** The types a built SPA serves; Chromium refuses a module script with any other type than JavaScript. */
-const MIME: Readonly<Record<string, string>> = {
+export const MIME: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',

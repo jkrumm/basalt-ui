@@ -92,6 +92,11 @@ describe('serveStates', () => {
     expect(JSON.parse(second.body)).toEqual({ items: ['one'] })
   })
 
+  test('a route gets index.html and a missing asset a 404', async () => {
+    expect((await request('/items/1')).body).toContain('<h1>Items</h1>')
+    expect((await request('/assets/missing.png')).status).toBe(404)
+  })
+
   test('an unknown state is a 404 that names the states', async () => {
     const answer = await request('/items?lab=nope')
     expect(answer.status).toBe(404)
