@@ -46,7 +46,8 @@ export type ColumnsOptions = {
   readonly gap: number
 }
 
-function ratioOf(photo: GridPhoto): number {
+/** The width over height a photo is drawn at: unknown is 3:2, extremes are held to 1:2 and 3:1. */
+export function ratioOf(photo: GridPhoto): number {
   const { ratio } = photo
   if (ratio === 0 || !Number.isFinite(ratio)) return 1.5
   return Math.min(3, Math.max(0.5, ratio))
