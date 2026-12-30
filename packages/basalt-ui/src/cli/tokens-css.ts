@@ -160,7 +160,7 @@ function flagError(flags: readonly string[]): string | null {
   return null
 }
 
-const SURFACES: readonly SurfacesV3[] = ['default', 'bright']
+const SURFACES: readonly SurfacesV3[] = ['default', 'bright', 'deep']
 
 /** `--accent`, `--neutral`, `--vibrancy`, `--surfaces` as a derive config, or the reason they are not one. */
 function readConfig(flags: string[]): { config: Partial<DeriveV3Config> } | { error: string } {
@@ -366,7 +366,7 @@ export function renderTokens(
  *
  * - `--accent --neutral --vibrancy` retune the identity; a config that fails a gate exits 1 with
  *   the gate, the scheme and the ratio.
- * - `--surfaces bright` lightens the work surface so frame, page and well stand apart.
+ * - `--surfaces bright` parts frame, page and well; `deep` is that in light and near black in dark.
  * - `--selector ":root[<attr>]"` emits a tenant sheet: only the roles that differ from the default.
  * - `--pick canvas,ink` cuts the sheet down to those tokens and what they reference, for a standalone
  *   document that loads no basalt sheet.

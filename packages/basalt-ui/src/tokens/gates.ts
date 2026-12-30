@@ -82,6 +82,23 @@ function contrast(fg: ColorNameV3, bg: Surface | ColorNameV3, min: number, fix: 
   }
 }
 
+/** A dark step: `over` is lighter than `under` by at least 1.04 to 1; a darker one reads under 1. */
+function lift(gate: string, over: ColorNameV3, under: Surface): PairRow {
+  return {
+    gate,
+    surface: under,
+    min: 1.04,
+    digits: 3,
+    fix: FIX_NEUTRAL,
+    only: 'dark',
+    measure: (d, s) => {
+      const [a, b] = [hex(d, over, s), hex(d, under, s)]
+      const ratio = contrastRatio(a, b)
+      return hexToOklab(a).L > hexToOklab(b).L ? ratio : 1 / ratio
+    },
+  }
+}
+
 /** An alpha line on a surface: the ink at its share, composited, against what it sits on. */
 function line(role: 'hairline' | 'input', bg: Surface, min: number): PairRow {
   return {
@@ -204,8 +221,10 @@ export function buildPairs(level: ContrastV3, surfaceSet: SurfacesV3 = 'default'
     // The light floor covers the inset held at the canvas (`deriveV3`, the lowest vibrancies).
     ['card-step', 'card-face', 'inset', 'light', 0.0105],
   ] as const) {
-    // A bright card is the page's own color, so it has no face step to hold.
-    if (surfaceSet === 'bright' && gate === 'face-step') continue
+    // A bright or deep card is the page's own color, so it has no face step to hold. The dark well of
+    // `deep` is lighter than its page: the lift rows below hold it.
+    if (surfaceSet !== 'default' && gate === 'face-step') continue
+    if (surfaceSet === 'deep' && gate === 'card-step' && scheme === 'dark') continue
     rows.push({
       gate: `${gate}-${scheme}`,
       surface: under,
@@ -217,10 +236,25 @@ export function buildPairs(level: ContrastV3, surfaceSet: SurfacesV3 = 'default'
     })
   }
 
-  // Bright surfaces promise three planes a reader sees apart: frame, page and well.
-  if (surfaceSet === 'bright') {
-    rows.push({ ...contrast('card', 'canvas', 1.12, FIX_NEUTRAL), gate: 'page-on-frame' })
-    rows.push({ ...contrast('inset', 'card', 1.1, FIX_NEUTRAL), gate: 'well-on-page' })
+  // Bright surfaces promise three planes a reader sees apart: frame, page and well. `deep` holds the
+  // same in light.
+  if (surfaceSet !== 'default') {
+    const only = surfaceSet === 'deep' ? ({ only: 'light' } as const) : {}
+    rows.push({ ...contrast('card', 'canvas', 1.12, FIX_NEUTRAL), gate: 'page-on-frame', ...only })
+    rows.push({ ...contrast('inset', 'card', 1.1, FIX_NEUTRAL), gate: 'well-on-page', ...only })
+  }
+
+  // The dark ladder of `deep`: frame, page, well and raised card, each a step lighter than the last,
+  // and the chart colors on the two planes the mark rows of `chartPairs` do not cover.
+  if (surfaceSet === 'deep') {
+    rows.push(
+      lift('page-on-frame', 'card', 'canvas'),
+      lift('well-on-page', 'inset', 'card'),
+      lift('raised-on-well', 'raised', 'inset'),
+    )
+    for (const fg of ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'] as const)
+      for (const bg of ['card', 'raised'] as const)
+        rows.push({ ...contrast(fg, bg, floors.mark, FIX_FILL), only: 'dark' })
   }
 
   // The shell's two planes: the frame (canvas, under the rail) and the work surface (card) read as
@@ -280,7 +314,7 @@ function polarityFailures(derived: DerivedV3): GateFailure[] {
 export function checkGates(derived: DerivedV3): GateFailure[] {
   const failures: GateFailure[] = []
   const pairs =
-    derived.contrast === 'more' || derived.surfaces === 'bright'
+    derived.contrast === 'more' || derived.surfaces !== 'default'
       ? buildPairs(derived.contrast, derived.surfaces)
       : PAIRS
   for (const row of pairs)
