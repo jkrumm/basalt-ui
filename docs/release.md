@@ -23,13 +23,13 @@ Run it in the background with its output in a log: the whole run takes 30 to 60 
 1. the checkout it starts from (`master` or detached, no modified file, no commit origin lacks);
 2. the preflight: release notes and lead, a proof that matches the package, the migration ledger, the next version
    (computed from the commits, no workflow run) and the version gate. Nothing to release ends here;
-3. a green full CI run on that head, dispatched unless one is green or running.
+3. a proven head (below): a run it can stand on is waited for, else a full CI run of the head is dispatched.
 
 **Inside the window**, which holds only what needs `master` to stand still:
 
 1. pulls `master` and runs the frozen install;
 2. the same checks (the release notes, the proof and the migration ledger), the version read from a dry run, the version gate, and the confirmation;
-3. a green full CI run on that head. When `master` moved in the line and the new head has none, the run leaves the window
+3. a proven head. When `master` moved in the line and the new head is not proven, the run leaves the window
    at once, waits for the run outside it and joins again; the third time it waits inside, so a release always ends;
 4. waits for the publish run of the release before to end, then runs `Make Release` to its end: release commit (with the apps' stamps in it), tag and GitHub release are on `origin`.
 
@@ -193,8 +193,20 @@ before the real one is offered, one confirmation on the number itself, a follow-
 _publish_ run, and then a POLL of the registry until it actually serves that version — so a green
 exit means "on npm", not "the release job finished". It polls for up to 3600 s, fails on an unexpected version, and exits 3 ("still propagating", not a failure: do not release again) when the registry still serves the previous version at the deadline.
 
-Only a full CI run counts: a pull request's and a push's run hold only part of the two browser matrices. That is the
-nightly on the head, or the dispatched run the release waits for. It is checked once more right before the publish.
+**A proven head** (`scripts/release-proof.ts`). Only a full CI run counts, the nightly or a dispatch: a pull request's
+and a push's run hold only part of the two browser matrices. A head is proven by a green full run on it, or by one on a
+first-parent ancestor when all of these hold:
+
+- that run ended at most 60 minutes before (45 at every check ahead of the last one, so a proof does not run out half way);
+- no full run and no push run on `master`, for a commit after that one up to the head, ended in failure;
+- the head's own push run is green (a skipped matrix counts). An unfinished one is waited for.
+
+A full run going on the head, or on an ancestor and started under 60 minutes before, is waited for. A list or a history
+that cannot be read leaves only the green full run on the head. The log and the dry run name the run stood on. The
+proof is checked once more right before the publish.
+
+A break in those last commits that only the wide matrix sees can ship: they passed their own push run, the nightly still
+runs, and the cure is the next patch release.
 
 `YES=1 make release` skips only the prompt. The wrapper's version gate is described in
 `packages/basalt-ui/MAINTAINING.md` § Major lines; its constants live in `scripts/release.sh`.

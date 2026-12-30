@@ -250,21 +250,28 @@ function repoWith(commits: [string, ...string[]][]): Repo {
   return { dir, commit, tag: (name) => git('tag', name) }
 }
 
-/** `run` inside `dir`, with `gh` replaced by `ghBody` (its args reach the stub as "$@"). */
+/** `run` inside `dir`, with `gh` replaced by `ghBody` (its args reach the stub as "$@"), on PATH for what bash starts. */
 function runIn(dir: string, ghBody: string, body: string, ...args: string[]): Run {
-  return run(`cd "$1"; shift; gh() { ${ghBody}; }; ${body}`, dir, ...args)
+  const bin = scratchDir('release-gh-')
+  writeFileSync(join(bin, 'gh'), `#!/usr/bin/env bash\n${ghBody}\n`, { mode: 0o755 })
+  return run(`cd "$1"; PATH="$2:$PATH"; shift 2; ${body}`, dir, bin, ...args)
 }
 
-/** One run as `gh run list --json event,status,conclusion,headSha,displayTitle` prints it. */
+/** One run as `gh run list --json` prints it. */
 const ciRun = (event: string, status: string, conclusion: string, sha: string, title = 'CI') => ({
+  databaseId: 7,
   event,
   status,
   conclusion,
   headSha: sha,
   displayTitle: title,
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
 })
-/** a gh stub that prints these runs as JSON */
-const ghRuns = (...runs: ReturnType<typeof ciRun>[]) => `echo '${JSON.stringify(runs)}'`
+/** a gh stub that prints these runs as JSON, those of the `--event` asked for */
+const ghRuns = (...runs: ReturnType<typeof ciRun>[]) =>
+  `event=""; while [ $# -gt 0 ]; do [ "$1" != --event ] || event="$2"; shift; done
+echo '${JSON.stringify(runs)}' | jq -c --arg e "$event" 'map(select($e == "" or .event == $e))'`
 
 describe('ci_green', () => {
   const repo = repoWith([
@@ -299,7 +306,7 @@ describe('ci_green', () => {
     // the function discards gh's stderr, so the stub records its arguments in a file
     runIn(
       repo.dir,
-      `echo "$*" > gh-args; ${ghRuns(nightly('completed', 'success', head))}`,
+      `echo "$*" >> gh-args\n${ghRuns(nightly('completed', 'success', head))}`,
       'ci_green master',
     )
     const args = readFileSync(join(repo.dir, 'gh-args'), 'utf8')
@@ -318,7 +325,7 @@ describe('ci_green', () => {
   ])('refuses a %s/%s full run', (status, conclusion) => {
     const result = runIn(repo.dir, ghRuns(nightly(status, conclusion, head)), 'ci_green master')
     expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain(`'${status}/${conclusion}'`)
+    expect(result.stderr).toContain(status)
     expect(result.stderr).toContain('green full CI run')
   })
 
@@ -331,22 +338,36 @@ describe('ci_green', () => {
         'ci_green master',
       )
       expect(result.exitCode).toBe(1)
-      expect(result.stderr).toContain("'no run'")
+      expect(result.stderr).toContain('no full run')
       expect(result.stderr).toContain(dispatch)
     },
   )
 
+  it('takes a recent green full run on an ancestor of a head with a green push run, and names it', () => {
+    const ancestor = Bun.spawnSync(['git', 'rev-parse', 'HEAD~2'], { cwd: repo.dir })
+      .stdout.toString()
+      .trim()
+    const runs = ghRuns(
+      nightly('completed', 'success', ancestor),
+      ciRun('push', 'completed', 'success', head),
+    )
+    const result = runIn(repo.dir, runs, 'ci_green master')
+    expect(result.exitCode).toBe(0)
+    expect(result.stderr).toContain(`stands on the full CI run of ${ancestor.slice(0, 8)}`)
+    expect(result.stderr).toContain('/actions/runs/7')
+  })
+
   it('refuses when there is no run at all', () => {
-    const result = runIn(repo.dir, 'true', 'ci_green master')
+    const result = runIn(repo.dir, ghRuns(), 'ci_green master')
     expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain("'no run'")
+    expect(result.stderr).toContain('no full run')
     expect(result.stderr).toContain(dispatch)
   })
 
   it('refuses when gh fails', () => {
-    const result = runIn(repo.dir, 'return 1', 'ci_green master')
+    const result = runIn(repo.dir, 'exit 1', 'ci_green master')
     expect(result.exitCode).toBe(1)
-    expect(result.stderr).toContain("'no run'")
+    expect(result.stderr).toContain('cannot be read')
   })
 
   it('refuses without a branch', () => {
@@ -486,6 +507,7 @@ esac`,
     'bun',
     `${note('bun')}
 case "$*" in
+  *release-proof.ts*) exec '${process.execPath}' "$@" ;;
   *"proof.ts --check")
     [ ! -e "$ROOT/break-proof" ] || { echo "parts no longer matches" >&2; exit 1; }
     if grep -q stale ${proof}; then echo "warning: dashboard: its route changed"; fi ;;
@@ -573,6 +595,10 @@ esac`,
       ),
     ],
     ['scripts/proofs.sh', readFileSync(join(import.meta.dirname, 'proofs.sh'), 'utf8')],
+    [
+      'scripts/release-proof.ts',
+      readFileSync(join(import.meta.dirname, 'release-proof.ts'), 'utf8'),
+    ],
   ] as const) {
     mkdirSync(dirname(join(checkout, path)), { recursive: true })
     writeFileSync(join(checkout, path), text, { mode: path.endsWith('.sh') ? 0o755 : 0o644 })
@@ -949,6 +975,7 @@ describe('before the merge line', () => {
           event: 'schedule',
           status: 'completed',
           conclusion: 'success',
+          headSha: head,
           displayTitle: `CI full run of ${head}`,
         },
       ]),
@@ -956,6 +983,26 @@ describe('before the merge line', () => {
     expect(box.release().exitCode).toBe(0)
     expect(dispatched(box)).toEqual([])
     expect(published(box)).toHaveLength(1)
+  }, 60_000)
+
+  it('names the full run a dry run would stand on', () => {
+    const box = releaseSandbox()
+    box.git('pull -q --ff-only origin master')
+    const head = box.git('rev-parse HEAD')
+    writeFileSync(
+      join(box.root, 'ci.json'),
+      JSON.stringify([
+        {
+          databaseId: 7,
+          event: 'schedule',
+          status: 'completed',
+          conclusion: 'success',
+          headSha: head,
+          displayTitle: `CI full run of ${head}`,
+        },
+      ]),
+    )
+    expect(box.release('dry').out).toContain('/actions/runs/7')
   }, 60_000)
 
   it('asks for no second lock in a run the caller wrapped', () => {

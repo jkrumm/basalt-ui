@@ -25,7 +25,8 @@
  *
  * Notes: on a green master a push of nothing but the release lead and plan rows (`isNote`) runs job `notes` alone, the checks
  * that read those files.
- * A release commit (`chore: release X`, only assets of .releaserc.json) on a parent with a green full run runs the static
+ * A release commit (`chore: release X`, only assets of .releaserc.json) on a parent that was proven when it was made
+ * (scripts/release-proof.ts) runs the static
  * jobs and the unit suite, no browser suite (`mode=stamp`). Its green proves less than a push's, so it is passed over
  * wherever master's last green run is looked for (`ranLess`); its red counts.
  * A dispatch that names a commit runs the browser suites and both whole matrices alone (`mode=browser`) when the static jobs and
@@ -41,6 +42,10 @@
  */
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { listFullRuns, listProofRuns, listRuns, prove, testedCommit } from './release-proof.ts'
+import type { ProofInput } from './release-proof.ts'
+
+export { testedCommit }
 
 const WORKFLOW = 'ci.yml'
 /** The job that reports the matrix (ci.yml); skipped in a run that stood on a proof. */
@@ -110,8 +115,12 @@ export interface ProvenPorts {
   change(base: string, head: string): Change | null
   /** master's full runs of this workflow (nightly and dispatch), newest first, `headSha` the commit tested; null when they cannot be read */
   fullRuns(): Run[] | null
-  /** whether a full run titled with the commit is green; null when the runs cannot be read */
-  fullRunGreen(sha: string): boolean | null
+  /** master's full and push runs, as scripts/release-proof.ts judges a release head by them */
+  proofRuns(): Pick<ProofInput, 'full' | 'push'>
+  /** a commit and its first-parent ancestors, newest first; null when they cannot be read */
+  chain(sha: string): string[] | null
+  /** when a commit was made, in ms; null when it cannot be read */
+  commitTime(sha: string): number | null
   /** the paths a release commit may hold (.releaserc.json) */
   releaseAssets(): string[]
   /** the pull requests GitHub associates with a commit; null when they cannot be read */
@@ -255,7 +264,10 @@ const onlyNotes = (change: Change | null): boolean =>
   change.files.length > 0 &&
   change.files.every(isNote)
 
-/** Whether the push is one release commit, of release assets alone, on a parent whose full run is green. */
+/** How old the full run of the release commit's parent may be: 60 minutes at the release, and the release run after it. */
+const STAMP_AGE_MINUTES = 75
+
+/** Whether the push is one release commit, of release assets alone, on a parent proven when it was made. */
 function isStamp(ports: ProvenPorts, before: string, sha: string): boolean {
   const change = ports.change(before, sha)
   if (!change?.ahead || !change.files?.length || change.subjects.length !== 1) return false
@@ -264,7 +276,17 @@ function isStamp(ports: ProvenPorts, before: string, sha: string): boolean {
   const isAsset = (path: string): boolean =>
     // a directory is listed bare, as @semantic-release/git takes it
     assets.some((asset) => path.startsWith(`${asset}/`) || new Bun.Glob(asset).match(path))
-  return change.files.every(isAsset) && ports.fullRunGreen(before) === true
+  if (!change.files.every(isAsset)) return false
+  const at = ports.commitTime(sha)
+  if (at === null) return false
+  const proof = prove({
+    head: before,
+    at,
+    maxAgeMinutes: STAMP_AGE_MINUTES,
+    ...ports.proofRuns(),
+    chain: ports.chain(before),
+  })
+  return proof.kind === 'proven'
 }
 
 interface Push {
@@ -402,7 +424,7 @@ export function report(verdict: Verdict): { output: string; summary: string } {
       ? {
           output: 'run=\nmode=stamp\n',
           summary:
-            'A release commit on a parent with a green full run: the static jobs and the unit suite run, no browser suite.\n',
+            'A release commit on a proven parent: the static jobs and the unit suite run, no browser suite.\n',
         }
       : { output: 'run=\n', summary: `Every job runs: ${verdict.reason}.\n` }
   if ('notes' in verdict)
@@ -436,49 +458,8 @@ function gh(args: string[]): unknown {
   }
 }
 
-function listRuns(repo: string, filter: string[]): Run[] | null {
-  const listed = gh([
-    'run',
-    'list',
-    '--repo',
-    repo,
-    '--workflow',
-    WORKFLOW,
-    ...filter,
-    '--limit',
-    '30',
-    '--json',
-    'databaseId,status,conclusion,url,event,headSha,displayTitle',
-  ])
-  if (!Array.isArray(listed)) return null
-  return (listed as (Omit<Run, 'id'> & { databaseId: number; displayTitle: string })[]).map(
-    ({ databaseId, displayTitle, ...run }) => ({
-      id: databaseId,
-      ...run,
-      headSha: testedCommit({ ...run, displayTitle }),
-    }),
-  )
-}
-
-/**
- * The commit a run tested. A dispatch runs on the tip of its ref while it checks out the sha it was given, which its title
- * names (ci.yml `run-name`); empty when the title of a dispatch names no full sha, so that run's commit is not known.
- */
-export function testedCommit(run: {
-  event: string
-  headSha: string
-  displayTitle: string
-}): string {
-  if (run.event !== 'workflow_dispatch') return run.headSha
-  return /^CI full run of ([0-9a-f]{40})$/.exec(run.displayTitle)?.[1] ?? ''
-}
-
-/** Both kinds of full run, newest first. */
-function listFullRuns(repo: string, ref: string): Run[] | null {
-  const nightly = listRuns(repo, ['--branch', ref, '--event', 'schedule'])
-  const dispatched = listRuns(repo, ['--branch', ref, '--event', 'workflow_dispatch'])
-  return nightly && dispatched && [...nightly, ...dispatched].toSorted((a, b) => b.id - a.id)
-}
+/** How far back the judge of a push reads master's runs. */
+const RECENT = 30
 
 interface ListedRun {
   id: number
@@ -579,6 +560,21 @@ export function releaseAssetsIn(config: string): string[] {
   return []
 }
 
+/** The first-parent line of `sha` out of GitHub's list of its history; null when that is none. */
+export function firstParents(listed: unknown, sha: string): string[] | null {
+  if (!Array.isArray(listed)) return null
+  const parents = new Map(
+    (listed as { sha: string; parents: { sha: string }[] }[]).map((commit) => [
+      commit.sha,
+      commit.parents[0]?.sha,
+    ]),
+  )
+  const chain: string[] = []
+  for (let next: string | undefined = sha; next && parents.has(next); next = parents.get(next))
+    chain.push(next)
+  return chain.length > 0 ? chain : null
+}
+
 export function ghPorts({
   repo,
   ref,
@@ -590,35 +586,20 @@ export function ghPorts({
 }): ProvenPorts {
   return {
     branchRuns: () =>
-      listRuns(repo, ['--branch', ref, '--event', 'push'])?.filter((run) => run.id < runId) ?? null,
+      listRuns(['--branch', ref, '--event', 'push'], { repo, limit: RECENT })?.filter(
+        (run) => run.id < runId,
+      ) ?? null,
     ranLess: (id) => runRanLess(repo, id),
     jobsOf: (id) => jobsOf(repo, id),
     change: (base, head) => changeOf(gh(['api', `repos/${repo}/compare/${base}...${head}`])),
-    fullRuns: () => listFullRuns(repo, ref),
-    fullRunGreen: (sha) => {
-      // as scripts/release.sh `full_runs` finds them, by the title
-      const found = gh([
-        'run',
-        'list',
-        '--repo',
-        repo,
-        '--workflow',
-        WORKFLOW,
-        '--branch',
-        ref,
-        '--status',
-        'success',
-        '--limit',
-        '100',
-        '--json',
-        'event,displayTitle',
-      ])
-      if (!Array.isArray(found)) return null
-      return (found as { event: string; displayTitle: string }[]).some(
-        (run) =>
-          (run.event === 'workflow_dispatch' || run.event === 'schedule') &&
-          run.displayTitle.includes(sha),
-      )
+    fullRuns: () => listFullRuns(ref, { repo, limit: RECENT }),
+    proofRuns: () => listProofRuns(ref, repo),
+    chain: (sha) => firstParents(gh(['api', `repos/${repo}/commits?sha=${sha}&per_page=100`]), sha),
+    commitTime: (sha) => {
+      const found = gh(['api', `repos/${repo}/git/commits/${sha}`]) as {
+        committer?: { date?: string }
+      } | null
+      return found?.committer?.date ? Date.parse(found.committer.date) : null
     },
     releaseAssets: () => releaseAssetsIn(readFileSync('.releaserc.json', 'utf8')),
     pullsOf: (sha) => {
@@ -656,7 +637,7 @@ export function ghPorts({
     },
     tip: () =>
       (gh(['api', `repos/${repo}/commits/${ref}`]) as { sha?: string } | null)?.sha ?? null,
-    runsOn: (sha) => listRuns(repo, ['--commit', sha]),
+    runsOn: (sha) => listRuns(['--commit', sha], { repo, limit: RECENT }),
     pullRuns: (pull) => listPullRuns(repo, pull),
   }
 }
