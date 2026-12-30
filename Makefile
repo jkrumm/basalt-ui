@@ -13,7 +13,8 @@ help: ## List targets
 SLOT_PROJECT = basalt-ui
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(SLOT_PROJECT) $(1)" --,)
 # The static work of `make check` takes the host's test slots under its own names, and no recipe under one takes a slot of its own
-# (a slot run nested in a slot takes no step name). `check-fast`'s static gates (`check-static`) take none. `pack` is declared in
+# (a slot run nested in a slot takes no step name). `check-fast`'s static gates (`check-static`) are the declared step `static`,
+# run through scripts/static-steps.sh with `--off-mini`: a step host or home at once, never a mini slot. `pack` is declared in
 # project.yaml `steps`, so the factory may run it on a step host: the remote copy returns an exit code and no file, and it runs
 # whatever command is slotted under the name. So `pack` takes only `check-pack`, a verdict alone. What a later step reads (the package's dist
 # and llms.txt, the apps' builds in `check`) is written under `build` and `playground-builds`, declared with `writes`, so the step host copies it back;
@@ -96,9 +97,8 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-fragment
 	@$(MAKE) --no-print-directory check-cheap
 	@bun scripts/build-stamp.ts --fresh || $(MAKE) --no-print-directory check-build-stamped
-	@$(MAKE) --no-print-directory check-lint-types
 	@rm -rf apps/playground/dist apps/expression/dist
-	@$(MAKE) --no-print-directory check-static
+	@sh scripts/static-steps.sh $(MAKE) check-static
 	@bun scripts/byte-budgets.ts
 	@$(MAKE) --no-print-directory test-fast
 	@$(MAKE) --no-print-directory check-tauri
@@ -156,13 +156,16 @@ check-pre:
 	@$(MAKE) --no-print-directory test-build
 	@$(call slot,playground-builds) $(MAKE) --no-print-directory check-playground-builds
 
-# `check-fast`'s static gates: the ones after the build, on the package's built dist, in no slot. They run one after
-# another and the largest (`check-budgets`) peaks at 2.3 GiB on an empty build cache, 1.3 GiB on a warm one; the whole
-# target took 31 s alone on the mini, and in a slot it queued for 364 minutes in the week to 2026-12-27. The
-# budgets and the app doctors fail far more often than the rest and cost less, so they come first. Lint and the `bun check` type
-# checks are not here: `check-fast` has run them before this target (check-lint-types).
+# `check-fast`'s static gates, on the package's built dist. They run one after another and the largest (`check-budgets`)
+# peaks at 2.3 GiB on an empty build cache, 1.3 GiB on a warm one. In a mini slot they queued for 364 minutes in the week to
+# 2026-12-27, so `4f12c8f705` ran them bare on the mini; the static step takes no mini slot (scripts/static-steps.sh). The budgets
+# and the app doctors fail far more often than the rest and cost less, so they come first.
 # What check-cheap has judged on this same tree (format, literals, coverage) is not run a second time.
-check-static: check-static-first check-gates-built check-pre-rest
+check-static: check-package-dist check-lint-types check-static-first check-gates-built check-pre-rest
+# The static gates read the built package. The step's `carry` brings its dist only once the factory's declaration of `static` is on
+# master: until then a step host that takes the step has none, and the gates would skip their rows. So a missing dist is built here.
+check-package-dist:
+	@test -f packages/basalt-ui/dist/lint/index.js || (cd packages/basalt-ui && bun run build:dist)
 check-static-first:
 	@bun run check-test-waits
 	@bun run check-budgets
@@ -170,7 +173,7 @@ check-static-first:
 # The static parts of `check`. `check-fast` runs check-lint-types; its check-static runs check-pre-rest and, of check-pre-first,
 # what check-cheap has not.
 check-pre-static: check-pre-first check-lint-types check-pre-rest
-# `bun lint` and `bun check` take seconds, so they queue for no slot.
+# `bun lint` and `bun check` take seconds: `check-fast` runs them first in the `static` step; `make check` runs them bare (check-pre-static).
 check-lint-types:
 	@bun run lint
 	@bun run types:bun

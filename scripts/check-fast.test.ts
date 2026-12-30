@@ -117,8 +117,8 @@ describe('the check tiers', () => {
       expect({ script, runs: fast.split(script).length - 1 }).toEqual({ script, runs: 1 })
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
     expect(makefile).not.toMatch(/call slot,[^\n]*check-lint-types/)
-    expect(recipes('check-static')).not.toContain('bun run lint')
-    expect(recipes('check-static')).not.toContain('bun run types:bun')
+    expect(recipes('check-static')).toContain('bun run lint')
+    expect(recipes('check-static')).toContain('bun run types:bun')
   })
 
   test('check runs lint and the type checks', () => {
@@ -157,13 +157,26 @@ describe('the check tiers', () => {
     expect(recipes('check-pack')).toContain('bun run pack-test')
   })
 
-  // in a slot these gates queued for hours a week: they run one after another in seconds, so they take none
-  test('the static gates take no slot and are no declared step', () => {
+  // Queued on the mini, the static checks waited hours in a week. Now they are one declared step, asked for off the mini with no
+  // wait, and run at home at once with no slot when no step host takes them (scripts/static-steps.test.ts runs that path).
+  test('the static checks are one declared off-mini step, never a mini slot', () => {
     const makefile = readFileSync(join(ROOT, 'Makefile'), 'utf8')
     expect(makefile).not.toMatch(/call slot,[^\n]*check-static/)
+    expect(makefile).toContain('sh scripts/static-steps.sh $(MAKE) check-static')
     expect(recipes('check-fast')).toContain('bun run check-budgets')
     expect(recipes('check-static')).not.toContain('slot run')
-    expect(readFileSync(join(ROOT, 'project.yaml'), 'utf8')).not.toContain('check-static')
+    expect(recipes('check-static')).toContain('packages/basalt-ui/dist/lint/index.js')
+    const project = Bun.YAML.parse(readFileSync(join(ROOT, 'project.yaml'), 'utf8')) as {
+      steps: Record<string, unknown>
+    }
+    expect(project.steps.static).toEqual({
+      make: 'check-static',
+      git: true,
+      remote: true,
+      carry: ['packages/basalt-ui/dist'],
+      platforms: ['linux/arm64'],
+    })
+    expect(readFileSync(join(ROOT, 'scripts/static-steps.sh'), 'utf8')).toContain('--off-mini')
   })
 
   // The factory places whatever command is slotted under a declared step's name, and the step host returns no file.
