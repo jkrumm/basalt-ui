@@ -5,7 +5,7 @@
 import { linkOptions } from '@tanstack/react-router'
 import { Archive, Boxes, Pin } from 'lucide-react'
 import { navTarget } from 'basalt-ui/router'
-import type { RailBlock, RailListGroup, RailListRow } from 'basalt-ui/shell'
+import type { RailBlock, RailListGroup, RailListRow, RailListRowState } from 'basalt-ui/shell'
 import { RAIL_LIST_END, RAIL_LIST_HEADING, RAIL_LIST_MORE, RAIL_LIST_PIN } from './untranslated'
 
 /** How full the list is and what its signs say. */
@@ -43,23 +43,46 @@ const chat = (id: string, title: string, rest: Partial<RailListRow>): RailListRo
   ...rest,
 })
 
+/** A dense row: its state's sign while the list is loud, a short time, and its facts. */
+const dense = (
+  loud: boolean,
+  id: string,
+  title: string,
+  state: RailListRowState,
+  end?: string,
+): RailListRow =>
+  chat(id, title, {
+    state: loud ? state : 'quiet',
+    ...(end !== undefined && { end }),
+    ...(loud && state === 'new' && { fresh: true }),
+    facts: {
+      title,
+      line: 'Start the plan as proposed?',
+      pairs: [
+        { label: 'Model', value: 'Sonnet' },
+        { label: 'Turns', value: 14 },
+      ],
+    },
+  })
+
 export function railListBlock({ rows, signs }: RailListState): RailBlock {
   const loud = signs === 'mixed'
   const groups: RailListGroup[] = [
-    { id: 'talk', rows: [chat('talk', 'Just talk', { say: 'Quiet', end: '11:56' })] },
+    { id: 'talk', rows: [dense(loud, 'talk', 'Just talk', 'quiet', '11:56')] },
     {
       id: 'argo',
       head: {
         name: 'Argo',
         href: to('argo'),
         actions: ACTIONS,
+        add: { label: 'New chat in Argo', onPress: () => {} },
         ...(loud && { sign: 'new' as const, work: 2 }),
       },
       rows: [
-        chat('mail', 'Mail in daily use', {
-          say: 'Start the plan as proposed?',
-          ...(loud ? { end: 'Asks you', asks: true, fresh: true } : { end: '12:58' }),
-        }),
+        dense(loud, 'mail', 'Mail in daily use', 'asks', '12:58'),
+        dense(loud, 'sync', 'Calendar sync', 'work'),
+        dense(loud, 'tax', 'Tax documents', 'waits', '10:14'),
+        dense(loud, 'health', 'Sleep data import', 'new', '09:30'),
       ],
     },
     {
@@ -68,35 +91,50 @@ export function railListBlock({ rows, signs }: RailListState): RailBlock {
         name: 'Factory',
         href: to('factory'),
         actions: ACTIONS,
-        ...(loud && { work: 3 }),
+        add: { label: 'New chat in Factory', onPress: () => {} },
+        ...(loud && {
+          count: { value: 2, label: 'waiting for you', onPress: () => {} },
+          work: 3,
+        }),
+      },
+      rows: [
+        dense(loud, 'console', 'Console made clear', 'work'),
+        dense(loud, 'rail', 'Dense rail rows', 'asks', '12:41'),
+        dense(loud, 'queue', 'Queue order', 'stuck', '08:02'),
+        dense(loud, 'slots', 'Test slot waits', 'work'),
+        dense(loud, 'deploy', 'Deploy lock', 'ended', 'Tue'),
+      ],
+    },
+    {
+      id: 'poker',
+      head: { name: 'Planning Poker', href: to('poker') },
+      rows: [
+        dense(loud, 'retro', 'Retro export', 'waits', 'Mon'),
+        dense(loud, 'invite', 'Invite links', 'new', 'Mon'),
+        dense(loud, 'timer', 'Round timer', 'ended', 'Sun'),
+      ],
+    },
+  ]
+  if (rows === 'many') {
+    groups.push({
+      id: 'more',
+      head: {
+        name: 'A product whose name is longer than the rail has room for',
+        href: to('long'),
+        ...(loud && { sign: 'broken' as const }),
       },
       rows: [
         chat('clear', 'The Console made clear, every page of it, and the rail first', {
           say: '3 at work, 2 wait, and a line long enough to be cut at the edge of the rail',
           end: '12:58',
         }),
+        ...Array.from({ length: 36 }, (_, i) =>
+          chat(`chat-${i}`, `Weekly retro ${i + 1}`, {
+            end: 'Sun',
+            ...(i % 3 === 0 && { say: 'Quiet until Friday' }),
+          }),
+        ),
       ],
-    },
-    {
-      id: 'broken',
-      head: {
-        name: 'A product whose name is longer than the rail has room for',
-        href: to('long'),
-        actions: ACTIONS,
-        ...(loud && { sign: 'broken' as const }),
-      },
-    },
-  ]
-  if (rows === 'many') {
-    groups.push({
-      id: 'more',
-      head: { name: 'Planning Poker', href: to('poker') },
-      rows: Array.from({ length: 37 }, (_, i) =>
-        chat(`chat-${i}`, `Weekly retro ${i + 1}`, {
-          end: 'Sun',
-          ...(i % 3 === 0 && { say: 'Quiet until Friday' }),
-        }),
-      ),
     })
   }
   return {
