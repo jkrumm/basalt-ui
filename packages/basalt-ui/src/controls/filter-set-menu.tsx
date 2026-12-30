@@ -235,7 +235,7 @@ export function FilterMenu({
       aria-label={title}
       className="m-0 min-w-0 shrink-0 border-0 p-0"
     >
-      <div className="hidden @regular:block">
+      <div className="hidden @regular:flex">
         <Popover>
           <PopoverTrigger
             render={<Button variant="secondary" data-filter-trigger="" aria-label={name} />}
@@ -247,7 +247,7 @@ export function FilterMenu({
           </PopoverContent>
         </Popover>
       </div>
-      <div className="@regular:hidden">
+      <div className="flex @regular:hidden">
         <Sheet>
           <SheetTrigger
             render={
