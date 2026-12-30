@@ -1,9 +1,10 @@
 /**
  * The shortcut list as data: every runnable item with a chord that works where focus is now,
- * grouped. Pure, so the overlay and its test read the same function. Its source is `useRunnable`,
+ * grouped. The overlay and its test read the same function. Its source is `useRunnable`,
  * the list the palette lists and binds, so a chord that fires is a chord listed.
  */
 import type { Chord } from '../../core/chord'
+import { listedFrom } from './area'
 import type { PaletteItem } from './rank'
 
 export type ShortcutRow = {
@@ -13,7 +14,7 @@ export type ShortcutRow = {
 }
 export type ShortcutGroup = { readonly name: string; readonly rows: readonly ShortcutRow[] }
 
-type Source = Pick<PaletteItem, 'id' | 'label' | 'group' | 'steps' | 'area' | 'enabled'>
+type Source = Pick<PaletteItem, 'id' | 'label' | 'group' | 'steps' | 'area' | 'reach' | 'enabled'>
 
 /**
  * The section an item sits under, in the palette and the shortcut list alike: its `group`, else
@@ -24,8 +25,8 @@ export function groupOf(item: Pick<PaletteItem, 'group' | 'area'>): string | und
 }
 
 /**
- * Groups the sources that have a chord, are enabled and fire in `area` (global ones and the area's
- * own). Groups and rows keep declaration order. A `listed: false` command is still here: the
+ * Groups the sources that have a chord, are enabled and fire in `area` (global ones, the area's
+ * own and those that reach their page). Groups and rows keep declaration order. A `listed: false` command is still here: the
  * palette hides it, the key works.
  */
 export function shortcutGroups(
@@ -35,7 +36,7 @@ export function shortcutGroups(
   const groups = new Map<string, ShortcutRow[]>()
   for (const source of sources) {
     if (source.steps.length === 0) continue
-    if (source.area !== undefined && source.area !== area) continue
+    if (!listedFrom(source, area)) continue
     if (source.enabled?.() === false) continue
     const name = groupOf(source) ?? 'General'
     const rows = groups.get(name) ?? []

@@ -209,3 +209,18 @@ describe('ShortcutOverlay', () => {
     await waitFor(() => expect(overlay()).not.toBeNull())
   })
 })
+
+test('a command that reaches its page is listed with focus in the rail', async () => {
+  await mount(
+    defineCommands({
+      'runs.rate': { label: 'Rate run', chord: 'x', area: 'runs', reach: 'page', run },
+      'runs.next': { label: 'Next run', chord: 'h', area: 'runs', run },
+    }),
+    { area: 'runs' },
+  )
+  act(() => document.querySelector<HTMLElement>('a[href="/"]')?.focus())
+  press('?', { shift: true })
+  await waitFor(() => expect(overlay()).not.toBeNull())
+  expect(rows().join()).toContain('Rate run')
+  expect(rows().join()).not.toContain('Next run')
+})
