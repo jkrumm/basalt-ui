@@ -262,6 +262,21 @@ describe.skipIf(harness === null)('seeded offenders', () => {
     }
   })
 
+  test('labelCut passes a row a rows panel leaves out, not one its edge cuts through', async () => {
+    const page = await openOffender('label-cut-rows')
+    try {
+      expect(await labelCut(page, ['Benachrichtigungen'])).toBe(1)
+      await page.addStyleTag({ content: '.rows { height: 50px }' })
+      const error = await labelCut(page, ['Benachrichtigungen']).then(
+        () => null,
+        (thrown: unknown) => thrown,
+      )
+      expect(String(error)).toContain('labelCut')
+    } finally {
+      await page.context().close()
+    }
+  })
+
   test('textOverflow passes what is no cut text, and what allow excuses', async () => {
     const page = await openOffender('text-overflow-clean')
     try {

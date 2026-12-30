@@ -168,6 +168,11 @@ export async function labelCut(page: Page, builtins: readonly string[]): Promise
           (r) => r.width > 1 && r.height > 1 && r.right > 0 && r.left < window.innerWidth,
         )
         if (rects.length === 0) continue
+        // A `rows` panel cuts its table after the last whole row: a word wholly under that edge is in a
+        // row the panel leaves out, not a cut label. A word the edge runs through still fails.
+        const rowsBox = el.closest('[data-slot="data-panel-rows"]')
+        const edge = rowsBox?.getBoundingClientRect().bottom
+        if (edge !== undefined && rects.every((r) => r.top >= edge)) continue
         read++
         // Every box up to the first scroller on an axis must hold the whole word on that axis.
         let scrollsX = false
