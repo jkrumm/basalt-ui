@@ -1,5 +1,0 @@
-kind: Fixed
-body: A linked Meter legend entry answers over 44 px on a coarse pointer; rows that wrap sit 44 px apart.
-time: 2026-12-30T07:48:29.396916+01:00
-custom:
-    Issues: "12980"

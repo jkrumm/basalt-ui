@@ -1,5 +1,0 @@
-kind: Fixed
-body: The edit hook now allows a session's first UI edit and then names the skill to load, once per session and install; it still refuses edits of managed files.
-time: 2026-12-30T07:48:00.618673+01:00
-custom:
-    Issues: "13074"

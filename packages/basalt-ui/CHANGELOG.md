@@ -2,6 +2,20 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.82.0](https://github.com/jkrumm/basalt-ui/compare/v3.81.0...v3.82.0) (2026-12-30)
+Commands can now take keys across a whole page and repeat on a held key. Two interruptions are gone: a tooltip over an open context menu and the edit hook refusing a session's first UI edit.
+
+
+### Added
+
+* A command with `reach: 'page'` fires wherever focus is while its page is on screen, `repeat: true` runs it again on a held key, a listbox with `data-typeahead="off"` passes letters and digits to commands, and a digit chord now matches the key's position, so `Shift+1` works on a German keyboard. <!-- upstream: 13099 -->
+
+### Fixed
+
+* A tooltip closes, and stays closed, while a context menu is open on its trigger, so one Escape closes the menu of a `ChangeMark`. <!-- upstream: 12970 -->
+* bindInvalidation refetches everything at most once a minute for frames it cannot read; `unreadableEveryMs: 0` brings back every frame. <!-- upstream: 13106 -->
+* The edit hook now allows a session's first UI edit and then names the skill to load, once per session and install; it still refuses edits of managed files. <!-- upstream: 13074 -->
+* A linked Meter legend entry answers over 44 px on a coarse pointer; rows that wrap sit 44 px apart. <!-- upstream: 12980 -->
 ## [3.81.0](https://github.com/jkrumm/basalt-ui/compare/v3.80.0...v3.81.0) (2026-12-29)
 A page whose way up is not its address can now say so: `PageBar parentOnly` draws only the page's own parents and title in the breadcrumb.
 

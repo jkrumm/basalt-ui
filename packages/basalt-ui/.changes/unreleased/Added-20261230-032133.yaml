@@ -1,5 +1,0 @@
-kind: Added
-body: "A command with `reach: 'page'` fires wherever focus is while its page is on screen, `repeat: true` runs it again on a held key, a listbox with `data-typeahead=\"off\"` passes letters and digits to commands, and a digit chord now matches the key's position, so `Shift+1` works on a German keyboard."
-time: 2026-12-30T03:21:33.861858+01:00
-custom:
-    Issues: "13099"
