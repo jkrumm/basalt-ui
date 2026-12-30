@@ -35,7 +35,7 @@ git init -q
 bun install >/dev/null
 bun add "$tgz" >/dev/null
 # Exit 1 is doctor's: the peers it wants are added next.
-bun x basalt-ui init --profile app --root src --tauri >"$work/init.log" 2>&1 || true
+bun x basalt-ui init --profile app --root src --tauri --native share,keychain,quicklook >"$work/init.log" 2>&1 || true
 [[ -d src-tauri && -f src/routes/_app.tsx ]] || { cat "$work/init.log" >&2; exit 1; }
 bun add react@^19.3.0 react-dom@^19.3.0 >/dev/null
 bun add --dev @tauri-apps/cli@3.0.0-alpha.7 @playwright/test @axe-core/playwright >/dev/null

@@ -66,6 +66,8 @@ import { bunLints, bunVersion } from '../../lint/bin'
 import { dropStockAssets, formatWritten, seedTestLane } from './app-files'
 import { placeRouterSeeds } from './router-seeds'
 import { placeTauri } from './tauri'
+import { NATIVE } from './tauri-target'
+import type { Native } from './tauri-target'
 import type { Args, Ctx, Runner } from './steps'
 
 export type InitDeps = {
@@ -105,6 +107,7 @@ export const FLAGS = {
   'no-install': { type: 'boolean' },
   start: { type: 'boolean' },
   tauri: { type: 'boolean' },
+  native: { type: 'string' },
   harness: { type: 'string' },
   locales: { type: 'string' },
   agents: { type: 'string' },
@@ -155,6 +158,19 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
   // A Start app renders on a server, and the desktop shell loads a static dist/.
   if (values.tauri === true && values.start === true) {
     return { error: '--tauri cannot be used with --start: the shell loads a static dist/' }
+  }
+  if (values.native !== undefined && values.tauri !== true) {
+    return { error: '--native needs --tauri: it names the native commands of the desktop shell' }
+  }
+  const native = values.native
+    ?.split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '')
+  const badNative = native?.find((name) => !(NATIVE as readonly string[]).includes(name))
+  if (badNative !== undefined || native?.length === 0) {
+    return {
+      error: `--native takes a comma list of ${NATIVE.join(', ')} (got '${badNative ?? ''}')`,
+    }
   }
   const harnesses = values.harness
     ?.split(',')
@@ -229,6 +245,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       noInstall: values['no-install'] === true,
       start: values.start === true,
       ...(values.tauri === true ? { tauri: true } : {}),
+      ...(native === undefined ? {} : { native: native as Native[] }),
       ...(harnesses === undefined ? {} : { harnesses: [...new Set(harnesses)] as Harness[] }),
       ...(locales === undefined ? {} : { locales: [...new Set(locales)] }),
       ...(agents === undefined ? {} : { agents }),

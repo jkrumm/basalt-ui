@@ -16,17 +16,7 @@ tests; `bash src-tauri/memory-visits.sh` measures the real app's memory over rou
 
 ## Commands
 
-For the app's own UI to call with `invoke`; every one rejects with `{ code, message }`, also when it panics
-(`src/error.rs`). macOS only, except single instance (a second launch focuses the first) and the panic log.
-
-| Command | Arguments | Resolves |
-|-|-|-|
-| `share` | `paths` | nothing, once the share sheet opens |
-| `keychain_set`, `keychain_get`, `keychain_delete` | `account`, `secret` for set | the secret or `null` for get |
-| `quicklook_thumbnail` | `path`, `size`, `scale?` | PNG bytes |
-
-`share` and `quicklook_thumbnail` take any path the app's user can read, so remove them if the webview shows
-content you do not trust.
+__COMMANDS__
 
 ## Content security policy
 
