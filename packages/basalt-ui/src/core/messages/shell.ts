@@ -8,7 +8,8 @@ import type { BasaltMessages } from './index'
  * `common.*`.
  *
  * - `shell.badgeNew`, `shell.badgeCount`: the name of a section-bar slot with a lit badge;
- * - `shell.signBroken`, `shell.signNew`, `shell.signWork`: a rail list's sign as words;
+ * - `shell.signBroken`, `shell.signNew`, `shell.signWork` and the other `shell.sign*`: a rail list's
+ *   head and row signs as words;
  * - `shell.redo`: the label of the `edit.redo` command of `undoCommands`;
  * - `shell.switchWorkspaceOf(name)`: a workspace switcher's accessible name, `Switch workspace: <name>`;
  * - `shell.removeFavorite(label)`: a favorite's remove button;
@@ -43,6 +44,11 @@ export type ShellMessages = Record<
   | 'shell.signBroken'
   | 'shell.signNew'
   | 'shell.signWork'
+  | 'shell.signAsks'
+  | 'shell.signStuck'
+  | 'shell.signWaits'
+  | 'shell.signQuiet'
+  | 'shell.signEnded'
   | 'shell.redo',
   string
 > &
@@ -82,6 +88,11 @@ export const shell = {
   'shell.signBroken': 'broken',
   'shell.signNew': 'new',
   'shell.signWork': 'at work',
+  'shell.signAsks': 'asks',
+  'shell.signStuck': 'stuck',
+  'shell.signWaits': 'waits',
+  'shell.signQuiet': 'quiet',
+  'shell.signEnded': 'ended',
   'shell.redo': 'Redo',
   'shell.goTo': (_f, name) => `Go to ${name}`,
   'shell.goToIn': (_f, name, section) => `Go to ${name} · ${section}`,

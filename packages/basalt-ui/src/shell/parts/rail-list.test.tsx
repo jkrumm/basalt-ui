@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { RailListGroup } from '../contract'
+import { preloadRichTooltip } from '../../core/rich-tooltip'
+import { settle } from '../../../tests/support/settle'
 import { listSign, RailList } from './rail-list'
 import type { ListBlock } from './rail-list'
 
@@ -86,5 +88,87 @@ describe('rail list', () => {
     render(<RailList block={{ ...block, groups: [{ id: 'talk', rows: [row] }] }} />)
     fireEvent.click(screen.getByRole('button', { name: 'Actions for Just talk' }))
     expect(await screen.findByRole('menuitem', { name: 'End the chat' })).toBeDefined()
+  })
+
+  test('seven signs have seven names for a screen reader', () => {
+    const states = ['asks', 'stuck', 'work', 'waits', 'new', 'quiet', 'ended'] as const
+    const rows = states.map((state) => ({ id: state, title: `T-${state}`, href, state }))
+    render(<RailList block={{ ...block, groups: [{ id: 'g', rows }] }} />)
+    const names = screen.getAllByRole('img').map((sign) => sign.getAttribute('aria-label'))
+    expect(names).toEqual(['asks', 'stuck', 'at work', 'waits', 'new', 'quiet', 'ended'])
+    const shapes = screen.getAllByRole('img').map((sign) => sign.innerHTML)
+    expect(new Set(shapes).size).toBe(7)
+    expect(link(/stuck.*T-stuck/)).toBeDefined()
+  })
+
+  test('Tab enters the list once, with a number and a plus beside the head', () => {
+    const head = {
+      name: 'Argo',
+      href,
+      count: { value: 2, label: 'waiting', onPress: () => {} },
+      add: { label: 'New chat', onPress: () => {} },
+    }
+    render(<RailList block={{ ...block, groups: [{ id: 'a', head, rows: groups[0]!.rows! }] }} />)
+    const stops = [...screen.queryAllByRole('link'), ...screen.queryAllByRole('button')].filter(
+      (node) => node.tabIndex === 0,
+    )
+    expect(stops).toHaveLength(1)
+    const argo = link('Argo')
+    act(() => argo.focus())
+    fireEvent.keyDown(argo, { key: 'ArrowRight' })
+    const names = ['Actions for Argo', '2 waiting', 'New chat']
+    for (const name of names) {
+      expect(document.activeElement).toBe(screen.getByRole('button', { name }))
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+    }
+  })
+
+  test('the plus and the number each do one thing', () => {
+    const pressed: string[] = []
+    const head = {
+      name: 'Argo',
+      href,
+      count: { value: 2, label: 'waiting', onPress: () => pressed.push('count') },
+      add: { label: 'New chat', onPress: () => pressed.push('add') },
+    }
+    render(<RailList block={{ ...block, groups: [{ id: 'a', head }] }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'New chat' }))
+    fireEvent.click(screen.getByRole('button', { name: '2 waiting' }))
+    expect(pressed).toEqual(['add', 'count'])
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  const facts = { title: 'Mail', line: 'Start the plan?', pairs: [{ label: 'Cost', value: 4 }] }
+
+  test('a right click opens the menu with the facts first and no standard line twice', async () => {
+    const actions = [{ id: 'mine', label: 'Open', run: () => {} }]
+    const row = { id: 't', title: 'Just talk', href, facts, actions }
+    render(<RailList block={{ ...block, groups: [{ id: 'talk', rows: [row] }] }} />)
+    fireEvent.contextMenu(link(/Just talk/))
+    const menu = await screen.findByRole('menu')
+    expect(menu.textContent?.startsWith('MailStart the plan?Cost4')).toBe(true)
+    expect(within(menu).getAllByRole('menuitem', { name: 'Open' })).toHaveLength(1)
+  })
+
+  test('a long press opens the menu and follows no link', async () => {
+    const row = { id: 't', title: 'Just talk', href, facts }
+    render(<RailList block={{ ...block, groups: [{ id: 'talk', rows: [row] }] }} />)
+    fireEvent.touchStart(link(/Just talk/), { touches: [{ clientX: 5, clientY: 5 }] })
+    expect((await screen.findByRole('menu')).textContent).toContain('Start the plan?')
+    expect(fireEvent.click(link(/Just talk/))).toBe(false)
+  })
+
+  test('facts show in a tip after the delay, and the tip closes when a menu opens', async () => {
+    await preloadRichTooltip()
+    const row = { id: 't', title: 'Just talk', href, facts }
+    render(<RailList block={{ ...block, groups: [{ id: 'talk', rows: [row] }] }} />)
+    const talk = link(/Just talk/)
+    fireEvent.pointerOver(talk, { pointerType: 'mouse' })
+    expect(screen.queryByText('Start the plan?')).toBeNull()
+    const tip = () => document.querySelector('[data-name="tooltip"]')
+    await settle({ until: () => expect(tip()).not.toBeNull() })
+    fireEvent.keyDown(talk, { key: 'F10', shiftKey: true })
+    await screen.findByRole('menu')
+    await settle({ until: () => expect(tip()).toBeNull() })
   })
 })

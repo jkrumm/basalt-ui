@@ -48,13 +48,41 @@ export type GlobalAction =
 /** A head's own lamp: red (broken) or blue (new). What is at work is its `work` number. */
 export type RailListSign = 'broken' | 'new'
 
+/** What a row's sign says, before its title: seven signs, each its own shape and ink. */
+export type RailListRowState = 'asks' | 'stuck' | 'work' | 'waits' | 'new' | 'quiet' | 'ended'
+
+/**
+ * More about a row or head than its line holds: shown beside it after 400 ms of hover or keyboard
+ * focus, and as the first lines of its menu (long press, right click, Shift+F10).
+ */
+export type RailListFacts = {
+  title: string
+  /** One line under the title. */
+  line?: string
+  /** Label and value pairs; the first four are drawn. */
+  pairs?: readonly ColumnFact[]
+}
+
+/** An act of its own on a head, beside its link and its menu. */
+export type RailListAct = {
+  /** The act's name for a screen reader (`New chat`, `waiting for you`). */
+  label: string
+  onPress: () => void
+}
+
 /** One row under a group: a title, an optional second line, and a time or word at the title's end. */
 export type RailListRow = {
   id: string
   title: string
   /** The second line, drawn small. A row without it is one line. */
   say?: string
-  /** A time or a short word (`12:58`, `Asks you`). */
+  /**
+   * The sign before the title. Once one row of the list has a state, the others keep its room, so
+   * titles stay in one column.
+   */
+  state?: RailListRowState
+  facts?: RailListFacts
+  /** A short time (`12:58`); a word fits too. */
   end?: string
   /** `end` waits for the reader: it is drawn in the accent ink. */
   asks?: boolean
@@ -74,6 +102,11 @@ export type RailListHead = {
   sign?: RailListSign
   /** Agents at work: a green lamp and this number, beside `sign`. `0` draws nothing. */
   work?: number
+  /** A number that can be pressed, at the head's end; its name is the number and `label`. `0` draws nothing. */
+  count?: RailListAct & { value: number }
+  /** A plus at the head's end: an act of its own (a new chat). */
+  add?: RailListAct
+  facts?: RailListFacts
   /** As `RailListRow.actions`. */
   actions?: readonly MenuEntry[]
 }
@@ -90,7 +123,8 @@ export type RailBlock =
   | {
       /**
        * Named things in the rail: groups with a head row (name, sign, number) over rows of one or
-       * two lines. It is one Tab stop: the arrows move over its rows, Right reaches a row's "...".
+       * two lines. It is one Tab stop: the arrows move over its rows, Right reaches a row's "..."
+       * and then a head's number and plus.
        * The collapsed rail draws `icon` with the worst sign of the groups and opens the list there.
        */
       kind: 'list'
@@ -233,12 +267,23 @@ type ShellLayoutProps =
       railOpens?: 'beside' | 'over'
       blocks?: readonly RailBlock[]
       /**
+       * The open rail's width in px until the reader drags it, and the one a double click on the
+       * handle returns to; within 200 and 360. @default 240
+       */
+      railDefaultWidth?: number
+      /**
        * Where the rail's Favorites section keeps its entries. Default: `persisted` under
        * `basalt:<storageKey>-favorites`.
        */
       favorites?: FavoritesStore
     }
-  | { layout: 'top'; railOpens?: never; blocks?: never; favorites?: never }
+  | {
+      layout: 'top'
+      railOpens?: never
+      railDefaultWidth?: never
+      blocks?: never
+      favorites?: never
+    }
 
 /** `N` is the `defineNav` result passed as `nav`; `badges` is keyed by its item ids. */
 export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps & {

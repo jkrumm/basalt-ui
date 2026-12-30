@@ -84,6 +84,22 @@ describe('the separator', () => {
     expect(el.tabIndex).toBe(0)
   })
 
+  test("an app's own default width is where a double click returns to", () => {
+    function Wide(): ReturnType<typeof RailResizeHandle> {
+      return (
+        <RailWidthProvider value={useRailWidthState('argo-sidebar', 280)}>
+          <RailResizeHandle />
+        </RailWidthProvider>
+      )
+    }
+    render(<Wide />)
+    expect(handle().getAttribute('aria-valuenow')).toBe('280')
+    fireEvent.keyDown(handle(), { key: 'End' })
+    fireEvent.doubleClick(handle())
+    expect(handle().getAttribute('aria-valuenow')).toBe('280')
+    expect(localStorage.getItem(KEY)).toBeNull()
+  })
+
   test('draws nothing without a width control', () => {
     render(<RailResizeHandle />)
     expect(screen.queryByRole('separator')).toBeNull()

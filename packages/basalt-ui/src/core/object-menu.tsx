@@ -80,6 +80,8 @@ export type ObjectMenuOptions = {
   /** The menu's groups, read when it opens: what was hit and the part's own element. */
   groups: (hit: ContextHit) => readonly (readonly MenuEntry[])[]
   chords?: boolean | undefined
+  /** Read-only lines above the first group (a row's facts). */
+  lead?: ReactNode
   /**
    * The popup to load. The default draws plain actions; a part whose groups hold a submenu or a
    * ticked choice passes `cardMenuChunk`.
@@ -93,7 +95,7 @@ export type ObjectMenuTrigger = ContextTriggerProps & {
 }
 
 /** The trigger props of one object and the popup they open. */
-export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOptions): {
+export function useObjectMenu({ enabled, groups, chords, lead, chunk }: ObjectMenuOptions): {
   trigger: ObjectMenuTrigger
   popup: ReactNode
   /** Opens the menu of an element focus never reaches (a row of a list driven from its field). */
@@ -135,6 +137,7 @@ export function useObjectMenu({ enabled, groups, chords, chunk }: ObjectMenuOpti
             onOpenChange={setOpen}
             groups={state.groups}
             chords={chords}
+            {...(lead !== undefined && { lead })}
             {...(state.container !== null && { container: state.container })}
           />
         </ActionRunScope>

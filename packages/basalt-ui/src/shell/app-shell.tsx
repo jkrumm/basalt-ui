@@ -227,6 +227,7 @@ export function AppShell<N extends DefinedNav>({
   search,
   workspace,
   favorites,
+  railDefaultWidth,
   storageKey = DEFAULT_STORAGE_KEY,
   compactHeader = 'show',
   titleCount,
@@ -322,7 +323,7 @@ export function AppShell<N extends DefinedNav>({
   const sizeClass = useSizeClass()
   const rail = useRailState(storageKey, sizeClass, railOpens === 'over')
   const railControl = useMemo(() => ({ ...rail, drawn: !top }), [rail, top])
-  const railWidth = useRailWidthState(storageKey)
+  const railWidth = useRailWidthState(storageKey, railDefaultWidth)
   const favoritesApi = useFavoritesApi(favorites, storageKey)
   const claim = readAsideClaim(asideNode)
   // A bound aside claims while closed too (the phone's header button needs it); beside main a

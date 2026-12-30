@@ -164,6 +164,8 @@ export function useRailState(storageKey: string, sizeClass: SizeClass, over = fa
 export type RailWidthControl = {
   /** The open rail's width in px, within `min` and `max`. */
   readonly width: number
+  /** The app's default: what `reset` returns to. */
+  readonly defaultWidth: number
   readonly min: number
   readonly max: number
   /** Clamps to the bounds and stores. */
@@ -186,25 +188,32 @@ export const clampRail = (px: number): number =>
 
 /**
  * The open rail's width, persisted under `basalt:<storageKey>-width`. The server and the hydration
- * pass render the default; a stored width applies once the client has read it. Anything stored that
+ * pass render the default (`initial`, the app's `railDefaultWidth`); a stored width applies once the client has read it. Anything stored that
  * is not a finite number is the default, and a number outside the bounds is brought inside them.
  */
-export function useRailWidthState(storageKey: string): RailWidthControl {
+export function useRailWidthState(
+  storageKey: string,
+  initial: number = RAIL_EXPANDED_PX,
+): RailWidthControl {
+  const defaultWidth = Number.isFinite(initial) ? clampRail(initial) : RAIL_EXPANDED_PX
+  // A store is defined once per key, so it holds only the reader's own width: 0 is "none", and the
+  // default stays the caller's.
   const store = useMemo(
-    () => persisted<number>(`${storageKey}-width`, { version: 1, initial: RAIL_EXPANDED_PX }),
+    () => persisted<number>(`${storageKey}-width`, { version: 1, initial: 0 }),
     [storageKey],
   )
   const [stored, setStored] = store.useValue()
-  const width = Number.isFinite(stored) ? clampRail(stored) : RAIL_EXPANDED_PX
+  const width = Number.isFinite(stored) && stored !== 0 ? clampRail(stored) : defaultWidth
   return useMemo(
     () => ({
       width,
+      defaultWidth,
       min: RAIL_MIN_PX,
       max: RAIL_MAX_PX,
       setWidth: (px: number) => setStored(clampRail(px)),
       reset: () => store.reset(),
     }),
-    [width, setStored, store],
+    [width, defaultWidth, setStored, store],
   )
 }
 

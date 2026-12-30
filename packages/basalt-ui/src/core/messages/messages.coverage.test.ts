@@ -88,6 +88,10 @@ const SHARED = [
  */
 const KEPT_APART: { keys: string[]; reason: string }[] = [
   {
+    keys: ['change.stuck', 'shell.signStuck'],
+    reason: 'the state of one change, and the sign of a rail row whose chat cannot go on',
+  },
+  {
     keys: ['change.working', 'shell.signWork'],
     reason:
       'the state of one change, said after its name, and the sign of a whole rail list that holds work',

@@ -7,7 +7,9 @@ import type {
   PointerEvent,
   ReactElement,
   ReactNode,
+  RefObject,
 } from 'react'
+import { CONTEXT_OPEN } from './popup-place'
 import { chunk, useChunk } from './use-chunk'
 
 /*
@@ -82,6 +84,8 @@ export type RichTooltipProps = Pick<
   children: ReactElement
   /** Milliseconds of hover before it opens. Default 600. */
   delay?: number
+  /** Milliseconds after keyboard focus arrives before it opens. Default 0: at once. */
+  focusDelay?: number
   /** Never opens while set. */
   disabled?: boolean
   /** Layout only (`max-w-sm`), on the popup. */
@@ -92,8 +96,8 @@ export type RichTooltipProps = Pick<
  * A title, one line, a shortcut and an optional body of facts on hover or keyboard focus, around a control that may own an
  * overlay of its own (a `Popover`, `Menu` or `Dialog` trigger). It takes no trigger role and adds no
  * control: it listens around its child and anchors to the element under the pointer or focus.
- * It opens after `delay` on hover and at once when Tab or an arrow brings focus; press, Escape, blur and leave
- * close it, and it stays closed while the child's panel is open or focus returns from it. Like
+ * It opens after `delay` on hover and at once (or after `focusDelay`) when Tab or an arrow brings focus; press,
+ * Escape, blur, leave and a context menu opening on the child close it, and it stays closed while the child's panel is open or focus returns from it. Like
  * `Tooltip` it is a visual aid: never the control's accessible name (an icon-only button keeps its
  * own `aria-label`), never interactive, and nothing on touch, so no fact may live only there. The
  * popup is a chunk of its own, asked for on the first hover or focus, so a control drawn on first
@@ -124,17 +128,18 @@ export function RichTooltip({
   shortcut,
   children,
   delay = 600,
+  focusDelay = 0,
   disabled,
   side,
   align,
   sideOffset = 6,
   className,
 }: RichTooltipProps): ReactElement {
-  const tip = useAnchoredTip(delay, disabled === true)
+  const tip = useAnchoredTip(delay, focusDelay, disabled === true)
   const popup = useChunk(POPUP, false)
   return (
     <>
-      <span data-slot="rich-tooltip" className="contents" {...tip.handlers}>
+      <span ref={tip.wrapper} data-slot="rich-tooltip" className="contents" {...tip.handlers}>
         {children}
       </span>
       {popup !== undefined && (
@@ -186,8 +191,10 @@ function childHolding(wrapper: Element, node: Element): Element {
 /** The open state of a `RichTooltip`: the element it hangs on, or null while closed. */
 function useAnchoredTip(
   delay: number,
+  focusDelay: number,
   disabled: boolean,
 ): {
+  wrapper: RefObject<HTMLSpanElement | null>
   anchor: Element | null
   close: () => void
   handlers: {
@@ -212,6 +219,18 @@ function useAnchoredTip(
   const open = (wrapper: Element, target: Element): void => {
     if (!panelOpen(wrapper)) setAnchor(childHolding(wrapper, target))
   }
+  const wrapperRef = useRef<HTMLSpanElement>(null)
+  // A context menu opened on the child (right click, long press, Shift+F10) takes the tip's place:
+  // the open tip closes and a delay still running never fires.
+  useEffect(() => {
+    const wrapper = wrapperRef.current
+    const hold = (): void => {
+      clearTimeout(timer.current)
+      setAnchor(null)
+    }
+    wrapper?.addEventListener(CONTEXT_OPEN, hold)
+    return () => wrapper?.removeEventListener(CONTEXT_OPEN, hold)
+  }, [])
   const preload = (): void => {
     if (!disabled) void POPUP.load()
   }
@@ -223,11 +242,10 @@ function useAnchoredTip(
   useEffect(() => {
     const record = (event: KeyboardEvent): void => {
       navigating.current = NAVIGATION_KEY.test(event.key)
-      // Until the popup is here nothing else hears Escape.
-      if (event.key === 'Escape' && POPUP.read() === undefined) {
-        clearTimeout(timer.current)
-        setAnchor(null)
-      }
+      if (event.key !== 'Escape') return
+      // A delay still running is dropped. Until the popup is here nothing else hears Escape.
+      clearTimeout(timer.current)
+      if (POPUP.read() === undefined) setAnchor(null)
     }
     // A pointer press ends keyboard navigation.
     const forget = (): void => {
@@ -252,6 +270,7 @@ function useAnchoredTip(
     return () => observer.disconnect()
   }, [anchor])
   return {
+    wrapper: wrapperRef,
     anchor,
     close,
     handlers: {
@@ -277,7 +296,9 @@ function useAnchoredTip(
         if (!within(currentTarget, target) || !navigating.current) return
         if (!target.matches(':focus-visible')) return
         preload()
-        open(currentTarget, target)
+        clearTimeout(timer.current)
+        if (focusDelay === 0) open(currentTarget, target)
+        else timer.current = setTimeout(() => open(currentTarget, target), focusDelay)
       },
       onBlur({ currentTarget, target, relatedTarget }) {
         if (!within(currentTarget, target) || within(currentTarget, relatedTarget)) return

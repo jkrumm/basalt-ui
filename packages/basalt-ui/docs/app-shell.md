@@ -45,11 +45,12 @@ color is not the only sign. A section draws its worst dot tone (`bad` over `warn
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, pageBar, frame, material, roomy, layout, railOpens, columnFooter, mobileBar, children, }: AppShellProps<N>): ReactElement
-  // either railOpens + blocks + favorites or layout
+AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, railDefaultWidth, storageKey, compactHeader, titleCount, documentTitle, chrome, pageBar, frame, material, roomy, layout, railOpens, columnFooter, mobileBar, children, }: AppShellProps<N>): ReactElement
+  // either railOpens + blocks + railDefaultWidth + favorites or layout
   layout?: "rail" | "top"
   railOpens?: "beside" | "over"  [with layout="rail"]  // How the folded rail opens from `md` up
   blocks?: readonly RailBlock[]  [with layout="rail"]
+  railDefaultWidth?: number  [with layout="rail"]  // The open rail's width in px until the reader drags it, and the one a double click on the handle returns to; within 200 and 360; default 240
   favorites?: FavoritesStore  [with layout="rail"]  // Where the rail's Favorites section keeps its entries
   nav: N
   brand: ShellBrand
