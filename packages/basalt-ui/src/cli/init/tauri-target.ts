@@ -14,6 +14,15 @@ export const TAURI_API = { name: '@tauri-apps/api', version: '3.0.0-alpha.4' } a
 export const NATIVE = ['keychain', 'quicklook', 'share'] as const
 export type Native = (typeof NATIVE)[number]
 
+/** What `cargo metadata --no-deps` gave in a workspace root: its stdout, its failure's text, or no cargo on the PATH. */
+export type CargoRun =
+  | { status: 'ok'; stdout: string }
+  | { status: 'failed'; text: string }
+  | { status: 'missing' }
+
+/** Runs `cargo metadata` in the directory holding a workspace's Cargo.toml; a test fakes it. */
+export type CargoPort = (dir: string) => CargoRun
+
 /** True while the app has no `src-tauri/`. One that exists, whatever it holds, is the app's own. */
 export function ownsTauri(ctx: { root: string; args: { tauri?: boolean } }): boolean {
   if (ctx.args.tauri !== true) return false
