@@ -42,6 +42,13 @@ export const PageContext = createContext<PageContextValue | null>(null)
 export const PageHostContext = createContext<PageHost | null>(null)
 
 /**
+ * The title bar's slot for the page bar: `AppShell pageBar="titlebar"` provides it under
+ * `chrome="native-overlay"` from the `medium` size class up, and `PageBar` portals its row into it.
+ * `null` everywhere else, and until the slot mounts. Internal.
+ */
+export const TitlebarSlotContext = createContext<HTMLElement | null>(null)
+
+/**
  * The shell's aside region element, a positioned box between the header and the footer that sits
  * outside the scrolling main: where a non-modal overlay (`Peek`) portals so it stays put while the
  * page scrolls. `null` outside a shell and until the region mounts. Internal.

@@ -45,7 +45,7 @@ color is not the only sign. A section draws its worst dot tone (`bad` over `warn
 ## Signature
 
 ```ts
-AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, frame, material, roomy, layout, railOpens, columnFooter, mobileBar, children, }: AppShellProps<N>): ReactElement
+AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalControls, globalActions, settings, account, search, workspace, favorites, storageKey, compactHeader, titleCount, documentTitle, chrome, pageBar, frame, material, roomy, layout, railOpens, columnFooter, mobileBar, children, }: AppShellProps<N>): ReactElement
   // either railOpens + blocks + favorites or layout
   layout?: "rail" | "top"
   railOpens?: "beside" | "over"  [with layout="rail"]  // How the folded rail opens from `md` up
@@ -65,6 +65,7 @@ AppShell<N extends DefinedNav>({ nav, brand, badges, hidden, blocks, globalContr
   workspace?: WorkspaceSwitcher  // A workspace switcher in the brand zone; on a phone the rail behind More draws it at its head
   storageKey?: string  // The key the rail's collapse is stored under; the width the reader dragged it to lives beside it under `<storageKey>-width`
   chrome?: ShellChrome
+  pageBar?: "band" | "titlebar"  // Where a page's `PageBar` row is drawn
   frame?: ShellFrame  // Default `panel`
   material?: ShellMaterial  // Default `solid`
   roomy?: boolean  // More room on every page: 32 px between sections and in the split of `CardGrid` and `SectionGrid`, and 24 px at the page's edge from 840 px up (16 px on a phone)
