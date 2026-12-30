@@ -6,6 +6,7 @@ import {
   STATIC_JOBS,
   awaitPush,
   changeOf,
+  firstParents,
   judge,
   judgeDispatch,
   ranLess,
@@ -15,6 +16,7 @@ import {
   runsOfPull,
   testedCommit,
 } from './ci-proven'
+import type { ProofRun } from './release-proof.ts'
 import type { Change, ProvenPorts, PullRun, Run, RunJob } from './ci-proven'
 
 const run = (over: Partial<Run> = {}): Run => ({
@@ -43,13 +45,26 @@ const earlierRun = (over: Partial<PullRun> = {}): PullRun => ({
   ...over,
 })
 
+const RELEASED = Date.parse('2026-12-30T12:00:00Z')
+const fullRun = (headSha: string, minutes = 10): ProofRun => ({
+  id: 1,
+  event: 'workflow_dispatch',
+  status: 'completed',
+  conclusion: 'success',
+  headSha,
+  createdAt: new Date(RELEASED - (minutes + 20) * 60_000).toISOString(),
+  updatedAt: new Date(RELEASED - minutes * 60_000).toISOString(),
+})
+
 const ports = (over: Partial<ProvenPorts> = {}): ProvenPorts => ({
   branchRuns: () => [run()],
   ranLess: () => false,
   jobsOf: () => [],
   change: () => change(['src/a.ts']),
   fullRuns: () => [],
-  fullRunGreen: () => true,
+  proofRuns: () => ({ full: [fullRun('before')], push: [] }),
+  chain: () => ['before', 'earlier'],
+  commitTime: () => RELEASED,
   releaseAssets: () =>
     releaseAssetsIn(readFileSync(join(import.meta.dir, '../.releaserc.json'), 'utf8')),
   pullsOf: () => [
@@ -372,8 +387,18 @@ describe('a release commit', () => {
     expect(release({ ranLess: () => true })).toBe('run=\nmode=stamp\n')
   })
 
-  it('asks for the full run of its parent', () => {
-    expect(release({ fullRunGreen: (sha) => sha === 'before' })).toBe('run=\nmode=stamp\n')
+  /** a parent with no full run of its own: `earlier` has one that ended `minutes` before the release commit */
+  const byAncestor = (minutes: number) =>
+    release({
+      proofRuns: () => ({
+        full: [fullRun('earlier', minutes)],
+        push: [{ ...fullRun('before'), event: 'push' }],
+      }),
+    })
+
+  it('takes a parent proven by an ancestor, up to 75 minutes before the release commit', () => {
+    expect(byAncestor(74)).toBe('run=\nmode=stamp\n')
+    expect(byAncestor(76)).toBe('run=\n')
   })
 
   it.each<[string, string]>([
@@ -384,11 +409,29 @@ describe('a release commit', () => {
     ],
     ['two commits', release({}, STAMPS, ['fix: x', 'chore: release 3.60.0'])],
     ['another subject', release({}, STAMPS, ['chore: release the brake'])],
-    ['a parent without a green full run', release({ fullRunGreen: () => false })],
-    ['unreadable full runs', release({ fullRunGreen: () => null })],
+    ['an unproven parent', release({ proofRuns: () => ({ full: [], push: [] }) })],
+    ['unreadable full runs', release({ proofRuns: () => ({ full: null, push: null }) })],
+    ['a release commit of unknown time', release({ commitTime: () => null })],
     ['a red master', release({ branchRuns: () => [run({ conclusion: 'failure' })] })],
   ])('runs every job on %s', (_, output) => {
     expect(output).toBe('run=\n')
+  })
+})
+
+describe('firstParents', () => {
+  const commit = (sha: string, ...parents: string[]) => ({
+    sha,
+    parents: parents.map((parent) => ({ sha: parent })),
+  })
+
+  it('follows the first parent alone', () => {
+    const listed = [commit('c', 'b', 'x'), commit('x', 'a'), commit('b', 'a'), commit('a')]
+    expect(firstParents(listed, 'c')).toEqual(['c', 'b', 'a'])
+  })
+
+  it('is nothing for an unreadable list or one without the commit', () => {
+    expect(firstParents(null, 'c')).toBeNull()
+    expect(firstParents([commit('a')], 'c')).toBeNull()
   })
 })
 

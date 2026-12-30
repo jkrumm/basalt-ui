@@ -7,13 +7,13 @@ name: CI
 #   - master (a push) of a merged pull request whose tree its green run already proved runs `proven` (and `warm`, for the
 #     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree. Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
 #     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
-#     On a green master a push of the release lead or plan rows alone runs `notes`, and a release commit on a parent with a green full
-#     run runs no browser suite (scripts/ci-proven.ts).
+#     On a green master a push of the release lead or plan rows alone runs `notes`, and a release commit on a parent proven for a release
+#     runs no browser suite (scripts/ci-proven.ts, scripts/release-proof.ts).
 #   - the nightly run (`schedule`) and a dispatch run everything, both whole matrices included; a dispatch that names a commit whose
 #     static jobs and unit suite are proven leaves those out. A regression the selections
 #     missed is found here. A red run on master files a signal (project.yaml, signals.github.checks). The release gate
-#     (scripts/release.sh, ci_green) demands this full run on the head it releases:
-#     `gh workflow run ci.yml --ref master -f sha=<sha>`.
+#     (scripts/release.sh, ci_green) demands a head proven by such a run (scripts/release-proof.ts): one on the head, or a
+#     recent one on an ancestor with no red run since. `gh workflow run ci.yml --ref master -f sha=<sha>` runs one.
 on:
   pull_request:
   push:
@@ -27,7 +27,7 @@ on:
         required: false
         type: string
 
-# A full run (a dispatch, the nightly) is named for its head: scripts/release.sh finds the full run of a head by that title.
+# A full run (a dispatch, the nightly) is named for its head: scripts/release-proof.ts reads the commit a full run tested out of that title.
 run-name: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && format('CI full run of {0}', inputs.sha || github.sha) || '' }}
 
 permissions:
@@ -75,6 +75,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/ci-proven.ts
+            scripts/release-proof.ts
             package.json
             .releaserc.json
           sparse-checkout-cone-mode: false

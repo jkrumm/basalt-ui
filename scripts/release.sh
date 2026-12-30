@@ -50,6 +50,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/proofs.sh"
 # § Major lines.
 readonly CURRENT_MAJOR=3
 
+readonly REPO_URL="https://github.com/jkrumm/basalt-ui"
+# How old, in minutes, a full run on an ancestor may be (scripts/release-proof.ts). The earlier checks ask for less than
+# the last one, so a proof does not run out between them.
+readonly PROOF_MARGIN=45 PROOF_AGE=60
+
 # ga_tag_exists
 # Prints 1 when origin carries the v<CURRENT_MAJOR>.0.0 tag (the major is GA), else 0. A remote that
 # cannot be read prints nothing and returns 1: the gate must not guess which side of GA it is on.
@@ -135,23 +140,25 @@ full_runs() {
     | "\(.databaseId) \(.status) \(.conclusion)"' <<<"${runs:-[]}" 2>/dev/null
 }
 
-# full_run_state <branch> <sha>
-# "completed/success" when any full run of the commit passed, else the newest one's status/conclusion, else nothing.
-full_run_state() {
-  local lines
-  lines=$(full_runs "$1" "$2") || lines=''
-  if grep -qE ' completed success$' <<<"$lines"; then
-    echo completed/success
-  else
-    awk 'NR == 1 && NF { print $2 "/" $3 }' <<<"$lines"
-  fi
+# release_proof <branch> <sha> <minutes>
+# The verdict line of scripts/release-proof.ts: `proven <id> <commit>`, `wait <id> full|push <commit> <status>` or
+# `none <reason>`. A proof that cannot run is `none`.
+release_proof() {
+  bun "$(dirname "${BASH_SOURCE[0]}")/release-proof.ts" --branch "$1" --head "$2" --max-age "$3" ||
+    echo "none the proof cannot run"
+}
+
+# stands_on <sha> <run id> <run commit> — the log's name for the full run a release stands on.
+stands_on() {
+  echo "${1:0:8} stands on the full CI run of ${3:0:8}: $REPO_URL/actions/runs/$2"
 }
 
 # ci_green <branch>
-# Releases need a green FULL CI run on the exact head (release_head). A missing, running or red run returns 1 with the
-# reason on stderr (2.8.0 shipped on a red master), and the message names the dispatch that runs it on this head.
+# Releases need a proven head (release_head, scripts/release-proof.ts): a green full CI run on it, or a recent one on an
+# ancestor. Anything else returns 1 with the reason on stderr (2.8.0 shipped on a red master), and the message names the
+# dispatch that runs it on this head.
 ci_green() {
-  local branch="${1:-}" sha ci
+  local branch="${1:-}" sha verdict kind rest id of state
   [ -n "$branch" ] || {
     echo "CI preflight: no branch given." >&2
     return 1
@@ -161,15 +168,26 @@ ci_green() {
     echo "CI preflight: no non-release commit found on origin/$branch." >&2
     return 1
   fi
-  ci=$(full_run_state "$branch" "$sha")
-  if [ "$ci" != "completed/success" ]; then
-    {
-      echo "CI on ${sha:0:8} is '${ci:-no run}' — releases need a green full CI run on the exact head: the nightly or a dispatched one."
-      echo "A push run does not run the whole matrices. Run everything on this head, wait for it, then release:"
-      echo "  gh workflow run ci.yml --ref $branch -f sha=$sha"
-    } >&2
-    return 1
-  fi
+  verdict=$(release_proof "$branch" "$sha" "$PROOF_AGE")
+  read -r kind rest <<<"$verdict"
+  case "$kind" in
+    proven)
+      read -r id of <<<"$rest"
+      echo "▸ CI: $(stands_on "$sha" "$id" "$of")" >&2
+      return 0
+      ;;
+    wait)
+      read -r id of _ state <<<"$rest"
+      rest="the $of run $id is $state"
+      ;;
+  esac
+  {
+    echo "CI on ${sha:0:8} is not proven: $rest."
+    echo "A release needs a green full CI run (the nightly or a dispatched one) on the head, or a recent one on an ancestor"
+    echo "(docs/release.md). Run everything on this head, wait for it, then release:"
+    echo "  gh workflow run ci.yml --ref $branch -f sha=$sha"
+  } >&2
+  return 1
 }
 
 # notes_ready <branch> <package_path>
@@ -237,14 +255,13 @@ esac
 RELEASE_WORKFLOW="Make Release"
 PUBLISH_WORKFLOW="Publish to npm"
 PACKAGE_PATH="packages/basalt-ui"
-REPO_URL="https://github.com/jkrumm/basalt-ui"
 RUN_TIMEOUT=1800  # 30m — a release run takes ~1m; this only ever fires on a wedge.
 CI_TIMEOUT=5400   # 90m — a full CI run takes 13 to 31 min with its queue; a hang guard.
 START_TIMEOUT=180 # 3m for a dispatched/triggered run to appear.
 # 60m for the published version to be readable — a hang guard, not a budget: 1.32.0 took ~7.5m
 # and 2.24.0 ~25m to be served, and the old 20m gave up on a release that had in fact succeeded.
 REGISTRY_TIMEOUT=3600
-LEFT_WINDOW=10 # the window's exit code for "the head has no green full run"
+LEFT_WINDOW=10 # the window's exit code for "the head is not proven"
 WAIT_INSIDE=3  # the first round that waits for that run inside the window
 
 # ── Run helpers ──────────────────────────────────────────────────────────────
@@ -284,7 +301,7 @@ await_new_run() {
 
 # Poll to completion, bounded, and treat a persistently unreadable run as a failure rather than
 # looping on it: a deleted run or a broken token would otherwise poll forever.
-await_completion() {
+await_end() {
   local id="$1" workflow="$2" timeout="${3:-$RUN_TIMEOUT}" status errors=0
   local deadline=$((SECONDS + timeout))
   while :; do
@@ -299,6 +316,12 @@ await_completion() {
       die "'$workflow' run $id did not finish within ${timeout}s — $REPO_URL/actions/runs/$id"
     sleep 15
   done
+}
+
+# await_end, and the run has to be green.
+await_completion() {
+  local id="$1" workflow="$2"
+  await_end "$@"
   [ "$(gh run view "$id" --json conclusion --jq .conclusion)" = "success" ] ||
     die "'$workflow' run $id failed — $REPO_URL/actions/runs/$id"
 }
@@ -371,23 +394,42 @@ await_prior_publish() {
   done
 }
 
-# Waits for a green full CI run on the head being released, dispatching one unless it has one or one is running.
+# Waits until the head being released is proven. A run it can stand on is waited for, the head's push run or a full run
+# on the head or a recent ancestor; with none, a full run of the head is dispatched.
 await_full_ci() {
-  local head state before id
+  local age="${1:-$PROOF_MARGIN}" head kind rest id on of before deadline=$((SECONDS + CI_TIMEOUT))
   head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
-  state=$(full_run_state "$BRANCH" "$head")
-  [ "$state" != "completed/success" ] || return 0
-  case "$state" in
-    "" | completed/*)
-      echo "▸ dispatching the full CI run on ${head:0:8}…" >&2
-      before=$(run_before CI "$head") || exit 1
-      gh workflow run ci.yml --ref "$BRANCH" -f sha="$head" >/dev/null
-      id=$(await_new_run CI "$before" "$head")
-      ;;
-    *) id=$(run_before CI "$head") || exit 1 ;;
-  esac
-  echo "▸ waiting for the full CI run: $REPO_URL/actions/runs/$id" >&2
-  await_completion "$id" CI "$CI_TIMEOUT"
+  while :; do
+    read -r kind rest <<<"$(release_proof "$BRANCH" "$head" "$age")"
+    case "$kind" in
+      proven)
+        read -r id of <<<"$rest"
+        echo "▸ $(stands_on "$head" "$id" "$of")" >&2
+        return 0
+        ;;
+      wait)
+        read -r id on of _ <<<"$rest"
+        [ "$SECONDS" -lt "$deadline" ] || die "${head:0:8} is not proven after ${CI_TIMEOUT}s — $REPO_URL/actions"
+        echo "▸ waiting for the $on CI run of ${of:0:8}: $REPO_URL/actions/runs/$id" >&2
+        # A red full run of the head itself ends the release; after any other red the head is judged again.
+        if [ "$on" = full ] && [ "$of" = "$head" ]; then
+          await_completion "$id" CI "$CI_TIMEOUT"
+          return 0
+        fi
+        await_end "$id" CI "$CI_TIMEOUT"
+        sleep 5
+        ;;
+      *)
+        echo "▸ dispatching the full CI run on ${head:0:8} ($rest)…" >&2
+        before=$(run_before CI "$head") || exit 1
+        gh workflow run ci.yml --ref "$BRANCH" -f sha="$head" >/dev/null
+        id=$(await_new_run CI "$before" "$head")
+        echo "▸ waiting for the full CI run: $REPO_URL/actions/runs/$id" >&2
+        await_completion "$id" CI "$CI_TIMEOUT"
+        return 0
+        ;;
+    esac
+  done
 }
 
 # ── Around the publish ───────────────────────────────────────────────────────
@@ -554,12 +596,13 @@ if [ -n "$half" ]; then
   exit 0
 fi
 
-# Master usually moved while this run stood in the line. A full run of the new head is waited for outside it, so other
+# Master usually moved while this run stood in the line. The proof of a new head is waited for outside it, so other
 # merges go on; from round WAIT_INSIDE on it is waited for here, so a release always ends.
 if [ -n "${BASALT_HANDOFF:-}" ] && [ "$BASALT_ROUND" -lt "$WAIT_INSIDE" ]; then
   head=$(release_head "$BRANCH") || die "no non-release commit found on origin/$BRANCH."
-  if [ "$(full_run_state "$BRANCH" "$head")" != "completed/success" ]; then
-    echo "▸ no green full CI run on ${head:0:8}: leaving the merge line to wait for one." >&2
+  verdict=$(release_proof "$BRANCH" "$head" "$PROOF_MARGIN")
+  if [[ "$verdict" != 'proven '* ]]; then
+    echo "▸ ${head:0:8} is not proven yet: leaving the merge line to wait for it." >&2
     exit "$LEFT_WINDOW"
   fi
 fi
@@ -609,6 +652,9 @@ echo
 echo "── Release notes of v$version ──"
 bun scripts/release-plugin.ts notes "$version" || die "cannot render the release notes (reason above)."
 echo "── end of the notes ──"
+head=$(release_head "$BRANCH")
+read -r kind id of <<<"$(release_proof "$BRANCH" "$head" "$PROOF_MARGIN")"
+[ "$kind" != proven ] || echo "  $(stands_on "$head" "$id" "$of")"
 echo
 
 ga_tag=$(ga_tag_exists) || die "cannot tell whether v${CURRENT_MAJOR}.0.0 shipped (reason above)."
@@ -624,11 +670,17 @@ if [ "$MODE" = "dry" ]; then
     sed 's/^warning: /    /' <<<"$stale"
   fi
   head=$(release_head "$BRANCH")
-  state=$(full_run_state "$BRANCH" "$head")
-  case "$state" in
-    completed/success) echo "  has a green full CI run on ${head:0:8}" ;;
-    "" | completed/*) echo "  runs the full CI on ${head:0:8} (now '${state:-no run}') and waits for it" ;;
-    *) echo "  waits for the full CI run on ${head:0:8} (now '$state')" ;;
+  read -r kind rest <<<"$(release_proof "$BRANCH" "$head" "$PROOF_MARGIN")"
+  case "$kind" in
+    proven)
+      read -r id of <<<"$rest"
+      echo "  $(stands_on "$head" "$id" "$of")"
+      ;;
+    wait)
+      read -r id on of state <<<"$rest"
+      echo "  waits for the $on CI run of ${of:0:8} (now '$state'): $REPO_URL/actions/runs/$id"
+      ;;
+    *) echo "  runs the full CI on ${head:0:8} and waits for it ($rest)" ;;
   esac
   echo
   echo "── Bump Issues of v$version (preview) ──"
@@ -647,7 +699,8 @@ if [ "${YES:-}" != "1" ]; then
   }
 fi
 
-await_full_ci
+# Part of the last check: the proof may be as old as ci_green takes it.
+await_full_ci "$PROOF_AGE"
 git fetch origin --quiet
 # The last word before the irreversible step: master moved only if the caller holds no merge lock. A merge that landed
 # was read by none of the above, green full run or not.
