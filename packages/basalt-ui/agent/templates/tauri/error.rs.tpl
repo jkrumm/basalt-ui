@@ -1,8 +1,8 @@
 //! The one error every command returns, so TypeScript gets `{ code, message }` and never a bare string.
 //! A panic becomes this error too: without that a panicking async command leaves its promise unanswered.
 
-// Only the macOS commands call the wrappers; elsewhere they wait for your own.
-#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
+// The shell's own commands use a part of these wrappers at most; the rest wait for yours.
+#![allow(dead_code)]
 
 use std::{
     any::Any,

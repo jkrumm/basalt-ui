@@ -31,6 +31,7 @@ import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { VITE_CONFIGS } from '../router-wiring'
 import { ownsTauri, TAURI_CLI } from './tauri-target'
+import type { Native } from './tauri-target'
 import { isSiblingApp, peerHome, unplacedPeers } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
@@ -72,6 +73,8 @@ export type Args = {
   start: boolean
   /** `--tauri`: a desktop shell in `src-tauri/` beside the app (app only). */
   tauri?: boolean
+  /** `--native`: the macOS commands the shell starts with; absent is none. */
+  native?: Native[]
   /** `--harness`: the agent harnesses to place for; absent keeps the manifest's, else detects. */
   harnesses?: Harness[]
   /** `--locales`: the languages the app ships; absent keeps the manifest's. */

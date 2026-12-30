@@ -75,6 +75,7 @@ async function runInit(
 }
 
 const ARGS = ['--profile', 'app', '--root', 'src', '--tauri']
+const NATIVE = [...ARGS, '--native', 'share,keychain,quicklook']
 
 describe('init --tauri', () => {
   it('writes src-tauri/, the CLI pin and the scripts', async () => {
@@ -87,9 +88,6 @@ describe('init --tauri', () => {
       'build.rs',
       'src/main.rs',
       'src/error.rs',
-      'src/keychain.rs',
-      'src/quicklook.rs',
-      'src/share.rs',
       'tauri.release.conf.json',
       'tauri.conf.json',
       'tauri.cef.conf.json',
@@ -147,9 +145,46 @@ describe('init --tauri', () => {
     expect(read(own, 'e2e/tauri.spec.ts')).toBe('// mine\n')
   })
 
-  it('returns the one error type from every command and keeps the updater a placeholder', async () => {
+  it('writes no command, no `unsafe` and no macOS crate by default', async () => {
     const dir = app()
     await runInit(ARGS, dir)
+    expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual(['error.rs', 'main.rs'])
+    for (const file of ['error.rs', 'main.rs']) {
+      expect(read(dir, `src-tauri/src/${file}`)).not.toMatch(/\bunsafe\b|__[A-Z_]+__/)
+    }
+    expect(read(dir, 'src-tauri/src/main.rs')).not.toContain('invoke_handler')
+    expect(read(dir, 'src-tauri/Cargo.toml')).not.toMatch(/target_os|__[A-Z_]+__/)
+    const readme = read(dir, 'src-tauri/README.md')
+    expect(readme).not.toMatch(/keychain_get|quicklook_thumbnail|__[A-Z_]+__/)
+  })
+
+  it('writes only the commands `--native` names', async () => {
+    const dir = app()
+    await runInit([...ARGS, '--native', 'keychain'], dir)
+    expect(readdirSync(join(dir, 'src-tauri/src')).toSorted()).toEqual([
+      'error.rs',
+      'keychain.rs',
+      'main.rs',
+    ])
+    const main = read(dir, 'src-tauri/src/main.rs')
+    expect(main).toContain('mod keychain;')
+    expect(main).toContain('keychain::keychain_get,')
+    expect(main).not.toMatch(/quicklook|share::/)
+    const cargo = read(dir, 'src-tauri/Cargo.toml')
+    expect(cargo).toContain('security-framework')
+    expect(cargo).not.toContain('objc2')
+    const readme = read(dir, 'src-tauri/README.md')
+    expect(readme).toContain('keychain_get')
+    expect(readme).not.toMatch(/quicklook_thumbnail|any path/)
+  })
+
+  it('returns the one error type from every command and keeps the updater a placeholder', async () => {
+    const dir = app()
+    await runInit(NATIVE, dir)
+    expect(read(dir, 'src-tauri/Cargo.toml')).toContain('objc2-quick-look-thumbnailing')
+    expect(read(dir, 'src-tauri/README.md')).toContain(
+      '`quicklook_thumbnail` and `share` take any path',
+    )
     const sources = readdirSync(join(dir, 'src-tauri/src')).map((file) =>
       read(dir, `src-tauri/src/${file}`),
     )
@@ -206,8 +241,11 @@ describe('init --tauri', () => {
     expect(commands.flat()).toContain(`${TAURI_CLI.name}@${TAURI_CLI.version}`)
   })
 
-  it('is refused outside app and with --start, before anything is written', async () => {
+  it('is refused outside app, with --start and on a bad --native, before anything is written', async () => {
     for (const argv of [
+      ['--profile', 'app', '--tauri', '--native', 'share,clipboard'],
+      ['--profile', 'app', '--tauri', '--native', ''],
+      ['--profile', 'app', '--native', 'share'],
       ['--profile', 'parts', '--tauri'],
       ['--profile', 'site', '--tauri'],
       ['--profile', 'app', '--start', '--tauri'],
@@ -216,7 +254,7 @@ describe('init --tauri', () => {
       const before = snapshot(dir)
       const { code, log } = await runInit(argv, dir)
       expect(code).toBe(1)
-      expect(log).toContain('--tauri')
+      expect(log).toMatch(/--tauri|--native/)
       expect(snapshot(dir)).toEqual(before)
     }
   })

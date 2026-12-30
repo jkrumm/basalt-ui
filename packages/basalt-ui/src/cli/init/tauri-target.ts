@@ -7,6 +7,10 @@ import { resolveAppDir } from '../project'
 /** The exact CLI pin. npm `latest` is Tauri 2, so the version is always named. */
 export const TAURI_CLI = { name: '@tauri-apps/cli', version: '3.0.0-alpha.7' } as const
 
+/** The macOS commands `--native` can add, in the order `main.rs` lists their modules. */
+export const NATIVE = ['keychain', 'quicklook', 'share'] as const
+export type Native = (typeof NATIVE)[number]
+
 /** True while the app has no `src-tauri/`. One that exists, whatever it holds, is the app's own. */
 export function ownsTauri(ctx: { root: string; args: { tauri?: boolean } }): boolean {
   if (ctx.args.tauri !== true) return false

@@ -29,6 +29,7 @@ export const COMMAND_OPTIONS: Record<
     'no-install': { type: 'boolean' },
     start: { type: 'boolean' },
     tauri: { type: 'boolean' },
+    native: { type: 'string' },
     harness: { type: 'string' },
     locales: { type: 'string' },
     agents: { type: 'string' },
@@ -294,7 +295,7 @@ export const USAGE =
   '  imported; --json prints the report. Read MIGRATING.md beside it.\n\n' +
   'init --profile <tokens|site|bridge|parts|app> [--root <path>]… [--tokens-out <css>] [--tokens-json-out <json>]\n' +
   '     [--extra <file>] [--accent <#hex>] [--neutral <name>] [--vibrancy <n>] [--selector <sel>] [--no-install]\n' +
-  '     [--start] [--tauri] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>] [--catalogs <pattern>]…\n' +
+  '     [--start] [--tauri [--native <share,keychain,quicklook>]] [--harness <claude-code,codex,opencode,pi>] [--locales <en,de,…>] [--catalogs <pattern>]…\n' +
   '     [--agents <path.md>] [--design <path.md>]\n' +
   '  The one door into an install. The profile is declared, never inferred (exit 1 without it); each --root\n' +
   '  (default: the roots already recorded at that profile, else .) is declared with it. Paths are relative to the repo root. Writes .basalt/manifest.json and the\n' +
@@ -308,6 +309,8 @@ export const USAGE =
   '  The app owns @tanstack/react-start; init installs nothing for it.\n' +
   '  --tauri (with --profile app, not with --start) writes a Tauri 3 desktop shell to src-tauri/ beside the vite config, once:\n' +
   '  wry by default, CEF through the tauri:dev:cef and tauri:build:cef scripts, and @tauri-apps/cli at an exact 3.x.\n' +
+  '  --native (with --tauri) adds the named macOS commands, a comma list of share, keychain and quicklook; without it\n' +
+  '  the shell has no command of its own. It counts only on the run that writes src-tauri/.\n' +
   '  Run it at the repo root, or in a workspace package of it. A package below the root that is no workspace package is refused before anything is written, unless its package.json declares\n' +
   '  `"basalt": { "sibling": true }`, which makes it an install of its own (references/migrate.md, "The sibling app").\n' +
   '  A site (static pages on Astro) writes no router scaffold; a stock astro.config is rewritten with basaltAstro(), any other is kept.\n' +

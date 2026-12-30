@@ -5,12 +5,7 @@
 compile_error!("enable the `wry` or the `cef` feature");
 
 mod error;
-#[cfg(target_os = "macos")]
-mod keychain;
-#[cfg(target_os = "macos")]
-mod quicklook;
-#[cfg(target_os = "macos")]
-mod share;
+__MODS__
 
 use tauri::Manager;
 
@@ -93,18 +88,7 @@ fn main() {
         Ok(())
     });
     builder
-        .invoke_handler(tauri::generate_handler![
-            #[cfg(target_os = "macos")]
-            keychain::keychain_set,
-            #[cfg(target_os = "macos")]
-            keychain::keychain_get,
-            #[cfg(target_os = "macos")]
-            keychain::keychain_delete,
-            #[cfg(target_os = "macos")]
-            quicklook::quicklook_thumbnail,
-            #[cfg(target_os = "macos")]
-            share::share,
-        ])
+__HANDLER__
         .run(context)
         .expect("error while running the Tauri application");
 }
