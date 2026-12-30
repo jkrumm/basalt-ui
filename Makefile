@@ -82,8 +82,8 @@ endif
 	@$(MAKE) --no-print-directory check-tauri
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
-# It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head. The one
-# exception is check-tauri, which no CI runner can run: its desktop spec and app window, when the starter or init changed. It does
+# It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head. check-tauri,
+# which no CI runner can run, adds its desktop spec and app window when the starter or init changed. It does
 # read the byte budgets CI's Astro matrix and site jobs judge (byte-budgets.ts), so a part over one is red here.
 # Red-first: a failed run costs what ran before its first red, so the builds and the cheap gates that fail most often (lint and
 # the type checks, the app doctors, the agent-layer and contract gates) run before the unit step, the longest one. The package is built here, because
