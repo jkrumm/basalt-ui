@@ -37,6 +37,19 @@ import { dotFill, monogramOf, rowName } from './rail-text'
 export const RAIL_ROW =
   'group/row flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none select-none hover:bg-accent hover:text-foreground focus-ring aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-foreground data-ancestor:font-medium data-ancestor:text-foreground @min-[120px]:data-folded-active:bg-selected data-folded-active:font-medium data-folded-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50'
 
+/**
+ * `AppShell denseRail`: the one-line rows take the rail list row's height, 28 px by mouse and 44 by
+ * touch (a phone included), and a 28 px square by mouse in the collapsed rail.
+ */
+export const RailDense = createContext(false)
+
+const DENSE_ROW = 'h-7 pointer-coarse:h-11 @max-[120px]:w-7 pointer-coarse:@max-[120px]:w-11'
+
+/** `row`, a rail row's classes, at the height the shell asked for. */
+export function useRailRow(row: string): string {
+  return cn(row, useContext(RailDense) && DENSE_ROW)
+}
+
 /** Whether parent rows here may fold: the desktop rail provides it; elsewhere every child is drawn. */
 export const RailFolding = createContext(false)
 
@@ -122,6 +135,7 @@ function RowBody({
   onClick?: () => void
 }): ReactElement {
   const name = rowName(row.label, row.badge, useFormat())
+  const rowClass = useRailRow(RAIL_ROW)
   const body = (
     <>
       <Icon row={row} />
@@ -141,7 +155,7 @@ function RowBody({
     // a destination's label as `aria-label`: the phone section bar is a second `Primary` landmark and
     // a name-keyed query (`nav[aria-label=Primary] [aria-label=Library]`) must find its tab alone.
     ...(name !== row.label && { 'aria-label': name }),
-    className: cn(RAIL_ROW, className),
+    className: cn(rowClass, className),
   }
   if (row.disabled) {
     return (
@@ -261,6 +275,7 @@ function ParentRow({ row }: RowProps): ReactElement {
   }
   const group = useRef<HTMLDivElement>(null)
   const foldable = useContext(RailFolding) && row.item.collapsible === true
+  const dense = useContext(RailDense)
   const fold = useItemOpen(row, foldable)
   const labelId = useId()
   const listId = useId()
@@ -315,7 +330,10 @@ function ParentRow({ row }: RowProps): ReactElement {
             // Named by the row's own label, never an `aria-label` that repeats a destination's.
             aria-labelledby={labelId}
             {...(cue && { 'aria-describedby': cueId })}
-            className="absolute end-0 top-0 flex size-8 items-center justify-center rounded-ctrl text-faint outline-none hover:bg-accent hover:text-foreground focus-ring @max-[120px]:hidden"
+            className={cn(
+              'absolute end-0 top-0 flex size-8 items-center justify-center rounded-ctrl text-faint outline-none hover:bg-accent hover:text-foreground focus-ring @max-[120px]:hidden',
+              dense && 'h-7 pointer-coarse:h-11',
+            )}
             onClick={fold.toggle}
           >
             <FoldChevron open={fold.open} />

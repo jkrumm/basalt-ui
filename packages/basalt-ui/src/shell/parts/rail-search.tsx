@@ -9,20 +9,19 @@ import { Kbd } from '../../ui/kbd'
 import { Tooltip } from '../../ui/tooltip'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
+import { useRailRow } from './rail-rows'
 
 export function RailSearch({ onOpen }: { onOpen: () => void }): ReactElement {
   const t = useMessages(common)
   const { collapsed, popupSide = 'right' } = useRailControl()
+  const rowClass = useRailRow(
+    'flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring',
+  )
   return (
     // In the rail the row sits 6 px under the brand; in the header it centres on the row.
     <div className={popupSide === 'right' ? 'mt-1.5' : undefined}>
       <Tooltip label={t('common.search')} side={popupSide} disabled={!collapsed}>
-        <button
-          type="button"
-          data-slot="shell-rail-search"
-          onClick={onOpen}
-          className="flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2.5 rounded-ctrl px-2.5 @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:justify-center @max-[120px]:px-0 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring"
-        >
+        <button type="button" data-slot="shell-rail-search" onClick={onOpen} className={rowClass}>
           <span
             data-slot="shell-rail-row-icon"
             className="relative flex size-4 shrink-0 items-center justify-center"

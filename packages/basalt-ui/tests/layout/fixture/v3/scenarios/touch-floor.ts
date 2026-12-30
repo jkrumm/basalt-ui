@@ -19,6 +19,8 @@ export type TouchFloorSpec = FixtureSpec & {
     virtual?: boolean
     /** `AppShell railOpens="over"`: the folded rail opens over the page. */
     over?: boolean
+    /** `AppShell denseRail`. */
+    dense?: boolean
   }
 }
 

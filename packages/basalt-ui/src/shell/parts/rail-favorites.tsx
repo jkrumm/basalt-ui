@@ -20,7 +20,7 @@ import { SortableList } from '../../ui/sortable-list'
 import { Tooltip } from '../../ui/tooltip'
 import { useContext } from 'react'
 import { useRailControl } from './grid'
-import { RAIL_ROW } from './rail-rows'
+import { RAIL_ROW, useRailRow } from './rail-rows'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
 import { shell } from '../../core/messages/shell'
@@ -84,13 +84,14 @@ function FavoriteLink({
   current: boolean
   className?: string
 }): ReactElement {
+  const rowClass = useRailRow(RAIL_ROW)
   return (
     <AppLink
       href={entry.href}
       data-slot="shell-rail-row"
       data-favorite={entry.id}
       {...(current && { 'aria-current': 'page' as const })}
-      className={cn(RAIL_ROW, className)}
+      className={cn(rowClass, className)}
     >
       <Glyph entry={entry} />
       <span className="min-w-0 flex-1 truncate text-start @max-[120px]:sr-only">{entry.label}</span>

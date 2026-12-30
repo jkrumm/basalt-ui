@@ -12,6 +12,7 @@ import type { SettingsConfig } from '../contract'
 import { useRailControl } from './grid'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
+import { useRailRow } from './rail-rows'
 
 function Gear(): ReactElement {
   return (
@@ -41,17 +42,17 @@ export type RailSettingsProps = {
 export function RailSettings({ settings, ring }: RailSettingsProps): ReactElement | null {
   const t = useMessages(shell)
   const { collapsed, popupSide = 'right' } = useRailControl()
+  const rowClass = useRailRow(
+    cn(
+      'flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
+      '@max-[120px]:justify-center @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:px-0',
+    ),
+  )
   if (settings === undefined || settings.items.length === 0) return null
   return (
     <Menu>
       <Tooltip label={t('shell.settings')} side={popupSide} disabled={!collapsed}>
-        <MenuTrigger
-          aria-label={t('shell.settings')}
-          className={cn(
-            'flex h-8 touch-tablet:h-11 touch-tablet:@max-[120px]:w-11 w-full min-w-0 items-center gap-2 rounded-ctrl px-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground',
-            '@max-[120px]:justify-center @max-[120px]:mx-auto @max-[120px]:w-8 @max-[120px]:px-0',
-          )}
-        >
+        <MenuTrigger aria-label={t('shell.settings')} className={rowClass}>
           <span className="relative grid size-6 shrink-0 place-items-center">
             <Gear />
             {ring !== undefined && (
