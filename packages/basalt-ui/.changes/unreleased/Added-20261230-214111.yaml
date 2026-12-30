@@ -1,5 +1,0 @@
-kind: Added
-body: '`basalt-ui/photos` places the photos of a grid as numbers, in justified rows or equal columns, and gives the visible range, key steps, scroll position and click selection, with no DOM.'
-time: 2026-12-30T21:41:11.089385+01:00
-custom:
-    Issues: "12999"

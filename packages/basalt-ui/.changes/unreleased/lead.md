@@ -1,1 +1,0 @@
-An app can lay out a photo grid with the new `basalt-ui/photos` functions and open its empty, loading and failed screens from fixtures, without its backend. A new Tauri app now gets only the native commands it asks for.

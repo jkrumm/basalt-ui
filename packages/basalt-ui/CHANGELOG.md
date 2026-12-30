@@ -2,6 +2,18 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.87.0](https://github.com/jkrumm/basalt-ui/compare/v3.86.0...v3.87.0) (2026-12-30)
+An app can lay out a photo grid with the new `basalt-ui/photos` functions and open its empty, loading and failed screens from fixtures, without its backend. A new Tauri app now gets only the native commands it asks for.
+
+
+### Added
+
+* basalt-ui/testing opens screen states from fixtures: defineStates, serveStates serves the built app with fixed answers behind ?lab=<name>, checkState checks each screen and writeStateIndex writes its picture index. <!-- upstream: 12998 -->
+* `basalt-ui/photos` places the photos of a grid as numbers, in justified rows or equal columns, and gives the visible range, key steps, scroll position and click selection, with no DOM. <!-- upstream: 12999 -->
+
+### Changed
+
+* `init --tauri` writes no native command unless asked: `--native share,keychain,quicklook` adds the named ones. An app's existing `src-tauri/` is not touched. <!-- upstream: 13008 -->
 ## [3.86.0](https://github.com/jkrumm/basalt-ui/compare/v3.85.0...v3.86.0) (2026-12-30)
 This release adds a near-black dark scheme. An app opts in by generating its tokens with `tokens:css --surfaces deep`; an app that changes nothing looks as before.
 

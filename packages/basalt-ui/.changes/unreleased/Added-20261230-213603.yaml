@@ -1,5 +1,0 @@
-kind: Added
-body: 'basalt-ui/testing opens screen states from fixtures: defineStates, serveStates serves the built app with fixed answers behind ?lab=<name>, checkState checks each screen and writeStateIndex writes its picture index.'
-time: 2026-12-30T21:36:03.550478+01:00
-custom:
-    Issues: "12998"
