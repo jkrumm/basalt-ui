@@ -65,9 +65,9 @@ import {
 import { bunLints, bunVersion } from '../../lint/bin'
 import { dropStockAssets, formatWritten, seedTestLane } from './app-files'
 import { placeRouterSeeds } from './router-seeds'
-import { placeTauri } from './tauri'
+import { placeTauri, tauriRefusal } from './tauri'
 import { NATIVE } from './tauri-target'
-import type { Native } from './tauri-target'
+import type { CargoPort, Native } from './tauri-target'
 import type { Args, Ctx, Runner } from './steps'
 
 export type InitDeps = {
@@ -81,6 +81,8 @@ export type InitDeps = {
   routeTree?: (appDir: string) => Promise<string | null>
   /** `bun --version`, which picks `bun lint` and `bun fmt`; `null` is no Bun. Defaults to the one on PATH. */
   bunVersion?: string | null
+  /** Runs `cargo metadata` in a Cargo workspace `--tauri` joins; defaults to a real spawn. */
+  cargo?: CargoPort
 }
 
 /** Longest an install waits. */
@@ -93,6 +95,23 @@ const spawnRun: Runner = (argv, dir) =>
     timeout: RUN_TIMEOUT_MS,
     shell: process.platform === 'win32',
   }).status === 0
+
+/** `cargo metadata --no-deps` in a workspace root: its stdout, its failure's text, or that cargo is not on the PATH. */
+const spawnCargo: CargoPort = (dir) => {
+  const run = spawnSync(
+    'cargo',
+    ['metadata', '--no-deps', '--format-version', '1', '--manifest-path', dir + '/Cargo.toml'],
+    { cwd: dir, encoding: 'utf8', timeout: RUN_TIMEOUT_MS },
+  )
+  if (run.error !== undefined && 'code' in run.error && run.error.code === 'ENOENT') {
+    return { status: 'missing' }
+  }
+  if (run.status === 0) return { status: 'ok', stdout: run.stdout }
+  return {
+    status: 'failed',
+    text: run.stderr.trim() || run.error?.message || 'exit ' + String(run.status),
+  }
+}
 
 export const FLAGS = {
   profile: { type: 'string' },
@@ -371,6 +390,7 @@ export async function init(
     args,
     pkgRoot: deps.pkgRoot ?? packageRoot(),
     run: args.noInstall ? undefined : (deps.run ?? spawnRun),
+    cargo: deps.cargo ?? spawnCargo,
     problems: [],
     todo: [],
     previousRoots: current?.roots ?? {},
@@ -380,6 +400,8 @@ export async function init(
   const declaring = Object.fromEntries(args.roots.map((r) => [r, args.profile]))
   const blocked = undeclaredInstall(root, { roots: { ...current?.roots, ...declaring } })
   if (blocked !== null) return fail(`${blocked} Nothing was written.`)
+  const refused = tauriRefusal(ctx)
+  if (refused !== null) return fail(`${refused} Nothing was written.`)
   forgetWritten()
   seedSeries(ctx)
 

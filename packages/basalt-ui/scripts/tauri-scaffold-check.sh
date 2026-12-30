@@ -3,13 +3,21 @@
 # with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then `cargo fmt --check`,
 # `cargo clippy`s and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium) and memory-visits.sh,
 # which opens the app's window: a logged-in Mac. Needs Rust; cef needs cmake and ninja and downloads
-# Chromium once. KEEP=1 keeps the scaffold and prints its path. Usage: tauri-scaffold-check.sh <wry|cef>
+# Chromium once. KEEP=1 keeps the scaffold and prints its path.
+# Usage: tauri-scaffold-check.sh <wry|cef> [--workspace]
+# --workspace scaffolds the app in apps/desktop of a Cargo and Bun workspace, then checks that cargo metadata
+# lists the crate there and that "tauri build --no-bundle" leaves its binary in the workspace's target/.
 set -euo pipefail
 
 runtime="${1:-}"
 case "$runtime" in
   wry | cef) ;;
-  *) echo "usage: tauri-scaffold-check.sh <wry|cef>" >&2; exit 2 ;;
+  *) echo "usage: tauri-scaffold-check.sh <wry|cef> [--workspace]" >&2; exit 2 ;;
+esac
+shape="${2:-}"
+case "$shape" in
+  '' | --workspace) ;;
+  *) echo "usage: tauri-scaffold-check.sh <wry|cef> [--workspace]" >&2; exit 2 ;;
 esac
 export PATH="$HOME/.cargo/bin:$PATH"
 command -v cargo >/dev/null || { echo "tauri-scaffold-check: cargo not found (install rustup)" >&2; exit 1; }
@@ -25,14 +33,22 @@ export CEF_PATH="${CEF_PATH:-$HOME/Library/Caches/tauri-cef}"
 (cd "$pkg" && bun pm pack --destination "$work" >/dev/null)
 tgz="$(ls "$work"/basalt-ui-*.tgz)"
 
-app="$work/app"
-cd "$work"
+root="$work/app"
+app="$root"
+if [[ "$shape" == --workspace ]]; then
+  root="$work/ws"
+  app="$root/apps/desktop"
+  mkdir -p "$root/apps"
+  echo '{"name":"desk","private":true,"workspaces":["apps/*"]}' >"$root/package.json"
+  printf '[workspace]\nmembers = []\nresolver = "3"\n' >"$root/Cargo.toml"
+fi
 # What a user starts from: create-vite's React template, then `init`.
-bunx create-vite@9 app --template react-ts --no-interactive >/dev/null
+cd "$(dirname "$app")"
+bunx create-vite@9 "$(basename "$app")" --template react-ts --no-interactive >/dev/null
+(cd "$root" && git init -q)
 cd "$app"
-git init -q
 
-bun install >/dev/null
+(cd "$root" && bun install >/dev/null)
 bun add "$tgz" >/dev/null
 # Exit 1 is doctor's: the peers it wants are added next.
 bun x basalt-ui init --profile app --root src --tauri --native share,keychain,quicklook >"$work/init.log" 2>&1 || true
@@ -66,7 +82,11 @@ function Settings() {
 TSX
 sed -i '' "s|link: linkOptions({ to: '/' }) }|&, { id: 'settings', label: 'Settings', link: linkOptions({ to: '/settings' }) }|" src/lib/nav.tsx
 grep -q "to: '/settings'" src/lib/nav.tsx
-# Writes src/routeTree.gen.ts and dist/, which generate_context! needs with the icon.
+# init wrote the first route tree before the settings route existed, and this starter's vite config has no router plugin
+# to rewrite it: a second init writes the tree with the route (its doctor exits 1 here too, as above).
+bun x basalt-ui init --profile app --root src --tauri --native share,keychain,quicklook >"$work/init-routes.log" 2>&1 || true
+grep -q "/_app/settings" src/routeTree.gen.ts
+# Writes dist/, which generate_context! needs with the icon.
 bun x vite build >/dev/null
 
 # One run at a time on a host, from the first cargo call to the end: all runs share the target dir, the crate name and the
@@ -83,6 +103,13 @@ cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
 # The release overlay must compile too: its `plugins` values reach generate_context!.
 TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
   cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+if [[ "$shape" == --workspace ]]; then
+  name="$(awk -F'"' '/^name = /{print $2; exit}' src-tauri/Cargo.toml)"
+  meta="$(cargo metadata --no-deps --format-version 1 --manifest-path "$root/Cargo.toml")"
+  grep -q "\"name\":\"$name\"" <<<"$meta" || { echo "tauri-scaffold-check: cargo metadata in $root does not list $name" >&2; exit 1; }
+  (unset CARGO_TARGET_DIR; bun x tauri build --debug --no-bundle)
+  [[ -x "$root/target/debug/$name" ]] || { echo "tauri-scaffold-check: no binary at $root/target/debug/$name" >&2; exit 1; }
+fi
 if [[ "$runtime" == wry ]]; then
   bun x playwright install chromium >/dev/null
   bun x playwright test e2e/tauri.spec.ts

@@ -1,5 +1,5 @@
 /**
- * `init --profile app --tauri`: a Tauri 3 desktop shell in `src-tauri/` beside the app's Vite config,
+ * `init --profile app --tauri`: a Tauri 3 desktop shell in `src-tauri/` beside the app's Vite config, joined as a member of a Cargo workspace above it,
  * wry by default and CEF behind the `cef` feature. Written once: an existing `src-tauri/` is the
  * app's own, and nothing in it is touched.
  */
@@ -8,16 +8,18 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 
 import { packageManager } from '../package-manager'
-import { resolveAppDir } from '../project'
+import { findRepoRoot, resolveAppDir } from '../project'
 import { VITE_CONFIGS } from '../router-wiring'
-import { addScript, appName, say } from './steps'
+import { readIfExists } from '../source-text'
+import { addScript, appName, say, writeText } from './steps'
 import type { Ctx } from './steps'
 import { NATIVE, ownsTauri } from './tauri-target'
 import type { Native } from './tauri-target'
@@ -148,6 +150,224 @@ function slug(name: string): string {
   return /^[a-z]/.test(clean) ? clean : `app-${clean}`.replace(/-$/, '')
 }
 
+/** A table of a TOML text: `[name]` up to the next table header, with its offsets in the text. */
+type Table = { start: number; end: number; body: string }
+
+function table(text: string, name: string): Table | null {
+  const head = new RegExp('^\\[' + name.replaceAll('.', '\\.') + '\\][ \\t]*$', 'm').exec(text)
+  if (head === null) return null
+  const start = head.index + head[0].length
+  const next = /^[ \t]*\[/m.exec(text.slice(start))
+  const end = next === null ? text.length : start + next.index
+  return { start, end, body: text.slice(start, end) }
+}
+
+/** Whether a Cargo `members` entry, a path or a glob (`*` within a segment, `**` across them), names `path`. */
+function covers(entry: string, path: string): boolean {
+  const pattern = entry
+    .replace(/^\.\//, '')
+    .replace(/\/+$/, '')
+    .replace(/[.+^$(){}|[\]\\?]/g, '\\$&')
+    .replaceAll('**', '\u0000')
+    .replaceAll('*', '[^/]*')
+    .replaceAll('\u0000', '.*')
+  return new RegExp('^' + pattern + '$').test(path)
+}
+
+type Membership = { status: 'covered' } | { status: 'add'; manifest: string } | { status: 'todo' }
+
+const MEMBER_LIST = /^\s*(?:(?:"[^"]*"|'[^']*')\s*,\s*)*(?:"[^"]*"|'[^']*')?\s*$/
+const MEMBERS = /^members\s*=\s*\[([^\]]*)\]/m
+
+/** Where the crate's path stands in the workspace's `members`: covered, added to the text, or a line for the to-do list. */
+function membership(manifest: string, path: string): Membership {
+  const span = table(manifest, 'workspace')
+  const found = span === null ? null : MEMBERS.exec(span.body)
+  if (span === null || found === null || !MEMBER_LIST.test(found[1] ?? ''))
+    return { status: 'todo' }
+  const entries = [...(found[1] ?? '').matchAll(/"([^"]*)"|'([^']*)'/g)].map(
+    (m) => m[1] ?? m[2] ?? '',
+  )
+  if (entries.some((entry) => covers(entry, path))) return { status: 'covered' }
+  const quoted = [...entries, path].map((entry) => '"' + entry + '"')
+  const block = found[0].includes('\n')
+    ? 'members = [\n' + quoted.map((entry) => '    ' + entry + ',\n').join('') + ']'
+    : 'members = [' + quoted.join(', ') + ']'
+  const at = span.start + found.index
+  return {
+    status: 'add',
+    manifest: manifest.slice(0, at) + block + manifest.slice(at + found[0].length),
+  }
+}
+
+type Workspace = { dir: string; manifest: string }
+
+/** The nearest Cargo workspace from the app's directory up to the repo root, the app's own directory included. */
+function workspaceAbove(appDir: string): Workspace | null {
+  const top = findRepoRoot(appDir)
+  if (!existsSync(join(top, '.git'))) return null
+  for (let at = appDir; ; at = dirname(at)) {
+    const manifest = readIfExists(join(at, 'Cargo.toml'))
+    if (manifest !== null && table(manifest, 'workspace') !== null) return { dir: at, manifest }
+    if (at === top) return null
+  }
+}
+
+type Join = {
+  workspace: Workspace
+  /** The crate's directory from the workspace root, POSIX-separated. */
+  path: string
+  /** The workspace declares `[workspace.lints]`, so the crate inherits it. */
+  lints: boolean
+  membership: Membership
+}
+
+/** True when a `[workspace.lints…]` section sets unsafe_code to forbid or deny: as a table, in an inline `rust` table or as a dotted key. */
+function forbidsUnsafe(manifest: string): boolean {
+  let inLints = false
+  for (const raw of manifest.split('\n')) {
+    const line = (raw.split('#')[0] ?? '').trim()
+    const header = /^\[([^\]]*)\]$/.exec(line)
+    if (header) {
+      inLints = /^workspace\.lints(\.|$)/.test(header[1] ?? '')
+      continue
+    }
+    if (inLints && /unsafe_code/.test(line) && /\b(forbid|deny)\b/.test(line)) return true
+  }
+  return false
+}
+
+/** The join the crate takes in a Cargo workspace above it, null when there is none, or the problem that stops the run before a write. */
+function planJoin(appDir: string, chosen: readonly Native[]): Join | { problem: string } | null {
+  const workspace = workspaceAbove(appDir)
+  if (workspace === null) return null
+  const unsafe = chosen.filter((name) => name === 'share' || name === 'quicklook')
+  if (forbidsUnsafe(workspace.manifest) && unsafe.length > 0) {
+    return {
+      problem:
+        'the Cargo workspace at ' +
+        workspace.dir +
+        ' forbids or denies unsafe_code in its [workspace.lints], and --native ' +
+        unsafe.join(' and ') +
+        ' is written with unsafe blocks: drop it from --native, or lift unsafe_code in that workspace',
+    }
+  }
+  const path = relative(workspace.dir, join(appDir, 'src-tauri')).split(sep).join('/')
+  return {
+    workspace,
+    path,
+    lints: /^\[workspace\.lints(?:\.[^\]]*)?\]/m.test(workspace.manifest),
+    membership: membership(workspace.manifest, path),
+  }
+}
+
+/** The crate's own table block for the template: its own `[workspace]` standalone, or the inherited lints as a member. */
+function workspaceBlock(plan: Join | null): string {
+  if (plan === null) {
+    return '# Its own workspace, so a Cargo workspace above the app never adopts it.\n[workspace]\n\n'
+  }
+  if (!plan.lints) return ''
+  return '# The Cargo workspace above the app owns the lock, the target and the lints.\n[lints]\nworkspace = true\n\n'
+}
+
+/** The `cargo metadata` manifest paths, or null when the output is not that JSON. */
+function listedManifests(stdout: string): string[] | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(stdout)
+  } catch {
+    return null
+  }
+  if (typeof parsed !== 'object' || parsed === null || !('packages' in parsed)) return null
+  if (!Array.isArray(parsed.packages)) return null
+  return parsed.packages.flatMap((pkg: unknown) =>
+    typeof pkg === 'object' &&
+    pkg !== null &&
+    'manifest_path' in pkg &&
+    typeof pkg.manifest_path === 'string'
+      ? [pkg.manifest_path]
+      : [],
+  )
+}
+
+/** After the crate is written: its members line, then cargo's own list of the workspace members. */
+function joinWorkspace(ctx: Ctx, appDir: string, plan: Join): void {
+  const crateManifest = join(appDir, 'src-tauri', 'Cargo.toml')
+  if (!existsSync(crateManifest)) {
+    ctx.problems.push(
+      relative(ctx.root, crateManifest) +
+        ' is missing, so the crate cannot join the Cargo workspace at ' +
+        plan.workspace.dir,
+    )
+    return
+  }
+  if (table(readFileSync(crateManifest, 'utf8'), 'workspace') !== null) {
+    ctx.todo.push(
+      relative(ctx.root, crateManifest) +
+        ' declares its own [workspace]: remove that table to join the Cargo workspace at ' +
+        plan.workspace.dir,
+    )
+    return
+  }
+  const manifest = resolve(plan.workspace.dir, 'Cargo.toml')
+  const shown = relative(ctx.root, manifest)
+  const { membership: members } = plan
+  if (members.status === 'add') {
+    writeText(ctx.root, shown, members.manifest)
+    say(shown + ': added ' + plan.path + ' to members')
+  }
+  if (members.status === 'todo') ctx.todo.push('add "' + plan.path + '" to members in ' + shown)
+  if (ctx.run === undefined) {
+    ctx.todo.push(
+      'run cargo metadata --no-deps in ' +
+        plan.workspace.dir +
+        ' to check the crate is a member (--no-install)',
+    )
+    return
+  }
+  const run = ctx.cargo(plan.workspace.dir)
+  if (run.status === 'missing') {
+    ctx.todo.push(
+      'cargo is not on the PATH: install Rust, then run cargo metadata --no-deps in ' +
+        plan.workspace.dir +
+        ' to check the crate is a member',
+    )
+    return
+  }
+  if (run.status === 'failed') {
+    ctx.problems.push('cargo metadata failed in ' + plan.workspace.dir + ': ' + run.text)
+    return
+  }
+  const listed = listedManifests(run.stdout)
+  if (listed === null) {
+    ctx.problems.push('cargo metadata in ' + plan.workspace.dir + ' printed no JSON to read')
+    return
+  }
+  const crate = realpathSync(crateManifest)
+  if (listed.some((path) => existsSync(path) && realpathSync(path) === crate)) return
+  // A members line that could not be edited is already a to-do: the crate stays unlisted until it is added.
+  if (members.status !== 'todo') {
+    ctx.problems.push(
+      plan.path +
+        ' is not a member of the Cargo workspace at ' +
+        plan.workspace.dir +
+        ': cargo metadata does not list it',
+    )
+  }
+}
+
+/** The refusal before any write: a Cargo workspace above the app that forbids unsafe_code, for --native share or quicklook. Null when the run goes on. */
+export function tauriRefusal(ctx: Ctx): string | null {
+  if (!ownsTauri(ctx)) return null
+  const app = resolveAppDir(ctx.root)
+  if ('error' in app) return null
+  const plan = planJoin(
+    app.dir,
+    NATIVE.filter((name) => ctx.args.native?.includes(name)),
+  )
+  return plan !== null && 'problem' in plan ? plan.problem : null
+}
+
 export function placeTauri(ctx: Ctx): void {
   if (ctx.args.tauri !== true) return
   const app = resolveAppDir(ctx.root)
@@ -158,12 +378,20 @@ export function placeTauri(ctx: Ctx): void {
       `--tauri writes src-tauri/ beside the app's vite.config, and ${app.rel || '.'} has none`,
     )
   }
-  if (!ownsTauri(ctx)) return say(`${rel}: already there, kept as it is`)
   const manager = packageManager(ctx.root)
   const port = `${manager === 'npm' ? '-- ' : ''}--port 5173 --strictPort`
   const chosen = NATIVE.filter((name) => ctx.args.native?.includes(name))
+  const plan = planJoin(app.dir, chosen)
+  if (!ownsTauri(ctx)) {
+    say(`${rel}: already there, kept as it is`)
+    if (plan !== null && 'problem' in plan) return void ctx.todo.push(plan.problem)
+    if (plan !== null) joinWorkspace(ctx, app.dir, plan)
+    return
+  }
+  if (plan !== null && 'problem' in plan) return void ctx.problems.push(plan.problem)
   const values: Readonly<Record<string, string>> = {
     ...nativeValues(chosen),
+    '__WORKSPACE__\n': workspaceBlock(plan),
     __NAME__: slug(appName(app.dir)),
     __DEV__: `${manager} run dev ${port}`,
     __BUILD__: `${manager} run build`,
@@ -200,4 +428,5 @@ export function placeTauri(ctx: Ctx): void {
   }
   renameSync(staging, dir)
   say(`${rel}: the Tauri 3 desktop shell (wry; CEF with the :cef scripts)`)
+  if (plan !== null) joinWorkspace(ctx, app.dir, plan)
 }

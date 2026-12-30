@@ -31,7 +31,7 @@ import { collectWorkspacePackages, findRepoRoot, readBasaltConfig, resolveAppDir
 import { ROUTER_PLUGIN_OPTIONS } from '../route-tree'
 import { VITE_CONFIGS } from '../router-wiring'
 import { ownsTauri, TAURI_API, TAURI_CLI } from './tauri-target'
-import type { Native } from './tauri-target'
+import type { CargoPort, Native } from './tauri-target'
 import { isSiblingApp, peerHome, unplacedPeers } from '../resolver'
 import { sync } from '../sync'
 import { claimPrefix } from '../sync/sibling'
@@ -91,6 +91,8 @@ export type Ctx = {
   /** The install root: the git or workspace root. */
   root: string
   args: Args
+  /** Runs `cargo metadata` in a Cargo workspace `--tauri` joins. */
+  cargo: CargoPort
   pkgRoot: string
   /** Absent under `--no-install`: the command is printed, not run. */
   run: Runner | undefined

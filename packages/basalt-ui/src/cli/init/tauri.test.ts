@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import { init } from './index'
+import type { CargoPort } from './tauri-target'
 import { TAURI_API, TAURI_CLI } from './tauri-target'
 
 const repos: string[] = []
@@ -54,9 +55,15 @@ function snapshot(dir: string): Record<string, string> {
   return files
 }
 
+/** A cargo nobody asked for: a call from a case that expects none fails the step, so the case says so. */
+const unexpectedCargo: CargoPort = () => {
+  throw new Error('cargo was not expected')
+}
+
 async function runInit(
   argv: string[],
   dir: string,
+  cargo: CargoPort = unexpectedCargo,
 ): Promise<{ code: number; log: string; commands: string[][] }> {
   const saved = { log: console.log, error: console.error }
   const commands: string[][] = []
@@ -72,6 +79,7 @@ async function runInit(
       doctor: async () => 0,
       routeTree: async () => null,
       bunVersion: '1.4.5',
+      cargo,
     })
     return { code, log, commands }
   } finally {
@@ -82,6 +90,173 @@ async function runInit(
 
 const ARGS = ['--profile', 'app', '--root', 'src', '--tauri']
 const NATIVE = [...ARGS, '--native', 'share,keychain,quicklook']
+
+/** A repo that is a Cargo and Bun workspace at once, the app in apps/desktop. */
+function workspace(root: Record<string, string>): string {
+  const dir = mkdtempSync(resolve(tmpdir(), 'basalt-tauri-ws-'))
+  repos.push(dir)
+  mkdirSync(join(dir, '.git'))
+  put(dir, 'package.json', JSON.stringify({ name: 'desk', private: true, workspaces: ['apps/*'] }))
+  put(dir, 'bun.lock', '')
+  put(
+    dir,
+    'apps/desktop/package.json',
+    JSON.stringify({
+      name: '@me/desktop',
+      dependencies: { 'basalt-ui': '^3.0.0' },
+      scripts: { dev: 'vite' },
+    }),
+  )
+  put(dir, 'apps/desktop/vite.config.ts', 'export default {}\n')
+  put(dir, 'apps/desktop/index.html', '<!doctype html>\n')
+  for (const [path, content] of Object.entries(root)) put(dir, path, content)
+  return dir
+}
+
+const DESKTOP = ['--profile', 'app', '--root', 'apps/desktop/src', '--tauri']
+const CRATE_PATH = 'apps/desktop/src-tauri'
+
+/** A cargo that lists a manifest for each path, joined to the workspace root it is run in. */
+const listing =
+  (...paths: string[]): CargoPort =>
+  (dir) => ({
+    status: 'ok',
+    stdout: JSON.stringify({ packages: paths.map((path) => ({ manifest_path: join(dir, path) })) }),
+  })
+
+describe('init --tauri in a Cargo workspace above the app', () => {
+  it('joins the workspace as a member, with no workspace of its own', async () => {
+    const dir = workspace({ 'Cargo.toml': '[workspace]\nmembers = ["tools/*"]\nresolver = "3"\n' })
+    const { code, log } = await runInit(DESKTOP, dir, listing(CRATE_PATH + '/Cargo.toml'))
+    expect(log).not.toContain('✖')
+    expect(code).toBe(0)
+    expect(read(dir, 'Cargo.toml')).toContain('members = ["tools/*", "apps/desktop/src-tauri"]')
+    const crate = read(dir, CRATE_PATH + '/Cargo.toml')
+    expect(crate).not.toContain('[workspace]')
+    expect(crate).not.toContain('[lints]')
+  })
+
+  it('gives the crate its own workspace when no Cargo workspace sits above the app', async () => {
+    const dir = workspace({})
+    expect((await runInit(DESKTOP, dir)).code).toBe(0)
+    const crate = read(dir, CRATE_PATH + '/Cargo.toml')
+    expect(crate).toContain('[workspace]')
+    expect(crate).not.toContain('[lints]')
+  })
+
+  it('inherits the lints of a workspace that declares them', async () => {
+    const dir = workspace({
+      'Cargo.toml':
+        '[workspace]\nmembers = ["apps/**"]\n\n[workspace.lints.rust]\nunused_imports = "warn"\n',
+    })
+    expect((await runInit(DESKTOP, dir, listing(CRATE_PATH + '/Cargo.toml'))).code).toBe(0)
+    expect(read(dir, CRATE_PATH + '/Cargo.toml')).toContain('[lints]\nworkspace = true\n')
+    expect(read(dir, 'Cargo.toml')).toContain('members = ["apps/**"]')
+  })
+
+  it('prints the line to add when members is not a plain list, and leaves the workspace as it is', async () => {
+    const manifest = '[workspace]\nmembers = [\n  # the tools\n  "tools/*",\n]\n'
+    const dir = workspace({ 'Cargo.toml': manifest })
+    const { code, log } = await runInit(DESKTOP, dir, listing())
+    expect(code).toBe(0)
+    expect(log).toContain('to do: add "' + CRATE_PATH + '" to members in Cargo.toml')
+    expect(read(dir, 'Cargo.toml')).toBe(manifest)
+  })
+
+  for (const [label, manifest] of [
+    ['a table', '[workspace]\nmembers = []\n\n[workspace.lints.rust]\nunsafe_code = "forbid"\n'],
+    [
+      'an inline table',
+      '[workspace]\nmembers = []\n\n[workspace.lints.rust]\nunsafe_code = { level = "forbid", priority = -1 }\n',
+    ],
+    [
+      'an inline rust table',
+      '[workspace]\nmembers = []\n\n[workspace.lints]\nrust = { unsafe_code = "forbid" }\n',
+    ],
+    [
+      'a dotted key',
+      '[workspace]\nmembers = []\n\n[workspace.lints]\nrust.unsafe_code = "forbid"\n',
+    ],
+    ['a deny', '[workspace]\nmembers = []\n\n[workspace.lints.rust]\nunsafe_code = "deny"\n'],
+  ] as const) {
+    it(`refuses share when the workspace sets unsafe_code to forbid or deny, as ${label}, before the shell is written`, async () => {
+      const dir = workspace({ 'Cargo.toml': manifest })
+      const before = snapshot(dir)
+      const { code, log } = await runInit([...DESKTOP, '--native', 'share'], dir)
+      expect(code).toBe(1)
+      expect(log).toContain('unsafe_code')
+      expect(snapshot(dir)).toEqual(before)
+    })
+  }
+
+  it('fails when cargo metadata does not list the crate it was joined to', async () => {
+    const dir = workspace({ 'Cargo.toml': '[workspace]\nmembers = ["apps/*"]\n' })
+    const { code, log } = await runInit(DESKTOP, dir, listing())
+    expect(code).toBe(1)
+    expect(log).toContain(CRATE_PATH + ' is not a member')
+  })
+
+  it('prints a to-do, not a pass, when cargo is not installed', async () => {
+    const dir = workspace({ 'Cargo.toml': '[workspace]\nmembers = ["apps/*"]\n' })
+    const { code, log } = await runInit(DESKTOP, dir, () => ({ status: 'missing' }))
+    expect(code).toBe(0)
+    expect(log).toContain('to do: cargo is not on the PATH')
+  })
+
+  it('changes nothing on a second run', async () => {
+    const dir = workspace({ 'Cargo.toml': '[workspace]\nmembers = []\n' })
+    await runInit(DESKTOP, dir, listing(CRATE_PATH + '/Cargo.toml'))
+    const before = snapshot(dir)
+    expect((await runInit(DESKTOP, dir, listing(CRATE_PATH + '/Cargo.toml'))).code).toBe(0)
+    expect(snapshot(dir)).toEqual(before)
+  })
+
+  it('prints the to-do again on a second run, while the crate is not a member', async () => {
+    const dir = workspace({
+      'Cargo.toml': '[workspace]\nmembers = [\n  # the tools\n  "tools/*",\n]\n',
+    })
+    await runInit(DESKTOP, dir, listing())
+    const { code, log } = await runInit(DESKTOP, dir, listing())
+    expect(code).toBe(0)
+    expect(log).toContain('to do: add "' + CRATE_PATH + '" to members in Cargo.toml')
+  })
+
+  it('does not join a kept src-tauri/ that has no Cargo.toml, and leaves the workspace as it is', async () => {
+    const manifest = '[workspace]\nmembers = ["tools/*"]\n'
+    const dir = workspace({ 'Cargo.toml': manifest, [CRATE_PATH + '/tauri.conf.json']: '{}\n' })
+    const { code, log } = await runInit(DESKTOP, dir, listing())
+    expect(code).toBe(1)
+    expect(log).toContain(CRATE_PATH + '/Cargo.toml is missing')
+    expect(read(dir, 'Cargo.toml')).toBe(manifest)
+  })
+
+  it('does not join a kept src-tauri/ that declares its own workspace, and leaves the outer one as it is', async () => {
+    const manifest = '[workspace]\nmembers = ["tools/*"]\n'
+    const dir = workspace({
+      'Cargo.toml': manifest,
+      [CRATE_PATH + '/Cargo.toml']: '[workspace]\n\n[package]\nname = "desk"\n',
+    })
+    const { code, log } = await runInit(DESKTOP, dir, listing(CRATE_PATH + '/Cargo.toml'))
+    expect(code).toBe(0)
+    expect(log).toContain('declares its own [workspace]')
+    expect(read(dir, 'Cargo.toml')).toBe(manifest)
+  })
+
+  it('keeps a src-tauri/ the run leaves alone when the workspace forbids unsafe_code', async () => {
+    const dir = workspace({
+      'Cargo.toml': '[workspace]\nmembers = []\n\n[workspace.lints.rust]\nunsafe_code = "forbid"\n',
+      [CRATE_PATH + '/Cargo.toml']: '[package]\nname = "desk"\n',
+    })
+    const { code, log } = await runInit(
+      [...DESKTOP, '--native', 'share'],
+      dir,
+      listing(CRATE_PATH + '/Cargo.toml'),
+    )
+    expect(code).toBe(0)
+    expect(log).not.toContain('Nothing was written')
+    expect(read(dir, CRATE_PATH + '/Cargo.toml')).toBe('[package]\nname = "desk"\n')
+  })
+})
 
 describe('init --tauri', () => {
   it('writes src-tauri/, the CLI pin and the scripts', async () => {

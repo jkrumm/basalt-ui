@@ -4,8 +4,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
-# Its own workspace, so a Cargo workspace above the app never adopts it.
-[workspace]
+__WORKSPACE__
 
 [features]
 default = ["wry"]
