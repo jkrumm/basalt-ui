@@ -1,11 +1,15 @@
 [
-  "SLOTS",
+  "checkState",
+  "defineStates",
   "expectCatalog",
   "expectShellInvariants",
   "installDomShims",
   "pseudoBasaltMessages",
   "pseudoMessages",
   "quality",
+  "serveStates",
   "settled",
-  "ux"
+  "SLOTS",
+  "ux",
+  "writeStateIndex"
 ]

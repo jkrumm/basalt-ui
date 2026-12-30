@@ -18,7 +18,7 @@ answer gets 501 and is recorded.
 
 ```ts
 serveStates<TPage = unknown>(options: ServeStatesOptions<TPage>): Promise<StateServer<TPage>>
-  dist: string  // The built app: files are served from here, any other path gets its `index.html`
+  dist: string  // The built app: files are served from here, any other route gets its `index.html` and a missing asset a 404
   states: ScreenStates<TPage>
   port?: number  // Default 0: a free port
   eventsPath?: string  // Where the app listens for server-sent events

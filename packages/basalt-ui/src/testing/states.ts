@@ -36,7 +36,7 @@ export interface ScreenState<TPage = unknown> {
 export type ScreenStates<TPage = unknown> = Record<string, ScreenState<TPage>>
 
 export interface ServeStatesOptions<TPage = unknown> {
-  /** The built app: files are served from here, any other path gets its `index.html`. */
+  /** The built app: files are served from here, any other route gets its `index.html` and a missing asset a 404. */
   dist: string
   states: ScreenStates<TPage>
   /** Default 0: a free port. */
@@ -61,24 +61,6 @@ export interface StateServer<TPage = unknown> {
 }
 
 const COOKIE = 'basalt-lab'
-
-const TYPES: Record<string, string> = {
-  '.css': 'text/css',
-  '.gif': 'image/gif',
-  '.html': 'text/html; charset=utf-8',
-  '.ico': 'image/x-icon',
-  '.jpg': 'image/jpeg',
-  '.js': 'text/javascript',
-  '.json': 'application/json',
-  '.mjs': 'text/javascript',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.wasm': 'application/wasm',
-  '.webmanifest': 'application/manifest+json',
-  '.webp': 'image/webp',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-}
 
 /**
  * Names the screens of an app as data: route, fixed API answers, events and an optional open step.
@@ -152,30 +134,33 @@ export async function serveStates<TPage = unknown>(
   options: ServeStatesOptions<TPage>,
 ): Promise<StateServer<TPage>> {
   const { states, port = 0, eventsPath = '/api/events' } = options
-  const [{ createServer }, { readFile }, path] = await Promise.all([
+  // the static host of `basalt-ui shot`, loaded here because it imports Node modules at its top
+  const [{ createServer }, { readFile }, path, { distFile, MIME }] = await Promise.all([
     import('node:http'),
     import('node:fs/promises'),
     import('node:path'),
+    import('../cli/shot/serve'),
   ])
   const dist = path.resolve(options.dist)
   const unanswered: UnansweredRequest[] = []
   const known = (name: string | null): name is string =>
     name !== null && Object.hasOwn(states, name)
 
-  async function sendFile(response: ServerResponse, pathname: string): Promise<void> {
-    const wanted = path.resolve(dist, `.${decodeURIComponent(pathname)}`)
-    let file = wanted.startsWith(dist + path.sep) ? wanted : path.join(dist, 'index.html')
-    let content: Uint8Array
-    try {
-      content = await readFile(file)
-    } catch (error) {
-      const code = (error as NodeJS.ErrnoException).code
-      if (code !== 'ENOENT' && code !== 'EISDIR' && code !== 'ENOTDIR') throw error
-      file = path.join(dist, 'index.html')
-      content = await readFile(file)
+  async function sendFile(
+    request: IncomingMessage,
+    response: ServerResponse,
+    pathname: string,
+  ): Promise<void> {
+    const navigation = request.headers.accept?.includes('text/html') ?? false
+    const file = distFile(dist, pathname, true, navigation)
+    if (file === null) {
+      response.writeHead(404).end()
+      return
     }
-    const type = TYPES[path.extname(file)] ?? 'application/octet-stream'
-    response.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(content)
+    const type = MIME[path.extname(file)] ?? 'application/octet-stream'
+    response
+      .writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
+      .end(await readFile(file))
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -195,7 +180,7 @@ export async function serveStates<TPage = unknown>(
         'set-cookie',
         `${COOKIE}=${encodeURIComponent(picked)}; Path=/; SameSite=Lax`,
       )
-      await sendFile(response, url.pathname)
+      await sendFile(request, response, url.pathname)
       return
     }
 
@@ -217,7 +202,7 @@ export async function serveStates<TPage = unknown>(
       sendJson(response, 501, { error: `no answer for ${key}` })
       return
     }
-    await sendFile(response, url.pathname)
+    await sendFile(request, response, url.pathname)
   }
 
   const server = createServer((request, response) => {
