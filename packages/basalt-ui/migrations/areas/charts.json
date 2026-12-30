@@ -885,6 +885,17 @@
       "manual": true,
       "note": "a line, area or band chart with no explicit y domain now draws the data's nice extent (padded 10% of the span, rounded to ticks, never across a zero the data does not cross) instead of starting at zero. A chart with a bar, a dot or a custom series on the axis, a fixed domain and a log axis are unchanged",
       "verify": "a screenshot of each line chart whose reading depends on its baseline"
+    },
+    {
+      "id": "charts-slot-line-curve",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/charts#XConfig.end",
+      "to": "curve: 'linear' or 'stepAfter' on every line series of a chart whose x has an end",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "'linear' joins the slot middles (a mean), 'stepAfter' is steps (a count, what a line with no curve drew); the series of such a chart are typed SlotSeries. An x annotated XConfig<D> or CartesianChartProps<D>['x'] no longer compiles beside series: annotate Omit<XConfig<D>, 'end'>, or leave it unannotated",
+      "verify": "tsc"
     }
   ],
   "tokens": {

@@ -10,8 +10,8 @@
  * `series` emits `--basalt-<group>-<key>` per scheme (ramp steps resolve through `rampPair`) and beside it
  * `--basalt-<group>-<key>-ink`, the same hue as text (`seriesInkPair`), `vars`
  * emits `--basalt-<name>` once on `:root`, `fonts` re-points `--basalt-font-sans|head|mono` (the one
- * package names an app may set, and only here: the sheet is generated, so lint never reads it). Keys are written verbatim: an app's existing
- * `--basalt-usage-*` names stay byte-identical. No `.d.ts` is written: a chart reads the pair from
+ * names an app may set, only here: lint never reads the sheet; a `head` also zeroes
+ * `--basalt-font-head-word-space`). Keys are verbatim: `--basalt-usage-*` names stay byte-identical. No `.d.ts` is written: a chart reads the pair from
  * the file itself (`tokens.series.<group>.<key>`), so its keys are typed by the import.
  *
  * Refused (the message names the fix): an emitted name that is a package name, and a `vars` value

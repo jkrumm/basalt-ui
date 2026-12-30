@@ -61,7 +61,15 @@ function Story() {
           data={SLOTS}
           x={x}
           y={Y}
-          series={[{ key: 'atWork', label: 'At work', mark: 'line', y: (s) => s.atWork }]}
+          series={[
+            {
+              key: 'atWork',
+              label: 'At work',
+              mark: 'line',
+              curve: 'stepAfter',
+              y: (s) => s.atWork,
+            },
+          ]}
           events={events}
           cursor={CURSOR}
           tooltip={false}

@@ -7,16 +7,21 @@
  * @neverWhen the values are discrete counts per bucket (use Bars) or the chart is an inline trend (use Sparkline)
  */
 import type { ReactElement } from 'react'
-import type { CartesianChartBase, ChartName, Series } from '../contract'
+import type { CartesianChartCommon, ChartName, Series, SlotSeries, XConfig } from '../contract'
 import { CartesianPlot } from './cartesian'
 
 /** A series of `mark: 'line'`, or a `'band'` between two values the lines bound. */
 export type LineSeries<D> = Extract<Series<D>, { mark: 'line' | 'band' }>
 
-export type LinesProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks'> &
-  ChartName & {
-    series: readonly LineSeries<D>[]
-  }
+export type LinesProps<D> = Omit<CartesianChartCommon<D>, 'marks'> &
+  ChartName &
+  (
+    | { x: XConfig<D> & { end?: undefined }; series: readonly LineSeries<D>[] }
+    | {
+        x: XConfig<D> & { end: (d: D) => string | number | Date }
+        series: readonly Extract<SlotSeries<D>, { mark: 'line' | 'band' }>[]
+      }
+  )
 
 /**
  * `CartesianChart` with the series narrowed to lines: n series, an `area` fade, zones and reference

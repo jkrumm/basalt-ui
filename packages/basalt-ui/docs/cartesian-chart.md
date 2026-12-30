@@ -19,11 +19,9 @@ fields, selection, custom marks, axis titles and y capping are in `cartesian-cha
 ```ts
 CartesianChart<D, X extends number | Date | string = string | number | Date>(props: CartesianChartProps<D, X>): ReactElement
   data: readonly D[]
-  x: XConfig<D, X>
   y?: YConfig
   y2?: Omit<YConfig, "gutter" | "gutterEnd" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   events?: readonly ChartEvent[]  // Dated events on the x axis, see {@link ChartEvent}
-  series: readonly Series<D>[]
   crosshair?: boolean  // The vertical rule under the pointer or a shared cursor
   summary?: string
   table?: boolean
@@ -43,12 +41,14 @@ CartesianChart<D, X extends number | Date | string = string | number | Date>(pro
   renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
   naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to hold them, the legend below it), `'legend'` or `'endLabels'`
   morph?: boolean  // The marks glide for 200 ms instead of jumping when the chart redraws: new data (a filter, a window), a legend toggle, a linked focus or a highlighted entry
+  x: XConfig<D, X> & { end?: undefined; } | XConfig<D, X> & { end: (d: D) => X; }
+  series: readonly Series<D>[] | readonly SlotSeries<D>[]
   label: string
 ```
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`CartesianChartProps`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `CustomMarks`, `FocusSource`, `Series`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, CustomMarks, FocusSource, Series, XConfig, YConfig } from 'basalt-ui/charts'`.
+`CartesianChartProps`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `CustomMarks`, `FocusSource`, `Series`, `SlotSeries`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { CartesianChartProps, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, CustomMarks, FocusSource, Series, SlotSeries, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

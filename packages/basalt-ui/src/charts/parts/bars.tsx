@@ -7,15 +7,28 @@
  * @neverWhen the measure is continuous (use Lines) or the chart is an inline trend (use MiniBars)
  */
 import type { ReactElement } from 'react'
-import type { CartesianChartBase, ChartName, Series, YConfig } from '../contract'
+import type {
+  CartesianChartCommon,
+  ChartName,
+  Series,
+  SlotSeries,
+  XConfig,
+  YConfig,
+} from '../contract'
 import { CartesianPlot } from './cartesian'
 
 /** A series of `mark: 'bar'` or `mark: 'line'` (an overlay). */
 export type BarsSeries<D> = Extract<Series<D>, { mark: 'bar' | 'line' }>
 
-export type BarsProps<D> = Omit<CartesianChartBase<D>, 'series' | 'marks' | 'y' | 'naming'> &
-  ChartName & {
-    series: readonly BarsSeries<D>[]
+export type BarsProps<D> = Omit<CartesianChartCommon<D>, 'marks' | 'y' | 'naming'> &
+  ChartName &
+  (
+    | { x: XConfig<D> & { end?: undefined }; series: readonly BarsSeries<D>[] }
+    | {
+        x: XConfig<D> & { end: (d: D) => string | number | Date }
+        series: readonly Extract<SlotSeries<D>, { mark: 'bar' | 'line' }>[]
+      }
+  ) & {
     /** A bar stands on zero, so `y` takes no `scale`: a log y is a type error here. */
     y?: Omit<YConfig, 'scale'>
     /** Default `'stacked'`. `'normalized'` stacks each x to its share of the total. */

@@ -92,6 +92,7 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-font-han',
   '--basalt-font-head',
   '--basalt-font-head-stretch',
+  '--basalt-font-head-word-space',
   '--basalt-font-mono',
   '--basalt-font-numeral',
   '--basalt-font-sans',

@@ -61,7 +61,8 @@ describe('generateCss', () => {
   })
 
   test('every --basalt-* read in the six files is a table name', () => {
-    const known = new Set(tokenNames())
+    // Beside the table: a hook read with its default, which `tokens:css --extra` sets.
+    const known = new Set([...tokenNames(), '--basalt-font-head-word-space'])
     for (const name of FILES) {
       for (const [, ref] of generated[name].matchAll(/var\((--basalt-[a-z0-9-]+)/g)) {
         expect(known.has(ref!), `${name} reads ${ref}`).toBe(true)
@@ -110,7 +111,9 @@ describe('generateCss', () => {
   test('word-head lifts a heading word space past a quarter of its size', () => {
     // wiring-3.6 measured the word space at 2.3px of 15px (0.153em, tracking included); the utility
     // adds 0.12em, so 0.273em: past the 0.25em floor.
-    expect(generated['tailwind.css']).toContain('@utility word-head {\n  word-spacing: 0.12em;\n}')
+    expect(generated['tailwind.css']).toContain(
+      '@utility word-head {\n  word-spacing: var(--basalt-font-head-word-space, 0.12em);\n}',
+    )
   })
 
   test('fonts declares the Head Digits face over the digit range only', () => {

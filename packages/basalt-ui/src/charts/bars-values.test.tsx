@@ -36,7 +36,9 @@ const bar = (extra: Partial<BarSeries> = {}): BarSeries => ({
   ...extra,
 })
 
-const render = (props: Partial<Omit<BarsProps<Row>, 'label' | 'ariaLabel'>> = {}): string =>
+const render = (
+  props: Partial<Omit<Extract<BarsProps<Row>, { x: { end?: undefined } }>, 'label'>> = {},
+): string =>
   renderToString(
     <Bars<Row>
       label="V"

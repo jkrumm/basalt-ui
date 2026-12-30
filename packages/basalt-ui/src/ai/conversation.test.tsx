@@ -43,6 +43,17 @@ describe('appendedTo', () => {
 })
 
 describe('Conversation', () => {
+  test('names its scroller for scroll restoration, anew at each mount', () => {
+    const ids = [0, 1].map(() => {
+      const view = render(thread([turn(0)]))
+      const id = view.container.querySelector('section')!.getAttribute('data-scroll-restoration-id')
+      view.unmount()
+      return id
+    })
+    expect(ids[0]).toStartWith('ai-conversation-')
+    expect(ids[1]).not.toBe(ids[0])
+  })
+
   test('reads a new reply out once, when it is whole, and neither history nor the own message', () => {
     const first = [turn(0), turn(1)]
     const view = render(thread(first))

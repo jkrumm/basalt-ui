@@ -458,7 +458,8 @@ export type XConfig<D, X extends number | Date | string = number | Date | string
    * its slot (a part hour is as wide as it is long), so lines, areas and bands of the same data stand
    * under each other; their points sit in the middle of the slot, and the readout names its start. A
    * marked `range` is made of whole slots (a `snap` of its own wins). A line or a band is drawn as
-   * steps, one level per slot, never a soft curve (only `curve: 'linear'` joins the middles). A
+   * steps, one level per slot, never a soft curve. A line names which it is ({@link SlotSeries}):
+   * `curve: 'linear'` joins the middles (a mean), `curve: 'stepAfter'` is steps (a count). A
    * stepped line takes its stroke, `dash`, `weight`, `gaps` and a plain `area`; `colorBy`,
    * `getMarker`, `extremes` and `area: 'zones'` need `curve: 'linear'`. A slot axis names its lines
    * in the legend, never at their ends. A bar
@@ -467,6 +468,7 @@ export type XConfig<D, X extends number | Date | string = number | Date | string
    *
    * @example
    * x={{ value: (d) => d.from, end: (d) => d.to }}
+   * series={[{ mark: 'line', curve: 'stepAfter', key: 'jobs', label: 'Jobs', y: (d) => d.jobs }]}
    */
   end?: ((d: D) => X) | undefined
   /** Writes the hover readout, the tooltip title and the x tick labels (unless `tickFormat` is set). */
@@ -487,6 +489,14 @@ export type XConfig<D, X extends number | Date | string = number | Date | string
    */
   ticks?: number | readonly (number | Date | string)[]
 }
+
+/**
+ * A series of a slot axis (`x.end`): a line says what its number is. A mean joins the middles of the
+ * slots (`curve: 'linear'`), a count is steps, one level per slot (`curve: 'stepAfter'`).
+ */
+export type SlotSeries<D> =
+  | Exclude<Series<D>, { mark: 'line' }>
+  | (Extract<Series<D>, { mark: 'line' }> & { curve: 'linear' | 'stepAfter' })
 
 export type YConfig = {
   /**
@@ -638,9 +648,25 @@ export type ChartMark = ChartMarks[number]
 /** The accessible name of a chart, required: `label`. */
 export type ChartName = { label: string }
 
-export type CartesianChartBase<D, X extends number | Date | string = number | Date | string> = {
+/**
+ * The x and its series: with `x.end` the series are {@link SlotSeries}, so a line names its curve.
+ */
+export type CartesianAxisSeries<D, X extends number | Date | string = number | Date | string> =
+  | { x: XConfig<D, X> & { end?: undefined }; series: readonly Series<D>[] }
+  | { x: XConfig<D, X> & { end: (d: D) => X }; series: readonly SlotSeries<D>[] }
+
+/**
+ * The props as the plot draws them, past the public either-or of {@link CartesianAxisSeries}: any x
+ * with any series. The kit's own parts hand these on; an app writes {@link CartesianChartProps}.
+ */
+export type CartesianChartBase<
+  D,
+  X extends number | Date | string = number | Date | string,
+> = CartesianChartCommon<D, X> & { x: XConfig<D, X>; series: readonly Series<D>[] }
+
+/** Every prop of `CartesianChart` but `x` and `series`, which go together ({@link CartesianAxisSeries}). */
+export type CartesianChartCommon<D, X extends number | Date | string = number | Date | string> = {
   data: readonly D[]
-  x: XConfig<D, X>
   y?: YConfig
   /**
    * The right axis, which the series with `axis: 'right'` are measured against: its own domain,
@@ -650,7 +676,6 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
   y2?: Omit<YConfig, 'gutter' | 'gutterEnd' | 'side'> | undefined
   /** Dated events on the x axis, see {@link ChartEvent}. */
   events?: readonly ChartEvent[] | undefined
-  series: readonly Series<D>[]
   /**
    * The vertical rule under the pointer or a shared cursor. Default: on, except where the chart
    * holds bars (their hover is the bar). Set `true` on a bar chart that stands over other parts on
@@ -722,7 +747,7 @@ export type CartesianChartBase<D, X extends number | Date | string = number | Da
 export type CartesianChartProps<
   D,
   X extends number | Date | string = number | Date | string,
-> = CartesianChartBase<D, X> & ChartName
+> = CartesianChartCommon<D, X> & CartesianAxisSeries<D, X> & ChartName
 
 // ---- Sparkline and MiniBars ---------------------------------------------------------------
 

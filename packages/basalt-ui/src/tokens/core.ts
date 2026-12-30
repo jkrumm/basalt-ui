@@ -793,7 +793,8 @@ const FONT_VAR_NAMES = {
  * Build the `--basalt-font-*` declarations for a resolved `basaltFonts` config, on `:root:root` so an
  * app's own faces also win over `BasaltFonts.astro`'s `html:root` mapping —
  * only for the keys the consumer actually set; an
- * omitted key keeps the shipped `tokens.css` fallback chain untouched. Empty string when `fonts` is
+ * omitted key keeps the shipped `tokens.css` fallback chain untouched; a `head` also zeroes
+ * `--basalt-font-head-word-space`. Empty string when `fonts` is
  * absent or every key is omitted, so callers can unconditionally concatenate the result. Internal
  * (not on the `basalt-ui/tokens` barrel).
  */
@@ -813,6 +814,8 @@ export function buildFontsCss(fonts: BasaltFontsConfig | undefined): string {
       }
       return `  ${FONT_VAR_NAMES[key]}: ${value};`
     })
+  // `word-head` widens the word space for the shipped head face alone.
+  if (fonts.head !== undefined) decls.push('  --basalt-font-head-word-space: 0em;')
   if (decls.length === 0) return ''
   return `:root:root {\n${decls.join('\n')}\n}`
 }

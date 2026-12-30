@@ -50,7 +50,9 @@ describe('routerDefaults().options', () => {
       defaultPendingMinMs: 300,
       defaultStructuralSharing: true,
       scrollRestoration: true,
-      scrollToTopSelectors: ['[data-scroll-restoration-id]'],
+      scrollToTopSelectors: [
+        '[data-scroll-restoration-id]:not([data-scroll-restoration-id^="ai-conversation-"])',
+      ],
     })
   })
 

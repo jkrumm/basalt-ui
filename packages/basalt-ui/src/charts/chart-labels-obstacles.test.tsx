@@ -11,7 +11,7 @@ import { chartLabels } from './chart-labels'
 import type { ChartLabel, LabelBox } from './chart-labels'
 import { hostObstacles } from './label-obstacles'
 import { CartesianChart, CartesianPlot } from './parts/cartesian'
-import type { CartesianChartBase, CartesianChartProps, ChartPlot } from './contract'
+import type { CartesianChartCommon, CartesianChartProps, ChartPlot } from './contract'
 
 let root: ReturnType<typeof createRoot> | undefined
 afterEach(() => {
@@ -80,7 +80,7 @@ const place = (plot: Framed, labels: readonly ChartLabel[]) =>
   chartLabels.place(labels, { width: plot.plotWidth, height: plot.plotHeight })
 
 const barChart =
-  (extra: Partial<CartesianChartBase<Bar>> = {}) =>
+  (extra: Partial<CartesianChartCommon<Bar>> = {}) =>
   (marks: NonNullable<CartesianChartProps<Bar>['marks']>) => (
     <CartesianChart<Bar>
       label="Bars"
@@ -155,7 +155,7 @@ type Pt = { t: number; a: number; b: number }
 const POINTS: readonly Pt[] = [0, 1, 2, 3, 4].map((t) => ({ t, a: t * 20, b: 80 - t * 10 }))
 
 const lineChart =
-  (extra: Partial<CartesianChartBase<Pt>> = {}) =>
+  (extra: Partial<CartesianChartCommon<Pt>> = {}) =>
   (marks: NonNullable<CartesianChartProps<Pt>['marks']>) => (
     <CartesianChart<Pt>
       label="Lines"

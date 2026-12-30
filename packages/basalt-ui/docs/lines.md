@@ -17,7 +17,6 @@ lines, and names at the line ends or in the legend (`naming`).
 
 ```ts
 Lines<D>(props: LinesProps<D>): ReactElement
-  x: XConfig<D, string | number | Date>
   y?: YConfig
   y2?: Omit<YConfig, "gutter" | "gutterEnd" | "side">  // The right axis, which the series with `axis: 'right'` are measured against: its own domain, format, title and `scale: 'log'` (a price over years beside a 0 to 100 score)
   renderer?: "auto" | "svg" | "canvas"  // Where the marks that are one node per datum paint: dots, bar bodies and a custom series' marks
@@ -41,12 +40,13 @@ Lines<D>(props: LinesProps<D>): ReactElement
   naming?: "auto" | "legend" | "endLabels"  // Who names the lines: `'auto'` (default: end labels from the wide class on a chart tall enough to hold them, the legend below it), `'legend'` or `'endLabels'`
   morph?: boolean  // The marks glide for 200 ms instead of jumping when the chart redraws: new data (a filter, a window), a legend toggle, a linked focus or a highlighted entry
   label: string
-  series: readonly LineSeries<D>[]
+  x: XConfig<D> & { end?: undefined; } | XConfig<D> & { end: (d: D) => string | number | Date; }
+  series: readonly LineSeries<D>[] | readonly ((SeriesBase<D> & BandSeries<D>) | (SeriesBase<D> & Y<D> & { mark: "line"; curve?: CurveName; dash?: boolean; area?: "fade" | "zones"; behind?: boolean; weight?: "quiet" | "strong"; gaps?: "connect"; parent?: string; colorBy?: ColorBy<D>; extremes?: boolean; } & { curve: "linear" | "stepAfter"; }))[]
 ```
 
 `Phase`, `QueryStateLike` import from `basalt-ui/cards`: `import type { Phase, QueryStateLike } from 'basalt-ui/cards'`.
 
-`ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `FocusSource`, `LineSeries`, `LinesProps`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, FocusSource, LineSeries, LinesProps, XConfig, YConfig } from 'basalt-ui/charts'`.
+`BandSeries`, `ChartEvent`, `ChartRange`, `ChartRefLine`, `ChartSelection`, `ChartTooltipConfig`, `ChartZone`, `ChartZoomTarget`, `ColorBy`, `CurveName`, `FocusSource`, `LineSeries`, `LinesProps`, `SeriesBase`, `XConfig`, `YConfig` import from `basalt-ui/charts`: `import type { BandSeries, ChartEvent, ChartRange, ChartRefLine, ChartSelection, ChartTooltipConfig, ChartZone, ChartZoomTarget, ColorBy, CurveName, FocusSource, LineSeries, LinesProps, SeriesBase, XConfig, YConfig } from 'basalt-ui/charts'`.
 
 ## Example
 

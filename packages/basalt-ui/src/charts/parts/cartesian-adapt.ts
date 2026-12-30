@@ -4,7 +4,8 @@
  * `ChartSeries`, so this module is the only place the two vocabularies meet.
  */
 import type {
-  CartesianChartProps,
+  CartesianChartBase,
+  ChartName,
   ChartEvent,
   ChartRefLine,
   ChartTooltipConfig,
@@ -301,7 +302,7 @@ export const eventRule = (e: ChartEvent): XRefLine => ({
 
 /** `phase` and `empty` onto the three "nothing to draw" states the placeholders render. */
 export function toChartState(
-  phase: CartesianChartProps<unknown>['phase'],
+  phase: CartesianChartBase<unknown>['phase'],
   empty?: Empty | null,
 ): ChartState | undefined {
   const resolved = resolveFrame({ phase, empty })
@@ -356,7 +357,7 @@ const asXDomain = (d: NonNullable<XConfig<unknown>['domain']>): readonly [ChartX
 
 /** The v3 props as the engine-side spec, before the seams run. */
 export function toEngineSpec<D>(
-  props: CartesianChartProps<D>,
+  props: CartesianChartBase<D> & ChartName,
   series: readonly Series<D>[] = props.series,
   /** Which events are drawn as marks over the plot, so they draw no rule. */
   marked: (e: ChartEvent) => boolean = () => false,
@@ -406,7 +407,7 @@ export function toEngineSpec<D>(
 export function customPlot<D>(
   plot: PlotContext<D, ChartX>,
   byKey: ReadonlyMap<string, Series<D>>,
-): Parameters<NonNullable<CartesianChartProps<D>['marks']>>[0] {
+): Parameters<NonNullable<CartesianChartBase<D>['marks']>>[0] {
   return {
     data: plot.data,
     rows: (key) => plot.rows(key).map((r) => r.datum),
