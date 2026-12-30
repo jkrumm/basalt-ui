@@ -131,7 +131,7 @@ function RootLayout() {
     railListState.get,
     railListState.get,
   )
-  const railBlocks = railList ? { blocks: [railListBlock(listState)] } : {}
+  const railBlocks = railList ? { blocks: [railListBlock(listState)], railDefaultWidth: 280 } : {}
   const [paletteOpen, setPaletteOpen] = useState(false)
   // a page that shows how the palette presents itself asks the one palette to open
   useEffect(() => onPaletteRequest(() => setPaletteOpen(true)), [])

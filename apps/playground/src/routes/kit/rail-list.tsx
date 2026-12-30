@@ -37,8 +37,8 @@ function RailListPage(): ReactElement {
               railListState.set({ rows: value === 'many' ? 'many' : 'few' })
             }
             options={[
-              { value: 'few', label: '3' },
-              { value: 'many', label: '40' },
+              { value: 'few', label: '13' },
+              { value: 'many', label: '50' },
             ]}
           />
         </ControlHome>
