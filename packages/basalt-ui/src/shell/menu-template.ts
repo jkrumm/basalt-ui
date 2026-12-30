@@ -9,6 +9,7 @@ import { readLabel } from '../core/label'
 import { RECORD_NEXT, RECORD_PREVIOUS, commandLabel } from './commands/define-commands'
 import type { BasaltMessages } from '../core/messages/index'
 import { common } from '../core/messages/common'
+import { dialogs } from '../core/messages/dialogs'
 import { shell } from '../core/messages/shell'
 import type { CommandMap, CommandSet } from './commands/define-commands'
 
@@ -41,7 +42,7 @@ export type MenuTemplateOptions<T extends CommandMap = CommandMap> = {
 }
 
 /** The English built-in labels, the defaults of `options.messages`. */
-const englishText: Readonly<Record<string, unknown>> = { ...common, ...shell }
+const englishText: Readonly<Record<string, unknown>> = { ...common, ...shell, ...dialogs }
 
 /** Native-menu accelerator names (`Ctrl`, `Space`), the host's vocabulary rather than reader text. */
 const ACCELERATOR_KEYS: Readonly<Record<string, string>> = {

@@ -17,7 +17,7 @@ const TONE: Record<string, Tone> = { error: 'bad', success: 'good', warning: 'wa
 
 /** What a toast carries besides its text, on the toast's `data`. */
 type ToastExtras = {
-  revert?: () => void
+  undo?: NotifyEntry['undo']
   action?: { label: string; run: () => void }
   details?: readonly string[]
 }
@@ -56,6 +56,7 @@ export type ToastHostProps = {
 export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactElement {
   const t = useMessages(dialogs)
   const [toaster] = useState(() => createToaster<ReactNode>())
+  const [, setRedraws] = useState(0)
 
   // Runs after the region below has attached to the toaster, so no second region is mounted for it.
   useEffect(() => {
@@ -65,7 +66,7 @@ export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactE
           ? entry.timeout
           : Math.max(entry.timeout, entry.undo.windowMs)
       const data: ToastExtras = {
-        ...(entry.undo === undefined ? {} : { revert: entry.undo.revert }),
+        ...(entry.undo === undefined ? {} : { undo: entry.undo }),
         ...(entry.action === undefined ? {} : { action: entry.action }),
         ...(entry.details === undefined ? {} : { details: entry.details }),
       }
@@ -81,13 +82,17 @@ export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactE
         data,
       })
     }
-    return connectNotifyHost({ add: show, close: (id) => toaster.dismiss(id) })
+    return connectNotifyHost({
+      add: show,
+      close: (id) => toaster.dismiss(id),
+      refresh: () => setRedraws((n) => n + 1),
+    })
   }, [toaster])
 
   return (
     <ToastViewport className="print:hidden" position={position} toaster={toaster}>
       {(toast) => {
-        const { revert, action, details } = (toast.data ?? {}) as ToastExtras
+        const { undo, action, details } = (toast.data ?? {}) as ToastExtras
         return (
           <Toast tone={TONE[toast.type ?? ''] ?? 'neutral'}>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -107,16 +112,19 @@ export function ToastHost({ position = 'bottom-right' }: ToastHostProps): ReactE
                   </CollapsibleContent>
                 </Collapsible>
               )}
-              {revert === undefined && action === undefined ? null : (
+              {undo === undefined && action === undefined ? null : (
                 <div className="flex flex-wrap gap-1 self-start">
-                  {revert === undefined ? null : (
+                  {undo === undefined ? null : (
                     <Button
                       variant="ghost"
                       size="sm"
+                      disabled={undo.state() === 'off'}
                       onClick={() => {
+                        // A pending step elsewhere: the toast stays, to be tried again.
+                        if (undo.state() !== 'ready') return
                         // Closed first: a `notify` under the same key from `revert` must survive.
                         toaster.dismiss(toast.id)
-                        revert()
+                        undo.revert()
                       }}
                     >
                       {t('toast.undo')}

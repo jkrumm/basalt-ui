@@ -1,0 +1,5 @@
+{
+  "by": 1,
+  "reason": "undoCommands is opt-in by design (plan rb-ph-undo): an app spreads it into defineCommands; no app or demo does yet.",
+  "repo": "basalt-ui"
+}

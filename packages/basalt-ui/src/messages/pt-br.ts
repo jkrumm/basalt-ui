@@ -752,6 +752,7 @@ export const ptBR: BasaltMessages = {
   'shell.signBroken': 'com defeito',
   'shell.signNew': 'novo',
   'shell.signWork': 'em andamento',
+  'shell.redo': 'Refazer',
   'shell.goTo': (_f, name) => `Ir para ${name}`,
   'shell.goToIn': (_f, name, section) => `Ir para ${name} · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}, novidades`,

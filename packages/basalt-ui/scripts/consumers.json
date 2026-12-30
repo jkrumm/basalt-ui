@@ -5,6 +5,7 @@
   "combineQueries": "argo:apps/dashboard/src/features/finance/pages/recurring.tsx",
   "phaseTag": "argo:apps/dashboard/src/lib/phase.ts (`pagePhase` re-reads the flags of a joined read to word what a page shows; issue_10350)",
   "toggleSlot": "none (2026-12-27)",
+  "undoCommands": "none (2026-12-30)",
   "ux": "basalt-ui:packages/basalt-ui/tests/layout/ux-checks.layout.test.ts (the pages lane apps point at their routes; issue_12848)",
   "SIZE_CLASSES": "basalt-ui:packages/basalt-ui/src/ui/overlay-presenter.ts (drawn by Combobox)",
   "asideDockQuery": "basalt-ui:packages/basalt-ui/src/shell/parts/grid.tsx (drawn by AppShell)",

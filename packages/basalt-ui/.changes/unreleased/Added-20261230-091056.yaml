@@ -1,0 +1,5 @@
+kind: Added
+body: 'notify keeps an undo history: undoCommands binds Mod+Z and Mod+Shift+Z, and notify gains undoLast, redo, holdHistory and clearHistory; an undo entry takes an optional redo.'
+time: 2026-12-30T09:10:56.571208+01:00
+custom:
+    Issues: "13001"

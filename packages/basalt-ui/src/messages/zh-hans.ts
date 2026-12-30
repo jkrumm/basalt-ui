@@ -734,6 +734,7 @@ export const zhHans: BasaltMessages = {
   'shell.signBroken': '故障',
   'shell.signNew': '新',
   'shell.signWork': '进行中',
+  'shell.redo': '重做',
   'shell.goTo': (_f, name) => `前往“${name}”`,
   'shell.goToIn': (_f, name, section) => `前往“${name}” · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}，有新内容`,

@@ -52,6 +52,7 @@ import { groupOf } from './shortcut-rows'
 import { useOpenAfterMount } from './use-open-after-mount'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
+import { dialogs } from '../../core/messages/dialogs'
 import { shell } from '../../core/messages/shell'
 
 /** The palette as a bottom sheet, loaded only when the palette opens as one. */
@@ -114,7 +115,7 @@ export function CommandPaletteView({
   rowActions = 'buttons',
   footer,
 }: CommandPaletteViewProps): ReactElement {
-  const t = useMessages(shell, common)
+  const t = useMessages(shell, common, dialogs)
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [recentsVersion, setRecentsVersion] = useState(0)
