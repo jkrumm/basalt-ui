@@ -1,0 +1,5 @@
+kind: Fixed
+body: "In the light scheme, hovering a `SiteBento` tile (`border-light`) now lights only the edge without darkening the face; dark looks as before."
+time: 2026-12-30T21:35:53.974651763Z
+custom:
+    Issues: "13261"
