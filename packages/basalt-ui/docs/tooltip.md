@@ -36,8 +36,8 @@ Tooltip({ label, children, delay, closeDelay, side, align, sideOffset, className
 A title, one line, a shortcut and an optional body of facts on hover or keyboard focus, around a control that may own an
 overlay of its own (a `Popover`, `Menu` or `Dialog` trigger). It takes no trigger role and adds no
 control: it listens around its child and anchors to the element under the pointer or focus.
-It opens after `delay` on hover and at once when Tab or an arrow brings focus; press, Escape, blur and leave
-close it, and it stays closed while the child's panel is open or focus returns from it. Like
+It opens after `delay` on hover and at once (or after `focusDelay`) when Tab or an arrow brings focus; press,
+Escape, blur, leave and a context menu opening on the child close it, and it stays closed while the child's panel is open or focus returns from it. Like
 `Tooltip` it is a visual aid: never the control's accessible name (an icon-only button keeps its
 own `aria-label`), never interactive, and nothing on touch, so no fact may live only there. The
 popup is a chunk of its own, asked for on the first hover or focus, so a control drawn on first
@@ -50,13 +50,14 @@ use a readout panel there. A child that is not a control takes `tabIndex={0}` an
 (layout only) widens it for a table of rows.
 
 ```ts
-RichTooltip({ title, description, body, shortcut, children, delay, disabled, side, align, sideOffset, className, }: RichTooltipProps): ReactElement
+RichTooltip({ title, description, body, shortcut, children, delay, focusDelay, disabled, side, align, sideOffset, className, }: RichTooltipProps): ReactElement
   title: string  // What the control is, in a few words
   description?: string  // One line on what it does
   body?: ReactNode  // Rows of facts under the title and line
   shortcut?: string  // The shortcut as a chord, drawn in the platform's order and glyphs: `I`, `Mod+Shift+P`, `g i`
   children: ReactElement<unknown, string | JSXElementConstructor<any>>  // The control, or anything that renders it: another overlay's root with its trigger is fine
   delay?: number  // Milliseconds of hover before it opens
+  focusDelay?: number  // Milliseconds after keyboard focus arrives before it opens
   disabled?: boolean  // Never opens while set
   className?: string  // Layout only (`max-w-sm`), on the popup
 ```

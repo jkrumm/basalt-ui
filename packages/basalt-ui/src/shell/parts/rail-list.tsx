@@ -4,9 +4,12 @@
  * rail's icon opens.
  *
  * The whole list is one Tab stop: Up, Down, Home and End move over its rows, Right goes to a row's
- * "..." and Left back. Every row takes its menu on a right click, a long press, Shift+F10 and
- * "...": the row's own actions, then Open and Copy link. "..." asks for that same menu, so no popup
- * code is loaded before a reader wants one.
+ * "..." (then a head's number and plus) and Left back. Every row takes its menu on a right click, a
+ * long press, Shift+F10 and "...": its facts, its own actions, then Open and Copy link, each only
+ * where the row has no such line of its own. "..." asks for that same menu, so no popup code is
+ * loaded before a reader wants one. Facts also show in a `RichTooltip` beside the row.
+ *
+ * A row without `say` is one dense line: 28 px by mouse, 44 by touch, with its state's sign first.
  *
  * Nothing moves when a sign changes: the sign's end of a row has a floor width, and "..." lies over
  * that end instead of taking room beside it.
@@ -18,15 +21,27 @@ import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import type { Format } from '../../core/format'
 import { AppLink } from '../../core/link'
+import { readLabel } from '../../core/label'
 import { common } from '../../core/messages/common'
 import { shell } from '../../core/messages/shell'
 import { useMessages } from '../../core/messages/use-messages'
 import type { Translate } from '../../core/messages/use-messages'
 import type { MenuEntry } from '../../core/action'
 import { ObjectMenu } from '../../core/object-menu'
+import { RichTooltip } from '../../core/rich-tooltip'
 import { elementTarget } from '../../core/standard-actions'
+import { useLocale } from '../../core/use-locale'
 import { useStandardActions } from '../../core/use-standard-actions'
-import type { RailBlock, RailListGroup, RailListHead, RailListRow, RailListSign } from '../contract'
+import type {
+  RailBlock,
+  RailListAct,
+  RailListFacts,
+  RailListGroup,
+  RailListHead,
+  RailListRow,
+  RailListRowState,
+  RailListSign,
+} from '../contract'
 
 export type ListBlock = Extract<RailBlock, { kind: 'list' }>
 
@@ -55,6 +70,129 @@ export function listSign(groups: readonly RailListGroup[]): FoldedSign | undefin
 /** A sign as a word: `broken`, `new`, `at work`. */
 export function signWord(sign: FoldedSign, text: Translate<typeof shell>): string {
   return text(SIGN_WORD[sign])
+}
+
+/** A row's seven signs: a shape, an ink and a name each, so neither shape nor color stands alone. */
+const STATE_SIGNS = {
+  asks: {
+    word: 'shell.signAsks',
+    mark: <path className="fill-warn" d="M1.5 2h11v8H7l-3 2.5V10H1.5z" />,
+  },
+  stuck: { word: 'shell.signStuck', mark: <path className="fill-bad" d="M7 1.5 13 12H1z" /> },
+  work: {
+    word: 'shell.signWork',
+    mark: (
+      <circle
+        className="stroke-good"
+        cx="7"
+        cy="7"
+        r="5"
+        fill="none"
+        strokeWidth="2"
+        strokeDasharray="23 9"
+      />
+    ),
+  },
+  waits: {
+    word: 'shell.signWaits',
+    mark: <path className="fill-foreground" d="M3 2.5h2.75v9H3zM8.25 2.5H11v9H8.25z" />,
+  },
+  new: { word: 'shell.signNew', mark: <circle className="fill-brand" cx="7" cy="7" r="4" /> },
+  quiet: { word: 'shell.signQuiet', mark: <path className="fill-faint" d="M3 6h8v2H3z" /> },
+  ended: {
+    word: 'shell.signEnded',
+    mark: (
+      <path
+        className="stroke-muted-foreground"
+        d="M2.5 7.5 5.5 10.5 11.5 3.5"
+        fill="none"
+        strokeWidth="1.75"
+      />
+    ),
+  },
+} as const satisfies Record<RailListRowState, { word: string; mark: ReactElement }>
+
+/** A state's sign, or the room it would take in a list that has signs. */
+function StateSign({ state }: { state: RailListRowState | undefined }): ReactElement {
+  const t = useMessages(shell)
+  if (state === undefined) return <span aria-hidden="true" className="size-3.5 shrink-0" />
+  const { word, mark } = STATE_SIGNS[state]
+  return (
+    <svg
+      viewBox="0 0 14 14"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the inline SVG is the image
+      role="img"
+      aria-label={t(word)}
+      data-state-sign={state}
+      className="size-3.5 shrink-0 self-center"
+    >
+      {mark}
+    </svg>
+  )
+}
+
+/** The delay of a row's facts, on hover and on keyboard focus. */
+export const FACTS_DELAY = 400
+
+/** The pairs under a fact's title and line. */
+function FactPairs({ pairs }: { pairs: NonNullable<RailListFacts['pairs']> }): ReactElement {
+  const format = useFormat()
+  return (
+    <>
+      {pairs.slice(0, 4).map(({ label, value }) => (
+        <span key={label} className="flex justify-between gap-3">
+          <span className="text-muted-foreground">{label}</span>
+          <span className="tabular-nums">
+            {typeof value === 'number' ? format.number(value) : value}
+          </span>
+        </span>
+      ))}
+    </>
+  )
+}
+
+/** The first lines of a row's menu: what a finger, which has no hover, reads. */
+function MenuFacts({ facts }: { facts: RailListFacts }): ReactElement {
+  return (
+    <div
+      data-slot="shell-rail-list-facts"
+      className="mb-1 flex max-w-72 flex-col gap-0.5 border-b border-border px-2 pt-1 pb-1.5 text-xs"
+    >
+      <span className="font-medium">{facts.title}</span>
+      {facts.line !== undefined && <span className="text-muted-foreground">{facts.line}</span>}
+      {facts.pairs !== undefined && <FactPairs pairs={facts.pairs} />}
+    </div>
+  )
+}
+
+/**
+ * A row's link, with its facts beside it in a list that has any. Every link of such a list is
+ * wrapped, so facts that arrive on one row do not remount it.
+ */
+function Tipped({
+  tipped,
+  facts,
+  children,
+}: {
+  tipped: boolean
+  facts: RailListFacts | undefined
+  children: ReactElement
+}): ReactElement {
+  if (!tipped) return children
+  return (
+    <RichTooltip
+      title={facts?.title ?? ''}
+      {...(facts?.line !== undefined && { description: facts.line })}
+      {...(facts?.pairs !== undefined &&
+        facts.pairs.length > 0 && { body: <FactPairs pairs={facts.pairs} /> })}
+      disabled={facts === undefined}
+      delay={FACTS_DELAY}
+      focusDelay={FACTS_DELAY}
+      side="right"
+    >
+      {children}
+    </RichTooltip>
+  )
 }
 
 /** What a head's two signs say after its name: `new, 2 at work`. */
@@ -91,13 +229,15 @@ function moveFocus(event: KeyboardEvent<HTMLElement>): void {
   if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
     const rtl = getComputedStyle(item).direction === 'rtl'
     const forward = (event.key === 'ArrowRight') !== rtl
-    const next = forward ? item.querySelector<HTMLElement>('button') : link
-    if (next === null || next === target) return
+    // The link, its "...", then a head's number and plus.
+    const controls = [...item.querySelectorAll<HTMLElement>('a, button')]
+    const next = controls[controls.indexOf(target) + (forward ? 1 : -1)]
+    if (next === undefined) return
     event.preventDefault()
     next.focus()
     return
   }
-  const links = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-rail-list-item] > a')]
+  const links = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-rail-list-item] a')]
   const at = link === null ? -1 : links.indexOf(link)
   const to = {
     ArrowUp: at - 1,
@@ -124,14 +264,45 @@ function openMenu(event: MouseEvent<HTMLButtonElement>): void {
   )
 }
 
+/** A head's number or plus: a control of its own at the end of the row. */
+function Act({
+  name,
+  onPress,
+  children,
+}: {
+  name: string
+  onPress: () => void
+  children: ReactNode
+}): ReactElement {
+  return (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={name}
+      onClick={onPress}
+      className="flex h-6 min-w-6 shrink-0 items-center justify-center self-center rounded-ctrl px-1 text-xs text-muted-foreground tabular-nums outline-none hover:bg-accent hover:text-foreground focus-ring pointer-coarse:h-9 pointer-coarse:min-w-9 touch-tablet:h-11 touch-tablet:min-w-11"
+    >
+      {children}
+    </button>
+  )
+}
+
 /** A row with its link, its menu and its "...". */
 function Item({
   name,
   actions,
+  facts,
   className,
+  tight = false,
+  acts,
   onFocus,
   children,
 }: {
+  facts: RailListFacts | undefined
+  /** A 28 px row: "..." sits closer to its top. */
+  tight?: boolean
+  /** A head's number and plus. */
+  acts?: ReactNode
   onFocus: () => void
   /** The row's name, for "Actions for <name>". */
   name: string
@@ -141,11 +312,22 @@ function Item({
 }): ReactElement {
   const t = useMessages(common)
   const standard = useStandardActions()
+  const locale = useLocale()
+  const own = actions ?? []
+  // A standard line the row already has (by id or by its words) is not added.
+  const has = (line: MenuEntry): boolean =>
+    own.some(
+      (act) => act.id === line.id || readLabel(act.label, locale) === readLabel(line.label, locale),
+    )
   return (
     <ObjectMenu
       enabled
       chunk={cardMenuChunk}
-      groups={({ host }) => [actions ?? [], standard(elementTarget(host.querySelector('a')))]}
+      {...(facts !== undefined && { lead: <MenuFacts facts={facts} /> })}
+      groups={({ host }) => [
+        own,
+        standard(elementTarget(host.querySelector('a'))).filter((line) => !has(line)),
+      ]}
     >
       {(menu) => (
         <div
@@ -158,21 +340,27 @@ function Item({
             className,
           )}
         >
-          {children}
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-haspopup="menu"
-            aria-label={t('common.actionsFor', name)}
-            onClick={openMenu}
-            className="absolute end-1 top-1 flex size-6 items-center justify-center rounded-ctrl text-muted-foreground opacity-0 outline-none group-focus-within/item:opacity-100 group-hover/item:opacity-100 group-data-open/item:opacity-100 pointer-coarse:size-9 pointer-coarse:opacity-100 touch-tablet:size-11 touch-tablet:top-0 hover:text-foreground focus-ring"
-          >
-            <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
-              <circle cx="3" cy="8" r="1.3" />
-              <circle cx="8" cy="8" r="1.3" />
-              <circle cx="13" cy="8" r="1.3" />
-            </svg>
-          </button>
+          <div className="relative flex min-w-0 flex-1">
+            {children}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-haspopup="menu"
+              aria-label={t('common.actionsFor', name)}
+              onClick={openMenu}
+              className={cn(
+                'absolute end-1 top-1 flex size-6 items-center justify-center rounded-ctrl text-muted-foreground opacity-0 outline-none group-focus-within/item:opacity-100 group-hover/item:opacity-100 group-data-open/item:opacity-100 pointer-coarse:size-9 pointer-coarse:opacity-100 touch-tablet:size-11 touch-tablet:top-0 hover:text-foreground focus-ring',
+                tight && 'top-0.5 pointer-coarse:top-1',
+              )}
+            >
+              <svg viewBox="0 0 16 16" className="size-4" fill="currentColor" aria-hidden="true">
+                <circle cx="3" cy="8" r="1.3" />
+                <circle cx="8" cy="8" r="1.3" />
+                <circle cx="13" cy="8" r="1.3" />
+              </svg>
+            </button>
+          </div>
+          {acts}
         </div>
       )}
     </ObjectMenu>
@@ -189,35 +377,83 @@ const LINK =
 
 type LinkState = { stop: boolean; onFocus: () => void; onFollow: (() => void) | undefined }
 
-function HeadRow({ head, stop, onFocus, onFollow }: { head: RailListHead } & LinkState) {
+/** A head's number and plus. A press closes the collapsed rail's popover, as a followed link does. */
+function HeadActs({
+  count,
+  add,
+  onFollow,
+}: {
+  count: RailListHead['count']
+  add: RailListAct | undefined
+  onFollow: (() => void) | undefined
+}): ReactElement {
+  const format = useFormat()
+  const press = (act: RailListAct) => (): void => {
+    act.onPress()
+    onFollow?.()
+  }
+  return (
+    <>
+      {count !== undefined && count.value > 0 && (
+        <Act name={`${format.number(count.value)} ${count.label}`} onPress={press(count)}>
+          {format.number(count.value)}
+        </Act>
+      )}
+      {add !== undefined && (
+        <Act name={add.label} onPress={press(add)}>
+          <svg viewBox="0 0 16 16" className="size-3.5" fill="none" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </Act>
+      )}
+    </>
+  )
+}
+
+function HeadRow({
+  head,
+  tipped,
+  stop,
+  onFocus,
+  onFollow,
+}: { head: RailListHead; tipped: boolean } & LinkState) {
   const t = useMessages(shell)
   const format = useFormat()
   const { name, sign, work = 0 } = head
   const said = headWords(head, t, format).join(', ')
   return (
-    <Item name={name} actions={head.actions} onFocus={onFocus} className="h-8 touch-tablet:h-11">
-      <AppLink
-        href={head.href}
-        tabIndex={stop ? 0 : -1}
-        {...(onFollow !== undefined && { onClick: onFollow })}
-        {...(head.current === true && { 'aria-current': 'page' as const })}
-        {...(said !== '' && { 'aria-label': `${name}, ${said}` })}
-        data-slot="shell-rail-list-head"
-        className={cn(LINK, 'items-center gap-2 px-2.5 text-foreground')}
-      >
-        <span className="min-w-0 flex-1 truncate">{name}</span>
-        <span aria-hidden="true" className={cn(END, 'min-w-8 text-faint tabular-nums')}>
-          {sign !== undefined && (
-            <span data-sign={sign} className={cn('size-2 rounded-full', SIGN_FILL[sign])} />
-          )}
-          {work > 0 && (
-            <span data-sign="work" className="flex items-center gap-1.5">
-              <span className={cn('size-2 rounded-full', SIGN_FILL.work)} />
-              {format.number(work)}
-            </span>
-          )}
-        </span>
-      </AppLink>
+    <Item
+      name={name}
+      actions={head.actions}
+      facts={head.facts}
+      acts={<HeadActs count={head.count} add={head.add} onFollow={onFollow} />}
+      onFocus={onFocus}
+      className="h-8 touch-tablet:h-11"
+    >
+      <Tipped tipped={tipped} facts={head.facts}>
+        <AppLink
+          href={head.href}
+          tabIndex={stop ? 0 : -1}
+          {...(onFollow !== undefined && { onClick: onFollow })}
+          {...(head.current === true && { 'aria-current': 'page' as const })}
+          {...(said !== '' && { 'aria-label': `${name}, ${said}` })}
+          data-slot="shell-rail-list-head"
+          className={cn(LINK, 'items-center gap-2 px-2.5 text-foreground')}
+        >
+          <span className="min-w-0 flex-1 truncate">{name}</span>
+          <span aria-hidden="true" className={cn(END, 'min-w-8 text-faint tabular-nums')}>
+            {sign !== undefined && (
+              <span data-sign={sign} className={cn('size-2 rounded-full', SIGN_FILL[sign])} />
+            )}
+            {work > 0 && (
+              <span data-sign="work" className="flex items-center gap-1.5">
+                <span className={cn('size-2 rounded-full', SIGN_FILL.work)} />
+                {format.number(work)}
+              </span>
+            )}
+          </span>
+        </AppLink>
+      </Tipped>
     </Item>
   )
 }
@@ -225,51 +461,65 @@ function HeadRow({ head, stop, onFocus, onFollow }: { head: RailListHead } & Lin
 function Row({
   row,
   under,
+  signed,
+  tipped,
   stop,
   onFocus,
   onFollow,
-}: { row: RailListRow; under: boolean } & LinkState) {
+}: { row: RailListRow; under: boolean; signed: boolean; tipped: boolean } & LinkState) {
+  const dense = row.say === undefined
   return (
     <Item
       name={row.title}
       actions={row.actions}
+      facts={row.facts}
+      tight={dense}
       onFocus={onFocus}
       className={cn(
         under && 'before:absolute before:inset-y-1 before:start-3 before:w-px before:bg-border',
       )}
     >
-      <AppLink
-        href={row.href}
-        tabIndex={stop ? 0 : -1}
-        {...(onFollow !== undefined && { onClick: onFollow })}
-        {...(row.current === true && { 'aria-current': 'page' as const })}
-        data-slot="shell-rail-list-row"
-        className={cn(
-          LINK,
-          'flex-col py-1.5 pe-2.5 touch-tablet:min-h-11',
-          under ? 'ps-5' : 'ps-2.5',
-        )}
-      >
-        <span className="flex w-full items-baseline gap-2">
-          <span
-            className={cn(
-              'min-w-0 flex-1 truncate text-foreground',
-              row.fresh === true && 'font-semibold',
-            )}
-          >
-            {row.title}
+      <Tipped tipped={tipped} facts={row.facts}>
+        <AppLink
+          href={row.href}
+          tabIndex={stop ? 0 : -1}
+          {...(onFollow !== undefined && { onClick: onFollow })}
+          {...(row.current === true && { 'aria-current': 'page' as const })}
+          data-slot="shell-rail-list-row"
+          className={cn(
+            LINK,
+            'flex-col pe-2.5 touch-tablet:min-h-11',
+            dense ? 'min-h-7 justify-center py-1 pointer-coarse:min-h-11' : 'py-1.5',
+            under ? 'ps-5' : 'ps-2.5',
+          )}
+        >
+          <span className="flex w-full items-baseline gap-1.5">
+            {signed && <StateSign state={row.state} />}
+            <span
+              className={cn(
+                'min-w-0 flex-1 truncate text-foreground',
+                row.fresh === true && 'font-semibold',
+              )}
+            >
+              {row.title}
+            </span>
+            {/* Drawn empty too: it is the room "..." lies over, never the title. */}
+            <span className={cn(END, row.asks === true ? 'text-brand' : 'text-faint')}>
+              {row.end}
+            </span>
           </span>
-          {/* Drawn empty too: it is the room "..." lies over, never the title. */}
-          <span className={cn(END, row.asks === true ? 'text-brand' : 'text-faint')}>
-            {row.end}
-          </span>
-        </span>
-        {row.say !== undefined && (
-          <span className="w-full truncate text-xs leading-4 text-faint pointer-coarse:pe-9 touch-tablet:pe-10">
-            {row.say}
-          </span>
-        )}
-      </AppLink>
+          {row.say !== undefined && (
+            <span
+              className={cn(
+                'w-full truncate text-xs leading-4 text-faint pointer-coarse:pe-9 touch-tablet:pe-10',
+                signed && 'ps-5',
+              )}
+            >
+              {row.say}
+            </span>
+          )}
+        </AppLink>
+      </Tipped>
     </Item>
   )
 }
@@ -285,6 +535,11 @@ export function RailList({
   const labelId = useId()
   const [focused, setFocused] = useState<string>()
   const stop = tabStop(block.groups, focused)
+  const rows = block.groups.flatMap((group) => group.rows ?? [])
+  const signed = rows.some((row) => row.state !== undefined)
+  const tipped =
+    rows.some((row) => row.facts !== undefined) ||
+    block.groups.some((group) => group.head?.facts !== undefined)
   const state = (key: string): LinkState => ({
     stop: key === stop,
     onFocus: () => setFocused(key),
@@ -314,7 +569,9 @@ export function RailList({
       <ul aria-labelledby={labelId} className="flex flex-col gap-px" onKeyDown={moveFocus}>
         {block.groups.map((group) => (
           <li key={group.id} className="flex flex-col gap-px">
-            {group.head !== undefined && <HeadRow head={group.head} {...state(HEAD_KEY(group))} />}
+            {group.head !== undefined && (
+              <HeadRow head={group.head} tipped={tipped} {...state(HEAD_KEY(group))} />
+            )}
             {group.rows !== undefined && group.rows.length > 0 && (
               <ul
                 {...(group.head !== undefined && { 'aria-label': group.head.name })}
@@ -325,6 +582,8 @@ export function RailList({
                     <Row
                       row={row}
                       under={group.head !== undefined}
+                      signed={signed}
+                      tipped={tipped}
                       {...state(ROW_KEY(group, row))}
                     />
                   </li>
