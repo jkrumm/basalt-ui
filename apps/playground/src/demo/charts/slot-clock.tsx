@@ -101,6 +101,7 @@ export function SlotClock(): ReactElement {
                   behind: true,
                   area: 'fade',
                   now: AT_WORK_NOW,
+                  curve: 'stepAfter',
                   y: (s) => s.atWork,
                 },
                 {
@@ -109,6 +110,7 @@ export function SlotClock(): ReactElement {
                   mark: 'line',
                   behind: true,
                   weight: 'quiet',
+                  curve: 'linear',
                   y: (s) => s.usual,
                 },
                 { key: 'shipped', label: t`Shipped`, mark: 'bar', y: (s) => s.shipped },
