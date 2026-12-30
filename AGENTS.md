@@ -62,7 +62,7 @@ bun run lint               # bun lint: the repo's own config, then apps/playgrou
 bun run typecheck          # bun check, astro check on the Astro apps
 bun run pre                # fmt:check, literals, budgets, lint, typecheck, then `make test`: the unit suite in a host test slot; `make check` also runs `make test-build`, the ts-morph script tests (`scripts/build-gate.ts`)
 make check                 # the local gate: build, pre, test-build, the layout suite, both matrices, gates, pack-test (with `factory` installed the browser suites run on what the branch reaches; CHECK_WHOLE=1: whole)
-make check-fast            # the lead's check, red-first, run bare (it takes its own slots): cheap gates, byte budgets, reached unit tests; browser suites and the pack test run in CI
+make check-fast            # the lead's check, red-first, run bare (it takes its own slots): cheap gates, byte budgets, reached unit tests, check-tauri; browser suites and the pack test run in CI
 make test-fast             # just that unit step (BASE=<ref>, default origin/master): what changed since the last green run, else since BASE; scripts/unit-select.ts
 make layout-fast           # by hand: only the layout files the branch reaches (BASE=<ref>, default origin/master)
 make astro-matrix          # build apps/playground-astro, measure the parts the branch reaches (ASTRO_PARTS=all), check the budgets in docs/v3/verdicts/astro-matrix.json
@@ -108,7 +108,7 @@ The marketing/docs site (basalt-ui.com) deploys via RollHook (`.github/workflows
   Never trust a bare `bun run typecheck` on a cold tree — `make check` builds FIRST on purpose.
 - **Basalt-ui package changes are their own commit.** The lefthook `isolated-basalt-ui` hook fails a
   staging set that mixes `packages/basalt-ui/` with other files; `.oxlintrc.json`, root `tests/`, `bunfig.toml`, the root `package.json` and `bun.lock` may go in with it.
-- **No browser suite runs in `pre` or `make check-fast`** (it loads the Astro pages in the headless shell for their byte budgets, nothing else: `docs/validation.md`). Layout and the two matrices run in the pull request's CI and in `make check` on what the branch reaches (`CHECK_WHOLE=1`: whole); rerun one only to reproduce a red CI job (`docs/validation.md`). The whole quality matrix runs only in the nightly and a dispatch; the whole Astro matrix also in a whole `make check`.
+- **No browser suite runs in `pre` or `make check-fast`** (it loads the Astro pages in the headless shell for their byte budgets, and on macOS `check-tauri` runs its desktop spec and opens the app's window when the starter or init changed: `docs/validation.md`). Layout and the two matrices run in the pull request's CI and in `make check` on what the branch reaches (`CHECK_WHOLE=1`: whole); rerun one only to reproduce a red CI job (`docs/validation.md`). The whole quality matrix runs only in the nightly and a dispatch; the whole Astro matrix also in a whole `make check`.
 - **A workspace-set change carries its `apps/marketing/Dockerfile` COPY edit** — the image copies each
   workspace's `package.json` by name.
 
