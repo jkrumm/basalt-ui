@@ -23,6 +23,7 @@ export type { Action } from '../core/action'
 export { useHotkey } from './commands/bindings'
 export { toMenuTemplate } from './menu-template'
 export { useWindowChrome } from './chrome'
+export { useRailView } from './parts/grid'
 export type {
   Account,
   AccountRow,

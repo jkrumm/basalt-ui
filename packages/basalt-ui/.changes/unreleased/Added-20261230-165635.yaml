@@ -1,0 +1,5 @@
+kind: Added
+body: Rail list rows take an icon, a mark and a drop target, a view can fold the rail for itself with useRailView, and the collapsed rail's tooltip keeps the count.
+time: 2026-12-30T16:56:35.157718+01:00
+custom:
+    Issues: "13348"

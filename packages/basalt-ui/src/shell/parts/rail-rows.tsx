@@ -168,16 +168,19 @@ function RowBody({
 function RowTip({ row, children }: RowProps & { children: ReactElement }): ReactElement {
   const rail = useRailControl()
   const { collapsed } = rail
+  const format = useFormat()
+  // Collapsed, the tip stands in for the label and the badge: it says what the accessible name does.
+  const title = collapsed ? rowName(row.label, row.badge, format) : row.label
   const description = row.item.description
   if (description === undefined) {
     return (
-      <Tooltip label={row.label} side="right" disabled={!collapsed}>
+      <Tooltip label={title} side="right" disabled={!collapsed}>
         {children}
       </Tooltip>
     )
   }
   return (
-    <RichTooltip title={row.label} description={description} side="right" {...railTipDelay(rail)}>
+    <RichTooltip title={title} description={description} side="right" {...railTipDelay(rail)}>
       {children}
     </RichTooltip>
   )
@@ -265,6 +268,8 @@ function ParentRow({ row }: RowProps): ReactElement {
   const cue = !fold.open && fold.containsActive
   // Folded, the row stands for its children: it wears their badges too.
   const shown = fold.open ? row : { ...row, badge: row.rollup }
+  const format = useFormat()
+  const title = collapsed ? rowName(row.label, shown.badge, format) : row.label
   const link = (
     <RowBody
       row={shown}
@@ -292,7 +297,7 @@ function ParentRow({ row }: RowProps): ReactElement {
             link
           ) : (
             <RichTooltip
-              title={row.label}
+              title={title}
               description={row.item.description}
               side="right"
               {...railTipDelay(rail)}

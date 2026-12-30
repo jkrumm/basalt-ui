@@ -46,6 +46,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { CSSProperties, ReactElement, ReactNode, RefObject } from 'react'
+import { useIsomorphicLayoutEffect } from '../../common/isomorphic-layout-effect'
 import { useMediaQuery } from '../../common/use-media-query'
 import { cn } from '../../core/cn'
 import { useKeyboardInset } from '../../core/keyboard'
@@ -123,19 +124,28 @@ export const RailControlProvider = RailControlContext
  *
  * With `over` the column is always the icon rail and "expanded" is the rail opened over the page: it
  * starts closed and nothing is stored.
+ *
+ * While a mounted view claims the rail (`useRailView`), its own state is read and written instead,
+ * under `basalt:<storageKey>-view-<id>`, so the reader's stays as it was. Not on a compact screen,
+ * which draws no rail, nor with `over`.
  */
-export function useRailState(storageKey: string, sizeClass: SizeClass, over = false): RailControl {
-  const store = useMemo(
-    () => persisted<boolean>(storageKey, { version: 1, initial: false }),
-    [storageKey],
-  )
+export function useRailState(
+  storageKey: string,
+  sizeClass: SizeClass,
+  over = false,
+  view?: RailView,
+): RailControl {
+  const claim = over || sizeClass === 'compact' ? undefined : view
+  const key = claim === undefined ? storageKey : `${storageKey}-view-${claim.id}`
+  const store = useMemo(() => persisted<boolean>(key, { version: 1, initial: false }), [key])
   const [stored, setStored] = store.useValue()
   const isSet = useSyncExternalStore(
     store.subscribe,
     () => store.isSet(),
     () => false,
   )
-  const state: RailState = isSet ? (stored ? 'collapsed' : 'expanded') : 'auto'
+  const unset: RailState = claim === undefined ? 'auto' : claim.initial
+  const state: RailState = isSet ? (stored ? 'collapsed' : 'expanded') : unset
   const collapsed = railWidth(sizeClass, state) === RAIL_COLLAPSED_PX
   const [open, setOpen] = useState(false)
   return useMemo(
@@ -156,6 +166,50 @@ export function useRailState(storageKey: string, sizeClass: SizeClass, over = fa
           },
     [over, open, state, collapsed, setStored],
   )
+}
+
+// ---- A view's own rail state ---------------------------------------------------------------------
+
+/** A mounted view's claim on the rail's collapse. */
+export type RailView = {
+  /** Names the stored state: the same id is the same view. */
+  readonly id: string
+  /** The rail's state in this view until the reader toggles it. */
+  readonly initial: 'collapsed' | 'expanded'
+}
+
+/** Puts a claim in; the cleanup takes it out. The newest claim holds the rail. */
+type ClaimRailView = (view: RailView) => () => void
+
+const RailViewContext = createContext<ClaimRailView | null>(null)
+
+export const RailViewProvider = RailViewContext
+
+/** The shell's side: the claim that holds the rail, and what `useRailView` calls. */
+export function useRailViews(): { view: RailView | undefined; claim: ClaimRailView } {
+  const [views, setViews] = useState<readonly RailView[]>([])
+  const [claim] = useState<ClaimRailView>(() => (view: RailView) => {
+    setViews((held) => [...held, view])
+    return () => setViews((held) => held.filter((other) => other !== view))
+  })
+  return { view: views.at(-1), claim }
+}
+
+/**
+ * Gives a view its own rail state: while the component is mounted, the rail is `initial` until the
+ * reader toggles it, and the toggle and Mod+B write this view's state, stored under
+ * `basalt:<storageKey>-view-<id>`. Unmounting returns the reader's own state, which the view never
+ * writes. No effect on a compact screen, with `railOpens="over"` or outside `AppShell`.
+ *
+ * @useWhen one screen needs another rail state than the reader's own, such as a full-width editor
+ * @neverWhen the reader should keep the choice on every screen (the shell's own toggle already does)
+ * @instead AppShell
+ * @example
+ * useRailView({ id: 'editor', initial: 'collapsed' })
+ */
+export function useRailView({ id, initial }: RailView): void {
+  const claim = useContext(RailViewContext)
+  useIsomorphicLayoutEffect(() => claim?.({ id, initial }), [claim, id, initial])
 }
 
 // ---- Rail width ---------------------------------------------------------------------------------

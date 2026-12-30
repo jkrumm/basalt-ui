@@ -6,5 +6,6 @@
   "toMenuTemplate",
   "undoCommands",
   "useHotkey",
+  "useRailView",
   "useWindowChrome"
 ]

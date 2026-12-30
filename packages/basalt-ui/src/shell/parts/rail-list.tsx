@@ -14,7 +14,7 @@
  * Nothing moves when a sign changes: the sign's end of a row has a floor width, and "..." lies over
  * that end instead of taking room beside it.
  */
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode } from 'react'
 import { cardMenuChunk } from '../../core/card-menu-chunk'
 import { cn } from '../../core/cn'
@@ -30,6 +30,7 @@ import type { MenuEntry } from '../../core/action'
 import { ObjectMenu } from '../../core/object-menu'
 import { RichTooltip } from '../../core/rich-tooltip'
 import { elementTarget } from '../../core/standard-actions'
+import type { DragData, DragLike } from '../../core/ports'
 import { useLocale } from '../../core/use-locale'
 import { useStandardActions } from '../../core/use-standard-actions'
 import type {
@@ -287,6 +288,50 @@ function Act({
   )
 }
 
+type DropTargetProps = { ref: (element: HTMLElement | null) => void; over: boolean }
+
+/** Registers an element as a drop target of the port while it has data, and says when a drag is over it. */
+function useDropTarget(port: DragLike | undefined, data: DragData | undefined): DropTargetProps {
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  const [over, setOver] = useState(false)
+  // By value: an app writes `drop` inline, and a new object must not register the row again mid-drag.
+  const key = data === undefined ? undefined : JSON.stringify(data)
+  useEffect(() => {
+    if (port === undefined || element === null || key === undefined) return undefined
+    const off = port.target({
+      element,
+      data: JSON.parse(key) as DragData,
+      onHover: (edge) => setOver(edge !== null),
+    })
+    return () => {
+      off()
+      setOver(false)
+    }
+  }, [port, element, key])
+  return { ref: setElement, over }
+}
+
+/**
+ * The one watch of a drawn list: a drag that ends on one of its own rows calls `onDrop`. `list`
+ * tells this drawing's targets from another's (the open rail and the popover hold the same rows).
+ */
+function useDropWatch(block: ListBlock, list: string): void {
+  const port = block.drop?.port
+  const latest = useRef(block.drop?.onDrop)
+  useEffect(() => {
+    latest.current = block.drop?.onDrop
+  })
+  useEffect(
+    () =>
+      port?.watch({
+        onDrop: ({ source, target }) => {
+          if (target?.['list'] === list) latest.current?.(source, String(target['row']))
+        },
+      }),
+    [port, list],
+  )
+}
+
 /** A row with its link, its menu and its "...". */
 function Item({
   name,
@@ -295,9 +340,12 @@ function Item({
   className,
   tight = false,
   acts,
+  target,
   onFocus,
   children,
 }: {
+  /** What a drag may land on: the row without its head's acts. */
+  target?: DropTargetProps | undefined
   facts: RailListFacts | undefined
   /** A 28 px row: "..." sits closer to its top. */
   tight?: boolean
@@ -340,7 +388,11 @@ function Item({
             className,
           )}
         >
-          <div className="relative flex min-w-0 flex-1">
+          <div
+            ref={target?.ref}
+            {...(target?.over === true && { 'data-drop-over': '' })}
+            className="relative flex min-w-0 flex-1 rounded-ctrl data-drop-over:bg-accent data-drop-over:ring-1 data-drop-over:ring-brand data-drop-over:ring-inset"
+          >
             {children}
             <button
               type="button"
@@ -466,14 +518,32 @@ function Row({
   stop,
   onFocus,
   onFollow,
-}: { row: RailListRow; under: boolean; signed: boolean; tipped: boolean } & LinkState) {
+  port,
+  list,
+  block,
+}: {
+  row: RailListRow
+  under: boolean
+  signed: boolean
+  tipped: boolean
+  port: DragLike | undefined
+  list: string
+  block: string
+} & LinkState) {
   const dense = row.say === undefined
+  const target = useDropTarget(
+    port,
+    row.drop === undefined ? undefined : { ...row.drop, list, block, row: row.id },
+  )
+  const Glyph = row.icon
+  const Mark = row.mark?.icon
   return (
     <Item
       name={row.title}
       actions={row.actions}
       facts={row.facts}
       tight={dense}
+      target={target}
       onFocus={onFocus}
       className={cn(
         under && 'before:absolute before:inset-y-1 before:start-3 before:w-px before:bg-border',
@@ -495,6 +565,9 @@ function Row({
         >
           <span className="flex w-full items-baseline gap-1.5">
             {signed && <StateSign state={row.state} />}
+            {Glyph !== undefined && (
+              <Glyph className="size-3.5 shrink-0 self-center text-muted-foreground" aria-hidden />
+            )}
             <span
               className={cn(
                 'min-w-0 flex-1 truncate text-foreground',
@@ -506,13 +579,25 @@ function Row({
             {/* Drawn empty too: it is the room "..." lies over, never the title. */}
             <span className={cn(END, row.asks === true ? 'text-brand' : 'text-faint')}>
               {row.end}
+              {Mark !== undefined && (
+                <span
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the glyph is the image
+                  role="img"
+                  aria-label={row.mark?.label}
+                  data-slot="shell-rail-list-mark"
+                  className="flex self-center"
+                >
+                  <Mark className="size-3.5" aria-hidden />
+                </span>
+              )}
             </span>
           </span>
           {row.say !== undefined && (
             <span
               className={cn(
                 'w-full truncate text-xs leading-4 text-faint pointer-coarse:pe-9 touch-tablet:pe-10',
-                signed && 'ps-5',
+                // Under the title: past the sign and the glyph, where the row has them.
+                signed && Glyph !== undefined ? 'ps-10' : (signed || Glyph !== undefined) && 'ps-5',
               )}
             >
               {row.say}
@@ -533,6 +618,8 @@ export function RailList({
   onFollow?: () => void
 }): ReactElement {
   const labelId = useId()
+  const list = useId()
+  useDropWatch(block, list)
   const [focused, setFocused] = useState<string>()
   const stop = tabStop(block.groups, focused)
   const rows = block.groups.flatMap((group) => group.rows ?? [])
@@ -584,6 +671,9 @@ export function RailList({
                       under={group.head !== undefined}
                       signed={signed}
                       tipped={tipped}
+                      port={block.drop?.port}
+                      list={list}
+                      block={block.id}
                       {...state(ROW_KEY(group, row))}
                     />
                   </li>
