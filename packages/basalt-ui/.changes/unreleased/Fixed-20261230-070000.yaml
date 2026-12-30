@@ -1,0 +1,5 @@
+kind: Fixed
+body: "bindInvalidation refetches everything at most once a minute for frames it cannot read; `unreadableEveryMs: 0` brings back every frame."
+time: 2026-12-30T07:00:00.000000+01:00
+custom:
+    Issues: "13106"

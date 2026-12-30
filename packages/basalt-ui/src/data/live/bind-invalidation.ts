@@ -26,7 +26,7 @@ export type Affects<R extends string = string> =
 export type BindInvalidationOptions<F, R extends string> = {
   /** Every root (`queryKey[0]`) frames may touch. A `pushed` query outside it can never refresh: a dev error. */
   roots: readonly R[]
-  /** Which queries one frame can alter. A throw counts as `'all'`. `'none'` skips the invalidation. */
+  /** Which queries one frame can alter. A throw counts as an unparseable frame. `'none'` skips the invalidation. */
   map: (frame: F, env: { event: string; id?: string }) => Affects<R>
   /** What a gap (frames possibly lost) invalidates. Default `'all'`; a cursorless app may pass a predicate. */
   onGap?: Affects<R>
@@ -36,6 +36,8 @@ export type BindInvalidationOptions<F, R extends string> = {
   patch?: (frame: F, client: QueryClient) => void
   /** The channel's `greeting` event name: the greeting is a connection signal, never a change, and does not reach `patch` or `map`. */
   greeting?: string
+  /** The shortest time between two refetches of everything for frames that cannot be read (unparseable, or `map` threw). Default 60 000; `0` refetches at every such frame. */
+  unreadableEveryMs?: number
   scheduler?: Scheduler
 }
 
@@ -43,6 +45,7 @@ export const LIST_DEBOUNCE_MS = 250
 export const LIST_MAX_WAIT_MS = 1_000
 export const AGGREGATE_DEBOUNCE_MS = 2_000
 export const AGGREGATE_MAX_WAIT_MS = 10_000
+const UNREADABLE_EVERY_MS = 60_000
 
 type AnyQuery = Query<unknown, Error, unknown, QueryKey>
 type KeyTest = (key: QueryKey) => boolean
@@ -95,8 +98,10 @@ function toTest<R extends string>(affects: Affects<R>): KeyTest {
 /**
  * Binds a channel's frames to the cache. `start()` (call it in a root effect) subscribes and
  * returns the stop; it is idempotent, and a QueryClient takes one binding at a time. Only
- * `pushed` queries (see `liveQuery`) are ever invalidated. An unparseable frame, a frame `map`
- * throws on, and a frame no one maps all invalidate every pushed query, never nothing. The first
+ * `pushed` queries (see `liveQuery`) are ever invalidated. An unparseable frame invalidates every
+ * pushed query, at most once a minute (`unreadableEveryMs`). A frame `map` throws on counts as
+ * unparseable and shares that limit: the first refetches at once, later ones together when the
+ * time ends. A reset, a gap and an `'all'` that `map` returns are not limited. The first
  * time the stream goes live joins the boot requests (`cancelRefetch: false`); every later
  * live, and every `reset` (a 410 or a cursorless reconnect), is a gap and applies `onGap`.
  * It also tells the live runtime whether the stream is live, which moves `pushed` queries
@@ -141,6 +146,7 @@ export function bindInvalidation<F, R extends string>(
   o: BindInvalidationOptions<F, R>,
 ): { start(): () => void } {
   const sched = o.scheduler ?? realScheduler
+  const unreadableEvery = o.unreadableEveryMs ?? UNREADABLE_EVERY_MS
   const rootSet = new Set<string>(o.roots)
   const aggregateSet = new Set<string>(o.aggregates ?? [])
   const self = {}
@@ -255,7 +261,30 @@ export function bindInvalidation<F, R extends string>(
       aggregates.call()
     }
 
-    const resolve = (frame: F, env: { event: string; id?: string }): Affects<R> => {
+    // A server's new frame type is unreadable on every tab of an older bundle, at every such frame.
+    let quietTimer: unknown
+    let owed = false
+    const holdUnreadable = () => {
+      quietTimer = sched.set(() => {
+        quietTimer = undefined
+        if (!owed) return
+        owed = false
+        note('all')
+        holdUnreadable()
+      }, unreadableEvery)
+    }
+    const noteUnreadable = () => {
+      if (unreadableEvery <= 0) return note('all')
+      if (quietTimer !== undefined) {
+        owed = true
+        return
+      }
+      note('all')
+      holdUnreadable()
+    }
+
+    /** `undefined`: `map` threw, so the frame cannot be read. */
+    const resolve = (frame: F, env: { event: string; id?: string }): Affects<R> | undefined => {
       try {
         o.patch?.(frame, client)
       } catch (error) {
@@ -269,16 +298,18 @@ export function bindInvalidation<F, R extends string>(
           '[basalt] bindInvalidation: map threw; invalidating all pushed queries',
           error,
         )
-        return 'all'
+        return undefined
       }
     }
 
     const onDelivered = (d: Delivered<F>) => {
       if (d.kind === 'reset') return note(o.onGap ?? 'all')
       if (o.greeting !== undefined && d.event === o.greeting) return
-      if (!d.ok) return note('all')
+      if (!d.ok) return noteUnreadable()
       const env = d.id === undefined ? { event: d.event } : { event: d.event, id: d.id }
-      note(resolve(d.value, env))
+      const affects = resolve(d.value, env)
+      if (affects === undefined) return noteUnreadable()
+      note(affects)
     }
 
     let greeted = false
@@ -316,6 +347,7 @@ export function bindInvalidation<F, R extends string>(
       offCache()
       lists.cancel()
       aggregates.cancel()
+      if (quietTimer !== undefined) sched.clear(quietTimer)
       if (live) setStreamLive(client, false)
       bound.delete(client)
     }

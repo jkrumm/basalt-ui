@@ -12,8 +12,10 @@ slots: []
 
 Binds a channel's frames to the cache. `start()` (call it in a root effect) subscribes and
 returns the stop; it is idempotent, and a QueryClient takes one binding at a time. Only
-`pushed` queries (see `liveQuery`) are ever invalidated. An unparseable frame, a frame `map`
-throws on, and a frame no one maps all invalidate every pushed query, never nothing. The first
+`pushed` queries (see `liveQuery`) are ever invalidated. An unparseable frame invalidates every
+pushed query, at most once a minute (`unreadableEveryMs`). A frame `map` throws on counts as
+unparseable and shares that limit: the first refetches at once, later ones together when the
+time ends. A reset, a gap and an `'all'` that `map` returns are not limited. The first
 time the stream goes live joins the boot requests (`cancelRefetch: false`); every later
 live, and every `reset` (a 410 or a cursorless reconnect), is a gap and applies `onGap`.
 It also tells the live runtime whether the stream is live, which moves `pushed` queries
