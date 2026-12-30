@@ -2,6 +2,13 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.86.0](https://github.com/jkrumm/basalt-ui/compare/v3.85.0...v3.86.0) (2026-12-30)
+This release adds a near-black dark scheme. An app opts in by generating its tokens with `tokens:css --surfaces deep`; an app that changes nothing looks as before.
+
+
+### Added
+
+* Give your app a near-black dark scheme with `tokens:css --surfaces deep`, where frame, page, wells and raised cards are four clear steps. Light looks the same as `--surfaces bright`, and the default set is unchanged. <!-- upstream: 13290 -->
 ## [3.85.0](https://github.com/jkrumm/basalt-ui/compare/v3.84.0...v3.85.0) (2026-12-30)
 An app can now show richer rows in its rail list, take dragged items onto them, and fold the rail for one view without changing how the reader left it.
 
