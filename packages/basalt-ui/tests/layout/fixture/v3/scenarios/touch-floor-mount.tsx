@@ -240,7 +240,10 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
           nav={NAV}
           {...(options.top === true
             ? { layout: 'top' as const }
-            : { railOpens: options.over === true ? ('over' as const) : ('beside' as const) })}
+            : {
+                railOpens: options.over === true ? ('over' as const) : ('beside' as const),
+                denseRail: options.dense === true,
+              })}
           brand={{ name: 'Basalt' }}
           search={{ onOpen: () => {} }}
           settings={{

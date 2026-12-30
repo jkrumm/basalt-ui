@@ -1,0 +1,5 @@
+kind: Added
+body: '`AppShell denseRail`: the rail''s destinations, favorites, search, settings and account rows are 28 px high by mouse instead of 32, and 44 px by touch, the phone''s More rail included. The default does not change.'
+time: 2026-12-30T23:20:37.681851273Z
+custom:
+    Issues: "13511"

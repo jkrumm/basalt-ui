@@ -72,6 +72,8 @@ layout('touch tablet: every pressable part answers over 44x44', () => {
     for (const [name, options] of [
       ['parts, rail open', { rail: 'expanded' }],
       ['parts, rail folded', { rail: 'collapsed' }],
+      ['dense rail open', { rail: 'expanded', dense: true }],
+      ['dense rail folded', { rail: 'collapsed', dense: true }],
       ['windowed table', { virtual: true }],
       ['top layout', { top: true }],
       ['split page', { split: true }],
@@ -105,6 +107,49 @@ layout('touch tablet: every pressable part answers over 44x44', () => {
       })
     }
   }
+})
+
+/** The drawn sizes of the rail's one-line rows: destinations, search, settings and account. */
+const railRows = (p: LayoutPage): Promise<{ widths: number[]; heights: number[] }> =>
+  p.raw.evaluate(() => {
+    const boxes = [
+      ...document.querySelectorAll(
+        '[data-slot="shell-rail-row"], [data-slot="shell-rail-search"], [data-slot="shell-rail-footer"] button',
+      ),
+    ]
+      .map((el) => el.getBoundingClientRect())
+      .filter((box) => box.height > 0)
+    return {
+      widths: [...new Set(boxes.map((box) => Math.round(box.width)))],
+      heights: [...new Set(boxes.map((box) => Math.round(box.height)))],
+    }
+  })
+
+const openRail = async (
+  options: NonNullable<TouchFloorSpec['touchFloor']>,
+  pointer: 'fine' | 'coarse',
+) => {
+  const p = await openFixture(spec(options), LYING, '/', 'reduce', pointer)
+  await p.raw.waitForSelector('[data-slot="shell-rail-row"]')
+  return railRows(p)
+}
+
+layout('denseRail: 28 px by mouse, 44 by touch', () => {
+  test('by mouse, open: 28 px high; without the setting 32', async () => {
+    expect((await openRail({ rail: 'expanded', dense: true }, 'fine')).heights).toEqual([28])
+    expect((await openRail({ rail: 'expanded' }, 'fine')).heights).toEqual([32])
+  })
+
+  test('by mouse, folded: 28 px squares', async () => {
+    const rows = await openRail({ rail: 'collapsed', dense: true }, 'fine')
+    expect(rows).toEqual({ widths: [28], heights: [28] })
+  })
+
+  test('by touch: 44 px open and folded', async () => {
+    expect((await openRail({ rail: 'expanded', dense: true }, 'coarse')).heights).toEqual([44])
+    const folded = await openRail({ rail: 'collapsed', dense: true }, 'coarse')
+    expect(folded).toEqual({ widths: [44], heights: [44] })
+  })
 })
 
 layout('railOpens="over" on a touch tablet lying', () => {

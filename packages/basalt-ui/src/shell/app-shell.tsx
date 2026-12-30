@@ -65,6 +65,7 @@ import { buildCrumbs } from './core/crumbs'
 import type { CrumbClaim, CrumbRoute } from './core/crumbs'
 import { Crumbs } from './parts/crumbs'
 import { BrandZone, Header } from './parts/header'
+import { RailDense } from './parts/rail-rows'
 import { ColumnMount, PhoneNavMount, RailMount } from './parts/mounts'
 import { TopNav, TopTools } from './parts/top-nav'
 import { columnItem } from './core/column'
@@ -239,6 +240,7 @@ export function AppShell<N extends DefinedNav>({
   frame = 'panel',
   material = 'solid',
   roomy = false,
+  denseRail = false,
   layout = 'rail',
   railOpens = 'beside',
   columnFooter,
@@ -406,59 +408,65 @@ export function AppShell<N extends DefinedNav>({
 
   return (
     <ChromeHost chrome={chrome} host={shellHost.host}>
-      <RailControlProvider value={railControl}>
-        <RailViewProvider value={railViews.claim}>
-          <RailWidthProvider value={railWidth}>
-            <FavoritesContext value={top ? null : favoritesApi}>
-              <ShellOverlayContext value={overlaySlot}>
-                <ShellDockContext value={dock}>
-                  <TitlebarSlotContext value={barInTitlebar ? barSlot : null}>
-                    <ShellGrid
-                      rootRef={attachRoot}
-                      rail={rail.state}
-                      frame={frame}
-                      material={material}
-                      titlebar={titlebar}
-                      compactHeader={compactHeader}
-                      asideWidth={model.width}
-                      dockWidth={dockModel.width}
-                      railOpenWidth={railWidth.width}
-                      layout={layout}
-                      column={columnOpen}
-                      roomy={roomy}
-                    >
-                      <SkipLink />
-                      <RouteAnnouncer message={announcement} />
-                      {!titlebar && !top && <BrandZone brand={brand} workspace={workspace} />}
-                      {header}
-                      {!top && (
-                        <RailMount
-                          pathname={pathname}
-                          runtime={runtime}
-                          brand={brand}
-                          badges={badges}
-                          blocks={blocks}
-                          settings={settings}
-                          account={account}
-                          search={search}
-                          workspace={workspace}
-                        />
-                      )}
-                      <ColumnMount runtime={runtime} badges={badges} footers={columnFooter} />
-                      <ShellSurface titlebar={titlebar}>
-                        <ShellMain pending={pending}>{children}</ShellMain>
-                        <AsideRegion claim={regionClaim} model={model} regionRef={setOverlaySlot} />
-                        <DockRegion model={dockModel} regionRef={setDockSlot} />
-                      </ShellSurface>
-                      <PhoneNavMount {...phoneProps} brand={brand} search={search} />
-                    </ShellGrid>
-                  </TitlebarSlotContext>
-                </ShellDockContext>
-              </ShellOverlayContext>
-            </FavoritesContext>
-          </RailWidthProvider>
-        </RailViewProvider>
-      </RailControlProvider>
+      <RailDense value={denseRail}>
+        <RailControlProvider value={railControl}>
+          <RailViewProvider value={railViews.claim}>
+            <RailWidthProvider value={railWidth}>
+              <FavoritesContext value={top ? null : favoritesApi}>
+                <ShellOverlayContext value={overlaySlot}>
+                  <ShellDockContext value={dock}>
+                    <TitlebarSlotContext value={barInTitlebar ? barSlot : null}>
+                      <ShellGrid
+                        rootRef={attachRoot}
+                        rail={rail.state}
+                        frame={frame}
+                        material={material}
+                        titlebar={titlebar}
+                        compactHeader={compactHeader}
+                        asideWidth={model.width}
+                        dockWidth={dockModel.width}
+                        railOpenWidth={railWidth.width}
+                        layout={layout}
+                        column={columnOpen}
+                        roomy={roomy}
+                      >
+                        <SkipLink />
+                        <RouteAnnouncer message={announcement} />
+                        {!titlebar && !top && <BrandZone brand={brand} workspace={workspace} />}
+                        {header}
+                        {!top && (
+                          <RailMount
+                            pathname={pathname}
+                            runtime={runtime}
+                            brand={brand}
+                            badges={badges}
+                            blocks={blocks}
+                            settings={settings}
+                            account={account}
+                            search={search}
+                            workspace={workspace}
+                          />
+                        )}
+                        <ColumnMount runtime={runtime} badges={badges} footers={columnFooter} />
+                        <ShellSurface titlebar={titlebar}>
+                          <ShellMain pending={pending}>{children}</ShellMain>
+                          <AsideRegion
+                            claim={regionClaim}
+                            model={model}
+                            regionRef={setOverlaySlot}
+                          />
+                          <DockRegion model={dockModel} regionRef={setDockSlot} />
+                        </ShellSurface>
+                        <PhoneNavMount {...phoneProps} brand={brand} search={search} />
+                      </ShellGrid>
+                    </TitlebarSlotContext>
+                  </ShellDockContext>
+                </ShellOverlayContext>
+              </FavoritesContext>
+            </RailWidthProvider>
+          </RailViewProvider>
+        </RailControlProvider>
+      </RailDense>
     </ChromeHost>
   )
 }

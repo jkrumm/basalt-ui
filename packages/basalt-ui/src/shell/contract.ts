@@ -296,6 +296,12 @@ type ShellLayoutProps =
        * `basalt:<storageKey>-favorites`.
        */
       favorites?: FavoritesStore
+      /**
+       * The rail's one-line rows (destinations, favorites, search, settings, account) at the height
+       * of a one-line rail list row: 28 px by mouse instead of 32, 44 px by touch, the phone's More
+       * rail included. Default `false`.
+       */
+      denseRail?: boolean
     }
   | {
       layout: 'top'
@@ -303,6 +309,7 @@ type ShellLayoutProps =
       railDefaultWidth?: never
       blocks?: never
       favorites?: never
+      denseRail?: never
     }
 
 /** `N` is the `defineNav` result passed as `nav`; `badges` is keyed by its item ids. */

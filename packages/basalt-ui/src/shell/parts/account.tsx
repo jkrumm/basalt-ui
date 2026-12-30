@@ -13,6 +13,7 @@ import type { Account } from '../contract'
 import { RailControlProvider } from './grid'
 import { useMessages } from '../../core/messages/use-messages'
 import { shell } from '../../core/messages/shell'
+import { useRailRow } from './rail-rows'
 
 // A footer row is a rail row: 44 px where a rail row is (`RAIL_ROW`).
 const ROW =
@@ -73,6 +74,10 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
   const t = useMessages(shell)
   // Read softly: the row also renders on its own, outside a shell.
   const side = useContext(RailControlProvider)?.popupSide ?? 'right'
+  const rowClass = useRailRow(ROW)
+  const loadingClass = useRailRow(
+    'flex h-8 touch-tablet:h-11 items-center gap-2 px-2.5 @max-[120px]:justify-center',
+  )
   if (account === undefined) return null
   // `status` is read first: a malformed object would otherwise surface as a raw TypeError.
   if (typeof account !== 'object' || account === null || typeof account.status !== 'string') {
@@ -80,14 +85,7 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
   }
   if (account.status === 'loading') {
     return (
-      <div
-        data-slot="shell-rail-account"
-        aria-hidden="true"
-        className={cn(
-          'flex h-8 touch-tablet:h-11 items-center gap-2 px-2.5',
-          '@max-[120px]:justify-center',
-        )}
-      >
+      <div data-slot="shell-rail-account" aria-hidden="true" className={loadingClass}>
         <Skeleton className="size-6 shrink-0 rounded-ctrl" />
         <Skeleton className={cn('w-24 text-sm', '@max-[120px]:hidden')} />
       </div>
@@ -99,7 +97,7 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
         type="button"
         data-slot="shell-rail-account"
         aria-label={t('shell.signIn')}
-        className={cn(ROW, 'focus-ring', '@max-[120px]:justify-center')}
+        className={cn(rowClass, 'focus-ring', '@max-[120px]:justify-center')}
         onClick={account.onSignIn}
       >
         <span className="grid size-6 shrink-0 place-items-center">
@@ -111,7 +109,7 @@ export function RailAccount({ account }: RailAccountProps): ReactElement | null 
   }
   return (
     <Menu>
-      <MenuTrigger className={cn(ROW, '@max-[120px]:justify-center')}>
+      <MenuTrigger className={cn(rowClass, '@max-[120px]:justify-center')}>
         <Avatar name={account.name} src={account.avatar} />
         <span className={cn('flex min-w-0 flex-col leading-tight', '@max-[120px]:sr-only')}>
           <span className="truncate text-foreground">{account.name}</span>
