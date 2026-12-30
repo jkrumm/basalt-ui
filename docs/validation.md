@@ -150,6 +150,15 @@ and runs its share of them, dealt longest first by the files' seconds in `script
 (`scripts/unit-parallelism.ts` `shareOf`). With one place free the run is whole. The proof is recorded only when every
 part was green.
 
+## The Tauri scaffold check (`make check-tauri`)
+
+The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui/scripts/tauri-scaffold-check.sh wry`: scaffold `init --profile app --tauri` against the built package, `cargo clippy` and `cargo test`, then the desktop spec and the memory script.
+
+- **Trigger:** `scripts/tauri-select.ts` prints `run` when the diff against the merge base with `BASE` (default `origin/master`), or the working tree, changes `packages/basalt-ui/` `agent/templates/**`, `src/cli/init/**`, `src/shell/menu-template.ts`, `src/shell/chrome.tsx`, `src/testing/**` or the check script; also when there is no merge base. Otherwise `skip`, and nothing is built.
+- **Host:** macOS only. The memory part opens the app's window on a logged-in Mac, so CI's Linux runners cannot run it: on another OS the target says it was not checked there and exits 0. A green CI run proves nothing about it.
+- **Slot:** `factory slot run --mac` (bare `bash` without `factory`), since a plain slot may send the step to a Linux host. From its first `cargo` call to its end the script holds a host-wide lock and waits for it: all runs share one target dir, crate name and single-instance socket.
+- **CEF** is run by hand: `bash packages/basalt-ui/scripts/tauri-scaffold-check.sh cef`.
+
 ## Memory ceiling of a test process
 
 Every bunfig the suites run under preloads `tests/setup/memory-ceiling.ts` first: a thread of its own reads the

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-fast check-fragment check-fragment-yaml ci-gate check-astro-bytes check-site-bytes slot-astro-bytes slot-site-bytes check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-claim release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
+.PHONY: help check check-fast check-tauri check-fragment check-fragment-yaml ci-gate check-astro-bytes check-site-bytes slot-astro-bytes slot-site-bytes check-pre check-pre-static check-playground-builds check-build check-build-stamped check-gates check-gates-built check-pack check-static check-static-first check-unwrapped check-cheap check-pre-first check-pre-rest gen-check astro-matrix astro-matrix-run verify deploy logs marketing-image pre test test-fast layout layout-fast build evidence bench release release-claim release-dry retain-output sync-self regen merge-regenerate merge-guard quality-matrix browser-shell
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -35,6 +35,17 @@ browser-tier = bun run test:browser $(if $(bail),--bail=1,)
 # and the nightly keep the whole ones. CHECK_WHOLE=1 asks for the whole suites anyway (a policy of the person, not a doubt).
 CHECK_NARROW = $(if $(CHECK_WHOLE),,$(if $(shell command -v factory 2>/dev/null),1,))
 
+# The Tauri scaffold check (scripts/tauri-select.ts says when), on this macOS host: its memory part opens the app's window,
+# so CI's Linux runners cannot run it. `--mac`: the plain slot may send a step to a Linux host.
+tauri-slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "$(SLOT_PROJECT) tauri" --,)
+
+check-tauri: ## Scaffold `init --tauri` and check it, when the branch changed what it writes (macOS only; BASE=<ref>, default origin/master)
+	@verdict="$$(bun scripts/tauri-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
+	echo "check-tauri: $$verdict"; \
+	case "$$verdict" in skip:*) exit 0 ;; esac; \
+	if [ "$$(uname -s)" != Darwin ]; then echo "check-tauri: not checked on $$(uname -s), it needs a logged-in Mac"; exit 0; fi; \
+	$(tauri-slot) bash packages/basalt-ui/scripts/tauri-scaffold-check.sh wry
+
 # The local gate: the validation CI runs (.github/workflows/ci.yml), all in one target. Builds FIRST
 # on purpose — the playground's typecheck and `bun run pre`'s lint resolve
 # `basalt-ui/*` through the package's `exports` — both read `dist`, not the working tree, so a gate
@@ -68,6 +79,7 @@ endif
 	@$(call slot,gates) $(MAKE) --no-print-directory check-gates
 	@$(call slot,pack) $(MAKE) --no-print-directory check-pack
 endif
+	@$(MAKE) --no-print-directory check-tauri
 
 # The lead's local check (project.yaml `checks.fast`): the static gates, the builds, the unit tests the branch reaches
 # It runs no browser suite and no pack test: CI runs those, the gate job the pack test, on the pull request head. It does
@@ -88,6 +100,7 @@ check-fast: ## Local check for a lead: static gates, builds, the unit tests the 
 	@$(MAKE) --no-print-directory check-static
 	@bun scripts/byte-budgets.ts
 	@$(MAKE) --no-print-directory test-fast
+	@$(MAKE) --no-print-directory check-tauri
 
 # `check-fast` takes a slot per step. Inside an outer `factory slot run` those are the outer slot's: the whole check is one
 # run, it queues no step, places none on a step host, and a red anywhere books every minute of it as failed. Refused for a
