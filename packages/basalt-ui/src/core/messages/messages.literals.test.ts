@@ -527,25 +527,35 @@ export function scanSource(file: string, text: string): Finding[] {
   return [...findings.values()]
 }
 
+/** The findings of one file that no exemption covers and that fail the tree; an exemption a finding meets is marked used. */
+function failingIn(file: string, text: string, used: Set<Exemption>): Finding[] {
+  return scanSource(file, text).flatMap((finding) => {
+    const exemption = EXEMPT.find(
+      (e) =>
+        e.file === file &&
+        (e.text === undefined || e.text === finding.text) &&
+        (e.why === undefined || e.why === finding.why),
+    )
+    if (exemption) used.add(exemption)
+    if (exemption || !isBlocking(finding)) return []
+    return [finding]
+  })
+}
+
 /** The findings of the whole tree that no exemption covers, and the exemptions that matched nothing. */
 function scanTree(): { open: Finding[]; unused: Exemption[] } {
   const used = new Set<Exemption>()
   const open: Finding[] = []
   for (const path of sourcesUnder(SRC)) {
     const file = relative(SRC, path)
-    for (const finding of scanSource(file, readFileSync(path, 'utf8'))) {
-      const exemption = EXEMPT.find(
-        (e) =>
-          e.file === file &&
-          (e.text === undefined || e.text === finding.text) &&
-          (e.why === undefined || e.why === finding.why),
-      )
-      if (exemption) used.add(exemption)
-      else open.push(finding)
-    }
+    open.push(...failingIn(file, readFileSync(path, 'utf8'), used))
   }
   return { open, unused: EXEMPT.filter((e) => !used.has(e)) }
 }
+
+/** The word-only reports judge a string by its words, not its place. They caught CSS values, font names and class lists far more often than reader text, so they still scan but do not fail the tree; the position rules do. */
+const WORD_ONLY_WHY = ['sentence', 'template fragment']
+const isBlocking = (finding: Finding): boolean => !WORD_ONLY_WHY.includes(finding.why)
 
 const show = (f: Finding): string =>
   `${f.file}:${f.line} [${f.why}] ${JSON.stringify(f.text).slice(0, 70)}`
@@ -601,6 +611,20 @@ describe('messages.literals', () => {
     for (const printed of ['Open all', 'Show all rows', 'Mark all read'])
       expect(texts).toContain(printed)
     for (const skipped of ['links', 'button, a', 'button']) expect(texts).not.toContain(skipped)
+  })
+
+  test('a word-only report of a CSS value or a font name does not fail the tree; a position report still does', () => {
+    const fixture = [
+      'export const rule = (n: number) => `${n}px dashed `',
+      'export const frame = (n: number) => `${n} solid transparent`',
+      "export const FONTS = ['Nunito Sans', 'Hubot Sans', 'JetBrains Mono']",
+    ].join('\n')
+    expect(scanSource('ui/code-shapes.tsx', fixture).length).toBeGreaterThan(0)
+    expect(failingIn('ui/code-shapes.tsx', fixture, new Set())).toEqual([])
+    const withText = `${fixture}\nexport const Row = () => <p>Retry later</p>`
+    expect(failingIn('ui/code-shapes.tsx', withText, new Set()).map((f) => f.text)).toEqual([
+      'Retry later',
+    ])
   })
 
   test('no reader-visible string sits outside core/messages', () => {
