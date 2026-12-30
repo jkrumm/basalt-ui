@@ -1,7 +1,7 @@
 ---
 name: Popover
-use when: 'a panel of any content hangs off one trigger and is not a decision (a filter pill, a rich hover card, a small form)'
-never when: 'the content is a list of actions (use `Menu`) or a one-line hint on an icon (use `Tooltip`)'
+use when: 'a panel of any content hangs off one trigger, is not a decision and the reader travels into it (a filter pill, a rich hover panel, a small form)'
+never when: 'the content is a list of actions (use `Menu`), a one-line hint on an icon (use `Tooltip`) or a card that is only read (use `RichTooltip`)'
 instead: [Tooltip, Dialog, Sheet, Peek]
 subpath: basalt-ui/ui/popover
 peers: []

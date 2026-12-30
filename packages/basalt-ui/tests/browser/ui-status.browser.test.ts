@@ -85,6 +85,29 @@ describe('Status, Alert, Progress and Meter', () => {
         expect(nothing.readout).toBe('—')
       })
 
+      test('the small meter is 16 px of words over a 3 px bar, or 4 by 18 upright', async () => {
+        const page = await open(viewport)
+        const sizes = await page.raw.evaluate(() => {
+          const root = document.querySelector('[data-testid="ui-meter-small"]')!
+          const box = (el: Element) => {
+            const b = el.getBoundingClientRect()
+            return [b.width, b.height]
+          }
+          const lying = root.querySelector('[data-form="small"]')!
+          const upright = root.querySelector('[data-form="upright"]')!
+          return {
+            words: box(lying.querySelector('[data-readout]')!),
+            bar: box(lying.querySelector('[data-slot$="track"]')!),
+            tick: box(lying.querySelector('[data-meter-target]')!),
+            upright: box(upright),
+          }
+        })
+        expect(sizes.words).toEqual([64, 16])
+        expect(sizes.bar).toEqual([64, 3])
+        expect(sizes.tick).toEqual([2, 7])
+        expect(sizes.upright).toEqual([4, 18])
+      })
+
       test('the plain meter fills 30 % of its track', async () => {
         const page = await open(viewport)
         const { fill, track } = await page.raw.evaluate(() => {

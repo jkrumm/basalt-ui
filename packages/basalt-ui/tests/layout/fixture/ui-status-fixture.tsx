@@ -8,10 +8,12 @@
  * - `ui-alert-<tone>`: an alert per tone, `ui-alert-bad` with a long unbroken body;
  * - `ui-progress`: a bar at 40; `ui-progress-wait`: indeterminate; `ui-ring`: 42.5; `ui-ring-full`: 100;
  * - `ui-meter-zones`: three zones, 1.1 on 0..2; `ui-meter-hot`: 1.7; `ui-meter-null`: no value;
- *   `ui-meter-plain`: no zones, 30 of 100.
+ *   `ui-meter-plain`: no zones, 30 of 100; `ui-meter-small`: the small size in every state, lying
+ *   and upright, on the canvas and on a card.
  */
 import { createRoot } from 'react-dom/client'
 import type { MeterZone } from '../../../src/core/ports'
+import { cn } from '../../../src/core/cn'
 import { IntlScope } from '../../../src/core/provider-props'
 import { Alert } from '../../../src/ui/alert'
 import { Meter } from '../../../src/ui/meter'
@@ -26,6 +28,13 @@ const ZONES: [MeterZone, MeterZone, MeterZone] = [
   { to: 2, tone: 'bad', label: 'Overreaching' },
 ]
 const SERIES = [BASALT.good, BASALT.warn, BASALT.bad] as const
+const SMALL = [
+  { name: 'iu', value: 74, state: undefined },
+  { name: 'me', value: null, state: 'warning' },
+  { name: 'me2', value: 92, state: 'warning' },
+  { name: 'mac', value: 61, state: 'faint' },
+  { name: 'vps', value: null, state: 'faint' },
+] as const
 
 function Fixture() {
   return (
@@ -92,6 +101,44 @@ function Fixture() {
             data-testid="ui-meter-null"
           />
           <Meter sentence="Disk" value={30} max={100} tone="warn" data-testid="ui-meter-plain" />
+        </section>
+        <section
+          aria-label="Small meters"
+          className="flex flex-col gap-2"
+          data-testid="ui-meter-small"
+        >
+          {(['bg-background', 'bg-card'] as const).map((surface) => (
+            <div
+              key={surface}
+              className={cn('flex w-fit max-w-full flex-wrap items-center gap-3 p-2', surface)}
+            >
+              {SMALL.map((sign) => (
+                <Meter
+                  key={sign.name}
+                  size="sm"
+                  name={sign.name}
+                  sentence={`${sign.name}, ${sign.state ?? 'used'}`}
+                  value={sign.value}
+                  max={100}
+                  target={80}
+                  state={sign.state}
+                  className="w-16"
+                />
+              ))}
+              {SMALL.map((sign) => (
+                <Meter
+                  key={sign.name}
+                  size="sm"
+                  upright
+                  sentence={`${sign.name}, ${sign.state ?? 'used'}, upright`}
+                  value={sign.value}
+                  max={100}
+                  target={80}
+                  state={sign.state}
+                />
+              ))}
+            </div>
+          ))}
         </section>
       </main>
     </IntlScope>

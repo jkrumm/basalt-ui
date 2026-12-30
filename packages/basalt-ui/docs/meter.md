@@ -10,7 +10,7 @@ slots: [meter]
 
 # Meter
 
-A value against a scale, in three forms. A **scale** (`value`, `max`): with `zones` the track is
+A value against a scale, in four forms. A **scale** (`value`, `max`): with `zones` the track is
 tinted by zone, a marker sits at the value and the active zone's word is printed under it, so a
 verdict is never color alone (every zone must carry a `label`); without zones it is a bar, and a
 `target` draws a bullet bar with its readout beside it. `bands` (one or two ends, never with
@@ -44,7 +44,7 @@ joins one `useChartFocus` through the seam: the list spreads `focus.target`, eac
 
 ```ts
 Meter(props: MeterProps): ReactElement
-  // either value + max, value + max + bands, value + max + bare, segments + caption or parts
+  // either value + max, value + max + bands, value + max + bare, value + max + size + name, value + max + size + upright, segments + caption or parts
   sentence: string  // What the meter shows, in one sentence ("ROAS 4.3x against a 2.5x target"): its accessible name
   value?: number | null  [with bare]
   min?: number  [with bare]
@@ -55,6 +55,9 @@ Meter(props: MeterProps): ReactElement
   bands?: MeterBands  [with bare]
   className?: string  // Layout only (`max-w-xs`, `mt-2`)
   cause?: string  [with segments | parts]  // Why the meter reads as it does, one muted line under the readout ("70 % under 0.40")
+  size?: "sm"
+  state?: MeterState
+  upright?: false | true
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null  [with bare]
   bare?: true
   readout?: false  // `false` drops the readout's value and its caption: a figure that already prints the value says it once

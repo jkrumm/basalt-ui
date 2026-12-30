@@ -1,0 +1,5 @@
+kind: Added
+body: Meter takes size="sm", a status sign of a name and figure over a 3 px bar with a tick, or upright at 4 by 18 px, with faint and warning states.
+time: 2026-12-30T13:53:17.24527+01:00
+custom:
+    Issues: "13301"
