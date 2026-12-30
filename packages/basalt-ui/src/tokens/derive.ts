@@ -372,8 +372,11 @@ export type NeutralV3 = DeriveConfig['neutral']
 /** How much contrast a palette is solved for: the default, or the reader's increased-contrast setting. */
 export type ContrastV3 = 'standard' | 'more'
 
-/** Which surface set: `bright` lightens the work surface for an app whose frame, page and well must stand apart. */
-export type SurfacesV3 = 'default' | 'bright'
+/**
+ * Which surface set, for an app whose frame, page and well must stand apart: `bright` lightens the work
+ * surface; `deep` is `bright` in light and near black in dark ({@link DEEP_DARK}).
+ */
+export type SurfacesV3 = 'default' | 'bright' | 'deep'
 
 export type DeriveV3Config = {
   /** Seed hex. Contributes the hue and nothing else. */
@@ -477,6 +480,26 @@ const SEGMENT_STEP_DARK = 2.73
 const BRIGHT_TONE = {
   light: { canvas: 94.2, card: 99.2, inset: 95.2, raised: 100, field: 100 },
   dark: { inset: 16.4 },
+} as const
+
+/**
+ * The dark scheme of `deep`, as zinc paints it (plan row dn-dark): frame, page, well and raised card in
+ * four rising steps, the three inks over them, and the hairline at a tenth of the ink. Another neutral
+ * keeps each tone in its own hue.
+ */
+const DEEP_DARK = {
+  colors: {
+    canvas: '#0f0f11',
+    card: '#17171a',
+    'card-face': '#17171a',
+    inset: '#1f1f23',
+    field: '#1f1f23',
+    raised: '#232327',
+    ink: '#ededf0',
+    'ink-muted': '#b4b4ba',
+    'ink-faint': '#8f8f96',
+  },
+  hairline: 10,
 } as const
 
 /** The v3 color roles the table lists with a `{ light, dark }` pair. */
@@ -668,6 +691,36 @@ function solveBrandFill(args: {
   )
 }
 
+/** The dark face of the selected option: {@link SEGMENT_STEP_DARK} over the card with the row-hover wash. */
+function segmentDark(card: string, ink: string, neutral: { hue: number; chroma: number }): string {
+  const track = hexToHct(mixHex(card, ink, ROW_INK_MIX.rowHover.dark)).tone
+  return hctToHex({ ...neutral, tone: track + SEGMENT_STEP_DARK })
+}
+
+/**
+ * The dark side of `deep`, in place. The inks move only at the standard level: increased contrast has
+ * solved its own to 7:1, and the darker grounds only raise what they reach.
+ */
+function deepen(
+  colors: Record<ColorNameV3, ColorPair>,
+  preset: NeutralV3,
+  contrast: ContrastV3,
+): void {
+  const neutral = NEUTRAL_PRESETS[preset]
+  for (const [name, hex] of Object.entries(DEEP_DARK.colors) as [
+    keyof typeof DEEP_DARK.colors,
+    string,
+  ][]) {
+    if (contrast === 'more' && name.startsWith('ink')) continue
+    const dark = preset === 'zinc' ? hex : hctToHex({ ...neutral, tone: hexToHct(hex).tone })
+    colors[name] = { light: colors[name].light, dark }
+  }
+  colors.segment = {
+    light: colors.segment.light,
+    dark: segmentDark(colors.card.dark, colors.ink.dark, neutral),
+  }
+}
+
 /**
  * The `bright` surfaces over a derived palette, in place. A card takes the page color and is drawn by
  * its ring: a face mixed toward the frame would leave a well inside a card unreadable in dark. The
@@ -748,16 +801,9 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
   colors.field = pair((side) =>
     hctToHex({ hue: neutralFamily.hue, chroma: neutralFamily.chroma, tone: FIELD_TONE_V3[side] }),
   )
-  const trackDark = hexToHct(
-    mixHex(colors.card.dark, colors.ink.dark, ROW_INK_MIX.rowHover.dark),
-  ).tone
   colors.segment = {
     light: colors.raised.light,
-    dark: hctToHex({
-      hue: neutralFamily.hue,
-      chroma: neutralFamily.chroma,
-      tone: trackDark + SEGMENT_STEP_DARK,
-    }),
+    dark: segmentDark(colors.card.dark, colors.ink.dark, neutralFamily),
   }
 
   // What a text ink is read on: the row surfaces, each also under the `selected` wash (an accent Badge,
@@ -880,11 +926,15 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
     marks = viz(colors.inset.light)
   }
   Object.assign(colors, marks)
-  // Last, so every accent, series and text color above is the default's and only surfaces move.
-  if ((config.surfaces ?? 'default') === 'bright')
-    brighten(colors, NEUTRAL_PRESETS[config.neutral], floors.mark)
+  // Last, so every accent, series and text color above is the default's: `bright` moves surfaces only,
+  // `deep` also the dark inks.
+  const surfaces = config.surfaces ?? 'default'
+  if (surfaces !== 'default') brighten(colors, NEUTRAL_PRESETS[config.neutral], floors.mark)
+  if (surfaces === 'deep') deepen(colors, config.neutral, contrast)
 
   const mix: DerivedV3['mix'] = { ...INK_MIX_PCT }
+  if (surfaces === 'deep')
+    mix.hairline = { light: INK_MIX_PCT.hairline.light, dark: DEEP_DARK.hairline }
   if (floors.input !== null) {
     const share = (label: 'hairline' | 'input', min: number, on: readonly ColorNameV3[]) => {
       const solve = (side: Side): number =>
@@ -892,7 +942,7 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
           label,
           ink: colors.ink[side],
           surfaces: on.map((s) => colors[s][side]),
-          from: INK_MIX_PCT[label][side],
+          from: mix[label][side],
           min,
         })
       return { light: solve('light'), dark: solve('dark') }
@@ -911,7 +961,7 @@ export function deriveV3(config: DeriveV3Config = DEFAULT_DERIVE_V3_CONFIG): Der
   return {
     accent: config.accent.toLowerCase(),
     contrast,
-    surfaces: config.surfaces ?? 'default',
+    surfaces,
     colors,
     mix,
     tint,
