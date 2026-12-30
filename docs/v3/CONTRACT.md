@@ -59,6 +59,7 @@ One import path per symbol, except `BasaltProvider` (`basalt-ui`, `./router`), `
 | `basalt-ui/page` | ui | none |
 | `basalt-ui/cards` | ui | none |
 | `basalt-ui/motion` | ui | `motion` |
+| `basalt-ui/photos` | ui | none |
 | `basalt-ui/ai` | ui | none |
 | `basalt-ui/ui/*` | ui | none |
 | `basalt-ui/core/*` | ui | none |
