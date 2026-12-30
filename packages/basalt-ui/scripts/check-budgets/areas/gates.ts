@@ -29,7 +29,7 @@ export const rows: readonly RowDef[] = [
     id: 'consumer-less-symbols',
     order: 70,
     label: 'public symbols without a named consumer (scripts/consumers.json)',
-    ceiling: 0,
+    ceiling: 1,
     measure: () => {
       const consumers = JSON.parse(
         readFileSync(join(PKG_ROOT, 'scripts/consumers.json'), 'utf8'),

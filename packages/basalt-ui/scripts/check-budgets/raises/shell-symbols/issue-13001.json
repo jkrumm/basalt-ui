@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "reason": "undoCommands is the one new basalt-ui/shell value: the opt-in Mod+Z and Mod+Shift+Z over the notify history.",
-  "repo": "basalt-ui"
-}
