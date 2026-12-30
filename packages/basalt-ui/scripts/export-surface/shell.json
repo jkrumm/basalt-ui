@@ -4,6 +4,7 @@
   "Marked",
   "defineCommands",
   "toMenuTemplate",
+  "undoCommands",
   "useHotkey",
   "useWindowChrome"
 ]

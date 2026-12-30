@@ -10,6 +10,7 @@ import { chordId, parseChord, parseChordSequence, sequenceId } from '../../core/
 import type { Chord, ReservedChord } from '../../core/chord'
 import { shell } from '../../core/messages/shell'
 import { common } from '../../core/messages/common'
+import { dialogs } from '../../core/messages/dialogs'
 
 /**
  * What a command is: an `Action` on no record, keyed by its id in the map, plus where the palette
@@ -94,7 +95,22 @@ const BUILTIN_GROUP: Readonly<Record<string, ShellTextKey>> = {
   General: 'shell.groupGeneral',
 }
 
+/**
+ * The labels of `undoCommands`. Not in `BUILTIN_TEXT`, which goes by id alone: an app's own
+ * `edit.undo` keeps its label, and only ours is translated where it is drawn.
+ */
+export const UNDO_LABELS: Readonly<Record<'edit.undo' | 'edit.redo', string>> = {
+  'edit.undo': dialogs['toast.undo'],
+  'edit.redo': shell['shell.redo'],
+}
+const UNDO_TEXT: Readonly<Record<string, ShellTextKey>> = {
+  'edit.undo': 'toast.undo',
+  'edit.redo': 'shell.redo',
+}
+
 export type ShellTextKey =
+  | 'toast.undo'
+  | 'shell.redo'
   | 'shell.toggleSidebar'
   | 'shell.commandPalette'
   | 'shell.keyboardShortcuts'
@@ -115,7 +131,8 @@ export function commandLabel(
   text: (key: ShellTextKey) => string,
   entry: { id: string; label: string },
 ): string {
-  const key = BUILTIN_TEXT[entry.id]
+  const ours = (UNDO_LABELS as Readonly<Record<string, string>>)[entry.id] === entry.label
+  const key = BUILTIN_TEXT[entry.id] ?? (ours ? UNDO_TEXT[entry.id] : undefined)
   return key === undefined ? entry.label : text(key)
 }
 

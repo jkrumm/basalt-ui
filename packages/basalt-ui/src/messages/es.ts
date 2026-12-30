@@ -752,6 +752,7 @@ export const es: BasaltMessages = {
   'shell.signBroken': 'averiado',
   'shell.signNew': 'nuevo',
   'shell.signWork': 'en curso',
+  'shell.redo': 'Rehacer',
   'shell.goTo': (_f, name) => `Ir a ${name}`,
   'shell.goToIn': (_f, name, section) => `Ir a ${name} · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}, novedades`,

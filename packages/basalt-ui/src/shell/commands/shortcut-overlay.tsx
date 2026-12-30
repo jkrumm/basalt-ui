@@ -14,6 +14,7 @@ import { shortcutGroups } from './shortcut-rows'
 import { commandLabel, groupName, shortcutsName } from './define-commands'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
+import { dialogs } from '../../core/messages/dialogs'
 import { shell } from '../../core/messages/shell'
 
 /**
@@ -33,7 +34,7 @@ export function ShortcutOverlay({
   /** `CommandPalette actions`: their chords are bound, so they are listed. */
   actions?: (PaletteActions & { run: ActionRun }) | undefined
 }): ReactElement {
-  const t = useMessages(shell, common)
+  const t = useMessages(shell, common, dialogs)
   const [open, setOpen] = useState(false)
   const [area, setArea] = useState<string | undefined>(undefined)
 

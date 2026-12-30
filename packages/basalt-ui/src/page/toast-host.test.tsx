@@ -109,6 +109,21 @@ describe('ToastHost', () => {
     expect(toast?.className).toContain('before:bg-good')
   })
 
+  test('clearHistory disables the Undo of an open toast', async () => {
+    render(<ToastHost />)
+    let runs = 0
+    await act(async () => {
+      notify('success', { message: 'Deleted', undo: { revert: () => void (runs += 1) } })
+    })
+    const undo = (): HTMLButtonElement =>
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Undo')!
+    expect(undo().disabled).toBe(false)
+    await act(async () => notify.clearHistory())
+    expect(undo().disabled).toBe(true)
+    fireEvent.click(undo())
+    expect(runs).toBe(0)
+  })
+
   test('a notify from inside the Undo click stays on screen', async () => {
     render(<ToastHost />)
     await act(async () => {

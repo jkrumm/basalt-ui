@@ -15,11 +15,13 @@ explicit `autoClose` under 5000 is raised to 5000. An identical payload within 1
 the first toast's id and shows nothing new. A `key` makes a re-emit update the earlier toast of
 that key in place, under the same id, instead of stacking beside it. `undo` offers Undo, which inverts the change; `action` adds
 one more button beside it for a follow-up (`run` fires at most once, the toast closes after it).
+Every call with `undo` also enters the undo history (`notify.undoLast`, `notify.redo`). A later
+call with the same `key` and no `undo` removes that key's changes from it.
 
 ## Signature
 
 ```ts
-notify(kind: NotifyKind, payload: NotificationPayload): string
+notify(kind: NotifyKind, input: NotificationPayload): string
 ```
 
 `NotificationPayload` import from `basalt-ui`: `import type { NotificationPayload } from 'basalt-ui'`.

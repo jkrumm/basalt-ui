@@ -755,6 +755,7 @@ export const de: BasaltMessages = {
   'shell.signBroken': 'defekt',
   'shell.signNew': 'neu',
   'shell.signWork': 'in Arbeit',
+  'shell.redo': 'Wiederholen',
   'shell.goTo': (_f, name) => `Zu ${name} wechseln`,
   'shell.goToIn': (_f, name, section) => `Zu ${name} wechseln · ${section}`,
   'shell.badgeNew': (_f, label) => `${label}, neu`,

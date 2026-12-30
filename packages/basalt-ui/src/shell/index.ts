@@ -7,6 +7,7 @@
 export { AppShell } from './app-shell'
 export { defineCommands } from './commands/define-commands'
 export { CommandPalette } from './commands/command-palette'
+export { undoCommands } from './commands/undo-commands'
 export type { CommandPaletteProps } from './commands/command-palette'
 export { Marked } from '../core/marked'
 export type { MarkedProps } from '../core/marked'
