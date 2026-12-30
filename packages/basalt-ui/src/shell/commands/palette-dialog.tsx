@@ -47,6 +47,7 @@ import { ownActionId } from './runnable'
 import type { PaletteResult, PaletteRow, PaletteSource, ShownResult } from './palette-sources'
 import { defaultRank, orderByMatch } from './rank'
 import type { PaletteItem } from './rank'
+import { listedFrom } from './area'
 import { groupOf } from './shortcut-rows'
 import { useOpenAfterMount } from './use-open-after-mount'
 import { useMessages } from '../../core/messages/use-messages'
@@ -132,7 +133,7 @@ export function CommandPaletteView({
       (item) =>
         item.listed !== false &&
         (item.enabled?.() !== false || item.reason?.() !== undefined) &&
-        (item.area === undefined || item.area === area) &&
+        listedFrom(item, area) &&
         (item.id !== SHELL_TOGGLE_RAIL || railDrawn),
     )
     // Built-in labels and groups are translated before the rank, so a reader finds them by the

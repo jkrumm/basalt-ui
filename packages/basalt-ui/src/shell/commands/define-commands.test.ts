@@ -153,4 +153,14 @@ describe('defineCommands', () => {
     // @ts-expect-error -- a reserved chord is refused by the type as well
     expect(() => defineCommands({ x: { label: 'X', chord: '?', run } })).toThrow('shell.shortcuts')
   })
+
+  test("reach 'page' without an area is refused by the type and at define time", () => {
+    expect(() =>
+      // @ts-expect-error -- reach 'page' needs an area
+      defineCommands({ x: { label: 'X', chord: 'x', reach: 'page', run } }),
+    ).toThrow('"x" has reach \'page\' and needs an area')
+    expect(() =>
+      defineCommands({ x: { label: 'X', chord: 'x', area: 'runs', reach: 'page', run } }),
+    ).not.toThrow()
+  })
 })

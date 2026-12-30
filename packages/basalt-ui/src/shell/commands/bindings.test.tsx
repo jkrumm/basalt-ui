@@ -211,3 +211,182 @@ describe('a plain Dialog keeps its keys', () => {
     expect(save).toHaveBeenCalledTimes(1)
   })
 })
+
+/** A keydown on the focused element with a physical code, the way a browser sends one. */
+function type(init: KeyboardEventInit): void {
+  act(() => {
+    ;(document.activeElement ?? document.body).dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
+    )
+  })
+}
+
+function release(init: KeyboardEventInit): void {
+  act(() => {
+    ;(document.activeElement ?? document.body).dispatchEvent(
+      new KeyboardEvent('keyup', { bubbles: true, ...init }),
+    )
+  })
+}
+
+/* oxlint-disable jsx-a11y/prefer-tag-over-role -- a custom listbox is the case under test */
+function List({ off }: { off: boolean }): ReactElement {
+  return (
+    <div role="listbox" aria-label="Photos" {...(off && { 'data-typeahead': 'off' })}>
+      <div role="option" aria-selected="false" tabIndex={0}>
+        first
+      </div>
+    </div>
+  )
+}
+/* oxlint-enable jsx-a11y/prefer-tag-over-role */
+
+describe("a command with reach 'page'", () => {
+  const rail = (): HTMLElement => document.querySelector<HTMLElement>('a[href="/"]') as HTMLElement
+
+  async function mountRate(body: ReactNode): Promise<ReturnType<typeof mock>> {
+    const rate = mock(() => {})
+    await mount({
+      area: 'photos',
+      commands: defineCommands({
+        rate: { label: 'Rate', chord: 'x', area: 'photos', reach: 'page', run: rate },
+      }),
+      body,
+    })
+    return rate
+  }
+
+  test('fires with focus on a rail row', async () => {
+    const rate = await mountRate(<p>grid</p>)
+    act(() => rail().focus())
+    expect(document.activeElement).toBe(rail())
+    press('x')
+    expect(rate).toHaveBeenCalledTimes(1)
+  })
+
+  test('does not fire in a search field, with a modifier or without', async () => {
+    const rate = mock(() => {})
+    await mount({
+      area: 'photos',
+      commands: defineCommands({
+        rate: { label: 'Rate', chord: 'x', area: 'photos', reach: 'page', run: rate },
+        open: { label: 'Open', chord: 'Mod+J', area: 'photos', reach: 'page', run: rate },
+      }),
+      body: <p>grid</p>,
+    })
+    const field = document.body.appendChild(document.createElement('input'))
+    field.type = 'search'
+    act(() => field.focus())
+    press('x')
+    press('j', { mod: true })
+    field.remove()
+    expect(rate).toHaveBeenCalledTimes(0)
+  })
+
+  test('does not fire while a menu is open', async () => {
+    const rate = await mountRate(
+      <div role="menu" data-open="">
+        menu
+      </div>,
+    )
+    act(() => rail().focus())
+    press('x')
+    expect(rate).toHaveBeenCalledTimes(0)
+  })
+
+  test('yields to a command of the focused area on the same chord', async () => {
+    const page = mock(() => {})
+    const list = mock(() => {})
+    await mount({
+      area: 'photos',
+      commands: defineCommands({
+        page: { label: 'Page', chord: 'x', area: 'photos', reach: 'page', run: page },
+        list: { label: 'List', chord: 'x', area: 'list', run: list },
+      }),
+      body: (
+        <div data-area="list">
+          <button type="button">inside</button>
+        </div>
+      ),
+    })
+    act(() => screen.getByText('inside').focus())
+    press('x')
+    expect(list).toHaveBeenCalledTimes(1)
+    expect(page).toHaveBeenCalledTimes(0)
+  })
+
+  test('fires on an option of a listbox with data-typeahead="off"', async () => {
+    const rate = await mountRate(<List off />)
+    act(() => screen.getByText('first').focus())
+    press('x')
+    expect(rate).toHaveBeenCalledTimes(1)
+  })
+
+  test('leaves an option of any other listbox its letters', async () => {
+    const rate = await mountRate(<List off={false} />)
+    act(() => screen.getByText('first').focus())
+    press('x')
+    expect(rate).toHaveBeenCalledTimes(0)
+  })
+})
+
+describe('a held key', () => {
+  async function held(repeat: boolean): Promise<ReturnType<typeof mock>> {
+    const step = mock(() => {})
+    await mount({
+      commands: defineCommands({ step: { label: 'Step', chord: 'x', repeat, run: step } }),
+      body: <p>grid</p>,
+    })
+    type({ key: 'x', code: 'KeyX' })
+    type({ key: 'x', code: 'KeyX', repeat: true })
+    type({ key: 'x', code: 'KeyX', repeat: true })
+    release({ key: 'x', code: 'KeyX' })
+    return step
+  }
+
+  test('runs a command once by default', async () => {
+    expect(await held(false)).toHaveBeenCalledTimes(1)
+  })
+
+  test('runs a command with repeat on every repeat', async () => {
+    expect(await held(true)).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('a digit chord', () => {
+  test("matches the key's position, on the digit row and the number pad", async () => {
+    const rate = mock(() => {})
+    await mount({
+      commands: defineCommands({ rate: { label: 'Rate', chord: 'Shift+1', run: rate } }),
+      body: <p>grid</p>,
+    })
+    type({ key: '!', code: 'Digit1', shiftKey: true })
+    expect(rate).toHaveBeenCalledTimes(1)
+    release({ key: '!', code: 'Digit1' })
+    type({ key: '1', code: 'Numpad1', shiftKey: true })
+    expect(rate).toHaveBeenCalledTimes(2)
+  })
+
+  test('runs once for a plain digit, and a number pad with NumLock off runs nothing', async () => {
+    const rate = mock(() => {})
+    await mount({
+      commands: defineCommands({ rate: { label: 'Rate', chord: '1', run: rate } }),
+      body: <p>grid</p>,
+    })
+    type({ key: '1', code: 'Digit1' })
+    release({ key: '1', code: 'Digit1' })
+    type({ key: 'End', code: 'Numpad1' })
+    expect(rate).toHaveBeenCalledTimes(1)
+  })
+
+  test('in a sequence is matched by position too', async () => {
+    const rate = mock(() => {})
+    await mount({
+      commands: defineCommands({ rate: { label: 'Rate', chord: 'g 1', run: rate } }),
+      body: <p>grid</p>,
+    })
+    type({ key: 'g', code: 'KeyG' })
+    type({ key: '&', code: 'Digit1' })
+    expect(rate).toHaveBeenCalledTimes(1)
+  })
+})

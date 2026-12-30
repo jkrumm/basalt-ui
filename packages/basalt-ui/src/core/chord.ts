@@ -201,6 +201,34 @@ export function chordHotkey(chord: Chord): string {
   return parts.filter((part) => part !== false).join('+')
 }
 
+/** A key by where it sits, as the hotkey library takes it: `Digit1`, `Numpad1`, with the modifiers. */
+export type PositionHotkey = {
+  readonly code: `Digit${number}` | `Numpad${number}`
+  readonly mod: boolean
+  readonly ctrl: boolean
+  readonly meta: boolean
+  readonly alt: boolean
+  readonly shift: boolean
+}
+
+/**
+ * A digit chord by the key's position, on the digit row and the number pad, so `Shift+1` is the same
+ * key on a board where it types `!`. `undefined` for every other chord: a letter is matched as typed.
+ */
+export function positionHotkeys(chord: Chord): readonly PositionHotkey[] | undefined {
+  if (!/^\d$/.test(chord.key)) return undefined
+  const { mod, ctrl, meta, alt, shift } = chord
+  const digit = Number(chord.key)
+  return ([`Digit${digit}`, `Numpad${digit}`] as const).map((code) => ({
+    code,
+    mod,
+    ctrl,
+    meta,
+    alt,
+    shift,
+  }))
+}
+
 /**
  * The chord as `aria-keyshortcuts` spells it (`Control+Shift+P`): `Mod` is the command key on Apple
  * platforms and Control elsewhere, so a `Mod` chord lists both spellings, the same on the server and in

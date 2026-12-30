@@ -15,9 +15,9 @@ import type {
   UseHotkeyOptionsFor,
 } from '@tanstack/react-hotkeys'
 import { useEffect, useMemo } from 'react'
-import { chordHotkey, sequenceId, yieldsToControls } from '../../core/chord'
+import { chordHotkey, positionHotkeys, sequenceId, yieldsToControls } from '../../core/chord'
 import type { Chord } from '../../core/chord'
-import { currentArea } from './area'
+import { currentArea, pageOnScreen } from './area'
 import type { PaletteItem } from './rank'
 
 /**
@@ -204,10 +204,64 @@ const PALETTE_SCOPE = 'basalt.palette'
 export type Bindable = {
   readonly steps: readonly Chord[]
   readonly area?: string | undefined
+  readonly reach?: 'focus' | 'page' | undefined
+  readonly repeat?: boolean | undefined
   readonly enabled?: (() => boolean) | undefined
   /** An action on the record the reader is on (a table's row): it beats an area or a global command. */
   readonly bound?: boolean | undefined
   readonly run: () => unknown
+}
+
+/** The controls a reader types in: a command that reaches its page leaves them every chord. */
+const TEXT_FIELD = [
+  'input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="image"])',
+  'textarea',
+  'select',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[role="textbox"]',
+  '[role="searchbox"]',
+].join(', ')
+
+function inTextField(): boolean {
+  return document.activeElement?.matches(TEXT_FIELD) === true
+}
+
+/**
+ * Whether a letter or digit was pressed on a listbox that says it has no type-ahead
+ * (`data-typeahead="off"`). The engine takes every listbox to have one and skips the key there.
+ */
+function onSilentList(event: KeyboardEvent): boolean {
+  if (!/^\p{L}$/u.test(event.key) && !/^(?:Digit|Numpad)\d$/.test(event.code)) return false
+  const list = document.activeElement?.closest('[role="listbox"][data-typeahead="off"]')
+  return Boolean(list) && !inTextField()
+}
+
+/** One way the engine hears a chord or a sequence, and the events that way answers for. */
+type Heard = {
+  readonly steps: readonly unknown[]
+  readonly answers: (event: KeyboardEvent) => boolean
+}
+
+/**
+ * The spellings of a chord's steps: as typed, but a digit by its key's position (the digit row or
+ * the number pad). An event with no `code` has no position and is read as typed.
+ */
+function spellings(steps: readonly Chord[]): Heard[] {
+  const typed = steps.map(chordHotkey)
+  const positions = steps.map(positionHotkeys)
+  if (positions.every((at) => at === undefined)) return [{ steps: typed, answers: () => true }]
+  const placed = positions.reduce<unknown[][]>(
+    (done, at, i) => done.flatMap((head) => (at ?? [typed[i]]).map((step) => [...head, step])),
+    [[]],
+  )
+  return [
+    ...placed.map((spelt): Heard => ({
+      steps: spelt,
+      // With NumLock off the number pad types `End` or an arrow, which is no digit.
+      answers: (event) => !/Numpad\d/.test(event.code) || /^\d$/.test(event.key),
+    })),
+    { steps: typed, answers: (event) => event.code === '' },
+  ]
 }
 
 /**
@@ -220,7 +274,17 @@ function runnable<T extends Bindable>(group: readonly T[]): T[] {
   const modal = openQuestion()
   if (modal === null) {
     const scope = currentArea()
-    return group.filter((item) => (item.area === undefined || item.area === scope) && enabled(item))
+    // Focus itself, not `currentArea`'s fallback: a page command on the body is one that reaches.
+    const focused = document.activeElement?.closest('[data-area]')?.getAttribute('data-area')
+    const reaches = !restsUnderLayer(undefined) && !inTextField()
+    return group.filter((item) => {
+      if (item.area === undefined) return enabled(item)
+      const here =
+        item.reach === 'page'
+          ? item.area === focused || (reaches && pageOnScreen(item.area))
+          : item.area === scope
+      return here && enabled(item)
+    })
   }
   const area = document.activeElement?.closest('[data-area]')
   if (!area || !modal.contains(area)) return []
@@ -232,9 +296,10 @@ function runnable<T extends Bindable>(group: readonly T[]): T[] {
  * Binds every item that has a chord. A command fires when `enabled()` holds (read at the key press)
  * and focus is inside its `area` (or it has none); under an open `AlertDialog` only a command whose
  * area holds focus inside that dialog fires. On one chord an action bound to the reader's
- * record beats an area command, and an area command beats a global one, whichever was declared
- * first. A chord with no command modifier never fires in a text field or on a control that uses the
- * key itself, and a held key does not repeat.
+ * record beats a command of the focused area, then one that reaches its page, then a global one,
+ * whichever was declared first. A chord with no command modifier never fires in a text field or on a
+ * control that uses the key itself (a listbox with `data-typeahead="off"` uses no letter or digit).
+ * A held key runs only a command with `repeat`.
  */
 export function useChordBindings<T extends Bindable>(items: readonly T[]): void {
   const groups = useMemo(() => {
@@ -247,39 +312,52 @@ export function useChordBindings<T extends Bindable>(items: readonly T[]): void 
     return [...byChord.values()]
   }, [items])
 
-  const definitions = groups.map((group): UseHotkeyDefinition => {
+  const definitions = groups.flatMap((group): UseHotkeyDefinition[] => {
     const steps = (group[0] as T).steps
     const first = steps[0] as Chord
-    const callback = (event: KeyboardEvent): void => {
+    const repeats = group.some((item) => item.repeat === true)
+    const run = (event: KeyboardEvent): void => {
       const hits = runnable(group)
-      if (hits.length === 0) return
-      event.preventDefault()
+      const scope = currentArea()
       const hit =
         hits.find((item) => item.bound === true) ??
+        hits.find((item) => item.area !== undefined && item.area === scope) ??
         hits.find((item) => item.area !== undefined) ??
         hits[0]
-      void hit?.run()
+      if (hit === undefined || (event.repeat && hit.repeat !== true)) return
+      event.preventDefault()
+      void hit.run()
     }
-    // Two shells in one document register the same chords: both fire, as they always did; only the warning goes.
-    const common = {
-      ignoreInputs: yieldsToControls(first),
-      ignoreDefaultPrevented: true,
-      stopPropagation: false,
-      conflictBehavior: 'allow' as const,
-    }
-    if (steps.length === 1) {
-      return {
-        hotkey: chordHotkey(first),
-        callback,
-        // The callback prevents the default only for a command that fires here.
-        options: { ...common, preventDefault: false, requireReset: true },
-      } as UseHotkeyDefinition
-    }
-    return {
-      hotkey: steps.map(chordHotkey),
-      callback,
-      options: { ...common, timeout: SEQUENCE_MS },
-    } as UseHotkeyDefinition
+    // A letter or digit also gets a way past a listbox that has no type-ahead.
+    const passes = yieldsToControls(first) && /^[\p{L}\p{N}]$/u.test(first.key)
+    return spellings(steps).flatMap(({ steps: spelt, answers }) =>
+      (passes ? [false, true] : [false]).map((silent): UseHotkeyDefinition => {
+        // Two shells in one document register the same chords: both fire, as they always did; only the warning goes.
+        const common = {
+          ignoreInputs: !silent && yieldsToControls(first),
+          ignoreDefaultPrevented: true,
+          stopPropagation: false,
+          conflictBehavior: 'allow' as const,
+        }
+        const callback = (event: KeyboardEvent): void => {
+          if (answers(event) && (!silent || onSilentList(event))) run(event)
+        }
+        if (spelt.length === 1) {
+          return {
+            hotkey: spelt[0],
+            callback,
+            // The callback prevents the default only for a command that fires here.
+            options: { ...common, preventDefault: false, requireReset: !repeats },
+          } as UseHotkeyDefinition
+        }
+        return {
+          hotkey: spelt,
+          callback,
+          // The silent way hears every key, a text field's too, so it may not take a first step's default.
+          options: { ...common, timeout: SEQUENCE_MS, ...(silent && { preventDefault: false }) },
+        } as UseHotkeyDefinition
+      }),
+    )
   })
 
   useHotkeys(definitions)

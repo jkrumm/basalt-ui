@@ -16,7 +16,7 @@ export { defaultRank } from '../../core/list/rank'
  */
 export type PaletteItem = Pick<
   CommandEntry,
-  'id' | 'icon' | 'steps' | 'chord' | 'area' | 'listed' | 'run' | 'destructive'
+  'id' | 'icon' | 'steps' | 'chord' | 'area' | 'reach' | 'repeat' | 'listed' | 'run' | 'destructive'
 > & {
   /** False while the row cannot be run: a command's own `enabled`, read as a yes or no. */
   readonly enabled?: (() => boolean) | undefined

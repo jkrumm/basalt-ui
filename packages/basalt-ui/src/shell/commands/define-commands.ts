@@ -24,6 +24,15 @@ export type Command = Omit<Extract<Action, { run: unknown }>, 'id' | 'href' | 'l
    * and the palette lists it only there. Without it the command is global.
    */
   area?: string
+  /**
+   * Where focus may be for the chord. `'focus'` (default): inside the `area`. `'page'`, which needs
+   * an `area`: anywhere while a `Page` of that area is on screen, except in a text field, on a control
+   * that uses the key itself, or under an open dialog, menu or listbox. A command of the focused area
+   * on the same chord wins.
+   */
+  reach?: 'focus' | 'page'
+  /** `true`: a held key runs it again at the system's rate. A sequence never repeats. Default `false`. */
+  repeat?: boolean
   /** The palette section it sits under. A function of the locale is read with the provider's. */
   group?: LazyLabel
   /** A short noun for the palette row's last column ('Command', 'Action'), read like the label. */
@@ -204,7 +213,16 @@ type Refused<C, Why extends string> = Omit<C, 'chord'> & { chord: ChordOf<C> & {
  * passes the types and throws at define time.
  */
 export type CheckedCommands<T> = {
-  [K in keyof T]: Literal<ChordOf<T[K]>> extends false
+  [K in keyof T]: T[K] extends { reach: 'page' }
+    ? AreaOf<T[K]> extends undefined
+      ? Omit<T[K], 'reach'> & { reach: 'page' & { refused: "reach 'page' needs an area" } }
+      : CheckedChord<T, K>
+    : CheckedChord<T, K>
+}
+
+/** One command's chord, checked as `CheckedCommands` says. */
+type CheckedChord<T, K extends keyof T> =
+  Literal<ChordOf<T[K]>> extends false
     ? T[K]
     : ChordOf<T[K]> extends ReservedChord
       ? Refused<T[K], `${ChordOf<T[K]>} is reserved by the shell`>
@@ -220,7 +238,6 @@ export type CheckedCommands<T> = {
         : [ClashOf<T, K>] extends [never]
           ? T[K]
           : Refused<T[K], `${ChordOf<T[K]>} is taken by "${ClashOf<T, K> & string}"`>
-}
 
 /** The id of what owns a chord the shell reserves, or `undefined` when it is free to take. */
 export function reservedOwner(first: Chord): string | undefined {
@@ -246,7 +263,9 @@ function reservedChords(): Map<string, string> {
  * top-level items in declaration order; declare no command for either. `shell.toggle-rail` (`Mod+B`)
  * and `shell.shortcuts` (`?`, the shortcut list `CommandPalette` renders) are built in; `{ singleKeys: false }` leaves `?` and the record `j` and `k` unbound; their entries stay listed. A chord can
  * be a sequence (`g n`): two commands in one scope may not share a chord or begin with one another. A chord with no modifier never fires in a text field, and a bare `Enter` or `Space`
- * never fires on a focused button, link or menu item, so the control keeps its own key.
+ * never fires on a focused button, link or menu item, so the control keeps its own key. A listbox with no
+ * type-ahead says so with `data-typeahead="off"`: a letter or digit on its options then reaches the
+ * commands. A digit chord matches the key's position (`Shift+1` also where it types `!`).
  *
  * @useWhen an app has shortcuts, a palette or a native menu: declare them once, here
  * @neverWhen the action is a destination (a `defineNav` item lists itself) or belongs to one control (use its own onClick)
@@ -310,6 +329,9 @@ export function defineCommands<const T extends CommandMap>(
 
   for (const [id, command] of Object.entries(spec as CommandMap)) {
     let steps: readonly Chord[] = []
+    if (command.reach === 'page' && command.area === undefined) {
+      throw new Error(`[basalt] defineCommands: "${id}" has reach 'page' and needs an area`)
+    }
     if (command.chord !== undefined) {
       steps = parseChordSequence(command.chord)
       const first = steps[0] as Chord
