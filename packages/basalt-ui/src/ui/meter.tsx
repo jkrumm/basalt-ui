@@ -73,6 +73,9 @@ type MeterShared = {
   cause?: string
 }
 
+/** The keys only the small size takes, barred on every other form. */
+type MeterNoSmall = { size?: never; state?: never; upright?: never }
+
 /** Where one band ends and the next begins, ascending, in the scale's own unit. */
 type MeterBands = readonly [number] | readonly [number, number]
 
@@ -80,6 +83,7 @@ type MeterBands = readonly [number] | readonly [number, number]
 export type MeterScaleProps = MeterSpec &
   ({ bands?: never } | { zones?: never; bands: MeterBands | undefined }) &
   MeterShared &
+  MeterNoSmall &
   VariantProps<typeof meterVariants> & {
     bare?: never
     /** `false` drops the readout's value and its caption: a figure that already prints the value says it once. */
@@ -118,6 +122,7 @@ export type MeterScaleProps = MeterSpec &
  */
 export type MeterBareProps = Omit<MeterSpec, 'zones' | 'caption'> &
   Pick<MeterShared, 'className'> &
+  MeterNoSmall &
   VariantProps<typeof meterVariants> & {
     bare: true
     readout?: never
@@ -142,25 +147,58 @@ export type MeterBareProps = Omit<MeterSpec, 'zones' | 'caption'> &
 /** One segment of a status meter: what it is and the state it is in. */
 export type MeterSegment = { label: string; tone: Tone }
 
-type MeterStripShared = MeterShared & {
-  /** What the meter shows, in one sentence ("2 of 3 goals met: revenue is behind"). */
-  sentence: string
-  /** The tone drawn quiet, with `neutral`; every other tone is full. Default `good`. */
-  common?: Tone | undefined
-  /**
-   * The one focus seam over the segments or parts (`useChartFocus` over the same array): arrow keys
-   * and a pointer walk them, the readout names the focused one and the page renders `focus.live`.
-   */
-  focus?: ListFocus<unknown> | undefined
-  value?: never
-  min?: never
-  zones?: never
-  ticks?: never
-  target?: never
-  bands?: never
-  tone?: never
-  bare?: never
-}
+/** A value missing from a source that has not answered, or one too old to trust, and one that needs the reader. */
+export type MeterState = 'faint' | 'warning'
+
+/**
+ * A scale at the size of a status strip: a name and a figure in 12/16 over a 3 px bar with its tick,
+ * or, `upright`, a bar of 4 by 18 px alone for a tight row, where the `sentence` is all that says it.
+ * `state` paints the whole sign: `faint` for an old value or a source not read yet, `warning` for one
+ * that needs the reader. A verdict is never color alone, so say the state in the `sentence` too.
+ */
+export type MeterSmallProps = Pick<MeterSpec, 'sentence' | 'value' | 'min' | 'max' | 'format'> &
+  Pick<MeterShared, 'className'> & {
+    size: 'sm'
+    /** One tick on the bar: even use by now, or a limit. */
+    target?: number | undefined
+    state?: MeterState | undefined
+    bare?: never
+    zones?: never
+    bands?: never
+    ticks?: never
+    caption?: never
+    cause?: never
+    tone?: never
+    layout?: never
+    readout?: never
+    segments?: never
+    parts?: never
+    verdict?: never
+    legend?: never
+    common?: never
+    focus?: never
+  } & ({ upright?: false | undefined; name: string } | { upright: true; name?: never })
+
+type MeterStripShared = MeterShared &
+  MeterNoSmall & {
+    /** What the meter shows, in one sentence ("2 of 3 goals met: revenue is behind"). */
+    sentence: string
+    /** The tone drawn quiet, with `neutral`; every other tone is full. Default `good`. */
+    common?: Tone | undefined
+    /**
+     * The one focus seam over the segments or parts (`useChartFocus` over the same array): arrow keys
+     * and a pointer walk them, the readout names the focused one and the page renders `focus.live`.
+     */
+    focus?: ListFocus<unknown> | undefined
+    value?: never
+    min?: never
+    zones?: never
+    ticks?: never
+    target?: never
+    bands?: never
+    tone?: never
+    bare?: never
+  }
 
 /** Several states side by side, one equal segment each, under a count ("2/3 met"). */
 export type MeterSegmentsProps = MeterStripShared & {
@@ -218,7 +256,7 @@ export type MeterProps = Omit<
   ComponentProps<'div'>,
   'className' | 'children' | 'role' | 'defaultValue' | 'color'
 > &
-  (MeterScaleProps | MeterBareProps | MeterSegmentsProps | MeterPartsProps)
+  (MeterScaleProps | MeterBareProps | MeterSmallProps | MeterSegmentsProps | MeterPartsProps)
 
 type Segment = { zone: MeterZone; start: number; end: number }
 
@@ -253,7 +291,7 @@ const TICK_ALIGN = {
 const pct = (fraction: number): string => `${fraction * 100}%`
 
 /**
- * A value against a scale, in three forms. A **scale** (`value`, `max`): with `zones` the track is
+ * A value against a scale, in four forms. A **scale** (`value`, `max`): with `zones` the track is
  * tinted by zone, a marker sits at the value and the active zone's word is printed under it, so a
  * verdict is never color alone (every zone must carry a `label`); without zones it is a bar, and a
  * `target` draws a bullet bar with its readout beside it. `bands` (one or two ends, never with
@@ -281,10 +319,14 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * joins one `useChartFocus` through the seam: the list spreads `focus.target`, each meter
  * `focus.item(i)`, and the page renders `focus.live` once.
  *
+ * **Small** (`size="sm"`): a status-strip sign, see `MeterSmallProps`.
+ *
  * @useWhen a value sits on a scale with named zones or a target (a training load, a quota), or a few states or parts are the message
  * @neverWhen the value is progress toward a goal (use Progress), a state per run or host (use MiniBars) or a trend (use Sparkline)
  * @instead Progress, StatCard, BarList
  * @example
+ * <Meter size="sm" name="iu" sentence="iu, 74 percent used" value={74} max={100} target={93} />
+ * <Meter size="sm" upright sentence="iu, 74 percent used" value={74} max={100} />
  * <Meter
  *   sentence="Training load 1.35, overreaching"
  *   value={1.35}
@@ -322,6 +364,7 @@ const pct = (fraction: number): string => `${fraction * 100}%`
  * />
  */
 export function Meter(props: MeterProps): ReactElement {
+  if (props.size === 'sm') return <SmallMeter {...props} />
   if (props.segments !== undefined) return <SegmentMeter {...props} />
   if (props.parts !== undefined) return <PartMeter {...props} />
   return <ScaleMeter {...props} />
@@ -596,6 +639,107 @@ function PartMeter({
   )
 }
 
+/** Fill, name and figure by state: the whole sign turns, never the bar alone. */
+const SMALL_PAINT = {
+  rest: { fill: 'bg-muted-foreground', name: 'text-muted-foreground', figure: 'text-foreground' },
+  faint: { fill: 'bg-faint/70', name: 'text-faint', figure: 'text-faint' },
+  warning: { fill: 'bg-warn', name: 'text-warn', figure: 'text-warn' },
+} as const
+
+function SmallMeter({
+  size: _size,
+  sentence,
+  value,
+  min = 0,
+  max,
+  format: formatValue,
+  target,
+  state,
+  upright,
+  name,
+  className,
+  id,
+  ...props
+}: DivProps & MeterSmallProps): ReactElement {
+  const intl = useFormat()
+  const present = typeof value === 'number' && Number.isFinite(value)
+  const text = present ? (formatValue ?? intl.number)(value) : NON_FINITE
+  const span = max - min
+  const at = (v: number): number => (span > 0 ? Math.min(1, Math.max(0, (v - min) / span)) : 0)
+  const fraction = present ? at(value) : 0
+  const paint = SMALL_PAINT[state ?? 'rest']
+  const tick = target !== undefined && Number.isFinite(target) ? pct(at(target)) : undefined
+  return (
+    <UiMeter
+      {...props}
+      {...(id === undefined ? {} : { id })}
+      data-name="meter"
+      data-form={upright === true ? 'upright' : 'small'}
+      data-state={state}
+      aria-label={sentence}
+      value={present ? value : min}
+      min={min}
+      max={max}
+      getValueLabel={() => text}
+      className={cn(
+        upright === true ? 'inline-flex shrink-0' : 'flex w-full min-w-0 flex-col gap-0.5',
+        className,
+      )}
+    >
+      {upright !== true && (
+        <div
+          aria-hidden="true"
+          data-readout=""
+          className="flex items-baseline justify-between gap-1 text-xs leading-4"
+        >
+          <span data-meter-name="" className={cn('truncate', paint.name)}>
+            {name}
+          </span>
+          <span className={cn('shrink-0 tabular-nums', paint.figure)}>{text}</span>
+        </div>
+      )}
+      <div aria-hidden="true" className={cn('relative', upright === true && 'h-[18px] w-1')}>
+        <MeterTrack
+          className={cn(
+            'relative block overflow-hidden rounded-full bg-selected',
+            upright === true ? 'size-full' : 'h-[3px] w-full',
+          )}
+        >
+          {present &&
+            (upright === true ? (
+              <span
+                data-fill=""
+                style={{ '--part': pct(fraction) } as CSSProperties}
+                className={cn(
+                  'absolute inset-x-0 bottom-0 h-(--part) rounded-full',
+                  fraction > 0 && 'min-h-0.5',
+                  paint.fill,
+                )}
+              />
+            ) : (
+              <MeterIndicator
+                data-fill=""
+                className={cn('block h-full rounded-full', fraction > 0 && 'min-w-0.5', paint.fill)}
+              />
+            ))}
+        </MeterTrack>
+        {tick !== undefined && (
+          <span
+            data-meter-target=""
+            style={{ '--tick': tick } as CSSProperties}
+            className={cn(
+              'absolute rounded-full bg-foreground',
+              upright === true
+                ? '-inset-x-px bottom-(--tick) h-px translate-y-1/2'
+                : '-inset-y-0.5 left-(--tick) w-0.5 -translate-x-1/2',
+            )}
+          />
+        )}
+      </div>
+    </UiMeter>
+  )
+}
+
 function ScaleMeter({
   sentence,
   value,
@@ -620,6 +764,9 @@ function ScaleMeter({
   legend: _legend,
   common: _common,
   focus: _focus,
+  size: _size,
+  state: _state,
+  upright: _upright,
   ...props
 }: DivProps & (MeterScaleProps | MeterBareProps)): ReactElement {
   const intl = useFormat()

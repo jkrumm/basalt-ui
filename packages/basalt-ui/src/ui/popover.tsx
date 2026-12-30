@@ -160,12 +160,15 @@ function focusedFromNowhere(details: { reason: string; event?: Event | undefined
  *
  * Which job, which part: a modal decision, `Dialog`; edit beside the page, `Sheet`; name an icon,
  * `Tooltip`; a list of actions, `Menu`; anywhere else, `Popover`. Rich content on hover is
- * `PopoverTrigger openOnHover`: it opens on touch press too, so nothing hides from a phone. A
+ * `PopoverTrigger openOnHover`: it opens after 300 ms on the trigger (`delay`) and on press or
+ * touch, so nothing hides from a phone. Hover never takes the focus; a press on the trigger keeps a
+ * hovered panel open, and Escape or a press outside closes it. The page is the app's: close it on a
+ * route change through `open`. A panel is right when the reader travels into it; a
  * read-only title, line, key and rows of facts on hover or focus, around a control with a panel of its own, is
  * `RichTooltip`.
  *
- * @useWhen a panel of any content hangs off one trigger and is not a decision (a filter pill, a rich hover card, a small form)
- * @neverWhen the content is a list of actions (use `Menu`) or a one-line hint on an icon (use `Tooltip`)
+ * @useWhen a panel of any content hangs off one trigger, is not a decision and the reader travels into it (a filter pill, a rich hover panel, a small form)
+ * @neverWhen the content is a list of actions (use `Menu`), a one-line hint on an icon (use `Tooltip`) or a card that is only read (use `RichTooltip`)
  * @instead Tooltip, Dialog, Sheet, Peek
  *
  * @example
