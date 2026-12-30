@@ -40,11 +40,21 @@ lanes:
 # `network`: the layout test one-look/tokens-install `bun add`s the packed package. `git`: tests of the unit
 # step read the checkout with git; `unit-fast`'s files are picked in front of the slot.
 # `pack` is a verdict alone (Makefile `check-pack`): it carries the dist as every step does and builds the package itself.
-# `network`: the pack test's scratch installs read the registry. `check-fast`'s static gates are no step: they take no slot.
+# `network`: the pack test's scratch installs read the registry.
 steps:
   defaults:
     image: tools/step-image/Dockerfile
     platforms: [linux/amd64, linux/arm64]
+  # `check-fast`'s static gates (Makefile `check-static`): scripts/static-steps.sh asks for them with `--off-mini` and no
+  # wait, and runs them at home in no slot when no host takes them. Arm64 alone: the VPS uses about three times the CPU seconds.
+  # `git`: the app doctors read `git diff`. Their `sync --force` writes the apps' gitignored `.basalt/sources.css`, which a step host
+  # does not return; no unit step reads an app's copy (the tests use fixtures and apps/playground-astro, which sync does not touch).
+  static:
+    make: check-static
+    git: true
+    remote: true
+    carry: [packages/basalt-ui/dist]
+    platforms: [linux/arm64]
   pack:
     make: check-pack
     network: true

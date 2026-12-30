@@ -43,6 +43,7 @@ describe('the step image', () => {
       'playground-builds',
       'quality-matrix',
       'site-bytes',
+      'static',
       'unit',
       'unit-fast',
     ])
@@ -58,7 +59,10 @@ describe('the step image', () => {
     const makefile = read('Makefile')
     const { steps } = Bun.YAML.parse(read('project.yaml')) as { steps: Record<string, unknown> }
     for (const name of Object.keys(steps).filter((key) => key !== 'defaults'))
-      expect(makefile).toContain(`$(call slot,${name})`)
+      // `static` is taken by scripts/static-steps.sh, which names its slot there (off the mini, no Makefile slot)
+      if (name === 'static')
+        expect(read('scripts/static-steps.sh')).toContain('--name "basalt-ui static"')
+      else expect(makefile).toContain(`$(call slot,${name})`)
   })
 
   test('no download names one architecture, so an arm64 host builds it natively', () => {
