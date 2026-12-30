@@ -655,7 +655,6 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         unknown: 0,
         next: null,
         sentence: "Two things, about 6 minutes",
-        here: { count: 1, sentence: "One thing you can do here, about 4 minutes." },
       },
       matters: [
         {
@@ -708,7 +707,6 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
         },
       ],
       later: [],
-      quarantined: [],
     },
   ],
   "/v1/now": [
@@ -932,6 +930,8 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           steps: { running: ["test:unit", "build"], waiting: ["test:layout"], slots: 4 },
           lastContactAt: NOW,
           presence: null,
+          leads: null,
+          leadSeats: null,
         },
         {
           name: "workbench",
@@ -945,6 +945,8 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           steps: { running: [], waiting: [], slots: 2 },
           lastContactAt: NOW,
           presence: null,
+          leads: null,
+          leadSeats: null,
         },
       ],
     },
@@ -957,6 +959,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       head: {
         title: "The mini is at its load line",
         line: "Waiting steps stay in line until the load falls: no other place runs their checks.",
+        waits: "Waiting steps stay in line until the load falls.",
       },
       places: [
         {
@@ -973,10 +976,10 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           memoryUsedPct: 61,
           memoryPressure: "normal",
           running: [
-            { step: "test:unit", product: "Harbor", since: minutesAgo(20) },
-            { step: "build", product: "Lantern", since: minutesAgo(8) },
+            { step: "test:unit", product: "Harbor", since: minutesAgo(20), issue: 441 },
+            { step: "build", product: "Lantern", since: minutesAgo(8), issue: 442 },
           ],
-          waiting: [{ step: "test:layout", product: "Quill", since: minutesAgo(5) }],
+          waiting: [{ step: "test:layout", product: "Quill", since: minutesAgo(5), issue: 443 }],
           workRunning: 6,
           workWaiting: 2,
           waitingWhy: "the load is over its line until it falls",
@@ -985,6 +988,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
             share: round(0.75 + 0.35 * Math.sin(i / 3)),
           })),
           minutesAtLimit: 42,
+          peak: null,
         },
         {
           key: "workbench",
@@ -1009,6 +1013,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
             share: round(0.3 + 0.1 * Math.sin(i / 4)),
           })),
           minutesAtLimit: 0,
+          peak: null,
         },
         {
           key: "github-jobs",
@@ -1030,6 +1035,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           waitingWhy: null,
           hours: [],
           minutesAtLimit: null,
+          peak: null,
         },
       ],
     },
@@ -1048,6 +1054,7 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           issue: "issue_419",
           at: hoursAgo(30),
           words: "The retry default stood: one retry, no prompt.",
+          taken: null,
           technical: false,
           proof: null,
           by: "the factory",
@@ -1062,12 +1069,17 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
           issue: "issue_417",
           at: hoursAgo(50),
           words: "The import gate passed on its own.",
+          taken: null,
           technical: false,
           proof: null,
           by: "the factory",
           since: null,
           back: null,
         },
+      ],
+      tally: [
+        { at: hoursAgo(30), by: "answer" },
+        { at: hoursAgo(50), by: "factory" },
       ],
       omitted: 0,
     },
