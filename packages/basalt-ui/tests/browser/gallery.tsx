@@ -310,6 +310,27 @@ const STORIES: Record<string, (props: Record<string, unknown>) => Promise<void>>
     document.head.append(style)
     await import('../layout/meter-links-fixture')
   },
+  'meter-legend': async () => {
+    await import('../layout/fixture/tailwind.css')
+    const { Meter } = await import('../../src/ui/meter')
+    // Narrow enough that the two linked entries wrap onto two rows.
+    const parts = [
+      { label: 'Others', value: 3, tone: 'accent', href: '#others' },
+      { label: 'Not said', value: 1, tone: 'warn', href: '#not-said' },
+    ] as const
+    createRoot(root).render(
+      createElement(
+        'div',
+        { style: { padding: 24, display: 'grid', gap: 48 } },
+        createElement(Meter, { sentence: 'One row', parts, legend: true }),
+        createElement(
+          'div',
+          { style: { width: 80 } },
+          createElement(Meter, { sentence: 'Two rows', parts, legend: true }),
+        ),
+      ),
+    )
+  },
   'toast-shell': async ({ spec }) => {
     await import('../layout/fixture/v3/main')
     await window.basaltMountFixture(spec as FixtureSpec)

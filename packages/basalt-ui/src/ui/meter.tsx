@@ -350,6 +350,10 @@ const STRIP_RING = 'outline-offset-2 focus-visible:outline-2 focus-visible:outli
 const PART_RING =
   'data-focused:-outline-offset-2 data-focused:outline-2 data-focused:outline-foreground'
 const LEGEND_ITEM = 'inline-flex items-center gap-1 whitespace-nowrap'
+// A linked entry is 16 px of text with a 44 px hit area on a coarse pointer. The area starts in the
+// gap under the track and grows downward, so it never takes a tap from a segment's own link.
+const LEGEND_LINK =
+  'relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-top-1 pointer-coarse:after:h-11'
 
 function Cause({ id, cause }: { id: string; cause: string | undefined }): ReactNode {
   if (cause === undefined) return null
@@ -511,6 +515,8 @@ function PartMeter({
           data-meter-legend=""
           className={cn(
             'flex flex-wrap gap-x-3 text-xs text-muted-foreground',
+            // Wrapped rows of links sit 44 px apart for a thumb, so no two hit areas overlap.
+            linked && 'pointer-coarse:gap-y-7',
             inline && 'basis-full',
           )}
         >
@@ -531,7 +537,11 @@ function PartMeter({
                 {content}
               </span>
             ) : (
-              <AppLink key={part.label} href={part.href} className={cn(LEGEND_ITEM, STRIP_RING)}>
+              <AppLink
+                key={part.label}
+                href={part.href}
+                className={cn(LEGEND_ITEM, LEGEND_LINK, STRIP_RING)}
+              >
                 {content}
               </AppLink>
             )

@@ -584,6 +584,29 @@ describe('meter-links', () => {
       await input().getByRole('link', { name: '2 Held' }).click()
       expect(win.location.hash).toBe('#held')
     })
+
+    test('a thumb gets 44 px on every legend link, wrapped or not, and keeps the track', async () => {
+      const frame = await story(PHONE, 'meter-legend', { coarse: true })
+      const { doc } = frame
+      await shownNow(frame, '[data-meter-legend] a')
+      await settle(frame)
+      const reach = [...doc.querySelectorAll('[data-meter-legend] a')].map((link) => {
+        const box = link.getBoundingClientRect()
+        const x = box.left + box.width / 2
+        let high = 0
+        for (let y = box.top - 44; y < box.bottom + 44; y++)
+          if (link.contains(doc.elementFromPoint(x, y + 0.5))) high++
+        return high
+      })
+      // Sampled by the pixel: a box on a fraction answers 44 or 45.
+      expect(reach.length).toBe(4)
+      expect(Math.min(...reach)).toBeGreaterThanOrEqual(44)
+      for (const segment of doc.querySelectorAll('[data-part] a')) {
+        const box = segment.getBoundingClientRect()
+        const at = doc.elementFromPoint(box.left + box.width / 2, box.bottom - 0.5)
+        expect(at).toBe(segment)
+      }
+    })
   })
 })
 
