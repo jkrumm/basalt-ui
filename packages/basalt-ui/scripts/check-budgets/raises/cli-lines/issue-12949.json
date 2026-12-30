@@ -1,5 +1,0 @@
-{
-  "by": 12,
-  "reason": "init --tauri seeds the desktop rules, the memory script and the desktop spec",
-  "repo": "basalt-ui"
-}
