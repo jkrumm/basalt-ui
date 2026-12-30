@@ -122,6 +122,12 @@ layout('ControlHome', () => {
             // `@regular` up and a sheet below it; its body holds one section per spec.
             const frame = '[data-testid="ch-page-bar-8"]'
             expect(await page.count(`${frame} [data-slot="filter-set-pill"]`)).toBe(0)
+            // The folded set is as high as its trigger: no line box under it grows the bar.
+            const set = (await page.box('filter set', `${frame} [data-slot="filter-set"]`)).box
+            const button = await page.raw
+              .locator(`${frame} [data-filter-trigger]:visible`)
+              .boundingBox()
+            expect(set.height).toBeCloseTo(button!.height, 1)
             await page.raw.click(`${frame} [data-filter-trigger]:visible`)
             await page.raw.waitForSelector('[data-slot="filter-menu"]')
             expect(
