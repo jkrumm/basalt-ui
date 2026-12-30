@@ -105,18 +105,25 @@ layout('bars on a time axis', () => {
     await page.context().close()
   })
 
-  test('counts are steps, a lane is full or a foot, the value as of now ends the line', async () => {
+  test('a count is steps and a mean a line, a lane is full or a foot, now ends the line', async () => {
     const { page, card } = await open(false)
-    // Every segment of a stepped line runs level or upright.
+    // At work is a count, drawn as steps; the usual value is a mean and joins the slots' middles.
     const lines = await chart(card)
       .locator('path[fill="none"]')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d') ?? ''))
-    const stepped = lines
-      .map((d) =>
-        [...d.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]),
-      )
-      .filter((points) => points.length >= 48)
-    expect(stepped).toHaveLength(2)
+    const drawn = lines.map((d) =>
+      [...d.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]),
+    )
+    // Steps draw two points a slot, a joined line one.
+    const stepped = drawn.filter((points) => points.length >= 48)
+    expect(stepped).toHaveLength(1)
+    const joined = drawn.filter((points) => points.length > 1 && points.length < 48)
+    expect(joined).toHaveLength(1)
+    expect(
+      joined[0]!.some(
+        ([x, y], i) => i > 0 && x !== joined[0]![i - 1]![0] && y !== joined[0]![i - 1]![1],
+      ),
+    ).toBe(true)
     // The band and the area lie under the bars.
     const order = await chart(card)
       .locator('svg')
@@ -130,7 +137,7 @@ layout('bars on a time axis', () => {
     const joins = await chart(card)
       .locator('path[fill="none"]')
       .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).strokeLinejoin))
-    expect(joins).toEqual(['miter', 'miter'])
+    expect(joins).toEqual(['round', 'miter'])
     for (const points of stepped)
       for (const [i, [x, y]] of points.entries())
         if (i > 0) expect(x === points[i - 1]![0] || y === points[i - 1]![1]).toBe(true)
