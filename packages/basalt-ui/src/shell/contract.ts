@@ -273,6 +273,12 @@ export type AppShellProps<N extends DefinedNav = DefinedNav> = ShellLayoutProps 
    */
   storageKey?: string
   chrome?: ShellChrome
+  /**
+   * Where a page's `PageBar` row is drawn. `titlebar` puts it into the 52 px title row of
+   * `chrome="native-overlay"` in place of the band; on the web and on a compact screen it changes
+   * nothing, and a bar with an `identity` stays a band. Default `band`.
+   */
+  pageBar?: 'band' | 'titlebar'
   /** Default `panel`. */
   frame?: ShellFrame
   /** Default `solid`. */

@@ -23,6 +23,7 @@ import { Section } from '../../../../../src/page/section'
 import { AppShell } from '../../../../../src/shell/app-shell'
 import { CommandPalette } from '../../../../../src/shell/commands/command-palette'
 import { defineCommands } from '../../../../../src/shell/commands/define-commands'
+import type { ControlHandle } from '../../../../../src/core/ports'
 import type { AppShellProps } from '../../../../../src/shell/contract'
 import { Dialog, DialogContent } from '../../../../../src/ui/dialog'
 import type { FixtureSpec } from '../../spec'
@@ -94,12 +95,46 @@ const COMMANDS = defineCommands({
   'help.docs': { label: 'Open docs', group: 'Help', run: noop },
 })
 
-function Body({ dialogUnder }: { dialogUnder: boolean }): ReactElement {
+const VIEWS = [
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'done', label: 'Done' },
+]
+
+/** A field handle held in component state: the fixture needs no lane. */
+function handle(kind: 'enum' | 'string', fallback: string): ControlHandle<string> {
+  return {
+    key: kind,
+    kind,
+    ...(kind === 'enum' && { options: VIEWS }),
+    useValue: () => useState(fallback),
+    useSource: () => ({ source: 'own', inherited: undefined }),
+    clear: noop,
+    isDefault: true,
+  }
+}
+
+const TABS = { state: handle('enum', 'all'), label: 'Views' }
+const SEARCH = { state: handle('string', ''), label: 'Search runs' }
+
+function Body({
+  dialogUnder,
+  viewRow,
+  identity,
+  title,
+}: {
+  title: string
+  dialogUnder: boolean
+  viewRow: boolean
+  identity: boolean
+}): ReactElement {
   const [open, setOpen] = useState(dialogUnder)
   return (
     <Page area="runs">
       <PageBar
-        title="Runs"
+        title={title}
+        {...(viewRow && { tabs: TABS, search: SEARCH })}
+        {...(identity && { identity: { subtitle: 'Nightly' } })}
         actions={[{ id: 'new', label: 'New run', primary: true, onClick: noop }]}
       />
       <Section title="Latency">
@@ -155,6 +190,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
         globalActions={GLOBAL_ACTIONS}
         chrome={options.chrome ?? 'native-overlay'}
         material={options.material ?? 'solid'}
+        pageBar={options.pageBar ?? 'band'}
       >
         <Outlet />
         <CommandPalette
@@ -186,7 +222,14 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     createRoute({
       getParentRoute: () => rootRoute,
       path,
-      component: () => <Body dialogUnder={options.dialogUnder === true} />,
+      component: () => (
+        <Body
+          dialogUnder={options.dialogUnder === true}
+          viewRow={options.pageBar !== undefined}
+          identity={options.identity === true}
+          title={options.title ?? 'Runs'}
+        />
+      ),
     })
   const router = createRouter({
     routeTree: rootRoute.addChildren([page('/'), page('/runs'), page('/jobs'), page('/docs')]),

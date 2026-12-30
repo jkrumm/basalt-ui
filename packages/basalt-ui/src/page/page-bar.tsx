@@ -45,7 +45,7 @@ import type {
   PageTextAction,
 } from './contract'
 import type { LinkHref } from '../core/ports'
-import { PageContext, PageHostContext } from './page'
+import { PageContext, PageHostContext, TitlebarSlotContext } from './page'
 import { isEmptyTabs, renderTabs } from './page-tabs'
 import { RefreshButton } from './refresh-button'
 import { useSearchHint } from './search-hint'
@@ -571,6 +571,7 @@ export function PageBar<K extends string = string, L extends string = string>({
 }: PageBarProps<K, L>): ReactElement | null {
   const context = useContext(PageContext)
   const host = useContext(PageHostContext)
+  const titlebarSlot = useContext(TitlebarSlotContext)
   const id = useId()
   const [orphan] = useState(createBarClaims)
   const store = context?.bars ?? orphan
@@ -696,6 +697,9 @@ export function PageBar<K extends string = string, L extends string = string>({
 
   if (!bandHasContent) return <>{inShell && !named ? hidden : heading}</>
 
+  // The title bar takes the row of a bar without an identity; a record head stays a band.
+  const docked = titlebarSlot !== null && !named
+
   // A band of title and actions alone scrolls away with the page; a band that holds a control stays.
   const sticky = hasControls
   const trail = inShell ? null : <BarTrail parent={parent} />
@@ -704,6 +708,71 @@ export function PageBar<K extends string = string, L extends string = string>({
   const tabsNode = tabs !== undefined && !isEmptyTabs(tabs) && (
     <TabsScroller data-slot="page-bar-tabs">{strip}</TabsScroller>
   )
+
+  // One line at every tier: what does not fit scrolls (the tabs) or folds (filters, actions).
+  const row = (
+    <div data-slot="page-bar-row" className="flex min-w-0 flex-nowrap items-center gap-3">
+      {(!inShell || named) && (trail !== null || heading !== null) && (
+        <div className={cn('flex min-w-0 shrink gap-2', named ? 'items-center' : 'items-baseline')}>
+          {trail}
+          {heading}
+        </div>
+      )}
+      {!named && tabsNode}
+      {/*
+       * Grows into the room the tabs leave; the tabs scroll before anything here gives way.
+       * Filter pills fold only once the tabs are down to their floor (actions fold by their
+       * own breakpoint, above).
+       */}
+      <div
+        data-slot="page-bar-end"
+        className="ms-auto flex flex-auto flex-nowrap items-center justify-end gap-2 *:shrink-0 has-[[data-slot=filter-pills]]:min-w-0"
+      >
+        {search !== undefined && (
+          // In the title bar it has no line of its own: it starts narrow, so it gives way before a tab.
+          <SearchBox
+            search={search}
+            className={
+              docked
+                ? 'flex w-24 max-w-56 min-w-24 grow'
+                : 'hidden max-w-96 min-w-56 shrink-0 @wide:flex'
+            }
+          />
+        )}
+        {!isEmptySlot(controls) && (
+          // Pills take the room left and fold to it; a lone trigger keeps its own width beside the search.
+          <div
+            data-slot="page-bar-controls"
+            className="flex min-w-0 flex-nowrap items-center justify-end gap-2 has-[[data-slot=filter-pills]]:flex-1 has-[[data-slot=filter-pills]]:shrink"
+          >
+            <SlotHomeContext value="page-bar">{controls?.render()}</SlotHomeContext>
+          </div>
+        )}
+        {connection !== undefined && (
+          // Alone in the bar row the phone has room for the word: a lone ring says nothing.
+          <ConnectionIndicator
+            connection={connection}
+            className={cn('shrink-0', loneConnection && 'max-md:[&_[data-word]]:not-sr-only')}
+          />
+        )}
+        {refresh !== undefined && <RefreshButton {...refresh} />}
+        {layout !== undefined && (docked || search === undefined) && <LayoutMenu layout={layout} />}
+        {layout !== undefined && <LayoutToggle layout={layout} data-slot="page-bar-layout" />}
+        {recordNav}
+        {favorite !== undefined && <FavoriteToggle {...favorite} />}
+        {settings !== undefined && <SettingsButton settings={settings} />}
+        {bandActions && <PageActions actions={list} primaryLast />}
+      </div>
+    </div>
+  )
+
+  if (docked)
+    return (
+      <>
+        {hidden}
+        {createPortal(row, titlebarSlot)}
+      </>
+    )
 
   return (
     <>
@@ -725,54 +794,7 @@ export function PageBar<K extends string = string, L extends string = string>({
           UNDER_HEAD,
         )}
       >
-        {/* One line at every tier: what does not fit scrolls (the tabs) or folds (filters, actions). */}
-        <div data-slot="page-bar-row" className="flex min-w-0 flex-nowrap items-center gap-3">
-          {(!inShell || named) && (trail !== null || heading !== null) && (
-            <div
-              className={cn('flex min-w-0 shrink gap-2', named ? 'items-center' : 'items-baseline')}
-            >
-              {trail}
-              {heading}
-            </div>
-          )}
-          {!named && tabsNode}
-          {/*
-           * Grows into the room the tabs leave; the tabs scroll before anything here gives way.
-           * Filter pills fold only once the tabs are down to their floor (actions fold by their
-           * own breakpoint, above).
-           */}
-          <div
-            data-slot="page-bar-end"
-            className="ms-auto flex flex-auto flex-nowrap items-center justify-end gap-2 *:shrink-0 has-[[data-slot=filter-pills]]:min-w-0"
-          >
-            {search !== undefined && (
-              <SearchBox search={search} className="hidden max-w-96 min-w-56 shrink-0 @wide:flex" />
-            )}
-            {!isEmptySlot(controls) && (
-              // Pills take the room left and fold to it; a lone trigger keeps its own width beside the search.
-              <div
-                data-slot="page-bar-controls"
-                className="flex min-w-0 flex-nowrap items-center justify-end gap-2 has-[[data-slot=filter-pills]]:flex-1 has-[[data-slot=filter-pills]]:shrink"
-              >
-                <SlotHomeContext value="page-bar">{controls?.render()}</SlotHomeContext>
-              </div>
-            )}
-            {connection !== undefined && (
-              // Alone in the bar row the phone has room for the word: a lone ring says nothing.
-              <ConnectionIndicator
-                connection={connection}
-                className={cn('shrink-0', loneConnection && 'max-md:[&_[data-word]]:not-sr-only')}
-              />
-            )}
-            {refresh !== undefined && <RefreshButton {...refresh} />}
-            {layout !== undefined && search === undefined && <LayoutMenu layout={layout} />}
-            {layout !== undefined && <LayoutToggle layout={layout} data-slot="page-bar-layout" />}
-            {recordNav}
-            {favorite !== undefined && <FavoriteToggle {...favorite} />}
-            {settings !== undefined && <SettingsButton settings={settings} />}
-            {bandActions && <PageActions actions={list} primaryLast />}
-          </div>
-        </div>
+        {row}
         {named && tabsNode && (
           // With an identity the tabs take the line under it, so the face and name keep their room.
           <div data-slot="page-bar-tabs-row" className="flex min-w-0 items-center">

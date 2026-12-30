@@ -22,6 +22,12 @@ export type ShellNativeSpec = FixtureSpec & {
     paletteRows?: number
     /** Passages for the palette's preview pane: `mark`, `preview` and long titles and details. */
     palettePreview?: boolean
+    /** The shell's `pageBar`. Set, the page's bar carries tabs and a search. */
+    pageBar?: 'band' | 'titlebar'
+    /** The page's bar has an identity: a record head. */
+    identity?: boolean
+    /** The page bar's title (default `Runs`): the breadcrumb leaf. */
+    title?: string
     /** The persisted rail state to start from. */
     rail?: 'collapsed' | 'expanded'
   }

@@ -19,7 +19,7 @@
  * so the server markup is right at every width.
  */
 import { useRef } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode, Ref } from 'react'
 import { cn } from '../../core/cn'
 import { useFormat } from '../../core/format'
 import type { ControlsSlot } from '../../core/ports'
@@ -60,6 +60,8 @@ export type HeaderProps = {
   workspace?: WorkspaceSwitcher | undefined
   /** `native-overlay` makes the header the window's drag region. */
   chrome?: ShellChrome
+  /** Given under `pageBar="titlebar"`: the row draws an empty slot here for the page bar. */
+  pageBarSlot?: Ref<HTMLDivElement> | undefined
   /** The top layout: the brand and the nav row lead the strip from `md` up, in place of the crumbs. */
   topNav?: ReactNode
   /** The top layout's search, settings and account, at the strip's end from `md` up. */
@@ -329,6 +331,7 @@ export function Header({
   sizeClass,
   workspace,
   chrome,
+  pageBarSlot,
   topNav,
   tools,
 }: HeaderProps): ReactElement {
@@ -367,8 +370,15 @@ export function Header({
         <div
           data-slot="shell-lead"
           className={cn(
-            'flex flex-1 items-center',
-            native ? 'min-w-[calc(var(--basalt-shell-rail-w)+6rem)]' : 'min-w-24',
+            'flex items-center',
+            // Beside the page bar's slot the lead takes its own width and gives it up first, so the
+            // title truncates before anything in the bar does.
+            pageBarSlot === undefined ? 'flex-1' : 'flex-[0_999_auto]',
+            pageBarSlot !== undefined
+              ? 'min-w-[calc(max(var(--basalt-shell-rail-w),var(--basalt-chrome-lead-inset)+--spacing(10))+6rem)]'
+              : native
+                ? 'min-w-[calc(var(--basalt-shell-rail-w)+6rem)]'
+                : 'min-w-24',
           )}
         >
           {native && <Titlebar />}
@@ -391,6 +401,14 @@ export function Header({
             {breadcrumb}
           </div>
         </div>
+        {pageBarSlot !== undefined && (
+          // Its own container: the bar folds by the room it has here, not by the header's width.
+          <div
+            ref={pageBarSlot}
+            data-slot="shell-page-bar"
+            className="@container flex min-w-0 flex-[1_1_32rem] items-center ps-3 *:w-full [&_input]:select-text [&_[data-slot=page-bar-tabs-arrow][data-side=left]]:bg-[linear-gradient(to_right,var(--color-background)_55%,transparent)] [&_[data-slot=page-bar-tabs-arrow][data-side=right]]:bg-[linear-gradient(to_left,var(--color-background)_55%,transparent)]"
+          />
+        )}
         {globalControls !== undefined && (
           <div
             data-slot="shell-center"

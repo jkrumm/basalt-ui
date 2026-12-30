@@ -4,7 +4,7 @@ import type { StaticDataRouteOption } from '@tanstack/react-router'
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
-import { ShellDockContext, ShellOverlayContext } from '../page/page'
+import { ShellDockContext, ShellOverlayContext, TitlebarSlotContext } from '../page/page'
 import type { ShellDock } from '../page/page'
 import { DOCK_WIDTH } from '../page/core/docking'
 import { PanelSteps } from '../page/record-panel'
@@ -232,6 +232,7 @@ export function AppShell<N extends DefinedNav>({
   titleCount,
   documentTitle,
   chrome = 'web',
+  pageBar = 'band',
   frame = 'panel',
   material = 'solid',
   roomy = false,
@@ -295,6 +296,7 @@ export function AppShell<N extends DefinedNav>({
   const [shellHost] = useState(createShellHost)
   const [overlaySlot, setOverlaySlot] = useState<HTMLElement | null>(null)
   const [dockSlot, setDockSlot] = useState<HTMLElement | null>(null)
+  const [barSlot, setBarSlot] = useState<HTMLElement | null>(null)
   const [dockWidth, setDockWidth] = useState(DOCK_WIDTH)
   const attachRoot = useChromeRoot(shellHost.attachRoot, chrome)
   const breadcrumb = useClaim(shellHost.regions.breadcrumb)
@@ -348,6 +350,7 @@ export function AppShell<N extends DefinedNav>({
   usePrintScheme()
 
   const titlebar = chrome === 'native-overlay'
+  const barInTitlebar = titlebar && pageBar === 'titlebar' && sizeClass !== 'compact'
   const crumbs = buildCrumbs({
     entries,
     activeId: active.activeId,
@@ -391,6 +394,7 @@ export function AppShell<N extends DefinedNav>({
       sizeClass={sizeClass}
       workspace={workspace}
       chrome={chrome}
+      pageBarSlot={barInTitlebar ? setBarSlot : undefined}
       topNav={top ? <TopNav runtime={runtime} badges={badges} /> : undefined}
       tools={top ? <TopTools search={search} settings={settings} account={account} /> : undefined}
     />
@@ -403,45 +407,47 @@ export function AppShell<N extends DefinedNav>({
           <FavoritesContext value={top ? null : favoritesApi}>
             <ShellOverlayContext value={overlaySlot}>
               <ShellDockContext value={dock}>
-                <ShellGrid
-                  rootRef={attachRoot}
-                  rail={rail.state}
-                  frame={frame}
-                  material={material}
-                  titlebar={titlebar}
-                  compactHeader={compactHeader}
-                  asideWidth={model.width}
-                  dockWidth={dockModel.width}
-                  railOpenWidth={railWidth.width}
-                  layout={layout}
-                  column={columnOpen}
-                  roomy={roomy}
-                >
-                  <SkipLink />
-                  <RouteAnnouncer message={announcement} />
-                  {!titlebar && !top && <BrandZone brand={brand} workspace={workspace} />}
-                  {header}
-                  {!top && (
-                    <RailMount
-                      pathname={pathname}
-                      runtime={runtime}
-                      brand={brand}
-                      badges={badges}
-                      blocks={blocks}
-                      settings={settings}
-                      account={account}
-                      search={search}
-                      workspace={workspace}
-                    />
-                  )}
-                  <ColumnMount runtime={runtime} badges={badges} footers={columnFooter} />
-                  <ShellSurface titlebar={titlebar}>
-                    <ShellMain pending={pending}>{children}</ShellMain>
-                    <AsideRegion claim={regionClaim} model={model} regionRef={setOverlaySlot} />
-                    <DockRegion model={dockModel} regionRef={setDockSlot} />
-                  </ShellSurface>
-                  <PhoneNavMount {...phoneProps} brand={brand} search={search} />
-                </ShellGrid>
+                <TitlebarSlotContext value={barInTitlebar ? barSlot : null}>
+                  <ShellGrid
+                    rootRef={attachRoot}
+                    rail={rail.state}
+                    frame={frame}
+                    material={material}
+                    titlebar={titlebar}
+                    compactHeader={compactHeader}
+                    asideWidth={model.width}
+                    dockWidth={dockModel.width}
+                    railOpenWidth={railWidth.width}
+                    layout={layout}
+                    column={columnOpen}
+                    roomy={roomy}
+                  >
+                    <SkipLink />
+                    <RouteAnnouncer message={announcement} />
+                    {!titlebar && !top && <BrandZone brand={brand} workspace={workspace} />}
+                    {header}
+                    {!top && (
+                      <RailMount
+                        pathname={pathname}
+                        runtime={runtime}
+                        brand={brand}
+                        badges={badges}
+                        blocks={blocks}
+                        settings={settings}
+                        account={account}
+                        search={search}
+                        workspace={workspace}
+                      />
+                    )}
+                    <ColumnMount runtime={runtime} badges={badges} footers={columnFooter} />
+                    <ShellSurface titlebar={titlebar}>
+                      <ShellMain pending={pending}>{children}</ShellMain>
+                      <AsideRegion claim={regionClaim} model={model} regionRef={setOverlaySlot} />
+                      <DockRegion model={dockModel} regionRef={setDockSlot} />
+                    </ShellSurface>
+                    <PhoneNavMount {...phoneProps} brand={brand} search={search} />
+                  </ShellGrid>
+                </TitlebarSlotContext>
               </ShellDockContext>
             </ShellOverlayContext>
           </FavoritesContext>
