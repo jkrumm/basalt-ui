@@ -1095,12 +1095,16 @@ const lightLayer = (extra: string, image: string): string =>
   '    border-radius: inherit;\n    pointer-events: none;\n' +
   `    background: ${image};\n    opacity: 0;\n`
 
-/* A faint glow behind the content on `::before`, a 1 px edge on `::after`; nothing moves, only the light. */
+/*
+ * A faint glow behind the content on `::before`, a 1 px edge on `::after`; nothing moves, only the light.
+ * The glow only ever lightens: ink is dark in the light scheme and would stain the face, and `lighten`
+ * drops it there on every scope (inverted and night bands too) with no scheme selector.
+ */
 const borderLightUtility =
   '@utility border-light {\n' +
   '  :where(&) {\n    position: relative;\n    isolation: isolate;\n  }\n' +
   '  &::before {\n' +
-  lightLayer('    z-index: -1;\n', lightAt('18rem', '4%')) +
+  lightLayer('    z-index: -1;\n    mix-blend-mode: lighten;\n', lightAt('18rem', '4%')) +
   '  }\n' +
   `  @supports ${BEAM_FEATURE} {\n    &::after {\n` +
   indent(

@@ -74,15 +74,81 @@ beforeAll(async () => {
 const open = (
   body: string,
   viewport: Viewport,
-  reducedMotion: 'reduce' | 'no-preference' = 'reduce',
+  { scheme = 'light', sheet = css }: { scheme?: 'light' | 'dark'; sheet?: string } = {},
 ): Promise<LayoutPage> =>
   openDocument(
-    '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
+    `<!doctype html><html lang="en" data-theme="${scheme}"><head><meta charset="utf-8" />` +
       '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
-      `<title>static-bento</title><style>${css}</style></head><body>${body}</body></html>`,
+      `<title>static-bento</title><style>${sheet}</style></head><body class="bg-background">${body}</body></html>`,
     viewport,
-    { reducedMotion, pointer: 'fine' },
+    { reducedMotion: 'reduce', pointer: 'fine' },
   )
+
+/**
+ * The first tile's face and top edge under a pointer near its corner, each pixel against the same one
+ * at rest, as the change in brightness. `face` leaves out the 1 px ring; `edge` is the ring's top row.
+ */
+const hoverShift = async (scheme: 'light' | 'dark') => {
+  // The text is hidden: the Linux shell redraws its glyph edges under a hover layer, which is no face.
+  const page = await open(`${FOLLOW}<script>${siteScript({}, ['follow'])}</script>`, DESKTOP, {
+    scheme,
+    sheet: `${css}[data-slot="site-feature"] * { visibility: hidden }`,
+  })
+  const tile = page.raw.locator('[data-slot="site-feature"]').first()
+  const box = (await tile.boundingBox())!
+  const clip = {
+    x: Math.ceil(box.x),
+    y: Math.ceil(box.y),
+    width: Math.floor(box.width) - 1,
+    height: Math.floor(box.height) - 1,
+  }
+  const shoot = async () => (await page.raw.screenshot({ clip })).toString('base64')
+  const rest = await shoot()
+  await page.raw.mouse.move(box.x + 60, box.y + 40)
+  const hover = await shoot()
+  const radius = await tile.evaluate((el) => Number.parseFloat(getComputedStyle(el).borderRadius))
+  return page.raw.evaluate(
+    async ({ a, b, radius, width }) => {
+      const pixels = async (png: string) => {
+        const image = await createImageBitmap(
+          await (await fetch(`data:image/png;base64,${png}`)).blob(),
+        )
+        const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+        context.drawImage(image, 0, 0)
+        return context.getImageData(0, 0, image.width, image.height)
+      }
+      const [from, to] = [await pixels(a), await pixels(b)]
+      const shift = (x: number, y: number): number => {
+        const at = (y * from.width + x) * 4
+        const sum = (data: Uint8ClampedArray) => data[at]! + data[at + 1]! + data[at + 2]!
+        return sum(to.data) - sum(from.data)
+      }
+      const face = { darkest: 0, lightest: 0, at: '' }
+      // The shot is in device pixels, the radius and the 2 px in CSS pixels.
+      const scale = from.width / width
+      const [round, ring] = [radius * scale, 2 * scale]
+      // Deeper than 2 px inside the rounded outline, so the ring is left out along the corners too.
+      const inside = (x: number, y: number): boolean => {
+        const dx = Math.max(round - x, x - (from.width - round), 0)
+        const dy = Math.max(round - y, y - (from.height - round), 0)
+        const edge = Math.min(x, y, from.width - 1 - x, from.height - 1 - y)
+        return dx && dy ? Math.hypot(dx, dy) < round - ring : edge >= ring
+      }
+      for (let y = 0; y < from.height; y++)
+        for (let x = 0; x < from.width; x++) {
+          if (!inside(x, y)) continue
+          if (shift(x, y) < face.darkest) {
+            face.darkest = shift(x, y)
+            face.at = `${x},${y} of ${from.width}x${from.height}, radius ${round}`
+          }
+          face.lightest = Math.max(face.lightest, shift(x, y))
+        }
+      // The corners are round, so the ring is read where the pointer is, not at the clip's corner.
+      return { face, edge: shift(Math.round(60 * scale), 0) }
+    },
+    { a: rest, b: hover, radius, width: clip.width },
+  )
+}
 
 const measure = (page: LayoutPage) =>
   page.raw.evaluate(() => {
@@ -155,6 +221,18 @@ layout('static bento', () => {
     expect(await rings()).toEqual(['0', '0'])
     await page.raw.hover('[data-slot="site-feature"]')
     expect(await rings()).toEqual(['1', '0'])
+  })
+
+  test('the hover light darkens no pixel of the face in light, and its edge shows', async () => {
+    const { face, edge } = await hoverShift('light')
+    expect({ darkest: face.darkest, at: face.at }).toEqual({ darkest: 0, at: '' })
+    expect(edge).toBeLessThan(-30)
+  })
+
+  test('in dark the hover light brightens the face and the edge', async () => {
+    const { face, edge } = await hoverShift('dark')
+    expect(face.lightest).toBeGreaterThan(0)
+    expect(edge).toBeGreaterThan(30)
   })
 
   test('light="follow" centers the light on the pointer, with no hover shadow', async () => {

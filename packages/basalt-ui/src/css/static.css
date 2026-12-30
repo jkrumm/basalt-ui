@@ -1412,6 +1412,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
+    mix-blend-mode: lighten;
     border-radius: inherit;
     pointer-events: none;
     background: radial-gradient(
