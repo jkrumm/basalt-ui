@@ -1,5 +1,0 @@
-kind: Added
-body: "A rail list row without a second line is one dense line with a sign for its state. Rows and group heads can show facts on hover, on keyboard focus and at the top of their menu; heads take a plus button and a pressable number; `railDefaultWidth` sets the rail's default width."
-time: 2026-12-30T13:44:28.239206+01:00
-custom:
-    Issues: "13300"

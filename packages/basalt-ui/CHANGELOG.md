@@ -2,6 +2,22 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.84.0](https://github.com/jkrumm/basalt-ui/compare/v3.83.0...v3.84.0) (2026-12-30)
+A rail list row without a second line now takes one dense line, a line on a slot axis says whether it shows a mean or a count, and each conversation thread keeps its own scroll place.
+
+
+### Breaking
+
+* With `x.end`, a line names `curve: 'linear'` (a mean) or `'stepAfter'` (a count), as the Console's `overview/clock.tsx` and `product/hours.tsx` must. Run `basalt-ui migrate --from 3.83.0 --profile app`. <!-- upstream: 13298 -->
+
+### Added
+
+* A rail list row without a second line is one dense line with a sign for its state. Rows and group heads can show facts on hover, on keyboard focus and at the top of their menu; heads take a plus button and a pressable number; `railDefaultWidth` sets the rail's default width. <!-- upstream: 13300 -->
+* Meter takes size="sm", a status sign of a name and figure over a 3 px bar with a tick, or upright at 4 by 18 px, with faint and warning states. <!-- upstream: 13301 -->
+
+### Fixed
+
+* Two `Conversation` threads no longer share one scroll place, and `word-head` adds no word space with a head face of your own (`fonts.head` in the series file). <!-- upstream: 13298 -->
 ## [3.83.0](https://github.com/jkrumm/basalt-ui/compare/v3.82.0...v3.83.0) (2026-12-30)
 `notify` now keeps an undo history (`undoCommands` binds Mod+Z and Mod+Shift+Z), and `pageBar="titlebar"` moves a `native-overlay` desktop window's page bar into its title row. Reopening a long conversation far up is fast again, and the picture viewer skips the decode pause.
 

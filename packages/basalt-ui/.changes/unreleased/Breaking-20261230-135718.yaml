@@ -1,5 +1,0 @@
-kind: Breaking
-body: 'With `x.end`, a line names `curve: ''linear''` (a mean) or `''stepAfter''` (a count), as the Console''s `overview/clock.tsx` and `product/hours.tsx` must. Run `basalt-ui migrate --from 3.83.0 --profile app`.'
-time: 2026-12-30T13:57:18.710741+01:00
-custom:
-    Issues: "13298"

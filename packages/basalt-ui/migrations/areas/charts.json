@@ -888,7 +888,7 @@
     },
     {
       "id": "charts-slot-line-curve",
-      "since": "next",
+      "since": "3.84.0",
       "kind": "manual",
       "from": "basalt-ui/charts#XConfig.end",
       "to": "curve: 'linear' or 'stepAfter' on every line series of a chart whose x has an end",
