@@ -194,7 +194,7 @@ flag exits 1 naming the flag, and the editor hook (`lint --hook`) answers its ow
 verb, from `COMMAND_OPTIONS` and the two help texts:
 
 <!-- generated:cli -->
-- `init`: `--profile`, `--root`, `--tokens-out`, `--tokens-json-out`, `--extra`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--no-install`, `--start`, `--tauri`, `--harness`, `--locales`, `--agents`, `--design`, `--catalogs`
+- `init`: `--profile`, `--root`, `--tokens-out`, `--tokens-json-out`, `--extra`, `--accent`, `--neutral`, `--vibrancy`, `--selector`, `--no-install`, `--start`, `--tauri`, `--native`, `--harness`, `--locales`, `--agents`, `--design`, `--catalogs`
 - `sync`: `--force`, `--check`
 - `remove`: `--force`
 - `doctor`: no flags
