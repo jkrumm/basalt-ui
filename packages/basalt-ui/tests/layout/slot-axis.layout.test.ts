@@ -107,7 +107,7 @@ layout('bars on a time axis', () => {
 
   test('counts are steps, a lane is full or a foot, the value as of now ends the line', async () => {
     const { page, card } = await open(false)
-    // Every segment of a stepped line runs level or upright.
+    // A count is steps, every segment level or upright; the usual value is a mean, so a line.
     const lines = await chart(card)
       .locator('path[fill="none"]')
       .evaluateAll((nodes) => nodes.map((n) => n.getAttribute('d') ?? ''))
@@ -116,7 +116,8 @@ layout('bars on a time axis', () => {
         [...d.matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]),
       )
       .filter((points) => points.length >= 48)
-    expect(stepped).toHaveLength(2)
+    expect(stepped).toHaveLength(1)
+    expect(lines).toHaveLength(2)
     // The band and the area lie under the bars.
     const order = await chart(card)
       .locator('svg')
@@ -130,7 +131,7 @@ layout('bars on a time axis', () => {
     const joins = await chart(card)
       .locator('path[fill="none"]')
       .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n).strokeLinejoin))
-    expect(joins).toEqual(['miter', 'miter'])
+    expect(joins.toSorted()).toEqual(['miter', 'round'])
     for (const points of stepped)
       for (const [i, [x, y]] of points.entries())
         if (i > 0) expect(x === points[i - 1]![0] || y === points[i - 1]![1]).toBe(true)
