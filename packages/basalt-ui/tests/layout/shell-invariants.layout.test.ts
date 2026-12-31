@@ -118,4 +118,43 @@ layout('expectShellInvariants — real shell', () => {
       for (const side of Object.values(room)) expect(side).toBeGreaterThanOrEqual(2)
     })
   }
+
+  // A chip is narrower than 44 px by its own box, so only the icon button reaches sideways too.
+  for (const { kind, points } of [
+    {
+      kind: true,
+      points: [
+        [0, -21],
+        [0, 21],
+      ],
+    },
+    {
+      kind: 'icon',
+      points: [
+        [0, -21],
+        [0, 21],
+        [-21, 0],
+        [21, 0],
+      ],
+    },
+  ] as const) {
+    test(`a custom global action's touch reach is not clipped (${kind === true ? 'chip' : kind})`, async () => {
+      const p = await openFixture({ ...SPEC, customAction: kind }, PHONE_390)
+      // Not for the icon: the invariants read its own hit area, wider than its box, as clipped.
+      if (kind === true) {
+        await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
+      }
+      const missed = await p.raw
+        .locator('[data-slot="shell-action"] button')
+        .evaluate((el, offsets) => {
+          const box = el.getBoundingClientRect()
+          const x = box.left + box.width / 2
+          const y = box.top + box.height / 2
+          return offsets.filter(
+            ([dx, dy]) => !el.contains(document.elementFromPoint(x + dx, y + dy)),
+          )
+        }, points)
+      expect(missed).toEqual([])
+    })
+  }
 })

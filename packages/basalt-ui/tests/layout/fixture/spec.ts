@@ -143,7 +143,7 @@ export type FixtureSpec = {
    */
   globals?: number
   /** One `custom` global action whose render holds a focusable control: the header clips it to its row. */
-  customAction?: true
+  customAction?: true | 'icon'
   /** The shell-mobile scenario's two `mobile: 'more'` global actions: a button and a popover. */
   moreActions?: true
   /** The shell-mobile scenario's one `custom` `mobile: 'more'` global action: a row behind More that holds a focusable control. */
