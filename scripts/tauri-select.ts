@@ -11,6 +11,15 @@ import { spawnSync } from 'node:child_process'
 
 const PACKAGE = 'packages/basalt-ui/'
 
+/**
+ * Test files are not read by the check: the package build leaves them out (tsconfig.build.json, the package's `files`), and
+ * init copies no test file into the scaffold.
+ */
+const TEST_FILE = /\.test\.tsx?$/
+
+/** Site-only templates: `init --profile app --tauri` never writes them. */
+const SITE_TEMPLATE = /^agent\/templates\/(site-[^/]+\.astro\.tpl|AGENTS-block\.site\.md\.tpl)$/
+
 const INPUTS: readonly RegExp[] = [
   /^agent\/templates\//,
   /^src\/cli\/init\//,
@@ -29,7 +38,11 @@ export interface TauriVerdict {
 export function selectTauri(changed: readonly string[] | null): TauriVerdict {
   if (!changed) return { run: true, reason: 'the diff against the base could not be read' }
   const hit = changed.find(
-    (file) => file.startsWith(PACKAGE) && INPUTS.some((re) => re.test(file.slice(PACKAGE.length))),
+    (file) =>
+      file.startsWith(PACKAGE) &&
+      !TEST_FILE.test(file) &&
+      !SITE_TEMPLATE.test(file.slice(PACKAGE.length)) &&
+      INPUTS.some((re) => re.test(file.slice(PACKAGE.length))),
   )
   return hit
     ? { run: true, reason: `${hit} changed` }
