@@ -1,0 +1,5 @@
+kind: Changed
+body: 'A new desktop shell from `init --tauri` opens in the theme''s color once the page has loaded, keeps its size and place, shows only the app''s own pages, uses the header as the title bar on macOS and writes a log file. An existing `src-tauri/` is left as it is.'
+time: 2026-12-31T14:59:01.466309+01:00
+custom:
+    Issues: "13721"

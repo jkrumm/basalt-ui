@@ -23,6 +23,8 @@ tauri = "=3.0.0-alpha.7"
 serde = { version = "1", features = ["derive"] }
 # generate_context! names it for the values under `plugins`.
 serde_json = "1"
+log = "0.4"
+tauri-plugin-log = "=3.0.0-alpha.3"
 tauri-runtime-wry = { version = "=3.0.0-alpha.7", optional = true }
 tauri-runtime-cef = { version = "=3.0.0-alpha.8", optional = true }
 
@@ -30,6 +32,9 @@ tauri-runtime-cef = { version = "=3.0.0-alpha.8", optional = true }
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "=3.0.0-alpha.3"
 tauri-plugin-updater = "=3.0.0-alpha.3"
+# A git rev: the published alpha.2 grows a window with an overlay title bar on every restore. Move to the
+# first release that has `restorable_size`.
+tauri-plugin-window-state = { version = "=3.0.0-alpha.3", git = "https://github.com/tauri-apps/plugins-workspace", rev = "1069850effdbab17e13202c9762e93a6110ba52b" }
 
 __MACOS_DEPS__
 [dev-dependencies]

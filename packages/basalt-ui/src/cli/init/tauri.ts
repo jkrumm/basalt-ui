@@ -33,6 +33,8 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['main.rs.tpl', 'src/main.rs'],
   ['lib.rs.tpl', 'src/lib.rs'],
   ['error.rs.tpl', 'src/error.rs'],
+  ['log.rs.tpl', 'src/log.rs'],
+  ['window.rs.tpl', 'src/window.rs'],
   ['tauri.release.conf.json.tpl', 'tauri.release.conf.json'],
   ['tauri.cef.conf.json.tpl', 'tauri.cef.conf.json'],
   ['tauri.dev.conf.json.tpl', 'tauri.dev.conf.json'],
@@ -104,7 +106,7 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
       : `\n${paths.map((command) => `\`${command}\``).join(' and ')} ${paths.length === 1 ? 'takes' : 'take'} any path the app's user can read, so remove ${paths.length === 1 ? 'it' : 'them'} if the webview shows\ncontent you do not trust.\n`
   const table = [
     "For the app's own UI to call with `invoke`; every one rejects with `{ code, message }`, also when it panics",
-    '(`src/error.rs`). macOS only, except single instance (a second launch focuses the first) and the panic log.',
+    '(`src/error.rs`). macOS only, except single instance (a second launch focuses the first) and the log.',
     '',
     '| Command | Arguments | Resolves |',
     '|-|-|-|',
@@ -113,12 +115,15 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
   const none = [
     'The new desktop shell starts with no native command of its own. To add one, write it with `#[tauri::command]`,',
     'return the error type from `src/error.rs`, and register it with `invoke_handler` in `src/lib.rs`. Single instance',
-    '(a second launch focuses the first) and the panic log work without any command.',
+    '(a second launch focuses the first), the window and the log work without any command.',
   ]
   return {
     __COMMAND_NAMES__: names,
     __ALLOW__: allow,
-    '__MODS__\n': chosen.map((name) => `${MACOS}\nmod ${name};\n`).join(''),
+    // A group of its own, after a blank line: rustfmt sorts the module lines within a group.
+    '__MODS__\n': chosen
+      .map((name, at) => `${at === 0 ? '\n' : ''}${MACOS}\nmod ${name};\n`)
+      .join(''),
     '__HANDLER__\n':
       handlers.length === 0
         ? ''
@@ -190,6 +195,39 @@ function placeMenu(ctx: Ctx, app: { rel: string; dir: string }): void {
   }
   const at = css.index + css[0].length
   writeFileSync(main, `${text.slice(0, at)}\n${line}${text.slice(at)}`)
+}
+
+const ROUTE = 'src/routes/_app.tsx'
+const SHELL_TAG = /<AppShell\b(?=[^\n]*\bnav=\{NAV\})/
+
+/** Under Tauri on macOS the window has an overlay title bar, which the shell's header draws. */
+function placeChrome(ctx: Ctx, app: { rel: string; dir: string }): void {
+  const path = resolve(app.dir, ROUTE)
+  const text = readIfExists(path) ?? ''
+  if (/\bchrome=/.test(text)) return
+  const route = /^export const Route\b/m.exec(text)
+  const first = /^import .* from ['"]basalt-ui\//m.exec(text)
+  if (!SHELL_TAG.test(text) || route === null || first === null) {
+    return void ctx.todo.push(
+      `give AppShell chrome='native-overlay' in Tauri on macOS, else 'web' (${join(app.rel, ROUTE)}): the window's title bar is the header`,
+    )
+  }
+  const chrome = `/** In Tauri on macOS the header is the window's title bar. */
+const CHROME =
+  isTauri() && navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints === 0
+    ? 'native-overlay'
+    : 'web'
+
+`
+  const next = [
+    text.slice(0, first.index),
+    "import { isTauri } from '@tauri-apps/api/core'\n",
+    text.slice(first.index, route.index),
+    chrome,
+    text.slice(route.index),
+  ].join('')
+  writeFileSync(path, next.replace(SHELL_TAG, '<AppShell chrome={CHROME}'))
+  say(`${join(app.rel, ROUTE)}: the header is the title bar in Tauri on macOS`)
 }
 
 /** A crate name, product name and bundle identifier part: lowercase, digits and hyphens, a letter first. */
@@ -498,6 +536,7 @@ export function placeTauri(ctx: Ctx): void {
     )
   } else writeFileSync(make, fill('lab.mk.tpl'))
   placeMenu(ctx, app)
+  placeChrome(ctx, app)
   renameSync(staging, dir)
   say(`${rel}: the Tauri 3 desktop shell (wry; CEF with the :cef scripts)`)
   if (plan !== null) joinWorkspace(ctx, app.dir, plan)

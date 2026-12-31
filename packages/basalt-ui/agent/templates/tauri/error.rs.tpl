@@ -37,13 +37,16 @@ impl Error {
     }
 }
 
-/// Logs every panic to stderr, with a backtrace under `RUST_BACKTRACE=1`. Send it to your own log here.
+/// Logs every panic to stderr and the log file, with a backtrace under `RUST_BACKTRACE=1`. A panic before
+/// the log plugin is set up reaches stderr only.
 pub fn install_panic_hook() {
     std::panic::set_hook(Box::new(|info| {
         eprintln!("panic: {info}");
+        log::error!("panic: {info}");
         let backtrace = Backtrace::capture();
         if backtrace.status() == BacktraceStatus::Captured {
             eprintln!("{backtrace}");
+            log::error!("{backtrace}");
         }
     }));
 }

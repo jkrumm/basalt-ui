@@ -2,6 +2,8 @@
 compile_error!("enable the `wry` or the `cef` feature");
 
 mod error;
+mod log;
+mod window;
 __MODS__
 
 use tauri::Manager;
@@ -79,6 +81,16 @@ pub fn run() {
             let _ = window.set_focus();
         }
     }));
+    // Second, so what the plugins after it log lands in the file.
+    let builder = builder.plugin(log::plugin());
+    // The window is restored by `window::open`, while it is still hidden.
+    #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::new()
+            .with_state_flags(window::KEPT)
+            .skip_initial_state("main")
+            .build(),
+    );
     let context = tauri::generate_context!();
     // The updater refuses to start without its config, so only a build that carries one has it.
     #[cfg(desktop)]
@@ -87,8 +99,9 @@ pub fn run() {
     } else {
         builder
     };
-    #[cfg(debug_assertions)]
     let builder = builder.setup(|app| {
+        window::open(app)?;
+        #[cfg(debug_assertions)]
         tour(app.handle().clone());
         Ok(())
     });

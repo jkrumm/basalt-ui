@@ -22,7 +22,7 @@ while it has focus hands focus on to another one, never to `body`.
 
 ## Narrow window
 
-Every control stays reachable at the minimum window width (`minWidth` in `tauri.conf.json`, 720): no
+Every control stays reachable at the minimum window width (`min_inner_size` in `src/window.rs`, 720): no
 sideways scroll, nothing covered.
 
 ## Test
