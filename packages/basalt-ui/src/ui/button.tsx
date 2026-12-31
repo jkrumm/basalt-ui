@@ -38,6 +38,11 @@ export const buttonVariants = cva(
           'bg-secondary text-foreground shadow-raised hover:bg-accent active:bg-accent active:brightness-95 forced-colors:border forced-colors:border-current',
         ghost: 'text-foreground hover:bg-accent active:bg-accent active:brightness-95',
         danger: 'bg-bad-tint text-bad hover:brightness-90 active:brightness-80',
+        // Plain words at rest, a 1 px inset frame on hover and keyboard focus: a row's Undo, where a
+        // drawn button on every row is too loud. A shadow, so nothing moves; forced colors drop
+        // shadows, so hover draws an outline there.
+        quiet:
+          'text-foreground inset-ring-input hover:inset-ring focus-visible:inset-ring active:bg-accent forced-colors:not-focus-visible:hover:outline-1 forced-colors:not-focus-visible:hover:-outline-offset-1 forced-colors:not-focus-visible:hover:outline-current',
         // A text action inside running copy ("Show all"): no face and no box, the words are the control.
         link: 'text-brand underline-offset-4 hover:underline',
       },
@@ -54,13 +59,13 @@ export const buttonVariants = cva(
     },
     compoundVariants: [
       {
-        variant: ['primary', 'secondary', 'ghost', 'danger'],
+        variant: ['primary', 'secondary', 'ghost', 'danger', 'quiet'],
         size: 'md',
         shape: 'default',
         class: 'h-ctl px-3',
       },
       {
-        variant: ['primary', 'secondary', 'ghost', 'danger'],
+        variant: ['primary', 'secondary', 'ghost', 'danger', 'quiet'],
         size: 'sm',
         shape: 'default',
         class: 'h-6 px-2',
@@ -219,6 +224,8 @@ function pressHandler(
  * A button on UI SDK. Works with no provider; polymorphism only through `render`, and a link rendered
  * through it (an `<a href>` or a router link) stays a link. `variant="link"`
  * is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
+ * `variant="quiet"` is plain text at rest with a frame on hover and keyboard focus, for an action
+ * repeated on every row (Undo). On a touch screen it has no hover, so it stays text until pressed.
  *
  * @useWhen an action the user takes: save, delete, open
  * @neverWhen the target is another page (use a link, or `render` a link through Button), or the control is a choice (use Switch, Segmented or Select)
@@ -226,6 +233,7 @@ function pressHandler(
  * @example
  * <Button variant="primary" onClick={save}>Save</Button>
  * <Button variant="link" size="sm" aria-expanded={all} onClick={toggle}>Show all</Button>
+ * <Button variant="quiet" size="sm" onClick={undo}>Undo</Button>
  * <Button shape="icon" aria-label="Close" render={<a href="/home" />} />
  * <div className="flex flex-wrap gap-2 pointer-coarse:gap-5">
  *   <Button shape="icon" aria-label="Previous" />

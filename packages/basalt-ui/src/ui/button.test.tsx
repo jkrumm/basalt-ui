@@ -250,6 +250,18 @@ test('the link variant has no box: no control height or padding, brand ink, a 24
   }
 })
 
+test('the quiet variant draws no frame at rest and one on hover and focus', () => {
+  for (const size of ['md', 'sm'] as const) {
+    const classes = buttonVariants({ variant: 'quiet', size }).split(' ')
+    expect(classes).toContain('hover:inset-ring')
+    expect(classes).toContain('focus-visible:inset-ring')
+    expect(classes).toContain(size === 'md' ? 'h-ctl' : 'h-6')
+    expect(
+      classes.filter((c) => /^(border|inset-ring|ring|outline|shadow)(-\d+)?$/.test(c)),
+    ).toEqual([])
+  }
+})
+
 describe('button frame under forced colors', () => {
   test('primary and secondary draw a border in the system color', () => {
     for (const variant of ['primary', 'secondary'] as const) {
