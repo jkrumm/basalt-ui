@@ -566,8 +566,8 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * under 512 px `place`, `seat` and `actNote` join the second line and the `chart` stands under the
  * `value` (56 px wide, the value's own track). A row takes `act` and `secondAct` buttons with an
  * `actNote` before them, an area `below` it that stays inside it, and `data-*` attributes in `data`;
- * with `href` and `onClick` it stays a link whose clicks `onClick` hears. A flat row draws no `status`, `meta`, `valueDetail`,
- * `valueTooltip`, `indent`, `labelLines` or `detailLines`. The loading state draws `bodyRows` rows of the
+ * with `href` and `onClick` it stays a link whose clicks `onClick` hears. A flat row draws no `status`, `meta`,
+ * `valueDetail`, `indent` or `detailLines`. The loading state draws `bodyRows` rows of the
  * same height.
  *
  * @useWhen the rows are things of one kind, each with a name, an optional second line, a verdict and a figure, shown beside a chart that draws the same items (ids with ages, windows with hours, resources with a hop)
