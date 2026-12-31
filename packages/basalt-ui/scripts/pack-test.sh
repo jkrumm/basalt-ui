@@ -70,7 +70,7 @@ for f in \
   agent/templates/tauri/error.rs.tpl agent/templates/tauri/keychain.rs.tpl agent/templates/tauri/quicklook.rs.tpl \
   agent/templates/tauri/share.rs.tpl agent/templates/tauri/tauri.release.conf.json.tpl \
   agent/templates/tauri/tauri.conf.json.tpl agent/templates/tauri/tauri.cef.conf.json.tpl agent/templates/tauri/entitlements.plist.tpl \
-  agent/templates/tauri/capability.json.tpl agent/templates/tauri/gitignore.tpl agent/templates/tauri/README.md.tpl agent/templates/tauri/icon.png agent/templates/tauri/AGENTS.md agent/templates/tauri/e2e-tauri.spec.ts.tpl agent/templates/tauri/memory-visits.sh \
+  agent/templates/tauri/capability.json.tpl agent/templates/tauri/gitignore.tpl agent/templates/tauri/README.md.tpl agent/templates/tauri/icon.png agent/templates/tauri/AGENTS.md agent/templates/tauri/e2e-tauri.spec.ts.tpl agent/templates/tauri/memory-visits.sh agent/templates/tauri/lab-states.ts.tpl agent/templates/tauri/lab-run.ts.tpl agent/templates/tauri/lab.mk.tpl agent/templates/tauri/lab-gitignore.tpl \
   agent/templates/i18n.ts.tpl agent/templates/localized-provider.tsx.tpl agent/templates/lingui.config.ts.tpl agent/templates/po.d.ts.tpl agent/templates/seed-messages.json \
   agent/skills/basalt-app/SKILL.md agent/skills/basalt-charts/SKILL.md \
   agent/skills/basalt-design/SKILL.md agent/skills/basalt-site/SKILL.md agent/skills/basalt-landing/SKILL.md \

@@ -1,0 +1,5 @@
+kind: Added
+body: 'init --tauri writes a screen-state lab beside e2e/: three named states (home, missing, example-api) open with no backend, make state S=<name> opens one and make ui-states runs every state at two sizes, light and dark, into an index page.'
+time: 2026-12-31T03:05:39.934772+01:00
+custom:
+    Issues: "13592"

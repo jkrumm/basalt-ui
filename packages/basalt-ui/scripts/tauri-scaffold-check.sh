@@ -113,6 +113,9 @@ fi
 if [[ "$runtime" == wry ]]; then
   bun x playwright install chromium >/dev/null
   bun x playwright test e2e/tauri.spec.ts
+  # The screen-state lab: one state, then every state into lab/out/ (the browser is installed above).
+  make state S=home
+  make ui-states
   bash src-tauri/memory-visits.sh
 fi
 echo "tauri-scaffold-check: $runtime ok"

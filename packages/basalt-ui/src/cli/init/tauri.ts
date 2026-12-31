@@ -131,6 +131,13 @@ function nativeValues(chosen: readonly Native[]): Record<string, string> {
 /** The desktop checks of the Playwright lane, beside the app's own specs. */
 const SPEC = 'e2e/tauri.spec.ts'
 
+/** The screen-state lab beside `e2e/`, each written only if absent: its states, its runner and its ignore rule. */
+const LAB: readonly (readonly [template: string, path: string])[] = [
+  ['lab-states.ts.tpl', 'states/home.ts'],
+  ['lab-run.ts.tpl', 'run.ts'],
+  ['lab-gitignore.tpl', '.gitignore'],
+]
+
 const CEF = '--features cef --config src-tauri/tauri.cef.conf.json -- --no-default-features'
 
 const SCRIPTS: Readonly<Record<string, string>> = {
@@ -379,6 +386,8 @@ export function placeTauri(ctx: Ctx): void {
     )
   }
   const manager = packageManager(ctx.root)
+  // Bun runs lab/run.ts as it is; any other app gets tsx from npx, which every package manager's project has.
+  const run = manager === 'bun' ? 'bun' : 'npx --yes tsx'
   const port = `${manager === 'npm' ? '-- ' : ''}--port 5173 --strictPort`
   const chosen = NATIVE.filter((name) => ctx.args.native?.includes(name))
   const plan = planJoin(app.dir, chosen)
@@ -395,7 +404,14 @@ export function placeTauri(ctx: Ctx): void {
     __NAME__: slug(appName(app.dir)),
     __DEV__: `${manager} run dev ${port}`,
     __BUILD__: `${manager} run build`,
+    __RUN__: run,
   }
+  // Each template with its values filled in: the src-tauri/ files and the lab's, one substitution.
+  const fill = (template: string): string =>
+    Object.entries(values).reduce(
+      (out, [key, value]) => out.replaceAll(key, value),
+      readFileSync(resolve(ctx.pkgRoot, TEMPLATES, template), 'utf8'),
+    )
   // Staged and renamed into place, so a run that stops halfway leaves no src-tauri/ behind and the
   // next one writes it whole. The scripts go first: a second run keeps the ones it finds.
   const dir = resolve(app.dir, 'src-tauri')
@@ -403,18 +419,10 @@ export function placeTauri(ctx: Ctx): void {
   rmSync(staging, { recursive: true, force: true })
   const files = [...FILES, ...chosen.map((name) => [`${name}.rs.tpl`, `src/${name}.rs`] as const)]
   for (const [template, path] of files) {
-    const source = resolve(ctx.pkgRoot, TEMPLATES, template)
     const target = resolve(staging, path)
     mkdirSync(resolve(target, '..'), { recursive: true })
-    if (template.endsWith('.tpl')) {
-      const text = Object.entries(values).reduce(
-        (out, [key, value]) => out.replaceAll(key, value),
-        readFileSync(source, 'utf8'),
-      )
-      writeFileSync(target, text)
-    } else {
-      copyFileSync(source, target)
-    }
+    if (template.endsWith('.tpl')) writeFileSync(target, fill(template))
+    else copyFileSync(resolve(ctx.pkgRoot, TEMPLATES, template), target)
   }
   for (const [name, command] of Object.entries(SCRIPTS)) {
     addScript(ctx, join(app.rel, 'package.json'), name, command)
@@ -426,6 +434,20 @@ export function placeTauri(ctx: Ctx): void {
     copyFileSync(resolve(ctx.pkgRoot, TEMPLATES, 'e2e-tauri.spec.ts.tpl'), spec)
     say(`wrote ${join(app.rel, SPEC)}: the desktop checks, run with the Playwright tests`)
   }
+  // The lab, each file only if absent, so an edit the app keeps is kept. Its Makefile is the app's when it has
+  // one: then init names the two targets to add to it.
+  for (const [template, path] of LAB) {
+    const target = resolve(app.dir, 'lab', path)
+    if (existsSync(target)) continue
+    mkdirSync(resolve(target, '..'), { recursive: true })
+    writeFileSync(target, fill(template))
+  }
+  const make = resolve(app.dir, 'Makefile')
+  if (existsSync(make)) {
+    ctx.todo.push(
+      `add the targets \`state\` (${run} lab/run.ts state $(S)) and \`ui-states\` (${run} lab/run.ts all) to ${join(app.rel, 'Makefile')}`,
+    )
+  } else writeFileSync(make, fill('lab.mk.tpl'))
   renameSync(staging, dir)
   say(`${rel}: the Tauri 3 desktop shell (wry; CEF with the :cef scripts)`)
   if (plan !== null) joinWorkspace(ctx, app.dir, plan)

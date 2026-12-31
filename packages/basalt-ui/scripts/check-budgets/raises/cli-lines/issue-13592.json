@@ -1,0 +1,5 @@
+{
+  "by": 22,
+  "reason": "init --tauri writes the screen-state lab beside e2e/: the LAB file list, the fill helper and the Makefile branch that names the two targets when the app has its own",
+  "repo": "basalt-ui"
+}
