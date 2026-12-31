@@ -308,5 +308,6 @@
   "createStageView": "none (2026-12-30)",
   "layoutFrames": "none (2026-12-30)",
   "oneToOneScale": "none (2026-12-30)",
-  "wheelFactor": "none (2026-12-30)"
+  "wheelFactor": "none (2026-12-30)",
+  "PhotoGrid": "basalt-ui:apps/playground/src/routes/kit/photo-grid.tsx (50,000 made-up photos in day groups, dragged into an album)"
 }

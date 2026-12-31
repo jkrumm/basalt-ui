@@ -1,0 +1,7 @@
+/*
+ * The `photo-grid` fixture's Tailwind v4 entry, compiled with preflight by
+ * `photo-grid.browser.test.ts` into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './photo-grid-fixture.tsx';
+@source '../../../src/photos/photo-grid.tsx';

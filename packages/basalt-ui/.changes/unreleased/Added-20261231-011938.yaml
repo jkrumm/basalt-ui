@@ -1,0 +1,5 @@
+kind: Added
+body: '`PhotoGrid` in `basalt-ui/photos` shows up to 50,000 photos in justified rows or columns and mounts only the ones near the screen. It has range and multiple selection, arrow keys, sticky group headings and drag, and it leaves letter keys to the page.'
+time: 2026-12-31T01:19:38.219605+01:00
+custom:
+    Issues: "13516"
