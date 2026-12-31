@@ -251,10 +251,6 @@ msgstr "Any industry"
 msgid "Which events reach you, and how often."
 msgstr "Which events reach you, and how often."
 
-#: src/routes/kit/question.tsx
-msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
-msgstr "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
-
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "Tints, from the name"
@@ -1305,10 +1301,6 @@ msgstr "Package"
 msgid "Services"
 msgstr "Services"
 
-#: src/routes/kit/question.tsx
-msgid "Long texts wrap and no answer is cut."
-msgstr "Long texts wrap and no answer is cut."
-
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "Recently opened"
@@ -1626,6 +1618,14 @@ msgstr "Billing"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "Quiet"
+
+#: src/routes/kit/question.tsx
+msgid "A long reason folds to two lines; long answers wrap and none is cut."
+msgstr "A long reason folds to two lines; long answers wrap and none is cut."
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps."
+msgstr "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps."
 
 #: src/routes/kit/question.tsx
 msgid "Fold the question away"

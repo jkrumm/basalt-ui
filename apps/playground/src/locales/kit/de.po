@@ -251,10 +251,6 @@ msgstr "Jede Branche"
 msgid "Which events reach you, and how often."
 msgstr "Welche Ereignisse Sie erreichen und wie oft."
 
-#: src/routes/kit/question.tsx
-msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
-msgstr "Beide Schritte wurden am selben Tag von verschiedenen Agenten angelegt, jeder nennt den anderen als das, worauf er wartet, und seit 12:41 hat sich nichts bewegt; die anderen neun Schritte laufen weiter."
-
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "Farbtöne aus dem Namen"
@@ -1305,10 +1301,6 @@ msgstr "Paket"
 msgid "Services"
 msgstr "Dienste"
 
-#: src/routes/kit/question.tsx
-msgid "Long texts wrap and no answer is cut."
-msgstr "Lange Texte werden umbrochen und keine Antwort wird abgeschnitten."
-
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "Zuletzt geöffnet"
@@ -1626,6 +1618,14 @@ msgstr "Abrechnung"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "Ruhig"
+
+#: src/routes/kit/question.tsx
+msgid "A long reason folds to two lines; long answers wrap and none is cut."
+msgstr "Eine lange Begründung wird auf zwei Zeilen gefaltet; lange Antworten werden umbrochen und keine wird abgeschnitten."
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps."
+msgstr "Beide Schritte wurden am selben Tag von verschiedenen Agenten angelegt, jeder nennt den anderen als das, worauf er wartet, und seit 12:41 hat sich nichts bewegt; die anderen neun Schritte laufen weiter. Der ältere Schritt baut den Kettenleser um, der neuere fügt einen Filter hinzu, der den umgebauten Leser braucht, und der Leser wiederum soll warten, bis es den Filter gibt, damit er nicht zweimal umgebaut wird. Keiner der beiden Agenten sieht den anderen, also zieht keiner zurück. Die Warteschlange hält beide Plätze reserviert und damit auch drei kleinere Änderungen dahinter auf, die mit keinem der beiden Schritte zu tun haben."
 
 #: src/routes/kit/question.tsx
 msgid "Fold the question away"
