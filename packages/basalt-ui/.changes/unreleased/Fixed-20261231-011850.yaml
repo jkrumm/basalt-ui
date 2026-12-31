@@ -1,5 +1,0 @@
-kind: Fixed
-body: '`basalt-ui shot --dist` serves an SVG file with no extension as `image/svg+xml`, so a CSS mask or image of it shows in the frames.'
-time: 2026-12-31T01:18:50.454388872Z
-custom:
-    Issues: "13250"

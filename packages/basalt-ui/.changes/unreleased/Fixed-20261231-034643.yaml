@@ -1,5 +1,0 @@
-kind: Fixed
-body: An outlined or dotted `ChangeMark` keeps the same hit area as a solid one.
-time: 2026-12-31T03:46:43.386012+01:00
-custom:
-    Issues: "13047"

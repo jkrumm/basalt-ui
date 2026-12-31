@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A record page''s name is no longer broken inside a word on a phone: below the wide tier the actions drop under it.'
-time: 2026-12-31T05:57:36.196476+01:00
-custom:
-    Issues: "13617"

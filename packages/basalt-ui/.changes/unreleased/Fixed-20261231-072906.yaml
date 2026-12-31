@@ -1,5 +1,0 @@
-kind: Fixed
-body: A long value in a flat RowList no longer squeezes the row names to nothing; the value column is capped and cut past that.
-time: 2026-12-31T07:29:06.690335+01:00
-custom:
-    Issues: "13675"

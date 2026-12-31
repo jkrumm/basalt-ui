@@ -1,1 +1,0 @@
-`PhotoGrid` shows up to 50,000 photos, and `PhotoStage` can fly one out of its thumbnail and back. A `Conversation` app that says which messages this page sent keeps other messages from moving the reader. Below 840 px, the header shows the page's whole path.

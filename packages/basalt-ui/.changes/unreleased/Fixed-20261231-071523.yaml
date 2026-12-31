@@ -1,5 +1,0 @@
-kind: Fixed
-body: A command with `confirm` now asks before it runs from its chord, a native menu pick or its palette row.
-time: 2026-12-31T07:15:23.779765+01:00
-custom:
-    Issues: "13626"

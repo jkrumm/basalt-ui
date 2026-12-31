@@ -1,5 +1,0 @@
-kind: Fixed
-body: 'A custom header action keeps its full 44 px touch reach on a coarse pointer: the header''s action slot no longer clips it to 40 px.'
-time: 2026-12-31T01:08:10.304376734Z
-custom:
-    Issues: "13457"

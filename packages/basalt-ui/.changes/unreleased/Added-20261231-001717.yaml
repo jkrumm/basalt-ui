@@ -1,5 +1,0 @@
-kind: Added
-body: '`Conversation` takes `newFrom`, a line before what is new that the button leads to, and `answer`: a new answer''s first line comes to stand 16 px below the top. Both name a `data-anchor` inside a row. A sent row no longer shifts when it shrinks.'
-time: 2026-12-31T00:17:17.23201403Z
-custom:
-    Issues: "13299"

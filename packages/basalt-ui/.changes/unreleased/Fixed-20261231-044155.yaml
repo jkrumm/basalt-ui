@@ -1,5 +1,0 @@
-kind: Fixed
-body: SiteArticle with a section navigation keeps the navigation and text at one x with or without a table of contents, and every table and code frame on a page takes the same column, also in Steps and tabs.
-time: 2026-12-31T04:41:55.06062+01:00
-custom:
-    Issues: "13262"

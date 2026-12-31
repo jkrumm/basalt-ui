@@ -1,3 +1,0 @@
-kind: Added
-body: '`basalt-ui init --tauri` joins a Cargo workspace above the app as a member, instead of making the crate a workspace of its own'
-time: 2026-12-30T23:26:58.802862838Z

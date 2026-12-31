@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`basalt-ui shot detect` no longer reports a nested radius step for a title bar flush in its frame, such as the bar of a file or terminal code block."
-time: 2026-12-31T05:00:43.450856+01:00
-custom:
-    Issues: "13412"

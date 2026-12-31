@@ -1,5 +1,0 @@
-kind: Changed
-body: 'A rail list''s group head and label line are 28 px high by mouse instead of 32, like its one-line rows, and 44 px on any touch screen.'
-time: 2026-12-31T01:11:00.000000+01:00
-custom:
-    Issues: "13542"

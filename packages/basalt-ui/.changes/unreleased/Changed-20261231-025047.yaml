@@ -1,5 +1,0 @@
-kind: Changed
-body: A Tauri app from `init --tauri` now lives in `src-tauri/src/lib.rs` with a mobile entry, and `tauri:dev` runs as its own `.dev` app on `APP_DEV_PORT` (default 5173). An existing `src-tauri/` is not touched.
-time: 2026-12-31T02:50:47.665982+01:00
-custom:
-    Issues: "13594"
