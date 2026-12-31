@@ -51,6 +51,8 @@
     "agent/",
     "bin/",
     "llms.txt",
+    "platforms.json",
+    "platforms.schema.json",
     "AGENTS.md",
     "README.md",
     "CHANGELOG.md",
