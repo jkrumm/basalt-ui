@@ -94,6 +94,9 @@ bun x tsc -b
 # app's single-instance socket. The lock goes with fd 9 when the script ends.
 exec 9>/tmp/basalt-tauri-check.lock
 lockf -s -t 0 9 || { echo "tauri-scaffold-check: waiting for another run to end" >&2; lockf 9; }
+# A run that waited wrote its scaffold before the other one built, and every `app` crate has the same fingerprint:
+# cargo would take that build as fresh. Drop the app crate's artifacts; the dependencies stay.
+cargo clean --quiet --manifest-path src-tauri/Cargo.toml -p app
 
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
