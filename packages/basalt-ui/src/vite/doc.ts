@@ -54,7 +54,9 @@ In a client build the first load (what the entry imports statically) is a handfu
 virtual engines, d3), charts-*.js (basalt-ui's tokens and charts) and initial-*.js (the rest of it), so an
 app with many lazy routes does not preload hundreds of small files. A first app build with a chart and a
 table stays under Vite's 500 kB chunk warning, and an app release leaves the vendor chunks cached. Parts
-that load on demand stay out of the first load, their engines and charts split by who imports them. A module
+that load on demand stay out of the first load, their engines and charts split by who imports them. The
+groups can still pull some of what such a part uses into the first load (a lazy Tabs: about 4.5 kB gzip,
+basalt-ui/ui/tabs). A module
 with a top-level await, and every module that imports it, is left out of these chunks: a part loaded on
 demand imports from them, so an entry awaiting one would never finish. The entry's own module is left out
 too, so the Vite build manifest keeps the entry chunk (index.html, isEntry) for a host that reads it. A Vite
