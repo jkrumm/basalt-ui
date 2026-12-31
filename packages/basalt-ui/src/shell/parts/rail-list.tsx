@@ -648,7 +648,7 @@ export function RailList({
             href={block.more.href}
             {...(onFollow !== undefined && { onClick: onFollow })}
             data-slot="shell-rail-list-more"
-            className="relative shrink-0 -m-1.5 rounded-chip p-1.5 text-xs text-faint outline-none hover:text-foreground focus-ring pointer-coarse:-m-3.5 pointer-coarse:p-3.5"
+            className="relative shrink-0 -m-1.5 rounded-chip p-1.5 text-xs text-faint outline-none hover:text-foreground focus-ring pointer-coarse:-m-3.5 pointer-coarse:p-3.5 pointer-coarse:-me-2 pointer-coarse:min-w-11 pointer-coarse:pe-2 pointer-coarse:text-end"
           >
             {block.more.label}
           </AppLink>
