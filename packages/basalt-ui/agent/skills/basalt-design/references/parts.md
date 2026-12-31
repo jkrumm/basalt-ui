@@ -166,6 +166,7 @@ Every shipped part, grouped by the question it answers; open `node_modules/basal
 
 ## Lay out, select, zoom and browse photos
 
+- `PhotoStage` (`basalt-ui/photos`): a page shows large photos one after another, or a few to choose between: culling, review, an editor
 - `PhotoStrip` (`basalt-ui/photos`): a viewer shows one photo and offers the rest of a long set underneath it
 
 ## Check the shipped surface in a test

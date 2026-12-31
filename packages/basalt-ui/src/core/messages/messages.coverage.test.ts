@@ -29,6 +29,7 @@ const AREAS = [
   'charts',
   'ai',
   'page',
+  'photos',
   'sortable',
   'schedule',
   'tree',

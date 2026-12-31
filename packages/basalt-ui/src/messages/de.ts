@@ -97,6 +97,10 @@ export const de: BasaltMessages = {
   'lightbox.pictures': 'Bilder',
   'lightbox.position': (f, n, total) => `${f.number(n)} von ${f.number(total)}`,
 
+  // photos
+  'photos.stage': 'Fotoansicht',
+  'photos.failed': 'Dieses Foto wurde nicht geladen',
+
   // base
   'base.spinner.loading': 'Lädt',
   'base.password.show': 'Passwort anzeigen',
