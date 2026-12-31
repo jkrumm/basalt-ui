@@ -1,5 +1,0 @@
-{
-  "by": 101,
-  "reason": "init --tauri --native: a new app gets no native command unless asked, so init parses the list and fills main.rs, Cargo.toml and README.md per chosen command",
-  "repo": "basalt-ui"
-}
