@@ -269,7 +269,7 @@ function spellings(steps: readonly Chord[]): Heard[] {
  * it waits: only a command whose `[data-area]` holds focus inside that dialog runs. Focus on its
  * buttons, or dropped to the body by a press on its backdrop, runs none.
  */
-function runnable<T extends Bindable>(group: readonly T[]): T[] {
+export function runnable<T extends Bindable>(group: readonly T[]): T[] {
   const enabled = (item: T): boolean => item.enabled?.() !== false
   const modal = openQuestion()
   if (modal === null) {

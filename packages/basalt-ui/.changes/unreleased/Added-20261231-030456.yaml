@@ -1,0 +1,5 @@
+kind: Added
+body: "Native menus: `init --tauri` seeds one built from your commands, `toMenuTemplate` takes `menus` for submenus, and `runMenuCommand` runs a picked item by the same rules as a typed chord."
+time: 2026-12-31T03:04:56.944769+01:00
+custom:
+    Issues: "13593"

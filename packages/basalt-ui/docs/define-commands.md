@@ -20,6 +20,8 @@ time, naming both. The returned set goes to `CommandPalette` and `toMenuTemplate
 defineCommands<const T extends CommandMap>(spec: T & CheckedCommands<T>, options?: { readonly singleKeys?: boolean; }): CommandSet<T>
 ```
 
+`CommandMap`, `CommandSet` import from `basalt-ui/shell`: `import type { CommandMap, CommandSet } from 'basalt-ui/shell'`.
+
 ## Example
 
 ```tsx

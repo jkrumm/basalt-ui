@@ -88,6 +88,7 @@ bun x basalt-ui init --profile app --root src --tauri --native share,keychain,qu
 grep -q "/_app/settings" src/routeTree.gen.ts
 # Writes dist/, which generate_context! needs with the icon.
 bun x vite build >/dev/null
+bun x tsc -b
 
 # One run at a time on a host, from the first cargo call to the end: all runs share the target dir, the crate name and the
 # app's single-instance socket. The lock goes with fd 9 when the script ends.

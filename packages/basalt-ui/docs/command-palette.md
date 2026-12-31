@@ -39,7 +39,7 @@ CommandPalette({ commands, rank, open: openProp, onOpenChange, placeholder, pres
   preview?: (row: Omit<PaletteResult, "to">, query: string) => ReactNode  // A pane beside the list for the highlighted row of `groups` or `sources`, called with that row and the trimmed query; a command row leaves it empty
 ```
 
-`CommandPaletteProps`, `PaletteActions`, `PaletteGroup`, `PaletteResult`, `PaletteSource` import from `basalt-ui/shell`: `import type { CommandPaletteProps, PaletteActions, PaletteGroup, PaletteResult, PaletteSource } from 'basalt-ui/shell'`.
+`CommandPaletteProps`, `CommandSet`, `PaletteActions`, `PaletteGroup`, `PaletteResult`, `PaletteSource` import from `basalt-ui/shell`: `import type { CommandPaletteProps, CommandSet, PaletteActions, PaletteGroup, PaletteResult, PaletteSource } from 'basalt-ui/shell'`.
 
 ## Example
 

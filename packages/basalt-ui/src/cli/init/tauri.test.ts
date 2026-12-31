@@ -307,6 +307,35 @@ describe('init --tauri', () => {
     expect(commands.flat()).toContain('@tauri-apps/api@3.0.0-alpha.4')
   })
 
+  it('seeds the commands, the native menu and the desktop entry that main.tsx imports', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    expect(read(dir, 'src/commands.ts')).toContain("'app.reload'")
+    expect(read(dir, 'src/native-menu.ts')).toContain('runMenuCommand(commands, each.id)')
+    expect(read(dir, 'src/desktop.ts')).toContain(
+      "installNativeMenu(COMMANDS, { View: ['app.reload'] })",
+    )
+    expect(read(dir, 'src/main.tsx')).toContain("import './index.css'\nimport './desktop'\n")
+  })
+
+  it('keeps the app’s own commands and starts its menu with the system menus', async () => {
+    const own = 'export const COMMANDS = defineCommands({})\n'
+    const dir = app({ 'src/commands.ts': own })
+    await runInit(ARGS, dir)
+    expect(read(dir, 'src/commands.ts')).toBe(own)
+    expect(read(dir, 'src/desktop.ts')).toContain('installNativeMenu(COMMANDS, {})')
+  })
+
+  it('prints a todo where main.tsx or COMMANDS is not what it expects', async () => {
+    const noCss = app({ 'src/main.tsx': 'console.log(1)\n' })
+    expect((await runInit(ARGS, noCss)).log).toContain("add `import './desktop'`")
+    expect(read(noCss, 'src/main.tsx')).not.toContain('./desktop')
+
+    const noExport = app({ 'src/commands.ts': 'export const OTHER = 1\n' })
+    expect((await runInit(ARGS, noExport)).log).toContain('export COMMANDS')
+    expect(existsSync(join(noExport, 'src/desktop.ts'))).toBe(false)
+  })
+
   it('closes every command the capability does not grant', async () => {
     const dir = app()
     await runInit(ARGS, dir)
