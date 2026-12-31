@@ -73,7 +73,8 @@ describe('chrome native-overlay', () => {
     expect(regions[0]?.getAttribute('data-tauri-drag-region')).toBe('deep')
     expect(document.querySelectorAll('button[data-tauri-drag-region]')).toHaveLength(0)
     expect(shell.style.getPropertyValue('--basalt-shell-header-h')).toBe('52px')
-    expect(shell.style.getPropertyValue('--basalt-chrome-lead-inset')).toBe('80px')
+    expect(shell.dataset['chrome']).toBe('native-overlay')
+    expect(shell.style.getPropertyValue('--basalt-chrome-lead-inset')).toBe('')
     expect(document.querySelector('[data-slot="shell-titlebar"]')).not.toBeNull()
   })
 

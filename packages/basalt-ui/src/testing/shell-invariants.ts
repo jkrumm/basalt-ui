@@ -41,6 +41,8 @@ export type NativeGeometry = {
   headerAppRegion: string
   /** Resolved `--basalt-chrome-lead-inset` on the root, or NaN. */
   leadInset: number
+  /** The root carries `data-window-fullscreen`: the window's buttons are gone, so the inset is 0. */
+  fullscreen?: boolean
   /** The strip reserved for the window's own buttons. */
   titlebar: Box | null
   /** The left edge of the first header content after that strip. */
@@ -233,6 +235,7 @@ export function measureShell(): ShellGeometry {
           ? NaN
           : parseFloat(getComputedStyle(root).getPropertyValue('--basalt-chrome-lead-inset')),
       titlebar: box(titlebar),
+      fullscreen: root?.hasAttribute('data-window-fullscreen') === true,
       leadContentLeft: next === null ? null : next.getBoundingClientRect().left,
       interactive: [...header.querySelectorAll('button, a[href], input, select, textarea')]
         .filter(shown)
@@ -378,8 +381,8 @@ const NATIVE_LEAD_INSET_PX = 80
 
 /**
  * The broken window-chrome rules of one reading: the header is 52 tall, the first 80 px of it hold
- * nothing, the header alone is a deep drag region and everything interactive in it is `no-drag`.
- * Pure.
+ * nothing (nothing at all in full screen, where the inset is 0), the header alone is a deep drag region
+ * and everything interactive in it is `no-drag`. Pure.
  */
 export function judgeNative(g: ShellGeometry, tolerance = 1): string[] {
   const { native, header } = g
@@ -391,16 +394,29 @@ export function judgeNative(g: ShellGeometry, tolerance = 1): string[] {
   if (Math.abs(height - NATIVE_HEADER_PX) > tolerance) {
     broken.push(`native header height ${round(height)} is not ${NATIVE_HEADER_PX}`)
   }
-  if (!(native.leadInset >= NATIVE_LEAD_INSET_PX - tolerance)) {
+  if (native.fullscreen) {
+    if (!(Math.abs(native.leadInset) <= tolerance)) {
+      broken.push(`--basalt-chrome-lead-inset ${native.leadInset} is not 0 in full screen`)
+    }
+  } else if (!(native.leadInset >= NATIVE_LEAD_INSET_PX - tolerance)) {
     broken.push(`--basalt-chrome-lead-inset ${native.leadInset} is under ${NATIVE_LEAD_INSET_PX}`)
   }
   const strip = native.titlebar
-  if (strip !== null && strip.right - header.left < NATIVE_LEAD_INSET_PX - tolerance) {
+  if (strip !== null && native.fullscreen && strip.right - header.left > tolerance) {
+    broken.push(
+      `the titlebar strip is ${round(strip.right - header.left)} wide in full screen, not 0`,
+    )
+  } else if (
+    strip !== null &&
+    !native.fullscreen &&
+    strip.right - header.left < NATIVE_LEAD_INSET_PX - tolerance
+  ) {
     broken.push(
       `the titlebar strip is ${round(strip.right - header.left)} wide, under ${NATIVE_LEAD_INSET_PX}`,
     )
   }
   if (
+    !native.fullscreen &&
     native.leadContentLeft !== null &&
     native.leadContentLeft - header.left < NATIVE_LEAD_INSET_PX - tolerance
   ) {
