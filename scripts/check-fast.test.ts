@@ -40,7 +40,7 @@ function unwrapped(slot: string, role: string): number | null {
 }
 
 const BROWSER_SUITES: readonly [string, RegExp][] = [
-  ['layout', /test:layout|tests\/layout\/bunfig\.toml/],
+  ['layout', /test:layout|tests\/layout\/bunfig\.toml|layout-parts\.ts/],
   ['quality matrix', /tests\/quality\/matrix/],
   ['Astro matrix', /playground-astro\/scripts\/(measure|site-pages)\.ts/],
 ]
@@ -241,8 +241,7 @@ describe('the check tiers', () => {
     }
   })
 
-  // A slot lasts 30 minutes and the whole layout suite takes 18 to 53: a whole run in a slot ends at the timeout
-  // with nothing proven, so a slotted `check` and `layout` run the selections CI's pull request run runs.
+  // A whole browser run is about an hour of test slots, so a slotted `check` and `layout` run the selections CI's pull request run runs.
   test('check and layout run the selected browser suites where a factory slot is installed', () => {
     const bin = mkdtempSync(join(tmpdir(), 'fake-factory-'))
     try {
@@ -253,11 +252,11 @@ describe('the check tiers', () => {
       expect(full).toContain('QUALITY_MATRIX=reached')
       expect(full).not.toContain('QUALITY_MATRIX=sampled')
       expect(full).not.toContain('ASTRO_PARTS=all')
-      expect(full).not.toContain('test:layout ')
+      expect(full).not.toContain('--all')
       const layout = recipes('layout', [], path)
       expect(layout).toContain('scripts/layout-select.ts')
-      expect(layout).not.toContain('test:layout ')
-      expect(recipes('layout', ['CHECK_WHOLE=1'], path)).toContain('test:layout')
+      expect(layout).not.toContain('--all')
+      expect(recipes('layout', ['CHECK_WHOLE=1'], path)).toContain('layout-parts.ts --bail --all')
     } finally {
       rmSync(bin, { recursive: true, force: true })
     }

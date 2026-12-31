@@ -25,13 +25,12 @@ slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --name "$(S
 # (scripts/unit-test.ts). CI has no `factory` and runs the same files through its own steps: a master run reports every job's failures,
 # a pull-request run cancels its other jobs at the first red one.
 bail = $(if $(shell command -v factory 2>/dev/null),--bail,)
-# The browser tier (Vitest Browser Mode). The script runs it as consecutive shards to hold the layout steps' 2048 MiB budget
-# (packages/basalt-ui/scripts/test-browser.ts); CI's `browser` jobs pass their own `--shard`.
-browser-tier = bun run test:browser $(if $(bail),--bail=1,)
+# Runs the parts in $$parts (scripts/layout-parts.ts, one command a line) one after another, each behind the slot prefix $(1),
+# and stops at the first red one.
+layout-run = sh -c 'set -f; printf "%s\n" "$$1" | while IFS= read -r part; do $(1) $$part </dev/null || exit $$?; done' sh "$$parts"
 
-# A lead's slot lasts 30 minutes (project.yaml `slots.run`) and the whole layout suite takes 18 to 53 (docs/validation.md): a
-# whole run in a slot ends at the timeout, exit 124, with nothing proven (2 308 slot-minutes of failed runs in 7 days, the
-# longest of them these). So where `factory` is installed, `make check` and `make layout` run the browser suites on what the
+# The whole layout suite takes 18 to 53 minutes and each browser suite beside it more (docs/validation.md): test-slot time a
+# pull request's CI spends on the same head again. So where `factory` is installed, `make check` and `make layout` run the browser suites on what the
 # branch reaches (layout-fast, the quality matrix and the Astro matrix selections, as a pull request's CI does) and CI, master
 # and the nightly keep the whole ones. CHECK_WHOLE=1 asks for the whole suites anyway (a policy of the person, not a doubt).
 CHECK_NARROW = $(if $(CHECK_WHOLE),,$(if $(shell command -v factory 2>/dev/null),1,))
@@ -76,7 +75,7 @@ ifeq ($(CHECK_NARROW),1)
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=reached
 	@$(MAKE) --no-print-directory astro-matrix-run
 else
-	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail) && $(browser-tier)'
+	@$(MAKE) --no-print-directory layout
 	@$(MAKE) --no-print-directory quality-matrix QUALITY_MATRIX=sampled
 	@$(MAKE) --no-print-directory astro-matrix-run ASTRO_PARTS=all
 endif
@@ -300,14 +299,16 @@ browser-shell: ## Install Playwright's chromium-headless-shell (BASALT_TEST_BROW
 
 layout: browser-shell ## Run the layout regression suite (real CSS geometry, headless shell); in a slot only the files the branch reaches, CHECK_WHOLE=1 for all
 ifeq ($(CHECK_NARROW),1)
-	@echo "layout: a slot lasts 30 min and the whole suite takes 18 to 53: running layout-fast (CHECK_WHOLE=1 runs the whole suite)" >&2
+	@echo "layout: in a slot only the files the branch reaches: running layout-fast (CHECK_WHOLE=1 runs the whole suite)" >&2
 	@$(MAKE) --no-print-directory layout-fast
 else
-	@$(call slot,layout) sh -c 'bun run test:layout $(bail) && bun run test:layout:harness $(bail) && $(browser-tier)'
+	@parts="$$(bun scripts/layout-parts.ts $(bail) --all)" || exit $$?; \
+	$(call layout-run,$(call slot,layout))
 endif
 
 # The layout files the branch's changes reach (scripts/layout-select.ts prints them and why, on stderr), plus the
-# harness self-test when any of them runs. The files run as up to three serial shards, packed by measured seconds
+# harness self-test when any of them runs. They, the harness and the browser tier run in parts,
+# each in a slot of its own (scripts/layout-parts.ts); a part of layout files runs as up to three serial shards
 # (scripts/ci-lanes.ts local), each shard one browser and one build of each fixture. No gate runs it: it is for a lead who writes a layout test or reproduces a
 # red layout job of CI. No layout input changed: no slot is taken, nothing runs. A run that failed
 # leaves the files of its failed tests behind (scripts/failed-first.ts, node_modules/.cache), and the next run starts
@@ -316,7 +317,8 @@ layout-fast: browser-shell ## Run only the layout files the branch's changes rea
 	@files="$$(bun scripts/layout-select.ts --base $(or $(BASE),origin/master))" || exit $$?; \
 	if [ -z "$$files" ]; then exit 0; fi; \
 	files="$$(bun scripts/failed-first.ts order layout-fast $$files)"; \
-	$(call slot,layout-fast) bun scripts/failed-first.ts run layout-fast -- sh -c 'bun scripts/ci-lanes.ts local $(bail) '"$$(echo $$files)"' && bun run test:layout:harness $(bail) && $(browser-tier)'
+	parts="$$(bun scripts/layout-parts.ts $(bail) $$files)" || exit $$?; \
+	bun scripts/failed-first.ts run layout-fast -- $(call layout-run,$(call slot,layout-fast))
 
 # The unit tests the changes reach (scripts/unit-select.ts): the import graph plus the always-on set of tests that read
 # files, measured against the last green run of this worktree when its proof covers the branch (scripts/unit-proof.ts,
