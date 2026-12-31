@@ -1,0 +1,5 @@
+kind: Fixed
+body: 'On a touch tablet, the rail list''s "more" link answers a full 44 px target again: the rail''s width handle no longer covers its end.'
+time: 2026-12-31T03:52:21.713077+01:00
+custom:
+    Issues: "13584"

@@ -99,6 +99,7 @@ const LIST = {
   id: 'products',
   label: 'Products',
   icon: Glyph,
+  more: { label: 'All', href: inAppHref('/products') },
   groups: [
     {
       id: 'argo',
