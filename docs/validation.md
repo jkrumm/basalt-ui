@@ -155,7 +155,7 @@ part was green.
 
 ## The Tauri scaffold check (`make check-tauri`)
 
-The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui/scripts/tauri-scaffold-check.sh wry`: scaffold `init --profile app --tauri` against the built package, `cargo clippy` and `cargo test`, then the desktop spec and the memory script.
+The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui/scripts/tauri-scaffold-check.sh wry`: scaffold `init --profile app --tauri` against the built package, `cargo fmt --check`, `cargo clippy` and `cargo test`, then the desktop spec and the memory script.
 
 - **Trigger:** `scripts/tauri-select.ts` prints `run` when the diff against the merge base with `BASE` (default `origin/master`), or the working tree, changes `packages/basalt-ui/` `agent/templates/**`, `src/cli/init/**`, `src/shell/menu-template.ts`, `src/shell/chrome.tsx`, `src/testing/**` or the check script; also when there is no merge base. Otherwise `skip`, and nothing is built.
 - **Host:** macOS only. The memory part opens the app's window on a logged-in Mac, so CI's Linux runners cannot run it: on another OS the target says it was not checked there and exits 0. A green CI run proves nothing about it.
