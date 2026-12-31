@@ -507,10 +507,10 @@ export function outputs(plan: Plan): Record<string, string> {
 
 // ── the command line ───────────────────────────────────────────────────────
 
-const LAYOUT = 'packages/basalt-ui/tests/layout'
+export const LAYOUT = 'packages/basalt-ui/tests/layout'
 const WEIGHTS_FILE = 'scripts/ci-weights.json'
 
-function listLayoutTests(dir: string): string[] {
+export function listLayoutTests(dir: string): string[] {
   const out: string[] = []
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
