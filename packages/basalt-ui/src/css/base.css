@@ -262,12 +262,11 @@
   }
 }
 
-/* Route transitions: `createBasaltRouter` starts one per navigation and tags it with a type
- * (`routeTransitionTypes`, provider/route-transition.ts). Only the content region moves — the shell
- * chrome stays in the static `root` snapshot. The name is scoped to the route types so React's own
- * transitions (the aside fold) never see a second named group. The animations sit in a
- * `no-preference` query rather than relying on the `reduce` block above: its `::view-transition-*(*)`
- * selectors are less specific than these, so a bare rule here would win and animate under reduce. */
+/* Route transitions: `routerDefaults` (router/defaults.ts) starts one per navigation and tags it with a
+ * type (`ROUTE_TRANSITION_TYPES`). Only the content region moves — the shell chrome stays in the static
+ * `root` snapshot. The animations sit in a `no-preference` query rather than relying on the `reduce`
+ * block above: its `::view-transition-*(*)` selectors are less specific than these, so a bare rule here
+ * would win and animate under reduce. */
 @layer basalt {
   :root:active-view-transition-type(basalt-forward, basalt-back, basalt-sibling)
     [data-basalt-scrollport] {
