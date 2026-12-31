@@ -251,10 +251,6 @@ msgstr "Cualquier sector"
 msgid "Which events reach you, and how often."
 msgstr "Qué eventos te llegan y con qué frecuencia."
 
-#: src/routes/kit/question.tsx
-msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
-msgstr "Agentes distintos registraron ambos pasos el mismo día, cada uno nombra al otro como aquello que espera y nada se ha movido desde las 12:41; los otros nueve pasos continúan."
-
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "Tonos según el nombre"
@@ -1305,10 +1301,6 @@ msgstr "Paquete"
 msgid "Services"
 msgstr "Servicios"
 
-#: src/routes/kit/question.tsx
-msgid "Long texts wrap and no answer is cut."
-msgstr "Los textos largos se ajustan y ninguna respuesta se corta."
-
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "Abiertas recientemente"
@@ -1626,6 +1618,14 @@ msgstr "Facturación"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "En calma"
+
+#: src/routes/kit/question.tsx
+msgid "A long reason folds to two lines; long answers wrap and none is cut."
+msgstr "Un motivo largo se pliega a dos líneas; las respuestas largas se ajustan y ninguna se corta."
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps."
+msgstr "Los dos pasos los registraron el mismo día agentes distintos, cada uno nombra al otro como aquello que espera, y nada se ha movido desde las 12:41; los otros nueve pasos siguen. El paso más antiguo reescribe el lector de la cadena, el más nuevo añade un filtro que necesita el lector reescrito, y a su vez el lector tenía que esperar a que existiera el filtro para no reescribirse dos veces. Ningún agente ve al otro, así que ninguno se retirará. La cola mantiene reservados los dos puestos, lo que además retiene tres cambios más pequeños detrás que no tienen nada que ver con ninguno de los dos pasos."
 
 #: src/routes/kit/question.tsx
 msgid "Fold the question away"

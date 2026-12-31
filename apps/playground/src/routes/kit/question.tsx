@@ -57,7 +57,7 @@ function useMatters(): { pair: readonly [Matter, Matter]; long: Matter } {
       matterId: 'chain',
       who: t`The factory asks, on behalf of the agent that rebuilds the dependency chain of every repository`,
       question: t`Which of these four ways should the rebuilt chain take when two steps wait for each other and neither can start?`,
-      why: t`Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on.`,
+      why: t`Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps.`,
       answers: answersOf(
         [
           'older',
@@ -163,7 +163,10 @@ function QuestionRoute(): ReactElement {
       >
         <Docked />
       </Section>
-      <Section title={t`Four long answers`} summary={t`Long texts wrap and no answer is cut.`}>
+      <Section
+        title={t`Four long answers`}
+        summary={t`A long reason folds to two lines; long answers wrap and none is cut.`}
+      >
         <One matter={long} />
       </Section>
       <Section

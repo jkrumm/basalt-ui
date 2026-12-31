@@ -251,10 +251,6 @@ msgstr "Tout secteur"
 msgid "Which events reach you, and how often."
 msgstr "Quels événements vous parviennent, et à quelle fréquence."
 
-#: src/routes/kit/question.tsx
-msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
-msgstr "Les deux étapes ont été créées le même jour par des agents différents, chacune désigne l’autre comme ce qu’elle attend, et rien n’a bougé depuis 12:41 ; les neuf autres étapes continuent."
-
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "Teintes, selon le nom"
@@ -1305,10 +1301,6 @@ msgstr "Paquet"
 msgid "Services"
 msgstr "Services"
 
-#: src/routes/kit/question.tsx
-msgid "Long texts wrap and no answer is cut."
-msgstr "Les textes longs passent à la ligne et aucune réponse n’est coupée."
-
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "Ouverts récemment"
@@ -1626,6 +1618,14 @@ msgstr "Facturation"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "Calme"
+
+#: src/routes/kit/question.tsx
+msgid "A long reason folds to two lines; long answers wrap and none is cut."
+msgstr "Un long motif se replie sur deux lignes ; les longues réponses passent à la ligne et aucune n’est coupée."
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps."
+msgstr "Les deux étapes ont été créées le même jour par des agents différents, chacune désigne l'autre comme ce qu'elle attend, et rien n'a bougé depuis 12:41 ; les neuf autres étapes continuent. L'étape la plus ancienne réécrit le lecteur de la chaîne, la plus récente ajoute un filtre qui a besoin de ce lecteur réécrit, et le lecteur devait lui-même attendre que le filtre existe pour ne pas être réécrit deux fois. Aucun agent ne voit l'autre, donc aucun ne se retirera. La file garde les deux places réservées, ce qui bloque aussi trois petits changements derrière elles qui n'ont rien à voir avec ces deux étapes."
 
 #: src/routes/kit/question.tsx
 msgid "Fold the question away"

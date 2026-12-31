@@ -251,10 +251,6 @@ msgstr "任意行业"
 msgid "Which events reach you, and how often."
 msgstr "您会收到哪些事件通知，以及通知频率。"
 
-#: src/routes/kit/question.tsx
-msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on."
-msgstr "这两个步骤由不同的代理在同一天提交，彼此都把对方列为等待对象，12:41 之后毫无进展；其他九个步骤仍在继续。"
-
 #: src/routes/kit/avatars.tsx
 msgid "Tints, from the name"
 msgstr "根据名称着色"
@@ -1305,10 +1301,6 @@ msgstr "包"
 msgid "Services"
 msgstr "服务"
 
-#: src/routes/kit/question.tsx
-msgid "Long texts wrap and no answer is cut."
-msgstr "长文本会换行，任何答案都不会被截断。"
-
 #: src/routes/kit/tree-record.tsx
 msgid "Recently opened"
 msgstr "最近打开"
@@ -1626,6 +1618,14 @@ msgstr "账单"
 #: src/routes/kit/rail-list.tsx
 msgid "Quiet"
 msgstr "安静"
+
+#: src/routes/kit/question.tsx
+msgid "A long reason folds to two lines; long answers wrap and none is cut."
+msgstr "较长的理由折叠为两行；较长的答案自动换行，不会被截断。"
+
+#: src/routes/kit/question.tsx
+msgid "Both steps were filed by different agents on the same day, each names the other as what it waits for, and nothing has moved since 12:41; the other nine steps go on. The older step rewrites the chain reader, the newer one adds a filter that needs the rewritten reader, and the reader in turn was told to wait until the filter exists so that it is not rewritten twice. Neither agent can see the other one, so neither will withdraw. The queue keeps both slots reserved, which also holds back three smaller changes behind them that have nothing to do with either of the two steps."
+msgstr "这两个步骤由不同的代理在同一天提交，彼此都把对方列为等待对象，自 12:41 起毫无进展；其他九个步骤照常进行。较早的步骤要重写链读取器，较新的步骤要添加一个依赖重写后读取器的过滤器，而读取器又被要求等过滤器出现后再动，以免重写两次。两个代理都看不到对方，所以谁也不会撤回。队列一直为它们保留两个名额，这还拖住了排在后面的三个与这两个步骤毫无关系的小改动。"
 
 #: src/routes/kit/question.tsx
 msgid "Fold the question away"
