@@ -534,6 +534,24 @@ describe('the section bar', () => {
     popup.remove()
   })
 
+  test('a popup placed after its field takes focus leaves the bar where it is', async () => {
+    await mount()
+    const host = await found('shell-phone-bar-host')
+    const popup = document.createElement('div')
+    const field = document.createElement('input')
+    popup.append(field)
+    document.body.append(popup)
+    act(() => {
+      field.focus()
+      // an `autoFocus` field is focused as it mounts; the popup is placed only after that
+      popup.setAttribute('data-side', 'top')
+      popup.setAttribute('data-align', 'start')
+    })
+    await settle()
+    expect(host.hasAttribute('data-hidden')).toBe(false)
+    popup.remove()
+  })
+
   test("another section cross-fades the drawer's rows in place", async () => {
     await mount()
     await found('shell-phone-bar')

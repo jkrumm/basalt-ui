@@ -23,15 +23,16 @@ export function useKeyboardUp(): boolean {
       const field = raisesKeyboard(active) && !inAnchoredPopup(active)
       setUp((was) => field && (was || keyboardCanOpen()))
     }
-    // `focusout` fires before focus lands on the next element: read once the move settles.
+    // Read once the focus move settles: `focusout` fires before focus lands on the next element, and a
+    // popup's `autoFocus` field takes focus before the popup is placed ({@link inAnchoredPopup}).
     const later = (): void => void queueMicrotask(read)
-    document.addEventListener('focusin', read)
+    document.addEventListener('focusin', later)
     document.addEventListener('focusout', later)
     // a tap on a field that already has focus (an `autoFocus` on load) raises the keyboard now
     document.addEventListener('click', read)
     read()
     return () => {
-      document.removeEventListener('focusin', read)
+      document.removeEventListener('focusin', later)
       document.removeEventListener('focusout', later)
       document.removeEventListener('click', read)
     }
