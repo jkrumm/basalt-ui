@@ -9,6 +9,7 @@ import {
   SiteCodeBlock,
   SiteComparison,
   SiteDataTable,
+  SiteDiagram,
   SiteFacts,
   SiteFeature,
   SiteField,
@@ -114,6 +115,20 @@ const { name, links } = Astro.props
         <p class="m-0 p-4 font-mono text-sm">bunx basalt-ui init</p>
       </SiteStoryStep>
     </SiteStory>
+  )}
+  {name === 'SiteDiagram' && (
+    <SiteDiagram
+      story={{
+        id: 'deploy',
+        title: 'From a push to live',
+        height: 200,
+        nodes: { push: { label: 'Push' }, live: { label: 'Live', tone: 'good' } },
+        scenes: [
+          { title: 'Push', text: 'A commit lands.', at: { push: [180, 70, 120, 56] } },
+          { title: 'Live', text: 'It serves.', at: { push: [40, 70, 120, 56], live: [320, 70, 120, 56] }, edges: ['push>live'] },
+        ],
+      }}
+    />
   )}
   {name === 'SiteFacts' && (
     <SiteFacts

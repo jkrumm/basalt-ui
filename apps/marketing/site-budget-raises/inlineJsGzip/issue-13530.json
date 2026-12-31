@@ -1,0 +1,4 @@
+{
+  "by": 572,
+  "reason": "/components inlines siteScript() for the static area's SiteDiagram (the scene mover, about 790 B gzip): 6350 B measured against 5560 before it, 10 B of headroom like the other rows"
+}
