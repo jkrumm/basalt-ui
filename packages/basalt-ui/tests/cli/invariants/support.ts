@@ -95,6 +95,15 @@ export function snapshot(root: string): Map<string, string> {
   return out
 }
 
+/** The exact crate pins and the toolchain channel of a Rust TOML template: never basalt releases. */
+const RUST_PINS = /"=\d+\.\d+\.\d+[^"]*"|^channel = "[^"]*"/gm
+
+/** A shipped file's text as a version guard reads it: a TOML template without its Rust pins. */
+export function versionGuardText(file: string): string {
+  const text = readFileSync(file, 'utf8')
+  return file.endsWith('.toml.tpl') ? text.replace(RUST_PINS, '') : text
+}
+
 /** Every file under a directory of the package, as absolute paths. */
 export function filesUnder(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

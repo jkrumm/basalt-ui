@@ -17,7 +17,11 @@ fn failed(error: KeychainError) -> Error {
 }
 
 #[tauri::command]
-pub async fn keychain_set(app: AppHandle, account: String, secret: String) -> Result<(), Error> {
+pub(crate) async fn keychain_set(
+    app: AppHandle,
+    account: String,
+    secret: String,
+) -> Result<(), Error> {
     let service = app.config().identifier.clone();
     blocking(move || set_generic_password(&service, &account, secret.as_bytes()).map_err(failed))
         .await
@@ -25,7 +29,7 @@ pub async fn keychain_set(app: AppHandle, account: String, secret: String) -> Re
 
 /// `null` when the account holds nothing.
 #[tauri::command]
-pub async fn keychain_get(app: AppHandle, account: String) -> Result<Option<String>, Error> {
+pub(crate) async fn keychain_get(app: AppHandle, account: String) -> Result<Option<String>, Error> {
     let service = app.config().identifier.clone();
     blocking(move || match get_generic_password(&service, &account) {
         Ok(bytes) => String::from_utf8(bytes)
@@ -39,7 +43,7 @@ pub async fn keychain_get(app: AppHandle, account: String) -> Result<Option<Stri
 
 /// Deleting an account that holds nothing succeeds.
 #[tauri::command]
-pub async fn keychain_delete(app: AppHandle, account: String) -> Result<(), Error> {
+pub(crate) async fn keychain_delete(app: AppHandle, account: String) -> Result<(), Error> {
     let service = app.config().identifier.clone();
     blocking(move || match delete_generic_password(&service, &account) {
         Err(error) if error.code() != NOT_FOUND => Err(failed(error)),

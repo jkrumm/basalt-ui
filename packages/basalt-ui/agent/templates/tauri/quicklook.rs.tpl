@@ -17,7 +17,7 @@ use crate::error::{Error, ErrorCode, blocking};
 
 /// `size` is the longest edge in points, `scale` the pixels per point (2 unless given).
 #[tauri::command]
-pub async fn quicklook_thumbnail(
+pub(crate) async fn quicklook_thumbnail(
     path: String,
     size: u32,
     scale: Option<f64>,
@@ -26,6 +26,7 @@ pub async fn quicklook_thumbnail(
         .await
 }
 
+#[expect(unsafe_code, reason = "Quick Look is bound through objc2")]
 fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
     if !(1.0..=2048.0).contains(&size) || !(1.0..=4.0).contains(&scale) {
         return Err(Error::new(
@@ -53,8 +54,10 @@ fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
     let (send, receive) = mpsc::channel();
     let done = RcBlock::new(
         move |result: *mut QLThumbnailRepresentation, error: *mut NSError| {
-            // SAFETY: the framework passes either a valid object or null, for both arguments.
-            let (result, error) = unsafe { (result.as_ref(), error.as_ref()) };
+            // SAFETY: the framework passes a valid object or null.
+            let result = unsafe { result.as_ref() };
+            // SAFETY: the framework passes a valid object or null.
+            let error = unsafe { error.as_ref() };
             let png = match result {
                 Some(result) => png(result),
                 None => Err(Error::new(
@@ -66,19 +69,24 @@ fn thumbnail(path: &str, size: f64, scale: f64) -> Result<Vec<u8>, Error> {
                 )),
             };
             // Fails only after the wait below gave up.
-            let _ = send.send(png);
+            if send.send(png).is_err() {
+                log::warn!("quicklook: the thumbnail came after the wait gave up");
+            }
         },
     );
+    // SAFETY: the generator is a class singleton.
+    let generator = unsafe { QLThumbnailGenerator::sharedGenerator() };
     // SAFETY: the block owns what it captures and outlives the call, as RcBlock copies it.
-    unsafe {
-        QLThumbnailGenerator::sharedGenerator()
-            .generateBestRepresentationForRequest_completionHandler(&request, &done)
-    };
+    unsafe { generator.generateBestRepresentationForRequest_completionHandler(&request, &done) };
     receive
         .recv_timeout(Duration::from_secs(30))
         .map_err(|error| Error::new(ErrorCode::Quicklook, error))?
 }
 
+#[expect(
+    unsafe_code,
+    reason = "the image and its encoding are bound through objc2"
+)]
 fn png(representation: &QLThumbnailRepresentation) -> Result<Vec<u8>, Error> {
     // SAFETY: a representation always carries its image.
     let image = unsafe { representation.CGImage() };

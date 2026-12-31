@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-import { filesUnder, PKG_ROOT } from './support'
+import { filesUnder, PKG_ROOT, versionGuardText } from './support'
 
 const read = (file: string): string => readFileSync(file, 'utf8')
 
@@ -39,7 +39,7 @@ describe('carried guard', () => {
     ])
     const phantoms: string[] = []
     for (const file of filesUnder(join(PKG_ROOT, 'agent'))) {
-      for (const match of read(file).matchAll(BASALT_VERSION)) {
+      for (const match of versionGuardText(file).matchAll(BASALT_VERSION)) {
         const version = match[2] as string
         const major = Number(version.split('.')[0])
         if (major >= 1 && major <= 3 && !RELEASED.has(version)) {

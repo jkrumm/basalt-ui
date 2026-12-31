@@ -36,6 +36,10 @@ tests; `bash src-tauri/memory-visits.sh` measures the real app's memory over rou
 
 Screen states: `make state S=<name>` opens one from `lab/states/` with no backend, and `make ui-states` runs every one into `lab/out/index.html`.
 
+## Rust lints and pins
+
+The lints, `clippy.toml`, `deny.toml`, toolchain and `.cargo/config.toml` follow `basalt-config`'s Rust standard; `basalt-rust check`, run in the Cargo workspace root, compares them against it. Dependencies are exact pins: bump one by hand and commit `Cargo.lock`.
+
 ## Commands
 
 __COMMANDS__

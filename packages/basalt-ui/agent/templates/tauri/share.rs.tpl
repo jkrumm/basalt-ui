@@ -12,7 +12,7 @@ use crate::error::{Error, ErrorCode, blocking, caught};
 
 /// Opens the share sheet for files, anchored to the calling window.
 #[tauri::command]
-pub async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Error> {
+pub(crate) async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Error> {
     blocking(move || {
         if paths.is_empty() {
             return Err(Error::new(ErrorCode::Invalid, "nothing to share"));
@@ -29,7 +29,9 @@ pub async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Erro
             .app_handle()
             .run_on_main_thread(move || {
                 // The receiver waits below, so this send only fails when the app is closing.
-                let _ = send.send(caught(|| open(&target, &paths)));
+                if send.send(caught(|| open(&target, &paths))).is_err() {
+                    log::warn!("share: nobody waits for the sheet");
+                }
             })
             .map_err(|error| Error::new(ErrorCode::Window, error))?;
         receive
@@ -39,7 +41,7 @@ pub async fn share(window: WebviewWindow, paths: Vec<String>) -> Result<(), Erro
     .await
 }
 
-#[allow(deprecated)]
+#[expect(unsafe_code, reason = "AppKit is bound through objc2")]
 fn open(window: &WebviewWindow, paths: &[String]) -> Result<(), Error> {
     let items: Vec<Retained<AnyObject>> = paths
         .iter()

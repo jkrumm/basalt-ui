@@ -49,31 +49,42 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['Cargo.toml.tpl', 'Cargo.toml'],
 ]
 
+/** The files of basalt-config's Rust standard, for a crate that is its own workspace; a workspace above the app holds its own. */
+const ROOT_FILES: readonly (readonly [template: string, path: string])[] = [
+  ['clippy.toml.tpl', 'clippy.toml'],
+  ['deny.toml.tpl', 'deny.toml'],
+  ['rust-toolchain.toml.tpl', 'rust-toolchain.toml'],
+  ['cargo-config.toml.tpl', '.cargo/config.toml'],
+]
+
+/** The basalt-config release the templates' Rust files are copied from. */
+export const RUST_STANDARD = 'basalt-config@2.6.1'
+
 /** What one `--native` name adds beside its `src/<name>.rs`: handlers, macOS crates, a README row. */
 const MODULES: Readonly<
   Record<Native, { commands: string[]; crates: string[]; row: string; takesPaths: boolean }>
 > = {
   keychain: {
     commands: ['keychain_set', 'keychain_get', 'keychain_delete'],
-    crates: ['security-framework = "3.7"'],
+    crates: ['security-framework = "=3.7.0"'],
     row: '| `keychain_set`, `keychain_get`, `keychain_delete` | `account`, `secret` for set | the secret or `null` for get |',
     takesPaths: false,
   },
   quicklook: {
     commands: ['quicklook_thumbnail'],
     crates: [
-      'block2 = "0.6"',
-      'objc2 = "0.6"',
-      'objc2-app-kit = "0.3"',
-      'objc2-foundation = "0.3"',
-      'objc2-quick-look-thumbnailing = "0.3"',
+      'block2 = "=0.6.2"',
+      'objc2 = "=0.6.5"',
+      'objc2-app-kit = "=0.3.2"',
+      'objc2-foundation = "=0.3.2"',
+      'objc2-quick-look-thumbnailing = "=0.3.2"',
     ],
     row: '| `quicklook_thumbnail` | `path`, `size`, `scale?` | PNG bytes |',
     takesPaths: true,
   },
   share: {
     commands: ['share'],
-    crates: ['objc2 = "0.6"', 'objc2-app-kit = "0.3"', 'objc2-foundation = "0.3"'],
+    crates: ['objc2 = "=0.6.5"', 'objc2-app-kit = "=0.3.2"', 'objc2-foundation = "=0.3.2"'],
     row: '| `share` | `paths` | nothing, once the share sheet opens |',
     takesPaths: true,
   },
@@ -347,7 +358,7 @@ type Join = {
   membership: Membership
 }
 
-/** True when a `[workspace.lints…]` section sets unsafe_code to forbid or deny: as a table, in an inline `rust` table or as a dotted key. */
+/** True when a `[workspace.lints…]` section sets unsafe_code to forbid, which no `#[expect]` can lift: as a table, in an inline `rust` table or as a dotted key. */
 function forbidsUnsafe(manifest: string): boolean {
   let inLints = false
   for (const raw of manifest.split('\n')) {
@@ -357,7 +368,7 @@ function forbidsUnsafe(manifest: string): boolean {
       inLints = /^workspace\.lints(\.|$)/.test(header[1] ?? '')
       continue
     }
-    if (inLints && /unsafe_code/.test(line) && /\b(forbid|deny)\b/.test(line)) return true
+    if (inLints && /unsafe_code/.test(line) && /\bforbid\b/.test(line)) return true
   }
   return false
 }
@@ -372,7 +383,7 @@ function planJoin(appDir: string, chosen: readonly Native[]): Join | { problem: 
       problem:
         'the Cargo workspace at ' +
         workspace.dir +
-        ' forbids or denies unsafe_code in its [workspace.lints], and --native ' +
+        ' forbids unsafe_code in its [workspace.lints], and --native ' +
         unsafe.join(' and ') +
         ' is written with unsafe blocks: drop it from --native, or lift unsafe_code in that workspace',
     }
@@ -386,13 +397,23 @@ function planJoin(appDir: string, chosen: readonly Native[]): Join | { problem: 
   }
 }
 
-/** The crate's own table block for the template: its own `[workspace]` standalone, or the inherited lints as a member. */
-function workspaceBlock(plan: Join | null): string {
+const INHERIT = '[lints]\nworkspace = true\n\n'
+
+/**
+ * The crate's own table block for the template: standalone its own `[workspace]` with the shared lints and the
+ * dev profile, as a member the inherited lints. `lints` is the text of the standard's lint tables.
+ */
+function workspaceBlock(plan: Join | null, lints: string): string {
   if (plan === null) {
-    return '# Its own workspace, so a Cargo workspace above the app never adopts it.\n[workspace]\n\n'
+    return [
+      '# Its own workspace, so a Cargo workspace above the app never adopts it.\n[workspace]\n',
+      '# The native modules need unsafe blocks.\n[workspace.metadata.basalt]\nunsafe-crates = ["__NAME__"]\n',
+      lints,
+      INHERIT + '[profile.dev]\ndebug = "line-tables-only"\n\n',
+    ].join('\n')
   }
   if (!plan.lints) return ''
-  return '# The Cargo workspace above the app owns the lock, the target and the lints.\n[lints]\nworkspace = true\n\n'
+  return '# The Cargo workspace above the app owns the lock, the target and the lints.\n' + INHERIT
 }
 
 /** The `cargo metadata` manifest paths, or null when the output is not that JSON. */
@@ -520,7 +541,10 @@ export function placeTauri(ctx: Ctx): void {
   const name = slug(appName(app.dir))
   const values: Readonly<Record<string, string>> = {
     ...nativeValues(chosen),
-    '__WORKSPACE__\n': workspaceBlock(plan),
+    '__WORKSPACE__\n': workspaceBlock(
+      plan,
+      readFileSync(resolve(ctx.pkgRoot, TEMPLATES, 'lints.toml.tpl'), 'utf8'),
+    ),
     __NAME__: name,
     __LIB__: `${name.replaceAll('-', '_')}_lib`,
     __DEV__: `${dev} --port 5173 --strictPort`,
@@ -539,7 +563,11 @@ export function placeTauri(ctx: Ctx): void {
   const dir = resolve(app.dir, 'src-tauri')
   const staging = `${dir}.partial`
   rmSync(staging, { recursive: true, force: true })
-  const files = [...FILES, ...chosen.map((name) => [`${name}.rs.tpl`, `src/${name}.rs`] as const)]
+  const files = [
+    ...FILES,
+    ...(plan === null ? ROOT_FILES : []),
+    ...chosen.map((name) => [`${name}.rs.tpl`, `src/${name}.rs`] as const),
+  ]
   for (const [template, path] of files) {
     const target = resolve(staging, path)
     mkdirSync(resolve(target, '..'), { recursive: true })
@@ -575,5 +603,10 @@ export function placeTauri(ctx: Ctx): void {
   placeChrome(ctx, app)
   renameSync(staging, dir)
   say(`${rel}: the Tauri 3 desktop shell (wry; CEF with the :cef scripts)`)
-  if (plan !== null) joinWorkspace(ctx, app.dir, plan)
+  if (plan !== null) {
+    ctx.todo.push(
+      `run \`bunx --package ${RUST_STANDARD} basalt-rust write\` at the root (${plan.workspace.dir}): the shared lints, clippy.toml, deny.toml, rust-toolchain.toml and .cargo/config.toml. Add "${name}" to [workspace.metadata.basalt] unsafe-crates, allow-git = ["https://github.com/tauri-apps/plugins-workspace"] to deny.toml and [profile.dev] debug = "line-tables-only"`,
+    )
+    joinWorkspace(ctx, app.dir, plan)
+  }
 }

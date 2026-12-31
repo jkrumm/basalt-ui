@@ -52,8 +52,11 @@ export const tauriEvents = {
 };
 
 /* Types */
+/**  What a command rejects with. */
 export type Error = {
+	/**  What TypeScript switches on. */
 	code: ErrorCode,
+	/**  For a person or a log. */
 	message: string,
 };
 
@@ -61,7 +64,21 @@ export type Error = {
  *  What went wrong, as the closed set TypeScript switches on (`src/lib/bindings.ts`). A new code is a
  *  variant here.
  */
-export type ErrorCode = "invalid" | "not_found" | "panic" | "task" | "window" | "keychain" | "quicklook";
+export type ErrorCode = 
+/**  An argument the command does not take. */
+"invalid" | 
+/**  Nothing is at what was named. */
+"not_found" | 
+/**  The command panicked. */
+"panic" | 
+/**  The blocking task did not finish. */
+"task" | 
+/**  The window or its thread refused. */
+"window" | 
+/**  The keychain refused. */
+"keychain" | 
+/**  Quick Look made no thumbnail. */
+"quicklook";
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;
