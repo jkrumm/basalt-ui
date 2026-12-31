@@ -37,6 +37,7 @@
  * A site round (`metrics.json` `rubric: "content"`, written when the root the shot runs under is a `site`, or every served page is one in a directory holding a site and an app) is read by the content
  * rubric: no text or figure size cap, no empty region, and no nested radius step where
  * the parent's padding on every side is at least its radius; every other rule stays.
+ * In every rubric, a child whose top-left corner lies on its parent's (`flush`) may share its radius.
  *
  * A box marked `data-shot-short="<reason>"` (a reading pane holding one short document) counts as filled for craft-3/empty-region
  * alone; its content is measured as any other, and an empty reason declares nothing. The run lists it.
@@ -207,6 +208,8 @@ function anchorFindings(
     const parentRadius = parent ? parent.radius : a.radius
     if (typeof parentRadius !== 'number' || typeof child.radius !== 'number') continue
     if (parentRadius === 0 || child.radius === 0) continue
+    // A corner drawn on the parent's own (a code block's title bar): equal, or a 1 px border less, is one corner.
+    if (child.flush && Math.abs(parentRadius - child.radius) <= 1) continue
     // A site's well pads its child by at least its own radius: the two corners never meet, so
     // there is no step to see. An app round keeps the step at any inset.
     if (content && Math.min(...Object.values((parent ?? a).padding)) >= parentRadius) continue

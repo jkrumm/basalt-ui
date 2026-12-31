@@ -14,6 +14,7 @@ export type Reading = Omit<Measurement, 'radius' | 'nested'> & {
     parent: number | null
     radius: RawRadius
     padding: Measurement['padding']
+    flush?: true
     control?: true
     device?: true
   }[]
@@ -138,6 +139,7 @@ export function measureAnchor(root: Element): Reading {
   const nested: Reading['nested'] = []
   // A nested surface's index in `nested`, by element: its ancestors come first in document order.
   const at = new Map<Element, number>()
+  const boxes: DOMRect[] = []
   // The nearest ancestor that is itself a nested surface (null: it sits on the anchor).
   const parentOf = (el: Element): number | null => {
     for (let n = el.parentElement; n && n !== root; n = n.parentElement) {
@@ -241,10 +243,16 @@ export function measureAnchor(root: Element): Reading {
     // A phone frame is a picture of hardware: its body and its screen (the body's only child) keep the device's own corners.
     const device = el.matches(PHONE) || !!el.parentElement?.matches(PHONE)
     if (el !== root && (hasBg || hasBorder) && !mark && nested.length < 60) {
+      const parent = parentOf(el)
+      const host = (boxes[parent ?? -1] ?? rect) as DOMRect
+      // The two top-left corners lie on each other (a title bar in its frame, within a 1 px border).
+      const flush = Math.abs(r.left - host.left) <= 1.5 && Math.abs(r.top - host.top) <= 1.5
       at.set(el, nested.length)
+      boxes.push(r)
       nested.push({
         path: pathOf(el),
-        parent: parentOf(el),
+        parent,
+        ...(flush && { flush: true as const }),
         radius: { value: s.borderTopLeftRadius, width: px(r.width), height: px(r.height) },
         padding: sides(s),
         // A control keeps the control radius wherever it sits: it is held to the scale, never stepped against its parent.
