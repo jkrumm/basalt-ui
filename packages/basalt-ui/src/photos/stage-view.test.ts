@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'bun:test'
-import { createStageView, layoutFrames, oneToOneScale, wheelFactor } from './stage-view'
-import type { StageContext } from './stage-view'
+import {
+  createStageView,
+  flightAtRest,
+  flightStep,
+  layoutFrames,
+  oneToOneScale,
+  wheelFactor,
+} from './stage-view'
+import type { StageContext, StageFlightState, StageFrame } from './stage-view'
 
 const cell = { width: 900, height: 600 }
 const context = (over: Partial<StageContext> = {}): StageContext => ({
@@ -125,5 +132,57 @@ describe('layoutFrames', () => {
       { x: 504, y: 0, width: 500, height: 500 },
     ])
     expect(layoutFrames(0, { width: 100, height: 100 }, 1).frames).toEqual([])
+  })
+})
+
+describe('centreOn', () => {
+  test('brings the focus point to the middle, clamped at the edges', () => {
+    const view = stage()
+    view.centreOn(0.2, 0.2)
+    expect(view.live()).toEqual({ scale: 1, ox: 0, oy: 0 })
+    view.zoomAbout(4, { px: 0, py: 0 })
+    view.centreOn(0.4, 0.7)
+    // The point of the picture in the middle of the frame.
+    const { scale, ox, oy } = view.live()
+    expect(0.5 - ox / scale).toBeCloseTo(0.4, 10)
+    expect(0.5 - oy / scale).toBeCloseTo(0.7, 10)
+    view.centreOn(0, 1)
+    expect(view.live()).toEqual({ scale: 4, ox: 1.5, oy: -1.5 })
+  })
+})
+
+describe('flightStep', () => {
+  const tile: StageFrame = { x: 100, y: 80, width: 200, height: 133 }
+  const full: StageFrame = { x: 0, y: 30, width: 1440, height: 960 }
+  const elsewhere: StageFrame = { x: 900, y: 600, width: 200, height: 133 }
+  const still = { x: 0, y: 0, width: 0, height: 0 }
+  const keys = ['x', 'y', 'width', 'height'] as const
+  const after = (ms: number, from: StageFlightState, to: StageFrame): StageFlightState => {
+    let state = from
+    for (let at = 0; at < ms; at += 10) state = flightStep(state, to, 0.01)
+    return state
+  }
+
+  test('arrives without passing its goal, all but there after 250 ms', () => {
+    let state: StageFlightState = { box: tile, speed: still }
+    for (let i = 0; i < 80; i++) {
+      state = flightStep(state, full, 0.01)
+      expect(state.box.width).toBeLessThanOrEqual(full.width)
+      if (i === 24) expect(state.box.width).toBeGreaterThan(full.width * 0.95)
+    }
+    expect(flightAtRest(state, full)).toBe(true)
+  })
+
+  test('turning around at any point of the flight changes place and speed by no jump', () => {
+    const instant = 1e-6
+    for (let ms = 0; ms <= 500; ms += 10) {
+      const now = after(ms, { box: tile, speed: still }, full)
+      const turned = flightStep(now, elsewhere, instant)
+      for (const key of keys) {
+        expect(turned.box[key]).toBeCloseTo(now.box[key], 1)
+        expect(Math.abs(turned.speed[key] - now.speed[key])).toBeLessThan(2)
+      }
+      expect(flightAtRest(after(800, turned, elsewhere), elsewhere)).toBe(true)
+    }
   })
 })

@@ -15,7 +15,9 @@ The neighbours it is given are decoded ahead, so a step shows the next photo in 
 a sharper picture replaces a smaller one without moving an edge. Wheel, pinch and drag zoom and pan;
 a click or `control` goes between fit and 1:1. It takes the focus when it mounts, and its keys
 (the arrows, Escape back to fit) act only while the focus is inside. The surround is the CSS variable
-`--photo-stage`, by default the card surface.
+`--photo-stage`, by default the card surface. With `openFrom` the picture flies out of a thumbnail,
+and `control.close()` flies it back. The stage never closes itself: Escape at fit passes on to the
+app, which calls `close()`.
 
 ## Signature
 
@@ -32,13 +34,26 @@ PhotoStage(props: PhotoStageProps): ReactElement | null
   control?: Ref<PhotoStageControl>
   overlay?: (id: string) => ReactNode  // Drawn over a visible photo's place at fit; it does not zoom
   onStep?: (delta: 1 | -1) => void  // An arrow key with one photo on the stage: 1 is the next, -1 the previous
+  openFrom?: StageFrame  // The box in viewport pixels the current picture flies out of when the stage mounts, the shape of the photo: a thumbnail's picture
+  closeTo?: (id: string) => StageFrame | null  // The box `control.close()` flies a photo back to, `null` when it has none on the screen
+  keepZoom?: boolean  // With one photo on the stage, a step keeps the zoom and shows the same relative point, and the originals of the first two of `near` are decoded ahead while zoomed
+  focus?: (id: string) => { readonly x: number; readonly y: number; } | null  // With `keepZoom`, the point of a photo a step brings to the middle, in fractions of the picture
 ```
 
-`GridPhoto`, `PhotoOriginal`, `PhotoStageControl`, `PhotoStageProps` import from `basalt-ui/photos`: `import type { GridPhoto, PhotoOriginal, PhotoStageControl, PhotoStageProps } from 'basalt-ui/photos'`.
+`GridPhoto`, `PhotoOriginal`, `PhotoStageControl`, `PhotoStageProps`, `StageFrame` import from `basalt-ui/photos`: `import type { GridPhoto, PhotoOriginal, PhotoStageControl, PhotoStageProps, StageFrame } from 'basalt-ui/photos'`.
 
 ## Example
 
 ```tsx
 <PhotoStage frames={[photo]} current={photo.id} onCurrentChange={setId} near={near}
   src={(id, px) => `/photos/${id}?px=${px}`} onStep={(delta) => step(delta)} />
+```
+
+## Example
+
+```tsx
+// The grid stays mounted under the stage, on the same current photo.
+<PhotoStage {...stage} control={control} openFrom={box} closeTo={(id) => grid.current?.boxOf(id) ?? null} />
+// On Escape:
+control.current?.close().then(() => { setOpen(false); grid.current?.focus() })
 ```
