@@ -15,6 +15,7 @@ const FILES: [StockKind, string][] = [
   ['App.tsx', `${VITE}/src/App.tsx`],
   ['App.css', `${VITE}/src/App.css`],
   ['index.css', `${VITE}/src/index.css`],
+  ['.oxlintrc.json', `${VITE}/.oxlintrc.json`],
   ['astro.config', 'create-astro/minimal.astro.config.mjs'],
   ['astro.config', 'create-astro/framework-react.astro.config.mjs'],
   ['index.astro', 'create-astro/minimal.index.astro'],

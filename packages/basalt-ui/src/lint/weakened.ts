@@ -153,10 +153,10 @@ function seedDirs(dir: string, root: string): string[] {
 }
 
 /** Which config switched the guard off in `seedDir`, as far as the files say. */
-function blame(dir: string, root: string, seedDir: string): string {
-  for (let at = seedDir; at !== dirname(root) && at !== '.'; at = dirname(at)) {
+function blame(dir: string, seedDir: string): string {
+  // Up to the install root: a config beside the app's source, above the declared root, shadows too.
+  for (let at = seedDir; at !== '.'; at = dirname(at)) {
     if (existsSync(resolve(dir, at, OXLINTRC))) return `${at}/${OXLINTRC} holds the config there`
-    if (at === root) break
   }
   const config = readConfig(dir)
   if (typeof config !== 'string' && asStrings(config['ignorePatterns']).length > 0) {
@@ -295,12 +295,12 @@ async function seededOffender(
       written.map((seed) => seed.file),
       runLint,
     )
-    written.forEach(({ root, seedDir }, i) => {
+    written.forEach(({ seedDir }, i) => {
       const fired = outcomes[i] ?? []
       if (fired instanceof Error) {
         dead.push(`${seedDir}: lint failed (${fired.message})`)
       } else if (!fired.map(normalizeId).some(offender.fired)) {
-        dead.push(`${seedDir}: the guard is off here (${blame(dir, root, seedDir)})`)
+        dead.push(`${seedDir}: the guard is off here (${blame(dir, seedDir)})`)
       }
     })
   } finally {

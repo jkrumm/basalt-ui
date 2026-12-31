@@ -683,6 +683,31 @@ describe('init: the budget, the install and the seeds', () => {
     expect(JSON.parse(read(workspace, 'package.json')).dependencies).toBeUndefined()
   })
 
+  it('deletes the stock lint config beside a workspace app, and keeps a changed one', async () => {
+    const stock = readFileSync(
+      resolve(packageRoot(), 'tests/fixtures/stock/create-vite-react-ts/.oxlintrc.json'),
+      'utf8',
+    )
+    const mine = '{ "rules": {} }\n'
+    const workspace = repo({
+      'apps/room/package.json': JSON.stringify({ name: 'room' }),
+      'apps/room/src/a.ts': 'export const a = 1\n',
+      'apps/room/.oxlintrc.json': stock,
+      'apps/hall/package.json': JSON.stringify({ name: 'hall' }),
+      'apps/hall/src/a.ts': 'export const a = 1\n',
+      'apps/hall/.oxlintrc.json': mine,
+    })
+    put(workspace, 'package.json', JSON.stringify({ name: 'root', workspaces: ['apps/*'] }))
+
+    await runInit(
+      ['--profile', 'bridge', '--root', 'apps/room/src', '--root', 'apps/hall/src'],
+      workspace,
+    )
+
+    expect(existsSync(join(workspace, 'apps/room/.oxlintrc.json'))).toBe(false)
+    expect(read(workspace, 'apps/hall/.oxlintrc.json')).toBe(mine)
+  })
+
   it('judges a workspace app on its own TypeScript, not the workspace root one', async () => {
     const workspace = repo({
       'apps/room/package.json': JSON.stringify({

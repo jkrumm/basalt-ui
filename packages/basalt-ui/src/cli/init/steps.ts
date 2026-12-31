@@ -5,7 +5,7 @@
  * run twice: it writes only what differs. `sync` places the hook shim and its settings entries.
  */
 import { SOURCES_PATH } from '../../vite/sources'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { BUDGET_PATH, readBudget, seedBudget, writeBudget } from '../budget'
@@ -920,10 +920,28 @@ function oxlintSettings(ctx: Ctx): void {
   }
 }
 
+/**
+ * create-vite's `.oxlintrc.json` in a workspace app sits between the declared root and the install
+ * root, so it is the config oxlint reads there and the preset is off. An untouched one is deleted;
+ * the app's own stays and doctor names it.
+ */
+function dropStockLintConfigs(ctx: Ctx): void {
+  for (const root of ctx.args.roots) {
+    for (let at = dirname(root); at !== '.'; at = dirname(at)) {
+      const path = `${at}/.oxlintrc.json`
+      const text = readText(ctx.root, path)
+      if (text === null || !isStock('.oxlintrc.json', text)) continue
+      rmSync(resolve(ctx.root, path))
+      say(`removed ${path}: create-vite's lint config, it shadows the root one`)
+    }
+  }
+}
+
 export function wireFormatterAndLint(ctx: Ctx): void {
   ignoreFile(ctx)
   if (ctx.args.profile === 'tokens') return
   oxlintExtends(ctx)
+  dropStockLintConfigs(ctx)
   oxlintSettings(ctx)
 }
 
