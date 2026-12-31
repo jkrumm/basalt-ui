@@ -36,8 +36,8 @@ layout-run = sh -c 'set -f; printf "%s\n" "$$1" | while IFS= read -r part; do $(
 CHECK_NARROW = $(if $(CHECK_WHOLE),,$(if $(shell command -v factory 2>/dev/null),1,))
 
 # The Tauri scaffold check (scripts/tauri-select.ts says when), on macOS only, so CI's Linux runners cannot run it. Two
-# steps: everything but the app's window is `tauri-headless`, which the factory may run natively on a MacBook
-# (project.yaml `steps`); the window part opens the app on a logged-in Mac, and `--mac` keeps it on this one.
+# steps: everything but the app's window is `tauri-headless`, which stays on the mini (project.yaml
+# `steps` says why); the window part opens the app on a logged-in Mac, and `--mac` keeps it on this one.
 tauri-headless-slot = $(call slot,tauri-headless)
 tauri-window-slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "$(SLOT_PROJECT) tauri" --,)
 

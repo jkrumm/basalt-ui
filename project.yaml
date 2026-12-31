@@ -45,11 +45,10 @@ steps:
   defaults:
     image: tools/step-image/Dockerfile
     platforms: [linux/amd64, linux/arm64]
-  # `make check-tauri` without its window part (which opens the app and stays on the mini): it may run natively on a
-  # MacBook. `network`: the scaffold installs from npm and crates.io. A cold run there took 27 min, a warm one 5 (31 Dec 2026).
+  # `make check-tauri` without its window part (which opens the app and stays on the mini too).
   tauri-headless:
-    needs: [mac, network]
-    native: true
+    where: mini
+    why: 'run natively on the MacBook, SIGTERM from no code of this repo killed its cargo, rustc or Playwright children (exit 143, four branches, 31 Dec 2026); the mini ran green. Lift once the factory fixes the sender'
     minMemory: 3GiB
   # `check-fast`'s static gates (Makefile `check-static`): scripts/static-steps.sh asks for them with `--off-mini` and no
   # wait, and runs them at home in no slot when no host takes them. Arm64 alone: the VPS uses about three times the CPU seconds.
