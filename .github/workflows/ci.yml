@@ -5,7 +5,7 @@ name: CI
 #     selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
 #   - master (a push) of a merged pull request whose tree its green run already proved runs `proven` (and `warm`, for the
-#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree. Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src), for
+#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree. Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src or bun.lock), for
 #     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
 #     On a green master a push of the release lead or plan rows alone runs `notes`, and a release commit on a parent proven for a release
 #     runs no browser suite (scripts/ci-proven.ts, scripts/release-proof.ts).
@@ -600,7 +600,7 @@ jobs:
       # render mode measured in the headless shell and judged against docs/v3/verdicts/astro-matrix.json. It fails when a part
       # that was static-clean is not, a page passes its byte budget, or a page without an island loads a script. A pull request
       # measures the parts its changes reach (ASTRO_PARTS, scripts/matrix-select.ts --astro) and a push to master one per
-      # family (every part when the change is a non-test file under packages/basalt-ui/src, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
+      # family (every part when the change is a non-test file under packages/basalt-ui/src or bun.lock, a pull request's or a push's); the nightly and a dispatch measure every part and check the site pages.
       # A run of every part is split over jobs (ASTRO_SHARD, `n/of`): the first one checks the site pages, the `ci` job their union.
       - name: Astro matrix (build the Astro playground, measure, check against the record)
         if: matrix.kind == 'astro-matrix'
