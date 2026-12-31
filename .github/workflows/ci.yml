@@ -5,7 +5,7 @@ name: CI
 #     selection against the merge base (the browser suites run here, not in the lead's `make check-fast`). `make merge-guard`
 #     demands this run green on the exact head.
 #   - master (a push) of a merged pull request whose tree its green run already proved runs `proven` (and `warm`, for the
-#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree (not when it moves every Astro part, which the tip's push would not measure). Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src or bun.lock), for
+#     caches) and skips the rest (scripts/ci-proven.ts). A commit that master's tip already contains runs `proven` and `warm` only, as a proven merge does: the tip's own push judges that tree (not when it moves every Astro part, which the tip's push would not measure). Any other push runs the whole unit and layout suites, the quality matrix's core cells and one Astro part per family (every part when the push changes a non-test file under packages/basalt-ui/src or bun.lock, and while an earlier push's run stands red on one), for
 #     each commit: a push runs under its own sha, so a burst of pushes gets one run per commit, in parallel.
 #     On a green master a push of the release lead or plan rows alone runs `notes`, and a release commit on a parent proven for a release
 #     runs no browser suite (scripts/ci-proven.ts, scripts/release-proof.ts).
@@ -186,6 +186,9 @@ jobs:
     if: ${{ !cancelled() && needs.proven.outputs.run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # a push to master reads whether an earlier run stands red on the Astro matrix
     outputs:
       jobs: ${{ steps.plan.outputs.jobs }}
       layout_jobs: ${{ steps.plan.outputs.layout_jobs }}
@@ -215,6 +218,7 @@ jobs:
         id: plan
         env:
           BASE_REF: ${{ github.base_ref || 'master' }}
+          GH_TOKEN: ${{ github.token }}
         run: bun scripts/ci-plan.ts plan --mode ${{ needs.proven.outputs.mode || github.event_name == 'pull_request' && 'selected' || github.event_name == 'push' && 'master' || 'full' }} --base "origin/$BASE_REF" --before "${{ github.event.before }}"
 
   # The jobs the plan wrote (scripts/ci-plan.ts, `planJobs`): each entry has the `name` the run shows and the `kind` whose steps
@@ -732,7 +736,8 @@ jobs:
       # tip files its green on that commit, never on the tip: where the tip carries no status, the factory takes the newest commit that
       # does, so this heals a red filed there or earlier and none filed later. Its red is filed on the tip whatever its commit: the tip
       # may have stood on a proof (`proven` writes no verdict), and the red holds until a full green run of a commit at or after it.
-      # A run that left jobs out (`MODE`, scripts/ci-proven.ts) heals less: a release commit's green writes no `full-suite`, and a dispatch
+      # A run that left jobs out (`MODE`, scripts/ci-proven.ts) heals less: a release commit's green writes no `full-suite`, a push that did not
+      # measure every Astro part writes no green while the last run that did is red (scripts/ci-astro-red.ts), and a dispatch
       # without the static jobs and the unit suite writes no green over a red night, nor over one it cannot read.
       - name: Mark the newest master head with this run's verdict
         if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref_name == 'master')) }}
@@ -744,6 +749,7 @@ jobs:
           ASKED_SHA: ${{ inputs.sha }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
           MODE: ${{ needs.proven.outputs.mode }}
+          ASTRO_SHARDS: ${{ needs.plan.outputs.astro_shards }}
         run: |
           # A cancelled run is no verdict: `ci` starts anyway (`always()`) and fails on the cancelled needs. A job that failed
           # beside a cancelled one is still red.
@@ -753,6 +759,7 @@ jobs:
           esac
           if [ "$MODE" = stamp ] && [ "$STATE" = success ]; then exit 0; fi
           if [ "$MODE" = browser ] && [ "$STATE" = success ] && [ "$(bun scripts/ci-nightly.ts)" != success ]; then exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$STATE" = success ] && [ "$ASTRO_SHARDS" = 0 ] && [ "$(bun scripts/ci-astro-red.ts)" != green ]; then exit 0; fi
           head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)"
           # A dispatch that names an older commit (the release gate, a bisect) says nothing about the newest head.
           if [ -n "$ASKED_SHA" ] && [ "$ASKED_SHA" != "$head" ]; then exit 0; fi
