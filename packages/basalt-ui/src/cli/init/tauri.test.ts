@@ -405,6 +405,52 @@ describe('init --tauri', () => {
     expect(JSON.parse(read(dir, 'src-tauri/tauri.conf.json')).plugins).toBeUndefined()
   })
 
+  it('writes the screen-state lab beside e2e/, with its two make targets', async () => {
+    const dir = app()
+    const { code, log } = await runInit(ARGS, dir)
+    expect(code).toBe(0)
+    expect(log).not.toContain('✖')
+    for (const path of ['lab/states/home.ts', 'lab/run.ts', 'lab/.gitignore', 'Makefile']) {
+      expect(existsSync(join(dir, path))).toBe(true)
+    }
+    const states = read(dir, 'lab/states/home.ts')
+    for (const line of [
+      "home: { route: '/', api: {} }",
+      "missing: { route: '/no-such-page', api: {} }",
+      "'example-api': {",
+    ]) {
+      expect(states).toContain(line)
+    }
+    expect(read(dir, 'lab/run.ts')).toContain("const BUILD = 'bun run build'")
+    expect(read(dir, 'lab/.gitignore')).toBe('out/\n')
+    const make = read(dir, 'Makefile')
+    expect(make).toMatch(/^state: /m)
+    expect(make).toMatch(/^ui-states: /m)
+    expect(make).toContain('\tbun lab/run.ts state $(S)')
+    expect(make).toContain('\tbun lab/run.ts all')
+    expect(read(dir, 'src-tauri/README.md')).toContain('make ui-states')
+  })
+
+  it('runs the lab through tsx in an app with no Bun', async () => {
+    const dir = app()
+    rmSync(join(dir, 'bun.lock'))
+    put(dir, 'package-lock.json', '{}\n')
+    await runInit(ARGS, dir)
+    const make = read(dir, 'Makefile')
+    expect(make).toContain('\tnpx --yes tsx lab/run.ts state $(S)')
+    expect(make).toContain('\tnpx --yes tsx lab/run.ts all')
+    expect(read(dir, 'lab/run.ts')).toContain("const BUILD = 'npm run build'")
+  })
+
+  it('keeps the lab file and the Makefile the app has, and names the targets to add', async () => {
+    const dir = app({ 'lab/run.ts': '// mine\n', Makefile: 'check:\n\ttrue\n' })
+    const { log } = await runInit(ARGS, dir)
+    expect(read(dir, 'lab/run.ts')).toBe('// mine\n')
+    expect(read(dir, 'Makefile')).toBe('check:\n\ttrue\n')
+    expect(existsSync(join(dir, 'lab/states/home.ts'))).toBe(true)
+    expect(log).toContain('to do: add the targets `state`')
+  })
+
   it('changes nothing on a second run', async () => {
     const dir = app()
     await runInit(ARGS, dir)

@@ -14,6 +14,8 @@ Needs Rust (rustup); CEF also needs `cmake` and `ninja`, and downloads Chromium 
 `AGENTS.md` holds the rules a browser test cannot see. `e2e/tauri.spec.ts` runs with the app's Playwright
 tests; `bash src-tauri/memory-visits.sh` measures the real app's memory over route visits.
 
+Screen states: `make state S=<name>` opens one from `lab/states/` with no backend, and `make ui-states` runs every one into `lab/out/index.html`.
+
 ## Commands
 
 __COMMANDS__
