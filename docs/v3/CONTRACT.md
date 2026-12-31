@@ -25,8 +25,8 @@ Imports point down only; a violation is an error, never a waiver. Gates hold par
 | 4   | composites | the directories on the next line                              | L0 to L3, the declared edges, primitives as `../ui/<name>`, which the build rewrites to `basalt-ui/ui/<name>`    |
 | 5   | tooling    | `src/vite`, `src/lint`, `src/testing`, `src/cli`, `src/astro` | L0 and build-time dependencies; `testing` also `src/core` and `ui/slots`; `cli` also `ui/slots`, `static/diagram-model` and `data/shot-state`; `astro` also `src/core`, `src/static`, `src/search` and, in its MDX islands, `charts` and `table`                                            |
 
-Composites: page, shell, cards, controls, table, charts, content, diff, ai, photos
-Declared L4 edges: shell -> page, router; table -> controls, cards, page; ai -> content
+Composites: page, shell, cards, controls, form, table, charts, content, diff, ai, photos
+Declared L4 edges: shell -> page, router; form -> controls; table -> controls, cards, page; ai -> content
 
 A subpath is one `src/` top-level directory, one peer class and one Tailwind `@source` unit. A composite importing
 another composite that is not on the line above fails `gen-contract.test.ts`, which scans the imports of every
