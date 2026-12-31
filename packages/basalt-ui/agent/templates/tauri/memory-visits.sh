@@ -31,7 +31,8 @@ for a in sys.argv[1:]: print(a, f(int(a)))' "$@"
 }
 before="$(webkit)"
 log="$(mktemp)"
-APP_TOUR=30 "$target/debug/$name" >"$log" 2>&1 &
+# 9>&-: a caller's descriptor 9 (the scaffold check's lock) would outlive this script with the app, so the app gets none.
+APP_TOUR=30 "$target/debug/$name" >"$log" 2>&1 9>&- &
 pid=$!
 # `wait` takes the shell's "Terminated" line with it.
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; rm -f "$log"' EXIT
