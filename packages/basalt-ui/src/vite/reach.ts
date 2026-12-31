@@ -16,7 +16,11 @@ const FROM =
 const COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
 // A template literal names a module only inside `import()`: comments write ``import `x` `` as prose.
 const BARE = /\bimport\s*(?:\(\s*(?=['"`])|(?=['"]))(['"`])([^'"`\n]+)\1/g
-const EXPORT_LIST = /\bexport\s*\{([^}]*)\}(?!\s*from\b)/g
+// The list's body skips the comments COMMENT names, so a `}` in one does not end it.
+const EXPORT_LIST = new RegExp(
+  `\\bexport\\s*\\{((?:[^}/]|${COMMENT.source}|\\/(?![/*]))*)\\}(?!\\s*from\\b)`,
+  'g',
+)
 // A block comment whose opener stands alone on its line, so a `/*` in prose or a regex opens none.
 const OPEN_BLOCK = /^[ \t]*\{?\/\*\*?[ \t\r]*$[\s\S]*?\*\//gm
 // What a line holds before a match when the match is surely in a comment: a line that starts as one,
@@ -45,16 +49,26 @@ type Statement = {
   reexport: boolean
 }
 
+// Blanks what a reader must not take as code: each block comment whose opener stands alone on its line, and each whole-line // comment.
+const OWN_LINE = /^[ \t]*\/\/[^\n]*/gm
+const blankComments = (text: string): string =>
+  text
+    .replace(OPEN_BLOCK, (block) => block.replace(/[^\n]/g, ' '))
+    .replace(OWN_LINE, (line) => ' '.repeat(line.length))
+
+// A brace list's entries, with the comments inside it dropped.
+const bindingsOf = (list: string) => bindings(list.replace(COMMENT, ''))
+
 /** Every import and re-export of a module's text; a type-only statement runs nothing and is left out. */
 export function statements(text: string): Statement[] {
   const found: Statement[] = []
-  const code = text.replace(OPEN_BLOCK, (block) => block.replace(/[^\n]/g, ' '))
+  const code = blankComments(text)
   for (const { index, 1: keyword, 2: clause = '', 4: specifier = '' } of code.matchAll(FROM)) {
     if (commented(code, index)) continue
     if (/^type\s+[\w$*{]/.test(clause) && !/^type\s*,/.test(clause)) continue
-    const braces = /\{([^}]*)\}/.exec(clause)?.[1]?.replace(COMMENT, '')
+    const braces = /\{([^}]*)\}/.exec(clause)?.[1]
     const outside = clause.replace(/\{[^}]*\}/, '')
-    const pairs = braces === undefined ? [] : bindings(braces)
+    const pairs = braces === undefined ? [] : bindingsOf(braces)
     const fallback = /^\s*([\w$]+)/.exec(outside)?.[1]
     if (fallback !== undefined && keyword === 'import') pairs.push(['default', fallback])
     found.push({
@@ -150,8 +164,11 @@ export function reachedModules(
     if (followed.has(key)) return
     followed.add(key)
     const { text, statements: all } = parse(file)
-    const listed = [...text.matchAll(EXPORT_LIST)]
-      .flatMap(([, list = '']) => bindings(list))
+    // A commented export names nothing: the export list and the declaration are read where no comment holds them.
+    const code = blankComments(text)
+    const listed = [...code.matchAll(EXPORT_LIST)]
+      .filter(({ index }) => !commented(code, index))
+      .flatMap(([, list = '']) => bindingsOf(list))
       .find(([, to]) => to === name)?.[0]
     for (const { specifier, pairs, reexport } of all) {
       const pair = pairs.find(([, here]) => here === (reexport ? name : listed))
@@ -161,7 +178,10 @@ export function reachedModules(
     const declared = new RegExp(
       `\\bexport\\s+(?:default\\b|(?:declare\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${name}\\b)`,
     )
-    if (listed !== undefined || declared.test(text)) return run(file)
+    const declaredHere = [...code.matchAll(new RegExp(declared, 'g'))].some(
+      ({ index }) => !commented(code, index),
+    )
+    if (listed !== undefined || declaredHere) return run(file)
     const stars = all.filter((s) => s.reexport && s.names === '*')
     if (stars.length === 0) return run(file)
     for (const { specifier } of stars) follow(file, specifier, [name])
