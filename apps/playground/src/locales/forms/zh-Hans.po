@@ -341,6 +341,10 @@ msgstr "商务版"
 msgid "Compact"
 msgstr "紧凑"
 
+#: src/routes/kit/forms/buttons.tsx
+msgid "Undo"
+msgstr "撤销"
+
 #: src/routes/kit/forms/-create-service.tsx
 msgid "Use at least 3 characters."
 msgstr "至少使用 3 个字符。"
@@ -1770,6 +1774,10 @@ msgstr "加载中"
 #: src/routes/kit/forms/buttons.tsx
 msgid "Labelled, and icon only"
 msgstr "带文字，以及仅图标"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Quiet: frame on hover, focus"
+msgstr "安静：悬停、聚焦时显示边框"
 
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Environment created"

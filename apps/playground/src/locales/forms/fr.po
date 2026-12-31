@@ -341,6 +341,10 @@ msgstr "Business"
 msgid "Compact"
 msgstr "Compact"
 
+#: src/routes/kit/forms/buttons.tsx
+msgid "Undo"
+msgstr "Annuler"
+
 #: src/routes/kit/forms/-create-service.tsx
 msgid "Use at least 3 characters."
 msgstr "Utilisez au moins 3 caractères."
@@ -1770,6 +1774,10 @@ msgstr "Chargement"
 #: src/routes/kit/forms/buttons.tsx
 msgid "Labelled, and icon only"
 msgstr "Avec libellé, et icône seule"
+
+#: src/routes/kit/forms/buttons.tsx
+msgid "Quiet: frame on hover, focus"
+msgstr "Discret : cadre au survol, focus"
 
 #: src/routes/kit/forms/-steps-form.tsx
 msgid "Environment created"
