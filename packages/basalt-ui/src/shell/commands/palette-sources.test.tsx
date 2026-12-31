@@ -15,6 +15,7 @@ import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { Page } from '../../page/page'
 import { AppShell } from '../app-shell'
 import { isApplePlatform } from '../../core/chord'
+import { objectMenuChunk } from '../../core/object-menu'
 import { CommandPalette } from './command-palette'
 import type { CommandPaletteProps } from './command-palette'
 import { defineCommands } from './define-commands'
@@ -382,6 +383,51 @@ describe('an act and a source with the same heading', () => {
     expect(labels().slice(0, 3)).toEqual(['Thing act', 'Recent row', 'Thing record'])
     fireEvent.keyDown(input, { key: 'Enter' })
     await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
+  })
+})
+
+describe('a row menu still loading', () => {
+  test('arrows and Enter open no other row, and reach the list again if the load fails', async () => {
+    const load = objectMenuChunk.load
+    let fail: (error: Error) => void = () => undefined
+    objectMenuChunk.load = () => new Promise((_, reject) => (fail = reject))
+    try {
+      const source: PaletteSource = {
+        id: 'menu-runs',
+        label: 'Menu records',
+        search: async () => [
+          run12({ actions: [{ id: 'retry', label: 'Retry', run: () => {} }] }),
+          run12({ id: '13', title: 'Run 13', to: navTarget({ to: '/runs' }) }),
+        ],
+      }
+      const { router } = await mount([source])
+      const input = await openAndType('run')
+      await waitFor(() => expect(labels()).toContain('Run 13'))
+      await waitFor(() => expect(highlighted()).toBe('Run 12'))
+      fireEvent.keyDown(input, { key: 'F10', shiftKey: true })
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      fireEvent.keyDown(input, { key: 'Enter' })
+      expect(highlighted()).toBe('Run 12')
+      expect(router.state.location.pathname).toBe('/')
+      expect(screen.queryByRole('combobox', { name: 'Search commands' })).not.toBeNull()
+      await act(async () => fail(new Error('chunk')))
+      fireEvent.keyDown(input, { key: 'ArrowDown' })
+      await waitFor(() => expect(highlighted()).toBe('Run 13'))
+      // A palette closed over a loading menu opens again with its keys.
+      fireEvent.keyDown(input, { key: 'ArrowUp' })
+      await waitFor(() => expect(highlighted()).toBe('Run 12'))
+      fireEvent.keyDown(input, { key: 'F10', shiftKey: true })
+      fireEvent.keyDown(input, { key: 'Escape' })
+      await waitFor(() =>
+        expect(screen.queryByRole('combobox', { name: 'Search commands' })).toBeNull(),
+      )
+      const again = await openAndType('run')
+      await waitFor(() => expect(highlighted()).toBe('Run 12'))
+      fireEvent.keyDown(again, { key: 'ArrowDown' })
+      await waitFor(() => expect(highlighted()).toBe('Run 13'))
+    } finally {
+      objectMenuChunk.load = load
+    }
   })
 })
 
