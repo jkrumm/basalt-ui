@@ -531,12 +531,12 @@ describe('init: the budget, the install and the seeds', () => {
       )
       return dir
     }
-    const newer = await runInit(['--profile', 'app', '--root', 'src'], withPlugin('^1.170.1'))
+    const newer = await runInit(['--profile', 'app', '--root', 'src'], withPlugin('^1.170.3'))
     expect(newer.commands.flat().join(' ')).not.toContain('@tanstack/router-plugin')
     expect(newer.commands.flat().some((arg) => arg.startsWith('@tailwindcss/vite@'))).toBe(true)
 
     const older = await runInit(['--profile', 'app', '--root', 'src'], withPlugin('1.100.0'))
-    expect(older.commands.flat().join(' ')).toContain('@tanstack/router-plugin@1.170.1')
+    expect(older.commands.flat().join(' ')).toContain('@tanstack/router-plugin@1.170.3')
   })
 
   it('prints one line for a dependency the app already had whose version it changes, and none for a kept one', async () => {
@@ -546,7 +546,7 @@ describe('init: the budget, the install and the seeds', () => {
       'package.json',
       JSON.stringify({
         name: 'fixture',
-        devDependencies: { oxlint: '^1.90.0', '@tanstack/router-plugin': '^1.170.1' },
+        devDependencies: { oxlint: '^1.90.0', '@tanstack/router-plugin': '^1.170.3' },
       }),
     )
     const { log } = await runInit(['--profile', 'app', '--root', 'src'], dir)

@@ -39,7 +39,7 @@ package and comes with it. A create-vite React app already has `react`, `react-d
 `@tanstack/react-router`, `@tanstack/react-query`, `@tanstack/router-plugin`) and the lint tools. Every
 peer has a range matched to how tightly basalt is coupled to it (the table in `MAINTAINING.md` §
 Dependencies: a caret for a stable package, a tilde for one whose internals basalt reads, an exact pin for
-0.x or alpha tooling). `@tanstack/router-plugin` is pinned at `1.170.1` but accepts any newer 1.x. An
+0.x or alpha tooling). `@tanstack/router-plugin` is pinned at `1.170.3` but accepts any newer 1.x. An
 app already on a version inside the range keeps it, and a fresh install takes the newest one: a peer basalt
 pins exactly is saved exactly, a ranged peer is saved with its caret or tilde, or as the version it resolved where `bunfig.toml` or `.npmrc` saves exact. The peers go into the workspace package that holds the declared root, never the workspace root. A dependency the app already had whose version falls outside the range or pin is changed, and
 `init` prints one line for it (for example a `stylelint` below the range moves up into it). Installing the
