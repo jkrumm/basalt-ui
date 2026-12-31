@@ -1,5 +1,0 @@
-{
-  "by": 3,
-  "reason": "basalt-ui docs skips the language types a basalt-ui/photos signature names (Int32Array, ArrayBufferLike, ReadonlySet) instead of failing to answer them",
-  "repo": "rb"
-}
