@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 import { REACT_PEERS, SUBPATH_REQUIRED_PEERS } from '../../scripts/surface-gates'
@@ -28,6 +28,21 @@ describe('allotment', () => {
     for (const dir of ALLOTMENT.composites) expect(ALLOTMENT.subpaths[dir], dir).toBeDefined()
   })
 
+  it('allots every subpath that draws, or an app gets the part and none of its classes', () => {
+    const drawing = Object.entries(SURFACES)
+      .filter(([, surface]) => surface.layer === 'ui')
+      .map(([key]) => key.slice(2))
+      .filter((dir) => /^[a-z]+$/.test(dir) && existsSync(`${SRC}${dir}`))
+      .filter((dir) =>
+        readdirSync(`${SRC}${dir}`)
+          .filter((file) => /^[a-z0-9-]+\.tsx$/.test(file))
+          .some((file) => /\bclassName="/.test(readFileSync(`${SRC}${dir}/${file}`, 'utf8'))),
+      )
+    expect(drawing).toContain('photos')
+    // `static` is wired by `basaltAstro()`, which writes its own sources.
+    expect(drawing.filter((dir) => ALLOTMENT.subpaths[dir] === undefined)).toEqual(['static'])
+  })
+
   it('allots every shipped src/ui primitive and names a src directory for every composite', () => {
     const modules = readdirSync(`${SRC}ui`)
       .filter((f) => /^[a-z0-9-]+\.tsx$/.test(f))
@@ -41,8 +56,8 @@ describe('allotment', () => {
     expect(SURFACES['./ui/*']).not.toHaveProperty('optionalPeers')
   })
 
-  it('reads the sixteen runtime subpaths and their declared edges', () => {
-    expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(16)
+  it('reads the seventeen runtime subpaths and their declared edges', () => {
+    expect(Object.keys(ALLOTMENT.subpaths)).toHaveLength(17)
     expect(ALLOTMENT.subpaths['ai']?.reaches).toEqual(['.', 'content'])
     expect(ALLOTMENT.subpaths['shell']?.reaches).toEqual(['.', 'page', 'router'])
   })
@@ -84,6 +99,8 @@ describe('closure', () => {
     // An app whose only buttons are a remote pad's still gets Button's classes.
     expect(closureOf(['ui/remote-pad'], real).primitives).toEqual(['button', 'remote-pad'])
     expect(closureOf(['ui/copy-button'], real).primitives).toContain('button')
+    // PhotoStage draws Button, so an app that imports only the photo parts needs its classes.
+    expect(closureOf(['photos'], real).primitives).toContain('button')
   })
 
   it('tracks only runtime subpaths', () => {

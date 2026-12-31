@@ -1,7 +1,8 @@
 /**
- * `basalt-ui/photos` — the parts of a photo library and viewer: where each photo of a grid sits
- * (justified rows or equal columns), which ones to draw, where the keys go and what a click selects,
- * the zoom and pan arithmetic of a stage, the stage itself, and the filmstrip. No peer.
+ * `basalt-ui/photos` — the parts of a photo library and viewer: `PhotoGrid`, the windowed grid, and the
+ * pure half under it (where each photo sits in justified rows or equal columns, which ones to draw, where
+ * the keys go and what a click selects), the zoom and pan arithmetic of a stage, the stage itself, and the
+ * filmstrip. No peer of its own.
  */
 export {
   layoutColumns,
@@ -17,6 +18,12 @@ export {
   type PhotoStep,
   type RowsOptions,
 } from './layout'
+export {
+  PhotoGrid,
+  type PhotoGridControl,
+  type PhotoGridProps,
+  type PhotoGridWindow,
+} from './photo-grid'
 export { pick, type PhotoSelection } from './selection'
 export { PhotoStrip, type PhotoStripProps } from './photo-strip'
 export {

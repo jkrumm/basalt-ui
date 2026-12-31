@@ -48,9 +48,10 @@ function typeParameters(signature: string): Set<string> {
 /**
  * Types a dependency owns that the checker prints into a signature without any source file of this
  * package writing the name: the `@tanstack/charts` mark types in `link` and `rect`, and the
- * `@tanstack/react-hotkeys` types of `useHotkey`. Read them in the dependency.
+ * `@tanstack/react-hotkeys` types of `useHotkey`. Read them in the dependency. The two DOM types are the browser's.
  */
 const EXTERNAL_TYPES: ReadonlySet<string> = new Set([
+  'DOMRect',
   'HTMLButtonElement',
   'LinkCallOptions',
   'CartesianChartMark',

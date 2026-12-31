@@ -298,7 +298,7 @@ export const SURFACES = {
     kind: 'tooling',
     layer: 'ui',
     description:
-      'Photo library parts — grid layout and selection (layoutRows, layoutColumns, windowOf, step, revealTop, pick), stage zoom (createStageView, layoutFrames, wheelFactor, oneToOneScale), the PhotoStage viewer and compare surface, and the PhotoStrip filmstrip',
+      'Photo library parts — PhotoGrid, a windowed grid with selection, keyboard, groups and drag, and the numbers under it (layoutRows, layoutColumns, windowOf, step, revealTop, pick), stage zoom (createStageView, layoutFrames, wheelFactor, oneToOneScale), the PhotoStage viewer and compare surface, and the PhotoStrip filmstrip',
     globs: ['packages/basalt-ui/src/photos/**'],
     forbiddenImports: [],
   },

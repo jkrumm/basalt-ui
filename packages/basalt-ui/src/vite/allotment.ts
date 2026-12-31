@@ -87,13 +87,28 @@ export const ALLOTMENT: Allotment = {
       peers: [],
       reaches: ['.', 'content'],
     },
+    photos: {
+      peers: ['react'],
+      reaches: ['.'],
+    },
     // The site's search island: it takes only `cn` from core, so it needs no `@source` but its own.
     search: {
       peers: ['react', 'react-dom'],
       reaches: [],
     },
   },
-  composites: ['page', 'shell', 'cards', 'controls', 'table', 'charts', 'content', 'diff', 'ai'],
+  composites: [
+    'page',
+    'shell',
+    'cards',
+    'controls',
+    'table',
+    'charts',
+    'content',
+    'diff',
+    'ai',
+    'photos',
+  ],
   primitives: [
     'button',
     'input',
