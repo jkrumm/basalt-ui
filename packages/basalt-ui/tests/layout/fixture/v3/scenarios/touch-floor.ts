@@ -21,6 +21,8 @@ export type TouchFloorSpec = FixtureSpec & {
     over?: boolean
     /** `AppShell denseRail`. */
     dense?: boolean
+    /** A rail `list` block: its label line, a head and one row. */
+    list?: boolean
   }
 }
 

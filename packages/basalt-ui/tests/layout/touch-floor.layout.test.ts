@@ -74,6 +74,7 @@ layout('touch tablet: every pressable part answers over 44x44', () => {
       ['parts, rail folded', { rail: 'collapsed' }],
       ['dense rail open', { rail: 'expanded', dense: true }],
       ['dense rail folded', { rail: 'collapsed', dense: true }],
+      ['rail list', { rail: 'expanded', list: true }],
       ['windowed table', { virtual: true }],
       ['top layout', { top: true }],
       ['split page', { split: true }],
@@ -150,6 +151,33 @@ layout('denseRail: 28 px by mouse, 44 by touch', () => {
     const folded = await openRail({ rail: 'collapsed', dense: true }, 'coarse')
     expect(folded).toEqual({ widths: [44], heights: [44] })
   })
+})
+
+layout('rail list: the label line and a head at 28 px by mouse, 44 by touch', () => {
+  for (const [pointer, high] of [
+    ['fine', 28],
+    ['coarse', 44],
+  ] as const) {
+    test(`${pointer} pointer`, async () => {
+      const p = await openFixture(
+        spec({ rail: 'expanded', list: true }),
+        LYING,
+        '/',
+        'reduce',
+        pointer,
+      )
+      await p.raw.waitForSelector('[data-slot="shell-rail-list-head"]')
+      const heights = await p.raw.$$eval(
+        '[data-slot="shell-rail-list"] h2, [data-slot="shell-rail-list-head"]',
+        (els) =>
+          els.map((el) => {
+            const line = el.closest('[data-rail-list-item]') ?? el.parentElement!
+            return Math.round(line.getBoundingClientRect().height)
+          }),
+      )
+      expect(heights).toEqual([high, high])
+    })
+  }
 })
 
 layout('railOpens="over" on a touch tablet lying', () => {

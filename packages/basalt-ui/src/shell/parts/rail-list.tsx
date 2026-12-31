@@ -9,7 +9,8 @@
  * where the row has no such line of its own. "..." asks for that same menu, so no popup code is
  * loaded before a reader wants one. Facts also show in a `RichTooltip` beside the row.
  *
- * A row without `say` is one dense line: 28 px by mouse, 44 by touch, with its state's sign first.
+ * A head, the block's label line and a row without `say` (its state's sign first) are one dense line:
+ * 28 px by mouse, 44 by touch.
  *
  * Nothing moves when a sign changes: the sign's end of a row has a floor width, and "..." lies over
  * that end instead of taking room beside it.
@@ -480,7 +481,8 @@ function HeadRow({
       facts={head.facts}
       acts={<HeadActs count={head.count} add={head.add} onFollow={onFollow} />}
       onFocus={onFocus}
-      className="h-8 touch-tablet:h-11"
+      tight
+      className="h-7 pointer-coarse:h-11"
     >
       <Tipped tipped={tipped} facts={head.facts}>
         <AppLink
@@ -634,7 +636,7 @@ export function RailList({
   })
   return (
     <div data-slot="shell-rail-list" className="flex flex-col gap-px">
-      <div className="flex h-8 touch-tablet:h-11 items-center justify-between gap-2 px-2.5">
+      <div className="flex h-7 pointer-coarse:h-11 items-center justify-between gap-2 px-2.5">
         <h2
           id={labelId}
           className="min-w-0 truncate text-micro font-medium tracking-wide text-faint uppercase"
