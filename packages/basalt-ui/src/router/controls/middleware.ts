@@ -63,10 +63,12 @@ type StripContext = { search: Raw; next: WithMeta }
  */
 export function chosenStrip(options: {
   defaults: Raw
+  /** Fallbacks stripped on top of `defaults`, read per navigation (a `remember` field while nothing is stored). */
+  unstored?: () => Raw
   choices: readonly { name: string; params: readonly string[] }[]
   inUrl: (param: string) => boolean
 }): AnyMiddleware {
-  const { defaults, choices, inUrl } = options
+  const { defaults, unstored = () => ({}), choices, inUrl } = options
   return ((context: StripContext) => {
     // The same `next(search, true)` protocol `retainSearchParams` uses, in this store's own chain.
     const above = claimedAbove
@@ -91,7 +93,9 @@ export function chosenStrip(options: {
         .filter((c) => named.includes(c.name) || c.params.some(standing))
         .flatMap((c) => c.params),
     )
-    const removable = Object.fromEntries(Object.entries(defaults).filter(([p]) => !kept.has(p)))
+    const removable = Object.fromEntries(
+      Object.entries({ ...defaults, ...unstored() }).filter(([p]) => !kept.has(p)),
+    )
     const strip = stripSearchParams(removable as never) as unknown as AnyMiddleware
     const stripped = strip({ search: result, next: (search: unknown) => search } as never) as Raw
     return others.length > 0 ? { ...stripped, [KEEP_KEY]: others } : stripped

@@ -1,0 +1,5 @@
+kind: Fixed
+body: A remembered URL field at its fallback no longer writes that fallback into the address while nothing is stored, so a bare link no longer gets an empty list such as ?lines=[].
+time: 2026-12-31T19:13:14.062996+01:00
+custom:
+    Issues: "13901"

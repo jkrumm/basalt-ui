@@ -351,7 +351,8 @@ type Entry = { name: string; spec: AnyFieldSpec; codec: Codec<unknown>; params: 
  * wins, else what was picked last on this device, else the default. Without the param, loaders
  * and the address bar show the pick, with no URL rewrite in app code. Only `useValue()`'s setter
  * and `choose()` count as a pick, never opening a shared link or following a `link()`. The field
- * always stays in the URL, even at its default. The pick is stored in `basalt:<id>`; `clear()` or
+ * stays out of the URL at its default while nothing is stored, and in it once a pick is stored. The
+ * pick is stored in `basalt:<id>`; `clear()` or
  * `useReset()` forgets it. Use this on client-rendered routes, since a server renders the
  * fallback.
  *
@@ -431,8 +432,8 @@ export function defineControls<
     return out
   }
 
-  // The stripped values, never storage. A `remember` field has none: its default stays in the URL,
-  // because an absent param means "what this device picked last".
+  // The stripped values, never storage. A `remember` field's fallback is stripped only while the
+  // device holds no pick for it (`unstored`): an absent param then reads the same fallback.
   const defaults: Raw = Object.assign(
     {},
     ...urlEntries
@@ -451,18 +452,19 @@ export function defineControls<
   const memory = localEntries.some((entry) => !entry.spec.lane.persist) ? memoryLane() : NO_LANE
   const laneOf = (entry: Entry): LocalLane => (entry.spec.lane.persist ? device : memory)
 
-  /** A stored value is re-validated through the codec; a malformed one falls back. */
-  const readLocal = (entry: Entry, record: Raw = laneOf(entry).snapshot()): unknown => {
+  /** A stored pick, re-validated through the codec; absent or malformed reads as undefined. */
+  const storedPick = (entry: Entry, record: Raw): unknown => {
     const stored = record[entry.name]
-    if (stored === undefined) return fallbackOf(entry)
+    if (stored === undefined) return undefined
     try {
-      return (
-        entry.codec.decode(entry.name, entry.codec.encode(entry.name, stored)) ?? fallbackOf(entry)
-      )
+      return entry.codec.decode(entry.name, entry.codec.encode(entry.name, stored))
     } catch {
-      return fallbackOf(entry)
+      return undefined
     }
   }
+  /** A stored value is re-validated through the codec; a malformed one falls back. */
+  const readLocal = (entry: Entry, record: Raw = laneOf(entry).snapshot()): unknown =>
+    storedPick(entry, record) ?? fallbackOf(entry)
 
   // Routers lent by mounted hooks, in the layout phase so a `clear()` in a child's mount effect navigates.
   const mounts = new Map<LooseRouter, number>()
@@ -524,7 +526,7 @@ export function defineControls<
   const handleFor = (entry: Entry): FieldHandle<unknown> => {
     const { spec, codec, name } = entry
     const history = spec.lane.history
-    // A `remember` field's default is never stripped, so it needs no push-choice marker.
+    // A `remember` field's pick is stored before its navigation, so its strip keeps it.
     const choice = history === 'push' && spec.kind === 'enum' && !spec.lane.remember
     const inUrl = (search: unknown): boolean =>
       entry.params.some((param) => asRecord(search)[param] !== undefined)
@@ -536,7 +538,8 @@ export function defineControls<
         : codec.encode(name, value)
     /** Choosing a value changes the address: another value, or a push enum not yet written. */
     const changes = (value: unknown, search: Raw): boolean =>
-      !codec.equals(value, readUrl(entry, search)) || (choice && !inUrl(search))
+      !codec.equals(value, readUrl(entry, search)) ||
+      ((choice || spec.lane.remember) && !inUrl(search))
     const useUrlField = (): [unknown, (v: unknown) => void] => {
       const router = useLooseRouter()
       useLend(router)
@@ -549,13 +552,19 @@ export function defineControls<
         value,
         (next) => {
           if (spec.kind === 'range' && !writableRange(next as RangeValue)) return
+          // What the page shows before this pick: read first, since a remember pick is stored below.
+          const live = liveSearch(router)
+          const inAddress = entry.codec.decode(entry.name, live) !== undefined
+          const sameValue = codec.equals(next, readUrl(entry, live))
           // Picking the value a shared link shows is still a pick.
           keep(entry, next)
-          // A write of the live value is a no-op: it must not fire `resets` (page back to 1).
-          if (codec.equals(next, readUrl(entry, liveSearch(router)))) return
+          // A write of the live value is a no-op: it must not fire `resets` (page back to 1). A remember
+          // field whose param is not in the address still navigates: its pick is stored, so it must show.
+          if (sameValue && (inAddress || !spec.lane.remember)) return
           // A push enum back on its fallback unsets its key (`ViewTabs` on its default), still as a push.
           const patch = choice && atFallback(next) ? unsetPatch(entry) : codec.encode(name, next)
-          commit(router, patch, history)
+          // The shown value written into the address for the first time fires no resets: the page stays.
+          commit(router, patch, history, sameValue ? {} : resetPatch)
         },
       ]
     }
@@ -709,8 +718,19 @@ export function defineControls<
     }
   }
 
+  /** A `remember` field's fallback, while the device holds no pick for it. */
+  const unstored = (): Raw => {
+    const record = device.snapshot()
+    return Object.assign(
+      {},
+      ...urlEntries
+        .filter((entry) => entry.spec.lane.remember && storedPick(entry, record) === undefined)
+        .map((entry) => entry.codec.encode(entry.name, fallbackOf(entry))),
+    )
+  }
   const strip = chosenStrip({
     defaults,
+    unstored,
     choices: urlEntries.filter((e) => e.spec.lane.history === 'push' && e.spec.kind === 'enum'),
     inUrl: (param) => {
       const [router] = mounts.keys()

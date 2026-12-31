@@ -25,6 +25,7 @@ const make = () =>
     scope: 'global',
     fields: {
       env: field.enum(['prod', 'staging'], 'prod', { remember: true, history: 'push' }),
+      lines: field.openMulti([], { remember: true }),
       q: field.string(''),
     },
   })
@@ -125,8 +126,28 @@ describe('defineControls: remember', () => {
     await first.settle(() => first.seen.set?.('staging'))
     await first.settle(() => first.seen.reset?.())
     expect(first.seen.env).toBe('prod')
-    expect(first.router.state.location.searchStr).toBe('?env=prod')
+    expect(first.router.state.location.searchStr).toBe('')
     expect(stored()).not.toContain('staging')
+  })
+
+  test('a remembered multi field at its fallback keeps no param in the address', async () => {
+    const first = await mount(make(), '/')
+    expect(first.router.state.location.searchStr).toBe('')
+  })
+
+  test('a stored multi pick still shows in the address', async () => {
+    localStorage.setItem('basalt:remember-env', JSON.stringify({ v: 1, value: { lines: ['a'] } }))
+    const first = await mount(make(), '/')
+    expect(first.router.state.location.searchStr).toContain('lines=')
+  })
+
+  test('a malformed stored multi pick reads as absent: the bare address keeps no param', async () => {
+    localStorage.setItem(
+      'basalt:remember-env',
+      JSON.stringify({ v: 1, value: { lines: { x: 1 } } }),
+    )
+    const first = await mount(make(), '/')
+    expect(first.router.state.location.searchStr).toBe('')
   })
 
   test('a url: false field refuses remember', () => {

@@ -45,7 +45,8 @@ With `{ remember: true }`, a URL field such as an environment switch resolves as
 wins, else what was picked last on this device, else the default. Without the param, loaders
 and the address bar show the pick, with no URL rewrite in app code. Only `useValue()`'s setter
 and `choose()` count as a pick, never opening a shared link or following a `link()`. The field
-always stays in the URL, even at its default. The pick is stored in `basalt:<id>`; `clear()` or
+stays out of the URL at its default while nothing is stored, and in it once a pick is stored. The
+pick is stored in `basalt:<id>`; `clear()` or
 `useReset()` forgets it. Use this on client-rendered routes, since a server renders the
 fallback.
 
