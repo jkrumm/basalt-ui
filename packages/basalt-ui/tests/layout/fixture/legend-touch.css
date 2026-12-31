@@ -1,0 +1,5 @@
+/* The `legend-touch` fixture's Tailwind v4 entry, compiled by `legend-touch.layout.test.ts` into a temp directory. */
+@import '../../../src/css/tailwind.css' source(none);
+@source './legend-touch-fixture.tsx';
+@source '../../../src/charts/parts';
+@source '../../../src/core/{frame-head,frame-regions,frame-figure,info-hint}.tsx';

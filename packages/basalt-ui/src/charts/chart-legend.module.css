@@ -55,10 +55,18 @@
 /*
  * A coarse pointer's wrapped rows sit 20px apart, so a toggle's 44px hit area never meets the next row's
  * (`legend.tsx` `ROW_GAP`): the legend of a phone never overlaps its toggles.
+ *
+ * A toggle is drawn 24 px tall and its hit area hangs past it by half the difference to `--basalt-hit` (10 px) each way. The row
+ * ends its box (a card's chart box clips, a standalone chart's next sibling paints over), so the legend keeps that half
+ * free below itself; above, it paints over the plot, which comes before it.
  */
 @media (pointer: coarse) {
   :global([data-basalt-chart-legend]) {
     --basalt-chart-legend-row-gap: 20px;
+  }
+
+  :global([data-basalt-chart-legend]):has(.toggle) {
+    padding-block-end: calc(var(--basalt-space) * 2.5) !important;
   }
 }
 
