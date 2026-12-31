@@ -13,6 +13,8 @@ slots: [button]
 A button on UI SDK. Works with no provider; polymorphism only through `render`, and a link rendered
 through it (an `<a href>` or a router link) stays a link. `variant="link"`
 is a text action that reads as a link (unclamp, "Show all"): brand ink, underlined on hover, no box.
+`variant="quiet"` is plain text at rest with a frame on hover and keyboard focus, for an action
+repeated on every row (Undo). On a touch screen it has no hover, so it stays text until pressed.
 
 ## Props
 
@@ -25,7 +27,7 @@ Button({ variant, size, shape, loading, disabled, focusableWhenDisabled, classNa
   onClick?: MouseEventHandler<HTMLButtonElement>
   className?: string  // Layout only (`w-full`, `flex-1`, `mt-2`)
   size?: "key" | "sm" | "md" | "pad" | null
-  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | null
+  variant?: "link" | "primary" | "secondary" | "ghost" | "danger" | "quiet" | null
   loading?: boolean  // Disables interaction, sets `aria-busy` and draws a spinner over the label; the label keeps its place (transparent, still the accessible name), so the button never changes width
   shape?: "default" | "icon" | "round"
   aria-label: string  [with shape="icon"]
@@ -50,7 +52,7 @@ Pressable({ size, className, onClick, ...props }: PressableProps): ReactElement
 
 Part `button`.
 
-- `variant`: `primary`, `secondary`, `ghost`, `danger`, `link` (default `secondary`)
+- `variant`: `primary`, `secondary`, `ghost`, `danger`, `quiet`, `link` (default `secondary`)
 - `size`: `md`, `sm`, `key`, `pad` (default `md`)
 - `shape`: `default`, `icon`, `round` (default `default`)
 

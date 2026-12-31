@@ -1,0 +1,5 @@
+kind: Added
+body: 'Button takes variant="quiet": plain text at rest with a frame on hover and keyboard focus, for an Undo on every row.'
+time: 2026-12-30T21:35:33.312566929Z
+custom:
+    Issues: "13305"
