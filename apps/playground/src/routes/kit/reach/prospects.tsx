@@ -116,6 +116,8 @@ function columnsFor(t: Translate, { assign, setStatus }: Writes) {
       header: t(msg`Industry`),
       labels: translated(t, INDUSTRY_LABELS),
       filter: 'text',
+      // The company's icon is its industry, so the phone card does not spell it out beside the status.
+      card: 'detail',
       priority: 2,
     }),
     c.spark('growth', {
