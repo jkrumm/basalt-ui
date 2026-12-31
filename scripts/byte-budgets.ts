@@ -3,7 +3,8 @@
  * `make check-fast`'s read of the byte budgets CI alone used to judge: the Astro matrix's (gzip JavaScript and CSS per
  * part, family and island runtime) and basalt-ui.com's (apps/marketing/site-budgets.json). It measures what CI measures,
  * on the same code, without pictures, LCP or layout shift, and only when the branch can move a byte: the parts
- * `scripts/matrix-select.ts --astro` picks (every part for a source change of the package, whose sheets load on every page),
+ * `scripts/matrix-select.ts --astro` picks (every part for a source change of the package, whose sheets load on every page,
+ * or a lockfile change, whose dependencies ship inside the parts),
  * the site when it, the package's source or build inputs, or the lockfile changed. Both run even when the first is red, so one run names every breach.
  *
  *   bun scripts/byte-budgets.ts [--base <ref>]   (default origin/master)

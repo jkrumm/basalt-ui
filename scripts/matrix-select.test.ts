@@ -334,6 +334,10 @@ describe('selectAstro', () => {
     expect(runAstro(['packages/basalt-ui/src/ui/radio-group.test.tsx']).mode).toBe('skip')
   })
 
+  test('a dependency change in the lockfile runs every part', () => {
+    expect(runAstro(['packages/basalt-ui/package.json', 'bun.lock']).mode).toBe('all')
+  })
+
   test('a token sheet and table.css run every part; the build config runs the smoke set', () => {
     expect(runAstro(['packages/basalt-ui/src/css/tokens.css']).mode).toBe('all')
     expect(runAstro(['packages/basalt-ui/src/table/table.css']).mode).toBe('all')

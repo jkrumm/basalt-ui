@@ -28,7 +28,8 @@
  * from each part's demo module), with one part per family as its smoke set: its scripts, config, registry and record, its
  * layout and probe, and the package's build shape (the matrix measures the build) run the smoke set, a family's index.ts
  * that family. The site pages are checked when the site's own files changed. A non-test file under `packages/basalt-ui/src`
- * runs every part: its sheets (tokens, `table.css`) load on every page, and the graph cannot bound the bytes a change adds.
+ * or a changed `bun.lock` runs every part: the package's sheets (tokens, `table.css`) load on every page and a
+ * dependency's code ships inside the parts, and the graph cannot bound the bytes either change adds.
  *
  * Usage: `bun scripts/matrix-select.ts [--astro] [--base <ref>]` prints the make variables of the run on stdout
  * (`BASALT_MATRIX_CORE=<0|1> BASALT_MATRIX_ROUTES=<list>`, or `ASTRO_PARTS=<list|none|all> ASTRO_SITE=<0|1>`), or
@@ -364,10 +365,12 @@ const SITE: readonly string[] = [
 
 /** The package's source: a non-test file under it runs every Astro part (see `selectAstro`). */
 const PACKAGE_SRC = 'packages/basalt-ui/src'
+/** Every installed version is pinned here, so a dependency change always changes it: it runs every Astro part. */
+const LOCKFILE = 'bun.lock'
 
 /**
- * The Astro-matrix rule: a non-test file under the package's src runs every part (its sheets load on every page, and the
- * graph does not bound the bytes it adds); a family's index selects the family, a record line its part, the matrix's own
+ * The Astro-matrix rule: a non-test file under the package's src or the lockfile runs every part (sheets load on every
+ * page, dependencies ship inside the parts, and the graph does not bound the bytes either adds); a family's index selects the family, a record line its part, the matrix's own
  * code and the package's build shape the smoke set; a package file outside src and the build shape (a test, a doc, a
  * gate) none.
  */
@@ -381,6 +384,8 @@ export function selectAstro(
       mode: 'all',
       reasons: [`${source}: a change under the package's src measures every part`],
     }
+  if (input.changed.includes(LOCKFILE))
+    return { mode: 'all', reasons: [`${LOCKFILE}: a dependency change measures every part`] }
   const selection = selectAstroParts(input, families)
   if (!input.changed.some((file) => under(file, SITE))) return selection
   if (selection.mode === 'all') return selection
