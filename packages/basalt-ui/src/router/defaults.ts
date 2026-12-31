@@ -43,8 +43,7 @@ export type RouterDefaultOptions = {
 }
 
 // A `Conversation` names its scroller too and holds its own place: the reset leaves it alone.
-const SELECTOR =
-  '[data-scroll-restoration-id]:not([data-scroll-restoration-id^="ai-conversation-"])'
+const SELECTOR = '[data-scroll-restoration-id]:not([data-conversation-scroller])'
 
 function supportsViewTransitionTypes(): boolean {
   if (typeof window === 'undefined') return false
