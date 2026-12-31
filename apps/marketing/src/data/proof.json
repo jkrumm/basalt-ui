@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "cf33579873fd",
+      "watch": "31d1b8f6840f",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -243,7 +243,7 @@
     },
     {
       "id": "overview",
-      "watch": "939902aa57e8",
+      "watch": "9aa0572db356",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -324,7 +324,7 @@
     },
     {
       "id": "table",
-      "watch": "99b3a7f7e255",
+      "watch": "8f0f6fa0f915",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -405,7 +405,7 @@
     },
     {
       "id": "board",
-      "watch": "99b3a7f7e255",
+      "watch": "8f0f6fa0f915",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -486,7 +486,7 @@
     },
     {
       "id": "charts",
-      "watch": "ea9fac729706",
+      "watch": "a95592f48514",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -567,7 +567,7 @@
     },
     {
       "id": "chat",
-      "watch": "5ff860b46d75",
+      "watch": "76182aaa48dd",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "4f5026f3fb54",
+      "watch": "5bc501552b26",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -729,7 +729,7 @@
     },
     {
       "id": "fpp-room",
-      "source": "e070aec8f",
+      "source": "a4bc64767",
       "route": "/test/ui/index.html?state=round--revealed",
       "alt": "The Free Planning Poker room after the reveal: every vote, the result and the spread",
       "accent": "blue",
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "15e34da2f2",
+      "source": "208abde4da",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 90554
+          "bytes": 81718
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 83568
+          "bytes": 84876
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 86635
+          "bytes": 77574
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 82966
+          "bytes": 84120
         },
         {
           "viewport": "phone",
@@ -858,7 +858,7 @@
           "file": "console-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 52190
+          "bytes": 42035
         },
         {
           "viewport": "phone",
@@ -867,7 +867,7 @@
           "file": "console-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 40716
+          "bytes": 32388
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 51468
+          "bytes": 41710
         },
         {
           "viewport": "phone",
@@ -885,7 +885,7 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 39808
+          "bytes": 31976
         }
       ]
     },
@@ -1053,7 +1053,7 @@
     },
     {
       "id": "mail",
-      "source": "82183d6",
+      "source": "9f02f6d",
       "route": "/?c=first",
       "alt": "The Basalt Mail client with its list of mail and one open conversation",
       "accent": "blue",
@@ -1065,7 +1065,7 @@
           "file": "mail-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 113022
+          "bytes": 113325
         },
         {
           "viewport": "desktop",
@@ -1074,7 +1074,7 @@
           "file": "mail-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 100700
+          "bytes": 100904
         },
         {
           "viewport": "desktop",
@@ -1083,7 +1083,7 @@
           "file": "mail-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 107284
+          "bytes": 107484
         },
         {
           "viewport": "desktop",
@@ -1092,7 +1092,7 @@
           "file": "mail-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 100908
+          "bytes": 101088
         },
         {
           "viewport": "phone",
@@ -1101,7 +1101,7 @@
           "file": "mail-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 19984
+          "bytes": 19859
         },
         {
           "viewport": "phone",
@@ -1110,7 +1110,7 @@
           "file": "mail-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15624
+          "bytes": 15622
         },
         {
           "viewport": "phone",
@@ -1119,7 +1119,7 @@
           "file": "mail-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 20192
+          "bytes": 20036
         },
         {
           "viewport": "phone",
@@ -1128,7 +1128,7 @@
           "file": "mail-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15462
+          "bytes": 15458
         }
       ]
     }
