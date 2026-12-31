@@ -96,6 +96,10 @@ export const zhHans: BasaltMessages = {
   'lightbox.pictures': '图片',
   'lightbox.position': (f, n, total) => `第 ${f.number(n)} 张，共 ${f.number(total)} 张`,
 
+  // photos
+  'photos.stage': '照片查看器',
+  'photos.failed': '此照片未能加载',
+
   // base
   'base.spinner.loading': '加载中',
   'base.password.show': '显示密码',

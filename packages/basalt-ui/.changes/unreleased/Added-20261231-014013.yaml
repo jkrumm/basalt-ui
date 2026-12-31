@@ -1,0 +1,5 @@
+kind: Added
+body: 'basalt-ui/photos now has PhotoStage, an in-page viewer for one photo or two to four side by side: neighbours are decoded ahead so a step shows in the next frame, wheel, pinch, drag and click zoom to 1:1, and a photo that does not load offers a retry.'
+time: 2026-12-31T01:40:13.151494+01:00
+custom:
+    Issues: "13563"

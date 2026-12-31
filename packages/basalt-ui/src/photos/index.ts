@@ -1,7 +1,7 @@
 /**
  * `basalt-ui/photos` — the parts of a photo library and viewer: where each photo of a grid sits
  * (justified rows or equal columns), which ones to draw, where the keys go and what a click selects,
- * the zoom and pan arithmetic of a stage, and the filmstrip. No peer.
+ * the zoom and pan arithmetic of a stage, the stage itself, and the filmstrip. No peer.
  */
 export {
   layoutColumns,
@@ -19,6 +19,13 @@ export {
 } from './layout'
 export { pick, type PhotoSelection } from './selection'
 export { PhotoStrip, type PhotoStripProps } from './photo-strip'
+export {
+  PhotoStage,
+  type PhotoOriginal,
+  type PhotoStageControl,
+  type PhotoStageFrame,
+  type PhotoStageProps,
+} from './photo-stage'
 export {
   createStageView,
   layoutFrames,

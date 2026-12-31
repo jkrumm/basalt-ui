@@ -27,7 +27,7 @@ export type PhotoStripProps = {
 const noChange = (): (() => void) => () => {}
 const deviceRatio = (): number => window.devicePixelRatio || 1
 
-const isRtl = (node: Element): boolean => getComputedStyle(node).direction === 'rtl'
+export const isRtl = (node: Element): boolean => getComputedStyle(node).direction === 'rtl'
 
 /** The first thumbnail that ends after `x`. */
 function indexAt(starts: Float64Array, x: number): number {

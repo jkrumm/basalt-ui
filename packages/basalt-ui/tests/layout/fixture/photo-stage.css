@@ -1,0 +1,8 @@
+/*
+ * The `photo-stage` fixture's Tailwind v4 entry, compiled with preflight by the browser tier and by
+ * `photo-stage-webkit.layout.test.ts`; nothing generated lands in the repo.
+ */
+@import '../../../src/css/tailwind.css' source(none);
+@source './photo-stage-fixture.tsx';
+@source '../../../src/photos/photo-stage.tsx';
+@source '../../../src/ui/button.tsx';
