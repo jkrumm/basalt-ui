@@ -46,13 +46,18 @@ const FORMS = {
   own: '[data-testid="head"] > h2',
 } as const
 
-async function measure(viewport: typeof PHONE, form: keyof typeof FORMS) {
+async function measure(viewport: typeof PHONE, form: keyof typeof FORMS, search = false) {
   const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce')
-  if (form !== 'direct') {
-    await page.raw.evaluate((hash) => {
-      location.hash = hash
-    }, form)
+  if (form !== 'direct' || search) {
+    await page.raw.evaluate(
+      (hash) => {
+        location.hash = hash
+      },
+      search ? `${form}-search` : form,
+    )
   }
+  if (search)
+    await page.raw.waitForSelector('[data-slot="page-bar-search-line"]', { state: 'attached' })
   await page.raw.waitForSelector(FORMS[form])
   await page.raw.waitForSelector('[data-slot="page-bar"]')
   await page.settle()
@@ -74,6 +79,17 @@ async function measure(viewport: typeof PHONE, form: keyof typeof FORMS) {
       ruleLeft: bar.left - summary.left,
       ruleWidth: bar.width - summary.width,
       underline: bar.bottom - 1 - open.bottom,
+      // The search line's field, shown below the wide tier only.
+      field: [...document.querySelectorAll('[data-slot="page-bar-search-line"] input')].map(
+        (input) => {
+          const box = input.getBoundingClientRect()
+          return {
+            shown: box.height > 0,
+            above: box.top - bar.bottom,
+            below: one('[data-testid="first"]').top - box.bottom,
+          }
+        },
+      )[0],
     }
   })
 }
@@ -110,6 +126,14 @@ layout('a page head over a PageBar of link tabs', () => {
       }
       expect(phone.stripOverflow).toBeGreaterThan(0)
       expect(phone.room).toBe(16)
+      expect(desktop.room).toBe(16)
+    })
+
+    test(`${form}: keeps as much room under the phone's search field as above it`, async () => {
+      const phone = await measure(PHONE, form, true)
+      const desktop = await measure(DESKTOP_1440, form, true)
+      expect(phone.field).toEqual({ shown: true, above: 16, below: 16 })
+      expect(desktop.field?.shown).toBe(false)
       expect(desktop.room).toBe(16)
     })
   }

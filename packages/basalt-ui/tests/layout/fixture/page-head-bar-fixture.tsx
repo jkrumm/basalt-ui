@@ -2,7 +2,8 @@
  * A page head over a `PageBar` of link tabs in an `AppShell`. The URL hash picks the form: `wrapped`
  * puts the page's blocks inside an app's own `div`, where the page's flex gap reaches none of them,
  * `boxed` puts only the `PageSummary` in a `div`, and `own` draws the app's own head with
- * `underHead` on the bar. The first link carries a `hint`.
+ * `underHead` on the bar. A `-search` suffix gives the bar a search, which takes its own line on a
+ * phone. The first link carries a `hint`.
  */
 import {
   RouterProvider,
@@ -11,8 +12,10 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
+import { useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Page } from '../../../src/page/page'
+import { memoryHandle } from '../../../src/controls/control-view.handles'
 import { PageBar } from '../../../src/page/page-bar'
 import { PageSummary } from '../../../src/page/page-summary'
 import { AppShell } from '../../../src/shell/app-shell'
@@ -27,7 +30,8 @@ const NAV = defineNav({
 const ROOMS = ['Inbox', 'Queued', 'Waiting', 'Running', 'Shipped', 'Dropped', 'Archived', 'Errands']
 
 function Screen() {
-  const form = location.hash.slice(1)
+  const [form, searched] = location.hash.slice(1).split('-')
+  const q = useMemo(() => memoryHandle<string>('q', '', { kind: 'string' }), [])
   const summary = <PageSummary size="page" sentence="12 in line" facts={['3 can start']} />
   const head =
     form === 'own' ? (
@@ -43,6 +47,7 @@ function Screen() {
       <PageBar
         title="Queued"
         underHead={form === 'own'}
+        {...(searched !== undefined && { search: { state: q, label: 'Search' } })}
         tabs={{
           label: 'Rooms',
           links: ROOMS.map((label, i) => ({
