@@ -28,6 +28,7 @@ import { ArticleLayout } from '../../../../../src/page/article-layout'
 import { Page } from '../../../../../src/page/page'
 import { PageAside } from '../../../../../src/page/page-aside'
 import { PageBar } from '../../../../../src/page/page-bar'
+import { Button, Pressable } from '../../../../../src/ui/button'
 import { routerDefaults } from '../../../../../src/router/defaults'
 import { Section } from '../../../../../src/page/section'
 import { AppShell } from '../../../../../src/shell/app-shell'
@@ -151,17 +152,25 @@ function globalActions(count: number): GlobalAction[] {
   }))
 }
 
-/** One `custom` action whose render holds a focusable control: the header clips it to its own row. */
-function customAction(): GlobalAction {
+/**
+ * One `custom` action whose render holds a focusable control, a chip or an icon button: the header
+ * clips it to its own row, around the control's touch reach.
+ */
+function customAction(kind: true | 'icon'): GlobalAction {
   return {
     kind: 'custom',
     id: 'custom',
     label: 'Sync',
-    render: () => (
-      <button type="button" className="h-8 rounded-ctrl bg-inset px-2.5 text-xs whitespace-nowrap">
-        Sync
-      </button>
-    ),
+    render: () =>
+      kind === 'icon' ? (
+        <Button variant="ghost" shape="icon" aria-label="Sync">
+          ↻
+        </Button>
+      ) : (
+        <Pressable size="chip" className="bg-inset text-xs whitespace-nowrap">
+          Sync
+        </Pressable>
+      ),
   }
 }
 
@@ -368,7 +377,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
     badges,
     ...(spec.globals !== undefined && { globalActions: globalActions(spec.globals) }),
     ...(options.cluster === true && { globalActions: clusterActions() }),
-    ...(spec.customAction === true && { globalActions: [customAction()] }),
+    ...(spec.customAction !== undefined && { globalActions: [customAction(spec.customAction)] }),
     ...(options.globalControls === true && { globalControls: HEADER_GLOBALS }),
     ...(options.footGroup === true && { blocks: [FOOT_GROUP] }),
     ...(settings !== undefined && { settings }),

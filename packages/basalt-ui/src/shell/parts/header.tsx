@@ -236,7 +236,13 @@ function ActionBody({ action, box }: { action: GlobalAction; box: ShellBox }): R
       // Clipped to one control row, with the focus ring's room around it: the 4 px padding is the
       // room, and the 40 px box is a 32 px row by its vertical margins. No horizontal margin, so the
       // footprint stays inside the item and the trail never scrolls sideways.
-      <div data-slot="shell-action" className="-my-1 flex h-10 items-center overflow-hidden p-1">
+      // A coarse pointer clips by `clip-path`, 4 px outside the box, or a control's 44 px touch reach
+      // would be cut to 40. It changes no layout (a wider box overflows a 320 px header), and a
+      // landscape phone's header, under 48 px, caps it so it takes no tap from the page.
+      <div
+        data-slot="shell-action"
+        className="-my-1 flex h-10 items-center overflow-hidden p-1 pointer-coarse:min-w-0 pointer-coarse:overflow-visible pointer-coarse:[clip-path:inset(calc((--spacing(10)_-_min(--spacing(12),var(--basalt-shell-header-h)))/2)_-4px)]"
+      >
         {action.render(box)}
       </div>
     )
