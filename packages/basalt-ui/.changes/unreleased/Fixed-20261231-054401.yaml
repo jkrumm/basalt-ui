@@ -1,0 +1,5 @@
+kind: Fixed
+body: expectShellInvariants no longer reports an icon button's invisible touch hit area as clipped content.
+time: 2026-12-31T05:44:01.011487+01:00
+custom:
+    Issues: "13606"
