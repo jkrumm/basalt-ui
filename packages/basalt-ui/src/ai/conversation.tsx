@@ -57,6 +57,16 @@ export type ConversationProps<T extends ConversationItem> = {
   children: (item: T, state: { streaming: boolean }) => ReactNode
   /** True while the last message is still being written; it is read out once it is done. */
   streaming?: boolean | undefined
+  /**
+   * Whether an appended message was sent from this page, so the view goes to it. Left out, every
+   * appended message of the `user` was.
+   */
+  isSend?: ((item: T) => boolean) | undefined
+  /**
+   * The scroller's `data-scroll-restoration-id`. Left out, a new one at each mount.
+   * `routerDefaults` resets no conversation's scroller, however it is named.
+   */
+  scrollRestorationId?: string | undefined
   /** Where it opens: a kept place. Without one (and no `linkedId`) it opens at the end. */
   defaultPlace?: ConversationPlace | null | undefined
   /** A link to one message: it opens there, and goes there again whenever the id changes. */
@@ -80,7 +90,7 @@ const STEP_ROWS = 25
 /** Where a sent or linked message stands below the top of the view, in px. */
 const TOP_INSET = 16
 
-/** How the scroller's restoration name starts; `routerDefaults` leaves these out of its reset. */
+/** How the scroller's own restoration name starts. */
 const SCROLL_ID = 'ai-conversation-'
 
 /** Closer to the end than this is at the end. */
@@ -153,6 +163,13 @@ function useForwardedWheel(
  * The messages of one conversation in a scroller that keeps the reader where he is: at the end it
  * follows, after his own send his message stands near the top, scrolled up nothing moves and a
  * button counts what is new. Key it by conversation.
+ * Pass `isSend` to say which appended messages this page sent, if `user` messages also arrive from
+ * elsewhere, such as another device or a refetched cached list. The view then goes only to messages it
+ * returns true for, and the others count as new. By default, every appended `user` message counts as a
+ * send and the view goes to it.
+ * The scroller has its own `data-scroll-restoration-id`, new at each mount, so a router never carries
+ * one chat's scroll position into another. `scrollRestorationId` sets that name instead. With a name
+ * that stays across mounts, the router's saved scroll position overrides `defaultPlace`.
  *
  * @useWhen the thread of a chat: messages that arrive, stream and grow while someone reads them
  * @neverWhen the rows are records of one height (VirtualList) or a finished document (Prose)
@@ -168,6 +185,8 @@ export function Conversation<T extends ConversationItem>({
   items,
   children,
   streaming = false,
+  isSend = own,
+  scrollRestorationId,
   defaultPlace,
   linkedId,
   onPlaceChange,
@@ -184,9 +203,9 @@ export function Conversation<T extends ConversationItem>({
   useLayoutEffect(() => {
     scroller.current!.setAttribute(
       'data-scroll-restoration-id',
-      `${SCROLL_ID}${Math.random().toString(36).slice(2)}`,
+      scrollRestorationId ?? `${SCROLL_ID}${Math.random().toString(36).slice(2)}`,
     )
-  }, [])
+  }, [scrollRestorationId])
 
   const ids = items.map((item) => item.id)
   const last = ids.at(-1)
@@ -421,8 +440,8 @@ export function Conversation<T extends ConversationItem>({
     const first = known.current?.length === 0 && ids.length <= 2
     const added = first ? ids : appendedTo(known.current ?? [], ids)
     known.current = ids
-    const sent = added.findLast((id) => own(items[ids.indexOf(id)]!))
-    const others = added.filter((id) => !own(items[ids.indexOf(id)]!))
+    const sent = added.findLast((id) => isSend(items[ids.indexOf(id)]!))
+    const others = added.filter((id) => !isSend(items[ids.indexOf(id)]!))
     unread.current.push(...others)
     if (added.length > 0) pinned.current = undefined
     if (sent !== undefined) {
@@ -510,6 +529,8 @@ export function Conversation<T extends ConversationItem>({
     >
       <section
         ref={scroller}
+        // `routerDefaults` leaves this scroller out of its reset, whatever its restoration name.
+        data-conversation-scroller=""
         aria-label={label}
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scroll box must be reachable by keyboard
         tabIndex={0}

@@ -1,0 +1,5 @@
+kind: Added
+body: Conversation takes isSend, to say which appended message was sent from this page so history from elsewhere moves nothing, and scrollRestorationId, to name its scroller. routerDefaults resets no conversation scroller, whatever its name.
+time: 2026-12-30T21:39:55.55966479Z
+custom:
+    Issues: "13276"

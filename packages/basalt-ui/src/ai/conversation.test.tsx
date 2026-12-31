@@ -3,12 +3,13 @@
  * that a long history opens on its end. Where it stands is measured in real engines
  * (tests/layout/conversation*.layout.test.ts).
  */
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { Conversation } from './conversation'
 import type { ConversationItem } from './conversation'
 import { appendedTo } from './conversation-scroll'
 import { Message } from './message'
+import { routerDefaults } from '../router/defaults'
 
 afterEach(cleanup)
 
@@ -52,6 +53,39 @@ describe('Conversation', () => {
     })
     expect(ids[0]).toStartWith('ai-conversation-')
     expect(ids[1]).not.toBe(ids[0])
+  })
+
+  test('a given restoration name stands, and the router reset knows the scroller without it', () => {
+    const view = render(
+      <Conversation aria-label="Conversation" items={[turn(0)]} scrollRestorationId="chat-7">
+        {(m: Turn) => <Message from={m.from}>{m.text}</Message>}
+      </Conversation>,
+    )
+    const section = view.container.querySelector('section')!
+    expect(section.getAttribute('data-scroll-restoration-id')).toBe('chat-7')
+    expect(section.matches(routerDefaults().options.scrollToTopSelectors[0]!)).toBe(false)
+  })
+
+  test('appended user history does not move a reader scrolled up; a send is gone to', () => {
+    const sentHere = new Set(['m4'])
+    const chat = (items: readonly Turn[]) => (
+      <Conversation aria-label="Conversation" items={items} isSend={(m) => sentHere.has(m.id)}>
+        {(m: Turn) => <Message from={m.from}>{m.text}</Message>}
+      </Conversation>
+    )
+    const first = [turn(0), turn(1)]
+    const view = render(chat(first))
+    const section = view.container.querySelector('section')!
+    // No layout here: a tall thread in a short view is told to the scroller.
+    Object.defineProperty(section, 'scrollHeight', { value: 1000 })
+    Object.defineProperty(section, 'clientHeight', { value: 100 })
+    section.scrollTop = 200
+    fireEvent.scroll(section)
+
+    view.rerender(chat([...first, turn(2, 'user')]))
+    expect(section.scrollTop).toBe(200)
+    view.rerender(chat([...first, turn(2, 'user'), turn(4, 'user')]))
+    expect(section.scrollTop).not.toBe(200)
   })
 
   test('reads a new reply out once, when it is whole, and neither history nor the own message', () => {
