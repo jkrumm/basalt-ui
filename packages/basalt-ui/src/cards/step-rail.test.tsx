@@ -244,6 +244,78 @@ describe('StepRail', () => {
   })
 })
 
+describe('StepRail usual time and a step not yet started', () => {
+  const PLAN: readonly StepRailRow[] = [
+    { id: 'build', label: 'Build image', durationMs: 40_000, targetMs: 30_000, at: AT },
+    { id: 'probe', label: 'Probe', durationMs: 20_000, at: AT + 40_000, tone: 'bad' },
+    { id: 'roll', label: 'Roll out', durationMs: null },
+  ]
+  const part = (container: HTMLElement, id: string, slot: string): HTMLElement | null =>
+    container.querySelector(`[data-step-id="${id}"] [data-slot="step-rail-${slot}"]`)
+
+  test('marks the usual time and says it in the table', () => {
+    const { container } = draw({ steps: PLAN })
+    expect(part(container, 'build', 'target')?.style.getPropertyValue('--tick')).toBe('75%')
+    expect(part(container, 'probe', 'target')).toBeNull()
+    expect(container.querySelector('caption')?.textContent).toBe(
+      "Deploy steps. Bars are scaled to the longest step, 40.0 s. A mark on a bar is the step's usual time",
+    )
+    const cells = [...container.querySelectorAll('tr')].map((tr) =>
+      [...tr.children].map((c) => c.textContent),
+    )
+    expect(cells).toEqual([
+      ['Step', 'Duration', 'Usual time', 'Time'],
+      ['Build image', '40.0 s', '30.0 s', createFormat().time(AT)],
+      ['Probe (Failed)', '20.0 s', '', createFormat().time(AT + 40_000)],
+      ['Roll out', '', '', ''],
+    ])
+  })
+
+  test('a step without a time shows none and no bar, and holds the room of one', () => {
+    const { container } = draw({ steps: PLAN })
+    const row = container.querySelector('[data-step-id="roll"]')
+    expect(part(container, 'roll', 'time')).toBeNull()
+    expect(part(container, 'roll', 'bar')).toBeNull()
+    expect(row?.textContent).toBe('Roll out')
+    expect(part(container, 'roll', 'time-room')?.getAttribute('data-room')).toBe(
+      createFormat().time(AT),
+    )
+  })
+
+  test('a usual time without a duration draws the mark on an empty bar', () => {
+    const { container } = draw({
+      steps: [{ id: 'roll', label: 'Roll out', durationMs: null, targetMs: 18_000 }],
+    })
+    expect(part(container, 'roll', 'target')?.style.getPropertyValue('--tick')).toBe('100%')
+    expect(part(container, 'roll', 'fill')).toBeNull()
+    expect(part(container, 'roll', 'bar')?.textContent).toBe('')
+    expect(part(container, 'roll', 'time-room')).toBeNull()
+    expect(container.querySelector('caption')?.textContent).toContain(
+      'Bars are scaled to the longest usual time, 18.0 s',
+    )
+    expect(container.querySelectorAll('thead th')).toHaveLength(3)
+  })
+
+  test('the scale holds a usual time longer than every step', () => {
+    const { container } = draw({
+      steps: [{ id: 'a', label: 'A', durationMs: 10_000, targetMs: 40_000, at: AT }],
+    })
+    expect(widthOf(container, 'a')).toBe('25%')
+    expect(part(container, 'a', 'target')?.style.getPropertyValue('--tick')).toBe('100%')
+  })
+
+  test('a usual time that is not a positive number draws no mark', () => {
+    const { container } = draw({
+      steps: [
+        { id: 'a', label: 'A', durationMs: null, targetMs: 0, at: AT },
+        { id: 'b', label: 'B', durationMs: null, targetMs: Number.NaN, at: AT },
+      ],
+    })
+    expect(container.querySelector('[data-slot="step-rail-bar"]')).toBeNull()
+    expect(container.querySelectorAll('thead th')).toHaveLength(3)
+  })
+})
+
 describe('lists.stepDuration', () => {
   const f = createFormat({ locale: 'en' })
   const read = (ms: number): string => lists['lists.stepDuration'](f, ms)

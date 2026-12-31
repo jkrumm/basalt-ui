@@ -662,6 +662,17 @@
       "manual": true,
       "note": "an entry without a title is its body, printed whole, so EventListItem requires title or body; code that reads title from an item (an action's run, a label) now gets string | undefined",
       "verify": "tsc"
+    },
+    {
+      "id": "cards-steprail-at-optional",
+      "since": "next",
+      "kind": "manual",
+      "from": "basalt-ui/cards#StepRail.steps",
+      "to": "step.at is optional: guard undefined where the app reads a step's time back",
+      "profiles": ["parts", "app"],
+      "manual": true,
+      "note": "a step not yet started has no time, so code that reads at from a StepRailRow now gets Date | number | undefined",
+      "verify": "tsc"
     }
   ],
   "tokens": {
