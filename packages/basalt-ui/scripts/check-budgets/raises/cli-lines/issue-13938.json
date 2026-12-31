@@ -1,5 +1,0 @@
-{
-  "by": 10,
-  "reason": "init reads a --root typed in a workspace app as that app's directory, so a workspace app's stylesheet and generated files are wired in the app",
-  "repo": "basalt-ui"
-}
