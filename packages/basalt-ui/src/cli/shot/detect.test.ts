@@ -261,6 +261,24 @@ describe('detectFindings', () => {
     })
     expect(rules(ok)).toEqual([])
   })
+  test('craft-1/nested-radius-step: a child flush in the corner shares its parent’s radius', () => {
+    const at = (radius: number, flush?: true) => {
+      const nested = [
+        {
+          path: 'figure > figcaption',
+          radius,
+          padding: SIDES,
+          parent: null,
+          ...(flush && { flush }),
+        },
+      ]
+      return rules(metrics({ anchors: [anchor({ radius: 12, nested })] }))
+    }
+    expect(at(12, true)).toEqual([])
+    expect(at(11.5, true)).not.toContain('craft-1/nested-radius-step')
+    expect(at(10, true)).toContain('craft-1/nested-radius-step')
+    expect(at(12)).toEqual(['craft-1/nested-radius-step'])
+  })
   test('craft-1/nested-radius-step: a path-equal sibling is not the parent; the DOM index decides', () => {
     const sibling = { path: 'div.x', radius: 8, padding: SIDES, parent: null }
     const child = { path: 'div.x > div.y', radius: 8, padding: SIDES, parent: null }

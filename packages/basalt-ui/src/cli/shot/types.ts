@@ -120,6 +120,8 @@ export type Measurement = {
     radius: number | 'full'
     padding: Sides
     parent?: number | null
+    /** Its top-left corner lies on its parent's: an equal radius there is the same corner, not a missing step. */
+    flush?: true
     /** A control (button, field, select): held to the radius scale, never stepped against its parent. */
     control?: true
     /** A phone frame's body or screen: a picture of hardware, held to no radius step and stepped against nothing. */

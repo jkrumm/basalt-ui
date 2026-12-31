@@ -1,0 +1,5 @@
+{
+  "by": 13,
+  "reason": "shot measure marks a surface flush in its parent’s corner, so detect stops flagging the title bar of a code block on a content site",
+  "repo": "rollhook"
+}
