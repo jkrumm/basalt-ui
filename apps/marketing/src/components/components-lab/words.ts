@@ -75,6 +75,7 @@ export const AREA_PREVIEWS = {
     "SiteSection",
     "SiteSplit",
     "SiteStory",
+    "SiteDiagram",
     "SiteFacts",
     "SiteDataTable",
     "SiteForm",
