@@ -93,11 +93,9 @@ export type TabsProps<Value = string> = Omit<
  * Space activates (`activation="automatic"` selects on arrow focus), and the panel is linked by
  * `aria-controls`. Works with no provider and renders
  * no indicator script, so it is safe on a static page.
- * First load: a lazily imported `Tabs` row still adds to a Vite app's first load. Under `basalt()`
- * it adds about 6 kB gzip to an app that already loads a button and a status line, about 4.5 kB of
- * it from `basalt()`'s first-load chunk groups. Setting
- * `build.rolldownOptions.output.codeSplitting: true` drops the groups and leaves about 1 kB, but
- * the vendor chunks go too, and an app with many lazy routes then preloads many small files.
+ * First load: a lazily imported `Tabs` row still adds to a Vite app's first load, about 2 kB gzip
+ * under `basalt()` in an app that already loads a button and a status line. A bundler places a module
+ * whole, so what the row uses from a module already there ships with it.
  *
  * @useWhen the panels share one page and the reader switches between them in place
  * @neverWhen the choice changes the page (use InnerNav or a route), or it is a view switch of one figure (use Segmented)
