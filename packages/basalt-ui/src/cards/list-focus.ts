@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useFocusHandle } from '../core/focus-handle'
 import { releaseOf } from '../core/focus-release'
-import { NO_STORE, scopeOf, storeOf } from '../core/focus-store'
+import { NO_STORE, scopeOf, scrollRegionTo, storeOf } from '../core/focus-store'
 import type { FocusStore } from '../core/focus-store'
 import {
   heldBy,
@@ -255,6 +255,31 @@ function forwardMenuKey(event: KeyboardEvent<HTMLUListElement>, at: number | nul
   const { key, shiftKey } = event
   row.dispatchEvent(new globalThis.KeyboardEvent('keydown', { key, shiftKey, bubbles: true }))
   return true
+}
+
+/** Scrolls the list's own body to the first marked row when no marked row is wholly in it. */
+function revealMarked(list: HTMLElement): void {
+  const body = list.closest<HTMLElement>('[data-slot="list-scroll"]')
+  // Under the pointer the list holds still: its own rows set the focus, and would slide away.
+  if (body === null || body.matches(':hover')) return
+  const port = body.getBoundingClientRect()
+  const rows = [...list.querySelectorAll(':scope > li[data-focused]')]
+  const inSight = rows.some((row) => {
+    const box = row.getBoundingClientRect()
+    return box.top >= port.top && box.bottom <= port.bottom
+  })
+  if (!inSight) scrollRegionTo(body, rows.slice(0, 1))
+}
+
+/**
+ * The ref of a linked list's `<ul>`: whenever the focus marks its rows, a chart's pointer included,
+ * the list's body scrolls to one. It watches the mark itself, so it covers every kind of link.
+ */
+export function revealMarkedRows(list: HTMLElement | null): (() => void) | undefined {
+  if (list === null) return undefined
+  const observer = new MutationObserver(() => revealMarked(list))
+  observer.observe(list, { subtree: true, attributes: true, attributeFilter: ['data-focused'] })
+  return () => observer.disconnect()
 }
 
 /**
