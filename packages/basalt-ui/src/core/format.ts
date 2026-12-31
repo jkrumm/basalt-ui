@@ -388,6 +388,11 @@ function sharedFormat(locale: string | undefined, timeZone: string | undefined):
   return format
 }
 
+/** What a count chip draws: the number at the locale, `99+` above `max`. */
+export function countText(count: number, format: Format, max = 99): string {
+  return count > max ? `${format.number(max)}+` : format.number(count)
+}
+
 /**
  * The formatter for the current locale and time zone: the provider's `locale` and `timeZone` props,
  * else English and UTC. Built on first use, not when the provider mounts.

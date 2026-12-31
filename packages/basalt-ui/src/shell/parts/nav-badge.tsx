@@ -53,7 +53,7 @@ export function NavBadgeMark({
   }
   return (
     <span data-badge="count-text" className="flex gap-1.5 text-xs whitespace-nowrap tabular-nums">
-      <span className="font-medium text-brand">{format.number(badge.count)}</span>
+      <span className="font-medium text-brand">{format.number(badge.count)}</span>{' '}
       <span className="text-faint">{words}</span>
     </span>
   )

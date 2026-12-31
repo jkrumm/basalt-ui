@@ -37,6 +37,7 @@ function RowBody({ row }: { row: PhoneRow }): ReactElement {
         <Icon className="size-icon shrink-0 text-muted-foreground" aria-hidden="true" />
       )}
       <span className="min-w-0 flex-1 truncate">{row.label}</span>
+      {isLit(row.badge) && ' '}
       <RowBadge badge={row.badge} />
     </>
   )

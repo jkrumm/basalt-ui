@@ -42,6 +42,7 @@ function RowLink({ row }: { row: RailRow }): ReactElement {
   const body = (
     <>
       <span>{row.label}</span>
+      {badge !== undefined && ' '}
       {badge !== undefined && (
         <span aria-hidden="true" className="flex">
           <NavBadgeMark badge={badge} />

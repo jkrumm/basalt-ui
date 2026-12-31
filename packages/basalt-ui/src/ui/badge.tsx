@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority'
 import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps, ReactElement } from 'react'
 import { cn } from '../core/cn'
-import { useFormat } from '../core/format'
+import { countText, useFormat } from '../core/format'
 import type { Delta, IconComponent, Tone } from '../core/ports'
 import { useText } from '../core/messages/use-text'
 import { status } from '../core/messages/status'
@@ -167,7 +167,7 @@ export function CountBadge({
       data-slot="count-badge"
       className={cn(countBadgeVariants({ attention }), className)}
     >
-      {count > max ? `${format.number(max)}+` : format.number(count)}
+      {countText(count, format, max)}
     </span>
   )
 }
