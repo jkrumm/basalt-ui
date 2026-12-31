@@ -47,6 +47,7 @@ import {
   isTourLanguageCell,
 } from '../packages/basalt-ui/tests/quality/matrix/core'
 import { ENGLISH_LANGUAGES, TOUR_STOPS } from '../packages/basalt-ui/tests/quality/matrix/english'
+import { movesEveryAstroPart, TEST } from './astro-every-part'
 import { createImportGraph } from './import-graph'
 import type { ImportGraph } from './import-graph'
 
@@ -155,9 +156,6 @@ const isRoute = (file: string): boolean =>
         .some((part) => part.startsWith('__') || part.startsWith('-'))
     )
   })
-
-/** A test or test-only module: no page imports one, deleted or not. */
-const TEST = /\.(?:test|spec|cases|type-guard|type-test)\.[cm]?[jt]sx?$/
 
 /** What a matrix's pages reach. A page is a quality-matrix route or an Astro part id. */
 export interface PageModel {
@@ -363,11 +361,6 @@ const SITE: readonly string[] = [
   'apps/playground-astro/scripts/site-pages.ts',
 ]
 
-/** The package's source: a non-test file under it runs every Astro part (see `selectAstro`). */
-const PACKAGE_SRC = 'packages/basalt-ui/src'
-/** Every installed version is pinned here, so a dependency change always changes it: it runs every Astro part. */
-const LOCKFILE = 'bun.lock'
-
 /**
  * The Astro-matrix rule: a non-test file under the package's src or the lockfile runs every part (sheets load on every
  * page, dependencies ship inside the parts, and the graph does not bound the bytes either adds); a family's index selects the family, a record line its part, the matrix's own
@@ -378,14 +371,12 @@ export function selectAstro(
   input: SelectInput,
   families: ReadonlyMap<string, readonly string[]>,
 ): Selection {
-  const source = input.changed.find((file) => under(file, [PACKAGE_SRC]) && !TEST.test(file))
-  if (source !== undefined)
+  const unbounded = input.changed.find(movesEveryAstroPart)
+  if (unbounded !== undefined)
     return {
       mode: 'all',
-      reasons: [`${source}: a change under the package's src measures every part`],
+      reasons: [`${unbounded}: the lockfile and the package's src measure every part`],
     }
-  if (input.changed.includes(LOCKFILE))
-    return { mode: 'all', reasons: [`${LOCKFILE}: a dependency change measures every part`] }
   const selection = selectAstroParts(input, families)
   if (!input.changed.some((file) => under(file, SITE))) return selection
   if (selection.mode === 'all') return selection

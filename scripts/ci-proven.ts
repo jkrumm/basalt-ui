@@ -21,7 +21,9 @@
  * A commit that is no longer master's tip when it is judged, and that the tip contains, stands without jobs: the tip's
  * own push judges a tree that holds it (one verdict for the tip, not one per commit of a burst). Only on a green master:
  * on a red one it runs everything, because `make merge-guard` reads a jobless success as a green master. Not when all the
- * tip adds is notes (below): the tip then runs no suite, and nothing would judge this commit.
+ * tip adds is notes (below): the tip then runs no suite, and nothing would judge this commit. Nor when the push itself changes
+ * what every Astro part measures (scripts/astro-every-part.ts): the tip's push selects parts from its own range alone, so a
+ * burst of merges would measure them nowhere.
  *
  * Notes: on a green master a push of nothing but the release lead and plan rows (`isNote`) runs job `notes` alone, the checks
  * that read those files.
@@ -42,6 +44,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
+import { movesEveryAstroPart } from './astro-every-part.ts'
 import { listFullRuns, listProofRuns, listRuns, prove, testedCommit } from './release-proof.ts'
 import type { ProofInput } from './release-proof.ts'
 
@@ -264,6 +267,10 @@ const onlyNotes = (change: Change | null): boolean =>
   change.files.length > 0 &&
   change.files.every(isNote)
 
+/** Whether only a run of every Astro part measures the change; one that cannot be listed may be such a change. */
+const movesEveryPart = (change: Change | null): boolean =>
+  !change?.files || change.files.some(movesEveryAstroPart)
+
 /** How old the full run of the release commit's parent may be: 60 minutes at the release, and the release run after it. */
 const STAMP_AGE_MINUTES = 75
 
@@ -316,7 +323,8 @@ function standing({ ports, sha, before }: Push, master: MasterState): Verdict {
     if (inTip) {
       const later = ports.change(sha, tip)
       if (later === null) return full("what master's tip adds cannot be read")
-      if (!onlyNotes(later)) return { stands: true, tip }
+      if (!onlyNotes(later) && !movesEveryPart(ports.change(before, sha)))
+        return { stands: true, tip }
     }
   }
   const proof = provenBy({ ports, sha, before })
