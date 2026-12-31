@@ -16,6 +16,30 @@ describe('selectTauri', () => {
     expect(selectTauri(['README.md', file])).toEqual({ run: true, reason: `${file} changed` })
   })
 
+  test.each([
+    'packages/basalt-ui/src/testing/states.test.ts',
+    'packages/basalt-ui/src/cli/init/tauri.test.ts',
+    'packages/basalt-ui/agent/templates/site-layout.astro.tpl',
+    'packages/basalt-ui/agent/templates/AGENTS-block.site.md.tpl',
+  ])('%s skips the check', (file) => {
+    expect(selectTauri(['README.md', file])).toEqual({
+      run: false,
+      reason: 'nothing the scaffold check reads changed',
+    })
+  })
+
+  test('a test file beside a template that is written runs it', () => {
+    expect(
+      selectTauri([
+        'packages/basalt-ui/src/testing/states.test.ts',
+        'packages/basalt-ui/agent/templates/tauri/Cargo.toml.tpl',
+      ]),
+    ).toEqual({
+      run: true,
+      reason: 'packages/basalt-ui/agent/templates/tauri/Cargo.toml.tpl changed',
+    })
+  })
+
   test('a chart file skips it', () => {
     expect(selectTauri(['packages/basalt-ui/src/charts/lines.tsx']).run).toBe(false)
   })
