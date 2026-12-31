@@ -118,6 +118,26 @@ describe('route transition types', () => {
     }
   })
 
+  test('a Tauri window has a view transition on Chromium only', () => {
+    const win = globalThis as { window?: unknown }
+    const had = win.window
+    const agent = Object.getOwnPropertyDescriptor(navigator, 'userAgent')
+    win.window = { CSS: { supports: () => true }, __TAURI_INTERNALS__: {} }
+    const on = (userAgent: string) => {
+      Object.defineProperty(navigator, 'userAgent', { value: userAgent, configurable: true })
+      return routerDefaults().options.defaultViewTransition
+    }
+    try {
+      expect(on('AppleWebKit/605.1.15 (KHTML, like Gecko)')).toBe(false)
+      expect(on('AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0')).not.toBe(false)
+    } finally {
+      if (agent) Object.defineProperty(navigator, 'userAgent', agent)
+      else delete (navigator as { userAgent?: string }).userAgent
+      if (had === undefined) delete win.window
+      else win.window = had
+    }
+  })
+
   test('no view transition where the browser lacks type selectors', () => {
     const win = globalThis as { window?: unknown }
     const had = win.window

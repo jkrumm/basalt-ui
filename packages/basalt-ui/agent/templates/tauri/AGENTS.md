@@ -2,6 +2,12 @@
 
 Faults a browser test does not see, each one found in a real WKWebView app.
 
+## Route transitions
+
+A Tauri window on WebKit runs none (`routerDefaults` turns them off): WKWebView keeps the snapshots of every
+animated view transition, about 9 MiB per route change. Don't turn `defaultViewTransition` back on, and
+call no `startViewTransition` per screen.
+
 ## Arrival motion
 
 The starter has none: with one, graphics memory grew on every visit, also off `Element.animate`. Where the
