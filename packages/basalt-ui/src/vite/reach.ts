@@ -56,6 +56,9 @@ const blankComments = (text: string): string =>
     .replace(OPEN_BLOCK, (block) => block.replace(/[^\n]/g, ' '))
     .replace(OWN_LINE, (line) => ' '.repeat(line.length))
 
+// A name as the text it is: a `$` in `$tone` is not end of input.
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 // A brace list's entries, with the comments inside it dropped.
 const bindingsOf = (list: string) => bindings(list.replace(COMMENT, ''))
 
@@ -176,7 +179,7 @@ export function reachedModules(
     }
     // Not passed on by name: declared here, unless a star re-export holds it.
     const declared = new RegExp(
-      `\\bexport\\s+(?:default\\b|(?:declare\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${name}\\b)`,
+      `\\bexport\\s+(?:default\\b|(?:declare\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${escapeRegExp(name)}(?![\\w$]))`,
     )
     const declaredHere = [...code.matchAll(new RegExp(declared, 'g'))].some(
       ({ index }) => !commented(code, index),
