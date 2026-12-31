@@ -43,6 +43,10 @@ const files: Record<string, string> = {
   'dist/quoted/star.js': 'export const Real = 1;\n',
   'dist/accent/index.js': 'export * from "./star.js";\nexport const cafeñ = 1;\n',
   'dist/accent/star.js': 'export const cafe = 1;\n',
+  'dist/unicode/index.js':
+    'import Café from "../core/cn.js";\nimport * as Ñ from "../ui/menu.js";\nexport const Frame = 1;\n',
+  'dist/ascii/index.js':
+    'import Cafe from "../core/cn.js";\nimport * as N from "../ui/menu.js";\nexport const Frame = 1;\n',
 }
 for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -62,6 +66,18 @@ describe('statements', () => {
       "import type { BoxSlot } from 'basalt-ui'\nimport {\n  Facts, // the row\n  type Fact,\n  /* and */ Page as Frame,\n} from 'basalt-ui/page'\n"
     expect(statements(text).map(({ specifier, names }) => ({ specifier, names }))).toEqual([
       { specifier: 'basalt-ui/page', names: ['Facts', 'Page'] },
+    ])
+  })
+})
+
+describe('a non-ASCII name', () => {
+  it('reads a default or namespace import name as an identifier', () => {
+    const text =
+      "import café from 'basalt-ui/page'\nimport * as ñ from 'basalt-ui/page'\nimport naïve, * as ns from 'basalt-ui/page'\nimport type ß from 'basalt-ui/types'\n"
+    expect(statements(text).map(({ specifier, names }) => [specifier, names])).toEqual([
+      ['basalt-ui/page', ['default']],
+      ['basalt-ui/page', '*'],
+      ['basalt-ui/page', '*'],
     ])
   })
 })
@@ -261,6 +277,19 @@ describe('reachedModules', () => {
     expect(reached({ specifier: 'basalt-ui/tone', names: ['$tone'] })).toEqual([
       'tone/index.js',
       'tone/star.js',
+    ])
+  })
+
+  it('reaches the modules a non-ASCII default or namespace import runs, as an ASCII one does', () => {
+    expect(reached({ specifier: 'basalt-ui/unicode', names: '*' })).toEqual([
+      'core/cn.js',
+      'ui/menu.js',
+      'unicode/index.js',
+    ])
+    expect(reached({ specifier: 'basalt-ui/ascii', names: '*' })).toEqual([
+      'ascii/index.js',
+      'core/cn.js',
+      'ui/menu.js',
     ])
   })
 })
