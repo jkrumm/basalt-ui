@@ -322,6 +322,11 @@ function FramedArm<T>({
  * The data table: head, body and the phase arms of one `useDataTable` instance.
  * Context menu: rows, gallery cards and board cards list their record's actions and the standard
  * items; a header cell opens its column's menu; a view tab opens the view's menu or Open.
+ * First load: a lazily imported DataTable still grows your app's first load, by about 8 kB gzip in a Vite
+ * app whose first load already has a text field, and about 12 kB where it has a checkbox, a select and a
+ * menu trigger. A bundler places a module whole, so what the table uses from a UI SDK or `ui/*` module
+ * already there ships with it, and no chunk setting moves it. For static rows under a byte budget, use
+ * `ui/table`.
  *
  * Under a `Page` that mounts a `PageAside`, a row's `detail` opens in the aside with no wiring; pass
  * `detail` (a `DetailHost`) only to send it somewhere else. Outside a `Page` it opens a sheet.
