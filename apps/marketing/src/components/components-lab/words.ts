@@ -85,6 +85,10 @@ export const AREA_PREVIEWS = {
     "SiteTrace",
     "SiteAgentRun",
     "SiteTranscript",
+    "SiteDayBars",
+    "SiteDayBarsGroup",
+    "SiteTimeline",
+    "SiteIndex",
   ],
 } as const;
 
