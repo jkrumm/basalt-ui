@@ -63,7 +63,7 @@ export const rows: readonly RowDef[] = [
     id: 'shell-symbols',
     order: 460,
     label: 'public value symbols, ./shell (exact, src/shell/index.ts)',
-    ceiling: 9,
+    ceiling: 10,
     measure: shellSymbols,
   },
   {

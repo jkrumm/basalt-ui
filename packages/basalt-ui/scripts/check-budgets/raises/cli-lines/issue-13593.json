@@ -1,5 +1,0 @@
-{
-  "by": 43,
-  "reason": "init --tauri seeds the native menu (commands.ts, native-menu.ts, desktop.ts) and the main.tsx import",
-  "repo": "basalt-ui"
-}

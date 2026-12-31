@@ -1,5 +1,0 @@
-{
-  "by": 1,
-  "reason": "runMenuCommand runs a picked native menu item by the chord rules",
-  "repo": "basalt-ui"
-}

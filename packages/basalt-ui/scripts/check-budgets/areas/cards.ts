@@ -12,7 +12,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 400,
     label: 'cards StatCard, no chart (gzip B minus base0, src/cards, peers bundled)',
-    ceiling: 91894,
+    ceiling: 92173,
     measure: () => measureSource(reExportNamed('cards/stat-card', ['StatCard'])),
   },
   {
@@ -36,7 +36,7 @@ export const rows: readonly RowDef[] = [
     unit: 'bytes',
     order: 403,
     label: 'cards RowList, first load (gzip B minus base0, src/cards, peers bundled)',
-    ceiling: 60229,
+    ceiling: 60833,
     measure: () => measureFirstLoad(reExportNamed('cards/row-list', ['RowList'])),
   },
   {

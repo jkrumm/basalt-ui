@@ -1,5 +1,0 @@
-{
-  "by": 285,
-  "reason": "Button gains a quiet variant (a frame on hover and focus only), for the Console's per-row Undo; the cards that ship Button carry its classes.",
-  "repo": "software-factory"
-}
