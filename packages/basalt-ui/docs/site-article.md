@@ -12,13 +12,13 @@ slots: [article-action, article-breadcrumb, article-layout, article-related]
 
 The frame of an article or a docs page: title block, body in `Prose`, an optional table of
 contents and an optional section navigation. The layout keys on its own container: the TOC rail
-joins from 64rem, the section column from 80rem; below each, the same list sits in a native
+joins from 64rem, the section column from 80rem (a page with it keeps the rail's column even without contents, so its pages share one x); below each, the same list sits in a native
 `<details>` above the body. Each list is in the HTML once; a browser without `::details-content`
-keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. A
-code frame, and a block in the body with `data-wide` (`<div data-wide>` around a Markdown table in MDX), leave
-the reading measure: beside a TOC rail the body column is wider than the measure and they take all of it, so a
-line of 80 to 100 characters fits at 1440 and the text stays at the measure; without a rail they break out from 64rem,
-beside a section navigation too (from 80rem the navigation's column gives it the room).
+keeps the disclosure at every width. No script: a browser with `:target-current` marks the section being read. Beside
+a TOC rail or a section navigation the body column is wider than the reading measure: the text stays at the measure,
+and every code frame and table (also in a list, `Steps` or `SiteTabs`) takes the column, as does a
+callout or quote that holds one, so a
+line of 80 to 100 characters fits at 1440. With neither, a code frame and a block with `data-wide` break out from 64rem.
 An article can lead somewhere: `breadcrumb` over the title, `author` and `modified` under it, `action`
 after the first section and again under the body, and `related` posts before the footer. The first
 section ends at the second `h2` that nothing wraps, read from an Astro slot's HTML or from `h2`

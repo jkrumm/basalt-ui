@@ -38,6 +38,13 @@ describe('a', () => {
   })
 })
 
+describe('table', () => {
+  test('carries the hook SiteArticle and prose.css read', () => {
+    const { container } = render(<>{C('table')({})}</>)
+    expect(container.querySelector('table')?.parentElement?.dataset['slot']).toBe('markdown-table')
+  })
+})
+
 describe('Tabs', () => {
   test('opens the first tab when no defaultValue is given', () => {
     const Tab = mdxComponents['Tab']!

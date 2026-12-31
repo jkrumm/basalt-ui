@@ -71,7 +71,7 @@ function A({ href, children, ...rest }: ComponentProps<'a'>): ReactElement {
 /** A table that scrolls sideways inside its own box, so a wide one never widens the page. */
 function Table(props: ComponentProps<'table'>): ReactElement {
   return (
-    <div className={TABLE_SCROLLER}>
+    <div data-slot="markdown-table" className={TABLE_SCROLLER}>
       <table {...props} className={cn('m-0', props.className)} />
     </div>
   )
