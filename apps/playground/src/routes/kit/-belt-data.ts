@@ -35,11 +35,16 @@ const item = (n: number): BeltItem => ({
 export type Say = (message: MessageDescriptor) => string
 
 /** `counts` items at each station in turn; `stuck` names the item drawn amber. */
-function way(say: Say, counts: readonly number[], stuck?: number): BeltStation[] {
+function way(
+  say: Say,
+  counts: readonly number[],
+  { stuck, limit }: { stuck?: number; limit?: string } = {},
+): BeltStation[] {
   let n = 0
   return STATIONS.map(([id, label], at) => ({
     id,
     label: say(label),
+    outlined: id === limit,
     items: Array.from({ length: counts[at] ?? 0 }, () => {
       const next = item(n)
       n += 1
@@ -48,14 +53,22 @@ function way(say: Say, counts: readonly number[], stuck?: number): BeltStation[]
   }))
 }
 
+const waiting = (ready: number, blocked: number): BeltItem[] =>
+  Array.from({ length: ready + blocked }, (_, n) => ({
+    ...item(60 + n),
+    state: n < ready ? ('ready' as const) : ('blocked' as const),
+  }))
+
 type Queued = { ready: number; other: number; date: number; paused: number }
 
 const queued = (say: Say, { ready, other, date, paused }: Queued): BeltEnd => ({
   id: 'queued',
   label: say(msg`queued`),
   count: ready + other + date + paused,
+  // a mark a change while they can still be told apart
+  items: ready + other + date + paused > 40 ? [] : waiting(ready, other + date + paused),
   parts: [
-    { id: 'ready', label: say(msg`can start`), value: ready },
+    { id: 'ready', label: say(msg`can start`), value: ready, href: '#can-start' },
     { id: 'other', label: say(msg`another change`), value: other },
     { id: 'date', label: say(msg`a date`), value: date },
     { id: 'paused', label: say(msg`paused by you`), value: paused },
@@ -79,7 +92,7 @@ export const belts = (say: Say) => [
     id: 'busy',
     heading: say(msg`Fourteen at work, one stuck`),
     start: queued(say, BUSY),
-    stations: way(say, [7, 3, 1, 1, 1, 1], 8),
+    stations: way(say, [7, 3, 1, 1, 1, 1], { stuck: 8, limit: 'checking' }),
     end: shipped(say, 21, 38),
   },
   {
@@ -92,7 +105,7 @@ export const belts = (say: Say) => [
   {
     id: 'one',
     heading: say(msg`One at work`),
-    start: queued(say, { ready: 0, other: 14, date: 11, paused: 13 }),
+    start: { ...queued(say, { ready: 0, other: 14, date: 11, paused: 13 }), outlined: true },
     stations: way(say, [1]),
     end: shipped(say, 4, 2),
   },
@@ -100,7 +113,7 @@ export const belts = (say: Say) => [
     id: 'full',
     heading: say(msg`Sixty at work`),
     start: queued(say, BUSY),
-    stations: way(say, [28, 14, 8, 4, 4, 2], 30),
+    stations: way(say, [28, 14, 8, 4, 4, 2], { stuck: 30, limit: 'building' }),
     end: shipped(say, 21, 38),
   },
 ]
