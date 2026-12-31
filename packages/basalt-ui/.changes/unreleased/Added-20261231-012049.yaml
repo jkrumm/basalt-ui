@@ -1,5 +1,0 @@
-kind: Added
-body: The DTCG token export has a neutral status tint, `status.neutral-tint`, in light, dark and both increased-contrast contexts; it is the `selected` wash the neutral badge paints.
-time: 2026-12-31T01:20:49.497771691Z
-custom:
-    Issues: "13406"

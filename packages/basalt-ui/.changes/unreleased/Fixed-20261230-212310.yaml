@@ -1,5 +1,0 @@
-kind: Fixed
-body: A page bar whose filters fold into one Filter button is as high as that button, no longer 1 px higher.
-time: 2026-12-30T21:23:10.843225072Z
-custom:
-    Issues: "13082"

@@ -2,6 +2,30 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.88.0](https://github.com/jkrumm/basalt-ui/compare/v3.87.0...v3.88.0) (2026-12-31)
+Apps get a denser rail and a filmstrip with zoom arithmetic. A site can now publish an article signed by a company as the company's, not a person's.
+
+
+### Added
+
+* `AppShell denseRail`: the rail's destinations, favorites, search, settings and account rows are 28 px high by mouse instead of 32, and 44 px by touch, the phone's More rail included. The default does not change. <!-- upstream: 13511 -->
+* basalt-ui/photos now has PhotoStrip, a filmstrip that handles any number of photos by drawing only nearby thumbnails, and photo stage zoom arithmetic: createStageView, layoutFrames, wheelFactor and oneToOneScale. <!-- upstream: 13517 -->
+* A SiteHead author takes type 'Organization', so an article signed by a company or product is not published as a Person in its JSON-LD. <!-- upstream: 13411 -->
+* The platform map and its schema ship in the package, and the map names what a Swift app uses for each component: Apple's own control or a basalt-swift type. <!-- upstream: 13422 -->
+* basalt-ui/photos now has PhotoStage, an in-page viewer for one photo or two to four side by side: neighbours are decoded ahead so a step shows in the next frame, wheel, pinch, drag and click zoom to 1:1, and a photo that does not load offers a retry. <!-- upstream: 13563 -->
+* The DTCG token export has a neutral status tint, `status.neutral-tint`, in light, dark and both increased-contrast contexts; it is the `selected` wash the neutral badge paints. <!-- upstream: 13406 -->
+
+### Changed
+
+* `basalt-ui shot detect` now notes wordy pages at P2, never failing: a first window over its `words` limit (manifest, default 450), one text repeated down a list, and cut names in lists or the rail. It reports counts by severity instead of a score. <!-- upstream: 13297 -->
+* `init --tauri` writes a shell that refuses every command its capability does not grant, lets the overlay title bar drag, requires a signed version on updates and installs `@tauri-apps/api` for `invoke`. <!-- upstream: 13515 -->
+
+### Fixed
+
+* A page bar whose filters fold into one Filter button is as high as that button, no longer 1 px higher. <!-- upstream: 13082 -->
+* When a chart's pointer marks an out-of-sight row in a linked RowList, the list now scrolls its own body to it, not the page, and a list under the pointer holds still. <!-- upstream: 13403 -->
+* A fresh `init --tauri` app passes `cargo fmt -- --check`: the Tauri starter templates are rustfmt-clean. <!-- upstream: 13506 -->
+* The PageBar search field on a phone keeps 16 px below it under a page head, also when the page body sits in the app's own box. <!-- upstream: 13491 -->
 ## [3.87.0](https://github.com/jkrumm/basalt-ui/compare/v3.86.0...v3.87.0) (2026-12-30)
 An app can lay out a photo grid with the new `basalt-ui/photos` functions and open its empty, loading and failed screens from fixtures, without its backend. A new Tauri app now gets only the native commands it asks for.
 

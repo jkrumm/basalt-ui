@@ -1,5 +1,0 @@
-kind: Added
-body: A SiteHead author takes type 'Organization', so an article signed by a company or product is not published as a Person in its JSON-LD.
-time: 2026-12-31T01:06:51.737275+01:00
-custom:
-    Issues: "13411"
