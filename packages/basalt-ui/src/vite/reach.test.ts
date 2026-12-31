@@ -23,6 +23,17 @@ const files: Record<string, string> = {
   'dist/ui/sheet.js': 'export const Sheet = 1;\n',
   'dist/search/frame.astro': "import { open } from './open.js'\n",
   'dist/search/open.tsx': 'export const open = 1;\n',
+  'dist/commented/index.js':
+    'export * from "./star.js";\n// export const Ghost = 1;\n// export { Ghost };\n/* export { Ghost }; */\n/*\nexport { Ghost };\n*/\nconst Lazy = () => import("./heavy.js");\n',
+  'dist/commented/star.js': 'export const Real = 1;\n',
+  'dist/commented/heavy.js': 'export const Heavy = 1;\n',
+  'dist/strings/index.js':
+    'import { Foo } from "./foo.js";\nexport const SHEETS = "assets/*.css";\nexport { Foo };\n/** doc */\nexport const Bar = 1;\n',
+  'dist/strings/foo.js': 'export const Foo = 1;\n',
+  'dist/listing/index.js':
+    'import { Bar } from "./bar.js";\nexport * from "./star.js";\nexport {\n  // retired, Ghost\n  // see {x}\n  Keep, // see {x}\n  Bar,\n};\n',
+  'dist/listing/bar.js': 'export const Bar = 1;\n',
+  'dist/listing/star.js': 'export const Real = 1;\n',
 }
 for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -134,5 +145,19 @@ describe('reachedModules', () => {
 
   it('takes everything a namespace import reaches', () => {
     expect(reached({ specifier: 'basalt-ui/page', names: '*' })).toHaveLength(8)
+  })
+
+  it('reads a commented export in a barrel as no export, so the barrel does not run', () => {
+    expect(reached({ specifier: 'basalt-ui/commented', names: ['Ghost'] })).toEqual([
+      'commented/star.js',
+    ])
+  })
+
+  it('keeps a /* in a string from hiding the exports after it', () => {
+    expect(reached({ specifier: 'basalt-ui/strings', names: ['Foo'] })).toEqual(['strings/foo.js'])
+  })
+
+  it('reads no export from a comment inside a multi-line export list', () => {
+    expect(reached({ specifier: 'basalt-ui/listing', names: ['Bar'] })).toEqual(['listing/bar.js'])
   })
 })
