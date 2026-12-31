@@ -10,7 +10,7 @@
  */
 export const RELEASE_MS = 500
 
-/** The key a focus scope carries its store under (`core/focus-store` `FOCUS_STORE`, one registry symbol). */
+/** The key a focus scope carries its store under (`core/focus-seam` `FOCUS_STORE`, one registry symbol). */
 const STORE = Symbol.for('basalt.focusStore')
 
 type Release = (clear: () => void) => void

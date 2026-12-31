@@ -6,7 +6,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { FocusEvent, KeyboardEvent, PointerEvent } from 'react'
-import { NO_STORE, scopeOf, storeOf } from './focus-store'
+import { NO_STORE, scopeOf, storeOf } from './focus-seam'
 import type { FocusMarkProps } from './focus-store'
 import type { ListFocus } from './ports'
 

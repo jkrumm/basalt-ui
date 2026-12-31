@@ -1,0 +1,5 @@
+kind: Fixed
+body: A lazy chunk that calls useChartFocus no longer puts the focus store (about 2.5 kB gzip) in the first load of an app that shows a Meter.
+time: 2026-12-31T14:15:19.751566+01:00
+custom:
+    Issues: "13712"
