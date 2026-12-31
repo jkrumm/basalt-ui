@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Scaffolds `init --profile app --tauri` into a temp dir against the built package, adds a second route
-# with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then `cargo fmt --check`,
-# `cargo clippy`s and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium), a window check (size and place
+# with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then writes the crate's lockfile
+# once and runs `cargo fmt --check`, `clippy` and `test` for one runtime, both `--locked`, and `basalt-rust check`
+# (not under --workspace: there the root owns those files). wry also runs the seeded desktop spec (Chromium), a window check (size and place
 # restored the same on three starts) and memory-visits.sh, which open the app's window: a logged-in Mac. A second scaffold without --native, the default starter, gets
 # the rustfmt check, clippy and the Rust tests: with no command of its own, only permissions/default.toml closes
 # it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
@@ -232,14 +233,27 @@ window_run() {
   fi
 }
 
+# The basalt-config release init names in its todo, and the one that checks the templates.
+rust_standard="$(cd "$pkg" && bun -e "import { RUST_STANDARD } from './src/cli/init/tauri.ts'; console.log(RUST_STANDARD)")"
+
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
 # The crate of the scaffold in the current directory. It is rustfmt-clean as it ships: a template that drifts
 # from rustfmt fails here.
+# cargo runs in src-tauri/: it finds rust-toolchain.toml and .cargo/config.toml from the working directory, not from
+# the manifest. The lock is written once, and nothing after it may change it.
+lock_crate() { (cd src-tauri && cargo generate-lockfile); }
 check_crate() {
-  cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-  cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
-  cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+  (
+    cd src-tauri
+    cargo fmt -- --check
+    cargo clippy --locked --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
+    cargo test --locked ${flags[@]+"${flags[@]}"}
+  )
+  # A workspace above the app holds its own copy of the standard; init writes none there.
+  if [[ -z "$shape" ]]; then
+    (cd src-tauri && bunx --package "$rust_standard" basalt-rust check)
+  fi
 }
 # A command renamed in Rust fails the page's typecheck once the bindings are written again. It runs before
 # check_crate, and the sources go back with a new mtime, so cargo builds them again.
@@ -249,7 +263,7 @@ check_rename() {
   cp -R src-tauri/src src-tauri/build.rs src-tauri/capabilities src/lib/bindings.ts "$kept_src/"
   sed -i '' 's/keychain_get/keychain_read/g' src-tauri/src/keychain.rs src-tauri/src/lib.rs src-tauri/build.rs
   sed -i '' 's/allow-keychain-get/allow-keychain-read/' src-tauri/capabilities/default.json
-  UPDATE_BINDINGS=1 cargo test --manifest-path src-tauri/Cargo.toml --lib ${flags[@]+"${flags[@]}"} bindings
+  (cd src-tauri && UPDATE_BINDINGS=1 cargo test --locked --lib ${flags[@]+"${flags[@]}"} bindings)
   grep -q "keychainRead" src/lib/bindings.ts
   if out="$(bun x tsc -b 2>&1)"; then
     echo "tauri-scaffold-check: tsc passed although keychain_get is keychain_read now" >&2
@@ -268,11 +282,12 @@ check_rename() {
   echo "tauri-scaffold-check: a renamed command fails tsc"
 }
 if [[ "$part" != window ]]; then
+  lock_crate
   check_rename
   check_crate
   # The release overlay must compile too: its `plugins` values reach generate_context!.
-  TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
-    cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
+  (cd src-tauri && TAURI_CONFIG="$(cat tauri.release.conf.json)" \
+    cargo check --locked ${flags[@]+"${flags[@]}"})
 fi
 if [[ "$shape" == --workspace ]]; then
   meta="$(cargo metadata --no-deps --format-version 1 --manifest-path "$root/Cargo.toml")"
@@ -305,6 +320,7 @@ if [[ -z "$shape" && "$part" != window ]]; then
   # The probe calls a command the default shell does not have; its bindings have to typecheck on their own.
   rm src/native-probe.ts
   bun x tsc -b
+  lock_crate
   check_crate
   echo "tauri-scaffold-check: default starter ok, $((SECONDS - started)) s"
 fi

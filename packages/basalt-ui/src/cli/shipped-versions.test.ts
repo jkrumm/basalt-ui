@@ -26,6 +26,8 @@ import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'bun:test'
 
+import { versionGuardText } from '../../tests/cli/invariants/support'
+
 const PKG_ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 /** Every version CHANGELOG.md records, plus the one package.json currently declares. */
@@ -67,7 +69,7 @@ describe('shipped agent assets name only versions that exist', () => {
   it.each(SHIPPED.map((abs) => [relative(PKG_ROOT, abs), abs] as const))(
     '%s',
     (_rel, abs: string) => {
-      const unreleased = [...new Set(versionsIn(readFileSync(abs, 'utf8')))].filter(
+      const unreleased = [...new Set(versionsIn(versionGuardText(abs)))].filter(
         (v) => !RELEASED.has(v),
       )
       expect(unreleased).toEqual([])

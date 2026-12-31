@@ -166,7 +166,7 @@ describe('init --tauri in a Cargo workspace above the app', () => {
     expect((await runInit(DESKTOP, dir)).code).toBe(0)
     const crate = read(dir, CRATE_PATH + '/Cargo.toml')
     expect(crate).toContain('[workspace]')
-    expect(crate).not.toContain('[lints]')
+    expect(crate).toContain('[lints]\nworkspace = true')
   })
 
   it('inherits the lints of a workspace that declares them', async () => {
@@ -202,9 +202,8 @@ describe('init --tauri in a Cargo workspace above the app', () => {
       'a dotted key',
       '[workspace]\nmembers = []\n\n[workspace.lints]\nrust.unsafe_code = "forbid"\n',
     ],
-    ['a deny', '[workspace]\nmembers = []\n\n[workspace.lints.rust]\nunsafe_code = "deny"\n'],
   ] as const) {
-    it(`refuses share when the workspace sets unsafe_code to forbid or deny, as ${label}, before the shell is written`, async () => {
+    it(`refuses share when the workspace sets unsafe_code to forbid, as ${label}, before the shell is written`, async () => {
       const dir = workspace({ 'Cargo.toml': manifest })
       const before = snapshot(dir)
       const { code, log } = await runInit([...DESKTOP, '--native', 'share'], dir)
@@ -213,6 +212,25 @@ describe('init --tauri in a Cargo workspace above the app', () => {
       expect(snapshot(dir)).toEqual(before)
     })
   }
+
+  it('writes share under a deny, and leaves the root files and lint tables to the workspace', async () => {
+    const dir = workspace({
+      'Cargo.toml': '[workspace]\nmembers = []\n\n[workspace.lints.rust]\nunsafe_code = "deny"\n',
+    })
+    const { code, log } = await runInit(
+      [...DESKTOP, '--native', 'share'],
+      dir,
+      listing(CRATE_PATH + '/Cargo.toml'),
+    )
+    expect(code).toBe(0)
+    for (const path of ['clippy.toml', 'deny.toml', 'rust-toolchain.toml', '.cargo/config.toml']) {
+      expect(existsSync(join(dir, CRATE_PATH, path))).toBe(false)
+    }
+    const crate = read(dir, CRATE_PATH + '/Cargo.toml')
+    expect(crate).not.toMatch(/\[workspace[.\]]|\[profile/)
+    expect(log).toContain('basalt-rust write')
+    expect(log).toContain('unsafe-crates')
+  })
 
   it('fails when cargo metadata does not list the crate it was joined to', async () => {
     const dir = workspace({ 'Cargo.toml': '[workspace]\nmembers = ["apps/*"]\n' })
@@ -284,6 +302,31 @@ describe('init --tauri in a Cargo workspace above the app', () => {
 })
 
 describe('init --tauri', () => {
+  it('writes the shared Rust standard, its lint tables and exact versions only', async () => {
+    const dir = app()
+    expect((await runInit(NATIVE, dir)).code).toBe(0)
+    for (const path of ['clippy.toml', 'deny.toml', 'rust-toolchain.toml', '.cargo/config.toml']) {
+      expect(existsSync(join(dir, 'src-tauri', path))).toBe(true)
+    }
+    expect(read(dir, 'src-tauri/deny.toml')).toContain(
+      'allow-git = ["https://github.com/tauri-apps/plugins-workspace"]',
+    )
+    const cargo = read(dir, 'src-tauri/Cargo.toml')
+    for (const table of ['rust', 'clippy', 'cargo']) {
+      expect(cargo).toContain(`[workspace.lints.${table}]`)
+    }
+    expect(cargo).toContain('[lints]\nworkspace = true')
+    expect(cargo).toContain('unsafe-crates = ["desk-app"]')
+    expect(cargo).toContain('[profile.dev]\ndebug = "line-tables-only"')
+    // Every dependency, inline or in a table, names one version.
+    const versions = [...cargo.matchAll(/(?:^[\w-]+ = |\bversion = )"([^"]*)"/gm)]
+      .map((found) => found[1] ?? '')
+      // Not `edition = "2024"`.
+      .filter((value) => /^[\^~=]?\d+(\.|$)/.test(value) && value !== '2024')
+    expect(versions.length).toBeGreaterThan(15)
+    expect(versions.filter((value) => !/^(=\d+\.\d+\.\d+|0\.1\.0$)/.test(value))).toEqual([])
+  })
+
   it('writes src-tauri/, the CLI pin and the scripts', async () => {
     const dir = app()
     const { code, commands, log } = await runInit(ARGS, dir)
@@ -449,7 +492,9 @@ describe('init --tauri', () => {
     )
     const sources = readdirSync(join(dir, 'src-tauri/src')).map((file) => shipped(dir, file))
     const commands = sources.flatMap((source) => [
-      ...source.matchAll(/#\[tauri::command\]\s*(?:pub )?async fn (\w+)[^{]*?->\s*([^{]+?)\s*\{/g),
+      ...source.matchAll(
+        /#\[tauri::command\]\s*(?:pub(?:\(crate\))? )?async fn (\w+)[^{]*?->\s*([^{]+?)\s*\{/g,
+      ),
     ])
     // Every command is async and matched: none slips past the check as a sync one.
     expect(commands.length).toBe(sources.join('').split('#[tauri::command]').length - 1)
@@ -468,7 +513,11 @@ describe('init --tauri', () => {
     const dir = app()
     await runInit(ARGS, dir)
     expect(read(dir, 'src-tauri/src/error.rs')).toContain('pub code: ErrorCode,')
-    expect(read(dir, 'src/lib/bindings.ts')).toContain(
+    // Without the doc comment specta writes above each variant.
+    const bindings = read(dir, 'src/lib/bindings.ts')
+      .replace(/\/\*\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ')
+    expect(bindings).toContain(
       'export type ErrorCode = "invalid" | "not_found" | "panic" | "task" | "window" | "keychain" | "quicklook";',
     )
     expect(read(dir, 'src/lib/native.ts')).toContain('export async function call<T>')

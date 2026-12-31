@@ -3,7 +3,7 @@
 
 use tauri::{Runtime, plugin::TauriPlugin};
 
-pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
+pub(crate) fn plugin<R: Runtime>() -> TauriPlugin<R> {
     tauri_plugin_log::Builder::new()
         .level(log::LevelFilter::Info)
         .build()

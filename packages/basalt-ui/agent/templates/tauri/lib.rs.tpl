@@ -1,7 +1,10 @@
+//! The desktop shell: its plugins, its window and the commands the page calls.
+
 #[cfg(not(any(feature = "wry", feature = "cef")))]
 compile_error!("enable the `wry` or the `cef` feature");
 
-mod error;
+/// The error every command returns, and the wrappers that build it.
+pub mod error;
 mod log;
 mod window;
 __MODS__
@@ -27,6 +30,7 @@ const TOUR_STEP: &str = r#"(() => {
 /// `APP_TOUR=30` walks the routes that many times and prints visit 5 and the last one, then waits:
 /// `memory-visits.sh` reads the app's memory at both. Debug builds only.
 #[cfg(debug_assertions)]
+#[expect(clippy::print_stderr, reason = "memory-visits.sh reads these lines")]
 fn tour<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     use std::{thread, time::Duration};
     let Some(visits) = std::env::var("APP_TOUR")
@@ -45,8 +49,10 @@ fn tour<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
         for visit in 1..=visits {
             let before = route();
             if let Some(window) = app.get_webview_window("main") {
-                // A step that fails shows below, as a route that stayed.
-                let _ = window.eval(TOUR_STEP);
+                // A step that fails also shows below, as a route that stayed.
+                if let Err(error) = window.eval(TOUR_STEP) {
+                    ::log::warn!("tour: step not run: {error}");
+                }
             }
             thread::sleep(Duration::from_millis(500));
             if before.is_none() || route() == before {
@@ -84,10 +90,14 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
         if let Some(window) = app.get_webview_window("main") {
-            // Best effort: a window that is closing needs no focus.
-            let _ = window.unminimize();
-            let _ = window.show();
-            let _ = window.set_focus();
+            // A window that is closing needs no focus, so this is only logged.
+            if let Err(error) = window
+                .unminimize()
+                .and_then(|()| window.show())
+                .and_then(|()| window.set_focus())
+            {
+                ::log::warn!("single instance: window not focused: {error}");
+            }
         }
     }));
     // Second, so what the plugins after it log lands in the file.
@@ -114,10 +124,13 @@ pub fn run() {
         tour(app.handle().clone());
         Ok(())
     });
-    builder
+    let run = builder
         .invoke_handler(commands().invoke_handler())
-        .run(context)
-        .expect("error while running the Tauri application");
+        .run(context);
+    if let Err(error) = run {
+        // There is no app without the runtime; the panic hook logs this.
+        panic!("error while running the Tauri application: {error}");
+    }
 }
 
 #[cfg(test)]

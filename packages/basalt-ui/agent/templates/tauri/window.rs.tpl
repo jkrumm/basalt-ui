@@ -28,10 +28,10 @@ const REVEAL_AFTER: Duration = Duration::from_secs(3);
 
 /// What the window keeps between runs. Not whether it was visible: [`reveal`] decides that.
 #[cfg(desktop)]
-pub const KEPT: StateFlags = StateFlags::all().difference(StateFlags::VISIBLE);
+pub(crate) const KEPT: StateFlags = StateFlags::all().difference(StateFlags::VISIBLE);
 
 /// Builds the window labelled "main", restores its place while it is hidden and shows it once.
-pub fn open<R: Runtime>(app: &tauri::App<R>) -> tauri::Result<()> {
+pub(crate) fn open<R: Runtime>(app: &tauri::App<R>) -> tauri::Result<()> {
     let dev_url = app
         .config()
         .build
@@ -114,6 +114,7 @@ fn allowed(url: &Url, dev_url: Option<&Url>) -> bool {
 /// `APP_WINDOW_CHECK=set` moves and sizes the window, `=report` leaves it as restored; both print where it
 /// is and quit, so a script sees what the next start restores. Debug builds only.
 #[cfg(all(debug_assertions, desktop))]
+#[expect(clippy::print_stderr, reason = "the scaffold check reads these lines")]
 fn check<R: Runtime>(window: WebviewWindow<R>) {
     let Ok(mode) = std::env::var("APP_WINDOW_CHECK") else {
         return;

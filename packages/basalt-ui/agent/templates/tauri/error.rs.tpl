@@ -1,9 +1,6 @@
 //! The one error every command returns, so TypeScript gets `{ code, message }` and never a bare string.
 //! A panic becomes this error too: without that a panicking async command leaves its promise unanswered.
 
-// The shell's own commands use a part of these wrappers at most; the rest wait for yours.
-#![allow(dead_code)]
-
 use std::{
     any::Any,
     backtrace::{Backtrace, BacktraceStatus},
@@ -18,22 +15,33 @@ use std::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, specta::Type)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorCode {
+    /// An argument the command does not take.
     Invalid,
+    /// Nothing is at what was named.
     NotFound,
+    /// The command panicked.
     Panic,
+    /// The blocking task did not finish.
     Task,
+    /// The window or its thread refused.
     Window,
+    /// The keychain refused.
     Keychain,
+    /// Quick Look made no thumbnail.
     Quicklook,
 }
 
+/// What a command rejects with.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, specta::Type)]
 pub struct Error {
+    /// What TypeScript switches on.
     pub code: ErrorCode,
+    /// For a person or a log.
     pub message: String,
 }
 
 impl Error {
+    /// An error of one code, with the text of `message`.
     pub fn new(code: ErrorCode, message: impl ToString) -> Self {
         Self {
             code,
@@ -53,6 +61,10 @@ impl Error {
 
 /// Logs every panic to stderr and the log file, with a backtrace under `RUST_BACKTRACE=1`. A panic before
 /// the log plugin is set up reaches stderr only.
+#[expect(
+    clippy::print_stderr,
+    reason = "a panic before the log plugin is set up reaches stderr only"
+)]
 pub fn install_panic_hook() {
     std::panic::set_hook(Box::new(|info| {
         eprintln!("panic: {info}");

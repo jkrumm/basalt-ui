@@ -1,0 +1,5 @@
+kind: Changed
+body: The Tauri starter ships the basalt-config Rust standard (lints, clippy.toml, deny.toml, toolchain, cargo config) and pins its Rust dependencies exactly; an app with a src-tauri/ already keeps its own.
+time: 2026-12-31T21:17:54.125328+01:00
+custom:
+    Issues: "13910"

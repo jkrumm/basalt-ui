@@ -1,0 +1,5 @@
+{
+  "by": 33,
+  "reason": "init --tauri writes basalt-config's Rust standard files and lint tables, and leaves them to the root under a Cargo workspace",
+  "repo": "basalt-ui"
+}
