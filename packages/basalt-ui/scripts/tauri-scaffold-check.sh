@@ -26,7 +26,11 @@ pkg="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 work="$(mktemp -d)"
 if [[ -n "${KEEP:-}" ]]; then echo "tauri-scaffold-check: keeping $work"; else trap 'rm -rf "$work"' EXIT; fi
 # Kept between runs: a cold dependency build takes minutes and the CEF download is large.
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${TMPDIR:-/tmp}/basalt-tauri-check/$runtime}"
+kept="${TMPDIR:-/tmp}/basalt-tauri-check/$runtime"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$kept}"
+# Nothing here is debugged and only the generated crate changes between runs: debuginfo and incremental state are most of
+# what a kept target weighs.
+export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
 export CEF_PATH="${CEF_PATH:-$HOME/Library/Caches/tauri-cef}"
 
 (cd "$pkg" && bun run build >/dev/null)
@@ -97,6 +101,18 @@ lockf -s -t 0 9 || { echo "tauri-scaffold-check: waiting for another run to end"
 # A run that waited wrote its scaffold before the other one built, and every `app` crate has the same fingerprint:
 # cargo would take that build as fresh. Drop the app crate's artifacts; the dependencies stay.
 cargo clean --quiet --manifest-path src-tauri/Cargo.toml -p app
+
+# A new dependency or toolchain version leaves its artifacts beside the old ones: a kept directory over the limit is
+# cleared when the run ends, and the next one builds cold. A CARGO_TARGET_DIR of the caller's is never touched.
+limit_gib=5
+finish() {
+  if [[ -d "$kept" ]] && (($(du -sk "$kept" | cut -f1) > limit_gib * 1024 * 1024)); then
+    echo "tauri-scaffold-check: clearing $kept, over ${limit_gib} GiB" >&2
+    rm -rf "$kept"
+  fi
+  if [[ -z "${KEEP:-}" ]]; then rm -rf "$work"; fi
+}
+trap finish EXIT
 
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
