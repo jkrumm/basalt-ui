@@ -13,7 +13,7 @@ FROM ubuntu:24.04
 # The factory passes BUN: the version of package.json's `packageManager`.
 ARG BUN
 # Keep equal to .nvmrc; tests/step-image.test.ts fails when they differ.
-ARG NODE=24.11.1
+ARG NODE=24.24.0
 # Keep equal to package.json's playwright-core, which pins the headless shell's revision; the same test fails when they differ.
 ARG PLAYWRIGHT=1.65.1
 
