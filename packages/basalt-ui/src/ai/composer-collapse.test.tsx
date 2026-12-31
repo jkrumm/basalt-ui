@@ -71,9 +71,36 @@ describe('Composer — collapse', () => {
     fireEvent.pointerDown(elsewhere)
     fireEvent.focusIn(elsewhere)
     expect(folded()).toBe(false)
+    // By touch the focus a tap brings comes after `pointerup`.
     fireEvent.pointerUp(elsewhere)
     fireEvent.focusIn(elsewhere)
+    expect(folded()).toBe(false)
+    fireEvent.click(elsewhere)
     expect(folded()).toBe(true)
+  })
+
+  test('a key ends a press no click followed', () => {
+    const { box, folded, elsewhere } = setup()
+    fireEvent.focus(box)
+    fireEvent.pointerDown(elsewhere)
+    fireEvent.keyDown(elsewhere, { key: 'Tab' })
+    fireEvent.focusIn(elsewhere)
+    expect(folded()).toBe(true)
+  })
+
+  test('a press that gets no click ends at a mouse release or a context menu', () => {
+    for (const end of [
+      new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }),
+      new MouseEvent('contextmenu', { bubbles: true }),
+    ]) {
+      const { box, folded, elsewhere } = setup()
+      fireEvent.focus(box)
+      fireEvent.pointerDown(elsewhere)
+      fireEvent(elsewhere, end)
+      fireEvent.focusIn(elsewhere)
+      expect([end.type, folded()]).toEqual([end.type, true])
+      cleanup()
+    }
   })
 
   test('a chip or a draft opens it at rest; without collapse it is never folded', () => {

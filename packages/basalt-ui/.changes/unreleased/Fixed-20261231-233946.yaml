@@ -1,0 +1,5 @@
+kind: Fixed
+body: A tap on a button above a focused, empty collapsed Composer reaches that button on touch.
+time: 2026-12-31T23:39:46.050557+01:00
+custom:
+    Issues: "13976"

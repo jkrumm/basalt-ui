@@ -66,6 +66,16 @@ function Box({ state }: { state: 'rest' | 'running' | 'waiting' | 'files' }): Re
   )
 }
 
+/** A button over the resting box, as "Stop answering" is: it counts the taps that reach it. */
+function Tally(): ReactElement {
+  const [taps, setTaps] = useState(0)
+  return (
+    <button type="button" data-testid="above" onClick={() => setTaps((n) => n + 1)}>
+      Tapped {taps}
+    </button>
+  )
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <div className="flex h-dvh flex-col justify-end gap-4 bg-background p-3 text-foreground">
@@ -75,6 +85,7 @@ createRoot(document.getElementById('root')!).render(
       <Box state="running" />
       <Box state="waiting" />
       <Box state="files" />
+      <Tally />
       <Box state="rest" />
     </div>
   </StrictMode>,
