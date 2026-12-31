@@ -73,6 +73,9 @@ export function placesAgentFile(profile: Profile, stem: string): boolean {
   return profile === 'site' ? SITE_AGENT_SET.has(stem) : !SITE_ONLY.has(stem)
 }
 
+/** The rule keyed on the `src-tauri/` beside each code root. */
+const TAURI_RULE = 'basalt-tauri'
+
 /** The basalt lint ids the shipped preset of `profile` turns off: a placed rule never cites one. */
 export function offLintIds(pkgRoot: string, profile: Profile): Set<string> {
   const path = resolve(pkgRoot, `configs/oxlint-${profile}.json`)
@@ -164,6 +167,20 @@ function appBelow(manifest: Manifest): string | null {
 const withNote = (text: string, note: string): string =>
   text.replace(/^---\n[\s\S]*?\n---\n/, (front) => `${front}\n${note}\n`)
 
+/**
+ * The desktop shell's rule, keyed on `src-tauri/`: it sits beside an app's `src/`, and a root that is
+ * the app itself holds it. An app below the repo root is named, for the paths its bullets write.
+ */
+function tauriRule(text: string, roots: readonly string[]): string {
+  const apps = [...new Set(roots.map((r) => (posix.basename(r) === 'src' ? posix.dirname(r) : r)))]
+  const shells = apps.map((app) => posix.join(app, 'src-tauri')).toSorted()
+  const rule = renderRulePaths(text, shells)
+  const below = apps.filter((app) => app !== '.').toSorted()
+  if (below.length === 0) return rule
+  const named = below.map((app) => `\`${app}\``).join(', ')
+  return withNote(rule, `Paths in this rule are relative to the app directory: ${named}.`)
+}
+
 /** Where the paths of a skill's or subagent's text are, for a root session of a monorepo. */
 const rootInstallNote = (app: string): string =>
   `The app is \`${app}\`: \`DESIGN.md\` and \`docs/design/\` are relative to that directory; \`node_modules/\` and \`.basalt/\` are at the repo root, where \`basalt-ui\` runs (\`--dist ${app}/dist\`).`
@@ -193,10 +210,15 @@ export function renderManaged(
   const located = (text: string): string =>
     below === null ? text : withNote(text, rootInstallNote(below))
   /** The text a rule renders to: keyed on the roots that receive it, the site-off tags gone where every one is a site. */
-  const ruleText = (text: string, receivers: readonly [string, Profile][]): string => {
+  const ruleText = (
+    stem: string,
+    text: string,
+    receivers: readonly [string, Profile][],
+  ): string => {
     const roots = [...new Set(receivers.map(([root]) => placed(root)))].toSorted()
     const site = receivers.every(([, profile]) => profile === 'site')
-    return renderRulePaths(site ? withoutOffTags(text, siteOff) : text, roots)
+    const body = site ? withoutOffTags(text, siteOff) : text
+    return stem === TAURI_RULE ? tauriRule(body, roots) : renderRulePaths(body, roots)
   }
   type Kind = 'rules' | 'skills' | 'agents'
   const place = (from: string, kind: Kind, nested: boolean): Unit[] =>
@@ -233,7 +255,7 @@ export function renderManaged(
             path: `${dir}/${rel}`,
             content:
               kind === 'rules'
-                ? ruleText(text, receivers)
+                ? ruleText(stem, text, receivers)
                 : portable(rel.endsWith('/SKILL.md') ? located(text) : text),
             source,
           }
@@ -242,7 +264,7 @@ export function renderManaged(
         const rules = kind === 'rules'
         const renamed = [siblingName(head.replace(/\.md$/, ''), sibling.prefix), ...tail].join('/')
         const content = rules
-          ? ruleText(text, receivers)
+          ? ruleText(stem, text, receivers)
           : tail.join('/') === 'SKILL.md'
             ? siblingText(text, sibling, skillNames(pkgRoot), true)
             : renameRefs(text, sibling.prefix, skillNames(pkgRoot))

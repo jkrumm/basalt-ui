@@ -58,7 +58,7 @@ for f in \
   src/index.ts \
   configs/oxlint-app.json configs/oxlint-parts.json configs/oxlint-bridge.json configs/oxlint-site.json configs/tsconfig.base.json configs/tsconfig.react-app.json \
   agent/rules/basalt-tokens.md agent/rules/basalt-ui.md agent/rules/basalt-page.md \
-  agent/rules/basalt-state.md agent/rules/basalt-charts.md agent/rules/basalt-site.md \
+  agent/rules/basalt-state.md agent/rules/basalt-charts.md agent/rules/basalt-site.md agent/rules/basalt-tauri.md \
   agent/templates/DESIGN.md.tpl agent/templates/AGENTS-block.md.tpl \
   agent/templates/AGENTS-block.tokens.md.tpl agent/templates/AGENTS-block.site.md.tpl \
   agent/templates/site-layout.astro.tpl agent/templates/site-index.astro.tpl agent/templates/main.tpl \
@@ -70,7 +70,7 @@ for f in \
   agent/templates/tauri/error.rs.tpl agent/templates/tauri/keychain.rs.tpl agent/templates/tauri/quicklook.rs.tpl \
   agent/templates/tauri/share.rs.tpl agent/templates/tauri/tauri.release.conf.json.tpl \
   agent/templates/tauri/tauri.conf.json.tpl agent/templates/tauri/tauri.cef.conf.json.tpl agent/templates/tauri/entitlements.plist.tpl \
-  agent/templates/tauri/capability.json.tpl agent/templates/tauri/gitignore.tpl agent/templates/tauri/README.md.tpl agent/templates/tauri/icon.png agent/templates/tauri/AGENTS.md agent/templates/tauri/e2e-tauri.spec.ts.tpl agent/templates/tauri/memory-visits.sh agent/templates/tauri/lab-states.ts.tpl agent/templates/tauri/lab-run.ts.tpl agent/templates/tauri/lab.mk.tpl agent/templates/tauri/lab-gitignore.tpl \
+  agent/templates/tauri/capability.json.tpl agent/templates/tauri/gitignore.tpl agent/templates/tauri/README.md.tpl agent/templates/tauri/icon.png agent/templates/tauri/e2e-tauri.spec.ts.tpl agent/templates/tauri/memory-visits.sh agent/templates/tauri/lab-states.ts.tpl agent/templates/tauri/lab-run.ts.tpl agent/templates/tauri/lab.mk.tpl agent/templates/tauri/lab-gitignore.tpl \
   agent/templates/i18n.ts.tpl agent/templates/localized-provider.tsx.tpl agent/templates/lingui.config.ts.tpl agent/templates/po.d.ts.tpl agent/templates/seed-messages.json \
   agent/skills/basalt-app/SKILL.md agent/skills/basalt-charts/SKILL.md \
   agent/skills/basalt-design/SKILL.md agent/skills/basalt-site/SKILL.md agent/skills/basalt-landing/SKILL.md \
@@ -84,11 +84,11 @@ for f in src/index.css tailwind.config.js MAINTAINING.md \
   agent/rules/basalt-router.md agent/rules/basalt-app.md agent/rules/basalt-query.md \
   dist/shell/app-sidebar.module.css.d.js dist/shell/app-mobile-nav.module.css.d.js \
   dist/shell/app-header.module.css.d.js; do forbid "$f"; done
-# The shipped rules are exactly the five app rules and the site rule (v3): any other file under
+# The shipped rules are exactly the five app rules, the site rule and the Tauri rule (v3): any other file under
 # agent/rules/ is a retired rule left in a stale worktree, which `sync` would place into consumers.
 if grep -E '^package/agent/rules/' "$LISTFILE" |
-  grep -vE '^package/agent/rules/basalt-(tokens|ui|page|state|charts|site)\.md$'; then
-  echo "FORBIDDEN in tarball: agent/rules/ holds a file outside the six shipped rules"
+  grep -vE '^package/agent/rules/basalt-(tokens|ui|page|state|charts|site|tauri)\.md$'; then
+  echo "FORBIDDEN in tarball: agent/rules/ holds a file outside the seven shipped rules"
   exit 1
 fi
 # forbid() above is an exact-string match, so the test-artifact patterns need their own regex

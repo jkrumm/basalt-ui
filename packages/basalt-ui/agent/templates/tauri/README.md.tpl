@@ -31,7 +31,7 @@ To add a command to the menu bar, name its id under a menu in `src/desktop.ts`, 
 
 ## Checks
 
-`AGENTS.md` holds the rules a browser test cannot see. `e2e/tauri.spec.ts` runs with the app's Playwright
+The `basalt-tauri` rule, which `basalt-ui sync` keeps current, holds what a browser test cannot see. `e2e/tauri.spec.ts` runs with the app's Playwright
 tests; `bash src-tauri/memory-visits.sh` measures the real app's memory over route visits.
 
 Screen states: `make state S=<name>` opens one from `lab/states/` with no backend, and `make ui-states` runs every one into `lab/out/index.html`.

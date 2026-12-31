@@ -44,7 +44,6 @@ const FILES: readonly (readonly [template: string, path: string])[] = [
   ['gitignore.tpl', '.gitignore'],
   ['README.md.tpl', 'README.md'],
   ['icon.png', 'icons/icon.png'],
-  ['AGENTS.md', 'AGENTS.md'],
   ['memory-visits.sh', 'memory-visits.sh'],
   ['tauri.conf.json.tpl', 'tauri.conf.json'],
   ['Cargo.toml.tpl', 'Cargo.toml'],
@@ -292,10 +291,14 @@ function membership(manifest: string, path: string): Membership {
 
 type Workspace = { dir: string; manifest: string }
 
-/** The nearest Cargo workspace from the app's directory up to the repo root, the app's own directory included. */
-function workspaceAbove(appDir: string): Workspace | null {
-  const top = findRepoRoot(appDir)
-  if (!existsSync(join(top, '.git'))) return null
+/**
+ * The nearest Cargo workspace from the app's directory up to the repo root, the app's own directory
+ * included. Without git there is none to find, unless the caller names where to stop.
+ */
+export function workspaceAbove(appDir: string, stop?: string): Workspace | null {
+  const repo = findRepoRoot(appDir)
+  const top = existsSync(join(repo, '.git')) ? repo : stop
+  if (top === undefined) return null
   for (let at = appDir; ; at = dirname(at)) {
     const manifest = readIfExists(join(at, 'Cargo.toml'))
     if (manifest !== null && table(manifest, 'workspace') !== null) return { dir: at, manifest }

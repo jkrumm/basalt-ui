@@ -281,7 +281,6 @@ describe('init --tauri', () => {
       'capabilities/default.json',
       'icons/icon.png',
       '.gitignore',
-      'AGENTS.md',
       'memory-visits.sh',
     ]) {
       expect(existsSync(join(dir, 'src-tauri', path))).toBe(true)
@@ -351,9 +350,11 @@ describe('init --tauri', () => {
   it('seeds the rules, the desktop spec and the memory script, and keeps a spec the app has', async () => {
     const dir = app()
     await runInit(ARGS, dir)
-    const rules = read(dir, 'src-tauri/AGENTS.md')
+    const rules = read(dir, '.claude/rules/basalt-tauri.md')
+    expect(rules).toContain("  - 'src-tauri/**'\n")
     expect(rules).toContain('Element.animate')
     expect(rules).toContain('onUpdate')
+    expect(existsSync(join(dir, 'src-tauri/AGENTS.md'))).toBe(false)
     const spec = read(dir, 'e2e/tauri.spec.ts')
     for (const check of ['focusReturns', 'reachableAt', 'visitsDoNotGrow', 'Element.animate']) {
       expect(spec).toContain(check)

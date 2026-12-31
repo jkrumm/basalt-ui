@@ -48,7 +48,7 @@ describe('checkCoverage', () => {
   it('holds every shipped agent-layer file inside its budget, and the layer inside the total', () => {
     // Assertion 10, read off the real layer rather than a fixture: the budgets ARE the doctrine, so
     // the interesting failure is a shipped file growing past one, not a synthetic file doing it.
-    expect(SHIPPED_RULES).toHaveLength(5)
+    expect(SHIPPED_RULES).toHaveLength(6)
     for (const [rel, budget] of Object.entries(AGENT_LINE_BUDGETS)) {
       expect(lines(rel)).toBeLessThanOrEqual(budget)
     }
@@ -66,7 +66,7 @@ describe('checkCoverage', () => {
     expect(layer).toBeLessThanOrEqual(AGENT_LAYER_TOTAL_BUDGET)
   })
 
-  it('totals the five rule files at most RULES_TOTAL_BUDGET lines', () => {
+  it('totals the six rule files at most RULES_TOTAL_BUDGET lines', () => {
     const total = SHIPPED_RULES.reduce((sum, rule) => sum + lines(`agent/rules/${rule}.md`), 0)
     expect(total).toBeLessThanOrEqual(RULES_TOTAL_BUDGET)
   })

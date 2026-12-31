@@ -1,0 +1,5 @@
+kind: Added
+body: '`basalt-ui sync` places a `basalt-tauri` rule with the desktop shell''s law and keeps it current, in place of the once-seeded `src-tauri/AGENTS.md`. `doctor` warns on a `tauri` or `@tauri-apps` pin older than the shipped one.'
+time: 2026-12-31T15:14:47.387434567Z
+custom:
+    Issues: "13814"
