@@ -146,6 +146,21 @@ describe('init --tauri in a Cargo workspace above the app', () => {
     expect(crate).not.toContain('[lints]')
   })
 
+  it('reads --root src typed in the app as that app, so its shell files are wired and fenced', async () => {
+    const dir = workspace({})
+    put(dir, 'apps/desktop/src/main.tsx', '')
+    const { code } = await runInit(
+      ['--profile', 'app', '--root', 'src', '--tauri'],
+      join(dir, 'apps/desktop'),
+    )
+    expect(code).toBe(0)
+    expect(existsSync(join(dir, 'apps/desktop/src/tokens.css'))).toBe(true)
+    expect(existsSync(join(dir, 'src'))).toBe(false)
+    for (const config of ['.oxfmtrc.json', '.oxlintrc.json']) {
+      expect(read(dir, config)).toContain('"apps/desktop/src/lib/bindings.ts"')
+    }
+  })
+
   it('gives the crate its own workspace when no Cargo workspace sits above the app', async () => {
     const dir = workspace({})
     expect((await runInit(DESKTOP, dir)).code).toBe(0)
