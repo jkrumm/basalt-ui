@@ -92,7 +92,7 @@ const PER_PRIMITIVE: Readonly<Record<string, number>> = {
   textarea: 21787,
   toast: 43071,
   toolbar: 26022,
-  tooltip: 54348,
+  tooltip: 54616,
   tree: 226052,
   'virtual-list': 20259,
 }

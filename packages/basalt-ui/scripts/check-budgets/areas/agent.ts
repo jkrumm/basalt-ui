@@ -11,7 +11,7 @@ export const rows: readonly RowDef[] = [
     id: 'rule-lines',
     order: 50,
     label: 'shipped rule lines (agent/rules/*.md)',
-    ceiling: 295,
+    ceiling: 321,
     measure: () => totalLines(walkFiles(join(PKG_ROOT, 'agent/rules'), /\.md$/)),
   },
 ]

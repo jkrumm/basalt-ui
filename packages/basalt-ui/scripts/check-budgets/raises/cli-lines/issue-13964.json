@@ -1,5 +1,0 @@
-{
-  "by": 20,
-  "reason": "init deletes create-vite's untouched lint config between a declared root and the install root, so a workspace app keeps the guard on",
-  "repo": "basalt-ui"
-}
