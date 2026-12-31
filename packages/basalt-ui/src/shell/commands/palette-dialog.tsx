@@ -62,6 +62,9 @@ const LazyPaletteSheet = lazy(async () => ({
 
 const NO_SOURCES: readonly PaletteSource[] = []
 
+/** The keys a menu takes, which the field gives up while one is on its way. */
+const MENU_KEYS = /^(Arrow(Up|Down|Left|Right)|Enter)$/
+
 /** The search field: the first focus of every opening (the dialog's own default is its Close button). */
 function focusSearch(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-slot="command-palette"] input')
@@ -199,6 +202,12 @@ export function CommandPaletteView({
     },
   })
 
+  // The view outlives a closing, and a menu asked for in it must not hold the next opening's keys.
+  const closeMenu = menu.close
+  useIsomorphicLayoutEffect(() => {
+    if (!open) closeMenu()
+  }, [open, closeMenu])
+
   const onKeyDownCapture = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
     // The field's keys only: the row menu's bubble through here too.
     const field = event.target
@@ -208,6 +217,8 @@ export function CommandPaletteView({
       event.preventDefault()
       event.stopPropagation()
     }
+    // A row menu asked for and still loading leaves focus here: a key meant for it moves or runs no row.
+    if (menu.trigger['data-open'] !== undefined && MENU_KEYS.test(event.key)) return take()
     // Mod+Enter runs the first action of the highlighted result, before UI SDK reads it as a choice.
     if (event.key === 'Enter' && (isApplePlatform() ? event.metaKey : event.ctrlKey)) {
       const action = records.get(value)?.row.actions?.[0]

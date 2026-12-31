@@ -1,0 +1,5 @@
+kind: Fixed
+body: In the command palette, arrows and Enter no longer move or open a row while the row menu asked for with Shift+F10 is still loading.
+time: 2026-12-31T07:05:20.16398+01:00
+custom:
+    Issues: "13659"

@@ -3,7 +3,7 @@
  * Shift+F10 or the context-menu key on it open its actions and the standard items. The popup loads
  * on the first intent, so a part with no open costs a few handlers.
  */
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ComponentType, ReactElement, ReactNode, TouchEvent } from 'react'
 import { anchorOf, useContextTrigger } from './context-trigger'
 import type { ContextHit, ContextPoint, ContextTriggerProps } from './context-trigger'
@@ -100,6 +100,8 @@ export function useObjectMenu({ enabled, groups, chords, lead, chunk }: ObjectMe
   popup: ReactNode
   /** Opens the menu of an element focus never reaches (a row of a list driven from its field). */
   openOn: (host: Element) => void
+  /** Closes it, for a part whose own surface closed under a menu still on its way. */
+  close: () => void
 } {
   const { Popup, load } = useObjectMenuPopup(chunk)
   const [state, setState] = useState<{
@@ -115,10 +117,12 @@ export function useObjectMenu({ enabled, groups, chords, lead, chunk }: ObjectMe
     setState({ at, groups: next, container: popupHostFor(hit.host) })
     setOpen(true)
   }
+  const close = useCallback(() => setOpen(false), [])
   const props = useContextTrigger({ disabled: !enabled, onOpen: openAt })
   const anchor = usePointAnchor(state?.at ?? null)
   return {
     openOn: (host) => openAt(anchorOf(host), { target: host, host }),
+    close,
     trigger: {
       ...props,
       onTouchStart: (event: TouchEvent) => {
