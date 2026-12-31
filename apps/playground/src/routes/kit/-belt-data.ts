@@ -115,8 +115,8 @@ export const MACHINES = [
 /** The changes listed under the belt, to show one hover lighting both. */
 export const LISTED = [item(0), item(1), item(7)]
 
-/** The five kinds of a mark, side by side. */
-export const KINDS = (['shipped', 'working', 'ready', 'blocked', 'stuck'] as const).map(
+/** The six kinds of a mark, side by side. */
+export const KINDS = (['shipped', 'working', 'ready', 'blocked', 'stuck', 'asks'] as const).map(
   (state) => ({
     id: `kind-${state}`,
     state,
@@ -124,7 +124,7 @@ export const KINDS = (['shipped', 'working', 'ready', 'blocked', 'stuck'] as con
 )
 
 export const BELT_WORDS = {
-  kinds: msg`The five kinds`,
+  kinds: msg`The six kinds`,
   example: msg`Example change`,
   way: msg`Changes on their way`,
   machines: msg`Machines`,

@@ -187,10 +187,6 @@ msgstr "Recently opened accounts"
 msgid "Insights"
 msgstr "Insights"
 
-#: src/routes/kit/-belt-data.ts
-msgid "The five kinds"
-msgstr "The five kinds"
-
 #: src/routes/kit/question.tsx
 msgid "When the 12 hours are over"
 msgstr "When the 12 hours are over"
@@ -580,6 +576,10 @@ msgstr "Order of work"
 #: src/routes/kit/projects.tsx
 msgid "Now"
 msgstr "Now"
+
+#: src/routes/kit/-belt-data.ts
+msgid "The six kinds"
+msgstr "The six kinds"
 
 #: src/routes/kit/prospects.tsx
 msgid "Size"

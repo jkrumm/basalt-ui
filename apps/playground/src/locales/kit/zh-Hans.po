@@ -187,10 +187,6 @@ msgstr "最近打开的账户"
 msgid "Insights"
 msgstr "洞察"
 
-#: src/routes/kit/-belt-data.ts
-msgid "The five kinds"
-msgstr "五种类型"
-
 #: src/routes/kit/question.tsx
 msgid "When the 12 hours are over"
 msgstr "12 小时到期后"
@@ -580,6 +576,10 @@ msgstr "工作顺序"
 #: src/routes/kit/projects.tsx
 msgid "Now"
 msgstr "当前"
+
+#: src/routes/kit/-belt-data.ts
+msgid "The six kinds"
+msgstr "六种类型"
 
 #: src/routes/kit/prospects.tsx
 msgid "Size"
