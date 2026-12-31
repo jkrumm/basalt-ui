@@ -147,6 +147,48 @@ const SCRIPTS: Readonly<Record<string, string>> = {
   'tauri:build:cef': `tauri build ${CEF}`,
 }
 
+/** `src/commands.ts`, the native menu built from it and `desktop.ts`, which `main.tsx` imports. */
+function placeMenu(ctx: Ctx, app: { rel: string; dir: string }): void {
+  const source = (name: string): string =>
+    readFileSync(resolve(ctx.pkgRoot, TEMPLATES, `${name}.tpl`), 'utf8')
+  const seed = (name: string, text: string): void => {
+    const target = resolve(app.dir, 'src', name)
+    if (existsSync(target)) return
+    mkdirSync(resolve(target, '..'), { recursive: true })
+    writeFileSync(target, text)
+    say(`wrote ${join(app.rel, 'src', name)}`)
+  }
+  const commands = resolve(app.dir, 'src/commands.ts')
+  const kept = existsSync(commands)
+  if (kept && !/export const COMMANDS\b/.test(readFileSync(commands, 'utf8'))) {
+    return void ctx.todo.push(
+      `for the native menu, export COMMANDS (defineCommands) from ${join(app.rel, 'src/commands.ts')}, then run init again with no src-tauri/`,
+    )
+  }
+  seed('commands.ts', source('commands.ts'))
+  seed('native-menu.ts', source('native-menu.ts'))
+  // The app's own commands are not guessed at: its menu starts with the system menus alone.
+  seed(
+    'desktop.ts',
+    source('desktop.ts').replace('__MENUS__', kept ? '{}' : "{ View: ['app.reload'] }"),
+  )
+
+  const main = resolve(app.dir, 'src/main.tsx')
+  const text = existsSync(main) ? readFileSync(main, 'utf8') : ''
+  // Named apart from `import`: `fix-esm-extensions` reads a quoted relative import in dist as ours.
+  const specifier = './desktop'
+  const line = `import '${specifier}'`
+  if (text.includes(line)) return
+  const css = /^import ['"]\.\/index\.css['"];?$/m.exec(text)
+  if (css === null) {
+    return void ctx.todo.push(
+      `add \`${line}\` to ${join(app.rel, 'src/main.tsx')}: it installs the native menu`,
+    )
+  }
+  const at = css.index + css[0].length
+  writeFileSync(main, `${text.slice(0, at)}\n${line}${text.slice(at)}`)
+}
+
 /** A crate name, product name and bundle identifier part: lowercase, digits and hyphens, a letter first. */
 function slug(name: string): string {
   const clean = name
@@ -448,6 +490,7 @@ export function placeTauri(ctx: Ctx): void {
       `add the targets \`state\` (${run} lab/run.ts state $(S)) and \`ui-states\` (${run} lab/run.ts all) to ${join(app.rel, 'Makefile')}`,
     )
   } else writeFileSync(make, fill('lab.mk.tpl'))
+  placeMenu(ctx, app)
   renameSync(staging, dir)
   say(`${rel}: the Tauri 3 desktop shell (wry; CEF with the :cef scripts)`)
   if (plan !== null) joinWorkspace(ctx, app.dir, plan)

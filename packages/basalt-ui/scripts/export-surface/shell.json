@@ -3,6 +3,7 @@
   "CommandPalette",
   "Marked",
   "defineCommands",
+  "runMenuCommand",
   "toMenuTemplate",
   "undoCommands",
   "useHotkey",

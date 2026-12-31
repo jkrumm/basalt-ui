@@ -9,6 +9,11 @@ The frontend is the app beside this directory: the Vite dev server on port 5173 
 
 Needs Rust (rustup); CEF also needs `cmake` and `ninja`, and downloads Chromium on its first build.
 
+## Menu
+
+To add a command to the menu bar, name its id under a menu in `src/desktop.ts`, which builds the bar from
+`src/commands.ts` via `src/native-menu.ts`. A picked item runs by the same rule as its chord.
+
 ## Checks
 
 `AGENTS.md` holds the rules a browser test cannot see. `e2e/tauri.spec.ts` runs with the app's Playwright

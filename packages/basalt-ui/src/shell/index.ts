@@ -21,7 +21,9 @@ export type {
 } from './commands/palette-sources'
 export type { Action } from '../core/action'
 export { useHotkey } from './commands/bindings'
-export { toMenuTemplate } from './menu-template'
+export { runMenuCommand, toMenuTemplate } from './menu-template'
+export type { MenuGroup, MenuGroupItem, MenuGroups } from './menu-template'
+export type { CommandMap, CommandSet } from './commands/define-commands'
 export { useWindowChrome } from './chrome'
 export { useRailView } from './parts/grid'
 export type {
