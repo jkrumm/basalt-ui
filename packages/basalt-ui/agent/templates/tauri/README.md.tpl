@@ -18,6 +18,9 @@ tests; `bash src-tauri/memory-visits.sh` measures the real app's memory over rou
 
 __COMMANDS__
 
+A command is closed until it is granted. To open one, register it in `src/main.rs`, add its name to
+`COMMANDS` in `build.rs`, and add `allow-<name, with - for _>` to `capabilities/default.json`.
+
 ## Content security policy
 
 A built app loads only its own files and the Tauri IPC. To allow an outside API, image host or font, add its
@@ -25,12 +28,15 @@ origin to that directive under `app.security.csp` in `tauri.conf.json`, for exam
 `"connect-src": "'self' ipc: http://ipc.localhost https://api.example.com"`. The Vite dev server is not
 covered, so try a change in a build.
 
+The policy's `img-src` is `'self' data: blob:`. Add any outside image host or custom image scheme there.
+
 ## Updates
 
 The updater is built only when the config holds `plugins.updater`. Fill in both placeholders in
 `tauri.release.conf.json`, add `--config src-tauri/tauri.release.conf.json` to the release build, and keep
-signing (`bundle.createUpdaterArtifacts`, the private key) and publishing in your release job. With the
-endpoint placeholder left in, the app does not start; with the key placeholder, every update is refused.
+signing (`bundle.createUpdaterArtifacts`, the private key) and publishing in your release job.
+`requireSignedVersion` is on, so a release signature must carry the version, or the update is refused.
+With the endpoint placeholder left in, the app does not start; with the key placeholder, every update is refused.
 
 Before shipping, set your own `identifier` in `tauri.conf.json` and replace `icons/icon.png`.
 Signing and notarizing are the app's own.

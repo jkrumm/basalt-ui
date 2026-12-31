@@ -7,6 +7,9 @@ import { resolveAppDir } from '../project'
 /** The exact CLI pin. npm `latest` is Tauri 2, so the version is always named. */
 export const TAURI_CLI = { name: '@tauri-apps/cli', version: '3.0.0-alpha.7' } as const
 
+/** The frontend's `invoke`, pinned like the CLI to the release the crates come from. */
+export const TAURI_API = { name: '@tauri-apps/api', version: '3.0.0-alpha.4' } as const
+
 /** The macOS commands `--native` can add, in the order `main.rs` lists their modules. */
 export const NATIVE = ['keychain', 'quicklook', 'share'] as const
 export type Native = (typeof NATIVE)[number]

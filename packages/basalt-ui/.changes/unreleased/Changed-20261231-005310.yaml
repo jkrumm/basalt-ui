@@ -1,0 +1,5 @@
+kind: Changed
+body: '`init --tauri` writes a shell that refuses every command its capability does not grant, lets the overlay title bar drag, requires a signed version on updates and installs `@tauri-apps/api` for `invoke`.'
+time: 2026-12-31T00:53:10.17404+01:00
+custom:
+    Issues: "13515"

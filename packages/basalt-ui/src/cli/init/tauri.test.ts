@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 
 import { init } from './index'
-import { TAURI_CLI } from './tauri-target'
+import { TAURI_API, TAURI_CLI } from './tauri-target'
 
 const repos: string[] = []
 afterEach(() => {
@@ -26,6 +26,12 @@ function put(dir: string, path: string, content: string): void {
 }
 
 const read = (dir: string, path: string): string => readFileSync(join(dir, path), 'utf8')
+
+/** A Rust source without `main.rs`'s test module, whose probe command no app ships. */
+function shipped(dir: string, file: string): string {
+  const source = read(dir, `src-tauri/src/${file}`)
+  return file === 'main.rs' ? (source.split('#[cfg(test)]')[0] ?? '') : source
+}
 
 function app(files: Record<string, string> = {}): string {
   const dir = mkdtempSync(resolve(tmpdir(), 'basalt-tauri-'))
@@ -86,6 +92,7 @@ describe('init --tauri', () => {
     for (const path of [
       'Cargo.toml',
       'build.rs',
+      'permissions/default.toml',
       'src/main.rs',
       'src/error.rs',
       'tauri.release.conf.json',
@@ -122,6 +129,18 @@ describe('init --tauri', () => {
     expect(scripts['tauri:build:cef']).toContain('--features cef')
     expect(scripts['tauri:build:cef']).toEndWith('-- --no-default-features')
     expect(commands.flat()).toContain(`${TAURI_CLI.name}@${TAURI_CLI.version}`)
+    expect(commands.flat()).toContain('@tauri-apps/api@3.0.0-alpha.4')
+  })
+
+  it('closes every command the capability does not grant', async () => {
+    const dir = app()
+    await runInit(ARGS, dir)
+    expect(read(dir, 'src-tauri/permissions/default.toml')).toContain('permissions = []')
+    expect(read(dir, 'src-tauri/build.rs')).toContain('const COMMANDS: &[&str] = &[];')
+    const capability = JSON.parse(read(dir, 'src-tauri/capabilities/default.json'))
+    expect(capability.permissions).toEqual(['core:default', 'core:window:allow-start-dragging'])
+    const release = JSON.parse(read(dir, 'src-tauri/tauri.release.conf.json'))
+    expect(release.plugins.updater.requireSignedVersion).toBe(true)
   })
 
   it('seeds the rules, the desktop spec and the memory script, and keeps a spec the app has', async () => {
@@ -152,7 +171,7 @@ describe('init --tauri', () => {
     for (const file of ['error.rs', 'main.rs']) {
       expect(read(dir, `src-tauri/src/${file}`)).not.toMatch(/\bunsafe\b|__[A-Z_]+__/)
     }
-    expect(read(dir, 'src-tauri/src/main.rs')).not.toContain('invoke_handler')
+    expect(shipped(dir, 'main.rs')).not.toContain('invoke_handler')
     expect(read(dir, 'src-tauri/Cargo.toml')).not.toMatch(/target_os|__[A-Z_]+__/)
     const readme = read(dir, 'src-tauri/README.md')
     expect(readme).not.toMatch(/keychain_get|quicklook_thumbnail|__[A-Z_]+__/)
@@ -173,6 +192,15 @@ describe('init --tauri', () => {
     const cargo = read(dir, 'src-tauri/Cargo.toml')
     expect(cargo).toContain('security-framework')
     expect(cargo).not.toContain('objc2')
+    const array = /= &\[([^\]]*)\]/.exec(read(dir, 'src-tauri/build.rs'))?.[1] ?? ''
+    const listed = [...array.matchAll(/"(\w+)"/g)].map(([, name]) => name)
+    expect(listed).toEqual(['keychain_set', 'keychain_get', 'keychain_delete'])
+    const capability = JSON.parse(read(dir, 'src-tauri/capabilities/default.json'))
+    expect(capability.permissions.slice(2)).toEqual([
+      'allow-keychain-set',
+      'allow-keychain-get',
+      'allow-keychain-delete',
+    ])
     const readme = read(dir, 'src-tauri/README.md')
     expect(readme).toContain('keychain_get')
     expect(readme).not.toMatch(/quicklook_thumbnail|any path/)
@@ -185,9 +213,7 @@ describe('init --tauri', () => {
     expect(read(dir, 'src-tauri/README.md')).toContain(
       '`quicklook_thumbnail` and `share` take any path',
     )
-    const sources = readdirSync(join(dir, 'src-tauri/src')).map((file) =>
-      read(dir, `src-tauri/src/${file}`),
-    )
+    const sources = readdirSync(join(dir, 'src-tauri/src')).map((file) => shipped(dir, file))
     const commands = sources.flatMap((source) => [
       ...source.matchAll(/#\[tauri::command\]\s*(?:pub )?async fn (\w+)[^{]*?->\s*([^{]+?)\s*\{/g),
     ])
@@ -220,6 +246,7 @@ describe('init --tauri', () => {
       expect(readdirSync(join(dir, 'src-tauri'))).toEqual([name])
       expect(read(dir, 'package.json')).not.toContain('tauri:build')
       expect(commands.flat().join(' ')).not.toContain(TAURI_CLI.name)
+      expect(commands.flat().join(' ')).not.toContain(TAURI_API.name)
     },
   )
 
