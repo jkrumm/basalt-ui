@@ -103,6 +103,28 @@ describe('closure', () => {
     expect(closureOf(['photos'], real).primitives).toContain('button')
   })
 
+  it('names every primitive a subpath imports, or an app gets the part and none of its classes', () => {
+    const real = packageGraph(fileURLToPath(new URL('../..', import.meta.url)))
+    for (const key of Object.keys(ALLOTMENT.subpaths)) {
+      // `ui` is the primitives themselves; `.` is src/index.ts, over the shared core.
+      if (key === 'ui' || key === '.') continue
+      const imported = readdirSync(`${SRC}${key}`, { recursive: true, encoding: 'utf8' })
+        .filter((file) => /\.tsx?$/.test(file))
+        .filter((file) => !/\.(?:test|type-test|type-guard|cases|d)\.tsx?$/.test(file))
+        .flatMap((file) => [
+          ...readFileSync(`${SRC}${key}/${file}`, 'utf8').matchAll(
+            /['"](?:\.\.\/)+ui\/([a-z0-9-]+)['"]/g,
+          ),
+        ])
+        .map(([, name]) => name ?? '')
+        .filter((name) => ALLOTMENT.primitives.includes(name))
+      expect(closureOf([key], real).primitives, key).toEqual(expect.arrayContaining(imported))
+    }
+    expect(closureOf(['form'], real).primitives).toEqual(
+      expect.arrayContaining(['input', 'number-field', 'select', 'field', 'switch']),
+    )
+  })
+
   it('tracks only runtime subpaths', () => {
     expect(subpathOf('basalt-ui')).toBe('.')
     expect(subpathOf('basalt-ui/ui/button')).toBe('ui/button')

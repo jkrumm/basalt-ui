@@ -44,7 +44,7 @@ export const ALLOTMENT: Allotment = {
     },
     form: {
       peers: ['@tanstack/react-form'],
-      reaches: ['.'],
+      reaches: ['.', 'controls'],
     },
     motion: {
       peers: ['motion'],
@@ -102,6 +102,7 @@ export const ALLOTMENT: Allotment = {
     'shell',
     'cards',
     'controls',
+    'form',
     'table',
     'charts',
     'content',
