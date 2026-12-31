@@ -58,7 +58,7 @@ function LiveLoading(): ReactElement {
 }
 
 /**
- * Buttons: four variants in two sizes, an icon before or after the label or alone, disabled and
+ * Buttons: four boxed variants and the quiet one in two sizes, an icon before or after the label or alone, disabled and
  * loading, and the menu button the kit composes from `Menu` and `Button`. The kit ships no split button.
  */
 function ButtonsRoute(): ReactElement {
@@ -79,6 +79,12 @@ function ButtonsRoute(): ReactElement {
               ))}
             </Row>
           ))}
+          <Row caption={t`Quiet: frame on hover, focus`}>
+            <Button variant="quiet">{t`Undo`}</Button>
+            <Button variant="quiet" size="sm">
+              {t`Undo`}
+            </Button>
+          </Row>
         </Stack>
       </Section>
       <Section
