@@ -12,7 +12,8 @@ slots: [ai-question]
 
 One question to a person: who asks, one matter, two to four answers with the proposed one chosen,
 their own words, and what happens without an answer. It takes the full width it is given, so it
-can stand docked over a composer. While it is open, keys 1 to 4 pick an answer and Enter sends
+can stand docked over a composer. A long reason folds to two lines with More, so the answers stay
+in reach; unfolding it keeps the pick and the typed words. While it is open, keys 1 to 4 pick an answer and Enter sends
 it, from inside the card, or with nothing focused while it is the only open card. Several matters are stepped through; the
 pick and the typed words reset when the matter changes. The card keeps the words only while it is
 mounted: an app that unmounts it keeps them with `onDraftChange` and `defaultOwnText`.
@@ -24,7 +25,7 @@ QuestionCard({ who, matterId, question, why, answers, proposed, ownWords, defaul
   who: string  // Who asks, as a sentence (`Mail in daily use asks`)
   matterId?: string  // Names the matter where one card steps through several: a new name starts from its own proposal with empty words
   question: string  // The one matter, in one sentence
-  why?: string  // One line of why it is asked
+  why?: string  // Why it is asked
   answers: readonly { value: string; label: string; }[]  // Two to four answers
   proposed: string  // The `value` of the answer the asker proposes: marked, and chosen until the person picks
   ownWords?: boolean  // A last row for the person's own words

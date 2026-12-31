@@ -1,8 +1,11 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
+import { useOverflows } from '../common/use-overflows'
 import { cn } from '../core/cn'
 import { confirmsComposition } from '../core/commit-key'
 import { ai } from '../core/messages/ai'
+import { common } from '../core/messages/common'
+import { lists } from '../core/messages/lists'
 import { useMessages } from '../core/messages/use-messages'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
@@ -24,7 +27,7 @@ export type QuestionCardProps = {
   matterId?: string
   /** The one matter, in one sentence. */
   question: string
-  /** One line of why it is asked. */
+  /** Why it is asked. Folded to two lines, with More, where it runs longer in the card's width. */
   why?: string | undefined
   /** Two to four answers. Keys 1 to 4 pick them in this order. */
   answers: readonly { value: string; label: string }[]
@@ -75,12 +78,15 @@ type Draft = {
   text: string
   sent: boolean
   failed: boolean
+  /** The person unfolded the reason. */
+  more: boolean
 }
 
 /**
  * One question to a person: who asks, one matter, two to four answers with the proposed one chosen,
  * their own words, and what happens without an answer. It takes the full width it is given, so it
- * can stand docked over a composer. While it is open, keys 1 to 4 pick an answer and Enter sends
+ * can stand docked over a composer. A long reason folds to two lines with More, so the answers stay
+ * in reach; unfolding it keeps the pick and the typed words. While it is open, keys 1 to 4 pick an answer and Enter sends
  * it, from inside the card, or with nothing focused while it is the only open card. Several matters are stepped through; the
  * pick and the typed words reset when the matter changes. The card keeps the words only while it is
  * mounted: an app that unmounts it keeps them with `onDraftChange` and `defaultOwnText`.
@@ -112,6 +118,8 @@ export function QuestionCard({
   className,
 }: QuestionCardProps): ReactElement {
   const t = useMessages(ai)
+  const tCommon = useMessages(common)
+  const tLists = useMessages(lists)
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const result = useRef<HTMLOutputElement>(null)
@@ -125,11 +133,12 @@ export function QuestionCard({
     text: defaultOwnText,
     sent: false,
     failed: false,
+    more: false,
   }
   const [held, setHeld] = useState<Draft>(fresh)
   // Another matter starts from its own proposal; the same card stays, so focus on a stepper does too.
   if (held.matter !== matter) setHeld(fresh)
-  const { pick: own, text, sent, failed } = held.matter === matter ? held : fresh
+  const { pick: own, text, sent, failed, more } = held.matter === matter ? held : fresh
   // Only the person's own pick is held, by value: until then the proposal is followed where it moves.
   const offered = (value: string | undefined): boolean => answers.some((a) => a.value === value)
   const pick = own === OWN || offered(own) ? own : offered(proposed) ? proposed : undefined
@@ -145,6 +154,14 @@ export function QuestionCard({
       : pick === undefined
         ? undefined
         : { value: pick }
+
+  // Whether the reason runs past its two lines is the layout's call: the box, not a character count.
+  const reason = useRef<HTMLParagraphElement>(null)
+  const overflows = useOverflows(reason, {
+    content: why,
+    // Unfolded it has nothing to measure; Less stays. Answered, the reason is gone.
+    off: !open || more,
+  })
 
   // The matters whose answers are on their way, so a second Enter does not send one twice.
   const sending = useRef(new Set<string>())
@@ -277,9 +294,30 @@ export function QuestionCard({
             {question}
           </p>
           {why !== undefined && (
-            <p id={`${id}-why`} className="m-0 px-2 text-sm break-words text-muted-foreground">
-              {why}
-            </p>
+            <div className="flex flex-col px-2">
+              <p
+                ref={reason}
+                id={`${id}-why`}
+                className={cn(
+                  'm-0 text-sm break-words text-muted-foreground',
+                  !more && 'line-clamp-2 text-ellipsis',
+                )}
+              >
+                {why}
+              </p>
+              {(more || overflows) && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="self-start justify-start pointer-coarse:min-w-11"
+                  aria-expanded={more}
+                  aria-controls={`${id}-why`}
+                  onClick={() => patch({ more: !more })}
+                >
+                  {more ? tLists('lists.collapseBody') : tCommon('common.more')}
+                </Button>
+              )}
+            </div>
           )}
           <RadioGroup
             aria-labelledby={`${id}-q`}

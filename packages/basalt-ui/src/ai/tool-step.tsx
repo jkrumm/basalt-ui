@@ -25,8 +25,9 @@
  * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { ReactElement, ReactNode, RefObject } from 'react'
+import { useOverflows } from '../common/use-overflows'
 import { cn } from '../core/cn'
 import { ai } from '../core/messages/ai'
 import { useMessages } from '../core/messages/use-messages'
@@ -74,17 +75,7 @@ function Capped({ text, children }: { text: string; children?: ReactNode }): Rea
   const t = useMessages(ai)
   const body: RefObject<HTMLPreElement | null> = useRef<HTMLPreElement>(null)
   const [all, setAll] = useState(false)
-  const [overflows, setOverflows] = useState(false)
-  useEffect(() => {
-    const node = body.current
-    if (node === null || text.length === 0) return
-    const measure = (): void => setOverflows(node.scrollHeight > CAP_PX)
-    measure()
-    // A block first laid out as its panel opens, or rewrapped by a narrower box.
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [text])
+  const overflows = useOverflows(body, { content: text, cap: CAP_PX })
   const cut = overflows && !all
   return (
     <>

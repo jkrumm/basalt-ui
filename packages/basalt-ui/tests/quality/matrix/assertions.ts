@@ -406,14 +406,19 @@ export async function labelOverlap(page: Page): Promise<void> {
       }
       // What its own clipping box shows: a truncated word's hidden rest overlaps nothing.
       const own = el.getBoundingClientRect()
-      const clips = getComputedStyle(el).overflowX !== 'visible'
+      const { overflowX, overflowY } = getComputedStyle(el)
       const rects = nodes.flatMap((node) => {
         const range = document.createRange()
         range.selectNodeContents(node)
         return Array.from(range.getClientRects(), (r) => {
-          const left = clips ? Math.max(r.left, own.left) : r.left
-          const right = clips ? Math.min(r.right, own.right) : r.right
-          return new DOMRect(left, r.top, Math.max(0, right - left), r.height)
+          const across = overflowX !== 'visible'
+          const down = overflowY !== 'visible'
+          const left = across ? Math.max(r.left, own.left) : r.left
+          const right = across ? Math.min(r.right, own.right) : r.right
+          // A line below a clamp is not drawn either.
+          const top = down ? Math.max(r.top, own.top) : r.top
+          const bottom = down ? Math.min(r.bottom, own.bottom) : r.bottom
+          return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top))
         }).filter((r) => r.width > 0 && r.height > 0)
       })
       if (rects.length > 0) {
