@@ -20,6 +20,7 @@ import type { Root } from 'react-dom/client'
 import { memoryHandle } from '../../../../../src/controls/control-view.handles'
 import { globalControls } from '../../../../../src/controls/globals'
 import { filter as filterSpec } from '../../../../../src/controls/spec'
+import { inAppHref } from '../../../../../src/core/href'
 import { LinkContext } from '../../../../../src/core/link'
 import type { IconComponent } from '../../../../../src/core/ports'
 import { Page } from '../../../../../src/page/page'
@@ -31,6 +32,7 @@ import { col } from '../../../../../src/table/core/kinds'
 import { DataTable } from '../../../../../src/table/parts/data-table'
 import { useDataTable } from '../../../../../src/table/use-data-table'
 import { AppShell } from '../../../../../src/shell/app-shell'
+import type { RailBlock } from '../../../../../src/shell/contract'
 import { CommandPalette } from '../../../../../src/shell/commands/command-palette'
 import { defineCommands } from '../../../../../src/shell/commands/define-commands'
 import { Button } from '../../../../../src/ui/button'
@@ -91,6 +93,20 @@ const NAV = defineNav({
     },
   ],
 })
+
+const LIST = {
+  kind: 'list',
+  id: 'products',
+  label: 'Products',
+  icon: Glyph,
+  groups: [
+    {
+      id: 'argo',
+      head: { name: 'Argo', href: inAppHref('/argo') },
+      rows: [{ id: 'mail', title: 'Mail', href: inAppHref('/mail') }],
+    },
+  ],
+} as const satisfies RailBlock
 
 const COMMANDS = defineCommands({
   'run.new': { label: 'New run', group: 'Runs', run: () => {} },
@@ -243,6 +259,7 @@ export async function mount(spec: FixtureSpec, container: HTMLElement): Promise<
             : {
                 railOpens: options.over === true ? ('over' as const) : ('beside' as const),
                 denseRail: options.dense === true,
+                ...(options.list === true && { blocks: [LIST] }),
               })}
           brand={{ name: 'Basalt' }}
           search={{ onOpen: () => {} }}
