@@ -161,6 +161,7 @@ The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui
 - **Host:** macOS only. The memory part opens the app's window on a logged-in Mac, so CI's Linux runners cannot run it: on another OS the target says it was not checked there and exits 0. A green CI run proves nothing about it.
 - **Slot:** `factory slot run --mac` (bare `bash` without `factory`), since a plain slot may send the step to a Linux host. From its first `cargo` call to its end the script holds a host-wide lock and waits for it: all runs share one target dir, crate name and single-instance socket. The wait is bounded (`TAURI_LOCK_WAIT_S`, default 600 s): then the script exits 75, which is no test failure, and prints the pid, age and command of each process holding the lock file. A child that can outlive the script closes descriptor 9 (`9>&-`), as `memory-visits.sh` does for the app.
 - **Kept build:** `$TMPDIR/basalt-tauri-check/<runtime>` holds the cargo target between runs, built without debuginfo or incremental state. A run that ends with it over 5 GiB clears it, and the next one builds cold.
+- **Memory:** cargo runs two jobs, so a cold build stays under 2 GiB. For `wry` the script exports `MACOSX_DEPLOYMENT_TARGET` as `tauri build` sets it, or cargo compiles the macOS crates a second time.
 - **CEF** is run by hand: `bash packages/basalt-ui/scripts/tauri-scaffold-check.sh cef`.
 
 ## Memory ceiling of a test process
