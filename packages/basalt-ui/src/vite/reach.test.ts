@@ -34,6 +34,9 @@ const files: Record<string, string> = {
     'import { Bar } from "./bar.js";\nexport * from "./star.js";\nexport {\n  // retired, Ghost\n  // see {x}\n  Keep, // see {x}\n  Bar,\n};\n',
   'dist/listing/bar.js': 'export const Bar = 1;\n',
   'dist/listing/star.js': 'export const Real = 1;\n',
+  'dist/tone/index.js':
+    'import "./tone.css";\nexport * from "./star.js";\nexport const $tone = 1;\n',
+  'dist/tone/star.js': 'export const Starred = 1;\n',
 }
 for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -159,5 +162,12 @@ describe('reachedModules', () => {
 
   it('reads no export from a comment inside a multi-line export list', () => {
     expect(reached({ specifier: 'basalt-ui/listing', names: ['Bar'] })).toEqual(['listing/bar.js'])
+  })
+
+  it('matches a declared name with a $ in it, in a barrel that also star-re-exports', () => {
+    expect(reached({ specifier: 'basalt-ui/tone', names: ['$tone'] })).toEqual([
+      'tone/index.js',
+      'tone/star.js',
+    ])
   })
 })

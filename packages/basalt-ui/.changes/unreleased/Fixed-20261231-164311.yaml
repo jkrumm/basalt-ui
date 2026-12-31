@@ -1,0 +1,5 @@
+kind: Fixed
+body: A barrel export with a $ in its name, such as $tone, is matched as written, so the barrel's own stylesheet import is no longer missed.
+time: 2026-12-31T16:43:11.850961+01:00
+custom:
+    Issues: "13827"
