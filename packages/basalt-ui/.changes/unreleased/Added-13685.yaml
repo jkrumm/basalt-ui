@@ -1,5 +1,0 @@
-kind: Added
-body: '`StepRail` can now show each step''s usual time (`targetMs`, in milliseconds), drawn like a `Meter` target and listed in the screen-reader table, and list a step that has not started. Such a row may omit `at` and then shows no time, so code reading `StepRailRow.at` must now handle `undefined`.'
-time: 2026-12-31T08:00:00.000000+01:00
-custom:
-    Issues: "13685"

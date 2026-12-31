@@ -1,1 +1,0 @@
-`StepRail` shows each step's usual time and the steps still to come, and `QuestionCard` folds a long reason so its answers stay on a phone screen. An app that shows a `Meter` and loads a chart on demand keeps its first load smaller.

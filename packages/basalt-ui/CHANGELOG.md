@@ -2,6 +2,27 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.90.0](https://github.com/jkrumm/basalt-ui/compare/v3.89.0...v3.90.0) (2026-12-31)
+`StepRail` shows each step's usual time and the steps still to come, and `QuestionCard` folds a long reason so its answers stay on a phone screen. An app that shows a `Meter` and loads a chart on demand keeps its first load smaller.
+
+
+### Added
+
+* `StepRail` can now show each step's usual time (`targetMs`, in milliseconds), drawn like a `Meter` target and listed in the screen-reader table, and list a step that has not started. Such a row may omit `at` and then shows no time, so code reading `StepRailRow.at` must now handle `undefined`. <!-- upstream: 13685 -->
+* Status takes size="sm", so a card head with a large figure stays within three font sizes. <!-- upstream: 13714 -->
+* A nav item takes a `chord` of its own, bound in place of the Mod+1..9 its position gives. The palette, the shortcut list and the row's tooltip print it, and it stays with the item while the item is hidden. <!-- upstream: 13775 -->
+
+### Changed
+
+* QuestionCard in basalt-ui/ai folds a long reason to two lines with More and Less, so the answers and the Answer button stay on a phone screen; nothing to change in your app. <!-- upstream: 13655 -->
+* A new desktop shell from `init --tauri` opens in the theme's color once the page has loaded, keeps its size and place, shows only the app's own pages, uses the header as the title bar on macOS and writes a log file. An existing `src-tauri/` is left as it is. <!-- upstream: 13721 -->
+
+### Fixed
+
+* A basalt-ui import quoted in a source comment no longer adds that part's classes to the stylesheet. <!-- upstream: 13709 -->
+* A nav row with a badge contains its visible text in its accessible name, so axe's label-content-name-mismatch passes; a count above 99 is named as drawn with the exact number (99+ (1,200)). <!-- upstream: 13776 -->
+* A lazy chunk that calls useChartFocus no longer puts the focus store (about 2.5 kB gzip) in the first load of an app that shows a Meter. <!-- upstream: 13712 -->
+* On a phone a path too long for the header leaves out the far parents, or draws the nearest as a back chevron, instead of cutting every parent to a few letters. <!-- upstream: 13757 -->
 ## [3.89.0](https://github.com/jkrumm/basalt-ui/compare/v3.88.0...v3.89.0) (2026-12-31)
 `PhotoGrid` shows up to 50,000 photos, and `PhotoStage` can fly one out of its thumbnail and back. A `Conversation` app that says which messages this page sent keeps other messages from moving the reader. Below 840 px, the header shows the page's whole path.
 

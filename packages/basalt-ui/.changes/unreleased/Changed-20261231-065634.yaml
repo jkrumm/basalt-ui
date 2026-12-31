@@ -1,5 +1,0 @@
-kind: Changed
-body: QuestionCard in basalt-ui/ai folds a long reason to two lines with More and Less, so the answers and the Answer button stay on a phone screen; nothing to change in your app.
-time: 2026-12-31T06:56:34.216155+01:00
-custom:
-    Issues: "13655"

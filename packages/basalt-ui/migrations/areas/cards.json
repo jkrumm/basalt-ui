@@ -665,7 +665,7 @@
     },
     {
       "id": "cards-steprail-at-optional",
-      "since": "next",
+      "since": "3.90.0",
       "kind": "manual",
       "from": "basalt-ui/cards#StepRail.steps",
       "to": "step.at is optional: guard undefined where the app reads a step's time back",

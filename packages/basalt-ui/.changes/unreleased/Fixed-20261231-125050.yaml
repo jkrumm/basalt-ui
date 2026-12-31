@@ -1,5 +1,0 @@
-kind: Fixed
-body: A nav row with a badge contains its visible text in its accessible name, so axe's label-content-name-mismatch passes; a count above 99 is named as drawn with the exact number (99+ (1,200)).
-time: 2026-12-31T12:50:50.713338999Z
-custom:
-    Issues: "13776"
