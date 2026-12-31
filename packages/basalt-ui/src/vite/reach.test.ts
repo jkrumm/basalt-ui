@@ -43,6 +43,51 @@ describe('statements', () => {
 })
 
 describe('a comment', () => {
+  it('names no import by a quoted specifier', () => {
+    const text = [
+      "// import 'basalt-ui/shell'",
+      "const a = 1 // don't import { Facts } from 'basalt-ui/page'",
+      "/**\n * import { Facts } from 'basalt-ui/page'\n */",
+      "<div>{/* import('basalt-ui/shell') */}</div>",
+      "  {/*\n  import 'basalt-ui/shell'\n  */}",
+      "// see src/a */ import 'basalt-ui/shell'",
+    ].join('\n')
+    expect(statements(text)).toEqual([])
+  })
+
+  it('takes no import from the code around a // or /*', () => {
+    const text = [
+      "const url = 'https://x.dev', glob = 'src /*'; import 'x/after-string'",
+      "<p>Don't edit src/* at https://x.dev</p>; import('x/after-prose')",
+      "const re = /[ /*]+/g; import('x/after-regex')",
+      '<p>Open a block with /* and</p>',
+      '/* see the note',
+      "import 'x/after-unclosed'",
+      "/* c */ import 'x/after-closed'",
+      "  *gen() { import('x/generator') }",
+      '/**\n * done\n */ import "x/after-block"',
+      "/* a\n * b */ import 'x/after-closer'",
+      "/* a\n * https://x.dev */ import 'x/after-url-closer'",
+      "/* a\n * use // b */ import 'x/after-slashes-closer'",
+    ].join('\n')
+    expect(
+      statements(text)
+        .map(({ specifier }) => specifier)
+        .toSorted(),
+    ).toEqual([
+      'x/after-block',
+      'x/after-closed',
+      'x/after-closer',
+      'x/after-prose',
+      'x/after-regex',
+      'x/after-slashes-closer',
+      'x/after-string',
+      'x/after-unclosed',
+      'x/after-url-closer',
+      'x/generator',
+    ])
+  })
+
   it('names no import by a template literal outside import()', () => {
     expect(statements('// A parts app that cannot import `basalt-ui/shell`.\n')).toEqual([])
   })
