@@ -56,6 +56,12 @@ const menuItems = (page: LayoutPage): Promise<string[]> =>
 const paletteOpen = (page: LayoutPage): Promise<boolean> =>
   page.raw.locator('[data-slot="command-palette"]').isVisible()
 
+/** The items are in the DOM a frame before the menu takes the focus; a key sent between goes to the search field. */
+async function openRowMenu(page: LayoutPage): Promise<void> {
+  await page.raw.keyboard.press('Shift+F10')
+  await page.raw.waitForFunction(() => Boolean(document.activeElement?.closest('[role="menu"]')))
+}
+
 layout('command palette tiles, row menu and footer', () => {
   for (const viewport of [DESKTOP, PHONE]) {
     test(`tiles stand three across, icon over name, ${viewport.name}`, async () => {
@@ -110,14 +116,12 @@ layout('command palette tiles, row menu and footer', () => {
       for (let i = 0; i < 2; i += 1) await page.raw.keyboard.press('ArrowDown')
       await page.settle()
       expect(await highlighted(page)).toBe('Mail settings')
-      await page.raw.keyboard.press('Shift+F10')
-      await page.raw.waitForSelector('[role="menuitem"]')
+      await openRowMenu(page)
       expect(await menuItems(page)).toEqual(['Copy link', 'Pin'])
       await page.raw.keyboard.press('Escape')
       await page.raw.waitForSelector('[role="menuitem"]', { state: 'detached' })
       expect(await paletteOpen(page)).toBe(true)
-      await page.raw.keyboard.press('Shift+F10')
-      await page.raw.waitForSelector('[role="menuitem"]')
+      await openRowMenu(page)
       await page.raw.keyboard.press('ArrowDown')
       await page.raw.keyboard.press('Enter')
       await page.raw.waitForSelector('[data-slot="command-palette"]', { state: 'hidden' })
