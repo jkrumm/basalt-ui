@@ -29,7 +29,7 @@ RowList(props: FlatRowListProps): ReactElement
   // either items or groups
   phase?: Phase | QueryStateLike
   empty?: Empty | null
-  size: RowSize  // Draws the flat list: no card, rows of this height, 48 px for a 32 px row in a narrow box
+  size: RowSize  // Draws the flat list: no card, rows of this height, 48 px for a 32 px row with a second line in a narrow box
   title?: string  // The list's name and its visible heading
   label?: string  // The list's name for a screen reader where it has no `title`, under a heading that exists
   headingLevel?: 2 | 3 | 4  // The heading level of `title`: `3` by default

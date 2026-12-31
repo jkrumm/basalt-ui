@@ -1,0 +1,5 @@
+kind: Fixed
+body: "A one-line `RowList` row of `size` 32 stays 32 px in a narrow box under a fine pointer; only a row with a second line grows to 48 px."
+time: 2026-12-31T05:47:37.45496+01:00
+custom:
+    Issues: "13609"
