@@ -96,6 +96,7 @@ const PART_ONLY_FAMILIES: ReadonlySet<string> = new Set([
   'message',
   'page',
   'phone',
+  'schedule',
   'shell',
   'spark',
   'table',

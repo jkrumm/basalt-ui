@@ -21,6 +21,7 @@
 import { describeShell, acquireShellTarget } from './shell-target'
 import { afterAll, expect, test } from 'bun:test'
 import { S, SHELL_GEOMETRY } from './shell-slots'
+import { finishMeasurement, measureAnchor } from '../../src/cli/shot/measure'
 import { SPACE, SPACE_STEP } from '../../src/tokens/palette'
 import type { FixtureSpec } from './fixture/spec'
 import type { LayoutPage } from './harness'
@@ -682,6 +683,9 @@ describeShell(
       expect(fold.x + fold.width).toBeLessThanOrEqual(parent.x + parent.width + 0.5)
       expect(Math.abs(fold.y - parent.y)).toBeLessThan(1)
       expect(badges[0]!.x + badges[0]!.width).toBeLessThanOrEqual(fold.x + 0.5)
+      const rail = await p.raw.$(S('shell-rail'))
+      const read = await p.raw.evaluate(measureAnchor, rail as never)
+      expect(finishMeasurement(read).controlOverlaps ?? []).toEqual([])
 
       await p.raw.locator('[data-slot="shell-rail-row-fold"]').first().click()
       await p.settle()

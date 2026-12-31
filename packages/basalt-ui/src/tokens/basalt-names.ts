@@ -159,6 +159,8 @@ export const BASALT_NAMES: readonly string[] = [
   '--basalt-rhythm-3',
   '--basalt-route-shift',
   '--basalt-row-h',
+  '--basalt-schedule-col',
+  '--basalt-schedule-week-min',
   '--basalt-scrim',
   '--basalt-scrim-wash',
   '--basalt-scrollbar-thumb',

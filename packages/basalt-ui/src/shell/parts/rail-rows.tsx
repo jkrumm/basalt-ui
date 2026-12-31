@@ -290,7 +290,9 @@ function ParentRow({ row }: RowProps): ReactElement {
   const link = (
     <RowBody
       row={shown}
-      {...(foldable && { labelId, className: 'pe-8 @max-[120px]:pe-0' })}
+      // Laid over the whole row with the chevron on top, not the chevron over a link's box: the
+      // row then holds one hit area each (`shot detect` craft-6/control-overlap).
+      {...(foldable && { labelId, className: 'absolute inset-0 pe-8 @max-[120px]:pe-0' })}
       foldedActive={cue}
       onClick={() => {
         setPopover(true)
@@ -308,7 +310,14 @@ function ParentRow({ row }: RowProps): ReactElement {
       onMouseLeave={() => setPopover(false)}
       onFocus={() => setPopover(true)}
     >
-      <div className="relative">
+      <div
+        className={cn(
+          'relative',
+          // The link is out of flow, so the row's height is set here (`RAIL_ROW`, `DENSE_ROW`).
+          foldable && 'h-8 touch-tablet:h-11',
+          foldable && dense && 'h-7 pointer-coarse:h-11',
+        )}
+      >
         <NavRowMenu row={row}>
           {!hasTipFacts(row.item) ? (
             link
