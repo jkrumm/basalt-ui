@@ -34,6 +34,12 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$kept}"
 # Nothing here is debugged and only the generated crate changes between runs: debuginfo and incremental state are most of
 # what a kept target weighs.
 export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0
+# Memory: a cold build compiles objc2-app-kit, about 1.5 GiB in one rustc, and the run has a 2 GiB budget: four jobs put
+# more large crates beside it (2.5 GiB). Set outright, because a factory lead's shell carries CARGO_BUILD_JOBS=4.
+export CARGO_BUILD_JOBS=2
+# `tauri build` (memory-visits.sh) sets the config's minimum macOS. Set for the cargo calls too, or cargo takes the
+# variable as changed there and builds the macOS crates a second time.
+[[ "$runtime" == wry ]] && export MACOSX_DEPLOYMENT_TARGET=10.13
 export CEF_PATH="${CEF_PATH:-$HOME/Library/Caches/tauri-cef}"
 
 (cd "$pkg" && bun run build >/dev/null)
