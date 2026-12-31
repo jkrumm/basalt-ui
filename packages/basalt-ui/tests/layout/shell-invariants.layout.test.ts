@@ -119,6 +119,21 @@ layout('expectShellInvariants — real shell', () => {
     })
   }
 
+  test('still fails on clipped content beside an icon hit area', async () => {
+    const p = await openFixture({ ...SPEC, customAction: 'icon' }, PHONE_390)
+    await p.raw.addStyleTag({
+      content: '[data-slot="shell-action"]{width:12px !important}',
+    })
+    await expect(
+      expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] }),
+    ).rejects.toThrow(/shell-action "↻" clipped/)
+  })
+
+  test("holds on a phone with the shell's own icon actions", async () => {
+    const p = await openFixture({ ...SPEC, globals: 3 }, PHONE_390)
+    await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
+  })
+
   // A chip is narrower than 44 px by its own box, so only the icon button reaches sideways too.
   for (const { kind, points } of [
     {
@@ -140,10 +155,7 @@ layout('expectShellInvariants — real shell', () => {
   ] as const) {
     test(`a custom global action's touch reach is not clipped (${kind === true ? 'chip' : kind})`, async () => {
       const p = await openFixture({ ...SPEC, customAction: kind }, PHONE_390)
-      // Not for the icon: the invariants read its own hit area, wider than its box, as clipped.
-      if (kind === true) {
-        await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
-      }
+      await expectShellInvariants(p.raw as ShellInvariantsPage, { states: ['expanded'] })
       const missed = await p.raw
         .locator('[data-slot="shell-action"] button')
         .evaluate((el, offsets) => {

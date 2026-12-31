@@ -140,6 +140,42 @@ export function measureShell(): ShellGeometry {
           }))
       : []
 
+  // A control's invisible hit area (an empty, unpainted, positioned pseudo-element) may reach past
+  // its box and counts into `scrollWidth`. It clips nothing, so an overflow is re-read without it.
+  const isHitArea = (el: Element, pseudo: '::before' | '::after'): boolean => {
+    const s = getComputedStyle(el, pseudo)
+    return (
+      s.content === '""' &&
+      (s.position === 'absolute' || s.position === 'fixed') &&
+      s.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+      s.backgroundImage === 'none' &&
+      s.boxShadow === 'none' &&
+      s.outlineStyle === 'none' &&
+      [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth, s.borderLeftWidth].every(
+        (width) => width === '0px',
+      )
+    )
+  }
+  const contentScrollWidth = (el: Element): number => {
+    const marked: [Element, string][] = []
+    for (const node of [el, ...el.querySelectorAll('*')]) {
+      for (const pseudo of ['::before', '::after'] as const) {
+        if (!isHitArea(node, pseudo)) continue
+        const attribute = `data-basalt-probe-${pseudo.slice(2)}`
+        node.setAttribute(attribute, '')
+        marked.push([node, attribute])
+      }
+    }
+    const sheet = document.createElement('style')
+    sheet.textContent =
+      '[data-basalt-probe-before]::before,[data-basalt-probe-after]::after{display:none!important}'
+    document.head.append(sheet)
+    const width = el.scrollWidth
+    sheet.remove()
+    for (const [node, attribute] of marked) node.removeAttribute(attribute)
+    return width
+  }
+
   const clipped: ShellGeometry['clipped'] = []
   const describe = (el: Element): string =>
     el.closest('[data-slot]')?.getAttribute('data-slot') ?? el.tagName.toLowerCase()
@@ -151,11 +187,13 @@ export function measureShell(): ShellGeometry {
       const style = getComputedStyle(el)
       if (style.overflowY === 'auto' || style.overflowY === 'scroll') continue
       if (style.textOverflow === 'ellipsis') continue
-      if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 1) {
+      if (el.scrollWidth <= el.clientWidth + 1 || el.clientWidth <= 1) continue
+      const scrollWidth = contentScrollWidth(el)
+      if (scrollWidth > el.clientWidth + 1) {
         clipped.push({
           slot: describe(el),
           text: (el.textContent ?? '').trim().slice(0, 40),
-          reason: `scrollWidth ${el.scrollWidth} > clientWidth ${el.clientWidth}`,
+          reason: `scrollWidth ${scrollWidth} > clientWidth ${el.clientWidth}`,
         })
       }
     }
