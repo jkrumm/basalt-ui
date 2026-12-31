@@ -78,7 +78,7 @@ jobs:
       - name: Deploy
         id: deploy
         continue-on-error: true
-        uses: jkrumm/rollhook-action@118bb365901628d38c3c1b965ffd45e5135caca9 # v1.10.1
+        uses: jkrumm/rollhook-action@9796c61bd0a2ba9a72fce4b6177a69feb7384ae4 # v1.11.0
         with:
           url: https://rollhook.jkrumm.com
           image_name: basalt-ui-marketing
@@ -88,7 +88,7 @@ jobs:
           cloudflare_api_token: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
       - name: Deploy again after a failed first try
         if: steps.deploy.outcome == 'failure'
-        uses: jkrumm/rollhook-action@118bb365901628d38c3c1b965ffd45e5135caca9 # v1.10.1
+        uses: jkrumm/rollhook-action@9796c61bd0a2ba9a72fce4b6177a69feb7384ae4 # v1.11.0
         with:
           url: https://rollhook.jkrumm.com
           image_name: basalt-ui-marketing
