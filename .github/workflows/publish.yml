@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
 
@@ -40,12 +40,12 @@ jobs:
           echo "Version verified: $PACKAGE_VERSION"
 
       - name: Setup Node.js for npm publish
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
           registry-url: 'https://registry.npmjs.org'
 
-      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 24.22.3 bundles npm 11.19.1.
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 24.24.0 bundles npm 11.21.3.
       - name: Require npm 11.5.1 or later
         run: |
           NPM_VERSION=$(npm --version)
