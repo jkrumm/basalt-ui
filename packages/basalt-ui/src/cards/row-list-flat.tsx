@@ -46,8 +46,9 @@ export type RowListGroup = {
 
 export type FlatRowListProps = FrameState & {
   /**
-   * Draws the flat list: no card, rows of this height, 48 px for a 32 px row in a narrow box. A 72 px
-   * row wraps a name with `labelLines` onto two lines.
+   * Draws the flat list: no card, rows of this height, 48 px for a 32 px row with a second line in a
+   * narrow box. The second line is a detail, place, seat, act note or a chart under a figure; a
+   * coarse pointer keeps 48 px there for every 32 px row. A 72 px row wraps a name with `labelLines` onto two lines.
    */
   size: RowSize
   /** The list's name and its visible heading. Leave it out under a heading that exists. */
@@ -87,12 +88,30 @@ export type FlatRowListProps = FrameState & {
       }
   )
 
-/** A row is one height at each width, so a loading list and its loaded one take the same room. */
+/**
+ * A row's height by its size. A 32 px row of one line stays 32 px in a narrow box under a fine
+ * pointer; the loading row, which knows no data, is that one.
+ */
 const HEIGHT: Record<RowSize, string> = {
-  32: 'h-8 pointer-coarse:h-11 @max-lg:h-12 @max-lg:pointer-coarse:h-12',
+  32: 'h-8 pointer-coarse:h-11 @max-lg:pointer-coarse:h-12',
   48: 'h-12',
   72: 'h-18',
 }
+/** A 32 px row whose narrow box stacks a second line under the first. */
+const STACKED = 'h-8 pointer-coarse:h-11 @max-lg:h-12 @max-lg:pointer-coarse:h-12'
+
+/** The facts that move under the name in a narrow box, where their columns are hidden. */
+const factsOf = (item: RowListItem): string =>
+  [item.place, item.seat, item.actNote].filter((fact) => fact !== undefined).join(' · ')
+
+/** Whether a narrow box has a second line to draw: words under the name, or a chart under a figure. */
+const stacks = (item: RowListItem): boolean =>
+  Boolean(item.detail) ||
+  factsOf(item) !== '' ||
+  (item.chart !== undefined && item.value !== undefined)
+
+const lineHeight = (size: RowSize, item: RowListItem): string =>
+  size === 32 && stacks(item) ? STACKED : HEIGHT[size]
 
 /**
  * `pe-9` is the hover bleed and the 28 px the "..." stands in, so it never covers a figure.
@@ -396,9 +415,7 @@ function FlatRow(props: FlatRowProps): ReactElement {
     'aria-current': current ? ('true' as const) : undefined,
     title: item.label,
   }
-  const facts = [item.place, item.seat, item.actNote]
-    .filter((fact) => fact !== undefined)
-    .join(' · ')
+  const facts = factsOf(item)
   return (
     <>
       {tracks.lead !== undefined && <Lead item={item} lead={tracks.lead} />}
@@ -483,7 +500,14 @@ function FlatRow(props: FlatRowProps): ReactElement {
           {tracks.chart && (
             <span
               data-slot="row-list-chart"
-              className="flex h-5 w-18 shrink-0 items-center overflow-clip *:w-full @max-lg:w-14"
+              className={cn(
+                'flex h-5 w-18 shrink-0 items-center overflow-clip *:w-full @max-lg:w-14',
+                // Empty, it would still push the figure of a 32 px row off the middle.
+                size === 32 &&
+                  tracks.value &&
+                  item.chart === undefined &&
+                  '@max-lg:pointer-fine:hidden',
+              )}
             >
               {item.chart !== undefined && <RowChart chart={item.chart} stale={stale} />}
             </span>
@@ -700,7 +724,7 @@ export function FlatRowList(props: FlatRowListProps & { noRows: string }): React
                   item.change !== undefined && 'data-lit:bg-accent/60',
                 )}
               >
-                <div data-slot="row-list-line" className={cn(LINE, HEIGHT[size])}>
+                <div data-slot="row-list-line" className={cn(LINE, lineHeight(size, item))}>
                   <FlatRow
                     item={item}
                     size={size}

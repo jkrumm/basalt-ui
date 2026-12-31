@@ -42,6 +42,16 @@ const ACTS: readonly RowListItem[] = [
   },
 ]
 
+const ONE_LINE: readonly RowListItem[] = ITEMS.map(({ label }, i) => ({
+  label,
+  sign: { icon: Dot, label: 'building' },
+  value: '12 min',
+  // One row has a chart under its figure, a second line; the others keep the figure in the middle.
+  ...(i === 0 && {
+    chart: () => <Meter bare value={12} max={60} target={20} sentence="12 of 20 minutes" />,
+  }),
+}))
+
 const ACTIONS = [{ id: 'stop', label: 'Stop', run: () => {} }]
 
 function Box({ width, size }: { width: number; size: RowSize }): ReactElement {
@@ -86,6 +96,9 @@ createRoot(container).render(
     </div>
     <div data-testid="narrow-chart" style={{ width: 480 }}>
       <RowList size={48} label="Narrow" items={SHOWN.slice(0, 1)} />
+    </div>
+    <div data-testid="one-line" style={{ width: 360 }}>
+      <RowList size={32} label="One line" items={ONE_LINE} />
     </div>
     <div data-testid="mixed" style={{ width: 900 }}>
       <RowList

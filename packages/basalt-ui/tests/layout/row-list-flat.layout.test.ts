@@ -1,6 +1,6 @@
 /**
  * A flat `RowList`: a row is 32, 48 or 72 px, its loading row the same; a name is whole while the
- * box has room; under 512 px a 32 px row stacks onto two lines.
+ * box has room; under 512 px a 32 px row with a second line stacks onto two, one without stays 32 px at a fine pointer.
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
@@ -40,8 +40,11 @@ beforeAll(async () => {
   )
 })
 
-async function open(viewport: Viewport = WIDE): Promise<LayoutPage> {
-  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', 'fine')
+async function open(
+  viewport: Viewport = WIDE,
+  pointer: 'fine' | 'coarse' = 'fine',
+): Promise<LayoutPage> {
+  const page = await openFixture(EMPTY_SPEC, viewport, documentPath, 'reduce', pointer)
   await page.raw.waitForSelector('[data-testid="loaded-72-400"] [data-slot="row-list-row"]')
   await page.settle()
   return page
@@ -116,6 +119,33 @@ layout('a flat row in a box under 512 px', () => {
   })
 })
 
+layout('a flat row of one line in a box of 360 px', () => {
+  for (const [pointer, heights] of [
+    ['fine', [48, 32, 32]],
+    ['coarse', [48, 48, 48]],
+  ] as const) {
+    test(`is 32 px only at a fine pointer: ${pointer}`, async () => {
+      const page = await open(WIDE, pointer)
+      const got = await page.raw.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="one-line"] [data-slot="row-list-row"]')].map(
+          (row) => {
+            const box = row.getBoundingClientRect()
+            const value = row.querySelector('[data-slot="row-list-value"]')!.getBoundingClientRect()
+            return {
+              height: box.height,
+              off: value.top + value.height / 2 - (box.top + box.height / 2),
+            }
+          },
+        ),
+      )
+      expect(got.map((row) => row.height)).toEqual([...heights])
+      if (pointer === 'fine') {
+        for (const row of got.slice(1)) expect(Math.abs(row.off)).toBeLessThanOrEqual(1)
+      }
+    })
+  }
+})
+
 layout('a flat list keeps its places', () => {
   test('a button moves no column, and a group head holds its room while loading', async () => {
     const page = await open()
@@ -139,20 +169,20 @@ layout('a flat list keeps its places', () => {
 })
 
 layout('a flat row holds its height from loading to loaded', () => {
-  for (const [size, wide, narrow] of [
-    [32, 32, 48],
-    [48, 48, 48],
-    [72, 72, 72],
+  for (const [size, wide, narrow, narrowSkeleton] of [
+    [32, 32, 48, 32],
+    [48, 48, 48, 48],
+    [72, 72, 72, 72],
   ] as const) {
     test(`${size} px`, async () => {
       const page = await open()
-      for (const [width, height] of [
-        [900, wide],
-        [400, narrow],
+      for (const [width, height, loading] of [
+        [900, wide, wide],
+        [400, narrow, narrowSkeleton],
       ] as const) {
         const got = await measure(page, `${size}-${width}`)
         expect(got.rows).toEqual([height, height, height])
-        expect(got.skeleton).toEqual([height, height, height])
+        expect(got.skeleton).toEqual([loading, loading, loading])
         if (width === 900) expect(got.cutNames).toBe(0)
       }
     })
