@@ -1,5 +1,0 @@
-{
-  "by": 318,
-  "reason": "shot detect reads how much a page says: the in-page reader for words, repeated texts and cut names, three findings and the manifest `words` numbers (the score arithmetic is removed)",
-  "repo": "basalt-ui"
-}

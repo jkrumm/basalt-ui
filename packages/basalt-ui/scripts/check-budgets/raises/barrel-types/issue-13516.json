@@ -1,5 +1,0 @@
-{
-  "by": 3,
-  "reason": "PhotoGrid in basalt-ui/photos, for the photo screen of rb: a windowed grid with selection, keyboard, groups and drag that stays fast at 50,000 pictures (plan row rb-ph-grid).",
-  "repo": "rb"
-}

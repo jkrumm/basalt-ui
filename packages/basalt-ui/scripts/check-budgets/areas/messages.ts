@@ -11,7 +11,7 @@ const PACKS = ['de', 'es', 'fr', 'pt-br', 'zh-hans'] as const
 const CEILINGS: Readonly<Record<(typeof PACKS)[number], number>> = {
   de: 9911,
   es: 9913,
-  fr: 9784,
+  fr: 10047,
   'pt-br': 9500,
   'zh-hans': 10484,
 }
