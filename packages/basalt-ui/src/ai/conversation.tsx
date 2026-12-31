@@ -3,9 +3,10 @@
  * message is in the document, so find in page and text marking work. A row is laid out once; once
  * out of view it costs no layout (`content-visibility: auto`) and counts with the height it had.
  *
- * It stands one of three ways. At the end it follows what arrives. After the person's own send his
- * message goes near the top and the answer grows below it. Scrolled anywhere else it stays still,
- * and a button counts what arrived and leads down. Older messages put in on top, a picture that
+ * It stands one of four ways. At the end it follows what arrives. After the person's own send his
+ * message goes near the top and the answer grows below it. A new `answer` that does not fit stands
+ * with its first line near the top. Scrolled anywhere else it stays still, and a button counts what
+ * arrived and leads down. Older messages put in on top, a picture that
  * loads and a card that opens above the view move nothing he reads (`conversation-scroll.ts`).
  *
  * With `ruler` a wide conversation gets a gutter of ticks beside its messages, one per marked
@@ -23,12 +24,15 @@ import { forwardWheel } from '../core/wheel-forward'
 import { Button } from '../ui/button'
 import {
   ROW_ID,
+  anchorOf,
   appendedTo,
+  drawLine,
   drift,
   edgeOf,
   gapOf,
   firstRow,
   holdAt,
+  newLine,
   sizeLater,
   skipWhenOut,
   rowId,
@@ -72,6 +76,21 @@ export type ConversationProps<T extends ConversationItem> = {
   /** A link to one message: it opens there, and goes there again whenever the id changes. */
   linkedId?: string | undefined
   /**
+   * The first thing that is new: the `data-anchor` of an element inside a row. A line stands before
+   * it. Without a kept place or a link the conversation opens there, also when the id arrives after
+   * the messages and he has not moved; while the line is below the view the button counts the
+   * messages from there and leads to it.
+   */
+  newFrom?: string | undefined
+  /** What the line before `newFrom` says: "New since 09:05". Default "New". */
+  newLabel?: string | undefined
+  /**
+   * The newest answer: the `data-anchor` of an element inside a row. When it changes while he
+   * follows, the answer's first line comes to stand 16 px below the top; one that fits ends at the
+   * bottom as before.
+   */
+  answer?: string | undefined
+  /**
    * A tick beside the conversation for each message this returns one for; a press goes to the
    * message and the tick of the one being read is dark. Shown only where the conversation is at
    * least 800 px wide.
@@ -87,7 +106,7 @@ export type ConversationProps<T extends ConversationItem> = {
 const FIRST_ROWS = 30
 const STEP_ROWS = 25
 
-/** Where a sent or linked message stands below the top of the view, in px. */
+/** Where a sent or linked message, a new answer or the line before the new stands below the top of the view, in px. */
 const TOP_INSET = 16
 
 /** How the scroller's own restoration name starts. */
@@ -100,8 +119,15 @@ const END_SLACK = 2
 const inset = (view: HTMLElement, row: Element): number =>
   Math.min(TOP_INSET, view.clientHeight / 3 - row.getBoundingClientRect().height)
 
-/** Where it stands: following the end, holding the sent message, or holding what is read. */
-type Stand = { at: 'end' } | { at: 'sent'; id: string } | { at: 'read' }
+/**
+ * Where it stands: following the end, holding a sent message or a new answer, or what is read.
+ * `below` is where a sent message was first put: its row may grow and shrink with an answer inside.
+ */
+type Stand =
+  | { at: 'end' }
+  | { at: 'sent'; id: string; below?: number }
+  | { at: 'answer'; id: string }
+  | { at: 'read' }
 
 const own = (item: ConversationItem): boolean => (item.from ?? item.role) === 'user'
 
@@ -189,6 +215,9 @@ export function Conversation<T extends ConversationItem>({
   scrollRestorationId,
   defaultPlace,
   linkedId,
+  newFrom,
+  newLabel,
+  answer,
   onPlaceChange,
   ruler,
   className,
@@ -236,6 +265,8 @@ export function Conversation<T extends ConversationItem>({
 
   const [below, setBelow] = useState(false)
   const [count, setCount] = useState(0)
+  // The messages from the line on, while the line is still below the view; 0 otherwise.
+  const [ahead, setAhead] = useState(0)
   const [current, setCurrent] = useState<string>()
   const [said, setSaid] = useState<readonly { id: string; text: string }[]>([])
 
@@ -253,30 +284,84 @@ export function Conversation<T extends ConversationItem>({
   // The message a tick asked for: `pinned` until the reader scrolls, `wanted` while it is not mounted.
   const pinned = useRef<string | undefined>(undefined)
   const wanted = useRef<string | undefined>(undefined)
+  const line = useRef<HTMLElement | null>(null)
+  // The line that has been in view, and whether the conversation has opened at one.
+  const seen = useRef<string | undefined>(undefined)
+  const lined = useRef(false)
+  // True once he has moved the thread himself or sent: a line that arrives late does not take him.
+  const touched = useRef(false)
+  // The answer last given, and the one that still fits below where he follows.
+  const answered = useRef(answer)
+  const coming = useRef<string | undefined>(undefined)
   const report = useRef(onPlaceChange)
   report.current = onPlaceChange
 
+  /** The sent message or the new answer it holds near the top, and how far below the top. */
+  const topped = (view: HTMLElement, rows: HTMLElement): [Element, number] | null => {
+    const state = stand.current
+    if (state.at === 'sent') {
+      const row = rowOf(rows, state.id)
+      return row === null ? null : [row, (state.below ??= inset(view, row))]
+    }
+    const node = state.at === 'answer' ? anchorOf(rows, state.id) : null
+    return node === null ? null : [node, TOP_INSET]
+  }
+
+  /** The reader takes over: nothing that was about to happen takes him anywhere. */
+  const taken = (): void => {
+    touched.current = true
+    coming.current = undefined
+  }
+
+  /** An answer that no longer fits below him takes the top. */
+  const meet = (view: HTMLElement, rows: HTMLElement): void => {
+    const id = coming.current
+    if (id === undefined || stand.current.at === 'read') return
+    const node = anchorOf(rows, id)
+    if (node === null) return
+    // Under a sent message it has the room that message leaves; following the end, the whole view.
+    const sent = stand.current.at === 'sent' ? topped(view, rows) : null
+    const [first, below] = sent ?? [node, TOP_INSET]
+    const bottom = rows.getBoundingClientRect().bottom
+    if (below + bottom - first.getBoundingClientRect().top <= view.clientHeight) return
+    stand.current = { at: 'answer', id }
+    coming.current = undefined
+  }
+
   /** Room below the last message, so a sent one can stand at the top before its answer fills it. */
   const makeRoom = (view: HTMLElement, rows: HTMLElement): void => {
-    const state = stand.current
-    const sent = state.at === 'sent' ? rowOf(rows, state.id) : null
+    const top = topped(view, rows)
     const spacer = room.current!
-    if (state.at !== 'sent' || sent === null) {
+    if (top === null) {
       // Only ever give room back: taking it from under a reader would move him.
       const spare = gapOf(view)
       const height = spacer.offsetHeight
       if (height > 0 && spare > 0) spacer.style.height = `${Math.max(0, height - spare)}px`
       return
     }
-    const taken = rows.getBoundingClientRect().bottom - sent.getBoundingClientRect().top
-    spacer.style.height = `${Math.max(0, view.clientHeight - inset(view, sent) - taken)}px`
+    const [node, below] = top
+    const used = rows.getBoundingClientRect().bottom - node.getBoundingClientRect().top
+    spacer.style.height = `${Math.max(0, view.clientHeight - below - used)}px`
   }
 
   const show = (): void => {
     const view = scroller.current!
     const rows = list.current!
     const hidden = rows.getBoundingClientRect().bottom - view.getBoundingClientRect().bottom > 8
-    setBelow(stand.current.at !== 'end' && hidden)
+    let to = 0
+    const mark = line.current
+    if (mark?.isConnected && seen.current !== newFrom) {
+      if (mark.getBoundingClientRect().top < view.getBoundingClientRect().bottom - 8) {
+        seen.current = newFrom
+      } else {
+        const row = mark.closest(`[${ROW_ID}]`)
+        const at = row === null ? -1 : ids.indexOf(rowId(row))
+        // Rows that hold a question and its answer are his own: the row with the line still counts.
+        if (at >= 0) to = Math.max(1, items.slice(at).filter((item) => !isSend(item)).length)
+      }
+    }
+    setAhead(to)
+    setBelow((stand.current.at !== 'end' && hidden) || to > 0)
     if (stand.current.at === 'end') setCount(0)
     read(view, rows)
   }
@@ -312,6 +397,7 @@ export function Conversation<T extends ConversationItem>({
         : holdAt(rows, edgeOf(view), view.clientHeight)
     stand.current = { at: 'read' }
     written.current = view.scrollTop
+    taken()
   }
 
   /** Puts the view where it stands, after anything that may have moved the content. */
@@ -320,16 +406,20 @@ export function Conversation<T extends ConversationItem>({
     const rows = list.current
     if (view === null || rows === null) return
     if (stand.current.at === 'read') deepen()
+    line.current ??= newLine()
+    drawLine(line.current, rows, newFrom, newLabel ?? t('ai.conversationNewLine'))
     heard(view, rows)
+    meet(view, rows)
     makeRoom(view, rows)
     const state = stand.current
     if (state.at === 'end') view.scrollTop = view.scrollHeight
-    else if (state.at === 'sent') {
-      const row = rowOf(rows, state.id)
-      if (row !== null) {
-        view.scrollTop += row.getBoundingClientRect().top - edgeOf(view) - inset(view, row)
+    else if (state.at === 'read') view.scrollTop += drift(held.current, edgeOf(view))
+    else {
+      const top = topped(view, rows)
+      if (top !== null) {
+        view.scrollTop += top[0].getBoundingClientRect().top - edgeOf(view) - top[1]
       }
-    } else view.scrollTop += drift(held.current, edgeOf(view))
+    }
     written.current = view.scrollTop
     tall.current = view.clientHeight
     show()
@@ -357,6 +447,7 @@ export function Conversation<T extends ConversationItem>({
     if (Math.abs(view.scrollTop - written.current) < 1) return
     if (clamped(view)) return keep()
     pinned.current = undefined
+    taken()
     written.current = view.scrollTop
     tall.current = view.clientHeight
     const atEnd = gapOf(view) < END_SLACK
@@ -403,6 +494,7 @@ export function Conversation<T extends ConversationItem>({
     const toggle = target instanceof Element ? target.closest('[aria-expanded]') : null
     if (toggle === null) return
     stand.current = { at: 'read' }
+    taken()
     written.current = view.scrollTop
     held.current = [{ node: toggle, top: toggle.getBoundingClientRect().top - edgeOf(view) }]
     // Closing something may leave him at the end: once it has moved, follow again.
@@ -414,20 +506,29 @@ export function Conversation<T extends ConversationItem>({
     )
   }
 
-  /** Goes to one message and stands there. */
-  const open = (id: string, offset: number): boolean => {
+  /** Goes to one message, or to the line before the new, and stands there. */
+  const open = (node: Element | null, offset: number): boolean => {
     const view = scroller.current!
-    const row = rowOf(list.current!, id)
-    if (row === null) return false
+    if (node === null || !node.isConnected) return false
     // Its real height, not the remembered guess: an offset may reach far into it.
-    ;(row as HTMLElement).style.contentVisibility = 'visible'
+    ;(node.closest(`[${ROW_ID}]`) as HTMLElement).style.contentVisibility = 'visible'
     stand.current = { at: 'read' }
-    held.current = [{ node: row, top: -offset }]
+    coming.current = undefined
+    held.current = [{ node, top: -offset }]
     written.current = view.scrollTop
     keep()
     // The row stays held until the reader moves: the rows below it still get their real size.
     if (gapOf(view) < END_SLACK) stand.current = { at: 'end' }
     return true
+  }
+
+  const openRow = (id: string, offset: number): boolean => open(rowOf(list.current!, id), offset)
+
+  /** The line before the new, drawn now if it was not yet. */
+  const drawn = (): HTMLElement | null => {
+    line.current ??= newLine()
+    drawLine(line.current, list.current!, newFrom, newLabel ?? t('ai.conversationNewLine'))
+    return line.current
   }
 
   useLayoutEffect(() => {
@@ -446,20 +547,44 @@ export function Conversation<T extends ConversationItem>({
     if (added.length > 0) pinned.current = undefined
     if (sent !== undefined) {
       stand.current = { at: 'sent', id: sent }
+      taken()
       setCount(0)
-    } else if (stand.current.at === 'read') setCount((n) => n + others.length)
+    } else if (stand.current.at === 'read' || stand.current.at === 'answer') {
+      setCount((n) => n + others.length)
+    }
+    // What was there at the mount is history; an answer that changes later is new to him.
+    if (answer !== answered.current || first) {
+      if ((opened.current || first) && stand.current.at !== 'read') coming.current = answer
+      // An older answer lets go of the top: he follows again until the new one takes it.
+      if (stand.current.at === 'answer') {
+        stand.current = { at: 'end' }
+        room.current!.style.height = '0px'
+      }
+      answered.current = answer
+    }
 
     if (linkedId !== undefined && linked.current !== linkedId) {
-      if (open(linkedId, -TOP_INSET)) linked.current = linkedId
+      if (openRow(linkedId, -TOP_INSET)) linked.current = linkedId
       else if (from > 0) setMounted({ seeded: true, from: null })
     } else if (!opened.current && defaultPlace !== undefined && defaultPlace !== null) {
-      open(defaultPlace.id, defaultPlace.offset)
+      openRow(defaultPlace.id, defaultPlace.offset)
+    } else if (
+      newFrom !== undefined &&
+      !lined.current &&
+      !touched.current &&
+      linkedId === undefined &&
+      (defaultPlace ?? null) === null
+    ) {
+      if (open(drawn(), -TOP_INSET)) lined.current = true
+      else if (from > 0) setMounted({ seeded: true, from: null })
     }
-    if (wanted.current !== undefined && open(wanted.current, -TOP_INSET)) wanted.current = undefined
+    if (wanted.current !== undefined && openRow(wanted.current, -TOP_INSET)) {
+      wanted.current = undefined
+    }
     opened.current = true
     keep()
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs when the messages or the link change; the rest is read as of then, and a resize is the observer's
-  }, [items, linkedId, from])
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs when the messages, the link or a mark change; the rest is read as of then, and a resize is the observer's
+  }, [items, linkedId, from, newFrom, newLabel, answer])
 
   // Older messages of a long history, a step at a time, after what is shown has painted. A stream
   // must not restart the step's timer, so the ids are read when it fires.
@@ -510,15 +635,20 @@ export function Conversation<T extends ConversationItem>({
   /** Goes to a tick's message; one of the older ones still to be mounted is mounted first. */
   const jump = (id: string): void => {
     pinned.current = id
-    if (open(id, -TOP_INSET)) return
+    taken()
+    if (openRow(id, -TOP_INSET)) return
     wanted.current = id
     setMounted({ seeded: true, from: null })
   }
 
   const latest = (): void => {
-    stand.current = { at: 'end' }
-    written.current = scroller.current!.scrollTop
-    keep()
+    taken()
+    // First to the line before the new, where there is one below; from there to the end.
+    if (ahead === 0 || !open(drawn(), -TOP_INSET)) {
+      stand.current = { at: 'end' }
+      written.current = scroller.current!.scrollTop
+      keep()
+    }
     scroller.current!.focus({ preventScroll: true })
   }
 
@@ -563,9 +693,9 @@ export function Conversation<T extends ConversationItem>({
           data-slot="ai-conversation-latest"
           className="absolute bottom-2 left-1/2 -translate-x-1/2"
         >
-          {count > 0 ? (
+          {(ahead || count) > 0 ? (
             <Button className="shadow-raised" onClick={latest}>
-              {t('ai.conversationNew', count)}
+              {t('ai.conversationNew', ahead || count)}
               <DownGlyph />
             </Button>
           ) : (
