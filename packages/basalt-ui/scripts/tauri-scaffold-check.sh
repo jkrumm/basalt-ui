@@ -7,6 +7,7 @@
 # it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
 # Chromium once. KEEP=1 keeps the scaffold and prints its path.
 # Usage: tauri-scaffold-check.sh <wry|cef> [--workspace]
+# TAURI_LOCK_WAIT_S (600) bounds the wait for another run's lock: exit 75, which is no test failure, names the holders.
 # --workspace scaffolds the app in apps/desktop of a Cargo and Bun workspace, then checks that cargo metadata
 # lists the crate there and that "tauri build --no-bundle" leaves its binary in the workspace's target/.
 set -euo pipefail
@@ -97,9 +98,36 @@ bun x vite build >/dev/null
 bun x tsc -b
 
 # One run at a time on a host, from the first cargo call to the end: all runs share the target dir, the crate name and the
-# app's single-instance socket. The lock goes with fd 9 when the script ends.
-exec 9>/tmp/basalt-tauri-check.lock
-lockf -s -t 0 9 || { echo "tauri-scaffold-check: waiting for another run to end" >&2; lockf 9; }
+# app's single-instance socket. The lock goes with fd 9 when the script ends. The wait is bounded: a holder that never ends
+# would hold every run, so exit 75 names the holders instead. A child that can outlive this script closes fd 9 (`9>&-`).
+lock=/tmp/basalt-tauri-check.lock
+exec 9>"$lock"
+# Each process with the lock file open, except this script: pid, age and command.
+lock_holders() {
+  local listing pid
+  listing="$(lsof -t "$lock")" || { echo "  lsof could not list the holders of $lock"; return 0; }
+  for pid in $listing; do
+    [[ "$pid" == "$$" ]] && continue
+    echo "  pid $pid, age $(ps -o etime= -p "$pid" | xargs), $(ps -o command= -p "$pid")"
+  done
+}
+lock_wait_s="${TAURI_LOCK_WAIT_S:-600}"
+lock_status=0
+lockf -s -t 0 9 || lock_status=$?
+if ((lock_status != 0)); then
+  [[ $lock_status -eq 75 ]] || { echo "tauri-scaffold-check: lockf could not take $lock (exit $lock_status)" >&2; exit 1; }
+  echo "tauri-scaffold-check: waiting up to ${lock_wait_s}s for another run to end; the lock is held by:" >&2
+  lock_holders >&2
+  lock_status=0
+  lockf -s -t "$lock_wait_s" 9 || lock_status=$?
+  if ((lock_status != 0)); then
+    [[ $lock_status -eq 75 ]] || { echo "tauri-scaffold-check: lockf could not take $lock (exit $lock_status)" >&2; exit 1; }
+    echo "tauri-scaffold-check: no test failure: $lock stayed locked for ${lock_wait_s}s; the lock is held by:" >&2
+    lock_holders >&2
+    exit 75
+  fi
+fi
+
 # A run that waited wrote its scaffold before the other one built, and every `app` crate has the same fingerprint:
 # cargo would take that build as fresh. Drop the app crate's artifacts; the dependencies stay.
 cargo clean --quiet --manifest-path src-tauri/Cargo.toml -p app
@@ -138,11 +166,11 @@ if [[ "$shape" == --workspace ]]; then
 fi
 if [[ "$runtime" == wry ]]; then
   bun x playwright install chromium >/dev/null
-  bun x playwright test e2e/tauri.spec.ts
+  bun x playwright test e2e/tauri.spec.ts 9>&-
   # The screen-state lab: one state, then every state into lab/out/ (the browser is installed above).
-  make state S=home
-  make ui-states
-  bash src-tauri/memory-visits.sh
+  make state S=home 9>&-
+  make ui-states 9>&-
+  bash src-tauri/memory-visits.sh 9>&-
 fi
 
 # The default starter, last: it has the same crate name, so its build takes over the binary in the target dir.
