@@ -58,6 +58,7 @@ const AREAS = [
  * searchable submenu.
  * `base.popup.list` the landmark of a `Select` and of a `Combobox` or `Autocomplete` popup, and the
  * dialog name of a searchable `Select` and a `ModelPicker`.
+ * `lists.collapseBody` the "Less" of an `EventList` body and of a `QuestionCard` reason.
  * `toast.undo` the toast's button and the `edit.undo` command of `undoCommands`.
  */
 const SHARED = [
@@ -80,6 +81,7 @@ const SHARED = [
   'combobox.create',
   'select.empty',
   'base.popup.list',
+  'lists.collapseBody',
 ]
 
 /**

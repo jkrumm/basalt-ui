@@ -237,3 +237,53 @@ describe('QuestionCard', () => {
     )
   })
 })
+
+describe('QuestionCard reason', () => {
+  // happy-dom lays nothing out: stand in for a reason that runs past its two-line box.
+  const props = ['scrollHeight', 'clientHeight'] as const
+  const own = props.map((p) => Object.getOwnPropertyDescriptor(HTMLParagraphElement.prototype, p))
+  const lines = (all: number): void => {
+    Object.defineProperty(HTMLParagraphElement.prototype, 'scrollHeight', {
+      configurable: true,
+      get: () => all * 20,
+    })
+    Object.defineProperty(HTMLParagraphElement.prototype, 'clientHeight', {
+      configurable: true,
+      get: () => 40,
+    })
+  }
+  afterEach(() => {
+    props.forEach((p, at) => {
+      const before = own[at]
+      if (before) Object.defineProperty(HTMLParagraphElement.prototype, p, before)
+      else Reflect.deleteProperty(HTMLParagraphElement.prototype, p)
+    })
+  })
+
+  test('a long one unfolds and folds again, keeping the pick and the words', () => {
+    lines(6)
+    const ui = render(card([], { why: 'A long reason.' }))
+    fireEvent.input(ui.getByRole('textbox'), { target: { value: 'Never' } })
+    const more = ui.getByRole('button', { name: 'More' })
+    expect(more.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(more)
+    expect(ui.getByText('A long reason.').className).not.toContain('line-clamp-2')
+    expect((ui.getByRole('textbox') as HTMLInputElement).value).toBe('Never')
+    expect(ui.getByRole('radio', { name: 'In your own words' }).getAttribute('aria-checked')).toBe(
+      'true',
+    )
+    fireEvent.click(ui.getByRole('button', { name: 'Less' }))
+    expect(ui.getByText('A long reason.').className).toContain('line-clamp-2')
+  })
+
+  test('one that fits has no control, and another matter starts folded', () => {
+    lines(2)
+    const ui = render(card([], { matterId: 'a', why: 'Short.' }))
+    expect(ui.queryByRole('button', { name: 'More' })).toBeNull()
+    lines(6)
+    ui.rerender(card([], { matterId: 'b', why: 'Long.' }))
+    fireEvent.click(ui.getByRole('button', { name: 'More' }))
+    ui.rerender(card([], { matterId: 'c', why: 'Longer.' }))
+    expect(ui.getByRole('button', { name: 'More' }).getAttribute('aria-expanded')).toBe('false')
+  })
+})
