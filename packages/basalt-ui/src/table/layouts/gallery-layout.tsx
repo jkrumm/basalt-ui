@@ -18,6 +18,7 @@ import { CardGrid } from '../../page/card-grid'
 import { Card } from '../../ui/card'
 import type { CellEnv } from '../core/kinds-spec'
 import { cellEnvOf } from '../parts/body'
+import { headText } from '../parts/group-row'
 import { useRowMenu } from '../parts/row-menu'
 import type { ModelRow, TableModel } from '../use-data-table'
 import { CardTick } from './card-tick'
@@ -140,11 +141,13 @@ function sectionsOf<T>(model: TableModel<T>): readonly Section<T>[] | undefined 
     if (item.type !== 'group') return []
     const first = item.rows[0]
     const label =
-      first === undefined
-        ? item.value
+      item.declared?.label ??
+      (first === undefined
+        ? headText(by, item.value, model.format)
         : (by.headingText?.(first.original, model.format) ?? textOf(by, first.original, model)) ||
-          item.value
-    return [{ key: item.key, label, count: item.members.length, rows: item.rows }]
+          item.value)
+    const count = item.declared?.count ?? item.members.length
+    return [{ key: item.key, label, count, rows: item.rows }]
   })
 }
 
