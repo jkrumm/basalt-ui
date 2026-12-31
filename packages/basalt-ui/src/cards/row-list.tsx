@@ -559,7 +559,7 @@ function Row({ item, mono, lines, current, tracks, phase }: RowProps): ReactElem
  * the list), rows of 32, 48 or 72 px with a sign, a `lead` text or a picture (which says when it
  * could not load and asks again), the name with its `detail` beside it (32) or under it, and the
  * columns `place`, `seat`, `chart` and `value` (112, 104, 72 and 56 px): a column a row of the list
- * fills is a track of every row, empty or not. The `chart` column is for a thin bar with a tick at
+ * fills is a track of every row, empty or not. A long `value` widens its track up to 40% of the box (20% beside `place` or `seat`) and is then cut. The `chart` column is for a thin bar with a tick at
  * its usual value, a bare `Meter` with a `target`. A row's `actions` also open from a "..." button on
  * hover and focus, in 28 px kept free at the right end. `groups` puts heads
  * with a count and a fold over runs of rows, J, K and the arrows move between the rows, and in a box

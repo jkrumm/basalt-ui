@@ -146,6 +146,30 @@ layout('a flat row of one line in a box of 360 px', () => {
   }
 })
 
+layout('a flat list with a long value in a folded group', () => {
+  for (const width of [360, 560]) {
+    test(`keeps room for every name at ${width} px`, async () => {
+      const page = await open()
+      const got = await page.raw.evaluate((id) => {
+        const box = document.querySelector(`[data-testid="${id}"]`)!
+        return {
+          names: [...box.querySelectorAll('[data-slot="row-list-target"] > span')].map(
+            (el) => el.scrollWidth <= el.clientWidth && el.clientWidth > 0,
+          ),
+          value: Math.max(
+            ...[...box.querySelectorAll('[data-slot="row-list-value"]')].map(
+              (el) => el.getBoundingClientRect().width,
+            ),
+          ),
+        }
+      }, `long-value-${width}`)
+      expect(got.names).toEqual([true, true])
+      // Beside place and seat (the 560 px box) the figure's share is half.
+      expect(got.value).toBeLessThanOrEqual(width * (width < 512 ? 0.4 : 0.2))
+    })
+  }
+})
+
 layout('a flat list keeps its places', () => {
   test('a button moves no column, and a group head holds its room while loading', async () => {
     const page = await open()

@@ -52,6 +52,14 @@ const ONE_LINE: readonly RowListItem[] = ITEMS.map(({ label }, i) => ({
   }),
 }))
 
+/** A folded row whose long figure sizes the track of every row. */
+const LONG_VALUE: readonly RowListItem[] = [
+  {
+    label: 'x',
+    value: 'after a change whose name is seventy characters long, as titles often are',
+  },
+]
+
 const ACTIONS = [{ id: 'stop', label: 'Stop', run: () => {} }]
 
 function Box({ width, size }: { width: number; size: RowSize }): ReactElement {
@@ -100,6 +108,23 @@ createRoot(container).render(
     <div data-testid="one-line" style={{ width: 360 }}>
       <RowList size={32} label="One line" items={ONE_LINE} />
     </div>
+    {[360, 560].map((width) => (
+      <div key={width} data-testid={`long-value-${width}`} style={{ width }}>
+        <RowList
+          size={32}
+          groups={[
+            {
+              label: 'Open',
+              items: [
+                { label: 'Short name', ...(width === 560 && { place: 'Argo', seat: 'Sonnet' }) },
+                { label: 'Another name', value: LONG_VALUE[0]!.value! },
+              ],
+            },
+            { label: 'Later', fold: 'closed', items: LONG_VALUE },
+          ]}
+        />
+      </div>
+    ))}
     <div data-testid="mixed" style={{ width: 900 }}>
       <RowList
         size={32}
