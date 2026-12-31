@@ -119,6 +119,30 @@ layout('a flat row in a box under 512 px', () => {
   })
 })
 
+layout('a flat row with a detail and facts in a box of 360 px', () => {
+  test('gives the line to the detail first and cuts the facts', async () => {
+    const page = await open()
+    const got = await page.raw.evaluate(() =>
+      [...document.querySelectorAll('[data-testid="facts"] [data-slot="row-list-detail"]')].map(
+        (line) => {
+          const [detail, facts] = [...line.children] as HTMLElement[]
+          return {
+            line: line.clientWidth,
+            detail: detail!.clientWidth,
+            whole: detail!.scrollWidth <= detail!.clientWidth,
+            facts: facts!.clientWidth,
+          }
+        },
+      ),
+    )
+    const [long, short] = got
+    // A detail longer than the line takes all of it but the gap; a short one stays whole.
+    expect(long!.detail).toBeGreaterThanOrEqual(long!.line - 4)
+    expect(short!.whole).toBe(true)
+    expect(short!.facts).toBeGreaterThan(0)
+  })
+})
+
 layout('a flat row of one line in a box of 360 px', () => {
   for (const [pointer, heights] of [
     ['fine', [48, 32, 32]],

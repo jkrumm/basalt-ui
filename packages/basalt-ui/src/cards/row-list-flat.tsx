@@ -460,8 +460,9 @@ function FlatRow(props: FlatRowProps): ReactElement {
           >
             <span className="truncate">{item.detail}</span>
             {facts !== '' && (
-              // Stacked, the columns stay whole at the line's end and the detail gives way.
-              <span className="hidden max-w-2/3 shrink-0 truncate text-faint @max-lg:inline">
+              // Stacked, the detail keeps the line and the facts give way: the shrink factor is so
+              // large that a detail loses no pixel while the facts still have one.
+              <span className="hidden min-w-0 shrink-[999999] truncate text-faint @max-lg:inline">
                 {item.detail === undefined ? facts : `· ${facts}`}
               </span>
             )}
