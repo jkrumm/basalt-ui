@@ -474,11 +474,11 @@ function SettingsButton({ settings }: { settings: PageSettings }): ReactElement 
  * the current layout's icon named by the toggle's `label`, whose menu holds the same choice; it ends
  * the search line under the band, or sits in the band when there is no `search`.
  *
- * The row is one line at every container tier: the tabs scroll sideways (from `@regular` an arrow
+ * The row is one line, save a record head below `@wide`, whose end cluster wraps under the name: the tabs scroll sideways (from `@regular` an arrow
  * on each cut edge scrolls them), the filters fold (`+N`, or
  * one `Filter` trigger for three or more), action labels become icons and secondary actions move to
  * the More menu below `@wide`, the search takes a line of its own under the band below `@wide`
- * (it scrolls away, so the sticky band stays one line tall), and below
+ * (it scrolls away, apart from the sticky band), and below
  * `@regular` the layout toggle folds into one button.
  *
  * Where it renders follows the context, never a prop. Under an `AppShell` `title` claims the
@@ -709,9 +709,12 @@ export function PageBar<K extends string = string, L extends string = string>({
     <TabsScroller data-slot="page-bar-tabs">{strip}</TabsScroller>
   )
 
-  // One line at every tier: what does not fit scrolls (the tabs) or folds (filters, actions).
+  // What does not fit scrolls (the tabs) or folds (filters, actions); only a record head wraps.
   const row = (
-    <div data-slot="page-bar-row" className="flex min-w-0 flex-nowrap items-center gap-3">
+    <div
+      data-slot="page-bar-row"
+      className="flex min-w-0 flex-nowrap items-center gap-3 @max-wide:gap-y-2 @max-wide:has-[[data-slot=entity-title]]:flex-wrap"
+    >
       {(!inShell || named) && (trail !== null || heading !== null) && (
         <div className={cn('flex min-w-0 shrink gap-2', named ? 'items-center' : 'items-baseline')}>
           {trail}
@@ -726,7 +729,7 @@ export function PageBar<K extends string = string, L extends string = string>({
        */}
       <div
         data-slot="page-bar-end"
-        className="ms-auto flex flex-auto flex-nowrap items-center justify-end gap-2 *:shrink-0 has-[[data-slot=filter-pills]]:min-w-0"
+        className="ms-auto flex flex-auto flex-nowrap items-center justify-end gap-2 empty:hidden *:shrink-0 has-[[data-slot=filter-pills]]:min-w-0"
       >
         {search !== undefined && (
           // In the title bar it has no line of its own: it starts narrow, so it gives way before a tab.
@@ -803,7 +806,7 @@ export function PageBar<K extends string = string, L extends string = string>({
         )}
       </div>
       {search !== undefined && (
-        // Below the sticky band, so the band stays one line tall and the search scrolls away with the page.
+        // Below the sticky band, so it adds no height to it and scrolls away with the page.
         <div data-slot="page-bar-search-line" className={cn(SEARCH_LINE)}>
           <SearchBox search={search} className="flex min-w-0 flex-1" />
           {/* Beside the search, where there is room: in the band it would cut the tabs. */}
