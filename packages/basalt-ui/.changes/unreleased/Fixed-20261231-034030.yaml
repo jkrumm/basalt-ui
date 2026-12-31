@@ -1,0 +1,5 @@
+kind: Fixed
+body: '`basalt-ui` `defineStates` serves an extensionless SVG as `image/svg+xml`, so a CSS mask or image of it shows its shape instead of a blank box.'
+time: 2026-12-31T03:40:30.777592+01:00
+custom:
+    Issues: "13598"
