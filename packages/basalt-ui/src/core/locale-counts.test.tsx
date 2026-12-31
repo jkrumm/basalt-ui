@@ -22,7 +22,15 @@ describe('counts under locale de', () => {
     expect(rowName('Inbox', { count: 1200 }, de)).toBe('Inbox, 99+ (1.200)')
     const text = ((key: 'shell.badgeCount', label: string, count: number) =>
       shell[key](de, label, count)) as Translate<typeof shell>
-    expect(badgedLabel('Inbox', { count: 1200 }, text, de)).toBe('Inbox, 1.200')
+    expect(badgedLabel('Inbox', { count: 1200 }, text, de)).toBe('Inbox, 99+ (1.200)')
+    expect(badgedLabel('Inbox', { count: 99 }, text, de)).toBe('Inbox, 99')
+    // A catalog's own separator stays around a capped count.
+    const wide = ((key: 'shell.badgeCount', label: string, count: number) =>
+      `${label}，${de.number(count)}`) as Translate<typeof shell>
+    expect(badgedLabel('Inbox', { count: 1200 }, wide, de)).toBe('Inbox，99+ (1.200)')
+    const countless = ((key: 'shell.badgeCount', label: string) =>
+      `${label} has news`) as Translate<typeof shell>
+    expect(badgedLabel('Inbox', { count: 5 }, countless, de)).toBe('Inbox has news')
   })
 
   test("a dot's lazy words are read at the locale", () => {

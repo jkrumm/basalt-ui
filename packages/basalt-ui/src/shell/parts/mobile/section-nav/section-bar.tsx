@@ -8,6 +8,7 @@ import type { ReactElement } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { cn } from '../../../../core/cn'
 import { useFormat } from '../../../../core/format'
+import type { Format } from '../../../../core/format'
 import { AppLink } from '../../../../core/link'
 import { targetHref } from '../../../../router/nav-target'
 import type { PhoneBarAction } from '../../../contract'
@@ -15,6 +16,8 @@ import { SlotLink } from './host'
 import type { BarModel, BarSection } from './model'
 import { DestinationGlyph, IconBadge, MoreGlyph, badgedLabel } from './parts'
 import { useMessages } from '../../../../core/messages/use-messages'
+import type { Translate } from '../../../../core/messages/use-messages'
+import { isLit } from '../../../core/badges'
 import { common } from '../../../../core/messages/common'
 import { shell } from '../../../../core/messages/shell'
 
@@ -80,6 +83,9 @@ function Face({
 }) {
   return (
     <>
+      {/* First in the DOM, last on screen: the visible text reads `Staging 16`, as the name does. */}
+      <span className={cn(LABEL, 'order-last')}>{label}</span>
+      {isLit(badge) && ' '}
       <span className={PILL}>
         {/* The box reaches as far as the badge hangs, so no box's content spills out of it: `expectShellInvariants` reads a spill as a clipped part. */}
         <span className="relative -mx-2 inline-flex px-2">
@@ -87,14 +93,25 @@ function Face({
           <IconBadge badge={badge} flat={flat} />
         </span>
       </span>
-      <span className={LABEL}>{label}</span>
     </>
   )
 }
 
-/** The slot's accessible name: the full label, and the caption where the label does not hold it (label-in-name). */
-function spokenName({ label, caption }: BarSection): string {
-  return label.toLowerCase().includes(caption.toLowerCase()) ? label : `${caption}, ${label}`
+/**
+ * The slot's accessible name: the full label, and the caption where the label does not hold it
+ * (label-in-name). A drawn count follows the caption, so there the label must end in the caption.
+ */
+function spokenName(section: BarSection, t: Translate<typeof shell>, format: Format): string {
+  const { label, caption, badge } = section
+  const full = label.toLowerCase()
+  const short = caption.toLowerCase()
+  const counted = isLit(badge) && 'count' in badge
+  if (counted ? full.endsWith(short) : full.includes(short)) {
+    return badgedLabel(label, badge, t, format)
+  }
+  return counted
+    ? `${badgedLabel(caption, badge, t, format)}, ${label}`
+    : badgedLabel(`${caption}, ${label}`, badge, t, format)
 }
 
 export type SectionBarProps = {
@@ -139,7 +156,7 @@ export function SectionBar({
         badge={section.badge}
       />
     )
-    const label = badgedLabel(spokenName(section), section.badge, t, format)
+    const label = spokenName(section, t, format)
     if (section.only !== undefined) {
       return (
         <SlotLink key={section.id} row={section.only} label={label} className={TAB}>

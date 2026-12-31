@@ -5,11 +5,12 @@
 import type { ReactElement } from 'react'
 import { cn } from '../../../../core/cn'
 import type { Format } from '../../../../core/format'
+import { readOptionalLabel } from '../../../../core/label'
 import type { IconComponent } from '../../../../core/ports'
 import { CountBadge } from '../../../../ui/badge'
 import { badgeTone, isLit } from '../../../core/badges'
 import type { NavBadge } from '../../../core/types'
-import { dotFill, dotWords, monogramOf, rowName } from '../../rail-text'
+import { dotFill, dotWords, monogramOf, rowName, spokenCount } from '../../rail-text'
 import { shell } from '../../../../core/messages/shell'
 import type { Translate } from '../../../../core/messages/use-messages'
 
@@ -109,8 +110,8 @@ export function IconBadge({
 }
 
 /**
- * The accessible name of a slot with a lit badge: the count is spoken, a dot says its own words,
- * else "new".
+ * The accessible name of a slot with a lit badge: the count is spoken (a capped one as drawn first,
+ * `99+ (1,200)`), a dot says its own words, else "new".
  */
 export function badgedLabel(
   label: string,
@@ -119,8 +120,20 @@ export function badgedLabel(
   format: Format,
 ): string {
   if (!isLit(badge)) return label
-  if ('count' in badge && badge.text === undefined) {
-    return text('shell.badgeCount', label, badge.count)
+  if ('count' in badge) {
+    // The bar caps every count, one with words too: the name starts with what is drawn.
+    const count = spokenCount(badge.count, format)
+    const exact = format.number(badge.count)
+    if (badge.text === undefined || count !== exact) {
+      // The catalog keeps its own separator: the drawn form takes the place of its number. An app's
+      // message with no number in it stays as it is.
+      const message = text('shell.badgeCount', label, badge.count)
+      const at = message.lastIndexOf(exact)
+      const said =
+        at < 0 ? message : message.slice(0, at) + count + message.slice(at + exact.length)
+      const words = readOptionalLabel(badge.text, format.locale)
+      return words === undefined ? said : `${said} ${words}`
+    }
   }
   return 'dot' in badge && dotWords(badge, format.locale) === undefined
     ? text('shell.badgeNew', label)
