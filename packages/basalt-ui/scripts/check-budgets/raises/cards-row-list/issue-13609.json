@@ -1,5 +1,0 @@
-{
-  "by": 319,
-  "reason": "A one-line 32 px row stays 32 px in a narrow box under a fine pointer: the list picks each row's height by whether it has a second line. The factory Console's 360 px side column needs it.",
-  "repo": "software-factory"
-}

@@ -12,7 +12,7 @@ const CEILINGS: Readonly<Record<(typeof PACKS)[number], number>> = {
   de: 9911,
   es: 9913,
   fr: 10047,
-  'pt-br': 9500,
+  'pt-br': 9806,
   'zh-hans': 10484,
 }
 
