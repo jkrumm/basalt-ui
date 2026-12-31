@@ -1,0 +1,5 @@
+kind: Fixed
+body: When a chart's pointer marks an out-of-sight row in a linked RowList, the list now scrolls its own body to it, not the page, and a list under the pointer holds still.
+time: 2026-12-31T00:01:54.559788114Z
+custom:
+    Issues: "13403"

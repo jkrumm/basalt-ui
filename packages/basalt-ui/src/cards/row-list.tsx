@@ -38,7 +38,7 @@ import {
 } from './bar-list-scroll'
 import type { DetailLines, ListRows } from './bar-list-scroll'
 import type { FrameHead } from './contract'
-import { linkedList, linkedRow, useRowsLink } from './list-focus'
+import { linkedList, linkedRow, revealMarkedRows, useRowsLink } from './list-focus'
 import { FlatRowList } from './row-list-flat'
 import type { FlatRowListProps } from './row-list-flat'
 import { RowValue } from './row-value'
@@ -252,7 +252,9 @@ export type RowListProps<I = unknown> = FrameHead &
      * A chart's focus over the same records (`useFocusScope` or `useChartFocus`), mapped by id:
      * `id(item)` names a row's `key ?? label`, so a sort keeps the link. Pointing at a row focuses its
      * item, an item focused elsewhere marks its row, and the list becomes one tab stop whose arrow keys,
-     * Home and End step its rows and focus their items; Escape clears.
+     * Home and End step its rows and focus their items; Escape clears. A row marked from outside, a
+     * chart's pointer included, is scrolled into the list's body when it is out of sight; the page
+     * never moves.
      *
      * @example
      * <RowList title="Open Issues" items={rows} focus={{ focus, id: (issue) => issue.key }} />
@@ -746,6 +748,7 @@ function CardRowList<I = unknown>(props: RowListProps<I>): ReactElement {
                   <ul
                     // oxlint-disable-next-line jsx-a11y/no-redundant-roles
                     role="list"
+                    ref={link === undefined ? undefined : revealMarkedRows}
                     aria-label={title}
                     className={cn(
                       '-mx-2 my-0 list-none p-0 focus-visible:outline-none',

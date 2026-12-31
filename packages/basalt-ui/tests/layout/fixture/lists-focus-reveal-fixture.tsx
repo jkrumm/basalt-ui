@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import type { ReactElement } from 'react'
 import { engineFocusHandler, useChartFocus } from '../../../src/charts/focus'
 import type { ChartFocus } from '../../../src/charts/focus'
+import { RowList } from '../../../src/cards/row-list'
 import { col } from '../../../src/table/core/kinds'
 import { DataTable } from '../../../src/table/parts/data-table'
 import { useDataTable } from '../../../src/table/use-data-table'
@@ -24,6 +25,11 @@ const RUNS: readonly Run[] = Array.from({ length: 6 }, (_, i) => ({
   from: i * 2,
   to: i * 2 + 1,
   note: 'span',
+}))
+const DEPLOYS: readonly Row[] = Array.from({ length: 30 }, (_, i) => ({
+  id: `d${i}`,
+  name: `Deploy ${i}`,
+  note: 'reading',
 }))
 const c = col<Row>()
 const cr = col<Run>()
@@ -43,6 +49,7 @@ function Hours<D>({ id, focus }: { id: string; focus: ChartFocus<D> }): ReactEle
 function Fixture(): ReactElement {
   const focusA = useChartFocus(ROWS, { announce: (d) => d.name })
   const focusB = useChartFocus(HOURS, { announce: (d) => `hour ${d.at}` })
+  const focusC = useChartFocus(DEPLOYS, { announce: (d) => d.name })
   const single = useDataTable<Row>({
     id: 'lists-focus-reveal-single',
     label: 'Hours',
@@ -98,6 +105,25 @@ function Fixture(): ReactElement {
             focus: focusB,
             holds: (row, item) => item.at >= row.from && item.at <= row.to,
           }}
+        />
+      </div>
+
+      <div data-testid="fr-lane" className="flex gap-1">
+        {[0, 24].map((i) => (
+          <span
+            key={i}
+            {...focusC.item(i)}
+            data-testid={`fr-deploy-${i}`}
+            className="inline-block size-4"
+          />
+        ))}
+      </div>
+      <div data-testid="fr-rows">
+        <RowList
+          title="Deploys"
+          items={DEPLOYS.map((d) => ({ key: d.id, label: d.name }))}
+          bodyRows={8}
+          focus={{ focus: focusC, id: (d) => d.id }}
         />
       </div>
     </main>

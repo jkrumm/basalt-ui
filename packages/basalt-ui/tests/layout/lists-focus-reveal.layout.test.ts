@@ -144,3 +144,38 @@ layout('a chart focus scrolls the joined row into its own region', () => {
     expect((await reading(page, 'fr-runs', 5)).pageY).toBe(before)
   })
 })
+
+/** Row `n` of the `RowList` against its own body, and the page's offset. */
+const listed = (page: LayoutPage, n: number): Promise<Reading> =>
+  page.raw.evaluate((i) => {
+    const row = document.querySelectorAll('[data-testid="fr-rows"] li')[i] as HTMLElement
+    const r = row.getBoundingClientRect()
+    const g = row.closest('[data-slot="list-scroll"]')!.getBoundingClientRect()
+    return {
+      rowTop: r.top,
+      rowBottom: r.bottom,
+      regionTop: g.top,
+      regionBottom: g.bottom,
+      pageY: window.scrollY,
+    }
+  }, n)
+
+/** Issue 13403: a `RowList` is the one list a chart's pointer scrolls, inside its own body. */
+layout('a chart pointer brings a RowList row into the list body', () => {
+  test('the row below the fold comes into view and back, and the page stays', async () => {
+    const page = await open()
+    // Put the marks on screen first, so the hover itself scrolls nothing.
+    await page.raw.locator('[data-testid="fr-rows"]').scrollIntoViewIfNeeded()
+    await page.settle()
+    const before = await listed(page, 24)
+    expect(visible(before)).toBe(false)
+    await page.raw.hover('[data-testid="fr-deploy-24"]')
+    await page.settle()
+    const after = await listed(page, 24)
+    expect(visible(after)).toBe(true)
+    expect(after.pageY).toBe(before.pageY)
+    await page.raw.hover('[data-testid="fr-deploy-0"]')
+    await page.settle()
+    expect(visible(await listed(page, 0))).toBe(true)
+  })
+})

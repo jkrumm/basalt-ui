@@ -251,7 +251,7 @@ function revealInOwnRegion(nodes: readonly Element[]): void {
  * Scrolls `region` by the least distance that shows `nodes` together, or, when they are taller than the
  * region, the first of them alone: a held run comes into view whole where it fits.
  */
-function scrollRegionTo(region: HTMLElement, nodes: readonly Element[]): void {
+export function scrollRegionTo(region: HTMLElement, nodes: readonly Element[]): void {
   const first = nodes[0]
   if (first === undefined) return
   const r = region.getBoundingClientRect()
@@ -397,7 +397,8 @@ export function createFocusStore(
     return undefined
   }
   // Only a deliberate move scrolls: a key step, a key on a row, a pin's click. A pointer resting on a
-  // chart or a row highlights and moves nothing (the steady guard).
+  // chart or a row highlights and moves nothing (the steady guard). The one exception is a `RowList`
+  // body the pointer is not in (`revealMarkedRows`): it shows the row or nobody sees the mark.
   // Every mark is drawn already, and focus changes no layout, so the step scrolls before it sets.
   // The focused marks come into view first, wherever they scroll. The joined row follows only inside the
   // scroll region it has to itself: when the chart and the row share a region (the page), scrolling it to
