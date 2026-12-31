@@ -306,7 +306,7 @@ export const USAGE =
   '  managed files and presets through sync, seeds .basalt/budget.json and DESIGN.md, at app writes the router scaffold (main.tsx, routes, nav) once, writes the formatter\n' +
   '  ignore, and ends in doctor, then the session note when its run wrote agent-read files. --no-install prints the install command instead of running it. Running it\n' +
   '  twice changes nothing. It edits an app-owned file (Vite config, stylesheet entry, index.html, main.tsx, astro config) only when it is the untouched\n' +
-  '  create-vite or create-astro file, recognised by hash, and then replaces it whole; any other file is kept as it is and doctor names the fix.\n' +
+  "  create-vite or create-astro file, recognised by hash, and then replaces it whole; create-vite's .oxlintrc.json in a directory above a declared root is deleted. Any other file is kept as it is and doctor names the fix.\n" +
   '  --start (with --profile app) makes the app a TanStack Start host: tanstackStart() before the React plugin,\n' +
   '  src/router.tsx (getRouter), a root route with the document shell and the pre-paint scheme script, no main.tsx.\n' +
   '  The app owns @tanstack/react-start; init installs nothing for it.\n' +

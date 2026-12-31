@@ -18,6 +18,7 @@ export type StockKind =
   | 'astro.config'
   | 'tsconfig.json'
   | 'index.astro'
+  | '.oxlintrc.json'
 
 /**
  * CRLF to LF, trailing blanks off every line, the whole trimmed. create-vite writes the project name
@@ -34,7 +35,7 @@ export function normalise(text: string, kind: StockKind): string {
 
 /**
  * sha256 of the normalised files of create-vite 9.4.0 `template-react-ts` (vite.config, index.html,
- * main.tsx, App.tsx, App.css, index.css) and of withastro `examples/minimal` and
+ * main.tsx, App.tsx, App.css, index.css, .oxlintrc.json) and of withastro `examples/minimal` and
  * `examples/framework-react` (astro.config), and of `examples/minimal`'s `src/pages/index.astro`. The files sit in `tests/fixtures/stock`; a new
  * create-vite release adds its hashes here, it never replaces these.
  */
@@ -45,6 +46,7 @@ export const STOCK: Record<StockKind, readonly string[]> = {
   'App.tsx': ['ca0d3baff060cb588749c9cd680cb078b069201effb3e0da5364fc43b172492e'],
   'App.css': ['d35949f270f5c2a48d69c73592b15af0201712b97665623b199ef27357d81f32'],
   'index.css': ['de6e4bfec2640cb100bc4761220fcfb1ee0328244c28fe16a6a79fc78957a514'],
+  '.oxlintrc.json': ['de3abad5ea6c4c6a7efc615f8a427fae3e4924942f53c0bc19a75a14580a06d8'],
   'tsconfig.json': ['289ff3248b2fa8fb30f55d6d1d2f56cae214337566846c4c7c4681134fb9674b'],
   'astro.config': [
     '9dba99f58dd1a82988fd870a6c22da917ec73115e174117199387d9e88b48b25',

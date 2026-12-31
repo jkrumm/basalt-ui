@@ -179,6 +179,14 @@ describe('checkWeakenedConfig', () => {
       expect(results[2]?.detail).toContain('src/features/.oxlintrc.json')
     })
 
+    it('names a config between a declared root and the install root', async () => {
+      const dir = withFeatures()
+      writeFileSync(join(dir, 'src/.oxlintrc.json'), '{}')
+      const results = await run(dir, { roots: ['src/features'] })
+      expect(status(results, 1)).toBe('failed')
+      expect(results[0]?.detail).toContain('src/.oxlintrc.json holds the config there')
+    })
+
     it('a nested .oxlintrc.json that extends the preset passes check 3', async () => {
       const dir = withFeatures()
       writeFileSync(
