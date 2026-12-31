@@ -162,7 +162,7 @@
   "pictures": [
     {
       "id": "dashboard",
-      "watch": "31d1b8f6840f",
+      "watch": "3abc17da0890",
       "route": "/kit/dashboard",
       "alt": "Dashboard with a price chart colored by a score and a table of cycle returns",
       "accent": "blue",
@@ -210,7 +210,7 @@
           "file": "dashboard-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 56606
+          "bytes": 55809
         },
         {
           "viewport": "phone",
@@ -219,7 +219,7 @@
           "file": "dashboard-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 51368
+          "bytes": 51234
         },
         {
           "viewport": "phone",
@@ -228,7 +228,7 @@
           "file": "dashboard-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 54370
+          "bytes": 53832
         },
         {
           "viewport": "phone",
@@ -237,13 +237,13 @@
           "file": "dashboard-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 49844
+          "bytes": 49464
         }
       ]
     },
     {
       "id": "overview",
-      "watch": "9aa0572db356",
+      "watch": "83e0be9c4507",
       "route": "/",
       "alt": "Company overview with key figures, a bar chart and lists",
       "accent": "blue",
@@ -291,7 +291,7 @@
           "file": "overview-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 35259
+          "bytes": 35246
         },
         {
           "viewport": "phone",
@@ -300,7 +300,7 @@
           "file": "overview-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 37446
+          "bytes": 37884
         },
         {
           "viewport": "phone",
@@ -309,7 +309,7 @@
           "file": "overview-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 32948
+          "bytes": 32992
         },
         {
           "viewport": "phone",
@@ -318,13 +318,13 @@
           "file": "overview-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 36926
+          "bytes": 36844
         }
       ]
     },
     {
       "id": "table",
-      "watch": "8f0f6fa0f915",
+      "watch": "f591b8467cb6",
       "route": "/ref/parts",
       "alt": "Parts table with saved views, filters and summary figures",
       "accent": "blue",
@@ -372,7 +372,7 @@
           "file": "table-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 42703
+          "bytes": 42692
         },
         {
           "viewport": "phone",
@@ -390,7 +390,7 @@
           "file": "table-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 39421
+          "bytes": 39433
         },
         {
           "viewport": "phone",
@@ -399,13 +399,13 @@
           "file": "table-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 44158
+          "bytes": 44156
         }
       ]
     },
     {
       "id": "board",
-      "watch": "8f0f6fa0f915",
+      "watch": "f591b8467cb6",
       "route": "/ref/parts",
       "alt": "The same parts as a board, one column per replenishment state",
       "accent": "blue",
@@ -453,7 +453,7 @@
           "file": "board-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 40169
+          "bytes": 40157
         },
         {
           "viewport": "phone",
@@ -471,7 +471,7 @@
           "file": "board-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 37686
+          "bytes": 37697
         },
         {
           "viewport": "phone",
@@ -486,7 +486,7 @@
     },
     {
       "id": "charts",
-      "watch": "a95592f48514",
+      "watch": "129771d7c420",
       "route": "/charts",
       "alt": "Charts page with a price history and training load",
       "accent": "blue",
@@ -534,7 +534,7 @@
           "file": "charts-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 51081
+          "bytes": 52860
         },
         {
           "viewport": "phone",
@@ -543,7 +543,7 @@
           "file": "charts-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 51072
+          "bytes": 51444
         },
         {
           "viewport": "phone",
@@ -552,7 +552,7 @@
           "file": "charts-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 47314
+          "bytes": 48720
         },
         {
           "viewport": "phone",
@@ -561,13 +561,13 @@
           "file": "charts-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 48626
+          "bytes": 49026
         }
       ]
     },
     {
       "id": "chat",
-      "watch": "76182aaa48dd",
+      "watch": "2ffb5abd3dac",
       "route": "/ref/assistant",
       "alt": "AI chat that answers with a table and asks for approval",
       "accent": "blue",
@@ -615,7 +615,7 @@
           "file": "chat-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 44106
+          "bytes": 44076
         },
         {
           "viewport": "phone",
@@ -624,7 +624,7 @@
           "file": "chat-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 37594
+          "bytes": 37568
         },
         {
           "viewport": "phone",
@@ -648,7 +648,7 @@
     },
     {
       "id": "forms",
-      "watch": "5bc501552b26",
+      "watch": "ce980fa286f7",
       "route": "/ref/settings",
       "alt": "Settings form with choice cards, a stepper and a select",
       "accent": "blue",
@@ -705,7 +705,7 @@
           "file": "forms-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 42108
+          "bytes": 42110
         },
         {
           "viewport": "phone",
@@ -714,7 +714,7 @@
           "file": "forms-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 39251
+          "bytes": 39247
         },
         {
           "viewport": "phone",
@@ -723,7 +723,7 @@
           "file": "forms-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 39396
+          "bytes": 39400
         }
       ]
     },
@@ -810,7 +810,7 @@
     },
     {
       "id": "console",
-      "source": "292250bf1a",
+      "source": "a43e7e6d81",
       "route": "/",
       "alt": "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
       "accent": "blue",
@@ -822,7 +822,7 @@
           "file": "console-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 81718
+          "bytes": 90806
         },
         {
           "viewport": "desktop",
@@ -831,7 +831,7 @@
           "file": "console-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 84876
+          "bytes": 94454
         },
         {
           "viewport": "desktop",
@@ -840,7 +840,7 @@
           "file": "console-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 77574
+          "bytes": 85014
         },
         {
           "viewport": "desktop",
@@ -849,7 +849,7 @@
           "file": "console-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 84120
+          "bytes": 86616
         },
         {
           "viewport": "phone",
@@ -876,7 +876,7 @@
           "file": "console-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 41710
+          "bytes": 39200
         },
         {
           "viewport": "phone",
@@ -885,13 +885,13 @@
           "file": "console-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 31976
+          "bytes": 29794
         }
       ]
     },
     {
       "id": "obsidian",
-      "source": "3cd4e88",
+      "source": "4b3f58c",
       "route": "/Garden/Planting%20plan",
       "alt": "The Basalt Obsidian reader with its file tree beside an open note",
       "accent": "blue",
@@ -1053,7 +1053,7 @@
     },
     {
       "id": "mail",
-      "source": "9f02f6d",
+      "source": "be3fcb9",
       "route": "/?c=first",
       "alt": "The Basalt Mail client with its list of mail and one open conversation",
       "accent": "blue",
@@ -1065,7 +1065,7 @@
           "file": "mail-desktop-light.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 113325
+          "bytes": 113034
         },
         {
           "viewport": "desktop",
@@ -1074,7 +1074,7 @@
           "file": "mail-desktop-light.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 100904
+          "bytes": 100776
         },
         {
           "viewport": "desktop",
@@ -1083,7 +1083,7 @@
           "file": "mail-desktop-dark.avif",
           "width": 2880,
           "height": 1800,
-          "bytes": 107484
+          "bytes": 107281
         },
         {
           "viewport": "desktop",
@@ -1092,7 +1092,7 @@
           "file": "mail-desktop-dark.webp",
           "width": 2880,
           "height": 1800,
-          "bytes": 101088
+          "bytes": 100830
         },
         {
           "viewport": "phone",
@@ -1101,7 +1101,7 @@
           "file": "mail-phone-light.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 19859
+          "bytes": 19923
         },
         {
           "viewport": "phone",
@@ -1110,7 +1110,7 @@
           "file": "mail-phone-light.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15622
+          "bytes": 15578
         },
         {
           "viewport": "phone",
@@ -1119,7 +1119,7 @@
           "file": "mail-phone-dark.avif",
           "width": 780,
           "height": 1688,
-          "bytes": 20036
+          "bytes": 20101
         },
         {
           "viewport": "phone",
@@ -1128,7 +1128,7 @@
           "file": "mail-phone-dark.webp",
           "width": 780,
           "height": 1688,
-          "bytes": 15458
+          "bytes": 15440
         }
       ]
     }
