@@ -1,0 +1,5 @@
+kind: Fixed
+body: The PageBar search field on a phone keeps 16 px below it under a page head, also when the page body sits in the app's own box.
+time: 2026-12-31T01:25:04.944192+01:00
+custom:
+    Issues: "13491"

@@ -51,7 +51,7 @@ import { RefreshButton } from './refresh-button'
 import { useSearchHint } from './search-hint'
 import { PageCrumb, parentList } from './page-crumb'
 import { TabsScroller } from './tabs-scroller'
-import { UNDER_HEAD } from './under-head'
+import { SEARCH_LINE, UNDER_HEAD } from './under-head'
 
 /** `Page`'s element, where `--basalt-page-bar-h` is written; the document without one. */
 function publishTarget(node: HTMLElement): HTMLElement {
@@ -804,10 +804,7 @@ export function PageBar<K extends string = string, L extends string = string>({
       </div>
       {search !== undefined && (
         // Below the sticky band, so the band stays one line tall and the search scrolls away with the page.
-        <div
-          data-slot="page-bar-search-line"
-          className="flex items-center gap-2 @wide:hidden in-data-fill:px-[max(var(--basalt-page-gutter,0px),--spacing(1))] in-data-fill:pt-2"
-        >
+        <div data-slot="page-bar-search-line" className={cn(SEARCH_LINE)}>
           <SearchBox search={search} className="flex min-w-0 flex-1" />
           {/* Beside the search, where there is room: in the band it would cut the tabs. */}
           {layout !== undefined && <LayoutMenu layout={layout} />}
