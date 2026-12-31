@@ -42,6 +42,11 @@ export type Shot = {
    * picture records their hash (`watch`); another repo's is compared with its recorded commit (proof/stale.ts).
    */
   watch: readonly string[];
+  /**
+   * Its repo commits faster than a retake lands, so a change since the recorded commit is a note, not a stale warning:
+   * a retake refreshes it, nothing asks for one.
+   */
+  moving?: true;
   /** Brings the page to the state worth showing. */
   prepare?: (page: Page, viewport: Viewport) => Promise<unknown>;
 };
@@ -115,6 +120,7 @@ export const SHOTS: readonly Shot[] = [
     source: "console",
     route: "/",
     watch: ["apps/console/src"],
+    moving: true,
     alt: "The Software Factory console: the roadmap of each plan, how long the queue lasts and what waits on the owner",
   },
   {

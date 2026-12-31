@@ -7,7 +7,7 @@
  *   bun apps/marketing/scripts/proof.ts            build the package and the playground, then write everything
  *   bun apps/marketing/scripts/proof.ts --only <id>  retake one picture and leave the rest of the data alone
  *   bun apps/marketing/scripts/proof.ts --check    whether the committed pictures and transcripts are whole; writes nothing; a
- *                                                  picture whose page changed since it was taken, a watched path a sibling checkout lacks, and a console fixture the software-factory contract no longer parses, are warnings
+ *                                                  picture whose page changed since it was taken (a note, not a warning, for a `moving` shot), a watched path a sibling checkout lacks, and a console fixture the software-factory contract no longer parses, are warnings
  *   bun apps/marketing/scripts/proof.ts --check --strict  the same, and a stale picture or a drifted fixture fails the run
  *   bun apps/marketing/scripts/proof.ts --stale    retake only the stale pictures (the route's files, or the other repo's app folder)
  *   bun apps/marketing/scripts/proof.ts --rehash   record today's route files as the playground pictures' state; takes nothing
@@ -124,7 +124,11 @@ async function main(args: string[]): Promise<number> {
     for (const line of broken) console.error(line);
     if (broken.length === 0) console.log("proof: the committed objects are whole");
     const old = stalePictures(proof);
-    for (const { id, why } of old) {
+    for (const { id, why } of old.filter(({ note }) => note)) {
+      console.log(`note: ${id}: ${why}`);
+    }
+    const outdated = old.filter(({ note }) => !note);
+    for (const { id, why } of outdated) {
       console.log(`warning: ${id}: ${why}`);
       if (process.env["GITHUB_ACTIONS"] === "true") {
         console.log(`::warning title=Stale proof picture::${id}: ${why}`);
@@ -144,7 +148,7 @@ async function main(args: string[]): Promise<number> {
         console.log(`::warning title=Console fixture drift::${line}`);
       }
     }
-    const warned = old.length + unwatched.length + unparsed.length > 0;
+    const warned = outdated.length + unwatched.length + unparsed.length > 0;
     return broken.length > 0 || (args.includes("--strict") && warned) ? 1 : 0;
   }
   if (args.includes("--rehash")) {

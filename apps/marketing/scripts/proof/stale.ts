@@ -31,7 +31,8 @@ const BUILT_FROM: Partial<Record<SourceName, string>> = {
   mail: "HEAD",
 };
 
-export type Stale = { id: string; why: string };
+/** `note`: a `moving` shot whose repo moved on, which is retaken with the others and warns nobody. */
+export type Stale = { id: string; why: string; note?: true };
 
 /** The files under a watched path, a folder expanded and sorted, so the hash never depends on the disk's order. */
 function filesOf(root: string, path: string): string[] {
@@ -133,6 +134,7 @@ export function stale(
         diff.exitCode === 1
           ? `${repo} changed on ${ref} since ${picture.source} (${shot.watch.join(", ")})`
           : `cannot compare ${repo} with ${picture.source}: git diff exited ${diff.exitCode}`,
+      ...(diff.exitCode === 1 && shot.moving && { note: true }),
     });
   }
   return out;
