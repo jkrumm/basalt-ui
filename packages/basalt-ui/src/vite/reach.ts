@@ -17,6 +17,16 @@ const COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
 // A template literal names a module only inside `import()`: comments write ``import `x` `` as prose.
 const BARE = /\bimport\s*(?:\(\s*(?=['"`])|(?=['"]))(['"`])([^'"`\n]+)\1/g
 const EXPORT_LIST = /\bexport\s*\{([^}]*)\}(?!\s*from\b)/g
+// A block comment whose opener stands alone on its line, so a `/*` in prose or a regex opens none.
+const OPEN_BLOCK = /^[ \t]*\{?\/\*\*?[ \t\r]*$[\s\S]*?\*\//gm
+// What a line holds before a match when the match is surely in a comment: a line that starts as one,
+// or a `//` or `{/*` with no quote before it, none of them closed again. Every doubtful shape is read:
+// a commented import only adds CSS, a skipped real one loses it.
+const COMMENTED =
+  /^\s*(?:\/\/|(?:\/\*|\*(?![\w$[/]))(?!.*\*\/))|^[^'"`]*(?:\{\/\*|(?<=[\s;,{}()])\/\/)(?!.*\*\/)/
+
+const commented = (text: string, at: number): boolean =>
+  COMMENTED.test(text.slice(text.lastIndexOf('\n', at - 1) + 1, at))
 
 /** `a, type B, c as d` as `[from, to]` pairs, the type-only entries dropped. */
 function bindings(list: string): [string, string][] {
@@ -38,7 +48,9 @@ type Statement = {
 /** Every import and re-export of a module's text; a type-only statement runs nothing and is left out. */
 export function statements(text: string): Statement[] {
   const found: Statement[] = []
-  for (const [, keyword, clause = '', , specifier = ''] of text.matchAll(FROM)) {
+  const code = text.replace(OPEN_BLOCK, (block) => block.replace(/[^\n]/g, ' '))
+  for (const { index, 1: keyword, 2: clause = '', 4: specifier = '' } of code.matchAll(FROM)) {
+    if (commented(code, index)) continue
     if (/^type\s+[\w$*{]/.test(clause) && !/^type\s*,/.test(clause)) continue
     const braces = /\{([^}]*)\}/.exec(clause)?.[1]?.replace(COMMENT, '')
     const outside = clause.replace(/\{[^}]*\}/, '')
@@ -52,7 +64,8 @@ export function statements(text: string): Statement[] {
       reexport: keyword === 'export',
     })
   }
-  for (const [, , specifier = ''] of text.matchAll(BARE)) {
+  for (const { index, 2: specifier = '' } of code.matchAll(BARE)) {
+    if (commented(code, index)) continue
     found.push({ specifier, names: '*', pairs: [], reexport: false })
   }
   return found

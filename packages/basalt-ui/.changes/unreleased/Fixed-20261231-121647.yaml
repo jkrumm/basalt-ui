@@ -1,0 +1,5 @@
+kind: Fixed
+body: A basalt-ui import quoted in a source comment no longer adds that part's classes to the stylesheet.
+time: 2026-12-31T12:16:47.985481939Z
+custom:
+    Issues: "13709"
