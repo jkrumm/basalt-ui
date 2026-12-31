@@ -1,0 +1,5 @@
+{
+  "by": 7,
+  "reason": "init --tauri writes the lib.rs entry, the dev identity and dev.sh: three templates and the names they need",
+  "repo": "rb"
+}

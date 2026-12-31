@@ -6,6 +6,11 @@ publish = false
 
 __WORKSPACE__
 
+# The app is a library, which a mobile build links; `main.rs` is its desktop entry.
+[lib]
+name = "__LIB__"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [features]
 default = ["wry"]
 # One runtime per build: `cef` is built with --no-default-features.
@@ -18,10 +23,13 @@ tauri = "=3.0.0-alpha.7"
 serde = { version = "1", features = ["derive"] }
 # generate_context! names it for the values under `plugins`.
 serde_json = "1"
-tauri-plugin-single-instance = "=3.0.0-alpha.3"
-tauri-plugin-updater = "=3.0.0-alpha.3"
 tauri-runtime-wry = { version = "=3.0.0-alpha.7", optional = true }
 tauri-runtime-cef = { version = "=3.0.0-alpha.8", optional = true }
+
+# Neither exists on a phone.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "=3.0.0-alpha.3"
+tauri-plugin-updater = "=3.0.0-alpha.3"
 
 __MACOS_DEPS__
 [dev-dependencies]

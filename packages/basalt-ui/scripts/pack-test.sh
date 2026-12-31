@@ -66,7 +66,7 @@ for f in \
   agent/templates/_app-pending.tpl agent/templates/_app-index.tpl agent/templates/__root.start.tpl agent/templates/router.start.tpl \
   agent/templates/main.i18n.tpl agent/templates/nav.i18n.tpl agent/templates/_app-error.i18n.tpl \
   agent/templates/_app-missing.i18n.tpl agent/templates/_app-pending.i18n.tpl agent/templates/_app-index.i18n.tpl \
-  agent/templates/tauri/Cargo.toml.tpl agent/templates/tauri/build.rs.tpl agent/templates/tauri/main.rs.tpl \
+  agent/templates/tauri/Cargo.toml.tpl agent/templates/tauri/build.rs.tpl agent/templates/tauri/main.rs.tpl agent/templates/tauri/lib.rs.tpl agent/templates/tauri/tauri.dev.conf.json.tpl agent/templates/tauri/dev.sh.tpl \
   agent/templates/tauri/error.rs.tpl agent/templates/tauri/keychain.rs.tpl agent/templates/tauri/quicklook.rs.tpl \
   agent/templates/tauri/share.rs.tpl agent/templates/tauri/tauri.release.conf.json.tpl \
   agent/templates/tauri/tauri.conf.json.tpl agent/templates/tauri/tauri.cef.conf.json.tpl agent/templates/tauri/entitlements.plist.tpl \

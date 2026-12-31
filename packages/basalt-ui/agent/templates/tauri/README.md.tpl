@@ -1,11 +1,20 @@
 # Desktop shell (Tauri 3)
 
 The frontend is the app beside this directory: the Vite dev server on port 5173 in dev, `dist/` in a build.
+The app is `src/lib.rs`; `src/main.rs` is its desktop entry.
 
 | Script | Runtime |
 |-|-|
 | `tauri:dev`, `tauri:build` | wry, the system web view (default) |
 | `tauri:dev:cef`, `tauri:build:cef` | CEF, a bundled Chromium with JIT entitlements |
+
+## Dev beside the installed app
+
+A dev run is its own app and runs next to the installed one. `tauri:dev` runs `dev.sh`, which applies
+`tauri.dev.conf.json`: the identifier ends in `.dev` and the product name in "Dev".
+
+For a second checkout, set `APP_DEV_PORT=5174` (default 5173). The dev server moves there and the identifier
+gains the port.
 
 Needs Rust (rustup); CEF also needs `cmake` and `ninja`, and downloads Chromium on its first build.
 
@@ -25,7 +34,7 @@ Screen states: `make state S=<name>` opens one from `lab/states/` with no backen
 
 __COMMANDS__
 
-A command is closed until it is granted. To open one, register it in `src/main.rs`, add its name to
+A command is closed until it is granted. To open one, register it in `src/lib.rs`, add its name to
 `COMMANDS` in `build.rs`, and add `allow-<name, with - for _>` to `capabilities/default.json`.
 
 ## Content security policy
@@ -45,5 +54,5 @@ signing (`bundle.createUpdaterArtifacts`, the private key) and publishing in you
 `requireSignedVersion` is on, so a release signature must carry the version, or the update is refused.
 With the endpoint placeholder left in, the app does not start; with the key placeholder, every update is refused.
 
-Before shipping, set your own `identifier` in `tauri.conf.json` and replace `icons/icon.png`.
+Before shipping, set your own `identifier` in `tauri.conf.json` (and in `tauri.dev.conf.json`, ending in `.dev`) and replace `icons/icon.png`.
 Signing and notarizing are the app's own.
