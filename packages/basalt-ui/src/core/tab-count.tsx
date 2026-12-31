@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { cn } from './cn'
-import { useFormat } from './format'
+import { countText, useFormat } from './format'
 
 /** A tab's count, shared by `TabsTrigger` and `PageBar`'s link tabs. Above `max` it reads `99+`, a screen reader still gets the number. */
 export function TabCount({
@@ -24,7 +24,7 @@ export function TabCount({
     >
       {max !== undefined && count > max ? (
         <>
-          <span aria-hidden="true">{`${numbers.number(max)}+`}</span>
+          <span aria-hidden="true">{countText(count, numbers, max)}</span>
           <span className="sr-only">{numbers.number(count)}</span>
         </>
       ) : (

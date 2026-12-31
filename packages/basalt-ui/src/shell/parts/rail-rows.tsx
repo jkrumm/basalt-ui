@@ -9,7 +9,8 @@
  *   on the path (foreground ink, medium weight, no fill). A folded parent that holds the active child
  *   carries `data-folded-active` and takes the active fill itself, since the active row is hidden.
  * - The accessible name is the label plus the count (or a dot's own words), so the collapsed rail
- *   (label visually gone) still says `Calendar, 3`.
+ *   (label visually gone) still says `Calendar, 3`. It contains the drawn text word for word
+ *   (WCAG 2.5.3): the words stand apart in the DOM, and a capped count is named as drawn first.
  * - Collapsed: the label is `sr-only`, a lit badge becomes a dot on the icon, a tooltip names the
  *   row. A parent opens a popover with its children there; expanded they sit inline.
  * - A `collapsible` parent folds its inline list with a chevron beside the link, never around it: the
@@ -142,6 +143,8 @@ function RowBody({
       <span id={labelId} className="min-w-0 flex-1 truncate text-start @max-[120px]:sr-only">
         {row.label}
       </span>
+      {/* A space in the DOM, none on screen: the visible text reads `Staging 16`, as the name does. */}
+      {isLit(row.badge) && ' '}
       <EndBadge row={row} />
     </>
   )

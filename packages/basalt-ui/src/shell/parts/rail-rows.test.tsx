@@ -4,7 +4,8 @@
  * rows named by their label.
  */
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'bun:test'
+import axe from 'axe-core'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { useState } from 'react'
 import { settle } from '../../../tests/support/settle'
 import { RailControlProvider } from './grid'
@@ -142,6 +143,41 @@ describe('badges', () => {
     const row = screen.getByRole('link', { name: 'Calendar, 4' })
     expect(row.getAttribute('aria-label')).toBe('Calendar, 4')
     expect(row.querySelector('[data-slot="shell-rail-row-badge"]')?.textContent).toBe('4')
+  })
+
+  test('axe finds the visible text of a badged row in its name', async () => {
+    const badges: BadgeMap = {
+      staging: { count: 16, text: '' },
+      inbox: { count: 1200 },
+      deploys: { count: 3, text: 'failed' },
+      beta: { text: 'New', tone: 'new' },
+    }
+    const { container } = await renderRows(
+      rowOf(
+        [
+          item('staging', 'Staging'),
+          item('inbox', 'Inbox'),
+          item('deploys', 'Deploys'),
+          item('beta', 'Beta'),
+        ],
+        { badges },
+      ),
+    )
+    // happy-dom has no canvas, which axe reads to skip icon-font ligatures: say every glyph is text.
+    const canvas = spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      canvas: {},
+      measureText: () => ({ width: 30 }),
+      fillText: () => undefined,
+      clearRect: () => undefined,
+      getImageData: () => ({ data: new Uint8Array([1, 1, 1, 1]) }),
+    } as never)
+    const result = await axe.run(container, {
+      runOnly: { type: 'rule', values: ['label-content-name-mismatch'] },
+    })
+    canvas.mockRestore()
+    expect(result.passes.flatMap((pass) => pass.nodes)).toHaveLength(4)
+    expect([...result.violations, ...result.incomplete]).toEqual([])
+    expect(screen.getByRole('link', { name: 'Inbox, 99+ (1,200)' })).toBeTruthy()
   })
 
   test('a counted row earns the rail dot; an unbadged or zero-count row does not', async () => {
