@@ -13,7 +13,7 @@ import type { SeriesGroup } from '../tokens'
  */
 // The dot's margin centres it on the first line: half the line box less half its 8 px size (before:size-2).
 export const statusVariants = cva(
-  'inline-flex max-w-full items-start gap-1.5 text-sm text-foreground before:mt-[calc(0.5lh_-_0.25rem)] before:size-2 before:shrink-0 before:rounded-full',
+  'inline-flex max-w-full items-start gap-1.5 text-foreground before:mt-[calc(0.5lh_-_0.25rem)] before:size-2 before:shrink-0 before:rounded-full',
   {
     variants: {
       tone: {
@@ -24,8 +24,12 @@ export const statusVariants = cva(
         bad: 'before:bg-bad',
         info: 'before:bg-info',
       },
+      size: {
+        md: 'text-sm',
+        sm: 'text-xs',
+      },
     },
-    defaultVariants: { tone: 'neutral' },
+    defaultVariants: { tone: 'neutral', size: 'md' },
   },
 )
 
@@ -69,16 +73,19 @@ export type StatusProps = Layout &
 /**
  * A dot and a word for a verdict: `Healthy`, `Degraded`. The dot is a pseudo-element and not read
  * out; the word is the state. A word wider than its box wraps onto the next line; the dot stays on the first line.
- * `truncate` keeps the word on one line and ends it in an ellipsis instead.
+ * `truncate` keeps the word on one line and ends it in an ellipsis instead. `size="sm"` sets the word at
+ * the size of a card's facts: use it in a card head beside a large figure, where the default is one size too many.
  *
  * @useWhen one entity has a verdict word with a dot (Healthy, Degraded) in a row or a header
  * @neverWhen the word carries a count or a change (use CountBadge or DeltaBadge), or no word fits (a dot alone never ships)
  * @instead Badge, Delta
  * @example
  * <Status tone="good">Healthy</Status>
+ * <Status tone="warn" size="sm">Stale</Status>
  */
 export function Status({
   tone,
+  size,
   truncate,
   className,
   children,
@@ -88,7 +95,7 @@ export function Status({
     <span
       {...props}
       data-slot="status"
-      className={cn(statusVariants({ tone }), truncate && 'min-w-0', className)}
+      className={cn(statusVariants({ tone, size }), truncate && 'min-w-0', className)}
     >
       <span className={cn('min-w-0', truncate ? 'truncate' : 'break-words')}>{children}</span>
     </span>

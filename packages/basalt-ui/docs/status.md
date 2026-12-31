@@ -12,15 +12,17 @@ slots: [status, swatch, swatch-button]
 
 A dot and a word for a verdict: `Healthy`, `Degraded`. The dot is a pseudo-element and not read
 out; the word is the state. A word wider than its box wraps onto the next line; the dot stays on the first line.
-`truncate` keeps the word on one line and ends it in an ellipsis instead.
+`truncate` keeps the word on one line and ends it in an ellipsis instead. `size="sm"` sets the word at
+the size of a card's facts: use it in a card head beside a large figure, where the default is one size too many.
 
 ## Props
 
 ### `Status`
 
 ```ts
-Status({ tone, truncate, className, children, ...props }: StatusProps): ReactElement
+Status({ tone, size, truncate, className, children, ...props }: StatusProps): ReactElement
   className?: string  // Layout only (`ml-auto`, `shrink-0`)
+  size?: "sm" | "md" | null
   tone?: "neutral" | "accent" | "good" | "warn" | "bad" | "info" | null
   children: string  // The word
   truncate?: boolean  // Keeps the word on one line and cuts it with an ellipsis; the full word stays in the text for a screen reader
@@ -57,6 +59,7 @@ SwatchButton({ color, className, ...props }: SwatchButtonProps): ReactElement
 Part `status`.
 
 - `tone`: `neutral`, `accent`, `good`, `warn`, `bad`, `info` (default `neutral`)
+- `size`: `md`, `sm` (default `md`)
 
 ## `swatchVariants`
 

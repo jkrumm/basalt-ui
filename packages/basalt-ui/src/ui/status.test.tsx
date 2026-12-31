@@ -39,6 +39,19 @@ describe('status module', () => {
     expect(getByText('Down').className).not.toContain('truncate')
   })
 
+  test('size="sm" sets the word at the size of a card\'s facts', () => {
+    const { container } = render(
+      <>
+        <Status>Idle</Status>
+        <Status size="sm">Stale</Status>
+      </>,
+    )
+    const [md, sm] = [...container.children].map((el) => el.className)
+    expect(md).toContain('text-sm')
+    expect(sm).toContain('text-xs')
+    expect(sm).not.toContain('text-sm')
+  })
+
   test('a long word wraps and the dot stays on its first line', () => {
     const { container } = render(
       <Status tone="warn">A different room now ooooooooooooooooo</Status>,

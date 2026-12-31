@@ -1,0 +1,5 @@
+kind: Added
+body: Status takes size="sm", so a card head with a large figure stays within three font sizes.
+time: 2026-12-31T14:23:24.292903+01:00
+custom:
+    Issues: "13714"
