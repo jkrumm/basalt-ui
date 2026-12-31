@@ -709,6 +709,51 @@ export const ANSWERS: Readonly<Record<string, readonly [schema: string, body: un
       later: [],
     },
   ],
+  "/v1/ended": [
+    "EndedModel",
+    {
+      at: NOW,
+      rows: [
+        {
+          issue: "issue_418",
+          number: 418,
+          title: "Mail saves drafts",
+          short: "Mail saves",
+          product: "Harbor",
+          from: "Checkout in one step",
+          workedMs: 5_400_000,
+          endedAt: hoursAgo(3),
+          outcome: "shipped",
+          reason: null,
+        },
+        {
+          issue: "issue_416",
+          number: 416,
+          title: "Search filters by date",
+          short: "Search filters",
+          product: "Lantern",
+          from: null,
+          workedMs: 2_700_000,
+          endedAt: hoursAgo(9),
+          outcome: "dropped",
+          reason: "Folded into issue_420.",
+        },
+      ],
+    },
+  ],
+  "/v1/library": [
+    "LibraryModel",
+    {
+      at: NOW,
+      again: [],
+      current: [],
+      asks: [],
+      comments: [],
+      products: [],
+      agents: { count: 0 },
+      past: { count: 0 },
+    },
+  ],
   "/v1/now": [
     "NowModel",
     {
