@@ -1,0 +1,5 @@
+kind: Fixed
+body: A full bottom sheet adds no fraction-of-a-pixel bottom padding, so `shot detect` no longer reports it as an off-scale inset.
+time: 2026-12-31T05:00:12.990885+01:00
+custom:
+    Issues: "13579"
