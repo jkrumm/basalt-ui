@@ -996,6 +996,10 @@ msgstr "Borrador"
 msgid "Identity"
 msgstr "Identidad"
 
+#: src/demo/all-pages.ts
+msgid "Photo grid"
+msgstr "Cuadrícula de fotos"
+
 #: src/cycle/shell-6/services-page.tsx
 msgid "Outcome"
 msgstr "Resultado"
@@ -1260,6 +1264,10 @@ msgstr "Halving {0}"
 #: src/routes/settings.tsx
 msgid "Members sign in through SAML only."
 msgstr "Los miembros inician sesión solo mediante SAML."
+
+#: src/demo/all-pages.ts
+msgid "50,000 photos by day, to select, open and drag into an album."
+msgstr "50.000 fotos por día, para seleccionar, abrir y arrastrar a un álbum."
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "No invoice matches these filters."

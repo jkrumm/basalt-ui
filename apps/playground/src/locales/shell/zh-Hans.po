@@ -996,6 +996,10 @@ msgstr "草稿"
 msgid "Identity"
 msgstr "身份"
 
+#: src/demo/all-pages.ts
+msgid "Photo grid"
+msgstr "照片网格"
+
 #: src/cycle/shell-6/services-page.tsx
 msgid "Outcome"
 msgstr "结果"
@@ -1260,6 +1264,10 @@ msgstr "{0} 减半"
 #: src/routes/settings.tsx
 msgid "Members sign in through SAML only."
 msgstr "成员仅可通过 SAML 登录。"
+
+#: src/demo/all-pages.ts
+msgid "50,000 photos by day, to select, open and drag into an album."
+msgstr "按日期排列的 50,000 张照片，可选择、打开并拖入相册。"
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "No invoice matches these filters."

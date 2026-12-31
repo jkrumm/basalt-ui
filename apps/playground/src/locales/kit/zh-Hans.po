@@ -366,6 +366,10 @@ msgstr "紧凑"
 msgid "own objective"
 msgstr "自有目标"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "Selected: {chosen}"
+msgstr "已选：{chosen}"
+
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/prospects.tsx
@@ -645,6 +649,10 @@ msgstr "侧栏宽度"
 msgid "CPA change"
 msgstr "CPA 变化"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "In rows"
+msgstr "按行"
+
 #: src/routes/kit/cells.tsx
 msgctxt "marketing channel"
 msgid "Search"
@@ -722,6 +730,10 @@ msgstr "低于目标"
 msgid "A row opens its record; previous and next step through the rows"
 msgstr "点击行可打开其记录；上一条和下一条可逐行切换"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "Photo grid"
+msgstr "照片网格"
+
 #: src/routes/kit/overlays.tsx
 msgid "Duplicate"
 msgstr "复制"
@@ -781,6 +793,10 @@ msgstr "审查中"
 #: src/routes/kit/frames.tsx
 msgid "Quotas"
 msgstr "配额"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "In columns"
+msgstr "按列"
 
 #: src/routes/kit/frames.tsx
 msgid "All teams"
@@ -964,6 +980,10 @@ msgstr "通知"
 #: src/routes/kit/avatars.tsx
 msgid "Person, initials"
 msgstr "人物，首字母"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "Photo {number}"
+msgstr "照片 {number}"
 
 #: src/routes/kit/avatars.tsx
 msgid "Lead"
@@ -1171,6 +1191,10 @@ msgstr "选中柱状图会打开同一面板"
 msgid "Popover, short"
 msgstr "弹出层，短"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "Select photos, then drag them here"
+msgstr "选择照片，然后拖到此处"
+
 #: src/routes/kit/frames.tsx
 msgid "Frames"
 msgstr "框架"
@@ -1232,12 +1256,17 @@ msgstr "页眉链接行"
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
+#: src/routes/kit/photo-grid.tsx
 msgid "Photos"
 msgstr "照片"
 
 #: src/routes/kit/aside.tsx
 msgid "640 px"
 msgstr "640 px"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "Add to album"
+msgstr "添加到相册"
 
 #: src/routes/kit/overlays.tsx
 msgid "Four options, the check on the chosen one."
@@ -1778,6 +1807,10 @@ msgstr "底价至最高出价"
 msgid "Runs out"
 msgstr "即将耗尽"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "In the album: {held}"
+msgstr "相册中：{held}"
+
 #: src/routes/kit/frames.tsx
 msgid "Top bid 2.355 ETH"
 msgstr "最高出价 2.355 ETH"
@@ -2182,6 +2215,10 @@ msgstr "团队，10 个席位"
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"
 msgstr "结账功能估算"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "Photo layout"
+msgstr "照片布局"
 
 #: src/routes/kit/frames.tsx
 msgid "Alert"
