@@ -2,6 +2,8 @@
  * The `photo-stage` fixture: a viewer over ten photos that steps as an app does (three ahead, one
  * behind), its pictures painted here as JPEGs of the size asked for. `?case=compare` shows four side
  * by side, `?case=broken` loads nothing larger than the placeholder until `stage.repaired` is set.
+ * `?case=grid` is a grid of tiles with the stage over it: a tile opens it, Escape closes it back into
+ * the current photo's tile. `?case=keep` keeps the zoom across steps, p3 to p5 with a focus point.
  * `window.stage` is what the tests read and drive.
  */
 import { createRef, useState } from 'react'
@@ -51,6 +53,12 @@ const stage = {
   src,
   show: (_index: number): void => {},
   current: 'p2',
+  /** The `close()` calls of the grid case, settled or not. */
+  closes: [] as Promise<void>[],
+  focus: { p3: { x: 0.3, y: 0.4 }, p4: { x: 0.6, y: 0.55 }, p5: { x: 0, y: 0 } } as Record<
+    string,
+    { x: number; y: number }
+  >,
 }
 Object.assign(window, { stage })
 
@@ -59,6 +67,70 @@ function src(id: string, px: number): string {
   if (query === 'broken' && px > 320 && !stage.repaired) return `/missing-photo.png?${id}`
   const ratio = PHOTOS.find((photo) => photo.id === id)!.ratio
   return paint(id, Math.round(ratio > 1 ? px : px * ratio), Math.round(ratio > 1 ? px / ratio : px))
+}
+
+const tiles = new Map<string, HTMLButtonElement>()
+
+function Grid() {
+  const [at, setAt] = useState(2)
+  const [from, setFrom] = useState<DOMRect | null>(null)
+  const photo = PHOTOS[at]!
+  stage.current = photo.id
+  stage.show = setAt
+  const close = (): void => {
+    const closed = control.current!.close()
+    stage.closes.push(closed)
+    void closed.then(() => {
+      setFrom(null)
+      tiles.get(stage.current)?.focus()
+    })
+  }
+  return (
+    <main className="relative h-screen bg-surface">
+      <div className="flex flex-wrap items-start gap-4 p-6">
+        {PHOTOS.map(({ id, ratio }, i) => (
+          <button
+            key={id}
+            ref={(node) => {
+              if (node) tiles.set(id, node)
+            }}
+            type="button"
+            data-tile={id}
+            style={{ width: 160 * ratio, height: 160 }}
+            onClick={(event) => {
+              setAt(i)
+              setFrom(event.currentTarget.getBoundingClientRect())
+            }}
+          >
+            <img className="block size-full" alt={id} src={src(id, 320)} />
+          </button>
+        ))}
+      </div>
+      {from === null ? null : (
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- the app's side of Escape, above the stage
+        <div
+          className="absolute inset-0"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !event.defaultPrevented) close()
+          }}
+        >
+          <PhotoStage
+            frames={[photo]}
+            current={photo.id}
+            onCurrentChange={() => {}}
+            near={[]}
+            src={src}
+            control={control}
+            openFrom={from}
+            closeTo={(id) => tiles.get(id)?.getBoundingClientRect() ?? null}
+            onStep={(delta) =>
+              setAt((now) => Math.min(PHOTOS.length - 1, Math.max(0, now + delta)))
+            }
+          />
+        </div>
+      )}
+    </main>
+  )
 }
 
 function Fixture() {
@@ -87,6 +159,8 @@ function Fixture() {
         overlay={(id) =>
           compare ? <span className="m-1 rounded-chip bg-popover px-2 text-xs">{id}</span> : null
         }
+        keepZoom={query === 'keep'}
+        focus={(id) => stage.focus[id] ?? null}
         onStep={(delta) => {
           stage.steps.push(delta)
           setAt((now) => Math.min(PHOTOS.length - 1, Math.max(0, now + delta)))
@@ -100,4 +174,4 @@ const container = document.getElementById('root')
 if (!container) throw new Error('fixture host is missing #root')
 ;(window as unknown as { basaltMountFixture: () => Promise<void> }).basaltMountFixture =
   async () => {}
-createRoot(container).render(<Fixture />)
+createRoot(container).render(query === 'grid' ? <Grid /> : <Fixture />)

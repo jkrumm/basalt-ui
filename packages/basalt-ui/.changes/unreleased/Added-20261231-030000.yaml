@@ -1,0 +1,5 @@
+kind: Added
+body: 'basalt-ui/photos: PhotoStage can fly a photo out of its thumbnail (openFrom) and back into it (control.close() with closeTo), even mid-flight. With keepZoom, stepping to the next photo stays zoomed on the same spot, or on the point focus(id) names.'
+time: 2026-12-31T03:00:00.000000+01:00
+custom:
+    Issues: "13597"

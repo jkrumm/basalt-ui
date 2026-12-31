@@ -1,7 +1,9 @@
 /**
  * The zoom arithmetic of a photo stage: one view (scale and pan) shared by every frame on it, held
- * outside React so it composes faster than React commits. No DOM and no React.
+ * outside React so it composes faster than React commits. The flight of a picture from and to a
+ * thumbnail is here too. No DOM and no React.
  */
+import { MOTION_SPRING } from '../tokens/motion'
 
 /** The width and height of a box, in CSS pixels. */
 export type StageSize = { readonly width: number; readonly height: number }
@@ -41,6 +43,11 @@ export type StageViewController = {
   toggle(): void
   /** Centres the pictures at the present scale. */
   resetPan(): void
+  /**
+   * Brings a point of the picture, in fractions of its width and height, to the middle of its frame,
+   * as far as a pan reaches. At fit nothing moves.
+   */
+  centreOn(x: number, y: number): void
 }
 
 export type StageFrame = StageSize & { readonly x: number; readonly y: number }
@@ -160,6 +167,10 @@ export function createStageView(): StageViewController {
     resetPan() {
       commit(view.scale, 0, 0)
     },
+    centreOn(x, y) {
+      if (Number.isFinite(x) && Number.isFinite(y))
+        commit(view.scale, (0.5 - x) * view.scale, (0.5 - y) * view.scale)
+    },
   }
 }
 
@@ -237,4 +248,41 @@ export function layoutFrames(count: number, size: StageSize, aspect: number): St
     height: rect.height,
   }))
   return { columns, cell, frames }
+}
+
+/** Where a flying picture is, in viewport pixels, and how fast each of its four values moves, per second. */
+export type StageFlightState = { readonly box: StageFrame; readonly speed: StageFrame }
+
+/** The angular frequency of `MOTION_SPRING.standard`, as `motion` reads its visual duration. */
+const FLIGHT_RATE = (2 * Math.PI) / (MOTION_SPRING.standard.visualDuration * 1.2)
+
+/**
+ * The flight `seconds` later on a critically damped spring towards `to`. It starts from the place and
+ * the speed it is given, so a new `to` turns the flight round with no jump of either.
+ */
+export function flightStep(
+  { box, speed }: StageFlightState,
+  to: StageFrame,
+  seconds: number,
+): StageFlightState {
+  const decay = Math.exp(-FLIGHT_RATE * seconds)
+  const axis = (key: keyof StageFrame): readonly [at: number, speed: number] => {
+    const off = box[key] - to[key]
+    const pull = speed[key] + FLIGHT_RATE * off
+    return [
+      to[key] + (off + pull * seconds) * decay,
+      (speed[key] - FLIGHT_RATE * pull * seconds) * decay,
+    ]
+  }
+  const [x, y, width, height] = [axis('x'), axis('y'), axis('width'), axis('height')]
+  return {
+    box: { x: x[0], y: y[0], width: width[0], height: height[0] },
+    speed: { x: x[1], y: y[1], width: width[1], height: height[1] },
+  }
+}
+
+/** Whether a flight towards `to` has arrived: within a pixel and all but still. */
+export function flightAtRest({ box, speed }: StageFlightState, to: StageFrame): boolean {
+  const keys = ['x', 'y', 'width', 'height'] as const
+  return keys.every((key) => Math.abs(box[key] - to[key]) < 1 && Math.abs(speed[key]) < 20)
 }

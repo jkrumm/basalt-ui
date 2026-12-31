@@ -10,6 +10,7 @@ import { useMessages } from '../core/messages/use-messages'
 import { Button } from '../ui/button'
 import type { GridPhoto } from './layout'
 import { isRtl } from './photo-strip'
+import { createStageFlight } from './stage-flight'
 import { createStageMotion } from './stage-motion'
 import type { StageGoal, StageMotion } from './stage-motion'
 import { layoutFrames, oneToOneScale, wheelFactor } from './stage-view'
@@ -42,6 +43,13 @@ export type PhotoStageControl = {
   /** One pixel of the original on one device pixel. */
   actual(): void
   toggle(): void
+  /**
+   * Flies the current picture to `closeTo(current)` and resolves at rest; the app then removes the
+   * stage. It turns an opening flight round where it is. Without `openFrom`, without a box, on a
+   * zoomed stage or under reduced motion it resolves at once. Further calls return the same promise,
+   * and from the first one the stage takes no input.
+   */
+  close(): Promise<void>
   /** The current picture, for a part that draws over it; `null` until one has loaded. */
   frame(): PhotoStageFrame | null
 }
@@ -68,6 +76,20 @@ export type PhotoStageProps = {
   overlay?(id: string): ReactNode
   /** An arrow key with one photo on the stage: 1 is the next, -1 the previous. */
   onStep?(delta: 1 | -1): void
+  /**
+   * The box in viewport pixels the current picture flies out of when the stage mounts, the shape of
+   * the photo: a thumbnail's picture. Read once; everything else of the stage stands at once.
+   */
+  openFrom?: StageFrame
+  /** The box `control.close()` flies a photo back to, `null` when it has none on the screen. */
+  closeTo?(id: string): StageFrame | null
+  /**
+   * With one photo on the stage, a step keeps the zoom and shows the same relative point, and the
+   * originals of the first two of `near` are decoded ahead while zoomed.
+   */
+  keepZoom?: boolean
+  /** With `keepZoom`, the point of a photo a step brings to the middle, in fractions of the picture. */
+  focus?(id: string): { readonly x: number; readonly y: number } | null
 }
 
 const onResize = (listener: () => void): (() => void) => {
@@ -140,7 +162,7 @@ type LayerProps = {
   fast: boolean
   dpr: number
   motion: StageMotion
-  /** The only photo on the stage, whose zoom starts anew with it. */
+  /** The only photo on the stage and no zoom is kept: its zoom starts anew with it. */
   alone: boolean
   /** The photos the zoom was last reset for. */
   viewOf: RefObject<string>
@@ -148,6 +170,8 @@ type LayerProps = {
   src: PhotoStageProps['src']
   placeholder: string
   original: PhotoOriginal | undefined
+  /** Loads the original ahead: the zoom is kept and a step comes here next. */
+  eager: boolean
   overlay: ReactNode
   onRetry(): void
 }
@@ -169,6 +193,7 @@ function Layer({
   src,
   placeholder,
   original,
+  eager,
   overlay,
   onRetry,
 }: LayerProps): ReactElement {
@@ -198,12 +223,10 @@ function Layer({
     },
     () => 'none',
   )
-  if (deep === 'full' && !full) setFull(true)
-  if (deep === 'none' && full) setFull(false)
-  const file =
-    (full || deep === 'full') && deep !== 'none' && original && longEdge(original) > largest
-      ? original.src
-      : null
+  if ((deep === 'full' || eager) && !full) setFull(true)
+  if (deep === 'none' && !eager && full) setFull(false)
+  const asked = eager || ((full || deep === 'full') && deep !== 'none')
+  const file = asked && original && longEdge(original) > largest ? original.src : null
 
   const floor = best?.px ?? 0
   const target = Math.max(floor, fast ? (steps[0] ?? PLACEHOLDER_PX) : wanted)
@@ -270,7 +293,7 @@ function Layer({
           />
         )}
         {file === null || failed.has(file) ? null : (
-          <Picture key={`original ${file}`} url={file} priority="high" onFail={fail(file)} />
+          <Picture key={`original ${file}`} url={file} priority={priority} onFail={fail(file)} />
         )}
       </div>
       {marked ? (
@@ -327,7 +350,9 @@ type Drag = { readonly id: number; readonly at: number; x: number; y: number; mo
  * a sharper picture replaces a smaller one without moving an edge. Wheel, pinch and drag zoom and pan;
  * a click or `control` goes between fit and 1:1. It takes the focus when it mounts, and its keys
  * (the arrows, Escape back to fit) act only while the focus is inside. The surround is the CSS variable
- * `--photo-stage`, by default the card surface.
+ * `--photo-stage`, by default the card surface. With `openFrom` the picture flies out of a thumbnail,
+ * and `control.close()` flies it back. The stage never closes itself: Escape at fit passes on to the
+ * app, which calls `close()`.
  *
  * @useWhen a page shows large photos one after another, or a few to choose between: culling, review, an editor.
  * @neverWhen a few pictures open over the page and close again (`Lightbox`).
@@ -336,6 +361,12 @@ type Drag = { readonly id: number; readonly at: number; x: number; y: number; mo
  * @example
  * <PhotoStage frames={[photo]} current={photo.id} onCurrentChange={setId} near={near}
  *   src={(id, px) => `/photos/${id}?px=${px}`} onStep={(delta) => step(delta)} />
+ *
+ * @example
+ * // The grid stays mounted under the stage, on the same current photo.
+ * <PhotoStage {...stage} control={control} openFrom={box} closeTo={(id) => grid.current?.boxOf(id) ?? null} />
+ * // On Escape:
+ * control.current?.close().then(() => { setOpen(false); grid.current?.focus() })
  */
 export function PhotoStage(props: PhotoStageProps): ReactElement | null {
   return props.frames.length === 0 ? null : <Stage {...props} />
@@ -353,15 +384,28 @@ function Stage({
   control,
   overlay,
   onStep,
+  openFrom,
+  closeTo,
+  keepZoom = false,
+  focus,
 }: PhotoStageProps): ReactElement {
   const t = useMessages(photos)
   const root = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
   const viewOf = useRef('')
   const [motion] = useState(createStageMotion)
+  const [flight] = useState(createStageFlight)
+  const [from] = useState(openFrom)
+  const opened = useRef(false)
   const [size, setSize] = useState<StageSize>({ width: 0, height: 0 })
   const dpr = useSyncExternalStore(onResize, deviceRatio, () => 1)
   const compare = frames.length > 1
+  const keeps = keepZoom && !compare
+  const keptZoom = useSyncExternalStore(
+    motion.view.subscribe,
+    () => keeps && motion.view.live().scale > 1,
+    () => false,
+  )
 
   // Known while rendering, so the first render of a fast step already asks for the small size only.
   const showing = frames.map((frame) => frame.id).join('\n')
@@ -394,8 +438,27 @@ function Stage({
     }),
   )
 
-  const goTo = (goal: StageGoal, point?: StagePoint): void =>
+  const goTo = (goal: StageGoal, point?: StagePoint): void => {
+    if (flight.closing() !== null) return
+    flight.end()
     motion.go(goal, prefersStill(root.current), point)
+  }
+  const currentPicture = (): HTMLElement | null =>
+    root.current?.querySelector<HTMLElement>('[data-current] > [data-picture]') ?? null
+  const close = (): Promise<void> => {
+    const running = flight.closing()
+    if (running !== null) return running
+    const picture = currentPicture()
+    const flies =
+      from !== undefined &&
+      !prefersStill(root.current) &&
+      motion.atFit() &&
+      motion.view.live().scale === 1
+    const to = flies ? (closeTo?.(current) ?? null) : null
+    if (picture === null || to === null) return Promise.resolve()
+    drag.current = null
+    return flight.close(picture, to)
+  }
   const toggle = (point?: StagePoint): void => goTo(motion.atFit() ? 'actual' : 'fit', point)
 
   /** The frame under a point of the viewport, -1 between them, and the point as the controller takes it. */
@@ -438,20 +501,35 @@ function Stage({
   }, [motion, shape])
   useIsomorphicLayoutEffect(() => {
     drag.current = null
+    flight.end()
     motion.settle()
     if (compare) motion.view.resetPan()
-    else motion.view.fit()
+    else if (!keepZoom) motion.view.fit()
+    else {
+      const point = focus?.(current)
+      if (point) motion.view.centreOn(point.x, point.y)
+    }
     viewOf.current = showing
   }, [motion, showing, compare])
+  // Before the first paint of the picture, so it is never seen in its place and then in the thumbnail.
+  useIsomorphicLayoutEffect(() => {
+    if (opened.current || size.width === 0 || size.height === 0) return
+    opened.current = true
+    const picture = currentPicture()
+    if (from !== undefined && picture !== null && !prefersStill(root.current))
+      flight.open(picture, from)
+  }, [flight, size])
   useEffect(() => motion.hold, [motion])
+  useEffect(() => flight.dispose, [flight])
   useEffect(() => root.current?.focus({ preventScroll: true }), [])
 
   useImperativeHandle(control, () => ({
     fit: () => goTo('fit'),
     actual: () => goTo('actual'),
     toggle: () => toggle(),
+    close,
     frame: () => {
-      const picture = root.current?.querySelector('[data-current] > [data-picture]')
+      const picture = currentPicture()
       const image = [...(picture?.querySelectorAll<HTMLImageElement>('img[data-ready]') ?? [])].at(
         -1,
       )
@@ -463,6 +541,8 @@ function Stage({
   const onZoom = useRef<(factor: number, clientX: number, clientY: number) => void>(() => {})
   useIsomorphicLayoutEffect(() => {
     onZoom.current = (factor, clientX, clientY) => {
+      if (flight.closing() !== null) return
+      flight.end()
       motion.hold()
       motion.view.zoomAbout(factor, hit(clientX, clientY).point)
     }
@@ -500,7 +580,7 @@ function Stage({
   }, [motion])
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>): void => {
-    if (!event.isPrimary || event.button !== 0) return
+    if (!event.isPrimary || event.button !== 0 || flight.closing() !== null) return
     if ((event.target as Element).closest('[data-over]') !== null) return
     const { pointerId: id, clientX: x, clientY: y } = event
     drag.current = { id, at: hit(x, y).at, x, y, moved: false }
@@ -519,6 +599,7 @@ function Stage({
       if (Math.hypot(dx, dy) < CLICK) return
       held.moved = true
       event.currentTarget.setPointerCapture(event.pointerId)
+      flight.end()
       motion.hold()
     }
     held.x = event.clientX
@@ -543,6 +624,11 @@ function Stage({
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
       return
     if (isTextField(event.target as Element)) return
+    if (flight.closing() !== null) {
+      // Escape still reaches the app, whose second `close()` is the same promise.
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') event.preventDefault()
+      return
+    }
     if (event.key === 'Escape') {
       if (motion.view.live().scale === 1 && motion.atFit()) return
       event.preventDefault()
@@ -551,6 +637,7 @@ function Stage({
     }
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     const right = event.key === 'ArrowRight'
+    flight.end()
     if (compare) {
       event.preventDefault()
       // The frames stand left to right in every script, so the keys do too.
@@ -567,6 +654,7 @@ function Stage({
 
   const visible = new Set(frames.map((frame) => frame.id))
   const ahead = near.slice(0, NEAR).filter((id) => !visible.has(id))
+  const next = new Set(keptZoom ? near.slice(0, 2) : [])
   // Side by side the order is the reading order; alone it is fixed, so a step moves no node.
   const mounted = compare
     ? [...visible, ...new Set(ahead)]
@@ -614,12 +702,13 @@ function Stage({
                 fast={pace.fast}
                 dpr={dpr}
                 motion={motion}
-                alone={!compare}
+                alone={!compare && !keepZoom}
                 viewOf={viewOf}
                 steps={steps}
                 src={src}
                 placeholder={placeholder ? placeholder(id) : src(id, PLACEHOLDER_PX)}
-                original={shown ? original?.(id) : undefined}
+                original={shown || next.has(id) ? original?.(id) : undefined}
+                eager={keptZoom && next.has(id)}
                 overlay={shown ? overlay?.(id) : undefined}
                 onRetry={() => root.current?.focus({ preventScroll: true })}
               />

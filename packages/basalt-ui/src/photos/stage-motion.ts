@@ -25,7 +25,7 @@ export type StageMotion = {
 
 const CENTRE: StagePoint = { px: 0, py: 0 }
 /** The most one frame advances the clock: a late frame slows the zoom down, never makes it jump. */
-const LONGEST_FRAME_MS = 20
+export const LONGEST_FRAME_MS = 20
 
 const [X1, Y1, X2, Y2] = MOTION_EASE_STANDARD
 const bezier = (t: number, a: number, b: number): number =>

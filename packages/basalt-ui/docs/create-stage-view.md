@@ -28,6 +28,7 @@ createStageView(): StageViewController
     actual(): void
     toggle(): void
     resetPan(): void
+    centreOn(x: number, y: number): void
 
   StageContext:
     aspects: readonly number[]  // Width over height of each frame's photo

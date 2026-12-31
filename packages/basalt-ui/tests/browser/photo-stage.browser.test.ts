@@ -363,3 +363,164 @@ describe('PhotoStage', () => {
     expect(focused).toBe('photo-stage')
   })
 })
+
+type Sample = { x: number; y: number; width: number; height: number }
+type FlightWindow = StageWindow & {
+  stage: StageWindow['stage'] & {
+    closes: Promise<void>[]
+    focus: Record<string, { x: number; y: number }>
+  }
+}
+
+/**
+ * Opens tile `p2`, presses Escape on the picture's `after`th frame and samples the picture on every
+ * frame until the stage is gone: the box of the tile it ends in, the boxes, and which of them was the
+ * first after the key. Counted in frames, not in time: a busy runner may draw none for 60 ms.
+ */
+const flyFrom = async (motion: 'reduce' | 'no-preference', after: number) => {
+  const page = await openStory('photo-stage', DESKTOP_1440, motion, 'fine', '?case=grid')
+  await page.raw.waitForSelector('[data-tile="p2"]')
+  const seen = await page.raw.evaluate(
+    (frames) =>
+      new Promise<{ boxes: Sample[]; turn: number; animated: number; focused: string }>((done) => {
+        let animated = 0
+        const animate = Element.prototype.animate
+        Element.prototype.animate = function (...args) {
+          animated += 1
+          return animate.apply(this, args)
+        }
+        const boxes: Sample[] = []
+        let turn = -1
+        const sample = () => {
+          const picture = document.querySelector('[data-current] > [data-picture]')
+          if (picture !== null) {
+            const { x, y, width, height } = picture.getBoundingClientRect()
+            boxes.push({ x, y, width, height })
+            if (boxes.length === frames) {
+              turn = frames
+              picture
+                .closest('[data-slot="photo-stage"]')!
+                .dispatchEvent(
+                  new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+                )
+            }
+          } else if (boxes.length > 0) {
+            const focused = document.activeElement?.getAttribute('data-tile') ?? ''
+            return void done({ boxes, turn, animated, focused })
+          }
+          requestAnimationFrame(sample)
+        }
+        document.querySelector<HTMLElement>('[data-tile="p2"]')!.click()
+        requestAnimationFrame(sample)
+      }),
+    after,
+  )
+  const tile = await page.raw.$eval('[data-tile="p2"]', (node) => {
+    const { x, y, width, height } = node.getBoundingClientRect()
+    return { x, y, width, height }
+  })
+  return { page, tile, ...seen }
+}
+
+const near = (box: Sample, other: Sample): boolean =>
+  Math.abs(box.x - other.x) < 1.5 && Math.abs(box.width - other.width) < 1.5
+
+describe('PhotoStage from a tile', () => {
+  test('close() on the fifth frame of the opening turns round without a jump and ends in the tile', async () => {
+    const { boxes, turn, tile, animated, focused } = await flyFrom('no-preference', 5)
+    expect(near(boxes.at(-1)!, tile)).toBe(true)
+    const between = boxes.filter(
+      (box) => box.width > tile.width + 2 && box.width < 1348 && !near(box, tile),
+    )
+    expect(between.length).toBeGreaterThanOrEqual(3)
+    // A 3:2 photo at fit on this stage is 1350 px wide.
+    const way = 1350 - tile.width
+    const widths = boxes.slice(Math.max(0, turn - 3), turn + 4).map((box) => box.width)
+    const jumps = widths.slice(1).map((width, i) => Math.abs(width - widths[i]!))
+    expect(Math.max(...jumps)).toBeLessThan(way * 0.25)
+    expect(Math.max(...boxes.map((box) => box.width))).toBeLessThan(1349)
+    expect(animated).toBe(0)
+    expect(focused).toBe('p2')
+  })
+
+  test('open, step twice, close: the picture ends in the new tile, which takes the focus', async () => {
+    const page = await openStory('photo-stage', DESKTOP_1440, 'no-preference', 'fine', '?case=grid')
+    await page.raw.click('[data-tile="p2"]')
+    // In the opening flight: the arrow ends it where it lands, and steps.
+    await page.raw.keyboard.press('ArrowRight')
+    const transform = await page.raw.$eval(PICTURE, (node) => node.style.transform)
+    expect(transform).toBe('')
+    await page.raw.keyboard.press('ArrowRight')
+    await page.raw.waitForSelector('[data-current][data-photo="p4"]')
+    const ended = await page.raw.evaluate(async () => {
+      const { stage } = window as unknown as FlightWindow
+      const root = document.querySelector('[data-slot="photo-stage"]')!
+      const escape = () =>
+        root.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        )
+      const picture = document.querySelector('[data-current] > [data-picture]')!
+      escape()
+      escape()
+      const same = stage.closes[0] === stage.closes[1]
+      await stage.closes[0]
+      const at = picture.getBoundingClientRect()
+      const tile = document.querySelector('[data-tile="p4"]')!.getBoundingClientRect()
+      return { same, off: [at.x - tile.x, at.y - tile.y, at.width - tile.width] }
+    })
+    expect(ended.same).toBe(true)
+    for (const off of ended.off) expect(Math.abs(off)).toBeLessThan(1.5)
+    await page.raw.waitForSelector('[data-slot="photo-stage"]', { state: 'detached' })
+    expect(await page.raw.evaluate(() => document.activeElement?.getAttribute('data-tile'))).toBe(
+      'p4',
+    )
+  })
+
+  test('under reduced motion both ways cut', async () => {
+    const { boxes, animated } = await flyFrom('reduce', 5)
+    expect(new Set(boxes.map((box) => box.width)).size).toBe(1)
+    expect(animated).toBe(0)
+  })
+
+  test('with keepZoom, three steps at 1:1 stand at each photo focus point', async () => {
+    const page = await open('?case=keep')
+    await ready(page)
+    await page.raw.evaluate(() => (window as unknown as StageWindow).stage.control.current.actual())
+    // The next two originals come ahead.
+    await page.raw.waitForFunction(() =>
+      ['p3', 'p4'].every(
+        (id) => document.querySelectorAll(`[data-photo="${id}"] img[data-ready]`).length === 2,
+      ),
+    )
+    for (const id of ['p3', 'p4', 'p5']) {
+      await page.raw.keyboard.press('ArrowRight')
+      await page.raw.waitForSelector(`[data-current][data-photo="${id}"] img[data-ready]`)
+      await page.settle()
+      const seen = await page.raw.evaluate((photo) => {
+        const { stage } = window as unknown as FlightWindow
+        const frame = document.querySelector('[data-current]')!.getBoundingClientRect()
+        const at = document
+          .querySelector('[data-current] > [data-picture]')!
+          .getBoundingClientRect()
+        const axis = (focus: number, start: number, size: number, from: number, box: number) => {
+          // Where the middle of the frame is on the picture, and where a clamped focus would be.
+          const reach = box / 2 / size
+          return [(start + box / 2 - from) / size, Math.min(1 - reach, Math.max(reach, focus))]
+        }
+        const point = stage.focus[photo]!
+        return {
+          x: axis(point.x, frame.x, at.width, at.x, frame.width),
+          y: axis(point.y, frame.y, at.height, at.y, frame.height),
+          long: Math.max(at.width, at.height),
+        }
+      }, id)
+      expect(seen.long).toBeCloseTo(2100, 0)
+      // An axis the picture does not fill stays centred.
+      for (const [at, want] of [seen.x, seen.y])
+        expect(at).toBeCloseTo(Math.abs(want! - 0.5) > 0.5 ? 0.5 : want!, 2)
+    }
+    await page.raw.keyboard.press('Escape')
+    await page.settle()
+    expect(await page.count('[data-photo] img[src^="data:image/svg"]')).toBe(0)
+  })
+})
