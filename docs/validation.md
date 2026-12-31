@@ -155,7 +155,7 @@ part was green.
 
 ## The Tauri scaffold check (`make check-tauri`)
 
-The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui/scripts/tauri-scaffold-check.sh wry`: scaffold `init --profile app --tauri` against the built package, `cargo fmt --check`, `cargo clippy` and `cargo test`, then the desktop spec and the memory script.
+The last step of `make check-fast` and `make check`. It runs `packages/basalt-ui/scripts/tauri-scaffold-check.sh wry`: scaffold `init --profile app --tauri` against the built package, `cargo fmt --check`, `cargo clippy` and `cargo test`, then the desktop spec and the memory script. Last, a second scaffold without `--native`, the default starter, gets `cargo fmt --check`, `cargo clippy` and `cargo test` in the same target dir and under the same lock: only `permissions/default.toml` closes it, so its refusal test fails without that file. It takes no spec, memory script or release overlay.
 
 - **Trigger:** `scripts/tauri-select.ts` prints `run` when the diff against the merge base with `BASE` (default `origin/master`), or the working tree, changes under `packages/basalt-ui/` a file the scaffold reads: `agent/templates/**` (not the site-only `site-*.astro.tpl` and `AGENTS-block.site.md.tpl`), `src/cli/init/**`, `src/shell/menu-template.ts`, `src/shell/chrome.tsx`, `src/testing/**` (not its test files, `*.test.ts` and `*.test.tsx`) or the check script; also when there is no merge base. Otherwise `skip`, and nothing is built.
 - **Host:** macOS only. The memory part opens the app's window on a logged-in Mac, so CI's Linux runners cannot run it: on another OS the target says it was not checked there and exits 0. A green CI run proves nothing about it.
