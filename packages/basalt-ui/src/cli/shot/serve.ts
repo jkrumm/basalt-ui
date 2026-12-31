@@ -52,7 +52,7 @@ function sniffSvg(file: string): string | undefined {
   }
 }
 
-const typeOf = (file: string): string => {
+export const typeOf = (file: string): string => {
   const ext = extname(file).toLowerCase()
   return (ext === '' ? sniffSvg(file) : MIME[ext]) ?? 'application/octet-stream'
 }

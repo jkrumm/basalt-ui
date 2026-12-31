@@ -135,7 +135,7 @@ export async function serveStates<TPage = unknown>(
 ): Promise<StateServer<TPage>> {
   const { states, port = 0, eventsPath = '/api/events' } = options
   // the static host of `basalt-ui shot`, loaded here because it imports Node modules at its top
-  const [{ createServer }, { readFile }, path, { distFile, MIME }] = await Promise.all([
+  const [{ createServer }, { readFile }, path, { distFile, typeOf }] = await Promise.all([
     import('node:http'),
     import('node:fs/promises'),
     import('node:path'),
@@ -157,7 +157,7 @@ export async function serveStates<TPage = unknown>(
       response.writeHead(404).end()
       return
     }
-    const type = MIME[path.extname(file)] ?? 'application/octet-stream'
+    const type = typeOf(file)
     response
       .writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
       .end(await readFile(file))

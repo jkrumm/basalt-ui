@@ -68,7 +68,7 @@ afterAll(async () => {
 const request = (
   path: string,
   cookie?: string,
-): Promise<{ status: number; body: string; cookie: string }> =>
+): Promise<{ status: number; body: string; cookie: string; type: string }> =>
   new Promise((done, fail) => {
     get(`${server.url}${path}`, { headers: cookie ? { cookie } : {} }, (response) => {
       let body = ''
@@ -77,6 +77,7 @@ const request = (
         done({
           status: response.statusCode ?? 0,
           body,
+          type: response.headers['content-type'] ?? '',
           cookie: response.headers['set-cookie']?.[0]?.split(';')[0] ?? '',
         }),
       )
@@ -90,6 +91,11 @@ describe('serveStates', () => {
     expect(page.body).toContain('<h1>Items</h1>')
     const second = await request('/api/items', page.cookie)
     expect(JSON.parse(second.body)).toEqual({ items: ['one'] })
+  })
+
+  test('an extensionless SVG is served as an image', async () => {
+    await writeFile(join(dir, 'shape'), '<svg xmlns="http://www.w3.org/2000/svg"></svg>')
+    expect((await request('/shape')).type).toBe('image/svg+xml')
   })
 
   test('a route gets index.html and a missing asset a 404', async () => {
