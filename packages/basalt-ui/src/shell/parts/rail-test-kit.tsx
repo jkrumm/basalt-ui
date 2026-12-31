@@ -10,6 +10,8 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
+import axe from 'axe-core'
+import { spyOn } from 'bun:test'
 import type { RenderResult } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import type { CoreNavConfig, CoreNavItem, CoreNavSection } from '../core/types'
@@ -35,6 +37,23 @@ export const section = (
 ): CoreNavSection => ({ id, label: '', items, ...extra })
 
 export const navOf = (...sections: CoreNavSection[]): CoreNavConfig => ({ sections })
+
+/** axe's label-content-name-mismatch (WCAG 2.5.3) over `container`. */
+export async function axeLabelInName(container: HTMLElement): Promise<axe.AxeResults> {
+  // happy-dom has no canvas, which axe reads to skip icon-font ligatures: say every glyph is text.
+  const canvas = spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    canvas: {},
+    measureText: () => ({ width: 30 }),
+    fillText: () => undefined,
+    clearRect: () => undefined,
+    getImageData: () => ({ data: new Uint8Array([1, 1, 1, 1]) }),
+  } as never)
+  const result = await axe.run(container, {
+    runOnly: { type: 'rule', values: ['label-content-name-mismatch'] },
+  })
+  canvas.mockRestore()
+  return result
+}
 
 /** Renders `ui` as the root route's component under a memory router, and waits for it to mount. */
 export async function renderInRouter(

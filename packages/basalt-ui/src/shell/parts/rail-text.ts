@@ -30,6 +30,13 @@ export function dotWords(badge: NavBadge | null, locale: string): string | undef
   return readOptionalLabel(badge.label, locale)
 }
 
+/** A count as a name says it: as drawn first (`99+`), the exact number in parentheses, where axe skips it. */
+export function spokenCount(count: number, format: Format): string {
+  const drawn = countText(count, format)
+  const exact = format.number(count)
+  return drawn === exact ? exact : `${drawn} (${exact})`
+}
+
 /** What a lit badge says after the row's name: its number and words, or a dot's own words. */
 function badgeWords(badge: NavBadge | null, format: Format): string | undefined {
   if (!isLit(badge)) return undefined
@@ -41,10 +48,7 @@ function badgeWords(badge: NavBadge | null, format: Format): string | undefined 
   const words = readOptionalLabel(badge.text, format.locale)
   if (!('count' in badge)) return words
   if (words !== undefined) return `${format.number(badge.count)} ${words}`
-  const drawn = countText(badge.count, format)
-  const exact = format.number(badge.count)
-  // The name starts with what is drawn (`99+`); the exact count follows, where axe skips parentheses.
-  return drawn === exact ? exact : `${drawn} (${exact})`
+  return spokenCount(badge.count, format)
 }
 
 /** The accessible name of a row: its label, plus what a lit badge says. */

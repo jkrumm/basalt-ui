@@ -202,8 +202,8 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const lit = await openFixture(spec(), viewport)
       await lit.waitFor(MORE)
       const litBar = await lit.box('bar', BAR)
-      const litLabel = await lit.box('label', `${BAR} > * > span:last-child`)
-      const litPill = await lit.box('pill', `${BAR} > * > span:first-child`)
+      const litLabel = await lit.box('label', `${BAR} > * > span:first-child`)
+      const litPill = await lit.box('pill', `${BAR} > * > span:last-child`)
       expect(Math.abs(litPill.box.height - 32)).toBeLessThan(1)
       expect(Math.abs(viewport.height - barPad(INSET) - litBar.box.bottom)).toBeLessThan(1)
       const gapAbove = litPill.box.top - litBar.box.top
@@ -215,8 +215,8 @@ for (const viewport of [PHONE, PHONE_430] as const) {
       const bare = await openFixture(spec({ safeBottom: 0 }), viewport)
       await bare.waitFor(MORE)
       const bareBar = await bare.box('bar', BAR)
-      const bareLabel = await bare.box('label', `${BAR} > * > span:last-child`)
-      const barePill = await bare.box('pill', `${BAR} > * > span:first-child`)
+      const bareLabel = await bare.box('label', `${BAR} > * > span:first-child`)
+      const barePill = await bare.box('pill', `${BAR} > * > span:last-child`)
       const gapAbove = barePill.box.top - bareBar.box.top
       const gapBelow = bareBar.box.bottom - bareLabel.box.bottom
       expect(Math.abs(gapAbove - gapBelow)).toBeLessThan(1)

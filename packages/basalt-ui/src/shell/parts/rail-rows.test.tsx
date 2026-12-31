@@ -4,8 +4,7 @@
  * rows named by their label.
  */
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
-import axe from 'axe-core'
-import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
 import { useState } from 'react'
 import { settle } from '../../../tests/support/settle'
 import { RailControlProvider } from './grid'
@@ -15,7 +14,7 @@ import type { RailRow } from '../core/projector'
 import type { BadgeMap, CoreNavItem } from '../core/types'
 import { RailFolding, RailRowView } from './rail-rows'
 import { monogramOf } from './rail-text'
-import { control, item, navOf, renderInRouter, section } from './rail-test-kit'
+import { axeLabelInName, control, item, navOf, renderInRouter, section } from './rail-test-kit'
 
 afterEach(cleanup)
 
@@ -163,18 +162,7 @@ describe('badges', () => {
         { badges },
       ),
     )
-    // happy-dom has no canvas, which axe reads to skip icon-font ligatures: say every glyph is text.
-    const canvas = spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-      canvas: {},
-      measureText: () => ({ width: 30 }),
-      fillText: () => undefined,
-      clearRect: () => undefined,
-      getImageData: () => ({ data: new Uint8Array([1, 1, 1, 1]) }),
-    } as never)
-    const result = await axe.run(container, {
-      runOnly: { type: 'rule', values: ['label-content-name-mismatch'] },
-    })
-    canvas.mockRestore()
+    const result = await axeLabelInName(container)
     expect(result.passes.flatMap((pass) => pass.nodes)).toHaveLength(4)
     expect([...result.violations, ...result.incomplete]).toEqual([])
     expect(screen.getByRole('link', { name: 'Inbox, 99+ (1,200)' })).toBeTruthy()

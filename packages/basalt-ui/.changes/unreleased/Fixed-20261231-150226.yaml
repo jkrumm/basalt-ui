@@ -1,0 +1,5 @@
+kind: Fixed
+body: A badged phone section bar item, More included, contains its visible text in its accessible name, so axe's label-content-name-mismatch passes; a count above 99 is named as drawn with the exact number (99+ (1,200)).
+time: 2026-12-31T15:02:26.244003+01:00
+custom:
+    Issues: "13794"
