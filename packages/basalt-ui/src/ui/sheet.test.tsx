@@ -148,6 +148,49 @@ describe('Sheet rests', () => {
     expect(popup().className.split(' ')).toContain('h-[90dvh]')
   })
 
+  test('a rest that is not a whole pixel hangs nothing below the edge', async () => {
+    const proto = HTMLElement.prototype
+    const own = (name: string): PropertyDescriptor | undefined =>
+      Object.getOwnPropertyDescriptor(proto, name)
+    const before = {
+      offsetHeight: own('offsetHeight'),
+      clientHeight: own('clientHeight'),
+      animate: own('animate'),
+    }
+    // A snapped sheet's animations reject when unmounted, which this awaiting test would be billed for.
+    Object.defineProperty(proto, 'animate', {
+      configurable: true,
+      value: () => ({
+        cancel: () => {},
+        pause: () => {},
+        play: () => {},
+        finished: new Promise(() => {}),
+      }),
+    })
+    // 90% of 844 is 759.6, and the box model rounds the sheet's height to 760.
+    Object.defineProperty(proto, 'offsetHeight', { configurable: true, get: () => 760 })
+    Object.defineProperty(proto, 'clientHeight', { configurable: true, get: () => 844 })
+    try {
+      render(
+        <Sheet defaultOpen present="bottom" fill snapPoints={['full']}>
+          <SheetContent title="Edit">Form</SheetContent>
+        </Sheet>,
+      )
+      const panel = (): HTMLElement =>
+        document.querySelector<HTMLElement>('[data-name="sheet-content"]')!
+      await waitFor(() => expect(panel().parentElement?.style.position).toBe('fixed'))
+      // No ResizeObserver fires here: writing the rest again is the measure's other trigger.
+      panel().setAttribute('data-snap-point', '0.9')
+      await waitFor(() => expect(panel().style.getPropertyValue('--sheet-offset')).toBe('0px'))
+    } finally {
+      cleanup()
+      for (const [name, was] of Object.entries(before)) {
+        if (was) Object.defineProperty(proto, name, was)
+        else delete (proto as unknown as Record<string, unknown>)[name]
+      }
+    }
+  })
+
   test('bottomInset ends the sheet and its scrim above the bar; a right sheet ignores it', () => {
     const { rerender } = render(
       <Sheet defaultOpen present="bottom" bottomInset={56}>

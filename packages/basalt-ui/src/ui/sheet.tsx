@@ -489,10 +489,10 @@ function PopupWatch({
       // against a box that still hugs the popup.
       if (room === 0 || popup.parentElement?.style.position !== 'fixed') return
       const rest = Number(popup.getAttribute('data-snap-point') ?? Number.NaN)
-      popup.style.setProperty(
-        '--sheet-offset',
-        `${snapped && rest <= 1 ? Math.max(0, popup.offsetHeight - rest * room) : 0}px`,
-      )
+      // `offsetHeight` is whole and a rest is not (90% of 844 is 759.6): under a pixel nothing hangs,
+      // and a fraction of one is a padding off the spacing scale.
+      const hang = snapped && rest <= 1 ? popup.offsetHeight - rest * room : 0
+      popup.style.setProperty('--sheet-offset', `${hang >= 1 ? hang : 0}px`)
       if (first === null || snapped) return
       report(popup.offsetHeight > first * room + 1 ? 'taller' : 'fits')
     }
