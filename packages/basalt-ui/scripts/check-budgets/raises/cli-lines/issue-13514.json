@@ -1,0 +1,5 @@
+{
+  "by": 262,
+  "reason": "init --tauri joins a Cargo workspace above the app: it finds the root, adds the crate to its members, inherits [workspace.lints] and checks cargo metadata lists the crate (src/cli/init/tauri.ts and index.ts)",
+  "repo": "basalt-ui"
+}
