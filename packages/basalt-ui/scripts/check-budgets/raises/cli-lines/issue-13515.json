@@ -1,5 +1,0 @@
-{
-  "by": 17,
-  "reason": "init --tauri closes every command by default: the command list, the capability grants and the pinned @tauri-apps/api install",
-  "repo": "rb"
-}

@@ -1,5 +1,0 @@
-{
-  "by": 312,
-  "reason": "A linked RowList scrolls its own body to the row a chart's pointer marks, so RollHook's dashboard shows the deploy a mark stands for.",
-  "repo": "rollhook"
-}
