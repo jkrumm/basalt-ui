@@ -10,13 +10,13 @@
     "typecheck": "bun scripts/gen-pages.ts && astro check"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.1.6",
-    "@astrojs/react": "7.1.10",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/react": "7.1.11",
     "@tailwindcss/vite": "4.3.5",
-    "@tanstack/react-router": "1.171.0",
-    "astro": "7.5.0",
+    "@tanstack/react-router": "1.172.1",
+    "astro": "7.5.3",
     "basalt-ui": "workspace:*",
-    "motion": "15.0.2",
+    "motion": "15.0.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "remark-gfm": "^4.0.1",
