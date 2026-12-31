@@ -40,6 +40,11 @@ if [[ -n "${FACTORY_STEP_CWD:-}" && -n "${XDG_CACHE_HOME:-}" ]]; then
   # The factory empties that whole cache over 5 GiB, the registries and browsers with it: the target leaves them room.
   limit_gib=3
   export CARGO_HOME="$XDG_CACHE_HOME/cargo" PLAYWRIGHT_BROWSERS_PATH="$XDG_CACHE_HOME/playwright"
+  # The sandbox refuses the cache xcrun keeps, and the cc shim then finds no SDK headers: a crate with C code (ring) fails.
+  if [[ "$(uname -s)" == Darwin ]]; then
+    sdk="$(xcrun --show-sdk-path)"
+    export SDKROOT="$sdk"
+  fi
 fi
 export PATH="$HOME/.cargo/bin:$PATH"
 command -v cargo >/dev/null || { echo "tauri-scaffold-check: cargo not found (install rustup)" >&2; exit 1; }
