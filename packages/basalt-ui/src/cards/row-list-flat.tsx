@@ -513,12 +513,20 @@ function FlatRow(props: FlatRowProps): ReactElement {
             </span>
           )}
           {tracks.value && (
-            // A figure wider than 56 px widens the track of every row and takes the room from the names.
+            // A figure wider than 56 px widens the track of every row and takes the room from the
+            // names, up to the cap: past it the figure is cut, so a name always keeps its room.
             <span
               data-slot="row-list-value"
-              className="flex shrink-0 justify-end text-xs whitespace-nowrap text-faint tabular-nums"
+              className={cn(
+                'block shrink-0 truncate text-right text-xs text-faint tabular-nums [--row-value-cap:40cqi]',
+                // Beside their own columns, which show from 512 px, the figure gets half of that.
+                (tracks.place || tracks.seat) && '@lg:[--row-value-cap:20cqi]',
+              )}
               // Inline, so a length computed per list costs no rule in the stylesheet.
-              style={{ minWidth: `max(3.5rem, ${tracks.valueChars}ch)` }}
+              style={{
+                minWidth: `min(max(3.5rem, ${tracks.valueChars}ch), var(--row-value-cap))`,
+                maxWidth: 'var(--row-value-cap)',
+              }}
             >
               {item.value !== undefined && item.valueTooltip !== undefined ? (
                 <TipValue item={item} value={item.value} />

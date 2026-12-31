@@ -69,6 +69,7 @@ export const INSTANCE_INPUTS: ReadonlySet<string> = new Set([
   '--o',
   '--peek-w',
   '--readout',
+  '--row-value-cap',
   '--sheet-rest-h',
   '--sheet-offset',
   '--sheet-inset',
