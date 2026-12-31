@@ -1,0 +1,5 @@
+kind: Fixed
+body: A BandStrip no longer writes its absent state's label, so a translucent absent band cannot carry unreadable words; the legend keeps the name.
+time: 2026-12-31T23:49:51.595237+01:00
+custom:
+    Issues: "13982"

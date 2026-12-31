@@ -670,6 +670,28 @@ describe('labels in the bands', () => {
   const channel = (hex: string): number[] =>
     [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 
+  test('the absent state stays quiet, translucent or not: its legend key keeps the name', async () => {
+    const unjudged: BandStripSeries<Slot> = {
+      key: 'none',
+      label: 'Not judged',
+      color: { light: alpha(BASALT.inkMuted, 0.18), dark: alpha(BASALT.inkMuted, 0.18) },
+    }
+    const el = await mount(
+      <BandStrip
+        {...props({
+          states: [work, unjudged],
+          absentState: 'none',
+          labels: true,
+          data: slots(10, (i) => (i < 5 ? 'work' : 'none')),
+          getBand: (d: Slot): BandSpan => ({ state: d.s }),
+        })}
+      />,
+    )
+    await settle()
+    expect(words(el)).toEqual(['Working'])
+    expect(el.querySelectorAll('[data-basalt-chart-legend]')).toHaveLength(1)
+  })
+
   test('the label ink holds 4.5:1 on its band in both schemes', () => {
     const doc = html(<BandStrip {...two(5)} />)
     const inks = [...doc.querySelectorAll('text[data-ts-key^="band-labels"]')].map(

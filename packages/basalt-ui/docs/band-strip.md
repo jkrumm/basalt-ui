@@ -23,7 +23,7 @@ BandStrip<T, K extends string = string>(props: BandStripProps<T, K>): ReactEleme
   height?: number | "fill"  // A pixel height, or `'fill'` for the parent's height; at 24 px and under, bands alone with no x axis or words
   phase?: Phase | QueryStateLike  // The load state: a `Phase`, or the query result a frame reads
   legend?: boolean  // `false` hides the legend of two or more states, `true` keeps it; unset, it goes once `labels` names every stretch
-  labels?: boolean  // Writes each state's `label` into its stretches of neighbouring bands, left aligned: the `short` one where the long one does not fit, none where neither does (the tooltip has it)
+  labels?: boolean  // Writes each state's `label` into its stretches of neighbouring bands, left aligned: the `short` one where the long one does not fit, none where neither does (the tooltip has it); the `absentState` is never written, its band stays quiet and its legend key names it
   selection?: ChartSelection<BandStretch<T>>  // A click and Enter propose the stretch under the pointer or focus as its first and last datum, a click on blank ground `null`
   absent?: "flat" | "hatched"  // How the `absentState` paints: its flat fill (default) or pale hatching in its color
   cursor?: string  // Charts with the same cursor name share one hover; a chart that must not share omits it
