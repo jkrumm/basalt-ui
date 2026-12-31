@@ -37,6 +37,10 @@ const files: Record<string, string> = {
   'dist/tone/index.js':
     'import "./tone.css";\nexport * from "./star.js";\nexport const $tone = 1;\n',
   'dist/tone/star.js': 'export const Starred = 1;\n',
+  'dist/quoted/index.js':
+    'import { Bar } from "./bar.js";\nexport * from "./star.js";\nexport {\n  Bar as "b", // }\n  Bar as Baz, // see {x}\n  Bar\n};\n',
+  'dist/quoted/bar.js': 'export const Bar = 1;\n',
+  'dist/quoted/star.js': 'export const Real = 1;\n',
 }
 for (const [path, text] of Object.entries(files)) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -104,6 +108,85 @@ describe('a comment', () => {
 
   it('names no import by a template literal outside import()', () => {
     expect(statements('// A parts app that cannot import `basalt-ui/shell`.\n')).toEqual([])
+  })
+})
+
+const read = (text: string) => statements(text).map(({ specifier, names }) => [specifier, names])
+
+describe('a comment inside a statement', () => {
+  // `^` marks a position: a list, or between two words of a statement.
+  const shapes = [
+    "import {^ A,^ B,^\n} from 'x'",
+    "import D,^ {^ A } from 'x'",
+    "import^ { A }^ from^ 'x'",
+    "export {^ A,^ B^\n} from 'x'",
+    "export *^ from^ 'x'",
+    "const l = () => import(^\n  'x',\n)",
+    // A quote earlier on the line makes the comment doubtful: read, and still no name is lost.
+    "import { 'a' as b,^ C^\n} from 'x'",
+    "export { A as 'b',^ C^\n} from 'x'",
+    // A line that starts with `*` and is no comment.
+    "import\n  * as N^ from^ 'x'",
+    "export^\n  * from 'x'",
+  ]
+  const comments = [
+    ' // }\n',
+    ' // /*\n',
+    ' // {\n',
+    ' /* } */ ',
+    ' /* /* */ ',
+    ' /** } */ ',
+    ' /* a */// }\n',
+    ' /* a *//* } */ ',
+    '\n/*\n}\n*/\n',
+    '\n/** }\n * /*\n */\n',
+  ]
+
+  it('changes nothing about the modules it names', () => {
+    for (const shape of shapes) {
+      const parts = shape.split('^')
+      const plain = read(parts.join(' '))
+      expect(plain).toHaveLength(1)
+      for (let at = 1; at < parts.length; at++)
+        for (const comment of comments) {
+          const text = parts.slice(0, at).join(' ') + comment + parts.slice(at).join(' ')
+          expect({ text, found: read(text) }).toEqual({ text, found: plain })
+        }
+    }
+  })
+
+  it('reads past a doubtful comment in an export list', () => {
+    expect(reached({ specifier: 'basalt-ui/quoted', names: ['Baz', 'Bar'] })).toEqual([
+      'quoted/bar.js',
+    ])
+  })
+
+  it('keeps the name behind a block comment that runs over lines inside a list', () => {
+    for (const comment of ['/* see the\n  docs */', "/* don't {\n  */", '/* see\n  } */'])
+      expect(read(`import {\n  'a' as b, ${comment} C,\n} from 'x'`)).toEqual([['x', ["'a'", 'C']]])
+  })
+
+  it('reads a comment that starts on the slash closing another', () => {
+    for (const comment of ['/* x */// }\n', '/* x *//* } */'])
+      expect(read(`export {\n  A, ${comment}  B,\n} from 'x'`)).toEqual([['x', ['A', 'B']]])
+  })
+
+  it('knows a list by names outside ASCII', () => {
+    expect(read("import {\n  café, /* see\n  } */ Bar,\n} from 'x'")).toEqual([
+      ['x', ['café', 'Bar']],
+    ])
+  })
+
+  it('reads a long list of doubtful comments in one go', () => {
+    const list = "  'a' as b, // note\n".repeat(2000)
+    expect(read(`export {\n${list}  C,\n}`)).toEqual([])
+    expect(read(`export {\n${list}  C,\n} from 'x'`)).toHaveLength(1)
+  })
+
+  it('keeps a comment out of an export list and a declaration', () => {
+    expect(reached({ specifier: 'basalt-ui/listing', names: ['Keep'] })).toEqual(
+      ['listing/index.js', 'listing/bar.js', 'listing/star.js'].toSorted(),
+    )
   })
 })
 
