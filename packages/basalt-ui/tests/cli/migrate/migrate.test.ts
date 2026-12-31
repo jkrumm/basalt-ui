@@ -11,6 +11,7 @@ import { dirname, join } from 'node:path'
 import { run } from '../../../src/cli'
 import { buildReport, migrate } from '../../../src/cli/migrate'
 import type { MigrateReport } from '../../../src/cli/migrate'
+import { takeCensus } from '../../../src/cli/migrate/census'
 import { loadMigrationFiles, newerThan, parseFrom, satisfies } from '../../../src/cli/migrate/rows'
 import { SLOTS } from '../../../src/ui/slots'
 
@@ -125,6 +126,19 @@ describe('row selection by import census', () => {
     const { report } = json(app, pkg, FLAGS)
     expect(report.rows.map((r) => r.id).toSorted()).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
     expect(report.unmapped).toEqual([])
+  })
+
+  it('records non-ASCII default, named, namespace and member names whole', () => {
+    const app = tree(tmp(), {
+      'a.ts':
+        "import Café from 'basalt-ui/x'\nimport { A as Señal } from 'basalt-ui/y'\nimport * as Ünit from 'basalt-ui/z'\nÜnit.Größe()\n",
+    })
+    const { importers } = takeCensus(app)
+    expect(Object.fromEntries([...importers].map(([k, v]) => [k, v.get('a.ts')]))).toEqual({
+      'basalt-ui/x#default': 'Café',
+      'basalt-ui/y#A': 'Señal',
+      'basalt-ui/z#Größe': 'Ünit',
+    })
   })
 
   it('does not scan node_modules, dist or non-source files', () => {
@@ -499,6 +513,7 @@ describe('--check', () => {
     expect(check("<Md title={<b>don't</b>} dense />")).toBe(1)
     expect(check('<Md label="dense" data-dense on={dense} icon={<i dense />} />')).toBe(0)
     expect(check('<Md /><p>dense</p>')).toBe(0)
+    expect(check('<Md denseñ="a" />')).toBe(0)
   })
 
   it('prints one line per rules and urls entry', () => {

@@ -7,6 +7,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, posix, relative, sep } from 'node:path'
 
+import { ID_CHAR } from '../../vite/reach'
 import { parseHeader } from '../merge/header'
 
 const EXTENSIONS = ['.ts', '.tsx', '.astro', '.css']
@@ -107,20 +108,27 @@ function lineOf(text: string, index: number): number {
   return line
 }
 
+const NAMESPACE = new RegExp(String.raw`\*\s+as\s+(${ID_CHAR}+)`, 'u')
+const NAMED = new RegExp(
+  String.raw`^\s*(?:type\s+)?(${ID_CHAR}+)(?:\s+as\s+(${ID_CHAR}+))?\s*$`,
+  'u',
+)
+const DEFAULT = new RegExp(String.raw`^\s*(?:type\s+)?(${ID_CHAR}+)\s*,?\s*$`, 'u')
+
 /** Names bound by an import clause: `A, { B, type C as D }` / `* as NS` / `{}`. */
 function parseClause(clause: string): { symbol: string; local: string }[] {
   const found: { symbol: string; local: string }[] = []
-  const ns = /\*\s+as\s+([\w$]+)/.exec(clause)
+  const ns = NAMESPACE.exec(clause)
   if (ns?.[1] !== undefined) found.push({ symbol: '*', local: ns[1] })
   const braces = /\{([^}]*)\}/.exec(clause)
   if (braces?.[1] !== undefined) {
     for (const part of braces[1].split(',')) {
-      const m = /^\s*(?:type\s+)?([\w$]+)(?:\s+as\s+([\w$]+))?\s*$/.exec(part)
+      const m = NAMED.exec(part)
       if (m?.[1] !== undefined) found.push({ symbol: m[1], local: m[2] ?? m[1] })
     }
   }
-  const head = clause.replace(/\{[^}]*\}/, '').replace(/\*\s+as\s+[\w$]+/, '')
-  const def = /^\s*(?:type\s+)?([\w$]+)\s*,?\s*$/.exec(head)
+  const head = clause.replace(/\{[^}]*\}/, '').replace(NAMESPACE, '')
+  const def = DEFAULT.exec(head)
   if (def?.[1] !== undefined) found.push({ symbol: 'default', local: def[1] })
   return found
 }
@@ -145,7 +153,12 @@ function scanFile(census: Census, file: string, text: string): void {
       }
       // A namespace import names what it uses at each `NS.Member`.
       const uses = [
-        ...text.matchAll(new RegExp(String.raw`\b${local.replace(/\$/g, '\\$')}\.([\w$]+)`, 'g')),
+        ...text.matchAll(
+          new RegExp(
+            String.raw`(?<!${ID_CHAR})${local.replace(/\$/g, '\\$')}\.(${ID_CHAR}+)`,
+            'gu',
+          ),
+        ),
       ]
       if (uses.length === 0) bind(`${module}#*`, local, place)
       for (const use of uses) bind(`${module}#${use[1] ?? ''}`, local, at(use.index))

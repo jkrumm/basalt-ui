@@ -11,8 +11,13 @@ import { dirname, join, resolve } from 'node:path'
 export type Names = readonly string[] | '*'
 export type ModuleImport = { specifier: string; names: Names }
 
-const FROM =
-  /\b(import|export)(?:\s+|(?=[{*]))((?:type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^{}]*\}|\*(?:\s*as\s+[\w$]+)?|[\w$]+))\s*\bfrom\s*(['"])([^'"\n]+)\3/g
+/** One character of an identifier; needs the `u` flag. `\w` is ASCII only. */
+export const ID_CHAR = String.raw`[$\u200C\u200D\p{ID_Continue}]`
+const FROM = new RegExp(
+  String.raw`\b(import|export)(?:\s+|(?=[{*]))((?:type\s+)?(?:${ID_CHAR}+\s*,\s*)?(?:\{[^{}]*\}|\*(?:\s*as\s+${ID_CHAR}+)?|${ID_CHAR}+))\s*\bfrom\s*(['"])([^'"\n]+)\3`,
+  'gu',
+)
+const TYPE_ONLY = new RegExp(String.raw`^type\s+(?:${ID_CHAR}|[*{])`, 'u')
 // A template literal names a module only inside `import()`: comments write ``import `x`` `` as prose.
 const BARE = /\bimport\s*(?:\(\s*(?=['"`])|(?=['"]))(['"`])([^'"`\n]+)\1/g
 const EXPORT_LIST = /\bexport\s*\{([^}]*)\}(?!\s*from\b)/g
@@ -117,11 +122,11 @@ export function statements(text: string): Statement[] {
   const found: Statement[] = []
   const code = blankComments(text)
   for (const { 1: keyword, 2: clause = '', 4: specifier = '' } of code.matchAll(FROM)) {
-    if (/^type\s+[\w$*{]/.test(clause) && !/^type\s*,/.test(clause)) continue
+    if (TYPE_ONLY.test(clause) && !/^type\s*,/.test(clause)) continue
     const braces = /\{([^}]*)\}/.exec(clause)?.[1]
     const outside = clause.replace(/\{[^}]*\}/, '')
     const pairs = braces === undefined ? [] : bindings(braces)
-    const fallback = /^\s*([\w$]+)/.exec(outside)?.[1]
+    const fallback = new RegExp(String.raw`^\s*(${ID_CHAR}+)`, 'u').exec(outside)?.[1]
     if (fallback !== undefined && keyword === 'import') pairs.push(['default', fallback])
     found.push({
       specifier,
@@ -226,7 +231,8 @@ export function reachedModules(
     }
     // Not passed on by name: declared here, unless a star re-export holds it.
     const declared = new RegExp(
-      `\\bexport\\s+(?:default\\b|(?:declare\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${escapeRegExp(name)}(?![\\w$]))`,
+      `\\bexport\\s+(?:default\\b|(?:declare\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${escapeRegExp(name)}(?!${ID_CHAR}))`,
+      'u',
     )
     if (listed !== undefined || declared.test(code)) return run(file)
     const stars = all.filter((s) => s.reexport && s.names === '*')
