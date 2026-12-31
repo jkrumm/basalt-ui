@@ -105,6 +105,22 @@ createRoot(container).render(
     <div data-testid="narrow-chart" style={{ width: 480 }}>
       <RowList size={48} label="Narrow" items={SHOWN.slice(0, 1)} />
     </div>
+    <div data-testid="facts" style={{ width: 360 }}>
+      <RowList
+        size={72}
+        label="Facts"
+        items={[
+          'Ends 20:32 · a sentence the reader needs, long enough to fill the line',
+          'Ends 20:32',
+        ].map((detail) => ({
+          label: 'A name',
+          detail,
+          place: 'a-long-product-name',
+          seat: 'A question',
+          value: '1 min',
+        }))}
+      />
+    </div>
     <div data-testid="one-line" style={{ width: 360 }}>
       <RowList size={32} label="One line" items={ONE_LINE} />
     </div>
