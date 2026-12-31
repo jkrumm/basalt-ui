@@ -61,6 +61,12 @@ export type NavItemMeta = {
   icon?: IconComponent
   disabled?: boolean
   /**
+   * A chord of the item's own (`Mod+2`, `g s`), bound in place of the `Mod+1`..`Mod+9` its position
+   * gives, and printed by the palette, the shortcut list and the rail and top row's tooltip. It stays
+   * the item's while the item is hidden or disabled: it does nothing then, and no position takes it.
+   */
+  chord?: string
+  /**
    * An item with `children` folds in the expanded rail, like a section: a chevron beside its link,
    * the fold persisted per `id`. It opens by itself when one of its children becomes active, and
    * following its own link opens it too. While the page is inside it, the item is drawn on the path

@@ -11,8 +11,13 @@
  * separated by a space, pressed one after the other: `g n`, `Mod+K Mod+S`.
  */
 
+/** The chords of the shell's own keys, as written: no nav item and no command takes one. */
+export const SHELL_CHORDS = ['Mod+K', 'Mod+B', '?'] as const
+
 /** The chords the shell reserves, as written; a literal one is a type error in `defineCommands` and `c.actions`. */
-export type ReservedChord = 'Mod+K' | 'Mod+B' | '?' | `Mod+${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`
+export type ReservedChord =
+  | (typeof SHELL_CHORDS)[number]
+  | `Mod+${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`
 
 type RefuseReserved<C> = C extends { chord: infer S extends string }
   ? string extends S

@@ -7,9 +7,20 @@ import { flattenNavEntries, resolveActive } from './resolve-active'
 import type { ReadNavConfig } from './types'
 
 const registry = new WeakMap<object, ReadNavConfig>()
+const declaredRegistry = new WeakMap<object, ReadNavConfig>()
 
-export function registerNav(router: object, nav: ReadNavConfig): void {
+/** `declared` is the nav before the shell's `hidden` ids left it: its chords stay claimed. */
+export function registerNav(
+  router: object,
+  nav: ReadNavConfig,
+  declared: ReadNavConfig = nav,
+): void {
   registry.set(router, nav)
+  declaredRegistry.set(router, declared)
+}
+
+export function declaredNavFor(router: object): ReadNavConfig | undefined {
+  return declaredRegistry.get(router)
 }
 
 export function navFor(router: object): ReadNavConfig | undefined {

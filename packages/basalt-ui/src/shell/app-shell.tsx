@@ -14,6 +14,7 @@ import { useLocale } from '../core/use-locale'
 import { navAt } from '../router/nav/read-labels'
 import { registerNav } from '../router/nav/registry'
 import { withoutHidden } from '../router/nav/without-hidden'
+import { checkNavChords } from './commands/check-nav-chords'
 import {
   decodePath,
   flattenNavEntries,
@@ -255,13 +256,14 @@ export function AppShell<N extends DefinedNav>({
   // locale is an input here, so the React Compiler re-reads it. Cached per nav and locale.
   const locale = useLocale()
   const readNav = navAt(nav, locale)
+  useMemo(() => checkNavChords(nav), [nav])
   // What every projection draws: the nav less the hidden ids. The crumbs, the active label and the
   // title keep reading `readNav`, so a link opened directly still names its page.
   const hiddenKey = (hidden ?? []).join('\u0000')
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   const shownNav = useMemo(() => withoutHidden(readNav, new Set(hidden)), [readNav, hiddenKey])
   // Registration is idempotent and runs in render so the server render has it too.
-  registerNav(router, shownNav)
+  registerNav(router, shownNav, readNav)
 
   // The page on screen: the resolved location, so a slow loader keeps the rail, the breadcrumb and
   // the title on the page the reader still sees until the next one arrives. `location` leads

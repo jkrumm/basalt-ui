@@ -1,0 +1,5 @@
+kind: Added
+body: "A nav item takes a `chord` of its own, bound in place of the Mod+1..9 its position gives. The palette, the shortcut list and the row's tooltip print it, and it stays with the item while the item is hidden."
+time: 2026-12-31T14:32:44.940491+01:00
+custom:
+    Issues: "13775"

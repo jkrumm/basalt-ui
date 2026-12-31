@@ -37,6 +37,8 @@ export type CoreNavItem = {
   description?: string
   icon?: IconComponent
   disabled?: boolean
+  /** The item's own chord, printed in its row's tip. */
+  chord?: string
   collapsible?: boolean
   defaultCollapsed?: boolean
   /** `'slot'` names it as a bar slot; `false` takes it off the bar and its tray, its children stay. */

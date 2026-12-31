@@ -25,7 +25,7 @@ import { RailControlProvider, useRailControl } from './grid'
 import { NavBadgeMark } from './nav-badge'
 import { NavRowMenu } from './nav-row-menu'
 import { RailSearch } from './rail-search'
-import { rowName } from './rail-text'
+import { hasTipFacts, rowName, tipFacts } from './rail-text'
 import { RailSettings } from './settings'
 import { useMessages } from '../../core/messages/use-messages'
 import { common } from '../../core/messages/common'
@@ -129,12 +129,12 @@ function Item({ row }: { row: RailRow }): ReactElement {
 function TopRow({ row }: { row: RailRow }): ReactElement {
   return (
     <NavRowMenu row={row} pinnable={false}>
-      {row.item.description === undefined ? (
-        <RowLink row={row} />
-      ) : (
-        <RichTooltip title={row.label} description={row.item.description} side="bottom">
+      {hasTipFacts(row.item) ? (
+        <RichTooltip title={row.label} {...tipFacts(row.item)} side="bottom">
           <RowLink row={row} />
         </RichTooltip>
+      ) : (
+        <RowLink row={row} />
       )}
     </NavRowMenu>
   )

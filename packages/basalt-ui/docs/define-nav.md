@@ -29,6 +29,9 @@ An item with `children` and `collapsible: true` folds in the expanded rail (a ch
 `id`, `defaultCollapsed` to start folded). A parent of the active item is drawn on the path:
 foreground ink and medium weight with no fill, so one row keeps the active fill and
 `aria-current`. A folded item that holds the active child takes the fill itself.
+The first nine top-level items take `Mod+1`..`Mod+9` by position, so the keys move when an item
+before them comes and goes. An item whose key must stay declares its own `chord`; `AppShell` throws
+on one that is a shell key or that two items share. A `defineCommands` command on the same chord wins over the item.
 Items a reader's role lacks are not declared away: `AppShell` takes their ids as `hidden`.
 
 ## Signature

@@ -13,7 +13,7 @@ import { actionEnabled, actionReason } from '../../core/action'
 import type { ActionRun } from '../../core/action-run-context'
 import { liveActions, subscribeLiveActions } from '../../core/live-actions'
 import type { LiveAction } from '../../core/live-actions'
-import { navFor } from '../../router/nav/registry'
+import { declaredNavFor, navFor } from '../../router/nav/registry'
 import { useLocale } from '../../core/use-locale'
 import { reservedOwner } from './define-commands'
 import type { CommandEntry, CommandSet } from './define-commands'
@@ -125,6 +125,7 @@ export function useRunnable(
   const router = useRouter()
   const locale = useLocale()
   const nav = navFor(router)
+  const declared = declaredNavFor(router)
   const live = useSyncExternalStore(subscribeLiveActions, liveActions, () => NO_LIVE)
   return useMemo<readonly PaletteItem[]>(
     () => [
@@ -132,7 +133,7 @@ export function useRunnable(
         liveItem(action, locale, router),
       ),
       ...commands.entries.map((entry) => commandItem(entry, locale, ask)),
-      ...(nav === undefined ? [] : navCommands(nav, t)).map((cmd): PaletteItem => ({
+      ...(nav === undefined ? [] : navCommands(nav, t, declared)).map((cmd): PaletteItem => ({
         id: cmd.id,
         label: cmd.label,
         group: cmd.group,
@@ -146,6 +147,6 @@ export function useRunnable(
       })),
       ...live.map((action) => liveItem(action, locale, router)),
     ],
-    [own, ask, commands, nav, live, router, locale, t],
+    [own, ask, commands, nav, declared, live, router, locale, t],
   )
 }
