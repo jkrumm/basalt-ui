@@ -1,7 +1,8 @@
 /**
  * `StepRail` in real Chrome at 1440 and 390. Geometry happy-dom cannot hold: the bar sits on the
  * label's line in a wide container and drops under it in a narrow one (the container decides, not
- * the viewport), a bar's width is its duration over the longest, a long label wraps to two lines at most and never
+ * the viewport), a bar's width is its duration over the longest, the usual-time mark sits at its share
+ * and a row without a time keeps its bar in line, a long label wraps to two lines at most and never
  * widens the rail, a null duration draws no bar, and the page has no sideways scroll.
  *
  * Self-contained like `cards-lists`: `fixture/step-rail.css` is compiled with the Tailwind CLI into a
@@ -101,6 +102,20 @@ layout('StepRail', () => {
           expect(probe.width / build.width).toBeCloseTo(0.5, 1)
           expect(long.width / build.width).toBeCloseTo(0.25, 1)
           expect(await page.count(row(box, 'queued', 'step-rail-bar'))).toBe(0)
+        }
+      })
+
+      test('a usual time marks its share of the bar, and a row without a time stays in line', async () => {
+        const page = await open(viewport)
+        for (const box of ['sr-wide', 'sr-narrow']) {
+          const fill = await rectOf(page, row(box, 'build', 'step-rail-fill'))
+          const mark = await rectOf(page, row(box, 'build', 'step-rail-target'))
+          // The build fills the track, and its usual time is three quarters of it.
+          expect((mark.left + mark.width / 2 - fill.left) / fill.width).toBeCloseTo(0.75, 1)
+          const done = await rectOf(page, row(box, 'build', 'step-rail-bar'))
+          const pending = await rectOf(page, row(box, 'next', 'step-rail-bar'))
+          expect(Math.abs(pending.left - done.left)).toBeLessThanOrEqual(TOLERANCE)
+          expect(Math.abs(pending.width - done.width)).toBeLessThanOrEqual(TOLERANCE)
         }
       })
 

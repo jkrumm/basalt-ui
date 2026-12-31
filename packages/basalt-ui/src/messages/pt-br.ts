@@ -142,6 +142,8 @@ export const ptBR: BasaltMessages = {
   'lists.stepColumn': 'Etapa',
   'lists.durationColumn': 'Duração',
   'lists.timeColumn': 'Horário',
+  'lists.usualColumn': 'Duração habitual',
+  'lists.stepUsualMark': 'Uma marca numa barra indica a duração habitual da etapa',
   'lists.detailColumn': 'Detalhe',
   'lists.noMail': 'Nenhum e-mail aqui',
   'lists.mailUnread': 'Não lido',
@@ -156,6 +158,8 @@ export const ptBR: BasaltMessages = {
     `Barras em escala pela etapa mais longa, ${stepDuration(f, longest)}`,
   'lists.stepScaleShared': (f, longest) =>
     `Barras em escala compartilhada, ${stepDuration(f, longest)}`,
+  'lists.stepScaleUsual': (f, longest) =>
+    `Barras em escala pela maior duração habitual, ${stepDuration(f, longest)}`,
 
   // chain
   'chain.blocks': 'Bloqueia',

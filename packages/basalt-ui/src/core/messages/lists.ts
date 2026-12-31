@@ -17,6 +17,8 @@ export type ListsMessages = Record<
   | 'lists.stepColumn'
   | 'lists.durationColumn'
   | 'lists.timeColumn'
+  | 'lists.usualColumn'
+  | 'lists.stepUsualMark'
   | 'lists.detailColumn'
   | 'lists.noMail'
   | 'lists.mailUnread'
@@ -32,7 +34,8 @@ export type ListsMessages = Record<
     | 'lists.eventCount'
     | 'lists.stepDuration'
     | 'lists.stepScale'
-    | 'lists.stepScaleShared',
+    | 'lists.stepScaleShared'
+    | 'lists.stepScaleUsual',
     (f: Format, n: number) => string
   > &
   Record<'lists.rowsShown', (f: Format, shown: number, total: number) => string> &
@@ -69,6 +72,8 @@ export const lists = {
   'lists.stepColumn': 'Step',
   'lists.durationColumn': 'Duration',
   'lists.timeColumn': 'Time',
+  'lists.usualColumn': 'Usual time',
+  'lists.stepUsualMark': "A mark on a bar is the step's usual time",
   'lists.detailColumn': 'Detail',
   'lists.noMail': 'No mail here',
   'lists.mailUnread': 'Unread',
@@ -83,4 +88,6 @@ export const lists = {
     `Bars are scaled to the longest step, ${stepDuration(f, longest)}`,
   'lists.stepScaleShared': (f, longest) =>
     `Bars are scaled to one shared scale, ${stepDuration(f, longest)}`,
+  'lists.stepScaleUsual': (f, longest) =>
+    `Bars are scaled to the longest usual time, ${stepDuration(f, longest)}`,
 } satisfies Partial<BasaltMessages>

@@ -141,6 +141,8 @@ export const zhHans: BasaltMessages = {
   'lists.stepColumn': '步骤',
   'lists.durationColumn': '耗时',
   'lists.timeColumn': '时间',
+  'lists.usualColumn': '通常用时',
+  'lists.stepUsualMark': '条形上的标记表示该步骤的通常用时',
   'lists.detailColumn': '详情',
   'lists.noMail': '这里没有邮件',
   'lists.mailUnread': '未读',
@@ -153,6 +155,8 @@ export const zhHans: BasaltMessages = {
   'lists.stepDuration': stepDuration,
   'lists.stepScale': (f, longest) => `条形长度以最长步骤（${stepDuration(f, longest)}）为基准`,
   'lists.stepScaleShared': (f, longest) => `条形长度以共享基准（${stepDuration(f, longest)}）为准`,
+  'lists.stepScaleUsual': (f, longest) =>
+    `条形长度以最长通常用时（${stepDuration(f, longest)}）为基准`,
 
   // chain
   'chain.blocks': '阻塞',

@@ -11,7 +11,7 @@ import type { StepRailRow } from '../../../src/cards/step-rail'
 const AT = Date.UTC(2026, 8, 3, 14, 2, 11)
 
 const STEPS: readonly StepRailRow[] = [
-  { id: 'build', label: 'Build image', durationMs: 40_000, at: AT },
+  { id: 'build', label: 'Build image', durationMs: 40_000, targetMs: 30_000, at: AT },
   {
     id: 'long',
     label:
@@ -20,6 +20,7 @@ const STEPS: readonly StepRailRow[] = [
     at: AT + 40_000,
   },
   { id: 'queued', label: 'Queued', durationMs: null, at: AT + 50_000 },
+  { id: 'next', label: 'Roll out', durationMs: null, targetMs: 30_000 },
   {
     id: 'probe',
     label: 'Probe',

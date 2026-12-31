@@ -7,7 +7,7 @@ import { cn } from '../core/cn'
 import { NON_FINITE, useFormat } from '../core/format'
 import { AppLink } from '../core/link'
 import { markItem, markTarget, useMarkIndex } from '../core/mark-focus'
-import { isLined, markFill, partPaint } from '../core/mark-tone'
+import { TARGET_TICK, isLined, markFill, partPaint } from '../core/mark-tone'
 import type { PartInk } from '../core/mark-tone'
 import { mark } from '../core/messages/mark'
 import { useText } from '../core/messages/use-text'
@@ -909,7 +909,8 @@ function ScaleMeter({
             data-meter-target=""
             style={{ '--tick': pct(at(target)) } as CSSProperties}
             className={cn(
-              'absolute -inset-y-1 left-(--tick) w-0.5 -translate-x-1/2 rounded-full bg-foreground',
+              TARGET_TICK,
+              'left-(--tick)',
               // The bar under it is the same ink: a surface edge keeps the tick apart.
               bullet && 'ring-1 ring-card',
             )}

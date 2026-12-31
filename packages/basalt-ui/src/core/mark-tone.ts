@@ -114,3 +114,6 @@ export const partPaint = (part: PartInk, common?: Tone | undefined): Paint => {
     style: { ...paint.style, '--basalt-chart-part-line': part.innerLine } as CSSProperties,
   }
 }
+
+/** The tick that marks a target on a bar, in `Meter` and `StepRail`: the caller places it at `--tick`. */
+export const TARGET_TICK = 'absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-foreground'

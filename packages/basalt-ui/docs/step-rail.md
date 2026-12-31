@@ -5,14 +5,15 @@ never when: 'the rows only happen at a time with no duration (use an event list)
 instead: [EventList, DataTable]
 subpath: basalt-ui/cards
 peers: []
-slots: [step-rail, step-rail-bar, step-rail-detail, step-rail-fill, step-rail-label, step-rail-row, step-rail-table, step-rail-time]
+slots: [step-rail, step-rail-bar, step-rail-detail, step-rail-fill, step-rail-label, step-rail-row, step-rail-table, step-rail-target, step-rail-time, step-rail-time-room]
 ---
 
 # StepRail
 
 A vertical list of steps, each with a bar scaled to the longest one (or to a shared `longestMs`): where the time went, at a
 glance. A row is a glyph, the words, the bar with its duration and the time; a step with a
-`detail` carries that line underneath. The picture is hidden from assistive technology and a
+`detail` carries that line underneath. A `targetMs` marks the step's usual time on its bar. A
+step not yet started leaves out `at` and has a `null` duration. The picture is hidden from assistive technology and a
 table behind it says the same, scale included. It has no frame and no phase: compose it in a
 `DataPanel` or a section. It never animates.
 
@@ -36,8 +37,9 @@ StepRail({ label, steps, seconds, day, longestMs, wrap, }: StepRailProps): React
 <StepRail
   label="Deploy steps"
   steps={[
-    { id: 'build', label: 'Build image', durationMs: 42_000, at: Date.now() },
+    { id: 'build', label: 'Build image', durationMs: 42_000, targetMs: 30_000, at: Date.now() },
     { id: 'probe', label: 'Probe', durationMs: 800, at: Date.now(), tone: 'bad', detail: 'Timed out on /health' },
+    { id: 'roll', label: 'Roll out', durationMs: null, targetMs: 18_000 },
   ]}
 />
 ```

@@ -143,6 +143,8 @@ export const de: BasaltMessages = {
   'lists.stepColumn': 'Schritt',
   'lists.durationColumn': 'Dauer',
   'lists.timeColumn': 'Zeit',
+  'lists.usualColumn': 'Übliche Dauer',
+  'lists.stepUsualMark': 'Eine Markierung auf einem Balken zeigt die übliche Dauer des Schritts',
   'lists.detailColumn': 'Details',
   'lists.noMail': 'Keine E-Mails vorhanden',
   'lists.mailUnread': 'Ungelesen',
@@ -157,6 +159,8 @@ export const de: BasaltMessages = {
     `Balken relativ zum längsten Schritt: ${stepDuration(f, longest)}`,
   'lists.stepScaleShared': (f, longest) =>
     `Balken relativ zu einer gemeinsamen Skala: ${stepDuration(f, longest)}`,
+  'lists.stepScaleUsual': (f, longest) =>
+    `Balken relativ zur längsten üblichen Dauer: ${stepDuration(f, longest)}`,
 
   // chain
   'chain.blocks': 'Blockierend',
