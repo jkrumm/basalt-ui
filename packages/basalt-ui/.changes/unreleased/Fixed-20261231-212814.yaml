@@ -1,5 +1,0 @@
-kind: Fixed
-body: "`init --root src` run inside a workspace app now sets up that app's `src`, not the workspace root's, so a fresh `--tauri` app's `cargo test` no longer calls its `bindings.ts` stale."
-time: 2026-12-31T21:28:14.919458+01:00
-custom:
-    Issues: "13938"

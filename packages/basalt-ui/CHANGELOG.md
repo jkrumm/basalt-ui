@@ -2,6 +2,36 @@
 
 Every release of basalt-ui. Entries are written with each change (`bunx changie new`); this file is rebuilt by `changie merge` on release and never edited by hand.
 
+## [3.91.0](https://github.com/jkrumm/basalt-ui/compare/v3.90.0...v3.91.0) (2026-12-31)
+A desktop app now gets typed calls into its native core and a Tauri rule that `sync` keeps current, and it no longer grows with every page change on macOS. PhotoGrid takes its own gap and buttons on the photo you are on.
+
+
+### Added
+
+* `basalt-ui sync` places a `basalt-tauri` rule with the desktop shell's law and keeps it current, in place of the once-seeded `src-tauri/AGENTS.md`. `doctor` warns on a `tauri` or `@tauri-apps` pin older than the shipped one. <!-- upstream: 13814 -->
+* A wrong call from your page into the native core now fails the typecheck. `init --tauri` writes typed command bindings, kept current by a test of the shell, plus `isNative()` and `call()`, which returns ok, a closed `ErrorCode` error, or unavailable in a browser. <!-- upstream: 13813 -->
+* PhotoGrid takes `gap` (px, default 8) and `actions`, the buttons of the hovered or current photo, outside the list so axe passes; `role="listbox"` now sits on an element inside `[data-slot="photo-grid"]`. <!-- upstream: 13896 -->
+
+### Changed
+
+* Raise the floors of the runtime dependencies: Shiki 4.8.2, TanStack Charts 1.6, react-resizable-panels 4.28.1, remend 1.5.3 and pragmatic-drag-and-drop 4.0.2. `init` now pins `@tanstack/router-plugin` 1.170.3.
+* The DataTable doc states what a lazily imported table adds to an app's first load, and why. <!-- upstream: 13788 -->
+
+### Fixed
+
+* A commented export line in a source-checkout barrel no longer counts as real, so an app build scans only the basalt-ui files its imports run. <!-- upstream: 13782 -->
+* A badged phone section bar item, More included, contains its visible text in its accessible name, so axe's label-content-name-mismatch passes; a count above 99 is named as drawn with the exact number (99+ (1,200)). <!-- upstream: 13794 -->
+* A Tauri app on macOS no longer grows by about 9 MiB with every route change: `routerDefaults` runs no route view transition in a Tauri window on WebKit. <!-- upstream: 13797 -->
+* A barrel export with a $ in its name, such as $tone, is matched as written, so the barrel's own stylesheet import is no longer missed. <!-- upstream: 13827 -->
+* A comment inside an import or export statement no longer makes an app build miss that import and its classes. <!-- upstream: 13828 -->
+* Names beyond ASCII, such as a default import called Café, are read whole by migrate and by the stylesheet's export walk. <!-- upstream: 13887 -->
+* The app shell's main scrollport joins the tab order when content grows deep inside a child after mount, not only after the window is resized. <!-- upstream: 13862 -->
+* On touch devices, a chart's legend buttons can now be tapped over their full 44 px height, not just about 33 px. The buttons look the same, but the legend keeps 10 px free below itself under a coarse pointer; mouse layouts are unchanged. <!-- upstream: 13866 -->
+* A command chord spells the plus key (`Mod++` or `Mod+Plus`). A native menu cannot name it: the flat `toMenuTemplate` leaves such a command out and throws when `order` names it, a grouped menu shows it without an accelerator. <!-- upstream: 13896 -->
+* A remembered URL field at its fallback no longer writes that fallback into the address while nothing is stored, so a bare link no longer gets an empty list such as ?lines=[]. <!-- upstream: 13901 -->
+* A lazy part's modules no longer load with the first page under basalt(), so a lazy import adds less to it. <!-- upstream: 13905 -->
+* `init --root src` run inside a workspace app now sets up that app's `src`, not the workspace root's, so a fresh `--tauri` app's `cargo test` no longer calls its `bindings.ts` stale. <!-- upstream: 13938 -->
+* Opening a picker with a search field on a phone no longer moves a Conversation or the page by the height of the section bar. <!-- upstream: 13958 -->
 ## [3.90.0](https://github.com/jkrumm/basalt-ui/compare/v3.89.0...v3.90.0) (2026-12-31)
 `StepRail` shows each step's usual time and the steps still to come, and `QuestionCard` folds a long reason so its answers stay on a phone screen. An app that shows a `Meter` and loads a chart on demand keeps its first load smaller.
 

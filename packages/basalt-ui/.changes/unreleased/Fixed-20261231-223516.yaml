@@ -1,5 +1,0 @@
-kind: Fixed
-body: Opening a picker with a search field on a phone no longer moves a Conversation or the page by the height of the section bar.
-time: 2026-12-31T22:35:16.126265+01:00
-custom:
-    Issues: "13958"

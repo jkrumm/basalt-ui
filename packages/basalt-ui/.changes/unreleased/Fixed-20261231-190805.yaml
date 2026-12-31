@@ -1,5 +1,0 @@
-kind: Fixed
-body: "A command chord spells the plus key (`Mod++` or `Mod+Plus`). A native menu cannot name it: the flat `toMenuTemplate` leaves such a command out and throws when `order` names it, a grouped menu shows it without an accelerator."
-time: 2026-12-31T19:08:05.420691+01:00
-custom:
-    Issues: "13896"

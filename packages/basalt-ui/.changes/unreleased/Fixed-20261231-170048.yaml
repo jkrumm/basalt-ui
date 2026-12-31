@@ -1,5 +1,0 @@
-kind: Fixed
-body: The app shell's main scrollport joins the tab order when content grows deep inside a child after mount, not only after the window is resized.
-time: 2026-12-31T17:00:48.85023919Z
-custom:
-    Issues: "13862"

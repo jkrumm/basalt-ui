@@ -1,5 +1,0 @@
-kind: Fixed
-body: "On touch devices, a chart's legend buttons can now be tapped over their full 44 px height, not just about 33 px. The buttons look the same, but the legend keeps 10 px free below itself under a coarse pointer; mouse layouts are unchanged."
-time: 2026-12-31T17:02:58.641607462Z
-custom:
-    Issues: "13866"

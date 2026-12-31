@@ -1,5 +1,0 @@
-kind: Changed
-body: The DataTable doc states what a lazily imported table adds to an app's first load, and why.
-time: 2026-12-31T16:17:40.046789+01:00
-custom:
-    Issues: "13788"

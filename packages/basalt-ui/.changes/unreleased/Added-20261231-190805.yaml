@@ -1,5 +1,0 @@
-kind: Added
-body: "PhotoGrid takes `gap` (px, default 8) and `actions`, the buttons of the hovered or current photo, outside the list so axe passes; `role=\"listbox\"` now sits on an element inside `[data-slot=\"photo-grid\"]`."
-time: 2026-12-31T19:08:05.341993+01:00
-custom:
-    Issues: "13896"

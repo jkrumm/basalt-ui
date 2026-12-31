@@ -1,5 +1,0 @@
-kind: Fixed
-body: A commented export line in a source-checkout barrel no longer counts as real, so an app build scans only the basalt-ui files its imports run.
-time: 2026-12-31T14:11:02.163953+01:00
-custom:
-    Issues: "13782"

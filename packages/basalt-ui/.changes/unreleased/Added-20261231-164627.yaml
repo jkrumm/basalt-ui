@@ -1,5 +1,0 @@
-kind: Added
-body: "A wrong call from your page into the native core now fails the typecheck. `init --tauri` writes typed command bindings, kept current by a test of the shell, plus `isNative()` and `call()`, which returns ok, a closed `ErrorCode` error, or unavailable in a browser."
-time: 2026-12-31T16:46:27.006122+01:00
-custom:
-    Issues: "13813"

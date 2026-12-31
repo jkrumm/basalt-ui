@@ -1,5 +1,0 @@
-kind: Fixed
-body: A lazy part's modules no longer load with the first page under basalt(), so a lazy import adds less to it.
-time: 2026-12-31T19:34:27.89995+01:00
-custom:
-    Issues: "13905"

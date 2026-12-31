@@ -1,1 +1,0 @@
-A desktop app now gets typed calls into its native core and a Tauri rule that `sync` keeps current, and it no longer grows with every page change on macOS. PhotoGrid takes its own gap and buttons on the photo you are on.
