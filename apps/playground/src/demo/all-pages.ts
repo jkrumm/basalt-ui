@@ -70,6 +70,11 @@ export const ALL_PAGES: readonly { heading: MessageDescriptor; pages: readonly D
         about: msg`View tabs and filters over a table of photos.`,
         href: navTarget(linkOptions({ to: '/kit/controls' })),
       },
+      {
+        title: msg`Photo grid`,
+        about: msg`50,000 photos by day, to select, open and drag into an album.`,
+        href: navTarget(linkOptions({ to: '/kit/photo-grid' })),
+      },
     ],
   },
   {

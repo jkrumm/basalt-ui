@@ -996,6 +996,10 @@ msgstr "Brouillon"
 msgid "Identity"
 msgstr "Identité"
 
+#: src/demo/all-pages.ts
+msgid "Photo grid"
+msgstr "Grille de photos"
+
 #: src/cycle/shell-6/services-page.tsx
 msgid "Outcome"
 msgstr "Résultat"
@@ -1260,6 +1264,10 @@ msgstr "Halving {0}"
 #: src/routes/settings.tsx
 msgid "Members sign in through SAML only."
 msgstr "Les membres se connectent uniquement via SAML."
+
+#: src/demo/all-pages.ts
+msgid "50,000 photos by day, to select, open and drag into an album."
+msgstr "50 000 photos par jour, à sélectionner, ouvrir et glisser dans un album."
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "No invoice matches these filters."

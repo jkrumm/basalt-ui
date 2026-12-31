@@ -996,6 +996,10 @@ msgstr "Draft"
 msgid "Identity"
 msgstr "Identity"
 
+#: src/demo/all-pages.ts
+msgid "Photo grid"
+msgstr "Photo grid"
+
 #: src/cycle/shell-6/services-page.tsx
 msgid "Outcome"
 msgstr "Outcome"
@@ -1260,6 +1264,10 @@ msgstr "{0} halving"
 #: src/routes/settings.tsx
 msgid "Members sign in through SAML only."
 msgstr "Members sign in through SAML only."
+
+#: src/demo/all-pages.ts
+msgid "50,000 photos by day, to select, open and drag into an album."
+msgstr "50,000 photos by day, to select, open and drag into an album."
 
 #: src/cycle/state-4/InvoicesPage.tsx
 msgid "No invoice matches these filters."

@@ -366,6 +366,10 @@ msgstr "Compact"
 msgid "own objective"
 msgstr "objectif propre"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "Selected: {chosen}"
+msgstr "Sélectionnées : {chosen}"
+
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/frames.tsx
 #: src/routes/kit/prospects.tsx
@@ -645,6 +649,10 @@ msgstr "Largeur du panneau latéral"
 msgid "CPA change"
 msgstr "Évolution du CPA"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "In rows"
+msgstr "En lignes"
+
 #: src/routes/kit/cells.tsx
 msgctxt "marketing channel"
 msgid "Search"
@@ -722,6 +730,10 @@ msgstr "Sous l'objectif"
 msgid "A row opens its record; previous and next step through the rows"
 msgstr "Une ligne ouvre sa fiche ; précédent et suivant parcourent les lignes"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "Photo grid"
+msgstr "Grille de photos"
+
 #: src/routes/kit/overlays.tsx
 msgid "Duplicate"
 msgstr "Dupliquer"
@@ -781,6 +793,10 @@ msgstr "En revue"
 #: src/routes/kit/frames.tsx
 msgid "Quotas"
 msgstr "Quotas"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "In columns"
+msgstr "En colonnes"
 
 #: src/routes/kit/frames.tsx
 msgid "All teams"
@@ -964,6 +980,10 @@ msgstr "Notifications"
 #: src/routes/kit/avatars.tsx
 msgid "Person, initials"
 msgstr "Personne, initiales"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "Photo {number}"
+msgstr "Photo {number}"
 
 #: src/routes/kit/avatars.tsx
 msgid "Lead"
@@ -1171,6 +1191,10 @@ msgstr "Sélectionner une barre ouvre le même panneau"
 msgid "Popover, short"
 msgstr "Popover, court"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "Select photos, then drag them here"
+msgstr "Sélectionnez des photos, puis faites-les glisser ici"
+
 #: src/routes/kit/frames.tsx
 msgid "Frames"
 msgstr "Cadres"
@@ -1232,12 +1256,17 @@ msgstr "Ligne de liens d’en-tête"
 #: src/routes/kit/aside.tsx
 #: src/routes/kit/controls.tsx
 #: src/routes/kit/peek.tsx
+#: src/routes/kit/photo-grid.tsx
 msgid "Photos"
 msgstr "Photos"
 
 #: src/routes/kit/aside.tsx
 msgid "640 px"
 msgstr "640 px"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "Add to album"
+msgstr "Ajouter à l’album"
 
 #: src/routes/kit/overlays.tsx
 msgid "Four options, the check on the chosen one."
@@ -1778,6 +1807,10 @@ msgstr "Du plancher à la meilleure enchère"
 msgid "Runs out"
 msgstr "Épuisé dans"
 
+#: src/routes/kit/photo-grid.tsx
+msgid "In the album: {held}"
+msgstr "Dans l’album : {held}"
+
 #: src/routes/kit/frames.tsx
 msgid "Top bid 2.355 ETH"
 msgstr "Meilleure enchère 2.355 ETH"
@@ -2182,6 +2215,10 @@ msgstr "Équipe, 10 sièges"
 #: src/routes/kit/panel-rail.tsx
 msgid "Checkout estimates"
 msgstr "Estimations du paiement"
+
+#: src/routes/kit/photo-grid.tsx
+msgid "Photo layout"
+msgstr "Disposition des photos"
 
 #: src/routes/kit/frames.tsx
 msgid "Alert"
