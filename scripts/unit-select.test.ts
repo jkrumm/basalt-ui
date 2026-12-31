@@ -409,12 +409,14 @@ describe('the pick carried into the slot', () => {
 
 test("--pick prints the run's arguments and starts no test process", () => {
   const root = new URL('..', import.meta.url).pathname
+  // the path narrows the pick to one file: over the whole tree it reads every test's imports, which a step host
+  // does through a FUSE mount, past 55 s on a loaded one
   const out = spawnSync(
     process.execPath,
-    ['scripts/unit-test.ts', '--changed', '--base', 'HEAD', '--pick'],
+    ['scripts/unit-test.ts', 'scripts/unit-order.test.ts', '--changed', '--base', 'HEAD', '--pick'],
     { cwd: root, encoding: 'utf8', timeout: 55_000 },
   )
-  expect(out.status).toBe(0)
+  expect(out.status, out.stderr).toBe(0)
   // without --record the test's pick leaves the running check's pending proof alone
   const lines = out.stdout.trimEnd().split('\n')
   expect(lines).toHaveLength(1)
