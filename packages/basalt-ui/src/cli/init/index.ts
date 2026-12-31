@@ -14,7 +14,7 @@
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { dirname, isAbsolute, resolve } from 'node:path'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { doctor } from '../doctor'
@@ -152,7 +152,10 @@ const appDirRoot = (base: string, roots: readonly string[]): string | undefined 
   )
 
 /** The flags as `Args`, or the first reason they are not a legal call. */
-export function parseInit(argv: readonly string[]): { args: Args } | { error: string } {
+export function parseInit(
+  argv: readonly string[],
+  at = (root: string) => root,
+): { args: Args } | { error: string } {
   let values: ReturnType<typeof parseArgs<{ options: typeof FLAGS }>>['values']
   try {
     values = parseArgs({ args: [...argv], options: FLAGS, strict: true }).values
@@ -218,7 +221,7 @@ export function parseInit(argv: readonly string[]): { args: Args } | { error: st
       error: `--catalogs takes a path pattern with {locale}, relative to the repo root, like 'packages/i18n/locales/*/{locale}.po' (got '${badCatalog}')`,
     }
   }
-  const roots = [...new Set((values.root ?? ['.']).map(clean))]
+  const roots = [...new Set((values.root ?? ['.']).map(at).map(clean))]
   const tokensOut = clean(
     values['tokens-out'] ?? `${roots[0] === '.' ? '' : `${roots[0]}/`}tokens.css`,
   )
@@ -351,6 +354,13 @@ export async function init(
   const root = installRoot(cwd)
   const refusal = belowRootRefusal(cwd, root)
   if (refusal !== null) return fail(refusal)
+  // `--root src` typed in a workspace app is that app's `src`, unless the install root has one.
+  parsed = parseInit(argv, (value) =>
+    existsSync(resolve(root, value)) || !existsSync(resolve(cwd, value))
+      ? value
+      : relative(root, resolve(cwd, value)),
+  )
+  if ('error' in parsed) return fail(parsed.error)
   const recorded = readManifest(root)
   const text = readIfExists(resolve(root, MANIFEST_PATH))
   const ledger = text === null ? null : parseLegacyLedger(text)

@@ -167,9 +167,11 @@ if ((lock_status != 0)); then
   fi
 fi
 
-# A run that waited wrote its scaffold before the other one built, and every `app` crate has the same fingerprint:
-# cargo would take that build as fresh. Drop the app crate's artifacts; the dependencies stay.
-cargo clean --quiet --manifest-path src-tauri/Cargo.toml -p app
+# A run that waited wrote its scaffold before the other one built, and every scaffold's crate has the same fingerprint:
+# cargo would take that build as fresh. Drop the app crate's artifacts; the dependencies stay. `init` names the crate
+# after the app's directory (`desktop` with --workspace).
+name="$(awk -F'"' '/^name = /{print $2; exit}' src-tauri/Cargo.toml)"
+cargo clean --quiet --manifest-path src-tauri/Cargo.toml -p "$name"
 
 # A new dependency or toolchain version leaves its artifacts beside the old ones: a kept directory over the limit is
 # cleared when the run ends, and the next one builds cold. A CARGO_TARGET_DIR of the caller's is never touched.
@@ -273,7 +275,6 @@ if [[ "$part" != window ]]; then
     cargo check --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
 fi
 if [[ "$shape" == --workspace ]]; then
-  name="$(awk -F'"' '/^name = /{print $2; exit}' src-tauri/Cargo.toml)"
   meta="$(cargo metadata --no-deps --format-version 1 --manifest-path "$root/Cargo.toml")"
   grep -q "\"name\":\"$name\"" <<<"$meta" || { echo "tauri-scaffold-check: cargo metadata in $root does not list $name" >&2; exit 1; }
   (unset CARGO_TARGET_DIR; bun x tauri build --debug --no-bundle)

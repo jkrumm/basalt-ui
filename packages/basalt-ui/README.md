@@ -76,7 +76,8 @@ setting. `--check` fails a stale copy.
 ```
 
 `--profile` is required and never inferred: `tokens`, `site`, `bridge`, `parts` or `app`. Each `--root`
-(paths relative to the repo root) is declared with it; with none, `init` takes the roots already recorded
+(paths relative to the repo root; in a workspace package, a directory only that package holds is read from
+there) is declared with it; with none, `init` takes the roots already recorded
 at that profile (before there is a 3.x manifest, `package.json` `basalt.roots`), else `.`. Step 1 installed the package, so
 `init` runs from the local bin like every later command, never `bunx`. There is no
 plugin, no marketplace and no second version to track. `init` writes at the git root, except the peers:
