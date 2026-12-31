@@ -1,0 +1,5 @@
+{
+  "by": 5484,
+  "reason": "remend 1.5 rewrote emphasis healing and removed quadratic scans; apps on ^1.4.0 already resolve to it",
+  "repo": "basalt-ui"
+}

@@ -1,0 +1,3 @@
+kind: Changed
+body: 'Raise the floors of the runtime dependencies: Shiki 4.8.2, TanStack Charts 1.6, react-resizable-panels 4.28.1, remend 1.5.3 and pragmatic-drag-and-drop 4.0.2. `init` now pins `@tanstack/router-plugin` 1.170.3.'
+time: 2026-12-31T15:31:57.074055+01:00
