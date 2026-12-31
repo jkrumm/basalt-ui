@@ -11,6 +11,8 @@ import { Tooltip } from './tooltip'
 
 export { useChangeHover, type ChangeHover } from '../core/change-hover'
 
+// An outline is drawn on `::before`: a border of the button's own would shrink its `100%`, and the hit area with it.
+
 /**
  * The `ChangeMark` cva table: a 12 px square whose ink is the change's state. `data-lit` (the change
  * is hovered or focused somewhere on the page) draws the outline.
@@ -25,8 +27,10 @@ export const changeMarkVariants = cva(
       state: {
         shipped: 'bg-muted-foreground/70',
         working: 'bg-foreground',
-        ready: 'border border-foreground',
-        blocked: 'border-2 border-dotted border-muted-foreground',
+        ready:
+          'before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-foreground',
+        blocked:
+          'before:absolute before:inset-0 before:rounded-[inherit] before:border-2 before:border-dotted before:border-muted-foreground',
         stuck: 'bg-warn outline-1 outline-warn',
         asks: 'bg-brand',
       },
