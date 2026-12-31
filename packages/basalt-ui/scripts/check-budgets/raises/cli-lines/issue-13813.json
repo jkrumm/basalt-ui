@@ -1,0 +1,5 @@
+{
+  "by": 35,
+  "reason": "init --tauri seeds src/lib/bindings.ts and native.ts, rewrites only a generated bindings file and keeps it out of the app's lint and format",
+  "repo": "basalt-ui"
+}

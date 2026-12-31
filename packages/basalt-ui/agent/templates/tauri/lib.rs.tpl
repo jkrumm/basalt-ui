@@ -62,6 +62,15 @@ fn tour<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     });
 }
 
+/// The app's commands, for the invoke handler and for `src/lib/bindings.ts`. A new command is listed here
+/// and in `build.rs`, and a capability grants it.
+fn commands() -> tauri_specta::Builder<tauri::DynRuntime> {
+    tauri_specta::Builder::new()
+        .commands(tauri_specta::collect_commands![__COLLECT__])
+        // In the bindings also while no command returns it.
+        .typ::<error::Error>()
+}
+
 /// The app: `main.rs` calls it on a desktop, the generated mobile project through its entry point.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -106,7 +115,7 @@ pub fn run() {
         Ok(())
     });
     builder
-__HANDLER__
+        .invoke_handler(commands().invoke_handler())
         .run(context)
         .expect("error while running the Tauri application");
 }
@@ -115,6 +124,27 @@ __HANDLER__
 mod tests {
     use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
     use tauri::{WebviewWindowBuilder, ipc::CallbackFn, webview::InvokeRequest};
+
+    /// `UPDATE_BINDINGS=1 cargo test` writes `src/lib/bindings.ts` anew.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_committed_bindings_match_the_commands() {
+        let committed =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/lib/bindings.ts");
+        let fresh = if std::env::var_os("UPDATE_BINDINGS").is_some() {
+            committed.clone()
+        } else {
+            std::env::temp_dir().join(format!("__LIB__-bindings-{}.ts", std::process::id()))
+        };
+        super::commands()
+            .export(specta_typescript::Typescript::default(), &fresh)
+            .expect("export the bindings");
+        let read = |path: &std::path::Path| std::fs::read_to_string(path).expect("bindings");
+        assert!(
+            read(&fresh) == read(&committed),
+            "src/lib/bindings.ts is stale: run `UPDATE_BINDINGS=1 cargo test`"
+        );
+    }
 
     /// Registered, but neither listed in `build.rs` nor granted by a capability.
     #[tauri::command]

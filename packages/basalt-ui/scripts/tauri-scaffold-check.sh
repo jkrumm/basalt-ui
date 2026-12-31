@@ -6,6 +6,8 @@
 # the rustfmt check, clippy and the Rust tests: with no command of its own, only permissions/default.toml closes
 # it, so its refusal test fails once that file goes. Needs Rust; cef needs cmake and ninja and downloads
 # Chromium once. KEEP=1 keeps the scaffold and prints its path.
+# The --native scaffold also shows that a command renamed in Rust fails tsc, and each scaffold's cargo test that its
+# src/lib/bindings.ts is current (the full and the empty set of agent/templates/tauri/bindings/).
 # Usage: tauri-scaffold-check.sh <wry|cef> [--workspace|--headless|--window]
 # --headless runs everything that opens no window (the whole check bar the window check and memory-visits.sh), so it may
 # run in the factory's sandbox on another Mac; --window builds the scaffold and runs those two alone, on a logged-in Mac.
@@ -124,6 +126,13 @@ grep -q "to: '/settings'" src/lib/nav.tsx
 # to rewrite it: a second init writes the tree with the route (its doctor exits 1 here too, as above).
 bun x basalt-ui init --profile app --root src --tauri --native share,keychain,quicklook >"$work/init-routes.log" 2>&1 || true
 grep -q "/_app/settings" src/routeTree.gen.ts
+# A page file that calls a command through the generated bindings.
+cat >src/native-probe.ts <<'TS'
+import { commands } from './lib/bindings'
+import { call } from './lib/native'
+
+export const token = () => call(() => commands.keychainGet('token'))
+TS
 # Writes dist/, which generate_context! needs with the icon.
 bun x vite build >/dev/null
 bun x tsc -b
@@ -230,7 +239,34 @@ check_crate() {
   cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
   cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
 }
+# A command renamed in Rust fails the page's typecheck once the bindings are written again. It runs before
+# check_crate, and the sources go back with a new mtime, so cargo builds them again.
+check_rename() {
+  local kept_src="$work/before-rename" out
+  mkdir "$kept_src"
+  cp -R src-tauri/src src-tauri/build.rs src-tauri/capabilities src/lib/bindings.ts "$kept_src/"
+  sed -i '' 's/keychain_get/keychain_read/g' src-tauri/src/keychain.rs src-tauri/src/lib.rs src-tauri/build.rs
+  sed -i '' 's/allow-keychain-get/allow-keychain-read/' src-tauri/capabilities/default.json
+  UPDATE_BINDINGS=1 cargo test --manifest-path src-tauri/Cargo.toml --lib ${flags[@]+"${flags[@]}"} bindings
+  grep -q "keychainRead" src/lib/bindings.ts
+  if out="$(bun x tsc -b 2>&1)"; then
+    echo "tauri-scaffold-check: tsc passed although keychain_get is keychain_read now" >&2
+    exit 1
+  fi
+  if ! grep "keychainGet" <<<"$out"; then
+    echo "tauri-scaffold-check: tsc failed for another reason:" >&2
+    echo "$out" >&2
+    exit 1
+  fi
+  cp "$kept_src"/src/* src-tauri/src/
+  cp "$kept_src/build.rs" src-tauri/build.rs
+  cp "$kept_src"/capabilities/* src-tauri/capabilities/
+  cp "$kept_src/bindings.ts" src/lib/bindings.ts
+  bun x tsc -b
+  echo "tauri-scaffold-check: a renamed command fails tsc"
+}
 if [[ "$part" != window ]]; then
+  check_rename
   check_crate
   # The release overlay must compile too: its `plugins` values reach generate_context!.
   TAURI_CONFIG="$(cat src-tauri/tauri.release.conf.json)" \
@@ -265,6 +301,9 @@ if [[ -z "$shape" && "$part" != window ]]; then
   rm -rf src-tauri
   bun x basalt-ui init --profile app --root src --tauri >"$work/init-default.log" 2>&1 || true
   [[ -f src-tauri/Cargo.toml ]] || { cat "$work/init-default.log" >&2; exit 1; }
+  # The probe calls a command the default shell does not have; its bindings have to typecheck on their own.
+  rm src/native-probe.ts
+  bun x tsc -b
   check_crate
   echo "tauri-scaffold-check: default starter ok, $((SECONDS - started)) s"
 fi

@@ -768,7 +768,7 @@ const formatterIgnore = (root: string): readonly string[] => {
  * a file-level `/* eslint-disable *\/` and asks to have it excluded from the linter and formatter.
  */
 export function generatedTreeIgnores(
-  args: Pick<Args, 'profile' | 'roots'>,
+  args: Pick<Args, 'profile' | 'roots' | 'tauri'>,
   translated = false,
 ): string[] {
   if (args.profile !== 'app') return []
@@ -776,6 +776,8 @@ export function generatedTreeIgnores(
   // `lingui compile` writes a `.js` beside each `.po`: generated like the tree, so it is named here once.
   return [
     ...dirs.map((dir) => `${dir}/routeTree.gen.ts`),
+    // `src-tauri`'s test compares tauri-specta's file byte for byte.
+    ...(args.tauri === true ? dirs.map((dir) => `${dir}/lib/bindings.ts`) : []),
     ...(translated ? dirs.map((dir) => `${dir}/${COMPILED_GLOB}`) : []),
   ]
 }

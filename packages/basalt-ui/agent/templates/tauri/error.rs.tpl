@@ -13,14 +13,28 @@ use std::{
     task::Poll,
 };
 
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+/// What went wrong, as the closed set TypeScript switches on (`src/lib/bindings.ts`). A new code is a
+/// variant here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, specta::Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ErrorCode {
+    Invalid,
+    NotFound,
+    Panic,
+    Task,
+    Window,
+    Keychain,
+    Quicklook,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, specta::Type)]
 pub struct Error {
-    pub code: &'static str,
+    pub code: ErrorCode,
     pub message: String,
 }
 
 impl Error {
-    pub fn new(code: &'static str, message: impl ToString) -> Self {
+    pub fn new(code: ErrorCode, message: impl ToString) -> Self {
         Self {
             code,
             message: message.to_string(),
@@ -33,7 +47,7 @@ impl Error {
             .map(|text| (*text).to_owned())
             .or_else(|| payload.downcast_ref::<String>().cloned())
             .unwrap_or_else(|| "the command panicked".to_owned());
-        Self::new("panic", message)
+        Self::new(ErrorCode::Panic, message)
     }
 }
 
@@ -73,7 +87,7 @@ pub async fn blocking<T: Send + 'static>(
     guard(async move {
         tauri::async_runtime::spawn_blocking(move || caught(work))
             .await
-            .unwrap_or_else(|error| Err(Error::new("task", error)))
+            .unwrap_or_else(|error| Err(Error::new(ErrorCode::Task, error)))
     })
     .await
 }
