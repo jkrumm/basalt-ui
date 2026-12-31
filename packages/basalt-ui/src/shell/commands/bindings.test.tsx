@@ -108,6 +108,40 @@ function Asking({ onOpenChange }: { onOpenChange?: (open: boolean) => void }): R
 const cancel = (): HTMLElement => screen.getByTestId('cancel')
 const confirmOpen = (): Element | null => document.querySelector('[role="alertdialog"][data-open]')
 
+describe('a command with confirm asks before it runs', () => {
+  test('its chord runs nothing until the question is answered', async () => {
+    const wipe = mock(() => {})
+    await mount({
+      commands: defineCommands({
+        wipe: { label: 'Wipe', chord: 'Mod+J', run: wipe, confirm: { title: 'Wipe it all?' } },
+      }),
+      body: null,
+    })
+    press('j', { mod: true })
+    await waitFor(() => expect(confirmOpen()).not.toBeNull())
+    expect(screen.getByText('Wipe it all?')).toBeDefined()
+    expect(wipe).toHaveBeenCalledTimes(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    await waitFor(() => expect(wipe).toHaveBeenCalledTimes(1))
+  })
+
+  test('Cancel runs nothing', async () => {
+    const wipe = mock(() => {})
+    await mount({
+      commands: defineCommands({
+        wipe: { label: 'Wipe', chord: 'g w', run: wipe, confirm: { title: 'Wipe it all?' } },
+      }),
+      body: null,
+    })
+    press('g')
+    press('w')
+    await waitFor(() => expect(confirmOpen()).not.toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(confirmOpen()).toBeNull())
+    expect(wipe).toHaveBeenCalledTimes(0)
+  })
+})
+
 describe('an open confirm holds the page keys', () => {
   test('a global chord does not run with focus on Cancel', async () => {
     const save = mock(() => {})
