@@ -14,7 +14,7 @@ import { Status } from '../ui/status'
 import { CHAIN_SIZE, chainLayout, reach } from './chain-layout'
 import { listFocus, rowFocus } from './list-focus'
 import { useFocusHandle } from '../core/focus-handle'
-import { storeOf } from '../core/focus-store'
+import { storeOf } from '../core/focus-seam'
 import type { ViewportBox, ViewportOptions } from './viewport'
 import { FIT_FLOOR, useViewport, ZOOM_STEP } from './viewport'
 

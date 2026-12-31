@@ -20,14 +20,8 @@ import type {
   ChartFocusOptions,
   ChartFocusTarget,
 } from '../charts/contract'
-import {
-  FOCUS_STORE,
-  NO_STORE,
-  createFocusStore,
-  markProps,
-  scopeOf,
-  targetProps,
-} from './focus-store'
+import { createFocusStore, markProps, targetProps } from './focus-store'
+import { FOCUS_STORE, NO_STORE, scopeOf } from './focus-seam'
 import type { FocusScope, FocusSource, FocusState, FocusStore, StoreOptions } from './focus-store'
 import { mark } from './messages/mark'
 import { useMessages } from './messages/use-messages'

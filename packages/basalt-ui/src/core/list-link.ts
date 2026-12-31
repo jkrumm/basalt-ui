@@ -9,7 +9,7 @@
  * The store paints an item row (`data-focused`, `data-dimmed`) on the element it registers, so a hover
  * renders no row. One home, so every list marks, dims and points alike.
  */
-import { scopeOf, storeOf } from './focus-store'
+import { scopeOf, storeOf } from './focus-seam'
 import type { FocusStore } from './focus-store'
 import type { ListFocus, ListFocusItem } from './ports'
 

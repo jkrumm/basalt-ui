@@ -1,6 +1,6 @@
 /**
  * The focus scope's store (reach-focus): the one focused item a chart, a table and its lists share,
- * held outside React. `useFocusScope` creates it in the page, which then renders nothing on a hover;
+ * held outside React. What a part needs without a focus is `core/focus-seam`, never here. `useFocusScope` creates it in the page, which then renders nothing on a hover;
  * `useChartFocus(scope)` subscribes the one component that reads the focus (a card's readout, a
  * chart host) to it.
  *
@@ -19,9 +19,9 @@ import type {
   ReactElement,
 } from 'react'
 import { RELEASE_MS } from './focus-release'
+import { NO_ITEMS, NO_READING } from './focus-seam'
+import type { FOCUS_STORE } from './focus-seam'
 import { LIST_POPUP } from './list-popup'
-
-export const FOCUS_STORE: unique symbol = Symbol.for('basalt.focusStore')
 
 /** What the store reads of a focus's options: the grid width, the grouping and the pin's id. */
 export type StoreOptions = {
@@ -111,16 +111,6 @@ export type FocusStore = {
   ) => (element: Element | null) => void
   readonly groupRow: (name: string) => (element: Element | null) => void
   readonly claims: LiveClaims
-}
-
-/** The items of a store with no data yet: one array, so a reading keeps its identity. */
-const NO_ITEMS: readonly never[] = []
-const NO_READING: FocusReading = {
-  index: null,
-  pinned: null,
-  indexes: NO_ITEMS,
-  inSpan: new Set(),
-  entered: false,
 }
 
 /** What an Escape closes before it lets go of a pin. */
@@ -682,39 +672,3 @@ export type FocusScope<D> = {
 
 /** A focus a part takes: the page's scope, or a handle (`useChartFocus`) that carries one. */
 export type FocusSource<D> = FocusScope<D> | { readonly scope: FocusScope<D> }
-
-export function scopeOf<D>(source: FocusSource<D>): FocusScope<D> {
-  return FOCUS_STORE in source ? source : source.scope
-}
-
-export const storeOf = (source: FocusSource<unknown>): FocusStore => scopeOf(source)[FOCUS_STORE]
-
-const NO_STATE: FocusState = { held: null, series: null, pin: null }
-const noop = (): void => undefined
-
-/**
- * The inert store an absent focus subscribes to, so a part's hooks run the same with or without one. A
- * plain object, so a chart kind that never gets a focus carries no store.
- */
-export const NO_STORE: FocusStore = {
-  subscribe: () => noop,
-  getState: () => NO_STATE,
-  items: () => NO_ITEMS,
-  options: () => ({}),
-  read: () => NO_READING,
-  commit: noop,
-  dispose: noop,
-  set: noop,
-  point: noop,
-  hold: noop,
-  pin: noop,
-  click: noop,
-  setSeries: noop,
-  fromChart: noop,
-  step: () => undefined,
-  release: (clear) => clear(),
-  dismiss: noop,
-  mark: () => noop,
-  groupRow: () => noop,
-  claims: { ids: [], listeners: new Set() },
-}
