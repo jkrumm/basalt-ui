@@ -323,14 +323,23 @@ function fakeFactory(
   return { factory, calls }
 }
 
-/** Releases whose range fixes the waiver the app holds, so it is filed at once. */
+/** A release whose range fixes a waiver or an ask; the waiver alone files nothing. */
 const fixed = (version: string, id: number): Files => ({
   [`${PKG}/CHANGELOG.md`]: `# Changelog\n\n## [${version}]\n\n- Fixed. <!-- upstream: ${id} -->\n`,
 })
-const URGENT: Files = { ...BUTTON_CHANGE, ...fixed('3.1.0', 12) }
+/** A migration entry of `version` that matches every app with oxlint installed: what files at once. */
+const row = (version: string): Files => ({
+  [`${PKG}/migrations/areas/lint.json`]: JSON.stringify({
+    schema: 1,
+    area: 'lint',
+    rows: [{ id: 'peer-oxlint', since: version, kind: 'replace', from: 'peer:oxlint' }],
+  }),
+})
+const OXLINT: Files = { 'package.json': JSON.stringify({ devDependencies: { oxlint: '1.0.0' } }) }
+const URGENT: Files = { ...BUTTON_CHANGE, ...fixed('3.1.0', 12), ...row('3.1.0') }
 const waiting = (extra: Files = {}): App => ({
   code: "import { Button } from 'basalt-ui'\n// upstream:12, upstream:13\n",
-  extra,
+  extra: { ...OXLINT, ...extra },
 })
 
 /** The lead's own token would turn every filing into a signal. */
@@ -359,13 +368,26 @@ describe('weekly', () => {
   }
 
   it.each([
-    ['imports only', BUTTON_CHANGE, imports('Button')],
-    ['the agent layer only', agentOnly, {}],
-    ['a waiver fixed before the range', { ...BUTTON_CHANGE, ...fixed('3.0.0', 12) }, waiting()],
-  ])('files nothing for %s', (_, change, app) => {
-    const { verbs, lines } = outcome(change, app)
+    ['imports only', BUTTON_CHANGE, imports('Button'), 'imports'],
+    ['the agent layer only', agentOnly, {}, 'agent layer'],
+    ['only an own ask', fixed('3.1.0', 42), {}, 'own ask issue_42'],
+    [
+      'only a waiver the range fixes',
+      fixed('3.1.0', 12),
+      { code: '// upstream:12\n' },
+      'waiver 12',
+    ],
+    [
+      'a migration row before the range',
+      { ...BUTTON_CHANGE, ...row('3.0.0') },
+      waiting(),
+      'imports',
+    ],
+  ])('files nothing for %s', (_, change, app, reason) => {
+    const { verbs, lines } = outcome(change, app, { 42: askOfWeb })
     expect(verbs).toEqual([])
-    expect(lines).toContain('web (pins 3.0.0): weekly: ')
+    expect(lines).toContain(`web (pins 3.0.0): weekly: ${reason}\n`)
+    expect(lines).toContain('0 filed (migration), 1 left to the weekly bump')
   })
 
   it('waits for an ask fixed before the range', () => {
@@ -380,29 +402,46 @@ describe('weekly', () => {
     )
     const range = { ...options, from: 'v3.1.0', to: 'v3.2.0' }
     const web = verdictsOf(range, { 42: askOfWeb }).get('web')
-    expect(web?.weekly).toBe(true)
+    expect(web?.weekly).toBe('own ask issue_42, imports')
     expect(web?.matched.join()).toContain('issue_42')
   })
 
-  const row = [{ id: 'peer-oxlint', since: '3.1.0', kind: 'replace', from: 'peer:oxlint' }]
-  it.each<[string, Files, App]>([
-    ['an own ask', fixed('3.1.0', 42), {}],
-    [
-      'a migration row',
-      {
-        [`${PKG}/migrations/areas/lint.json`]: JSON.stringify({
-          schema: 1,
-          area: 'lint',
-          rows: row,
-        }),
-      },
-      { extra: { 'package.json': JSON.stringify({ devDependencies: { oxlint: '1.0.0' } }) } },
-    ],
-    ['a waiver the range fixes', URGENT, waiting()],
-  ])('files at once for %s', (_, change, app) => {
-    const { verbs, lines } = outcome(change, app, { 42: askOfWeb })
-    expect(verbs).toEqual(['file'])
-    expect(lines).toContain('web (pins 3.0.0): relevant: ')
+  it('files once for a matching migration row, with the ask and the waiver in its facts', () => {
+    const { factory, calls } = fakeFactory()
+    const lines: string[] = []
+    const options = world({ ...URGENT, ...fixed('3.1.0', 42) }, { web: waiting() })
+    run({ ...options, dryRun: false }, { ...factory, ...knows({ 42: askOfWeb }) }, (l) =>
+      lines.push(l),
+    )
+    expect(calls.map((c) => c.verb)).toEqual(['file'])
+    expect(calls[0]?.facts?.why).toContain('fixes its own asks: issue_42')
+    expect(calls[0]?.facts?.change).toContain('migration row peer-oxlint')
+    expect(lines).toContain('1 filed (migration), 0 left to the weekly bump')
+  })
+
+  it('amends on a second release with a matching row, and not on one without', () => {
+    const { factory, calls } = fakeFactory()
+    const options = world(URGENT, { web: waiting() })
+    const release = (version: string, change: Files, from: string): void => {
+      commit(options.repo, { [`${PKG}/package.json`]: manifest(version), ...change }, `v${version}`)
+      run({ ...options, from, to: `v${version}`, dryRun: false }, factory, () => {})
+    }
+    run({ ...options, dryRun: false }, factory, () => {})
+    release('3.2.0', row('3.2.0'), 'v3.1.0')
+    release('3.3.0', { [`${PKG}/agent/rules/basalt.md`]: 'a new rule\n' }, 'v3.2.0')
+    expect(calls.map((c) => c.verb)).toEqual(['file', 'amend'])
+  })
+
+  it('waits for an app that has a row only since its pin', () => {
+    const options = world(URGENT, { web: waiting() })
+    commit(
+      options.repo,
+      { [`${PKG}/package.json`]: manifest('3.2.0'), ...fixed('3.2.0', 13) },
+      'v3.2.0',
+    )
+    const web = verdictsOf({ ...options, from: 'v3.1.0', to: 'v3.2.0' }).get('web')
+    expect(web?.weekly).toBe('waiver 13')
+    expect(web?.facts?.change).toContain('migration row peer-oxlint')
   })
 })
 
@@ -615,7 +654,7 @@ describe('filing', () => {
     const { factory, calls } = fakeFactory([], true)
     const options = world(URGENT, app)
     run({ ...options, dryRun: false }, factory, silent)
-    const next = fixed('3.2.0', 13)
+    const next = { ...fixed('3.2.0', 13), ...row('3.2.0') }
     commit(options.repo, { [`${PKG}/package.json`]: manifest('3.2.0'), ...next }, 'v3.2.0')
     run({ ...options, from: 'v3.1.0', to: 'v3.2.0', dryRun: false }, factory, silent)
     const titles = calls.filter((c) => c.verb === 'signal').map((c) => c.title ?? '')
