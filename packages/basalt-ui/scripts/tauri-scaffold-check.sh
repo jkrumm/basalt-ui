@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scaffolds `init --profile app --tauri` into a temp dir against the built package, adds a second route
-# with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then `cargo clippy`s
-# and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium) and memory-visits.sh,
+# with a dialog and builds the frontend (generate_context! needs dist/ and the icon), then `cargo fmt --check`,
+# `cargo clippy`s and `cargo test`s one runtime. wry also runs the seeded desktop spec (Chromium) and memory-visits.sh,
 # which opens the app's window: a logged-in Mac. Needs Rust; cef needs cmake and ninja and downloads
 # Chromium once. KEEP=1 keeps the scaffold and prints its path. Usage: tauri-scaffold-check.sh <wry|cef>
 set -euo pipefail
@@ -76,6 +76,8 @@ lockf -s -t 0 9 || { echo "tauri-scaffold-check: waiting for another run to end"
 
 flags=()
 [[ "$runtime" == cef ]] && flags=(--no-default-features --features cef)
+# The generated crate is rustfmt-clean as it ships: a template that drifts from rustfmt fails here.
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets ${flags[@]+"${flags[@]}"} -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml ${flags[@]+"${flags[@]}"}
 # The release overlay must compile too: its `plugins` values reach generate_context!.
