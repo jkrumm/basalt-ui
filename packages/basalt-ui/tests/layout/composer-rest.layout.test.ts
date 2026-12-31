@@ -94,6 +94,26 @@ layout('composer at rest', () => {
     }
   })
 
+  test('one touch tap over the focused empty box reaches its button', async () => {
+    const page = await open(PHONE, true)
+    const { raw } = page
+    const above = raw.locator('[data-testid="above"]')
+    await raw.locator(AREA).tap()
+    expect(await height(page)).toBeGreaterThan(100)
+    await above.tap()
+    expect(await above.textContent()).toBe('Tapped 1')
+    expect(await height(page)).toBe(48)
+  })
+
+  test('a key ends a press no click followed, so the focus it moves folds the box', async () => {
+    const page = await open(PHONE, true)
+    const { raw } = page
+    await raw.locator(AREA).tap()
+    await raw.locator('[data-testid="above"]').dispatchEvent('pointerdown')
+    await raw.keyboard.press('Shift+Tab')
+    expect(await height(page)).toBe(48)
+  })
+
   test('the model menu fits a phone with its keyboard up', async () => {
     const page = await open(PHONE, true)
     const { raw } = page

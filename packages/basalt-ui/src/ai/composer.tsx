@@ -840,7 +840,8 @@ export function Composer<Value = unknown>({
  * Whether a collapsing box is in use: from the focus of its text box until a press or a focus
  * elsewhere. Not `:focus-within`: a press on a picker would fold the box under the pointer, a popup
  * holds the focus outside the box, and Safari focuses no button. A focus that a press brings waits
- * for the click, so the page under the pointer never moves between press and release.
+ * for the click, so the page under the pointer never moves between press and release. A mouse press
+ * ends at `pointerup`; a touch or pen press at its click, because its focus comes after `pointerup`.
  */
 function useEngaged(collapse: boolean) {
   const [engaged, setEngaged] = useState(false)
@@ -851,8 +852,12 @@ function useEngaged(collapse: boolean) {
     const down = (): void => {
       pressed = true
     }
-    const up = (): void => {
+    // A long press may get no click: its context menu or the next key ends it.
+    const release = (): void => {
       pressed = false
+    }
+    const up = (event: PointerEvent): void => {
+      if (event.pointerType === 'mouse') release()
     }
     const focus = (event: Event): void => {
       if (!pressed && event !== own.current) setEngaged(false)
@@ -862,13 +867,20 @@ function useEngaged(collapse: boolean) {
     }
     document.addEventListener('pointerdown', down, true)
     document.addEventListener('pointerup', up, true)
-    document.addEventListener('pointercancel', up, true)
+    document.addEventListener('pointercancel', release, true)
+    // key-listener: any key ends a pointer press, it runs no action
+    document.addEventListener('keydown', release, true)
+    document.addEventListener('click', release, true)
+    document.addEventListener('contextmenu', release, true)
     document.addEventListener('focusin', focus)
     document.addEventListener('click', click)
     return () => {
       document.removeEventListener('pointerdown', down, true)
       document.removeEventListener('pointerup', up, true)
-      document.removeEventListener('pointercancel', up, true)
+      document.removeEventListener('pointercancel', release, true)
+      document.removeEventListener('keydown', release, true)
+      document.removeEventListener('click', release, true)
+      document.removeEventListener('contextmenu', release, true)
       document.removeEventListener('focusin', focus)
       document.removeEventListener('click', click)
     }
