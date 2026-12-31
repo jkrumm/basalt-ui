@@ -33,6 +33,7 @@ describe('the step image', () => {
           dockerfile?: string
           carry?: string[]
           native?: boolean
+          where?: string
         }
       }
     }
@@ -57,8 +58,8 @@ describe('the step image', () => {
     for (const [name, step] of Object.entries(steps)) {
       // no step swaps the image for another
       expect(step?.image ?? step?.dockerfile).toBeUndefined()
-      // build makes the package itself and returns what it writes, and a native step runs on a Mac in no image: neither carries it
-      if (name !== 'build' && !step?.native)
+      // build makes the package itself and returns what it writes, and a step that stays on the mini travels nowhere: neither carries it
+      if (name !== 'build' && step?.where !== 'mini')
         expect(step?.carry).toContain('packages/basalt-ui/dist')
     }
   })
