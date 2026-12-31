@@ -1034,6 +1034,10 @@ msgstr "Switch"
 msgid "Icons"
 msgstr "Iconos"
 
+#: src/routes/kit/forms/inputs.tsx
+msgid "Snooze until"
+msgstr "Posponer hasta"
+
 #: src/routes/kit/forms/-specimen.tsx
 msgid "A deploy fails"
 msgstr "Un despliegue falla"
@@ -1075,6 +1079,10 @@ msgstr "Ningún idioma coincide."
 #: src/routes/kit/forms/choices.tsx
 msgid "Time zone"
 msgstr "Zona horaria"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A day and a time of day, from a shortcut or the calendar."
+msgstr "Un día y una hora, desde un atajo o el calendario."
 
 #: src/routes/kit/forms/dates.tsx
 msgid "On a scale"

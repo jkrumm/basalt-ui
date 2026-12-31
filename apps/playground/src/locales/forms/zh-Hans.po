@@ -1034,6 +1034,10 @@ msgstr "开关"
 msgid "Icons"
 msgstr "图标"
 
+#: src/routes/kit/forms/inputs.tsx
+msgid "Snooze until"
+msgstr "暂缓至"
+
 #: src/routes/kit/forms/-specimen.tsx
 msgid "A deploy fails"
 msgstr "部署失败"
@@ -1075,6 +1079,10 @@ msgstr "没有匹配的语言。"
 #: src/routes/kit/forms/choices.tsx
 msgid "Time zone"
 msgstr "时区"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A day and a time of day, from a shortcut or the calendar."
+msgstr "日期和时间，可从快捷项或日历中选择。"
 
 #: src/routes/kit/forms/dates.tsx
 msgid "On a scale"

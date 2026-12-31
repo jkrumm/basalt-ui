@@ -9,12 +9,17 @@ import {
   SiteCodeBlock,
   SiteComparison,
   SiteDataTable,
+  SiteDayBars,
+  SiteDayBarsGroup,
   SiteDiagram,
   SiteFacts,
   SiteFeature,
   SiteField,
   SiteForm,
   SiteHighlight,
+  SiteIndex,
+  SiteIndexGroup,
+  SiteIndexRow,
   SitePhoneFrame,
   SitePlanCard,
   SiteQuestionList,
@@ -25,6 +30,7 @@ import {
   SiteSubmit,
   SiteTab,
   SiteTabs,
+  SiteTimeline,
   SiteTrace,
   SiteTranscript,
 } from 'basalt-ui/static'
@@ -37,6 +43,11 @@ interface Props {
 }
 
 const { name, links } = Astro.props
+
+// Made-up days for the two day charts.
+const DEPLOYS = [2, 4, 3, 0, 5, 6, 4, 1, 3, 7, 5, 2, 0, 4, 6, 8, 3, 5, 2, 4, 6]
+const ROLLBACKS = DEPLOYS.map((_, i) => (i % 7 === 4 ? 1 : 0))
+const DAYS = DEPLOYS.map((_, i) => `2026-09-${String(i + 1).padStart(2, '0')}`)
 ---
 
 <Tile name={name} links={links} wide>
@@ -145,6 +156,37 @@ const { name, links } = Astro.props
       columns={[{ key: 'week', label: 'Week', rowHeader: true }, { key: 'deploys', label: 'Deploys', kind: 'number' }]}
       rows={[{ week: '8 Sep', deploys: 14 }, { week: '15 Sep', deploys: 18 }, { week: '22 Sep', deploys: 21 }]}
     />
+  )}
+  {name === 'SiteDayBars' && (
+    <SiteDayBars title="Deploys per day" locale="en-GB" dates={DAYS} series={[{ label: 'Deploys', values: DEPLOYS }]} format={String} resting="Three weeks" />
+  )}
+  {name === 'SiteDayBarsGroup' && (
+    <SiteDayBarsGroup className="grid gap-8">
+      <SiteDayBars title="Deploys" locale="en-GB" dates={DAYS} series={[{ label: 'Deploys', values: DEPLOYS }]} format={String} resting="Three weeks" />
+      <SiteDayBars title="Rollbacks" locale="en-GB" dates={DAYS} series={[{ label: 'Rollbacks', values: ROLLBACKS }]} format={String} resting="Three weeks" />
+    </SiteDayBarsGroup>
+  )}
+  {name === 'SiteTimeline' && (
+    <SiteTimeline
+      label="A service's history"
+      locale="en-GB"
+      from="2022-01"
+      to="2027-01"
+      lanes={[[{ label: 'Monolith', start: '2022-03', end: '2024-06' }, { label: 'Services', start: '2024-06', open: true }]]}
+      pins={[{ label: 'First release', at: '2022-05' }, { label: 'Static pages', at: '2025-02' }]}
+    />
+  )}
+  {name === 'SiteIndex' && (
+    <SiteIndex>
+      <SiteIndexGroup label="Start here">
+        <SiteIndexRow href="/docs/introduction/" title="Introduction" line="What the package holds." fact="Docs">
+          <p>Install it, then set up an app or a content site.</p>
+        </SiteIndexRow>
+        <SiteIndexRow href="/guides/" title="Guides" line="One task each, worked through." fact="Static">
+          <p>Each guide is one page of HTML drawn at build time.</p>
+        </SiteIndexRow>
+      </SiteIndexGroup>
+    </SiteIndex>
   )}
   {name === 'SiteForm' && (
     <SiteForm action="/components/" method="get">

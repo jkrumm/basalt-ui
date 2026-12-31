@@ -1034,6 +1034,10 @@ msgstr "Interrupteur"
 msgid "Icons"
 msgstr "Icônes"
 
+#: src/routes/kit/forms/inputs.tsx
+msgid "Snooze until"
+msgstr "Reporter jusqu’à"
+
 #: src/routes/kit/forms/-specimen.tsx
 msgid "A deploy fails"
 msgstr "Un déploiement échoue"
@@ -1075,6 +1079,10 @@ msgstr "Aucune langue ne correspond."
 #: src/routes/kit/forms/choices.tsx
 msgid "Time zone"
 msgstr "Fuseau horaire"
+
+#: src/routes/kit/forms/inputs.tsx
+msgid "A day and a time of day, from a shortcut or the calendar."
+msgstr "Un jour et une heure, depuis un raccourci ou le calendrier."
 
 #: src/routes/kit/forms/dates.tsx
 msgid "On a scale"

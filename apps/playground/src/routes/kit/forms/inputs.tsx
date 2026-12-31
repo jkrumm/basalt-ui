@@ -10,7 +10,8 @@ import { FileUpload } from 'basalt-ui/ui/file-upload'
 import { Button } from 'basalt-ui/ui/button'
 import { CopyButton } from 'basalt-ui/ui/copy-button'
 import { ControlGroup, InputAddon, InputGroup } from 'basalt-ui/ui/control-group'
-import { DatePicker } from 'basalt-ui/ui/date-picker'
+import { DatePicker, DateTimePicker } from 'basalt-ui/ui/date-picker'
+import type { LocalDateTime } from 'basalt-ui/ui/date-picker'
 import { Input } from 'basalt-ui/ui/input'
 import { OneTimeCode } from 'basalt-ui/ui/one-time-code'
 import { PasswordInput } from 'basalt-ui/ui/password-input'
@@ -468,6 +469,7 @@ function TagsAndCodes(): ReactElement {
   const code = useSpecimen('48')
   const wrong = useSpecimen('123456', t`That code is wrong. Request a new one.`)
   const due = useSpecimen('2026-11-23')
+  const snooze = useSpecimen<LocalDateTime | null>('2026-11-23T08:00')
   return (
     <div className="grid max-w-5xl gap-6 @regular:grid-cols-2">
       <FormField
@@ -505,6 +507,22 @@ function TagsAndCodes(): ReactElement {
               onValueChange={due.handleChange}
             />
           </div>
+        )}
+      </FormField>
+      <FormField
+        label={t`Snooze until`}
+        description={t`A day and a time of day, from a shortcut or the calendar.`}
+        field={snooze}
+      >
+        {(bind) => (
+          <DateTimePicker
+            {...bind}
+            aria-label={t`Snooze until`}
+            presets={[
+              { value: '2026-11-23T08:00', label: t`Tomorrow` },
+              { value: '2026-11-29T08:00', label: t`Next week` },
+            ]}
+          />
         )}
       </FormField>
       <FormField
