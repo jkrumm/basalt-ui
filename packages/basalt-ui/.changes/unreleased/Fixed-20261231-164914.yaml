@@ -1,0 +1,5 @@
+kind: Fixed
+body: A comment inside an import or export statement no longer makes an app build miss that import and its classes.
+time: 2026-12-31T16:49:14.229928+01:00
+custom:
+    Issues: "13828"

@@ -13,24 +13,84 @@ export type ModuleImport = { specifier: string; names: Names }
 
 const FROM =
   /\b(import|export)(?:\s+|(?=[{*]))((?:type\s+)?(?:[\w$]+\s*,\s*)?(?:\{[^{}]*\}|\*(?:\s*as\s+[\w$]+)?|[\w$]+))\s*\bfrom\s*(['"])([^'"\n]+)\3/g
-const COMMENT = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g
-// A template literal names a module only inside `import()`: comments write ``import `x` `` as prose.
+// A template literal names a module only inside `import()`: comments write ``import `x`` `` as prose.
 const BARE = /\bimport\s*(?:\(\s*(?=['"`])|(?=['"]))(['"`])([^'"`\n]+)\1/g
-// The list's body skips the comments COMMENT names, so a `}` in one does not end it.
-const EXPORT_LIST = new RegExp(
-  `\\bexport\\s*\\{((?:[^}/]|${COMMENT.source}|\\/(?![/*]))*)\\}(?!\\s*from\\b)`,
-  'g',
-)
-// A block comment whose opener stands alone on its line, so a `/*` in prose or a regex opens none.
-const OPEN_BLOCK = /^[ \t]*\{?\/\*\*?[ \t\r]*$[\s\S]*?\*\//gm
-// What a line holds before a match when the match is surely in a comment: a line that starts as one,
-// or a `//` or `{/*` with no quote before it, none of them closed again. Every doubtful shape is read:
-// a commented import only adds CSS, a skipped real one loses it.
-const COMMENTED =
-  /^\s*(?:\/\/|(?:\/\*|\*(?![\w$[/]))(?!.*\*\/))|^[^'"`]*(?:\{\/\*|(?<=[\s;,{}()])\/\/)(?!.*\*\/)/
+const EXPORT_LIST = /\bexport\s*\{([^}]*)\}(?!\s*from\b)/g
 
-const commented = (text: string, at: number): boolean =>
-  COMMENTED.test(text.slice(text.lastIndexOf('\n', at - 1) + 1, at))
+// A lookahead, so the `/` closing one comment can also open the next.
+const OPENER = /(?=(\/[/*]))/g
+// What a line holds before an opener in the middle of it: no quote, and a separator right before.
+const CODE_BEFORE = /^[^'"`]*[\s;,{}()]$/
+const STAR_LINES = /^[^\n]*(?:\n[ \t]*\*[^\n]*)*$/
+// The head of an import or export brace list, and what its body holds up to a comment: names and commas.
+const LIST_HEAD = /\b(?:import|export)(?:\s+type\b)?(?:\s*[$\p{ID_Continue}]+\s*,)?\s*$/u
+const LIST_BODY = /^(?:[\s,$\u200c\u200d\p{ID_Continue}]|'[^'\n]*'|"[^"\n]*")*$/u
+
+/** Whether the code before an opener ends inside such a list, where every opener starts a comment. */
+function inList(code: string): boolean {
+  const open = code.lastIndexOf('{')
+  return (
+    open !== -1 &&
+    LIST_HEAD.test(code.slice(Math.max(0, open - 100), open)) &&
+    LIST_BODY.test(code.slice(open + 1))
+  )
+}
+
+/**
+ * Where the comment an opener starts ends. Outside a brace list only an unmistakable one is a comment
+ * and a doubtful one gives `at`, so it is read; `listed` says every opener is one.
+ */
+function commentEnd(
+  text: string,
+  head: string,
+  at: number,
+  opener: string,
+  listed: boolean,
+): number {
+  const lineStart = text.lastIndexOf('\n', at - 1) + 1
+  const newline = text.indexOf('\n', at)
+  const lineEnd = newline === -1 ? text.length : newline
+  // Off `head`, where an earlier comment is blank: the `/` closing it is no code before this one.
+  const before = head.slice(lineStart, at)
+  const rest = text.slice(at + opener.length, lineEnd)
+  const closedHere = rest.includes('*/')
+
+  const close = text.indexOf('*/', at + 2)
+  const end = close === -1 ? lineEnd : close + 2
+  if (listed) return opener === '//' ? lineEnd : end
+  if (opener === '//') {
+    if (/^\s*$/.test(before)) return lineEnd
+    return CODE_BEFORE.test(before) && !closedHere ? lineEnd : at
+  }
+  // A block that starts its line: whole when its opener stands alone or `*` lines carry it.
+  if (/^[ \t]*\{?$/.test(before)) {
+    if (closedHere) return end
+    const alone = /^\*?[ \t\r]*$/.test(rest)
+    return close !== -1 && (alone || STAR_LINES.test(text.slice(at, close + 1))) ? end : lineEnd
+  }
+  if (!CODE_BEFORE.test(before)) return at
+  if (closedHere) return /^[\s*]/.test(rest) ? end : at
+  return before.endsWith('{') ? lineEnd : at
+}
+
+/**
+ * The text with its comments blanked, offsets and lines kept: the one reader of comments. It is no
+ * lexer, since JSX and Astro text hold lone quotes: outside an import or export brace list it skips
+ * only an unmistakable comment and reads every doubtful one, because a commented import only adds CSS and a skipped real one loses it.
+ */
+function blankComments(text: string): string {
+  let code = ''
+  let done = 0
+  for (const { index, 1: opener = '' } of text.matchAll(OPENER)) {
+    if (index < done) continue
+    const head = code + text.slice(done, index)
+    const end = commentEnd(text, head, index, opener, inList(head))
+    if (end === index) continue
+    code = head + text.slice(index, end).replace(/[^\n]/g, ' ')
+    done = end
+  }
+  return code + text.slice(done)
+}
 
 /** `a, type B, c as d` as `[from, to]` pairs, the type-only entries dropped. */
 function bindings(list: string): [string, string][] {
@@ -49,29 +109,18 @@ type Statement = {
   reexport: boolean
 }
 
-// Blanks what a reader must not take as code: each block comment whose opener stands alone on its line, and each whole-line // comment.
-const OWN_LINE = /^[ \t]*\/\/[^\n]*/gm
-const blankComments = (text: string): string =>
-  text
-    .replace(OPEN_BLOCK, (block) => block.replace(/[^\n]/g, ' '))
-    .replace(OWN_LINE, (line) => ' '.repeat(line.length))
-
 // A name as the text it is: a `$` in `$tone` is not end of input.
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-// A brace list's entries, with the comments inside it dropped.
-const bindingsOf = (list: string) => bindings(list.replace(COMMENT, ''))
 
 /** Every import and re-export of a module's text; a type-only statement runs nothing and is left out. */
 export function statements(text: string): Statement[] {
   const found: Statement[] = []
   const code = blankComments(text)
-  for (const { index, 1: keyword, 2: clause = '', 4: specifier = '' } of code.matchAll(FROM)) {
-    if (commented(code, index)) continue
+  for (const { 1: keyword, 2: clause = '', 4: specifier = '' } of code.matchAll(FROM)) {
     if (/^type\s+[\w$*{]/.test(clause) && !/^type\s*,/.test(clause)) continue
     const braces = /\{([^}]*)\}/.exec(clause)?.[1]
     const outside = clause.replace(/\{[^}]*\}/, '')
-    const pairs = braces === undefined ? [] : bindingsOf(braces)
+    const pairs = braces === undefined ? [] : bindings(braces)
     const fallback = /^\s*([\w$]+)/.exec(outside)?.[1]
     if (fallback !== undefined && keyword === 'import') pairs.push(['default', fallback])
     found.push({
@@ -81,8 +130,7 @@ export function statements(text: string): Statement[] {
       reexport: keyword === 'export',
     })
   }
-  for (const { index, 2: specifier = '' } of code.matchAll(BARE)) {
-    if (commented(code, index)) continue
+  for (const { 2: specifier = '' } of code.matchAll(BARE)) {
     found.push({ specifier, names: '*', pairs: [], reexport: false })
   }
   return found
@@ -170,8 +218,7 @@ export function reachedModules(
     // A commented export names nothing: the export list and the declaration are read where no comment holds them.
     const code = blankComments(text)
     const listed = [...code.matchAll(EXPORT_LIST)]
-      .filter(({ index }) => !commented(code, index))
-      .flatMap(([, list = '']) => bindingsOf(list))
+      .flatMap(([, list = '']) => bindings(list))
       .find(([, to]) => to === name)?.[0]
     for (const { specifier, pairs, reexport } of all) {
       const pair = pairs.find(([, here]) => here === (reexport ? name : listed))
@@ -181,10 +228,7 @@ export function reachedModules(
     const declared = new RegExp(
       `\\bexport\\s+(?:default\\b|(?:declare\\s+)?(?:async\\s+)?(?:function\\*?|const|let|var|class)\\s+${escapeRegExp(name)}(?![\\w$]))`,
     )
-    const declaredHere = [...code.matchAll(new RegExp(declared, 'g'))].some(
-      ({ index }) => !commented(code, index),
-    )
-    if (listed !== undefined || declaredHere) return run(file)
+    if (listed !== undefined || declared.test(code)) return run(file)
     const stars = all.filter((s) => s.reexport && s.names === '*')
     if (stars.length === 0) return run(file)
     for (const { specifier } of stars) follow(file, specifier, [name])
