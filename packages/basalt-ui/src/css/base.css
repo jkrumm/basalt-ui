@@ -128,38 +128,69 @@
     --basalt-scrollbar-thumb-hover: color-mix(in srgb, var(--basalt-ink) 40%, transparent);
   }
 
-  * {
+  /* None of it in a native window (`data-window="native"`), which keeps the system's scrollbars. */
+  *:where(:not([data-window='native'], [data-window='native'] *)) {
     scrollbar-width: thin;
     scrollbar-color: var(--basalt-scrollbar-thumb) transparent;
   }
 
-  *::-webkit-scrollbar {
+  *:where(:not([data-window='native'], [data-window='native'] *))::-webkit-scrollbar {
     width: 9px;
     height: 9px;
   }
 
-  *::-webkit-scrollbar-track {
+  *:where(:not([data-window='native'], [data-window='native'] *))::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  *::-webkit-scrollbar-thumb {
+  *:where(:not([data-window='native'], [data-window='native'] *))::-webkit-scrollbar-thumb {
     background-color: var(--basalt-scrollbar-thumb);
     border-radius: var(--basalt-radius-ctrl);
   }
 
-  *::-webkit-scrollbar-thumb:hover {
+  *:where(:not([data-window='native'], [data-window='native'] *))::-webkit-scrollbar-thumb:hover {
     background-color: var(--basalt-scrollbar-thumb-hover);
+  }
+
+  /* A part's own thin bar, color or gutter (utilities, hence `!important`) gives way to the system's too.
+     A bar a part hides (`[scrollbar-width:none]`) stays hidden: it is matched by neither rule. */
+  :root[data-window='native'] :is([class*='[scrollbar-width:thin]'], [class*='[scrollbar-color:']) {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+
+  :root[data-window='native'] [class*='[scrollbar-gutter:'] {
+    scrollbar-gutter: auto !important;
+  }
+
+  /* A native window in the back (`data-window-active="false"` on the shell root): the title row and the rail
+     fade to faint ink and a filled button there loses its fill. Page content does not change. A filled mark that
+     is no button (the brand letter) keeps its fill, so it keeps its own ink too. */
+  [data-slot='shell'][data-window-active='false']
+    :is([data-slot='shell-header'], [data-slot='shell-rail']),
+  [data-slot='shell'][data-window-active='false']
+    :is([data-slot='shell-header'], [data-slot='shell-rail'])
+    *:not(
+      [class*='bg-primary']:not([data-slot='button']:where(:not([data-name]), [data-name='button']))
+    ) {
+    color: var(--basalt-ink-faint) !important;
+  }
+
+  [data-slot='shell'][data-window-active='false']
+    :is([data-slot='shell-header'], [data-slot='shell-rail'])
+    [data-slot='button']:where(:not([data-name]), [data-name='button'])[class*='bg-primary'] {
+    background-color: transparent !important;
   }
 
   /* A touch device draws no bar: styling `::-webkit-scrollbar` at all turns off the overlay scrollbar
      it would otherwise use, so a phone app's main kept a permanent 9 px bar on its edge. Hidden under
      the primary pointer's coarse axis only; a fine pointer keeps the bar above. */
   @media (pointer: coarse) {
-    * {
+    *:where(:not([data-window='native'], [data-window='native'] *)) {
       scrollbar-width: none;
     }
 
-    *::-webkit-scrollbar {
+    *:where(:not([data-window='native'], [data-window='native'] *))::-webkit-scrollbar {
       display: none;
     }
   }

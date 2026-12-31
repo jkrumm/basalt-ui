@@ -139,3 +139,62 @@ label:has(:disabled, [data-disabled]) {
 [draggable='true']:active {
   cursor: grabbing;
 }
+
+/* A native window (`AppShell chrome="native-overlay"` marks the document `data-window="native"`) keeps the arrow,
+   as a desktop app does: on every control, row, tab and draggable. A pointer is left to a link that leaves the app
+   (`ChromeHost` marks it `data-window-external`); a text field and a resize edge keep their own. `!important` in
+   this layer beats the `cursor-*` utilities and the CSS modules that state a hand. */
+:root[data-window='native']
+  :is(
+    button,
+    summary,
+    select,
+    label,
+    a[href],
+    input:is(
+      [type='checkbox'],
+      [type='radio'],
+      [type='button'],
+      [type='submit'],
+      [type='reset'],
+      [type='file'],
+      [type='range']
+    ),
+    [role='button'],
+    [role='link'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='tab'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch'],
+    [data-activatable],
+    [data-slot='field'] > label[for],
+    [draggable='true'],
+    [draggable='true']:active,
+    [class*='cursor-pointer'],
+    [class*='cursor-grab'],
+    [class*='**:cursor-grab'] *,
+    [class*='*:data-[panel=header]:cursor-grab'] > [data-panel='header']
+  ):not([data-window-external], [class*='-resize'], [data-slot='table-resize']) {
+  cursor: default !important;
+}
+
+/* Disabled shows the arrow too: the control itself, and a wrapper or label that says so for it. */
+:root[data-window='native']
+  :is(
+    :disabled,
+    [aria-disabled='true'],
+    [data-disabled],
+    label:has(:disabled, [data-disabled]),
+    [class*='cursor-not-allowed']:has(:disabled, [data-disabled]),
+    [data-disabled] [class*='cursor-not-allowed']
+  ) {
+  cursor: default !important;
+}
+
+:root[data-window='native'] a[data-window-external] {
+  cursor: pointer !important;
+}

@@ -6,8 +6,9 @@
  * own buttons, and the header is the drag region. Host code stays the consumer's: the window
  * config, the traffic-light position and the menu are Rust.
  */
-import { createContext, useCallback, useContext } from 'react'
-import type { ReactElement, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
+import { useIsomorphicLayoutEffect } from '../common/isomorphic-layout-effect'
 import type { PageHost } from '../core/ports'
 import { PageHostContext } from '../page/page'
 import type { ShellChrome, WindowChrome } from './contract'
@@ -27,6 +28,33 @@ export function windowChrome(chrome: ShellChrome): WindowChrome {
   return chrome === 'native-overlay' ? NATIVE : WEB
 }
 
+/** Marks a link that leaves the app (a new tab or another origin): the one that keeps a pointer in a native window. */
+function markExternalLink(event: Event): void {
+  const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+  if (link === null) return
+  const url = new URL(link.getAttribute('href') ?? '', document.baseURI)
+  // Protocol and host, not `origin`: a desktop shell's own scheme (`tauri:`) has an opaque origin.
+  const leaves =
+    link.getAttribute('target') === '_blank' ||
+    url.protocol !== window.location.protocol ||
+    url.host !== window.location.host
+  link.toggleAttribute('data-window-external', leaves)
+}
+
+/** While mounted under `native-overlay`, the document is a native window: the cursor and scrollbar rules key on it. */
+function useNativeDocument(chrome: ShellChrome): void {
+  useIsomorphicLayoutEffect(() => {
+    if (chrome !== 'native-overlay') return
+    const root = document.documentElement
+    root.dataset['window'] = 'native'
+    document.addEventListener('pointerover', markExternalLink, true)
+    return () => {
+      delete root.dataset['window']
+      document.removeEventListener('pointerover', markExternalLink, true)
+    }
+  }, [chrome])
+}
+
 /**
  * The shell's outermost provider: the page host, and the chrome every part of the shell reads, the
  * header's controls and actions included.
@@ -40,6 +68,7 @@ export function ChromeHost({
   host: PageHost
   children: ReactNode
 }): ReactElement {
+  useNativeDocument(chrome)
   return (
     <PageHostContext value={host}>
       <ChromeContext value={windowChrome(chrome)}>{children}</ChromeContext>
@@ -63,13 +92,39 @@ function applyChrome(root: HTMLElement | null, chrome: ShellChrome): void {
   root.style.removeProperty('--basalt-chrome-lead-inset')
 }
 
+/**
+ * `data-window-active="false"` on the shell root while the native window is not the one in front. A focus
+ * that moved into a frame of this page still counts: `document.hasFocus()` is the answer, not the event.
+ */
+function useWindowActivity(root: RefObject<HTMLElement | null>, chrome: ShellChrome): void {
+  useEffect(() => {
+    const el = root.current
+    if (chrome !== 'native-overlay' || el === null) return
+    const sync = (): void => {
+      if (document.hasFocus()) delete el.dataset['windowActive']
+      else el.dataset['windowActive'] = 'false'
+    }
+    sync()
+    window.addEventListener('focus', sync)
+    window.addEventListener('blur', sync)
+    return () => {
+      delete el.dataset['windowActive']
+      window.removeEventListener('focus', sync)
+      window.removeEventListener('blur', sync)
+    }
+  }, [root, chrome])
+}
+
 /** The shell root's ref callback with the chrome geometry applied after the host's own attach. */
 export function useChromeRoot(
   attach: (el: HTMLDivElement | null) => void,
   chrome: ShellChrome,
 ): (el: HTMLDivElement | null) => void {
+  const root = useRef<HTMLDivElement | null>(null)
+  useWindowActivity(root, chrome)
   return useCallback(
     (el: HTMLDivElement | null) => {
+      root.current = el
       attach(el)
       applyChrome(el, chrome)
     },

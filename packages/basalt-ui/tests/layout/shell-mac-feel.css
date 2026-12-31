@@ -1,0 +1,12 @@
+/*
+ * The `shell-mac-feel` fixture's Tailwind v4 entry: compiled WITH preflight, the way a consumer renders
+ * the shell. The two specs compile it into a temp directory; nothing generated lands in the repo.
+ */
+@import '../../src/css/tailwind.css' source(none);
+@source './shell-mac-feel-fixture.tsx';
+@source '../../src/ui';
+@source '../../src/core';
+@source '../../src/cards';
+@source '../../src/controls';
+@source '../../src/page';
+@source '../../src/shell';
